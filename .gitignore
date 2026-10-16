@@ -1,0 +1,9 @@
+
+.venv/
+venv/
+.local-venv/
+__pycache__/
+*.pyc
+build/
+*.class
+ai_data.txt
