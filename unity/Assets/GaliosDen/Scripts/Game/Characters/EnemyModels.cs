@@ -335,7 +335,7 @@ namespace GaliosDen.Game.Characters
 
             public static FlameColors Keeper => new FlameColors
             {
-                Outer = Palette.Hex(0x1AA8C0), Inner = Palette.Hex(0x5CF2FF), Core = Palette.Hex(0xF2FFFF), Halo = new Color(0.4f, 0.95f, 1f, 0.6f),
+                Outer = Palette.Hex(0xF09A2E), Inner = Palette.Hex(0xFFCD6D), Core = Palette.Hex(0xFFF6DA), Halo = new Color(1f, 0.8f, 0.43f, 0.6f),
             };
         }
 
