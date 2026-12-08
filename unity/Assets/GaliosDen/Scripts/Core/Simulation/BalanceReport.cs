@@ -85,9 +85,17 @@ namespace GaliosDen.Core.Simulation
 
         public static HeroProfile NewKnight => SimFamilies.Profile(HeroClassId.Knight);
 
-        public static HeroProfile HalfManorKnight => SimFamilies.Profile(HeroClassId.Knight, null, SimFamilies.HalfManor());
+        /// <summary>The half-built manor family wears its mid-game gear.</summary>
+        public static HeroProfile HalfManorKnight => SimFamilies.Profile(HeroClassId.Knight, null, SimFamilies.HalfManor(), null, null, GaliosDen.Core.Modes.GameModeId.Bloodline, SimFamilies.MidGear());
 
-        public static HeroProfile LateKnight => SimFamilies.Profile(HeroClassId.Knight, null, SimFamilies.FullManor(), SimFamilies.ThreeHeirlooms);
+        /// <summary>The full-manor family wears its late-game gear.</summary>
+        public static HeroProfile LateKnight => SimFamilies.Profile(HeroClassId.Knight, null, SimFamilies.FullManor(), SimFamilies.ThreeHeirlooms, null, GaliosDen.Core.Modes.GameModeId.Bloodline, SimFamilies.LateGear());
+
+        /// <summary>The half manor without gear: what the band was before gear existed.</summary>
+        public static HeroProfile HalfManorKnightNoGear => SimFamilies.Profile(HeroClassId.Knight, null, SimFamilies.HalfManor());
+
+        /// <summary>The full manor and heirlooms without gear.</summary>
+        public static HeroProfile LateKnightNoGear => SimFamilies.Profile(HeroClassId.Knight, null, SimFamilies.FullManor(), SimFamilies.ThreeHeirlooms);
 
         /// <summary>The late family starts at the Map Room's deepest floor, as a player with the full manor would.</summary>
         public const int LateStartFloor = 10;

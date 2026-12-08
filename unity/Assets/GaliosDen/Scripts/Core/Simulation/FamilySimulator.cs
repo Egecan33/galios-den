@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GaliosDen.Core.Combat;
+using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Modes;
@@ -38,6 +39,18 @@ namespace GaliosDen.Core.Simulation
 
         /// <summary>Gold spent on the manor so far.</summary>
         public int ManorSpent { get; internal set; }
+
+        /// <summary>Gold spent at the shrine after this run (0 when the family does not use it).</summary>
+        public int ShrineGold { get; internal set; }
+
+        /// <summary>Pieces of gear the run found, banked or not.</summary>
+        public int GearFound { get; internal set; }
+
+        /// <summary>Pieces of gear that reached the stash (new or duplicate); 0 on a fall.</summary>
+        public int GearBanked { get; internal set; }
+
+        /// <summary>Power points of the equipped loadout after this run's spending.</summary>
+        public double GearPower { get; internal set; }
     }
 
     /// <summary>A family played from its founder: every run, and when the manor was finished.</summary>
@@ -68,10 +81,17 @@ namespace GaliosDen.Core.Simulation
     /// greedily on the cheapest building level or class it can afford. With
     /// the Map Room built, a run starts at the deepest opened floor the
     /// family has already walked up to.
+    /// <para>
+    /// The shrine competes with the manor for gold: a family with a
+    /// <c>shrineShare</c> sets that share of every run's income aside, buys a
+    /// ten-pull whenever the set-aside gold covers one, wears the best gear
+    /// it owns and levels the worn items with its shards. The manor never
+    /// touches the set-aside gold.
+    /// </para>
     /// </summary>
     public static class FamilySimulator
     {
-        public static FamilySimulation Play(ulong seed, PilotSkill skill, BotPolicy policy, int maxRuns, bool stopWhenManorDone = false)
+        public static FamilySimulation Play(ulong seed, PilotSkill skill, BotPolicy policy, int maxRuns, bool stopWhenManorDone = false, double shrineShare = 0)
         {
             if (policy == null) throw new ArgumentNullException(nameof(policy));
             if (maxRuns < 1) throw new ArgumentOutOfRangeException(nameof(maxRuns));
@@ -80,6 +100,8 @@ namespace GaliosDen.Core.Simulation
             var progression = Progression.NewGame(family);
             var runs = new List<FamilyRunLog>();
             int spent = 0;
+            double budget = 0;
+            var shrineRandom = new SeededRandom(seed * 31UL + 5);
             int? finished = null;
             double clock = 0;
             for (int i = 0; i < maxRuns; i++)
@@ -97,7 +119,16 @@ namespace GaliosDen.Core.Simulation
                 int before = progression.Wallet;
                 var summary = progression.Record(run.Report);
                 int gained = progression.Wallet - before;
-                spent += SpendGreedily(progression);
+                budget += shrineShare * gained;
+                int shrineGold = 0;
+                while (budget >= ShrineTuning.TenPullCost && progression.PullShrine(ShrineTuning.TenPulls, shrineRandom) != null)
+                {
+                    budget -= ShrineTuning.TenPullCost;
+                    shrineGold += ShrineTuning.TenPullCost;
+                }
+
+                DressUp(progression);
+                spent += SpendGreedily(progression, (int)Math.Ceiling(budget));
                 clock += run.Seconds + BetweenRunsSeconds;
                 runs.Add(new FamilyRunLog
                 {
@@ -111,6 +142,10 @@ namespace GaliosDen.Core.Simulation
                     Seconds = run.Seconds,
                     TotalSeconds = clock,
                     ManorSpent = spent,
+                    ShrineGold = shrineGold,
+                    GearFound = run.Report.GearFound.Count,
+                    GearBanked = summary.GearBanked.Count,
+                    GearPower = progression.BuildProfile().Gear.Power,
                 });
 
                 if (!finished.HasValue && IsManorDone(progression.Manor))
@@ -142,7 +177,7 @@ namespace GaliosDen.Core.Simulation
         }
 
         /// <summary>Buys the cheapest affordable building level or class until nothing fits. Returns gold spent.</summary>
-        private static int SpendGreedily(Progression progression)
+        private static int SpendGreedily(Progression progression, int reserve = 0)
         {
             int spent = 0;
             while (true)
@@ -154,6 +189,7 @@ namespace GaliosDen.Core.Simulation
                 {
                     if (info.Id == BuildingId.Barracks || progression.CheckBuild(info.Id) != BuildCheck.Ok) continue;
                     int cost = progression.Manor.NextCost(info.Id).Value;
+                    if (cost > progression.Wallet - reserve) continue;
                     if (cost < bestCost)
                     {
                         bestCost = cost;
@@ -166,6 +202,7 @@ namespace GaliosDen.Core.Simulation
                 {
                     if (progression.CheckUnlock(info.Id) != BuildCheck.Ok) continue;
                     int cost = progression.Manor.NextCost(info.Id).Value;
+                    if (cost > progression.Wallet - reserve) continue;
                     if (cost < bestCost)
                     {
                         bestCost = cost;
@@ -177,6 +214,23 @@ namespace GaliosDen.Core.Simulation
                 if (building.HasValue && progression.TryBuild(building.Value)) spent += bestCost;
                 else if (heroClass.HasValue && progression.TryUnlock(heroClass.Value)) spent += bestCost;
                 else return spent;
+            }
+        }
+
+        /// <summary>Wears the best owned gear, then spends shards on the worn items' levels, cheapest first.</summary>
+        private static void DressUp(Progression progression)
+        {
+            progression.EquipBest();
+            while (true)
+            {
+                GearItem cheapest = null;
+                foreach (var item in progression.Gear.Loadout)
+                {
+                    if (progression.CheckLevelUp(item) != GearCheck.Ok) continue;
+                    if (cheapest == null || item.NextLevelCost.Value < cheapest.NextLevelCost.Value) cheapest = item;
+                }
+
+                if (cheapest == null || !progression.TryLevelUp(cheapest)) return;
             }
         }
 

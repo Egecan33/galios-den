@@ -102,7 +102,7 @@ namespace GaliosDen.Core.Lineage
                 new HeroModifier { OutgoingScale = 1.3, PerfectScale = 0.8 },
                 AbilityId.Quake, "Quake", "Hit the enemy for 40% of its max HP (20% on bosses)",
                 700, 2, 1.5),
-            new HeroClassInfo(HeroClassId.Alchemist, "Alchemist", 120,
+            new HeroClassInfo(HeroClassId.Alchemist, "Alchemist", 125,
                 "Potions heal +50%, +1 starting health potion, Good window +15%",
                 new HeroModifier { PotionHealScale = 1.5, BonusHealthPotions = 1, GoodScale = 1.15 },
                 AbilityId.Transmute, "Transmute", "Brew one health and one rage potion",

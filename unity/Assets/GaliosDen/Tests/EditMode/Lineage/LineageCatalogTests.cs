@@ -25,7 +25,7 @@ namespace GaliosDen.Core.Tests
         [TestCase(HeroClassId.Knight, 100, AbilityId.Bulwark, 0, 3, 1.0)]
         [TestCase(HeroClassId.Duelist, 100, AbilityId.Riposte, 300, 4, 1.0)]
         [TestCase(HeroClassId.Brute, 125, AbilityId.Quake, 700, 2, 1.5)]
-        [TestCase(HeroClassId.Alchemist, 120, AbilityId.Transmute, 500, 3, 1.0)]
+        [TestCase(HeroClassId.Alchemist, 125, AbilityId.Transmute, 500, 3, 1.0)]
         [TestCase(HeroClassId.Bard, 125, AbilityId.Lullaby, 1000, 3, 1.0)]
         public void Class_table_matches_the_design(HeroClassId id, int hp, AbilityId ability, int unlockCost, int chainBeats, double chainHitScale)
         {
