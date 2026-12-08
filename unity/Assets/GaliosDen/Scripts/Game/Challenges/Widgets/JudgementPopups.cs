@@ -40,6 +40,9 @@ namespace GaliosDen.Game.Challenges
     {
         private const int PoolSize = 8;
         private const int SparksPer = 6;
+        private const float Gap = 12f;
+        private const float MinRise = 24f;
+        private const float CutSeconds = 0.12f;
 
         private Entry[] _entries;
         private ChallengeTheme _theme = new ChallengeTheme();
@@ -58,11 +61,70 @@ namespace GaliosDen.Game.Challenges
 
         public void SetTheme(ChallengeTheme theme) => _theme = theme ?? new ChallengeTheme();
 
+        /// <summary>The verb pill: a word that would cover it or its rule line is moved clear of it.</summary>
+        public VerbPill KeepClearOf { get; set; }
+
         public void Show(JudgementStyle style, string main, string sub, Vector2 at, float scale = 1f)
         {
             var entry = _entries[_next];
             _next = (_next + 1) % _entries.Length;
+            entry.Stop();
             entry.Begin(style, main, sub, at, scale, _theme, ReducedMotion);
+            Settle(entry);
+        }
+
+        /// <summary>Where each word on screen sits, start to end of its rise (for the overlap checks).</summary>
+        public int Active(Rect[] into)
+        {
+            int n = 0;
+            for (int i = 0; i < _entries.Length && n < into.Length; i++)
+            {
+                if (!_entries[i].Showing) continue;
+                into[n++] = _entries[i].Path;
+            }
+
+            return n;
+        }
+
+        /// <summary>
+        /// Keeps a new word from landing on text: clear of the pill (judgement
+        /// words just under it with a shorter rise, the big slams just over it),
+        /// replacing the last word in the same spot (Twin Strike's second ring),
+        /// and stacking small notes (FEINT!, YOUR TURN) under a word already up.
+        /// </summary>
+        private void Settle(Entry entry)
+        {
+            if (KeepClearOf != null && KeepClearOf.TryGetBounds(out var pill) && entry.Path.Overlaps(pill))
+            {
+                if (entry.Style == JudgementStyle.Slam)
+                {
+                    entry.MoveTo(pill.yMax + Gap + entry.Below);
+                }
+                else
+                {
+                    float room = pill.yMin - Gap - (entry.Start.y + entry.Above);
+                    if (room >= MinRise) entry.Rise = Mathf.Min(entry.Rise, room);
+                    else
+                    {
+                        entry.Rise = MinRise;
+                        entry.MoveTo(pill.yMin - Gap - entry.Above - MinRise);
+                    }
+                }
+            }
+
+            for (int i = 0; i < _entries.Length; i++)
+            {
+                var other = _entries[i];
+                if (other == entry || !other.Showing || !entry.Path.Overlaps(other.Path)) continue;
+                if (entry.Style == JudgementStyle.Info) entry.MoveTo(other.Path.yMin - Gap - entry.Above - entry.Rise);
+                else other.FadeOut();
+            }
+        }
+
+        /// <summary>A new challenge is starting: words left from the last one fade out quickly instead of lingering under its pill.</summary>
+        public void FadeAll()
+        {
+            for (int i = 0; i < _entries.Length; i++) _entries[i].FadeOut();
         }
 
         public void Clear()
@@ -93,6 +155,38 @@ namespace GaliosDen.Game.Challenges
             private float _scale;
             private bool _sparkle;
             private bool _reduced;
+            private float _cut = -1f;
+            private float _halfWidth;
+
+            public JudgementStyle Style => _style;
+
+            public bool Showing => _age >= 0f && _cut < 0f;
+
+            public Vector2 Start => _start;
+
+            /// <summary>How far the word rides up over its life.</summary>
+            public float Rise { get; set; }
+
+            /// <summary>Extent of the lettering above its centre, the pop's overshoot included.</summary>
+            public float Above { get; private set; }
+
+            /// <summary>Extent below its centre, the sub line included.</summary>
+            public float Below { get; private set; }
+
+            /// <summary>The box the word covers from where it pops to the top of its rise.</summary>
+            public Rect Path => Rect.MinMaxRect(_start.x - _halfWidth, _start.y - Below, _start.x + _halfWidth, _start.y + Above + Rise);
+
+            public void MoveTo(float y)
+            {
+                _start.y = y;
+                _root.anchoredPosition = _start;
+            }
+
+            /// <summary>A newer word took this spot: fade out quickly.</summary>
+            public void FadeOut()
+            {
+                if (_age >= 0f && _cut < 0f) _cut = CutSeconds;
+            }
 
             public Entry(UiKit ui, RectTransform parent, int index)
             {
@@ -130,6 +224,14 @@ namespace GaliosDen.Game.Challenges
                 _ghostA.fontSize = size;
                 _ghostB.fontSize = size;
                 _sub.rectTransform.anchoredPosition = new Vector2(0, -size * 0.72f);
+                _cut = -1f;
+                Rise = style == JudgementStyle.Slam ? 20f : 70f;
+                float overshoot = 1.08f * scale;
+                float width = _main.GetPreferredValues(main).x;
+                if (!string.IsNullOrEmpty(sub)) width = Mathf.Max(width, _sub.GetPreferredValues(sub).x);
+                _halfWidth = width * 0.5f * overshoot;
+                Above = size * 0.42f * overshoot;
+                Below = (string.IsNullOrEmpty(sub) ? size * 0.42f : size * 0.72f + 24f) * overshoot;
 
                 Color glow;
                 switch (style)
@@ -180,6 +282,7 @@ namespace GaliosDen.Game.Challenges
             public void Stop()
             {
                 _age = -1f;
+                _cut = -1f;
                 _root.gameObject.SetActive(false);
             }
 
@@ -188,6 +291,14 @@ namespace GaliosDen.Game.Challenges
                 if (_age < 0f) return;
                 _age += dt;
                 float k = _age / _life;
+                float cut = 1f;
+                if (_cut >= 0f)
+                {
+                    _cut -= dt;
+                    if (_cut <= 0f) k = 1f;
+                    cut = Mathf.Clamp01(_cut / CutSeconds);
+                }
+
                 if (k >= 1f)
                 {
                     Stop();
@@ -201,13 +312,12 @@ namespace GaliosDen.Game.Challenges
                     scale *= 1f + 0.05f * Mathf.Sin((_age - 0.18f) * 18f) * Mathf.Exp(-(_age - 0.18f) * 4f);
                 }
 
-                float rise = _style == JudgementStyle.Slam ? 20f : 70f;
-                var position = _start + Vector2.up * rise * Draw.EaseOutCubic(k);
+                var position = _start + Vector2.up * Rise * Draw.EaseOutCubic(k);
                 if (!_reduced && _style == JudgementStyle.Miss && _age < 0.3f) position.x += Mathf.Sin(_age * 70f) * 12f * (1f - _age / 0.3f);
                 _root.anchoredPosition = position;
                 _root.localScale = new Vector3(scale, scale, 1f);
 
-                float alpha = k < 0.72f ? 1f : 1f - (k - 0.72f) / 0.28f;
+                float alpha = (k < 0.72f ? 1f : 1f - (k - 0.72f) / 0.28f) * cut;
                 _main.alpha = alpha;
                 _sub.alpha = alpha;
                 var glow = _glow.color;

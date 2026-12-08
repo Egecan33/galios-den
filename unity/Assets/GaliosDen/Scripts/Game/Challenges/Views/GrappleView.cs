@@ -47,12 +47,19 @@ namespace GaliosDen.Game.Challenges.Views
         private GrappleAttack _grapple;
         private int _shownCount = -1;
         private float _markX;
+        private Vector2 _placedAt = new Vector2(float.NaN, float.NaN);
 
         public override InputKind Input => InputKind.Wiggle;
 
         private float BarY => Mathf.Clamp(S.EnemyStage.y - 230f, -40f, 300f);
 
-        public override Vector2 JudgeAnchor => new Vector2(0f, BarY + 130f);
+        /// <summary>The bar centres on the enemy (it fits on screen up to here), off the middle of the hero.</summary>
+        private float BarX => Mathf.Clamp(S.EnemyStage.x, -140f, 140f);
+
+        /// <summary>Where each hand rests: the left one a little further out, off the hero's shoulder.</summary>
+        private static float HandX(int side) => side == 0 ? -330f : 270f;
+
+        public override Vector2 JudgeAnchor => new Vector2(BarX, BarY + 160f);
 
         protected override void OnBuild()
         {
@@ -74,7 +81,7 @@ namespace GaliosDen.Game.Challenges.Views
 
             for (int i = 0; i < 2; i++)
             {
-                float x = i == 0 ? -270f : 270f;
+                float x = HandX(i);
                 _hands[i] = Draw.Image(_cueRoot, "Hand" + i, SpriteFactory.Hand, Color.white, new Vector2(x, ZoneY + 40f), new Vector2(190f, 190f));
                 _taps[i] = Draw.Display(S.Ui, _cueRoot, "Tap" + i, "TAP", 44f, new Vector2(x, ZoneY - 120f), new Vector2(240f, 64f));
             }
@@ -101,8 +108,7 @@ namespace GaliosDen.Game.Challenges.Views
             _timeTrack.color = ChallengeTheme.Fade(Theme.Ivory, 0.2f);
             // The time drains from the right, so its end crosses the mark at the Perfect moment.
             _markX = -BarWidth * 0.5f + BarWidth * (1f - (float)(_grapple.PerfectBy / _grapple.TimeLimit));
-            _perfectMark.rectTransform.anchoredPosition = new Vector2(_markX, _perfectMark.rectTransform.anchoredPosition.y);
-            _timePerfect.rectTransform.anchoredPosition = new Vector2(_markX, _timePerfect.rectTransform.anchoredPosition.y);
+            _placedAt = new Vector2(float.NaN, float.NaN);
             _perfectMark.color = Theme.Gold;
             _label.color = Theme.Ivory;
             for (int i = 0; i < 2; i++) Draw.GoldFill(_taps[i], Theme);
@@ -111,17 +117,18 @@ namespace GaliosDen.Game.Challenges.Views
 
         private void Place()
         {
-            var at = new Vector2(0f, BarY);
+            var at = new Vector2(BarX, BarY);
             var bar = _barFrame.rectTransform;
-            if ((bar.anchoredPosition - at).sqrMagnitude <= 0.25f) return;
+            if ((_placedAt - at).sqrMagnitude <= 0.25f) return;
+            _placedAt = at;
             bar.anchoredPosition = at;
             _barTrack.rectTransform.anchoredPosition = at + new Vector2(0f, 14f);
             _timeTrack.rectTransform.anchoredPosition = at + new Vector2(0f, -30f);
-            _perfectMark.rectTransform.anchoredPosition = new Vector2(_markX, at.y - 30f);
+            _perfectMark.rectTransform.anchoredPosition = new Vector2(at.x + _markX, at.y - 30f);
             _label.rectTransform.anchoredPosition = at + new Vector2(0f, 84f);
-            _barFill.rectTransform.anchoredPosition = new Vector2(-BarWidth * 0.5f, at.y + 14f);
-            _timePerfect.rectTransform.anchoredPosition = new Vector2(_markX, at.y - 30f);
-            _timeLeft.rectTransform.anchoredPosition = new Vector2(-BarWidth * 0.5f, at.y - 30f);
+            _barFill.rectTransform.anchoredPosition = new Vector2(at.x - BarWidth * 0.5f, at.y + 14f);
+            _timePerfect.rectTransform.anchoredPosition = new Vector2(at.x + _markX, at.y - 30f);
+            _timeLeft.rectTransform.anchoredPosition = new Vector2(at.x - BarWidth * 0.5f, at.y - 30f);
         }
 
         /// <summary>0 for the left half, 1 for the right, -1 for either.</summary>
@@ -150,7 +157,7 @@ namespace GaliosDen.Game.Challenges.Views
                 Draw.Alpha(_zones[i], lit ? Theme.GoldPale : Theme.Ivory, lit ? 0.12f + 0.06f * pulse : 0.04f);
                 Draw.Alpha(_edges[i], Theme.Ivory, lit ? 0.35f : 0.12f);
                 float scale = lit ? 1.05f + 0.05f * pulse : 0.85f;
-                float x = i == 0 ? -270f : 270f;
+                float x = HandX(i);
                 if (_pop[i] >= 0f)
                 {
                     _pop[i] += dt;
@@ -217,7 +224,7 @@ namespace GaliosDen.Game.Challenges.Views
         protected override void OnJudged(ChallengeVerdict verdict, int index)
         {
             bool perfect = verdict.Judgement == StrikeJudgement.Perfect;
-            var at = new Vector2(0f, BarY + 14f);
+            var at = new Vector2(BarX, BarY + 14f);
             Color c = !verdict.Landed ? Theme.Danger : perfect ? Theme.Gold : Theme.Ivory;
             _bursts.Fire(at, 60f, perfect ? 360f : 260f, c, perfect ? 0.45f : 0.32f, perfect ? 16f : 9f);
             if (verdict.Landed) S.Feedback.Play(Sfx.Shatter, 0.45f, 1.2f);

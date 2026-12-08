@@ -49,7 +49,8 @@ namespace GaliosDen.Game.Challenges.Views
 
         public override Vector2 JudgeAnchor => BarCenter + new Vector2(0f, 150f);
 
-        private Vector2 BarCenter => new Vector2(0f, Mathf.Clamp(S.EnemyStage.y - 300f, -360f, 160f));
+        /// <summary>Under the enemy, and low enough to leave the hero's head and chest clear.</summary>
+        private Vector2 BarCenter => new Vector2(0f, Mathf.Clamp(Mathf.Min(S.EnemyStage.y - 300f, S.HeroStage.y - 240f), -540f, 160f));
 
         protected override void OnBuild()
         {

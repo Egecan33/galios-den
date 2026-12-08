@@ -54,7 +54,7 @@ namespace GaliosDen.Game.Challenges.Views
 
         public override InputKind Input => InputKind.Swipe;
 
-        public override Vector2 JudgeAnchor => new Vector2(LineX + Drift, TrackY + 160f + (_wordIndex % 2) * 80f);
+        public override Vector2 JudgeAnchor => new Vector2(LineX + Drift, TrackY + 160f);
 
         private float Drift => Sense != null ? Sense.Drift(Age) : 0f;
 

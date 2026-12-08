@@ -28,6 +28,7 @@ namespace GaliosDen.Game.Challenges
         private readonly Dictionary<Type, Stack<ChallengeView>> _pool = new Dictionary<Type, Stack<ChallengeView>>();
         private readonly List<ChallengeView> _retiring = new List<ChallengeView>();
         private readonly ChallengeAutopilot _autopilot = new ChallengeAutopilot();
+        private readonly FightFraming _framing = new FightFraming();
         private ChallengeServices _s;
         private ChallengeViewContext _context;
         private PerceptionState _sense = new PerceptionState();
@@ -89,6 +90,7 @@ namespace GaliosDen.Game.Challenges
             s.Touch = TouchFeedback.Create(stage.Touch);
             s.Pill = VerbPill.Create(ui, stage.Popups);
             s.Popups = JudgementPopups.Create(ui, stage.Popups);
+            s.Popups.KeepClearOf = s.Pill;
             s.Feedback = new ChallengeFeedback(s);
             presenter._s = s;
             presenter.AttachCamera(worldCamera);
@@ -131,9 +133,13 @@ namespace GaliosDen.Game.Challenges
 
             ApplyPerception();
             _s.Feedback.Bind(_context, _sense);
+            _s.Popups.FadeAll();
             _s.Popups.SetTheme(_sense.Theme);
             _s.Popups.ReducedMotion = _sense.ReducedMotion;
             _s.Touch.SetTheme(_sense.Theme);
+
+            if (_context.FrameFight && _context.Enemy != null && _context.Hero != null) _framing.Engage(_context.Hero.Mover, _context.Enemy.Mover);
+            else _framing.Release(0f);
 
             _view = Rent(challenge);
             UpdateAnchors();
@@ -231,6 +237,7 @@ namespace GaliosDen.Game.Challenges
         private void Update()
         {
             float dt = Time.deltaTime;
+            _framing.Tick(Time.unscaledDeltaTime);
             _s.Feedback.Tick(dt);
             if (!IsPlaying || Paused) return;
             Advance(dt * Rate);
@@ -299,12 +306,30 @@ namespace GaliosDen.Game.Challenges
             else _s.HeroStage = new Vector2(0f, -420f);
         }
 
+        /// <summary>Room a judgement word needs under the pill: its letters over its centre, a short rise and a gap.</summary>
+        private const float WordClearance = 100f;
+
         private Vector2 PillPosition()
         {
             var anchor = _view.PillAnchor;
-            if (anchor.HasValue) return anchor.Value;
-            var at = _s.EnemyStage + new Vector2(0f, 330f);
-            at.y = Mathf.Min(at.y, ActionSpace.HalfHeight - 210f);
+            var at = anchor ?? _s.EnemyStage + new Vector2(0f, 330f);
+            bool raised = !anchor.HasValue;
+
+            // A pill over the spot where the words pop sits high enough for a word
+            // to pop and rise under its rule line instead of on it.
+            var judge = _view.JudgeAnchor;
+            float floor = judge.y + WordClearance + _s.Pill.BelowExtent;
+            if (at.y >= judge.y && at.y < floor)
+            {
+                at.y = floor;
+                raised = true;
+            }
+
+            if (raised) at.y = Mathf.Min(at.y, ActionSpace.HalfHeight - 210f);
+
+            // Keep the pill and its rule line on screen when the enemy stands off centre.
+            float reach = ActionSpace.HalfWidth - _s.Pill.HalfWidth - 8f;
+            at.x = reach > 0f ? Mathf.Clamp(at.x, -reach, reach) : 0f;
             return at;
         }
 
@@ -322,6 +347,7 @@ namespace GaliosDen.Game.Challenges
             Gestures.Listening = false;
             Gestures.ResetPointers();
             _s.Pill.Hide();
+            _framing.Release(FightFraming.HoldSeconds);
             if (_view != null)
             {
                 _view.Retire();
@@ -360,6 +386,7 @@ namespace GaliosDen.Game.Challenges
         {
             if (Gestures != null) Gestures.Emitted -= OnGesture;
             if (Current != null) Current.Judged -= OnJudged;
+            _framing.Reset();
         }
     }
 }

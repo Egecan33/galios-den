@@ -85,7 +85,7 @@ namespace GaliosDen.Game.Challenges.Views
             float markX = -BarWidth * 0.5f + BarWidth * perfectShare;
             _perfectMark.rectTransform.anchoredPosition = new Vector2(markX, BarY);
             _perfectMark.color = Theme.Gold;
-            _reflect.rectTransform.anchoredPosition = new Vector2(markX + 110f, BarY - 44f);
+            _reflect.rectTransform.anchoredPosition = new Vector2(markX + 110f, BarY - 54f);
             Draw.Plain(_reflect, Theme.Gold);
             _barBack.color = ChallengeTheme.Obsidian;
             _bursts.Clear();

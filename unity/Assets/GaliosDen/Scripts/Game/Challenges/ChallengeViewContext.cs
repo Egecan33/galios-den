@@ -82,6 +82,9 @@ namespace GaliosDen.Game.Challenges
         /// <summary>A one-line rule under the pill, for event rooms and first meetings; null for none.</summary>
         public string RuleLine;
 
+        /// <summary>Step the hero and the enemy a little apart while a fight challenge plays, so a small enemy is not hidden behind the hero.</summary>
+        public bool FrameFight = true;
+
         public static ChallengeViewContext Bare(TimingProfile timing = null) => new ChallengeViewContext { Timing = timing ?? TimingProfile.Default };
 
         internal Vector3? FocusPoint

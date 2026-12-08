@@ -20,7 +20,7 @@ namespace GaliosDen.Game.Challenges.Views
         private const int Arrows = 3;
         private const int MaxPips = 8;
         private const int Streaks = 4;
-        private const float RowY = -130f;
+        private const float RowY = -380f;
         private const float BarWidth = 600f;
         private const float StreakSeconds = 0.28f;
 
@@ -35,6 +35,7 @@ namespace GaliosDen.Game.Challenges.Views
         private readonly LineGraphic[] _streaks = new LineGraphic[Streaks];
         private readonly float[] _streakAge = new float[Streaks];
         private TextMeshProUGUI _caption;
+        private bool _slamPending;
         private TextMeshProUGUI _mirrored;
         private Image _barBack;
         private Image _barFill;
@@ -114,13 +115,19 @@ namespace GaliosDen.Game.Challenges.Views
                 Draw.Show(_streaks[i], false);
             }
 
-            S.Popups.Show(JudgementStyle.Slam, "STAGGER", null, S.EnemyStage + new Vector2(0f, 170f), 1.15f);
+            _slamPending = true; // on the first tick, once the pill is up, so the word knows to clear it
             S.Feedback.Play(Sfx.Slam, 0.7f);
             S.Feedback.EnemyWindup(0f);
         }
 
         protected override void OnTick(float dt)
         {
+            if (_slamPending)
+            {
+                _slamPending = false;
+                S.Popups.Show(JudgementStyle.Slam, "STAGGER", null, S.EnemyStage + new Vector2(0f, 170f), 1.15f);
+            }
+
             _bursts.Tick(dt);
             TickStreaks(dt);
             if (_stagger == null) return;

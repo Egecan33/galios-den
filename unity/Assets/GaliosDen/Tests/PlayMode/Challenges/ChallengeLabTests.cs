@@ -2,6 +2,7 @@ using System.Collections;
 using System.IO;
 using System.Text;
 using GaliosDen.Core.Lineage;
+using GaliosDen.Game.Challenges;
 using GaliosDen.Game.Challenges.Lab;
 using GaliosDen.Game.Platform;
 using NUnit.Framework;
@@ -31,12 +32,40 @@ namespace GaliosDen.Game.Tests.Challenges
             yield return SceneManager.LoadSceneAsync("Main");
 
             float until = Time.realtimeSinceStartup + 240f;
+            while (Time.realtimeSinceStartup < until && (ChallengeLab.Current == null || ChallengeLab.Current.Presenter == null)) yield return null;
+
+            // Text never lands on text: on every verdict, no judgement word on the
+            // verb pill or its rule line, and no two words on screen on top of each other.
+            var overlaps = new StringBuilder();
+            var presenter = ChallengeLab.Current != null ? ChallengeLab.Current.Presenter : null;
+            if (presenter != null)
+            {
+                var words = presenter.GetComponentInChildren<JudgementPopups>(true);
+                var pill = presenter.GetComponentInChildren<VerbPill>(true);
+                var rects = new Rect[8];
+                presenter.Judged += verdict =>
+                {
+                    string name = presenter.Current != null ? presenter.Current.GetType().Name : "?";
+                    int n = words.Active(rects);
+                    bool pillUp = pill.TryGetBounds(out var pillRect);
+                    for (int i = 0; i < n; i++)
+                    {
+                        if (pillUp && rects[i].Overlaps(pillRect)) overlaps.AppendLine(name + ": a judgement word covers the verb pill " + rects[i] + " / " + pillRect);
+                        for (int j = i + 1; j < n; j++)
+                        {
+                            if (rects[i].Overlaps(rects[j])) overlaps.AppendLine(name + ": two judgement words overlap " + rects[i] + " / " + rects[j]);
+                        }
+                    }
+                };
+            }
+
             while (Time.realtimeSinceStartup < until && (ChallengeLab.Current == null || !ChallengeLab.Current.RanAll)) yield return null;
 
             var lab = ChallengeLab.Current;
             Assert.That(lab, Is.Not.Null, "The lab did not open.");
             Assert.That(lab.RanAll, Is.True, "The lab did not get through every challenge in time.");
             Assert.That(lab.Results.Count, Is.EqualTo(LabCatalog.All.Count));
+            Assert.That(overlaps.Length, Is.EqualTo(0), overlaps.ToString());
             var problems = new StringBuilder();
             foreach (var r in lab.Results)
             {
@@ -83,6 +112,9 @@ namespace GaliosDen.Game.Tests.Challenges
             new Shot("ring-feint", "Feint", 0.3f, GeneId.Bookworm),
             new Shot("ring-shadow-pips", "Shadow", 0.62f, GeneId.PerfectPitch),
             new Shot("ring-twin", "Twin", 0.3f),
+            new Shot("ring-twin-words", "Twin", 0.5f),
+            new Shot("ring-twin-second", "Twin", 0.83f),
+            new Shot("fight-camera", "Strike", 0.4f),
             new Shot("charge", "Charge", 0.62f),
             new Shot("sweep", "Sweep", 0.6f),
             new Shot("flurry", "Flurry", 0.5f),

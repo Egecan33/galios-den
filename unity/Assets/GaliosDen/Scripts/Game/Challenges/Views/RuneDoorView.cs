@@ -53,7 +53,7 @@ namespace GaliosDen.Game.Challenges.Views
         protected override void OnBuild()
         {
             _plate = Draw.Sliced(Back, "Plate", Color.white, new Vector2(0f, 0f), new Vector2(820f, 960f));
-            _caption = Draw.Text(S.Ui, Back, "Caption", "", 30f, Color.white, new Vector2(0f, SlotY - 95f), new Vector2(700f, 44f));
+            _caption = Draw.Text(S.Ui, Back, "Caption", "", 30f, Color.white, new Vector2(0f, SlotY - 112f), new Vector2(700f, 44f));
             for (int i = 0; i < Slots; i++)
             {
                 var at = new Vector2((i - 1) * SlotSpacing, SlotY);

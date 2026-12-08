@@ -49,8 +49,8 @@ namespace GaliosDen.Game.Challenges.Views
             }
         }
 
-        /// <summary>The spot lives in the upper middle (y 0.05 to 0.45); the pill waits below it, never on it.</summary>
-        public override Vector2? PillAnchor => new Vector2(0f, -150f);
+        /// <summary>The spot lives in the upper middle (y 0.05 to 0.45); the pill waits well below it, never on it nor on the hero's head.</summary>
+        public override Vector2? PillAnchor => new Vector2(0f, -460f);
 
         public override Vector2 JudgeAnchor => _spot != null
             ? ActionSpace.ToStage(_spot.CurrentPosition) + new Vector2(0f, _outer + 110f)
