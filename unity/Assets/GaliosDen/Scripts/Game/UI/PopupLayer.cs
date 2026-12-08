@@ -82,6 +82,8 @@ namespace GaliosDen.Game.UI
             if (f.Label == null)
             {
                 f.Label = _type.Text(_root, "Float", "", TextStyle.Number, Vector2.zero, Vector2.zero, new Vector2(700, 160));
+                // Numbers and judgement words stay under the banners (a boss phase must not be hidden by CRIT or FINISHER).
+                f.Label.transform.SetAsFirstSibling();
                 f.Label.enableWordWrapping = false;
                 _type.Outlined(f.Label);
             }

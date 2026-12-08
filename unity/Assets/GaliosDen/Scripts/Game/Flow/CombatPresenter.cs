@@ -39,7 +39,7 @@ namespace GaliosDen.Game.Flow
         private const float NumberRise = 220f;
         private const float NumberRiseStep = 45f;
         private const float NumberSettle = 0.45f;
-        private const float PhaseBannerHold = 1.2f;
+        private const float PhaseBannerHold = 1.8f;
         private const float RoomBannerHold = 0.9f;
 
         /// <summary>A banner's grow and fade around its hold (see <see cref="PopupLayer.Banner"/>).</summary>

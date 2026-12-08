@@ -36,7 +36,7 @@ namespace GaliosDen.Game.UI
 
         public void Play(UiCue cue) => Cue?.Invoke(cue);
 
-        public void Toast(string text, Color? tint = null) => Chrome.Toast(Overlay, text, tint);
+        public void Toast(string text, Color? tint = null, bool high = false) => Chrome.Toast(Overlay, text, tint, high);
 
         /// <summary>A locked thing was tapped: shake already happened; say why and make the "no" sound.</summary>
         public void Deny(string reason)

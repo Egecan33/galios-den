@@ -178,8 +178,8 @@ namespace GaliosDen.Game.UI
             _ = focusIcon;
             for (int i = 0; i < MaxFocus; i++)
             {
-                _focus[i] = chrome.Sprite(_focusRow, "Pip", UiArt.Pill, new Vector2(0, 0.5f), Vector2.zero, new Vector2(80, 18), UiColors.Magic, true);
-                _focus[i].pixelsPerUnitMultiplier = 64f / 18f;
+                _focus[i] = chrome.Sprite(_focusRow, "Pip", UiArt.Pill, new Vector2(0, 0.5f), Vector2.zero, new Vector2(80, FocusPipHeight), UiColors.Magic, true);
+                _focus[i].pixelsPerUnitMultiplier = 64f / FocusPipHeight;
                 _focus[i].rectTransform.pivot = new Vector2(0, 0.5f);
             }
 
@@ -220,7 +220,9 @@ namespace GaliosDen.Game.UI
             _abilityCharge.fillOrigin = (int)Image.Origin360.Top;
             _abilityMedallion = chrome.Medallion(_ability, "Icon", new Vector2(0.5f, 1f), new Vector2(0, -66), 112, IconId.Knight, Palette.Hex(0x2C2337), UiColors.Ivory);
             _abilityName = type.Text(_ability, "Name", "", TextStyle.Label, new Vector2(0.5f, 0f), new Vector2(0, 24), new Vector2(220, 32));
-            _abilityName.fontSize = 21;
+            _abilityName.enableAutoSizing = true;
+            _abilityName.fontSizeMin = 20;
+            _abilityName.fontSizeMax = 28;
             _abilityName.enableWordWrapping = false;
             type.Shaded(_abilityName);
             _ability.gameObject.SetActive(false);
@@ -240,19 +242,24 @@ namespace GaliosDen.Game.UI
             _trickMedallion = chrome.Medallion(_trick, "Icon", new Vector2(0.5f, 1f), new Vector2(0, -66), 112, IconId.Heirloom, Palette.Hex(0x2C2337), UiColors.Gold);
             _trickMedallion.SetGlow(UiColors.Gold, 0.35f);
             _trickName = type.Text(_trick, "Name", "", TextStyle.Label, new Vector2(0.5f, 0f), new Vector2(0, 24), new Vector2(220, 32));
-            _trickName.fontSize = 21;
+            _trickName.enableAutoSizing = true;
+            _trickName.fontSizeMin = 20;
+            _trickName.fontSizeMax = 28;
             _trickName.enableWordWrapping = false;
             type.Shaded(_trickName);
             _trick.gameObject.SetActive(false);
 
             _hint =type.Text(_root, "Hint", "", TextStyle.BodyStrong, top, new Vector2(0, -432), new Vector2(760, 90));
-            _hint.fontSize = 32;
+            _hint.fontSize = 36;
             _hint.color = TypeKit.Ivory;
             type.Shaded(_hint);
             _hintGroup = _hint.gameObject.AddComponent<CanvasGroup>();
         }
 
         private Image _focusIcon;
+
+        /// <summary>Focus pip height: thick enough to count on a phone.</summary>
+        private const float FocusPipHeight = 24f;
 
         private Button PotionButton(RectTransform root, string name, Vector2 anchor, Vector2 position, Sprite icon, Color ring,
             Action onClick, out TextMeshProUGUI count, out CanvasGroup group)
@@ -270,7 +277,7 @@ namespace GaliosDen.Game.UI
             var badge = chrome.Medallion(rt, "Badge", new Vector2(1, 1), new Vector2(-36, -36), 66, IconId.Plus, ring, ring);
             badge.Icon.enabled = false;
             count = _ui.Type.Text(badge.transform, "Count", "0", TextStyle.Number, new Vector2(0.5f, 0.5f), new Vector2(0, 2), new Vector2(66, 66));
-            count.fontSize = 36;
+            count.fontSize = 42;
             count.color = UiColors.Ivory;
             _ui.Type.Outlined(count);
             var button = rt.gameObject.AddComponent<Button>();
@@ -440,14 +447,14 @@ namespace GaliosDen.Game.UI
                     var pip = _focus[i];
                     pip.gameObject.SetActive(i < max);
                     pip.rectTransform.anchoredPosition = new Vector2(i * (width + gap), 0);
-                    pip.rectTransform.sizeDelta = new Vector2(width, 18);
+                    pip.rectTransform.sizeDelta = new Vector2(width, FocusPipHeight);
                 }
             }
 
             for (int i = 0; i < max; i++)
             {
                 bool lit = i < focus;
-                _focus[i].color = lit ? UiColors.Magic : UiColors.Magic.WithAlpha(0.16f);
+                _focus[i].color = lit ? UiColors.Magic : UiColors.Magic.WithAlpha(0.3f);
                 if (lit && i >= _focusNow && _focusNow >= 0) Motion.ScaleXY(_focus[i].rectTransform, new Vector2(1f, 1.8f), Vector2.one, 0.3f, Ease.OutBack);
             }
 
@@ -468,6 +475,8 @@ namespace GaliosDen.Game.UI
             _abilityMedallion.Set(Lexicon.ClassIcon(heroClass.Value), ready ? Lexicon.ClassColor(heroClass.Value) : Palette.Hex(0x2C2337), ready ? UiColors.Ivory : UiColors.Ivory.WithAlpha(0.5f));
             _abilityMedallion.SetGlow(UiColors.Magic, ready ? 0.45f : 0f);
             _abilityCharge.fillAmount = charge;
+            // Ready reads from the label too: gold when the ability can be used, soft ivory while it charges.
+            _abilityName.color = ready ? UiColors.Gold : UiColors.Ivory.WithAlpha(0.75f);
             if (!ReferenceEquals(_abilityShown, name))
             {
                 _abilityShown = name;

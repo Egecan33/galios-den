@@ -283,8 +283,9 @@ namespace GaliosDen.Game.UI
 
         // ---------- Toast ----------
 
-        /// <summary>A short line near the bottom of the screen ("Needs 300 gold"). One at a time.</summary>
-        public void Toast(Transform canvasRoot, string text, Color? tint = null)
+        /// <summary>A short line near the bottom of the screen ("Needs 300 gold"). One at a time.
+        /// <paramref name="high"/> puts it above the Hall's bottom panel, clear of DESCEND.</summary>
+        public void Toast(Transform canvasRoot, string text, Color? tint = null, bool high = false)
         {
             if (_toastRoot == null)
             {
@@ -301,10 +302,14 @@ namespace GaliosDen.Game.UI
             _toastText.color = tint ?? UiColors.Ivory;
             float width = Mathf.Clamp(_toastText.GetPreferredValues(text, 1400f, 80f).x + 90f, 360f, 980f);
             _toastRoot.sizeDelta = new Vector2(width, 110f);
-            Motion.Move(_toastRoot, new Vector2(0, 320f), new Vector2(0, 360f), 0.24f, Ease.OutBack);
+            float y = high ? ToastHighY : 360f;
+            Motion.Move(_toastRoot, new Vector2(0, y - 40f), new Vector2(0, y), 0.24f, Ease.OutBack);
             Motion.Fade(_toastGroup, 0f, 1f, 0.16f);
             _toastUntil = Time.unscaledTime + 2.2f;
         }
+
+        /// <summary>Bottom-anchored height of a high toast: over the den art, above the mode chips and the heir card.</summary>
+        private const float ToastHighY = 1290f;
 
         internal void TickToast()
         {

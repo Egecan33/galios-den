@@ -905,7 +905,7 @@ namespace GaliosDen.Game.Flow
             _c.Picker.Hide();
             EnterHall(instant: false);
             ShowHall(HallTab.Descend);
-            _c.Ui.Toast(heir.Title + " leads the family", UiColors.Gold);
+            _c.Ui.Toast(heir.Title + " leads the family", UiColors.Gold, high: true);
             yield return null;
         }
 
