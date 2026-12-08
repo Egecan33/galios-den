@@ -742,8 +742,8 @@ namespace GaliosDen.Core.Runs
         /// <summary>The den's scaling for the floor (<see cref="DenBalance"/>) and Iron Hides' HP scale, folded into the definition.</summary>
         private EnemyDefinition Cursed(EnemyDefinition definition)
         {
-            double hp = DenBalance.HpScale(definition.Kind, Floor) * Profile.EnemyHpScale;
-            double attack = DenBalance.AttackScale(definition.Kind, Floor);
+            double hp = DenBalance.HpScale(definition.Id, definition.Kind, Floor) * Profile.EnemyHpScale;
+            double attack = DenBalance.AttackScale(definition.Id, definition.Kind);
             if (Math.Abs(hp - 1) < 1e-9 && Math.Abs(attack - 1) < 1e-9) return definition;
             var traits = definition.Traits.WithStats(definition.Traits.HpScale * hp, definition.Traits.AttackScale * attack);
             return new EnemyDefinition(definition.Id, definition.Name, definition.Archetype, definition.Kind, definition.Variant, traits);

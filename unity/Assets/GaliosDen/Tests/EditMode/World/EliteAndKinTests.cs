@@ -54,7 +54,7 @@ namespace GaliosDen.Core.Tests
             var elite = EliteRules.Apply(armored, EliteTrait.LifeDrain);
             Assert.That(elite.Vampiric, Is.True);
             Assert.That(elite.GoodDamagePercent, Is.EqualTo(50));
-            Assert.That(elite.HpScale, Is.EqualTo(1.8).Within(1e-9));
+            Assert.That(elite.HpScale, Is.EqualTo(1.2 * 1.6).Within(1e-9));
             Assert.That(elite.AttackScale, Is.EqualTo(1.1));
             Assert.That(armored.Vampiric, Is.False, "the base traits are not changed");
         }
