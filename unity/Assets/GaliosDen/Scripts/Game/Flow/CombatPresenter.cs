@@ -946,7 +946,7 @@ namespace GaliosDen.Game.Flow
             // The banner runs on unscaled time: at any game speed the minigame waits until it has faded.
             while (Time.unscaledTime < _bannerUntil) yield return null;
             // The stakes stay at the top edge while the minigame plays: what Perfect and Good pay, what a failure costs.
-            _c.Hud.Hint(RoomRewards.Stakes(room.Id, room.Floor, _run.Hero.MaxHp));
+            _c.Hud.Hint(RoomRewards.Stakes(room.Id, room.Floor, _run.Hero.MaxHp), high: true);
         }
 
         /// <summary>The room pays out or bites: gold, potions, attack, or damage.</summary>

@@ -383,8 +383,16 @@ namespace GaliosDen.Game.UI
             }
         }
 
-        public void Hint(string text)
+        /// <summary>The fight hint's spot under the enemy bar, and the higher one under the floor header for event rooms,
+        /// whose verb pill sits where the fight hint goes.</summary>
+        private static readonly Vector2 HintSpot = new Vector2(0, -432);
+        private static readonly Vector2 HintSpotHigh = new Vector2(0, -232);
+
+        public void Hint(string text) => Hint(text, false);
+
+        public void Hint(string text, bool high)
         {
+            _hint.rectTransform.anchoredPosition = high ? HintSpotHigh : HintSpot;
             bool had = _hint.text.Length > 0;
             _hint.text = text ?? string.Empty;
             if (!had && _hint.text.Length > 0) Motion.Fade(_hintGroup, 0f, 1f, 0.25f);
