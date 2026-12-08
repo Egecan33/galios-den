@@ -132,6 +132,8 @@ namespace GaliosDen.Game.Characters
             if (Rig != null) Object.Destroy(Rig.gameObject);
             Model = _cast.Heroes.Build(Mover, _spec);
             Rig = Model.Rig;
+            // A Mirror Shade met from now on reflects this heir.
+            _cast.MirrorSubject = _spec;
         }
 
         /// <summary>
@@ -200,11 +202,34 @@ namespace GaliosDen.Game.Characters
 
     public sealed class EnemyView : Actor
     {
+        private readonly CastBuilder _cast;
+
         public EnemyView(CastBuilder cast, FxFactory fx, Enemy enemy) : base(enemy.Name, fx)
         {
+            _cast = cast;
             Enemy = enemy;
             Rig = cast.Enemy(Mover, enemy.Definition);
             if (enemy.IsBoss) SetAura(true, AuraColor(enemy.Kind));
+        }
+
+        /// <summary>
+        /// The Fallen Kin: <paramref name="enemy"/> fights with the fallen heir's
+        /// moves, and the model is that heir's shade (class, genes, looks).
+        /// </summary>
+        public EnemyView(CastBuilder cast, FxFactory fx, Enemy enemy, HeroSpec fallenHeir) : base(enemy.Name, fx)
+        {
+            _cast = cast;
+            Enemy = enemy;
+            Rig = cast.FallenKin(Mover, fallenHeir);
+        }
+
+        /// <summary>The elite's gold outline and glow, once <see cref="MakeElite"/> has run.</summary>
+        public EliteOutline Elite { get; private set; }
+
+        /// <summary>Gives this enemy the elite look: a gold outline and a soft gold glow. Safe to call twice.</summary>
+        public void MakeElite()
+        {
+            if (Alive && Elite == null) Elite = _cast.Elite(Rig);
         }
 
         /// <summary>Each boss glows in its own colour; the banner and aura share it.</summary>

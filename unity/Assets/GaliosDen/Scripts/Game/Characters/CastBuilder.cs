@@ -13,6 +13,7 @@ namespace GaliosDen.Game.Characters
     {
         private readonly ModelKit _kit;
         private HeroModelFactory _heroes;
+        private EnemyModels _models;
 
         public CastBuilder(ModelKit kit)
         {
@@ -21,6 +22,24 @@ namespace GaliosDen.Game.Characters
 
         /// <summary>Builds heirs: class silhouette, inherited looks, genes on the body.</summary>
         public HeroModelFactory Heroes => _heroes ?? (_heroes = new HeroModelFactory(_kit));
+
+        /// <summary>The newer enemies and the First Keeper, built by catalogue id (see <see cref="EnemyModels.Has"/>).</summary>
+        public EnemyModels Models => _models ?? (_models = new EnemyModels(_kit, this));
+
+        /// <summary>
+        /// The heir the Mirror Shade reflects. The hero view keeps it current
+        /// on every rebuild, so a Mirror Shade built later wears that heir.
+        /// </summary>
+        public HeroSpec MirrorSubject { get; set; } = HeroSpec.Default;
+
+        /// <summary>
+        /// A fallen heir's shade as an enemy (the Fallen Kin): the heir's own
+        /// class, genes and looks, ghost-tinted and facing the hero.
+        /// </summary>
+        public CharacterRig FallenKin(Transform parent, HeroSpec fallenHeir) => Models.FallenKin(parent, fallenHeir);
+
+        /// <summary>Marks an enemy as an elite: a gold outline and a soft gold glow. Call once, after the rig is built.</summary>
+        public EliteOutline Elite(CharacterRig rig) => EliteOutline.Apply(rig, _kit.Art);
 
         public struct KnightColors
         {
@@ -116,6 +135,9 @@ namespace GaliosDen.Game.Characters
 
         public CharacterRig Enemy(Transform parent, EnemyDefinition definition)
         {
+            // Newer enemies are keyed by id, so a catalogue entry needs no archetype or variant to get its model.
+            if (EnemyModels.Has(definition.Id)) return Models.Build(parent, definition.Id);
+
             switch (definition.Kind)
             {
                 case EnemyKind.Hexmother: return Giant(Caster(parent, "hex"), 1.55f, 1.3f);
@@ -224,6 +246,8 @@ namespace GaliosDen.Game.Characters
             Shadow(rig, 0.55f);
             rig.focus = k.Pivot(rig.transform, "Focus", new Vector3(0, 1.2f, 0));
             if (variant == "baby") rig.transform.localScale = Vector3.one * 0.72f;
+            // The Bone Colossus opens its ribcage for the Weak Spot.
+            if (variant == "colossus") rig.weakSpot = k.Pivot(body, "WeakSpot", new Vector3(0, 0.42f, -0.2f));
             return Finish(rig);
         }
 
@@ -365,7 +389,9 @@ namespace GaliosDen.Game.Characters
             rig.wobblers.Add(hat);
 
             rig.weaponArm = Arm(body, new Vector3(-0.32f, 1.1f, 0), robe, 0.16f);
-            Staff(rig.weaponArm, orb);
+            rig.castOrigin = Staff(rig.weaponArm, orb);
+            // The Earth Wizard's Weak Spot is the gold clasp on its chest.
+            if (variant == "earth") rig.weakSpot = k.Pivot(body, "WeakSpot", new Vector3(0, 0.82f, -0.26f));
             rig.offArm = Arm(body, new Vector3(0.32f, 1.1f, 0), robe, 0.16f);
             k.Glow(rig.offArm, new Vector3(0, -0.52f, -0.08f), Vector3.one * 0.12f, orb);
 
@@ -676,6 +702,8 @@ namespace GaliosDen.Game.Characters
             k.Box(body, new Vector3(0, 0.25f, 0.2f), new Vector3(0.2f, 0.3f, 0.02f), Palette.Heavy, new Vector3(-50, 0, 45), 0.4f);
             k.Ball(body, new Vector3(0, 0, -0.15f), new Vector3(0.75f, 0.6f, 0.7f), Palette.Hex(0x4E3A6B));
             rig.head = body;
+            // The red mark on the abdomen is the Oversized Spider's Weak Spot.
+            rig.weakSpot = k.Pivot(body, "WeakSpot", new Vector3(0, 0.34f, 0.18f));
             for (int i = 0; i < 6; i++)
             {
                 float x = (i % 3 - 1) * 0.15f;
@@ -869,12 +897,14 @@ namespace GaliosDen.Game.Characters
             _kit.Ball(hand, new Vector3(0, 0, -0.95f), Vector3.one * 0.36f, Palette.Wood);
         }
 
-        private void Staff(Transform arm, Color orb)
+        /// <summary>A staff with a glowing orb; returns the orb, where spells start.</summary>
+        private Transform Staff(Transform arm, Color orb)
         {
             var hand = _kit.Pivot(arm, "Staff", new Vector3(0, -0.5f, 0));
             _kit.Can(hand, new Vector3(0, 0.3f, 0), new Vector3(0.06f, 0.75f, 0.06f), Palette.Wood);
             _kit.Glow(hand, new Vector3(0, 1.1f, 0), Vector3.one * 0.2f, orb);
             _kit.Ring(hand, new Vector3(0, 1.1f, 0), new Vector3(0.3f, 0.3f, 0.3f), Palette.Gold, new Vector3(90, 0, 0));
+            return _kit.Pivot(hand, "Orb", new Vector3(0, 1.1f, 0));
         }
     }
 }

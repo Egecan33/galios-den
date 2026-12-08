@@ -113,6 +113,21 @@ namespace GaliosDen.Game.Characters
         [Tooltip("Ring size relative to a person-sized enemy.")]
         public float ringScale = 1f;
 
+        [Header("Resting tint (optional)")]
+        [Tooltip("A flash that never fades: ghosts and glass sit partly washed toward restFlashColor. 0 = off.")]
+        [Range(0f, 1f)] public float restFlash;
+        public Color restFlashColor = Color.white;
+
+        [Header("Anchors for combat views (optional)")]
+        [Tooltip("The business end of the weapon: blade tip, axe head, bolt, jaw. Null when there is none.")]
+        public Transform weaponTip;
+
+        [Tooltip("Where spells, thrown bombs and volleys leave from. Null when the enemy casts nothing.")]
+        public Transform castOrigin;
+
+        [Tooltip("The glowing spot a Weak Spot challenge opens on (a core, a pupil). Null when there is none.")]
+        public Transform weakSpot;
+
         [Header("Character")]
         public float bobAmplitude = 0.04f;
         public float bobSpeed = 2.2f;
@@ -189,6 +204,24 @@ namespace GaliosDen.Game.Characters
         private const float SwayDamping = 7f;
 
         public bool IsDead { get; private set; }
+
+        /// <summary>World position of <see cref="weaponTip"/>, or the focus when there is none.</summary>
+        public Vector3 WeaponTipPosition => weaponTip != null ? weaponTip.position : FocusPosition;
+
+        /// <summary>World position of <see cref="castOrigin"/>, else the weapon tip, else the focus.</summary>
+        public Vector3 CastOriginPosition => castOrigin != null ? castOrigin.position : WeaponTipPosition;
+
+        /// <summary>World position of <see cref="weakSpot"/>, or the focus when there is none.</summary>
+        public Vector3 WeakSpotPosition => weakSpot != null ? weakSpot.position : FocusPosition;
+
+        private Vector3 FocusPosition => focus != null ? focus.position : transform.position + Vector3.up;
+
+        /// <summary>Picks up renderers added after <see cref="Initialise"/> (props, shards), so they flash too.</summary>
+        public void RefreshRenderers()
+        {
+            _renderers = GetComponentsInChildren<Renderer>(true);
+            _appliedFlash = -1f;
+        }
 
         public void Initialise()
         {
@@ -481,14 +514,19 @@ namespace GaliosDen.Game.Characters
         {
             if (_renderers == null) return;
             // Writing property blocks costs per renderer; skip it while nothing is flashing.
-            if (_flash <= 0f && _appliedFlash == 0f) return;
-            _appliedFlash = _flash;
+            // A resting tint shows through whenever the hit flash is weaker than it.
+            bool resting = _flash < restFlash;
+            float amount = resting ? restFlash : _flash;
+            if (amount <= 0f && _appliedFlash == 0f) return;
+            if (resting && _appliedFlash == amount) return;
+            _appliedFlash = amount;
+            var color = resting ? restFlashColor : _flashColor;
             foreach (var r in _renderers)
             {
                 if (r == null) continue;
                 r.GetPropertyBlock(_block);
-                _block.SetFloat(FlashId, _flash);
-                _block.SetColor(FlashColorId, _flashColor);
+                _block.SetFloat(FlashId, amount);
+                _block.SetColor(FlashColorId, color);
                 r.SetPropertyBlock(_block);
             }
         }
@@ -503,7 +541,9 @@ namespace GaliosDen.Game.Characters
 
             foreach (var r in GetComponentsInChildren<MeshRenderer>())
             {
-                if (r.name == "BlobShadow") continue;
+                // Shadows, elite outlines and glow halos go with the rig rather than flying as pieces.
+                string part = r.name;
+                if (part == "BlobShadow" || part == "Halo" || part == EliteOutline.HullName || part == EliteOutline.AuraName) continue;
                 var piece = r.transform;
                 var debris = piece.gameObject.AddComponent<Debris>();
                 var outward = (piece.position - transform.position - Vector3.up * 0.5f).normalized;

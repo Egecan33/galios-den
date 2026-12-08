@@ -1,0 +1,356 @@
+using System;
+using System.Collections.Generic;
+using GaliosDen.Game.Art;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace GaliosDen.Game.Characters
+{
+    /// <summary>
+    /// The new enemies and the First Keeper, looked up by catalogue id. Every
+    /// model is built the way the heroes are: shapes recorded against pivots,
+    /// then baked into one vertex-coloured mesh per moving part, so a whole
+    /// enemy draws in about ten calls however much detail it carries. Each
+    /// reads from its outline first and wears its biome's colours; idle life
+    /// beyond the rig's bob and breath lives on an <see cref="EnemyLife"/>.
+    /// Enemies face -Z, toward the hero and the fight camera.
+    /// <see cref="CastBuilder.Enemy"/> asks <see cref="Has"/> first, so a
+    /// catalogue entry with one of these ids gets its model automatically.
+    /// </summary>
+    public sealed partial class EnemyModels
+    {
+        public const string FirstKeeperId = "first-keeper";
+        public const string MirrorShadeId = "mirror-shade";
+
+        private static readonly string[] AllIds =
+        {
+            // The Crypt
+            "gravedigger", "coffin-mimic", "candle-wraith", "bone-hound",
+            // The Hex Library
+            "ink-imp", "librarian-lich", "living-tome", "crystal-golem",
+            // The Ossuary Forge
+            "forge-golem", "ember-bats", "chain-jailer", "slag-slime",
+            // The Shadow Court
+            "masked-courtier", "royal-executioner", "twin-shadows", "crossbow-guard",
+            // The Deep
+            "abyss-eye", "rust-sentinel", "den-leech", MirrorShadeId,
+            // The final boss
+            FirstKeeperId,
+        };
+
+        private static readonly HashSet<string> IdSet = new HashSet<string>(AllIds, StringComparer.Ordinal);
+        private static readonly int ColorId = Shader.PropertyToID("_Color");
+        private static readonly int EmissionId = Shader.PropertyToID("_Emission");
+        private static readonly int RimId = Shader.PropertyToID("_RimStrength");
+
+        private readonly ModelKit _kit;
+        private readonly CastBuilder _cast;
+        private readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
+
+        public EnemyModels(ModelKit kit, CastBuilder cast)
+        {
+            _kit = kit;
+            _cast = cast;
+        }
+
+        /// <summary>Every id this factory builds, the First Keeper last.</summary>
+        public static IReadOnlyList<string> Ids => AllIds;
+
+        /// <summary>True when <paramref name="id"/> has a model here.</summary>
+        public static bool Has(string id) => !string.IsNullOrEmpty(id) && IdSet.Contains(id);
+
+        /// <summary>Builds the enemy <paramref name="id"/> under <paramref name="parent"/>, facing -Z.</summary>
+        public CharacterRig Build(Transform parent, string id)
+        {
+            switch (id)
+            {
+                case "gravedigger": return Gravedigger(parent);
+                case "coffin-mimic": return CoffinMimic(parent);
+                case "candle-wraith": return CandleWraith(parent);
+                case "bone-hound": return BoneHound(parent);
+                case "ink-imp": return InkImp(parent);
+                case "librarian-lich": return LibrarianLich(parent);
+                case "living-tome": return LivingTome(parent);
+                case "crystal-golem": return CrystalGolem(parent);
+                case "forge-golem": return ForgeGolem(parent);
+                case "ember-bats": return EmberBats(parent);
+                case "chain-jailer": return ChainJailer(parent);
+                case "slag-slime": return SlagSlime(parent);
+                case "masked-courtier": return MaskedCourtier(parent);
+                case "royal-executioner": return RoyalExecutioner(parent);
+                case "twin-shadows": return TwinShadows(parent);
+                case "crossbow-guard": return CrossbowGuard(parent);
+                case "abyss-eye": return AbyssEye(parent);
+                case "rust-sentinel": return RustSentinel(parent);
+                case "den-leech": return DenLeech(parent);
+                case MirrorShadeId: return MirrorShade(parent, _cast.MirrorSubject);
+                case FirstKeeperId: return FirstKeeper(parent);
+                default: throw new ArgumentException("No enemy model for id '" + id + "'.", nameof(id));
+            }
+        }
+
+        // ---------- Build frame ----------
+
+        /// <summary>One build: the rig, the shape kit, the idle motions and the pivots that bake apart.</summary>
+        private sealed class Frame
+        {
+            public CharacterRig Rig;
+            public EnemyKit Kit;
+            public EnemyLife Life;
+            public readonly HashSet<Transform> Groups = new HashSet<Transform>();
+
+            public Transform Root => Rig.transform;
+        }
+
+        private static Frame Begin(Transform parent, string name)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var rig = go.AddComponent<CharacterRig>();
+            rig.facing = -1f;
+            var life = go.AddComponent<EnemyLife>();
+            return new Frame { Rig = rig, Kit = new EnemyKit(), Life = life };
+        }
+
+        /// <summary>A pivot that only places shapes: they bake with the moving part above it.</summary>
+        private static Transform Pivot(Frame f, Transform parent, string name, Vector3 position, Vector3 euler = default) =>
+            f.Kit.Pivot(parent, name, position, euler);
+
+        /// <summary>A pivot that moves on its own: its shapes bake into a mesh of their own.</summary>
+        private static Transform Part(Frame f, Transform parent, string name, Vector3 position, Vector3 euler = default)
+        {
+            var t = f.Kit.Pivot(parent, name, position, euler);
+            f.Groups.Add(t);
+            return t;
+        }
+
+        /// <summary>A hanging part with a spring of its own: chains, lanterns, tails, coat tails.</summary>
+        private static Transform Hang(Frame f, Transform parent, string name, Vector3 position, float amplitude, float frequency, float inertia, Vector3 euler = default)
+        {
+            var t = Part(f, parent, name, position, euler);
+            f.Rig.AddSway(t, amplitude, frequency, inertia);
+            return t;
+        }
+
+        /// <summary>Bakes the shapes, adds the shadow and the focus, and wakes the rig and its idle life.</summary>
+        private CharacterRig Finish(Frame f, float shadow, Vector3 focus, float scale = 1f)
+        {
+            f.Kit.Bake(f.Root, f.Groups, _kit.Art.toonBaked);
+            if (shadow > 0f) _kit.BlobShadow(f.Root, shadow);
+            f.Rig.focus = f.Kit.Pivot(f.Root, "Focus", focus);
+            if (!Mathf.Approximately(scale, 1f)) f.Root.localScale = Vector3.one * scale;
+            f.Rig.Initialise();
+            f.Life.Seal();
+            f.Rig.Tick(1f / 120f);
+            return f.Rig;
+        }
+
+        /// <summary>A named empty for combat views: weapon tip, cast origin, weak spot.</summary>
+        private static Transform Anchor(Frame f, Transform parent, string name, Vector3 position) => f.Kit.Pivot(parent, name, position);
+
+        // ---------- Shared parts ----------
+
+        private static Transform Arm(Frame f, Transform body, string name, Vector3 shoulder, Color color, float thickness, float length = 0.25f, Vector3 euler = default)
+        {
+            var arm = Part(f, body, name, shoulder, euler);
+            f.Kit.Pill(arm, new Vector3(0, -length, 0), new Vector3(thickness, length, thickness), color);
+            return arm;
+        }
+
+        /// <summary>A pair of legs from the hips to the floor, driven by the rig's walk.</summary>
+        private static void Legs(Frame f, float hipY, float x, float thickness, Color leg, Color boot, Color sole)
+        {
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var pivot = Part(f, f.Root, side < 0 ? "LeftLeg" : "RightLeg", new Vector3(x * side, hipY, 0));
+                float half = hipY * 0.5f;
+                f.Kit.Pill(pivot, new Vector3(0, -half, 0), new Vector3(thickness, half, thickness), leg);
+                f.Kit.Ball(pivot, new Vector3(0, -hipY + 0.08f, -0.05f), new Vector3(thickness * 1.35f, 0.17f, thickness * 1.9f), boot);
+                f.Kit.Box(pivot, new Vector3(0, -hipY + 0.02f, -0.04f), new Vector3(thickness * 1.3f, 0.04f, thickness * 1.85f), sole);
+                if (side < 0) f.Rig.leftLeg = pivot;
+                else f.Rig.rightLeg = pivot;
+            }
+        }
+
+        /// <summary>Two glowing eyes on a pivot of their own, so the rig can blink them.</summary>
+        private static Transform GlowEyes(Frame f, Transform head, Vector3 centre, float spacing, Vector3 size, Color color, float emission, Vector3 euler = default)
+        {
+            var eyes = Part(f, head, "Eyes", centre);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                f.Kit.Ball(eyes, new Vector3(spacing * s, 0, 0), size, color, new Vector3(euler.x, euler.y * s, euler.z * s), emission);
+            }
+
+            f.Rig.eyes.Add(eyes);
+            return eyes;
+        }
+
+        /// <summary>Cartoon eyes: white, a coloured iris, a pupil and a glint, on a blinking pivot.</summary>
+        private static Transform CartoonEyes(Frame f, Transform head, Vector3 centre, float spacing, float size, Color iris, float irisGlow = 0f)
+        {
+            var eyes = Part(f, head, "Eyes", centre);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                float x = spacing * s;
+                f.Kit.Ball(eyes, new Vector3(x, 0, 0), new Vector3(size, size * 1.08f, size * 0.8f), EyeWhite);
+                f.Kit.Ball(eyes, new Vector3(x, -size * 0.04f, -size * 0.34f), new Vector3(size * 0.62f, size * 0.68f, size * 0.3f), iris, emission: irisGlow);
+                f.Kit.Ball(eyes, new Vector3(x, -size * 0.04f, -size * 0.45f), new Vector3(size * 0.32f, size * 0.38f, size * 0.14f), Pupil);
+                f.Kit.Ball(eyes, new Vector3(x + size * 0.13f, size * 0.16f, -size * 0.5f), Vector3.one * size * 0.17f, Color.white, emission: 2.5f);
+            }
+
+            f.Rig.eyes.Add(eyes);
+            return eyes;
+        }
+
+        /// <summary>A flame on its own pivot that grows from its base, with a halo beside it; it flickers.</summary>
+        private Transform Flame(Frame f, Transform parent, string name, Vector3 position, float size, FlameColors colors, float haloSize, float flicker = 0.22f)
+        {
+            var flame = Part(f, parent, name, position);
+            var k = f.Kit;
+            k.Custom(flame, FlameMesh, Vector3.zero, new Vector3(size * 0.9f, size, size * 0.9f), colors.Outer, emission: 0.9f);
+            k.Custom(flame, FlameMesh, new Vector3(0, 0.02f * size, -0.08f * size), new Vector3(size * 0.62f, size * 0.72f, size * 0.62f), colors.Inner, emission: 1.3f);
+            k.Custom(flame, FlameMesh, new Vector3(0, 0.03f * size, -0.14f * size), new Vector3(size * 0.32f, size * 0.42f, size * 0.32f), colors.Core, emission: 2.6f);
+            Renderer halo = null;
+            if (haloSize > 0f)
+            {
+                halo = Glow(parent, position + new Vector3(0, size * 0.35f, 0.05f), haloSize, colors.Halo, "Halo");
+            }
+
+            f.Life.Flicker(flame, flicker, halo, colors.Halo);
+            return flame;
+        }
+
+        /// <summary>A soft disc that faces the camera and breathes; additive for light, alpha for shade.</summary>
+        private Renderer Halo(Frame f, Transform parent, Vector3 position, float size, Color color, float breathe = 0.15f, float hz = 0.5f, bool additive = true)
+        {
+            var r = Glow(parent, position, size, color, "Halo", additive);
+            f.Life.Halo(r.transform, r, color, breathe, hz, position.x * 0.37f + position.y * 0.21f);
+            return r;
+        }
+
+        private Renderer Glow(Transform parent, Vector3 position, float size, Color color, string name, bool additive = true)
+        {
+            var go = new GameObject(name);
+            var t = go.transform;
+            t.SetParent(parent, false);
+            t.localPosition = position;
+            t.localScale = Vector3.one * size;
+            go.AddComponent<MeshFilter>().sharedMesh = MeshFactory.Quad;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = additive ? _kit.Art.glowAdditive : _kit.Art.glowAlpha;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.lightProbeUsage = LightProbeUsage.Off;
+            r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            _block.Clear();
+            _block.SetColor(ColorId, color);
+            r.SetPropertyBlock(_block);
+            return r;
+        }
+
+        /// <summary>A chain of alternating links from <paramref name="from"/>, one link every <paramref name="step"/>.</summary>
+        private static void Chain(EnemyKit k, Transform pivot, Vector3 from, Vector3 step, int links, float size, Color color)
+        {
+            var along = Quaternion.FromToRotation(Vector3.down, step.normalized);
+            for (int i = 0; i < links; i++)
+            {
+                var turn = along * Quaternion.Euler(90, i % 2 == 0 ? 0 : 90, 0);
+                k.Ring(pivot, from + step * i, new Vector3(size * 0.75f, size * 0.9f, size * 1.2f), color, turn.eulerAngles);
+            }
+        }
+
+        /// <summary>Small cones in a row, pointing along <paramref name="point"/>: teeth, spikes, studs.</summary>
+        private static void Teeth(EnemyKit k, Transform pivot, Vector3 from, Vector3 to, int count, Vector3 size, Color color, Vector3 point)
+        {
+            var turn = Quaternion.FromToRotation(Vector3.up, point.normalized).eulerAngles;
+            for (int i = 0; i < count; i++)
+            {
+                float t = count == 1 ? 0.5f : i / (float)(count - 1);
+                float jitter = 0.85f + 0.3f * Mathf.Abs(Mathf.Sin(i * 2.3f + from.x * 7f));
+                k.Cone(pivot, Vector3.Lerp(from, to, t), size * jitter, color, turn);
+            }
+        }
+
+        /// <summary>Places a shape on a sphere's surface at latitude / longitude, turned to stand on it.</summary>
+        private static void OnSphere(EnemyKit k, Transform pivot, Mesh mesh, Vector3 centre, Vector3 radii, float latitude, float longitude,
+            Vector3 scale, Color color, float spin = 0f, float emission = 0f, float lift = 0f)
+        {
+            float lat = latitude * Mathf.Deg2Rad;
+            float lon = longitude * Mathf.Deg2Rad;
+            var dir = new Vector3(Mathf.Cos(lat) * Mathf.Sin(lon), Mathf.Sin(lat), -Mathf.Cos(lat) * Mathf.Cos(lon));
+            var point = centre + Vector3.Scale(dir, radii);
+            var normal = new Vector3(dir.x / radii.x, dir.y / radii.y, dir.z / radii.z).normalized;
+            var turn = Quaternion.FromToRotation(Vector3.up, normal) * Quaternion.Euler(0, spin, 0);
+            k.Custom(pivot, mesh, point + normal * lift, scale, color, turn.eulerAngles, emission);
+        }
+
+        // ---------- Meshes ----------
+
+        private static Mesh FlameMesh => ShapeMeshes.Lathe("GD_Flame", new[]
+        {
+            new Vector2(0f, 0f), new Vector2(0.3f, 0.1f), new Vector2(0.36f, 0.28f), new Vector2(0.27f, 0.52f),
+            new Vector2(0.12f, 0.8f), new Vector2(0f, 1f),
+        }, 12, false);
+
+        private static Mesh DomeMesh => ShapeMeshes.Lathe("GD_Dome", new[]
+        {
+            new Vector2(0.5f, 0f), new Vector2(0.48f, 0.15f), new Vector2(0.4f, 0.32f), new Vector2(0.26f, 0.45f), new Vector2(0f, 0.5f),
+        }, 18, false);
+
+        private static Mesh Plate => ShapeMeshes.Lathe("GD_Plate", new[]
+        {
+            new Vector2(0f, -0.5f), new Vector2(0.5f, -0.3f), new Vector2(0.46f, 0.25f), new Vector2(0f, 0.5f),
+        }, 5, true);
+
+        // ---------- Colours ----------
+
+        private static Color Hex(int rgb) => Palette.Hex(rgb);
+
+        private static readonly Color EyeWhite = Palette.Hex(0xF7F4EE);
+        private static readonly Color Pupil = Palette.Hex(0x15101A);
+        private static readonly Color Soot = Palette.Hex(0x15101A);
+
+        /// <summary>The four layers of a flame and the colour of the light it throws.</summary>
+        private struct FlameColors
+        {
+            public Color Outer;
+            public Color Inner;
+            public Color Core;
+            public Color Halo;
+
+            public static FlameColors Candle => new FlameColors
+            {
+                Outer = Palette.Hex(0xFF5A0A), Inner = Palette.Hex(0xFFA21F), Core = Palette.Hex(0xFFF0C0), Halo = new Color(1f, 0.62f, 0.25f, 0.55f),
+            };
+
+            public static FlameColors GreenFire => new FlameColors
+            {
+                Outer = Palette.Hex(0x0E9A4A), Inner = Palette.Hex(0x3CEB78), Core = Palette.Hex(0xD8FFE2), Halo = new Color(0.3f, 1f, 0.55f, 0.5f),
+            };
+
+            public static FlameColors Forge => new FlameColors
+            {
+                Outer = Palette.Hex(0xE8360A), Inner = Palette.Hex(0xFF8A10), Core = Palette.Hex(0xFFE08A), Halo = new Color(1f, 0.45f, 0.12f, 0.6f),
+            };
+
+            public static FlameColors Keeper => new FlameColors
+            {
+                Outer = Palette.Hex(0x1AA8C0), Inner = Palette.Hex(0x5CF2FF), Core = Palette.Hex(0xF2FFFF), Halo = new Color(0.4f, 0.95f, 1f, 0.6f),
+            };
+        }
+
+        /// <summary>Recolours every baked toon mesh under <paramref name="root"/>: tint multiplies the vertex colours.</summary>
+        private void Wash(Transform root, Color tint, float emission, float rim)
+        {
+            foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (r.sharedMaterial != _kit.Art.toonBaked) continue;
+                r.GetPropertyBlock(_block);
+                _block.SetColor(ColorId, tint);
+                _block.SetFloat(EmissionId, emission);
+                _block.SetFloat(RimId, rim);
+                r.SetPropertyBlock(_block);
+            }
+        }
+    }
+}

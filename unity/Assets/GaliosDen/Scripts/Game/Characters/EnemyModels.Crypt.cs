@@ -1,0 +1,434 @@
+using GaliosDen.Game.Art;
+using UnityEngine;
+
+namespace GaliosDen.Game.Characters
+{
+    /// <summary>The Crypt's four: cold violet stone, candlelight, coffins and bone.</summary>
+    public sealed partial class EnemyModels
+    {
+        private static readonly Color Bone = Palette.Hex(0xEDE6D3);
+        private static readonly Color BoneShade = Palette.Hex(0xBDB49C);
+        private static readonly Color CryptViolet = Palette.Hex(0x4B2E83);
+        private static readonly Color Lavender = Palette.Hex(0xB9A7FF);
+
+        // ---------- Gravedigger: hunched, lantern, shovel ----------
+
+        private static Mesh CoatMesh => ShapeMeshes.Lathe("GD_Coat", new[]
+        {
+            new Vector2(0.35f, 0f), new Vector2(0.33f, 0.22f), new Vector2(0.3f, 0.48f), new Vector2(0.3f, 0.72f),
+            new Vector2(0.33f, 0.9f), new Vector2(0.29f, 1.0f), new Vector2(0.15f, 1.07f), new Vector2(0.06f, 1.09f),
+        }, 14, false);
+
+        private static Mesh SpadeMesh => ShapeMeshes.Slab("GD_Spade", new[]
+        {
+            new Vector2(-0.15f, 0.12f), new Vector2(0.15f, 0.12f), new Vector2(0.16f, -0.1f), new Vector2(0.1f, -0.24f),
+            new Vector2(0f, -0.3f), new Vector2(-0.1f, -0.24f), new Vector2(-0.16f, -0.1f),
+        });
+
+        private CharacterRig Gravedigger(Transform parent)
+        {
+            var f = Begin(parent, "Gravedigger");
+            var k = f.Kit;
+            var rig = f.Rig;
+            var coat = Hex(0x524866);
+            var coatDark = Hex(0x342C44);
+            var patch = Hex(0x7A6A92);
+            var skin = Hex(0xC9BCA6);
+            var skinShade = Hex(0xA8987F);
+            var hat = Hex(0x29222F);
+            var scarf = Hex(0x7A3058);
+            var mud = Hex(0x4A3A2E);
+            var grey = Hex(0xA9A4A0);
+
+            Legs(f, 0.6f, 0.14f, 0.19f, Hex(0x3A3348), mud, Hex(0x221A16));
+
+            var body = Part(f, f.Root, "Body", new Vector3(0, 0.6f, 0));
+            rig.body = body;
+            k.Custom(body, CoatMesh, new Vector3(0, -0.38f, 0), new Vector3(1f, 1f, 0.8f), coat);
+            k.Box(body, new Vector3(0, 0.12f, -0.245f), new Vector3(0.07f, 0.92f, 0.02f), coatDark);
+            for (int i = 0; i < 3; i++) k.Ball(body, new Vector3(0.06f, 0.42f - i * 0.18f, -0.255f), Vector3.one * 0.045f, Hex(0x8A7A5A));
+            k.Box(body, new Vector3(0.17f, -0.08f, -0.24f), new Vector3(0.14f, 0.13f, 0.02f), patch, new Vector3(0, 0, 12));
+            k.Box(body, new Vector3(-0.16f, 0.3f, -0.235f), new Vector3(0.1f, 0.1f, 0.02f), Hex(0x463C58), new Vector3(0, 0, -8));
+            // The hump and round shoulders: the outline says "hunched" before anything else does.
+            k.Ball(body, new Vector3(0, 0.56f, 0.13f), new Vector3(0.58f, 0.44f, 0.46f), coat);
+            k.Box(body, new Vector3(0.05f, 0.62f, 0.33f), new Vector3(0.12f, 0.12f, 0.02f), patch, new Vector3(-20, 0, 8));
+            for (int s = -1; s <= 1; s += 2) k.Ball(body, new Vector3(0.27f * s, 0.6f, 0), new Vector3(0.26f, 0.2f, 0.3f), coat);
+            k.Ring(body, new Vector3(0, 0.07f, 0), new Vector3(0.64f, 0.3f, 0.52f), Hex(0x8A7A5A));
+            k.Box(body, new Vector3(-0.12f, -0.02f, -0.25f), new Vector3(0.05f, 0.16f, 0.03f), Hex(0x8A7A5A), new Vector3(0, 0, 10));
+            k.Ring(body, new Vector3(0, 0.72f, -0.03f), new Vector3(0.44f, 0.55f, 0.38f), scarf);
+            k.Box(body, new Vector3(0.11f, 0.5f, -0.2f), new Vector3(0.1f, 0.32f, 0.04f), scarf, new Vector3(-12, 0, 8));
+            k.Box(body, new Vector3(0.11f, 0.33f, -0.22f), new Vector3(0.11f, 0.04f, 0.045f), Hex(0x5A2242), new Vector3(-12, 0, 8));
+
+            var head = Part(f, body, "Head", new Vector3(0, 0.86f, -0.1f));
+            rig.head = head;
+            k.Ball(head, new Vector3(0, 0.1f, 0), new Vector3(0.42f, 0.44f, 0.42f), skin);
+            for (int s = -1; s <= 1; s += 2) k.Ball(head, new Vector3(0.21f * s, 0.08f, 0.02f), new Vector3(0.07f, 0.11f, 0.08f), skinShade);
+            // A long hooked nose, a scraggly beard, a squint and a bad tooth.
+            k.Cone(head, new Vector3(0, 0.05f, -0.25f), new Vector3(0.1f, 0.22f, 0.11f), skinShade, new Vector3(-105, 0, 0));
+            k.Ball(head, new Vector3(0, 0.0f, -0.32f), Vector3.one * 0.07f, skinShade);
+            k.Cone(head, new Vector3(0, -0.12f, -0.1f), new Vector3(0.28f, 0.3f, 0.2f), grey, new Vector3(188, 0, 0));
+            k.Ball(head, new Vector3(0, -0.02f, -0.12f), new Vector3(0.3f, 0.16f, 0.24f), grey);
+            k.Box(head, new Vector3(0.02f, -0.04f, -0.225f), new Vector3(0.11f, 0.02f, 0.02f), Hex(0x3A2228), new Vector3(0, 0, -8));
+            k.Box(head, new Vector3(0.04f, -0.055f, -0.232f), new Vector3(0.025f, 0.03f, 0.01f), Hex(0xE8DFB0));
+            CartoonEyes(f, head, new Vector3(0, 0.15f, -0.17f), 0.09f, 0.1f, Hex(0x6E7F3A));
+            k.Ball(head, new Vector3(-0.09f, 0.2f, -0.18f), new Vector3(0.13f, 0.075f, 0.1f), skinShade, new Vector3(0, 0, 8));
+            k.Box(head, new Vector3(-0.09f, 0.23f, -0.2f), new Vector3(0.12f, 0.035f, 0.04f), grey, new Vector3(0, 0, -12));
+            k.Box(head, new Vector3(0.1f, 0.25f, -0.19f), new Vector3(0.12f, 0.035f, 0.04f), grey, new Vector3(0, 0, -22));
+            for (int s = -1; s <= 1; s += 2) k.Ball(head, new Vector3(0.2f * s, 0.2f, 0.06f), new Vector3(0.12f, 0.12f, 0.14f), grey);
+            // A floppy wide-brimmed hat, dented, drooping at the front.
+            k.Can(head, new Vector3(0, 0.29f, 0), new Vector3(0.82f, 0.02f, 0.76f), hat, new Vector3(-7, 0, 4));
+            k.Can(head, new Vector3(0.01f, 0.39f, 0.01f), new Vector3(0.42f, 0.1f, 0.4f), hat, new Vector3(-7, 0, 4));
+            k.Ball(head, new Vector3(0.01f, 0.48f, 0.02f), new Vector3(0.4f, 0.14f, 0.38f), hat, new Vector3(-7, 0, 10));
+            k.Can(head, new Vector3(0.01f, 0.32f, 0.01f), new Vector3(0.43f, 0.03f, 0.41f), scarf, new Vector3(-7, 0, 4));
+
+            // Leaning on a shovel: the arm reaches forward, the shovel stands planted before the feet.
+            var arm = Arm(f, body, "ShovelArm", new Vector3(-0.36f, 0.56f, 0), coat, 0.17f);
+            rig.weaponArm = arm;
+            k.Ball(arm, new Vector3(0, -0.5f, 0), Vector3.one * 0.16f, skin);
+            var shovel = Pivot(f, arm, "Shovel", new Vector3(0, -0.5f, 0), new Vector3(-40, 0, 0));
+            k.Can(shovel, new Vector3(0, -0.1f, 0), new Vector3(0.06f, 0.42f, 0.06f), Hex(0x7A5538));
+            k.Ring(shovel, new Vector3(0, 0.38f, 0), new Vector3(0.17f, 0.35f, 0.22f), Hex(0x7A5538), new Vector3(90, 0, 0));
+            k.Can(shovel, new Vector3(0, -0.53f, 0), new Vector3(0.085f, 0.06f, 0.085f), Palette.SteelDark);
+            k.Custom(shovel, SpadeMesh, new Vector3(0, -0.72f, 0), new Vector3(1f, 1f, 0.035f), Hex(0x8C93A3), emission: 0.05f);
+            k.Ball(shovel, new Vector3(0, -0.92f, -0.02f), new Vector3(0.22f, 0.12f, 0.02f), mud);
+            rig.weaponTip = Anchor(f, shovel, "Tip", new Vector3(0, -0.95f, 0));
+            rig.weaponRest = new Vector3(40, 0, 0);
+
+            // The lantern hand: held out front, the lantern swinging on its ring.
+            var off = Arm(f, body, "LanternArm", new Vector3(0.36f, 0.56f, 0), coat, 0.17f, 0.25f, new Vector3(55, 0, -12));
+            rig.offArm = off;
+            k.Ball(off, new Vector3(0, -0.5f, 0), Vector3.one * 0.16f, skin);
+            var lantern = Hang(f, off, "Lantern", new Vector3(0, -0.56f, 0), 4f, 0.5f, 0.6f, new Vector3(-35, 0, 12));
+            var iron = Hex(0x2E2A34);
+            k.Ring(lantern, new Vector3(0, -0.02f, 0), new Vector3(0.1f, 0.3f, 0.1f), iron, new Vector3(90, 0, 0));
+            k.Cone(lantern, new Vector3(0, -0.12f, 0), new Vector3(0.2f, 0.1f, 0.2f), iron);
+            k.Box(lantern, new Vector3(0, -0.29f, 0), new Vector3(0.15f, 0.22f, 0.15f), Hex(0xFFB347), emission: 0.6f);
+            for (int i = 0; i < 4; i++)
+            {
+                float a = (i + 0.5f) * Mathf.PI * 0.5f;
+                k.Box(lantern, new Vector3(Mathf.Cos(a) * 0.1f, -0.29f, Mathf.Sin(a) * 0.1f), new Vector3(0.025f, 0.25f, 0.025f), iron);
+            }
+
+            k.Box(lantern, new Vector3(0, -0.42f, 0), new Vector3(0.2f, 0.04f, 0.2f), iron);
+            Flame(f, lantern, "Flame", new Vector3(0, -0.37f, -0.02f), 0.13f, FlameColors.Candle, 0.9f);
+
+            rig.hunch = 20f;
+            rig.lookAround = 9f;
+            rig.bobSpeed = 1.6f;
+            return Finish(f, 0.55f, new Vector3(0, 1.15f, 0));
+        }
+
+        // ---------- Coffin Mimic: a standing coffin with a toothy lid ----------
+
+        private static readonly Vector2[] CoffinOutline =
+        {
+            new Vector2(-0.24f, 0f), new Vector2(0.24f, 0f), new Vector2(0.42f, 1.05f), new Vector2(0.3f, 1.6f),
+            new Vector2(-0.3f, 1.6f), new Vector2(-0.42f, 1.05f),
+        };
+
+        private static Mesh CoffinMesh => ShapeMeshes.Slab("GD_Coffin", CoffinOutline);
+
+        private static Mesh CoffinLowMesh => ShapeMeshes.Slab("GD_CoffinLow", new[]
+        {
+            new Vector2(-0.24f, 0f), new Vector2(0.24f, 0f), new Vector2(0.385f, 0.82f), new Vector2(-0.385f, 0.82f),
+        });
+
+        private static Mesh CoffinLidMesh => ShapeMeshes.Slab("GD_CoffinLid", new[]
+        {
+            new Vector2(-0.385f, -0.78f), new Vector2(0.385f, -0.78f), new Vector2(0.42f, -0.55f), new Vector2(0.3f, 0f),
+            new Vector2(-0.3f, 0f), new Vector2(-0.42f, -0.55f),
+        });
+
+        private CharacterRig CoffinMimic(Transform parent)
+        {
+            var f = Begin(parent, "CoffinMimic");
+            var k = f.Kit;
+            var rig = f.Rig;
+            var wood = Hex(0x4E2E40);
+            var woodDark = Hex(0x2C1824);
+            var lid = Hex(0x633C50);
+            var iron = Hex(0x3A3440);
+            var brass = Hex(0xC9941A);
+            var flesh = Hex(0x4A2A4E);
+            var maw = Hex(0x2A0810);
+
+            // Stubby clawed legs under the box.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var leg = Part(f, f.Root, side < 0 ? "LeftLeg" : "RightLeg", new Vector3(0.15f * side, 0.32f, 0.02f));
+                k.Pill(leg, new Vector3(0, -0.14f, 0), new Vector3(0.15f, 0.14f, 0.15f), flesh);
+                k.Ball(leg, new Vector3(0, -0.27f, -0.05f), new Vector3(0.2f, 0.1f, 0.24f), flesh);
+                for (int t = -1; t <= 1; t++)
+                {
+                    k.Cone(leg, new Vector3(0.06f * t, -0.29f, -0.18f), new Vector3(0.05f, 0.1f, 0.05f), Bone, new Vector3(-100, 0, 0));
+                }
+
+                if (side < 0) rig.leftLeg = leg;
+                else rig.rightLeg = leg;
+            }
+
+            var body = Part(f, f.Root, "Body", new Vector3(0, 0.3f, 0));
+            rig.body = body;
+            k.Custom(body, CoffinMesh, new Vector3(0, 0, 0.04f), new Vector3(1f, 1f, 0.48f), wood);
+            k.Custom(body, CoffinMesh, new Vector3(0, -0.03f, 0.1f), new Vector3(1.08f, 1.04f, 0.38f), woodDark);
+            k.Custom(body, CoffinLowMesh, new Vector3(0, 0, -0.235f), new Vector3(1f, 1f, 0.07f), lid);
+            for (int i = 0; i < 2; i++)
+            {
+                float y = 0.2f + i * 0.4f;
+                float w = 0.52f + i * 0.17f;
+                k.Box(body, new Vector3(0, y, -0.275f), new Vector3(w, 0.05f, 0.02f), iron);
+                for (int s = -1; s <= 1; s += 2) k.Ball(body, new Vector3(w * 0.42f * s, y, -0.29f), Vector3.one * 0.045f, brass, emission: 0.15f);
+            }
+
+            k.Box(body, new Vector3(0, 0.82f, -0.25f), new Vector3(0.76f, 0.04f, 0.06f), woodDark);
+            // The maw behind the lid: dark red, two candle-yellow eyes, a lolling tongue.
+            k.Box(body, new Vector3(0, 1.2f, -0.12f), new Vector3(0.62f, 0.78f, 0.14f), maw);
+            GlowEyes(f, body, new Vector3(0, 1.34f, -0.2f), 0.12f, new Vector3(0.12f, 0.08f, 0.04f), Hex(0xFFC23A), 2f);
+            Teeth(k, body, new Vector3(-0.32f, 0.88f, -0.23f), new Vector3(0.32f, 0.88f, -0.23f), 8, new Vector3(0.075f, 0.14f, 0.05f), Bone, Vector3.up);
+            var tongue = Hang(f, body, "Tongue", new Vector3(0.02f, 0.86f, -0.2f), 6f, 0.7f, 0.5f);
+            k.Pill(tongue, new Vector3(0.03f, -0.1f, -0.07f), new Vector3(0.15f, 0.16f, 0.06f), Hex(0xC2405A), new Vector3(-35, 0, 12));
+            k.Ball(tongue, new Vector3(0.06f, -0.24f, -0.12f), new Vector3(0.14f, 0.1f, 0.07f), Hex(0xD9566E));
+
+            // The lid is the weapon: ajar at rest, flung open on the wind-up, slammed on the strike.
+            var hinge = Pivot(f, body, "LidHinge", new Vector3(0, 1.6f, -0.235f));
+            rig.weaponArm = hinge;
+            var jaw = Part(f, hinge, "Lid", Vector3.zero);
+            k.Custom(jaw, CoffinLidMesh, Vector3.zero, new Vector3(1f, 1f, 0.07f), lid);
+            Teeth(k, jaw, new Vector3(-0.33f, -0.82f, 0.02f), new Vector3(0.33f, -0.82f, 0.02f), 8, new Vector3(0.075f, 0.14f, 0.05f), Bone, Vector3.down);
+            k.Box(jaw, new Vector3(0, -0.4f, -0.05f), new Vector3(0.08f, 0.46f, 0.025f), brass, emission: 0.2f);
+            k.Box(jaw, new Vector3(0, -0.28f, -0.05f), new Vector3(0.3f, 0.08f, 0.025f), brass, emission: 0.2f);
+            k.Box(jaw, new Vector3(0, -0.7f, -0.045f), new Vector3(0.74f, 0.05f, 0.02f), iron);
+            for (int s = -1; s <= 1; s += 2) k.Ball(jaw, new Vector3(0.28f * s, -0.08f, -0.05f), Vector3.one * 0.05f, brass, emission: 0.15f);
+            f.Life.Swing(jaw, new Vector3(5f, 0, 0), 0.55f);
+            rig.weaponTip = Anchor(f, jaw, "Tip", new Vector3(0, -0.8f, -0.05f));
+            rig.weaponRest = new Vector3(12, 0, 0);
+            rig.weaponRaised = new Vector3(72, 0, 0);
+            rig.weaponStruck = new Vector3(-3, 0, 0);
+
+            // Long grasping arms out of the sides.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var claw = Part(f, body, side < 0 ? "LeftClaw" : "RightClaw", new Vector3(0.4f * side, 0.98f, -0.02f), new Vector3(40, 0, -35 * side));
+                k.Pill(claw, new Vector3(0, -0.2f, 0), new Vector3(0.11f, 0.2f, 0.11f), flesh);
+                k.Ball(claw, new Vector3(0, -0.4f, 0), Vector3.one * 0.12f, flesh);
+                k.Pill(claw, new Vector3(0, -0.56f, -0.08f), new Vector3(0.1f, 0.17f, 0.1f), flesh, new Vector3(-30, 0, 0));
+                for (int t = -1; t <= 1; t++)
+                {
+                    k.Cone(claw, new Vector3(0.04f * t, -0.75f, -0.2f), new Vector3(0.04f, 0.13f, 0.04f), Bone, new Vector3(-140, 0, 15 * t));
+                }
+
+                f.Life.Swing(claw, new Vector3(9f, 0, 5f * side), 0.35f, side * 0.25f);
+            }
+
+            rig.bobSpeed = 1.3f;
+            rig.ringScale = 1.1f;
+            return Finish(f, 0.55f, new Vector3(0, 1.2f, -0.1f));
+        }
+
+        // ---------- Candle Wraith: melting wax body, flame head ----------
+
+        private static Mesh WaxMesh => ShapeMeshes.Lathe("GD_Wax", new[]
+        {
+            new Vector2(0f, -0.52f), new Vector2(0.09f, -0.46f), new Vector2(0.19f, -0.26f), new Vector2(0.26f, 0.05f),
+            new Vector2(0.29f, 0.4f), new Vector2(0.32f, 0.62f), new Vector2(0.35f, 0.7f), new Vector2(0.3f, 0.76f),
+            new Vector2(0.12f, 0.78f), new Vector2(0f, 0.78f),
+        }, 16, false);
+
+        private CharacterRig CandleWraith(Transform parent)
+        {
+            var f = Begin(parent, "CandleWraith");
+            var k = f.Kit;
+            var rig = f.Rig;
+            rig.floating = true;
+            var wax = Hex(0xEADDCB);
+            var waxShade = Hex(0xCDBBD6);
+
+            var body = Part(f, f.Root, "Body", new Vector3(0, 0.55f, 0));
+            rig.body = body;
+            k.Custom(body, WaxMesh, Vector3.zero, new Vector3(1f, 1f, 0.92f), wax, emission: 0.12f);
+            k.Ring(body, new Vector3(0, 0.1f, 0), new Vector3(0.56f, 0.35f, 0.52f), waxShade);
+            // Drips over the rim and down the body.
+            for (int i = 0; i < 11; i++)
+            {
+                float a = i * 0.57f + 0.3f;
+                float len = 0.1f + 0.24f * Mathf.Abs(Mathf.Sin(i * 1.9f));
+                float r = 0.325f;
+                var at = new Vector3(Mathf.Sin(a) * r, 0.68f - len * 0.5f, -Mathf.Cos(a) * r * 0.92f);
+                k.Pill(body, at, new Vector3(0.075f, len * 0.5f, 0.075f), i % 3 == 0 ? waxShade : wax, emission: 0.1f);
+                k.Ball(body, at + Vector3.down * len * 0.45f, Vector3.one * 0.09f, wax, emission: 0.1f);
+            }
+
+            for (int i = 0; i < 5; i++)
+            {
+                float a = i * 1.3f + 1f;
+                var at = new Vector3(Mathf.Sin(a) * 0.24f, -0.05f - i * 0.05f, -Mathf.Cos(a) * 0.22f);
+                k.Pill(body, at, new Vector3(0.06f, 0.1f, 0.06f), waxShade);
+            }
+
+            // Two candle stubs on the shoulders, burning low.
+            for (int s = -1; s <= 1; s += 2)
+            {
+                k.Can(body, new Vector3(0.23f * s, 0.76f, 0.1f), new Vector3(0.1f, 0.08f, 0.1f), wax);
+                k.Can(body, new Vector3(0.23f * s, 0.86f, 0.1f), new Vector3(0.015f, 0.03f, 0.015f), Soot);
+                k.Custom(body, FlameMesh, new Vector3(0.23f * s, 0.88f, 0.1f), new Vector3(0.07f, 0.12f, 0.07f), Hex(0xFFA21F), emission: 2f);
+            }
+
+            k.Can(body, new Vector3(0, 0.8f, 0), new Vector3(0.04f, 0.05f, 0.04f), Soot);
+
+            // The head is a flame with a face in it.
+            var head = Flame(f, body, "Head", new Vector3(0, 0.8f, 0), 0.66f, FlameColors.Candle, 1.7f, 0.16f);
+            rig.head = head;
+            for (int s = -1; s <= 1; s += 2)
+            {
+                k.Ball(head, new Vector3(0.085f * s, 0.27f, -0.16f), new Vector3(0.085f, 0.12f, 0.05f), Hex(0x2A1206), new Vector3(0, 0, -14 * s));
+            }
+
+            k.Ball(head, new Vector3(0, 0.15f, -0.17f), new Vector3(0.11f, 0.05f, 0.04f), Hex(0x2A1206));
+            rig.castOrigin = Anchor(f, head, "Cast", new Vector3(0, 0.3f, -0.1f));
+
+            // Melted arms with burning fingertips; both strike in the Twin.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var arm = Arm(f, body, side < 0 ? "RightArm" : "LeftArm", new Vector3(0.33f * side, 0.55f, 0), wax, 0.13f, 0.22f, new Vector3(18, 0, 18 * side));
+                k.Ball(arm, new Vector3(0, -0.47f, 0), new Vector3(0.17f, 0.15f, 0.17f), wax, emission: 0.1f);
+                for (int t = -1; t <= 1; t++)
+                {
+                    var tip = new Vector3(0.05f * t, -0.6f + Mathf.Abs(t) * 0.03f, -0.03f);
+                    k.Pill(arm, tip + Vector3.up * 0.05f, new Vector3(0.045f, 0.06f, 0.045f), waxShade);
+                    k.Custom(arm, FlameMesh, tip + new Vector3(0, -0.05f, -0.03f), new Vector3(0.06f, 0.1f, 0.06f), Hex(0xFFA21F), emission: 2f);
+                }
+
+                if (side < 0)
+                {
+                    rig.weaponArm = arm;
+                    rig.weaponTip = Anchor(f, arm, "Tip", new Vector3(0, -0.62f, 0));
+                }
+                else
+                {
+                    rig.offArm = arm;
+                }
+            }
+
+            rig.weaponRest = new Vector3(18, 0, -18);
+            var drop = Part(f, body, "Drip", new Vector3(0.2f, 0.22f, -0.2f));
+            k.Ball(drop, Vector3.zero, new Vector3(0.07f, 0.09f, 0.07f), wax, emission: 0.1f);
+            f.Life.Drip(drop, 0.55f, 0.4f);
+            rig.bobSpeed = 1.2f;
+            return Finish(f, 0.4f, new Vector3(0, 1.25f, 0));
+        }
+
+        // ---------- Bone Hound: a skeletal dog with glowing eyes ----------
+
+        private CharacterRig BoneHound(Transform parent)
+        {
+            var f = Begin(parent, "BoneHound");
+            var k = f.Kit;
+            var rig = f.Rig;
+            var iron = Hex(0x3A3440);
+            var ember = Hex(0xFFB020);
+
+            var body = Part(f, f.Root, "Body", new Vector3(0, 0.62f, 0.05f));
+            rig.body = body;
+            // Spine: an arched row of vertebrae with little spurs.
+            for (int i = 0; i < 9; i++)
+            {
+                float t = i / 8f;
+                float z = Mathf.Lerp(-0.36f, 0.44f, t);
+                float y = 0.13f + Mathf.Sin(t * Mathf.PI) * 0.05f;
+                k.Ball(body, new Vector3(0, y, z), new Vector3(0.1f, 0.09f, 0.1f), Bone);
+                k.Cone(body, new Vector3(0, y + 0.06f, z + 0.01f), new Vector3(0.035f, 0.07f, 0.05f), BoneShade, new Vector3(20, 0, 0));
+            }
+
+            // Ribs, open at the top where they meet the spine, round a pale soul-light.
+            for (int i = 0; i < 5; i++)
+            {
+                float z = -0.26f + i * 0.105f;
+                var radius = new Vector2(0.21f - i * 0.014f, 0.22f - i * 0.022f);
+                k.Arc(body, new Vector3(0, 0.14f - radius.y, z), radius, 105f, 435f, 12, new Vector2(0.035f, 0.035f), Bone);
+            }
+
+            k.Box(body, new Vector3(0, -0.3f, -0.12f), new Vector3(0.05f, 0.035f, 0.34f), BoneShade);
+            k.Ball(body, new Vector3(0, -0.06f, -0.08f), Vector3.one * 0.2f, Lavender, emission: 1.3f);
+            Halo(f, body, new Vector3(0, -0.06f, -0.1f), 0.75f, new Color(0.7f, 0.6f, 1f, 0.45f), 0.25f, 0.7f);
+            k.Box(body, new Vector3(0, 0.08f, 0.44f), new Vector3(0.3f, 0.1f, 0.16f), Bone);
+            for (int s = -1; s <= 1; s += 2) k.Ball(body, new Vector3(0.14f * s, 0.02f, 0.44f), Vector3.one * 0.11f, BoneShade);
+            for (int i = 0; i < 3; i++) k.Ball(body, new Vector3(0, 0.14f + i * 0.04f, -0.42f - i * 0.05f), Vector3.one * 0.085f, Bone);
+            // A spiked iron collar with a broken chain.
+            k.Ring(body, new Vector3(0, 0.2f, -0.52f), new Vector3(0.24f, 0.4f, 0.24f), iron, new Vector3(70, 0, 0));
+            for (int i = 0; i < 5; i++)
+            {
+                float a = (i - 2) * 0.6f;
+                var dir = new Vector3(Mathf.Sin(a), Mathf.Cos(a) * 0.35f, -Mathf.Cos(a) * 0.4f);
+                k.Cone(body, new Vector3(0, 0.2f, -0.52f) + dir * 0.13f, new Vector3(0.035f, 0.07f, 0.035f), Palette.SteelDark,
+                    Quaternion.FromToRotation(Vector3.up, dir).eulerAngles);
+            }
+
+            Chain(k, body, new Vector3(0, 0.08f, -0.56f), new Vector3(0, -0.06f, -0.01f), 3, 0.07f, iron);
+
+            var head = Part(f, body, "Head", new Vector3(0, 0.27f, -0.56f));
+            rig.head = head;
+            k.Ball(head, new Vector3(0, 0.05f, 0.03f), new Vector3(0.3f, 0.27f, 0.32f), Bone);
+            k.Box(head, new Vector3(0, 0.1f, -0.1f), new Vector3(0.26f, 0.05f, 0.1f), BoneShade, new Vector3(-10, 0, 0));
+            k.Box(head, new Vector3(0, -0.02f, -0.21f), new Vector3(0.16f, 0.11f, 0.3f), Bone);
+            k.Ball(head, new Vector3(0, 0.0f, -0.36f), new Vector3(0.08f, 0.06f, 0.05f), Soot);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                k.Ball(head, new Vector3(0.085f * s, 0.07f, -0.11f), new Vector3(0.11f, 0.09f, 0.06f), Soot);
+                k.Cone(head, new Vector3(0.11f * s, 0.21f, 0.07f), new Vector3(0.08f, 0.17f, 0.04f), Bone, new Vector3(-10, 0, -22 * s));
+                Teeth(k, head, new Vector3(0.065f * s, -0.09f, -0.33f), new Vector3(0.065f * s, -0.09f, -0.12f), 4,
+                    new Vector3(0.025f, 0.05f, 0.025f), Bone, Vector3.down);
+            }
+
+            GlowEyes(f, head, new Vector3(0, 0.07f, -0.14f), 0.085f, new Vector3(0.075f, 0.055f, 0.04f), ember, 2.2f);
+
+            // The jaw bites: open at rest, wide on the wind-up, snapped shut on the strike.
+            var jaw = Part(f, head, "Jaw", new Vector3(0, -0.07f, 0.02f));
+            rig.weaponArm = jaw;
+            k.Box(jaw, new Vector3(0, -0.035f, -0.17f), new Vector3(0.15f, 0.05f, 0.3f), BoneShade);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Teeth(k, jaw, new Vector3(0.06f * s, 0f, -0.3f), new Vector3(0.06f * s, 0f, -0.1f), 4, new Vector3(0.025f, 0.05f, 0.025f), Bone, Vector3.up);
+            }
+
+            rig.weaponTip = Anchor(f, jaw, "Tip", new Vector3(0, -0.01f, -0.32f));
+            rig.weaponRest = new Vector3(-14, 0, 0);
+            rig.weaponRaised = new Vector3(-42, 0, 0);
+            rig.weaponStruck = new Vector3(4, 0, 0);
+
+            // Front legs walk with the rig; hind legs stand on the root.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var leg = Part(f, f.Root, side < 0 ? "LeftLeg" : "RightLeg", new Vector3(0.15f * side, 0.52f, -0.28f));
+                BoneLeg(k, leg, 0.52f, false);
+                if (side < 0) rig.leftLeg = leg;
+                else rig.rightLeg = leg;
+                var hind = Pivot(f, f.Root, "Hind", new Vector3(0.15f * side, 0.6f, 0.46f));
+                BoneLeg(k, hind, 0.6f, true);
+            }
+
+            var tail = Hang(f, body, "Tail", new Vector3(0, 0.12f, 0.52f), 14f, 1.3f, 0.5f);
+            for (int i = 0; i < 6; i++)
+            {
+                k.Ball(tail, new Vector3(0, 0.05f * i, 0.075f * i), Vector3.one * (0.075f - i * 0.008f), i % 2 == 0 ? Bone : BoneShade);
+            }
+
+            rig.bobSpeed = 2.4f;
+            rig.ringScale = 0.95f;
+            return Finish(f, 0.7f, new Vector3(0, 0.85f, -0.25f));
+        }
+
+        /// <summary>A bone leg from the hip to a paw: thigh, knee, shin, paw and toes. Hind legs bend back.</summary>
+        private static void BoneLeg(EnemyKit k, Transform leg, float hip, bool hind)
+        {
+            float bend = hind ? 1f : -0.4f;
+            k.Pill(leg, new Vector3(0, -hip * 0.25f, -0.04f * bend), new Vector3(0.065f, hip * 0.24f, 0.065f), Bone, new Vector3(-14 * bend, 0, 0));
+            k.Ball(leg, new Vector3(0, -hip * 0.5f, -0.08f * bend), Vector3.one * 0.08f, BoneShade);
+            k.Pill(leg, new Vector3(0, -hip * 0.73f, -0.04f * bend), new Vector3(0.05f, hip * 0.22f, 0.05f), Bone, new Vector3(12 * bend, 0, 0));
+            k.Ball(leg, new Vector3(0, -hip + 0.035f, -0.06f), new Vector3(0.12f, 0.06f, 0.15f), BoneShade);
+            for (int t = -1; t <= 1; t++)
+            {
+                k.Pill(leg, new Vector3(0.035f * t, -hip + 0.025f, -0.13f), new Vector3(0.03f, 0.04f, 0.03f), Bone, new Vector3(-90, 0, 0));
+            }
+        }
+    }
+}
