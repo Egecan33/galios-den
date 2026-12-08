@@ -67,6 +67,9 @@ namespace GaliosDen.Game.Challenges
         /// <summary>The verb pill: a word that would cover it or its rule line is moved clear of it.</summary>
         public VerbPill KeepClearOf { get; set; }
 
+        /// <summary>The hero's figure on the stage: a word that would land on it rises over the hero's head. Null when the hero is out of view.</summary>
+        public Rect? KeepClearOfHero { get; set; }
+
         /// <summary>The last judgement word shown (PERFECT, GOOD, DODGED...), for tests.</summary>
         public string LastWord { get; private set; }
 
@@ -112,6 +115,7 @@ namespace GaliosDen.Game.Challenges
             // A word anchored to an enemy near the side of the screen is pulled in so no letter leaves the stage.
             float half = _stage != null ? _stage.rect.width * 0.5f - EdgeMargin : 0f;
             if (half > 0f) entry.KeepInside(half);
+            if (KeepClearOfHero.HasValue && entry.Path.Overlaps(KeepClearOfHero.Value)) entry.MoveTo(KeepClearOfHero.Value.yMax + Gap + entry.Below);
 
             if (KeepClearOf != null && KeepClearOf.TryGetBounds(out var pill) && entry.Path.Overlaps(pill))
             {

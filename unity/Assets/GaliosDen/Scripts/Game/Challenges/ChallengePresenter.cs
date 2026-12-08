@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using GaliosDen.Core.Combat;
 using GaliosDen.Core.Randomness;
+using GaliosDen.Game.Characters;
 using GaliosDen.Game.Gestures;
 using GaliosDen.Game.UI;
 using UnityEngine;
@@ -304,6 +305,52 @@ namespace GaliosDen.Game.Challenges
             var hero = _context?.Hero;
             if (hero != null && hero.Alive && _s.Stage.WorldToStage(hero.Focus, out at)) _s.HeroStage = at;
             else _s.HeroStage = new Vector2(0f, -420f);
+            _s.Popups.KeepClearOfHero = HeroBox(hero);
+        }
+
+        /// <summary>Half the hero's width with the pauldrons and shield, in metres.</summary>
+        private const float HeroHalfWidth = 0.75f;
+
+        /// <summary>
+        /// The hero's figure on the stage, feet to the top of the head and
+        /// shoulder to shoulder, so judgement words stay off it; null when the
+        /// hero is not in view (an event room's camera stands in front of them).
+        /// </summary>
+        private Rect? HeroBox(Actor hero)
+        {
+            if (hero == null || !hero.Alive || _s.Stage.WorldCamera == null) return null;
+            var feet = hero.Mover.position;
+            float top = HeadTop(hero, feet.y + 2.2f);
+            var side = _s.Stage.WorldCamera.transform.right * HeroHalfWidth;
+            var head = new Vector3(feet.x, top, feet.z);
+            if (!_s.Stage.WorldToStage(feet - side, out var a) || !_s.Stage.WorldToStage(feet + side, out var b)) return null;
+            if (!_s.Stage.WorldToStage(head - side, out var c) || !_s.Stage.WorldToStage(head + side, out var d)) return null;
+            return Rect.MinMaxRect(Mathf.Min(a.x, c.x), Mathf.Min(a.y, b.y), Mathf.Max(b.x, d.x), Mathf.Max(c.y, d.y));
+        }
+
+        private Actor _hatOf;
+        private Renderer[] _hat;
+
+        /// <summary>
+        /// The top of the hero's head with whatever sits on it (a crest, a
+        /// turban's jewel), from the renderers under the head bone.
+        /// </summary>
+        private float HeadTop(Actor hero, float fallback)
+        {
+            if (hero.Rig == null || hero.Rig.head == null) return fallback;
+            if (_hatOf != hero)
+            {
+                _hatOf = hero;
+                _hat = hero.Rig.head.GetComponentsInChildren<Renderer>();
+            }
+            float top = hero.Rig.head.position.y + 0.45f;
+            for (int i = 0; i < _hat.Length; i++)
+            {
+                var part = _hat[i];
+                if (part == null || !part.enabled || part is ParticleSystemRenderer || part is TrailRenderer || part is LineRenderer) continue;
+                top = Mathf.Max(top, part.bounds.max.y + 0.1f);
+            }
+            return top;
         }
 
         /// <summary>Room a judgement word needs under the pill: its letters over its centre, a short rise and a gap.</summary>
