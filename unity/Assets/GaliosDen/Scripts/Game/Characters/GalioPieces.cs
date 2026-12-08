@@ -138,7 +138,8 @@ namespace GaliosDen.Game.Characters
             {
                 _buildVertices.Add(local.MultiplyPoint3x4(vertices[i]));
                 _buildNormals.Add(normalMatrix.MultiplyVector(normals[i]).normalized);
-                _buildColors.Add(color);
+                // Loose stone never glows: the baked toon material reads alpha as emission.
+                _buildColors.Add(new Color(color.r, color.g, color.b, 0f));
             }
 
             for (int i = 0; i < triangles.Length; i += 3)
@@ -374,7 +375,7 @@ namespace GaliosDen.Game.Characters
                 {
                     p.Velocity.y -= Gravity * dt;
                     p.Position += p.Velocity * dt;
-                    p.Rotation = p.Rotation * Quaternion.Euler(p.Spin * dt);
+                    p.Rotation = Normalised(p.Rotation * Quaternion.Euler(p.Spin * dt));
                     if (p.Position.y <= p.Ground && p.Velocity.y < 0f)
                     {
                         p.Position.y = p.Ground;
@@ -416,7 +417,7 @@ namespace GaliosDen.Game.Characters
                     p.Angle += p.Speed * dt * e;
                     var target = OrbitPoint(ref p);
                     p.Position = Vector3.Lerp(p.From, target, e);
-                    p.Rotation = p.Rotation * Quaternion.Euler(p.Spin * dt);
+                    p.Rotation = Normalised(p.Rotation * Quaternion.Euler(p.Spin * dt));
                     if (k >= 1f) p.Mode = Mode.Orbit;
                     p.Dirty = true;
                     break;
@@ -425,7 +426,7 @@ namespace GaliosDen.Game.Characters
                 case Mode.Orbit:
                     p.Angle += p.Speed * dt;
                     p.Position = OrbitPoint(ref p);
-                    p.Rotation = p.Rotation * Quaternion.Euler(p.Spin * dt);
+                    p.Rotation = Normalised(p.Rotation * Quaternion.Euler(p.Spin * dt));
                     p.Dirty = true;
                     break;
             }
@@ -435,6 +436,15 @@ namespace GaliosDen.Game.Characters
         {
             float bob = Mathf.Sin(p.Age * 1.3f + p.Radius * 9f) * 0.06f;
             return OrbitCentre + new Vector3(Mathf.Cos(p.Angle) * p.Radius, p.Height + bob, Mathf.Sin(p.Angle) * p.Radius * 0.8f);
+        }
+
+        /// <summary>Spin integrated every frame drifts off unit length; this keeps the rotation valid without allocating.</summary>
+        private static Quaternion Normalised(Quaternion q)
+        {
+            float n = Mathf.Sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
+            if (n < 1e-6f) return Quaternion.identity;
+            float inv = 1f / n;
+            return new Quaternion(q.x * inv, q.y * inv, q.z * inv, q.w * inv);
         }
 
         private void Write(ref Piece p)

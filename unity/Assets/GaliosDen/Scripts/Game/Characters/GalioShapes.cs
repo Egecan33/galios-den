@@ -107,6 +107,62 @@ namespace GaliosDen.Game.Characters
             new Vector2(0.3f, 0.5f), new Vector2(0.32f, 0.1f), new Vector2(0.4f, -0.25f), new Vector2(0.34f, -0.42f), new Vector2(0f, -0.5f),
         }, 8, false);
 
+        /// <summary>A low ball, eight sides by five rings, smooth: moss cushions, wax pools, rivets.</summary>
+        public static Mesh Lump => ShapeMeshes.Lathe("GD_GalioLump", new[]
+        {
+            new Vector2(0f, -0.5f), new Vector2(0.3f, -0.4f), new Vector2(0.48f, -0.14f), new Vector2(0.48f, 0.14f), new Vector2(0.3f, 0.4f), new Vector2(0f, 0.5f),
+        }, 8, false);
+
+        /// <summary>A low torus in the XZ plane (major radius 0.5, tube 0.12, like the primitive ring): cuffs, chain links, the key's collars.</summary>
+        public static Mesh Ring
+        {
+            get
+            {
+                const string name = "GD_GalioRing";
+                if (Cache.TryGetValue(name, out var cached) && cached != null) return cached;
+                const int major = 12;
+                const int minor = 5;
+                var vertices = new List<Vector3>();
+                var normals = new List<Vector3>();
+                var triangles = new List<int>();
+                for (int i = 0; i <= major; i++)
+                {
+                    float u = i * Mathf.PI * 2f / major;
+                    var ring = new Vector3(Mathf.Cos(u), 0, Mathf.Sin(u));
+                    for (int j = 0; j <= minor; j++)
+                    {
+                        float v = j * Mathf.PI * 2f / minor;
+                        var normal = ring * Mathf.Cos(v) + Vector3.up * Mathf.Sin(v);
+                        vertices.Add(ring * 0.5f + normal * 0.12f);
+                        normals.Add(normal);
+                    }
+                }
+
+                for (int i = 0; i < major; i++)
+                {
+                    for (int j = 0; j < minor; j++)
+                    {
+                        int a = i * (minor + 1) + j;
+                        int b = a + minor + 1;
+                        triangles.Add(a);
+                        triangles.Add(a + 1);
+                        triangles.Add(b);
+                        triangles.Add(b);
+                        triangles.Add(a + 1);
+                        triangles.Add(b + 1);
+                    }
+                }
+
+                var mesh = new Mesh { name = name };
+                mesh.SetVertices(vertices);
+                mesh.SetNormals(normals);
+                mesh.SetTriangles(triangles, 0);
+                mesh.RecalculateBounds();
+                Cache[name] = mesh;
+                return mesh;
+            }
+        }
+
         /// <summary>
         /// Galio's gate rune as one finished mesh for the baked toon material
         /// (vertex colour, emission in alpha): two lit posts under a pointed

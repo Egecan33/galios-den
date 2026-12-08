@@ -91,6 +91,7 @@ namespace GaliosDen.Game.Characters
         internal Quaternion wingRightOpen;
         internal Quaternion wingRightSwept;
         internal float restElbow = 14f;
+        internal float wingFold = 0.36f;
         internal GalioPieces pieces;
         internal GalioPieces orbit;
         internal GalioSprites sprites;
@@ -325,6 +326,12 @@ namespace GaliosDen.Game.Characters
             var right = Quaternion.Slerp(wingRightClosed, wingRightOpen, spread);
             if (x.Sweep > 0.001f) right = Quaternion.Slerp(right, wingRightSwept, x.Sweep);
             wingRight.localRotation = right * Quaternion.Euler(0, 0, -flapRight);
+
+            // Folded, the fingers close up like a shut fan; they open as the wing spreads.
+            float foldLeft = Mathf.Lerp(wingFold, 1f, spread);
+            float foldRight = Mathf.Lerp(wingFold, 1f, Mathf.Max(spread, x.Sweep));
+            wingLeft.localScale = new Vector3(foldLeft, 1f, 1f);
+            wingRight.localScale = new Vector3(foldRight, 1f, 1f);
         }
 
         private void IdleLife(float dt)
@@ -566,10 +573,10 @@ namespace GaliosDen.Game.Characters
                 for (int v = 0; v < src.Length; v++)
                 {
                     var c = src[v];
-                    if (c.a >= 0.3f)
+                    if (c.a >= 0.08f)
                     {
                         var hot = Color.Lerp(c, Hot, heat);
-                        hot.a = Mathf.Min(1f, c.a * (0.75f + 0.25f * level));
+                        hot.a = Mathf.Min(1f, c.a * (0.6f + 0.4f * level));
                         dst[v] = hot;
                     }
                     else
