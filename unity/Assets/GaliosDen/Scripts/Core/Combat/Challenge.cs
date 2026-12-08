@@ -61,14 +61,28 @@ namespace GaliosDen.Core.Combat
             Kind == ActionKind.Swipe ? $"Swipe {Direction} ({X:0.##}, {Y:0.##})" : $"{Kind} ({X:0.##}, {Y:0.##})";
     }
 
+    /// <summary>How the hero answered one enemy attack.</summary>
+    public enum DefenseKind
+    {
+        /// <summary>Not a defence: an offence beat, a minigame, or the attack got through.</summary>
+        None,
+
+        /// <summary>Met head-on with tight timing. Parry every attack of a combo and the hero counters.</summary>
+        Parry,
+
+        /// <summary>Avoided with a wider window. Safe, but it breaks the counter.</summary>
+        Dodge,
+    }
+
     /// <summary>
-    /// How a challenge ended for one strike. Every challenge, attack pattern
-    /// or minigame, ends in one or more of these: beat it and you strike
-    /// back, beat it cleanly and you strike for double, fail and you get hit.
+    /// How a challenge ended for one beat. On the enemy's turn each attack
+    /// ends in one of these: parried, dodged, or taken. On the hero's turn
+    /// each beat of the attack chain ends in one: Perfect (crit), Good (hit)
+    /// or a miss. A minigame ends in exactly one.
     /// </summary>
     public readonly struct ChallengeVerdict
     {
-        public ChallengeVerdict(StrikeJudgement judgement, double incomingScale, double outgoingScale = 1, double score = 0, int hits = 0)
+        public ChallengeVerdict(StrikeJudgement judgement, double incomingScale, double outgoingScale = 1, double score = 0, int hits = 0, DefenseKind defense = DefenseKind.None)
         {
             if (incomingScale < 0) throw new ArgumentOutOfRangeException(nameof(incomingScale));
             if (outgoingScale < 0) throw new ArgumentOutOfRangeException(nameof(outgoingScale));
@@ -77,7 +91,19 @@ namespace GaliosDen.Core.Combat
             OutgoingScale = outgoingScale;
             Score = Math.Max(0, Math.Min(1, score));
             Hits = hits;
+            Defense = defense;
         }
+
+        /// <summary>Parry or Dodge when an enemy attack was answered; None otherwise.</summary>
+        public DefenseKind Defense { get; }
+
+        /// <summary>An enemy attack met with a parry, perfect or not; counts toward the combo counter.</summary>
+        public static ChallengeVerdict Parried(StrikeJudgement judgement, double outgoingScale = 1) =>
+            new ChallengeVerdict(judgement, 0, outgoingScale, 1, 0, DefenseKind.Parry);
+
+        /// <summary>An enemy attack avoided; <paramref name="chipScale"/> of it may still graze the hero.</summary>
+        public static ChallengeVerdict Dodged(StrikeJudgement judgement, double chipScale = 0, int hits = 0) =>
+            new ChallengeVerdict(judgement, chipScale, 1, 1, hits, DefenseKind.Dodge);
 
         public StrikeJudgement Judgement { get; }
 
@@ -120,6 +146,9 @@ namespace GaliosDen.Core.Combat
 
         /// <summary>Multiplies the Good window of every timed challenge.</summary>
         public double GoodScale { get; set; } = 1;
+
+        /// <summary>Multiplies the dodge window of every attack that can be dodged.</summary>
+        public double DodgeScale { get; set; } = 1;
 
         /// <summary>Multiplies how many taps mash challenges need. Below 1 is easier.</summary>
         public double MashScale { get; set; } = 1;
