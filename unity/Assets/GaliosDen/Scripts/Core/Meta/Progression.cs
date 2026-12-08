@@ -192,6 +192,9 @@ namespace GaliosDen.Core.Meta
         /// <summary>The best Daily Den score for a yyyymmdd date, or 0.</summary>
         public int DailyBest(int dateKey) => _state.DailyBests.TryGetValue(dateKey, out int score) ? score : 0;
 
+        /// <summary>Whether the family has finished a Daily Den run on a yyyymmdd date (a fall that banked 0 counts).</summary>
+        public bool PlayedDaily(int dateKey) => _state.DailyBests.ContainsKey(dateKey);
+
         // Codex
 
         /// <summary>The first-sight card for a pattern was shown.</summary>
