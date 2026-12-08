@@ -336,19 +336,30 @@
     ]
   },
   "build": {
-    "rev": 1,
-    "commit": "b9902e5",
-    "run": "docs/play/index.html (WebGL build; serve the folder, e.g. the galios-den launch entry on port 8140)",
+    "rev": 2,
+    "commit": "2403d91",
+    "run": "https://egecan33.github.io/galios-den/play/ (docs/play; locally the galios-den launch entry on port 8140)",
     "fixed_step_ms": 16.67,
     "fixed_step_note": "Core simulation and pilots step at 1/60 s. In the Game, challenges are time-based with timestamped input, so the same inputs give the same verdict at any frame rate.",
     "checks": {
       "build": "pass",
       "tests": "pass",
-      "console_errors": null,
-      "tests_note": "b9902e5: Unity EditMode 858 (+1 skipped report printer), PlayMode 47 (+2 skipped galleries), Docker Core 858. console_errors not yet measured on a full loop of the Bloodline build: the real game still plays the first edition's ring loop until feat/final-integration lands."
+      "console_errors": 0,
+      "tests_note": "2403d91: Unity EditMode 861 (+1 skipped), PlayMode 62 (+3 skipped galleries), Docker Core 861. console_errors counted over the full-loop PlayMode test (start, floor, 2 event rooms, 7 staggers, boss phase changes, run end, next heir): 0."
     },
-    "rubric_hooks": [],
-    "rubric_hooks_note": "Pending: feat/final-integration adds an autopilot whole-run PlayMode smoke test; each rubric id gets an assertion there.",
+    "rubric_hooks": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8",
+      "R9",
+      "R10"
+    ],
+    "rubric_hooks_note": "R1-R3 and R5-R10: IntegrationTests.Full_loop_plays_a_floor_a_room_a_boss_and_records_the_reports; R4: that test plus IntegrationTests.A_perfect_slash_beat_deals_about_twice_a_good_one. Camera: FightFramingTests, HallFramingTests.",
     "frame_ms_p95": null,
     "frame_budget_ms": 8.3,
     "frame_note": "Target is 120 fps on desktop (8.3 ms) and 60 fps on phones; FrameStats.cs records it. Measure on the integrated WebGL build.",
@@ -371,5 +382,10 @@
     "rubric_results": {},
     "fixes": []
   },
-  "changes": []
+  "changes": [
+    {
+      "what": "build.rev",
+      "by": "developer"
+    }
+  ]
 }

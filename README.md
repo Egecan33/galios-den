@@ -1,7 +1,7 @@
 # Galio's Den
 
-[![Java edition](https://github.com/Egecan33/Galio-s-Den/actions/workflows/java.yml/badge.svg)](https://github.com/Egecan33/Galio-s-Den/actions/workflows/java.yml)
-[![Unity core](https://github.com/Egecan33/Galio-s-Den/actions/workflows/unity-core.yml/badge.svg)](https://github.com/Egecan33/Galio-s-Den/actions/workflows/unity-core.yml)
+[![Java edition](https://github.com/Egecan33/galios-den/actions/workflows/java.yml/badge.svg)](https://github.com/Egecan33/galios-den/actions/workflows/java.yml)
+[![Unity core](https://github.com/Egecan33/galios-den/actions/workflows/unity-core.yml/badge.svg)](https://github.com/Egecan33/galios-den/actions/workflows/unity-core.yml)
 
 A dungeon game by Egecan Aktan, in two editions that share one set of rules: descend floor by floor, fight what you meet, and decide when to leave with your gold. Every third floor ends at a boss. Fall, and the gold is lost: no loot for whom does not exist.
 
@@ -11,7 +11,7 @@ Renders of the Bloodline expansion (Galio, heirs and genes, enemies, biomes, the
 
 | Edition | What it is | Start here |
 | --- | --- | --- |
-| [Unity](unity) | One-tap hypercasual remake for WebGL and mobile. A timing duel against 34 characters, each with its own fighting style, four rotating bosses, procedural art and synthesised Hicaz music. | [`unity/README.md`](unity/README.md) |
+| [Unity](unity) | **Bloodline**: a portrait roguelite duel for WebGL and phones. You parry and dodge enemy combos, stagger and slash on the beat, and play one heir at a time through a family tree with 50 genes. The den holds 56 characters, 5 biomes, 5 bosses and the First Keeper, and every model and sound is made in code. **[Play it in the browser](https://egecan33.github.io/galios-den/play/)** | [`unity/README.md`](unity/README.md) |
 | [Java](java) | The original console game rebuilt as a layered, tested Gradle project. Turn-based menus, seeded replays and a bot balance simulator. | [`java/README.md`](java/README.md) |
 
 Both editions implement [`docs/GAME_RULES.md`](docs/GAME_RULES.md) and use the same domain vocabulary (Run, Floor, Encounter, Hero, Enemy, Loot, Balance). A class in one edition has a counterpart in the other. Every random roll goes through one seeded source, so a seed and an input sequence replay the same game in either edition.
@@ -19,7 +19,7 @@ Both editions implement [`docs/GAME_RULES.md`](docs/GAME_RULES.md) and use the s
 ## Quick start
 
 ```bash
-# Unity edition, prebuilt for the web
+# Unity edition: play online at https://egecan33.github.io/galios-den/play/ or serve the prebuilt web build
 python3 -m http.server 8140 --bind 127.0.0.1 --directory docs/play   # then open http://localhost:8140
 
 # Java edition (JDK 21+)

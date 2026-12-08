@@ -1,27 +1,33 @@
 # Galio's Den: Unity edition
 
-A one-tap hypercasual remake of the console game, built in Unity 2022.3 LTS for WebGL and mobile portrait screens. It plays by the shared rules in [`docs/GAME_RULES.md`](../docs/GAME_RULES.md). The turn-based menu becomes a timing duel: an enemy winds up, a ring closes on it, and you tap on the impact.
+A portrait roguelite duel built in Unity 2022.3 LTS for WebGL and phones, on the shared rules in [`docs/GAME_RULES.md`](../docs/GAME_RULES.md). The **Bloodline** expansion turns each fight into a dance of turns. On the enemy's turn you parry (tap in time) or dodge (swipe) each attack of its combo. Read a whole combo and the enemy staggers for a slash and a finisher. On your turn you swipe a slash chain on the beat. You play one heir at a time. Heirs fall or escape, the family grows, and the next heir is picked from children whose 50 genes change both their rules and their look.
 
-Every character has its own trait and line of dialogue. The Hexmother fakes swings, the Shade Knight hides its ring and strikes twice, the Warden shrugs off sloppy hits, the Ghoul heals between swings. Four bosses rotate on every third floor. After each floor you choose to descend, or escape and bank your gold for permanent upgrades.
+- **Content:** 5 classes, 50 genes and 12 gene combos, 14 attack patterns and 6 event-room minigames. The den has 5 biomes and 56 characters, 5 bosses plus the First Keeper, elites, and the Fallen Kin (shades of dead heirs).
+- **Progression:** the Manor, heirlooms, 8 Den Curses, 24 feats and 6 modes.
+- **Design and balance:** the design is in [`DESIGN.md`](DESIGN.md), and the balance from simulated runs in [`docs/BALANCE.md`](../docs/BALANCE.md).
+- **Art:** renders and concept art are in [`docs/GALLERY.md`](../docs/GALLERY.md). Every model, room, icon and sound is made in code.
 
 ## Play
 
-The web build is committed in [`docs/play`](../docs/play). Serve it with any static server:
+**Online:** <https://egecan33.github.io/galios-den/play/> (GitHub Pages, from [`docs/play`](../docs/play)).
+
+**Locally,** serve the build with any static server and open <http://localhost:8140>:
 
 ```bash
 python3 -m http.server 8140 --bind 127.0.0.1 --directory docs/play
 ```
 
-Then open <http://localhost:8140>. Tap, click or press Space to strike. H drinks a health potion, R a rage potion, Esc pauses.
+Each attack shows its verb (TAP, HOLD, SWIPE, TRACE, MASH...) and a one-line rule. Tap or click to parry, and swipe or drag to dodge and slash. Space also strikes, H drinks a health potion and R a rage potion.
 
 URL options, useful for demos and testing:
 
 | Option | Effect |
 | --- | --- |
 | `?seed=7` | Replays the same den |
-| `?autopilot=perfect\|human\|masher` | A bot plays: frame-perfect, human-like (timing noise, potions, sensible exits), or a random tapper |
+| `?autopilot=perfect\|human\|novice` | A pilot plays the real controls: Perfect pushes deep, Human plays and leaves like the balance bot, Novice is sloppy |
 | `?speed=2` | Game speed, 0.25 to 8 |
 | `?fresh` | Ignores and does not touch the saved progress |
+| `?lab=1&pick=Sigil&depth=7` | Challenge Lab: plays one attack pattern or minigame on its own |
 
 While it runs, the page exposes the game state as `window.galiosDen` (screen, floor, HP, enemy, duel state, FPS, frame time).
 
