@@ -1,0 +1,246 @@
+# Galio's Den: Bloodline design
+
+This is the design of the Unity edition after the Bloodline update. It is the contract the code follows: numbers here are the numbers in `Balance` and the catalogs. The base rules shared with the Java edition stay in [`docs/GAME_RULES.md`](../docs/GAME_RULES.md).
+
+## Pillars
+
+1. **One rule for every fight.** Each enemy attack is a short challenge. Beat it and you strike back. Beat it cleanly (Perfect) and you strike for double. Fail and you take the hit. Every pattern, minigame and gene only changes *how* you beat the challenge, never this rule.
+2. **Every pattern says what it wants.** As an attack starts, its verb and icon appear over the enemy: TAP, HOLD, SWIPE ←, MASH, WIGGLE, TRACE, REPEAT, DODGE, FLICK, HIT THE SPOT. The first time a family meets a pattern, the game pauses, shows a one-line card, then plays that attack at 60% speed with no damage.
+3. **The family is the save file.** You never play the same hero twice. Each heir is a person with a class, genes you can see on their body, and a story written into the family tree when they fall or escape.
+4. **Know when to leave.** The original game's tension stays: gold you carry is lost if you fall, and banked only if you escape at a floor gate.
+
+## Session shape
+
+| Time | What the player does |
+| --- | --- |
+| 30 s | One encounter: 3 to 6 attacks |
+| 4 to 8 min | One heir's run: a few floors, an event room, maybe a boss, then escape or fall |
+| 1 to 3 h | Unlock classes, beat the first two bosses, grow the manor, generation 10 |
+| 8 to 15 h | All four bosses and heirlooms, manor maxed, every pattern and minigame mastered, the Deep |
+| Days | Den Curses (eight difficulty modifiers), daily dens, feats, codex completion, deepest-floor records |
+
+## The forty gameplay mechanics
+
+### Attack patterns (14)
+
+Every pattern produces one or more verdicts: a `StrikeJudgement` plus an incoming damage scale (how much of the enemy's attack roll the hero takes) and an outgoing scale (how hard the hero's counter lands).
+
+| # | Pattern | Verb | Input | Perfect | Good | Fail |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Strike | TAP | Tap as the ring closes | within the Perfect window | within the Good window | early tap: Whiff; no tap: Late |
+| 2 | Heavy Slam | TAP | As Strike, red ring | as Strike | as Strike | takes 1.5x |
+| 3 | Feint | WAIT… TAP | The ring breaks at 55%: do not tap. A quick real swing (0.65x windup) follows | as Strike on the real swing | as Strike | any tap during the fake: Whiff |
+| 4 | Shadow Strike | TAP | The ring fades halfway; follow the darbuka | as Strike | as Strike | as Strike |
+| 5 | Twin Strike | TAP TAP | Two rings back to back; each is judged and resolved on its own | per ring | per ring | per ring |
+| 6 | Charge | HOLD | Press and hold while the bar fills, release on the line | release within 1.2x the Perfect window | release within 1.2x the Good window | release early: Whiff; never pressed or held too long: Late (1.3x) |
+| 7 | Sweep | SWIPE ← → ↑ ↓ | Swipe the way the arrow points as it lands | right direction, within 0.10 s of impact | right direction, from 0.40 s before to 0.15 s after | wrong direction: Whiff; nothing: Late |
+| 8 | Flurry | MASH | Tap fast; every tap fills the guard meter (10 taps in 2.0 s) | meter full | meter at least 60% | Late, taking 1x scaled by the unfilled part |
+| 9 | Grapple | WIGGLE | Tap left and right halves of the screen in turn; 10 alternating taps in 2.6 s | free in the first half of the time | free in time | Late, 1.3x |
+| 10 | Sigil | TRACE | Draw the glyph through its dots, in order, before the spell lands (2.8 s) | done with 40% of the time left | done in time | Late, 1.2x. Lifting the finger restarts the glyph |
+| 11 | Chant | REPEAT | The enemy plays a 3 to 5 beat rhythm, then you tap it back. The first tap anchors | mean error ≤ 0.06 s | ≤ 0.14 s | a worse rhythm: Whiff; no taps in time: Late |
+| 12 | Volley | DODGE | Drag the hero between three lanes. Telegraphed bolts land 0.7 s after their marker | no hits | one hit (0.35x chip damage, counter still lands) | Late, 0.35x per hit |
+| 13 | Bomb | FLICK | Press on the lobbed bomb and swipe up to send it back | flicked in the red zone (last 35% of the flight), counter at 1.5x | flicked earlier | Late, 1.4x (it blows up) |
+| 14 | Weak Spot | HIT THE SPOT | Tap the glowing spot before it closes (1.3 s) | inside the core (inner half) | inside the spot | tap elsewhere: Whiff; none: Late |
+
+Patterns are classes in `Core/Combat/Patterns`. Ring-based patterns (1 to 5) share `RingStrike`. Timing windows come from the hero's `TimingProfile`. Damage scales multiply the enemy's attack roll.
+
+### Enemy traits (6)
+
+Kept from the trait system. They are passive and work with any pattern.
+
+| # | Trait | Effect |
+| --- | --- | --- |
+| 15 | Armor | A Good counter deals 50% |
+| 16 | Evasion | N% of Good counters miss |
+| 17 | Thorns | A Good counter pricks the hero for `3 + depth / 3` |
+| 18 | Regeneration | Heals N% of max HP as each attack starts |
+| 19 | Life Drain | Heals by the damage it deals |
+| 20 | Erratic Tempo | Each attack is up to ±N% faster or slower |
+
+### Hero classes (5)
+
+Each class has its own model, weapon and silhouette, a passive and an **ability**. Every Perfect adds one Focus pip. At 3 pips the ability button lights up.
+
+| # | Class | HP | Passive | Ability | Unlock |
+| --- | --- | --- | --- | --- | --- |
+| 21 | Knight | 100 | Good window +25% | **Bulwark**: the next 2 failed challenges deal no damage | start |
+| 22 | Duelist | 80 | Perfect window +35% | **Riposte**: the next counter that lands deals 4x | Barracks, 300 |
+| 23 | Brute | 130 | Counters deal +30%, Perfect window -20% | **Quake**: hit the enemy for 25% of its max HP (12% on bosses) | Barracks, 700 |
+| 24 | Alchemist | 90 | Potions heal +50%, +1 starting health potion | **Transmute**: brew one health and one rage potion | Barracks, 500 |
+| 25 | Bard | 90 | Run gold +20%. The beat is always shown as pips | **Lullaby**: the next 3 attacks play at 70% speed | Barracks, 1000 |
+
+### Genes (15)
+
+An heir has 0 to 2 genes. Genes are what make the family matter. They change the numbers, and many also change the heir's body, so they are visible on the model and in the family tree.
+
+| # | Gene | Effect | On the model |
+| --- | --- | --- | --- |
+| 26 | Eagle Eye | Perfect window +40% | Golden eyes, feather in the helmet |
+| 27 | Iron Gut | Health potions heal +50% | Wide belt, rounder body |
+| 28 | Lucky | Potion drops x1.5, Gold Rats twice as common | A four-leaf charm |
+| 29 | Stonehide | Takes 20% less damage | Grey stony skin patches |
+| 30 | Giant | Max HP +40%, Good window -20% | Scale 1.3, heavier build |
+| 31 | Tiny | Max HP -30%, 25% of failed challenges whiff past you | Scale 0.72, big head |
+| 32 | Glass Cannon | Max HP -50%, counters deal 2x | Crystal shoulders, pale skin |
+| 33 | Old Soul | Max HP -15%, Perfect window +25%, Good window +15% | Grey hair, long beard, slight hunch |
+| 34 | Hothead | Starts with 1 rage potion, rage gives +2 charges, takes 15% more damage | Red skin, steam puffs |
+| 35 | Tone-Deaf | No beat or chant sounds, run gold +25% | Earmuffs |
+| 36 | Night-Blind | Every ring fades halfway, run gold +35% | Squinting eyes, lantern on the belt |
+| 37 | Butterfingers | Potions slip 25% of the time, potion drops x1.6 | Bandaged hands |
+| 38 | Mirror-Handed | Swipes are mirrored (the arrow ← means swipe →), run gold +20% | Armor worn on the other side |
+| 39 | Silver Tongue | Once per boss, under 50% HP: **Bargain**, pay 40% of carried gold and the boss lets you pass | Fancy collar, earring |
+| 40 | Haunted | The parent's ghost follows. When an encounter starts the ghost strikes for 15% of the enemy's max HP | A small ghost of the parent floats beside |
+
+Rules: Giant and Tiny never meet. Gold bonuses add up (Tone-Deaf + Night-Blind = +60%). Haunted needs a parent, so the founder never has it.
+
+## Minigames (6)
+
+Event rooms break up the fights. In Bloodline mode, the third slot of a floor without a boss is an event room 45% of the time (never two floors in a row without one). Each minigame is a `Challenge` and uses the same input as the patterns, so learning one teaches the other.
+
+| Room | Minigame | Input | Reward (Perfect / Good / Fail) |
+| --- | --- | --- | --- |
+| Treasure Chest | **Lockpick**: three pins, a pick sweeps around the lock faster each pin; tap when it crosses the sweet spot | Tap timing | `40 * floor` gold + potion / `40 * floor` gold / the chest bites, 10% max HP |
+| Trap Corridor | **Spike Run**: 6 s of spikes across three lanes, coins in the gaps | Lane drag | coins collected, +`20 * floor` for no hits / coins / 8% max HP per hit |
+| Rune Door | **Rune Door**: trace three glyphs in a row (4 s each) | Trace | a rage potion + `60 * floor` gold / `60 * floor` gold / the door stays shut |
+| Alchemist's Table | **Brew**: four flasks flash in a sequence (length 4 to 6), tap them back in order | Memory taps | 2 health potions / 1 / a fizzle (nothing) |
+| Rat Hole | **Rat Chase**: a Gold Rat darts between holes; tap it 5 times in 7 s | Target taps | `80 * floor` gold / `40 * floor` per catch fraction / nothing |
+| Forge Anvil | **Temper**: hammer on the beat, eight beats | Rhythm taps | +6 attack for the run / +3 / nothing |
+
+## Level design: biomes
+
+Floors are grouped into biomes of three floors. The third floor ends at the biome's boss. All 34 characters appear, each in its home biome. In a biome, each enemy uses only its **signature move** on the first floor, adds its second move on the second floor, and its full move set on the third. New patterns arrive a few at a time, and each is taught once.
+
+| Floors | Biome | Look | Enemies (signature move first) | Boss |
+| --- | --- | --- | --- | --- |
+| 1-3 | **The Crypt** | Cold violet stone, candles, coffins | Skeletons (Strike, Twin; thorns), Baby Zombie (Strike; fast), Zombie (Heavy, Strike), Ghoul (Strike, Grapple; regen), Vampire (Strike, Grapple; drain), Craving Giant Rat (Twin, Flurry), Silver Rat (Strike, Sweep; evasion), Gold Rat (Strike; fast, rich) | **Gatekeeper Galio**: Strike, Heavy → Charge → Sweep |
+| 4-6 | **The Hex Library** | Teal and gold, floating books, green fire | Shock Wizard (Strike, Sigil; fast), Earth Wizard (Heavy, Sigil, Weak Spot), Fire Wizard (Sigil, Bomb), Windcaster (Sweep, Feint; erratic), Wisp (Shadow, Strike), Phantom (Feint, Shadow; evasion), Dancing Demons (Chant, Twin; erratic) | **The Hexmother**: Feint, Sigil → Chant → Shadow |
+| 7-9 | **The Ossuary Forge** | Bone and ember, lava cracks, chains | Hungry Cyclops (Heavy, Grapple), Grump (Charge, Heavy; regen), Mutant (Flurry, Bomb; thorns, erratic), Giant Penguin (Sweep, Heavy), Raging Warrior (Heavy, Flurry), Warden (Charge, Strike; armor) | **Bone Colossus**: Heavy, Weak Spot → Volley → Grapple (armor) |
+| 10-12 | **The Shadow Court** | Black marble, red banners, moonlight | Faceless Assassin (Shadow, Twin), Slasher (Twin, Flurry), Wanderer (Strike, Sweep), Yourself but Better (Sweep, Feint, Chant; evasion), Ninja Flamingo (Volley, Sweep; fast), Con-man (Feint, Bomb), Oversized Spider (Volley, Weak Spot, Shadow) | **The Shade Knight**: Shadow, Twin → Sweep → Chant |
+| 13+ | **The Deep** | Every biome's palette, darker each floor | Everyone, full move sets | The four bosses repeat with a fourth phase: all their moves |
+
+Servants of Galio (signature Strike, feeds the next boss) and the One-Hit Monk (Weak Spot only, dodges everything but a Perfect) can appear on any floor from 2 on, as before.
+
+A boss changes phase at 66% and 33% HP. Each phase adds a move (the arrows in the table), with a roar and a banner, so a boss fight builds up.
+
+Scaling with depth stays as in the base rules (HP, attack, windup). Pattern timings shrink with depth too: `speed = 1 + 0.02 * (depth - 1)`, capped at 1.6.
+
+## The Bloodline
+
+### Heirs
+
+```text
+Heir: id, parentId, generation, name, class, genes[0..2], look, fate
+Look: skinTone, hairColor, hairStyle, beard, eyeColor, crestColor (the family's, fixed)
+Fate: none (alive), Fell(floor, killer), Escaped(floor, gold), Retired (the next heir was chosen while this one was alive)
+```
+
+- The founder (generation 1) is a Knight with no genes.
+- When an heir's run ends, three children are offered (four with Nursery 1, five with Nursery 3).
+  - **Class**: the parent's class with 40% chance, otherwise a random unlocked class.
+  - **Genes**: 15% none, 55% one, 30% two. Each child has a 50% chance to inherit one of the parent's genes. Inherited genes are marked in the UI: "from Kaan".
+  - **Look**: skin tone from the parent, nudged a little. Hair colour from the parent 60% of the time. Hair style, beard and eyes are rolled.
+- The children you do not choose stay in the tree as siblings who "stayed home".
+- Names come from a pool of Anatolian names (Aras, Defne, Kaan, Selin, Bora, Ece, …). The epithet comes from the first gene ("Kaan the Giant") or the class ("Ece the Bard").
+
+### Family tree
+
+A vertical tree, generation 1 at the top. Each heir node shows a portrait (class colour and icon), name, genes and fate. The chosen line is drawn bold, siblings are dimmed. Tap a node for the heir's story card: "Defne the Eagle-Eyed, Duelist, generation 4. Beat Gatekeeper Galio. Fell to the Hexmother on floor 6 with 410 gold." Heirlooms show the heir who found them.
+
+### Fate of the gold
+
+Escape banks all carried gold. A fall loses it, except what the Family Vault keeps.
+
+## Meta-progression: the Manor
+
+Gold buys buildings. The total cost of the manor is about 34,000 gold, roughly 10 hours of play.
+
+| Building | Levels and effect | Costs |
+| --- | --- | --- |
+| **Barracks** | Unlock Duelist, Alchemist, Brute, Bard | 300, 500, 700, 1000 |
+| **Forge** | +3 attack per level (5) | 80, 200, 400, 750, 1200 |
+| **Infirmary** | +15 max HP per level (5) | 80, 200, 400, 750, 1200 |
+| **Apothecary** | +1 starting health potion per level (3) | 150, 450, 900 |
+| **Training Yard** | Timing windows +6% per level (3) | 250, 700, 1400 |
+| **Nursery** | 1: a fourth child; 2: one reroll of the children per generation; 3: a fifth child | 400, 900, 1800 |
+| **Family Vault** | Keep 10% / 20% / 30% of carried gold on a fall | 300, 800, 1600 |
+| **Map Room** | Start Bloodline runs at floor 4 / 7 / 10. Each level needs the previous biome's boss beaten once | 500, 1200, 2200 |
+
+A save from before this update maps Sword, Heart and Flask levels to Forge, Infirmary and Apothecary.
+
+### Heirlooms (boss relics)
+
+Beating a boss for the first time gives the family its heirloom, kept forever:
+
+| Heirloom | From | Effect |
+| --- | --- | --- |
+| **Gatekey** | Gatekeeper Galio | Once per run, walk past a non-boss enemy |
+| **Hex Thread** | The Hexmother | Feints flash purple as they start; Sigils and Chants get 25% more time |
+| **Colossus Marrow** | Bone Colossus | +12 max HP for every heir |
+| **Shade Cloak** | The Shade Knight | Once per run, a lethal hit leaves you at 1 HP |
+
+### Den Curses
+
+After the Shade Knight falls once, curses unlock. Each one is optional, makes every run harder and raises the gold of that run:
+
+| Curse | Effect | Gold |
+| --- | --- | --- |
+| Swift Foes | Attacks 15% faster | +20% |
+| Iron Hides | Enemy HP +25% | +20% |
+| Heavy Hands | Enemy damage +25% | +20% |
+| Dry Flasks | Potions heal 30% less | +15% |
+| Fog | Every ring fades halfway | +25% |
+| Lean Times | Potion drop chance halved | +15% |
+| No Rest | No event rooms | +10% |
+| Restless Dead | Bosses start in their second phase | +30% |
+
+### Feats (24)
+
+Feats are long-term goals with a one-time gold reward, listed in the Codex: first kill, each boss beaten (4), all four bosses in one run, 10 Perfects in a row, 25 Perfects in a row, escape with 1,000 and 5,000 gold, reach floors 7, 13 and 20, generation 10 and 25, an heir with two inherited genes, a run with every class, a Perfect on every pattern, every minigame cleared Perfect, a Bargain, the One-Hit Monk beaten, a Daily Den finished, 50 kills in the Gauntlet, the Boss Rush cleared, a run with three curses.
+
+## Modes (6)
+
+| Mode | Rules | Unlock |
+| --- | --- | --- |
+| **Bloodline** | The full game: heirs, biomes, events, manor, heirlooms, curses | start |
+| **Daily Den** | The seed is the date. Everyone gets the same heir (random class, two genes) and den. Manor bonuses are off, so it is fair. Best score per day is kept | first escape |
+| **Boss Rush** | The four bosses back to back with your current heir, one potion between bosses. No escape. Time and gold score | first boss beaten |
+| **Gauntlet** | One endless floor, enemies from every biome, harder every 5 kills, a potion every 10. Score: kills | reach floor 4 |
+| **Classic** | The original rules: Strike and Heavy only, Gatekeeper Galio every third floor, the whole roster everywhere, no classes or events | start |
+| **Training Yard** | Pick any pattern or minigame you have met and practise it on a dummy. No damage, feedback after each try | start |
+
+## Screens
+
+All screens are built in code with `UiKit`, portrait, one-thumb.
+
+- **Hall** (home): the den's mouth at dusk, the current heir standing by a fire. Title and the family name at the top, wallet and generation under it. Bottom tab bar: **Descend**, **Family**, **Manor**, **Codex**, plus a cog for settings.
+  - **Descend**: a big Bloodline card (heir portrait, "Generation 7, Selin the Bard"), and smaller mode cards with lock hints. Curses toggle when unlocked.
+  - **Family**: the tree. **Manor**: building cards with level pips, cost, and a lock reason. **Codex**: Bestiary (all 34 enemies, with silhouettes until met), Patterns (14, how to beat each, with a Practise button), Genes, Heirlooms, Feats.
+- **Choose an heir**: the children stand side by side in 3D, each lit in turn as you swipe. The card under the selected child shows name, class, genes with one-line effects, and the inherited marker. Then **Descend**.
+- **Fight HUD**: floor and biome, encounter dots, the enemy's name and traits, HP bars, potion buttons, the Focus pips and the ability button, the Gatekey or Bargain button when it applies. The pattern verb appears over the enemy as each attack starts.
+- **Event room**: the room's name, a one-line rule, the minigame, the result.
+- **Floor gate**: Descend or Escape, the next boss's name and portrait if a boss floor is next.
+- **Result**: fall or escape, the heir's story sentence, gold banked or lost, new feats, then the children.
+
+## Architecture
+
+```text
+Core (pure C#)
+  Combat/   Challenge, PlayerAction, ChallengeVerdict, TimingProfile, Duel
+  Combat/Patterns/   RingStrike, Charge, Sweep, Flurry, Grapple, Sigil, Chant, Volley, Bomb, WeakSpot, PatternFactory, Glyphs
+  Minigames/   Lockpick, SpikeRun, RuneDoor, Brew, RatChase, Temper, MinigameFactory
+  Lineage/  HeroClass, Gene, Heir, Look, Bloodline, HeirGenerator, Names
+  Meta/     Manor, Heirlooms, Curses, Feats, Progression (save v2)
+  World/    Biome, BiomeCatalog, FloorPlan
+  Modes/    GameMode, ModeRules
+  Model/    Hero (built from a HeroProfile), Enemy (move sets and phases), EnemyCatalog
+  Runs/     Run, Encounter, RunSetup
+Game (Unity)
+  Input/    GestureInput: touch and mouse to PlayerAction
+  Challenges/   one view per challenge type, a registry from challenge type to view
+  Characters/   HeroModelFactory (class, genes, look), CastBuilder
+  UI/       Hall, tabs, family tree, manor, codex, heir picker, HUD, event room
+```
+
+- A `Challenge` knows nothing about screens. It runs on its own clock (`Advance(dt)`), takes `PlayerAction`s (press, release, swipe, move, all in a normalised action space where x and y run from -1 to 1), and emits verdicts. The same class runs in the game, in tests and in the simulator.
+- Each challenge can plan its own solution (`PlanSolution`) with a skill level. The autopilot, the simulator and the balance tests use that plan, so every pattern is played by a bot in the tests.
+- `HeroProfile` is computed from class, genes, manor, heirlooms and curses by applying modifiers in order. `Hero`, the challenges and the loot rules read only the profile.
