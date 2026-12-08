@@ -1,0 +1,28 @@
+* text=auto eol=lf
+
+# Scripts
+*.java text diff=java
+*.cs text diff=csharp
+*.kts text
+*.shader text
+*.jslib text
+gradlew text eol=lf
+*.bat text eol=crlf
+
+# Unity YAML: keep it text, merge it with Unity's Smart Merge if configured
+*.unity text merge=unityyamlmerge
+*.prefab text merge=unityyamlmerge
+*.asset text merge=unityyamlmerge
+*.mat text merge=unityyamlmerge
+*.meta text
+*.asmdef text
+
+# Binaries
+*.png binary
+*.jpg binary
+*.gif binary
+*.wav binary
+*.jar binary
+*.unitypackage binary
+*.ttf binary
+docs/play/Build/* binary

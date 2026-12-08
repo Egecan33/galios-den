@@ -1,9 +1,40 @@
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
 
+# Python leftovers from the first version
 .venv/
 venv/
 .local-venv/
 __pycache__/
 *.pyc
-build/
-*.class
 ai_data.txt
+
+# Java (Gradle)
+java/.gradle/
+java/build/
+*.class
+
+# Unity
+unity/[Ll]ibrary/
+unity/[Tt]emp/
+unity/[Oo]bj/
+unity/[Ll]ogs/
+unity/[Uu]ser[Ss]ettings/
+unity/[Bb]uild/
+unity/[Bb]uilds/
+unity/MemoryCaptures/
+unity/SoundPreview/
+unity/*.csproj
+unity/*.sln
+unity/*.slnx
+unity/.vsconfig
+unity/Assets/Plugins/Editor/JetBrains*
+
+# .NET test runner for the Unity core
+unity/CoreTests/bin/
+unity/CoreTests/obj/
+unity/CoreTests/TestResults/
