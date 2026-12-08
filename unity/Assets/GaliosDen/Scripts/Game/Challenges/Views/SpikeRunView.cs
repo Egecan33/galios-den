@@ -77,8 +77,8 @@ namespace GaliosDen.Game.Challenges.Views
 
             _heroRow = Draw.Sliced(Back, "HeroRow", Color.white, new Vector2(0f, HeroY), new Vector2(ActionSpace.HalfWidth * 2f - 40f, 12f));
             _time = new TimeBar(Cues, "Time", new Vector2(0f, 690f), 640f, 16f);
-            _coinIcon = Draw.Image(Back, "CoinIcon", Art.SpriteFactory.Coin, Color.white, new Vector2(-300f, 630f), new Vector2(54f, 54f));
-            _coinsLabel = Draw.Text(S.Ui, Back, "Coins", "0", 40f, Color.white, new Vector2(-200f, 630f), new Vector2(160f, 60f));
+            _coinIcon = Draw.Image(Back, "CoinIcon", Art.SpriteFactory.Coin, Color.white, new Vector2(-300f, 596f), new Vector2(54f, 54f));
+            _coinsLabel = Draw.Text(S.Ui, Back, "Coins", "0", 40f, Color.white, new Vector2(-200f, 596f), new Vector2(160f, 60f));
             _coinsLabel.alignment = TextAlignmentOptions.Left;
             _hits = new PipRow(Back, "Hit", 3, ChallengeSprites.Spike, 46f);
 
@@ -108,7 +108,7 @@ namespace GaliosDen.Game.Challenges.Views
             _heroDisc.color = ChallengeTheme.Obsidian;
             _heroIcon.color = Theme.Gold;
             _coinsLabel.color = Theme.GoldPale;
-            _hits.Layout(3, new Vector2(240f, 630f), 58f);
+            _hits.Layout(3, new Vector2(240f, 596f), 58f);
             _hits.Set(0, Theme.Danger, ChallengeTheme.Fade(Theme.Ivory, 0.25f));
             _time.Set(1f, Theme.Ivory);
         }
