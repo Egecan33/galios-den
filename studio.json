@@ -336,8 +336,8 @@
     ]
   },
   "build": {
-    "rev": 3,
-    "commit": "70d96fa",
+    "rev": 5,
+    "commit": "b695b52",
     "run": "https://egecan33.github.io/galios-den/play/ (docs/play; locally the galios-den launch entry on port 8140)",
     "fixed_step_ms": 16.67,
     "fixed_step_note": "Core simulation and pilots step at 1/60 s. In the Game, challenges are time-based with timestamped input, so the same inputs give the same verdict at any frame rate.",
@@ -373,14 +373,97 @@
     "lazy_players": {
       "test": "unity/Assets/GaliosDen/Tests/EditMode/Runs/LazyPlayerTests.cs",
       "result": "120 greedy runs each, new family Knight: never touches 0.00 floors, taps every 0.3 s 0.00, swipes down every 0.3 s 0.00; a Human pilot clears 1.98. No lazy strategy comes close, so the den has skill in it."
-    }
+    },
+    "playtest_followup": "Author check on rev 5 (b695b52): in the Alchemist room the stakes line sits under the floor header, clear of the REPEAT pill; every room pill uses that spot, so P7 (Rune Door) should be clear too, but the playtester did not draw a Rune Door on rev 5. Open minors P3-P6 are left for a later pass."
   },
   "playtest": {
-    "fresh_context": false,
-    "build_rev": null,
-    "summary": "",
-    "rubric_results": {},
-    "fixes": []
+    "fresh_context": true,
+    "build_rev": 5,
+    "summary": "Rev 4 re-test in a fresh profile. A perfect-autopilot run showed TAP/SWIPE/MASH/WIGGLE verbs, PERFECT parries, STAGGER, FINISHER, CRIT, Bulwark and the floor-clear panel; a novice run showed red MISS numbers, a FALLEN summary with 0 banked gold, and a heir picker whose genes (Collector, Colorblind) show in the text. Event rooms now explain themselves. Rat Hole shows its title, then a card line stating the success reward ('All five: ...') and 'Fail: nothing', plays a catch game, and ends with 'PERFECT ALL FIVE +15 GOLD'. Rune Door shows 'Perfect/Good/Fail: nothing' lines and a trace game, and the gold counter went 9 to 21 afterwards, though I missed the result banner between shots. I did not witness a failed event, so the penalty side is only read from the card text, and I did not reach Galio or buy Manor rooms on rev 4 (the Hall showed 0 gold after the fall), so R8 and R10 rest on rev 3 evidence with no break seen. The Rune Door card text is partly hidden by the TRACE badge, and the heir toast still covers the Descend button. Rev 5 confirmation: four autopilot runs (perfect and novice, seeds 3, 7, 11) showed fights, event rooms (Treasure Chest, Rat Hole, Alchemist's Brew) and two full Galio fights ('GALIO FALLS', floor-3 cleared with 84 gold carried). The Alchemist card reads 'Perfect: 2 health potions. Good: 1. Fail: nothing', and Rat Hole ended with PERFECT ALL FIVE and the chest with PERFECT UNLOCKED, so R9 still passes. I never drew a Rune Door in four runs, so P7 could not be re-checked, and I still did not witness a failed event. The Hall on rev 5 was not opened again; nothing in the fights or boss runs looked broken.",
+    "rubric_results": {
+      "R1": "pass",
+      "R2": "pass",
+      "R3": "pass",
+      "R4": "pass",
+      "R5": "pass",
+      "R6": "pass",
+      "R7": "pass",
+      "R8": "pass",
+      "R9": "pass",
+      "R10": "pass"
+    },
+    "fixes": [
+      {
+        "id": "P1",
+        "severity": "major",
+        "status": "fixed",
+        "where": "Event rooms (Forge Anvil, chest)",
+        "what": "Event intro shows only a title and a one-word subtitle (e.g. 'Temper'); the reward and penalty are not named, and the outcome of success or failure is not clearly announced. Rev 4: event cards now name reward and fail line (Rat Hole, Rune Door); penalty case not witnessed.",
+        "repro": "Descend, reach an event room after floor 1 fights, watch the card and the result."
+      },
+      {
+        "id": "P2",
+        "severity": "minor",
+        "where": "Event title card",
+        "status": "fixed",
+        "what": "Title text appears clipped ('FORGE ANVI') while it animates in. Rev 4: RAT HOLE and RUNE DOOR titles show unclipped.",
+        "repro": "Reach the forge event."
+      },
+      {
+        "id": "P3",
+        "severity": "minor",
+        "status": "open",
+        "where": "Hall after heir pick",
+        "what": "A toast ('X leads the family') covers the Descend button for several seconds. Rev 4: toast still covers Descend. Rev 5: not re-verified; no visible change in boss/fight HUD.",
+        "repro": "Pick an heir, land in the Hall."
+      },
+      {
+        "id": "P4",
+        "severity": "minor",
+        "status": "open",
+        "where": "Boss fights",
+        "what": "Phase banner and subtitle are small and get covered by FINISHER, CRIT or damage numbers, so the phase change is easy to miss. Rev 4: boss not reached, unverified. Rev 5: not re-verified; no visible change in boss/fight HUD.",
+        "repro": "Fight Galio and watch the 66% and 33% marks."
+      },
+      {
+        "id": "P5",
+        "severity": "minor",
+        "status": "open",
+        "where": "Combat HUD",
+        "what": "Focus pips, potion and ability labels (BULWARK, GATEKEY) are tiny and dim at the bottom; the ability-ready state is hard to read on a phone. Rev 4: still tiny. Rev 5: not re-verified; no visible change in boss/fight HUD.",
+        "repro": "Any fight at 390x844."
+      },
+      {
+        "id": "P6",
+        "severity": "minor",
+        "status": "open",
+        "where": "Early fight (floor 1)",
+        "what": "An idle player is killed by a Baby Zombie in about 20 s with no warning that the hero is under attack beyond the attack verbs, and the instruction text is faint; new players may not know what to do. Rev 4: hint text still faint. Rev 5: not re-verified; no visible change in boss/fight HUD.",
+        "repro": "Fresh start, Descend, do nothing."
+      },
+      {
+        "id": "P7",
+        "severity": "minor",
+        "status": "open",
+        "where": "Rune Door event card",
+        "what": "The TRACE verb pill covers the top of the card line ('Perfect: 12.. Good: 12..'), so the reward text is partly hidden; the result banner flashes by quickly. Rev 5: no Rune Door drawn in four runs, not re-checked.",
+        "repro": "Reach the Rune Door event and read the lines at the top."
+      }
+    ],
+    "tester": "Separate Claude Sonnet subagent with no access to the code, playing the live Pages build through a headless phone driver (390x844, touch, persistent save); see Galio-s-Den-wt/tools/play.js.",
+    "evidence": {
+      "R1": "p1 sheet sp1.png, p2 sheet sp2.png (TAP, SWIPE, MASH, WIGGLE verbs with icons); rev 5 q1/sq1.png",
+      "R2": "o4 sheet (PERFECT PARRY/DODGE); o9/02-s03.png and o9/11-s12.png (red MISS, red -47 damage, HP bar drops)",
+      "R3": "o3 sheet s3.png: STAGGER then 3-arrow slash then FINISHER; o12 boss run",
+      "R4": "o3 sheet s3.png and o12 sheet: arrows yellow on hit, CRIT PERFECT with large numbers",
+      "R5": "o8/o9/o12: three focus pips under HP bar, BULWARK button ring lit and BULWARK text fired (used by autopilot, I did not press it myself)",
+      "R6": "p2 sheet: FALLEN 0 banked; Hall p3/a wallet 0",
+      "R7": "p2 sheet end: picker with genes, chosen heir Mira the Collector starts next run",
+      "R8": "rev 5: r3 sheet sr3.png (Galio phases, GALIO FALLS, Floor 3 cleared) and r11 sheet",
+      "R9": "p1/21-s22.png to p1/23-s24.png (Rat Hole title, card with reward and fail line, +15 GOLD result); p2/42-s43.png to p2/45-s46.png (Rune Door card and trace game, gold 9 to 21). Failure not witnessed.; rev 5: q2 sheet (Rat Hole, PERFECT ALL FIVE), r11/03-s04 to 05-s06 (Alchemist card with reward and fail line), r11/18-s21 (chest, PERFECT UNLOCKED)",
+      "R10": "Not re-bought on rev 4 (wallet 0, p3/b Manor lists prices); rev 3 evidence stands"
+    },
+    "driver_calls": 22
   },
   "changes": [
     {
