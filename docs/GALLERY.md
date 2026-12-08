@@ -1,8 +1,48 @@
 # Gallery: Galio's Den, Bloodline
 
-Renders from the Unity edition's Bloodline expansion. Every model, room and icon is built in code for this game: there is no imported or stock art. The design is in [`unity/DESIGN.md`](../unity/DESIGN.md).
+Concept art and renders from the Unity edition's Bloodline expansion. Every model, room and icon is built in code for this game: there is no imported or stock art. The design is in [`unity/DESIGN.md`](../unity/DESIGN.md).
 
-## Gatekeeper Galio
+## Concept art
+
+The art direction sheets for the next visual pass. They define the target palette (violet masonry, plum family colours, warm lanterns, teal sigils) and the shapes each model is being upgraded toward. The renders below show the game as it is now.
+
+<p>
+<img src="concept-art/01-hall-key-art.jpg" alt="Concept: the heir camps beneath the carved den entrance at dusk" width="270">
+<img src="concept-art/07-crypt-fight-view.jpg" alt="Concept: the Crypt from the fight camera" width="270">
+<img src="concept-art/07-hex-library-fight-view.jpg" alt="Concept: the Hex Library from the fight camera" width="270">
+</p>
+
+<p>
+<img src="concept-art/07-ossuary-forge-fight-view.jpg" alt="Concept: the Ossuary Forge" width="200">
+<img src="concept-art/07-shadow-court-fight-view.jpg" alt="Concept: the Shadow Court" width="200">
+<img src="concept-art/07-the-deep-fight-view.jpg" alt="Concept: the Deep" width="200">
+</p>
+
+<img src="concept-art/02-galio-phases.jpg" alt="Concept: Galio bound, unbound and exposed" width="820">
+
+<img src="concept-art/02-galio-turnaround.jpg" alt="Concept: Galio turnaround" width="820">
+
+<img src="concept-art/02-galio-action-poses.jpg" alt="Concept: Galio's slam, charge, sweep and defeat" width="820">
+
+<img src="concept-art/06-bosses-turnaround.jpg" alt="Concept: the bosses" width="820">
+
+<img src="concept-art/03-hero-classes-turnaround.jpg" alt="Concept: the five classes from front, three-quarter and back" width="820">
+
+<img src="concept-art/04-knight-genes-rear.jpg" alt="Concept: single-gene Knights from behind" width="820">
+
+<img src="concept-art/04-heir-family-turnaround.jpg" alt="Concept: a parent and three children" width="820">
+
+<img src="concept-art/05-enemies-biome-roster.jpg" alt="Concept: twenty new enemies by biome" width="820">
+
+<img src="concept-art/05-coffin-mimic-elite.jpg" alt="Concept: the elite Coffin Mimic" width="820">
+
+<img src="concept-art/08-combat-screen-states.jpg" alt="Concept: combat screen states" width="820">
+
+<img src="concept-art/09-menus-and-hud.jpg" alt="Concept: the Hall, family tree, heir picker and HUD" width="820">
+
+## Renders
+
+### Gatekeeper Galio
 
 He is the den's flagship: a hunched stone gargoyle built from the den's own masonry. He has ember eyes, a tusked underbite, manacled fists, a gate arch in his chest guarding a glowing core, and a giant key turned in his back. He opens his wings in phase 2, and in phase 3 his plates break off and debris orbits him.
 
@@ -18,7 +58,7 @@ He is the den's flagship: a hunched stone gargoyle built from the den's own maso
 
 <img src="gallery/galio-clips.jpg" alt="Galio's clips: intro, roar, phase shift, strike, heavy, charge, sweep, hit, stagger, death" width="820">
 
-## Heirs and genes
+### Heirs and genes
 
 Every run is a new heir. The class sets the outfit and weapon. Each of the 50 genes changes the body, face, props or idle, and each of the 12 gene combos changes the model.
 
@@ -34,7 +74,7 @@ Every run is a new heir. The class sets the outfit and weapon. Each of the 50 ge
 
 <img src="gallery/hero-poses.jpg" alt="Hero clips: parry, dodge, counter, slash, finisher, hit, cast" width="820">
 
-## Enemies and bosses
+### Enemies and bosses
 
 The roster has 48 common enemies across five biomes. Alongside them are the Servant, the Monk, the Fallen Kin (ghosts of the family's dead heirs), the elites with their gold outline, five bosses and the First Keeper.
 
@@ -49,7 +89,7 @@ The roster has 48 common enemies across five biomes. Alongside them are the Serv
 
 <img src="gallery/fallen-kin.jpg" alt="Fallen Kin, the shades of dead heirs" width="820">
 
-## Biomes
+### Biomes
 
 <p>
 <img src="gallery/biome-crypt.jpg" alt="The Crypt" width="160">
@@ -61,7 +101,7 @@ The roster has 48 common enemies across five biomes. Alongside them are the Serv
 
 The Crypt, the Hex Library, the Ossuary Forge, the Shadow Court and the Deep.
 
-## Event rooms
+### Event rooms
 
 <p>
 <img src="gallery/room-rune-door.jpg" alt="Rune Door: trace the glyph" width="270">
@@ -69,7 +109,7 @@ The Crypt, the Hex Library, the Ossuary Forge, the Shadow Court and the Deep.
 <img src="gallery/room-brew.jpg" alt="Brew: pick the right flasks" width="270">
 </p>
 
-## The Hall and the HUD
+### The Hall and the HUD
 
 <p>
 <img src="gallery/hall-descend.jpg" alt="The Hall: Descend and modes" width="200">
