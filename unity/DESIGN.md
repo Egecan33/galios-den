@@ -159,12 +159,12 @@ Gold bonuses add up. Effects marked *(view)* change only presentation: the rules
 
 | # | Gene | Effect | On the model |
 | --- | --- | --- | --- |
-| 31 | Giant | Max HP +15%, Good and dodge windows -20% | Scale 1.3, heavier build |
-| 32 | Tiny | Max HP -15%; 25% of failed answers whiff past you | Scale 0.72, big head |
+| 31 | Giant | Max HP +15%, Good and dodge windows -20% | Scale 1.35 from the feet, heavier build |
+| 32 | Tiny | Max HP -15%; 25% of failed answers whiff past you | Scale 0.65 from the feet, big head |
 | 33 | Glass Cannon | Max HP -15%, all damage dealt x2 | Crystal shoulders, pale skin |
 | 34 | Old Soul | Max HP -8%, Perfect window +25%, Good window +15% | Grey hair, long beard, slight hunch |
 | 35 | Hothead | Starts with a rage potion, rage gives +2 charges, takes 8% more damage | Red skin, steam puffs |
-| 36 | Sleepy | Everything is 3% slower; run gold -15% | Nightcap, yawns in idle |
+| 36 | Sleepy | Everything is 3% slower; run gold -15% | Tilted head, drooping plume, drifting Zs; yawns in idle |
 | 37 | Heavy Step | Dodge window -25%; every parry gives one extra Focus | Big iron boots |
 | 38 | Berserker | Under 50% HP, damage +50%; potions heal 20% less | Scars, wild hair |
 | 39 | Glutton | Potions heal +100%, but you carry at most 3 of each; extras turn into `10 * floor` gold | Drumstick on the belt |
