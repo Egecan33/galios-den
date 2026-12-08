@@ -69,7 +69,7 @@ namespace GaliosDen.Game.Challenges.Views
                 _icons[i] = Draw.Image(Cues, "Flask" + i, ChallengeSprites.Flask, Color.white, at, new Vector2(118f, 118f));
             }
 
-            _title = Draw.Display(S.Ui, Cues, "Title", "WATCH", 60f, new Vector2(0f, 300f), new Vector2(800f, 90f));
+            _title = Draw.Display(S.Ui, Cues, "Title", "WATCH", 60f, new Vector2(0f, 230f), new Vector2(800f, 90f));
             _pips = new PipRow(Back, "Pip", MaxSequence, ChallengeSprites.Diamond, 40f);
             _time = new TimeBar(Cues, "Time", new Vector2(0f, -380f), 620f, 20f);
             _bursts = new RingBursts(Cues, "Burst", 6);

@@ -178,7 +178,6 @@ namespace GaliosDen.Game.Challenges.Views
             _response = true;
             _caption.text = "YOUR TURN";
             Place(_caption.rectTransform, 0f, _responseY + 92f);
-            S.Popups.Show(JudgementStyle.Info, "YOUR TURN", null, new Vector2(0f, _responseY + 150f), 0.9f);
             for (int i = 0; i < _count; i++) _demo[i].color = ChallengeTheme.Fade(Theme.Ivory, 0.45f);
             _bursts.Fire(_targets[0].rectTransform.anchoredPosition, 20f, 70f, ChallengeTheme.Fade(Theme.Gold, 0.9f), 0.35f, 6f);
         }
