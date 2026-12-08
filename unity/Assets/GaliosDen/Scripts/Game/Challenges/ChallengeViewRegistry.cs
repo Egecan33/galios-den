@@ -18,6 +18,20 @@ namespace GaliosDen.Game.Challenges
         private static readonly Dictionary<Type, Func<ChallengeView>> Factories = new Dictionary<Type, Func<ChallengeView>>
         {
             { typeof(RingStrike), () => new RingStrikeView() },
+            { typeof(ChargeAttack), () => new ChargeView() },
+            { typeof(SweepAttack), () => new SweepView() },
+            { typeof(FlurryAttack), () => new FlurryView() },
+            { typeof(GrappleAttack), () => new GrappleView() },
+            { typeof(BombAttack), () => new BombView() },
+            { typeof(WeakSpotAttack), () => new WeakSpotView() },
+            { typeof(SigilAttack), () => new SigilView() },
+            { typeof(ChantAttack), () => new ChantView() },
+            { typeof(VolleyAttack), () => new VolleyView() },
+            { typeof(AttackChain), () => new SlashChainView() },
+            { typeof(Stagger), () => new StaggerView() },
+            { typeof(Lockpick), () => new LockpickView() },
+            { typeof(SpikeRun), () => new SpikeRunView() },
+            { typeof(RuneDoor), () => new RuneDoorView() },
         };
 
         /// <summary>Draws <typeparamref name="T"/> with views from <paramref name="factory"/> (replaces any earlier one).</summary>
