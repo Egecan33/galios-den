@@ -34,7 +34,7 @@ namespace GaliosDen.Game.Characters
                 .Idle(breathDepth: 1.6f, breath: 0.85f, gesture: HeroGesture.PatBelly);
 
             Gene(t, GeneId.Lucky)
-                .Prop(Slot.HeadSide, Slot.BeltRight, 3, 0x58C24A, CloverSprig)
+                .Prop(Slot.BeltRight, Slot.BeltLeft, 3, 0xD9A441, LuckyCharm)
                 .Prop2(Slot.BeltBack, Slot.BeltLeft, Horseshoe)
                 .Face(mouth: MouthShape.Smile, marks: Marks.Freckles)
                 .Material(Fx.Sparkle)
@@ -159,7 +159,7 @@ namespace GaliosDen.Game.Characters
             Gene(t, GeneId.Colorblind)
                 .Prop(Slot.Eyes, Slot.Chest, 3, 0xF06BA8, RoseMonocle)
                 .Face(brows: Brows.Raised)
-                .Outfit(Dye.Clash, OddPieces, CapeStyle.Patched)
+                .Outfit(Dye.Clash, cape: CapeStyle.Motley)
                 .Idle(gesture: HeroGesture.LookDown);
 
             Gene(t, GeneId.Nearsighted)
@@ -236,14 +236,14 @@ namespace GaliosDen.Game.Characters
 
             Gene(t, GeneId.Giant)
                 .Prop(Slot.None, Slot.None, 0, 0x8A93A6, null)
-                .Body(GiantScale, bulk: 1.12f, shoulders: 1.1f, arms: 1.18f, legs: 1.15f, stance: 1.15f, head: 0.84f, hands: 1.1f)
+                .Body(GiantScale, bulk: 1.12f, shoulders: 1.1f, arms: 1.18f, legs: 1.15f, stance: 1.15f, head: 0.92f, hands: 1.1f)
                 .Posture(lean: 4f, headForward: 0.02f, headPitch: 4f)
                 .Outfit(wear: StretchedSeams, cape: CapeStyle.Short)
                 .Idle(bob: 0.8f, breath: 0.85f, look: 0.7f, gesture: HeroGesture.LookDown);
 
             Gene(t, GeneId.Tiny)
                 .Prop(Slot.None, Slot.None, 0, 0xF2B632, null)
-                .Body(TinyScale, height: 0.86f, legs: 0.95f, head: 1.3f, eyes: 1.12f)
+                .Body(TinyScale, height: 0.94f, legs: 0.95f, head: 1.1f, eyes: 1.08f)
                 .Posture(hatTilt: 12f)
                 .Idle(bob: 1.25f, bounce: 0.012f, gesture: HeroGesture.Hop);
 
@@ -251,7 +251,7 @@ namespace GaliosDen.Game.Characters
                 .Prop(Slot.ShoulderPads, Slot.Back, 7, 0xBDEBFF, Crystals)
                 .Body(bulk: 0.92f, arms: 0.88f, legs: 0.92f)
                 .Face(marks: Marks.Cracks)
-                .Outfit(Dye.Icy, noPauldrons: true)
+                .Outfit(wear: IcyRim)
                 .Material(Fx.Glint, tint: 0xE4EEFF, rim: 0.9f);
 
             Gene(t, GeneId.OldSoul)
@@ -260,7 +260,7 @@ namespace GaliosDen.Game.Characters
                 .Posture(lean: 11f, headPitch: -4f, headForward: 0.03f)
                 .Face(brows: Brows.Bushy, lids: Lids.Calm, marks: Marks.Wrinkles, beard: 3)
                 .Outfit(Dye.Faded)
-                .Material(Fx.Smoke)
+                .Material(Fx.Smoke, SilverNape)
                 .Idle(bob: 0.8f, breath: 0.75f, look: 0.6f, gesture: HeroGesture.Stretch);
 
             Gene(t, GeneId.Hothead)
@@ -272,9 +272,8 @@ namespace GaliosDen.Game.Characters
                 .Idle(huff: 1f, gesture: HeroGesture.Stomp);
 
             Gene(t, GeneId.Sleepy)
-                .Prop(Slot.Crown, Slot.BeltBack, 5, 0x9AB8FF, Nightcap, replacesHat: true)
-                .Prop2(Slot.Above, Slot.None, Zzz)
-                .Posture(lean: 4f, headPitch: 9f, hips: -2f)
+                .Prop(Slot.Above, Slot.None, 5, 0x9AB8FF, Zzz)
+                .Posture(lean: 4f, headPitch: 9f, headRoll: 12f, hips: -2f, droop: 1f)
                 .Face(HairCut.Bedhead, lids: Lids.Droopy, marks: Marks.EyeBags)
                 .Outfit(wear: PyjamaStripes)
                 .Idle(bob: 0.7f, sway: 2.5f, swayRate: 0.2f, nod: 1f, gesture: HeroGesture.Yawn);
@@ -290,7 +289,7 @@ namespace GaliosDen.Game.Characters
                 .Prop(Slot.None, Slot.None, 0, 0xC8303A, null)
                 .Posture(lean: 7f, shrug: 0.02f)
                 .Face(HairCut.Wild, Brows.Angry, mouth: MouthShape.Snarl, marks: Marks.WarPaint | Marks.Scar)
-                .Outfit(wear: TornSleeves, cape: CapeStyle.Torn)
+                .Outfit(wear: Bindings, cape: CapeStyle.Torn)
                 .Idle(huff: 0.8f, gesture: HeroGesture.Stomp);
 
             Gene(t, GeneId.Glutton)
@@ -326,6 +325,7 @@ namespace GaliosDen.Game.Characters
 
             Gene(t, GeneId.Paranoid)
                 .Prop(Slot.Thigh, Slot.BeltLeft, 4, 0x2A2329, ThighDaggers)
+                .Body(shoulders: 0.86f)
                 .Posture(lean: 6f, shrug: 0.03f, headForward: 0.02f)
                 .Face(brows: Brows.Worried, lids: Lids.Wide)
                 .Outfit(Dye.Dark, Cowl)

@@ -128,6 +128,51 @@ namespace GaliosDen.Game.Tests
             Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.EqualTo(0));
         }
 
+        /// <summary>
+        /// From the fight camera, the enemy's head must stay in view past every
+        /// heir with any one gene: props, hats and plumes keep to the side of the
+        /// heir away from the enemy. Floating props bob and turn from a random
+        /// start, so each heir is checked at three moments of its idle. Giant is
+        /// left out: there the heir's own head, not a prop, rises into the frame.
+        /// </summary>
+        [Test]
+        public void No_gene_hides_the_enemy_head_from_the_fight_camera()
+        {
+            var camera = new Vector3(0.7f, 3.1f, -4.9f);
+            Vector3[] enemyHead = { new Vector3(0f, 2.05f, 3.2f), new Vector3(0f, 2.3f, 3.2f) };
+            var genes = new List<GeneId[]> { new GeneId[0] };
+            foreach (GeneId gene in Enum.GetValues(typeof(GeneId)))
+            {
+                if (gene != GeneId.Giant) genes.Add(new[] { gene });
+            }
+
+            var failures = new List<string>();
+            var vertices = new List<Vector3>();
+            var triangles = new List<int>();
+            foreach (var heroClass in Classes)
+            {
+                foreach (var set in genes)
+                {
+                    var model = Build(heroClass, set);
+                    for (int moment = 0; moment < 3; moment++)
+                    {
+                        string part = Hides(model, camera, enemyHead, vertices, triangles);
+                        if (part != null)
+                        {
+                            failures.Add(heroClass + ":" + (set.Length == 0 ? "plain" : set[0].ToString()) + " (" + part + ")");
+                            break;
+                        }
+
+                        for (int i = 0; i < 60; i++) Tick(model);
+                    }
+
+                    Object.DestroyImmediate(model.gameObject);
+                }
+            }
+
+            Assert.That(failures, Is.Empty, "These heirs hide the enemy's head: " + string.Join(", ", failures));
+        }
+
         [Test]
         public void A_fallen_heir_builds_as_a_shade_with_its_genes()
         {
@@ -154,6 +199,54 @@ namespace GaliosDen.Game.Tests
             }
 
             return bounds.max.y - model.transform.position.y;
+        }
+
+        /// <summary>The name of the heir's baked part a segment from the camera to one of the targets passes through, or null.</summary>
+        private static string Hides(HeroModel model, Vector3 camera, Vector3[] targets, List<Vector3> vertices, List<int> triangles)
+        {
+            foreach (var r in model.GetComponentsInChildren<MeshRenderer>())
+            {
+                if (r.name != "Baked") continue;
+                var mesh = r.GetComponent<MeshFilter>().sharedMesh;
+                if (mesh == null) continue;
+                var toWorld = r.transform.localToWorldMatrix;
+                mesh.GetVertices(vertices);
+                for (int v = 0; v < vertices.Count; v++) vertices[v] = toWorld.MultiplyPoint3x4(vertices[v]);
+                foreach (var target in targets)
+                {
+                    var along = target - camera;
+                    if (!r.bounds.IntersectRay(new Ray(camera, along), out float enter) || enter > along.magnitude) continue;
+                    for (int sub = 0; sub < mesh.subMeshCount; sub++)
+                    {
+                        mesh.GetTriangles(triangles, sub);
+                        for (int t = 0; t < triangles.Count; t += 3)
+                        {
+                            if (Crosses(camera, along, vertices[triangles[t]], vertices[triangles[t + 1]], vertices[triangles[t + 2]])) return r.transform.parent.name;
+                        }
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>Möller–Trumbore: whether the segment from <paramref name="origin"/> to origin + along crosses the triangle.</summary>
+        private static bool Crosses(Vector3 origin, Vector3 along, Vector3 a, Vector3 b, Vector3 c)
+        {
+            var ab = b - a;
+            var ac = c - a;
+            var p = Vector3.Cross(along, ac);
+            float det = Vector3.Dot(ab, p);
+            if (Mathf.Abs(det) < 1e-9f) return false;
+            float inv = 1f / det;
+            var s = origin - a;
+            float u = Vector3.Dot(s, p) * inv;
+            if (u < 0f || u > 1f) return false;
+            var q = Vector3.Cross(s, ab);
+            float w = Vector3.Dot(along, q) * inv;
+            if (w < 0f || u + w > 1f) return false;
+            float t = Vector3.Dot(ac, q) * inv;
+            return t > 0f && t < 1f;
         }
 
         private static float AverageBodyHeight(HeroModel model)

@@ -97,6 +97,7 @@ namespace GaliosDen.Game.Characters
             float pupil = lids == Lids.Wide ? 0.6f : lids == Lids.Bright ? 1.1f : 1f;
             float look = lids == Lids.Dreamy ? 0.018f : 0f;
             float shine = lids == Lids.Bright ? 1.5f : 1f;
+            bool eagle = f.Has(GeneId.EagleEye);
             for (int s = -1; s <= 1; s += 2)
             {
                 float x = 0.097f * s;
@@ -104,6 +105,8 @@ namespace GaliosDen.Game.Characters
                 k.Ball(f.EyesPivot, new Vector3(x, -0.004f + look, 0.242f), new Vector3(0.078f, 0.088f, 0.04f) * e, f.Eyes, emission: glow);
                 k.Ball(f.EyesPivot, new Vector3(x, -0.004f + look, 0.256f), new Vector3(0.042f * pupil, 0.05f * pupil, 0.02f) * e, Pupil);
                 k.Ball(f.EyesPivot, new Vector3(x + 0.016f, 0.02f + look, 0.266f), new Vector3(0.024f, 0.024f, 0.01f) * shine, Color.white, emission: 2.5f);
+                // Eagle Eye's gilded irises catch a second, smaller light low in the iris.
+                if (eagle) k.Ball(f.EyesPivot, new Vector3(x - 0.018f, -0.024f + look, 0.264f), new Vector3(0.014f, 0.014f, 0.008f), Color.white, emission: 3f);
             }
         }
 
@@ -144,7 +147,8 @@ namespace GaliosDen.Game.Characters
         {
             var k = f.Kit;
             var h = f.Head;
-            float tilt = Mathf.Lerp(-8f, 14f, f.Expression);
+            // The resting brow angle runs in the family, like the nose and the ears.
+            float tilt = Mathf.Lerp(-8f, 14f, f.FamilyBrow);
             float y = 0.228f;
             float thick = 0.028f;
             float wide = 0.105f;
@@ -756,7 +760,27 @@ namespace GaliosDen.Game.Characters
             k.Box(f.Body, new Vector3(0.02f, f.NeckY - 0.06f, -0.085f), new Vector3(0.14f, 0.09f, 0.06f), Stone, new Vector3(10, 0, 15));
         }
 
-        private static void EmberVeins(Frame f) => Veins(f, Ember, 2.2f);
+        /// <summary>Old Soul: silver hair showing under the helmet or hat, over the ears and at the nape.</summary>
+        private static void SilverNape(Frame f)
+        {
+            if (f.Gear != Headgear.Helmet && f.Gear != Headgear.Hat) return;
+            var k = f.Kit;
+            var h = f.Head;
+            // Over the neck guard at the back, in three locks, and a tuft over each ear.
+            float y = f.BrimY - 0.12f;
+            k.Ball(h, new Vector3(0, y, -0.3f), new Vector3(0.24f, 0.2f, 0.12f), f.Hair);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                k.Ball(h, new Vector3(0.14f * s, y + 0.01f, -0.26f), new Vector3(0.18f, 0.19f, 0.13f), f.Hair, new Vector3(0, -32f * s, 14f * s));
+                k.Ball(h, new Vector3(0.25f * s, y + 0.02f, -0.1f), new Vector3(0.09f, 0.17f, 0.14f), f.Hair, new Vector3(0, 0, 10f * s));
+            }
+        }
+
+        private static void EmberVeins(Frame f)
+        {
+            Veins(f, Ember, 2.2f);
+            EmberSeams(f);
+        }
 
         private static void CursedVeins(Frame f) => Veins(f, Curse, 0.6f);
 

@@ -8,8 +8,8 @@ namespace GaliosDen.Game.Characters
     /// The props genes and combos hang on an heir. Each builder takes a
     /// <see cref="Mount"/> (a slot's pivot, origin and turn), so the same
     /// prop works wherever the composition put it; a few draw a different
-    /// version in their fallback slot (a nightcap becomes a pillow on the
-    /// belt). Props are drawn larger than life so they read from the fight
+    /// version in their fallback slot (a pack becomes a sack at the hip).
+    /// Props are drawn larger than life so they read from the fight
     /// camera at phone size.
     /// </summary>
     public sealed partial class HeroModelFactory
@@ -92,22 +92,22 @@ namespace GaliosDen.Game.Characters
             Sway(f, mug.Parent, 4f, 0.7f, 0.7f);
         }
 
-        /// <summary>Lucky: a big four-leaf clover stuck in the headgear, or hanging gold on the belt.</summary>
-        private static void CloverSprig(Frame f, Mount m)
+        /// <summary>Lucky: a four-lobed brass charm hanging on a cord from the belt.</summary>
+        private static void LuckyCharm(Frame f, Mount m)
         {
-            bool head = m.Slot == Slot.HeadSide;
-            var charm = Hang(f, m, "Clover", Vector3.zero, head ? new Vector3(-10, 0, 6f * m.Side) : Vector3.zero);
-            float dir = head ? 1f : -1f;
-            var stem = head ? LeafDark : Gold;
-            MBox(f, charm, new Vector3(0, 0.12f * dir, 0), new Vector3(0.02f, 0.24f, 0.02f), stem, new Vector3(0, 0, 6), head ? 0f : 0.3f);
-            var top = new Vector3(0, 0.26f * dir, 0.01f);
+            var brass = Palette.Hex(0xD9A441);
+            var brassDark = Palette.Hex(0x9C7128);
+            var charm = Hang(f, m, "Charm", new Vector3(0, -0.02f, 0.07f));
+            MBox(f, charm, new Vector3(0, -0.07f, 0), new Vector3(0.016f, 0.14f, 0.016f), LeatherDark);
+            var at = new Vector3(0, -0.22f, 0);
             for (int i = 0; i < 4; i++)
             {
                 float a = (45f + i * 90f) * Mathf.Deg2Rad;
-                MBall(f, charm, top + new Vector3(Mathf.Cos(a) * 0.055f, Mathf.Sin(a) * 0.055f, 0), new Vector3(0.1f, 0.1f, 0.03f), Leaf, emission: 0.45f);
+                MBall(f, charm, at + new Vector3(Mathf.Cos(a) * 0.05f, Mathf.Sin(a) * 0.05f, 0), new Vector3(0.085f, 0.085f, 0.03f), brass, emission: 0.35f);
             }
 
-            MBall(f, charm, top + new Vector3(0, 0, 0.01f), Vector3.one * 0.03f, Gold, emission: 0.8f);
+            MBall(f, charm, at + new Vector3(0, 0, 0.012f), new Vector3(0.045f, 0.045f, 0.02f), brassDark, emission: 0.2f);
+            MRing(f, charm, at + new Vector3(0, 0.1f, 0), new Vector3(0.05f, 0.4f, 0.05f), brass, new Vector3(90, 0, 0), 0.3f);
             Sway(f, charm.Parent, 6f, 0.8f, 0.7f);
         }
 
@@ -122,14 +122,24 @@ namespace GaliosDen.Game.Characters
             }
         }
 
-        /// <summary>Stonehide: boulders grown out of the shoulders, the biggest thing on its back; a ridge down the spine when the shoulders are taken.</summary>
+        /// <summary>
+        /// Stonehide: chunky faceted stone tiles grown over both shoulders, a
+        /// big block with two smaller ones stepping down the arm, each over a
+        /// darker joint; a column of tiles down the spine when the shoulders are taken.
+        /// </summary>
         private static void StoneCrags(Frame f, Mount m)
         {
+            var tile = Palette.Hex(0x806A91);
+            var tileLight = Palette.Hex(0xA894B5);
+            var joint = Palette.Hex(0x4F4258);
             if (m.Slot == Slot.Back)
             {
-                for (int i = 0; i < 3; i++)
+                for (int i = 0; i < 4; i++)
                 {
-                    MBox(f, m, new Vector3(0.02f * (i - 1), 0.22f - i * 0.2f, 0.06f), new Vector3(0.22f - i * 0.03f, 0.18f, 0.16f), i % 2 == 0 ? Stone : StoneLight, new Vector3(10, 25f * (i - 1), 30f));
+                    float side = i % 2 == 0 ? 1f : -1f;
+                    var at = new Vector3(0.04f * side, 0.24f - i * 0.17f, 0.05f);
+                    MBox(f, m, at + new Vector3(0, -0.01f, -0.015f), new Vector3(0.27f, 0.17f, 0.06f), joint, new Vector3(-8, 0, 6f * side));
+                    MBox(f, m, at, new Vector3(0.24f, 0.15f, 0.07f), i % 2 == 0 ? tile : tileLight, new Vector3(-8, 0, 6f * side));
                 }
 
                 return;
@@ -137,10 +147,12 @@ namespace GaliosDen.Game.Characters
 
             for (int s = -1; s <= 1; s += 2)
             {
-                var at = ShoulderTop(f, s, 0f);
-                MBox(f, at, new Vector3(0, 0.06f, -0.02f), new Vector3(0.26f, 0.2f, 0.28f), Stone, new Vector3(14, 30f * s, 18f * s));
-                MBox(f, at, new Vector3(-0.08f * s, 0.16f, -0.08f), new Vector3(0.17f, 0.17f, 0.16f), StoneLight, new Vector3(-12, 20f * s, -24f * s));
-                MBox(f, at, new Vector3(0.08f * s, 0.12f, 0.06f), new Vector3(0.12f, 0.13f, 0.12f), Stone, new Vector3(30, 0, 40f * s));
+                var at = ShoulderTop(f, s, 0.02f);
+                MBox(f, at, new Vector3(0.02f * s, 0.06f, 0), new Vector3(0.3f, 0.22f, 0.3f), joint, new Vector3(18, 40f * s, 22f * s));
+                MBox(f, at, new Vector3(0.02f * s, 0.08f, 0), new Vector3(0.27f, 0.22f, 0.27f), tile, new Vector3(18, 40f * s, 22f * s));
+                MBox(f, at, new Vector3(-0.04f * s, 0.17f, -0.03f), new Vector3(0.13f, 0.1f, 0.13f), tileLight, new Vector3(-20, 15f * s, -12f * s));
+                MBox(f, at, new Vector3(0.15f * s, -0.04f, 0.04f), new Vector3(0.16f, 0.15f, 0.16f), tileLight, new Vector3(-10, 25f * s, 48f * s));
+                MBox(f, at, new Vector3(0.13f * s, -0.04f, -0.1f), new Vector3(0.13f, 0.13f, 0.13f), tile, new Vector3(30, -20f * s, 38f * s));
             }
         }
 
@@ -599,18 +611,29 @@ namespace GaliosDen.Game.Characters
             Splint(f, f.WeaponArm);
         }
 
-        /// <summary>Glass Cannon: crystal clusters growing where the pauldrons were; a single cluster on the back when the shoulders are taken.</summary>
+        /// <summary>
+        /// Glass Cannon: a tall cone of pale ice standing on each pauldron with
+        /// a small shard beside it; a cluster on the back when the shoulders are taken.
+        /// </summary>
         private static void Crystals(Frame f, Mount m)
         {
+            var ice = Palette.Hex(0xC4E9F3);
+            var iceLight = Palette.Hex(0xEAF8FC);
             if (m.Slot == Slot.ShoulderPads)
             {
-                for (int s = -1; s <= 1; s += 2) CrystalCluster(f, ShoulderTop(f, s, -0.02f), s, Crystal, 1.3f);
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    var at = ShoulderTop(f, s, 0.02f);
+                    MCone(f, at, new Vector3(0.03f * s, 0.17f, -0.02f), new Vector3(0.14f, 0.36f, 0.14f), ice, new Vector3(-6, 0, -14f * s), 1f);
+                    MCone(f, at, new Vector3(0.11f * s, 0.08f, 0.05f), new Vector3(0.08f, 0.18f, 0.08f), iceLight, new Vector3(12, 0, -46f * s), 1f);
+                }
+
                 return;
             }
 
             var back = m;
             back.Origin = MP(m, new Vector3(0, 0.12f, 0.04f));
-            CrystalCluster(f, back, 1, Crystal, 1.1f);
+            CrystalCluster(f, back, 1, ice, 1.1f);
         }
 
         private static void CrystalCluster(Frame f, Mount m, int side, Color color, float size)
@@ -660,40 +683,19 @@ namespace GaliosDen.Game.Characters
             Sway(f, beads.Parent, 5f, 0.6f, 0.8f);
         }
 
-        /// <summary>Sleepy: a long striped nightcap with a pompom that flops; a pillow strapped at the back when the head is taken.</summary>
-        private static void Nightcap(Frame f, Mount m)
-        {
-            var stripe = Palette.Hex(0x9AB8FF);
-            if (m.Slot == Slot.Crown)
-            {
-                float r = f.Gear == Headgear.Helmet ? 0.64f : f.Gear == Headgear.Topknot ? 0.56f : 0.54f;
-                var cap = m;
-                cap.Origin = MP(m, new Vector3(0, -0.1f, 0));
-                MRing(f, cap, new Vector3(0, -0.02f, 0), new Vector3(r, 0.7f, r), Wool);
-                MCone(f, cap, new Vector3(0, 0.13f, -0.03f), new Vector3(r * 0.86f, 0.36f, r * 0.86f), stripe, new Vector3(-14, 0, 0));
-                MRing(f, cap, new Vector3(0, 0.1f, -0.02f), new Vector3(r * 0.72f, 0.4f, r * 0.72f), Wool, new Vector3(-14, 0, 0));
-                var tip = Hang(f, cap, "CapTip", new Vector3(0, 0.28f, -0.08f), new Vector3(-75, 0, 0));
-                MCone(f, tip, new Vector3(0, 0.12f, 0), new Vector3(0.22f, 0.28f, 0.22f), stripe);
-                MRing(f, tip, new Vector3(0, 0.08f, 0), new Vector3(0.19f, 0.4f, 0.19f), Wool);
-                MBall(f, tip, new Vector3(0, 0.28f, 0), Vector3.one * 0.14f, Wool, emission: 0.2f);
-                Sway(f, tip.Parent, 6f, 0.5f, 0.6f);
-                return;
-            }
-
-            MBall(f, m, new Vector3(0, 0.02f, 0.08f), new Vector3(0.42f, 0.24f, 0.16f), Wool);
-            MBox(f, m, new Vector3(0, 0.02f, 0.08f), new Vector3(0.42f, 0.04f, 0.17f), stripe);
-            MBox(f, m, new Vector3(0, 0.02f, 0.08f), new Vector3(0.04f, 0.26f, 0.18f), LeatherDark);
-        }
-
-        /// <summary>Sleepy: three Zs drifting up from the head.</summary>
+        /// <summary>
+        /// Sleepy: three Zs drifting up from the head toward the off side, away
+        /// from the enemy in the fight camera, drawn to read from behind (the
+        /// float animation owns the pivot's turn, so they are not flipped).
+        /// </summary>
         private static void Zzz(Frame f, Mount m)
         {
-            var z = Hang(f, m, "Zzz", new Vector3(0.22f, -0.12f, 0.0f), new Vector3(0, 180, 0));
+            var z = Hang(f, m, "Zzz", new Vector3(-0.02f, -0.12f, 0.0f));
             var c = Palette.Hex(0xCFE0FF);
             for (int i = 0; i < 3; i++)
             {
                 float s = 0.06f + i * 0.025f;
-                var at = new Vector3(i * 0.09f, i * 0.13f, 0);
+                var at = new Vector3(-i * 0.09f, i * 0.13f, 0);
                 MBox(f, z, at + new Vector3(0, s, 0), new Vector3(s * 1.6f, s * 0.35f, 0.03f), c, emission: 0.8f);
                 MBox(f, z, at - new Vector3(0, s, 0), new Vector3(s * 1.6f, s * 0.35f, 0.03f), c, emission: 0.8f);
                 MBox(f, z, at, new Vector3(s * 2.3f, s * 0.32f, 0.03f), c, new Vector3(0, 0, 52), 0.8f);
@@ -910,28 +912,26 @@ namespace GaliosDen.Game.Characters
             Sway(f, plume.Parent, 6f, 0.7f, 0.4f);
         }
 
-        /// <summary>Hoarder: an overloaded pack piled higher than the head; a big sack at the hip when the back is taken.</summary>
+        /// <summary>
+        /// Hoarder: a square pack with a lid and brass clasp and a blue bedroll
+        /// strapped across its top, kept below the head so the enemy stays in
+        /// view; a big sack at the hip when the back is taken.
+        /// </summary>
         private static void Pack(Frame f, Mount m)
         {
             var canvas = Palette.Hex(0x8A5A36);
             var canvasDark = Palette.Hex(0x6B4426);
             if (m.Slot == Slot.Back)
             {
-                MBox(f, m, new Vector3(0, 0.04f, 0.2f), new Vector3(0.58f, 0.64f, 0.34f), canvas);
-                MBox(f, m, new Vector3(0, 0.32f, 0.21f), new Vector3(0.6f, 0.12f, 0.36f), canvasDark);
-                MBox(f, m, new Vector3(0, -0.02f, 0.38f), new Vector3(0.34f, 0.24f, 0.06f), canvasDark);
-                MBall(f, m, new Vector3(0, -0.02f, 0.42f), Vector3.one * 0.06f, Gold, emission: 0.3f);
-                // Bedroll, then a crate and a pot stacked on top, higher than the head.
-                MCan(f, m, new Vector3(0, 0.48f, 0.2f), new Vector3(0.24f, 0.36f, 0.24f), Palette.Hex(0x3D7BF2), new Vector3(0, 0, 90));
-                for (int s = -1; s <= 1; s += 2) MCan(f, m, new Vector3(0.16f * s, 0.48f, 0.2f), new Vector3(0.25f, 0.02f, 0.25f), Leather, new Vector3(0, 0, 90));
-                MBox(f, m, new Vector3(0.05f, 0.74f, 0.2f), new Vector3(0.3f, 0.24f, 0.26f), Wood, new Vector3(0, 0, 6));
-                MBall(f, m, new Vector3(-0.08f, 0.94f, 0.2f), new Vector3(0.2f, 0.18f, 0.2f), Iron);
-                MCan(f, m, new Vector3(-0.08f, 1.02f, 0.2f), new Vector3(0.21f, 0.02f, 0.21f), IronLight);
-                // A frying pan and a lamp hanging off the sides.
-                MCan(f, m, new Vector3(-0.36f, 0.0f, 0.22f), new Vector3(0.26f, 0.02f, 0.26f), Palette.Hex(0x3A3F48), new Vector3(0, 0, 90));
-                MBox(f, m, new Vector3(-0.37f, 0.2f, 0.22f), new Vector3(0.03f, 0.18f, 0.035f), Wood);
-                MBall(f, m, new Vector3(0.36f, 0.1f, 0.2f), new Vector3(0.2f, 0.2f, 0.2f), Iron);
-                MCan(f, m, new Vector3(0.36f, 0.19f, 0.2f), new Vector3(0.21f, 0.02f, 0.21f), IronLight);
+                MBox(f, m, new Vector3(0, -0.02f, 0.2f), new Vector3(0.56f, 0.56f, 0.32f), canvas);
+                MBox(f, m, new Vector3(0, 0.24f, 0.21f), new Vector3(0.58f, 0.1f, 0.35f), canvasDark);
+                MBox(f, m, new Vector3(0, 0.12f, 0.37f), new Vector3(0.3f, 0.22f, 0.04f), canvasDark, new Vector3(-6, 0, 0));
+                MBox(f, m, new Vector3(0, 0.02f, 0.39f), new Vector3(0.08f, 0.07f, 0.03f), Gold, emission: 0.3f);
+                MBox(f, m, new Vector3(0, -0.18f, 0.37f), new Vector3(0.4f, 0.16f, 0.04f), canvasDark);
+                var roll = Palette.Hex(0x4259BF);
+                MCan(f, m, new Vector3(0, 0.39f, 0.2f), new Vector3(0.22f, 0.34f, 0.22f), roll, new Vector3(0, 0, 90));
+                MCan(f, m, new Vector3(0, 0.39f, 0.2f), new Vector3(0.12f, 0.345f, 0.12f), Palette.Hex(0x2C3C86), new Vector3(0, 0, 90));
+                for (int s = -1; s <= 1; s += 2) MRing(f, m, new Vector3(0.17f * s, 0.39f, 0.2f), new Vector3(0.25f, 0.5f, 0.25f), LeatherDark, new Vector3(0, 0, 90));
                 return;
             }
 
@@ -1012,7 +1012,8 @@ namespace GaliosDen.Game.Characters
         /// <summary>Gentle: a butterfly that flutters about the head.</summary>
         private static void Butterfly(Frame f, Mount m)
         {
-            var fly = Hang(f, m, "Flutter", m.Slot == Slot.Above ? new Vector3(0.38f, -0.18f, 0.05f) : new Vector3(0, 0.25f, 0));
+            // Above the head it keeps to the off side, clear of the enemy in the fight camera.
+            var fly = Hang(f, m, "Flutter", m.Slot == Slot.Above ? new Vector3(-0.14f, -0.16f, 0.05f) : new Vector3(0, 0.25f, 0));
             Color[] wing = { Palette.Hex(0x7FB8FF), Palette.Hex(0xF06BA8) };
             for (int s = -1; s <= 1; s += 2)
             {

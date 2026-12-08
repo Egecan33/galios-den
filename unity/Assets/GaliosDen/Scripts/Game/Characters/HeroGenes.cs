@@ -209,6 +209,7 @@ namespace GaliosDen.Game.Characters
             Charred,
             Torn,
             Grand,
+            Motley,
         }
 
         /// <summary>Particle streams a gene gives off.</summary>
@@ -309,6 +310,10 @@ namespace GaliosDen.Game.Characters
             public float Splay;
             public float Hips;
             public float HatTilt;
+
+            /// <summary>How far plumes and feathers flop over, 0 to 1.</summary>
+            public float Droop;
+
             public Gait Gait;
 
             // Hair and face.
@@ -384,8 +389,9 @@ namespace GaliosDen.Game.Characters
             }
 
             public GeneLook Posture(float lean = 0f, float headPitch = 0f, float headRoll = 0f, float headForward = 0f, float shrug = 0f,
-                float hover = 0f, float splay = 0f, float hips = 0f, float hatTilt = 0f, Gait gait = Gait.None)
+                float hover = 0f, float splay = 0f, float hips = 0f, float hatTilt = 0f, Gait gait = Gait.None, float droop = 0f)
             {
+                Droop = droop;
                 Lean = lean;
                 HeadPitch = headPitch;
                 HeadRoll = headRoll;
@@ -484,6 +490,7 @@ namespace GaliosDen.Game.Characters
                 Splay += r.Splay;
                 Hips += r.Hips;
                 HatTilt += r.HatTilt;
+                Droop = Mathf.Max(Droop, r.Droop);
                 if (r.Gait > Gait) Gait = r.Gait;
 
                 if (r.Cut > Cut) Cut = r.Cut;
@@ -516,7 +523,7 @@ namespace GaliosDen.Game.Characters
             /// <summary>Clamps the composed look so stacked genes stay a person.</summary>
             public void Settle()
             {
-                Scale = Mathf.Clamp(Scale, 0.68f, 1.35f);
+                Scale = Mathf.Clamp(Scale, TinyScale, GiantScale);
                 Height = Mathf.Clamp(Height, 0.8f, 1.15f);
                 Bulk = Mathf.Clamp(Bulk, 0.82f, 1.3f);
                 Shoulders = Mathf.Clamp(Shoulders, 0.85f, 1.3f);
@@ -531,7 +538,7 @@ namespace GaliosDen.Game.Characters
 
                 Lean = Mathf.Clamp(Lean, -8f, 16f);
                 HeadPitch = Mathf.Clamp(HeadPitch, -14f, 14f);
-                HeadRoll = Mathf.Clamp(HeadRoll, -9f, 9f);
+                HeadRoll = Mathf.Clamp(HeadRoll, -14f, 14f);
                 HeadForward = Mathf.Clamp(HeadForward, 0f, 0.08f);
                 Shrug = Mathf.Clamp(Shrug, 0f, 0.05f);
                 Hover = Mathf.Clamp(Hover, 0f, 0.16f);
