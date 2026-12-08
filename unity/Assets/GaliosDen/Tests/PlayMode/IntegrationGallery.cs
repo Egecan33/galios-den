@@ -108,7 +108,7 @@ namespace GaliosDen.Game.Tests
                     hud = true;
                     yield return Shot(director, c, "hud-focus-ability");
                 }
-                else if (!room && playing && run != null && run.Phase == RunPhase.EventRoom && current.Elapsed > current.Duration * 0.3)
+                else if (!room && playing && run != null && run.Phase == RunPhase.EventRoom && current.Elapsed > 0.45)
                 {
                     room = true;
                     yield return Shot(director, c, "event-room");
@@ -119,7 +119,8 @@ namespace GaliosDen.Game.Tests
                 }
                 else if (phases > 0 && !banner)
                 {
-                    yield return UiHarness.Wait(0.25f);
+                    // The banner waits for the judgement word to clear, then spells its name in.
+                    yield return UiHarness.Wait(CombatPresenter.PhaseBannerDelay + 1.0f);
                     banner = true;
                     yield return Shot(director, c, "boss-phase-banner");
                 }
