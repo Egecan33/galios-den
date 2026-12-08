@@ -20,6 +20,13 @@ namespace GaliosDen.Game.Characters
         /// <summary>The Mirror Shade's glass: silvered and cool, lit from within.</summary>
         public static readonly Color GlassTint = new Color(0.8f, 0.9f, 1.05f, 1f);
 
+        // A resting flash washes both toward a pale colour: it lifts the darks
+        // and greys the hues, which a multiplying tint alone cannot do.
+        private const float KinVeil = 0.3f;
+        private static readonly Color KinVeilColor = new Color(0.62f, 0.72f, 1f, 1f);
+        private const float GlassVeil = 0.24f;
+        private static readonly Color GlassVeilColor = new Color(0.86f, 0.95f, 1f, 1f);
+
         /// <summary>
         /// A fallen heir as an enemy: same class model and genes, ghost-tinted,
         /// with a cold glow behind and wisps rising off it. Recognisable first,
@@ -30,6 +37,8 @@ namespace GaliosDen.Game.Characters
             var model = _cast.Heroes.BuildShade(parent, spec);
             var rig = model.Rig;
             Wash(rig.transform, KinTint, 0.32f, 0.95f);
+            rig.restFlash = KinVeil;
+            rig.restFlashColor = KinVeilColor;
 
             var life = rig.gameObject.AddComponent<EnemyLife>();
             float hip = rig.focus != null ? rig.focus.localPosition.y : 1.1f;
@@ -45,6 +54,7 @@ namespace GaliosDen.Game.Characters
             }
 
             life.Seal();
+            rig.RefreshRenderers();
             return rig;
         }
 
@@ -64,6 +74,8 @@ namespace GaliosDen.Game.Characters
             var rig = model.Rig;
             rig.name = "MirrorShade";
             Wash(rig.transform, GlassTint, 0.42f, 1f);
+            rig.restFlash = GlassVeil;
+            rig.restFlashColor = GlassVeilColor;
 
             // Shards of the mirror it stepped out of, turning slowly round it.
             var f = new Frame { Rig = rig, Kit = new EnemyKit(), Life = rig.gameObject.AddComponent<EnemyLife>() };
@@ -82,6 +94,7 @@ namespace GaliosDen.Game.Characters
             var halo = Glow(rig.transform, new Vector3(0, 1.1f, -0.3f), 2.3f, new Color(0.65f, 0.78f, 1f, 0.32f), "Halo");
             f.Life.Halo(halo.transform, halo, new Color(0.65f, 0.78f, 1f, 0.32f), 0.2f, 0.6f);
             f.Life.Seal();
+            rig.RefreshRenderers();
             return rig;
         }
     }
