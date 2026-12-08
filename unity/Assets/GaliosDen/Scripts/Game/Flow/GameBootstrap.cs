@@ -3,6 +3,7 @@ using GaliosDen.Core.Meta;
 using GaliosDen.Core.Randomness;
 using GaliosDen.Game.Art;
 using GaliosDen.Game.Audio;
+using GaliosDen.Game.Challenges;
 using GaliosDen.Game.Characters;
 using GaliosDen.Game.Fx;
 using GaliosDen.Game.Platform;
@@ -172,6 +173,8 @@ namespace GaliosDen.Game.Flow
             var ui = new UiKit(context.Art.font, context.Art.fontOutline);
             var type = new TypeKit(Resources.Load<TypeArt>("TypeArt"), context.Art.font);
             type.Prewarm();
+            // The challenges' carved lettering (verb pills, judgements, the stagger) in the display face.
+            if (type.HasFamilies) Draw.DisplayFont = type.Display;
             UiArt.Build();
             var chrome = new Chrome(type);
             var root = canvasGo.transform;
