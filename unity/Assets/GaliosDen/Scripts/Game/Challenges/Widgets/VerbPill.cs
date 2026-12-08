@@ -31,8 +31,30 @@ namespace GaliosDen.Game.Challenges
         private float _hideAge = -1f;
         private Vector2 _position;
         private bool _reduced;
+        private float _width;
+        private Vector2 _ruleSize;
 
         public bool Visible => _age >= 0f;
+
+        /// <summary>
+        /// The space the pill and its rule line take, in stage units (the bob
+        /// included), so judgement words can keep clear of it. False while hidden.
+        /// </summary>
+        public bool TryGetBounds(out Rect bounds)
+        {
+            if (_age < 0f || _hideAge >= 0f)
+            {
+                bounds = default;
+                return false;
+            }
+
+            float halfWidth = Mathf.Max(_width + 8f, _ruleSize.x) * 0.5f;
+            float top = Height * 0.5f + 4f + 6f;
+            float bottom = _ruleSize.y > 0f ? Height * 0.5f + 36f + _ruleSize.y * 0.5f : Height * 0.5f + 4f;
+            bottom += 6f;
+            bounds = Rect.MinMaxRect(_position.x - halfWidth, _position.y - bottom, _position.x + halfWidth, _position.y + top);
+            return true;
+        }
 
         public static VerbPill Create(UiKit ui, RectTransform parent)
         {
@@ -78,6 +100,7 @@ namespace GaliosDen.Game.Challenges
             float width = 48f + iconSpace + textWidth + arrowSpace + mirrorSpace;
 
             _trim.color = theme.Pick(new Color(1f, 0.8f, 0.3f, 0.95f));
+            _width = width;
             _trim.rectTransform.sizeDelta = new Vector2(width + 8f, Height + 8f);
             _fill.rectTransform.sizeDelta = new Vector2(width, Height);
             float left = -width * 0.5f + 24f;
@@ -95,10 +118,12 @@ namespace GaliosDen.Game.Challenges
             _rule.text = rule ?? string.Empty;
             _rule.gameObject.SetActive(!string.IsNullOrEmpty(rule));
             _rulePlate.gameObject.SetActive(!string.IsNullOrEmpty(rule));
+            _ruleSize = Vector2.zero;
             if (!string.IsNullOrEmpty(rule))
             {
                 var size = _rule.GetPreferredValues(rule, 980f, 50f);
-                _rulePlate.rectTransform.sizeDelta = new Vector2(Mathf.Min(1020f, size.x + 44f), Mathf.Max(54f, size.y + 14f));
+                _ruleSize = new Vector2(Mathf.Min(1020f, size.x + 44f), Mathf.Max(54f, size.y + 14f));
+                _rulePlate.rectTransform.sizeDelta = _ruleSize;
             }
 
             _age = 0f;
