@@ -265,7 +265,7 @@ namespace GaliosDen.Core.Combat.Patterns
                     return;
                 case ActionKind.Swipe:
                     if (IsFakeRing) Resolve(StrikeJudgement.Whiff, DefenseKind.None, Elapsed);
-                    else Resolve(Judged(DodgeWindows, Elapsed), DefenseKind.Dodge, Elapsed);
+                    else Resolve(Grade(DodgeWindows, Elapsed), DefenseKind.Dodge, Elapsed);
                     return;
             }
         }
@@ -296,11 +296,11 @@ namespace GaliosDen.Core.Combat.Patterns
         private void ResolveTap(double pressedAt, double now)
         {
             if (Heavy) Resolve(StrikeJudgement.Whiff, DefenseKind.None, now);
-            else Resolve(Judged(ParryWindows, pressedAt), DefenseKind.Parry, now);
+            else Resolve(Grade(ParryWindows, pressedAt), DefenseKind.Parry, now);
         }
 
         /// <summary>An answer at <paramref name="time"/>: a Whiff if it went for the decoy, else as the windows say.</summary>
-        private StrikeJudgement Judged(TimingWindows windows, double time)
+        private StrikeJudgement Grade(TimingWindows windows, double time)
         {
             var judgement = windows.Judge(time - ImpactTime);
             return IsDecoyClosingAt(time) && !judgement.Lands() ? StrikeJudgement.Whiff : judgement;

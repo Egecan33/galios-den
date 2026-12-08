@@ -24,9 +24,6 @@ namespace GaliosDen.Core.Combat.Patterns
 
         private const double CastSecondsPerUnit = 0.8;
 
-        /// <summary>How close a trace must pass to each dot, before the hero's trace radius scale.</summary>
-        private const double BaseHitRadius = 0.17;
-
         /// <summary>DESIGN: done with 40% of the time left is Perfect.</summary>
         private const double PerfectTimeLeftShare = 0.4;
 
@@ -51,7 +48,7 @@ namespace GaliosDen.Core.Combat.Patterns
             if (context == null) throw new ArgumentNullException(nameof(context));
             if (random == null) throw new ArgumentNullException(nameof(random));
             Glyph = Glyphs.Pick(random, context.Depth);
-            _tracer = new GlyphTracer(Glyph, BaseHitRadius * context.Timing.TraceRadiusScale);
+            _tracer = new GlyphTracer(Glyph, PatternTuning.GlyphHitRadius * context.Timing.TraceRadiusScale);
             double castSeconds = Math.Min(TimeLimitSeconds, CastLeadSeconds + CastSecondsPerUnit * Glyph.PathLength);
             TimeLimit = PatternTuning.ReactionAtTempo(castSeconds, context.Speed) * context.Timing.ExtraTimeScale;
         }

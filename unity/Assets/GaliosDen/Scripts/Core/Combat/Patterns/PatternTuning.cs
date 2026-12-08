@@ -69,6 +69,9 @@ namespace GaliosDen.Core.Combat.Patterns
         /// <summary>Pilots swipe and tap from the lower middle of the screen, where a thumb rests.</summary>
         public const double ThumbY = -0.3;
 
+        /// <summary>How close a trace must pass to each glyph dot (Sigil, Rune Door), before the hero's trace radius scale.</summary>
+        public const double GlyphHitRadius = 0.17;
+
         /// <summary>
         /// The windows for swiping away from a ring attack: wider than a parry,
         /// so a dodge is the safe answer. DESIGN: -0.30 to +0.15 s around the
