@@ -20,6 +20,7 @@ namespace GaliosDen.Game.UI
     public sealed class HudView : MonoBehaviour
     {
         private const int MaxFocus = 6;
+        private const float BarWidth = 460f;
 
         private UiContext _ui;
         private RectTransform _root;
@@ -104,11 +105,11 @@ namespace GaliosDen.Game.UI
             topShade.rectTransform.localScale = new Vector3(1, -1, 1);
             chrome.Button(_root, "Pause", null, new Vector2(0, 1), new Vector2(86, -90), new Vector2(112, 112), ButtonKind.Secondary, () => PausePressed?.Invoke(), IconId.Pause);
 
-            _floor = type.Text(_root, "Floor", "FLOOR 1", TextStyle.Heading, top, new Vector2(0, -64), new Vector2(640, 72));
+            _floor = type.Text(_root, "Floor", "FLOOR 1", TextStyle.Heading, top, new Vector2(0, -64), new Vector2(500, 64));
             _floor.fontSize = 56;
             _floor.enableWordWrapping = false;
             type.Gold(_floor);
-            _biome = type.Text(_root, "Biome", "", TextStyle.LoreItalic, top, new Vector2(0, -114), new Vector2(640, 40));
+            _biome = type.Text(_root, "Biome", "", TextStyle.LoreItalic, top, new Vector2(0, -118), new Vector2(500, 40));
             _biome.fontSize = 32;
             _biome.color = TypeKit.Parchment;
             _biome.enableWordWrapping = false;
@@ -146,24 +147,24 @@ namespace GaliosDen.Game.UI
 
             // Bottom band.
             var bottom = new Vector2(0.5f, 0f);
-            chrome.Sprite(_root, "BottomShade", UiArt.Fade, bottom, new Vector2(0, 260), new Vector2(4000, 520), new Color(0.02f, 0.01f, 0.04f, 0.72f));
+            chrome.Sprite(_root, "BottomShade", UiArt.Fade, bottom, new Vector2(0, 180), new Vector2(4000, 360), new Color(0.02f, 0.01f, 0.04f, 0.72f));
 
-            _crest = chrome.Medallion(_root, "Crest", bottom, new Vector2(-316, 372), 64, IconId.Bloodline, Palette.Cape, UiColors.Ivory);
-            _heir = type.Text(_root, "Heir", "", TextStyle.BodyStrong, bottom, new Vector2(12, 372), new Vector2(580, 44), TextAlignmentOptions.Left);
-            _heir.fontSize = 30;
+            _crest = chrome.Medallion(_root, "Crest", bottom, new Vector2(-230, 220), 52, IconId.Bloodline, Palette.Cape, UiColors.Ivory);
+            _heir = type.Text(_root, "Heir", "", TextStyle.BodyStrong, bottom, new Vector2(30, 218), new Vector2(BarWidth, 40), TextAlignmentOptions.Left);
+            _heir.fontSize = 28;
             _heir.enableWordWrapping = false;
             _heir.overflowMode = TextOverflowModes.Ellipsis;
             type.Shaded(_heir);
 
-            var heart = chrome.Sprite(_root, "Heart", SpriteFactory.Heart, bottom, new Vector2(-316, 304), new Vector2(70, 70), Color.white);
+            var heart = chrome.Sprite(_root, "Heart", SpriteFactory.Heart, bottom, new Vector2(-230, 160), new Vector2(60, 60), Color.white);
             _ = heart;
-            _heroBar = FillBar.Create(chrome, _root, "HeroBar", bottom, new Vector2(20, 304), new Vector2(580, 50), Palette.Good);
-            _heroHp = type.Text(_root, "HeroHp", "100 / 100", TextStyle.Number, bottom, new Vector2(20, 305), new Vector2(580, 50));
-            _heroHp.fontSize = 32;
+            _heroBar = FillBar.Create(chrome, _root, "HeroBar", bottom, new Vector2(30, 160), new Vector2(BarWidth, 46), Palette.Good);
+            _heroHp = type.Text(_root, "HeroHp", "100 / 100", TextStyle.Number, bottom, new Vector2(30, 161), new Vector2(BarWidth, 46));
+            _heroHp.fontSize = 30;
             type.Outlined(_heroHp);
 
-            _focusRow = UiKit.Rect(_root, "Focus", bottom, new Vector2(20, 252), new Vector2(580, 26));
-            var focusIcon = chrome.Icon(_root, "FocusIcon", IconId.Focus, bottom, new Vector2(-316, 252), 40, UiColors.Magic);
+            _focusRow = UiKit.Rect(_root, "Focus", bottom, new Vector2(30, 108), new Vector2(BarWidth, 24));
+            var focusIcon = chrome.Icon(_root, "FocusIcon", IconId.Focus, bottom, new Vector2(-230, 108), 36, UiColors.Magic);
             _ = focusIcon;
             for (int i = 0; i < MaxFocus; i++)
             {
@@ -183,8 +184,8 @@ namespace GaliosDen.Game.UI
                 _rageCharges[i].gameObject.SetActive(false);
             }
 
-            _health = PotionButton(_root, new Vector2(0, 0), new Vector2(150, 148), SpriteFactory.HealthFlask, Palette.Health, () => HealthPressed?.Invoke(), out _healthCount, out _healthGroup);
-            _rage = PotionButton(_root, new Vector2(1, 0), new Vector2(-150, 148), SpriteFactory.RageFlask, Palette.Rage, () => RagePressed?.Invoke(), out _rageCount, out _rageGroup);
+            _health = PotionButton(_root, "HealthPotion", new Vector2(0, 0), new Vector2(150, 148), SpriteFactory.HealthFlask, Palette.Health, () => HealthPressed?.Invoke(), out _healthCount, out _healthGroup);
+            _rage = PotionButton(_root, "RagePotion", new Vector2(1, 0), new Vector2(-150, 148), SpriteFactory.RageFlask, Palette.Rage, () => RagePressed?.Invoke(), out _rageCount, out _rageGroup);
 
             _ability = UiKit.Rect(_root, "Ability", new Vector2(1, 0), new Vector2(-150, 420), new Vector2(150, 190));
             var abilityHit = _ability.gameObject.AddComponent<Image>();
@@ -214,7 +215,7 @@ namespace GaliosDen.Game.UI
             type.Shaded(_abilityName);
             _ability.gameObject.SetActive(false);
 
-            _hint = type.Text(_root, "Hint", "", TextStyle.BodyStrong, bottom, new Vector2(0, 130), new Vector2(540, 120));
+            _hint = type.Text(_root, "Hint", "", TextStyle.BodyStrong, top, new Vector2(0, -432), new Vector2(760, 90));
             _hint.fontSize = 32;
             _hint.color = TypeKit.Ivory;
             type.Shaded(_hint);
@@ -223,11 +224,11 @@ namespace GaliosDen.Game.UI
 
         private Image _focusIcon;
 
-        private Button PotionButton(RectTransform root, Vector2 anchor, Vector2 position, Sprite icon, Color ring,
+        private Button PotionButton(RectTransform root, string name, Vector2 anchor, Vector2 position, Sprite icon, Color ring,
             Action onClick, out TextMeshProUGUI count, out CanvasGroup group)
         {
             var chrome = _ui.Chrome;
-            var rt = UiKit.Rect(root, "Potion", anchor, position, new Vector2(184, 184));
+            var rt = UiKit.Rect(root, name, anchor, position, new Vector2(184, 184));
             group = rt.gameObject.AddComponent<CanvasGroup>();
             var hit = rt.gameObject.AddComponent<Image>();
             hit.color = new Color(0, 0, 0, 0);
@@ -395,7 +396,7 @@ namespace GaliosDen.Game.UI
             {
                 _focusMax = max;
                 float gap = 8f;
-                float width = (580f - gap * (max - 1)) / max;
+                float width = (BarWidth - gap * (max - 1)) / max;
                 for (int i = 0; i < MaxFocus; i++)
                 {
                     var pip = _focus[i];

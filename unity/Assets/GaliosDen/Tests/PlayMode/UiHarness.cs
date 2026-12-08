@@ -45,6 +45,7 @@ namespace GaliosDen.Game.Tests
             LaunchOptions.Override = null;
             GameBootstrap.PrepareFamily = null;
             if (WorldCamera != null) WorldCamera.targetTexture = null;
+            if (UiCamera != null) UiCamera.targetTexture = null;
             if (Target != null)
             {
                 Target.Release();

@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using GaliosDen.Core.Lineage;
 using GaliosDen.Game.UI;
 using NUnit.Framework;
 using UnityEngine;
@@ -46,6 +47,47 @@ namespace GaliosDen.Game.Tests
         [UnityTest]
         public IEnumerator Picker_controls_do_not_overlap_on_a_tall_phone() => PickerAt(1080, 2340);
 
+        [UnityTest]
+        public IEnumerator Hud_stays_at_the_edges_at_1080x1920() => HudAt(1080, 1920);
+
+        [UnityTest]
+        public IEnumerator Hud_stays_at_the_edges_on_a_tall_phone() => HudAt(1080, 2340);
+
+        private static readonly string[] HudControls =
+        {
+            "Pause", "Floor", "Biome", "Pips", "Gold", "Enemy",
+            "Crest", "Heir", "HeroBar", "Focus", "HealthPotion", "RagePotion", "Ability",
+        };
+
+        /// <summary>
+        /// The HUD keeps to a top band and a bottom band: nothing overlaps and
+        /// the middle of the screen, where the hero meets the enemy, stays clear.
+        /// </summary>
+        private static IEnumerator HudAt(int width, int height)
+        {
+            yield return UiHarness.Load(family => UiHarness.SeedHistory(family, 2, false));
+            yield return UiHarness.Resolution(width, height);
+            yield return UiHarness.Wait(0.4f);
+            UiHarness.Context.Hall.PressDescend();
+            yield return UiHarness.Wait(2.5f);
+            var hud = UiHarness.Context.Hud;
+            hud.SetFocus(3, 5);
+            hud.SetAbility(HeroClassId.Knight, "Bulwark", 1f);
+            yield return UiHarness.Wait(0.5f);
+
+            var problems = UiHarness.Problems("HUD", HudControls);
+            var space = UiHarness.Find("HUD").GetComponent<RectTransform>();
+            var screen = space.rect;
+            float clearBottom = screen.yMin + 520f, clearTop = screen.yMax - 480f;
+            foreach (var name in HudControls)
+            {
+                var rect = UiHarness.LocalRect(space, UiHarness.Find("HUD/" + name).GetComponent<RectTransform>());
+                if (rect.yMax > clearBottom && rect.yMin < clearTop) problems.Add($"{name} reaches into the middle of the screen ({rect})");
+            }
+
+            Assert.That(problems, Is.Empty);
+        }
+
         private static IEnumerator HallAt(int width, int height)
         {
             yield return UiHarness.Load(family => UiHarness.SeedHistory(family, 4, false));
@@ -73,7 +115,7 @@ namespace GaliosDen.Game.Tests
             yield return UiHarness.Resolution(width, height);
             yield return UiHarness.Wait(0.4f);
             UiHarness.Context.Hall.PressDescend();
-            yield return UiHarness.Wait(0.8f);
+            yield return UiHarness.Wait(1.4f); // let the faces finish their pop-in overshoot
             Assert.That(UiHarness.Context.Picker.Visible, Is.True, "A fallen heir's family should open the picker from the Descend button.");
 
             int children = UiHarness.Context.Progression.Bloodline.PendingOffer.Count;
