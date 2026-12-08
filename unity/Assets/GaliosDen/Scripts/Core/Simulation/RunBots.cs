@@ -48,7 +48,7 @@ namespace GaliosDen.Core.Simulation
         public bool GatekeyOnElites { get; set; } = true;
 
         /// <summary>Strikes the Silver Tongue bargain when the boss is wounded and the hero is under this share.</summary>
-        public double BargainBelowHp { get; set; } = 0.3;
+        public double BargainBelowHp { get; set; } = 0.5;
 
         /// <summary>DESIGN's sensible human: drinks when hurt, leaves under 45% at a gate or after a boss with lots of gold.</summary>
         public static BotPolicy Sensible() => new BotPolicy { EscapeAfterBossWithGold = SensibleGoldToLeave };
@@ -60,7 +60,7 @@ namespace GaliosDen.Core.Simulation
         public static BotPolicy Greedy() => new BotPolicy { EscapeBelowHp = 0, TopUpBelowHp = 0.35 };
 
         /// <summary>Gold the sensible human thinks is "a lot" after a boss.</summary>
-        public const int SensibleGoldToLeave = 300;
+        public const int SensibleGoldToLeave = 200;
     }
 
     /// <summary>Hero profiles for the simulator: a class, genes and a manor, as a family would have them.</summary>
