@@ -82,8 +82,24 @@ namespace GaliosDen.Game.Platform
         /// <summary>Starts from an empty save and never writes one: for playtests that must not touch a real save.</summary>
         public bool Fresh { get; private set; }
 
+        /// <summary>Opens the Challenge Lab instead of the game (<c>?lab=1</c>).</summary>
+        public bool Lab { get; private set; }
+
+        /// <summary>The lab's first challenge: a pattern, chain, stagger or minigame name, or "all" to play each once (<c>?pick=Sigil</c>).</summary>
+        public string LabPick { get; private set; }
+
+        /// <summary>The lab's depth (<c>?depth=7</c>).</summary>
+        public int LabDepth { get; private set; } = 1;
+
+        /// <summary>Comma-separated gene names for the lab's heir (<c>?genes=Colorblind,Seasick</c>).</summary>
+        public string LabGenes { get; private set; }
+
         /// <summary>Set by tests before the scene loads; wins over the URL.</summary>
         public static LaunchOptions Override { get; set; }
+
+        /// <summary>Options for the Challenge Lab; <paramref name="autopilot"/> is null, "perfect", "human" or "novice".</summary>
+        public static LaunchOptions CreateLab(string pick, int depth = 1, string genes = null, string autopilot = null, float speed = 1f, ulong? seed = null) =>
+            new LaunchOptions { Lab = true, LabPick = pick, LabDepth = Mathf.Max(1, depth), LabGenes = genes, Autopilot = autopilot, Speed = speed, Seed = seed, Fresh = true };
 
         public static LaunchOptions Create(string autopilot, float speed = 1f, ulong? seed = null, bool fresh = true) =>
             new LaunchOptions { Autopilot = autopilot, Speed = speed, Seed = seed, Fresh = fresh };
@@ -102,6 +118,15 @@ namespace GaliosDen.Game.Platform
             }
 
             options.Fresh = p.ContainsKey("fresh");
+            if (p.TryGetValue("lab", out var lab) && lab != "0" && lab != "false")
+            {
+                options.Lab = true;
+                options.Fresh = true;
+                if (p.TryGetValue("pick", out var pick)) options.LabPick = pick;
+                if (p.TryGetValue("depth", out var depth) && int.TryParse(depth, out var d)) options.LabDepth = Mathf.Clamp(d, 1, 30);
+                if (p.TryGetValue("genes", out var genes)) options.LabGenes = genes;
+            }
+
             return options;
         }
     }
