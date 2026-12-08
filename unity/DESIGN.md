@@ -208,6 +208,28 @@ Feats are long-term goals with a one-time gold reward, listed in the Codex: firs
 | **Classic** | The original rules: Strike and Heavy only, Gatekeeper Galio every third floor, the whole roster everywhere, no classes or events | start |
 | **Training Yard** | Pick any pattern or minigame you have met and practise it on a dummy. No damage, feedback after each try | start |
 
+## Feel and polish
+
+The game should feel finished at 120 fps. Small animations everywhere, none of them in the way.
+
+- **Frame rate.** 120 fps in the WebGL build on a recent laptop, and steady 60 on a mid-range phone. Every animation is driven by delta time (unscaled time for UI, so pause and hit-stop do not freeze menus). Springs are substepped. Nothing allocates per frame: no LINQ, closures or new arrays in `Update`. Popups, particles and coins are pooled.
+- **One motion language.** A small tween and spring helper is used by every screen: ease-out-back for things that appear, ease-in for things that leave, 120 to 220 ms for UI, springs for anything that follows a finger.
+- **UI micro-animations.**
+  - Buttons dip to 94% on press and spring back.
+  - Tab switches slide an underline, and content cross-fades.
+  - Cards and list rows come in staggered by 30 to 40 ms.
+  - Numbers roll when they change. Gold coins fly to the wallet.
+  - HP bars leave a pale trail that catches up after hits.
+  - The Focus pips fill with a pop, and the ability button breathes when ready.
+  - Locked items shake gently when tapped and say why they are locked.
+- **Combat juice.**
+  - The pattern verb pops in with a slight overshoot.
+  - A Perfect gets 60 ms of hit-stop, a camera nudge, a ring burst and a rising oud note.
+  - A failed challenge gets a red edge flash and a short shake. The shake is off with reduced motion.
+  - Drag patterns leave a soft trail under the finger.
+- **World life.** Heroes breathe, blink and sway (plumes, capes, oud). Fires and candles flicker. Dust drifts. Props idle (rune circles turn, cauldrons bubble).
+- **Reduced motion** turns off shakes and big camera moves. Fades and small scale changes stay.
+
 ## Screens
 
 All screens are built in code with `UiKit`, portrait, one-thumb.
