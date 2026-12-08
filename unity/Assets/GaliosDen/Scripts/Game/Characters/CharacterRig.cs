@@ -113,6 +113,16 @@ namespace GaliosDen.Game.Characters
         [Tooltip("Ring size relative to a person-sized enemy.")]
         public float ringScale = 1f;
 
+        [Header("Anchors for combat views (optional)")]
+        [Tooltip("The business end of the weapon: blade tip, axe head, bolt, jaw. Null when there is none.")]
+        public Transform weaponTip;
+
+        [Tooltip("Where spells, thrown bombs and volleys leave from. Null when the enemy casts nothing.")]
+        public Transform castOrigin;
+
+        [Tooltip("The glowing spot a Weak Spot challenge opens on (a core, a pupil). Null when there is none.")]
+        public Transform weakSpot;
+
         [Header("Character")]
         public float bobAmplitude = 0.04f;
         public float bobSpeed = 2.2f;
@@ -189,6 +199,17 @@ namespace GaliosDen.Game.Characters
         private const float SwayDamping = 7f;
 
         public bool IsDead { get; private set; }
+
+        /// <summary>World position of <see cref="weaponTip"/>, or the focus when there is none.</summary>
+        public Vector3 WeaponTipPosition => weaponTip != null ? weaponTip.position : FocusPosition;
+
+        /// <summary>World position of <see cref="castOrigin"/>, else the weapon tip, else the focus.</summary>
+        public Vector3 CastOriginPosition => castOrigin != null ? castOrigin.position : WeaponTipPosition;
+
+        /// <summary>World position of <see cref="weakSpot"/>, or the focus when there is none.</summary>
+        public Vector3 WeakSpotPosition => weakSpot != null ? weakSpot.position : FocusPosition;
+
+        private Vector3 FocusPosition => focus != null ? focus.position : transform.position + Vector3.up;
 
         public void Initialise()
         {
@@ -503,7 +524,9 @@ namespace GaliosDen.Game.Characters
 
             foreach (var r in GetComponentsInChildren<MeshRenderer>())
             {
-                if (r.name == "BlobShadow") continue;
+                // Shadows, elite outlines and glow halos go with the rig rather than flying as pieces.
+                string part = r.name;
+                if (part == "BlobShadow" || part == "Halo" || part == EliteOutline.HullName || part == EliteOutline.AuraName) continue;
                 var piece = r.transform;
                 var debris = piece.gameObject.AddComponent<Debris>();
                 var outward = (piece.position - transform.position - Vector3.up * 0.5f).normalized;
