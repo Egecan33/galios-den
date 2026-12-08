@@ -51,7 +51,7 @@ Gene and class effects on damage apply to counters, chain hits and abilities ali
 
 So enemies feel different. A Volley archer can never be countered. A Charge brute must be met head-on. Learning a boss means learning its combos.
 
-## The forty gameplay mechanics
+## Gameplay mechanics
 
 ### Attack patterns (14)
 
@@ -101,29 +101,106 @@ Each class has its own model, weapon and silhouette, a passive and an **ability*
 | 24 | Alchemist | 90 | Potions heal +50%, +1 starting health potion | **Transmute**: brew one health and one rage potion | Barracks, 500 |
 | 25 | Bard | 90 | Run gold +20%. The beat is always shown as pips | **Lullaby**: the next 3 attacks play at 70% speed | Barracks, 1000 |
 
-### Genes (15)
+### Genes (50) and gene combos (12)
 
-An heir has 0 to 2 genes. Genes are what make the family matter. They change the numbers, and many also change the heir's body, so they are visible on the model and in the family tree.
+An heir has 0 to 3 genes: none 10%, one 45%, two 35%, three 10%. Genes are what make the family matter.
+- They change the numbers.
+- Many change the heir's body.
+- Some change how the hero perceives the den, such as colour, blur, labels or the HP bar.
+
+There are three kinds:
+- **Gifts** are pure upsides and rare: weight 1.
+- **Burdens** make a run harder and pay for it in gold: weight 2.
+- **Quirks** trade one thing for another: weight 2.5.
+
+Gold bonuses add up. Effects marked *(view)* change only presentation: the rules are untouched, so the bots and tests ignore them.
+
+**Gifts (15)**
 
 | # | Gene | Effect | On the model |
 | --- | --- | --- | --- |
-| 26 | Eagle Eye | Perfect window +40% | Golden eyes, feather in the helmet |
-| 27 | Iron Gut | Health potions heal +50% | Wide belt, rounder body |
-| 28 | Lucky | Potion drops x1.5, Gold Rats twice as common | A four-leaf charm |
-| 29 | Stonehide | Takes 20% less damage | Grey stony skin patches |
-| 30 | Giant | Max HP +40%, Good window -20% | Scale 1.3, heavier build |
-| 31 | Tiny | Max HP -30%, 25% of failed challenges whiff past you | Scale 0.72, big head |
-| 32 | Glass Cannon | Max HP -50%, counters deal 2x | Crystal shoulders, pale skin |
-| 33 | Old Soul | Max HP -15%, Perfect window +25%, Good window +15% | Grey hair, long beard, slight hunch |
-| 34 | Hothead | Starts with 1 rage potion, rage gives +2 charges, takes 15% more damage | Red skin, steam puffs |
-| 35 | Tone-Deaf | No beat or chant sounds, run gold +25% | Earmuffs |
-| 36 | Night-Blind | Every ring fades halfway, run gold +35% | Squinting eyes, lantern on the belt |
-| 37 | Butterfingers | Potions slip 25% of the time, potion drops x1.6 | Bandaged hands |
-| 38 | Mirror-Handed | Swipes are mirrored (the arrow ← means swipe →), run gold +20% | Armor worn on the other side |
-| 39 | Silver Tongue | Once per boss, under 50% HP: **Bargain**, pay 40% of carried gold and the boss lets you pass | Fancy collar, earring |
-| 40 | Haunted | The parent's ghost follows. When an encounter starts the ghost strikes for 15% of the enemy's max HP | A small ghost of the parent floats beside |
+| 1 | Eagle Eye | Perfect window +40% | Golden eyes, feather in the headgear |
+| 2 | Iron Gut | Health potions heal +50% | Wide belt, rounder body |
+| 3 | Lucky | Potion drops x1.5, Gold Rats twice as common | Four-leaf charm |
+| 4 | Stonehide | Takes 20% less damage | Grey stony patches |
+| 5 | Silver Tongue | Once per boss, under 50% HP: **Bargain**, pay 40% of carried gold and the boss lets you pass | Fancy collar, earring |
+| 6 | Haunted | The parent's ghost strikes for 15% of the enemy's max HP as each encounter starts | Small ghost of the parent |
+| 7 | Lightfoot | Dodge window +40% | Soft boots, light step |
+| 8 | Bookworm | Sigil, Chant and Rune Door get 40% more time | Book on the belt, ink-stained fingers |
+| 9 | Perfect Pitch | Beat pips always shown; slash-chain Perfect window +25% | Tiny bell earring |
+| 10 | Beast Friend | Rats and Birds only ever throw one attack per combo; Gold Rats drop double | A pet rat on the shoulder |
+| 11 | Ember Blood | Every Perfect parry scorches the attacker for 10% of an attack roll | Glowing veins, ember eyes |
+| 12 | Prodigy | The class ability needs one Focus pip less | Bright sash, star pin |
+| 13 | Echo Blade | Every Perfect slash repeats as an echo for half damage | Blade leaves an afterimage |
+| 14 | Steady Hands | Trace and weak-spot radii +40% | Calm, leather gloves |
+| 15 | Stubborn | Under 25% HP, takes 35% less damage | Headband, set jaw |
 
-Rules: Giant and Tiny never meet. Gold bonuses add up (Tone-Deaf + Night-Blind = +60%). Haunted needs a parent, so the founder never has it.
+**Burdens (15)**
+
+| # | Gene | Effect | Gold | On the model |
+| --- | --- | --- | --- | --- |
+| 16 | Tone-Deaf | No beat or chant sounds *(view)* | +25% | Earmuffs |
+| 17 | Night-Blind | Every ring fades halfway | +35% | Squint, lantern on the belt |
+| 18 | Butterfingers | Potions slip 25% of the time; potion drops x1.6 | +10% | Bandaged hands |
+| 19 | Mirror-Handed | Swipes and slash arrows are mirrored | +20% | Gear on the other side |
+| 20 | Colorblind | The den is grey: red, gold and arrow colours are gone. Shapes still tell them apart (spiked ring = heavy, striped bar = charge) *(view)* | +20% | none |
+| 21 | Nearsighted | Rings, arrows and markers appear only in the last 60% of a windup; the far hall is blurred *(view)* | +25% | Thick round glasses |
+| 22 | Optimist | Your HP bar always looks full; only the heart beats faster when you are low *(view)* | +25% | Big grin |
+| 23 | Squeamish | No damage numbers and no enemy HP bar *(view)* | +15% | Pale, hand over the mouth when hit |
+| 24 | Clumsy | 10% of slashes slip, whatever the timing | +15% | Bandage on the forehead |
+| 25 | Daydreamer | No pattern labels (TAP, SWIPE…): read the tell *(view)* | +20% | Head in the clouds: tiny cloud puff |
+| 26 | Seasick | The den sways gently and the strike line drifts *(view)* | +20% | Green-tinted face |
+| 27 | Cursed Blood | Enemy combos are one attack longer | +40% | Dark veins |
+| 28 | Thin-Skinned | Chip damage, thorns and heavy slams hurt 1.5x as much | +15% | Pink, sunburnt look |
+| 29 | Shaky Hands | Trace and weak-spot radii -30% | +15% | Trembling hands |
+| 30 | Restless | Everything is 15% faster | +25% | Fidgeting idle |
+
+**Quirks (20)**
+
+| # | Gene | Effect | On the model |
+| --- | --- | --- | --- |
+| 31 | Giant | Max HP +40%, Good and dodge windows -20% | Scale 1.3, heavier build |
+| 32 | Tiny | Max HP -30%; 25% of failed answers whiff past you | Scale 0.72, big head |
+| 33 | Glass Cannon | Max HP -50%, all damage dealt x2 | Crystal shoulders, pale skin |
+| 34 | Old Soul | Max HP -15%, Perfect window +25%, Good window +15% | Grey hair, long beard, slight hunch |
+| 35 | Hothead | Starts with a rage potion, rage gives +2 charges, takes 15% more damage | Red skin, steam puffs |
+| 36 | Sleepy | Everything is 10% slower; run gold -15% | Nightcap, yawns in idle |
+| 37 | Heavy Step | Dodge window -25%; every parry gives one extra Focus | Big iron boots |
+| 38 | Berserker | Under 50% HP, damage +50%; potions heal 30% less | Scars, wild hair |
+| 39 | Glutton | Potions heal +100%, but you carry at most 2 of each; extras turn into gold | Drumstick on the belt |
+| 40 | Teetotaler | Never drinks rage; each rage potion found becomes `25 * floor` gold | Water flask |
+| 41 | Hypochondriac | A health potion drinks itself when HP falls under 30%; potion drops +20% | Scarf, pill pouch |
+| 42 | Magpie | Kill gold +50%; event rooms never give potions | Shiny trinkets |
+| 43 | Paranoid | Every tell shows 0.15 s earlier, but decoy rings appear now and then (tapping one is a Whiff) | Darting eyes |
+| 44 | Ghost-Touched | Rings never fade: Shadow strikes stay visible; potions heal 25% less | Pale glow |
+| 45 | Collector | Event rooms twice as common; kill gold -20% | Satchel of curios |
+| 46 | Late Bloomer | Damage -20% on floors 1-6, +30% from floor 7 | Sprout pin |
+| 47 | Early Riser | Damage +30% on floors 1-6, -15% from floor 7 | Rooster feather |
+| 48 | Hoarder | Starts with 2 extra health potions; run gold -15% | Huge backpack |
+| 49 | Showboat | Perfect answers give double Focus, Good answers give none | Flashy cape |
+| 50 | Gentle | You never crit (Perfect deals Good damage), enemies hit 25% softer | Flower behind the ear |
+
+Rules:
+- These pairs never meet: Giant/Tiny, Sleepy/Restless, Early Riser/Late Bloomer, Lightfoot/Heavy Step, Steady Hands/Shaky Hands, Hothead/Teetotaler.
+- Haunted needs a parent, so the founder never has it.
+- A gene first seen in the family is announced on the child's card ("NEW GENE") and enters the Codex.
+
+**Gene combos.** When two genes meet in one heir, a named combo can appear, with a bonus of its own. Combos are found by breeding across generations: inheritance makes it possible to chase one. The Codex shows undiscovered combos as silhouettes.
+
+| Combo | Genes | Bonus |
+| --- | --- | --- |
+| Mountain | Giant + Glutton | +20% more max HP |
+| Sparrow | Tiny + Lightfoot | Dodge window +20% more, and failed answers whiff past 35% of the time |
+| Virtuoso | Eagle Eye + Perfect Pitch | Perfect slashes deal 2.5x instead of 2x |
+| Second Sight | Night-Blind + Ghost-Touched | Rings never fade, and Night-Blind's gold stays |
+| Lost in Fog | Colorblind + Daydreamer | +20% more gold |
+| Wildfire | Hothead + Berserker | Rage potions give 2 more charges |
+| Elder | Old Soul + Sleepy | Perfect and Good windows +10% more |
+| Last Stand | Glass Cannon + Stubborn | Under 25% HP, damage x3 |
+| Medium | Haunted + Ghost-Touched | The ghost strikes twice |
+| Treasure Nose | Lucky + Magpie | A Gold Rat appears once on every floor |
+| Charmer | Silver Tongue + Optimist | Bargains cost 25% instead of 40% |
+| Scribe | Bookworm + Steady Hands | A finished Sigil is always reflected |
 
 ## Minigames (6)
 
@@ -140,7 +217,11 @@ Event rooms break up the fights. In Bloodline mode, the third slot of a floor wi
 
 ## Level design: biomes
 
-Floors are grouped into biomes of three floors. The third floor ends at the biome's boss. All 34 characters appear, each in its home biome. In a biome, each enemy uses only its **signature move** on the first floor, adds its second move on the second floor, and its full move set on the third. New patterns arrive a few at a time, and each is taught once.
+Floors are grouped into biomes of three floors. The third floor ends at the biome's boss. There are 56 characters, and each appears in its home biome:
+- 48 common enemies: the original 28, plus 4 new ones per biome and 4 natives of the Deep
+- the Servant and the Monk
+- the Fallen Kin
+- 5 bosses In a biome, each enemy uses only its **signature move** on the first floor, adds its second move on the second floor, and its full move set on the third. New patterns arrive a few at a time, and each is taught once.
 
 | Floors | Biome | Look | Enemies (signature move first) | Boss |
 | --- | --- | --- | --- | --- |
@@ -149,6 +230,42 @@ Floors are grouped into biomes of three floors. The third floor ends at the biom
 | 7-9 | **The Ossuary Forge** | Bone and ember, lava cracks, chains | Hungry Cyclops (Heavy, Grapple), Grump (Charge, Heavy; regen), Mutant (Flurry, Bomb; thorns, erratic), Giant Penguin (Sweep, Heavy), Raging Warrior (Heavy, Flurry), Warden (Charge, Strike; armor) | **Bone Colossus**: Heavy, Weak Spot → Volley → Grapple (armor) |
 | 10-12 | **The Shadow Court** | Black marble, red banners, moonlight | Faceless Assassin (Shadow, Twin), Slasher (Twin, Flurry), Wanderer (Strike, Sweep), Yourself but Better (Sweep, Feint, Chant; evasion), Ninja Flamingo (Volley, Sweep; fast), Con-man (Feint, Bomb), Oversized Spider (Volley, Weak Spot, Shadow) | **The Shade Knight**: Shadow, Twin → Sweep → Chant |
 | 13+ | **The Deep** | Every biome's palette, darker each floor | Everyone, full move sets | Floor 15: **The First Keeper**, the final boss. From floor 18 on, the five bosses repeat with a fourth phase: all their moves |
+
+**New enemies (20).** Each joins its biome's pool. Moves are listed signature first; the extra traits use the trait system. The id is in brackets.
+
+| Biome | Enemy | Archetype | Moves | Traits | Look |
+| --- | --- | --- | --- | --- | --- |
+| Crypt | Gravedigger [gravedigger] | Humanoid | Heavy, Sweep | | Hunched, lantern, shovel |
+| Crypt | Coffin Mimic [coffin-mimic] | Brute | Grapple, Heavy | armor 30 | A standing coffin with a toothy lid |
+| Crypt | Candle Wraith [candle-wraith] | Spirit | Twin, Flurry | erratic 0.2 | Melting wax body, flame head |
+| Crypt | Bone Hound [bone-hound] | Rat | Twin, Strike | windup 0.8 | Skeletal dog, glowing eyes |
+| Hex Library | Ink Imp [ink-imp] | Spirit | Feint, Bomb | evasion 20 | Small, inky, quill horns |
+| Hex Library | Librarian Lich [librarian-lich] | Caster | Sigil, Chant | regen 4 | Robed skeleton, spectacles, floating tome |
+| Hex Library | Living Tome [living-tome] | Caster | Flurry, Sigil | thorns | A flapping book with paper teeth |
+| Hex Library | Crystal Golem [crystal-golem] | Brute | Heavy, Charge, Weak Spot | armor 50 | Teal crystal body, glowing core |
+| Ossuary Forge | Forge Golem [forge-golem] | Brute | Charge, Heavy | armor 40, HP 1.3 | Iron body, furnace belly |
+| Ossuary Forge | Ember Bats [ember-bats] | Bird | Volley, Flurry | windup 0.85 | Three small bats with glowing wings |
+| Ossuary Forge | Chain Jailer [chain-jailer] | Humanoid | Grapple, Sweep | | Masked, chains and hooks |
+| Ossuary Forge | Slag Slime [slag-slime] | Spirit | Bomb, Grapple | regen 6 | Molten blob with a crust |
+| Shadow Court | Masked Courtier [masked-courtier] | Humanoid | Feint, Chant | evasion 25 | Porcelain mask, fan, long coat |
+| Shadow Court | Royal Executioner [royal-executioner] | Brute | Heavy, Charge | attack 1.3 | Hood, huge axe |
+| Shadow Court | Twin Shadows [twin-shadows] | Spirit | Twin, Sweep, Shadow | erratic 0.2 | Two mirrored silhouettes |
+| Shadow Court | Crossbow Guard [crossbow-guard] | Humanoid | Volley, Strike | armor 25 | Plumed helmet, crossbow |
+| Deep | Abyss Eye [abyss-eye] | Spirit | Shadow, Volley, Weak Spot | | A floating eye with tendrils |
+| Deep | Rust Sentinel [rust-sentinel] | Humanoid | Charge, Heavy, Sweep | armor 50 | Rusted full plate, glowing visor |
+| Deep | Den Leech [den-leech] | Rat | Grapple, Flurry | life drain | Segmented, many teeth |
+| Deep | Mirror Shade [mirror-shade] | Spirit | Feint, Chant, Sweep | evasion 30 | Glassy silhouette that reflects the hero |
+
+**Fallen Kin.** The family's dead stay in the den.
+- From floor 2 on, on a floor where an ancestor fell, the fourth slot can be that ancestor's shade: 50% chance, at most once per floor.
+- The shade looks like the fallen heir, with the same class model and genes, ghost-tinted. It fights with its class's moves:
+  - Knight: Strike, Heavy, Charge
+  - Duelist: Twin, Feint, Sweep
+  - Brute: Heavy, Charge, Grapple
+  - Alchemist: Bomb, Sigil, Flurry
+  - Bard: Chant, Shadow, Twin
+- It has HP scale 1.3.
+- Beating it returns 25% of the gold that heir lost and lays them to rest in the tree: "laid to rest by Ece the Bard". A shade is laid to rest only once.
 
 Servants of Galio (signature Strike, feeds the next boss) and the One-Hit Monk can appear on any floor from 2 on, as before. The Monk throws one crushing Strike per turn. On your turn it shows only a weak spot, and only a hit in the core lands.
 
@@ -249,7 +366,13 @@ Balance is checked by simulation, not by feel alone. `RunSimulator` plays thousa
 | Perfect | any | beats every boss: at least 95%. The game is always fair |
 
 - **Classes.** At the same manor level, every class's mean depth is within ±12% of the Knight's.
-- **Genes.** Drawback genes that pay gold (Tone-Deaf, Night-Blind, Mirror-Handed, Butterfingers, Glass Cannon) must not lose gold per run on average against no gene. Pure upsides (Eagle Eye, Stonehide) raise mean depth by at most 15%.
+- **Genes.** The simulator runs every gene alone and every combo for the human pilot, with a gene-free heir as the baseline.
+  - Every **burden** must pay: gold per run at least the baseline, and mean depth at most 25% lower.
+  - Every **quirk** keeps gold per run within ±15% of the baseline, and mean depth within ±15%.
+  - Every **gift** raises mean depth by 3 to 15%, never more.
+  - Every **combo** raises it by at most 20%.
+  - *(view)* genes are balanced by their gold bonus alone; the bots ignore them.
+- **Enemies.** Within a biome, every common enemy's mean exchanges-to-kill and damage dealt to a human are within ±30% of the biome's average. Elites are 1.5 to 2x a common one.
 - **Economy.**
   - A human run lasts 4 to 8 minutes, estimated from challenge durations plus walking and banners.
   - A sensible human banks about 150 gold per run in the first hour and about 700 by hour five.
