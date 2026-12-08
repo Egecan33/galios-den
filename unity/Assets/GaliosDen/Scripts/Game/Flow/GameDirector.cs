@@ -438,6 +438,8 @@ namespace GaliosDen.Game.Flow
                         yield return WaitHold();
                         yield return new WaitForSeconds(0.35f);
                         if (!Family.TutorialDone) Family.TutorialDone = true;
+                        // The first kill teaches the verbs: the hint goes with it, not at the end of the run.
+                        _presenter.Tutorial = false;
                         _run.NextEncounter();
                         break;
                     case RunPhase.FloorCleared:
