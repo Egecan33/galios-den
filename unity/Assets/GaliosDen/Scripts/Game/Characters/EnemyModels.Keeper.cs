@@ -143,22 +143,23 @@ namespace GaliosDen.Game.Characters
             rig.weaponRaised = new Vector3(-160, 0, 15);
             rig.weaponStruck = new Vector3(65, 0, 0);
             var keys = Hang(f, keyArm, "Keys", new Vector3(0, -0.74f, 0), 10f, 0.9f, 0.6f);
-            k.Ring(keys, new Vector3(0, -0.22f, 0), new Vector3(0.62f, 0.9f, 0.62f), KeeperGold, new Vector3(90, 0, 0), 0.4f);
+            // The ring goes round the fist; the longest key splays outward so none reaches the floor.
+            k.Ring(keys, new Vector3(0, -0.05f, 0), new Vector3(0.6f, 0.9f, 0.6f), KeeperGold, new Vector3(90, 0, 0), 0.4f);
             for (int i = 0; i < 3; i++)
             {
                 float a = (232f + i * 38f) * Mathf.Deg2Rad;
-                var on = new Vector3(Mathf.Cos(a) * 0.31f, -0.22f + Mathf.Sin(a) * 0.31f, 0);
+                var on = new Vector3(Mathf.Cos(a) * 0.3f, -0.05f + Mathf.Sin(a) * 0.3f, 0);
                 var dir = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0);
                 var key = Quaternion.FromToRotation(Vector3.down, dir);
-                float len = i == 1 ? 0.5f : i == 0 ? 0.3f : 0.4f;
-                k.Ring(keys, on + dir * 0.08f, new Vector3(0.26f, 0.6f, 0.26f), i == 1 ? KeeperGold : KeeperGoldDark, (key * Quaternion.Euler(90, 0, 0)).eulerAngles, 0.35f);
-                k.Can(keys, on + dir * (0.16f + len * 0.5f), new Vector3(0.06f, len * 0.5f, 0.06f), KeeperGold, key.eulerAngles, 0.3f);
-                var bit = on + dir * (0.16f + len * 0.85f) + key * new Vector3(0.07f, 0, 0);
+                float len = i == 0 ? 0.48f : i == 1 ? 0.32f : 0.24f;
+                k.Ring(keys, on + dir * 0.08f, new Vector3(0.26f, 0.6f, 0.26f), i == 0 ? KeeperGold : KeeperGoldDark, (key * Quaternion.Euler(90, 0, 0)).eulerAngles, 0.35f);
+                k.Can(keys, on + dir * (0.15f + len * 0.5f), new Vector3(0.06f, len * 0.5f, 0.06f), KeeperGold, key.eulerAngles, 0.3f);
+                var bit = on + dir * (0.15f + len * 0.85f) + key * new Vector3(0.07f, 0, 0);
                 k.Box(keys, bit, new Vector3(0.11f, 0.08f, 0.04f), KeeperGold, key.eulerAngles, 0.3f);
                 k.Box(keys, bit + key * new Vector3(0.02f, -0.1f, 0), new Vector3(0.07f, 0.05f, 0.04f), KeeperGold, key.eulerAngles, 0.3f);
             }
 
-            rig.weaponTip = Anchor(f, keys, "Tip", new Vector3(0, -0.98f, 0));
+            rig.weaponTip = Anchor(f, keys, "Tip", new Vector3(-0.12f, -0.56f, 0));
 
             // The other hand holds out a six-sided lantern glowing warm.
             var lampArm = Pivot(f, body, "LanternArm", new Vector3(0.5f, 1.6f, 0), new Vector3(52, 0, -14));
