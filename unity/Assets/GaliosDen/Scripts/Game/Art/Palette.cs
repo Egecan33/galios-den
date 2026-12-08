@@ -41,23 +41,27 @@ namespace GaliosDen.Game.Art
         public static readonly Color Heavy = Hex(0xFF3B3B);
         public static readonly Color MonkOnly = Hex(0xC59BFF);
 
-        // Galio the Gatekeeper and his servants: weathered violet-grey crypt
-        // stone, moss and old candle wax, black iron, and ember rune light
-        // leaking through the cracks (warm, so it never reads as the First
-        // Keeper's cold cyan or the gold of the interface).
-        public static readonly Color GalioStone = Hex(0x8A8386);
-        public static readonly Color GalioStoneLight = Hex(0xB0A8A6);
-        public static readonly Color GalioStoneDark = Hex(0x5C5460);
-        public static readonly Color GalioStoneDeep = Hex(0x231C28);
-        public static readonly Color GalioMoss = Hex(0x7E9C4C);
-        public static readonly Color GalioMossDark = Hex(0x4F6B37);
-        public static readonly Color GalioWax = Hex(0xEFE2C0);
-        public static readonly Color GalioIron = Hex(0x47404C);
-        public static readonly Color GalioIronLight = Hex(0x857C88);
-        public static readonly Color GalioRust = Hex(0x9A5634);
-        public static readonly Color GalioGlow = Hex(0xFF9A3C);
-        public static readonly Color GalioGlowHot = Hex(0xFFE3A8);
-        public static readonly Color GalioGlowDeep = Hex(0xE0521C);
+        // Galio the Gatekeeper and his servants: violet masonry with plum
+        // joints, taupe lichen and old candle wax, dark iron, amber seam light
+        // in his arches and pale teal in his eye slots and gate sigils.
+        public static readonly Color GalioStone = Hex(0x886780);
+        public static readonly Color GalioStoneLight = Hex(0xA38299);
+        public static readonly Color GalioStoneDark = Hex(0x6A4E66);
+        public static readonly Color GalioStoneDeep = Hex(0x3A2839);
+        public static readonly Color GalioShadow = Hex(0x4C364D);
+        public static readonly Color GalioMoss = Hex(0x9C8967);
+        public static readonly Color GalioMossDark = Hex(0x786847);
+        public static readonly Color GalioWax = Hex(0xF2D1A8);
+        public static readonly Color GalioIron = Hex(0x493D50);
+        public static readonly Color GalioIronLight = Hex(0x6E5E74);
+        public static readonly Color GalioRust = Hex(0x8A5038);
+        public static readonly Color GalioBrass = Hex(0xC98A3E);
+        public static readonly Color GalioGlow = Hex(0xF29440);
+        public static readonly Color GalioGlowHot = Hex(0xFFAB40);
+        public static readonly Color GalioGlowDeep = Hex(0xCE732F);
+        public static readonly Color GalioCore = Hex(0xFFE46A);
+        public static readonly Color GalioSigil = Hex(0x74EAE5);
+        public static readonly Color GalioDust = Hex(0xBC9FA7);
 
         // Interface
         public static readonly Color Ink = Hex(0xFFFFFF);

@@ -28,7 +28,12 @@ namespace GaliosDen.Editor
     /// (renderers, vertices, microseconds and bytes allocated per frame).
     /// Needs a graphics device (batch mode without -nographics):
     /// <c>Unity -batchmode -quit -projectPath unity -executeMethod GaliosDen.Editor.GalioGallery.Run</c>,
-    /// optionally with <c>-galioOnly turn,clips</c> (turn, phases, clips, head, servant, perf, fight, hall).
+    /// optionally with <c>-galioOnly turn,clips</c> (turn, phases, clips, head, servant, perf, fight, hall, compare),
+    /// <c>-galioOut concept/after</c> to write into a folder under <c>unity/Gallery/</c>, and
+    /// <c>-galioCompare concept/before</c> with <c>-galioConcept /path/to/concept-art</c> to lay the shots
+    /// beside the earlier ones and the concept sheets (the concept files are only read).
+    /// The hall job also shoots the menu camera at 1080x1920 and 1080x2340 with the heir in place, clean and
+    /// with the menu's header and bottom zone drawn over it.
     /// </summary>
     public static class GalioGallery
     {
@@ -53,7 +58,8 @@ namespace GaliosDen.Editor
             try
             {
                 _only = ReadFilter();
-                _outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Gallery"));
+                var gallery = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Gallery"));
+                _outDir = Path.GetFullPath(Path.Combine(gallery, Arg("-galioOut") ?? "."));
                 Directory.CreateDirectory(_outDir);
                 _art = AssetDatabase.LoadAssetAtPath<GameArt>(ArtPath);
                 if (_art == null) throw new InvalidOperationException("GameArt not found at " + ArtPath);
@@ -66,6 +72,7 @@ namespace GaliosDen.Editor
                 if (Wanted("servant")) Servant();
                 if (Wanted("perf")) Perf();
                 if (Wanted("fight") || Wanted("hall")) World();
+                if (Wanted("compare") && Arg("-galioCompare") != null) Compare(Path.GetFullPath(Path.Combine(gallery, Arg("-galioCompare"))), Arg("-galioConcept"));
                 Debug.Log("[GalioGallery] done: " + _outDir);
             }
             catch (Exception e)
@@ -166,7 +173,7 @@ namespace GaliosDen.Editor
             foreach (var r in root.GetComponentsInChildren<Renderer>())
             {
                 string n = r.name;
-                if (!r.enabled || n == "BlobShadow" || n == "Light" || n == "Pieces" || n == "Orbit" || r is ParticleSystemRenderer) continue;
+                if (!r.enabled || n == "BlobShadow" || n == "Light" || n == "Pieces" || n == "Orbit" || n == "Chains" || r is ParticleSystemRenderer) continue;
                 if (!any)
                 {
                     bounds = r.bounds;
@@ -243,7 +250,7 @@ namespace GaliosDen.Editor
         /// Key poses, left to right, top to bottom: intro crouch, intro roar,
         /// roar, strike wind-up, strike, heavy raised, heavy slam, charge
         /// gathering, charge release, sweep wind-up, sweep, hit, stagger,
-        /// phase 2 burst, phase 3 burst, death mid-fall, death heap.
+        /// phase 2 burst, phase 3 burst, death mid-fall, death on one knee.
         /// </summary>
         private static void Clips()
         {
@@ -265,7 +272,7 @@ namespace GaliosDen.Editor
                 ("phase2", 1, m => m.PhaseShift(2), 0.12f, true),
                 ("phase3", 2, m => m.PhaseShift(3), 0.12f, true),
                 ("death-fall", 2, m => m.Death(), 0.42f, false),
-                ("death-heap", 2, m => m.Death(), 1.0f, false),
+                ("death-kneel", 2, m => m.Death(), 1.0f, false),
             };
 
             ClearStage();
@@ -476,16 +483,36 @@ namespace GaliosDen.Editor
                 dungeon.Hall.Show();
                 Capture(dungeon.Hall.HallPose, Path.Combine(_outDir, "galio_hall.png"));
                 var hall = dungeon.Hall.transform;
-                var den = new CameraPose(hall.TransformPoint(new Vector3(0.9f, 2.2f, -3.2f)), hall.TransformPoint(new Vector3(0f, 3.4f, 9f)), 52f);
+                var den = dungeon.Hall.DenPose;
                 Capture(den, Path.Combine(_outDir, "galio_hall_den.png"));
+
+                // The menu camera (GameDirector.MenuPose) with the heir at his spot, as the Hall screen shows it.
+                var heir = new GameObject("Heir").transform;
+                heir.SetParent(hall, false);
+                heir.SetPositionAndRotation(dungeon.Hall.HeirSpot.position, dungeon.Hall.HeirSpot.rotation);
+                var heirModel = _cast.Heroes.Build(heir, HeroSpec.Default);
+                heirModel.Viewer = _camera;
+                Settle(heir, 1f);
+                var menu = new CameraPose(hall.TransformPoint(new Vector3(0.7f, 0.9f, -5.9f)), hall.TransformPoint(new Vector3(0.45f, 0.36f, 0.7f)), 56f);
+                foreach (int tall in new[] { 1920, 2340 })
+                {
+                    string name = "galio_hall_menu_" + tall;
+                    Capture(menu, Path.Combine(_outDir, name + ".png"), 1080, tall, false);
+                    Capture(menu, Path.Combine(_outDir, name + "_ui.png"), 1080, tall, true);
+                }
+
+                Object.DestroyImmediate(heir.gameObject);
                 dungeon.Hall.Hide();
             }
         }
 
-        private static void Capture(CameraPose pose, string path)
+        /// <summary>
+        /// Renders <paramref name="pose"/> to a PNG. With <paramref name="menu"/> the Hall screen's chrome is
+        /// drawn over it at its real size (the canvas matches width on tall screens: a 300-unit header, a
+        /// 654-unit bottom zone of tab bar and heir card), with a line at the top fifth.
+        /// </summary>
+        private static void Capture(CameraPose pose, string path, int width = 720, int height = 1280, bool menu = false)
         {
-            const int width = 720;
-            const int height = 1280;
             const float sample = 3.7f;
             WorldAtmosphere.Current.Snap();
             foreach (var motion in Object.FindObjectsOfType<WorldMotion>()) motion.Sample(sample);
@@ -512,6 +539,7 @@ namespace GaliosDen.Editor
             texture.ReadPixels(new Rect(0, 0, width, height), 0, 0);
             texture.Apply();
             RenderTexture.active = previous;
+            if (menu) MenuChrome(texture);
             File.WriteAllBytes(path, texture.EncodeToPNG());
             Object.DestroyImmediate(texture);
             msaa.Release();
@@ -519,6 +547,116 @@ namespace GaliosDen.Editor
             Object.DestroyImmediate(msaa);
             Object.DestroyImmediate(resolved);
             Debug.Log("[GalioGallery] wrote " + path);
+        }
+
+        /// <summary>Shades the header and the bottom zone and marks the top fifth, in pixels of a 1080-wide canvas.</summary>
+        private static void MenuChrome(Texture2D texture)
+        {
+            int w = texture.width;
+            int h = texture.height;
+            float unit = w / 1080f;
+            int header = Mathf.RoundToInt(300f * unit);
+            int bottom = Mathf.RoundToInt(654f * unit);
+            int fifth = Mathf.RoundToInt(h * 0.2f);
+            var pixels = texture.GetPixels32();
+            var shade = new Color32(8, 6, 14, 255);
+            for (int y = 0; y < h; y++)
+            {
+                // Rows count up from the bottom of the image.
+                int fromTop = h - 1 - y;
+                bool chrome = fromTop < header || y < bottom;
+                bool line = Mathf.Abs(fromTop - fifth) <= 1;
+                for (int x = 0; x < w; x++)
+                {
+                    int i = y * w + x;
+                    if (line && (x / 12) % 2 == 0) pixels[i] = new Color32(116, 234, 229, 255);
+                    else if (chrome) pixels[i] = Color32.Lerp(pixels[i], shade, 0.62f);
+                }
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply();
+        }
+
+        // ---------- Before and after ----------
+
+        /// <summary>
+        /// Lays each shot beside the same shot in <paramref name="beforeDir"/>, and the main shots beside the
+        /// concept sheets, at one height: compare_*.png in the output folder.
+        /// </summary>
+        private static void Compare(string beforeDir, string conceptDir)
+        {
+            var shots = new[]
+            {
+                "galio_turnaround.png", "galio_phases.png", "galio_clips.png", "galio_head.png", "galio_fight_p1.png",
+                "galio_fight_p3.png", "galio_fight_heavy.png", "galio_hall.png", "galio_hall_den.png",
+                "galio_hall_menu_1920_ui.png", "galio_hall_menu_2340_ui.png",
+            };
+            foreach (var shot in shots)
+            {
+                var before = Path.Combine(beforeDir, shot);
+                var after = Path.Combine(_outDir, shot);
+                if (!File.Exists(after)) continue;
+                var row = File.Exists(before) ? new[] { before, after } : new[] { after };
+                SideBySide(row, "compare_" + shot, 900);
+            }
+
+            if (string.IsNullOrEmpty(conceptDir) || !Directory.Exists(conceptDir)) return;
+            var pairs = new[]
+            {
+                ("01-hall-key-art.png", "galio_hall_menu_1920.png"),
+                ("02-galio-turnaround.png", "galio_turnaround.png"),
+                ("02-galio-phases.png", "galio_phases.png"),
+                ("02-galio-action-poses.png", "galio_clips.png"),
+            };
+            foreach (var pair in pairs)
+            {
+                var concept = Path.Combine(conceptDir, pair.Item1);
+                var after = Path.Combine(_outDir, pair.Item2);
+                if (!File.Exists(concept) || !File.Exists(after)) continue;
+                SideBySide(new[] { concept, after }, "concept_vs_" + pair.Item2, 900);
+            }
+        }
+
+        /// <summary>Loads PNGs (reading only), scales each to <paramref name="height"/> and writes them in a row.</summary>
+        private static void SideBySide(string[] paths, string name, int height)
+        {
+            const int gap = 12;
+            var images = new Texture2D[paths.Length];
+            var widths = new int[paths.Length];
+            int total = gap;
+            for (int i = 0; i < paths.Length; i++)
+            {
+                images[i] = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                images[i].LoadImage(File.ReadAllBytes(paths[i]));
+                widths[i] = Mathf.RoundToInt(images[i].width * (height / (float)images[i].height));
+                total += widths[i] + gap;
+            }
+
+            var sheet = new Texture2D(total, height + gap * 2, TextureFormat.RGBA32, false);
+            var pixels = new Color32[sheet.width * sheet.height];
+            var edge = new Color32(10, 8, 16, 255);
+            for (int i = 0; i < pixels.Length; i++) pixels[i] = edge;
+            int x0 = gap;
+            for (int i = 0; i < images.Length; i++)
+            {
+                for (int y = 0; y < height; y++)
+                {
+                    for (int x = 0; x < widths[i]; x++)
+                    {
+                        pixels[(y + gap) * sheet.width + x0 + x] = images[i].GetPixelBilinear((x + 0.5f) / widths[i], (y + 0.5f) / height);
+                    }
+                }
+
+                x0 += widths[i] + gap;
+                Object.DestroyImmediate(images[i]);
+            }
+
+            sheet.SetPixels32(pixels);
+            sheet.Apply();
+            File.WriteAllBytes(Path.Combine(_outDir, name), sheet.EncodeToPNG());
+            Object.DestroyImmediate(sheet);
+            Debug.Log("[GalioGallery] wrote " + name);
         }
 
         // ---------- Rendering ----------
@@ -535,6 +673,17 @@ namespace GaliosDen.Editor
         }
 
         private static bool Wanted(string name) => _only == null || _only.Contains(name);
+
+        private static string Arg(string flag)
+        {
+            var args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] == flag) return args[i + 1];
+            }
+
+            return null;
+        }
 
         /// <summary>Renders the camera at twice the cell size and box-filters it down, for clean edges.</summary>
         private static Color32[] Shoot(Sheet sheet)
