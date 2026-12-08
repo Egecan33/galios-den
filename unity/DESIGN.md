@@ -27,8 +27,10 @@ An encounter repeats one **exchange** until someone falls:
    - **Parry.** Perfect or Good timing. No damage. A Perfect parry adds 2 Focus, a Good one adds 1.
    - **Dodge.** No damage, or chip damage for projectiles. A perfectly timed dodge adds 1 Focus. A dodge breaks the counter.
    - **Hit.** Whiff or Late. The hero takes the incoming scale times the enemy's attack roll.
-2. **Counter.** If every attack of the combo was parried, the hero counters at once for 1.5x the attack roll, or 2.5x if every parry was Perfect. A counter can finish the enemy.
-3. **Hero turn.** An **attack chain**: beat markers slide to a strike line at the darbuka's tempo, and you tap each one. Perfect is a crit (2x), Good a hit (1x), a miss does nothing. Each hit deals half an attack roll. The chain is 3 beats long: the Duelist swings 4 light beats, the Brute 2 heavy beats at 1.5x each. Some enemies expose a **weak spot** instead: tap it for 2.5x in the core, 1x in the ring. When Focus is full, the ability button replaces the chain with the class ability.
+2. **Stagger.** If every attack of the combo was parried, the enemy reels for 2.4 s (divided by speed). Slash freely: every swipe in any direction is a slash for 0.35x an attack roll, up to 8. A **finisher** of three arrows shows over the enemy. Swipe them in order inside the window and the finisher lands for 1.5x a roll, or 2.5x if every parry was Perfect. A stagger can finish the enemy. It is the reward for reading a combo, and the loudest moment of a fight.
+3. **Hero turn.** A **slash chain**: beat markers, each with an arrow (← → ↑ ↓), slide to a strike line at the darbuka's tempo. Swipe the arrow's way as each one arrives. The right way with Perfect timing is a crit (2x). The right way with Good timing is a hit (1x). The wrong way or a miss does nothing. Each hit deals half an attack roll. The chain is 3 beats long: the Duelist swings 4 light beats, the Brute 2 heavy beats (always ↓, a chop) at 1.5x each. Mirror-Handed mirrors the arrows. Some enemies expose a **weak spot** instead: tap it for 2.5x in the core, 1x in the ring. When Focus is full, the ability button replaces the chain with the class ability.
+
+Swipes are sword strokes: on the hero's turn a swipe is a slash, on the enemy's turn it is a dodge. Taps are parries and precise hits.
 
 Gene and class effects on damage apply to counters, chain hits and abilities alike.
 
