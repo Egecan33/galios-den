@@ -292,7 +292,9 @@ namespace GaliosDen.Game.World
         private void Peak(Transform s, Vector3 at, Vector3 size, float light)
         {
             _kit.Cone(s, at + Vector3.up * size.y * 0.5f, size, Color.Lerp(Mountain, Palette.Hex(0x6A4E7A), light), new Vector3(0, at.x * 7f, 0));
-            _kit.Cone(s, at + Vector3.up * size.y * 0.86f, new Vector3(size.x * 0.28f, size.y * 0.28f, size.z * 0.28f), Palette.Hex(0xB9AFCF), new Vector3(0, at.x * 7f, 0));
+            // The snow cap is a little wider and a little higher than the peak it sits on:
+            // at exactly the peak's slope the two faces were coplanar and fought for depth.
+            _kit.Cone(s, at + Vector3.up * size.y * 0.87f, new Vector3(size.x * 0.3f, size.y * 0.28f, size.z * 0.3f), Palette.Hex(0xB9AFCF), new Vector3(0, at.x * 7f, 0));
         }
 
         private void Ground(Transform s)

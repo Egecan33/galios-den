@@ -111,6 +111,11 @@ Shader "GaliosDen/Toon"
             Tags { "LightMode" = "ForwardAdd" }
             Blend One One
             ZWrite Off
+            // Pull the light pass a hair toward the camera. Phone GPUs (tile based)
+            // do not always rasterise this pass to exactly the depth the base pass
+            // wrote, so without the offset the torchlight dropped out in flickering
+            // screen-aligned blocks.
+            Offset -1, -1
 
             CGPROGRAM
             #pragma vertex vert
