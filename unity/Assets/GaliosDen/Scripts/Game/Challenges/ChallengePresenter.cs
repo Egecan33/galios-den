@@ -159,7 +159,7 @@ namespace GaliosDen.Game.Challenges
 
             if (_context.ShowVerb && !_sense.HideVerbs && !string.IsNullOrEmpty(_view.Verb))
             {
-                _s.Pill.Show(_view.Verb, _view.Input, _sense.Theme, _sense.MirrorHanded && HasArrow(_view.Verb), _context.RuleLine, _sense.ReducedMotion);
+                _s.Pill.Show(_view.Verb, _view.Input, _sense.Theme, _sense.MirrorHanded && Mirrors(challenge), _context.RuleLine, _sense.ReducedMotion);
                 _s.Pill.Follow(PillPosition());
             }
             else
@@ -187,7 +187,9 @@ namespace GaliosDen.Game.Challenges
 
         private Vector2 KeyboardAim() => _view != null && _view.KeyboardAim.HasValue ? _view.KeyboardAim.Value : ActionSpace.FromStage(ActionSpace.Thumb);
 
-        private static bool HasArrow(string verb) => !string.IsNullOrEmpty(verb) && VerbPill.ArrowOf(verb[verb.Length - 1]) != SwipeDirection.None;
+        /// <summary>The challenges whose arrows a Mirror-Handed heir must answer the other way.</summary>
+        private static bool Mirrors(Challenge challenge) =>
+            challenge is Core.Combat.Patterns.SweepAttack || challenge is Core.Combat.Patterns.AttackChain || challenge is Core.Combat.Patterns.Stagger;
 
         private void ApplyPerception()
         {
