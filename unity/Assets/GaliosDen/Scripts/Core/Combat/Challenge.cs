@@ -202,12 +202,26 @@ namespace GaliosDen.Core.Combat
     /// <summary>How well a bot plays a challenge's planned solution.</summary>
     public readonly struct PilotSkill
     {
-        public PilotSkill(double timingNoise, double mistakeChance, double tapsPerSecond)
+        public PilotSkill(double timingNoise, double mistakeChance, double tapsPerSecond, DefenseKind preference = DefenseKind.Parry)
         {
             TimingNoise = timingNoise;
             MistakeChance = mistakeChance;
             TapsPerSecond = tapsPerSecond;
+            Preference = preference;
         }
+
+        /// <summary>
+        /// How the bot answers an attack that can be both parried and dodged.
+        /// Parry (also what None and the default mean) goes for the counter;
+        /// Dodge takes the wider, safer window. Attacks with only one answer ignore it.
+        /// </summary>
+        public DefenseKind Preference { get; }
+
+        public bool PrefersDodge => Preference == DefenseKind.Dodge;
+
+        /// <summary>The same hands, answering attacks the other way.</summary>
+        public PilotSkill Preferring(DefenseKind preference) =>
+            new PilotSkill(TimingNoise, MistakeChance, TapsPerSecond, preference);
 
         /// <summary>Standard deviation, in seconds, added to every planned action.</summary>
         public double TimingNoise { get; }
@@ -302,8 +316,11 @@ namespace GaliosDen.Core.Combat
 
         protected void Finish() => IsDone = true;
 
-        /// <summary>Gaussian noise for pilots.</summary>
-        protected static double Noise(IRandom random, double sigma)
+        /// <summary>
+        /// Gaussian noise for pilots. Internal as well as protected so the
+        /// shared plan helpers roll noise exactly the way challenges do.
+        /// </summary>
+        protected internal static double Noise(IRandom random, double sigma)
         {
             if (sigma <= 0) return 0;
             double u1 = 1.0 - random.NextDouble();
