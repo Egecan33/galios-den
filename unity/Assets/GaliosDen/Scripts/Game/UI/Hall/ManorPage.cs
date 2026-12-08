@@ -305,7 +305,7 @@ namespace GaliosDen.Game.UI
                 _name.color = unlocked ? TypeKit.Ivory : TypeKit.Parchment;
                 if (unlocked)
                 {
-                    _cost.text = _info.StartsUnlocked ? "FROM THE START" : "IN THE FAMILY";
+                    _cost.text = _info.StartsUnlocked ? "STARTER" : "UNLOCKED";
                     _cost.color = UiColors.Heal.WithAlpha(0.85f);
                 }
                 else

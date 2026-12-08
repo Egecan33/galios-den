@@ -151,7 +151,7 @@ namespace GaliosDen.Game.UI
                 Ui.Type.Gold(_name, glow: false);
                 var cls = heir.ClassInfo;
                 _line.text = _selected == GameModeId.Bloodline || daily
-                    ? $"{cls.Name}  ·  {cls.AbilityName}: {cls.AbilityText}"
+                    ? $"{cls.Name}  ·  Ability: {cls.AbilityName}"
                     : info.Description;
             }
 

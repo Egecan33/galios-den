@@ -74,7 +74,7 @@ namespace GaliosDen.Game.UI
             if (Family == null) return;
             var curses = Family.Curses;
             int bonus = curses.TotalGoldBonusPercent;
-            _total.text = curses.Active.Count == 0 ? "No curses on the den" : $"{curses.Active.Count} curses  ·  {Lexicon.Signed(bonus)} gold";
+            _total.text = curses.Active.Count == 0 ? "No curses on the den" : $"{curses.Active.Count} {(curses.Active.Count == 1 ? "curse" : "curses")}  ·  {Lexicon.Signed(bonus)} gold";
             if (bonus > 0) Ui.Type.Tinted(_total, UiColors.Danger, glow: false);
             else Ui.Type.Solid(_total, TypeKit.Ivory);
 

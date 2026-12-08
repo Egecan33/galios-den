@@ -212,7 +212,7 @@ namespace GaliosDen.Game.UI
             _house.fontSize = 42;
             _house.color = TypeKit.Parchment;
 
-            var wallet = _ui.Chrome.Panel(_header, "Wallet", top, new Vector2(-168, -246), new Vector2(300, 84), PanelStyle.Row);
+            var wallet = _ui.Chrome.Panel(_header, "Wallet", top, new Vector2(-176, -246), new Vector2(316, 84), PanelStyle.Row);
             _coin = UiKit.Rect(wallet, "Coin", new Vector2(0, 0.5f), new Vector2(52, 0), new Vector2(54, 54));
             UiKit.Image(_coin, SpriteFactory.Coin, Color.white);
             var walletText = _ui.Type.Text(wallet, "Gold", "0", TextStyle.Number, new Vector2(0, 0.5f), new Vector2(178, 1), new Vector2(190, 70), TextAlignmentOptions.Left);
@@ -220,13 +220,16 @@ namespace GaliosDen.Game.UI
             walletText.enableWordWrapping = false;
             _wallet = RollingNumber.On(walletText);
 
-            var generation = _ui.Chrome.Panel(_header, "Generation", top, new Vector2(168, -246), new Vector2(300, 84), PanelStyle.Row);
+            var generation = _ui.Chrome.Panel(_header, "Generation", top, new Vector2(176, -246), new Vector2(316, 84), PanelStyle.Row);
             _ui.Chrome.Icon(generation, "Icon", IconId.Family, new Vector2(0, 0.5f), new Vector2(50, 0), 46, UiColors.Gold);
-            _generation = _ui.Type.Text(generation, "Text", "GENERATION I", TextStyle.Label, new Vector2(0, 0.5f), new Vector2(170, 0), new Vector2(210, 60), TextAlignmentOptions.Left);
+            _generation = _ui.Type.Text(generation, "Text", "GENERATION I", TextStyle.Label, new Vector2(0, 0.5f), new Vector2(196, 0), new Vector2(220, 60), TextAlignmentOptions.Left);
             _generation.enableWordWrapping = false;
             _generation.color = TypeKit.Ivory;
             _generation.characterSpacing = 3f;
-            _generation.fontSize = 26;
+            _generation.fontSize = 24;
+            _generation.enableAutoSizing = true;
+            _generation.fontSizeMin = 18;
+            _generation.fontSizeMax = 24;
         }
 
         private void BuildTabBar()

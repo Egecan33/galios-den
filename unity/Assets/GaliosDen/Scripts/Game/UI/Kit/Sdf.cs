@@ -68,7 +68,7 @@ namespace GaliosDen.Game.UI
             float h = Mathf.Clamp01(Vector2.Dot(rel, edge) / Vector2.Dot(edge, edge));
             float d = (rel - edge * h).magnitude;
             float side = edge.x * rel.y - edge.y * rel.x;
-            return side > 0f ? d : -d;
+            return side > 0f ? -d : d;
         }
 
         public static Vector2 Rotate(Vector2 p, Vector2 c, float degrees)

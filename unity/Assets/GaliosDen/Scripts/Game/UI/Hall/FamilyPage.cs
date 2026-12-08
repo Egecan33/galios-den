@@ -397,7 +397,7 @@ namespace GaliosDen.Game.UI
 
                 string role = heir.HasParent ? heir.ClassInfo.Name : heir.ClassInfo.Name + "  ·  Founder";
                 if (bloodline.SagaEndedById == heir.Id) role += "  ·  Ended the saga";
-                else if (current && alive) role += "  ·  Leads the family";
+                else if (current && alive) role += "  ·  " + heir.ClassInfo.AbilityName;
                 _class.text = role;
 
                 float x = _textX;

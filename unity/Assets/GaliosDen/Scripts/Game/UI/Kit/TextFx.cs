@@ -91,9 +91,14 @@ namespace GaliosDen.Game.UI
             _sparks = sparks && !Reduced;
             _revealClock = 0f;
             _sparked = 0;
-            _revealing = true;
+
+            // Capture the clean mesh first: the regeneration fires OnTextChanged,
+            // which must not write hidden letters into the captured base.
+            _revealing = false;
+            _captured = false;
             _text.ForceMeshUpdate();
-            Capture();
+            if (!_captured) Capture();
+            _revealing = true;
             Write();
         }
 

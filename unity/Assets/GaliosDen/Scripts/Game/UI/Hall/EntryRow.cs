@@ -33,7 +33,8 @@ namespace GaliosDen.Game.UI
             row.Y = y;
             row.Group = rt.gameObject.AddComponent<CanvasGroup>();
 
-            float width = content.rect.width > 10f ? content.rect.width - 8f : 920f;
+            // The sheet's body is 980 wide at the 1080 reference; rows stretch wider on wide screens.
+            const float width = 972f;
             float textX = 128f;
             float textWidth = width - textX - 28f - rightInset;
             var left = new Vector2(0, 1);
@@ -54,7 +55,14 @@ namespace GaliosDen.Game.UI
             row.Body.rectTransform.pivot = new Vector2(0, 1);
             row.Body.fontSize = 27;
             row.Body.color = TypeKit.Parchment;
-            float bodyHeight = string.IsNullOrEmpty(body) ? 0f : row.Body.GetPreferredValues(body, textWidth, 0).y;
+            row.Body.rectTransform.sizeDelta = new Vector2(textWidth, 40f);
+            float bodyHeight = 0f;
+            if (!string.IsNullOrEmpty(body))
+            {
+                row.Body.ForceMeshUpdate(true);
+                bodyHeight = Mathf.Max(row.Body.preferredHeight, row.Body.GetPreferredValues(body, textWidth, 0).y);
+            }
+
             row.Body.rectTransform.sizeDelta = new Vector2(textWidth, bodyHeight);
 
             float height = Mathf.Max(128f, 72f + bodyHeight + 26f);

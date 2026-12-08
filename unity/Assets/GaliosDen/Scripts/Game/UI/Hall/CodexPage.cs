@@ -79,7 +79,7 @@ namespace GaliosDen.Game.UI
                 case Shelf.Genes:
                 {
                     int seen = 0;
-                    foreach (var gene in GeneCatalog.All)
+                    foreach (var gene in KnownFirst(GeneCatalog.All, g => codex.HasSeen(g.Id)))
                     {
                         bool known = codex.HasSeen(gene.Id);
                         if (known) seen++;
@@ -97,7 +97,7 @@ namespace GaliosDen.Game.UI
                 case Shelf.Combos:
                 {
                     int seen = 0;
-                    foreach (var combo in GeneComboCatalog.All)
+                    foreach (var combo in KnownFirst(GeneComboCatalog.All, c => codex.HasSeen(c.Id)))
                     {
                         bool known = codex.HasSeen(combo.Id);
                         if (known) seen++;
@@ -139,6 +139,14 @@ namespace GaliosDen.Game.UI
             }
 
             _content.sizeDelta = new Vector2(0, y + 16f);
+        }
+
+        private static List<T> KnownFirst<T>(IReadOnlyList<T> all, System.Func<T, bool> known)
+        {
+            var list = new List<T>(all.Count);
+            foreach (var item in all) if (known(item)) list.Add(item);
+            foreach (var item in all) if (!known(item)) list.Add(item);
+            return list;
         }
 
         private float AddEnemy(float y, EnemyDefinition enemy, Codex codex, ref int met, ref int total)
