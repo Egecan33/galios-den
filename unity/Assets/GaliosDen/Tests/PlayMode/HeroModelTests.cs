@@ -102,7 +102,8 @@ namespace GaliosDen.Game.Tests
             Assert.That(Build(HeroClassId.Knight, new[] { GeneId.MirrorHanded }).Mirrored, Is.True);
 
             var ghostly = Build(HeroClassId.Duelist, new[] { GeneId.GhostTouched });
-            Assert.That(ghostly.Rig.body.localPosition.y, Is.GreaterThan(Build(HeroClassId.Duelist, new GeneId[0]).Rig.body.localPosition.y + 0.08f),
+            // The float gait bobs the body, so compare the average over two seconds, not one sampled frame.
+            Assert.That(AverageBodyHeight(ghostly), Is.GreaterThan(AverageBodyHeight(Build(HeroClassId.Duelist, new GeneId[0])) + 0.08f),
                 "Ghost-Touched should hover.");
 
             var haunted = Build(HeroClassId.Knight, new[] { GeneId.Haunted });
@@ -153,6 +154,19 @@ namespace GaliosDen.Game.Tests
             }
 
             return bounds.max.y - model.transform.position.y;
+        }
+
+        private static float AverageBodyHeight(HeroModel model)
+        {
+            float sum = 0f;
+            const int frames = 240;
+            for (int i = 0; i < frames; i++)
+            {
+                Tick(model);
+                sum += model.Rig.body.localPosition.y;
+            }
+
+            return sum / frames;
         }
 
         private static void Tick(HeroModel model)
