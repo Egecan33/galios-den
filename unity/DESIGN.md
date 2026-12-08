@@ -148,11 +148,15 @@ Floors are grouped into biomes of three floors. The third floor ends at the biom
 | 4-6 | **The Hex Library** | Teal and gold, floating books, green fire | Shock Wizard (Strike, Sigil; fast), Earth Wizard (Heavy, Sigil, Weak Spot), Fire Wizard (Sigil, Bomb), Windcaster (Sweep, Feint; erratic), Wisp (Shadow, Strike), Phantom (Feint, Shadow; evasion), Dancing Demons (Chant, Twin; erratic) | **The Hexmother**: Feint, Sigil → Chant → Shadow |
 | 7-9 | **The Ossuary Forge** | Bone and ember, lava cracks, chains | Hungry Cyclops (Heavy, Grapple), Grump (Charge, Heavy; regen), Mutant (Flurry, Bomb; thorns, erratic), Giant Penguin (Sweep, Heavy), Raging Warrior (Heavy, Flurry), Warden (Charge, Strike; armor) | **Bone Colossus**: Heavy, Weak Spot → Volley → Grapple (armor) |
 | 10-12 | **The Shadow Court** | Black marble, red banners, moonlight | Faceless Assassin (Shadow, Twin), Slasher (Twin, Flurry), Wanderer (Strike, Sweep), Yourself but Better (Sweep, Feint, Chant; evasion), Ninja Flamingo (Volley, Sweep; fast), Con-man (Feint, Bomb), Oversized Spider (Volley, Weak Spot, Shadow) | **The Shade Knight**: Shadow, Twin → Sweep → Chant |
-| 13+ | **The Deep** | Every biome's palette, darker each floor | Everyone, full move sets | The four bosses repeat with a fourth phase: all their moves |
+| 13+ | **The Deep** | Every biome's palette, darker each floor | Everyone, full move sets | Floor 15: **The First Keeper**, the final boss. From floor 18 on, the five bosses repeat with a fourth phase: all their moves |
 
 Servants of Galio (signature Strike, feeds the next boss) and the One-Hit Monk can appear on any floor from 2 on, as before. The Monk throws one crushing Strike per turn. On your turn it shows only a weak spot, and only a hit in the core lands.
 
 Weak Spot in a move list is not an attack. It means that on the hero's turn this enemy shows a weak spot instead of the attack chain, half of the time.
+
+**The First Keeper** is Galio's ancestor, who built the den. It is tall, stone and gold, and carries a lantern and a ring of keys. It has four phases at 75%, 50% and 25% HP: phase 1 is Galio's moves, phase 2 the Hexmother's, phase 3 the Colossus's, phase 4 the Shade Knight's. Its HP scale is 1.6 and its attack 1.2, and it is armored. Beating it ends the family's saga: a short ending, the founder's name and the heir who did it written at the top of the tree. Then the Deep goes on.
+
+**Elites.** From floor 4 on, the fourth slot of a floor is an elite 35% of the time: a common enemy of the biome with a gold outline and an extra trait (Armor, Evasion, Thorns, Regeneration or Life Drain). It has +50% HP and +1 combo length, and drops 3x gold and always a potion. Elites are the floor's mid-point test.
 
 A boss changes phase at 66% and 33% HP. Each phase adds a move (the arrows in the table), with a roar and a banner, so a boss fight builds up.
 
@@ -211,6 +215,7 @@ Beating a boss for the first time gives the family its heirloom, kept forever:
 | **Hex Thread** | The Hexmother | Feints flash purple as they start; Sigils and Chants get 25% more time |
 | **Colossus Marrow** | Bone Colossus | +12 max HP for every heir |
 | **Shade Cloak** | The Shade Knight | Once per run, a lethal hit leaves you at 1 HP |
+| **Keeper's Lantern** | The First Keeper | Every heir starts with one extra Focus pip filled, and run gold +10% |
 
 ### Den Curses
 
@@ -230,6 +235,29 @@ After the Shade Knight falls once, curses unlock. Each one is optional, makes ev
 ### Feats (24)
 
 Feats are long-term goals with a one-time gold reward, listed in the Codex: first kill, each boss beaten (4), all four bosses in one run, 10 Perfects in a row, 25 Perfects in a row, escape with 1,000 and 5,000 gold, reach floors 7, 13 and 20, generation 10 and 25, an heir with two inherited genes, a run with every class, a Perfect on every pattern, every minigame cleared Perfect, a Bargain, the One-Hit Monk beaten, a Daily Den finished, 50 kills in the Gauntlet, the Boss Rush cleared, a run with three curses.
+
+## Balance targets
+
+Balance is checked by simulation, not by feel alone. `RunSimulator` plays thousands of seeded runs with the challenge pilots (`PilotSkill.Perfect`, `Human`, `Novice`). The human pilot parries when it can and escapes like a sensible player: it leaves when HP is under 45% at a gate, or after a boss when it is carrying a lot of gold. Tests assert these bands, and a balance report prints them:
+
+| Who | Family state | Target |
+| --- | --- | --- |
+| Novice | new family | clears floor 1: at least 75%. Beats Galio: at most 25% |
+| Human | new family, Knight | clears floor 1: at least 95%. Beats Galio: 45 to 65% |
+| Human | manor about half built (Forge 3, Infirmary 3, Apothecary 2, Training Yard 1) | beats the Hexmother: 40 to 60% |
+| Human | manor complete, three heirlooms | beats the Shade Knight: 40 to 60%. Beats the First Keeper: 15 to 30% |
+| Perfect | any | beats every boss: at least 95%. The game is always fair |
+
+- **Classes.** At the same manor level, every class's mean depth is within ±12% of the Knight's.
+- **Genes.** Drawback genes that pay gold (Tone-Deaf, Night-Blind, Mirror-Handed, Butterfingers, Glass Cannon) must not lose gold per run on average against no gene. Pure upsides (Eagle Eye, Stonehide) raise mean depth by at most 15%.
+- **Economy.**
+  - A human run lasts 4 to 8 minutes, estimated from challenge durations plus walking and banners.
+  - A sensible human banks about 150 gold per run in the first hour and about 700 by hour five.
+  - The whole manor costs about 34,000 gold, so it is complete after about 60 to 80 runs, 8 to 10 hours.
+- **Fights.** A common enemy takes 2 to 4 exchanges, a boss 6 to 10.
+- **Fair difficulty.** No pattern can be scheduled that the Perfect pilot cannot beat at depth 40.
+
+The levers are, in this order: enemy HP and attack scaling in `Balance`, combo length, the pattern timings, then rewards. Tune numbers in one place and record the final report in `docs/BALANCE.md`.
 
 ## Modes (6)
 
