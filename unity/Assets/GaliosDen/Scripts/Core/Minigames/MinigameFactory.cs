@@ -42,7 +42,16 @@ namespace GaliosDen.Core.Minigames
         {
             if (context == null) throw new ArgumentNullException(nameof(context));
             if (random == null) throw new ArgumentNullException(nameof(random));
-            throw new NotImplementedException($"Minigame {id} is not built yet.");
+            switch (id)
+            {
+                case MinigameId.Lockpick: return new Lockpick(context, random);
+                case MinigameId.SpikeRun: return new SpikeRun(context, random);
+                case MinigameId.RuneDoor: return new RuneDoor(context, random);
+                case MinigameId.Brew: return new Brew(context, random);
+                case MinigameId.RatChase: return new RatChase(context, random);
+                case MinigameId.Temper: return new Temper(context);
+                default: throw new ArgumentOutOfRangeException(nameof(id), id, null);
+            }
         }
     }
 }
