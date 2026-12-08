@@ -16,11 +16,22 @@ namespace GaliosDen.Game.Characters
     /// </summary>
     public sealed partial class HeroModelFactory
     {
+        // The heirs' palette (sRGB material targets): silver-lavender plate, mulberry, cobalt, navy, ochre, copper, gold, magic teal.
+        private static readonly Color Mulberry = Palette.Hex(0x72375F);
+        private static readonly Color Cobalt = Palette.Hex(0x4055BD);
+        private static readonly Color Navy = Palette.Hex(0x282744);
+        private static readonly Color Ochre = Palette.Hex(0xAF793F);
+        private static readonly Color Copper = Palette.Hex(0xAA6546);
+        private static readonly Color Teal = Palette.Hex(0x47D6D6);
+
         // Shared materials of the hero kit.
-        private static readonly Color Steel = Palette.Steel;
-        private static readonly Color SteelDark = Palette.SteelDark;
-        private static readonly Color Gold = Palette.Gold;
-        private static readonly Color GoldDark = Palette.GoldDark;
+        private static readonly Color Steel = Palette.Hex(0xAD97BA);
+        private static readonly Color SteelLight = Palette.Hex(0xC9B8D6);
+        private static readonly Color SteelDark = Palette.Hex(0x786985);
+        private static readonly Color Blade = Palette.Steel;
+        private static readonly Color BladeDark = Palette.SteelDark;
+        private static readonly Color Gold = Palette.Hex(0xEDAF44);
+        private static readonly Color GoldDark = Palette.Hex(0xB57E26);
         private static readonly Color Leather = Palette.Leather;
         private static readonly Color LeatherDark = Palette.Hex(0x3A2A22);
         private static readonly Color Wood = Palette.Hex(0x8A5A36);
@@ -34,8 +45,12 @@ namespace GaliosDen.Game.Characters
         private const float HeadCentre = 0.12f;
         private const float HeadRadius = 0.25f;
 
-        private const float GiantScale = 1.3f;
-        private const float TinyScale = 0.72f;
+        /// <summary>Giant and Tiny scale the whole rig from the feet, so both keep the ground.</summary>
+        private const float GiantScale = 1.35f;
+        private const float TinyScale = 0.65f;
+
+        /// <summary>Heads are drawn large, about a third of the figure with the headgear; the brute's body is bigger, so its head less so.</summary>
+        private static float ClassHead(HeroClassId heroClass) => heroClass == HeroClassId.Brute ? 1.08f : 1.15f;
 
         private readonly ModelKit _kit;
 
@@ -141,6 +156,8 @@ namespace GaliosDen.Game.Characters
                 r.GetPropertyBlock(block);
                 block.SetColor(ColorId, ShadeTint);
                 block.SetFloat(EmissionId, 0.25f);
+                // A fallen heir loses the living heirs' warm edge light for a cold one.
+                block.SetColor(RimColorId, ShadeTint);
                 r.SetPropertyBlock(block);
             }
 
@@ -190,6 +207,10 @@ namespace GaliosDen.Game.Characters
             public readonly Color Eyes;
             public readonly Color Crest;
             public readonly Color CrestDark;
+
+            /// <summary>The crest a little darker: the bevelled edges of capes in the family colour.</summary>
+            public readonly Color CrestShade;
+
             public readonly Color Cloth;
             public readonly HairStyle Style;
             public readonly BeardStyle BeardStyle;
@@ -253,6 +274,9 @@ namespace GaliosDen.Game.Characters
             public readonly int FamilyNose;
             public readonly int FamilyEars;
 
+            /// <summary>The family's resting brow angle, 0 (soft) to 1 (stern).</summary>
+            public readonly float FamilyBrow;
+
             public Frame(HeroSpec spec, CharacterRig rig, HeroKit kit)
             {
                 Spec = spec;
@@ -267,8 +291,9 @@ namespace GaliosDen.Game.Characters
                 Hair = HeroLooks.HairFor(look, genes);
                 Brow = Color.Lerp(Hair, Palette.Hex(0x1A1418), 0.25f);
                 Eyes = HeroLooks.EyesFor(look, genes);
-                Crest = HeroLooks.Crest(look);
+                Crest = HeroLooks.CrestClothFor(look);
                 CrestDark = Color.Lerp(Crest, Palette.Night, 0.45f);
+                CrestShade = Color.Lerp(Crest, Palette.Night, 0.22f);
                 Cloth = HeroLooks.ClassColor(spec.HeroClass);
                 Style = HeroLooks.Style(look);
                 BeardStyle = T.Beard >= 0 ? (BeardStyle)T.Beard : HeroLooks.Beard(look);
@@ -277,7 +302,8 @@ namespace GaliosDen.Game.Characters
                 Expression = ((look.eyeColor * 7 + look.hairStyle * 3 + look.skinTone) % 5) / 4f;
                 FamilyNose = look.crestColor % 4;
                 FamilyEars = (look.crestColor / 2) % 3;
-                HeadScale = T.Head;
+                FamilyBrow = ((look.crestColor * 3 + 1) % 5) / 4f;
+                HeadScale = T.Head * ClassHead(spec.HeroClass);
                 PropScale = T.Scale < 0.9f ? 1.15f : T.Scale > 1.1f ? 0.92f : 1f;
                 NoPauldrons = T.NoPauldrons;
             }
@@ -297,8 +323,8 @@ namespace GaliosDen.Game.Characters
                     f.ShoulderX = 0.33f; f.ShoulderY = 0.54f; f.ArmT = 0.14f; f.ArmLen = 0.24f; f.NeckY = 0.8f;
                     break;
                 case HeroClassId.Brute:
-                    f.Hip = 0.64f; f.LegT = 0.25f; f.LegX = 0.21f; f.TorsoW = 0.86f; f.TorsoD = 0.56f;
-                    f.ShoulderX = 0.56f; f.ShoulderY = 0.6f; f.ArmT = 0.25f; f.ArmLen = 0.25f; f.NeckY = 0.86f;
+                    f.Hip = 0.64f; f.LegT = 0.25f; f.LegX = 0.21f; f.TorsoW = 0.9f; f.TorsoD = 0.56f;
+                    f.ShoulderX = 0.62f; f.ShoulderY = 0.6f; f.ArmT = 0.25f; f.ArmLen = 0.25f; f.NeckY = 0.86f;
                     break;
                 case HeroClassId.Alchemist:
                     f.Hip = 0.68f; f.TorsoW = 0.56f; f.TorsoD = 0.42f; f.ShoulderX = 0.37f; f.ArmT = 0.17f;

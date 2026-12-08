@@ -90,14 +90,19 @@ namespace GaliosDen.Game.Characters
             Sway(f, glass.Parent, 7f, 1.3f, 0.6f);
         }
 
-        /// <summary>Old Soul: a crooked walking cane tucked through the belt at the back, prayer beads on the crook.</summary>
+        /// <summary>
+        /// Old Soul: a crooked walking cane slung across the back over the cape,
+        /// prayer beads on the crook; tucked upright through the belt at the hip.
+        /// </summary>
         private static void Cane(Frame f, Mount m)
         {
             var cane = m;
             cane.Scale *= 0.8f;
-            var tilt = new Vector3(0, 0, 14f * m.Side);
+            bool across = m.Slot == Slot.BeltBack;
+            float over = !across ? 0f : f.Spec.HeroClass == HeroClassId.Knight ? 0.12f : f.Spec.HeroClass == HeroClassId.Brute ? 0.08f : 0.03f;
+            var tilt = new Vector3(0, 0, (across ? 52f : 14f) * m.Side);
             var up = Quaternion.Euler(tilt) * Vector3.up;
-            var root = new Vector3(0, -0.22f, 0.09f);
+            var root = across ? new Vector3(0.3f * m.Side, -0.05f, 0.09f + over) : new Vector3(0, -0.22f, 0.09f);
             MCan(f, cane, root + up * 0.4f, new Vector3(0.05f, 0.44f, 0.05f), Wood, tilt);
             MCan(f, cane, root - up * 0.02f, new Vector3(0.055f, 0.03f, 0.055f), Iron, tilt);
             var top = root + up * 0.84f;

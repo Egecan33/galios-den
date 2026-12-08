@@ -236,7 +236,7 @@ namespace GaliosDen.Game.Characters
             _out.WeaponWeight = Mathf.Lerp(_out.WeaponWeight, _target.WeaponWeight, k);
             if (_target.OffWeight > 0f) _out.Off = Vector3.Lerp(_out.Off, _target.Off, k);
             _out.OffWeight = Mathf.Lerp(_out.OffWeight, _target.OffWeight, k);
-            rig.act = _out;
+            rig.act = Widen(_out, _model.Stance);
 
             _extra.Jaw = Mathf.Lerp(_extra.Jaw, _extraTarget.Jaw, k * 1.4f > 1f ? 1f : k * 1.4f);
             _extra.ElbowRight = Mathf.Lerp(_extra.ElbowRight, _extraTarget.ElbowRight, k);
@@ -249,6 +249,23 @@ namespace GaliosDen.Game.Characters
             _extra.Gather = Mathf.Lerp(_extra.Gather, _extraTarget.Gather, k);
             _extra.Eyes = Mathf.Lerp(_extra.Eyes, _extraTarget.Eyes, k);
             _extra.Tremor = _extraTarget.Tremor;
+        }
+
+        /// <summary>
+        /// His wider stance once unbound: the feet splay, the hips sink a
+        /// little and both arms hang further out from his sides. Added on top
+        /// of whatever the clip asks, so every clip plays from it.
+        /// </summary>
+        private RigPose Widen(RigPose pose, float stance)
+        {
+            if (stance <= 0.001f) return pose;
+            pose.LeftLeg.z += 5f * stance;
+            pose.RightLeg.z -= 5f * stance;
+            pose.Crouch = Mathf.Min(1f, pose.Crouch + 0.22f * stance);
+            var splay = _model.offRest + new Vector3(0, 0, 8f * stance);
+            pose.Off = pose.OffWeight > 0f ? Vector3.Lerp(splay, pose.Off, Mathf.Clamp01(pose.OffWeight)) : splay;
+            pose.OffWeight = 1f;
+            return pose;
         }
 
         private void Evaluate(float u)
@@ -414,77 +431,87 @@ namespace GaliosDen.Game.Characters
 
         private void EvaluateHeavy(float u)
         {
-            // Both fists overhead, then down on the floor in front of him.
+            // Both fists raised overhead, then planted in the floor in front of him on the same frame.
             float raise = S(u, 0f, 0.44f);
-            float slam = S(u, 0.47f, 0.6f);
-            float settle = S(u, 0.78f, 1f);
-            var overhead = new Vector3(200f, 0, -14f);
-            var down = new Vector3(78f, 0, -4f);
-            var arm = Vector3.Lerp(new Vector3(8f, 0, -10f), overhead, raise);
-            arm = Vector3.Lerp(arm, down, slam * slam);
+            float slam = S(u, 0.48f, 0.6f);
+            float settle = S(u, 0.8f, 1f);
+            var overhead = new Vector3(195f, 0, -8f);
+            var planted = new Vector3(44f, 0, 8f);
+            var arm = Vector3.Lerp(new Vector3(6f, 0, -6f), overhead, raise);
+            arm = Vector3.Lerp(arm, planted, slam * slam);
             _target.Weapon = arm;
             _target.WeaponWeight = 1f - settle;
             _target.Off = new Vector3(arm.x, 0, -arm.z);
             _target.OffWeight = _target.WeaponWeight;
-            _extraTarget.ElbowRight = _extraTarget.ElbowLeft = 55f * raise * (1f - slam) + 6f * slam;
-            _target.BodyEuler = new Vector3(14f * raise * (1f - slam) - 30f * slam * (1f - settle), 0, 0);
-            _target.HeadEuler = new Vector3(14f * raise * (1f - slam) - 6f * slam, 0, 0);
-            _target.Crouch = 0.5f * slam * (1f - settle);
+            _extraTarget.ElbowRight = _extraTarget.ElbowLeft = 40f * raise * (1f - slam) - 12f * slam * (1f - settle);
+            _target.BodyEuler = new Vector3(14f * raise * (1f - slam) - 38f * slam * (1f - settle), 0, 0);
+            _target.HeadEuler = new Vector3(14f * raise * (1f - slam) + 18f * slam * (1f - settle), 0, 0);
+            _target.Crouch = 0.95f * slam * (1f - settle);
+            _target.LeftLeg = new Vector3(14f * slam * (1f - settle), 0, 0);
+            _target.RightLeg = new Vector3(-10f * slam * (1f - settle), 0, 0);
             _target.Root = new Vector3(0, 0.1f * raise * (1f - slam), -0.12f * slam * (1f - settle));
             _extraTarget.Jaw = 0.5f * raise * (1f - slam) + 0.9f * Bump(u, 0.55f, 0.62f, 0.8f);
-            _extraTarget.Spread = 0.55f;
+            _extraTarget.Spread = 0.6f;
             _extraTarget.SpreadWeight = raise * (1f - settle) * 0.7f;
-            _extraTarget.Flap = 10f * raise * (1f - slam);
+            _extraTarget.Flap = 12f * raise * (1f - slam) - 8f * Bump(u, 0.58f, 0.62f, 0.75f);
             _extraTarget.Glow = 1f + 0.6f * raise + 0.8f * Bump(u, 0.56f, 0.6f, 0.8f);
             _extraTarget.Tremor = 1.2f * Bump(u, 0.3f, 0.44f, 0.48f);
         }
 
         private void EvaluateCharge(float u)
         {
-            // Draws ember light out of his cracks into a ball between his fists, then thrusts it forward.
-            float gather = S(u, 0.04f, 0.66f);
-            float release = Bump(u, 0.66f, 0.74f, 0.95f);
-            float hold = 1f - S(u, 0.82f, 1f);
-            var drawn = new Vector3(48f, 0, 36f);
-            var thrust = new Vector3(92f, 0, 8f);
-            var arm = Vector3.Lerp(new Vector3(8f, 0, -10f), drawn, S(u, 0f, 0.3f));
-            arm = Vector3.Lerp(arm, thrust, S(u, 0.66f, 0.74f));
+            // He pitches forward into a diagonal with his arms trailing, draws light into his core and holds,
+            // shaking; then the arms swing through and he drives forward.
+            float pitch = S(u, 0.04f, 0.4f);
+            float release = S(u, 0.7f, 0.8f);
+            float back = S(u, 0.86f, 1f);
+            float hold = pitch * (1f - back);
+            _target.BodyEuler = new Vector3(-30f * hold - 6f * release * (1f - back), 0, 0);
+            _target.HeadEuler = new Vector3(16f * hold, 0, 0);
+            _target.Crouch = 0.35f * hold;
+            _target.LeftLeg = new Vector3(16f * hold, 0, 0);
+            _target.RightLeg = new Vector3(-30f * hold, 0, 0);
+            var trail = new Vector3(-38f, 0, -12f);
+            var thrust = new Vector3(70f, 0, 10f);
+            var arm = Vector3.Lerp(Vector3.Lerp(new Vector3(6f, 0, -6f), trail, pitch), thrust, release);
             _target.Weapon = arm;
             _target.WeaponWeight = hold;
             _target.Off = new Vector3(arm.x, 0, -arm.z);
             _target.OffWeight = hold;
-            _extraTarget.ElbowRight = _extraTarget.ElbowLeft = Mathf.Lerp(95f * S(u, 0f, 0.3f), 4f, S(u, 0.66f, 0.74f));
-            _target.Crouch = 0.35f * gather * (1f - release);
-            _target.BodyEuler = new Vector3(-10f * gather - 14f * release, 0, 0);
-            _target.Root = new Vector3(0, 0, -0.45f * release);
-            _target.HeadEuler = new Vector3(-8f * gather + 6f * release, 0, 0);
-            _extraTarget.Gather = gather * (1f - S(u, 0.7f, 0.78f));
-            _extraTarget.Glow = 1f + 1.2f * gather * (1f - release) + 0.6f * release;
-            _extraTarget.Jaw = 0.3f * gather + 0.6f * release;
-            _extraTarget.Spread = 0.4f + 0.5f * release;
-            _extraTarget.SpreadWeight = gather * hold;
-            _extraTarget.Eyes = 0.8f * gather;
-            _extraTarget.Tremor = 2.4f * gather * gather * (1f - S(u, 0.66f, 0.7f));
+            _extraTarget.ElbowRight = _extraTarget.ElbowLeft = 18f * hold * (1f - release);
+            _target.Root = new Vector3(0, 0, -0.6f * release * (1f - back));
+            _extraTarget.Gather = S(u, 0.06f, 0.68f) * (1f - S(u, 0.72f, 0.78f));
+            _extraTarget.Glow = 1f + 1.2f * pitch * (1f - release) + 0.6f * release * (1f - back);
+            _extraTarget.Jaw = 0.25f * pitch + 0.6f * Bump(u, 0.7f, 0.76f, 0.9f);
+            _extraTarget.Spread = 0.3f + 0.5f * release;
+            _extraTarget.SpreadWeight = hold;
+            _extraTarget.Flap = -10f * hold * (1f - release);
+            _extraTarget.Eyes = 0.8f * pitch;
+            _extraTarget.Tremor = 2.2f * S(u, 0.42f, 0.68f) * (1f - S(u, 0.68f, 0.72f));
         }
 
         private void EvaluateSweep(float u)
         {
-            // Twists away, then the weapon-side wing scythes across the floor at the hero.
-            float coil = Bump(u, 0f, 0.36f, 0.5f);
-            float sweep = S(u, 0.36f, 0.56f);
-            float back = S(u, 0.75f, 1f);
-            _target.BodyEuler = new Vector3(-6f * sweep * (1f - back), 34f * coil - 40f * sweep * (1f - back), 0);
-            _target.Crouch = 0.3f * sweep * (1f - back);
-            _extraTarget.Sweep = sweep * (1f - back);
-            _extraTarget.Spread = 0.9f;
-            _extraTarget.SpreadWeight = Mathf.Max(coil, sweep * (1f - back));
-            _target.Weapon = Vector3.Lerp(new Vector3(-30f, 0, -45f), new Vector3(60f, 20f, 30f), sweep);
-            _target.WeaponWeight = (coil + sweep) * (1f - back) > 1f ? 1f : (coil + sweep) * (1f - back);
+            // The hips twist away and lead back round; the torso follows a beat later and the near wing,
+            // laid flat, scythes across the floor at the hero.
+            float coil = Bump(u, 0f, 0.3f, 0.46f);
+            float back = S(u, 0.74f, 1f);
+            float hips = S(u, 0.3f, 0.46f) * (1f - back);
+            float torso = S(u, 0.38f, 0.56f) * (1f - back);
+            _target.RootYaw = 18f * coil - 26f * hips;
+            _target.BodyEuler = new Vector3(-8f * torso, 22f * coil - 30f * torso, 0);
+            _target.Crouch = 0.3f * hips;
+            _extraTarget.Sweep = torso;
+            _extraTarget.Spread = 0.3f;
+            _extraTarget.SpreadWeight = Mathf.Max(coil, torso);
+            _target.Weapon = Vector3.Lerp(new Vector3(-30f, 0, -45f), new Vector3(60f, 20f, 30f), torso);
+            _target.WeaponWeight = Mathf.Min(1f, (coil + torso) * (1f - back));
             _extraTarget.ElbowRight = 30f;
-            _target.HeadEuler = new Vector3(0, 18f * coil - 20f * sweep * (1f - back), 0);
-            _extraTarget.Jaw = 0.4f * sweep * (1f - back);
-            _extraTarget.Glow = 1f + 0.5f * sweep * (1f - back);
-            _target.LeftLeg = new Vector3(-10f * sweep * (1f - back), 0, 0);
+            _target.HeadEuler = new Vector3(0, 14f * coil - 16f * torso, 0);
+            _extraTarget.Jaw = 0.4f * torso;
+            _extraTarget.Glow = 1f + 0.5f * torso;
+            _target.LeftLeg = new Vector3(-10f * hips, 0, 0);
+            _target.RightLeg = new Vector3(8f * hips, 0, 0);
         }
 
         private void EvaluateHit(float u)
@@ -531,25 +558,30 @@ namespace GaliosDen.Game.Characters
 
         private void EvaluateDeath(float u)
         {
-            // A last roar of light, the knees go, and the stone comes apart (the model crumbles the parts).
-            float rear = Bump(u, 0f, 0.1f, 0.24f);
-            float fall = S(u, 0.18f, 0.4f);
-            _target.BodyEuler = new Vector3(16f * rear - 34f * fall, 0, 6f * fall);
-            _target.HeadEuler = new Vector3(24f * rear - 30f * fall, 0, 10f * fall);
-            _target.Crouch = fall;
-            _target.Weapon = Vector3.Lerp(new Vector3(-20f, 0, -70f), new Vector3(30f, 0, -20f), fall);
-            _target.WeaponWeight = Mathf.Max(rear, fall);
-            _target.Off = new Vector3(_target.Weapon.x, 0, -_target.Weapon.z);
+            // A last rear of light, then down onto one knee with his left fist on the floor, head bowed.
+            // The model drops the shoulder stones, lets the key fall and dims him in steps.
+            float rear = Bump(u, 0f, 0.08f, 0.16f);
+            float kneel = S(u, 0.16f, 0.36f);
+            _target.Crouch = kneel;
+            _target.Root = new Vector3(0, -0.1f * kneel, 0);
+            _target.RightLeg = new Vector3(-38f * kneel, 0, 0);
+            _target.LeftLeg = new Vector3(22f * kneel, 0, 0);
+            _target.BodyEuler = new Vector3(14f * rear - 15f * kneel, 0, 4f * kneel);
+            _target.HeadEuler = new Vector3(20f * rear - 16f * kneel, 0, 8f * kneel);
+            _target.Weapon = Vector3.Lerp(new Vector3(-20f, 0, -60f), new Vector3(12f, 0, -4f), kneel);
+            _target.WeaponWeight = Mathf.Max(rear, kneel);
+            _target.Off = Vector3.Lerp(new Vector3(-20f, 0, 60f), new Vector3(30f, 0, 4f), kneel);
             _target.OffWeight = _target.WeaponWeight;
-            _extraTarget.ElbowRight = _extraTarget.ElbowLeft = 30f * rear + 10f * fall;
-            _extraTarget.Jaw = rear + 0.5f * fall;
-            _extraTarget.Spread = 1f - fall;
+            _extraTarget.ElbowRight = 30f * rear + 6f * kneel;
+            _extraTarget.ElbowLeft = 30f * rear - 10f * kneel;
+            _extraTarget.Jaw = rear + 0.2f * kneel;
+            _extraTarget.Spread = (1f - kneel) * 0.9f;
             _extraTarget.SpreadWeight = 1f;
-            _extraTarget.Flap = -20f * fall;
+            _extraTarget.Flap = -14f * kneel;
             float flicker = 0.4f + 0.6f * Mathf.Abs(Mathf.Sin(u * 70f));
-            _extraTarget.Glow = (1f + 1.5f * rear) * Mathf.Lerp(1f, flicker, S(u, 0.2f, 0.3f)) * (1f - S(u, 0.4f, 0.7f));
-            _extraTarget.Eyes = 1.2f * rear - 2f * S(u, 0.3f, 0.5f);
-            _extraTarget.Tremor = 3f * rear + 4f * Bump(u, 0.2f, 0.3f, 0.45f);
+            _extraTarget.Glow = (1f + 1.2f * rear) * Mathf.Lerp(1f, flicker, Bump(u, 0.2f, 0.3f, 0.5f));
+            _extraTarget.Eyes = 1.2f * rear - 1.5f * S(u, 0.4f, 0.8f);
+            _extraTarget.Tremor = 3f * rear + 3f * Bump(u, 0.24f, 0.34f, 0.45f);
         }
 
         // ---------- Curves ----------

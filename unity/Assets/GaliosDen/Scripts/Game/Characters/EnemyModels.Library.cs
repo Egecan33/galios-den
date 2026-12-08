@@ -69,15 +69,16 @@ namespace GaliosDen.Game.Characters
             }
 
             Teeth(k, head, new Vector3(-0.09f, -0.135f, -0.27f), new Vector3(0.09f, -0.135f, -0.27f), 4, new Vector3(0.035f, 0.05f, 0.02f), Parchment, Vector3.down);
-            // Quill horns: feathers stuck in nib first, their tips dipped in ink.
+            // Quill ears: two long feathers set well apart, nib first, their tips dipped in ink,
+            // with clear air between them so each reads on its own.
             for (int s = -1; s <= 1; s += 2)
             {
-                var quill = Pivot(f, head, "Quill", new Vector3(0.15f * s, 0.2f, 0.03f), new Vector3(-12, 0, -26 * s));
-                k.Can(quill, new Vector3(0, 0.03f, 0), new Vector3(0.07f, 0.03f, 0.07f), LibraryGold, emission: 0.2f);
-                k.Can(quill, new Vector3(0, 0.12f, 0), new Vector3(0.025f, 0.1f, 0.025f), Parchment);
-                k.Custom(quill, VaneMesh, new Vector3(0, 0.12f, 0), new Vector3(1.2f * s, 1.1f, 0.025f), Parchment);
-                k.Box(quill, new Vector3(0, 0.38f, 0), new Vector3(0.012f, 0.5f, 0.03f), ParchmentShade);
-                k.Cone(quill, new Vector3(0.01f * s, 0.62f, 0), new Vector3(0.08f, 0.14f, 0.03f), InkDark);
+                var quill = Pivot(f, head, "Quill", new Vector3(0.21f * s, 0.19f, 0.03f), new Vector3(-10, 0, -15 * s));
+                k.Can(quill, new Vector3(0, 0.03f, 0), new Vector3(0.08f, 0.035f, 0.08f), LibraryGold, emission: 0.2f);
+                k.Can(quill, new Vector3(0, 0.12f, 0), new Vector3(0.028f, 0.1f, 0.028f), Parchment);
+                k.Custom(quill, VaneMesh, new Vector3(0, 0.12f, 0), new Vector3(1.25f * s, 1.4f, 0.03f), Parchment);
+                k.Box(quill, new Vector3(0, 0.44f, 0), new Vector3(0.014f, 0.62f, 0.035f), ParchmentShade);
+                k.Cone(quill, new Vector3(0.01f * s, 0.76f, 0), new Vector3(0.09f, 0.16f, 0.035f), InkDark);
             }
 
             var bottleArm = Arm(f, body, "BottleArm", new Vector3(-0.24f, 0.08f, -0.02f), Ink, 0.1f, 0.12f, new Vector3(30, 0, -30));
@@ -180,11 +181,12 @@ namespace GaliosDen.Game.Characters
             {
                 k.Ball(head, new Vector3(0.12f * s, -0.07f, -0.08f), new Vector3(0.1f, 0.09f, 0.12f), BoneShade);
                 k.Ball(head, new Vector3(0.08f * s, 0.03f, -0.14f), new Vector3(0.11f, 0.1f, 0.06f), Soot);
-                k.Ring(head, new Vector3(0.08f * s, 0.03f, -0.2f), new Vector3(0.14f, 0.3f, 0.14f), LibraryGold, new Vector3(90, 0, 0), 0.3f);
-                k.Box(head, new Vector3(0.17f * s, 0.04f, -0.1f), new Vector3(0.015f, 0.015f, 0.2f), LibraryGold, new Vector3(0, -10 * s, 0), 0.3f);
             }
 
-            k.Box(head, new Vector3(0, 0.045f, -0.205f), new Vector3(0.05f, 0.015f, 0.015f), LibraryGold, emission: 0.3f);
+            // One big gold monocle over the left socket, a glint on the glass and a chain down to the stole.
+            k.Ring(head, new Vector3(-0.085f, 0.035f, -0.205f), new Vector3(0.2f, 0.42f, 0.2f), LibraryGold, new Vector3(90, 0, 0), 0.35f);
+            k.Ball(head, new Vector3(-0.05f, 0.075f, -0.215f), new Vector3(0.04f, 0.025f, 0.01f), Color.white, new Vector3(0, 0, 35), 2f);
+            Chain(k, head, new Vector3(-0.17f, -0.03f, -0.19f), new Vector3(-0.012f, -0.055f, 0.01f), 5, 0.045f, LibraryGold);
             k.Cone(head, new Vector3(0, -0.05f, -0.17f), new Vector3(0.05f, 0.06f, 0.03f), Soot, new Vector3(180, 0, 0));
             k.Box(head, new Vector3(0, -0.16f, -0.08f), new Vector3(0.22f, 0.07f, 0.16f), BoneShade);
             for (int i = -2; i <= 2; i++) k.Box(head, new Vector3(i * 0.035f, -0.125f, -0.16f), new Vector3(0.028f, 0.035f, 0.02f), Bone);
@@ -263,10 +265,11 @@ namespace GaliosDen.Game.Characters
                 k.Box(body, new Vector3(0.46f * s, -0.14f, -0.32f), new Vector3(0.12f, 0.08f, 0.07f), LibraryGold, emission: 0.2f);
             }
 
-            for (int i = 0; i < 9; i++)
+            // Page teeth: fewer and bigger, with a gap between each so they read at arm's length.
+            for (int i = 0; i < 7; i++)
             {
-                float x = -0.4f + i * 0.1f;
-                k.Custom(body, ShapeMeshes.Wedge, new Vector3(x, 0.05f, -0.29f), new Vector3(0.085f, 0.13f, 0.015f), paperWhite, new Vector3(0, 0, (i % 2 == 0 ? 4 : -4)));
+                float x = -0.39f + i * 0.13f;
+                k.Custom(body, ShapeMeshes.Wedge, new Vector3(x, 0.06f, -0.29f), new Vector3(0.09f, 0.16f, 0.02f), paperWhite, new Vector3(0, 0, (i % 2 == 0 ? 4 : -4)));
             }
 
             k.Can(body, new Vector3(0, -0.02f, 0.31f), new Vector3(0.22f, 0.52f, 0.22f), spine, new Vector3(0, 0, 90));
@@ -284,15 +287,17 @@ namespace GaliosDen.Game.Characters
             k.Box(cover, new Vector3(0, 0.14f, -0.33f), new Vector3(1.0f, 0.06f, 0.66f), Crimson);
             for (int i = 0; i < 3; i++) k.Box(cover, new Vector3(0, 0.01f + i * 0.03f, -0.622f), new Vector3(0.9f, 0.006f, 0.01f), ParchmentShade);
             for (int s = -1; s <= 1; s += 2) k.Box(cover, new Vector3(0.46f * s, 0.14f, -0.63f), new Vector3(0.12f, 0.08f, 0.07f), LibraryGold, emission: 0.2f);
-            for (int i = 0; i < 9; i++)
+            for (int i = 0; i < 6; i++)
             {
-                float x = -0.4f + i * 0.1f;
-                k.Custom(cover, ShapeMeshes.Wedge, new Vector3(x, -0.05f, -0.59f), new Vector3(0.085f, 0.13f, 0.015f), paperWhite, new Vector3(0, 0, 180 + (i % 2 == 0 ? 4 : -4)));
+                float x = -0.325f + i * 0.13f;
+                k.Custom(cover, ShapeMeshes.Wedge, new Vector3(x, -0.06f, -0.59f), new Vector3(0.09f, 0.16f, 0.02f), paperWhite, new Vector3(0, 0, 180 + (i % 2 == 0 ? 4 : -4)));
             }
 
             k.Ball(cover, new Vector3(0, 0.175f, -0.3f), new Vector3(0.32f, 0.03f, 0.22f), LibraryGold, emission: 0.2f);
             k.Custom(cover, ShapeMeshes.Gem, new Vector3(0, 0.2f, -0.3f), new Vector3(0.12f, 0.06f, 0.12f), GreenFire, emission: 1.2f);
-            CartoonEyes(f, cover, new Vector3(0, 0.25f, -0.56f), 0.17f, 0.17f, GreenFire, 1f);
+            // The eyes sit up on two short stalks at the front edge of the cover.
+            for (int s = -1; s <= 1; s += 2) k.Pill(cover, new Vector3(0.17f * s, 0.21f, -0.55f), new Vector3(0.045f, 0.06f, 0.045f), Crimson);
+            CartoonEyes(f, cover, new Vector3(0, 0.31f, -0.56f), 0.17f, 0.17f, GreenFire, 1f);
             f.Life.Swing(cover, new Vector3(4f, 0, 0), 1.4f);
             rig.weaponTip = Anchor(f, cover, "Tip", new Vector3(0, 0, -0.62f));
             rig.castOrigin = Anchor(f, body, "Cast", new Vector3(0, 0.05f, -0.36f));
@@ -339,6 +344,7 @@ namespace GaliosDen.Game.Characters
             var crystal = Palette.Hex(0x3FD0BC);
             var crystalDark = Palette.Hex(0x1F8C82);
             var crystalLight = Palette.Hex(0x9FFFE0);
+            var sigil = Palette.Hex(0x60DEDD);
             var core = Palette.Hex(0xFFC83A);
 
             for (int side = -1; side <= 1; side += 2)
@@ -355,27 +361,22 @@ namespace GaliosDen.Game.Characters
             rig.body = body;
             k.Ball(body, new Vector3(0, 0.5f, 0.02f), new Vector3(1.08f, 0.92f, 0.76f), slate);
             k.Box(body, new Vector3(0, 0.12f, 0), new Vector3(0.78f, 0.3f, 0.6f), slateDark);
-            // Crystal plates over the chest, shoulder clusters, a ridge down the back.
-            var shards = new[]
+            // A few large sigil crystals seated in shoulder sockets, and a ridge down the back.
+            // Their glow stays on the body: emissive faces and a small halo each, no scene light.
+            for (int s = -1; s <= 1; s += 2)
             {
-                (p: new Vector3(-0.3f, 0.62f, -0.3f), s: new Vector3(0.26f, 0.42f, 0.18f), e: new Vector3(-30, 0, 30), c: 0),
-                (p: new Vector3(0.32f, 0.6f, -0.3f), s: new Vector3(0.24f, 0.38f, 0.18f), e: new Vector3(-30, 0, -28), c: 1),
-                (p: new Vector3(-0.2f, 0.24f, -0.32f), s: new Vector3(0.2f, 0.3f, 0.14f), e: new Vector3(-50, 0, 40), c: 2),
-                (p: new Vector3(0.22f, 0.22f, -0.32f), s: new Vector3(0.2f, 0.28f, 0.14f), e: new Vector3(-50, 0, -40), c: 0),
-                (p: new Vector3(-0.52f, 0.95f, 0f), s: new Vector3(0.3f, 0.7f, 0.3f), e: new Vector3(0, 0, 22), c: 0),
-                (p: new Vector3(-0.42f, 0.98f, 0.15f), s: new Vector3(0.22f, 0.5f, 0.22f), e: new Vector3(20, 0, 8), c: 1),
-                (p: new Vector3(-0.66f, 0.84f, -0.05f), s: new Vector3(0.18f, 0.4f, 0.18f), e: new Vector3(0, 0, 50), c: 2),
-                (p: new Vector3(0.52f, 0.95f, 0f), s: new Vector3(0.3f, 0.66f, 0.3f), e: new Vector3(0, 0, -22), c: 0),
-                (p: new Vector3(0.42f, 1.0f, 0.15f), s: new Vector3(0.22f, 0.46f, 0.22f), e: new Vector3(20, 0, -8), c: 1),
-                (p: new Vector3(0.66f, 0.84f, -0.05f), s: new Vector3(0.18f, 0.38f, 0.18f), e: new Vector3(0, 0, -50), c: 2),
-                (p: new Vector3(0f, 0.95f, 0.3f), s: new Vector3(0.24f, 0.55f, 0.24f), e: new Vector3(35, 0, 0), c: 0),
-                (p: new Vector3(-0.18f, 0.7f, 0.38f), s: new Vector3(0.2f, 0.45f, 0.2f), e: new Vector3(55, 0, 20), c: 1),
-                (p: new Vector3(0.18f, 0.7f, 0.38f), s: new Vector3(0.2f, 0.45f, 0.2f), e: new Vector3(55, 0, -20), c: 1),
-            };
-            foreach (var shard in shards)
+                k.Can(body, new Vector3(0.54f * s, 0.9f, 0f), new Vector3(0.44f, 0.08f, 0.4f), slateDark, new Vector3(0, 0, -14 * s));
+                k.Ring(body, new Vector3(0.54f * s, 0.94f, 0f), new Vector3(0.46f, 0.3f, 0.42f), slate, new Vector3(0, 0, -14 * s));
+                k.Custom(body, ShapeMeshes.Shard, new Vector3(0.56f * s, 1.2f, 0f), new Vector3(0.38f, 0.68f, 0.38f), sigil, new Vector3(0, 0, -16 * s), 0.7f);
+                k.Custom(body, ShapeMeshes.Shard, new Vector3(0.38f * s, 1.12f, 0.12f), new Vector3(0.24f, 0.52f, 0.24f), crystalDark, new Vector3(18, 0, -6 * s), 0.3f);
+                k.Custom(body, ShapeMeshes.Shard, new Vector3(0.74f * s, 1.06f, -0.04f), new Vector3(0.2f, 0.44f, 0.2f), crystalLight, new Vector3(0, 0, -48 * s), 0.8f);
+                Halo(f, body, new Vector3(0.56f * s, 1.2f, -0.2f), 0.8f, new Color(0.38f, 0.87f, 0.87f, 0.32f), 0.25f, 0.7f);
+            }
+
+            k.Custom(body, ShapeMeshes.Shard, new Vector3(0f, 0.95f, 0.3f), new Vector3(0.26f, 0.6f, 0.26f), crystal, new Vector3(35, 0, 0), 0.25f);
+            for (int s = -1; s <= 1; s += 2)
             {
-                var color = shard.c == 0 ? crystal : shard.c == 1 ? crystalDark : crystalLight;
-                k.Custom(body, ShapeMeshes.Shard, shard.p, shard.s, color, shard.e, shard.c == 2 ? 0.55f : 0.25f);
+                k.Custom(body, ShapeMeshes.Shard, new Vector3(0.18f * s, 0.7f, 0.38f), new Vector3(0.2f, 0.45f, 0.2f), crystalDark, new Vector3(55, 0, -20 * s), 0.25f);
             }
 
             // The core: a gold heart in a stone ring, the Weak Spot.
@@ -407,12 +408,12 @@ namespace GaliosDen.Game.Characters
             for (int side = -1; side <= 1; side += 2)
             {
                 var arm = Arm(f, body, side < 0 ? "RightArm" : "LeftArm", new Vector3(0.66f * side, 0.78f, 0), slate, 0.28f, 0.28f);
-                k.Custom(arm, ShapeMeshes.Shard, new Vector3(0.05f * side, -0.36f, -0.08f), new Vector3(0.2f, 0.36f, 0.2f), crystalDark, new Vector3(-20, 0, 15 * side), 0.25f);
-                // A fist of three big crystals.
-                k.Ball(arm, new Vector3(0, -0.62f, 0), new Vector3(0.34f, 0.3f, 0.34f), slateDark);
-                k.Custom(arm, ShapeMeshes.Shard, new Vector3(0, -0.78f, -0.04f), new Vector3(0.26f, 0.42f, 0.26f), crystal, new Vector3(180, 0, 0), 0.3f);
-                k.Custom(arm, ShapeMeshes.Shard, new Vector3(0.12f, -0.72f, -0.1f), new Vector3(0.16f, 0.3f, 0.16f), crystalLight, new Vector3(160, 0, -30), 0.55f);
-                k.Custom(arm, ShapeMeshes.Shard, new Vector3(-0.12f, -0.72f, 0.06f), new Vector3(0.16f, 0.28f, 0.16f), crystalDark, new Vector3(200, 0, 30), 0.25f);
+                // A wrist socket holding one big sigil crystal that juts outward, over a heavy stone fist.
+                k.Ring(arm, new Vector3(0, -0.48f, 0), new Vector3(0.38f, 0.45f, 0.38f), slateDark);
+                k.Custom(arm, ShapeMeshes.Shard, new Vector3(0.2f * side, -0.44f, -0.02f), new Vector3(0.24f, 0.56f, 0.24f), sigil,
+                    new Vector3(0, 0, -62 * side), 0.7f);
+                k.Ball(arm, new Vector3(0, -0.66f, 0), new Vector3(0.38f, 0.32f, 0.38f), slateDark);
+                k.Custom(arm, ShapeMeshes.Shard, new Vector3(0, -0.82f, -0.04f), new Vector3(0.26f, 0.38f, 0.26f), crystal, new Vector3(180, 0, 0), 0.3f);
                 if (side < 0)
                 {
                     rig.weaponArm = arm;
@@ -424,18 +425,10 @@ namespace GaliosDen.Game.Characters
                 }
             }
 
-            var orbit = Part(f, body, "Orbit", new Vector3(0, 0.5f, 0));
-            for (int i = 0; i < 3; i++)
-            {
-                float a = i * Mathf.PI * 2f / 3f;
-                k.Custom(orbit, ShapeMeshes.Shard, new Vector3(Mathf.Cos(a) * 0.98f, 0.18f * (i - 1), Mathf.Sin(a) * 0.8f), new Vector3(0.12f, 0.24f, 0.12f),
-                    i == 1 ? crystalLight : crystal, new Vector3(20 * i, 0, 30 - i * 25), 0.5f);
-            }
-
-            f.Life.Spin(orbit, new Vector3(0, 32f, 0));
             rig.bobSpeed = 1.2f;
             rig.ringScale = 1.2f;
-            return Finish(f, 0.85f, new Vector3(0, 1.3f, 0), 1.1f);
+            // Taller than the Knight's helmet, as golems should be.
+            return Finish(f, 0.85f, new Vector3(0, 1.3f, 0), 1.22f);
         }
     }
 }

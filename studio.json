@@ -1,0 +1,375 @@
+{
+  "game": {
+    "title": "Galio's Den: Bloodline",
+    "genre": "roguelite dungeon duel (rhythm parry/dodge turns, family lineage)",
+    "pitch": "Descend Galio's den one heir at a time: parry or dodge each enemy combo, stagger and slash on your turn, escape with the gold or fall and pass the family on to a child with new genes.",
+    "source": "unity/DESIGN.md is the full design; this file is the studio state (game-studio-crew)."
+  },
+  "round": 0,
+  "design": {
+    "pillars": [
+      "Defend, then strike: every fight is enemy turn (parry or dodge each attack), stagger, hero turn (slash chain on the beat)",
+      "Every pattern says what it wants: a verb and icon over the enemy, taught once at 60% speed",
+      "The family is the save file, and you must know when to leave: heirs with visible genes, gold lost on a fall and banked on escape"
+    ],
+    "experience": [
+      "tense, readable duels where a clean read of a combo feels loud and earned",
+      "the push-your-luck itch of one more floor with the gold in your pocket",
+      "attachment to a family whose dead stay in the den"
+    ],
+    "core_loop": [
+      "pick an heir from the offered children (class and visible genes)",
+      "descend: answer each enemy combo with parry or dodge, stagger on a perfect read, slash on your turn",
+      "clear the floor, play an event room minigame, face the biome boss every third floor",
+      "escape at a floor gate to bank the gold, or fall and lose it",
+      "spend the gold on the Manor, the heir enters the family tree, the next heir is picked"
+    ],
+    "cut_list": [
+      "no online leaderboards or accounts",
+      "no real-money shop or ads",
+      "no imported or stock art: every model, room and icon is built in code for this game",
+      "no voice acting: enemies babble with synthesized sound",
+      "no second campaign beyond the First Keeper and the Deep",
+      "no character, name or look copied from League of Legends: Galio is an original stone gargoyle"
+    ],
+    "rubric": [
+      {
+        "id": "R1",
+        "behaviour": "As each enemy attack starts, its verb (TAP, HOLD, SWIPE, TRACE ...) and icon appear by the enemy before the attack lands"
+      },
+      {
+        "id": "R2",
+        "behaviour": "A parry or dodge inside the window takes no damage and shows PERFECT, GOOD or DODGED; a miss lowers the hero's HP bar and shows a red number"
+      },
+      {
+        "id": "R3",
+        "behaviour": "Parrying every attack of a combo staggers the enemy and shows a three-arrow finisher that deals a big hit when swiped in order"
+      },
+      {
+        "id": "R4",
+        "behaviour": "On the hero's turn, swiping each beat's arrow at the strike line damages the enemy, and a Perfect beat shows PERFECT and deals double"
+      },
+      {
+        "id": "R5",
+        "behaviour": "Perfect parries fill the Focus bar; when it is full the ability button lights and pressing it on the hero's turn uses the class ability"
+      },
+      {
+        "id": "R6",
+        "behaviour": "Escaping at a floor gate adds the carried gold to the wallet shown in the Hall; falling shows the run summary and the carried gold is lost"
+      },
+      {
+        "id": "R7",
+        "behaviour": "After a run the picker offers children whose genes are listed and visible on their bodies, and the chosen child starts the next run"
+      },
+      {
+        "id": "R8",
+        "behaviour": "A boss shows a phase banner and a new move when its HP crosses 66% and 33%; Galio opens his wings in phase 2"
+      },
+      {
+        "id": "R9",
+        "behaviour": "An event room plays a minigame; success pays the reward named on its card, failure applies the named penalty"
+      },
+      {
+        "id": "R10",
+        "behaviour": "Buying a Manor room in the Hall spends gold and its effect shows on the next heir (more HP, potions or start floor)"
+      }
+    ],
+    "notes": "No design.levels: the den is a roguelite with biome enemy pools, so patterns are introduced by the pool (signature move on a biome's first floor, second move on the second, full set on the third) and taught one at a time by the first-meet card, not by hand-built levels. Biome-by-biome difficulty is proven by simulation instead (docs/BALANCE.md)."
+  },
+  "art": {
+    "palette": [
+      {
+        "name": "night",
+        "hex": "#1B1426"
+      },
+      {
+        "name": "stone",
+        "hex": "#3B3350"
+      },
+      {
+        "name": "ink",
+        "hex": "#FFFFFF"
+      },
+      {
+        "name": "ink-soft",
+        "hex": "#CFC6E6"
+      },
+      {
+        "name": "gold",
+        "hex": "#FFD23F"
+      },
+      {
+        "name": "perfect",
+        "hex": "#FFE66D"
+      },
+      {
+        "name": "good",
+        "hex": "#7CF29A"
+      },
+      {
+        "name": "miss",
+        "hex": "#FF5D73"
+      },
+      {
+        "name": "heavy",
+        "hex": "#FF3B3B"
+      },
+      {
+        "name": "health",
+        "hex": "#FF4D6D"
+      },
+      {
+        "name": "rage",
+        "hex": "#B15CFF"
+      },
+      {
+        "name": "galio-glow",
+        "hex": "#FF9A3C"
+      },
+      {
+        "name": "hero-tunic",
+        "hex": "#3D7BF2"
+      },
+      {
+        "name": "steel",
+        "hex": "#D9DEE8"
+      }
+    ],
+    "pairs": [
+      {
+        "fg": "ink",
+        "bg": "night",
+        "kind": "text"
+      },
+      {
+        "fg": "ink-soft",
+        "bg": "stone",
+        "kind": "text"
+      },
+      {
+        "fg": "gold",
+        "bg": "night",
+        "kind": "text"
+      },
+      {
+        "fg": "perfect",
+        "bg": "night",
+        "kind": "text"
+      },
+      {
+        "fg": "good",
+        "bg": "night",
+        "kind": "text"
+      },
+      {
+        "fg": "miss",
+        "bg": "night",
+        "kind": "text"
+      },
+      {
+        "fg": "heavy",
+        "bg": "night",
+        "kind": "graphic"
+      },
+      {
+        "fg": "health",
+        "bg": "night",
+        "kind": "graphic"
+      },
+      {
+        "fg": "rage",
+        "bg": "night",
+        "kind": "graphic"
+      },
+      {
+        "fg": "galio-glow",
+        "bg": "night",
+        "kind": "graphic"
+      },
+      {
+        "fg": "steel",
+        "bg": "stone",
+        "kind": "graphic"
+      }
+    ],
+    "rules": [
+      "Judgement words always carry an outline and their own shape cue (ring burst, shake, icon), so colour is never the only cue",
+      "Enemies read by silhouette: brutes are wide, spirits float and taper, rats are low, casters carry a staff or book, bosses fill the arch",
+      "Hazard cues (incoming strikes, heavy swipes) are rings and arrows around the enemy; rewards (gold, potions) are round and fly to the HUD",
+      "Heirs show every gene on the body within a silhouette budget, so props never hide the enemy from the fight camera",
+      "Cues sit around the enemy, never over the hero; the HUD stays in the top and bottom bands"
+    ],
+    "characters": [
+      {
+        "name": "The heir",
+        "role": "the player's hero, a new family member each run",
+        "look": "chunky low-poly adventurer whose class sets the outfit and weapon (Knight shield and plume, Duelist rapier, Brute axe, Alchemist flasks, Bard lute) and whose genes change body, face, hair, props and idle; expressions: idle, brace, parry, hurt, victory"
+      },
+      {
+        "name": "Gatekeeper Galio",
+        "role": "first boss and the den's flagship",
+        "look": "hunched violet-grey stone gargoyle with ember eyes, tusked underbite, one curled horn and one broken, manacled fists with broken chains, a gate arch in the chest guarding a glowing core and a giant key turned in his back; expressions: idle, roar, hit, stagger, crumble"
+      },
+      {
+        "name": "Den enemies",
+        "role": "48 common enemies, Servant, Monk, Fallen Kin and four more bosses across five biomes",
+        "look": "one archetype kit per family (humanoid, brute, spirit, rat, caster, bird) dressed per biome; elites wear a gold outline, Fallen Kin are ghost-tinted copies of dead heirs"
+      }
+    ],
+    "assets": [
+      {
+        "name": "heir models (5 classes x 50 genes, 12 combo looks)",
+        "size": "procedural mesh, ~1.7 m",
+        "status": "final",
+        "file": "unity/Assets/GaliosDen/Scripts/Game/Characters/HeroModel.cs"
+      },
+      {
+        "name": "gene looks table",
+        "size": "50 rows",
+        "status": "final",
+        "file": "unity/Assets/GaliosDen/Scripts/Game/Characters/HeroGeneTable.cs"
+      },
+      {
+        "name": "Gatekeeper Galio",
+        "size": "procedural mesh, 31k verts",
+        "status": "final",
+        "file": "unity/Assets/GaliosDen/Scripts/Game/Characters/GalioModel.cs"
+      },
+      {
+        "name": "enemy roster models",
+        "size": "56 characters",
+        "status": "final",
+        "file": "unity/Assets/GaliosDen/Scripts/Game/Characters/EnemyModels.cs"
+      },
+      {
+        "name": "biome dressing (Crypt, Library, Forge, Court, Deep)",
+        "size": "5 biomes",
+        "status": "final",
+        "file": "unity/Assets/GaliosDen/Scripts/Game/World/Biomes/BiomeDresser.cs"
+      },
+      {
+        "name": "event rooms",
+        "size": "6 rooms",
+        "status": "final",
+        "file": "unity/Assets/GaliosDen/Scripts/Game/World/EventRoomView.cs"
+      },
+      {
+        "name": "Hall exterior with Galio's carved face",
+        "size": "1 scene",
+        "status": "final",
+        "file": "unity/Assets/GaliosDen/Scripts/Game/World/HallView.cs"
+      },
+      {
+        "name": "challenge views (14 patterns, 6 minigames)",
+        "size": "20 views",
+        "status": "final",
+        "file": "unity/Assets/GaliosDen/Scripts/Game/Challenges/ChallengePresenter.cs"
+      },
+      {
+        "name": "UI icons and chrome",
+        "size": "SDF sprites",
+        "status": "final",
+        "file": "unity/Assets/GaliosDen/Scripts/Game/UI/Kit/Icons.cs"
+      },
+      {
+        "name": "magic lettering",
+        "size": "gold gradient, outline, glow, shimmer",
+        "status": "final",
+        "file": "unity/Assets/GaliosDen/Scripts/Game/UI/Kit/TextFx.cs"
+      },
+      {
+        "name": "display font Cinzel (OFL)",
+        "size": "TTF",
+        "status": "final",
+        "file": "unity/Assets/GaliosDen/Fonts/Cinzel.ttf"
+      },
+      {
+        "name": "synthesized sound bank (darbuka, hits, babble, Hicaz notes)",
+        "size": "code-made, < 2 s each",
+        "status": "final",
+        "file": "unity/Assets/GaliosDen/Scripts/Game/Audio/SoundSynth.cs"
+      }
+    ],
+    "animations": [
+      {
+        "subject": "The heir",
+        "state": "idle",
+        "frames": "procedural",
+        "status": "final",
+        "file": "unity/Assets/GaliosDen/Scripts/Game/Characters/HeroActions.cs"
+      },
+      {
+        "subject": "The heir",
+        "state": "parry, dodge, counter, slash, finisher, hit, cast",
+        "frames": "procedural clips",
+        "status": "final",
+        "file": "unity/Assets/GaliosDen/Scripts/Game/Characters/HeroActions.cs"
+      },
+      {
+        "subject": "Gatekeeper Galio",
+        "state": "idle",
+        "frames": "procedural",
+        "status": "final",
+        "file": "unity/Assets/GaliosDen/Scripts/Game/Characters/GalioActions.cs"
+      },
+      {
+        "subject": "Gatekeeper Galio",
+        "state": "intro, roar, phase shift, strike, heavy, charge, sweep, hit, stagger, death",
+        "frames": "procedural clips",
+        "status": "final",
+        "file": "unity/Assets/GaliosDen/Scripts/Game/Characters/GalioActions.cs"
+      },
+      {
+        "subject": "Den enemies",
+        "state": "idle",
+        "frames": "procedural",
+        "status": "final",
+        "file": "unity/Assets/GaliosDen/Scripts/Game/Characters/EnemyLife.cs"
+      },
+      {
+        "subject": "Den enemies",
+        "state": "windup, strike, hit, dodge, shatter",
+        "frames": "procedural",
+        "status": "final",
+        "file": "unity/Assets/GaliosDen/Scripts/Game/Characters/EnemyLife.cs"
+      }
+    ]
+  },
+  "build": {
+    "rev": 1,
+    "commit": "b9902e5",
+    "run": "docs/play/index.html (WebGL build; serve the folder, e.g. the galios-den launch entry on port 8140)",
+    "fixed_step_ms": 16.67,
+    "fixed_step_note": "Core simulation and pilots step at 1/60 s. In the Game, challenges are time-based with timestamped input, so the same inputs give the same verdict at any frame rate.",
+    "checks": {
+      "build": "pass",
+      "tests": "pass",
+      "console_errors": null,
+      "tests_note": "b9902e5: Unity EditMode 858 (+1 skipped report printer), PlayMode 47 (+2 skipped galleries), Docker Core 858. console_errors not yet measured on a full loop of the Bloodline build: the real game still plays the first edition's ring loop until feat/final-integration lands."
+    },
+    "rubric_hooks": [],
+    "rubric_hooks_note": "Pending: feat/final-integration adds an autopilot whole-run PlayMode smoke test; each rubric id gets an assertion there.",
+    "frame_ms_p95": null,
+    "frame_budget_ms": 8.3,
+    "frame_note": "Target is 120 fps on desktop (8.3 ms) and 60 fps on phones; FrameStats.cs records it. Measure on the integrated WebGL build.",
+    "accessibility": {
+      "no_colour_only_cues": true,
+      "readable_text": true,
+      "simple_or_remappable_controls": true,
+      "pause": true,
+      "reduced_motion": true
+    },
+    "lazy_players": {
+      "test": "unity/Assets/GaliosDen/Tests/EditMode/Runs/LazyPlayerTests.cs",
+      "result": "120 greedy runs each, new family Knight: never touches 0.00 floors, taps every 0.3 s 0.00, swipes down every 0.3 s 0.00; a Human pilot clears 1.98. No lazy strategy comes close, so the den has skill in it."
+    }
+  },
+  "playtest": {
+    "fresh_context": false,
+    "build_rev": null,
+    "summary": "",
+    "rubric_results": {},
+    "fixes": []
+  },
+  "changes": []
+}

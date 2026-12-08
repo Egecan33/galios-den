@@ -12,8 +12,10 @@ namespace GaliosDen.Game.Tests
     /// Gatekeeper Galio, the flagship boss: he builds through the catalogue
     /// door within his renderer budget with the rig's anchors, every clip
     /// reports a length and an impact inside it, his frame allocates nothing,
-    /// the phases open his wings and break his plates, and his death leaves a
-    /// heap with the key on it. His servants wear his mark.
+    /// the phases widen his stance, open his wings and break his chest arches
+    /// into an orbit that never hides his core from the fight camera, a slam
+    /// lifts blocks out of the floor, and in defeat he kneels, goes dark and
+    /// the key plants itself beside him. His servants wear his mark.
     /// </summary>
     public sealed class GalioModelTests
     {
@@ -167,22 +169,82 @@ namespace GaliosDen.Game.Tests
         }
 
         [Test]
-        public void Death_crumbles_him_and_drops_the_key_onto_the_heap()
+        public void Phase_two_widens_his_stance()
+        {
+            var model = Build();
+            Run(model, 0.5f);
+            float bound = Vector3.Distance(model.Rig.leftLeg.position, model.Rig.rightLeg.position);
+            Assert.That(model.Stance, Is.EqualTo(0f).Within(1e-4f), "Bound: the closed stance.");
+
+            Run(model, model.PhaseShift(2) + 1.5f);
+            float unbound = Vector3.Distance(model.Rig.leftLeg.position, model.Rig.rightLeg.position);
+            Assert.That(model.Stance, Is.EqualTo(1f).Within(1e-3f), "Unbound: the wide stance.");
+            Assert.That(unbound - bound, Is.GreaterThan(0.15f), "The feet step out.");
+        }
+
+        [Test]
+        public void Exposed_core_stays_in_sight_of_the_fight_camera_while_the_arches_orbit()
+        {
+            var model = Build();
+            Run(model, model.PhaseShift(3) + 2f);
+            Assert.That(model.Orbiting, Is.EqualTo(6), "All six arch sections orbit.");
+
+            // The boss camera sits behind the hero, up and to the right; the fight framing can shift it sideways.
+            var root = model.transform.position;
+            var eyes = new[]
+            {
+                root + new Vector3(0.9f, 4.4f, -9.94f), root + new Vector3(0.15f, 4.4f, -9.94f), root + new Vector3(1.65f, 4.4f, -9.94f),
+            };
+            // A full turn of the slower ring.
+            for (float t = 0f; t < 14.5f; t += 0.1f)
+            {
+                for (int i = 0; i < 6; i++)
+                {
+                    model.Rig.Tick(Dt);
+                    model.Tick(Dt);
+                }
+
+                foreach (var eye in eyes)
+                {
+                    Assert.That(model.CoreInSight(eye, 0.8f), Is.True, "An orbiting block hid the core at " + t.ToString("F1") + " s from " + eye);
+                }
+            }
+        }
+
+        [Test]
+        public void A_slam_plants_both_fists_and_lifts_blocks_out_of_the_floor()
+        {
+            var model = Build();
+            Run(model, 0.3f);
+            model.Heavy();
+            Run(model, model.Impact + 0.05f);
+            int lifted = model.BlocksOut;
+            Assert.That(lifted, Is.InRange(6, 8), "Six to eight blocks lift.");
+            var right = model.Rig.weaponTip.position.y - model.transform.position.y;
+            Assert.That(right, Is.LessThan(0.6f), "The weapon fist is on the floor.");
+        }
+
+        [Test]
+        public void Defeat_kneels_him_dark_and_plants_the_key_beside_him()
         {
             var model = Build();
             Run(model, 0.3f);
             var key = model.Key;
-            Assert.That(key.IsChildOf(model.Rig.body), Is.True, "The key is turned in his back.");
+            Assert.That(key.IsChildOf(model.Rig.body), Is.True, "The key is fused down his spine.");
+            Assert.That(model.StonesOn, Is.True);
 
             float length = model.Death();
             Run(model, length + 1f);
             Assert.That(model.Crumbled, Is.True);
             Assert.That(model.Busy, Is.False);
-            Assert.That(key.IsChildOf(model.Rig.body), Is.False, "The key fell out of him.");
+            Assert.That(model.StonesOn, Is.False, "His shoulder stones fell.");
+            Assert.That(model.Lit, Is.LessThan(0.2f), "The lantern and his eyes have gone dark.");
+            Assert.That(key.IsChildOf(model.Rig.body), Is.False, "The key slid out of him.");
             Assert.That(key.gameObject.activeInHierarchy, Is.True);
             float floor = model.transform.position.y;
-            Assert.That(key.position.y - floor, Is.LessThan(1.6f), "The key lies on the heap.");
-            Assert.That(model.Roar(), Is.EqualTo(0f), "A heap does not roar.");
+            Assert.That(key.position.y - floor, Is.LessThan(1.6f), "The wards are in the floor.");
+            Assert.That(Vector3.Angle(key.up, Vector3.up), Is.InRange(10f, 40f), "It leans, planted wards-first.");
+            Assert.That(model.Roar(), Is.EqualTo(0f), "A beaten guardian does not roar.");
         }
 
         [Test]

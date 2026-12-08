@@ -107,6 +107,142 @@ namespace GaliosDen.Game.Characters
             new Vector2(0.3f, 0.5f), new Vector2(0.32f, 0.1f), new Vector2(0.4f, -0.25f), new Vector2(0.34f, -0.42f), new Vector2(0f, -0.5f),
         }, 8, false);
 
+        /// <summary>A six-sided lantern: a pointed foot, a straight glass body and a stepped cap, one unit tall.</summary>
+        public static Mesh Lantern => ShapeMeshes.Lathe("GD_GalioLantern", new[]
+        {
+            new Vector2(0f, -0.5f), new Vector2(0.3f, -0.34f), new Vector2(0.42f, -0.18f), new Vector2(0.42f, 0.2f), new Vector2(0.3f, 0.32f), new Vector2(0.14f, 0.42f), new Vector2(0.1f, 0.5f),
+        }, 6, true);
+
+        /// <summary>A low eight-sided drum, capped both ends: wrist cuffs, collars, lantern caps.</summary>
+        public static Mesh Cuff => ShapeMeshes.Lathe("GD_GalioCuff", new[]
+        {
+            new Vector2(0.46f, -0.5f), new Vector2(0.5f, -0.36f), new Vector2(0.5f, 0.36f), new Vector2(0.46f, 0.5f),
+        }, 8, true);
+
+        /// <summary>A square pyramid, its base one unit across: crown finials, mountain wedges.</summary>
+        public static Mesh Finial => ShapeMeshes.Lathe("GD_GalioFinial", new[]
+        {
+            new Vector2(0.7f, -0.5f), new Vector2(0f, 0.5f),
+        }, 4, true);
+
+        /// <summary>A flat ring of eight straight sides (outer radius 0.5, inner 0.3), one unit deep along Z: the key's bow.</summary>
+        public static Mesh Octagon => PolyRing("GD_GalioOctagon", 8, 0.3f);
+
+        /// <summary>A flat ring of ten sides (outer 0.5, inner 0.36), one unit deep along Z: the dark collar round his core.</summary>
+        public static Mesh CoreRing => PolyRing("GD_GalioCoreRing", 10, 0.36f);
+
+        /// <summary>
+        /// A ring of <paramref name="sides"/> straight segments in the XY plane:
+        /// outer radius 0.5, inner <paramref name="inner"/>, z from -0.5 to 0.5.
+        /// Flat-shaded, so every face and side catches the toon light; the first
+        /// corner sits at 22.5 degrees for eight sides (a flat top and bottom).
+        /// </summary>
+        public static Mesh PolyRing(string name, int sides, float inner)
+        {
+            if (Cache.TryGetValue(name, out var cached) && cached != null) return cached;
+            var vertices = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var triangles = new List<int>();
+            float offset = Mathf.PI / sides;
+            for (int i = 0; i < sides; i++)
+            {
+                float a0 = offset + i * Mathf.PI * 2f / sides;
+                float a1 = offset + (i + 1) * Mathf.PI * 2f / sides;
+                var o0 = new Vector3(Mathf.Cos(a0), Mathf.Sin(a0), 0) * 0.5f;
+                var o1 = new Vector3(Mathf.Cos(a1), Mathf.Sin(a1), 0) * 0.5f;
+                var i0 = o0 * (inner / 0.5f);
+                var i1 = o1 * (inner / 0.5f);
+                var front = new Vector3(0, 0, -0.5f);
+                var back = new Vector3(0, 0, 0.5f);
+                var mid = (o0 + o1) * 0.5f;
+                Quad(vertices, normals, triangles, o0 + front, o1 + front, i1 + front, i0 + front, Vector3.back);
+                Quad(vertices, normals, triangles, o0 + back, i0 + back, i1 + back, o1 + back, Vector3.forward);
+                Quad(vertices, normals, triangles, o0 + front, o0 + back, o1 + back, o1 + front, mid.normalized);
+                Quad(vertices, normals, triangles, i0 + front, i1 + front, i1 + back, i0 + back, -mid.normalized);
+            }
+
+            var mesh = new Mesh { name = name };
+            mesh.SetVertices(vertices);
+            mesh.SetNormals(normals);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateBounds();
+            Cache[name] = mesh;
+            return mesh;
+        }
+
+        /// <summary>
+        /// Several shapes merged into one mesh (a broken arch section made of
+        /// its bars): each (mesh, pose) pair is copied in with its pose baked in.
+        /// Made once per name and cached.
+        /// </summary>
+        public static Mesh Combine(string name, Mesh[] meshes, Matrix4x4[] poses)
+        {
+            if (Cache.TryGetValue(name, out var cached) && cached != null) return cached;
+            var vertices = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var triangles = new List<int>();
+            for (int m = 0; m < meshes.Length; m++)
+            {
+                var pose = poses[m];
+                var normalMatrix = pose.inverse.transpose;
+                bool flip = pose.determinant < 0f;
+                int start = vertices.Count;
+                var v = meshes[m].vertices;
+                var n = meshes[m].normals;
+                for (int i = 0; i < v.Length; i++)
+                {
+                    vertices.Add(pose.MultiplyPoint3x4(v[i]));
+                    normals.Add(normalMatrix.MultiplyVector(n[i]).normalized);
+                }
+
+                var t = meshes[m].triangles;
+                for (int i = 0; i < t.Length; i += 3)
+                {
+                    triangles.Add(start + t[i]);
+                    triangles.Add(start + t[flip ? i + 2 : i + 1]);
+                    triangles.Add(start + t[flip ? i + 1 : i + 2]);
+                }
+            }
+
+            var mesh = new Mesh { name = name };
+            mesh.SetVertices(vertices);
+            mesh.SetNormals(normals);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateBounds();
+            Cache[name] = mesh;
+            return mesh;
+        }
+
+        /// <summary>One flat-shaded quad, wound to face <paramref name="normal"/>.</summary>
+        private static void Quad(List<Vector3> vertices, List<Vector3> normals, List<int> triangles, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal)
+        {
+            int start = vertices.Count;
+            vertices.Add(a);
+            vertices.Add(b);
+            vertices.Add(c);
+            vertices.Add(d);
+            for (int i = 0; i < 4; i++) normals.Add(normal);
+            bool facing = Vector3.Dot(Vector3.Cross(b - a, c - a), normal) > 0f;
+            if (facing)
+            {
+                triangles.Add(start);
+                triangles.Add(start + 1);
+                triangles.Add(start + 2);
+                triangles.Add(start);
+                triangles.Add(start + 2);
+                triangles.Add(start + 3);
+            }
+            else
+            {
+                triangles.Add(start);
+                triangles.Add(start + 2);
+                triangles.Add(start + 1);
+                triangles.Add(start);
+                triangles.Add(start + 3);
+                triangles.Add(start + 2);
+            }
+        }
+
         /// <summary>A low ball, eight sides by five rings, smooth: moss cushions, wax pools, rivets.</summary>
         public static Mesh Lump => ShapeMeshes.Lathe("GD_GalioLump", new[]
         {

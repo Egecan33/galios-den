@@ -223,11 +223,11 @@ namespace GaliosDen.Core.Lineage
 
             // Quirks
             new GeneInfo(GeneId.Giant, GeneKind.Quirk, "Giant", "the Giant",
-                "Max HP +15%, Good and dodge windows -20%", "Scale 1.3, heavier build",
+                "Max HP +15%, Good and dodge windows -20%", "Scale 1.35 from the feet, heavier build",
                 new HeroModifier { MaxHpScale = 1.15, GoodScale = 0.8, DodgeWindowScale = 0.8 },
                 modelScale: 1.3),
             new GeneInfo(GeneId.Tiny, GeneKind.Quirk, "Tiny", "the Tiny",
-                "Max HP -15%; 25% of failed answers whiff past you", "Scale 0.72, big head",
+                "Max HP -15%; 25% of failed answers whiff past you", "Scale 0.65 from the feet, big head",
                 new HeroModifier { MaxHpScale = 0.85, WhiffPercent = GeneTuning.TinyWhiffPercent },
                 modelScale: 0.72),
             Quirk(GeneId.GlassCannon, "Glass Cannon", "the Glass Cannon",
@@ -240,7 +240,7 @@ namespace GaliosDen.Core.Lineage
                 "Starts with a rage potion, rage gives +2 charges, takes 8% more damage", "Red skin, steam puffs",
                 new HeroModifier { StartingRagePotions = 1, RageChargeBonus = 2, IncomingScale = 1.08 }),
             Quirk(GeneId.Sleepy, "Sleepy", "the Sleepy",
-                "Everything is 3% slower; run gold -15%", "Nightcap, yawns in idle",
+                "Everything is 3% slower; run gold -15%", "Tilted head, drooping plume, drifting Zs; yawns in idle",
                 new HeroModifier { WorldSpeedScale = 0.97, RunGoldPercent = -15 }),
             Quirk(GeneId.HeavyStep, "Heavy Step", "the Heavy-Footed",
                 "Dodge window -25%; every parry gives one extra Focus", "Big iron boots",

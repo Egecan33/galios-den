@@ -6,32 +6,58 @@ using UnityEngine.Rendering;
 namespace GaliosDen.Game.Characters
 {
     /// <summary>
-    /// Marks any enemy rig as an elite: a gold outline round its silhouette
-    /// and a soft gold glow behind and under it. The outline is an inverted
-    /// hull: each moving part's meshes are merged once, pushed out along
-    /// welded normals and drawn back-faces-only in flat gold with the stock
-    /// unlit shader (the winding is reversed, so plain back-face culling does
-    /// the work and the Built-in WebGL path needs no new shader). One hull per
-    /// moving part, one shared material whose colour breathes, and two glow
-    /// quads: a dozen cheap draws on the one elite on screen, nothing allocated
-    /// per frame. The hulls are not in the rig's flash list, so a hit whitens
-    /// the body while the gold edge stays.
+    /// Marks any enemy rig as an elite: one continuous gold contour round its
+    /// silhouette and a soft gold glow behind and under it. Each moving part's
+    /// meshes are merged once into a hull with welded normals. On the elite
+    /// outline shader (in Resources, so WebGL builds carry it) the hull draws
+    /// twice: a mask marks the elite's own pixels in the stencil, then the
+    /// hull's far side is pushed out in screen space and drawn flat gold
+    /// outside the mask. The line is the same width at any distance (2.5 px
+    /// on a 360 px tall view, scaling with the view), ignores scene lights and
+    /// fog, and never draws inside the body, so overlapping parts make no
+    /// inner lines; its depth is pulled a little towards the camera so it
+    /// wraps feet planted on the floor. Where that shader cannot run, the hull falls back
+    /// to a world-width inverted hull on the stock unlit material. One hull
+    /// per moving part and two glow quads, nothing allocated per frame. The
+    /// hulls are not in the rig's flash list, so a hit whitens the body while
+    /// the gold edge stays.
     /// </summary>
     public sealed class EliteOutline : MonoBehaviour
     {
         public const string HullName = "EliteHull";
         public const string AuraName = "EliteAura";
 
-        /// <summary>Outline width in metres at a person-sized enemy.</summary>
+        /// <summary>
+        /// The default width. The screen-space line reads it as 2 px on a
+        /// 360 px tall view (a width of twice this is 4 px); the fallback hull
+        /// reads it as metres at a person-sized enemy.
+        /// </summary>
         public const float DefaultWidth = 0.028f;
 
-        public static readonly Color Gold = new Color(1f, 0.78f, 0.22f, 1f);
+        /// <summary>Line width at <see cref="DefaultWidth"/>, in pixels of a view this many pixels tall.</summary>
+        public const float ReferencePixels = 2.5f;
+
+        /// <summary>How far the line's depth comes towards the camera, in metres at a person-sized enemy.</summary>
+        public const float DepthPull = 0.45f;
+        public const float ReferenceHeight = 360f;
+
+        /// <summary>The elite gold, #FFBF35.</summary>
+        public static readonly Color Gold = new Color(1f, 0.749f, 0.208f, 1f);
         public static readonly Color PaleGold = new Color(1f, 0.93f, 0.62f, 1f);
 
+        private const string ShaderResource = "GaliosDenEliteOutline";
+        private const int MaskQueue = 2001;
+        private const int LineQueue = 2002;
+
         private static readonly int ColorId = Shader.PropertyToID("_Color");
+        private static readonly int WidthId = Shader.PropertyToID("_Width");
+        private static Shader _shader;
+        private static bool _shaderLooked;
 
         private readonly List<Renderer> _hulls = new List<Renderer>();
         private Material _material;
+        private Material _mask;
+        private bool _screenSpace;
         private MaterialPropertyBlock _block;
         private Transform _aura;
         private Renderer _auraRenderer;
@@ -43,6 +69,25 @@ namespace GaliosDen.Game.Characters
 
         /// <summary>Outline meshes made, one per moving part.</summary>
         public int HullCount => _hulls.Count;
+
+        /// <summary>True when the line is the screen-space contour; false on the inverted-hull fallback.</summary>
+        public bool ScreenSpace => _screenSpace;
+
+        /// <summary>The gold line's material (shared by every hull of this elite).</summary>
+        public Material LineMaterial => _material;
+
+        /// <summary>The elite outline shader, or null where it is missing or cannot run.</summary>
+        public static Shader OutlineShader
+        {
+            get
+            {
+                if (_shaderLooked) return _shader;
+                _shaderLooked = true;
+                var shader = Resources.Load<Shader>(ShaderResource);
+                _shader = shader != null && shader.isSupported ? shader : null;
+                return _shader;
+            }
+        }
 
         /// <summary>
         /// Outlines <paramref name="rig"/> in gold. Works on any rig: shape-built
@@ -62,7 +107,36 @@ namespace GaliosDen.Game.Characters
         private void Build(CharacterRig rig, GameArt art, float width)
         {
             _block = new MaterialPropertyBlock();
-            _material = new Material(art.unlit) { name = "EliteGold" };
+            var shader = OutlineShader;
+            _screenSpace = shader != null;
+            if (_screenSpace)
+            {
+                // Mask: every pixel of the body, into the stencil only, before any line draws.
+                _mask = new Material(shader) { name = "EliteMask", renderQueue = MaskQueue };
+                _mask.SetFloat("_Width", 0f);
+                _mask.SetFloat("_Cull", (float)CullMode.Off);
+                _mask.SetFloat("_ZTest", (float)CompareFunction.Always);
+                _mask.SetFloat("_ZWrite", 0f);
+                _mask.SetFloat("_ColorMask", 0f);
+                _mask.SetFloat("_StencilComp", (float)CompareFunction.Always);
+                _mask.SetFloat("_StencilPass", (float)StencilOp.Replace);
+
+                // Line: the hull's far side pushed out on screen, drawn only outside the mask.
+                _material = new Material(shader) { name = "EliteGold", renderQueue = LineQueue };
+                _material.SetFloat(WidthId, 2f * ReferencePixels / ReferenceHeight * (width / DefaultWidth));
+                _material.SetFloat("_Pull", DepthPull * Mathf.Max(1f, Mathf.Abs(rig.transform.lossyScale.x)));
+                _material.SetFloat("_Cull", (float)CullMode.Front);
+                _material.SetFloat("_ZTest", (float)CompareFunction.LessEqual);
+                _material.SetFloat("_ZWrite", 1f);
+                _material.SetFloat("_ColorMask", 15f);
+                _material.SetFloat("_StencilComp", (float)CompareFunction.NotEqual);
+                _material.SetFloat("_StencilPass", (float)StencilOp.Keep);
+            }
+            else
+            {
+                _material = new Material(art.unlit) { name = "EliteGold" };
+            }
+
             _material.SetColor(ColorId, Gold);
 
             // Every toon mesh rides some pivot; a hull per pivot moves with it.
@@ -105,7 +179,12 @@ namespace GaliosDen.Game.Characters
             Tick(0.0001f);
         }
 
-        /// <summary>Merges a pivot's meshes in its own space, pushes them out along welded normals, reverses the winding.</summary>
+        /// <summary>
+        /// Merges a pivot's meshes in its own space with normals welded by
+        /// position. On the outline shader the hull keeps its shape and winding
+        /// (the shader pushes it out on screen); on the fallback it is pushed
+        /// out by <paramref name="worldWidth"/> and its winding reversed.
+        /// </summary>
         private Renderer Hull(Transform owner, List<MeshFilter> filters, float worldWidth)
         {
             var vertices = new List<Vector3>();
@@ -129,12 +208,13 @@ namespace GaliosDen.Game.Characters
                 }
 
                 var tris = mesh.triangles;
+                // The fallback reverses the winding so the hull's outer faces are culled and only its far side draws.
+                bool reverse = mirrored != !_screenSpace;
                 for (int i = 0; i < tris.Length; i += 3)
                 {
-                    // Reversed so the hull's outer faces are culled and only its far side draws.
                     triangles.Add(start + tris[i]);
-                    triangles.Add(start + tris[mirrored ? i + 1 : i + 2]);
-                    triangles.Add(start + tris[mirrored ? i + 2 : i + 1]);
+                    triangles.Add(start + tris[reverse ? i + 2 : i + 1]);
+                    triangles.Add(start + tris[reverse ? i + 1 : i + 2]);
                 }
             }
 
@@ -150,17 +230,20 @@ namespace GaliosDen.Game.Characters
 
             var lossy = owner.lossyScale;
             float ownerScale = Mathf.Max(0.0001f, (Mathf.Abs(lossy.x) + Mathf.Abs(lossy.y) + Mathf.Abs(lossy.z)) / 3f);
-            float push = worldWidth / ownerScale;
+            float push = _screenSpace ? 0f : worldWidth / ownerScale;
             for (int i = 0; i < vertices.Count; i++)
             {
                 var dir = welded[Vector3Int.RoundToInt(vertices[i] * cell)];
                 if (dir.sqrMagnitude < 1e-8f) dir = normals[i];
-                vertices[i] += dir.normalized * push;
+                dir.Normalize();
+                normals[i] = dir;
+                vertices[i] += dir * push;
             }
 
             var hull = new Mesh { name = owner.name + " (elite hull)" };
             if (vertices.Count > 65000) hull.indexFormat = IndexFormat.UInt32;
             hull.SetVertices(vertices);
+            if (_screenSpace) hull.SetNormals(normals);
             hull.SetTriangles(triangles, 0);
             hull.RecalculateBounds();
             hull.UploadMeshData(true);
@@ -170,7 +253,8 @@ namespace GaliosDen.Game.Characters
             go.AddComponent<MeshFilter>().sharedMesh = hull;
             go.AddComponent<OwnedMesh>().Mesh = hull;
             var renderer = go.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = _material;
+            if (_screenSpace) renderer.sharedMaterials = new[] { _mask, _material };
+            else renderer.sharedMaterial = _material;
             Quiet(renderer);
             return renderer;
         }
@@ -196,13 +280,17 @@ namespace GaliosDen.Game.Characters
 
         private void LateUpdate() => Tick(Time.deltaTime);
 
-        /// <summary>Breathes the gold and turns the glow to the camera. Allocates nothing; the gallery steps it by hand.</summary>
+        /// <summary>
+        /// Breathes the glow and turns it to the camera; the screen-space line
+        /// stays a steady #FFBF35, the fallback hull breathes towards pale gold.
+        /// Allocates nothing; the gallery steps it by hand.
+        /// </summary>
         public void Tick(float dt)
         {
             if (_material == null) return;
             _time += dt;
             float wave = Mathf.Sin(_time * 2.4f) * 0.5f + 0.5f;
-            _material.SetColor(ColorId, Color.Lerp(Gold, PaleGold, wave * 0.6f));
+            if (!_screenSpace) _material.SetColor(ColorId, Color.Lerp(Gold, PaleGold, wave * 0.6f));
 
             if (_aura != null)
             {
@@ -223,9 +311,15 @@ namespace GaliosDen.Game.Characters
 
         private void OnDestroy()
         {
-            if (_material == null) return;
-            if (Application.isPlaying) Destroy(_material);
-            else DestroyImmediate(_material);
+            Release(_material);
+            Release(_mask);
+        }
+
+        private static void Release(Material material)
+        {
+            if (material == null) return;
+            if (Application.isPlaying) Destroy(material);
+            else DestroyImmediate(material);
         }
     }
 }
