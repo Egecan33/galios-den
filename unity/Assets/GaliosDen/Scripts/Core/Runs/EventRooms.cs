@@ -127,6 +127,34 @@ namespace GaliosDen.Core.Runs
             return result;
         }
 
+        /// <summary>
+        /// The room's stakes in this floor's numbers, one short line for the HUD before the minigame starts:
+        /// what Perfect and Good pay and what a failure costs (gold before the hero's scales).
+        /// </summary>
+        public static string Stakes(MinigameId room, int floor, int maxHp)
+        {
+            if (floor < 1) throw new ArgumentOutOfRangeException(nameof(floor));
+            switch (room)
+            {
+                case MinigameId.Lockpick:
+                    int chest = LockpickGoldPerFloor * floor;
+                    return $"Perfect: {chest} gold and a potion. Good: {chest} gold. Fail: -{Share(maxHp, ChestBiteHpShare)} HP";
+                case MinigameId.SpikeRun:
+                    return $"Coins: up to {SpikeRunCoinGoldPerFloor * floor} gold, +{SpikeRunCleanGoldPerFloor * floor} with no hits. Each spike: -{Share(maxHp, SpikeHitHpShare)} HP";
+                case MinigameId.RuneDoor:
+                    int door = RuneDoorGoldPerFloor * floor;
+                    return $"Perfect: {door} gold and a rage potion. Good: {door} gold. Fail: nothing";
+                case MinigameId.Brew:
+                    return $"Perfect: {BrewPerfectPotions} health potions. Good: {BrewGoodPotions}. Fail: nothing";
+                case MinigameId.RatChase:
+                    return $"All five: {RatChaseGoldPerFloor * floor} gold. Fewer: a share. Fail: nothing";
+                case MinigameId.Temper:
+                    return $"Perfect: +{TemperPerfectAttack} attack. Good: +{TemperGoodAttack} attack. Fail: nothing";
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(room), room, null);
+            }
+        }
+
         private static int Share(int maxHp, double share) => Math.Max(1, (int)Math.Round(maxHp * share, MidpointRounding.AwayFromZero));
     }
 

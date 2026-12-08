@@ -945,6 +945,8 @@ namespace GaliosDen.Game.Flow
             yield return new WaitForSeconds(1.2f);
             // The banner runs on unscaled time: at any game speed the minigame waits until it has faded.
             while (Time.unscaledTime < _bannerUntil) yield return null;
+            // The stakes stay at the top edge while the minigame plays: what Perfect and Good pay, what a failure costs.
+            _c.Hud.Hint(RoomRewards.Stakes(room.Id, room.Floor, _run.Hero.MaxHp));
         }
 
         /// <summary>The room pays out or bites: gold, potions, attack, or damage.</summary>
@@ -986,6 +988,9 @@ namespace GaliosDen.Game.Flow
                 _c.Sound.Play(Sfx.Crit, 0.6f, 1.2f);
             }
 
+            // A failed room says so in words, above whatever it cost.
+            if (!result.Cleared) _c.Popups.Float("FAILED", at + Vector3.up * (rise + 0.6f), Palette.Miss, 64, 140f, 1.2f);
+
             if (result.Damage > 0)
             {
                 hero.Hit(result.Damage > _run.Hero.MaxHp / 8);
@@ -1008,6 +1013,7 @@ namespace GaliosDen.Game.Flow
         {
             var rooms = _c.Dungeon.Rooms;
             if (rooms != null && rooms.Showing) rooms.Hide();
+            _c.Hud.Hint(null);
             _c.Camera.FollowTarget(Reduced ? 0.01f : 0.6f);
             _c.Dungeon.Follow(_c.Hero.Z);
         }
