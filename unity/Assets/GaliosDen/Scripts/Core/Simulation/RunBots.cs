@@ -17,7 +17,14 @@ namespace GaliosDen.Core.Simulation
     public sealed class BotPolicy
     {
         /// <summary>Drinks a health potion in a fight below this share of max HP.</summary>
-        public double DrinkBelowHp { get; set; } = 0.35;
+        public double DrinkBelowHp { get; set; } = 0.5;
+
+        /// <summary>A full satchel makes a player drink earlier: the threshold rises by this per potion past two.</summary>
+        public double DrinkPerSparePotion { get; set; } = 0.05;
+
+        /// <summary>The share of max HP under which the bot drinks, given the potions it carries (at most 80%).</summary>
+        public double DrinkThreshold(int potions) =>
+            Math.Min(0.8, DrinkBelowHp + DrinkPerSparePotion * Math.Max(0, potions - 2));
 
         /// <summary>At a gate, drinks until above this share (or out of potions).</summary>
         public double TopUpBelowHp { get; set; } = 0.55;

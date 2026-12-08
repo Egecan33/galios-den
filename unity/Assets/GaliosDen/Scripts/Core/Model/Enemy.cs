@@ -73,6 +73,26 @@ namespace GaliosDen.Core.Model
 
         public int RollAttack(IRandom random) => Math.Max(1, (int)Math.Round(BaseAttack(random) * Traits.AttackScale));
 
+        /// <summary>
+        /// The den's roll: the first edition's range squeezed toward its middle
+        /// by <paramref name="spread"/> (1 keeps it, 0 always rolls the middle),
+        /// so one unlucky roll does not decide a fight.
+        /// </summary>
+        public int RollAttack(IRandom random, double spread)
+        {
+            double middle = (AttackLow + AttackHigh) / 2.0;
+            double half = (AttackHigh - AttackLow) / 2.0 * Math.Max(0, Math.Min(1, spread));
+            int low = (int)Math.Round(middle - half);
+            int high = Math.Max(low, (int)Math.Round(middle + half));
+            return Math.Max(1, (int)Math.Round(random.Range(low, high) * Traits.AttackScale));
+        }
+
+        /// <summary>The lowest attack roll, before traits.</summary>
+        public abstract int AttackLow { get; }
+
+        /// <summary>The highest attack roll, before traits.</summary>
+        public abstract int AttackHigh { get; }
+
         protected abstract int BaseAttack(IRandom random);
 
         /// <summary>The enemy's say in the judgement: dodgers can turn a Good into a miss.</summary>
@@ -127,6 +147,10 @@ namespace GaliosDen.Core.Model
         {
         }
 
+        public override int AttackLow => Balance.CommonAttackMin;
+
+        public override int AttackHigh => Balance.CommonAttackMax(Depth);
+
         protected override int BaseAttack(IRandom random) =>
             random.Range(Balance.CommonAttackMin, Balance.CommonAttackMax(Depth));
     }
@@ -138,6 +162,10 @@ namespace GaliosDen.Core.Model
             : base(EnemyCatalog.Monk, floor, depth, 1)
         {
         }
+
+        public override int AttackLow => Balance.MonkAttack(Floor);
+
+        public override int AttackHigh => Balance.MonkAttack(Floor);
 
         protected override int BaseAttack(IRandom random) => Balance.MonkAttack(Floor);
     }
@@ -155,6 +183,10 @@ namespace GaliosDen.Core.Model
         public int ServantsMet { get; }
 
         public override bool IsBoss => true;
+
+        public override int AttackLow => Balance.GalioAttackMin;
+
+        public override int AttackHigh => Balance.GalioAttackMax(Depth);
 
         protected override int BaseAttack(IRandom random) =>
             random.Range(Balance.GalioAttackMin, Balance.GalioAttackMax(Depth));

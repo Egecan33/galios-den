@@ -73,6 +73,8 @@ namespace GaliosDen.Core.Combat
         private bool _comboAllPerfect;
         private bool _staggerAllPerfect;
         private int _stepRage = 1;
+        private bool _stepRiposte;
+        private bool _riposteLanded;
 
         public Duel(Run run)
         {
@@ -237,10 +239,11 @@ namespace GaliosDen.Core.Combat
                 _comboBroken = false;
                 _comboAllPerfect = true;
                 Emit(new DuelEvent(DuelEventKind.ComboStarted, length));
-            }
 
-            int mended = Foe.Regenerate();
-            if (mended > 0) Emit(new DuelEvent(DuelEventKind.EnemyRegenerated, mended));
+                // Once per enemy turn: per attack, a four-attack combo out-heals even a perfect hero.
+                int mended = Foe.Regenerate();
+                if (mended > 0) Emit(new DuelEvent(DuelEventKind.EnemyRegenerated, mended));
+            }
 
             var pattern = _combo[_attackIndex];
             bool slow = Hero.UseLullaby();
@@ -259,6 +262,8 @@ namespace GaliosDen.Core.Combat
         private DuelStep NewHeroStep()
         {
             _stepRage = Hero.ConsumeRage();
+            _stepRiposte = Hero.RiposteReady;
+            _riposteLanded = false;
             bool weakSpot = _encounter.WeakSpotPercent > 0 && _run.Random.Percent(_encounter.WeakSpotPercent);
             DuelStep step;
             if (weakSpot)
@@ -303,7 +308,19 @@ namespace GaliosDen.Core.Combat
             double jitter = traits.WindupJitter > 0 ? 1 + (_run.Random.NextDouble() * 2 - 1) * traits.WindupJitter : 1;
             double windup = Math.Max(Balance.MinSwingSeconds, Balance.WindupSeconds(Depth) * traits.WindupScale * jitter / tempo);
             double speed = Run.TempoAt(Depth) * tempo / jitter;
-            return new PatternContext(windup, speed, Profile.Timing, Depth);
+            return new PatternContext(windup, speed, slow ? Lulled(Profile.Timing) : Profile.Timing, Depth);
+        }
+
+        /// <summary>Lullaby slows the whole attack, so its windows and time limits stretch with it.</summary>
+        private static TimingProfile Lulled(TimingProfile timing)
+        {
+            var lulled = timing.Clone();
+            double stretch = 1 / AbilityTuning.LullabySpeedScale;
+            lulled.PerfectScale *= stretch;
+            lulled.GoodScale *= stretch;
+            lulled.DodgeScale *= stretch;
+            lulled.ExtraTimeScale *= stretch;
+            return lulled;
         }
 
         private PatternContext HeroContext() =>
@@ -422,9 +439,20 @@ namespace GaliosDen.Core.Combat
             }
 
             double raw = Hero.RollAttack(_run.Random, Depth) * outgoing * Profile.OutgoingScaleAt(_encounter.Floor, Hero.HpShare);
-            if (source == BlowSource.Chain || source == BlowSource.WeakSpot) raw *= _stepRage;
             if (good && traits.GoodDamagePercent < 100) raw *= traits.GoodDamagePercent / 100.0;
-            if (Riposting(source) && Hero.UseRiposte()) raw *= AbilityTuning.RiposteMultiplier;
+            if (source == BlowSource.Chain || source == BlowSource.WeakSpot)
+            {
+                raw *= _stepRage;
+                if (_stepRiposte)
+                {
+                    raw *= AbilityTuning.RiposteMultiplier;
+                    _riposteLanded = true;
+                }
+            }
+            else if (Riposting(source) && Hero.UseRiposte())
+            {
+                raw *= AbilityTuning.RiposteMultiplier;
+            }
 
             int dealt = Foe.TakeDamage(Math.Max(1, Round(raw)));
             Emit(new DuelEvent(DuelEventKind.EnemyHit, dealt, source, critical: judgement == StrikeJudgement.Perfect && !Profile.NeverCrits));
@@ -440,9 +468,9 @@ namespace GaliosDen.Core.Combat
             return dealt;
         }
 
+        /// <summary>Riposte outside the hero's turn: the next finisher, bomb return or reflected spell.</summary>
         private static bool Riposting(BlowSource source) =>
-            source == BlowSource.Chain || source == BlowSource.WeakSpot || source == BlowSource.Finisher
-            || source == BlowSource.Return || source == BlowSource.Reflect;
+            source == BlowSource.Finisher || source == BlowSource.Return || source == BlowSource.Reflect;
 
         /// <summary>
         /// An enemy attack gets through, all or in part. A failed answer may
@@ -451,7 +479,8 @@ namespace GaliosDen.Core.Combat
         /// </summary>
         private void EnemyHits(double scale, PatternId pattern, bool failed, bool chipOrHeavy)
         {
-            int roll = Foe.RollAttack(_run.Random);
+            int roll = Foe.RollAttack(_run.Random, DenBalance.AttackSpread);
+            if (Foe.Kind == EnemyKind.Monk) roll = Math.Min(roll, DenBalance.MonkAttack(_encounter.Floor));
             if (failed)
             {
                 if (Profile.WhiffPercent > 0 && _run.Random.Percent(Profile.WhiffPercent))
@@ -558,6 +587,10 @@ namespace GaliosDen.Core.Combat
 
         private void EndHeroTurn()
         {
+            // Riposte covers the whole turn it lands in: every beat of the chain, or the weak spot.
+            if (_riposteLanded) Hero.UseRiposte();
+            _stepRiposte = false;
+            _riposteLanded = false;
             Exchange++;
             _encounter.Exchanges = Exchange;
             _combo = null;
@@ -578,6 +611,8 @@ namespace GaliosDen.Core.Combat
             _combo = null;
             _attackIndex = 0;
             _stepRage = 1;
+            _stepRiposte = false;
+            _riposteLanded = false;
             Current = null;
             Exchange = 1;
             if (encounter == null) return;

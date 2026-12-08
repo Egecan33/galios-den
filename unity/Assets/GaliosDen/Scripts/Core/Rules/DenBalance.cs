@@ -26,6 +26,13 @@ namespace GaliosDen.Core.Rules
         public static double PotionHealScale = 1;
         public static double KillGoldScale = 1;
         public static double RoomGoldScale = 1;
+        public static double AttackSpread = 1;
+        public static double MonkBase = 1000;
+        public static double MonkPerFloor = 0;
+
+        /// <summary>The Monk's crushing strike in the den: the first edition's <c>5 (floor + 1)^2</c>, capped.</summary>
+        public static int MonkAttack(int floor) =>
+            Math.Min(Balance.MonkAttack(floor), (int)Math.Round(MonkBase + MonkPerFloor * floor));
 
         public static bool IsBoss(EnemyKind kind) =>
             kind == EnemyKind.Galio || kind == EnemyKind.Hexmother || kind == EnemyKind.Colossus

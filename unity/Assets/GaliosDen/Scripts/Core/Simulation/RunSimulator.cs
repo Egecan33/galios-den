@@ -139,7 +139,7 @@ namespace GaliosDen.Core.Simulation
             run.Start();
             while (!run.IsOver)
             {
-                if (run.Stats.Seconds > StuckSeconds) throw new InvalidOperationException($"Run {setup.Seed} is stuck on floor {run.Floor}.");
+                if (run.Stats.Seconds > StuckSeconds) throw new InvalidOperationException($"Run {setup.Seed} is stuck on floor {run.Floor}: {run.Current?.Enemy.Definition.Id} at {run.Current?.Enemy.Hp}/{run.Current?.Enemy.MaxHp} HP after {run.Current?.Exchanges} exchanges.");
                 switch (run.Phase)
                 {
                     case RunPhase.Fighting:
@@ -185,7 +185,7 @@ namespace GaliosDen.Core.Simulation
         {
             var hero = run.Hero;
             var encounter = run.Current;
-            if (hero.HpShare < policy.DrinkBelowHp && hero.HealthPotions > 0 && run.DrinkHealthPotion().Accepted) return true;
+            if (hero.HpShare < policy.DrinkThreshold(hero.HealthPotions) && hero.HealthPotions > 0 && run.DrinkHealthPotion().Accepted) return true;
 
             if (run.CanBargain && hero.HpShare < policy.BargainBelowHp)
             {
@@ -215,6 +215,9 @@ namespace GaliosDen.Core.Simulation
             return false;
         }
 
+        /// <summary>The Alchemist brews only while the satchel is short; otherwise the chain is worth more.</summary>
+        public const int TransmuteBelowPotions = 3;
+
         /// <summary>A sensible player does not re-arm what is still armed.</summary>
         private static bool AbilityHelps(Hero hero)
         {
@@ -223,6 +226,7 @@ namespace GaliosDen.Core.Simulation
                 case AbilityId.Bulwark: return hero.BulwarkBlocks == 0;
                 case AbilityId.Riposte: return !hero.RiposteReady;
                 case AbilityId.Lullaby: return hero.LullabyAttacks == 0;
+                case AbilityId.Transmute: return hero.HealthPotions < TransmuteBelowPotions;
                 default: return true;
             }
         }

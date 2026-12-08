@@ -51,24 +51,27 @@ namespace GaliosDen.Core.Lineage
         public const int MinFocusNeeded = 1;
 
         /// <summary>Bulwark: failed challenges that deal no damage.</summary>
-        public const int BulwarkBlocks = 2;
+        public const int BulwarkBlocks = 1;
 
-        /// <summary>Riposte: multiplier on the next counter that lands.</summary>
+        /// <summary>Riposte: multiplier on every beat of the next hero turn that lands, or on the next finisher, bomb return or reflected spell.</summary>
         public const double RiposteMultiplier = 4;
 
         /// <summary>Quake: share of a common enemy's max HP dealt at once.</summary>
-        public const double QuakeFraction = 0.25;
+        public const double QuakeFraction = 0.4;
 
         /// <summary>Quake against a boss, smaller so a boss fight still builds up.</summary>
-        public const double QuakeBossFraction = 0.12;
+        public const double QuakeBossFraction = 0.2;
 
         /// <summary>Transmute: potions brewed.</summary>
         public const int TransmuteHealthPotions = 1;
 
         public const int TransmuteRagePotions = 1;
 
-        /// <summary>Lullaby: attacks slowed, and their tempo.</summary>
-        public const int LullabyAttacks = 3;
+        /// <summary>
+        /// Lullaby: attacks slowed (more than any fight lasts: the rest of the
+        /// fight), and their tempo. A slowed attack's windows stretch with it.
+        /// </summary>
+        public const int LullabyAttacks = 99;
 
         public const double LullabySpeedScale = 0.7;
     }
