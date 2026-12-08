@@ -1,11 +1,19 @@
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using GaliosDen.Core.Combat;
+using GaliosDen.Core.Combat.Patterns;
+using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Model;
+using GaliosDen.Core.Randomness;
 using GaliosDen.Core.Rules;
 using GaliosDen.Core.Runs;
+using GaliosDen.Core.World;
 using GaliosDen.Game.Art;
 using GaliosDen.Game.Audio;
+using GaliosDen.Game.Challenges;
 using GaliosDen.Game.Characters;
+using GaliosDen.Game.UI;
 using GaliosDen.Game.World;
 using UnityEngine;
 
@@ -13,21 +21,58 @@ namespace GaliosDen.Game.Flow
 {
     /// <summary>
     /// Turns the rules' events into what the player sees and hears: walks,
-    /// rings, hits, numbers, coins, shakes and sounds. It never changes game
+    /// hits, numbers, coins, banners, shakes and sounds. The challenge views
+    /// draw each attack and play the hero's answer to it; this presenter adds
+    /// what the duel decides around them (damage, Focus, the stagger, boss
+    /// phases, deaths) through <see cref="DuelEvent"/>s. It never changes game
     /// state; <see cref="GameDirector"/> owns the run.
     /// </summary>
     public sealed class CombatPresenter
     {
         private const float Stride = 3.2f;
         private const float WalkSeconds = 0.85f;
+        private const float QuoteAt = 0.15f;
+        private const float QuoteLife = 1.35f;
+        private const float BossQuoteAt = 0.6f;
+        private const float BossQuoteLife = 2.0f;
+        private const float NumberSideStep = 90f;
+        private const float NumberRise = 220f;
+        private const float NumberRiseStep = 45f;
+        private const float NumberSettle = 0.45f;
+        private const float PhaseBannerHold = 1.2f;
+        private const float RoomBannerHold = 0.9f;
+
+        /// <summary>A banner's grow and fade around its hold (see <see cref="PopupLayer.Banner"/>).</summary>
+        private const float BannerFades = 0.5f;
+
+        /// <summary>Realtime gap between two damage numbers that land together.</summary>
+        public const float NumberSpacing = 0.15f;
+
+        /// <summary>
+        /// Realtime wait before a phase banner: the blow that crossed the line
+        /// has its judgement word up in the middle of the screen, and the
+        /// banner waits for it to clear.
+        /// </summary>
+        public const float PhaseBannerDelay = 0.75f;
+
+        /// <summary>How far the fight camera pulls back for a Giant (or otherwise tall) heir, so the enemy stays in view.</summary>
+        public const float TallHeroFrame = 0.55f;
 
         private readonly GameContext _c;
         private readonly MonoBehaviour _host;
         private Run _run;
         private Duel _duel;
-        private int _landedStrikes;
+        private Heir _heir;
+        private Encounter _encounter;
         private int _streak;
-        private int _beats;
+        private int _shownGold;
+        private bool _galioIntroduced;
+        private float _holdUntil;
+        private float _bannerUntil;
+        private float _clipLock;
+        private float _nextNumberAt;
+        private float _lastNumberBorn = -10f;
+        private int _numberSlot;
 
         public CombatPresenter(GameContext context, MonoBehaviour host)
         {
@@ -39,53 +84,222 @@ namespace GaliosDen.Game.Flow
 
         public bool Tutorial { get; set; }
 
+        /// <summary>The flow waits until this (scaled) time before the next challenge: walk-ins, intros, phase shifts, deaths.</summary>
+        public float HoldUntil => _holdUntil;
+
+        /// <summary>True while a walk-in, an entrance, a phase shift or a death is still playing, or a phase or room banner is still up.</summary>
+        public bool Holding => Time.time < _holdUntil || Time.unscaledTime < _bannerUntil;
+
+        /// <summary>Phase banners shown this run (tests and the playtest bridge read it).</summary>
+        public int PhaseBanners { get; private set; }
+
+        /// <summary>The last banner's title, for tests.</summary>
+        public string LastBanner { get; private set; }
+
         private bool Reduced => _c.Progression.ReducedMotion;
 
-        public void Bind(Run run, Duel duel)
+        /// <summary>First half of binding: the run, before its <see cref="Duel"/> exists, so an encounter's view is built before the duel speaks about it.</summary>
+        public void BindRun(Run run, Heir heir)
         {
             _run = run;
-            _duel = duel;
-            _landedStrikes = 0;
+            _heir = heir;
+            _duel = null;
+            _encounter = null;
             _streak = 0;
+            _galioIntroduced = false;
+            _holdUntil = 0f;
+            _bannerUntil = 0f;
+            _clipLock = 0f;
+            PhaseBanners = 0;
+            LastBanner = null;
             run.EncounterStarted += OnEncounter;
             run.LootDropped += OnLoot;
             run.HealthPotionDrunk += r => OnPotion(true, r);
             run.RagePotionDrunk += r => OnPotion(false, r);
-            duel.WindupStarted += OnWindup;
-            duel.Resolved += OnResolved;
-            duel.Feinted += OnFeint;
-            run.EnemyHealed += OnEnemyHealed;
-            RefreshHero();
+            _shownGold = 0;
             _c.Hud.SetGold(0, false);
+        }
+
+        /// <summary>Second half: the duel's event stream.</summary>
+        public void BindDuel(Duel duel)
+        {
+            _duel = duel;
+            duel.EventRaised += OnDuelEvent;
+            RefreshHero();
         }
 
         public void Clear()
         {
             Enemy?.Destroy();
             Enemy = null;
+            _encounter = null;
             _c.Ring.Hide();
             _c.Hud.HideEnemy();
             _c.Hud.Hint(null);
             _c.Camera.Frame(0);
+            _c.Camera.Fight(false);
+            var rooms = _c.Dungeon.Rooms;
+            if (rooms != null && rooms.Showing) rooms.Hide();
         }
 
-        /// <summary>Called every frame while a run is on screen.</summary>
-        public void Tick()
+        /// <summary>Holds the flow for <paramref name="seconds"/> of game time (longer holds win).</summary>
+        public void Hold(float seconds)
         {
-            if (_duel == null || Enemy == null || !Enemy.Alive) return;
-            if (_duel.State == DuelState.WindingUp)
-            {
-                float progress = (float)_duel.WindupProgress;
-                // The darbuka keeps time: dum at the windup, tek, tek, strike on three.
-                if (_beats < 2 && progress >= (_beats + 1) / 3f)
-                {
-                    _beats++;
-                    _c.Sound.Play(Sfx.Tek, 0.55f + 0.15f * _beats, 1f + 0.04f * _beats, 0.01f);
-                }
+            if (seconds <= 0f) return;
+            _holdUntil = Mathf.Max(_holdUntil, Time.time + seconds);
+        }
 
-                Enemy.WindUp(progress);
-                _c.Hero.Brace(progress);
-                _c.Ring.Tick(_c.Popups.WorldToCanvas(Enemy.Focus), progress, (float)_duel.TimeToImpact);
+        // ---------- Steps ----------
+
+        /// <summary>
+        /// Everything a challenge view needs for one step of the duel: the
+        /// actors, the heir's genes and the run's real timing profile (the one
+        /// the challenge was built with), the services, and the autopilot when
+        /// it plays. The first time the family meets a pattern its one-line
+        /// rule rides under the verb pill.
+        /// </summary>
+        public ChallengeViewContext ContextFor(DuelStep step, PilotSkill? pilot, IRandom pilotRandom)
+        {
+            string rule = null;
+            if (step.Pattern.HasValue && !_c.Progression.IsTaught(step.Pattern.Value))
+            {
+                rule = step.Info?.HowTo;
+                _c.Progression.MarkTaught(step.Pattern.Value);
+            }
+
+            return new ChallengeViewContext
+            {
+                Enemy = Enemy,
+                Hero = _c.Hero,
+                Genes = _heir != null ? _heir.Genes : null,
+                Timing = _run.Profile.Timing,
+                BeatPips = _run.Profile.ShowBeatPips,
+                ReducedMotion = Reduced,
+                Sound = _c.Sound,
+                Time = _c.Time,
+                Camera = _c.Camera,
+                Fx = _c.Fx,
+                Autopilot = pilot,
+                AutopilotRandom = pilotRandom,
+                RuleLine = rule,
+                FrameFight = true,
+            };
+        }
+
+        /// <summary>The context of an event room's minigame.</summary>
+        public ChallengeViewContext RoomContext(EventRoom room, PilotSkill? pilot, IRandom pilotRandom)
+        {
+            return new ChallengeViewContext
+            {
+                Hero = _c.Hero,
+                Room = _c.Dungeon.Rooms,
+                Genes = _heir != null ? _heir.Genes : null,
+                Timing = _run.Profile.Timing,
+                BeatPips = _run.Profile.ShowBeatPips,
+                ReducedMotion = Reduced,
+                Sound = _c.Sound,
+                Time = _c.Time,
+                Camera = _c.Camera,
+                Fx = _c.Fx,
+                Autopilot = pilot,
+                AutopilotRandom = pilotRandom,
+                RuleLine = room.Info.RuleLine,
+                FrameFight = false,
+            };
+        }
+
+        /// <summary>A Training Yard challenge: the rule line always rides under the pill, and nothing is at stake.</summary>
+        public ChallengeViewContext PracticeContext(PatternId? pattern, HeroProfile profile, PilotSkill? pilot, IRandom pilotRandom)
+        {
+            return new ChallengeViewContext
+            {
+                Enemy = Enemy,
+                Hero = _c.Hero,
+                Genes = _heir != null ? _heir.Genes : null,
+                Timing = profile.Timing,
+                BeatPips = profile.ShowBeatPips,
+                ReducedMotion = Reduced,
+                Sound = _c.Sound,
+                Time = _c.Time,
+                Camera = _c.Camera,
+                Fx = _c.Fx,
+                Autopilot = pilot,
+                AutopilotRandom = pilotRandom,
+                RuleLine = pattern.HasValue ? PatternCatalog.Info(pattern.Value).HowTo : "Your turn: slash along each arrow",
+                FrameFight = true,
+            };
+        }
+
+        /// <summary>The Training Yard's sparring partner walks in like an encounter, with no run behind it.</summary>
+        public void Spar(Enemy enemy, Heir heir, HeroProfile profile)
+        {
+            _run = null;
+            _duel = null;
+            _heir = heir;
+            _encounter = null;
+            _holdUntil = 0f;
+            if (Enemy != null) Enemy.Destroy();
+            Enemy = new EnemyView(_c.Cast, _c.Fx, enemy);
+            Enemy.Mover.SetParent(_c.Dungeon.transform.parent, true);
+            float heroTarget = _c.Hero.Z + Stride;
+            float meet = heroTarget + Enemy.Gap;
+            Enemy.Place(meet + 7f);
+            _host.StartCoroutine(_c.Hero.Walk(heroTarget, WalkSeconds));
+            _host.StartCoroutine(Enemy.Walk(meet, WalkSeconds));
+            _holdUntil = Time.time + WalkSeconds + 0.15f;
+            _c.Dungeon.ApplyTheme(FloorTheme.For(1));
+            _c.Dungeon.Follow(_c.Hero.Z);
+            _c.Hud.SetFloor(1, 0, false, "Training Yard");
+            _c.Hud.ShowEnemy(enemy, "<color=#FFD23F>Sparring partner</color>  No damage, no gold");
+            _c.Hud.SetEnemyHp(enemy.Hp, enemy.MaxHp);
+            _c.Hud.SetHero(profile.MaxHp, profile.MaxHp);
+            _c.Hud.SetFocus(0, 0);
+            _c.Hud.SetAbility(null, null, 0f);
+            _c.Camera.Frame(FrameFor(Enemy));
+            _c.Camera.Fight(true);
+            Banner("TRAINING YARD", "Practise what the den has shown you", Palette.Gold, 1.0f);
+        }
+
+        /// <summary>A step is about to play: a boss swings its own clip to meet the attack's impact.</summary>
+        public void StepStarting(DuelStep step)
+        {
+            var view = Enemy;
+            if (view == null || !view.Alive || step.Kind != DuelStepKind.Attack || !step.Pattern.HasValue) return;
+            if (view.Clips is RigClips) return; // the views wind a plain rig up and swing it
+            _host.StartCoroutine(SwingToMeet(view, step));
+        }
+
+        private IEnumerator SwingToMeet(EnemyView view, DuelStep step)
+        {
+            var challenge = step.Challenge;
+            double start = ImpactOf(challenge) - BossMoves.LeadFor(step.Pattern.Value);
+            while (view.Alive && !challenge.IsDone && challenge.Elapsed < start) yield return null;
+            if (view.Alive && !challenge.IsDone && ClipFree(view)) BossMoves.Play(view.Clips, step.Pattern.Value);
+        }
+
+        /// <summary>
+        /// True when a boss's own clip may start now: an entrance or a phase
+        /// shift is not cut short by a flinch (Galio's phase only changes at
+        /// the clip's break, so a flinch before it would lose the new look).
+        /// </summary>
+        private bool ClipFree(EnemyView view) => view.Clips is RigClips || (Time.time >= _clipLock && view.Enemy.Hp > 0);
+
+        /// <summary>Plays a clip that nothing else may cut, and holds the flow for it.</summary>
+        private void Lock(float clip)
+        {
+            if (clip <= 0f) return;
+            _clipLock = Mathf.Max(_clipLock, Time.time + clip);
+        }
+
+        /// <summary>When the attack's blow lands on the challenge's clock (0 when it has no single impact).</summary>
+        private static double ImpactOf(Challenge challenge)
+        {
+            switch (challenge)
+            {
+                case RingStrike ring: return ring.ImpactTime;
+                case ChargeAttack charge: return charge.ImpactTime;
+                case SweepAttack sweep: return sweep.ImpactTime;
+                default: return 0;
             }
         }
 
@@ -94,40 +308,105 @@ namespace GaliosDen.Game.Flow
         private void OnEncounter(Encounter encounter)
         {
             if (Enemy != null) Enemy.Destroy();
+            _encounter = encounter;
+            _streak = 0;
+            _clipLock = 0f;
             var enemy = encounter.Enemy;
-            Enemy = new EnemyView(_c.Cast, _c.Fx, enemy);
+            Enemy = encounter.IsFallenKin
+                ? new EnemyView(_c.Cast, _c.Fx, enemy, ShadeSpec(encounter.Shade))
+                : new EnemyView(_c.Cast, _c.Fx, enemy);
             Enemy.Mover.SetParent(_c.Dungeon.transform.parent, true);
+            if (encounter.IsElite) Enemy.MakeElite();
 
             float heroTarget = _c.Hero.Z + Stride;
             float meet = heroTarget + Enemy.Gap;
             Enemy.Place(meet + 7f);
             _host.StartCoroutine(_c.Hero.Walk(heroTarget, WalkSeconds));
             _host.StartCoroutine(Enemy.Walk(meet, WalkSeconds));
+            _holdUntil = Time.time + WalkSeconds + 0.15f;
 
-            _c.Hud.SetFloor(encounter.Floor, encounter.Slot, Balance.IsBossFloor(encounter.Floor), _c.Dungeon.Theme.Name);
-            _c.Hud.ShowEnemy(enemy, NoteFor(enemy));
+            _c.Hud.SetFloor(encounter.Floor, encounter.Slot, IsBossFloor(encounter.Floor), _c.Dungeon.Theme.Name);
+            _c.Hud.ShowEnemy(enemy, NoteFor(encounter));
             _c.Hud.SetEnemyHp(enemy.Hp, enemy.MaxHp);
-            _c.Camera.Frame(enemy.IsBoss ? 1f : Enemy.Gap > 2.4f ? 0.45f : 0f);
+            _c.Camera.Frame(FrameFor(Enemy));
+            _c.Camera.Fight(true);
 
             if (enemy.IsBoss)
             {
+                if (encounter.Phase > 1) Enemy.Clips.SetPhase(encounter.Phase);
                 _c.Sound.Play(Sfx.Roar, 0.9f, Enemy.VoicePitch * 0.9f, 0f);
                 _c.Camera.Shake(0.35f);
-                _c.Popups.Banner(enemy.Name.ToUpperInvariant(), enemy.Traits.Tell, EnemyView.AuraColor(enemy.Kind), 1.4f);
+                Banner(enemy.Name.ToUpperInvariant(), enemy.Traits.Tell, EnemyView.AuraColor(enemy.Kind), 1.4f);
+                _host.StartCoroutine(Entrance(Enemy));
+            }
+            else if (encounter.IsFallenKin)
+            {
+                Banner("SHADE OF " + encounter.Shade.Name.ToUpperInvariant(), encounter.Shade.Title + " walks the den again", Palette.MonkOnly, 1.1f);
+            }
+            else if (encounter.IsElite)
+            {
+                string trait = encounter.EliteTrait.HasValue ? Spaced(encounter.EliteTrait.Value.ToString()) : string.Empty;
+                Banner("ELITE " + enemy.Name.ToUpperInvariant(), trait, Palette.Gold, 0.9f);
             }
             else if (enemy.Kind == EnemyKind.Monk)
             {
-                _c.Popups.Banner("ONE-HIT MONK", enemy.Traits.Tell, Palette.MonkOnly, 1.0f);
+                Banner("ONE-HIT MONK", enemy.Traits.Tell, Palette.MonkOnly, 1.0f);
             }
 
-            // Every character says its line on the way in.
-            _host.StartCoroutine(Say(enemy.Traits.Quote, enemy.IsBoss ? 1.5f : 0.35f));
+            // Every character says its line on the way in; the first attack waits until it has faded,
+            // so the line never sits under the verb pill (a boss's entrance holds longer anyway).
+            float quoteAt = enemy.IsBoss ? BossQuoteAt : QuoteAt;
+            float quoteLife = enemy.IsBoss ? BossQuoteLife : QuoteLife;
+            _host.StartCoroutine(Say(enemy.Traits.Quote, quoteAt, quoteLife));
+            if (!enemy.IsBoss && !string.IsNullOrEmpty(enemy.Traits.Quote)) Hold(quoteAt + quoteLife);
 
-            _c.Hud.Hint(Tutorial ? "Tap when the ring closes on the circle" : null);
+            _c.Hud.Hint(Tutorial ? "Tap to parry, swipe to dodge, then slash on your turn" : null);
         }
 
-        private static string NoteFor(Enemy enemy)
+        /// <summary>A boss's entrance once it has walked in: Galio rises the first time and roars after that.</summary>
+        private IEnumerator Entrance(EnemyView view)
         {
+            yield return new WaitForSeconds(WalkSeconds);
+            if (view != Enemy || !view.Alive) yield break;
+            bool first = view.Clips is GalioClips && !_galioIntroduced;
+            if (view.Clips is GalioClips) _galioIntroduced = true;
+            float clip = first ? view.Clips.Intro() : view.Clips.Roar();
+            Lock(clip);
+            Hold(Mathf.Min(clip, first ? 3.4f : 1.8f));
+        }
+
+        private static HeroSpec ShadeSpec(Heir shade) => new HeroSpec(shade.Class, shade.Genes, shade.Look);
+
+        /// <summary>The fight's framing: wide for bosses and big enemies, and pulled back for a tall heir so the enemy is never hidden.</summary>
+        private float FrameFor(EnemyView view)
+        {
+            float wide = view.Enemy.IsBoss ? 1f : view.Gap > 2.4f ? 0.45f : 0f;
+            if (TallHero(_c.Hero)) wide = Mathf.Max(wide, TallHeroFrame);
+            return wide;
+        }
+
+        /// <summary>The Giant gene, or any heir whose model stands well above the rest.</summary>
+        public static bool TallHero(HeroView hero)
+        {
+            if (hero == null) return false;
+            var genes = hero.Spec.Genes;
+            if (genes != null)
+            {
+                for (int i = 0; i < genes.Count; i++)
+                {
+                    if (genes[i] == GeneId.Giant) return true;
+                }
+            }
+
+            return hero.Rig != null && hero.Rig.transform.lossyScale.y > 1.15f;
+        }
+
+        private bool IsBossFloor(int floor) =>
+            _run != null && (_run.IsBossRush || (!_run.Rules.Endless && Balance.IsBossFloor(floor)));
+
+        private static string NoteFor(Encounter encounter)
+        {
+            var enemy = encounter.Enemy;
             string tag = $"<color=#FFD23F>{enemy.Traits.Trait}</color>  {enemy.Traits.Tell}";
             if (enemy is Boss boss && boss.ServantsMet > 0)
             {
@@ -137,127 +416,356 @@ namespace GaliosDen.Game.Flow
             return tag;
         }
 
-        private IEnumerator Say(string quote, float delay)
+        private IEnumerator Say(string quote, float delay, float life)
         {
             yield return new WaitForSeconds(delay);
             if (Enemy == null || !Enemy.Alive || string.IsNullOrEmpty(quote)) yield break;
             _c.Sound.Babble(Enemy.VoicePitch, quote.Split(' ').Length, 0.45f);
-            _c.Popups.Float($"\u201C{quote}\u201D", Enemy.Focus + Vector3.up * (0.9f * Enemy.Mover.localScale.y + 0.5f), Palette.InkSoft, 40, 70f, 2.4f);
+            _c.Popups.Float($"“{quote}”", Enemy.Focus + Vector3.up * (0.9f * Enemy.Mover.localScale.y + 0.5f), Palette.InkSoft, 40, 70f, life);
         }
 
-        private void OnWindup(SwingPlan plan)
+        // ---------- The duel's events ----------
+
+        private void OnDuelEvent(DuelEvent e)
         {
-            if (Enemy == null) return;
-            _c.Ring.Show(plan.Heavy, Enemy.Enemy.Traits.DodgePercent >= 100, plan.Hidden, Enemy.RingScale);
-            _beats = 0;
-            _c.Sound.Play(plan.Heavy ? Sfx.Slam : Sfx.Dum, plan.Heavy ? 0.9f : 0.75f, 1f, 0.01f);
-            if (plan.Heavy) Enemy.Rig.Flash(Palette.Heavy, 0.5f);
-        }
-
-        // ---------- Strikes ----------
-
-        private void OnResolved(StrikeOutcome outcome)
-        {
-            _c.Ring.Hide();
-            if (Enemy == null) return;
-            var hero = _c.Hero;
-            var enemy = Enemy;
-            var enemyAt = enemy.Focus;
-
-            if (outcome.Landed)
+            switch (e.Kind)
             {
-                _landedStrikes++;
-                if (Tutorial && _landedStrikes >= 3) _c.Hud.Hint(null);
-
-                hero.Strike(outcome.Critical ? 1.3f : 1f);
-                enemy.TakeHit(false, Color.white);
-                _streak++;
-                _c.Sound.Play(Sfx.Swing, 0.5f);
-                _c.Sound.Play(outcome.Critical ? Sfx.Crit : Sfx.Hit, 0.9f, outcome.Raged ? 0.85f : 1f);
-                // Each strike in a row climbs the Hicaz scale; a Perfect rings an octave up.
-                _c.Sound.Note(_streak - 1, outcome.Critical ? 0.85f : 0.6f, outcome.Critical ? 1 : 0);
-                var color = outcome.Raged ? Palette.Rage : outcome.Critical ? Palette.Perfect : Color.white;
-                _c.Fx.Sparks(enemyAt, color, outcome.Critical ? 26 : 14, outcome.Critical ? 9f : 6f);
-                _c.Fx.SlashArc(enemyAt, Quaternion.LookRotation(Vector3.forward), color);
-                if (outcome.Critical) _c.Fx.Shockwave(enemyAt, Palette.Perfect, 2.6f);
-
-                string word = outcome.Critical ? "PERFECT!" : "GOOD";
-                if (_streak > 1) word += $" x{_streak}";
-                _c.Popups.Float(word, enemyAt + Vector3.up * 0.9f,
-                    outcome.Critical ? Palette.Perfect : Palette.Good, outcome.Critical ? 84 : 64, 150f, 0.75f);
-                string number = outcome.DamageDealt.ToString() + (outcome.Raged ? "  RAGE" : "");
-                _c.Popups.Float(number, enemyAt + Vector3.right * 0.6f, outcome.Raged ? Palette.Rage : Palette.Ink,
-                    outcome.Critical ? 96 : 72, 220f, 0.9f);
-
-                _c.Time.Hitstop(outcome.Critical ? 0.09f : 0.05f);
-                _c.Camera.Shake(outcome.Critical ? 0.4f : 0.22f);
-                if (outcome.Critical) _c.Camera.Punch(3f);
-                _c.Hud.SetEnemyHp(enemy.Enemy.Hp, enemy.Enemy.MaxHp);
-
-                if (outcome.DamageTaken > 0)
-                {
-                    // Thorns: a Good hit on a spiky enemy pricks back.
-                    hero.TakeHit(false, Palette.Miss);
-                    _c.Popups.Float($"-{outcome.DamageTaken} THORNS", hero.Focus + Vector3.left * 0.5f, Palette.Miss, 56, 150f, 0.9f);
-                    _c.Fader.Hurt(0.3f);
-                    _c.Sound.Play(Sfx.Hurt, 0.6f, 1.2f);
-                }
-
-                if (outcome.HeroFell) Fall();
-                else if (outcome.EnemyDefeated) Defeat(enemy, outcome.Critical);
-            }
-            else
-            {
-                _streak = 0;
-                if (outcome.Dodged)
-                {
-                    enemy.Dodge();
-                    _c.Popups.Float("DODGED!", enemyAt + Vector3.up * 0.9f, Palette.MonkOnly, 72, 150f, 0.8f);
-                }
-                else
-                {
-                    string label = outcome.RawJudgement == StrikeJudgement.Whiff ? "TOO EARLY" : "TOO LATE";
-                    _c.Popups.Float(label, enemyAt + Vector3.up * 0.9f, Palette.Miss, 64, 150f, 0.75f);
-                    if (outcome.RawJudgement == StrikeJudgement.Whiff)
+                case DuelEventKind.ComboStarted:
+                    _streak = 0;
+                    if (e.Amount > 1 && Enemy != null && Enemy.Alive)
                     {
-                        hero.Strike(0.6f);
-                        _c.Sound.Play(Sfx.Whiff, 0.8f);
+                        _c.Popups.Float($"COMBO x{e.Amount}", Enemy.Focus + Vector3.up * 1.5f + Vector3.left * 0.6f, Palette.Heavy, 48, 90f, 1.0f);
                     }
-                }
 
-                enemy.Strike(outcome.Heavy ? 1.4f : 1f);
-                hero.TakeHit(outcome.Heavy, Palette.Miss);
-                var heroAt = hero.Focus;
-                _c.Sound.Play(Sfx.Hurt, 1f, outcome.Heavy ? 0.8f : 1f);
-                _c.Fx.Sparks(heroAt, Palette.Miss, outcome.Heavy ? 22 : 12, 6f);
-                if (outcome.Heavy) _c.Fx.Shockwave(hero.Mover.position + Vector3.up * 0.05f, Palette.Heavy, 3.2f);
-                _c.Popups.Float("-" + outcome.DamageTaken, heroAt + Vector3.left * 0.5f, Palette.Miss, outcome.Heavy ? 92 : 72, 180f, 0.9f);
-                _c.Fader.Hurt(outcome.Heavy ? 0.9f : 0.55f);
-                _c.Time.Hitstop(outcome.Heavy ? 0.1f : 0.06f);
-                _c.Camera.Shake(outcome.Heavy ? 0.6f : 0.35f);
+                    break;
+                case DuelEventKind.EnemyRegenerated:
+                case DuelEventKind.Drained:
+                    OnEnemyHealed(e.Amount);
+                    break;
+                case DuelEventKind.Parried:
+                    _streak++;
+                    break;
+                case DuelEventKind.HeroHit:
+                    OnHeroHit(e);
+                    break;
+                case DuelEventKind.WhiffedPast:
+                    _c.Popups.Float("WHIFFED PAST", _c.Hero.Focus + Vector3.up * 0.7f, Palette.InkSoft, 48, 120f, 0.9f);
+                    break;
+                case DuelEventKind.Blocked:
+                    _c.Fx.Sparks(_c.Hero.ParrySpark, UiColors.Magic, 14, 5f);
+                    _c.Sound.Play(Sfx.Tink, 0.7f, 0.9f);
+                    _c.Popups.Float("BULWARK", _c.Hero.Focus + Vector3.up * 0.7f, UiColors.Magic, 52, 120f, 0.9f);
+                    break;
+                case DuelEventKind.ShadeCloak:
+                    _c.Fx.Sparkle(_c.Hero.Focus, Palette.MonkOnly, 0.9f, 22);
+                    _c.Sound.Play(Sfx.Heal, 0.7f, 0.8f);
+                    _c.Popups.Float("SHADE CLOAK", _c.Hero.Focus + Vector3.up * 0.8f, Palette.MonkOnly, 60, 140f, 1.1f);
+                    break;
+                case DuelEventKind.FocusGained:
+                    RefreshFocus();
+                    break;
+                case DuelEventKind.AbilityReady:
+                    RefreshFocus();
+                    _c.Sound.Play(Sfx.Tink, 0.6f, 1.35f);
+                    _c.Hud.Bump(_c.Hud.AbilityTarget);
+                    break;
+                case DuelEventKind.AbilityUsed:
+                    OnAbility(e.Ability);
+                    break;
+                case DuelEventKind.EnemyHit:
+                    OnEnemyHit(e);
+                    break;
+                case DuelEventKind.Evaded:
+                    if (Enemy != null && Enemy.Alive)
+                    {
+                        Enemy.Dodge();
+                        _c.Popups.Float("EVADED!", Enemy.Focus + Vector3.up * 1.2f, Palette.MonkOnly, 64, 150f, 0.8f);
+                    }
 
-                if (outcome.HeroFell) Fall();
+                    break;
+                case DuelEventKind.StaggerStarted:
+                    OnStagger(e.Critical);
+                    break;
+                case DuelEventKind.FinisherLanded:
+                    OnFinisher();
+                    break;
+                case DuelEventKind.PhaseChanged:
+                    OnPhase(e.Amount);
+                    break;
+                case DuelEventKind.EnemyDefeated:
+                    Defeat();
+                    break;
+                case DuelEventKind.HeroDefeated:
+                    Fall();
+                    break;
+                case DuelEventKind.TurnChanged:
+                    if (e.Turn == DuelTurn.Hero && _run.Hero.AbilityReady) _c.Hud.Bump(_c.Hud.AbilityTarget);
+                    break;
             }
 
             RefreshHero();
         }
 
-        private void Defeat(EnemyView enemy, bool critical)
+        private void OnHeroHit(DuelEvent e)
         {
-            var at = enemy.Focus;
-            enemy.Shatter(Vector3.forward, critical ? 7f : 5f);
-            _c.Sound.Play(Sfx.Shatter, 1f);
-            _c.Fx.Poof(at, Palette.InkSoft, enemy.Enemy.IsBoss ? 2.2f : 1.2f);
+            var hero = _c.Hero;
+            var heroAt = hero.Focus;
+            bool heavy = e.Pattern == PatternId.Heavy;
+            switch (e.Source)
+            {
+                case BlowSource.Thorns:
+                    // Thorns: a Good hit on a spiky enemy pricks back.
+                    hero.Hit(false);
+                    _c.Popups.Float($"-{e.Amount} THORNS", heroAt + Vector3.left * 0.5f, Palette.Miss, 56, 150f, 0.9f);
+                    _c.Fader.Hurt(0.3f);
+                    _c.Sound.Play(Sfx.Hurt, 0.6f, 1.2f);
+                    break;
+                case BlowSource.Chip:
+                    _c.Popups.Float("-" + e.Amount, heroAt + Vector3.left * 0.5f, Palette.Miss, 56, 150f, 0.8f);
+                    _c.Fader.Hurt(0.3f);
+                    break;
+                default:
+                    _c.Fx.Sparks(heroAt, Palette.Miss, heavy ? 22 : 12, 6f);
+                    if (heavy) _c.Fx.Shockwave(hero.Mover.position + Vector3.up * 0.05f, Palette.Heavy, 3.2f);
+                    _c.Popups.Float("-" + e.Amount, heroAt + Vector3.left * 0.5f, Palette.Miss, heavy ? 92 : 72, 180f, 0.9f);
+                    _c.Fader.Hurt(heavy ? 0.9f : 0.55f);
+                    break;
+            }
+        }
+
+        private void OnEnemyHit(DuelEvent e)
+        {
+            var view = Enemy;
+            if (view == null) return;
+            bool heroBlow = e.Source == BlowSource.Chain || e.Source == BlowSource.Slash || e.Source == BlowSource.Finisher
+                || e.Source == BlowSource.WeakSpot || e.Source == BlowSource.Echo;
+            bool raged = heroBlow && _duel != null && _duel.Current != null && _duel.Current.Raged;
+            float delay = heroBlow ? Mathf.Clamp(_c.Hero.Impact, 0f, 0.4f) : 0f;
+            _host.StartCoroutine(Later(delay, () => ShowEnemyHit(view, e, heroBlow, raged)));
+        }
+
+        private void ShowEnemyHit(EnemyView view, DuelEvent e, bool heroBlow, bool raged)
+        {
+            if (view == null || view.Rig == null) return;
+            var at = view.Focus;
+            bool crit = e.Critical;
+            string suffix = SourceLabel(e.Source);
+            string number = e.Amount + (raged ? "  RAGE" : suffix);
+            var color = raged ? Palette.Rage : crit ? Palette.Perfect : e.Source == BlowSource.Haunt ? Palette.MonkOnly : Palette.Ink;
+            ShowNumber(number, at + Vector3.right * 0.7f, color, crit ? 96 : 72);
+            if (view.Alive)
+            {
+                bool heavy = crit || e.Source == BlowSource.Finisher || e.Source == BlowSource.Quake;
+                // The views spark and flinch a plain rig on their own blows; a model with its own clips flinches here.
+                if ((!heroBlow || !(view.Clips is RigClips)) && ClipFree(view)) view.Clips.Hit(heavy);
+                if (!heroBlow)
+                {
+                    _c.Fx.Sparks(at, color, crit ? 22 : 12, 6f);
+                    _c.Sound.Play(crit ? Sfx.Crit : Sfx.Hit, 0.7f);
+                }
+            }
+
+            _c.Hud.SetEnemyHp(view.Enemy.Hp, view.Enemy.MaxHp);
+        }
+
+        private static string SourceLabel(BlowSource source)
+        {
+            switch (source)
+            {
+                case BlowSource.Return: return "  BOMB";
+                case BlowSource.Reflect: return "  REFLECT";
+                case BlowSource.Ember: return "  EMBER";
+                case BlowSource.Haunt: return "  HAUNT";
+                case BlowSource.Quake: return "  QUAKE";
+                case BlowSource.Echo: return "  ECHO";
+                default: return string.Empty;
+            }
+        }
+
+        private void OnStagger(bool allPerfect)
+        {
+            var view = Enemy;
+            if (view == null || !view.Alive) return;
+            // The whole combo was read: the hero lunges into the opening and the enemy reels.
+            _c.Hero.Counter();
+            float clip = ClipFree(view) ? view.Clips.Stagger() : 0f;
+            _c.Sound.Play(Sfx.Crit, 0.8f, 0.9f);
+            _c.Fx.Shockwave(view.Focus, allPerfect ? Palette.Perfect : Palette.Good, 2.4f);
+            if (!Reduced) _c.Camera.Punch(allPerfect ? 3f : 2f);
+            _c.Time.SlowMotion(0.5f, 0.2f);
+            Hold(Mathf.Min(clip, 0.6f));
+        }
+
+        private void OnFinisher()
+        {
+            var view = Enemy;
+            if (view == null) return;
+            var at = view.Focus;
+            _c.Fx.Shockwave(at, Palette.Perfect, 3.2f);
+            _c.Fx.Sparks(at, Palette.Perfect, 30, 9f);
+            _c.Sound.Play(Sfx.Slam, 0.8f, 1.1f);
+            _c.Camera.Shake(0.5f);
+            _c.Time.SlowMotion(0.35f, 0.35f);
+        }
+
+        /// <summary>
+        /// Several blows can land in one verdict (a finisher's beats, an echo).
+        /// Their numbers come one after another, a beat apart, on alternate
+        /// sides, and each later one rises a little less than the one before,
+        /// so no two print on the same spot or meet at the top of their rise.
+        /// </summary>
+        private void ShowNumber(string number, Vector3 at, Color color, float size)
+        {
+            float now = Time.unscaledTime;
+            float wait = Mathf.Max(0f, _nextNumberAt - now);
+            float born = now + wait;
+            // While the last number is still low on its rise the next one takes the next slot; after five it starts over.
+            _numberSlot = born - _lastNumberBorn < NumberSettle ? (_numberSlot + 1) % 5 : 0;
+            _lastNumberBorn = born;
+            _nextNumberAt = born + NumberSpacing;
+            var nudge = new Vector2(_numberSlot % 2 == 0 ? 0f : -NumberSideStep, 0f);
+            float rise = Mathf.Max(NumberRise - NumberRiseStep * _numberSlot, NumberRiseStep);
+            if (wait <= 0f) _c.Popups.Float(number, at, color, size, rise, 0.9f, nudge);
+            else _host.StartCoroutine(LaterRealtime(wait, () => _c.Popups.Float(number, at, color, size, rise, 0.9f, nudge)));
+        }
+
+        private void OnPhase(int phase)
+        {
+            var view = Enemy;
+            if (view == null || _encounter == null) return;
+            var enemy = view.Enemy;
+            // A killing blow can cross a phase line: the death plays, not the shift, and the fall gets the only banner.
+            bool alive = view.Alive && enemy.Hp > 0;
+            if (alive)
+            {
+                string moves = PhaseMoves(_encounter.Boss, phase);
+                string title = enemy.Name.ToUpperInvariant();
+                string subtitle = moves.Length > 0 ? $"Phase {phase}: {moves}" : $"Phase {phase}";
+                var color = EnemyView.AuraColor(enemy.Kind);
+                LastBanner = title;
+                PhaseBanners++;
+                _bannerUntil = Mathf.Max(_bannerUntil, Time.unscaledTime + PhaseBannerDelay + PhaseBannerHold + BannerFades);
+                _host.StartCoroutine(LaterRealtime(PhaseBannerDelay, () =>
+                {
+                    if (Enemy == view && view.Enemy.Hp > 0) _c.Popups.Banner(title, subtitle, color, PhaseBannerHold);
+                }));
+            }
+
+            _c.Sound.Play(Sfx.Roar, 1f, view.VoicePitch * 0.85f, 0f);
+            _c.Camera.Shake(0.5f);
+            if (!Reduced) _c.Camera.Punch(2.5f);
+            float clip = alive ? view.Clips.PhaseShift(phase) : 0f;
+            if (!(view.Clips is RigClips)) Lock(clip);
+            Hold(Mathf.Max(1.2f, Mathf.Min(clip, 2.2f)));
+        }
+
+        /// <summary>The moves a boss's phase brings in, by name: "Charge", "Chant and Shadow".</summary>
+        private static string PhaseMoves(BossId? boss, int phase)
+        {
+            if (!boss.HasValue) return string.Empty;
+            var info = BossCatalog.Get(boss.Value);
+            if (phase < 1 || phase > info.DefinedPhases) return string.Empty;
+            var listed = info.Listed(phase);
+            var names = new List<string>();
+            foreach (var move in listed)
+            {
+                if (move == PatternId.WeakSpot) continue;
+                names.Add(PatternCatalog.Info(move).Name);
+                if (names.Count == 2) break;
+            }
+
+            return string.Join(" and ", names);
+        }
+
+        private void OnAbility(AbilityId ability)
+        {
+            var hero = _c.Hero;
+            float clip = hero.Cast();
+            var origin = hero.CastOrigin;
+            _c.Fx.Sparkle(origin, UiColors.Magic, 0.9f, 24);
+            _c.Sound.Play(Sfx.Rage, 0.7f, 1.2f);
+            string name = _heir != null ? _heir.ClassInfo.AbilityName : ability.ToString();
+            _c.Popups.Float(name.ToUpperInvariant(), hero.Focus + Vector3.up * 0.9f, UiColors.Magic, 72, 160f, 1.1f);
+            if (ability == AbilityId.Quake)
+            {
+                _c.Fx.Shockwave(hero.Mover.position + Vector3.up * 0.05f, UiColors.Magic, 4f);
+                _c.Sound.Play(Sfx.Slam, 0.9f, 0.8f);
+                _c.Camera.Shake(0.6f);
+            }
+
+            RefreshFocus();
+            Hold(Mathf.Clamp(clip, 0.4f, 1.2f));
+        }
+
+        private void Defeat()
+        {
+            var view = Enemy;
+            if (view == null) return;
+            var enemy = view.Enemy;
+            var encounter = _encounter;
             _c.Hud.HideEnemy();
-            if (enemy.Enemy.IsBoss)
+            float clip = view.Clips.OwnsDeath ? view.Clips.Death() : 0f;
+            if (clip > 0f)
+            {
+                Lock(clip);
+                // Galio crumbles himself: the key falls onto the heap.
+                _c.Sound.Play(Sfx.Shatter, 0.8f, 0.7f);
+                Hold(clip + 0.2f);
+            }
+            else
+            {
+                _host.StartCoroutine(Later(Mathf.Clamp(_c.Hero.Impact, 0f, 0.4f), () =>
+                {
+                    if (!view.Alive) return;
+                    var at = view.Focus;
+                    view.Shatter(Vector3.forward, enemy.IsBoss ? 7f : 5f);
+                    _c.Sound.Play(Sfx.Shatter, 1f);
+                    _c.Fx.Poof(at, Palette.InkSoft, enemy.IsBoss ? 2.2f : 1.2f);
+                }));
+                Hold(enemy.IsBoss ? 1.4f : 0.5f);
+            }
+
+            if (enemy.IsBoss)
             {
                 _c.Time.SlowMotion(0.25f, 0.6f);
                 _c.Camera.Shake(0.7f);
-                _c.Popups.Banner("GALIO FALLS", "The gate is yours", Palette.Gold, 1.1f);
+                Banner(BossShortName(encounter) + " FALLS", BossEpitaph(encounter), Palette.Gold, 1.1f);
             }
-            else if (critical)
+            else if (encounter != null && encounter.IsFallenKin)
             {
-                _c.Time.SlowMotion(0.4f, 0.25f);
+                Banner("LAID TO REST", encounter.Shade.Title, Palette.MonkOnly, 1.0f);
+            }
+            else if (encounter != null && encounter.IsElite)
+            {
+                _c.Popups.Float("ELITE SLAIN", view.Focus + Vector3.up * 1.3f, Palette.Gold, 64, 150f, 1.0f);
+            }
+        }
+
+        /// <summary>Each boss falls under its own name, not Galio's.</summary>
+        private static string BossShortName(Encounter encounter)
+        {
+            var boss = encounter?.Boss;
+            if (!boss.HasValue) return encounter != null ? encounter.Enemy.Name.ToUpperInvariant() : "THE BOSS";
+            switch (boss.Value)
+            {
+                case BossId.Galio: return "GALIO";
+                case BossId.Colossus: return "THE COLOSSUS";
+                default: return BossCatalog.Get(boss.Value).Name.ToUpperInvariant();
+            }
+        }
+
+        private static string BossEpitaph(Encounter encounter)
+        {
+            var boss = encounter?.Boss;
+            if (!boss.HasValue) return "The way is open";
+            switch (boss.Value)
+            {
+                case BossId.Galio: return "The gate is yours";
+                case BossId.Hexmother: return "Her pages scatter in the dark";
+                case BossId.Colossus: return "The forge goes cold";
+                case BossId.ShadeKnight: return "The court falls silent";
+                case BossId.FirstKeeper: return "The founder's lantern is yours";
+                default: return "The way is open";
             }
         }
 
@@ -271,17 +779,6 @@ namespace GaliosDen.Game.Flow
             _c.Hud.HideEnemy();
         }
 
-        private void OnFeint(SwingPlan feint)
-        {
-            if (Enemy == null || !Enemy.Alive) return;
-            _c.Ring.Hide();
-            Enemy.Rig.windup = 0;
-            Enemy.Rig.Shudder(0.8f);
-            Enemy.Rig.Flash(Palette.MonkOnly, 0.5f);
-            _c.Sound.Play(Sfx.Feint, 0.8f);
-            _c.Popups.Float("FEINT!", Enemy.Focus + Vector3.up * 0.9f, Palette.MonkOnly, 64, 140f, 0.7f);
-        }
-
         private void OnEnemyHealed(int amount)
         {
             if (Enemy == null || !Enemy.Alive) return;
@@ -289,6 +786,33 @@ namespace GaliosDen.Game.Flow
             _c.Sound.Play(Sfx.Heal, 0.45f, Enemy.VoicePitch);
             _c.Fx.Sparkle(Enemy.Focus, Palette.Good, 0.6f, 10);
             _c.Hud.SetEnemyHp(Enemy.Enemy.Hp, Enemy.Enemy.MaxHp);
+        }
+
+        /// <summary>The Gatekey or a bargain: the enemy steps aside, no kill and no loot.</summary>
+        public void Passed(bool bargain, int cost)
+        {
+            var view = Enemy;
+            _c.Hud.HideEnemy();
+            if (bargain)
+            {
+                Banner("A BARGAIN STRUCK", $"{cost} gold for the way through", Palette.Gold, 1.0f);
+                _c.Sound.Play(Sfx.Coin, 0.8f, 0.8f);
+            }
+            else
+            {
+                Banner("THE GATEKEY TURNS", "The way opens without a fight", Palette.Gold, 0.9f);
+                _c.Sound.Play(Sfx.FloorClear, 0.6f, 1.2f);
+            }
+
+            if (view != null && view.Alive)
+            {
+                _c.Fx.Poof(view.Focus, Palette.InkSoft, 1.4f);
+                view.Destroy();
+            }
+
+            Enemy = null;
+            Hold(0.9f);
+            RefreshHero();
         }
 
         // ---------- Loot and potions ----------
@@ -304,7 +828,7 @@ namespace GaliosDen.Game.Flow
             {
                 arrived++;
                 _c.Sound.Play(arrived == 1 ? Sfx.Coin : Sfx.Tink, arrived == 1 ? 0.6f : 0.3f, 1f + arrived * 0.03f);
-                if (arrived == 1) _c.Hud.SetGold(gold, true);
+                if (arrived == 1) SetGold(gold);
                 _c.Hud.Bump(_c.Hud.GoldTarget);
             });
             _c.Popups.Float($"+{loot.Gold}", at + Vector3.up * 1.2f, Palette.Gold, 70, 160f, 1f);
@@ -348,6 +872,13 @@ namespace GaliosDen.Game.Flow
             if (text.Length > 0) _c.Popups.Float(text, _c.Hero.Focus + Vector3.up * 0.4f, Palette.InkSoft, 52, 120f, 0.8f);
         }
 
+        /// <summary>The ability was pressed out of turn: it waits for the hero's turn.</summary>
+        public void AbilityQueued()
+        {
+            _c.Sound.Play(Sfx.Tek, 0.5f, 1.2f);
+            _c.Popups.Float("ON YOUR TURN", _c.Hero.Focus + Vector3.up * 0.9f, UiColors.Magic, 44, 100f, 0.8f);
+        }
+
         public void RefreshHero()
         {
             if (_run == null) return;
@@ -355,17 +886,142 @@ namespace GaliosDen.Game.Flow
             _c.Hud.SetHero(h.Hp, h.MaxHp);
             _c.Hud.SetPotions(h.HealthPotions, h.RagePotions, h.RageCharges, h.Hp < h.MaxHp);
             _c.Hero.SetAura(h.IsRaging, Palette.Rage);
+            RefreshFocus();
+            if (_run.Gold != _shownGold) SetGold(_run.Gold);
+        }
+
+        private void SetGold(int gold)
+        {
+            _shownGold = gold;
+            _c.Hud.SetGold(gold, true);
+        }
+
+        /// <summary>Focus pips and the ability button, from the hero's Focus and the class's ability.</summary>
+        public void RefreshFocus()
+        {
+            if (_run == null) return;
+            var profile = _run.Profile;
+            var hero = _run.Hero;
+            if (profile.Ability == AbilityId.None || hero.FocusNeeded <= 0)
+            {
+                _c.Hud.SetFocus(0, 0);
+                _c.Hud.SetAbility(null, null, 0f);
+                return;
+            }
+
+            _c.Hud.SetFocus(hero.Focus, hero.FocusNeeded);
+            string name = _heir != null ? _heir.ClassInfo.AbilityName : profile.Ability.ToString();
+            float charge = hero.AbilityReady ? 1f : Mathf.Min(0.99f, hero.Focus / (float)hero.FocusNeeded);
+            _c.Hud.SetAbility(profile.Class, name, charge);
+        }
+
+        // ---------- Event rooms ----------
+
+        /// <summary>The room is built ahead, the hero walks to its spot and the camera takes the room's pose.</summary>
+        public IEnumerator EnterRoom(EventRoom room)
+        {
+            var rooms = _c.Dungeon.Rooms;
+            if (Enemy != null)
+            {
+                Enemy.Destroy();
+                Enemy = null;
+            }
+
+            _encounter = null;
+            _c.Hud.HideEnemy();
+            _c.Hud.SetFloor(room.Floor, room.Slot, IsBossFloor(room.Floor), _c.Dungeon.Theme.Name);
+            _c.Camera.Frame(0);
+            _c.Camera.Fight(false);
+            if (rooms == null) yield break;
+            rooms.Show(room.Id);
+            // The hero walks to the room's spot, but stops behind its camera so the minigame is never hidden behind them.
+            float stand = rooms.CameraPose.IsSet ? Mathf.Min(rooms.HeroSpot.z, rooms.CameraPose.Position.z - 0.6f) : rooms.HeroSpot.z;
+            yield return _c.Hero.Walk(stand, 1.1f);
+            if (rooms.CameraPose.IsSet) _c.Camera.GoTo(rooms.CameraPose, Reduced ? 0.01f : 0.6f);
+            var info = room.Info;
+            Banner(info.RoomName.ToUpperInvariant(), info.GameName, Palette.Gold, RoomBannerHold);
+            _bannerUntil = Mathf.Max(_bannerUntil, Time.unscaledTime + RoomBannerHold + BannerFades);
+            _c.Sound.Play(Sfx.Dum, 0.6f, 1.1f);
+            yield return new WaitForSeconds(1.2f);
+            // The banner runs on unscaled time: at any game speed the minigame waits until it has faded.
+            while (Time.unscaledTime < _bannerUntil) yield return null;
+        }
+
+        /// <summary>The room pays out or bites: gold, potions, attack, or damage.</summary>
+        public IEnumerator ShowRoomResult(RoomResult result)
+        {
+            var rooms = _c.Dungeon.Rooms;
+            if (rooms != null && rooms.Showing) rooms.Resolve(result.Cleared);
+            var hero = _c.Hero;
+            var at = hero.Focus + Vector3.forward * 1.6f + Vector3.up * 0.4f;
+            float rise = 0f;
+            if (result.Gold > 0)
+            {
+                int gold = _run.Gold;
+                _c.Fx.Coins(at, Mathf.Clamp(result.Gold / 10, 4, 14));
+                _c.Popups.Fly(SpriteFactory.Coin, at, _c.Hud.GoldTarget, 6, () => { SetGold(gold); _c.Hud.Bump(_c.Hud.GoldTarget); });
+                _c.Popups.Float($"+{result.Gold} GOLD", at, Palette.Gold, 70, 160f, 1.2f);
+                _c.Sound.Play(Sfx.Coin, 0.8f);
+                rise += 0.6f;
+            }
+
+            if (result.HealthPotions > 0)
+            {
+                _c.Popups.Fly(SpriteFactory.HealthFlask, at, _c.Hud.HealthTarget, result.HealthPotions, () => { RefreshHero(); _c.Hud.Bump(_c.Hud.HealthTarget); });
+                _c.Popups.Float($"+{result.HealthPotions} HEALTH POTION" + (result.HealthPotions > 1 ? "S" : ""), at + Vector3.up * rise, Palette.Health, 50, 140f, 1.3f);
+                rise += 0.6f;
+            }
+
+            if (result.RagePotions > 0)
+            {
+                _c.Popups.Fly(SpriteFactory.RageFlask, at, _c.Hud.RageTarget, result.RagePotions, () => { RefreshHero(); _c.Hud.Bump(_c.Hud.RageTarget); });
+                _c.Popups.Float($"+{result.RagePotions} RAGE POTION", at + Vector3.up * rise, Palette.Rage, 50, 140f, 1.3f);
+                rise += 0.6f;
+            }
+
+            if (result.AttackBonus > 0)
+            {
+                _c.Popups.Float($"+{result.AttackBonus} ATTACK", at + Vector3.up * rise, Palette.Perfect, 60, 150f, 1.3f);
+                _c.Fx.Sparkle(hero.WeaponTip, Palette.Perfect, 0.6f, 16);
+                _c.Sound.Play(Sfx.Crit, 0.6f, 1.2f);
+            }
+
+            if (result.Damage > 0)
+            {
+                hero.Hit(result.Damage > _run.Hero.MaxHp / 8);
+                _c.Popups.Float("-" + result.Damage, hero.Focus + Vector3.left * 0.5f, Palette.Miss, 80, 180f, 1.0f);
+                _c.Fader.Hurt(0.7f);
+                _c.Sound.Play(Sfx.Hurt, 0.9f);
+                if (_run.IsOver) Fall();
+            }
+            else if (!result.Cleared && result.Gold <= 0)
+            {
+                _c.Popups.Float("NOTHING", at, Palette.InkSoft, 56, 120f, 1.0f);
+            }
+
+            RefreshHero();
+            yield return new WaitForSeconds(1.3f);
+        }
+
+        /// <summary>Back to the corridor: the room folds away and the camera follows the hero again.</summary>
+        public void LeaveRoom()
+        {
+            var rooms = _c.Dungeon.Rooms;
+            if (rooms != null && rooms.Showing) rooms.Hide();
+            _c.Camera.FollowTarget(Reduced ? 0.01f : 0.6f);
+            _c.Dungeon.Follow(_c.Hero.Z);
         }
 
         // ---------- Floors ----------
 
-        public IEnumerator WalkToStairs()
+        public IEnumerator WalkToStairs(string nextBoss)
         {
             float stairs = _c.Hero.Z + Stride + 1.5f;
             _c.Dungeon.ShowStairs(stairs);
             _c.Camera.Frame(0);
+            _c.Camera.Fight(false);
             _c.Sound.Play(Sfx.FloorClear, 0.9f);
-            _c.Popups.Banner($"FLOOR {_run.Floor} CLEARED", Balance.IsBossFloor(_run.Floor + 1) ? "Galio waits below..." : "Stairs lead down", Palette.Gold, 1.0f);
+            Banner($"FLOOR {_run.Floor} CLEARED", nextBoss != null ? nextBoss + " waits below..." : "Stairs lead down", Palette.Gold, 1.0f);
             yield return _c.Hero.Walk(stairs - 1.2f, 1.1f);
         }
 
@@ -374,6 +1030,40 @@ namespace GaliosDen.Game.Flow
             _c.Dungeon.HideStairs();
             _c.Dungeon.ApplyTheme(FloorTheme.For(floor));
             _c.Dungeon.Follow(_c.Hero.Z);
+            _c.Hud.SetFloor(floor, 0, IsBossFloor(floor), _c.Dungeon.Theme.Name);
+        }
+
+        // ---------- Helpers ----------
+
+        private void Banner(string title, string subtitle, Color color, float hold)
+        {
+            LastBanner = title;
+            _c.Popups.Banner(title, subtitle, color, hold);
+        }
+
+        private static IEnumerator Later(float seconds, Action action)
+        {
+            if (seconds > 0f) yield return new WaitForSeconds(seconds);
+            action();
+        }
+
+        private static IEnumerator LaterRealtime(float seconds, Action action)
+        {
+            if (seconds > 0f) yield return new WaitForSecondsRealtime(seconds);
+            action();
+        }
+
+        /// <summary>"LifeDrain" to "Life Drain".</summary>
+        private static string Spaced(string name)
+        {
+            var sb = new System.Text.StringBuilder(name.Length + 4);
+            for (int i = 0; i < name.Length; i++)
+            {
+                if (i > 0 && char.IsUpper(name[i])) sb.Append(' ');
+                sb.Append(name[i]);
+            }
+
+            return sb.ToString();
         }
     }
 }

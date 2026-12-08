@@ -6,7 +6,9 @@ namespace GaliosDen.Game.Challenges
     /// The fight framing nudge. At the follow camera a small enemy stands right
     /// behind the hero's shoulders and disappears; while a fight challenge plays
     /// the hero steps a little to the left and the enemy a little to the right,
-    /// so the enemy shows beside the hero. The camera follows the hero, so the
+    /// so the enemy shows beside the hero. With the raised fight camera
+    /// (<c>CameraRig.Fight</c>) the steps keep the enemy's head and body clear
+    /// of the hero's whole figure at 1080x1920 (FightFramingTests). The camera follows the hero, so the
     /// hero keeps their place on screen and only the enemy comes out from behind.
     /// Only the movers' x is touched (the walks and <c>Place</c> own z and reset
     /// x to 0); after the last challenge of a beat both ease back to the line.
@@ -14,10 +16,10 @@ namespace GaliosDen.Game.Challenges
     internal sealed class FightFraming
     {
         /// <summary>How far the hero steps left, in metres.</summary>
-        public const float HeroStep = 0.3f;
+        public const float HeroStep = 0.5f;
 
         /// <summary>How far the enemy steps right, in metres.</summary>
-        public const float EnemyStep = 0.45f;
+        public const float EnemyStep = 0.7f;
 
         /// <summary>Seconds to step out or back.</summary>
         public const float EaseSeconds = 0.35f;

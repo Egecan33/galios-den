@@ -19,11 +19,19 @@ namespace GaliosDen.Game.Flow
 
         public bool Confirm { get; private set; }
 
+        /// <summary>Q: the class ability.</summary>
+        public bool Ability { get; private set; }
+
+        /// <summary>G: the Gatekey or the boss's bargain.</summary>
+        public bool Trick { get; private set; }
+
         public void Poll()
         {
             Strike = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.J) || PointerTap();
             Health = Input.GetKeyDown(KeyCode.H);
             Rage = Input.GetKeyDown(KeyCode.R);
+            Ability = Input.GetKeyDown(KeyCode.Q);
+            Trick = Input.GetKeyDown(KeyCode.G);
             Pause = Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P);
             Confirm = Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
         }

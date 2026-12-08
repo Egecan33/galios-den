@@ -41,10 +41,16 @@ namespace GaliosDen.Game.Challenges
         private const int PoolSize = 8;
         private const int SparksPer = 6;
         private const float Gap = 12f;
+        /// <summary>How far the pill may drift with its enemy while a word is up, in stage pixels.</summary>
+        private const float PillDrift = 16f;
+
+        private static Rect Grow(Rect rect, float by) => Rect.MinMaxRect(rect.xMin, rect.yMin - by, rect.xMax, rect.yMax + by);
         private const float MinRise = 24f;
         private const float CutSeconds = 0.12f;
+        private const float EdgeMargin = 24f;
 
         private Entry[] _entries;
+        private RectTransform _stage;
         private ChallengeTheme _theme = new ChallengeTheme();
         private int _next;
 
@@ -55,6 +61,7 @@ namespace GaliosDen.Game.Challenges
             var root = Draw.Group(parent, "Judgements");
             var popups = root.gameObject.AddComponent<JudgementPopups>();
             popups._entries = new Entry[PoolSize];
+            popups._stage = parent;
             for (int i = 0; i < PoolSize; i++) popups._entries[i] = new Entry(ui, root, i);
             return popups;
         }
@@ -64,8 +71,23 @@ namespace GaliosDen.Game.Challenges
         /// <summary>The verb pill: a word that would cover it or its rule line is moved clear of it.</summary>
         public VerbPill KeepClearOf { get; set; }
 
+        /// <summary>The hero's figure on the stage: a word that would land on it rises over the hero's head. Null when the hero is out of view.</summary>
+        public Rect? KeepClearOfHero { get; set; }
+
+        /// <summary>The last judgement word shown (PERFECT, GOOD, DODGED...), for tests.</summary>
+        public string LastWord { get; private set; }
+
+        /// <summary>The line under the last word (PERFECT under CRIT!), or null.</summary>
+        public string LastSub { get; private set; }
+
+        /// <summary>How many judgement words have been shown.</summary>
+        public int Shown { get; private set; }
+
         public void Show(JudgementStyle style, string main, string sub, Vector2 at, float scale = 1f)
         {
+            LastWord = main;
+            LastSub = sub;
+            Shown++;
             var entry = _entries[_next];
             _next = (_next + 1) % _entries.Length;
             entry.Stop();
@@ -94,7 +116,22 @@ namespace GaliosDen.Game.Challenges
         /// </summary>
         private void Settle(Entry entry)
         {
-            if (KeepClearOf != null && KeepClearOf.TryGetBounds(out var pill) && entry.Path.Overlaps(pill))
+            // A word anchored to an enemy near the side of the screen is pulled in so no letter leaves the stage.
+            float half = _stage != null ? _stage.rect.width * 0.5f - EdgeMargin : 0f;
+            if (half > 0f) entry.KeepInside(half);
+            bool lifted = false;
+            if (KeepClearOfHero.HasValue && entry.Path.Overlaps(KeepClearOfHero.Value))
+            {
+                entry.MoveTo(KeepClearOfHero.Value.yMax + Gap + entry.Below);
+                lifted = true;
+            }
+
+            // A word lifted over the hero goes over the pill too, with room for the pill following its enemy.
+            if (lifted && KeepClearOf != null && KeepClearOf.TryGetBounds(out var over) && entry.Path.Overlaps(Grow(over, PillDrift)))
+            {
+                entry.MoveTo(over.yMax + Gap + PillDrift + entry.Below);
+            }
+            else if (KeepClearOf != null && KeepClearOf.TryGetBounds(out var pill) && entry.Path.Overlaps(pill))
             {
                 if (entry.Style == JudgementStyle.Slam)
                 {
@@ -179,6 +216,16 @@ namespace GaliosDen.Game.Challenges
             public void MoveTo(float y)
             {
                 _start.y = y;
+                _root.anchoredPosition = _start;
+            }
+
+            /// <summary>Slides the word sideways so its widest line stays within <paramref name="half"/> of the centre.</summary>
+            public void KeepInside(float half)
+            {
+                float room = Mathf.Max(0f, half - _halfWidth);
+                float x = Mathf.Clamp(_start.x, -room, room);
+                if (x == _start.x) return;
+                _start.x = x;
                 _root.anchoredPosition = _start;
             }
 

@@ -210,6 +210,7 @@ namespace GaliosDen.Game.Characters
             Enemy = enemy;
             Rig = cast.Enemy(Mover, enemy.Definition);
             if (enemy.IsBoss) SetAura(true, AuraColor(enemy.Kind));
+            Clips = ClipsFor(this);
         }
 
         /// <summary>
@@ -221,6 +222,22 @@ namespace GaliosDen.Game.Characters
             _cast = cast;
             Enemy = enemy;
             Rig = cast.FallenKin(Mover, fallenHeir);
+            Clips = ClipsFor(this);
+        }
+
+        /// <summary>
+        /// The enemy's clips (entrance, roar, phase shift, attacks, flinch,
+        /// stagger, death): the model's own when it has them, Gatekeeper
+        /// Galio's for him, the rig's generic reactions otherwise.
+        /// </summary>
+        public IBossClips Clips { get; }
+
+        private static IBossClips ClipsFor(EnemyView view)
+        {
+            var galio = GalioModel.Of(view.Rig);
+            if (galio != null) return new GalioClips(galio);
+            var own = view.Rig != null ? view.Rig.GetComponent<IBossClips>() : null;
+            return own ?? new RigClips(view);
         }
 
         /// <summary>The elite's gold outline and glow, once <see cref="MakeElite"/> has run.</summary>

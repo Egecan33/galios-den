@@ -71,7 +71,17 @@ namespace GaliosDen.Game.UI
         private TextMeshProUGUI _hint;
         private CanvasGroup _hintGroup;
 
+        private RectTransform _trick;
+        private Medallion _trickMedallion;
+        private TextMeshProUGUI _trickName;
+        private string _trickShown;
+
         public event Action PausePressed;
+
+        /// <summary>The Gatekey or Bargain button was tapped (only shown while one applies).</summary>
+        public event Action TrickPressed;
+
+        public RectTransform TrickTarget => _trick;
         public event Action HealthPressed;
         public event Action RagePressed;
 
@@ -215,7 +225,27 @@ namespace GaliosDen.Game.UI
             type.Shaded(_abilityName);
             _ability.gameObject.SetActive(false);
 
-            _hint = type.Text(_root, "Hint", "", TextStyle.BodyStrong, top, new Vector2(0, -432), new Vector2(760, 90));
+            // The Gatekey or a boss's bargain, when one applies: left side, opposite the ability.
+            _trick = UiKit.Rect(_root, "Trick", new Vector2(0, 0), new Vector2(150, 420), new Vector2(150, 190));
+            var trickHit = _trick.gameObject.AddComponent<Image>();
+            trickHit.color = new Color(0, 0, 0, 0);
+            var trickButton = _trick.gameObject.AddComponent<Button>();
+            trickButton.transition = Selectable.Transition.None;
+            trickButton.targetGraphic = trickHit;
+            trickButton.onClick.AddListener(() =>
+            {
+                Motion.Punch((RectTransform)_trickMedallion.transform, 0.18f, 0.22f);
+                TrickPressed?.Invoke();
+            });
+            _trickMedallion = chrome.Medallion(_trick, "Icon", new Vector2(0.5f, 1f), new Vector2(0, -66), 112, IconId.Heirloom, Palette.Hex(0x2C2337), UiColors.Gold);
+            _trickMedallion.SetGlow(UiColors.Gold, 0.35f);
+            _trickName = type.Text(_trick, "Name", "", TextStyle.Label, new Vector2(0.5f, 0f), new Vector2(0, 24), new Vector2(220, 32));
+            _trickName.fontSize = 21;
+            _trickName.enableWordWrapping = false;
+            type.Shaded(_trickName);
+            _trick.gameObject.SetActive(false);
+
+            _hint =type.Text(_root, "Hint", "", TextStyle.BodyStrong, top, new Vector2(0, -432), new Vector2(760, 90));
             _hint.fontSize = 32;
             _hint.color = TypeKit.Ivory;
             type.Shaded(_hint);
@@ -441,6 +471,27 @@ namespace GaliosDen.Game.UI
         }
 
         public bool AbilityReady => _abilityReady;
+
+        /// <summary>
+        /// The Gatekey or Bargain button: <paramref name="label"/> null hides it.
+        /// <paramref name="bargain"/> picks the coin over the key.
+        /// </summary>
+        public void SetTrick(string label, bool bargain)
+        {
+            bool show = !string.IsNullOrEmpty(label);
+            if (_trick.gameObject.activeSelf != show)
+            {
+                _trick.gameObject.SetActive(show);
+                if (show) Motion.Scale((RectTransform)_trickMedallion.transform, 0.6f, 1f, 0.3f, Ease.OutBack);
+            }
+
+            if (!show || label == _trickShown) return;
+            _trickShown = label;
+            _trickName.text = label;
+            _trickMedallion.Set(bargain ? IconId.Coin : IconId.Heirloom, Palette.Hex(0x2C2337), UiColors.Gold);
+        }
+
+        public bool TrickShown => _trick.gameObject.activeSelf;
 
         private void Update()
         {
