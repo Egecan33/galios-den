@@ -123,7 +123,7 @@ namespace GaliosDen.Core.Tests
 
             Assert.That(summary.SagaEnded, Is.True);
             Assert.That(summary.NewHeirlooms, Is.EqualTo(new[] { HeirloomId.KeepersLantern }));
-            Assert.That(summary.NewFeats, Does.Contain(FeatId.BeatFirstKeeper));
+            Assert.That(summary.NewFeats, Has.Member(FeatId.BeatFirstKeeper));
             Assert.That(progression.Bloodline.SagaEndedById, Is.EqualTo(founder.Id));
 
             var heir = NextHeir(progression);
@@ -203,7 +203,7 @@ namespace GaliosDen.Core.Tests
 
             NextHeir(progression);
             var second = progression.Record(Beat(BossId.Galio));
-            Assert.That(second.NewFeats, Does.Not.Contain(FeatId.BeatGalio));
+            Assert.That(second.NewFeats, Has.No.Member(FeatId.BeatGalio));
             Assert.That(second.FeatGold, Is.EqualTo(second.NewFeats.Sum(f => FeatCatalog.Get(f).RewardGold)));
         }
 
@@ -217,8 +217,8 @@ namespace GaliosDen.Core.Tests
             progression.SetCurse(CurseId.NoRest, true);
             progression.SetCurse(CurseId.IronHides, true);
 
-            Assert.That(progression.Record(Run(RunOutcome.Fallen, mode: GameModeId.Classic)).NewFeats, Does.Not.Contain(FeatId.ThreeCurses));
-            Assert.That(progression.Record(Run(RunOutcome.Fallen)).NewFeats, Does.Contain(FeatId.ThreeCurses));
+            Assert.That(progression.Record(Run(RunOutcome.Fallen, mode: GameModeId.Classic)).NewFeats, Has.No.Member(FeatId.ThreeCurses));
+            Assert.That(progression.Record(Run(RunOutcome.Fallen)).NewFeats, Has.Member(FeatId.ThreeCurses));
         }
 
         [Test]
@@ -234,7 +234,7 @@ namespace GaliosDen.Core.Tests
             }
 
             Assert.That(progression.Codex.Combos, Has.Count.EqualTo(6));
-            Assert.That(progression.Record(Run(RunOutcome.Fallen)).NewFeats, Does.Contain(FeatId.DiscoverSixCombos));
+            Assert.That(progression.Record(Run(RunOutcome.Fallen)).NewFeats, Has.Member(FeatId.DiscoverSixCombos));
         }
 
         [Test]
@@ -251,7 +251,7 @@ namespace GaliosDen.Core.Tests
             Assert.That(first.Score, Is.EqualTo(300));
             Assert.That(progression.DailyBest(today), Is.EqualTo(300));
             Assert.That(progression.Wallet, Is.EqualTo(first.FeatGold), "the Daily Den banks no gold, only feats pay");
-            Assert.That(first.NewFeats, Does.Contain(FeatId.DailyDenFinished));
+            Assert.That(first.NewFeats, Has.Member(FeatId.DailyDenFinished));
             Assert.That(founder.Fate, Is.EqualTo(HeirFate.Alive));
             Assert.That(first.Heir, Is.Null);
 
