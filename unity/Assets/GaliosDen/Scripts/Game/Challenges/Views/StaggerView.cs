@@ -51,6 +51,9 @@ namespace GaliosDen.Game.Challenges.Views
 
         public override InputKind Input => InputKind.Swipe;
 
+        /// <summary>The STAGGER slam already names the moment; the pill says what to do.</summary>
+        public override string Verb => "SLASH";
+
         protected override float RetireSeconds => 0.45f;
 
         protected override void OnBuild()

@@ -214,7 +214,7 @@ namespace GaliosDen.Game.Challenges
             _s.Touch.OnGesture(e);
             _view.Gesture(e);
             if (_lead > 0f) return; // the tell is up but the attack has not started: a touch now is nothing
-            Current.Handle(e.Action);
+            Current.Handle(_view.MapInput(e));
             CheckEnd();
         }
 

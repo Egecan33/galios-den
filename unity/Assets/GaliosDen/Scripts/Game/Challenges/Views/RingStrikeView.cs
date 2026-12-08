@@ -38,6 +38,8 @@ namespace GaliosDen.Game.Challenges.Views
         private ArcGraphic _shatter;
         private readonly Image[] _pips = new Image[4];
         private readonly Image[] _marks = new Image[2];
+        private Image _pipPlate;
+        private Image _markPlate;
         private RingBursts _bursts;
 
         private RingStrike _ring;
@@ -69,8 +71,10 @@ namespace GaliosDen.Game.Challenges.Views
             _goodBand = Draw.Arc(_backRoot, "GoodBand", BaseRadius, 30f, Color.white);
             _perfectBand = Draw.Arc(_backRoot, "PerfectBand", BaseRadius, 16f, Color.white);
             _target = Draw.Arc(_backRoot, "Target", BaseRadius, 4f, Color.white);
+            _pipPlate = Draw.Sliced(_backRoot, "PipPlate", ChallengeTheme.Obsidian, Vector2.zero, new Vector2(4 * 40f + 26f, 48f));
+            _markPlate = Draw.Sliced(_backRoot, "MarkPlate", ChallengeTheme.Obsidian, Vector2.zero, new Vector2(2 * 46f + 30f, 50f));
             for (int i = 0; i < _pips.Length; i++)
-                _pips[i] = Draw.Image(_backRoot, "Pip" + i, ChallengeSprites.Dot, Color.white, Vector2.zero, new Vector2(20f, 20f));
+                _pips[i] = Draw.Image(_backRoot, "Pip" + i, ChallengeSprites.Dot, Color.white, Vector2.zero, new Vector2(28f, 28f));
             for (int i = 0; i < _marks.Length; i++)
                 _marks[i] = Draw.Image(_backRoot, "Mark" + i, ChallengeSprites.Diamond, Color.white, Vector2.zero, new Vector2(30f, 30f));
 
@@ -103,7 +107,7 @@ namespace GaliosDen.Game.Challenges.Views
             for (int i = 0; i < _marks.Length; i++)
             {
                 Draw.Show(_marks[i], twin);
-                _marks[i].rectTransform.anchoredPosition = new Vector2((i - 0.5f) * 44f, -_r0 - 46f);
+                _marks[i].rectTransform.anchoredPosition = new Vector2((i - 0.5f) * 46f, -_r0 - 50f);
                 _marks[i].color = ChallengeTheme.Fade(Theme.Ivory, 0.35f);
                 _marks[i].rectTransform.localScale = Vector3.one;
             }
@@ -111,8 +115,13 @@ namespace GaliosDen.Game.Challenges.Views
             for (int i = 0; i < _pips.Length; i++)
             {
                 Draw.Show(_pips[i], Sense.BeatPips);
-                _pips[i].rectTransform.anchoredPosition = new Vector2((i - 1.5f) * 34f, -_r0 - (twin ? 86f : 46f));
+                _pips[i].rectTransform.anchoredPosition = new Vector2((i - 1.5f) * 40f, -_r0 - (twin ? 106f : 50f));
             }
+
+            Draw.Show(_markPlate, twin);
+            _markPlate.rectTransform.anchoredPosition = new Vector2(0f, -_r0 - 50f);
+            Draw.Show(_pipPlate, Sense.BeatPips);
+            _pipPlate.rectTransform.anchoredPosition = new Vector2(0f, -_r0 - (twin ? 106f : 50f));
 
             StyleClosing(_closing);
             StyleClosing(_under);

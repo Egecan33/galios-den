@@ -88,10 +88,10 @@ namespace GaliosDen.Game.Tests.Challenges
             new Shot("flurry", "Flurry", 0.5f),
             new Shot("grapple", "Grapple", 0.45f),
             new Shot("sigil", "Sigil", 0.3f),
-            new Shot("chant", "Chant", 0.72f),
+            new Shot("chant", "Chant", 0.55f),
             new Shot("volley", "Volley", 0.5f),
-            new Shot("bomb", "Bomb", 0.62f),
-            new Shot("weak-spot", "WeakSpot", 0.35f),
+            new Shot("bomb", "Bomb", 0.45f),
+            new Shot("weak-spot", "WeakSpot", 0.12f),
             new Shot("slash-chain", "Chain", 0.45f),
             new Shot("stagger", "Stagger", 0.3f),
             new Shot("stagger-finisher", "StaggerFinisher", 0.8f),
@@ -140,6 +140,7 @@ namespace GaliosDen.Game.Tests.Challenges
                 lab.Presenter.Paused = false;
                 until = Time.realtimeSinceStartup + 15f;
                 while (lab.Busy && Time.realtimeSinceStartup < until) yield return null;
+                yield return Real(1.2f); // the last words fade before the next shot
             }
         }
 

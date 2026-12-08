@@ -111,6 +111,27 @@ namespace GaliosDen.Game.Challenges.Views
         /// The table's flasks stand two by two; the buttons are a row. Each button
         /// lights the world flask that sits the same rank from the left on screen.
         /// </summary>
+        /// <summary>A touch on a world flask is a touch on its button: both are the same flask.</summary>
+        public override PlayerAction MapInput(in GestureEvent e)
+        {
+            if (e.Injected || e.Action.Kind != ActionKind.Press || _world[0] == null) return e.Action;
+            if (Brew.FlaskAt(e.Action.X, e.Action.Y).HasValue) return e.Action;
+            int best = -1;
+            float bestDistance = 110f * 110f;
+            for (int i = 0; i < Flasks; i++)
+            {
+                if (_world[i] == null || !S.Stage.WorldToStage(_world[i].position, out var at)) continue;
+                float d = (e.Stage - at).sqrMagnitude;
+                if (d >= bestDistance) continue;
+                bestDistance = d;
+                best = i;
+            }
+
+            if (best < 0) return e.Action;
+            var flask = Brew.FlaskPosition(best);
+            return PlayerAction.Press(flask.X, flask.Y);
+        }
+
         private void MapWorldFlasks()
         {
             for (int i = 0; i < Flasks; i++) _world[i] = null;
@@ -256,7 +277,8 @@ namespace GaliosDen.Game.Challenges.Views
         protected override void OnGesture(in GestureEvent e)
         {
             if (e.Action.Kind != ActionKind.Press || _brew == null) return;
-            int? flask = Brew.FlaskAt(e.Action.X, e.Action.Y);
+            var a = MapInput(e);
+            int? flask = Brew.FlaskAt(a.X, a.Y);
             _pressed = flask.HasValue ? flask.Value : -1;
             if (_pressed >= 0 && !_brew.IsShowing) _dip[_pressed] = 0f;
         }

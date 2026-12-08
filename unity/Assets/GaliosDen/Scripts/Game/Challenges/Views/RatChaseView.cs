@@ -96,6 +96,7 @@ namespace GaliosDen.Game.Challenges.Views
                 _holes[h].color = new Color(0.02f, 0.01f, 0.03f, 0.92f);
             }
 
+            PlaceHoles();
             for (int i = 0; i < _rats.Length; i++) _rats[i].gameObject.SetActive(false);
             const float pipsY = 570f;
             const float spacing = 62f;
@@ -104,6 +105,48 @@ namespace GaliosDen.Game.Challenges.Views
             _goodMark.rectTransform.anchoredPosition = new Vector2((GoodCatches - 1 - (RatChase.CatchesNeeded - 1) * 0.5f) * spacing, pipsY - 42f);
             _goodMark.color = ChallengeTheme.Fade(Theme.Ivory, 0.7f);
             _time.Set(1f, Theme.Ivory);
+        }
+
+        /// <summary>
+        /// In a room the holes the player sees are the world's: the targets sit
+        /// on them and <see cref="MapInput"/> turns a touch there into the
+        /// rule's hole. With no room they sit where the rules judge.
+        /// </summary>
+        private void PlaceHoles()
+        {
+            bool world = _worldHoles != null && _worldHoles.Length >= Holes;
+            for (int h = 0; h < Holes; h++)
+            {
+                var rule = ActionSpace.ToStage(RatChase.HolePosition(h));
+                var at = world ? Anchor(_worldHoles[h], rule) : rule;
+                _at[h] = at;
+                _reach[h].rectTransform.anchoredPosition = at;
+                _reach[h].Radius = world ? WorldReach : (float)ActionSpace.Radius(0.18);
+                _rims[h].rectTransform.anchoredPosition = at + new Vector2(0f, -36f);
+                _holes[h].rectTransform.anchoredPosition = at + new Vector2(0f, -40f);
+                Draw.Show(_rims[h], !world);
+                Draw.Show(_holes[h], !world);
+            }
+        }
+
+        private const float WorldReach = 120f;
+
+        public override PlayerAction MapInput(in GestureEvent e)
+        {
+            if (e.Injected || _worldHoles == null || e.Action.Kind != ActionKind.Press) return e.Action;
+            int best = -1;
+            float bestDistance = WorldReach * WorldReach;
+            for (int h = 0; h < Holes; h++)
+            {
+                float d = (e.Stage - _at[h]).sqrMagnitude;
+                if (d >= bestDistance) continue;
+                bestDistance = d;
+                best = h;
+            }
+
+            if (best < 0) return PlayerAction.Press(0, 0.95); // nowhere near a hole: a miss, wherever the rule's holes are
+            var hole = RatChase.HolePosition(best);
+            return PlayerAction.Press(hole.X, hole.Y);
         }
 
         protected override void OnTick(float dt)
@@ -193,7 +236,8 @@ namespace GaliosDen.Game.Challenges.Views
         protected override void OnGesture(in GestureEvent e)
         {
             if (e.Action.Kind != ActionKind.Press) return;
-            int? hole = RatChase.HoleAt(e.Action.X, e.Action.Y);
+            var a = MapInput(e);
+            int? hole = RatChase.HoleAt(a.X, a.Y);
             _pressHole = hole.HasValue ? hole.Value : -1;
         }
 

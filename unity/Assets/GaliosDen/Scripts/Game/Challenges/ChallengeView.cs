@@ -98,6 +98,14 @@ namespace GaliosDen.Game.Challenges
         /// </summary>
         public virtual DefenseKind HeroAnswer(ChallengeVerdict verdict) => verdict.Defense;
 
+        /// <summary>
+        /// The action the challenge receives for a gesture. By default the
+        /// gesture's own; a room whose targets the player sees in the world
+        /// (the rat holes, the flasks) maps a touch on a world target to the
+        /// point the rules judge, so the thing that looks tappable is.
+        /// </summary>
+        public virtual PlayerAction MapInput(in GestureEvent e) => e.Action;
+
         /// <summary>Whether this verdict calls for a heavy flinch.</summary>
         public virtual bool HeavyHit(ChallengeVerdict verdict) => verdict.IncomingScale >= 1.35;
 
