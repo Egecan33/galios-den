@@ -203,7 +203,7 @@ namespace GaliosDen.Core.Tests
 
             NextHeir(progression);
             var second = progression.Record(Beat(BossId.Galio));
-            Assert.That(second.NewFeats, Does.Not.Contain(FeatId.BeatGalio));
+            Assert.That(second.NewFeats, Has.No.Member(FeatId.BeatGalio));
             Assert.That(second.FeatGold, Is.EqualTo(second.NewFeats.Sum(f => FeatCatalog.Get(f).RewardGold)));
         }
 
@@ -217,7 +217,7 @@ namespace GaliosDen.Core.Tests
             progression.SetCurse(CurseId.NoRest, true);
             progression.SetCurse(CurseId.IronHides, true);
 
-            Assert.That(progression.Record(Run(RunOutcome.Fallen, mode: GameModeId.Classic)).NewFeats, Does.Not.Contain(FeatId.ThreeCurses));
+            Assert.That(progression.Record(Run(RunOutcome.Fallen, mode: GameModeId.Classic)).NewFeats, Has.No.Member(FeatId.ThreeCurses));
             Assert.That(progression.Record(Run(RunOutcome.Fallen)).NewFeats, Does.Contain(FeatId.ThreeCurses));
         }
 

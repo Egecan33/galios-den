@@ -48,7 +48,7 @@ namespace GaliosDen.Core.Tests
             var armored = Plain.WithArmor(50).WithStats(1.2, 1.1);
             var random = new SeededRandom(2);
             var picks = Enumerable.Range(0, 2000).Select(_ => EliteRules.PickTrait(armored, random)).ToList();
-            Assert.That(picks, Does.Not.Contain(EliteTrait.Armor));
+            Assert.That(picks, Has.No.Member(EliteTrait.Armor));
             Assert.That(picks.Distinct().Count(), Is.EqualTo(4));
 
             var elite = EliteRules.Apply(armored, EliteTrait.LifeDrain);
