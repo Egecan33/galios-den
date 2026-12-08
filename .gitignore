@@ -38,3 +38,6 @@ unity/Assets/Plugins/Editor/JetBrains*
 unity/CoreTests/bin/
 unity/CoreTests/obj/
 unity/CoreTests/TestResults/
+
+# Preview renders from the editor gallery scripts
+unity/Gallery/
