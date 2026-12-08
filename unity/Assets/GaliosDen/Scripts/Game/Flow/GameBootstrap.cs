@@ -98,6 +98,12 @@ namespace GaliosDen.Game.Flow
 
             BuildInterface(context);
 
+            if (context.Options.Lab)
+            {
+                gameObject.AddComponent<Challenges.Lab.ChallengeLab>().Initialise(context);
+                return;
+            }
+
             var director = gameObject.AddComponent<GameDirector>();
             director.Initialise(context);
         }
