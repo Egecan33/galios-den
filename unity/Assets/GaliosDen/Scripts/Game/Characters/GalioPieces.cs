@@ -59,6 +59,7 @@ namespace GaliosDen.Game.Characters
             public float Radius;
             public float Height;
             public float Speed;
+            public float Tilt;
             public Vector3 From;
             public Quaternion FromRotation;
             public bool Face;
@@ -248,10 +249,12 @@ namespace GaliosDen.Game.Characters
         /// <summary>
         /// Sends a fragment, posed where it sat on the body, into a slow orbit
         /// round <see cref="OrbitCentre"/> at <paramref name="height"/> above
-        /// it, its face turned outward. With <paramref name="lift"/> it eases
-        /// off the body first; without, it is placed on the orbit at once.
+        /// it, its face turned outward. The ring is tipped by
+        /// <paramref name="tilt"/>: that much higher in front of him (-Z) and
+        /// lower behind. With <paramref name="lift"/> it eases off the body
+        /// first; without, it is placed on the orbit at once.
         /// </summary>
-        public void OrbitFragment(int fragment, Matrix4x4 pose, float angle, float radius, float height, float speed, bool lift)
+        public void OrbitFragment(int fragment, Matrix4x4 pose, float angle, float radius, float height, float tilt, float speed, bool lift)
         {
             var range = _ranges[(int)Kind.Fragment];
             if (fragment < 0 || fragment >= range.Count) return;
@@ -260,6 +263,7 @@ namespace GaliosDen.Game.Characters
             p.Angle = angle;
             p.Radius = radius;
             p.Height = height;
+            p.Tilt = tilt;
             p.Speed = speed;
             p.Face = true;
             p.Spin = Vector3.zero;
@@ -354,6 +358,20 @@ namespace GaliosDen.Game.Characters
 
                 return n;
             }
+        }
+
+        /// <summary>Pieces of <paramref name="kind"/> out now.</summary>
+        public int Out(Kind kind)
+        {
+            var range = _ranges[(int)kind];
+            if (_pieces == null) return 0;
+            int n = 0;
+            for (int i = range.First; i < range.First + range.Count; i++)
+            {
+                if (_pieces[i].Mode != Mode.Off) n++;
+            }
+
+            return n;
         }
 
         /// <summary>Fragments built (arch sections, then shoulder stones).</summary>
@@ -486,7 +504,8 @@ namespace GaliosDen.Game.Characters
         private Vector3 OrbitPoint(ref Piece p)
         {
             float bob = Mathf.Sin(p.Age * 1.3f + p.Radius * 9f) * 0.04f;
-            return OrbitCentre + new Vector3(Mathf.Cos(p.Angle) * p.Radius, p.Height + bob, Mathf.Sin(p.Angle) * p.Radius * 0.8f);
+            float sin = Mathf.Sin(p.Angle);
+            return OrbitCentre + new Vector3(Mathf.Cos(p.Angle) * p.Radius, p.Height - p.Tilt * sin + bob, sin * p.Radius * 0.8f);
         }
 
         /// <summary>An orbiting arch section keeps its carved face turned outward, rocking a little as it goes.</summary>

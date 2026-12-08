@@ -566,8 +566,8 @@ namespace GaliosDen.Game.Characters
             _target.Root = new Vector3(0, -0.1f * kneel, 0);
             _target.RightLeg = new Vector3(-38f * kneel, 0, 0);
             _target.LeftLeg = new Vector3(22f * kneel, 0, 0);
-            _target.BodyEuler = new Vector3(14f * rear - 24f * kneel, 0, 4f * kneel);
-            _target.HeadEuler = new Vector3(20f * rear - 26f * kneel, 0, 8f * kneel);
+            _target.BodyEuler = new Vector3(14f * rear - 15f * kneel, 0, 4f * kneel);
+            _target.HeadEuler = new Vector3(20f * rear - 16f * kneel, 0, 8f * kneel);
             _target.Weapon = Vector3.Lerp(new Vector3(-20f, 0, -60f), new Vector3(12f, 0, -4f), kneel);
             _target.WeaponWeight = Mathf.Max(rear, kneel);
             _target.Off = Vector3.Lerp(new Vector3(-20f, 0, 60f), new Vector3(30f, 0, 4f), kneel);

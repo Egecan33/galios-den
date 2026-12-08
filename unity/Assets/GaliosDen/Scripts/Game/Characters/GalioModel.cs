@@ -51,9 +51,14 @@ namespace GaliosDen.Game.Characters
         private const int EmberSlots = 18;
         internal const int SpriteSlots = EmberSlot + EmberSlots;
 
-        // The orbit of the broken arch: two rings, counter-rotating.
-        private const float UpperRing = 0.66f;
-        private const float LowerRing = -0.8f;
+        // The orbit of the broken arch: two rings, counter-rotating, tipped so
+        // that in front of him the upper ring passes over his head and the
+        // lower one under his core, and neither hides the core or his face from
+        // the fight camera.
+        private const float UpperRing = 1.25f;
+        private const float UpperTilt = 0.72f;
+        private const float LowerRing = -0.45f;
+        private const float LowerTilt = -0.22f;
         private const float ShellStagger = 0.09f;
 
         private static readonly Color Glow = Palette.GalioGlow;
@@ -67,7 +72,8 @@ namespace GaliosDen.Game.Characters
         // Sections in build order: outer right, outer left, inner right, inner left, door right, door left.
         private static readonly float[] ShellHeight = { LowerRing, LowerRing, UpperRing, UpperRing, UpperRing, LowerRing };
         private static readonly float[] ShellAngle = { -150f, -30f, -140f, -40f, 80f, 90f };
-        private static readonly float[] ShellRadius = { 1.12f, 1.12f, 1.18f, 1.18f, 1.18f, 1.12f };
+        private static readonly float[] ShellTilt = { LowerTilt, LowerTilt, UpperTilt, UpperTilt, UpperTilt, LowerTilt };
+        private static readonly float[] ShellRadius = { 1.2f, 1.2f, 1.32f, 1.32f, 1.32f, 1.2f };
         private static readonly float[] ShellSpeed = { -0.45f, -0.45f, 0.55f, 0.55f, 0.55f, -0.45f };
 
         // ---------- Parts, set by the builder ----------
@@ -225,14 +231,35 @@ namespace GaliosDen.Game.Characters
         /// <summary>Arch sections orbiting him now (phase 3).</summary>
         public int Orbiting => pieces != null ? pieces.Orbiting : 0;
 
-        /// <summary>Blocks a slam lifted off the floor that are still out.</summary>
-        internal GalioPieces Pieces => pieces;
+        /// <summary>Floor blocks a slam lifted that are still out.</summary>
+        public int BlocksOut => pieces != null ? pieces.Out(GalioPieces.Kind.Block) : 0;
 
-        /// <summary>The wrist chains.</summary>
-        internal GalioChains Chains => chains;
+        /// <summary>How lit he is: 1 in the fight, stepping toward 0 as he goes dark in defeat.</summary>
+        public float Lit => _douse;
 
-        /// <summary>The offset of the defeat's dimming: 1 lit, toward 0 dark.</summary>
-        internal float Lit => _douse;
+        /// <summary>True when the shoulder stones are still on him (they fall in defeat).</summary>
+        public bool StonesOn => !_stonesDown;
+
+        /// <summary>
+        /// True when no orbiting arch section comes within <paramref name="clearance"/>
+        /// (world units) of the sight line from <paramref name="eye"/> to his core.
+        /// </summary>
+        public bool CoreInSight(Vector3 eye, float clearance)
+        {
+            if (pieces == null || shellPoses == null) return true;
+            var to = core.position;
+            var line = to - eye;
+            float length2 = line.sqrMagnitude;
+            for (int i = 0; i < shellPoses.Length; i++)
+            {
+                if (!pieces.FragmentOut(i, out var local)) continue;
+                var at = transform.TransformPoint(local);
+                float t = Mathf.Clamp01(Vector3.Dot(at - eye, line) / length2);
+                if ((eye + line * t - at).magnitude < clearance) return false;
+            }
+
+            return true;
+        }
 
         // ---------- Clips ----------
 
@@ -685,7 +712,7 @@ namespace GaliosDen.Game.Characters
             _shellMesh.SetVertices(_shellWork);
 
             var pose = transform.worldToLocalMatrix * plates.localToWorldMatrix * shellPoses[section];
-            pieces.OrbitFragment(section, pose, ShellAngle[section] * Mathf.Deg2Rad, ShellRadius[section], ShellHeight[section], ShellSpeed[section], lift);
+            pieces.OrbitFragment(section, pose, ShellAngle[section] * Mathf.Deg2Rad, ShellRadius[section], ShellHeight[section], ShellTilt[section], ShellSpeed[section], lift);
             if (lift)
             {
                 var at = (Vector3)pose.GetColumn(3);
@@ -906,8 +933,8 @@ namespace GaliosDen.Game.Characters
             if (!PlatesOn)
             {
                 float bare = Mathf.Clamp01(g * 0.7f);
-                sprites.Set(CoreSlot, coreAt, 0.3f * pulse, CoreLight.WithAlpha(0.8f * bare));
-                sprites.Set(CoreHaloSlot, coreAt, 0.7f * (0.9f + 0.1f * pulse), Glow.WithAlpha(0.42f * bare));
+                sprites.Set(CoreSlot, coreAt, 0.24f * pulse, CoreLight.WithAlpha(0.45f * bare));
+                sprites.Set(CoreHaloSlot, coreAt, 0.62f * (0.9f + 0.1f * pulse), Glow.WithAlpha(0.3f * bare));
                 sprites.Set(RecessSlot, coreAt + new Vector3(0, 0.04f, 0.02f), 0.95f, 1.1f, Deep.WithAlpha(0.16f * bare));
             }
             else

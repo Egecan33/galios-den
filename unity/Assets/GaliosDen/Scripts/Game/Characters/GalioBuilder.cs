@@ -63,9 +63,9 @@ namespace GaliosDen.Game.Characters
             // about 1, the core and the lantern burn past it.
             private const float SeamGlow = 0.7f;
             private const float SigilGlow = 0.6f;
-            private const float EyeGlow = 0.5f;
+            private const float EyeGlow = 0.4f;
             private const float LanternGlow = 1.2f;
-            private const float CoreGlow = 1.6f;
+            private const float CoreGlow = 0.85f;
 
             private readonly ModelKit _kit;
             private readonly EnemyKit k = new EnemyKit();
@@ -372,12 +372,13 @@ namespace GaliosDen.Game.Characters
                 float[] heights = { h - 2f * step, step, step };
                 for (int i = 0; i < 3; i++)
                 {
-                    meshes[i] = GalioShapes.Block;
+                    // Plain blocks: the copies are re-posed every frame while they orbit, so they stay light.
+                    meshes[i] = MeshFactory.Primitive(PrimitiveType.Cube);
                     var at = new Vector3(side * widths[i] * 0.5f, bottoms[i] + heights[i] * 0.5f, z) - centre;
                     poses[i] = Matrix4x4.TRS(at, Quaternion.identity, new Vector3(widths[i], heights[i], 0.06f));
                 }
 
-                _shellMeshes.Add(GalioShapes.Combine("GD_GalioShell" + name + (side < 0 ? "R" : "L"), meshes, poses));
+                _shellMeshes.Add(GalioShapes.Combine("GD_GalioShellCube" + name + (side < 0 ? "R" : "L"), meshes, poses));
                 _shellPoses.Add(Matrix4x4.TRS(centre, Quaternion.identity, Vector3.one));
                 _shellColors.Add(color);
             }
@@ -456,7 +457,7 @@ namespace GaliosDen.Game.Characters
                 Block(head, new Vector3(0, 0.645f, 0.06f), new Vector3(0.36f, 0.09f, 0.36f), Stone);
                 for (int s = -1; s <= 1; s += 2)
                 {
-                    k.Custom(head, GalioShapes.Finial, new Vector3(0.24f * s, 0.67f, 0.04f), new Vector3(0.1f, 0.16f, 0.1f), Brass, new Vector3(0, 45f, 0));
+                    k.Custom(head, GalioShapes.Finial, new Vector3(0.24f * s, 0.65f, 0.04f), new Vector3(0.11f, 0.1f, 0.11f), Brass, new Vector3(0, 45f, 0));
 
                     // The brow: two lintels sloping down toward the middle, over the eye slots.
                     Block(head, new Vector3(0.17f * s, 0.43f, -0.29f), new Vector3(0.36f, 0.13f, 0.22f), Light, new Vector3(-8f, 0, 13f * s));
@@ -591,12 +592,12 @@ namespace GaliosDen.Game.Characters
                 }
 
                 // Bound: tucked up and back behind the shoulders. Open: fanned out wide. Swept: the near wing laid flat and swung forward.
-                _model.wingLeftClosed = Quaternion.Euler(4f, -50f, 30f);
+                _model.wingLeftClosed = Quaternion.Euler(8f, -66f, 38f);
                 _model.wingLeftOpen = Quaternion.Euler(-4f, -12f, 0f);
-                _model.wingRightClosed = Quaternion.Euler(4f, 50f, -30f);
+                _model.wingRightClosed = Quaternion.Euler(8f, 66f, -38f);
                 _model.wingRightOpen = Quaternion.Euler(-4f, 12f, 0f);
                 _model.wingRightSwept = Quaternion.Euler(78f, -40f, 0f);
-                _model.wingFold = 0.82f;
+                _model.wingFold = 0.72f;
             }
 
             // ---------- Baked parts and loose stone ----------
