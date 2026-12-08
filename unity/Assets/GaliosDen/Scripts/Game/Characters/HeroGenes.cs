@@ -7,25 +7,44 @@ using UnityEngine;
 namespace GaliosDen.Game.Characters
 {
     /// <summary>
-    /// How genes show on the body. Every gene is one row in a table: the
-    /// slot its look wants, a fallback slot, a priority and a builder. The
-    /// class's own gear fills some slots first (a helmet takes the head top,
-    /// a still takes the back). Genes are then placed highest priority first;
-    /// a gene that finds both its slots taken shrinks to a small badge pinned
-    /// on the back of the belt, where the fight camera still sees it. Tints
-    /// (skin, eyes) live in <see cref="HeroLooks"/>, body changes in the
-    /// skeleton, animated quirks in <see cref="HeroActions"/>, and effects
-    /// that fade or float (ghost, steam, lantern glow, afterimage, aura) in
-    /// <see cref="Extras"/>. A new gene needs a row here; with no row it is
-    /// simply view-only, like Colorblind.
+    /// How genes reshape an heir. Every gene is one row in
+    /// <see cref="BuildTable"/> (HeroGeneTable.cs) naming what it does on six
+    /// axes: body and posture, hair and face, outfit, props, material and
+    /// effects, idle motion. Combos have rows too. The rows of an heir are
+    /// composed by the rules below before anything is built, so the skeleton,
+    /// head, outfit and props all see the result.
+    ///
+    /// Composition rules:
+    /// - Body: multipliers multiply, additions add, then everything is clamped,
+    ///   so three genes never make a monster. Only Giant and Tiny scale the rig.
+    /// - Posture: leans and tilts add and are clamped; the strongest gait wins.
+    /// - Face: hair cut, brows, lids and mouth each take the strongest value
+    ///   (latest in its enum); marks all show (each has its own spot); the
+    ///   beard, hair streak and glowing tips of the highest-priority row win.
+    /// - Outfit: the strongest palette and cape style win; every wear overlay
+    ///   is built, each on its own part of the body. The family's crest colour
+    ///   is never recoloured.
+    /// - Props: one per slot. Primary props go highest priority first; one
+    ///   that finds no free slot shrinks to a badge on the arm. Secondary props
+    ///   that find no room are left off. A crown item replaces the knight's
+    ///   plume; a hat-replacing item takes the place of a hat. Combo props
+    ///   are placed before any gene's.
+    /// - Effects: streams share two particle systems, at most four streams;
+    ///   tints multiply; the strongest rim light wins.
+    /// - Idle: amounts add and are clamped; up to three gestures take turns.
+    /// - Moving parts (sway bones, floaters) are capped per hero; past the cap
+    ///   a part is baked still, so a crowded heir keeps its draw calls.
+    /// - Mirror-Handed reflects the finished body, so every slot swaps sides.
+    /// - Giant and Tiny scale the rig at the end; props on a tiny body are
+    ///   drawn larger, on a giant one smaller, so they read the same.
     /// </summary>
     public sealed partial class HeroModelFactory
     {
-        /// <summary>Places on the body a look can take. One look per slot.</summary>
+        /// <summary>Places on the body a prop can take. One prop per slot.</summary>
         private enum Slot
         {
             None,
-            HeadTop,
+            Crown,
             HeadSide,
             Above,
             Forehead,
@@ -43,9 +62,180 @@ namespace GaliosDen.Game.Characters
             ShoulderPads,
             Arm,
             Hands,
+            Wrist,
+            OffHand,
+            Thigh,
             Feet,
-            Markings,
             Badge,
+        }
+
+        /// <summary>How the heir stands; the latest in the list wins.</summary>
+        private enum Gait
+        {
+            None,
+            Pigeon,
+            Tiptoe,
+            Planted,
+            Float,
+        }
+
+        /// <summary>A hair cut drawn over the inherited style; the latest in the list wins.</summary>
+        private enum HairCut
+        {
+            None,
+            Neat,
+            SideSwept,
+            Cowlick,
+            Bedhead,
+            Messy,
+            Upswept,
+            Wild,
+        }
+
+        /// <summary>Brow shapes; the latest in the list wins.</summary>
+        private enum Brows
+        {
+            Default,
+            Soft,
+            Calm,
+            Bushy,
+            Raised,
+            Keen,
+            Smug,
+            Worried,
+            Furrowed,
+            Angry,
+        }
+
+        /// <summary>Eyelids and pupils; the latest in the list wins.</summary>
+        private enum Lids
+        {
+            Open,
+            Bright,
+            Calm,
+            Dreamy,
+            Wince,
+            Squint,
+            Droopy,
+            Wide,
+        }
+
+        /// <summary>Mouths; the latest in the list wins.</summary>
+        private enum MouthShape
+        {
+            Default,
+            Smile,
+            Smirk,
+            Pursed,
+            Clenched,
+            Wavy,
+            Puffed,
+            Chew,
+            Open,
+            Grin,
+            Snarl,
+        }
+
+        /// <summary>Marks on the face and skin. All of them show; each has its own place.</summary>
+        [Flags]
+        private enum Marks
+        {
+            None = 0,
+            Freckles = 1 << 0,
+            Rosy = 1 << 1,
+            RedNose = 1 << 2,
+            EyeBags = 1 << 3,
+            Scar = 1 << 4,
+            WarPaint = 1 << 5,
+            Sweat = 1 << 6,
+            Wrinkles = 1 << 7,
+            Cracks = 1 << 8,
+            Soot = 1 << 9,
+            Ink = 1 << 10,
+            Bump = 1 << 11,
+            Crumbs = 1 << 12,
+            Jaw = 1 << 13,
+            Sunburn = 1 << 14,
+            Vein = 1 << 15,
+            GoldTooth = 1 << 16,
+            Paint = 1 << 17,
+        }
+
+        /// <summary>
+        /// Palette shifts for the outfit. The latest in the list wins: the combo
+        /// palettes come after every gene's, so a combo heir wears its colours.
+        /// </summary>
+        private enum Dye
+        {
+            None,
+            Neat,
+            Sunrise,
+            Bright,
+            Earthy,
+            Faded,
+            Pastel,
+            Dark,
+            Fiery,
+            Charred,
+            Pale,
+            Icy,
+            Cursed,
+            Clash,
+
+            // Combos.
+            Stone,
+            Sky,
+            Gilded,
+            Spirit,
+            Fog,
+            Blaze,
+            Moon,
+            Ruby,
+            Ghost,
+            Treasure,
+            Rose,
+            Ink,
+        }
+
+        /// <summary>What happens to capes, coat tails, pelts and hems; the latest in the list wins.</summary>
+        private enum CapeStyle
+        {
+            Plain,
+            Short,
+            Trimmed,
+            Coins,
+            Patched,
+            Tattered,
+            Charred,
+            Torn,
+            Grand,
+        }
+
+        /// <summary>Particle streams a gene gives off.</summary>
+        [Flags]
+        private enum Fx
+        {
+            None = 0,
+            Embers = 1 << 0,
+            Sparkle = 1 << 1,
+            Wisps = 1 << 2,
+            Steam = 1 << 3,
+            Dust = 1 << 4,
+            Bubbles = 1 << 5,
+            Sweat = 1 << 6,
+            Petals = 1 << 7,
+            Leaves = 1 << 8,
+            Pebbles = 1 << 9,
+            Notes = 1 << 10,
+            Fog = 1 << 11,
+            Glint = 1 << 12,
+            Mist = 1 << 13,
+            Hearts = 1 << 14,
+            Coins = 1 << 15,
+            Feathers = 1 << 16,
+            Flames = 1 << 17,
+            Smoke = 1 << 18,
+            Drips = 1 << 19,
         }
 
         /// <summary>Where a builder puts its shapes: a pivot, an origin and a turn, so one builder fits any slot.</summary>
@@ -61,89 +251,355 @@ namespace GaliosDen.Game.Characters
             public int Side;
         }
 
-        private sealed class GeneLook
+        /// <summary>A prop given its place on the body.</summary>
+        private struct Placement
         {
-            public GeneId Gene;
-            public Slot Primary;
-            public Slot Fallback;
-            public int Priority;
-            public Color Badge;
+            public GeneLook Row;
+            public Slot Slot;
             public Action<Frame, Mount> Build;
         }
 
-        // Accessory colours.
-        private static readonly Color Iron = Palette.Hex(0x5D6470);
-        private static readonly Color IronLight = Palette.Hex(0x8A93A6);
-        private static readonly Color Stone = Palette.Hex(0x8E8B9A);
-        private static readonly Color StoneLight = Palette.Hex(0xB9B6C6);
-        private static readonly Color Ember = Palette.Hex(0xFF8A2A);
-        private static readonly Color Curse = Palette.Hex(0x6B2F8F);
-        private static readonly Color Leaf = Palette.Hex(0x58C24A);
-        private static readonly Color LeafDark = Palette.Hex(0x2E8A3A);
-        private static readonly Color Wool = Palette.Hex(0xF2F0EA);
-        private static readonly Color Crystal = Palette.Hex(0xBDEBFF);
-        private static readonly Color Fur = Palette.Hex(0xE0843A);
-        private static readonly Color FurLight = Palette.Hex(0xF6E6CC);
-        private static readonly Color Ink = Palette.Hex(0x221A22);
-        private static readonly Color Burlap = Palette.Hex(0xC9A66B);
-        private static readonly Color Lamp = Palette.Hex(0xFFC870);
+        /// <summary>
+        /// One gene (or combo) on every axis. A row in the table sets only
+        /// what it changes; the same type holds the composed result, which is
+        /// why every field has a neutral default.
+        /// </summary>
+        private sealed class GeneLook
+        {
+            public GeneId Gene;
+            public bool IsCombo;
+            public GeneComboId Combo;
+
+            /// <summary>The primary prop's claim on a slot; also breaks ties on the other axes.</summary>
+            public int Priority;
+
+            // Props.
+            public Slot Primary;
+            public Slot Fallback;
+            public Color Badge = Color.white;
+            public Action<Frame, Mount> Build;
+            public Slot Primary2;
+            public Slot Fallback2;
+            public Action<Frame, Mount> Build2;
+
+            /// <summary>The primary prop is headgear that takes the place of a hat when it sits on the crown.</summary>
+            public bool ReplacesHat;
+
+            // Body.
+            public float Scale = 1f;
+            public float Height = 1f;
+            public float Bulk = 1f;
+            public float Shoulders = 1f;
+            public float Arms = 1f;
+            public float Reach = 1f;
+            public float Legs = 1f;
+            public float Stance = 1f;
+            public float Head = 1f;
+            public float Hands = 1f;
+            public float Eyes = 1f;
+            public float Belly;
+
+            // Posture.
+            public float Lean;
+            public float HeadPitch;
+            public float HeadRoll;
+            public float HeadForward;
+            public float Shrug;
+            public float Hover;
+            public float Splay;
+            public float Hips;
+            public float HatTilt;
+            public Gait Gait;
+
+            // Hair and face.
+            public HairCut Cut;
+            public Brows Brows;
+            public Lids Lids;
+            public MouthShape Mouth;
+            public Marks Marks;
+            public int Beard = -1;
+            public Color? Streak;
+            public Color? Tips;
+
+            // Outfit.
+            public Dye Dye;
+            public CapeStyle Cape;
+            public bool NoPauldrons;
+            public Action<Frame> WearOverlay;
+
+            // Material and effects.
+            public Action<Frame> SkinOverlay;
+            public Fx Fx;
+            public Color Tint = Color.white;
+            public float Rim = -1f;
+            public Color? AuraColor;
+            public Action<Frame> SignBuild;
+
+            // Idle.
+            public float BobSpeed = 1f;
+            public float BobAmount = 1f;
+            public float Breath = 1f;
+            public float BreathDepth = 1f;
+            public float LookAround = 1f;
+            public float Shift = 1f;
+            public HeroIdle Motion;
+
+            // ---------- Row setters (the table reads as one line per axis) ----------
+
+            public GeneLook Prop(Slot primary, Slot fallback, int priority, int badge, Action<Frame, Mount> build, bool replacesHat = false)
+            {
+                Primary = primary;
+                Fallback = fallback;
+                Priority = priority;
+                Badge = Palette.Hex(badge);
+                Build = build;
+                ReplacesHat = replacesHat;
+                return this;
+            }
+
+            public GeneLook Prop2(Slot primary, Slot fallback, Action<Frame, Mount> build)
+            {
+                Primary2 = primary;
+                Fallback2 = fallback;
+                Build2 = build;
+                return this;
+            }
+
+            public GeneLook Body(float scale = 1f, float height = 1f, float bulk = 1f, float shoulders = 1f, float arms = 1f, float reach = 1f,
+                float legs = 1f, float stance = 1f, float head = 1f, float hands = 1f, float eyes = 1f, float belly = 0f)
+            {
+                Scale = scale;
+                Height = height;
+                Bulk = bulk;
+                Shoulders = shoulders;
+                Arms = arms;
+                Reach = reach;
+                Legs = legs;
+                Stance = stance;
+                Head = head;
+                Hands = hands;
+                Eyes = eyes;
+                Belly = belly;
+                return this;
+            }
+
+            public GeneLook Posture(float lean = 0f, float headPitch = 0f, float headRoll = 0f, float headForward = 0f, float shrug = 0f,
+                float hover = 0f, float splay = 0f, float hips = 0f, float hatTilt = 0f, Gait gait = Gait.None)
+            {
+                Lean = lean;
+                HeadPitch = headPitch;
+                HeadRoll = headRoll;
+                HeadForward = headForward;
+                Shrug = shrug;
+                Hover = hover;
+                Splay = splay;
+                Hips = hips;
+                HatTilt = hatTilt;
+                Gait = gait;
+                return this;
+            }
+
+            public GeneLook Face(HairCut cut = HairCut.None, Brows brows = Brows.Default, Lids lids = Lids.Open, MouthShape mouth = MouthShape.Default,
+                Marks marks = Marks.None, int beard = -1, int streak = -1, int tips = -1)
+            {
+                Cut = cut;
+                Brows = brows;
+                Lids = lids;
+                Mouth = mouth;
+                Marks = marks;
+                Beard = beard;
+                if (streak >= 0) Streak = Palette.Hex(streak);
+                if (tips >= 0) Tips = Palette.Hex(tips);
+                return this;
+            }
+
+            public GeneLook Outfit(Dye dye = Dye.None, Action<Frame> wear = null, CapeStyle cape = CapeStyle.Plain, bool noPauldrons = false)
+            {
+                Dye = dye;
+                WearOverlay = wear;
+                Cape = cape;
+                NoPauldrons = noPauldrons;
+                return this;
+            }
+
+            public GeneLook Material(Fx fx = Fx.None, Action<Frame> skin = null, int tint = -1, float rim = -1f)
+            {
+                Fx = fx;
+                SkinOverlay = skin;
+                if (tint >= 0) Tint = Palette.Hex(tint);
+                Rim = rim;
+                return this;
+            }
+
+            public GeneLook Idle(float bob = 1f, float bobAmount = 1f, float breath = 1f, float breathDepth = 1f, float look = 1f, float shift = 1f,
+                float sway = 0f, float swayRate = 0f, float bounce = 0f, float tremor = 0f, float shiver = 0f, float dart = 0f, float nod = 0f,
+                float beat = 0f, float huff = 0f, float tap = 0f, HeroGesture gesture = HeroGesture.None, HeroGesture gesture2 = HeroGesture.None)
+            {
+                BobSpeed = bob;
+                BobAmount = bobAmount;
+                Breath = breath;
+                BreathDepth = breathDepth;
+                LookAround = look;
+                Shift = shift;
+                Motion = new HeroIdle
+                {
+                    Sway = sway, SwayRate = swayRate, Bounce = bounce, Tremor = tremor, Shiver = shiver, Dart = dart, Nod = nod,
+                    Beat = beat, Huff = huff, Tap = tap, Gesture1 = gesture, Gesture2 = gesture2,
+                };
+                return this;
+            }
+
+            /// <summary>A combo's signature: an aura behind the heir and something built that only this combo has.</summary>
+            public GeneLook Signature(int aura, Action<Frame> build)
+            {
+                AuraColor = Palette.Hex(aura);
+                SignBuild = build;
+                return this;
+            }
+
+            // ---------- Composition ----------
+
+            /// <summary>Folds another row into this composed look; rows arrive highest priority first.</summary>
+            public void Absorb(GeneLook r)
+            {
+                Scale *= r.Scale;
+                Height *= r.Height;
+                Bulk *= r.Bulk;
+                Shoulders *= r.Shoulders;
+                Arms *= r.Arms;
+                Reach *= r.Reach;
+                Legs *= r.Legs;
+                Stance *= r.Stance;
+                Head *= r.Head;
+                Hands *= r.Hands;
+                Eyes *= r.Eyes;
+                Belly += r.Belly;
+
+                Lean += r.Lean;
+                HeadPitch += r.HeadPitch;
+                HeadRoll += r.HeadRoll;
+                HeadForward += r.HeadForward;
+                Shrug += r.Shrug;
+                Hover = Mathf.Max(Hover, r.Hover);
+                Splay += r.Splay;
+                Hips += r.Hips;
+                HatTilt += r.HatTilt;
+                if (r.Gait > Gait) Gait = r.Gait;
+
+                if (r.Cut > Cut) Cut = r.Cut;
+                if (r.Brows > Brows) Brows = r.Brows;
+                if (r.Lids > Lids) Lids = r.Lids;
+                if (r.Mouth > Mouth) Mouth = r.Mouth;
+                Marks |= r.Marks;
+                if (Beard < 0) Beard = r.Beard;
+                if (!Streak.HasValue) Streak = r.Streak;
+                if (!Tips.HasValue) Tips = r.Tips;
+
+                if (r.Dye > Dye) Dye = r.Dye;
+                if (r.Cape > Cape) Cape = r.Cape;
+                NoPauldrons |= r.NoPauldrons;
+
+                Fx |= r.Fx;
+                Tint *= r.Tint;
+                Rim = Mathf.Max(Rim, r.Rim);
+                if (!AuraColor.HasValue) AuraColor = r.AuraColor;
+
+                BobSpeed *= r.BobSpeed;
+                BobAmount *= r.BobAmount;
+                Breath *= r.Breath;
+                BreathDepth *= r.BreathDepth;
+                LookAround *= r.LookAround;
+                Shift *= r.Shift;
+                Motion.Add(r.Motion);
+            }
+
+            /// <summary>Clamps the composed look so stacked genes stay a person.</summary>
+            public void Settle()
+            {
+                Scale = Mathf.Clamp(Scale, 0.68f, 1.35f);
+                Height = Mathf.Clamp(Height, 0.8f, 1.15f);
+                Bulk = Mathf.Clamp(Bulk, 0.82f, 1.3f);
+                Shoulders = Mathf.Clamp(Shoulders, 0.85f, 1.3f);
+                Arms = Mathf.Clamp(Arms, 0.8f, 1.4f);
+                Reach = Mathf.Clamp(Reach, 0.85f, 1.12f);
+                Legs = Mathf.Clamp(Legs, 0.8f, 1.45f);
+                Stance = Mathf.Clamp(Stance, 0.85f, 1.45f);
+                Head = Mathf.Clamp(Head, 0.8f, 1.38f);
+                Hands = Mathf.Clamp(Hands, 0.9f, 1.45f);
+                Eyes = Mathf.Clamp(Eyes, 0.9f, 1.3f);
+                Belly = Mathf.Clamp(Belly, 0f, 0.26f);
+
+                Lean = Mathf.Clamp(Lean, -8f, 16f);
+                HeadPitch = Mathf.Clamp(HeadPitch, -14f, 14f);
+                HeadRoll = Mathf.Clamp(HeadRoll, -9f, 9f);
+                HeadForward = Mathf.Clamp(HeadForward, 0f, 0.08f);
+                Shrug = Mathf.Clamp(Shrug, 0f, 0.05f);
+                Hover = Mathf.Clamp(Hover, 0f, 0.16f);
+                Splay = Mathf.Clamp(Splay, -8f, 10f);
+                Hips = Mathf.Clamp(Hips, -5f, 5f);
+                HatTilt = Mathf.Clamp(HatTilt, -18f, 18f);
+
+                BobSpeed = Mathf.Clamp(BobSpeed, 0.5f, 1.8f);
+                BobAmount = Mathf.Clamp(BobAmount, 0.4f, 2.5f);
+                Breath = Mathf.Clamp(Breath, 0.6f, 1.4f);
+                BreathDepth = Mathf.Clamp(BreathDepth, 0.6f, 1.8f);
+                LookAround = Mathf.Clamp(LookAround, 0.3f, 1.8f);
+                Shift = Mathf.Clamp(Shift, 0.3f, 2.5f);
+                Motion.Clamp();
+            }
+        }
 
         private static readonly GeneLook[] Table = BuildTable();
+        private static readonly GeneLook[] ComboTable = BuildComboTable();
 
-        private static GeneLook[] BuildTable()
+        /// <summary>Starts a gene's row.</summary>
+        private static GeneLook Gene(GeneLook[] t, GeneId gene)
         {
-            var t = new GeneLook[Enum.GetValues(typeof(GeneId)).Length];
-            void Row(GeneId gene, Slot primary, Slot fallback, int priority, int badge, Action<Frame, Mount> build) =>
-                t[(int)gene] = new GeneLook
+            var row = new GeneLook { Gene = gene };
+            t[(int)gene] = row;
+            return row;
+        }
+
+        /// <summary>Starts a combo's row; combos claim their slots before any gene.</summary>
+        private static GeneLook Combo(GeneLook[] t, GeneComboId combo)
+        {
+            var row = new GeneLook { IsCombo = true, Combo = combo, Priority = ComboPriority };
+            t[(int)combo] = row;
+            return row;
+        }
+
+        private const int ComboPriority = 100;
+
+        /// <summary>The rows an heir wears, highest priority first, and their composition.</summary>
+        private static GeneLook Compose(HeroSpec spec, List<GeneLook> rows)
+        {
+            rows.Clear();
+            var genes = spec.Genes;
+            for (int i = 0; i < genes.Count; i++)
+            {
+                int index = (int)genes[i];
+                if (index < 0 || index >= Table.Length || Table[index] == null) continue;
+                // Highest priority first; ties keep the heir's gene order.
+                var row = Table[index];
+                int at = rows.Count;
+                while (at > 0 && rows[at - 1].Priority < row.Priority) at--;
+                rows.Insert(at, row);
+            }
+
+            if (genes.Count >= 2)
+            {
+                var combos = GeneComboCatalog.CombosFor(genes);
+                for (int i = 0; i < combos.Count; i++)
                 {
-                    Gene = gene, Primary = primary, Fallback = fallback, Priority = priority, Badge = Palette.Hex(badge), Build = build,
-                };
+                    var row = ComboTable[(int)combos[i]];
+                    if (row != null) rows.Insert(0, row);
+                }
+            }
 
-            // Gifts.
-            Row(GeneId.EagleEye, Slot.HeadSide, Slot.None, 3, 0xC98A3A, HawkFeather);
-            Row(GeneId.Lucky, Slot.BeltRight, Slot.BeltLeft, 2, 0x58C24A, Clover);
-            Row(GeneId.Stonehide, Slot.None, Slot.None, 0, 0x8E8B9A, StonePatches);
-            Row(GeneId.SilverTongue, Slot.Neck, Slot.Ears, 3, 0xD9DEE8, Ruff);
-            Row(GeneId.Lightfoot, Slot.Feet, Slot.None, 4, 0x9AD8FF, AnkleWings);
-            Row(GeneId.Bookworm, Slot.BeltLeft, Slot.BeltBack, 3, 0x8E3424, Book);
-            Row(GeneId.PerfectPitch, Slot.Ears, Slot.None, 2, 0xFFD23F, BellEarring);
-            Row(GeneId.BeastFriend, Slot.Shoulder, Slot.None, 9, 0xE0843A, Pet);
-            Row(GeneId.EmberBlood, Slot.Markings, Slot.None, 6, 0xFF8A2A, EmberVeins);
-            Row(GeneId.Prodigy, Slot.Above, Slot.Chest, 5, 0xFFD23F, Star);
-            Row(GeneId.SteadyHands, Slot.Hands, Slot.None, 2, 0x7A5034, Cuffs);
-            Row(GeneId.Stubborn, Slot.Forehead, Slot.Arm, 4, 0xE2405A, Headband);
-
-            // Burdens.
-            Row(GeneId.ToneDeaf, Slot.Ears, Slot.None, 3, 0xF2D7E6, Earmuffs);
-            Row(GeneId.NightBlind, Slot.BeltLeft, Slot.BeltRight, 7, 0xFFC870, Lantern);
-            Row(GeneId.Butterfingers, Slot.Hands, Slot.None, 5, 0xEFE8D8, null);
-            Row(GeneId.Nearsighted, Slot.Eyes, Slot.None, 4, 0x2A2329, Glasses);
-            Row(GeneId.Clumsy, Slot.Face, Slot.Forehead, 2, 0xF2D3A8, Plaster);
-            Row(GeneId.Daydreamer, Slot.Above, Slot.HeadSide, 3, 0xF2F0EA, Cloud);
-            Row(GeneId.CursedBlood, Slot.Markings, Slot.None, 5, 0x6B2F8F, CursedVeins);
-
-            // Quirks.
-            Row(GeneId.GlassCannon, Slot.ShoulderPads, Slot.Back, 6, 0xBDEBFF, Crystals);
-            Row(GeneId.Sleepy, Slot.HeadTop, Slot.BeltBack, 3, 0x9AB8FF, Nightcap);
-            Row(GeneId.HeavyStep, Slot.Feet, Slot.None, 5, 0x5D6470, IronBoots);
-            Row(GeneId.Berserker, Slot.Face, Slot.None, 4, 0xC8303A, Scar);
-            Row(GeneId.Glutton, Slot.BeltRight, Slot.BeltLeft, 2, 0xA0522D, Drumstick);
-            Row(GeneId.Teetotaler, Slot.BeltLeft, Slot.BeltRight, 2, 0x3D7BF2, Canteen);
-            Row(GeneId.Hypochondriac, Slot.Neck, Slot.None, 4, 0xE8B04A, Scarf);
-            Row(GeneId.Magpie, Slot.Neck, Slot.BeltRight, 2, 0xFFD23F, Trinkets);
-            Row(GeneId.Collector, Slot.BeltBack, Slot.BeltRight, 3, 0x7A5232, Satchel);
-            Row(GeneId.LateBloomer, Slot.HeadTop, Slot.None, 1, 0x58C24A, Sprout);
-            Row(GeneId.EarlyRiser, Slot.HeadSide, Slot.None, 2, 0xF2762E, RoosterFeathers);
-            Row(GeneId.Hoarder, Slot.Back, Slot.BeltBack, 8, 0x8A5A36, Pack);
-            Row(GeneId.Showboat, Slot.ShoulderPads, Slot.Chest, 3, 0xFFD23F, Epaulettes);
-            Row(GeneId.Gentle, Slot.HeadSide, Slot.Chest, 2, 0xF06BA8, Flower);
-
-            // No row, by design: IronGut, Giant, Tiny and OldSoul change the body;
-            // Haunted, Hothead, EchoBlade and GhostTouched are effects; Squeamish,
-            // Seasick and ThinSkinned are tints; Optimist and Paranoid are faces;
-            // ShakyHands and Restless are animation; MirrorHanded mirrors the body;
-            // Colorblind changes only how the heir sees.
-            return t;
+            var look = new GeneLook();
+            for (int i = 0; i < rows.Count; i++) look.Absorb(rows[i]);
+            look.Settle();
+            return look;
         }
 
         /// <summary>The slots a class's own gear already fills.</summary>
@@ -151,83 +607,141 @@ namespace GaliosDen.Game.Characters
         {
             switch (heroClass)
             {
-                case HeroClassId.Duelist: return Bit(Slot.HeadTop) | Bit(Slot.Cape);
-                case HeroClassId.Brute: return Bit(Slot.HeadTop) | Bit(Slot.Cape);
                 case HeroClassId.Alchemist: return Bit(Slot.Forehead) | Bit(Slot.Back) | Bit(Slot.Cape);
-                case HeroClassId.Bard: return Bit(Slot.HeadTop) | Bit(Slot.Back) | Bit(Slot.Cape);
-                default: return Bit(Slot.HeadTop) | Bit(Slot.Forehead) | Bit(Slot.Cape);
+                case HeroClassId.Bard: return Bit(Slot.Back) | Bit(Slot.Cape);
+                default: return Bit(Slot.Cape);
             }
         }
 
         private static int Bit(Slot slot) => 1 << (int)slot;
 
-        /// <summary>Decides where every gene's look goes before anything is built, so the outfit can respect it.</summary>
+        /// <summary>
+        /// Decides where every prop goes before anything is built, so the
+        /// skeleton and the outfit can make room (no plume under a nightcap,
+        /// no hat under a sun hat, gloves on the hands).
+        /// </summary>
         private static void PlaceGenes(Frame f)
         {
-            var genes = f.Spec.Genes;
-            if (genes == null || genes.Count == 0) return;
-
-            // Highest priority first; ties keep the heir's gene order.
-            var order = new List<GeneId>(genes.Count);
-            for (int i = 0; i < genes.Count; i++)
-            {
-                int at = order.Count;
-                while (at > 0 && Priority(order[at - 1]) < Priority(genes[i])) at--;
-                order.Insert(at, genes[i]);
-            }
-
             int taken = ClassSlots(f.Spec.HeroClass);
-            for (int i = 0; i < order.Count; i++)
+            var rows = f.Rows;
+            for (int i = 0; i < rows.Count; i++)
             {
-                var row = Table[(int)order[i]];
-                if (row == null || row.Primary == Slot.None)
-                {
-                    f.Placed[order[i]] = Slot.None;
-                    continue;
-                }
-
+                var row = rows[i];
+                if (row.Build == null) continue;
                 Slot slot;
-                if ((taken & Bit(row.Primary)) == 0) slot = row.Primary;
+                if (row.Primary != Slot.None && (taken & Bit(row.Primary)) == 0) slot = row.Primary;
                 else if (row.Fallback != Slot.None && (taken & Bit(row.Fallback)) == 0) slot = row.Fallback;
                 else slot = Slot.Badge;
                 if (slot != Slot.Badge) taken |= Bit(slot);
-                f.Placed[order[i]] = slot;
+                f.Placed.Add(new Placement { Row = row, Slot = slot, Build = row.Build });
+                if (slot == Slot.Crown)
+                {
+                    f.PlumeOff = true;
+                    if (row.ReplacesHat) f.HatOff = true;
+                }
+
+                if (slot == Slot.Hands && !row.IsCombo)
+                {
+                    if (row.Gene == GeneId.SteadyHands) f.Gloved = true;
+                    if (row.Gene == GeneId.Butterfingers) f.BandagedHands = true;
+                }
             }
 
-            Slot hands;
-            f.Gloved = f.Placed.TryGetValue(GeneId.SteadyHands, out hands) && hands == Slot.Hands;
+            for (int i = 0; i < rows.Count; i++)
+            {
+                var row = rows[i];
+                if (row.Build2 == null) continue;
+                Slot slot;
+                if (row.Primary2 != Slot.None && (taken & Bit(row.Primary2)) == 0) slot = row.Primary2;
+                else if (row.Fallback2 != Slot.None && (taken & Bit(row.Fallback2)) == 0) slot = row.Fallback2;
+                else continue;
+                taken |= Bit(slot);
+                f.Placed.Add(new Placement { Row = row, Slot = slot, Build = row.Build2 });
+            }
+
+            f.Gear = GearFor(f.Spec.HeroClass, f.HatOff);
+            if (HasCombo(f, GeneComboId.SecondSight)) f.LampColor = Palette.Hex(0xC08CFF);
+
+            // The mesh budget: about sixteen renderers for a crowded heir, counting the shadow and the unbaked extras.
+            int extras = 1;
+            if (f.Spec.Has(GeneId.Haunted)) extras += 2;
+            if (f.Spec.Has(GeneId.EchoBlade)) extras += 2;
+            if (f.T.AuraColor.HasValue || f.Spec.Has(GeneId.GhostTouched)) extras += 1;
+            if (f.Spec.Has(GeneId.NightBlind)) extras += 1;
+            if (f.Spec.HeroClass == HeroClassId.Alchemist) extras += 1;
+            if (f.T.Fx != Fx.None) extras += 1;
+            f.MaxGroups = Mathf.Max(10, 16 - extras);
         }
 
-        private static int Priority(GeneId gene)
+        private static bool HasCombo(Frame f, GeneComboId combo)
         {
-            var row = Table[(int)gene];
-            return row != null ? row.Priority : 0;
+            for (int i = 0; i < f.Rows.Count; i++)
+            {
+                if (f.Rows[i].IsCombo && f.Rows[i].Combo == combo) return true;
+            }
+
+            return false;
         }
 
-        /// <summary>Builds every gene's look in the slot it was given.</summary>
+        private static Headgear GearFor(HeroClassId heroClass, bool hatOff)
+        {
+            switch (heroClass)
+            {
+                case HeroClassId.Knight: return Headgear.Helmet;
+                case HeroClassId.Duelist:
+                case HeroClassId.Bard: return hatOff ? Headgear.None : Headgear.Hat;
+                case HeroClassId.Brute: return Headgear.Topknot;
+                default: return Headgear.None;
+            }
+        }
+
+        /// <summary>Builds every placed prop, then the skin overlays, the combo signatures and the particle streams.</summary>
         private static void Genes(Frame f)
         {
-            var genes = f.Spec.Genes;
-            if (genes == null) return;
-            for (int i = 0; i < genes.Count; i++)
+            for (int i = 0; i < f.Placed.Count; i++)
             {
-                var row = Table[(int)genes[i]];
-                if (row == null || row.Build == null) continue;
-                Slot slot;
-                if (!f.Placed.TryGetValue(genes[i], out slot)) slot = row.Primary;
-                if (slot == Slot.Badge) BadgePin(f, row.Badge, f.Badges++);
-                else row.Build(f, MountFor(f, slot));
+                var p = f.Placed[i];
+                if (p.Slot == Slot.Badge) BadgePin(f, p.Row.Badge, f.Badges++);
+                else p.Build(f, MountFor(f, p.Slot));
+            }
+
+            for (int i = 0; i < f.Rows.Count; i++)
+            {
+                var row = f.Rows[i];
+                if (row.SkinOverlay != null) row.SkinOverlay(f);
+                if (row.SignBuild != null) row.SignBuild(f);
+            }
+
+            DefaultStreams(f, f.T.Fx);
+        }
+
+        /// <summary>The outfit overlays of every row, built while the palette filter is on.</summary>
+        private static void Wear(Frame f)
+        {
+            for (int i = 0; i < f.Rows.Count; i++)
+            {
+                var row = f.Rows[i];
+                if (row.WearOverlay != null) row.WearOverlay(f);
             }
         }
 
         private static Mount MountFor(Frame f, Slot slot)
         {
+            var m = BaseMount(f, slot);
+            // Body props on a tiny heir are drawn larger and on a giant smaller, so they read the same; head props ride the head's own scale.
+            if (m.Parent != f.Head) m.Scale *= f.PropScale;
+            return m;
+        }
+
+        private static Mount BaseMount(Frame f, Slot slot)
+        {
             switch (slot)
             {
-                case Slot.HeadTop: return At(slot, f.Head, new Vector3(0, f.HeadTop - 0.03f, -0.03f), Vector3.zero, 1);
+                case Slot.Crown: return At(slot, f.Head, new Vector3(0, f.HeadTop - 0.03f, -0.03f), Vector3.zero, 1);
                 case Slot.HeadSide: return At(slot, f.Head, f.FeatherAt, f.FeatherEuler, f.FeatherAt.x >= 0f ? 1 : -1, AccessoryScale);
-                case Slot.Above: return At(slot, f.Head, new Vector3(0, f.HeadTop + 0.34f, -0.08f), Vector3.zero, 1, 1.15f);
-                case Slot.Forehead: return At(slot, f.Head, new Vector3(0, 0.27f, -0.01f), Vector3.zero, 1);
+                // Over the head and a little to the shield side: from the fight camera the enemy stands past the weapon shoulder.
+                case Slot.Above: return At(slot, f.Head, new Vector3(-0.2f, f.HeadTop + 0.3f, -0.06f), Vector3.zero, 1, 1.15f);
+                case Slot.Forehead: return At(slot, f.Head, new Vector3(0, f.Gear == Headgear.Helmet ? 0.31f : 0.27f, -0.01f), Vector3.zero, 1);
                 case Slot.Eyes: return At(slot, f.Head, new Vector3(0, 0.135f, 0.27f), Vector3.zero, 1);
                 case Slot.Face: return At(slot, f.Head, new Vector3(-0.15f, 0.04f, 0.205f), new Vector3(0, -32, 0), -1);
                 case Slot.Ears: return At(slot, f.Head, new Vector3(0, 0.1f, -0.01f), Vector3.zero, 1);
@@ -248,6 +762,10 @@ namespace GaliosDen.Game.Characters
                 case Slot.ShoulderPads: return At(slot, f.WeaponArm, new Vector3(0, 0.05f, 0), Vector3.zero, 1);
                 case Slot.Arm: return At(slot, f.WeaponArm, new Vector3(0, -f.ArmLen * 0.7f, 0), Vector3.zero, 1);
                 case Slot.Hands: return At(slot, f.WeaponHand, Vector3.zero, Vector3.zero, 1);
+                case Slot.Wrist: return At(slot, f.OffArm, new Vector3(0, -f.ArmLen * 2f + 0.05f, 0), Vector3.zero, -1);
+                case Slot.OffHand: return At(slot, f.OffHand, Vector3.zero, Vector3.zero, -1);
+                case Slot.Thigh:
+                    return At(slot, f.Rig.rightLeg != null ? f.Rig.rightLeg : f.Body, new Vector3(f.LegT * 0.62f, -f.Hip * 0.3f, 0), new Vector3(0, 90, 0), 1);
                 default: return At(slot, f.Head, Vector3.zero, Vector3.zero, 1);
             }
         }
@@ -273,7 +791,7 @@ namespace GaliosDen.Game.Characters
         {
             switch (f.Spec.HeroClass)
             {
-                case HeroClassId.Knight: return 0.2f;
+                case HeroClassId.Knight: return f.NoPauldrons ? 0.1f : 0.2f;
                 case HeroClassId.Brute: return 0.2f;
                 case HeroClassId.Bard: return 0.12f;
                 default: return 0.09f;
@@ -338,6 +856,17 @@ namespace GaliosDen.Game.Characters
             return child;
         }
 
+        /// <summary>A mount on any pivot, for overlays that are not slotted.</summary>
+        private static Mount On(Transform parent, Vector3 origin, Vector3 euler = default, float scale = 1f, int side = 1) =>
+            At(Slot.None, parent, origin, euler, side, scale);
+
+        /// <summary>Registers a floating part (star, cloud, sleepy Z): it bobs on its own and gets its own mesh while the budget allows.</summary>
+        private static void Float(Frame f, Transform pivot)
+        {
+            f.Floaters.Add(pivot);
+            if (f.Groups.Count < f.MaxGroups) f.Groups.Add(pivot);
+        }
+
         // ---------- Badges ----------
 
         /// <summary>
@@ -353,551 +882,6 @@ namespace GaliosDen.Game.Characters
             MCan(f, m, Vector3.zero, new Vector3(0.1f, 0.014f, 0.1f), color, new Vector3(90, 0, 0), 0.35f);
             MRing(f, m, new Vector3(0, 0, 0.004f), new Vector3(0.1f, 0.12f, 0.1f), Gold, new Vector3(90, 0, 0), 0.3f);
             MBall(f, m, new Vector3(0, 0, 0.012f), new Vector3(0.03f, 0.03f, 0.014f), Color.white, emission: 1.2f);
-        }
-
-        // ---------- Gifts ----------
-
-        private static void HawkFeather(Frame f, Mount m)
-        {
-            var quill = Hang(f, m, "Feather", Vector3.zero, new Vector3(-10, 0, 8f * m.Side));
-            var brown = Palette.Hex(0x8A5A2E);
-            var cream = Palette.Hex(0xF1E2C0);
-            MPill(f, quill, new Vector3(0, 0.17f, 0), new Vector3(0.075f, 0.17f, 0.025f), brown);
-            for (int i = 0; i < 3; i++) MBox(f, quill, new Vector3(0, 0.08f + i * 0.08f, 0), new Vector3(0.072f, 0.018f, 0.03f), Palette.Hex(0x4B2F22), new Vector3(0, 0, 18));
-            MBall(f, quill, new Vector3(0, 0.33f, 0), new Vector3(0.05f, 0.07f, 0.025f), cream);
-            MCan(f, quill, new Vector3(0, 0.0f, 0), new Vector3(0.015f, 0.06f, 0.015f), cream);
-            Sway(f, quill.Parent, 5f, 0.6f, 0.35f);
-        }
-
-        private static void Clover(Frame f, Mount m)
-        {
-            var charm = Hang(f, m, "Clover", Vector3.zero);
-            MCan(f, charm, new Vector3(0, -0.05f, 0), new Vector3(0.014f, 0.05f, 0.014f), Gold, emission: 0.3f);
-            MRing(f, charm, new Vector3(0, -0.14f, 0.01f), new Vector3(0.17f, 0.2f, 0.17f), Gold, new Vector3(90, 0, 0), 0.4f);
-            for (int i = 0; i < 4; i++)
-            {
-                float a = (45f + i * 90f) * Mathf.Deg2Rad;
-                MBall(f, charm, new Vector3(Mathf.Cos(a) * 0.035f, -0.14f + Mathf.Sin(a) * 0.035f, 0.012f), new Vector3(0.06f, 0.06f, 0.025f), Leaf, emission: 0.35f);
-            }
-
-            MBox(f, charm, new Vector3(0.01f, -0.2f, 0.012f), new Vector3(0.012f, 0.05f, 0.012f), LeafDark, new Vector3(0, 0, 20));
-            Sway(f, charm.Parent, 6f, 0.8f, 0.7f);
-        }
-
-        /// <summary>Grey stone plates where the skin shows, and rocky lumps on the shoulders that read from behind.</summary>
-        private static void StonePatches(Frame f, Mount m)
-        {
-            var k = f.Kit;
-            var h = f.Head;
-            k.Box(h, new Vector3(-0.165f, 0.03f, 0.17f), new Vector3(0.14f, 0.11f, 0.06f), Stone, new Vector3(0, -38, 18));
-            k.Box(h, new Vector3(-0.2f, 0.11f, 0.12f), new Vector3(0.08f, 0.07f, 0.05f), StoneLight, new Vector3(0, -50, -12));
-            k.Box(h, new Vector3(0.17f, 0.21f, 0.15f), new Vector3(0.1f, 0.07f, 0.05f), Stone, new Vector3(0, 38, 24));
-            for (int s = -1; s <= 1; s += 2)
-            {
-                k.Box(f.Body, new Vector3(f.ShoulderX * 0.55f * s, f.ShoulderY + 0.1f, -0.06f), new Vector3(0.16f, 0.11f, 0.15f), Stone, new Vector3(12, 20f * s, 14f * s));
-                k.Box(f.Body, new Vector3(f.ShoulderX * 0.42f * s, f.ShoulderY + 0.14f, -0.1f), new Vector3(0.08f, 0.07f, 0.08f), StoneLight, new Vector3(-10, 30f * s, -8f * s));
-                var hand = s > 0 ? f.WeaponHand : f.OffHand;
-                k.Box(hand, new Vector3(0.06f * s, 0.01f, 0.0f), new Vector3(0.07f, 0.13f, 0.13f), Stone, new Vector3(0, 0, 10f * s));
-                var arm = s > 0 ? f.WeaponArm : f.OffArm;
-                k.Box(arm, new Vector3(f.ArmT * 0.5f * s, -f.ArmLen * 1.25f, -0.02f), new Vector3(0.09f, 0.17f, 0.14f), Stone, new Vector3(0, 0, -8f * s));
-                k.Box(arm, new Vector3(f.ArmT * 0.45f * s, -f.ArmLen * 1.5f, -0.06f), new Vector3(0.07f, 0.08f, 0.08f), StoneLight, new Vector3(20, 0, 12f * s));
-            }
-
-            k.Box(f.Body, new Vector3(0.02f, f.NeckY - 0.06f, -0.085f), new Vector3(0.12f, 0.08f, 0.05f), Stone, new Vector3(10, 0, 15));
-        }
-
-        private static void Ruff(Frame f, Mount m)
-        {
-            // A gold earring always; the ruff collar only when the neck is free.
-            f.Kit.Ball(f.Head, new Vector3(0.255f, 0.02f, -0.01f), Vector3.one * 0.05f, Gold, emission: 0.5f);
-            f.Kit.Ring(f.Head, new Vector3(0.255f, 0.05f, -0.01f), new Vector3(0.05f, 0.3f, 0.05f), Gold, new Vector3(0, 0, 90), 0.4f);
-            if (m.Slot != Slot.Neck) return;
-            for (int i = 0; i < 14; i++)
-            {
-                float a = i / 14f * Mathf.PI * 2f;
-                var dir = new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a));
-                MBall(f, m, dir * 0.17f + new Vector3(0, (i % 2) * 0.012f, 0), new Vector3(0.11f, 0.07f, 0.11f), Wool, new Vector3(0, a * Mathf.Rad2Deg, 0));
-            }
-
-            MRing(f, m, new Vector3(0, -0.03f, 0), new Vector3(0.36f, 0.25f, 0.36f), Palette.Hex(0xD9DEE8));
-        }
-
-        private static void AnkleWings(Frame f, Mount m)
-        {
-            for (int s = -1; s <= 1; s += 2)
-            {
-                var leg = s > 0 ? f.Rig.rightLeg : f.Rig.leftLeg;
-                var ankle = At(Slot.Feet, leg, new Vector3(s * f.LegT * 0.7f, -f.Hip + 0.2f, -0.03f), Vector3.zero, s, 1.6f);
-                for (int i = 0; i < 3; i++)
-                {
-                    float len = 0.12f - i * 0.025f;
-                    MPill(f, ankle, new Vector3(0.01f * s, 0.02f + i * 0.015f, -0.05f - i * 0.01f), new Vector3(0.04f, len, 0.02f),
-                        i == 0 ? Palette.Hex(0xF5F2FF) : Palette.Hex(0xCDE9FF), new Vector3(-(55f + i * 18f), 0, -12f * s), 0.2f);
-                }
-            }
-        }
-
-        private static void Book(Frame f, Mount m)
-        {
-            var cover = Palette.Hex(0x8E3424);
-            MBox(f, m, new Vector3(0, -0.12f, 0.04f), new Vector3(0.2f, 0.26f, 0.07f), cover, new Vector3(0, 0, 6));
-            MBox(f, m, new Vector3(0.012f, -0.12f, 0.04f), new Vector3(0.185f, 0.24f, 0.075f), Ivory, new Vector3(0, 0, 6));
-            MBox(f, m, new Vector3(-0.004f, -0.12f, 0.045f), new Vector3(0.2f, 0.26f, 0.06f), cover, new Vector3(0, 0, 6));
-            MBox(f, m, new Vector3(0, -0.12f, 0.08f), new Vector3(0.05f, 0.08f, 0.01f), Gold, new Vector3(0, 0, 6), 0.3f);
-            MBox(f, m, new Vector3(0.03f, -0.28f, 0.05f), new Vector3(0.025f, 0.08f, 0.01f), f.Crest, new Vector3(0, 0, 10));
-            MBox(f, m, new Vector3(0, -0.04f, 0.04f), new Vector3(0.04f, 0.1f, 0.085f), LeatherDark);
-        }
-
-        private static void BellEarring(Frame f, Mount m)
-        {
-            float x = f.Gear == Headgear.Helmet ? 0.31f : 0.258f;
-            for (int s = -1; s <= 1; s += 2)
-            {
-                var ear = At(Slot.Ears, f.Head, new Vector3(x * s, -0.01f, -0.01f), Vector3.zero, s, AccessoryScale);
-                MRing(f, ear, new Vector3(0, 0.03f, 0), new Vector3(0.04f, 0.3f, 0.04f), Gold, new Vector3(0, 0, 90), 0.4f);
-                MCone(f, ear, new Vector3(0, -0.025f, 0), new Vector3(0.07f, 0.07f, 0.07f), Gold, emission: 0.45f);
-                MBall(f, ear, new Vector3(0, -0.065f, 0), Vector3.one * 0.03f, GoldDark);
-            }
-        }
-
-        /// <summary>A little fox on the off shoulder, turned to watch the camera; its tail hangs down the back.</summary>
-        private static void Pet(Frame f, Mount m)
-        {
-            var pet = Hang(f, m, "Pet", Vector3.zero, new Vector3(0, 200, 0));
-            MBall(f, pet, new Vector3(0, 0.1f, 0), new Vector3(0.2f, 0.22f, 0.2f), Fur);
-            MBall(f, pet, new Vector3(0, 0.08f, 0.07f), new Vector3(0.13f, 0.15f, 0.08f), FurLight);
-            MBall(f, pet, new Vector3(0, 0.26f, 0.03f), new Vector3(0.19f, 0.16f, 0.17f), Fur);
-            MBall(f, pet, new Vector3(0, 0.23f, 0.11f), new Vector3(0.09f, 0.07f, 0.11f), FurLight);
-            MBall(f, pet, new Vector3(0, 0.25f, 0.17f), Vector3.one * 0.035f, Ink);
-            for (int s = -1; s <= 1; s += 2)
-            {
-                MCone(f, pet, new Vector3(0.065f * s, 0.36f, 0.01f), new Vector3(0.07f, 0.1f, 0.04f), Fur, new Vector3(0, 0, -16f * s));
-                MCone(f, pet, new Vector3(0.065f * s, 0.355f, 0.018f), new Vector3(0.04f, 0.07f, 0.02f), Ink, new Vector3(0, 0, -16f * s));
-                MBall(f, pet, new Vector3(0.045f * s, 0.29f, 0.1f), new Vector3(0.035f, 0.04f, 0.02f), Ink);
-                MBall(f, pet, new Vector3(0.05f * s, 0.3f, 0.108f), Vector3.one * 0.012f, Color.white, emission: 2f);
-                MBall(f, pet, new Vector3(0.05f * s, 0.0f, 0.06f), new Vector3(0.06f, 0.05f, 0.08f), Fur);
-            }
-
-            var tail = Hang(f, pet, "Tail", new Vector3(0, 0.05f, -0.08f), new Vector3(-30, 0, 0));
-            MPill(f, tail, new Vector3(0, -0.12f, -0.02f), new Vector3(0.11f, 0.14f, 0.11f), Fur, new Vector3(-20, 0, 0));
-            MBall(f, tail, new Vector3(0, -0.27f, -0.07f), new Vector3(0.1f, 0.12f, 0.1f), FurLight);
-            Sway(f, pet.Parent, 2.5f, 0.5f, 0.4f);
-            Sway(f, tail.Parent, 9f, 0.9f, 0.6f);
-        }
-
-        private static void EmberVeins(Frame f, Mount m) => Veins(f, Ember, 2.2f);
-
-        private static void CursedVeins(Frame f, Mount m)
-        {
-            Veins(f, Curse, 0.35f);
-            // Dark rings under the eyes.
-            for (int s = -1; s <= 1; s += 2) f.Kit.Ball(f.Head, new Vector3(0.097f * s, 0.075f, 0.215f), new Vector3(0.11f, 0.04f, 0.03f), Palette.Hex(0x4A2A55));
-        }
-
-        /// <summary>Zig-zag cracks on the cheeks, the back of the neck and the hands.</summary>
-        private static void Veins(Frame f, Color color, float glow)
-        {
-            var k = f.Kit;
-            for (int s = -1; s <= 1; s += 2)
-            {
-                for (int i = 0; i < 3; i++)
-                {
-                    k.Box(f.Head, new Vector3((0.205f - i * 0.012f) * s, 0.06f - i * 0.045f, 0.14f + i * 0.02f), new Vector3(0.014f, 0.06f, 0.012f), color,
-                        new Vector3(0, 40f * s, (i % 2 == 0 ? 28f : -28f) * s), glow);
-                }
-
-                var hand = s > 0 ? f.WeaponHand : f.OffHand;
-                k.Box(hand, new Vector3(0.06f * s, 0.03f, 0.0f), new Vector3(0.012f, 0.07f, 0.012f), color, new Vector3(0, 0, 25), glow);
-                k.Box(hand, new Vector3(0.062f * s, -0.02f, 0.02f), new Vector3(0.012f, 0.05f, 0.012f), color, new Vector3(0, 0, -25), glow);
-                var arm = s > 0 ? f.WeaponArm : f.OffArm;
-                k.Box(arm, new Vector3(f.ArmT * 0.5f * s, -f.ArmLen * 1.3f, -0.02f), new Vector3(0.012f, 0.12f, 0.012f), color, new Vector3(0, 0, 20f * s), glow);
-                k.Box(f.Head, new Vector3(0.1f * s, 0.0f, -0.2f), new Vector3(0.014f, 0.09f, 0.012f), color, new Vector3(-30, 0, 25f * s), glow);
-            }
-
-            for (int i = 0; i < 3; i++)
-            {
-                k.Box(f.Body, new Vector3(0.02f - i * 0.02f, f.NeckY - 0.04f - i * 0.05f, -0.09f - i * 0.01f), new Vector3(0.016f, 0.06f, 0.012f), color,
-                    new Vector3(0, 0, i % 2 == 0 ? 25f : -25f), glow);
-            }
-        }
-
-        /// <summary>A gold star that floats over the head (or a medal on the chest when the head is busy).</summary>
-        private static void Star(Frame f, Mount m)
-        {
-            bool floating = m.Slot == Slot.Above;
-            var star = floating ? Hang(f, m, "Star", Vector3.zero) : m;
-            if (!floating)
-            {
-                MBox(f, m, new Vector3(0, 0.06f, 0), new Vector3(0.07f, 0.12f, 0.015f), f.Crest);
-                star.Scale = 0.55f;
-                star.Origin = MP(m, new Vector3(0, -0.02f, 0.02f));
-            }
-
-            for (int i = 0; i < 5; i++)
-            {
-                float a = 90f + i * 72f;
-                var dir = new Vector3(Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad), 0);
-                MCone(f, star, dir * 0.07f, new Vector3(0.08f, 0.1f, 0.05f), Gold, new Vector3(0, 0, a - 90f), 0.9f);
-            }
-
-            MBall(f, star, Vector3.zero, new Vector3(0.1f, 0.1f, 0.06f), Gold, emission: 1f);
-            if (floating) f.Floaters.Add(star.Parent);
-        }
-
-        private static void Cuffs(Frame f, Mount m)
-        {
-            for (int s = -1; s <= 1; s += 2)
-            {
-                var hand = s > 0 ? f.WeaponHand : f.OffHand;
-                f.Kit.Ring(hand, new Vector3(0, 0.07f, 0), new Vector3(f.HandSize * 1.15f, 0.4f, f.HandSize * 1.15f), Gold, emission: 0.35f);
-                f.Kit.Can(hand, new Vector3(0, 0.075f, 0), new Vector3(f.HandSize * 1.05f, 0.03f, f.HandSize * 1.05f), Palette.Hex(0x5B3A29));
-            }
-        }
-
-        /// <summary>A headband with its knot and tails at the back; on the arm when the forehead is taken.</summary>
-        private static void Headband(Frame f, Mount m)
-        {
-            bool head = m.Slot == Slot.Forehead;
-            float radius = head ? 0.54f : f.ArmT * 1.25f;
-            MRing(f, m, Vector3.zero, new Vector3(radius, head ? 0.45f : 0.5f, radius), f.Crest, new Vector3(head ? -8 : 0, 0, 0));
-            var back = head ? new Vector3(0, -0.01f, -0.27f) : new Vector3(f.ArmT * 0.62f, 0, 0);
-            MBall(f, m, back, Vector3.one * 0.075f, f.Crest);
-            var tails = Hang(f, m, "BandTails", back, head ? new Vector3(-20, 0, 0) : new Vector3(0, 0, 30));
-            for (int s = -1; s <= 1; s += 2) MBox(f, tails, new Vector3(0.03f * s, -0.09f, -0.01f), new Vector3(0.05f, 0.18f, 0.015f), f.Crest, new Vector3(0, 0, 14f * s));
-            Sway(f, tails.Parent, 7f, 0.8f, 0.7f);
-        }
-
-        // ---------- Burdens ----------
-
-        private static void Earmuffs(Frame f, Mount m)
-        {
-            var muff = Palette.Hex(0xF2A7C6);
-            float x = f.Gear == Headgear.Helmet ? 0.33f : 0.27f;
-            for (int s = -1; s <= 1; s += 2)
-            {
-                f.Kit.Ball(f.Head, new Vector3(x * s, 0.1f, -0.01f), new Vector3(0.14f, 0.21f, 0.2f), muff);
-                f.Kit.Ball(f.Head, new Vector3((x + 0.06f) * s, 0.1f, -0.01f), new Vector3(0.06f, 0.14f, 0.14f), Wool);
-            }
-
-            float top = Mathf.Max(f.HeadTop, 0.42f) - 0.1f + 0.05f;
-            f.Kit.Arc(f.Head, new Vector3(0, 0.1f, -0.01f), new Vector2(x, top), 0, 180, 9, new Vector2(0.035f, 0.05f), IronLight);
-        }
-
-        /// <summary>A hanging lantern: Night-Blind keeps a light. Its glass flickers and casts a halo (see Extras).</summary>
-        private static void Lantern(Frame f, Mount m)
-        {
-            var lamp = Hang(f, m, "Lantern", new Vector3(0, -0.02f, 0.05f));
-            MCan(f, lamp, new Vector3(0, -0.04f, 0), new Vector3(0.012f, 0.04f, 0.012f), Iron);
-            MRing(f, lamp, new Vector3(0, -0.07f, 0), new Vector3(0.05f, 0.3f, 0.05f), Iron, new Vector3(0, 0, 90));
-            MCone(f, lamp, new Vector3(0, -0.12f, 0), new Vector3(0.14f, 0.07f, 0.14f), Iron);
-            MCan(f, lamp, new Vector3(0, -0.22f, 0), new Vector3(0.11f, 0.08f, 0.11f), Lamp, emission: 1.6f);
-            MBall(f, lamp, new Vector3(0, -0.22f, 0), new Vector3(0.05f, 0.08f, 0.05f), Color.white, emission: 3f);
-            for (int i = 0; i < 4; i++)
-            {
-                float a = (45f + i * 90f) * Mathf.Deg2Rad;
-                MBox(f, lamp, new Vector3(Mathf.Cos(a) * 0.058f, -0.22f, Mathf.Sin(a) * 0.058f), new Vector3(0.016f, 0.17f, 0.016f), Iron);
-            }
-
-            MCan(f, lamp, new Vector3(0, -0.31f, 0), new Vector3(0.14f, 0.02f, 0.14f), Iron);
-            Sway(f, lamp.Parent, 5f, 0.7f, 0.8f);
-            f.Lantern = lamp.Parent;
-        }
-
-        private static void Glasses(Frame f, Mount m)
-        {
-            var frame = Palette.Hex(0x3A2A22);
-            for (int s = -1; s <= 1; s += 2)
-            {
-                MRing(f, m, new Vector3(0.097f * s, -0.004f, 0), new Vector3(0.16f, 0.25f, 0.16f), frame, new Vector3(90, 0, 0));
-                MBox(f, m, new Vector3(0.11f * s, 0.035f, -0.005f), new Vector3(0.03f, 0.022f, 0.01f), Color.white, new Vector3(0, 0, 30f * s), 1.4f);
-                MBox(f, m, new Vector3(0.19f * s, 0.0f, -0.11f), new Vector3(0.015f, 0.015f, 0.22f), frame, new Vector3(0, 12f * s, 0));
-            }
-
-            MBox(f, m, new Vector3(0, 0.005f, 0.005f), new Vector3(0.05f, 0.015f, 0.015f), frame);
-        }
-
-        private static void Plaster(Frame f, Mount m)
-        {
-            var tape = Palette.Hex(0xF2D3A8);
-            if (m.Slot == Slot.Forehead)
-            {
-                // A bump with a plaster across it.
-                f.Kit.Ball(f.Head, new Vector3(0.07f, 0.28f, 0.2f), new Vector3(0.1f, 0.08f, 0.08f), f.SkinShade);
-                f.Kit.Box(f.Head, new Vector3(0.07f, 0.28f, 0.24f), new Vector3(0.12f, 0.04f, 0.015f), tape, new Vector3(-20, 0, 35));
-                f.Kit.Box(f.Head, new Vector3(0.07f, 0.28f, 0.242f), new Vector3(0.12f, 0.04f, 0.015f), tape, new Vector3(-20, 0, -35));
-                return;
-            }
-
-            MBox(f, m, Vector3.zero, new Vector3(0.16f, 0.05f, 0.015f), tape, new Vector3(0, 0, 40));
-            MBox(f, m, new Vector3(0, 0, 0.003f), new Vector3(0.16f, 0.05f, 0.015f), tape, new Vector3(0, 0, -40));
-        }
-
-        /// <summary>A thought cloud that bobs above the head, with a trail of puffs down to it.</summary>
-        private static void Cloud(Frame f, Mount m)
-        {
-            float size = m.Slot == Slot.Above ? 1f : 0.7f;
-            var cloud = Hang(f, m, "Cloud", m.Slot == Slot.Above ? Vector3.zero : new Vector3(0, 0.2f, 0));
-            cloud.Scale = size;
-            MBall(f, cloud, Vector3.zero, new Vector3(0.22f, 0.17f, 0.18f), Wool, emission: 0.35f);
-            MBall(f, cloud, new Vector3(-0.12f, -0.02f, 0), new Vector3(0.16f, 0.13f, 0.14f), Wool, emission: 0.35f);
-            MBall(f, cloud, new Vector3(0.12f, -0.02f, 0.01f), new Vector3(0.16f, 0.13f, 0.14f), Wool, emission: 0.35f);
-            MBall(f, cloud, new Vector3(0.04f, 0.08f, -0.02f), new Vector3(0.15f, 0.13f, 0.14f), Wool, emission: 0.35f);
-            MBall(f, cloud, new Vector3(-0.1f, -0.15f, 0.02f), Vector3.one * 0.06f, Wool, emission: 0.35f);
-            MBall(f, cloud, new Vector3(-0.15f, -0.22f, 0.03f), Vector3.one * 0.04f, Wool, emission: 0.35f);
-            f.Floaters.Add(cloud.Parent);
-        }
-
-        // ---------- Quirks ----------
-
-        private static void Crystals(Frame f, Mount m)
-        {
-            if (m.Slot == Slot.ShoulderPads)
-            {
-                for (int s = -1; s <= 1; s += 2)
-                {
-                    var arm = s > 0 ? f.WeaponArm : f.OffArm;
-                    var at = At(Slot.ShoulderPads, arm, new Vector3(0.04f * s, f.Spec.HeroClass == HeroClassId.Knight ? 0.12f : 0.07f, -0.02f), Vector3.zero, s);
-                    CrystalCluster(f, at, s);
-                }
-
-                return;
-            }
-
-            var back = m;
-            back.Origin = MP(m, new Vector3(0, 0.12f, 0.04f));
-            CrystalCluster(f, back, 1);
-        }
-
-        private static void CrystalCluster(Frame f, Mount m, int side)
-        {
-            MCone(f, m, new Vector3(0, 0.08f, 0), new Vector3(0.09f, 0.22f, 0.09f), Crystal, new Vector3(0, 0, -10f * side), 1.1f);
-            MCone(f, m, new Vector3(0.06f * side, 0.04f, -0.03f), new Vector3(0.07f, 0.15f, 0.07f), Crystal, new Vector3(-14, 0, -42f * side), 1.1f);
-            MCone(f, m, new Vector3(-0.04f * side, 0.04f, 0.04f), new Vector3(0.06f, 0.12f, 0.06f), Palette.Hex(0x8FD8FF), new Vector3(22, 0, 26f * side), 1.1f);
-        }
-
-        /// <summary>A long striped nightcap with a pompom that flops; a pillow strapped at the back when the head is taken.</summary>
-        private static void Nightcap(Frame f, Mount m)
-        {
-            var stripe = Palette.Hex(0x9AB8FF);
-            if (m.Slot == Slot.HeadTop)
-            {
-                MRing(f, m, new Vector3(0, -0.05f, 0), new Vector3(0.5f, 0.6f, 0.5f), Wool);
-                MCone(f, m, new Vector3(0, 0.09f, -0.02f), new Vector3(0.44f, 0.3f, 0.44f), stripe, new Vector3(-12, 0, 0));
-                MRing(f, m, new Vector3(0, 0.06f, -0.01f), new Vector3(0.38f, 0.4f, 0.38f), Wool, new Vector3(-12, 0, 0));
-                var tip = Hang(f, m, "CapTip", new Vector3(0, 0.22f, -0.05f), new Vector3(-60, 0, 0));
-                MCone(f, tip, new Vector3(0, 0.08f, 0), new Vector3(0.18f, 0.2f, 0.18f), stripe);
-                MRing(f, tip, new Vector3(0, 0.05f, 0), new Vector3(0.15f, 0.4f, 0.15f), Wool);
-                MBall(f, tip, new Vector3(0, 0.2f, 0), Vector3.one * 0.11f, Wool, emission: 0.2f);
-                Sway(f, tip.Parent, 6f, 0.5f, 0.6f);
-                return;
-            }
-
-            MBall(f, m, new Vector3(0, 0.02f, 0.06f), new Vector3(0.36f, 0.2f, 0.14f), Wool);
-            MBox(f, m, new Vector3(0, 0.02f, 0.06f), new Vector3(0.36f, 0.035f, 0.15f), stripe);
-            MBox(f, m, new Vector3(0, 0.02f, 0.06f), new Vector3(0.04f, 0.22f, 0.16f), LeatherDark);
-        }
-
-        private static void IronBoots(Frame f, Mount m)
-        {
-            for (int s = -1; s <= 1; s += 2)
-            {
-                var leg = s > 0 ? f.Rig.rightLeg : f.Rig.leftLeg;
-                float floor = -f.Hip;
-                float w = f.LegT;
-                f.Kit.Ball(leg, new Vector3(0, floor + 0.1f, 0.05f), new Vector3(w * 1.85f, 0.24f, w * 2.35f), Iron);
-                f.Kit.Box(leg, new Vector3(0, floor + 0.03f, 0.05f), new Vector3(w * 1.85f, 0.06f, w * 2.35f), Palette.Hex(0x3A3F48));
-                f.Kit.Can(leg, new Vector3(0, floor + 0.24f, 0), new Vector3(w * 1.6f, 0.08f, w * 1.6f), IronLight);
-                f.Kit.Ring(leg, new Vector3(0, floor + 0.24f, 0), new Vector3(w * 1.75f, 0.6f, w * 1.75f), Iron);
-                for (int i = -1; i <= 1; i += 2) f.Kit.Ball(leg, new Vector3(w * 0.8f * i, floor + 0.24f, 0), Vector3.one * 0.05f, Gold, emission: 0.25f);
-            }
-        }
-
-        private static void Scar(Frame f, Mount m)
-        {
-            var scar = Palette.Hex(0xC8606A);
-            var k = f.Kit;
-            k.Box(f.Head, new Vector3(-0.1f, 0.15f, 0.258f), new Vector3(0.032f, 0.24f, 0.014f), scar, new Vector3(-8, 0, -12));
-            for (int i = 0; i < 3; i++) k.Box(f.Head, new Vector3(-0.1f + 0.008f * (i - 1), 0.1f + i * 0.05f, 0.262f), new Vector3(0.05f, 0.012f, 0.01f), scar, new Vector3(0, 0, 10));
-            // Red war paint across the other cheek, Berserker's colour.
-            k.Box(f.Head, new Vector3(0.13f, 0.04f, 0.215f), new Vector3(0.1f, 0.025f, 0.02f), Palette.Hex(0xC8303A), new Vector3(0, 30, -12));
-            k.Box(f.Head, new Vector3(0.13f, 0.0f, 0.215f), new Vector3(0.1f, 0.025f, 0.02f), Palette.Hex(0xC8303A), new Vector3(0, 30, -12));
-        }
-
-        private static void Drumstick(Frame f, Mount m)
-        {
-            var meat = Hang(f, m, "Drumstick", new Vector3(0, -0.02f, 0.05f), new Vector3(0, 0, 30));
-            MCan(f, meat, new Vector3(0, -0.04f, 0), new Vector3(0.012f, 0.04f, 0.012f), Leather);
-            MBall(f, meat, new Vector3(0, -0.2f, 0), new Vector3(0.14f, 0.18f, 0.13f), Palette.Hex(0xA0522D));
-            MBall(f, meat, new Vector3(-0.02f, -0.17f, 0.04f), new Vector3(0.06f, 0.06f, 0.04f), Palette.Hex(0xC9783F));
-            MPill(f, meat, new Vector3(0, -0.06f, 0), new Vector3(0.04f, 0.07f, 0.04f), Ivory);
-            for (int s = -1; s <= 1; s += 2) MBall(f, meat, new Vector3(0.025f * s, -0.0f, 0), Vector3.one * 0.045f, Ivory);
-            Sway(f, meat.Parent, 4f, 0.7f, 0.7f);
-        }
-
-        private static void Canteen(Frame f, Mount m)
-        {
-            var blue = Palette.Hex(0x3D7BF2);
-            MBall(f, m, new Vector3(0, -0.13f, 0.04f), new Vector3(0.18f, 0.2f, 0.08f), blue);
-            MRing(f, m, new Vector3(0, -0.13f, 0.04f), new Vector3(0.2f, 0.4f, 0.2f), Leather, new Vector3(90, 0, 0));
-            MCan(f, m, new Vector3(0, -0.02f, 0.04f), new Vector3(0.05f, 0.03f, 0.05f), Wood);
-            MBall(f, m, new Vector3(0, -0.13f, 0.08f), new Vector3(0.05f, 0.065f, 0.02f), Color.white, emission: 0.6f);
-        }
-
-        /// <summary>A thick striped scarf wound round the neck; its tails hang down the back.</summary>
-        private static void Scarf(Frame f, Mount m)
-        {
-            var wool = Palette.Hex(0xE8B04A);
-            var band = Palette.Hex(0xC8303A);
-            for (int i = 0; i < 10; i++)
-            {
-                float a = i / 10f * Mathf.PI * 2f;
-                var dir = new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a));
-                MBall(f, m, dir * 0.13f + new Vector3(0, 0.02f, 0), new Vector3(0.15f, 0.13f, 0.15f), i % 3 == 0 ? band : wool, new Vector3(0, a * Mathf.Rad2Deg, 0));
-            }
-
-            var tails = Hang(f, m, "ScarfTails", new Vector3(0.06f, 0.0f, -0.16f), new Vector3(-10, 0, 0));
-            MBox(f, tails, new Vector3(0, -0.15f, -0.02f), new Vector3(0.11f, 0.3f, 0.05f), wool, new Vector3(0, 0, -6));
-            MBox(f, tails, new Vector3(0.07f, -0.12f, -0.03f), new Vector3(0.1f, 0.24f, 0.05f), wool, new Vector3(0, 0, 12));
-            MBox(f, tails, new Vector3(0, -0.24f, -0.025f), new Vector3(0.115f, 0.04f, 0.055f), band, new Vector3(0, 0, -6));
-            MBox(f, tails, new Vector3(0.08f, -0.2f, -0.035f), new Vector3(0.105f, 0.04f, 0.055f), band, new Vector3(0, 0, 12));
-            Sway(f, tails.Parent, 4f, 0.5f, 0.6f);
-        }
-
-        private static void Trinkets(Frame f, Mount m)
-        {
-            var gem = new[] { Palette.Hex(0xE2405A), Palette.Hex(0x3D7BF2), Palette.Hex(0x2FBF71) };
-            if (m.Slot == Slot.Neck)
-            {
-                MRing(f, m, new Vector3(0, 0.01f, 0.02f), new Vector3(0.38f, 0.15f, 0.42f), Gold, new Vector3(-24, 0, 0), 0.3f);
-                for (int i = 0; i < 5; i++)
-                {
-                    float a = (-50f + i * 25f) * Mathf.Deg2Rad;
-                    var at = new Vector3(Mathf.Sin(a) * 0.17f, -0.07f - 0.02f * (2 - Mathf.Abs(i - 2)), Mathf.Cos(a) * 0.2f + 0.02f);
-                    if (i % 2 == 0) MCan(f, m, at, new Vector3(0.07f, 0.012f, 0.07f), Gold, new Vector3(70, 0, 0), 0.6f);
-                    else MBall(f, m, at, Vector3.one * 0.055f, gem[i % 3], emission: 0.9f);
-                }
-
-                return;
-            }
-
-            var pouch = Hang(f, m, "Trinkets", new Vector3(0, -0.02f, 0.05f));
-            MBall(f, pouch, new Vector3(0, -0.12f, 0), new Vector3(0.16f, 0.17f, 0.12f), Palette.Hex(0x6E2B3A));
-            for (int i = 0; i < 3; i++) MBall(f, pouch, new Vector3(-0.04f + i * 0.04f, -0.04f, 0.0f), Vector3.one * 0.045f, gem[i], emission: 0.9f);
-            MCan(f, pouch, new Vector3(0.02f, -0.15f, 0.065f), new Vector3(0.06f, 0.01f, 0.06f), Gold, new Vector3(90, 0, 0), 0.6f);
-            Sway(f, pouch.Parent, 4f, 0.7f, 0.7f);
-        }
-
-        private static void Satchel(Frame f, Mount m)
-        {
-            var bag = Palette.Hex(0x7A5232);
-            MBox(f, m, new Vector3(0, -0.1f, 0.06f), new Vector3(0.32f, 0.22f, 0.13f), bag);
-            MBox(f, m, new Vector3(0, -0.04f, 0.13f), new Vector3(0.33f, 0.12f, 0.02f), Palette.Hex(0x5E3E25), new Vector3(10, 0, 0));
-            MBox(f, m, new Vector3(0, -0.08f, 0.145f), new Vector3(0.05f, 0.05f, 0.01f), Gold, emission: 0.3f);
-            MCan(f, m, new Vector3(-0.1f, 0.04f, 0.06f), new Vector3(0.05f, 0.1f, 0.05f), Ivory, new Vector3(0, 0, 14));
-            MCan(f, m, new Vector3(0.08f, 0.04f, 0.05f), new Vector3(0.06f, 0.06f, 0.06f), Palette.Hex(0x9FF0FF), emission: 0.6f);
-            MBall(f, m, new Vector3(0.08f, 0.09f, 0.05f), Vector3.one * 0.035f, Wood);
-        }
-
-        private static void Sprout(Frame f, Mount m)
-        {
-            var sprout = Hang(f, m, "Sprout", Vector3.zero);
-            MCan(f, sprout, new Vector3(0, 0.06f, 0), new Vector3(0.025f, 0.06f, 0.025f), LeafDark);
-            MBall(f, sprout, new Vector3(-0.06f, 0.13f, 0), new Vector3(0.11f, 0.035f, 0.07f), Leaf, new Vector3(0, 0, 25), 0.2f);
-            MBall(f, sprout, new Vector3(0.06f, 0.15f, 0), new Vector3(0.11f, 0.035f, 0.07f), Leaf, new Vector3(0, 0, -25), 0.2f);
-            Sway(f, sprout.Parent, 8f, 0.6f, 0.5f);
-        }
-
-        private static void RoosterFeathers(Frame f, Mount m)
-        {
-            var plume = Hang(f, m, "Rooster", Vector3.zero, new Vector3(-15, 0, 10f * m.Side));
-            var colors = new[] { Palette.Hex(0xE2405A), Palette.Hex(0xF2762E), Palette.Hex(0xF2B632) };
-            for (int i = 0; i < 3; i++)
-            {
-                float tilt = (i - 1) * 16f;
-                MPill(f, plume, new Vector3((i - 1) * 0.03f, 0.16f, -0.02f * i), new Vector3(0.06f, 0.17f, 0.022f), colors[i], new Vector3(-10 - i * 8, 0, tilt));
-            }
-
-            Sway(f, plume.Parent, 6f, 0.7f, 0.4f);
-        }
-
-        /// <summary>An overloaded pack: bedroll, pot and pan. It grows the back silhouette; a big sack at the hip when the back is taken.</summary>
-        private static void Pack(Frame f, Mount m)
-        {
-            var canvas = Palette.Hex(0x8A5A36);
-            if (m.Slot == Slot.Back)
-            {
-                MBox(f, m, new Vector3(0, 0.02f, 0.17f), new Vector3(0.5f, 0.56f, 0.3f), canvas);
-                MBox(f, m, new Vector3(0, 0.26f, 0.18f), new Vector3(0.52f, 0.12f, 0.32f), Palette.Hex(0x6B4426));
-                MBox(f, m, new Vector3(0, -0.04f, 0.33f), new Vector3(0.3f, 0.2f, 0.05f), Palette.Hex(0x6B4426));
-                MBall(f, m, new Vector3(0, -0.04f, 0.36f), Vector3.one * 0.05f, Gold, emission: 0.3f);
-                MCan(f, m, new Vector3(0, 0.4f, 0.16f), new Vector3(0.2f, 0.32f, 0.2f), Palette.Hex(0x3D7BF2), new Vector3(0, 0, 90));
-                for (int s = -1; s <= 1; s += 2) MCan(f, m, new Vector3(0.14f * s, 0.4f, 0.16f), new Vector3(0.21f, 0.02f, 0.21f), Leather, new Vector3(0, 0, 90));
-                MBall(f, m, new Vector3(0.3f, 0.08f, 0.17f), new Vector3(0.18f, 0.18f, 0.18f), Iron);
-                MCan(f, m, new Vector3(0.3f, 0.16f, 0.17f), new Vector3(0.19f, 0.02f, 0.19f), IronLight);
-                MCan(f, m, new Vector3(-0.3f, 0.0f, 0.2f), new Vector3(0.24f, 0.02f, 0.24f), Palette.Hex(0x3A3F48), new Vector3(0, 0, 90));
-                MBox(f, m, new Vector3(-0.31f, 0.18f, 0.2f), new Vector3(0.025f, 0.16f, 0.03f), Wood);
-                return;
-            }
-
-            MBall(f, m, new Vector3(0, -0.1f, 0.16f), new Vector3(0.42f, 0.38f, 0.3f), Burlap);
-            MCan(f, m, new Vector3(0, 0.08f, 0.16f), new Vector3(0.13f, 0.06f, 0.13f), Palette.Hex(0xA8864F));
-            MBox(f, m, new Vector3(0.05f, 0.16f, 0.16f), new Vector3(0.025f, 0.18f, 0.025f), Wood, new Vector3(0, 0, -16));
-            MBall(f, m, new Vector3(0.08f, 0.25f, 0.16f), new Vector3(0.07f, 0.04f, 0.07f), IronLight);
-        }
-
-        private static void Epaulettes(Frame f, Mount m)
-        {
-            if (m.Slot == Slot.ShoulderPads)
-            {
-                for (int s = -1; s <= 1; s += 2)
-                {
-                    var arm = s > 0 ? f.WeaponArm : f.OffArm;
-                    float top = f.Spec.HeroClass == HeroClassId.Knight ? 0.2f : 0.08f;
-                    var at = At(Slot.ShoulderPads, arm, new Vector3(0.04f * s, top, 0), Vector3.zero, s, 1.3f);
-                    MCan(f, at, Vector3.zero, new Vector3(0.24f, 0.03f, 0.26f), Gold, new Vector3(0, 0, -14f * s), 0.35f);
-                    MBall(f, at, new Vector3(0, 0.02f, 0), new Vector3(0.1f, 0.05f, 0.1f), f.Crest, emission: 0.2f);
-                    for (int i = 0; i < 7; i++)
-                    {
-                        float a = (-90f + i * 30f) * Mathf.Deg2Rad;
-                        MPill(f, at, new Vector3(Mathf.Cos(a) * 0.11f * s + 0.02f * s, -0.05f, Mathf.Sin(a) * 0.12f), new Vector3(0.025f, 0.05f, 0.025f), Gold, default, 0.3f);
-                    }
-                }
-
-                return;
-            }
-
-            // A huge rosette on the chest.
-            for (int i = 0; i < 8; i++)
-            {
-                float a = i * 45f;
-                MBall(f, m, new Vector3(Mathf.Cos(a * Mathf.Deg2Rad) * 0.05f, Mathf.Sin(a * Mathf.Deg2Rad) * 0.05f, 0), new Vector3(0.06f, 0.06f, 0.02f), f.Crest);
-            }
-
-            MBall(f, m, new Vector3(0, 0, 0.01f), new Vector3(0.07f, 0.07f, 0.03f), Gold, emission: 0.6f);
-            for (int s = -1; s <= 1; s += 2) MBox(f, m, new Vector3(0.025f * s, -0.11f, 0), new Vector3(0.04f, 0.12f, 0.01f), f.Crest, new Vector3(0, 0, 10f * s));
-        }
-
-        private static void Flower(Frame f, Mount m)
-        {
-            var petal = Palette.Hex(0xF06BA8);
-            var at = m;
-            if (m.Slot == Slot.HeadSide)
-            {
-                at.Origin = f.Gear == Headgear.Helmet ? new Vector3(m.Side * 0.33f, 0.1f, -0.02f) : new Vector3(m.Side * 0.25f, 0.19f, -0.06f);
-                at.Turn = Quaternion.Euler(0, 90f * m.Side, 0);
-            }
-            else
-            {
-                at.Scale = AccessoryScale;
-            }
-            for (int i = 0; i < 5; i++)
-            {
-                float a = i * 72f * Mathf.Deg2Rad;
-                MBall(f, at, new Vector3(Mathf.Cos(a) * 0.05f, Mathf.Sin(a) * 0.05f, 0), new Vector3(0.07f, 0.07f, 0.03f), petal, emission: 0.2f);
-            }
-
-            MBall(f, at, Vector3.zero, Vector3.one * 0.045f, Palette.Hex(0xFFD23F), emission: 0.4f);
-            MBall(f, at, new Vector3(0, -0.06f, -0.02f), new Vector3(0.05f, 0.025f, 0.08f), Leaf, new Vector3(30, 0, 0));
         }
     }
 }

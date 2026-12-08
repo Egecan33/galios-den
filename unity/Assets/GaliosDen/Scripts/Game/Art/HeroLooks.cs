@@ -132,15 +132,15 @@ namespace GaliosDen.Game.Art
         /// </summary>
         private static readonly GeneId[] SkinTintGenes =
         {
-            GeneId.GlassCannon, GeneId.Squeamish, GeneId.GhostTouched, GeneId.Seasick, GeneId.ThinSkinned, GeneId.Hothead,
+            GeneId.GlassCannon, GeneId.Squeamish, GeneId.GhostTouched, GeneId.Seasick, GeneId.ThinSkinned, GeneId.Hothead, GeneId.Stonehide, GeneId.CursedBlood,
         };
 
         private static readonly Color[] SkinTintColors =
         {
-            Palette.Hex(0xEEF3FF), Palette.Hex(0xF4EFE0), Palette.Hex(0xBFD8FF), Palette.Hex(0x9CCB7A), Palette.Hex(0xFF9AA8), Palette.Hex(0xE5482F),
+            Palette.Hex(0xEEF3FF), Palette.Hex(0xF4EFE0), Palette.Hex(0xBFD8FF), Palette.Hex(0x9CCB7A), Palette.Hex(0xFF9AA8), Palette.Hex(0xE5482F), Palette.Hex(0x9C9AA6), Palette.Hex(0xC8B8DC),
         };
 
-        private static readonly float[] SkinTintAmounts = { 0.6f, 0.45f, 0.45f, 0.42f, 0.38f, 0.5f };
+        private static readonly float[] SkinTintAmounts = { 0.6f, 0.45f, 0.45f, 0.42f, 0.38f, 0.5f, 0.55f, 0.3f };
 
         /// <summary>Ember Blood's eyes: a lit coal.</summary>
         public static readonly Color EmberEye = Palette.Hex(0xFF7A1A);
@@ -160,11 +160,11 @@ namespace GaliosDen.Game.Art
             return skin;
         }
 
-        /// <summary>Old Soul greys the hair but keeps a hint of the family colour.</summary>
+        /// <summary>Old Soul greys the hair but keeps the family colour showing through, so a parent's line still reads.</summary>
         public static Color HairFor(Look look, IReadOnlyList<GeneId> genes)
         {
             var hair = Hair(look);
-            return Has(genes, GeneId.OldSoul) ? Color.Lerp(hair, GreyHair, 0.8f) : hair;
+            return Has(genes, GeneId.OldSoul) ? Color.Lerp(hair, GreyHair, 0.62f) : hair;
         }
 
         /// <summary>Eagle Eye gilds the eyes; Ember Blood and Cursed Blood light them from inside.</summary>

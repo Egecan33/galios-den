@@ -1,0 +1,211 @@
+using System;
+using System.Collections.Generic;
+using GaliosDen.Core.Combat;
+using GaliosDen.Core.Lineage;
+using GaliosDen.Game.Art;
+using GaliosDen.Game.Characters;
+using NUnit.Framework;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace GaliosDen.Game.Tests
+{
+    /// <summary>
+    /// Builds heirs with every gene, every combo and many random gene sets on
+    /// every class, and checks what the fight relies on: the anchors exist,
+    /// every combat clip plays on the changed bodies, the renderer budget
+    /// holds, and an animated frame allocates nothing.
+    /// </summary>
+    public sealed class HeroModelTests
+    {
+        private const int RendererBudget = 16;
+
+        private static readonly HeroClassId[] Classes =
+        {
+            HeroClassId.Knight, HeroClassId.Duelist, HeroClassId.Brute, HeroClassId.Alchemist, HeroClassId.Bard,
+        };
+
+        private static readonly Look Child = new Look(2, 2, 0, 0, 1, 0);
+        private static readonly Look Parent = new Look(4, 0, 2, 2, 2, 0);
+
+        private HeroModelFactory _factory;
+        private Transform _stage;
+
+        [SetUp]
+        public void SetUp()
+        {
+            var art = Resources.Load<GameArt>("GameArt");
+            Assert.That(art, Is.Not.Null, "GameArt should load from Resources.");
+            _factory = new HeroModelFactory(new ModelKit(art));
+            _stage = new GameObject("HeroTestStage").transform;
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (_stage != null) Object.DestroyImmediate(_stage.gameObject);
+        }
+
+        [Test]
+        public void Every_gene_builds_on_every_class_with_anchors_clips_and_budget()
+        {
+            var genes = (GeneId[])Enum.GetValues(typeof(GeneId));
+            var failures = new List<string>();
+            foreach (var heroClass in Classes)
+            {
+                foreach (var gene in genes) Check(heroClass, new[] { gene }, failures);
+            }
+
+            Assert.That(failures, Is.Empty, string.Join("\n", failures));
+        }
+
+        [Test]
+        public void Every_combo_builds_on_every_class()
+        {
+            var failures = new List<string>();
+            foreach (var heroClass in Classes)
+            {
+                foreach (var combo in GeneComboCatalog.All) Check(heroClass, new[] { combo.Genes.First, combo.Genes.Second }, failures);
+            }
+
+            Assert.That(failures, Is.Empty, string.Join("\n", failures));
+        }
+
+        [Test]
+        public void Random_three_gene_heirs_stay_within_the_renderer_budget()
+        {
+            var all = (GeneId[])Enum.GetValues(typeof(GeneId));
+            var random = new System.Random(5);
+            var failures = new List<string>();
+            for (int i = 0; i < 150; i++)
+            {
+                var picked = new List<GeneId>();
+                int guard = 0;
+                while (picked.Count < 3 && guard++ < 400)
+                {
+                    var g = all[random.Next(all.Length)];
+                    if (GeneCatalog.CanJoin(g, picked, true)) picked.Add(g);
+                }
+
+                Check(Classes[i % Classes.Length], picked, failures);
+            }
+
+            Assert.That(failures, Is.Empty, string.Join("\n", failures));
+        }
+
+        [Test]
+        public void Body_genes_change_the_body_and_mirror_handed_swaps_sides()
+        {
+            float plain = Height(Build(HeroClassId.Knight, new GeneId[0]));
+            Assert.That(Height(Build(HeroClassId.Knight, new[] { GeneId.Giant })), Is.GreaterThan(plain * 1.15f), "Giant should stand much taller.");
+            Assert.That(Height(Build(HeroClassId.Knight, new[] { GeneId.Tiny })), Is.LessThan(plain * 0.85f), "Tiny should stand much shorter.");
+            Assert.That(Build(HeroClassId.Knight, new[] { GeneId.MirrorHanded }).Mirrored, Is.True);
+
+            var ghostly = Build(HeroClassId.Duelist, new[] { GeneId.GhostTouched });
+            Assert.That(ghostly.Rig.body.localPosition.y, Is.GreaterThan(Build(HeroClassId.Duelist, new GeneId[0]).Rig.body.localPosition.y + 0.08f),
+                "Ghost-Touched should hover.");
+
+            var haunted = Build(HeroClassId.Knight, new[] { GeneId.Haunted });
+            Assert.That(haunted.transform.Find("Ghost"), Is.Not.Null, "Haunted should bring the parent's ghost.");
+        }
+
+        [Test]
+        public void An_animated_crowded_heir_allocates_nothing_per_frame()
+        {
+            var model = Build(HeroClassId.Bard, new[] { GeneId.Haunted, GeneId.Hothead, GeneId.NightBlind });
+            var a = model.Actions;
+            a.Slash(SwipeDirection.Left, true);
+            for (int i = 0; i < 120; i++) Tick(model);
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 600; i++)
+            {
+                if (i % 12 == 0) a.Slash(SwipeDirection.Right, false);
+                if (i % 97 == 0) a.Parry(true);
+                Tick(model);
+            }
+
+            Assert.That(GC.GetAllocatedBytesForCurrentThread() - before, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void A_fallen_heir_builds_as_a_shade_with_its_genes()
+        {
+            var spec = new HeroSpec(HeroClassId.Brute, new[] { GeneId.Haunted, GeneId.EmberBlood, GeneId.Hoarder }, Child, Parent);
+            var model = _factory.BuildShade(_stage, spec);
+            Assert.That(model, Is.Not.Null);
+            Assert.That(model.Spark, Is.Not.Null);
+            for (int i = 0; i < 60; i++) Tick(model);
+        }
+
+        private HeroModel Build(HeroClassId heroClass, IReadOnlyList<GeneId> genes)
+        {
+            var model = _factory.Build(_stage, heroClass, genes, Child, Parent);
+            Tick(model);
+            return model;
+        }
+
+        private static float Height(HeroModel model)
+        {
+            var bounds = new Bounds(model.transform.position, Vector3.zero);
+            foreach (var r in model.GetComponentsInChildren<MeshRenderer>())
+            {
+                if (r.name == "Baked") bounds.Encapsulate(r.bounds);
+            }
+
+            return bounds.max.y - model.transform.position.y;
+        }
+
+        private static void Tick(HeroModel model)
+        {
+            model.Rig.Tick(1f / 120f);
+            model.Tick(1f / 120f);
+        }
+
+        /// <summary>Builds one heir and runs every clip on it, noting what goes wrong instead of stopping.</summary>
+        private void Check(HeroClassId heroClass, IReadOnlyList<GeneId> genes, List<string> failures)
+        {
+            string name = heroClass + ":" + string.Join("+", genes);
+            HeroModel model;
+            try
+            {
+                model = _factory.Build(_stage, heroClass, genes, Child, Parent);
+            }
+            catch (Exception e)
+            {
+                failures.Add(name + " threw " + e.GetType().Name + ": " + e.Message);
+                return;
+            }
+
+            if (model.Spark == null || model.Tip == null || model.ParrySpark == null) failures.Add(name + " is missing a weapon anchor");
+            if (heroClass == HeroClassId.Knight && model.Shield == null) failures.Add(name + " is missing the shield anchor");
+            if (heroClass == HeroClassId.Alchemist && model.Throw == null) failures.Add(name + " is missing the throw anchor");
+            if (heroClass == HeroClassId.Bard && model.CastPoint == null) failures.Add(name + " is missing the oud anchor");
+            if (model.RendererCount > RendererBudget) failures.Add(name + " uses " + model.RendererCount + " renderers");
+
+            try
+            {
+                var a = model.Actions;
+                float[] clips =
+                {
+                    a.Slash(SwipeDirection.Left, false), a.Slash(SwipeDirection.Down, true), a.Parry(true), a.Dodge(SwipeDirection.Up),
+                    a.Counter(), a.Finisher(), a.Cast(),
+                };
+                for (int c = 0; c < clips.Length; c++)
+                {
+                    if (float.IsNaN(clips[c]) || clips[c] < 0f) failures.Add(name + " clip " + c + " has a bad length");
+                }
+
+                for (int i = 0; i < 90; i++) Tick(model);
+                var p = model.Rig.body.position;
+                if (float.IsNaN(p.x) || float.IsNaN(p.y) || float.IsNaN(p.z)) failures.Add(name + " body went NaN");
+                if (model.CastOrigin.y < 0f) failures.Add(name + " casts from below the floor");
+            }
+            catch (Exception e)
+            {
+                failures.Add(name + " clip threw " + e.GetType().Name + ": " + e.Message);
+            }
+
+            Object.DestroyImmediate(model.gameObject);
+        }
+    }
+}

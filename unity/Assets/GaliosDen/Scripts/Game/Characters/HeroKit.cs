@@ -43,6 +43,13 @@ namespace GaliosDen.Game.Characters
 
         public int ShapeCount => _parts.Count;
 
+        /// <summary>
+        /// Recolours every shape added while it is set: the builder points it
+        /// at a palette shift while the outfit goes on, so one gene can
+        /// restyle a whole class outfit without touching it.
+        /// </summary>
+        public System.Func<Color, Color> Filter;
+
         public Transform Pivot(Transform parent, string name, Vector3 position, Vector3 euler = default)
         {
             var t = new GameObject(name).transform;
@@ -92,7 +99,9 @@ namespace GaliosDen.Game.Characters
                 var rotation = turn * Quaternion.Euler(0, 0, angle);
                 var local = Matrix4x4.TRS(center + turn * mid, rotation,
                     new Vector3(along.magnitude * 1.12f, thickness.x, thickness.y));
-                _parts.Add(new Part { Pivot = pivot, Mesh = MeshFactory.Primitive(PrimitiveType.Cube), Local = local, Color = color });
+                var tinted = Filter != null ? Filter(color) : color;
+                tinted.a = 0f;
+                _parts.Add(new Part { Pivot = pivot, Mesh = MeshFactory.Primitive(PrimitiveType.Cube), Local = local, Color = tinted });
             }
         }
 
@@ -185,6 +194,12 @@ namespace GaliosDen.Game.Characters
 
         private void Add(Transform pivot, Mesh mesh, Vector3 position, Vector3 scale, Vector3 euler, Color color, float emission)
         {
+            if (Filter != null)
+            {
+                color.a = 1f;
+                color = Filter(color);
+            }
+
             color.a = Mathf.Clamp01(emission / 3f);
             _parts.Add(new Part
             {
