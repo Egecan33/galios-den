@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 580bdaf9f9d5749418569e64eab3b8df, type: 3}
+  m_Name: GameArt
+  m_EditorClassIdentifier: 
+  toon: {fileID: 2100000, guid: fe6e33bae2d1e43599f37b924e7a2e31, type: 2}
+  toonBaked: {fileID: 2100000, guid: 6292ea6a108f64ca3b95ae14fcfb6d8c, type: 2}
+  unlit: {fileID: 2100000, guid: 3235f3243ccb44379ad9d2a5af3ea64c, type: 2}
+  glowAdditive: {fileID: 2100000, guid: b654d37a9bea14a92ab357638d1fede5, type: 2}
+  glowAlpha: {fileID: 2100000, guid: 815804244607a4b159919a83653f0d19, type: 2}
+  font: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  fontOutline: {fileID: 2100000, guid: d01959542021149db8b7d7046945ea16, type: 2}

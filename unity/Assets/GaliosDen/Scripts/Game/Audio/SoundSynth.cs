@@ -1,0 +1,534 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace GaliosDen.Game.Audio
+{
+    public enum Sfx
+    {
+        Swing,
+        Hit,
+        Crit,
+        Hurt,
+        Whiff,
+        Coin,
+        Tink,
+        Potion,
+        Rage,
+        Shatter,
+        Roar,
+        Click,
+        FloorClear,
+        Fall,
+        Escape,
+        Dum,
+        Tek,
+        Slam,
+        Feint,
+        Heal,
+    }
+
+    /// <summary>
+    /// Synthesises the whole sound palette as PCM, with no Unity audio objects,
+    /// so the editor can export it for listening and the tests can check levels.
+    /// The palette is a Hicaz taksim in a cellar: a Karplus-Strong oud, darbuka
+    /// dum and tek, a bendir, finger cymbals (zil), a ney, and soft sung
+    /// syllables for the characters' voices. Noise is always band-limited and
+    /// every sound is normalised, so nothing is shrill or louder than the rest.
+    /// </summary>
+    public sealed class SoundSynth
+    {
+        public const int Rate = 32000;
+        public const float Tonic = 293.66f; // D4, the Hicaz root (dügah)
+
+        /// <summary>Hicaz (Phrygian dominant) in semitones above the tonic.</summary>
+        public static readonly int[] Hicaz = { 0, 1, 4, 5, 7, 8, 10 };
+
+        private static readonly (float f1, float f2)[] Vowels =
+        {
+            (730, 1090), (530, 1840), (300, 2200), (570, 840), (340, 870),
+        };
+
+        /// <summary>Peak level of each sound after normalising: the mix lives here.</summary>
+        private static readonly Dictionary<Sfx, float> Peaks = new Dictionary<Sfx, float>
+        {
+            [Sfx.Swing] = 0.35f, [Sfx.Hit] = 0.7f, [Sfx.Crit] = 0.8f, [Sfx.Hurt] = 0.75f, [Sfx.Whiff] = 0.5f,
+            [Sfx.Coin] = 0.45f, [Sfx.Tink] = 0.3f, [Sfx.Potion] = 0.5f, [Sfx.Rage] = 0.6f, [Sfx.Shatter] = 0.6f,
+            [Sfx.Roar] = 0.75f, [Sfx.Click] = 0.35f, [Sfx.FloorClear] = 0.6f, [Sfx.Fall] = 0.65f, [Sfx.Escape] = 0.6f,
+            [Sfx.Dum] = 0.6f, [Sfx.Tek] = 0.4f, [Sfx.Slam] = 0.8f, [Sfx.Feint] = 0.45f, [Sfx.Heal] = 0.35f,
+        };
+
+        private readonly System.Random _noise;
+
+        public SoundSynth(int seed = 7)
+        {
+            _noise = new System.Random(seed);
+            Oud = Normalise(Pluck(Tonic, 1.6f, 0.9965f), 0.7f);
+        }
+
+        /// <summary>One plucked oud string at the tonic; other notes are this, repitched.</summary>
+        public float[] Oud { get; }
+
+        public static float Semitone(float semis) => Mathf.Pow(2f, semis / 12f);
+
+        /// <summary>Playback rate for a Hicaz degree (0 = root, 7 = octave).</summary>
+        public static float NoteRatio(int degree, int octave = 0)
+        {
+            int steps = Mathf.Max(0, degree);
+            return Semitone(12 * (steps / Hicaz.Length + octave) + Hicaz[steps % Hicaz.Length]);
+        }
+
+        public Dictionary<Sfx, float[]> Effects()
+        {
+            var oud = Oud;
+            var fx = new Dictionary<Sfx, float[]>
+            {
+                [Sfx.Dum] = Render(0.5f, t => Dum(t, 82f)),
+                [Sfx.Tek] = Tek(),
+                [Sfx.Slam] = Mix(Render(1.0f, t => Dum(t, 52f)), Scale(Jingles(0.8f), 0.25f)),
+                [Sfx.Swing] = Swish(0.2f, 500f, 2000f),
+                [Sfx.Hit] = Mix(Render(0.45f, t => Blade(t, 880f, 18f) + Dum(t, 120f) * 0.6f), Soft(0.025f, 0.25f)),
+                [Sfx.Crit] = Mix(Render(1.0f, t => Blade(t, 1046f, 11f) + Zil(t, 1760f) * 0.45f + Dum(t, 92f) * 0.8f), Soft(0.03f, 0.3f)),
+                [Sfx.Hurt] = Mix(Render(0.6f, t => Dum(t, 60f)), Scale(Thud(0.2f), 0.6f)),
+                [Sfx.Whiff] = Mix(Swish(0.22f, 350f, 900f), Scale(Mix(Repitch(oud, 1f), Repitch(oud, Semitone(1))), 0.35f)),
+                [Sfx.Coin] = Render(1.1f, t => Zil(t, 1650f) + Zil(t, 1653.5f) * 0.7f),
+                [Sfx.Tink] = Render(0.25f, t => Zil(t, 2470f) * Mathf.Exp(-t * 14f)),
+                [Sfx.Potion] = Mix(Bubbles(), Delay(Render(0.9f, t => Zil(t, 2200f) * 0.3f), 0.3f)),
+                [Sfx.Rage] = Mix(Ney(new[] { (0, 0.12f), (4, 0.12f), (7, 0.5f) }, -12, glide: 0.008f), Render(0.6f, t => Dum(t, 70f))),
+                [Sfx.Shatter] = Mix(Grains(0.55f, 30), Render(0.5f, t => Dum(t, 64f) * 0.8f)),
+                [Sfx.Roar] = Mix(Ney(new[] { (0, 0.45f), (1, 0.3f), (0, 0.9f) }, -12), Delay(Mix(Render(1.2f, t => Dum(t, 46f)), Scale(Jingles(0.9f), 0.2f)), 0.05f)),
+                [Sfx.Click] = Render(0.07f, t => Mathf.Sin(2f * Mathf.PI * 1250f * t) * Mathf.Exp(-t * 80f) + Mathf.Sin(2f * Mathf.PI * 2610f * t) * Mathf.Exp(-t * 130f) * 0.25f),
+                [Sfx.FloorClear] = Mix(Phrase(oud, new[] { 0, 2, 4, 7, 9 }, 0.11f), Delay(Render(1.2f, t => Zil(t, 1650f) * 0.35f), 0.45f)),
+                [Sfx.Escape] = Mix(Phrase(oud, new[] { 0, 4, 7, 9, 11, 14 }, 0.1f), Delay(Render(1.4f, t => Zil(t, 1650f) * 0.35f + Zil(t, 2475f) * 0.2f), 0.5f)),
+                [Sfx.Fall] = Mix(Ney(new[] { (4, 0.3f), (3, 0.3f), (2, 0.3f), (1, 0.45f), (0, 1.1f) }, 0), Delay(Render(1.0f, t => Dum(t, 50f)), 2.0f)),
+                [Sfx.Feint] = Mix(Swish(0.16f, 900f, 400f), Delay(Mix(Scale(Tek(), 0.5f), Delay(Scale(Tek(), 0.35f), 0.07f)), 0.08f)),
+                [Sfx.Heal] = Ney(new[] { (4, 0.12f), (7, 0.3f) }, 12),
+            };
+
+            foreach (var key in new List<Sfx>(fx.Keys)) fx[key] = Normalise(fx[key], Peaks[key]);
+            return fx;
+        }
+
+        public float[][] Syllables()
+        {
+            var result = new float[Vowels.Length][];
+            for (int i = 0; i < Vowels.Length; i++) result[i] = Normalise(Syllable(Vowels[i].f1, Vowels[i].f2), 0.5f);
+            return result;
+        }
+
+        // ---------- Instruments ----------
+
+        /// <summary>Karplus-Strong string: a noise burst circulating through a damped delay line.</summary>
+        private float[] Pluck(float hz, float seconds, float decay)
+        {
+            int count = (int)(seconds * Rate);
+            var data = new float[count];
+            int period = Mathf.Max(2, Mathf.RoundToInt(Rate / hz));
+            var line = new float[period];
+            float lp = 0;
+            for (int i = 0; i < period; i++)
+            {
+                lp += (Noise() - lp) * 0.5f; // a soft plectrum: darker excitation
+                line[i] = lp;
+            }
+
+            int index = 0;
+            float body = 0;
+            for (int i = 0; i < count; i++)
+            {
+                int next = (index + 1) % period;
+                float sample = line[index];
+                line[index] = decay * 0.5f * (sample + line[next]);
+                index = next;
+                body += (sample - body) * 0.3f; // a wooden body rounds the top end
+                data[i] = body * Fade(i, count);
+            }
+
+            return data;
+        }
+
+        /// <summary>Darbuka "dum": a membrane whose pitch drops as it rings.</summary>
+        private static float Dum(float t, float hz)
+        {
+            const float drop = 26f;
+            float phase = 2f * Mathf.PI * (hz * t + hz * 0.6f / drop * (1f - Mathf.Exp(-t * drop)));
+            return Mathf.Sin(phase) * Mathf.Exp(-t * 7f) * Mathf.Min(1f, t * 800f);
+        }
+
+        /// <summary>Darbuka "tek": a dry rim slap, rounded off so it clicks rather than hisses.</summary>
+        private float[] Tek()
+        {
+            const float seconds = 0.08f;
+            var noise = BandNoise(seconds, 2400f, 1.4f);
+            var data = new float[noise.Length];
+            for (int i = 0; i < data.Length; i++)
+            {
+                float t = i / (float)Rate;
+                data[i] = (noise[i] * 0.6f + Mathf.Sin(2f * Mathf.PI * 700f * t) * 0.5f) * Mathf.Exp(-t * 70f) * Mathf.Min(1f, t * 3000f);
+            }
+
+            return Smooth(data, 0.5f);
+        }
+
+        /// <summary>The jingles of a bendir, kept in a narrow band so they shimmer, not hiss.</summary>
+        private float[] Jingles(float seconds)
+        {
+            var data = BandNoise(seconds, 3800f, 3f);
+            for (int i = 0; i < data.Length; i++)
+            {
+                float t = i / (float)Rate;
+                data[i] *= Mathf.Exp(-t * 12f) * (0.6f + 0.4f * Mathf.Sin(2f * Mathf.PI * 23f * t));
+            }
+
+            return Smooth(data, 0.7f);
+        }
+
+        /// <summary>Finger cymbal: inharmonic partials with a long ring.</summary>
+        private static float Zil(float t, float hz) =>
+            (Mathf.Sin(2f * Mathf.PI * hz * t) + 0.4f * Mathf.Sin(2f * Mathf.PI * hz * 2.76f * t) + 0.12f * Mathf.Sin(2f * Mathf.PI * hz * 5.4f * t))
+            * Mathf.Exp(-t * 4f) * Mathf.Min(1f, t * 2000f);
+
+        /// <summary>A struck blade: a few inharmonic modes that die quickly.</summary>
+        private static float Blade(float t, float hz, float damping) =>
+            (Mathf.Sin(2f * Mathf.PI * hz * t) + 0.5f * Mathf.Sin(2f * Mathf.PI * hz * 1.48f * t) + 0.3f * Mathf.Sin(2f * Mathf.PI * hz * 2.06f * t) + 0.12f * Mathf.Sin(2f * Mathf.PI * hz * 2.84f * t))
+            * Mathf.Exp(-t * damping) * Mathf.Min(1f, t * 2000f) * 0.5f;
+
+        /// <summary>Ney: a breathy flute with vibrato, playing Hicaz degrees with legato.</summary>
+        private float[] Ney((int degree, float seconds)[] notes, int transpose, float glide = 0.0025f)
+        {
+            float total = 0;
+            foreach (var n in notes) total += n.seconds;
+            int count = (int)((total + 0.35f) * Rate);
+            var data = new float[count];
+            var breath = BandNoise(total + 0.35f, 1100f, 1.2f);
+            float phase = 0;
+            float hz = 0;
+            int sample = 0;
+            foreach (var note in notes)
+            {
+                float target = Tonic * NoteRatio(note.degree) * Semitone(transpose);
+                int length = (int)(note.seconds * Rate);
+                for (int i = 0; i < length && sample < count; i++, sample++)
+                {
+                    float t = sample / (float)Rate;
+                    hz = hz <= 0 ? target : Mathf.Lerp(hz, target, glide);
+                    float vibrato = 1f + 0.005f * Mathf.Sin(2f * Mathf.PI * 5.2f * t) * Mathf.Clamp01(t * 2f);
+                    phase += 2f * Mathf.PI * hz * vibrato / Rate;
+                    float tone = Mathf.Sin(phase) + 0.18f * Mathf.Sin(2f * phase) + 0.05f * Mathf.Sin(3f * phase);
+                    data[sample] = tone * 0.6f + breath[sample] * 0.25f;
+                }
+            }
+
+            for (; sample < count; sample++) data[sample] = 0;
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / (float)Rate;
+                float attack = Mathf.Clamp01(t / 0.1f);
+                float release = Mathf.Clamp01((count - i) / (0.35f * Rate));
+                data[i] *= attack * attack * (3f - 2f * attack) * release;
+            }
+
+            return data;
+        }
+
+        /// <summary>
+        /// A short sung vowel: a band-limited glottal tone (harmonics falling off
+        /// smoothly, so no buzz) through two formant resonators.
+        /// </summary>
+        private float[] Syllable(float f1, float f2)
+        {
+            const float seconds = 0.12f;
+            const float f0 = 165f;
+            int count = (int)(seconds * Rate);
+            var source = new float[count];
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / (float)Rate;
+                float pitch = f0 * (1f + 0.05f * Mathf.Sin(Mathf.PI * t / seconds));
+                float s = 0;
+                for (int h = 1; h <= 14; h++) s += Mathf.Sin(2f * Mathf.PI * pitch * h * t) / Mathf.Pow(h, 1.3f);
+                source[i] = s;
+            }
+
+            var a = Biquad.BandPass(f1, 4f).Run(source);
+            var b = Biquad.BandPass(f2, 6f).Run(source);
+            var data = new float[count];
+            for (int i = 0; i < count; i++)
+            {
+                float k = i / (float)count;
+                float env = 0.5f - 0.5f * Mathf.Cos(2f * Mathf.PI * Mathf.Min(1f, k * 1.15f)); // raised cosine
+                data[i] = (a[i] + b[i] * 0.5f + source[i] * 0.04f) * env;
+            }
+
+            return data;
+        }
+
+        private float[] Swish(float seconds, float from, float to)
+        {
+            int count = (int)(seconds * Rate);
+            var data = new float[count];
+            var filter = new Biquad();
+            for (int i = 0; i < count; i++)
+            {
+                float k = i / (float)count;
+                filter.SetBandPass(Mathf.Lerp(from, to, k), 1.4f);
+                data[i] = filter.Process(Noise()) * Mathf.Sin(Mathf.PI * Mathf.Pow(k, 0.7f));
+            }
+
+            return Smooth(data, 0.6f);
+        }
+
+        /// <summary>A short, dark burst of air for the moment of impact.</summary>
+        private float[] Soft(float seconds, float gain)
+        {
+            var data = BandNoise(seconds, 1500f, 0.8f);
+            for (int i = 0; i < data.Length; i++) data[i] *= gain * Mathf.Exp(-i / (float)Rate * 120f);
+            return data;
+        }
+
+        private float[] Thud(float seconds)
+        {
+            var data = BandNoise(seconds, 300f, 0.9f);
+            for (int i = 0; i < data.Length; i++) data[i] *= Mathf.Exp(-i / (float)Rate * 20f);
+            return data;
+        }
+
+        private static float[] Bubbles()
+        {
+            int count = (int)(0.42f * Rate);
+            var data = new float[count];
+            for (int b = 0; b < 4; b++)
+            {
+                int start = (int)((0.03f + b * 0.085f) * Rate);
+                float baseHz = 320f + b * 90f;
+                float phase = 0;
+                for (int i = 0; i < 0.06f * Rate && start + i < count; i++)
+                {
+                    float t = i / (float)Rate;
+                    phase += 2f * Mathf.PI * baseHz * (1f + t * 16f) / Rate;
+                    data[start + i] += Mathf.Sin(phase) * Mathf.Exp(-t * 45f) * Mathf.Min(1f, t * 1500f);
+                }
+            }
+
+            return data;
+        }
+
+        /// <summary>Bone and stone breaking: small woody clicks thinning out.</summary>
+        private float[] Grains(float seconds, int grains)
+        {
+            int count = (int)(seconds * Rate);
+            var data = new float[count];
+            for (int g = 0; g < grains; g++)
+            {
+                float at = Mathf.Pow((float)_noise.NextDouble(), 2f) * seconds * 0.8f;
+                int start = (int)(at * Rate);
+                float hz = 700f + (float)_noise.NextDouble() * 1600f;
+                float gain = 1f - at / seconds;
+                for (int i = 0; i < 0.02f * Rate && start + i < count; i++)
+                {
+                    float t = i / (float)Rate;
+                    data[start + i] += Mathf.Sin(2f * Mathf.PI * hz * t) * Mathf.Exp(-t * 220f) * gain;
+                }
+            }
+
+            return data;
+        }
+
+        /// <summary>An oud phrase on Hicaz degrees, rendered from the one plucked string.</summary>
+        private static float[] Phrase(float[] pluck, int[] degrees, float step)
+        {
+            var data = new float[(int)((degrees.Length * step + 1.2f) * Rate)];
+            for (int i = 0; i < degrees.Length; i++)
+            {
+                var note = Repitch(pluck, NoteRatio(degrees[i]));
+                int start = (int)(i * step * Rate);
+                for (int j = 0; j < note.Length && start + j < data.Length; j++) data[start + j] += note[j] * 0.8f;
+            }
+
+            return data;
+        }
+
+        /// <summary>A cellar: a soft two-string drone, a little air, water dripping onto a string.</summary>
+        public float[] Ambience()
+        {
+            const float seconds = 12f;
+            const float fade = 1f;
+            int count = (int)((seconds + fade) * Rate);
+            var data = new float[count];
+            float low = 881f / 12f; // D2, a whole number of cycles per loop
+            float fifth = 110f;     // A2
+            // Two one-pole passes keep the air under ~500 Hz: a room tone, not hiss.
+            var air = Smooth(Smooth(BandNoise(seconds + fade, 320f, 0.7f), 0.1f), 0.1f);
+            Normalise(air, 1f);
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / (float)Rate;
+                float breathe = 0.75f + 0.25f * Mathf.Sin(2f * Mathf.PI * t / seconds);
+                float drone = 0;
+                for (int h = 1; h <= 5; h++)
+                {
+                    drone += Mathf.Sin(2f * Mathf.PI * low * h * t) / (h * h);
+                    drone += 0.5f * Mathf.Sin(2f * Mathf.PI * fifth * h * t) / (h * h);
+                }
+
+                data[i] = drone * 0.22f * breathe + air[i] * 0.12f * (0.7f + 0.3f * Mathf.Sin(2f * Mathf.PI * t * 2f / seconds));
+            }
+
+            int[] drips = { 9, 11, 7, 12 };
+            for (int d = 0; d < drips.Length; d++)
+            {
+                var note = Repitch(Oud, NoteRatio(drips[d]));
+                int start = (int)((1.2f + d * 2.7f) * Rate);
+                for (int j = 0; j < note.Length && start + j < count; j++) data[start + j] += note[j] * 0.12f;
+            }
+
+            int loop = (int)(seconds * Rate);
+            int overlap = count - loop;
+            var looped = new float[loop];
+            Array.Copy(data, looped, loop);
+            for (int i = 0; i < overlap; i++)
+            {
+                float k = i / (float)overlap;
+                looped[i] = data[i] * k + data[loop + i] * (1f - k);
+            }
+
+            return Normalise(looped, 0.45f);
+        }
+
+        // ---------- DSP helpers ----------
+
+        private static float[] Render(float seconds, Func<float, float> sample)
+        {
+            int count = (int)(seconds * Rate);
+            var data = new float[count];
+            for (int i = 0; i < count; i++) data[i] = sample(i / (float)Rate) * Fade(i, count);
+            return data;
+        }
+
+        private float[] BandNoise(float seconds, float hz, float q)
+        {
+            int count = (int)(seconds * Rate);
+            var noise = new float[count];
+            for (int i = 0; i < count; i++) noise[i] = Noise();
+            return Biquad.BandPass(hz, q).Run(noise);
+        }
+
+        /// <summary>One-pole low-pass: 1 leaves the sound alone, smaller is darker.</summary>
+        private static float[] Smooth(float[] data, float amount)
+        {
+            float y = 0;
+            for (int i = 0; i < data.Length; i++)
+            {
+                y += (data[i] - y) * amount;
+                data[i] = y;
+            }
+
+            return data;
+        }
+
+        public static float[] Repitch(float[] source, float ratio)
+        {
+            int count = (int)(source.Length / ratio);
+            var data = new float[count];
+            for (int i = 0; i < count; i++)
+            {
+                float x = i * ratio;
+                int a = (int)x;
+                int b = Mathf.Min(a + 1, source.Length - 1);
+                data[i] = Mathf.Lerp(source[a], source[b], x - a);
+            }
+
+            return data;
+        }
+
+        public static float[] Mix(float[] a, float[] b)
+        {
+            var data = new float[Mathf.Max(a.Length, b.Length)];
+            for (int i = 0; i < a.Length; i++) data[i] += a[i];
+            for (int i = 0; i < b.Length; i++) data[i] += b[i];
+            return data;
+        }
+
+        public static float[] Delay(float[] source, float seconds)
+        {
+            int offset = (int)(seconds * Rate);
+            var data = new float[source.Length + offset];
+            Array.Copy(source, 0, data, offset, source.Length);
+            return data;
+        }
+
+        public static float[] Scale(float[] source, float gain)
+        {
+            var data = new float[source.Length];
+            for (int i = 0; i < source.Length; i++) data[i] = source[i] * gain;
+            return data;
+        }
+
+        /// <summary>Removes DC offset first (a 15 Hz high-pass), then scales to the peak.</summary>
+        public static float[] Normalise(float[] data, float peak)
+        {
+            float previous = 0, held = 0;
+            for (int i = 0; i < data.Length; i++)
+            {
+                float x = data[i];
+                held = x - previous + 0.997f * held;
+                previous = x;
+                data[i] = held;
+            }
+
+            float max = 0;
+            foreach (float s in data) max = Mathf.Max(max, Mathf.Abs(s));
+            if (max <= 0) return data;
+            float gain = peak / max;
+            for (int i = 0; i < data.Length; i++) data[i] *= gain;
+            return data;
+        }
+
+        private float Noise() => (float)(_noise.NextDouble() * 2 - 1);
+
+        /// <summary>A few milliseconds of fade at the end so nothing clicks off.</summary>
+        private static float Fade(int i, int count) => Mathf.Clamp01((count - i) / 96f);
+
+        /// <summary>RBJ biquad band-pass (constant peak gain).</summary>
+        private sealed class Biquad
+        {
+            private float _b0, _b2, _a1, _a2;
+            private float _x1, _x2, _y1, _y2;
+
+            public static Biquad BandPass(float hz, float q)
+            {
+                var filter = new Biquad();
+                filter.SetBandPass(hz, q);
+                return filter;
+            }
+
+            public void SetBandPass(float hz, float q)
+            {
+                float w = 2f * Mathf.PI * Mathf.Min(hz, Rate * 0.45f) / Rate;
+                float alpha = Mathf.Sin(w) / (2f * q);
+                float a0 = 1f + alpha;
+                _b0 = alpha / a0;
+                _b2 = -alpha / a0;
+                _a1 = -2f * Mathf.Cos(w) / a0;
+                _a2 = (1f - alpha) / a0;
+            }
+
+            public float Process(float x)
+            {
+                float y = _b0 * x + _b2 * _x2 - _a1 * _y1 - _a2 * _y2;
+                _x2 = _x1;
+                _x1 = x;
+                _y2 = _y1;
+                _y1 = y;
+                return y;
+            }
+
+            public float[] Run(float[] input)
+            {
+                var output = new float[input.Length];
+                for (int i = 0; i < input.Length; i++) output[i] = Process(input[i]);
+                return output;
+            }
+        }
+    }
+}

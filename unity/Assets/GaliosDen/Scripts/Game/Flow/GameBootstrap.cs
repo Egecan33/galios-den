@@ -1,0 +1,180 @@
+using GaliosDen.Core.Meta;
+using GaliosDen.Game.Art;
+using GaliosDen.Game.Audio;
+using GaliosDen.Game.Characters;
+using GaliosDen.Game.Fx;
+using GaliosDen.Game.Platform;
+using GaliosDen.Game.UI;
+using GaliosDen.Game.World;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.Rendering;
+using UnityEngine.UI;
+
+namespace GaliosDen.Game.Flow
+{
+    /// <summary>Everything the director talks to, built once by <see cref="GameBootstrap"/>.</summary>
+    public sealed class GameContext
+    {
+        public GameArt Art;
+        public LaunchOptions Options;
+        public SaveService Saves;
+        public Progression Progression;
+        public SoundBank Sound;
+        public TimeFx Time;
+        public FrameStats Frames;
+        public CameraRig Camera;
+        public FxFactory Fx;
+        public CastBuilder Cast;
+        public DungeonView Dungeon;
+        public HeroView Hero;
+        public HudView Hud;
+        public RingView Ring;
+        public PopupLayer Popups;
+        public HomeView Home;
+        public GateView Gate;
+        public ResultView Result;
+        public PauseView Pause;
+        public Fader Fader;
+    }
+
+    /// <summary>
+    /// Composition root. The scene holds this one object; camera, light, world,
+    /// audio and every screen are created here in code, so nothing depends on
+    /// hand-wired scene references.
+    /// </summary>
+    public sealed class GameBootstrap : MonoBehaviour
+    {
+        [SerializeField] private GameArt art;
+
+        private void Awake()
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            Application.targetFrameRate = -1; // let requestAnimationFrame pace the game
+#else
+            Application.targetFrameRate = 60;
+#endif
+            QualitySettings.vSyncCount = 0;
+            Time.maximumDeltaTime = 0.1f; // a hitch slows the game instead of skipping a timing window
+            QualitySettings.pixelLightCount = 4;
+            QualitySettings.shadows = ShadowQuality.Disable;
+            QualitySettings.antiAliasing = 2;
+
+            if (art == null) art = Resources.Load<GameArt>("GameArt");
+            if (art == null)
+            {
+                Debug.LogError("Galio's Den: GameArt asset missing. Run the menu item Galio's Den/Set Up Project.");
+                enabled = false;
+                return;
+            }
+
+            var context = new GameContext { Art = art, Options = LaunchOptions.Read(), Saves = new SaveService() };
+            var snapshot = context.Options.Fresh ? null : context.Saves.Load();
+            context.Progression = new Progression(snapshot);
+            if (snapshot == null && WebBridge.PrefersReducedMotion) context.Progression.ReducedMotion = true;
+
+            var services = new GameObject("Services");
+            context.Sound = services.AddComponent<SoundBank>();
+            context.Sound.Initialise(context.Progression.Muted);
+            context.Time = services.AddComponent<TimeFx>();
+            context.Time.BaseScale = context.Options.Speed;
+            context.Frames = services.AddComponent<FrameStats>();
+
+            context.Camera = CreateCamera();
+            CreateLight();
+
+            var world = new GameObject("World").transform;
+            var fxRoot = new GameObject("Fx").transform;
+            fxRoot.SetParent(world, false);
+            context.Fx = new FxFactory(art, fxRoot);
+            var kit = new ModelKit(art);
+            context.Cast = new CastBuilder(kit);
+            context.Dungeon = new GameObject("Dungeon").AddComponent<DungeonView>();
+            context.Dungeon.transform.SetParent(world, false);
+            context.Dungeon.Initialise(kit, context.Fx);
+            context.Hero = new HeroView(context.Cast, context.Fx);
+            context.Hero.Mover.SetParent(world, false);
+            context.Camera.target = context.Hero.Mover;
+
+            BuildInterface(context);
+
+            var director = gameObject.AddComponent<GameDirector>();
+            director.Initialise(context);
+        }
+
+        private static CameraRig CreateCamera()
+        {
+            var go = new GameObject("Main Camera") { tag = "MainCamera" };
+            var camera = go.AddComponent<Camera>();
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = Palette.Fog;
+            camera.nearClipPlane = 0.1f;
+            camera.farClipPlane = 60f;
+            camera.allowHDR = false;
+            camera.allowMSAA = true;
+            go.AddComponent<AudioListener>();
+            return go.AddComponent<CameraRig>();
+        }
+
+        private static void CreateLight()
+        {
+            var go = new GameObject("Moonlight");
+            var light = go.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.color = new Color(0.78f, 0.74f, 0.95f);
+            light.intensity = 0.85f;
+            light.shadows = LightShadows.None;
+            light.renderMode = LightRenderMode.ForcePixel;
+            go.transform.rotation = Quaternion.Euler(52f, -35f, 0f);
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.25f, 0.22f, 0.32f);
+        }
+
+        private static void BuildInterface(GameContext context)
+        {
+            var events = new GameObject("EventSystem");
+            events.AddComponent<EventSystem>();
+            events.AddComponent<StandaloneInputModule>();
+
+            var canvasGo = new GameObject("Canvas", typeof(RectTransform));
+            var canvas = canvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.pixelPerfect = false;
+            var scaler = canvasGo.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1080, 1920);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            canvasGo.AddComponent<GraphicRaycaster>();
+            canvasGo.AddComponent<ScalerFit>().Bind(scaler);
+
+            var ui = new UiKit(context.Art.font, context.Art.fontOutline);
+            var root = canvasGo.transform;
+            context.Ring = RingView.Create(ui, root);
+            context.Popups = PopupLayer.Create(ui, root, context.Camera.Camera);
+            context.Hud = HudView.Create(ui, root);
+            context.Home = HomeView.Create(ui, root);
+            context.Gate = GateView.Create(ui, root);
+            context.Result = ResultView.Create(ui, root);
+            context.Pause = PauseView.Create(ui, root);
+            context.Fader = Fader.Create(root);
+        }
+    }
+
+    /// <summary>Keeps the portrait layout inside any window: match width on tall screens, height on wide ones.</summary>
+    public sealed class ScalerFit : MonoBehaviour
+    {
+        private CanvasScaler _scaler;
+        private Vector2Int _size;
+
+        public void Bind(CanvasScaler scaler) => _scaler = scaler;
+
+        private void Update()
+        {
+            var size = new Vector2Int(Screen.width, Screen.height);
+            if (size == _size || _scaler == null) return;
+            _size = size;
+            float aspect = size.x / (float)Mathf.Max(1, size.y);
+            _scaler.matchWidthOrHeight = aspect < 1080f / 1920f ? 0f : 1f;
+        }
+    }
+}

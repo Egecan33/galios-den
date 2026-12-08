@@ -1,0 +1,20 @@
+{
+    "name": "GaliosDen.Editor",
+    "rootNamespace": "GaliosDen.Editor",
+    "references": [
+        "GaliosDen.Core",
+        "GaliosDen.Game",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
