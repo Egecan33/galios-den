@@ -43,13 +43,13 @@ namespace GaliosDen.Game.Characters
             switch (dye)
             {
                 case Dye.Neat: return new DyeSpec(-1f, 0f, 0.8f, 1.1f, 0xF4F6FA, 0.12f);
-                case Dye.Sunrise: return new DyeSpec(0.08f, 0.4f, 1.15f, 1.12f, 0xFFD27A, 0.15f);
+                case Dye.Sunrise: return new DyeSpec(0.08f, 0.75f, 1.15f, 1.12f, 0xFFD27A, 0.15f);
                 case Dye.Bright: return new DyeSpec(-1f, 0f, 1.45f, 1.2f, 0xFFFFFF, 0f);
-                case Dye.Earthy: return new DyeSpec(0.09f, 0.45f, 0.75f, 0.88f, 0x7A5A36, 0.12f);
+                case Dye.Earthy: return new DyeSpec(0.09f, 0.8f, 0.75f, 0.88f, 0x7A5A36, 0.12f);
                 case Dye.Faded: return new DyeSpec(-1f, 0f, 0.5f, 0.95f, 0xD8D0C0, 0.25f);
                 case Dye.Pastel: return new DyeSpec(-1f, 0f, 0.6f, 1.15f, 0xFFE4F0, 0.32f);
                 case Dye.Dark: return new DyeSpec(-1f, 0f, 0.7f, 0.55f, 0x1A1820, 0.1f);
-                case Dye.Fiery: return new DyeSpec(0.02f, 0.5f, 1.3f, 1.05f, 0xE5482F, 0.12f);
+                case Dye.Fiery: return new DyeSpec(0.02f, 0.88f, 1.3f, 1.05f, 0xE5482F, 0.12f);
                 case Dye.Charred: return new DyeSpec(-1f, 0f, 0.6f, 0.5f, 0x2A1A14, 0.15f);
                 case Dye.Pale: return new DyeSpec(-1f, 0f, 0.4f, 1.1f, 0xDCE8FF, 0.42f);
                 case Dye.Icy: return new DyeSpec(0.55f, 0.5f, 0.8f, 1.12f, 0xCFEFFF, 0.28f);
@@ -57,15 +57,15 @@ namespace GaliosDen.Game.Characters
                 case Dye.Clash: return new DyeSpec(-1f, 0f, 1.5f, 1.1f, 0xFFFFFF, 0f, true);
                 case Dye.Stone: return new DyeSpec(-1f, 0f, 0.3f, 0.95f, 0x8E8B9A, 0.35f);
                 case Dye.Sky: return new DyeSpec(0.57f, 0.45f, 0.9f, 1.15f, 0xCDE9FF, 0.2f);
-                case Dye.Gilded: return new DyeSpec(0.12f, 0.55f, 1.1f, 1.1f, 0xFFD23F, 0.22f);
+                case Dye.Gilded: return new DyeSpec(0.12f, 0.85f, 1.1f, 1.1f, 0xFFD23F, 0.22f);
                 case Dye.Spirit: return new DyeSpec(0.76f, 0.6f, 0.9f, 0.85f, 0xB98CFF, 0.2f);
                 case Dye.Fog: return new DyeSpec(-1f, 0f, 0.35f, 1f, 0xC8D0DC, 0.4f);
-                case Dye.Blaze: return new DyeSpec(0.04f, 0.6f, 1.3f, 1f, 0xFF6A1A, 0.2f);
+                case Dye.Blaze: return new DyeSpec(0.04f, 0.9f, 1.3f, 1f, 0xFF6A1A, 0.2f);
                 case Dye.Moon: return new DyeSpec(0.64f, 0.55f, 0.7f, 0.65f, 0x1E2A5A, 0.2f);
-                case Dye.Ruby: return new DyeSpec(0.98f, 0.6f, 1.2f, 0.85f, 0xC8202E, 0.15f);
+                case Dye.Ruby: return new DyeSpec(0.98f, 0.85f, 1.2f, 0.85f, 0xC8202E, 0.15f);
                 case Dye.Ghost: return new DyeSpec(-1f, 0f, 0.3f, 1.1f, 0x9FE8FF, 0.35f);
-                case Dye.Treasure: return new DyeSpec(0.13f, 0.5f, 1.2f, 1.05f, 0xFFD23F, 0.15f);
-                case Dye.Rose: return new DyeSpec(0.94f, 0.55f, 1.1f, 1.1f, 0xFF8AB8, 0.2f);
+                case Dye.Treasure: return new DyeSpec(0.13f, 0.85f, 1.2f, 1.05f, 0xFFD23F, 0.15f);
+                case Dye.Rose: return new DyeSpec(0.94f, 0.8f, 1.1f, 1.1f, 0xFF8AB8, 0.2f);
                 case Dye.Ink: return new DyeSpec(-1f, 0f, 0.15f, 0.8f, 0x2A2A3A, 0.25f);
                 default: return new DyeSpec(-1f, 0f, 1f, 1f, 0xFFFFFF, 0f);
             }
@@ -172,6 +172,28 @@ namespace GaliosDen.Game.Characters
                         k.Cone(pivot, at + turn * new Vector3(x + 0.04f, -0.05f, 0), new Vector3(width * 0.18f, 0.08f, 0.03f), Soot, euler + new Vector3(0, 0, 180));
                     }
 
+                    break;
+                case CapeStyle.Trimmed:
+                    // Silver Tongue: a silver band and tassels along the hem.
+                    k.Box(pivot, at + turn * new Vector3(0, 0.02f, -0.01f), new Vector3(width * 1.03f, 0.07f, 0.045f), Silver, euler, 0.45f);
+                    k.Box(pivot, at + turn * new Vector3(0, 0.1f, -0.01f), new Vector3(width * 1.03f, 0.025f, 0.04f), Silver, euler, 0.45f);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float x = (i / 3f - 0.5f) * width * 0.86f;
+                        k.Cone(pivot, at + turn * new Vector3(x, -0.06f, -0.01f), new Vector3(0.06f, 0.09f, 0.04f), Silver, euler + new Vector3(0, 0, 180), 0.4f);
+                    }
+
+                    break;
+                case CapeStyle.Coins:
+                    // Magpie: coins and odd shiny things sewn all along the hem.
+                    for (int i = 0; i < 7; i++)
+                    {
+                        float x = (i / 6f - 0.5f) * width * 0.92f;
+                        var c = i % 3 == 2 ? Silver : Gold;
+                        k.Can(pivot, at + turn * new Vector3(x, -0.03f - (i % 2) * 0.04f, -0.02f), new Vector3(0.085f, 0.008f, 0.085f), c, euler + new Vector3(90, 0, 0), 0.6f);
+                    }
+
+                    k.Box(pivot, at + turn * new Vector3(0, 0.01f, -0.01f), new Vector3(width * 1.02f, 0.03f, 0.04f), GoldDark, euler, 0.2f);
                     break;
                 case CapeStyle.Patched:
                     k.Box(pivot, at + turn * new Vector3(-width * 0.22f, 0.24f, -0.02f), new Vector3(0.13f, 0.12f, 0.02f), Palette.Hex(0xC9A66B), euler + new Vector3(0, 0, 8));

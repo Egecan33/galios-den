@@ -202,6 +202,8 @@ namespace GaliosDen.Game.Characters
         {
             Plain,
             Short,
+            Trimmed,
+            Coins,
             Patched,
             Tattered,
             Charred,
@@ -737,7 +739,8 @@ namespace GaliosDen.Game.Characters
             {
                 case Slot.Crown: return At(slot, f.Head, new Vector3(0, f.HeadTop - 0.03f, -0.03f), Vector3.zero, 1);
                 case Slot.HeadSide: return At(slot, f.Head, f.FeatherAt, f.FeatherEuler, f.FeatherAt.x >= 0f ? 1 : -1, AccessoryScale);
-                case Slot.Above: return At(slot, f.Head, new Vector3(0, f.HeadTop + 0.34f, -0.08f), Vector3.zero, 1, 1.15f);
+                // Over the head and a little to the shield side: from the fight camera the enemy stands past the weapon shoulder.
+                case Slot.Above: return At(slot, f.Head, new Vector3(-0.2f, f.HeadTop + 0.3f, -0.06f), Vector3.zero, 1, 1.15f);
                 case Slot.Forehead: return At(slot, f.Head, new Vector3(0, f.Gear == Headgear.Helmet ? 0.31f : 0.27f, -0.01f), Vector3.zero, 1);
                 case Slot.Eyes: return At(slot, f.Head, new Vector3(0, 0.135f, 0.27f), Vector3.zero, 1);
                 case Slot.Face: return At(slot, f.Head, new Vector3(-0.15f, 0.04f, 0.205f), new Vector3(0, -32, 0), -1);

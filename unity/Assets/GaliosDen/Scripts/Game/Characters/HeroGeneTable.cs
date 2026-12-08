@@ -27,6 +27,7 @@ namespace GaliosDen.Game.Characters
 
             Gene(t, GeneId.IronGut)
                 .Prop(Slot.BeltRight, Slot.BeltLeft, 2, 0x5D6470, Tankard)
+                .Prop2(Slot.Back, Slot.BeltBack, Keg)
                 .Body(bulk: 1.06f, belly: 0.17f)
                 .Face(mouth: MouthShape.Smile, marks: Marks.Rosy)
                 .Outfit(wear: GutPlate)
@@ -50,7 +51,7 @@ namespace GaliosDen.Game.Characters
                 .Prop2(Slot.Ears, Slot.None, GoldEarring)
                 .Posture(lean: -4f, headRoll: 4f, hatTilt: 10f)
                 .Face(HairCut.Neat, Brows.Smug, mouth: MouthShape.Smirk)
-                .Outfit(wear: SilverTrim)
+                .Outfit(wear: SilverTrim, cape: CapeStyle.Trimmed)
                 .Idle(gesture: HeroGesture.Flourish);
 
             Gene(t, GeneId.Haunted)
@@ -175,6 +176,7 @@ namespace GaliosDen.Game.Characters
 
             Gene(t, GeneId.Squeamish)
                 .Prop(Slot.OffHand, Slot.BeltRight, 3, 0xF4EFE0, Hanky)
+                .Prop2(Slot.BeltBack, Slot.BeltLeft, FeatherDuster)
                 .Posture(lean: -7f, shrug: 0.035f, headPitch: -3f)
                 .Face(brows: Brows.Worried, lids: Lids.Wide, mouth: MouthShape.Wavy, marks: Marks.Sweat)
                 .Material(Fx.Sweat)
@@ -195,6 +197,7 @@ namespace GaliosDen.Game.Characters
 
             Gene(t, GeneId.Seasick)
                 .Prop(Slot.BeltRight, Slot.BeltLeft, 3, 0x9CCB7A, Pail)
+                .Prop2(Slot.Back, Slot.BeltBack, LifeRing)
                 .Posture(lean: 4f, hips: -2f, headPitch: 4f)
                 .Face(brows: Brows.Worried, lids: Lids.Droopy, mouth: MouthShape.Puffed, marks: Marks.Sweat)
                 .Material(Fx.Bubbles)
@@ -222,7 +225,7 @@ namespace GaliosDen.Game.Characters
                 .Idle(tremor: 1f, shiver: 0.2f);
 
             Gene(t, GeneId.Restless)
-                .Prop(Slot.None, Slot.None, 0, 0xF2762E, null)
+                .Prop(Slot.BeltBack, Slot.BeltLeft, 3, 0xF2762E, Hourglass)
                 .Posture(hips: 2f)
                 .Face(HairCut.Messy, lids: Lids.Wide)
                 .Outfit(wear: RolledSleeves)
@@ -253,7 +256,7 @@ namespace GaliosDen.Game.Characters
 
             Gene(t, GeneId.OldSoul)
                 .Prop(Slot.Face, Slot.BeltRight, 4, 0xC9C6C2, Pipe)
-                .Prop2(Slot.BeltRight, Slot.BeltLeft, CharmBeads)
+                .Prop2(Slot.BeltBack, Slot.BeltLeft, Cane)
                 .Posture(lean: 11f, headPitch: -4f, headForward: 0.03f)
                 .Face(brows: Brows.Bushy, lids: Lids.Calm, marks: Marks.Wrinkles, beard: 3)
                 .Outfit(Dye.Faded)
@@ -292,6 +295,7 @@ namespace GaliosDen.Game.Characters
 
             Gene(t, GeneId.Glutton)
                 .Prop(Slot.BeltRight, Slot.BeltLeft, 3, 0xA0522D, Drumstick)
+                .Prop2(Slot.Back, Slot.BeltBack, FryingPan)
                 .Body(bulk: 1.08f, belly: 0.22f)
                 .Face(mouth: MouthShape.Chew, marks: Marks.Crumbs | Marks.Rosy)
                 .Outfit(wear: Bib)
@@ -316,7 +320,7 @@ namespace GaliosDen.Game.Characters
                 .Prop(Slot.Neck, Slot.BeltRight, 3, 0xFFD23F, Trinkets)
                 .Prop2(Slot.BeltRight, Slot.BeltLeft, KeyRing)
                 .Face(lids: Lids.Bright, mouth: MouthShape.Grin, marks: Marks.GoldTooth)
-                .Outfit(wear: Brooches)
+                .Outfit(wear: Brooches, cape: CapeStyle.Coins)
                 .Material(Fx.Glint)
                 .Idle(dart: 0.5f, gesture: HeroGesture.LookDown);
 
@@ -352,6 +356,7 @@ namespace GaliosDen.Game.Characters
 
             Gene(t, GeneId.EarlyRiser)
                 .Prop(Slot.Crown, Slot.HeadSide, 4, 0xF2762E, RoosterComb)
+                .Prop2(Slot.BeltBack, Slot.BeltRight, AlarmClock)
                 .Posture(lean: -4f, headPitch: -5f)
                 .Face(brows: Brows.Raised, lids: Lids.Bright, mouth: MouthShape.Open)
                 .Outfit(Dye.Sunrise)

@@ -222,10 +222,12 @@ namespace GaliosDen.Editor
             {
                 single[0] = genes[i];
                 Hero(heroClass, single, BaseLook, BaseParent);
+                // One camera for every cell, a little wide, so Giant and Tiny keep their size.
+                const float scale = 1.12f;
                 string label = genes[i].ToString();
-                Aim(View.Behind);
+                Aim(View.Behind, scale);
                 behind.Put(i % 10, i / 10, Label(Shoot(behind), behind, label));
-                Aim(View.Front);
+                Aim(View.Front, scale);
                 front.Put(i % 10, i / 10, Label(Shoot(front), front, label));
             }
 
@@ -248,9 +250,10 @@ namespace GaliosDen.Editor
                 int col = i % 6;
                 int row = (i / 6) * 2;
                 string label = combo.Id + " " + Short(heroClass);
-                Aim(View.Behind);
+                const float scale = 1.15f;
+                Aim(View.Behind, scale);
                 sheet.Put(col, row, Label(Shoot(sheet), sheet, label));
-                Aim(View.Front);
+                Aim(View.Front, scale);
                 sheet.Put(col, row + 1, Label(Shoot(sheet), sheet, label));
             }
 
@@ -271,9 +274,10 @@ namespace GaliosDen.Editor
                 var look = RandomLook();
                 Hero(heroClass, picked, look, RandomLook());
                 string label = Short(heroClass) + " " + string.Join("+", picked);
-                Aim(View.Behind);
+                const float scale = 1.1f;
+                Aim(View.Behind, scale);
                 behind.Put(i % 6, i / 6, Label(Shoot(behind), behind, label));
-                Aim(View.Front);
+                Aim(View.Front, scale);
                 front.Put(i % 6, i / 6, Label(Shoot(front), front, label));
                 var combos = GeneComboCatalog.CombosFor(picked);
                 log.Append(i).Append(": ").Append(label);
