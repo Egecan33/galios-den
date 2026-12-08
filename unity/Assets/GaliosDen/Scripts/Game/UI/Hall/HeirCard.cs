@@ -169,7 +169,7 @@ namespace GaliosDen.Game.UI
         /// <summary>
         /// Every gene as a coloured chip and its one-line effect, inherited
         /// ones marked, then combos. Returns the next y. <paramref name="fresh"/>
-        /// marks genes the family has never seen (the picker passes the codex).
+        /// marks genes this heir brought into the family first (the picker passes the codex).
         /// </summary>
         public static float GeneList(UiContext ui, RectTransform content, Heir heir, Bloodline bloodline, float y, float width, Codex fresh)
         {
@@ -190,7 +190,7 @@ namespace GaliosDen.Game.UI
                 float x = chip.sizeDelta.x + 14f;
                 string tag = Lexicon.KindName(gene.Kind).ToUpperInvariant();
                 if (heir.IsInherited(genes[i])) tag += "  ·  INHERITED";
-                if (fresh != null && !fresh.HasSeen(genes[i])) tag += "  ·  NEW";
+                if (fresh != null && fresh.FirstSeenBy(genes[i]) == heir.Id) tag += "  ·  NEW TO THE FAMILY";
                 var kind = ui.Type.Text(content, "Kind", tag, TextStyle.Label, new Vector2(0, 1), new Vector2(x, -y - 8f), new Vector2(width - x, 34), TextAlignmentOptions.Left);
                 kind.rectTransform.pivot = new Vector2(0, 1);
                 kind.fontSize = 22;
