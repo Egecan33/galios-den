@@ -66,9 +66,16 @@ namespace GaliosDen.Game.UI
             }
         }
 
+        /// <summary>The last floating word or number (tests and the playtest bridge read it).</summary>
+        public string LastFloat { get; private set; }
+
+        /// <summary>The last banner's title.</summary>
+        public string LastBanner { get; private set; }
+
         /// <summary>A word or number that pops at a world point and floats up. Labels are pooled.</summary>
         public void Float(string text, Vector3 world, Color color, float size = 64f, float rise = 140f, float life = 0.85f)
         {
+            LastFloat = text;
             ref var f = ref _floats[_next];
             _next = (_next + 1) % FloatPool;
             if (f.Label == null)
@@ -121,6 +128,7 @@ namespace GaliosDen.Game.UI
         /// <summary>A big word in the middle of the screen: FLOOR CLEARED, GALIO AWAKENS...</summary>
         public void Banner(string title, string subtitle, Color color, float hold = 1.2f)
         {
+            LastBanner = title;
             var group = UiKit.Rect(_root, "Banner", new Vector2(0.5f, 0.62f), Vector2.zero, new Vector2(1080, 320));
             var strip = UiKit.Image(UiKit.Rect(group, "Strip", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1500, 420)), UiArt.Glow, new Color(0.03f, 0.02f, 0.06f, 0.88f));
             strip.preserveAspect = false;

@@ -36,6 +36,9 @@ namespace GaliosDen.Game.Challenges
 
         public bool Visible => _age >= 0f;
 
+        /// <summary>The verb on the pill now.</summary>
+        public string Text => _label != null ? _label.text : string.Empty;
+
         /// <summary>
         /// The space the pill and its rule line take, in stage units (the bob
         /// included), so judgement words can keep clear of it. False while hidden.

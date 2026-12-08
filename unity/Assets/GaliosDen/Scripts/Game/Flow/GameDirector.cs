@@ -86,7 +86,15 @@ namespace GaliosDen.Game.Flow
 
         public CombatPresenter Presenter => _presenter;
 
-        public Autopilot Autopilot => _autopilot;
+        /// <summary>The bot playing for the player, or null; tests swap it (a weaker hand for a fall, none to let a room time out).</summary>
+        public Autopilot Autopilot
+        {
+            get => _autopilot;
+            set => _autopilot = value;
+        }
+
+        /// <summary>Seeds the next run once instead of the launch seed (tests pick a seed whose first floor has an event room).</summary>
+        public ulong? NextRunSeed { get; set; }
 
         /// <summary>The heir of the run being played (the day's heir in the Daily Den).</summary>
         public Heir RunHeir => _runHeir;
@@ -359,7 +367,9 @@ namespace GaliosDen.Game.Flow
             _c.Gate.Hide();
             yield return _c.Fader.FadeOut(0.3f);
 
-            ulong seed = (_c.Options.Seed ?? Autopilot.SeedFromClock()) + (ulong)_runIndex++;
+            ulong seed = NextRunSeed ?? (_c.Options.Seed ?? Autopilot.SeedFromClock()) + (ulong)_runIndex;
+            _runIndex++;
+            NextRunSeed = null;
             _runHeir = Family.Bloodline.Current;
             RunSetup setup = null;
             if (mode == GameModeId.DailyDen)

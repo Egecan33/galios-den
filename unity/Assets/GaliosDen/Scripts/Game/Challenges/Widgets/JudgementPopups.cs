@@ -64,8 +64,20 @@ namespace GaliosDen.Game.Challenges
         /// <summary>The verb pill: a word that would cover it or its rule line is moved clear of it.</summary>
         public VerbPill KeepClearOf { get; set; }
 
+        /// <summary>The last judgement word shown (PERFECT, GOOD, DODGED...), for tests.</summary>
+        public string LastWord { get; private set; }
+
+        /// <summary>The line under the last word (PERFECT under CRIT!), or null.</summary>
+        public string LastSub { get; private set; }
+
+        /// <summary>How many judgement words have been shown.</summary>
+        public int Shown { get; private set; }
+
         public void Show(JudgementStyle style, string main, string sub, Vector2 at, float scale = 1f)
         {
+            LastWord = main;
+            LastSub = sub;
+            Shown++;
             var entry = _entries[_next];
             _next = (_next + 1) % _entries.Length;
             entry.Stop();
