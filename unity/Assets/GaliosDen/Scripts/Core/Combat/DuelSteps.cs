@@ -111,7 +111,7 @@ namespace GaliosDen.Core.Combat
         /// <summary>The enemy announces its combo. Amount: attacks in it.</summary>
         ComboStarted,
 
-        /// <summary>The enemy mended as an attack started. Amount: HP healed.</summary>
+        /// <summary>The enemy mended as its combo started. Amount: HP healed.</summary>
         EnemyRegenerated,
 
         /// <summary>An attack was parried. Judgement: Perfect or Good.</summary>
@@ -126,7 +126,7 @@ namespace GaliosDen.Core.Combat
         /// <summary>Tiny or Sparrow: a failed answer whiffed past the hero.</summary>
         WhiffedPast,
 
-        /// <summary>Bulwark turned a failed answer into no damage.</summary>
+        /// <summary>Bulwark took a failed answer: its damage is halved.</summary>
         Blocked,
 
         /// <summary>Shade Cloak: a lethal hit left the hero at 1 HP.</summary>

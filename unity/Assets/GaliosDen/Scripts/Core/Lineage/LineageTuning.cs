@@ -50,7 +50,7 @@ namespace GaliosDen.Core.Lineage
         /// <summary>The ability never needs fewer pips than this, whatever trims it.</summary>
         public const int MinFocusNeeded = 1;
 
-        /// <summary>Bulwark: failed challenges that deal no damage. It can be raised once per fight.</summary>
+        /// <summary>Bulwark: failed challenges the shield takes, each at <see cref="BulwarkDamageScale"/>. It can be raised once per fight.</summary>
         public const int BulwarkBlocks = 2;
 
         /// <summary>Bulwark: share of a failed challenge's damage that still gets through the shield.</summary>
