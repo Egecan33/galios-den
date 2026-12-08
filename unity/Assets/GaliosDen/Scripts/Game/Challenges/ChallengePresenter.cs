@@ -28,6 +28,7 @@ namespace GaliosDen.Game.Challenges
         private readonly Dictionary<Type, Stack<ChallengeView>> _pool = new Dictionary<Type, Stack<ChallengeView>>();
         private readonly List<ChallengeView> _retiring = new List<ChallengeView>();
         private readonly ChallengeAutopilot _autopilot = new ChallengeAutopilot();
+        private readonly FightFraming _framing = new FightFraming();
         private ChallengeServices _s;
         private ChallengeViewContext _context;
         private PerceptionState _sense = new PerceptionState();
@@ -89,6 +90,7 @@ namespace GaliosDen.Game.Challenges
             s.Touch = TouchFeedback.Create(stage.Touch);
             s.Pill = VerbPill.Create(ui, stage.Popups);
             s.Popups = JudgementPopups.Create(ui, stage.Popups);
+            s.Popups.KeepClearOf = s.Pill;
             s.Feedback = new ChallengeFeedback(s);
             presenter._s = s;
             presenter.AttachCamera(worldCamera);
@@ -134,6 +136,9 @@ namespace GaliosDen.Game.Challenges
             _s.Popups.SetTheme(_sense.Theme);
             _s.Popups.ReducedMotion = _sense.ReducedMotion;
             _s.Touch.SetTheme(_sense.Theme);
+
+            if (_context.FrameFight && _context.Enemy != null && _context.Hero != null) _framing.Engage(_context.Hero.Mover, _context.Enemy.Mover);
+            else _framing.Release(0f);
 
             _view = Rent(challenge);
             UpdateAnchors();
@@ -231,6 +236,7 @@ namespace GaliosDen.Game.Challenges
         private void Update()
         {
             float dt = Time.deltaTime;
+            _framing.Tick(Time.unscaledDeltaTime);
             _s.Feedback.Tick(dt);
             if (!IsPlaying || Paused) return;
             Advance(dt * Rate);
@@ -322,6 +328,7 @@ namespace GaliosDen.Game.Challenges
             Gestures.Listening = false;
             Gestures.ResetPointers();
             _s.Pill.Hide();
+            _framing.Release(FightFraming.HoldSeconds);
             if (_view != null)
             {
                 _view.Retire();
@@ -360,6 +367,7 @@ namespace GaliosDen.Game.Challenges
         {
             if (Gestures != null) Gestures.Emitted -= OnGesture;
             if (Current != null) Current.Judged -= OnJudged;
+            _framing.Reset();
         }
     }
 }
