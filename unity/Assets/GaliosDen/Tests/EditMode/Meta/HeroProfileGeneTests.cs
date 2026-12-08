@@ -63,7 +63,7 @@ namespace GaliosDen.Core.Tests
 
             [GeneId.Giant] = p =>
             {
-                Assert.That(p.MaxHp, Is.EqualTo(120));
+                Assert.That(p.MaxHp, Is.EqualTo(115));
                 Assert.That(p.Timing.GoodScale, Is.EqualTo(1.0).Within(1e-9));
                 Assert.That(p.Timing.DodgeScale, Is.EqualTo(1.0).Within(1e-9));
                 Assert.That(p.ModelScale, Is.EqualTo(1.3));
@@ -82,7 +82,7 @@ namespace GaliosDen.Core.Tests
                 Assert.That(p.RageChargeBonus, Is.EqualTo(2));
                 Assert.That(p.IncomingScale, Is.EqualTo(1.08).Within(1e-9));
             },
-            [GeneId.Sleepy] = p => { Assert.That(p.PatternSpeedScale, Is.EqualTo(0.96).Within(1e-9)); Gold(p, -15); },
+            [GeneId.Sleepy] = p => { Assert.That(p.PatternSpeedScale, Is.EqualTo(0.97).Within(1e-9)); Gold(p, -15); },
             [GeneId.HeavyStep] = p =>
             {
                 Assert.That(p.Timing.DodgeScale, Is.EqualTo(1.25 * 0.75).Within(1e-9));
@@ -121,7 +121,7 @@ namespace GaliosDen.Core.Tests
 
         private static readonly Dictionary<GeneComboId, Action<HeroProfile>> ComboTable = new Dictionary<GeneComboId, Action<HeroProfile>>
         {
-            [GeneComboId.Mountain] = p => Assert.That(p.MaxHp, Is.EqualTo(144)),
+            [GeneComboId.Mountain] = p => Assert.That(p.MaxHp, Is.EqualTo(138)),
             [GeneComboId.Sparrow] = p =>
             {
                 Assert.That(p.Timing.DodgeScale, Is.EqualTo(1.25 * 1.4 * 1.2).Within(1e-9));

@@ -71,7 +71,7 @@ namespace GaliosDen.Core.Tests
             var profile = Loaded(HeroClassId.Brute).ForMode(GameModeId.DailyDen).Build();
             Assert.That(profile.Class, Is.EqualTo(HeroClassId.Brute));
             Assert.That(profile.Genes, Is.EqualTo(new[] { GeneId.EagleEye, GeneId.Giant }));
-            Assert.That(profile.MaxHp, Is.EqualTo(150), "125 x Giant 1.2");
+            Assert.That(profile.MaxHp, Is.EqualTo(144), "125 x Giant 1.15 = 143.75");
             Assert.That(profile.AttackBonus, Is.Zero);
             Assert.That(profile.StartingHealthPotions, Is.EqualTo(Balance.StartingHealthPotions));
             Assert.That(profile.HasGatekey || profile.HasShadeCloak, Is.False);
@@ -101,7 +101,7 @@ namespace GaliosDen.Core.Tests
                 .WithHeirlooms(HeirloomId.ColossusMarrow)
                 .WithGenes(GeneId.Giant)
                 .Build();
-            Assert.That(brute.MaxHp, Is.EqualTo(200), "(125 + 30 + 12) x 1.2 = 200.4");
+            Assert.That(brute.MaxHp, Is.EqualTo(192), "(125 + 30 + 12) x 1.15 = 192.05");
 
             var glass = new HeroProfileBuilder().WithGenes(GeneId.Tiny, GeneId.GlassCannon).Build();
             Assert.That(glass.MaxHp, Is.EqualTo(72), "100 x 0.85 x 0.85 = 72.25");
