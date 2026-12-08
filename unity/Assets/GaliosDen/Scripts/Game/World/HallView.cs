@@ -342,9 +342,11 @@ namespace GaliosDen.Game.World
         private void Den(Transform s)
         {
             var k = _kit;
-            var stone = Palette.GalioStone;
-            var light = Palette.GalioStoneLight;
-            var dark = Palette.GalioStoneDark;
+            // Galio's stone, cooled a step so the face stands off the rose horizon behind it.
+            var dusk = Palette.Hex(0x5A4A7C);
+            var stone = Color.Lerp(Palette.GalioStone, dusk, 0.32f);
+            var light = Color.Lerp(Palette.GalioStoneLight, dusk, 0.26f);
+            var dark = Color.Lerp(Palette.GalioStoneDark, dusk, 0.2f);
             var deep = Palette.GalioStoneDeep;
             var shade = Palette.GalioShadow;
             var glow = Palette.GalioGlow;
