@@ -95,6 +95,10 @@ namespace GaliosDen.Game.Challenges
             return presenter;
         }
 
+        /// <summary>The same, with the game's fonts from <paramref name="art"/>.</summary>
+        public static ChallengePresenter Create(Art.GameArt art, Camera worldCamera, Transform parent = null, int sortingOrder = 20) =>
+            Create(new UiKit(art.font, art.fontOutline), worldCamera, parent, sortingOrder);
+
         /// <summary>Points the anchors and the perception pass at another world camera.</summary>
         public void AttachCamera(Camera worldCamera)
         {
