@@ -114,7 +114,12 @@ namespace GaliosDen.Core.Simulation
         /// <summary>Simulated seconds after which a run is abandoned as stuck.</summary>
         public const double StuckSeconds = 4 * 3600;
 
-        public static SimulatedRun Simulate(RunSetup setup, PilotSkill skill, BotPolicy policy, ulong pilotSeed, bool logEncounters = false)
+        /// <summary>
+        /// Plays one Bloodline-era run to its end. <paramref name="watch"/>, if
+        /// given, sees the run and its duel before the run starts, so tests and
+        /// reports can listen to their events.
+        /// </summary>
+        public static SimulatedRun Simulate(RunSetup setup, PilotSkill skill, BotPolicy policy, ulong pilotSeed, bool logEncounters = false, Action<Run, Duel> watch = null)
         {
             if (setup == null) throw new ArgumentNullException(nameof(setup));
             if (policy == null) throw new ArgumentNullException(nameof(policy));
@@ -135,6 +140,7 @@ namespace GaliosDen.Core.Simulation
             {
                 if (e.Kind == DuelEventKind.PhaseChanged) phaseBanners++;
             };
+            watch?.Invoke(run, duel);
 
             run.Start();
             while (!run.IsOver)

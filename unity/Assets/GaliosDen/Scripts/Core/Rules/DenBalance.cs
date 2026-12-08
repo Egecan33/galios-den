@@ -42,14 +42,23 @@ namespace GaliosDen.Core.Rules
         public static double HpScale(EnemyKind kind, int floor)
         {
             int steps = Math.Max(0, floor - 1);
-            return IsBoss(kind) ? BossHpScale * (1 + BossHpPerFloor * steps) : CommonHpScale * (1 + CommonHpPerFloor * steps);
+            double own = kind == EnemyKind.FirstKeeper ? KeeperHp : 1;
+            return IsBoss(kind) ? own * BossHpScale * (1 + BossHpPerFloor * steps) : CommonHpScale * (1 + CommonHpPerFloor * steps);
         }
 
         /// <summary>Den attack scale for an enemy of <paramref name="kind"/> on <paramref name="floor"/>.</summary>
         public static double AttackScale(EnemyKind kind, int floor)
         {
             int steps = Math.Max(0, floor - 1);
-            return IsBoss(kind) ? BossAttackScale * (1 + BossAttackPerFloor * steps) : CommonAttackScale * (1 + CommonAttackPerFloor * steps);
+            double own = kind == EnemyKind.Galio ? GalioAttack : kind == EnemyKind.FirstKeeper ? KeeperAttack
+                : kind == EnemyKind.Hexmother ? HexAttack : kind == EnemyKind.ShadeKnight ? ShadeAttack : 1;
+            return IsBoss(kind) ? own * BossAttackScale * (1 + BossAttackPerFloor * steps) : CommonAttackScale * (1 + CommonAttackPerFloor * steps);
         }
+
+        public static double GalioAttack = 1;
+        public static double KeeperHp = 1;
+        public static double KeeperAttack = 1;
+        public static double HexAttack = 1;
+        public static double ShadeAttack = 1;
     }
 }
