@@ -31,6 +31,29 @@ namespace GaliosDen.Game.Flow
     {
         private const float Stride = 3.2f;
         private const float WalkSeconds = 0.85f;
+        private const float QuoteAt = 0.15f;
+        private const float QuoteLife = 1.35f;
+        private const float BossQuoteAt = 0.6f;
+        private const float BossQuoteLife = 2.0f;
+        private const float NumberSideStep = 90f;
+        private const float NumberRise = 220f;
+        private const float NumberRiseStep = 45f;
+        private const float NumberSettle = 0.45f;
+        private const float PhaseBannerHold = 1.2f;
+        private const float RoomBannerHold = 0.9f;
+
+        /// <summary>A banner's grow and fade around its hold (see <see cref="PopupLayer.Banner"/>).</summary>
+        private const float BannerFades = 0.5f;
+
+        /// <summary>Realtime gap between two damage numbers that land together.</summary>
+        public const float NumberSpacing = 0.15f;
+
+        /// <summary>
+        /// Realtime wait before a phase banner: the blow that crossed the line
+        /// has its judgement word up in the middle of the screen, and the
+        /// banner waits for it to clear.
+        /// </summary>
+        public const float PhaseBannerDelay = 0.75f;
 
         /// <summary>How far the fight camera pulls back for a Giant (or otherwise tall) heir, so the enemy stays in view.</summary>
         public const float TallHeroFrame = 0.55f;
@@ -45,7 +68,11 @@ namespace GaliosDen.Game.Flow
         private int _shownGold;
         private bool _galioIntroduced;
         private float _holdUntil;
+        private float _bannerUntil;
         private float _clipLock;
+        private float _nextNumberAt;
+        private float _lastNumberBorn = -10f;
+        private int _numberSlot;
 
         public CombatPresenter(GameContext context, MonoBehaviour host)
         {
@@ -60,8 +87,8 @@ namespace GaliosDen.Game.Flow
         /// <summary>The flow waits until this (scaled) time before the next challenge: walk-ins, intros, phase shifts, deaths.</summary>
         public float HoldUntil => _holdUntil;
 
-        /// <summary>True while a walk-in, an entrance, a phase shift or a death is still playing.</summary>
-        public bool Holding => Time.time < _holdUntil;
+        /// <summary>True while a walk-in, an entrance, a phase shift or a death is still playing, or a phase or room banner is still up.</summary>
+        public bool Holding => Time.time < _holdUntil || Time.unscaledTime < _bannerUntil;
 
         /// <summary>Phase banners shown this run (tests and the playtest bridge read it).</summary>
         public int PhaseBanners { get; private set; }
@@ -81,6 +108,7 @@ namespace GaliosDen.Game.Flow
             _streak = 0;
             _galioIntroduced = false;
             _holdUntil = 0f;
+            _bannerUntil = 0f;
             _clipLock = 0f;
             PhaseBanners = 0;
             LastBanner = null;
@@ -322,8 +350,12 @@ namespace GaliosDen.Game.Flow
                 Banner("ONE-HIT MONK", enemy.Traits.Tell, Palette.MonkOnly, 1.0f);
             }
 
-            // Every character says its line on the way in.
-            _host.StartCoroutine(Say(enemy.Traits.Quote, enemy.IsBoss ? 1.5f : 0.35f));
+            // Every character says its line on the way in; the first attack waits until it has faded,
+            // so the line never sits under the verb pill (a boss's entrance holds longer anyway).
+            float quoteAt = enemy.IsBoss ? BossQuoteAt : QuoteAt;
+            float quoteLife = enemy.IsBoss ? BossQuoteLife : QuoteLife;
+            _host.StartCoroutine(Say(enemy.Traits.Quote, quoteAt, quoteLife));
+            if (!enemy.IsBoss && !string.IsNullOrEmpty(enemy.Traits.Quote)) Hold(quoteAt + quoteLife);
 
             _c.Hud.Hint(Tutorial ? "Tap to parry, swipe to dodge, then slash on your turn" : null);
         }
@@ -381,12 +413,12 @@ namespace GaliosDen.Game.Flow
             return tag;
         }
 
-        private IEnumerator Say(string quote, float delay)
+        private IEnumerator Say(string quote, float delay, float life)
         {
             yield return new WaitForSeconds(delay);
             if (Enemy == null || !Enemy.Alive || string.IsNullOrEmpty(quote)) yield break;
             _c.Sound.Babble(Enemy.VoicePitch, quote.Split(' ').Length, 0.45f);
-            _c.Popups.Float($"“{quote}”", Enemy.Focus + Vector3.up * (0.9f * Enemy.Mover.localScale.y + 0.5f), Palette.InkSoft, 40, 70f, 2.4f);
+            _c.Popups.Float($"“{quote}”", Enemy.Focus + Vector3.up * (0.9f * Enemy.Mover.localScale.y + 0.5f), Palette.InkSoft, 40, 70f, life);
         }
 
         // ---------- The duel's events ----------
@@ -517,7 +549,7 @@ namespace GaliosDen.Game.Flow
             string suffix = SourceLabel(e.Source);
             string number = e.Amount + (raged ? "  RAGE" : suffix);
             var color = raged ? Palette.Rage : crit ? Palette.Perfect : e.Source == BlowSource.Haunt ? Palette.MonkOnly : Palette.Ink;
-            _c.Popups.Float(number, at + Vector3.right * 0.7f, color, crit ? 96 : 72, 220f, 0.9f);
+            ShowNumber(number, at + Vector3.right * 0.7f, color, crit ? 96 : 72);
             if (view.Alive)
             {
                 bool heavy = crit || e.Source == BlowSource.Finisher || e.Source == BlowSource.Quake;
@@ -573,19 +605,53 @@ namespace GaliosDen.Game.Flow
             _c.Time.SlowMotion(0.35f, 0.35f);
         }
 
+        /// <summary>
+        /// Several blows can land in one verdict (a finisher's beats, an echo).
+        /// Their numbers come one after another, a beat apart, on alternate
+        /// sides, and each later one rises a little less than the one before,
+        /// so no two print on the same spot or meet at the top of their rise.
+        /// </summary>
+        private void ShowNumber(string number, Vector3 at, Color color, float size)
+        {
+            float now = Time.unscaledTime;
+            float wait = Mathf.Max(0f, _nextNumberAt - now);
+            float born = now + wait;
+            // While the last number is still low on its rise the next one takes the next slot; after five it starts over.
+            _numberSlot = born - _lastNumberBorn < NumberSettle ? (_numberSlot + 1) % 5 : 0;
+            _lastNumberBorn = born;
+            _nextNumberAt = born + NumberSpacing;
+            var nudge = new Vector2(_numberSlot % 2 == 0 ? 0f : -NumberSideStep, 0f);
+            float rise = Mathf.Max(NumberRise - NumberRiseStep * _numberSlot, NumberRiseStep);
+            if (wait <= 0f) _c.Popups.Float(number, at, color, size, rise, 0.9f, nudge);
+            else _host.StartCoroutine(LaterRealtime(wait, () => _c.Popups.Float(number, at, color, size, rise, 0.9f, nudge)));
+        }
+
         private void OnPhase(int phase)
         {
             var view = Enemy;
             if (view == null || _encounter == null) return;
             var enemy = view.Enemy;
-            string moves = PhaseMoves(_encounter.Boss, phase);
-            Banner(enemy.Name.ToUpperInvariant(), moves.Length > 0 ? $"Phase {phase}: {moves}" : $"Phase {phase}", EnemyView.AuraColor(enemy.Kind), 1.2f);
-            PhaseBanners++;
+            // A killing blow can cross a phase line: the death plays, not the shift, and the fall gets the only banner.
+            bool alive = view.Alive && enemy.Hp > 0;
+            if (alive)
+            {
+                string moves = PhaseMoves(_encounter.Boss, phase);
+                string title = enemy.Name.ToUpperInvariant();
+                string subtitle = moves.Length > 0 ? $"Phase {phase}: {moves}" : $"Phase {phase}";
+                var color = EnemyView.AuraColor(enemy.Kind);
+                LastBanner = title;
+                PhaseBanners++;
+                _bannerUntil = Mathf.Max(_bannerUntil, Time.unscaledTime + PhaseBannerDelay + PhaseBannerHold + BannerFades);
+                _host.StartCoroutine(LaterRealtime(PhaseBannerDelay, () =>
+                {
+                    if (Enemy == view && view.Enemy.Hp > 0) _c.Popups.Banner(title, subtitle, color, PhaseBannerHold);
+                }));
+            }
+
             _c.Sound.Play(Sfx.Roar, 1f, view.VoicePitch * 0.85f, 0f);
             _c.Camera.Shake(0.5f);
             if (!Reduced) _c.Camera.Punch(2.5f);
-            // A killing blow can cross a phase line: the death plays, not the shift.
-            float clip = view.Alive && enemy.Hp > 0 ? view.Clips.PhaseShift(phase) : 0f;
+            float clip = alive ? view.Clips.PhaseShift(phase) : 0f;
             if (!(view.Clips is RigClips)) Lock(clip);
             Hold(Mathf.Max(1.2f, Mathf.Min(clip, 2.2f)));
         }
@@ -864,12 +930,17 @@ namespace GaliosDen.Game.Flow
             _c.Camera.Frame(0);
             if (rooms == null) yield break;
             rooms.Show(room.Id);
-            yield return _c.Hero.Walk(rooms.HeroSpot.z, 1.1f);
+            // The hero walks to the room's spot, but stops behind its camera so the minigame is never hidden behind them.
+            float stand = rooms.CameraPose.IsSet ? Mathf.Min(rooms.HeroSpot.z, rooms.CameraPose.Position.z - 0.6f) : rooms.HeroSpot.z;
+            yield return _c.Hero.Walk(stand, 1.1f);
             if (rooms.CameraPose.IsSet) _c.Camera.GoTo(rooms.CameraPose, Reduced ? 0.01f : 0.6f);
             var info = room.Info;
-            Banner(info.RoomName.ToUpperInvariant(), info.GameName, Palette.Gold, 0.9f);
+            Banner(info.RoomName.ToUpperInvariant(), info.GameName, Palette.Gold, RoomBannerHold);
+            _bannerUntil = Mathf.Max(_bannerUntil, Time.unscaledTime + RoomBannerHold + BannerFades);
             _c.Sound.Play(Sfx.Dum, 0.6f, 1.1f);
             yield return new WaitForSeconds(1.2f);
+            // The banner runs on unscaled time: at any game speed the minigame waits until it has faded.
+            while (Time.unscaledTime < _bannerUntil) yield return null;
         }
 
         /// <summary>The room pays out or bites: gold, potions, attack, or damage.</summary>
@@ -968,6 +1039,12 @@ namespace GaliosDen.Game.Flow
         private static IEnumerator Later(float seconds, Action action)
         {
             if (seconds > 0f) yield return new WaitForSeconds(seconds);
+            action();
+        }
+
+        private static IEnumerator LaterRealtime(float seconds, Action action)
+        {
+            if (seconds > 0f) yield return new WaitForSecondsRealtime(seconds);
             action();
         }
 

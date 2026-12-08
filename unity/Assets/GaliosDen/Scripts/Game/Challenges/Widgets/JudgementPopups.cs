@@ -43,8 +43,10 @@ namespace GaliosDen.Game.Challenges
         private const float Gap = 12f;
         private const float MinRise = 24f;
         private const float CutSeconds = 0.12f;
+        private const float EdgeMargin = 24f;
 
         private Entry[] _entries;
+        private RectTransform _stage;
         private ChallengeTheme _theme = new ChallengeTheme();
         private int _next;
 
@@ -55,6 +57,7 @@ namespace GaliosDen.Game.Challenges
             var root = Draw.Group(parent, "Judgements");
             var popups = root.gameObject.AddComponent<JudgementPopups>();
             popups._entries = new Entry[PoolSize];
+            popups._stage = parent;
             for (int i = 0; i < PoolSize; i++) popups._entries[i] = new Entry(ui, root, i);
             return popups;
         }
@@ -106,6 +109,10 @@ namespace GaliosDen.Game.Challenges
         /// </summary>
         private void Settle(Entry entry)
         {
+            // A word anchored to an enemy near the side of the screen is pulled in so no letter leaves the stage.
+            float half = _stage != null ? _stage.rect.width * 0.5f - EdgeMargin : 0f;
+            if (half > 0f) entry.KeepInside(half);
+
             if (KeepClearOf != null && KeepClearOf.TryGetBounds(out var pill) && entry.Path.Overlaps(pill))
             {
                 if (entry.Style == JudgementStyle.Slam)
@@ -191,6 +198,16 @@ namespace GaliosDen.Game.Challenges
             public void MoveTo(float y)
             {
                 _start.y = y;
+                _root.anchoredPosition = _start;
+            }
+
+            /// <summary>Slides the word sideways so its widest line stays within <paramref name="half"/> of the centre.</summary>
+            public void KeepInside(float half)
+            {
+                float room = Mathf.Max(0f, half - _halfWidth);
+                float x = Mathf.Clamp(_start.x, -room, room);
+                if (x == _start.x) return;
+                _start.x = x;
                 _root.anchoredPosition = _start;
             }
 

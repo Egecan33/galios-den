@@ -73,7 +73,8 @@ namespace GaliosDen.Game.UI
         public string LastBanner { get; private set; }
 
         /// <summary>A word or number that pops at a world point and floats up. Labels are pooled.</summary>
-        public void Float(string text, Vector3 world, Color color, float size = 64f, float rise = 140f, float life = 0.85f)
+        /// <param name="nudge">Canvas pixels added to the start, to set a word beside another one.</param>
+        public void Float(string text, Vector3 world, Color color, float size = 64f, float rise = 140f, float life = 0.85f, Vector2 nudge = default)
         {
             LastFloat = text;
             ref var f = ref _floats[_next];
@@ -91,7 +92,7 @@ namespace GaliosDen.Game.UI
             label.fontSize = size;
             label.color = color;
             label.alpha = 1f;
-            f.Start = WorldToCanvas(world) + new Vector2(UnityEngine.Random.Range(-30f, 30f), 0);
+            f.Start = WorldToCanvas(world) + nudge + new Vector2(UnityEngine.Random.Range(-30f, 30f), 0);
             f.Rise = ReducedMotion ? rise * 0.4f : rise;
             f.Life = life;
             f.Time = 0f;
