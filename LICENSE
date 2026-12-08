@@ -1,21 +1,28 @@
-MIT License
+Copyright (c) 2026 Egecan Aktan. All rights reserved.
 
-Copyright (c) 2026 Egecan Aktan
+Galio's Den, including its source code, game design, rules and balance, art,
+3D models, animations, sounds, concept art, documentation and builds, is the
+work and property of Egecan Aktan.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This repository is public so that it can be viewed and played, for example as
+a portfolio piece. You may read the source here and play the published build
+at https://egecan33.github.io/galios-den/play/.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+No other rights are granted. Without prior written permission from the
+copyright holder you may not copy, modify, merge, publish, distribute,
+sublicense, sell, or use any part of this work, in whole or in part, in other
+works or products.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+GitHub's Terms of Service let GitHub users view and fork public repositories
+on GitHub. That does not grant any license beyond it.
+
+Third-party components keep their own licenses:
+- Cinzel, IM Fell English and Inter fonts: SIL Open Font License 1.1, see the
+  OFL-*.txt files in unity/Assets/GaliosDen/Fonts/.
+- Unity engine and packages (including TextMesh Pro): the Unity terms.
+
+Earlier versions of this repository were published under the MIT License.
+Copies obtained under those versions keep that license; this notice applies
+from this version on.
+
+For permission, contact Egecan Aktan through GitHub: https://github.com/Egecan33

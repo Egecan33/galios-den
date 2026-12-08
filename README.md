@@ -48,4 +48,4 @@ The original roster included a few third-party characters and one slur. They wer
 
 ## License
 
-[MIT](LICENSE)
+All rights reserved. © 2026 Egecan Aktan. The source is public to read and the game is free to play, but no part of it may be copied, reused or redistributed without written permission. See [LICENSE](LICENSE).
