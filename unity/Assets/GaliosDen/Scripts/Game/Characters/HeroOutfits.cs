@@ -865,12 +865,13 @@ namespace GaliosDen.Game.Characters
 
             PlumeColors(f, out var pa, out var pb, out float glow);
             float big = f.T.Cape == CapeStyle.Grand ? 1.4f : 1f;
-            // Sleepy's flops backward, away from the enemy's side.
-            var plume = k.Pivot(hat, "Plume", new Vector3(0.18f, 0.12f, -0.06f), Droop(f, new Vector3(-70, 0, 12)));
-            k.Ball(plume, new Vector3(0.04f, 0.14f, -0.08f) * big, new Vector3(0.12f, 0.36f, 0.07f) * big, pa, new Vector3(-28, 0, -22), glow);
-            k.Ball(plume, new Vector3(0.1f, 0.26f, -0.26f) * big, new Vector3(0.1f, 0.32f, 0.06f) * big, pa, new Vector3(-62, 0, -26), glow);
-            k.Ball(plume, new Vector3(0.14f, 0.24f, -0.46f) * big, new Vector3(0.08f, 0.26f, 0.05f) * big, glow > 0f ? pb : Color.Lerp(f.Crest, Color.white, 0.35f), new Vector3(-100, 0, -24), glow);
-            k.Ball(plume, new Vector3(-0.04f, 0.1f, -0.1f), new Vector3(0.07f, 0.26f, 0.05f), Ivory, new Vector3(-40, 0, 10));
+            // Rooted on the weapon side of the crown but curling back over it toward the off side, so it never
+            // rises across the enemy in the fight camera; Sleepy's flops backward.
+            var plume = k.Pivot(hat, "Plume", new Vector3(0.14f, 0.12f, -0.06f), Droop(f, new Vector3(-70, 0, 12)));
+            k.Ball(plume, new Vector3(-0.04f, 0.14f, -0.08f) * big, new Vector3(0.12f, 0.36f, 0.07f) * big, pa, new Vector3(-28, 0, 22), glow);
+            k.Ball(plume, new Vector3(-0.1f, 0.26f, -0.26f) * big, new Vector3(0.1f, 0.32f, 0.06f) * big, pa, new Vector3(-62, 0, 26), glow);
+            k.Ball(plume, new Vector3(-0.14f, 0.24f, -0.46f) * big, new Vector3(0.08f, 0.26f, 0.05f) * big, glow > 0f ? pb : Color.Lerp(f.Crest, Color.white, 0.35f), new Vector3(-100, 0, 24), glow);
+            k.Ball(plume, new Vector3(0.04f, 0.1f, -0.1f), new Vector3(0.07f, 0.26f, 0.05f), Ivory, new Vector3(-40, 0, -10));
             Sway(f, plume, 4.5f, 0.55f, 0.75f);
 
             f.HeadTop = 0.6f;

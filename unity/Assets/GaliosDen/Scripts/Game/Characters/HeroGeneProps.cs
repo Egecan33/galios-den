@@ -683,15 +683,19 @@ namespace GaliosDen.Game.Characters
             Sway(f, beads.Parent, 5f, 0.6f, 0.8f);
         }
 
-        /// <summary>Sleepy: three Zs drifting up from the head.</summary>
+        /// <summary>
+        /// Sleepy: three Zs drifting up from the head toward the off side, away
+        /// from the enemy in the fight camera, drawn to read from behind (the
+        /// float animation owns the pivot's turn, so they are not flipped).
+        /// </summary>
         private static void Zzz(Frame f, Mount m)
         {
-            var z = Hang(f, m, "Zzz", new Vector3(0.22f, -0.12f, 0.0f), new Vector3(0, 180, 0));
+            var z = Hang(f, m, "Zzz", new Vector3(-0.02f, -0.12f, 0.0f));
             var c = Palette.Hex(0xCFE0FF);
             for (int i = 0; i < 3; i++)
             {
                 float s = 0.06f + i * 0.025f;
-                var at = new Vector3(i * 0.09f, i * 0.13f, 0);
+                var at = new Vector3(-i * 0.09f, i * 0.13f, 0);
                 MBox(f, z, at + new Vector3(0, s, 0), new Vector3(s * 1.6f, s * 0.35f, 0.03f), c, emission: 0.8f);
                 MBox(f, z, at - new Vector3(0, s, 0), new Vector3(s * 1.6f, s * 0.35f, 0.03f), c, emission: 0.8f);
                 MBox(f, z, at, new Vector3(s * 2.3f, s * 0.32f, 0.03f), c, new Vector3(0, 0, 52), 0.8f);
