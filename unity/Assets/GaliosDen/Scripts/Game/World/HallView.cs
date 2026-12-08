@@ -7,10 +7,13 @@ namespace GaliosDen.Game.World
 {
     /// <summary>
     /// The Hall: the den's mouth at dusk, where the bloodline camps between
-    /// runs. Galio's own face, carved huge into the cliff, opens onto the
-    /// dungeon: the way down is his mouth, its eyes and throat lit with his
-    /// ember light; in front of it the family's campfire, tent
-    /// and banner hold the warm side of the frame. The scene stands far off to
+    /// runs. Galio's own face, carved as a stepped gatehouse at the foot of the
+    /// mountains, opens onto the dungeon: the way down is his mouth, his eye
+    /// slots lit pale teal, lanterns hanging in the corners of the mouth and
+    /// amber light deep in its stepped doorways. The family's campfire and tent
+    /// sit in front of it on the left and the banner on the right; the menu
+    /// camera keeps the sky above the crown clear and the heir, fire and tent
+    /// above the bottom of the screen. The scene stands far off to
     /// the side of the corridor so the two never share a frame, and it
     /// overrides the corridor's atmosphere while shown.
     /// Anchors: <see cref="HeirSpot"/> beside the fire (the current heir) and
@@ -29,7 +32,14 @@ namespace GaliosDen.Game.World
         private const float SkyRadius = 44f;
 
         private static readonly Vector3 FireAt = new Vector3(-0.75f, 0f, 1.1f);
-        private static readonly Vector3 DenAt = new Vector3(0f, 0f, 9f);
+        /// <summary>
+        /// The den's face, at the foot of its mouth. Set left of the heir so the
+        /// menu camera sees the eyes and the near side of the mouth beside him,
+        /// and low enough that the crown stays under the top fifth of the frame.
+        /// </summary>
+        private static readonly Vector3 DenAt = new Vector3(-1.45f, 0f, 8.8f);
+        private static readonly Vector3 TentAt = new Vector3(-2.95f, 0f, 4.3f);
+        private static readonly Color Ivory = Palette.Hex(0xE8D9C6);
         private static readonly Color Canvas = Palette.Hex(0xC9B48A);
         private static readonly Color Grass = Palette.Hex(0x34402F);
         private static readonly Color Earth = Palette.Hex(0x5A4636);
@@ -63,6 +73,9 @@ namespace GaliosDen.Game.World
         /// <summary>A closer, higher shot that frames all five children for choosing the next heir.</summary>
         public CameraPose PickerPose { get; private set; }
 
+        /// <summary>The den's face square on, for galleries.</summary>
+        public CameraPose DenPose { get; private set; }
+
         public bool Showing => _root != null && _root.gameObject.activeSelf;
 
         public void Initialise(WorldKit kit, WorldFx fx)
@@ -81,7 +94,8 @@ namespace GaliosDen.Game.World
                 ChildSpots[i] = Spot("Child" + i, at, 180f - side * 7f);
             }
 
-            HallPose = new CameraPose(transform.TransformPoint(new Vector3(0.55f, 2.3f, -5.6f)), transform.TransformPoint(new Vector3(-0.1f, 3.6f, 6f)), 56f);
+            HallPose = new CameraPose(transform.TransformPoint(new Vector3(0.3f, 2.3f, -5.6f)), transform.TransformPoint(new Vector3(-0.7f, 2.9f, 6f)), 56f);
+            DenPose = new CameraPose(transform.TransformPoint(DenAt + new Vector3(0.7f, 1.8f, -8.6f)), transform.TransformPoint(DenAt + new Vector3(0f, 2.0f, 0f)), 46f);
             PickerPose = new CameraPose(transform.TransformPoint(new Vector3(0.25f, 4.6f, -5.0f)), transform.TransformPoint(new Vector3(0.25f, 0.9f, 3.0f)), 52f);
             RegisterPoses();
         }
@@ -226,14 +240,14 @@ namespace GaliosDen.Game.World
             _kit.LiveHaze(_root, _sky, new Vector3(0, 0, 2f), Vector3.one, Color.white);
 
             // The moon, low over the left shoulder of the cliff, and a few early stars.
-            var moon = new Vector3(-6f, 19f, 42f);
+            var moon = new Vector3(-13.5f, 12f, 42f);
             _kit.Kit.Glow(_root, moon, new Vector3(3.2f, 3.2f, 0.2f), Palette.Hex(0xFFF4E0));
             _kit.LiveShine(_root, MeshFactory.Quad, moon + new Vector3(0, 0, 0.5f), Vector3.one * 11f, Palette.Hex(0xFFE9C9).WithAlpha(0.35f));
             var random = new System.Random(77);
             for (int i = 0; i < 16; i++)
             {
                 float x = -16f + 32f * (float)random.NextDouble();
-                float y = 17f + 20f * (float)random.NextDouble();
+                float y = 11f + 20f * (float)random.NextDouble();
                 var at = new Vector3(x, y, 43f);
                 var size = Vector3.one * (0.5f + (float)random.NextDouble() * 0.6f);
                 if (i % 5 != 0)
@@ -252,11 +266,12 @@ namespace GaliosDen.Game.World
         private void Backdrop(Transform s)
         {
             var k = _kit;
-            Peak(s, new Vector3(-14f, -1f, 30f), new Vector3(20f, 15f, 20f), 0.1f);
-            Peak(s, new Vector3(4f, -1f, 33f), new Vector3(22f, 18f, 22f), 0f);
-            Peak(s, new Vector3(18f, -1f, 28f), new Vector3(17f, 12f, 17f), 0.15f);
-            Peak(s, new Vector3(-5f, -1f, 25f), new Vector3(13f, 9f, 13f), 0.3f);
-            Peak(s, new Vector3(10f, -1f, 22f), new Vector3(12f, 7f, 12f), 0.35f);
+            // Kept low: from the menu camera the upper fifth of the frame is sky.
+            Peak(s, new Vector3(-14f, -1f, 30f), new Vector3(20f, 10f, 20f), 0.1f);
+            Peak(s, new Vector3(4f, -1f, 33f), new Vector3(22f, 10.5f, 22f), 0f);
+            Peak(s, new Vector3(18f, -1f, 28f), new Vector3(17f, 8.5f, 17f), 0.15f);
+            Peak(s, new Vector3(-6f, -1f, 25f), new Vector3(13f, 7f, 13f), 0.3f);
+            Peak(s, new Vector3(10f, -1f, 22f), new Vector3(12f, 6f, 12f), 0.35f);
 
             var random = new System.Random(5);
             for (int i = 0; i < 16; i++)
@@ -264,6 +279,7 @@ namespace GaliosDen.Game.World
                 float side = i % 2 == 0 ? -1f : 1f;
                 var at = new Vector3(side * (3.6f + (float)random.NextDouble() * 6f), 0, 4f + (float)random.NextDouble() * 12f);
                 float h = 2.2f + (float)random.NextDouble() * 2.2f;
+                if (Mathf.Abs(at.x - DenAt.x) < 3.6f && at.z > 6f) continue;
                 k.Can(s, at + Vector3.up * h * 0.15f, new Vector3(0.18f, h * 0.15f, 0.18f), Palette.Hex(0x2A1E1A));
                 for (int t = 0; t < 3; t++)
                 {
@@ -285,7 +301,7 @@ namespace GaliosDen.Game.World
             k.Prism(s, 14, new Vector3(0, -0.1f, 8f), new Vector3(60f, 0.2f, 60f), Grass);
             for (int i = 0; i < 9; i++)
             {
-                var at = new Vector3(Mathf.Sin(i * 0.9f) * 0.35f, 0.01f, -1.6f + i * 1.15f);
+                var at = new Vector3(Mathf.Lerp(0.3f, DenAt.x, i / 8f) + Mathf.Sin(i * 0.9f) * 0.3f, 0.01f, -1.6f + i * 1.12f);
                 k.Prism(s, 6, at, new Vector3(0.9f, 0.04f, 0.7f), Color.Lerp(Earth, Rock, (i % 3) * 0.25f), new Vector3(0, i * 37f, 0));
             }
 
@@ -313,175 +329,209 @@ namespace GaliosDen.Game.World
             _fx.Motes(_root, new Vector3(0, 1.4f, 3f), new Vector3(9f, 2.4f, 7f), Palette.Hex(0xD8FF7A).WithAlpha(0.7f), 5f, 0.07f);
         }
 
-        /// <summary>The guardian's head carved into the cliff; its open mouth is the way down.</summary>
+        /// <summary>
+        /// The den: Galio's face carved as a stepped gatehouse, his mouth the way
+        /// down. A crown of three rows of bevelled blocks tucked between two
+        /// mountain wedges; two brow lintels sloping inward over recessed eye
+        /// slots with pale teal bars; a square nose; an upper jaw with a row of
+        /// teeth. In the mouth, two stepped doorways one inside the other with
+        /// treads rising to amber light, a six-sided lantern hanging from a ring
+        /// at each corner and his gate sigil cut in both jambs. Stepped walls
+        /// run down from his cheeks into the hillside.
+        /// </summary>
         private void Den(Transform s)
         {
             var k = _kit;
             var stone = Palette.GalioStone;
+            var light = Palette.GalioStoneLight;
             var dark = Palette.GalioStoneDark;
+            var deep = Palette.GalioStoneDeep;
+            var shade = Palette.GalioShadow;
             var glow = Palette.GalioGlow;
+            var teal = Palette.GalioSigil;
             var d = DenAt;
 
-            // The cliff the head is cut from.
+            // Mountain wedges behind the crown, and boulders where the gatehouse meets the hill.
+            var wedge = Color.Lerp(Mountain, Palette.Hex(0x7A5690), 0.55f);
+            Wedge(s, d + new Vector3(-1.75f, 0f, 1.9f), 5.2f, 2.3f, -9f, wedge);
+            Wedge(s, d + new Vector3(1.7f, 0f, 1.8f), 5.5f, 2.4f, 8f, Color.Lerp(wedge, Mountain, 0.2f));
+            Wedge(s, d + new Vector3(2.6f, 0f, 2.7f), 3.9f, 2.0f, 13f, Color.Lerp(wedge, Mountain, 0.4f));
+            Wedge(s, d + new Vector3(-2.7f, 0f, 2.9f), 3.4f, 1.9f, -13f, Color.Lerp(wedge, Mountain, 0.35f));
             var random = new System.Random(3);
-            float[] cliff =
+            float[] boulders = { -3.4f, 0.5f, 0.6f, 1.6f, 3.4f, 0.5f, 0.8f, 1.5f, -3.1f, 0.4f, 2.4f, 1.8f, 3.2f, 0.4f, 2.6f, 1.9f, -2.2f, 0.2f, -0.6f, 0.9f };
+            for (int i = 0; i < boulders.Length; i += 4)
             {
-                -4.4f, 1.3f, 0.8f, 4f, -6f, 2.8f, 2f, 4.6f, -3.6f, 4.2f, 1.6f, 2.6f, -3f, 0.6f, -0.6f, 1.8f,
-                4.3f, 1.4f, 0.8f, 4f, 6f, 3.2f, 2f, 4.8f, 3.5f, 4.4f, 1.6f, 2.4f, 3.1f, 0.6f, -0.7f, 1.7f,
-                0f, 5.6f, 1.6f, 3.4f, -1.6f, 5.2f, 1.5f, 2.4f, 1.7f, 5.3f, 1.5f, 2.4f,
-            };
-            for (int i = 0; i < cliff.Length; i += 4)
-            {
-                var at = d + new Vector3(cliff[i], cliff[i + 1], cliff[i + 2]);
-                var tone = Color.Lerp(Rock, Palette.Hex(0x7A6E8A), (float)random.NextDouble() * 0.6f);
-                k.Rock(s, i / 4, at, new Vector3(1f, 0.9f, 0.8f) * cliff[i + 3], tone, new Vector3(0, (float)random.NextDouble() * 360f, 0));
+                var tone = Color.Lerp(Rock, Palette.Hex(0x7A6E8A), (float)random.NextDouble() * 0.5f);
+                k.Rock(s, i / 4, d + new Vector3(boulders[i], boulders[i + 1], boulders[i + 2]), new Vector3(1f, 0.8f, 0.9f) * boulders[i + 3], tone, new Vector3(0, (float)random.NextDouble() * 360f, 0));
             }
 
-            // The face is Galio's own, carved huge: the same angry brow cornice
-            // with its keystone notch, deep ember eyes, flat nose, cheekbones,
-            // swept ears, the curled horn and the broken one, moss and wax on
-            // the ledges. His jaw has dropped to the ground, so the way down is
-            // his open mouth: the portcullis of his upper teeth hangs over the
-            // door and his tusks rise either side of it.
-            var light = Palette.GalioStoneLight;
-            var deep = Palette.GalioStoneDeep;
-            var ivory = Palette.Hex(0xD9D3C4);
-            var moss = Palette.GalioMoss;
-            var wax = Palette.GalioWax;
-            var ember = Palette.GalioGlowDeep;
-            var hot = Palette.GalioGlowHot;
-            k.Solid(s, GalioShapes.Worn, d + new Vector3(0, 4.3f, 0.3f), new Vector3(4.6f, 3.4f, 1.6f), stone);
-            k.Solid(s, GalioShapes.Worn, d + new Vector3(0, 5.85f, 0.15f), new Vector3(3.7f, 0.9f, 1.4f), dark);
+            // The head: a block of masonry under three rows of crown.
+            k.Box(s, d + new Vector3(0, 2.78f, 0.9f), new Vector3(3.32f, 1.56f, 1.8f), stone);
+            float[] rowY = { 3.68f, 3.91f, 4.1f };
+            float[] rowH = { 0.24f, 0.22f, 0.18f };
+            float[] rowW = { 2.86f, 1.34f, 0.64f };
+            int[] rowBlocks = { 4, 2, 1 };
+            float[] rowDepth = { 1.5f, 1.2f, 0.9f };
+            for (int r = 0; r < 3; r++)
+            {
+                float w = rowW[r] / rowBlocks[r];
+                for (int b = 0; b < rowBlocks[r]; b++)
+                {
+                    float x = -rowW[r] * 0.5f + w * (b + 0.5f);
+                    var tone = (r + b) % 2 == 0 ? light : Color.Lerp(stone, light, 0.45f);
+                    k.Solid(s, GalioShapes.Block, d + new Vector3(x, rowY[r], 0.1f * r + rowDepth[r] * 0.5f), new Vector3(w - 0.02f, rowH[r], rowDepth[r]), tone);
+                }
+            }
+
             for (int side = -1; side <= 1; side += 2)
             {
-                // Brow cornice, socket, cheekbone, swept ear.
-                k.Solid(s, GalioShapes.Block, d + new Vector3(side * 1.08f, 5.02f, -0.55f), new Vector3(2.35f, 0.72f, 1.05f), light, new Vector3(-6f, -8f * side, 13f * side));
-                k.Box(s, d + new Vector3(side * 0.95f, 4.3f, -0.62f), new Vector3(1.1f, 0.58f, 0.42f), deep, new Vector3(0, 0, 8f * side));
-                k.Solid(s, GalioShapes.Worn, d + new Vector3(side * 1.6f, 3.55f, -0.5f), new Vector3(1.15f, 0.85f, 1.0f), stone, new Vector3(0, 20f * side, 0));
-                k.Solid(s, GalioShapes.Horn, d + new Vector3(side * 2.45f, 4.5f, 0.5f), new Vector3(0.6f, 1.7f, 0.42f), stone, new Vector3(-62f, 0, -62f * side));
+                // Brow lintels sloping down toward the middle, over the eye slots.
+                k.Solid(s, GalioShapes.Block, d + new Vector3(side * 0.83f, 3.25f, -0.14f), new Vector3(1.56f, 0.44f, 0.62f), light, new Vector3(-6f, 0, 11f * side));
+                k.Box(s, d + new Vector3(side * 0.64f, 2.86f, -0.02f), new Vector3(0.76f, 0.27f, 0.1f), deep);
+                k.Box(s, d + new Vector3(side * 0.64f, 2.86f, -0.08f), new Vector3(0.52f, 0.1f, 0.04f), teal, default, 0.45f);
+                var eye = _kit.LiveShine(_root, MeshFactory.Quad, d + new Vector3(side * 0.64f, 2.86f, -0.16f), new Vector3(1.15f, 0.42f, 1f), teal.WithAlpha(0.42f));
+                _motion.Pulse(eye.GetComponent<Renderer>(), teal.WithAlpha(0.42f), 0.3f, 0.8f, side);
 
-                // The jaw's hinges frame the door; the tusks rise from its corners.
-                k.Solid(s, GalioShapes.Block, d + new Vector3(side * 1.9f, 1.4f, 0.25f), new Vector3(0.95f, 2.9f, 1.55f), stone);
-                k.Solid(s, GalioShapes.Horn, d + new Vector3(side * 1.72f, 1.0f, -1.2f), new Vector3(0.5f, 1.8f, 0.5f), ivory, new Vector3(-12f, 0, -12f * side));
-                k.Solid(s, GalioShapes.Fang, d + new Vector3(side * 1.22f, 0.42f, -1.32f), new Vector3(0.28f, 0.4f, 0.22f), ivory, new Vector3(0, 0, 180f));
+                // Cheeks, the corner stones of the forehead, and the stepped walls running down into the hill.
+                k.Solid(s, GalioShapes.Block, d + new Vector3(side * 1.2f, 2.42f, -0.1f), new Vector3(0.86f, 0.42f, 0.36f), stone);
+                k.Solid(s, GalioShapes.Block, d + new Vector3(side * 1.5f, 3.3f, -0.03f), new Vector3(0.36f, 0.48f, 0.2f), Color.Lerp(stone, light, 0.4f));
+                StepWall(s, d + new Vector3(side * 1.92f, 0, 0.95f), new Vector3(0.52f, 3.0f, 1.8f), stone, light);
+                StepWall(s, d + new Vector3(side * 2.4f, 0, 1.05f), new Vector3(0.44f, 2.3f, 1.6f), Color.Lerp(stone, dark, 0.35f), stone);
+                StepWall(s, d + new Vector3(side * 2.82f, 0, 1.15f), new Vector3(0.4f, 1.55f, 1.4f), dark, Color.Lerp(stone, dark, 0.3f));
 
-                // His gate rune on each hinge, lit from within.
-                var rune = d + new Vector3(side * 1.9f, 1.55f, -0.54f);
-                k.Box(s, rune, new Vector3(0.62f, 0.78f, 0.04f), deep);
-                k.Box(s, rune + new Vector3(-0.21f, -0.09f, -0.03f), new Vector3(0.09f, 0.44f, 0.04f), glow, default, 0.5f);
-                k.Box(s, rune + new Vector3(0.21f, -0.09f, -0.03f), new Vector3(0.09f, 0.44f, 0.04f), glow, default, 0.5f);
-                k.Box(s, rune + new Vector3(-0.11f, 0.21f, -0.03f), new Vector3(0.09f, 0.32f, 0.04f), glow, new Vector3(0, 0, -42f), 0.5f);
-                k.Box(s, rune + new Vector3(0.11f, 0.21f, -0.03f), new Vector3(0.09f, 0.32f, 0.04f), glow, new Vector3(0, 0, 42f), 0.5f);
-                k.Box(s, rune + new Vector3(0, -0.02f, -0.04f), new Vector3(0.1f, 0.1f, 0.04f), hot, new Vector3(0, 0, 45f), 0.9f);
-                k.Box(s, rune + new Vector3(0, -0.17f, -0.04f), new Vector3(0.055f, 0.16f, 0.04f), hot, default, 0.9f);
+                // The jambs either side of the mouth, each with his gate sigil: two posts and a lintel of teal.
+                k.Box(s, d + new Vector3(side * 1.38f, 0.95f, 0.5f), new Vector3(0.56f, 1.9f, 1.4f), stone);
+                k.Solid(s, GalioShapes.Block, d + new Vector3(side * 1.38f, 0.12f, -0.2f), new Vector3(0.68f, 0.24f, 0.36f), light);
+                k.Box(s, d + new Vector3(side * 1.08f, 0.95f, 0.5f), new Vector3(0.05f, 1.9f, 1.4f), shade);
+                Course(s, d + new Vector3(side * 1.38f, 0.66f, -0.205f), 0.56f);
+                Course(s, d + new Vector3(side * 1.38f, 1.55f, -0.205f), 0.56f);
+                var sigil = d + new Vector3(side * 1.38f, 1.12f, -0.22f);
+                k.Box(s, sigil, new Vector3(0.34f, 0.42f, 0.04f), deep);
+                k.Box(s, sigil + new Vector3(-0.085f, -0.035f, -0.025f), new Vector3(0.05f, 0.25f, 0.03f), teal, default, 0.35f);
+                k.Box(s, sigil + new Vector3(0.085f, -0.035f, -0.025f), new Vector3(0.05f, 0.25f, 0.03f), teal, default, 0.35f);
+                k.Box(s, sigil + new Vector3(0, 0.115f, -0.025f), new Vector3(0.24f, 0.05f, 0.03f), teal, default, 0.35f);
+                k.Halo(s, sigil + new Vector3(0, 0, -0.06f), 0.75f, teal.WithAlpha(0.22f));
 
-                // Mortar courses across the cheeks: he is built like the den.
-                k.Box(s, d + new Vector3(side * 1.25f, 3.05f, -0.48f), new Vector3(1.6f, 0.05f, 0.05f), deep);
-                k.Box(s, d + new Vector3(side * 1.9f, 2.45f, -0.53f), new Vector3(0.95f, 0.05f, 0.05f), deep);
-                k.Box(s, d + new Vector3(side * 1.9f, 0.75f, -0.53f), new Vector3(0.95f, 0.05f, 0.05f), deep);
+                // A lantern on a ring under each corner of the upper jaw; its light stays on the jamb beside it.
+                var hang = d + new Vector3(side * 0.8f, 1.86f, -0.3f);
+                k.Solid(s, MeshFactory.Torus, hang, new Vector3(0.15f, 0.15f, 0.15f), Palette.GalioIron, new Vector3(90f, 0, 0));
+                k.Box(s, hang + new Vector3(0, -0.11f, 0), new Vector3(0.03f, 0.12f, 0.03f), Palette.GalioIron);
+                k.Solid(s, GalioShapes.Cuff, hang + new Vector3(0, -0.19f, 0), new Vector3(0.2f, 0.06f, 0.2f), Palette.GalioIron);
+                k.Solid(s, GalioShapes.Lantern, hang + new Vector3(0, -0.4f, 0), new Vector3(0.26f, 0.38f, 0.26f), glow, new Vector3(0, 30f, 0), 1.3f);
+                k.Halo(s, d + new Vector3(side * 0.94f, 1.45f, 0.5f), 0.95f, glow.WithAlpha(0.3f));
+                var flicker = _kit.LiveShine(_root, MeshFactory.Quad, hang + new Vector3(0, -0.4f, -0.12f), new Vector3(0.55f, 0.6f, 1f), Palette.GalioGlowHot.WithAlpha(0.5f));
+                _motion.Pulse(flicker.GetComponent<Renderer>(), Palette.GalioGlowHot.WithAlpha(0.5f), 0.25f, 3.1f, side * 2f);
             }
 
-            k.Box(s, d + new Vector3(0, 3.85f, -0.48f), new Vector3(0.05f, 0.5f, 0.05f), deep);
-            k.Box(s, d + new Vector3(-1.7f, 4.75f, -0.48f), new Vector3(0.05f, 0.4f, 0.05f), deep);
+            // Courses across the forehead and the stepped crown: he is laid like the den's own walls.
+            Course(s, d + new Vector3(0, 3.555f, -0.005f), 3.3f);
+            Course(s, d + new Vector3(-1.15f, 2.65f, -0.005f), 0.9f);
+            Course(s, d + new Vector3(1.15f, 2.65f, -0.005f), 0.9f);
 
-            // The keystone notch between the brows, an ember set in it.
-            k.Solid(s, GalioShapes.Keystone, d + new Vector3(0, 4.72f, -1.0f), new Vector3(0.52f, 0.66f, 0.42f), light, new Vector3(0, 0, 180f));
-            k.Box(s, d + new Vector3(0, 4.76f, -1.22f), new Vector3(0.14f, 0.14f, 0.06f), hot, new Vector3(0, 0, 45f), 0.9f);
-
-            // A broad flat nose over the muzzle; the portcullis of his teeth over the door.
-            k.Solid(s, GalioShapes.Block, d + new Vector3(0, 3.62f, -0.9f), new Vector3(1.2f, 0.82f, 0.85f), light);
-            k.Solid(s, GalioShapes.Lump, d + new Vector3(-0.3f, 3.32f, -1.3f), new Vector3(0.32f, 0.22f, 0.2f), deep);
-            k.Solid(s, GalioShapes.Lump, d + new Vector3(0.3f, 3.32f, -1.3f), new Vector3(0.32f, 0.22f, 0.2f), deep);
-            k.Solid(s, GalioShapes.Block, d + new Vector3(0, 3.02f, -0.6f), new Vector3(3.5f, 0.6f, 1.35f), stone);
+            // Nose, upper jaw and teeth.
+            k.Solid(s, GalioShapes.Block, d + new Vector3(0, 2.86f, -0.1f), new Vector3(0.36f, 0.34f, 0.36f), stone);
+            k.Solid(s, GalioShapes.Block, d + new Vector3(0, 2.5f, -0.22f), new Vector3(0.6f, 0.5f, 0.52f), light);
+            k.Solid(s, GalioShapes.Block, d + new Vector3(0, 2.08f, -0.16f), new Vector3(3.5f, 0.36f, 0.8f), Color.Lerp(stone, light, 0.3f));
+            Course(s, d + new Vector3(0, 1.9f, -0.565f), 3.3f);
             for (int i = -2; i <= 2; i++)
             {
-                k.Solid(s, GalioShapes.Fang, d + new Vector3(i * 0.56f, 2.42f, -0.98f), new Vector3(0.36f, i == 0 ? 0.62f : 0.78f, 0.28f), ivory);
+                k.Solid(s, GalioShapes.Fang, d + new Vector3(i * 0.43f, 1.71f, -0.42f), new Vector3(0.3f, 0.38f, 0.16f), Ivory);
             }
 
-            // The dropped jaw: a jutting chin as the threshold, lower teeth at its corners.
-            k.Solid(s, GalioShapes.Worn, d + new Vector3(0, 0.12f, -1.42f), new Vector3(3.1f, 0.38f, 0.75f), stone);
+            // The mouth: a dark ceiling and back, then two stepped doorways, one inside the other.
+            k.Box(s, d + new Vector3(0, 1.95f, 1.0f), new Vector3(2.2f, 0.14f, 1.6f), shade);
+            k.Box(s, d + new Vector3(0, 0.95f, 1.75f), new Vector3(2.2f, 1.9f, 0.1f), Palette.Night);
+            SteppedDoor(s, d + new Vector3(0, 0, 0.65f), 1.1f, 1.9f, new[] { 0.74f, 0.54f, 0.34f }, new[] { 0.95f, 1.2f, 1.42f }, 0.2f, Color.Lerp(stone, light, 0.25f), 0f);
+            SteppedDoor(s, d + new Vector3(0, 0, 1.08f), 1.1f, 1.9f, new[] { 0.52f, 0.38f, 0.24f }, new[] { 0.72f, 0.92f, 1.1f }, 0.16f, dark, 0.9f);
+            k.Box(s, d + new Vector3(0, 0.6f, 1.4f), new Vector3(1.2f, 1.2f, 0.05f), glow, default, 1.4f);
 
-            // A ram's horn curling back on his left; a broken stump on his right.
-            var curl = new[]
-            {
-                new Vector3(1.45f, 5.8f, 0.2f), new Vector3(2.25f, 6.6f, 0.6f), new Vector3(2.95f, 6.75f, 1.4f),
-                new Vector3(3.35f, 6.05f, 1.95f), new Vector3(3.25f, 5.15f, 1.65f),
-            };
-            float[] widths = { 1.05f, 0.88f, 0.72f, 0.56f };
-            for (int i = 0; i < curl.Length - 1; i++)
-            {
-                var a = curl[i];
-                var b = curl[i + 1];
-                k.Solid(s, GalioShapes.Horn, d + (a + b) * 0.5f, new Vector3(widths[i], (b - a).magnitude * 1.35f, widths[i]), i % 2 == 0 ? dark : stone, Quaternion.FromToRotation(Vector3.up, b - a).eulerAngles);
-            }
+            // Treads rising through both doorways.
+            k.Solid(s, GalioShapes.Block, d + new Vector3(0, 0.05f, -0.42f), new Vector3(2.05f, 0.1f, 0.48f), light);
+            k.Box(s, d + new Vector3(0, 0.1f, 0.25f), new Vector3(1.46f, 0.2f, 0.5f), stone);
+            k.Box(s, d + new Vector3(0, 0.15f, 0.86f), new Vector3(1.02f, 0.3f, 0.42f), Color.Lerp(stone, light, 0.4f));
+            k.Box(s, d + new Vector3(0, 0.2f, 1.25f), new Vector3(0.98f, 0.4f, 0.32f), stone);
 
-            var stubFrom = new Vector3(-1.45f, 5.8f, 0.2f);
-            var stubTo = new Vector3(-2.05f, 6.45f, 0.62f);
-            var stubTurn = Quaternion.FromToRotation(Vector3.up, stubTo - stubFrom).eulerAngles;
-            k.Can(s, d + (stubFrom + stubTo) * 0.5f, new Vector3(0.95f, 0.5f, 0.95f), dark, stubTurn);
-            k.Solid(s, GalioShapes.Worn, d + stubTo, new Vector3(0.9f, 0.32f, 0.9f), light, stubTurn);
+            // Lichen on the crown and the walls.
+            Lichen(s, d + new Vector3(-0.75f, 3.81f, 0.25f), 0.9f);
+            Lichen(s, d + new Vector3(0.3f, 4.02f, 0.45f), 0.55f);
+            Lichen(s, d + new Vector3(-1.95f, 3.05f, 0.25f), 0.6f);
+            Lichen(s, d + new Vector3(2.4f, 2.35f, 0.4f), 0.55f);
 
-            // Moss on the crown and the brow, wax run down from candles long burnt out.
-            k.Solid(s, GalioShapes.Lump, d + new Vector3(-0.6f, 6.3f, -0.15f), new Vector3(1.7f, 0.42f, 1.1f), Palette.GalioMossDark);
-            k.Solid(s, GalioShapes.Lump, d + new Vector3(-0.45f, 6.4f, -0.25f), new Vector3(1.1f, 0.34f, 0.8f), moss);
-            k.Solid(s, GalioShapes.Lump, d + new Vector3(1.4f, 5.42f, -0.6f), new Vector3(0.9f, 0.26f, 0.6f), moss, new Vector3(0, 0, -13f));
-            k.Solid(s, GalioShapes.Lump, d + new Vector3(-1.85f, 3.98f, -0.7f), new Vector3(0.7f, 0.22f, 0.5f), moss);
-            // Runs of wax hang from the brow's lower edge, which climbs outward with the angry slope.
-            float[] drips = { 1.78f, 0.46f, 1.62f, 0.26f, 1.5f, 0.34f, -1.48f, 0.38f, -1.34f, 0.2f, -0.62f, 0.24f };
-            for (int i = 0; i < drips.Length; i += 2)
-            {
-                float x = drips[i];
-                float edge = 4.65f + (Mathf.Abs(x) - 1.08f) * 0.23f;
-                float length = drips[i + 1];
-                k.Solid(s, GalioShapes.Drip, d + new Vector3(x, edge + 0.08f - length * 0.5f, -1.07f), new Vector3(0.15f, length + 0.16f, 0.15f), wax);
-            }
-
-            // Ember light leaking through cracks in his face.
-            Seam(s, d + new Vector3(1.35f, 3.9f, -0.98f), d + new Vector3(1.55f, 3.55f, -0.98f), ember);
-            Seam(s, d + new Vector3(1.55f, 3.55f, -0.98f), d + new Vector3(1.42f, 3.2f, -0.98f), ember);
-            Seam(s, d + new Vector3(-0.7f, 5.95f, -0.62f), d + new Vector3(-0.45f, 5.65f, -0.75f), ember);
-            Seam(s, d + new Vector3(-2.0f, 2.1f, -0.56f), d + new Vector3(-1.82f, 1.75f, -0.56f), ember);
-            Seam(s, d + new Vector3(-1.82f, 1.75f, -0.56f), d + new Vector3(-1.95f, 1.35f, -0.56f), ember);
-
-            // The throat: dark, with his ember light far inside and mist on the step.
-            k.Box(s, d + new Vector3(0, 1.4f, 1.0f), new Vector3(2.9f, 2.9f, 0.3f), Palette.Night);
-            k.Box(s, d + new Vector3(0, 0.06f, -0.75f), new Vector3(3.4f, 0.12f, 0.7f), Color.Lerp(stone, dark, 0.5f));
-            k.Box(s, d + new Vector3(0, 0.15f, -0.2f), new Vector3(3.0f, 0.12f, 0.6f), stone);
-            k.Halo(s, d + new Vector3(0, 1.3f, 0.6f), 3.4f, glow.WithAlpha(0.3f));
-            k.Pool(s, d + new Vector3(0, 0.05f, -1.2f), 4.2f, glow.WithAlpha(0.22f));
-            var mist = _kit.LiveHaze(_root, MeshFactory.Quad, d + new Vector3(0, 0.55f, -0.9f), new Vector3(4.4f, 1.3f, 1f), glow.WithAlpha(0.2f));
+            // Light from the way down, and a breath of mist on the threshold.
+            k.Halo(s, d + new Vector3(0, 0.9f, 1.2f), 2.6f, glow.WithAlpha(0.32f));
+            k.Pool(s, d + new Vector3(0, 0.04f, -0.9f), 3.2f, glow.WithAlpha(0.2f));
+            var mist = _kit.LiveHaze(_root, MeshFactory.Quad, d + new Vector3(0, 0.45f, -0.7f), new Vector3(3.2f, 1.0f, 1f), glow.WithAlpha(0.16f));
             _motion.Breathe(mist, 0.08f, 0.7f, 0f);
-            var lamp = k.Lamp(_root, d + new Vector3(0, 1.6f, -1.3f), glow, 6.5f, 1.7f);
+            var lamp = k.Lamp(_root, d + new Vector3(0, 1.0f, -0.2f), glow, 4.5f, 1.4f);
             _motion.Flicker(lamp, 0.06f, 21f);
-
-            // The eyes: ember slits under the brow, slowly breathing light.
-            for (int side = -1; side <= 1; side += 2)
-            {
-                var eye = k.Kit.Glow(_root, d + new Vector3(side * 0.95f, 4.32f, -0.85f), new Vector3(0.78f, 0.2f, 0.08f), glow);
-                eye.localEulerAngles = new Vector3(0, 0, 10f * side);
-                _motion.Pulse(eye.GetComponent<Renderer>(), glow, 0.35f, 0.9f, side);
-                var halo = k.LiveShine(_root, MeshFactory.Quad, d + new Vector3(side * 0.95f, 4.32f, -0.95f), new Vector3(1.9f, 1.0f, 1f), glow.WithAlpha(0.5f));
-                _motion.Pulse(halo.GetComponent<Renderer>(), glow.WithAlpha(0.5f), 0.45f, 0.9f, side);
-            }
-
-            // Two warm torches flank the mouth so the den does not read as hostile.
-            for (int side = -1; side <= 1; side += 2)
-            {
-                var at = d + new Vector3(side * 2.75f, 0, -1.3f);
-                k.Can(s, at + Vector3.up * 0.75f, new Vector3(0.09f, 0.75f, 0.09f), Palette.Wood);
-                k.Can(s, at + Vector3.up * 1.55f, new Vector3(0.2f, 0.1f, 0.2f), Palette.Hex(0x3A3740));
-                Flame(at + Vector3.up * 1.62f, 0.5f, null);
-                k.Halo(s, at + new Vector3(0, 1.9f, -0.2f), 1.6f, Palette.Torch.WithAlpha(0.35f));
-            }
         }
 
-        /// <summary>A crack in the den's face with ember light in it.</summary>
-        private void Seam(Transform s, Vector3 a, Vector3 b, Color ember)
+        /// <summary>A mountain wedge: a tall four-sided pyramid leaning a little outward.</summary>
+        private void Wedge(Transform s, Vector3 at, float height, float width, float lean, Color color)
         {
-            var dir = b - a;
-            var turn = Quaternion.LookRotation(Vector3.back, dir).eulerAngles;
-            _kit.Box(s, (a + b) * 0.5f, new Vector3(0.16f, dir.magnitude + 0.08f, 0.04f), Palette.GalioStoneDeep, turn);
-            _kit.Box(s, (a + b) * 0.5f + new Vector3(0, 0, -0.02f), new Vector3(0.06f, dir.magnitude + 0.04f, 0.04f), ember, turn, 0.75f);
+            _kit.Solid(s, GalioShapes.Finial, at + Vector3.up * height * 0.5f, new Vector3(width, height, width * 0.9f), color, new Vector3(0, 45f, lean));
+        }
+
+        /// <summary>One step of the walls beside his face: a block of masonry with a dressed cap and a course line.</summary>
+        private void StepWall(Transform s, Vector3 foot, Vector3 size, Color body, Color cap)
+        {
+            _kit.Box(s, foot + Vector3.up * size.y * 0.5f, size, body);
+            _kit.Solid(s, GalioShapes.Block, foot + new Vector3(0, size.y + 0.06f, -size.z * 0.5f + 0.25f), new Vector3(size.x + 0.06f, 0.14f, 0.5f), cap);
+            Course(s, foot + new Vector3(0, size.y * 0.5f, -size.z * 0.5f - 0.005f), size.x);
+        }
+
+        /// <summary>A mortar line across a face looking at the camera.</summary>
+        private void Course(Transform s, Vector3 at, float width)
+        {
+            _kit.Box(s, at, new Vector3(width, 0.035f, 0.02f), Palette.GalioStoneDeep);
+        }
+
+        /// <summary>
+        /// A wall across the mouth at <paramref name="at"/> (its front face) with a stepped opening: the opening
+        /// is <paramref name="half"/>[i] wide each side of the middle up to <paramref name="tops"/>[i]. With
+        /// <paramref name="reveal"/> above zero, the opening's edges are lined with amber light.
+        /// </summary>
+        private void SteppedDoor(Transform s, Vector3 at, float outer, float height, float[] half, float[] tops, float depth, Color color, float reveal)
+        {
+            var k = _kit;
+            float z = depth * 0.5f;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                k.Box(s, at + new Vector3(side * (half[0] + outer) * 0.5f, height * 0.5f, z), new Vector3(outer - half[0], height, depth), color);
+                for (int i = 1; i < half.Length; i++)
+                {
+                    float x = (half[i] + half[i - 1]) * 0.5f;
+                    float h = height - tops[i - 1];
+                    k.Box(s, at + new Vector3(side * x, tops[i - 1] + h * 0.5f, z), new Vector3(half[i - 1] - half[i], h, depth), color);
+                }
+            }
+
+            float top = tops[tops.Length - 1];
+            float last = half[half.Length - 1];
+            k.Box(s, at + new Vector3(0, top + (height - top) * 0.5f, z), new Vector3(last * 2f, height - top, depth), color);
+            if (reveal <= 0f) return;
+
+            var amber = Palette.GalioGlowDeep;
+            const float t = 0.035f;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float bottom = 0f;
+                for (int i = 0; i < half.Length; i++)
+                {
+                    k.Box(s, at + new Vector3(side * (half[i] - t * 0.5f), (bottom + tops[i]) * 0.5f, z), new Vector3(t, tops[i] - bottom, depth + 0.01f), amber, default, reveal);
+                    if (i + 1 < half.Length) k.Box(s, at + new Vector3(side * (half[i] + half[i + 1]) * 0.5f, tops[i] - t * 0.5f, z), new Vector3(half[i] - half[i + 1], t, depth + 0.01f), amber, default, reveal);
+                    bottom = tops[i];
+                }
+            }
+
+            k.Box(s, at + new Vector3(0, top - t * 0.5f, z), new Vector3(last * 2f, t, depth + 0.01f), amber, default, reveal);
+        }
+
+        /// <summary>A flattened pad of taupe lichen on a ledge.</summary>
+        private void Lichen(Transform s, Vector3 at, float size)
+        {
+            _kit.Solid(s, GalioShapes.Lump, at, new Vector3(size, size * 0.18f, size * 0.7f), Palette.GalioMossDark);
+            _kit.Solid(s, GalioShapes.Lump, at + new Vector3(size * 0.08f, size * 0.05f, -size * 0.05f), new Vector3(size * 0.7f, size * 0.15f, size * 0.5f), Palette.GalioMoss);
         }
 
         private void Campfire(Transform s)
@@ -533,7 +583,8 @@ namespace GaliosDen.Game.World
         private void Tent(Transform s)
         {
             var k = _kit;
-            var root = k.Pivot(s, "Tent", new Vector3(-2.3f, 0, 5.2f), new Vector3(0, 28f, 0));
+            // Beside the fire on the left, its long side turned to the camera.
+            var root = k.Pivot(s, "Tent", TentAt, new Vector3(0, 58f, 0));
             const float ridge = 1.7f;
             const float half = 1.05f;
             float slope = Mathf.Sqrt(ridge * ridge + half * half);
@@ -562,7 +613,13 @@ namespace GaliosDen.Game.World
 
             var lamp = _kit.Lamp(live, new Vector3(0, 0.9f, -1.5f), Palette.Torch, 3.2f, 1.0f);
             _motion.Flicker(lamp, 0.15f, 4f);
+
+            // The family's diamond, stitched on the slope that faces the fire.
+            var slope2 = _kit.Pivot(live, "Diamond", new Vector3(half * 0.5f + 0.04f, ridge * 0.46f, 0.1f), new Vector3(0, 0, tilt));
+            var diamond = _kit.LiveSolid(slope2, MeshFactory.Primitive(PrimitiveType.Cube), Vector3.zero, new Vector3(0.03f, 0.4f, 0.4f), _crest, new Vector3(45f, 0, 0));
+            _kit.LiveSolid(slope2, MeshFactory.Primitive(PrimitiveType.Cube), new Vector3(0.006f, 0, 0), new Vector3(0.03f, 0.16f, 0.16f), Canvas, new Vector3(45f, 0, 0));
             AddCrest(stripe, stripe2, flag);
+            AddCrest(diamond, null, null);
         }
 
         private void Banner(Transform s)
@@ -577,8 +634,16 @@ namespace GaliosDen.Game.World
             var hang = _kit.Pivot(_root, "Banner", at + new Vector3(0, 3.16f, -0.1f));
             var cloth = _kit.LiveSolid(hang, WorldMeshes.Pennant, Vector3.zero, new Vector3(1.05f, 1.35f, 1f), _crest);
             var lining = _kit.LiveSolid(hang, WorldMeshes.Pennant, new Vector3(0, -0.06f, -0.012f), new Vector3(0.84f, 1.24f, 0.6f), Color.Lerp(_crest, Color.black, 0.3f));
-            _kit.LiveSolid(hang, MeshFactory.Torus, new Vector3(0, -0.8f, -0.03f), new Vector3(0.42f, 0.42f, 0.42f), Palette.Gold, new Vector3(90f, 0, 0), 0.3f);
-            _kit.LiveSolid(hang, MeshFactory.Primitive(PrimitiveType.Cube), new Vector3(0, -0.8f, -0.03f), new Vector3(0.08f, 0.34f, 0.02f), Palette.Gold, default, 0.3f);
+            // The family mark, a ring crossed by a bar, over a band of diamonds.
+            _kit.LiveSolid(hang, MeshFactory.Torus, new Vector3(0, -0.62f, -0.03f), new Vector3(0.42f, 0.42f, 0.42f), Palette.Gold, new Vector3(90f, 0, 0), 0.3f);
+            _kit.LiveSolid(hang, MeshFactory.Primitive(PrimitiveType.Cube), new Vector3(0, -0.62f, -0.03f), new Vector3(0.08f, 0.34f, 0.02f), Palette.Gold, default, 0.3f);
+            _kit.LiveSolid(hang, MeshFactory.Primitive(PrimitiveType.Cube), new Vector3(0, -1.2f, -0.03f), new Vector3(0.84f, 0.035f, 0.02f), Palette.Gold, default, 0.3f);
+            _kit.LiveSolid(hang, MeshFactory.Primitive(PrimitiveType.Cube), new Vector3(0, -1.2f, -0.035f), new Vector3(0.17f, 0.17f, 0.02f), Palette.Gold, new Vector3(0, 0, 45f), 0.3f);
+            _kit.LiveSolid(hang, MeshFactory.Primitive(PrimitiveType.Cube), new Vector3(0, -1.2f, -0.04f), new Vector3(0.07f, 0.07f, 0.02f), Palette.Hex(0x3A2230), new Vector3(0, 0, 45f));
+            for (int side = -1; side <= 1; side += 2)
+            {
+                _kit.LiveSolid(hang, MeshFactory.Primitive(PrimitiveType.Cube), new Vector3(side * 0.27f, -1.2f, -0.035f), new Vector3(0.1f, 0.1f, 0.02f), Palette.Gold, new Vector3(0, 0, 45f), 0.3f);
+            }
             _motion.Sway(hang, Vector3.right, 7f, 0.8f, 0.6f);
             _motion.Sway(hang, Vector3.up, 6f, 0.55f, 2.1f);
             AddCrest(cloth, null, null);
