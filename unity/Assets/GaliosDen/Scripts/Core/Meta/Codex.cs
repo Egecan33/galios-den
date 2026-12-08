@@ -29,6 +29,7 @@ namespace GaliosDen.Core.Meta
         private readonly Dictionary<GeneComboId, int> _combos = new Dictionary<GeneComboId, int>();
         private readonly HashSet<HeirloomId> _heirlooms = new HashSet<HeirloomId>();
         private readonly HashSet<string> _lessons = new HashSet<string>();
+        private readonly Dictionary<string, int> _meetings = new Dictionary<string, int>();
 
         /// <summary>Heir id for an entry whose first sighting has no heir (an old save, a test).</summary>
         public const int NoHeir = -1;
@@ -46,6 +47,18 @@ namespace GaliosDen.Core.Meta
         public IReadOnlyCollection<string> Lessons => _lessons;
 
         public bool HasLearned(string lessonId) => _lessons.Contains(lessonId);
+
+        /// <summary>Fights the family has had with a Codex key (<see cref="CodexKnowledge.EnemyKey"/>).</summary>
+        public int Meetings(string key) => _meetings.TryGetValue(key, out int n) ? n : 0;
+
+        public IReadOnlyDictionary<string, int> AllMeetings => _meetings;
+
+        /// <summary>Adds meetings (a run's, or a save's on load).</summary>
+        public void AddMeetings(string key, int count)
+        {
+            if (string.IsNullOrEmpty(key) || count <= 0) return;
+            _meetings[key] = Meetings(key) + count;
+        }
 
         /// <summary>Marks a lesson read; false when it already was.</summary>
         public bool Learn(string lessonId)
@@ -185,6 +198,7 @@ namespace GaliosDen.Core.Meta
         {
             if (stats == null) throw new ArgumentNullException(nameof(stats));
             foreach (var id in stats.EnemiesMet) Meet(id);
+            foreach (var pair in stats.Meetings) AddMeetings(pair.Key, pair.Value);
             foreach (var id in stats.EnemiesDefeated) Meet(id);
             foreach (var id in stats.ElitesMet) MeetElite(id);
             foreach (var pattern in stats.PatternsMet) See(pattern);

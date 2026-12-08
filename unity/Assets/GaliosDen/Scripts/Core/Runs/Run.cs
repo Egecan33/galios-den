@@ -562,6 +562,7 @@ namespace GaliosDen.Core.Runs
             Current = encounter;
             Hero.StartFight();
             if (!Stats.EnemiesMet.Contains(encounter.Enemy.Definition.Id)) Stats.EnemiesMet.Add(encounter.Enemy.Definition.Id);
+            Stats.Meet(CodexKnowledge.EnemyKey(encounter.Enemy.Definition.Id));
             if (encounter.IsElite) Stats.ElitesMet.Add(encounter.Enemy.Definition.Id);
             Phase = RunPhase.Fighting;
             EncounterStarted?.Invoke(Current);

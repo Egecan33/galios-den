@@ -26,6 +26,15 @@ namespace GaliosDen.Core.Meta
         /// <summary>Ids (<see cref="EnemyDefinition.Id"/>) of every enemy met, for the bestiary.</summary>
         public List<string> EnemiesMet { get; } = new List<string>();
 
+        /// <summary>Fights per Codex key this run (every meeting counts, for the Codex's knowledge).</summary>
+        public Dictionary<string, int> Meetings { get; } = new Dictionary<string, int>();
+
+        public void Meet(string key)
+        {
+            Meetings.TryGetValue(key, out int n);
+            Meetings[key] = n + 1;
+        }
+
         /// <summary>Ids of every enemy defeated; the One-Hit Monk's feat reads it.</summary>
         public List<string> EnemiesDefeated { get; } = new List<string>();
 

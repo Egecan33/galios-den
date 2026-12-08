@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using GaliosDen.Core.Combat.Patterns;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Minigames;
@@ -249,6 +250,11 @@ namespace GaliosDen.Core.Meta
             {
                 if (!string.IsNullOrEmpty(id)) codex.Learn(id);
             }
+
+            foreach (var meeting in Items(record.meetings))
+            {
+                if (meeting != null) codex.AddMeetings(meeting.id, meeting.count);
+            }
         }
 
         private static CodexRecord SaveCodex(Codex codex) =>
@@ -265,6 +271,7 @@ namespace GaliosDen.Core.Meta
                 elites = Sorted(codex.Elites),
                 heirlooms = Names(Sorted(codex.Heirlooms)),
                 lessons = Sorted(codex.Lessons),
+                meetings = Sorted(codex.AllMeetings.Keys).Select(k => new CountRecord { id = k, count = codex.Meetings(k) }).ToList(),
             };
 
         private static List<SightingRecord> Sightings<T>(IEnumerable<T> entries, Func<T, int?> firstSeenBy)

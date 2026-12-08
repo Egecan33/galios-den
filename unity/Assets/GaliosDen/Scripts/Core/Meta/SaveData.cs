@@ -139,6 +139,15 @@ namespace GaliosDen.Core.Meta
         public List<string> elites = new List<string>();
         public List<string> heirlooms = new List<string>();
         public List<string> lessons = new List<string>();
+        public List<CountRecord> meetings = new List<CountRecord>();
+    }
+
+    /// <summary>How many times the family has met a Codex entry.</summary>
+    [Serializable]
+    public sealed class CountRecord
+    {
+        public string id;
+        public int count;
     }
 
     /// <summary>A codex entry for a gene or combo and the heir who showed it first.</summary>
