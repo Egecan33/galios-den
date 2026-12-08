@@ -48,13 +48,13 @@ namespace GaliosDen.Game.Characters
                 case Dye.Earthy: return new DyeSpec(0.09f, 0.8f, 0.75f, 0.88f, 0x7A5A36, 0.12f);
                 case Dye.Faded: return new DyeSpec(-1f, 0f, 0.5f, 0.95f, 0xD8D0C0, 0.25f);
                 case Dye.Pastel: return new DyeSpec(-1f, 0f, 0.6f, 1.15f, 0xFFE4F0, 0.32f);
-                case Dye.Dark: return new DyeSpec(-1f, 0f, 0.7f, 0.55f, 0x1A1820, 0.1f);
-                case Dye.Fiery: return new DyeSpec(0.02f, 0.88f, 1.3f, 1.05f, 0xE5482F, 0.12f);
-                case Dye.Charred: return new DyeSpec(-1f, 0f, 0.6f, 0.5f, 0x2A1A14, 0.15f);
+                case Dye.Dark: return new DyeSpec(-1f, 0f, 0.7f, 0.6f, 0x41394C, 0.22f);
+                case Dye.Fiery: return new DyeSpec(0.06f, 0.85f, 1.1f, 1f, 0xAA6546, 0.35f);
+                case Dye.Charred: return new DyeSpec(-1f, 0f, 0.6f, 0.5f, 0x41394C, 0.18f);
                 case Dye.Pale: return new DyeSpec(-1f, 0f, 0.4f, 1.1f, 0xDCE8FF, 0.42f);
                 case Dye.Icy: return new DyeSpec(0.55f, 0.5f, 0.8f, 1.12f, 0xCFEFFF, 0.28f);
                 case Dye.Cursed: return new DyeSpec(0.78f, 0.5f, 0.9f, 0.7f, 0x3A1A4A, 0.15f);
-                case Dye.Clash: return new DyeSpec(-1f, 0f, 1.5f, 1.1f, 0xFFFFFF, 0f, true);
+                case Dye.Clash: return new DyeSpec(-1f, 0f, 1f, 1.05f, 0xFFFFFF, 0f, true);
                 case Dye.Stone: return new DyeSpec(-1f, 0f, 0.3f, 0.95f, 0x8E8B9A, 0.35f);
                 case Dye.Sky: return new DyeSpec(0.57f, 0.45f, 0.9f, 1.15f, 0xCDE9FF, 0.2f);
                 case Dye.Gilded: return new DyeSpec(0.12f, 0.85f, 1.1f, 1.1f, 0xFFD23F, 0.22f);
@@ -76,7 +76,7 @@ namespace GaliosDen.Game.Characters
         {
             if (f.T.Dye == Dye.None) return null;
             var spec = SpecFor(f.T.Dye);
-            var keep = new[] { f.Skin, f.SkinShade, f.Blush, f.Hair, f.Brow, f.Crest, f.CrestDark, f.Eyes, EyeWhite, Pupil, Mouth };
+            var keep = new[] { f.Skin, f.SkinShade, f.Blush, f.Hair, f.Brow, f.Crest, f.CrestDark, f.CrestShade, f.Eyes, EyeWhite, Pupil, Mouth };
             return c =>
             {
                 for (int i = 0; i < keep.Length; i++)
@@ -97,10 +97,11 @@ namespace GaliosDen.Game.Characters
             Color.RGBToHSV(c, out float h, out float s, out float v);
             if (spec.Clash)
             {
-                // Colorblind dresses in whatever they think matches: each colour jumps to a clashing one.
-                int bucket = Mathf.FloorToInt(h * 6f + v * 3f) % 3;
-                h = Mathf.Repeat(h + (bucket == 0 ? 0.5f : bucket == 1 ? 0.33f : 0.72f), 1f);
-                s = Mathf.Max(s, 0.45f);
+                // Colorblind dresses by brightness alone: the lights turn ochre and the darks cobalt, and
+                // every shade keeps its value, so the outfit still reads in grey.
+                bool light = v > 0.6f;
+                h = light ? 0.087f : 0.64f;
+                s = Mathf.Max(s, light ? 0.55f : 0.62f);
             }
             else if (spec.Hue >= 0f && s > 0.08f)
             {
@@ -154,14 +155,15 @@ namespace GaliosDen.Game.Characters
                     k.Ball(pivot, at + turn * new Vector3(width * 0.15f, 0.2f, -0.02f), new Vector3(0.07f, 0.06f, 0.02f), Palette.Night, euler);
                     break;
                 case CapeStyle.Torn:
-                    for (int i = 0; i < 3; i++)
+                    // Berserker: the hem ripped into a row of sharp triangles of uneven length.
+                    for (int i = 0; i < 4; i++)
                     {
-                        float x = (i - 1) * width * 0.33f;
-                        float len = 0.16f + (i == 1 ? 0.12f : 0.02f * i);
-                        k.Box(pivot, at + turn * new Vector3(x, -len * 0.5f, 0), new Vector3(width * 0.2f, len, 0.03f), cloth, euler + new Vector3(0, 0, (i - 1) * 12f));
-                        k.Cone(pivot, at + turn * new Vector3(x, -len - 0.04f, 0), new Vector3(width * 0.2f, 0.08f, 0.03f), cloth, euler + new Vector3(0, 0, 180 + (i - 1) * 12f));
+                        float x = (i / 3f - 0.5f) * width * 0.78f;
+                        float len = i % 2 == 0 ? 0.2f : 0.12f;
+                        k.Cone(pivot, at + turn * new Vector3(x, -len * 0.5f + 0.01f, 0), new Vector3(width * 0.3f, len, 0.035f), i % 2 == 0 ? cloth : dark, euler + new Vector3(0, 0, 180 + (i - 1.5f) * 5f));
                     }
 
+                    k.Cone(pivot, at + turn * new Vector3(width * 0.12f, 0.08f, -0.012f), new Vector3(width * 0.16f, 0.12f, 0.02f), Palette.Night, euler);
                     break;
                 case CapeStyle.Charred:
                     k.Box(pivot, at + turn * new Vector3(0, 0.03f, 0.005f), new Vector3(width * 1.02f, 0.1f, 0.05f), Soot, euler);
@@ -200,6 +202,41 @@ namespace GaliosDen.Game.Characters
                     k.Box(pivot, at + turn * new Vector3(width * 0.2f, 0.5f, -0.02f), new Vector3(0.1f, 0.11f, 0.02f), Palette.Hex(0x5CA0D8), euler + new Vector3(0, 0, -12));
                     for (int i = 0; i < 3; i++) k.Box(pivot, at + turn * new Vector3(-width * 0.22f - 0.04f + i * 0.04f, 0.3f, -0.03f), new Vector3(0.008f, 0.03f, 0.01f), Ink, euler + new Vector3(0, 0, 30));
                     break;
+                case CapeStyle.Motley:
+                {
+                    // Colorblind: stripes on one side, dots on the other, picked by brightness rather than hue,
+                    // so the pattern still reads with no colour at all. A centred panel gets both.
+                    var deep = Color.Lerp(Cobalt, Navy, 0.35f);
+                    var pale = Color.Lerp(Ochre, Color.white, 0.35f);
+                    bool stripes = at.x < 0.01f;
+                    bool dots = at.x > -0.01f;
+                    float half = stripes && dots ? 0.5f : 1f;
+                    if (stripes)
+                    {
+                        float cx = dots ? -width * 0.25f : 0f;
+                        for (int i = 0; i < 3; i++)
+                        {
+                            var x = cx + (i - 1) * width * 0.27f * half;
+                            k.Box(pivot, at + turn * new Vector3(x, 0.2f, -0.016f), new Vector3(width * 0.1f * half, 0.36f, 0.012f), i % 2 == 0 ? deep : pale, euler);
+                        }
+                    }
+
+                    if (dots)
+                    {
+                        float cx = stripes ? width * 0.25f : 0f;
+                        float span = width * 0.3f * half;
+                        for (int i = 0; i < 5; i++)
+                        {
+                            float x = cx + (i < 3 ? i - 1 : i == 3 ? -0.5f : 0.5f) * span;
+                            float y = i < 3 ? 0.08f : 0.24f;
+                            k.Ball(pivot, at + turn * new Vector3(x, y, -0.016f), new Vector3(0.075f, 0.075f, 0.014f), pale, euler);
+                        }
+                    }
+
+                    k.Box(pivot, at + turn * new Vector3(0, 0.01f, -0.012f), new Vector3(width * 1.02f, 0.045f, 0.04f), deep, euler);
+                    break;
+                }
+
                 case CapeStyle.Grand:
                     k.Box(pivot, at + turn * new Vector3(0, 0.0f, -0.01f), new Vector3(width * 1.04f, 0.06f, 0.05f), Gold, euler, 0.4f);
                     for (int i = 0; i < 5; i++)
@@ -340,21 +377,6 @@ namespace GaliosDen.Game.Characters
             });
         }
 
-        /// <summary>Colorblind: one huge puffed sleeve and one odd boot, neither matching anything.</summary>
-        private static void OddPieces(Frame f)
-        {
-            var k = f.Kit;
-            k.Ball(f.OffArm, new Vector3(0, -f.ArmLen * 0.55f, 0), new Vector3(f.ArmT * 2.4f, f.ArmLen * 1.3f, f.ArmT * 2.4f), Palette.Hex(0x2FBF71));
-            for (int i = 0; i < 3; i++) k.Ring(f.OffArm, new Vector3(0, -f.ArmLen * (0.2f + i * 0.35f), 0), new Vector3(f.ArmT * 2.2f, 0.25f, f.ArmT * 2.2f), Palette.Hex(0xF06BA8));
-            if (f.Rig.rightLeg != null)
-            {
-                float floor = -f.Hip;
-                float w = f.LegT;
-                k.Ball(f.Rig.rightLeg, new Vector3(0, floor + 0.09f, 0.05f), new Vector3(w * 1.6f, 0.2f, w * 2.2f), Palette.Hex(0xF2B632));
-                k.Can(f.Rig.rightLeg, new Vector3(0, floor + 0.22f, 0), new Vector3(w * 1.5f, 0.1f, w * 1.5f), Palette.Hex(0xA066F0));
-            }
-        }
-
         /// <summary>Optimist: a sun pinned to the chest.</summary>
         private static void SunPin(Frame f)
         {
@@ -434,21 +456,84 @@ namespace GaliosDen.Game.Characters
             k.Box(f.Body, new Vector3(0, f.BeltY - 0.12f, -f.BeltRz - 0.02f), new Vector3(0.2f, 0.14f, 0.03f), stripe);
         }
 
-        /// <summary>Berserker: sleeves torn off at the shoulder, bare arms.</summary>
-        private static void TornSleeves(Frame f)
+        /// <summary>
+        /// Berserker: a collar of teeth round the neck and two leather bindings
+        /// crossed over the top of each shoulder, so the shoulders read as
+        /// lashed together from behind.
+        /// </summary>
+        private static void Bindings(Frame f)
         {
             var k = f.Kit;
-            bool bare = f.Spec.HeroClass != HeroClassId.Brute;
-            ForArms(f, (arm, s) =>
+            var bone = Palette.Hex(0xF1E6CF);
+            var strap = Palette.Hex(0x4A2F24);
+            float ny = f.NeckY - 0.1f;
+            k.Ring(f.Body, new Vector3(0, ny, 0), new Vector3(0.44f, 0.35f, 0.42f), strap);
+            for (int i = 0; i < 10; i++)
             {
-                for (int i = 0; i < 4; i++)
+                float a = (i + 0.5f) / 10f * Mathf.PI * 2f;
+                var at = new Vector3(Mathf.Sin(a) * 0.235f, ny - 0.06f, Mathf.Cos(a) * 0.225f);
+                k.Cone(f.Body, at, new Vector3(0.06f, 0.13f, 0.045f), bone, new Vector3(0, a * Mathf.Rad2Deg, 180 - 14));
+            }
+
+            for (int s = -1; s <= 1; s += 2)
+            {
+                var top = ShoulderTop(f, s, -0.13f);
+                for (int j = -1; j <= 1; j += 2)
                 {
-                    float a = (i / 4f) * Mathf.PI * 2f;
-                    k.Cone(arm, new Vector3(Mathf.Cos(a) * f.ArmT * 0.5f, -0.1f, Mathf.Sin(a) * f.ArmT * 0.5f), new Vector3(0.07f, 0.1f + (i % 2) * 0.04f, 0.04f), f.Cloth, new Vector3(180, -a * Mathf.Rad2Deg, 0));
+                    MArc(f, top, Vector3.zero, new Vector2(0.21f, 0.16f), 15f, 165f, 5, new Vector2(0.035f, 0.07f), strap, new Vector3(0, 90 + 34f * j, 0));
                 }
 
-                if (bare) k.Pill(arm, new Vector3(0, -f.ArmLen * 0.75f, 0), new Vector3(f.ArmT * 1.04f, f.ArmLen * 0.55f, f.ArmT * 1.04f), f.Skin);
+                MBall(f, top, new Vector3(0, 0.165f, 0), new Vector3(0.07f, 0.035f, 0.07f), Iron);
+            }
+        }
+
+        /// <summary>
+        /// Ember Blood: the seams between the darkened plates glow orange, at the
+        /// neck, round the upper arms and elbows, at the waist and the knees.
+        /// Drawn with the skin, after the palette shift, so the glow is never dyed.
+        /// </summary>
+        private static void EmberSeams(Frame f)
+        {
+            var k = f.Kit;
+            const float glow = 0.9f;
+            var seam = Palette.Hex(0xF2641E);
+            k.Ring(f.Body, new Vector3(0, f.NeckY - 0.15f, 0), new Vector3(0.36f, 0.22f, 0.34f), seam, emission: glow);
+            k.Ring(f.Body, new Vector3(0, f.BeltY + 0.1f, 0), new Vector3(f.BeltRx * 2.06f, 0.18f, f.BeltRz * 2.06f), seam, emission: glow);
+            ForArms(f, (arm, s) =>
+            {
+                k.Ring(arm, new Vector3(0, -f.ArmLen * 0.4f, 0), new Vector3(f.ArmT * 1.3f, 0.3f, f.ArmT * 1.3f), seam, emission: glow);
+                k.Ring(arm, new Vector3(0, -f.ArmLen * 1.05f, 0), new Vector3(f.ArmT * 1.3f, 0.3f, f.ArmT * 1.3f), seam, emission: glow);
             });
+            ForLegs(f, (leg, s) => k.Ring(leg, new Vector3(0, -f.Hip * 0.5f, 0), new Vector3(f.LegT * 1.3f, 0.3f, f.LegT * 1.3f), seam, emission: glow));
+        }
+
+        /// <summary>Glass Cannon: frost round the shield rim, spikes of ice standing off its edge; frost cuffs when there is no shield.</summary>
+        private static void IcyRim(Frame f)
+        {
+            var k = f.Kit;
+            var filter = k.Filter;
+            k.Filter = null;
+            var ice = Palette.Hex(0xC4E9F3);
+            var iceLight = Palette.Hex(0xEAF8FC);
+            var shield = f.Spec.HeroClass == HeroClassId.Knight && f.ShieldPivot != null ? f.ShieldPivot.parent : null;
+            if (shield != null)
+            {
+                const float r = 0.68f;
+                k.Ring(shield, new Vector3(0, -0.01f, 0), new Vector3(r * 1.14f, 0.75f, r * 1.14f), ice, emission: 0.5f);
+                for (int i = 0; i < 5; i++)
+                {
+                    float a = (20f + i * 72f) * Mathf.Deg2Rad;
+                    float len = i % 2 == 0 ? 0.17f : 0.11f;
+                    var at = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (r * 0.66f + len * 0.45f);
+                    k.Cone(shield, at, new Vector3(0.07f, len, 0.06f), i % 2 == 0 ? iceLight : ice, new Vector3(0, -a * Mathf.Rad2Deg, -90), 0.6f);
+                }
+            }
+            else
+            {
+                ForArms(f, (arm, s) => k.Ring(arm, new Vector3(0, -f.ArmLen * 2f + 0.08f, 0), new Vector3(f.ArmT * 1.55f, 0.55f, f.ArmT * 1.55f), ice, emission: 0.5f));
+            }
+
+            k.Filter = filter;
         }
 
         /// <summary>Glutton: a bib tied round the neck.</summary>
