@@ -324,14 +324,20 @@ namespace GaliosDen.Game.Flow
         }
 
         /// <summary>
-        /// The Hall framed for the menu: the heir stands by the fire between
-        /// the header and the Descend card, the den's mouth behind them.
+        /// The Hall framed for the menu, after the key art: between the header
+        /// and the Descend card the den's carved face stands large and centred,
+        /// the tent on the left, and the heir small at lower right beside the
+        /// fire. Set for 1080x1920; a taller phone keeps the width and shows
+        /// more sky and ground (see <see cref="CameraPose.FovFor"/>).
         /// </summary>
-        private CameraPose MenuPose()
+        public CameraPose MenuPose()
         {
             var hall = _c.Dungeon.Hall.transform;
-            return new CameraPose(hall.TransformPoint(new Vector3(0.7f, 0.9f, -5.9f)), hall.TransformPoint(new Vector3(0.45f, 0.36f, 0.7f)), 56f);
+            return new CameraPose(hall.TransformPoint(new Vector3(-1.0f, 5.45f, -15.75f)), hall.TransformPoint(new Vector3(-1.2f, 0f, 2.65f)), 40.5f, MenuAspect);
         }
+
+        /// <summary>The screen shape the menu pose is framed for (1080x1920).</summary>
+        public const float MenuAspect = 1080f / 1920f;
 
         /// <summary>The picker framed so the children stand between the row of faces and the card.</summary>
         private CameraPose PickerFraming()

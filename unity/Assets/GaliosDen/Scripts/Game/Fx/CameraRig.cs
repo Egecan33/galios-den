@@ -10,11 +10,37 @@ namespace GaliosDen.Game.Fx
             Position = position;
             Focus = focus;
             Fov = fov;
+            Aspect = 0f;
+        }
+
+        /// <summary>
+        /// A pose framed for one screen shape: <paramref name="fov"/> is the vertical
+        /// field of view at <paramref name="aspect"/> (width over height), and on any
+        /// other shape the pose keeps that width of view, so a taller phone shows
+        /// more above and below instead of cropping the sides.
+        /// </summary>
+        public CameraPose(Vector3 position, Vector3 focus, float fov, float aspect)
+        {
+            Position = position;
+            Focus = focus;
+            Fov = fov;
+            Aspect = aspect;
         }
 
         public Vector3 Position { get; }
         public Vector3 Focus { get; }
         public float Fov { get; }
+
+        /// <summary>The screen shape <see cref="Fov"/> was set for, or 0 when the vertical field of view holds on every shape.</summary>
+        public float Aspect { get; }
+
+        /// <summary>The vertical field of view on a screen of <paramref name="aspect"/>.</summary>
+        public float FovFor(float aspect)
+        {
+            if (Aspect <= 0f || aspect <= 0f) return Fov;
+            float halfWidth = Mathf.Tan(Fov * 0.5f * Mathf.Deg2Rad) * Aspect;
+            return Mathf.Clamp(2f * Mathf.Atan(halfWidth / aspect) * Mathf.Rad2Deg, 1f, 120f);
+        }
 
         public bool IsSet => Fov > 0f;
 
@@ -162,7 +188,7 @@ namespace GaliosDen.Game.Fx
             _posed = true;
             _move = 1f;
             transform.SetPositionAndRotation(pose.Position, pose.Rotation);
-            if (_camera != null) _camera.fieldOfView = pose.Fov;
+            if (_camera != null) _camera.fieldOfView = pose.FovFor(_camera.aspect);
         }
 
         private void BeginMove(Vector3 goalPosition, Quaternion goalRotation, float seconds)
@@ -260,12 +286,12 @@ namespace GaliosDen.Game.Fx
                 float e = SmootherStep(_move);
                 transform.position = Vector3.Lerp(_fromPosition, _pose.Position, e);
                 transform.rotation = Quaternion.Slerp(_fromRotation, _pose.Rotation, e);
-                _camera.fieldOfView = Mathf.Lerp(_fromFov, _pose.Fov, e);
+                _camera.fieldOfView = Mathf.Lerp(_fromFov, _pose.FovFor(_camera.aspect), e);
             }
             else
             {
                 transform.SetPositionAndRotation(_pose.Position, _pose.Rotation);
-                _camera.fieldOfView = _pose.Fov;
+                _camera.fieldOfView = _pose.FovFor(_camera.aspect);
             }
 
             // A pose breathes very slightly, so a held menu shot never looks frozen.
