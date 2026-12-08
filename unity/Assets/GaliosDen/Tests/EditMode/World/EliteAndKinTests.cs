@@ -54,7 +54,7 @@ namespace GaliosDen.Core.Tests
             var elite = EliteRules.Apply(armored, EliteTrait.LifeDrain);
             Assert.That(elite.Vampiric, Is.True);
             Assert.That(elite.GoodDamagePercent, Is.EqualTo(50));
-            Assert.That(elite.HpScale, Is.EqualTo(1.8).Within(1e-9));
+            Assert.That(elite.HpScale, Is.EqualTo(1.2 * 1.6).Within(1e-9));
             Assert.That(elite.AttackScale, Is.EqualTo(1.1));
             Assert.That(armored.Vampiric, Is.False, "the base traits are not changed");
         }
@@ -179,7 +179,11 @@ namespace GaliosDen.Core.Tests
 
             Assert.That(DenRoster.NewEnemies.Count, Is.EqualTo(20));
             Assert.That(DenRoster.NewEnemies.All(e => e.Kind == EnemyKind.Common), Is.True);
-            Assert.That(DenRoster.NewEnemies.Select(e => e.Id).Intersect(EnemyCatalog.All().Select(e => e.Id)), Is.Empty);
+            // The catalog takes them as they are, after the original roster; every old id stays.
+            Assert.That(EnemyCatalog.NewCommons, Is.EqualTo(DenRoster.NewEnemies));
+            Assert.That(EnemyCatalog.AllCommons.Select(e => e.Id),
+                Is.EqualTo(EnemyCatalog.Commons.Concat(DenRoster.NewEnemies).Select(e => e.Id)));
+            Assert.That(DenRoster.NewEnemies.All(e => EnemyCatalog.Find(e.Id) == e), Is.True);
         }
 
         [Test]

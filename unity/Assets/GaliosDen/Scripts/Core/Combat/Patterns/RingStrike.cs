@@ -38,7 +38,7 @@ namespace GaliosDen.Core.Combat.Patterns
         private const double TwinGapSeconds = 0.12;
 
         /// <summary>DESIGN: a Heavy Slam that gets through, or is tapped, takes 1.5x.</summary>
-        private const double HeavyHitScale = 1.5;
+        public const double HeavyHitScale = 1.5;
 
         /// <summary>Pilot mistakes: an early answer lands this far before its window opens, so it is a clear Whiff.</summary>
         private const double EarlyMarginSeconds = 0.15;

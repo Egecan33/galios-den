@@ -40,7 +40,17 @@ namespace GaliosDen.Core.Model
                 T("SHADOW", "No ring, twin strikes. Trust the beat", "I am the knight you left behind.")
                     .WithHiddenRing(100).WithCombo().WithStats(1.0, 1.1));
 
-        /// <summary>The bosses in floor order; see <see cref="Rules.Balance.BossFor"/>.</summary>
+        /// <summary>
+        /// Galio's ancestor, the final boss of floor 15: armored, HP x1.6 and
+        /// attack x1.2 over the boss line; its four phases use the four bosses' moves.
+        /// </summary>
+        public static readonly EnemyDefinition FirstKeeper =
+            new EnemyDefinition("first-keeper", "The First Keeper", Archetype.Gatekeeper, EnemyKind.FirstKeeper, "keeper",
+                T("FIRST KEEPER", "Armored. Every boss's moves, phase by phase", "I built this den. Then I built your family.")
+                    .WithWindup(1.1).WithArmor(World.BossCatalog.KeeperGoodDamagePercent)
+                    .WithStats(World.BossCatalog.KeeperHpScale, World.BossCatalog.KeeperAttackScale));
+
+        /// <summary>The four biome bosses in floor order (the first edition's rotation; see <see cref="Rules.Balance.BossFor"/>).</summary>
         public static IReadOnlyList<EnemyDefinition> Bosses { get; } = new[] { Galio, Hexmother, Colossus, ShadeKnight };
 
         private static readonly EnemyDefinition[] CommonRoster =
@@ -103,25 +113,94 @@ namespace GaliosDen.Core.Model
                 T("UNSTABLE", "Wobbly tempo, spiky hide", "Third arm says hello.").WithWindup(1, 0.25).WithThorns().WithHeavySlams(15)),
         };
 
-        /// <summary>Enemies that can fill any non-boss slot, Gold Rat included.</summary>
+        private static readonly EnemyDefinition[] EveryCommon = Concat(CommonRoster, World.DenRoster.NewEnemies);
+
+        private static readonly Dictionary<string, EnemyDefinition> ById = Index();
+
+        /// <summary>
+        /// The original 28 commons, Gold Rat included: the first edition's
+        /// roster, which the Classic rules still draw from anywhere.
+        /// </summary>
         public static IReadOnlyList<EnemyDefinition> Commons => CommonRoster;
 
+        /// <summary>The twenty commons the Bloodline design adds (<see cref="World.DenRoster"/>).</summary>
+        public static IReadOnlyList<EnemyDefinition> NewCommons => World.DenRoster.NewEnemies;
+
+        /// <summary>All 48 commons: the original roster, then the new ones.</summary>
+        public static IReadOnlyList<EnemyDefinition> AllCommons => EveryCommon;
+
+        /// <summary>
+        /// Every fixed character: the 48 commons, the Servant, the Monk, the
+        /// four biome bosses and the First Keeper. The Fallen Kin are built per
+        /// heir (<see cref="FallenKin"/>), so they are not listed. Ids never change.
+        /// </summary>
         public static IEnumerable<EnemyDefinition> All()
         {
-            foreach (var definition in CommonRoster) yield return definition;
+            foreach (var definition in EveryCommon) yield return definition;
             yield return Servant;
             yield return Monk;
             foreach (var boss in Bosses) yield return boss;
+            yield return FirstKeeper;
         }
+
+        /// <summary>The character with this id, or null. Shades share the id "fallen-kin" and are not found here.</summary>
+        public static EnemyDefinition Find(string id) => id != null && ById.TryGetValue(id, out var definition) ? definition : null;
 
         public static EnemyDefinition BossDefinition(EnemyKind kind)
         {
+            if (kind == EnemyKind.FirstKeeper) return FirstKeeper;
             foreach (var boss in Bosses)
             {
                 if (boss.Kind == kind) return boss;
             }
 
             throw new System.ArgumentOutOfRangeException(nameof(kind), kind, "Not a boss.");
+        }
+
+        /// <summary>The definition of a boss of the boss table.</summary>
+        public static EnemyDefinition BossDefinition(World.BossId id)
+        {
+            switch (id)
+            {
+                case World.BossId.Galio: return Galio;
+                case World.BossId.Hexmother: return Hexmother;
+                case World.BossId.Colossus: return Colossus;
+                case World.BossId.ShadeKnight: return ShadeKnight;
+                case World.BossId.FirstKeeper: return FirstKeeper;
+                default: throw new System.ArgumentOutOfRangeException(nameof(id), id, null);
+            }
+        }
+
+        /// <summary>
+        /// The shade of a fallen heir: id "fallen-kin", "Shade of Kaan the
+        /// Giant", HP x1.3 (<see cref="World.FallenKinRules.TraitsFor"/>). The
+        /// variant is the class it had in life, so the view builds its model.
+        /// </summary>
+        public static EnemyDefinition FallenKin(Lineage.Heir fallen)
+        {
+            if (fallen == null) throw new System.ArgumentNullException(nameof(fallen));
+            return new EnemyDefinition(
+                World.FallenKinRules.EnemyId,
+                World.FallenKinRules.NameFor(fallen),
+                Archetype.Humanoid,
+                EnemyKind.FallenKin,
+                fallen.Class.ToString().ToLowerInvariant(),
+                World.FallenKinRules.TraitsFor(fallen));
+        }
+
+        private static EnemyDefinition[] Concat(IReadOnlyList<EnemyDefinition> first, IReadOnlyList<EnemyDefinition> second)
+        {
+            var all = new EnemyDefinition[first.Count + second.Count];
+            for (int i = 0; i < first.Count; i++) all[i] = first[i];
+            for (int i = 0; i < second.Count; i++) all[first.Count + i] = second[i];
+            return all;
+        }
+
+        private static Dictionary<string, EnemyDefinition> Index()
+        {
+            var index = new Dictionary<string, EnemyDefinition>();
+            foreach (var definition in All()) index.Add(definition.Id, definition);
+            return index;
         }
 
         private static EnemyDefinition Common(string id, string name, Archetype archetype, string variant, EnemyTraits traits) =>

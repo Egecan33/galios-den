@@ -16,7 +16,7 @@ This is the design of the Unity edition after the Bloodline update. It is the co
 | 30 s | One encounter: 3 to 6 attacks |
 | 4 to 8 min | One heir's run: a few floors, an event room, maybe a boss, then escape or fall |
 | 1 to 3 h | Unlock classes, beat the first two bosses, grow the manor, generation 10 |
-| 8 to 15 h | All four bosses and heirlooms, manor maxed, every pattern and minigame mastered, the Deep |
+| 6 to 15 h | Manor maxed (about 75 runs), all four bosses and heirlooms, every pattern and minigame mastered, the Deep |
 | Days | Den Curses (eight difficulty modifiers), daily dens, feats, codex completion, deepest-floor records |
 
 ## The combat loop
@@ -60,7 +60,7 @@ Every pattern produces one or more verdicts: a `StrikeJudgement`, a `DefenseKind
 | # | Pattern | Verb | Input | Perfect | Good | Fail |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Strike | TAP | Tap as the ring closes | within the Perfect window | within the Good window | early tap: Whiff; no tap: Late |
-| 2 | Heavy Slam | TAP | As Strike, red ring | as Strike | as Strike | takes 1.5x |
+| 2 | Heavy Slam | SWIPE | As Strike, red ring: swipe to dodge; a tap is a hit | dodge as Strike | dodge as Strike | takes 1.5x |
 | 3 | Feint | WAIT… TAP | The ring breaks at 55%: do not tap. A quick real swing (0.65x windup) follows | as Strike on the real swing | as Strike | any tap during the fake: Whiff |
 | 4 | Shadow Strike | TAP | The ring fades halfway; follow the darbuka | as Strike | as Strike | as Strike |
 | 5 | Twin Strike | TAP TAP | Two rings back to back; each is judged and resolved on its own | per ring | per ring | per ring |
@@ -85,21 +85,21 @@ Kept from the trait system. They are passive and work with any pattern.
 | 15 | Armor | A Good counter deals 50% |
 | 16 | Evasion | N% of Good counters miss |
 | 17 | Thorns | A Good counter pricks the hero for `3 + depth / 3` |
-| 18 | Regeneration | Heals N% of max HP as each attack starts |
+| 18 | Regeneration | Heals N% of max HP as each combo starts (once per enemy turn) |
 | 19 | Life Drain | Heals by the damage it deals |
 | 20 | Erratic Tempo | Each attack is up to ±N% faster or slower |
 
 ### Hero classes (5)
 
-Each class has its own model, weapon and silhouette, a passive and an **ability**. Every Perfect adds one Focus pip. At 3 pips the ability button lights up.
+Each class has its own model, weapon and silhouette, a passive and an **ability**. Every Perfect adds one Focus pip. At 3 pips the ability button lights up. Focus belongs to a fight: it empties when the fight ends, and an ability that is still running (a raised Bulwark, a pending Riposte, a Lullaby) ends with it. Abilities do not stack: using one again only refreshes it.
 
 | # | Class | HP | Passive | Ability | Unlock |
 | --- | --- | --- | --- | --- | --- |
-| 21 | Knight | 100 | Good and dodge windows +25% | **Bulwark**: the next 2 failed challenges deal no damage | start |
-| 22 | Duelist | 80 | Perfect window +35% | **Riposte**: the next counter that lands deals 4x | Barracks, 300 |
-| 23 | Brute | 130 | Counters deal +30%, Perfect window -20% | **Quake**: hit the enemy for 25% of its max HP (12% on bosses) | Barracks, 700 |
-| 24 | Alchemist | 90 | Potions heal +50%, +1 starting health potion | **Transmute**: brew one health and one rage potion | Barracks, 500 |
-| 25 | Bard | 90 | Run gold +20%. The beat is always shown as pips | **Lullaby**: the next 3 attacks play at 70% speed | Barracks, 1000 |
+| 21 | Knight | 100 | Good and dodge windows +25% | **Bulwark**: once per fight, the next 2 failed challenges deal half damage | start |
+| 22 | Duelist | 100 | Perfect window +35%, Good window +15% | **Riposte**: the next hero turn's chain, or the next counter, deals 4x | Barracks, 300 |
+| 23 | Brute | 125 | Counters deal +30%, Perfect window -20% | **Quake**: hit the enemy for 40% of its max HP (20% on bosses) | Barracks, 700 |
+| 24 | Alchemist | 120 | Potions heal +50%, +1 starting health potion, Good window +15% | **Transmute**: brew one health and one rage potion | Barracks, 500 |
+| 25 | Bard | 125 | Run gold +20%. The beat is always shown as pips: Good window +15% | **Lullaby**: the enemy's attacks play at 70% speed, their windows stretched, for the rest of the fight | Barracks, 1000 |
 
 ### Genes (50) and gene combos (12)
 
@@ -120,27 +120,27 @@ Gold bonuses add up. Effects marked *(view)* change only presentation: the rules
 | # | Gene | Effect | On the model |
 | --- | --- | --- | --- |
 | 1 | Eagle Eye | Perfect window +40% | Golden eyes, feather in the headgear |
-| 2 | Iron Gut | Health potions heal +50% | Wide belt, rounder body |
+| 2 | Iron Gut | Health potions heal +50%; one extra starting health potion | Wide belt, rounder body |
 | 3 | Lucky | Potion drops x1.5, Gold Rats twice as common | Four-leaf charm |
-| 4 | Stonehide | Takes 20% less damage | Grey stony patches |
+| 4 | Stonehide | Takes 10% less damage | Grey stony patches |
 | 5 | Silver Tongue | Once per boss, under 50% HP: **Bargain**, pay 40% of carried gold and the boss lets you pass | Fancy collar, earring |
 | 6 | Haunted | The parent's ghost strikes for 15% of the enemy's max HP as each encounter starts | Small ghost of the parent |
 | 7 | Lightfoot | Dodge window +40% | Soft boots, light step |
-| 8 | Bookworm | Sigil, Chant and Rune Door get 40% more time | Book on the belt, ink-stained fingers |
+| 8 | Bookworm | Sigil, Chant and Rune Door get 25% more time | Book on the belt, ink-stained fingers |
 | 9 | Perfect Pitch | Beat pips always shown; slash-chain Perfect window +25% | Tiny bell earring |
 | 10 | Beast Friend | Rats and Birds only ever throw one attack per combo; Gold Rats drop double | A pet rat on the shoulder |
-| 11 | Ember Blood | Every Perfect parry scorches the attacker for 10% of an attack roll | Glowing veins, ember eyes |
+| 11 | Ember Blood | Every Perfect parry scorches the attacker for half an attack roll | Glowing veins, ember eyes |
 | 12 | Prodigy | The class ability needs one Focus pip less | Bright sash, star pin |
 | 13 | Echo Blade | Every Perfect slash repeats as an echo for half damage | Blade leaves an afterimage |
 | 14 | Steady Hands | Trace and weak-spot radii +40% | Calm, leather gloves |
-| 15 | Stubborn | Under 25% HP, takes 35% less damage | Headband, set jaw |
+| 15 | Stubborn | Under 65% HP, takes 40% less damage | Headband, set jaw |
 
 **Burdens (15)**
 
 | # | Gene | Effect | Gold | On the model |
 | --- | --- | --- | --- | --- |
 | 16 | Tone-Deaf | No beat or chant sounds *(view)* | +25% | Earmuffs |
-| 17 | Night-Blind | Every ring fades halfway | +35% | Squint, lantern on the belt |
+| 17 | Night-Blind | Every ring fades halfway | +45% | Squint, lantern on the belt |
 | 18 | Butterfingers | Potions slip 25% of the time; potion drops x1.6 | +10% | Bandaged hands |
 | 19 | Mirror-Handed | Swipes and slash arrows are mirrored | +20% | Gear on the other side |
 | 20 | Colorblind | The den is grey: red, gold and arrow colours are gone. Shapes still tell them apart (spiked ring = heavy, striped bar = charge) *(view)* | +20% | none |
@@ -150,32 +150,32 @@ Gold bonuses add up. Effects marked *(view)* change only presentation: the rules
 | 24 | Clumsy | 10% of slashes slip, whatever the timing | +15% | Bandage on the forehead |
 | 25 | Daydreamer | No pattern labels (TAP, SWIPE…): read the tell *(view)* | +20% | Head in the clouds: tiny cloud puff |
 | 26 | Seasick | The den sways gently and the strike line drifts *(view)* | +20% | Green-tinted face |
-| 27 | Cursed Blood | Enemy combos are one attack longer | +40% | Dark veins |
-| 28 | Thin-Skinned | Chip damage, thorns and heavy slams hurt 1.5x as much | +15% | Pink, sunburnt look |
-| 29 | Shaky Hands | Trace and weak-spot radii -30% | +15% | Trembling hands |
-| 30 | Restless | Everything is 15% faster | +25% | Fidgeting idle |
+| 27 | Cursed Blood | Enemy combos can run one attack longer | +60% | Dark veins |
+| 28 | Thin-Skinned | Chip damage, thorns and heavy slams hurt 1.5x as much | +30% | Pink, sunburnt look |
+| 29 | Shaky Hands | Trace and weak-spot radii -20% | +35% | Trembling hands |
+| 30 | Restless | Everything is 5% faster | +80% | Fidgeting idle |
 
 **Quirks (20)**
 
 | # | Gene | Effect | On the model |
 | --- | --- | --- | --- |
-| 31 | Giant | Max HP +40%, Good and dodge windows -20% | Scale 1.3, heavier build |
-| 32 | Tiny | Max HP -30%; 25% of failed answers whiff past you | Scale 0.72, big head |
-| 33 | Glass Cannon | Max HP -50%, all damage dealt x2 | Crystal shoulders, pale skin |
-| 34 | Old Soul | Max HP -15%, Perfect window +25%, Good window +15% | Grey hair, long beard, slight hunch |
-| 35 | Hothead | Starts with a rage potion, rage gives +2 charges, takes 15% more damage | Red skin, steam puffs |
-| 36 | Sleepy | Everything is 10% slower; run gold -15% | Nightcap, yawns in idle |
+| 31 | Giant | Max HP +15%, Good and dodge windows -20% | Scale 1.3, heavier build |
+| 32 | Tiny | Max HP -15%; 25% of failed answers whiff past you | Scale 0.72, big head |
+| 33 | Glass Cannon | Max HP -15%, all damage dealt x2 | Crystal shoulders, pale skin |
+| 34 | Old Soul | Max HP -8%, Perfect window +25%, Good window +15% | Grey hair, long beard, slight hunch |
+| 35 | Hothead | Starts with a rage potion, rage gives +2 charges, takes 8% more damage | Red skin, steam puffs |
+| 36 | Sleepy | Everything is 3% slower; run gold -15% | Nightcap, yawns in idle |
 | 37 | Heavy Step | Dodge window -25%; every parry gives one extra Focus | Big iron boots |
-| 38 | Berserker | Under 50% HP, damage +50%; potions heal 30% less | Scars, wild hair |
-| 39 | Glutton | Potions heal +100%, but you carry at most 2 of each; extras turn into gold | Drumstick on the belt |
-| 40 | Teetotaler | Never drinks rage; each rage potion found becomes `25 * floor` gold | Water flask |
+| 38 | Berserker | Under 50% HP, damage +50%; potions heal 20% less | Scars, wild hair |
+| 39 | Glutton | Potions heal +100%, but you carry at most 3 of each; extras turn into `10 * floor` gold | Drumstick on the belt |
+| 40 | Teetotaler | Never drinks rage; each rage potion found becomes `12 * floor` gold | Water flask |
 | 41 | Hypochondriac | A health potion drinks itself when HP falls under 30%; potion drops +20% | Scarf, pill pouch |
-| 42 | Magpie | Kill gold +50%; event rooms never give potions | Shiny trinkets |
+| 42 | Magpie | Kill gold +15%; event rooms never give potions | Shiny trinkets |
 | 43 | Paranoid | Every tell shows 0.15 s earlier, but decoy rings appear now and then (tapping one is a Whiff) | Darting eyes |
-| 44 | Ghost-Touched | Rings never fade: Shadow strikes stay visible; potions heal 25% less | Pale glow |
-| 45 | Collector | Event rooms twice as common; kill gold -20% | Satchel of curios |
-| 46 | Late Bloomer | Damage -20% on floors 1-6, +30% from floor 7 | Sprout pin |
-| 47 | Early Riser | Damage +30% on floors 1-6, -15% from floor 7 | Rooster feather |
+| 44 | Ghost-Touched | Rings never fade: Shadow strikes stay visible; potions heal 15% less | Pale glow |
+| 45 | Collector | Event rooms twice as common; kill gold -10% | Satchel of curios |
+| 46 | Late Bloomer | Damage -10% on floors 1-6, +30% from floor 7 | Sprout pin |
+| 47 | Early Riser | Damage +15% on floors 1-6, -15% from floor 7 | Rooster feather |
 | 48 | Hoarder | Starts with 2 extra health potions; run gold -15% | Huge backpack |
 | 49 | Showboat | Perfect answers give double Focus, Good answers give none | Flashy cape |
 | 50 | Gentle | You never crit (Perfect deals Good damage), enemies hit 25% softer | Flower behind the ear |
@@ -190,7 +190,7 @@ Rules:
 | Combo | Genes | Bonus |
 | --- | --- | --- |
 | Mountain | Giant + Glutton | +20% more max HP |
-| Sparrow | Tiny + Lightfoot | Dodge window +20% more, and failed answers whiff past 35% of the time |
+| Sparrow | Tiny + Lightfoot | Dodge window +20% more, and failed answers whiff past 30% of the time |
 | Virtuoso | Eagle Eye + Perfect Pitch | Perfect slashes deal 2.5x instead of 2x |
 | Second Sight | Night-Blind + Ghost-Touched | Rings never fade, and Night-Blind's gold stays |
 | Lost in Fog | Colorblind + Daydreamer | +20% more gold |
@@ -273,11 +273,11 @@ Weak Spot in a move list is not an attack. It means that on the hero's turn this
 
 **The First Keeper** is Galio's ancestor, who built the den. It is tall, stone and gold, and carries a lantern and a ring of keys. It has four phases at 75%, 50% and 25% HP: phase 1 is Galio's moves, phase 2 the Hexmother's, phase 3 the Colossus's, phase 4 the Shade Knight's. Its HP scale is 1.6 and its attack 1.2, and it is armored. Beating it ends the family's saga: a short ending, the founder's name and the heir who did it written at the top of the tree. Then the Deep goes on.
 
-**Elites.** From floor 4 on, the fourth slot of a floor is an elite 35% of the time: a common enemy of the biome with a gold outline and an extra trait (Armor, Evasion, Thorns, Regeneration or Life Drain). It has +50% HP and +1 combo length, and drops 3x gold and always a potion. Elites are the floor's mid-point test.
+**Elites.** From floor 4 on, the fourth slot of a floor is an elite 35% of the time: a common enemy of the biome with a gold outline and an extra trait (Armor, Evasion, Thorns, Regeneration or Life Drain). It has +60% HP and +1 at both ends of its combo length, and drops 3x gold and always a potion. Elites are the floor's mid-point test.
 
 A boss changes phase at 66% and 33% HP. Each phase adds a move (the arrows in the table), with a roar and a banner, so a boss fight builds up.
 
-Scaling with depth stays as in the base rules (HP, attack, windup). Pattern timings shrink with depth too: `speed = 1 + 0.02 * (depth - 1)`, capped at 1.6.
+Scaling with depth stays as in the base rules (HP, attack, windup), and the den scales those lines once more (`DenBalance`, see "Balance targets"). Pattern timings shrink with depth too: `speed = 1 + 0.02 * (depth - 1)`, capped at 1.6. Depth counts encounter slots: a run starts at `(start floor - 1) * 3` and every slot played, event rooms and fourth slots included, adds one.
 
 ## The Bloodline
 
@@ -307,7 +307,7 @@ Escape banks all carried gold. A fall loses it, except what the Family Vault kee
 
 ## Meta-progression: the Manor
 
-Gold buys buildings. The total cost of the manor is about 34,000 gold, roughly 10 hours of play.
+Gold buys buildings. The whole manor costs 21,310 gold: about 75 runs, 6 to 8 hours of play.
 
 | Building | Levels and effect | Costs |
 | --- | --- | --- |
@@ -351,36 +351,78 @@ After the Shade Knight falls once, curses unlock. Each one is optional, makes ev
 
 ### Feats (24)
 
-Feats are long-term goals with a one-time gold reward, listed in the Codex: first kill, each boss beaten (4), all four bosses in one run, 10 Perfects in a row, 25 Perfects in a row, escape with 1,000 and 5,000 gold, reach floors 7, 13 and 20, generation 10 and 25, an heir with two inherited genes, a run with every class, a Perfect on every pattern, every minigame cleared Perfect, a Bargain, the One-Hit Monk beaten, a Daily Den finished, 50 kills in the Gauntlet, the Boss Rush cleared, a run with three curses.
+Feats are long-term goals with a one-time gold reward, listed in the Codex: discover six gene combos, each boss beaten (4), all four bosses in one run, 10 Perfects in a row, 25 Perfects in a row, escape with 1,000 and 5,000 gold, reach floors 7 and 13, beat the First Keeper, generation 10 and 25, an heir with two inherited genes, a run with every class, a Perfect on every pattern, every minigame cleared Perfect, a Bargain, the One-Hit Monk beaten, a Daily Den finished, 50 kills in the Gauntlet, the Boss Rush cleared, a run with three curses.
 
 ## Balance targets
 
-Balance is checked by simulation, not by feel alone. `RunSimulator` plays thousands of seeded runs with the challenge pilots (`PilotSkill.Perfect`, `Human`, `Novice`). The human pilot parries when it can and escapes like a sensible player: it leaves when HP is under 45% at a gate, or after a boss when it is carrying a lot of gold. Tests assert these bands, and a balance report prints them:
+Balance is checked by simulation, not by feel alone. `RunSimulator.Simulate` plays seeded runs with the challenge pilots (`PilotSkill.Perfect`, `Human`, `Novice`), which play every challenge through its own `PlanSolution`, and a `BotPolicy` that drinks, rages, uses the ability and leaves. `BalanceReport` measures the bands below, the band tests (`DenBalanceBandTests`, 200 runs each) keep them in CI, and `docs/BALANCE.md` records the full report (2,000 runs per cell).
 
-| Who | Family state | Target |
-| --- | --- | --- |
-| Novice | new family | clears floor 1: at least 75%. Beats Galio: at most 25% |
-| Human | new family, Knight | clears floor 1: at least 95%. Beats Galio: 45 to 65% |
-| Human | manor about half built (Forge 3, Infirmary 3, Apothecary 2, Training Yard 1) | beats the Hexmother: 40 to 60% |
-| Human | manor complete, three heirlooms | beats the Shade Knight: 40 to 60%. Beats the First Keeper: 15 to 30% |
-| Perfect | any | beats every boss: at least 95%. The game is always fair |
+| Who | Family state | Bot | Target |
+| --- | --- | --- | --- |
+| Novice | new family, Knight | sensible | clears floor 1: at least 75%. Beats Galio: at most 25% |
+| Human | new family, Knight | sensible | clears floor 1: at least 95%. Beats Galio: 45 to 65% |
+| Human | manor about half built (Forge 3, Infirmary 3, Apothecary 2, Training Yard 1) | pushes to floor 6 | beats the Hexmother: 40 to 60% |
+| Human | manor complete, three heirlooms, starting at floor 10 (Map Room) | pushes to floor 15 | beats the Shade Knight: 40 to 60%. Beats the First Keeper: 15 to 30% |
+| Perfect | new family, Knight | pushes to floor 15 | beats every boss: at least 95%. The game is always fair |
 
-- **Classes.** At the same manor level, every class's mean depth is within ±12% of the Knight's.
-- **Genes.** The simulator runs every gene alone and every combo for the human pilot, with a gene-free heir as the baseline.
+The **sensible** bot leaves at a gate when HP is under 45% after drinking up to 55%, or after a boss when it carries at least 200 gold. It drinks a health potion in a fight under 50% HP (5 points earlier for every potion past two). The **pushing** bot leaves only when hurt or at its target floor. The bands for later bosses push, because a sensible bot would leave before the boss it is measured on. Depth comparisons (classes, genes) use a bot that never leaves.
+
+- **Classes.** At the same manor level (new, half, full), every class's mean depth is within ±12% of the Knight's.
+- **Genes.** The simulator runs every gene alone and every combo for the human pilot on a half-built manor's Knight, with a gene-free heir as the baseline.
   - Every **burden** must pay: gold per run at least the baseline, and mean depth at most 25% lower.
   - Every **quirk** keeps gold per run within ±15% of the baseline, and mean depth within ±15%.
   - Every **gift** raises mean depth by 3 to 15%, never more.
   - Every **combo** raises it by at most 20%.
   - *(view)* genes are balanced by their gold bonus alone; the bots ignore them.
-- **Enemies.** Within a biome, every common enemy's mean exchanges-to-kill and damage dealt to a human are within ±30% of the biome's average. Elites are 1.5 to 2x a common one.
+- **Enemies.** Within a biome, every common enemy's mean exchanges-to-kill and damage dealt to a human are within ±30% of the biome's average. Elites take 1.5 to 2x the exchanges of a common one.
 - **Economy.**
   - A human run lasts 4 to 8 minutes, estimated from challenge durations plus walking and banners.
-  - A sensible human banks about 150 gold per run in the first hour and about 700 by hour five.
-  - The whole manor costs about 34,000 gold, so it is complete after about 60 to 80 runs, 8 to 10 hours.
+  - A sensible human family banks about 100 to 150 gold per run in the first hour, plus feat gold, and about 250 by hour five.
+  - The whole manor costs 21,310 gold, so it is complete after about 60 to 80 runs: 6 to 8 hours counting 45 s in the hall between runs.
 - **Fights.** A common enemy takes 2 to 4 exchanges, a boss 6 to 10.
 - **Fair difficulty.** No pattern can be scheduled that the Perfect pilot cannot beat at depth 40.
 
-The levers are, in this order: enemy HP and attack scaling in `Balance`, combo length, the pattern timings, then rewards. Tune numbers in one place and record the final report in `docs/BALANCE.md`.
+The levers are, in this order: the den's scaling (`DenBalance`), combo length, the pattern timings, then rewards. `Balance` keeps the first edition's table, shared with the Java edition, and `DenBalance` scales it for the turn loop:
+
+| Lever | Value | Why |
+| --- | --- | --- |
+| Common HP | 2.67x, +1.6% per floor | the turn loop deals far more damage per exchange than the first edition's one swing |
+| Common attack | 1.27x | combos answer many attacks, but a Human misses few of them |
+| Boss HP, attack | 2.75x, 2.21x | a boss is few heavy blows: one or two misses decide the fight |
+| Per-boss attack | Galio 1.55, Hexmother 0.87, Shade Knight 1.38, First Keeper 0.51 (and 0.72 HP) | centres each boss band |
+| Bone Colossus HP | 0.55 | armor and a weak spot made it twice as long as the other bosses |
+| Per-enemy HP and attack | a table of 42 common enemies | brings every enemy within 30% of its biome |
+| Attack roll | the middle half of `Balance`'s range | one roll never decides a fight |
+| The Monk's strike | at most `20 + 10 * floor` | the first edition's `5 (floor + 1)^2` one-shots a hero by floor 4 |
+| Potions | drops 0.3x, heals 0.6x | potions are the den's real HP, so they must be scarce |
+| Kill and room gold | 0.1x | paces the manor at about 75 runs |
+
+## Integration decisions
+
+How the Bloodline core was put together, where it differs from the rest of this document or adds to it.
+
+**The turn loop.** `Duel` plays an encounter as steps: `NextChallenge()` returns the next `DuelStep` (kind Attack, Stagger, Chain or WeakSpot, with its `Challenge`), the game or a pilot plays the challenge, and `Complete()` (or `Resolve(verdict)`) applies it and returns a `DuelOutcome`. `UseAbility()` spends the hero's turn on the class ability. `EventRaised` reports every `DuelEvent`: ComboStarted, EnemyRegenerated, Parried, Dodged, HeroHit, WhiffedPast, Blocked, ShadeCloak, FocusGained, AbilityReady, AbilityUsed, EnemyHit, Evaded, Drained, StaggerStarted, FinisherLanded, PhaseChanged, EnemyDefeated, HeroDefeated, PotionDrunk and TurnChanged. `Run` drives the floor: `OpenRoom`/`ResolveRoom` for event rooms, `NextEncounter`, `Descend`, `Escape`, `UseGatekey`, `Bargain`, the potions, and its `Report` for `Progression.Record`. A `RunSetup` (profile, seed, mode, start floor, daily date, the floor's shades) starts a run. The first edition's clock-driven `Duel`, `Run(HeroLoadout, IRandom)`, `RunSimulator.Play` and the timing pilots stay as they were, so the Classic screens and the Java parity tests keep working.
+
+**Combat.**
+- Focus belongs to a fight and abilities do not stack (see "Hero classes"). Bulwark holds once per fight and halves the damage of the next 2 failed challenges. Riposte multiplies every blow of the next hero turn by 4, or the next finisher, bomb return or reflected spell if one comes first. Quake hits for 40% of max HP (20% on bosses). Lullaby lasts the rest of the fight and stretches the slowed attacks' windows with them.
+- Regeneration heals once per enemy turn, as the combo starts, not on every attack: per attack, a regenerating elite out-healed a Perfect player.
+- Enemy traits act on the hero's Good blows. Armor cuts every Good blow. Evasion can dodge Good chain hits, weak-spot hits, stagger slashes and finishers. Thorns prick back on Good chain and weak-spot hits. Perfect blows, bomb returns, reflected spells and Ember Blood burns are never cut, dodged or pricked.
+- Heavy Slam's verb is SWIPE (a dodge). A tap on it is a hit at 1.5x, carried by its incoming scale, so the first edition's separate heavy-damage scale is gone.
+- Sigil time is `min(2.8, 1.0 + 0.8 * glyph length)` seconds.
+- Hero-turn verdicts score 1 on a hit and count no hits taken. A beat a swipe skips counts as missed; a slipped stagger slash resets the finisher. Weak Spot size follows the trace radius scale (Steady and Shaky Hands).
+
+**Pilots.** Human parries carry twice the pilot's timing noise (a Strike parry lands about 84% of the time). The pilot traces at a fixed pace, aims half of a Volley's bolts at the sensible lane, never parries a Grapple (it frees itself after halfway, a Good), and a Rune Door slip is fatal for it. Minigame pilots: Lockpick sweeps at 180/240/300 degrees per second with a ±16 degree set and ±7 degree Perfect, 2 picks and 9 s; Spike Run is Good with at most 2 hits; Temper is Perfect at 7 points and Good at 4; Brew fails at once on a wrong flask; Rat Chase is Good from 3 catches, and a tap on the wrong hole scares the rat for that peek.
+
+**World and meta.**
+- `BossId` lives in World; its names match `EnemyKind`.
+- The fourth slot rolls the Fallen Kin before an elite. A shade's moves are cut to the floor's tier. Shade gold (25% of what that heir lost) reaches the wallet when the run is recorded.
+- Elites get +1 at both ends of the combo range. "armor N" in the enemy tables means a Good counter deals `100 - N`%.
+- The First Keeper's phases use the four bosses' full move sets.
+- Feats: "first kill" became "discover six gene combos", and "reach floor 20" became "beat the First Keeper".
+- The Codex records genes and combos when a child is offered. Second Sight adds no rule of its own. The Daily Den pays no gold.
+- Classic uses the turn loop and the den's scaling, with the first edition's roster, Strike and Heavy only, Galio every third floor, and the Monk and the Servant from floor 2. Boss Rush puts each boss on its own floor (3, 6, 9, 12), gives a potion between bosses and allows no escape. The Gauntlet is one endless floor drawing from every biome; move tier and combo length grow every few kills, with a potion every few kills.
+
+**Balance changes from the first draft of this document.** Class HP and windows (Duelist 80 to 100 with Good +15%, Brute 130 to 125, Alchemist 90 to 120 with Good +15%, Bard 90 to 125 with Good +15%), the abilities above, and gene numbers: Iron Gut, Stonehide, Bookworm, Ember Blood, Stubborn, Night-Blind, Cursed Blood, Thin-Skinned, Shaky Hands, Restless, Giant, Tiny, Glass Cannon, Old Soul, Hothead, Sleepy, Berserker, Glutton, Teetotaler, Magpie, Ghost-Touched, Collector, Late Bloomer, Early Riser and Sparrow. The tables above hold the new numbers; `docs/BALANCE.md` says why. The economy targets changed with the manor's real cost: 21,310 gold, not 34,000, so a late run is worth about 250 gold, not 700, and the manor takes about 75 runs.
 
 ## Modes (6)
 

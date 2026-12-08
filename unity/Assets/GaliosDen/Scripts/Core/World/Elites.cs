@@ -30,7 +30,7 @@ namespace GaliosDen.Core.World
 
         public const int Percent = 35;
 
-        public const double HpScale = 1.5;
+        public const double HpScale = 1.6;
 
         public const int ComboBonus = 1;
 

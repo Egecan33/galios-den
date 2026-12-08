@@ -25,9 +25,9 @@ namespace GaliosDen.Core.Tests
         private static readonly Dictionary<GeneId, Action<HeroProfile>> GeneTable = new Dictionary<GeneId, Action<HeroProfile>>
         {
             [GeneId.EagleEye] = p => Assert.That(p.Timing.PerfectScale, Is.EqualTo(1.4).Within(1e-9)),
-            [GeneId.IronGut] = p => Assert.That(p.PotionHealScale, Is.EqualTo(1.5)),
+            [GeneId.IronGut] = p => { Assert.That(p.PotionHealScale, Is.EqualTo(1.5)); Assert.That(p.StartingHealthPotions, Is.EqualTo(4)); },
             [GeneId.Lucky] = p => { Assert.That(p.PotionDropScale, Is.EqualTo(1.5)); Assert.That(p.GoldRatScale, Is.EqualTo(2)); },
-            [GeneId.Stonehide] = p => Assert.That(p.IncomingScale, Is.EqualTo(0.8)),
+            [GeneId.Stonehide] = p => Assert.That(p.IncomingScale, Is.EqualTo(0.9).Within(1e-9)),
             [GeneId.SilverTongue] = p => { Assert.That(p.CanBargain, Is.True); Assert.That(p.BargainGoldShare, Is.EqualTo(0.4)); },
             [GeneId.Haunted] = p =>
             {
@@ -36,17 +36,17 @@ namespace GaliosDen.Core.Tests
                 Assert.That(p.GhostName, Is.EqualTo("Kaan"));
             },
             [GeneId.Lightfoot] = p => Assert.That(p.Timing.DodgeScale, Is.EqualTo(1.25 * 1.4).Within(1e-9)),
-            [GeneId.Bookworm] = p => Assert.That(p.Timing.ExtraTimeScale, Is.EqualTo(1.4)),
+            [GeneId.Bookworm] = p => Assert.That(p.Timing.ExtraTimeScale, Is.EqualTo(1.25).Within(1e-9)),
             [GeneId.PerfectPitch] = p => { Assert.That(p.ShowBeatPips, Is.True); Assert.That(p.Timing.ChainPerfectScale, Is.EqualTo(1.25)); },
             [GeneId.BeastFriend] = p => { Assert.That(p.BeastsThrowOneAttack, Is.True); Assert.That(p.GoldRatRewardScale, Is.EqualTo(2)); },
-            [GeneId.EmberBlood] = p => Assert.That(p.EmberBurnFraction, Is.EqualTo(0.10)),
+            [GeneId.EmberBlood] = p => Assert.That(p.EmberBurnFraction, Is.EqualTo(0.5)),
             [GeneId.Prodigy] = p => Assert.That(p.FocusNeeded, Is.EqualTo(2)),
             [GeneId.EchoBlade] = p => Assert.That(p.EchoSlashScale, Is.EqualTo(0.5)),
             [GeneId.SteadyHands] = p => { Assert.That(p.Timing.TraceRadiusScale, Is.EqualTo(1.4)); Assert.That(p.WeakSpotRadiusScale, Is.EqualTo(1.4)); },
-            [GeneId.Stubborn] = p => { Assert.That(p.IncomingScaleAt(0.2), Is.EqualTo(0.65)); Assert.That(p.IncomingScaleAt(0.3), Is.EqualTo(1)); },
+            [GeneId.Stubborn] = p => { Assert.That(p.IncomingScaleAt(0.6), Is.EqualTo(0.6).Within(1e-9)); Assert.That(p.IncomingScaleAt(0.7), Is.EqualTo(1)); },
 
             [GeneId.ToneDeaf] = p => { Assert.That(p.Timing.Silent, Is.True); Assert.That(p.Perceives(Perception.ToneDeaf), Is.True); Gold(p, 25); },
-            [GeneId.NightBlind] = p => { Assert.That(p.Timing.AlwaysFadeRings, Is.True); Gold(p, 35); },
+            [GeneId.NightBlind] = p => { Assert.That(p.Timing.AlwaysFadeRings, Is.True); Gold(p, 45); },
             [GeneId.Butterfingers] = p => { Assert.That(p.PotionSlipPercent, Is.EqualTo(25)); Assert.That(p.PotionDropScale, Is.EqualTo(1.6)); Gold(p, 10); },
             [GeneId.MirrorHanded] = p => { Assert.That(p.Timing.MirrorSwipes, Is.True); Gold(p, 20); },
             [GeneId.Colorblind] = p => { Assert.That(p.Perceives(Perception.Colorblind), Is.True); Gold(p, 20); },
@@ -56,23 +56,23 @@ namespace GaliosDen.Core.Tests
             [GeneId.Clumsy] = p => { Assert.That(p.Timing.SlipChance, Is.EqualTo(0.10)); Gold(p, 15); },
             [GeneId.Daydreamer] = p => { Assert.That(p.Perceives(Perception.Daydreamer), Is.True); Gold(p, 20); },
             [GeneId.Seasick] = p => { Assert.That(p.Perceives(Perception.Seasick), Is.True); Gold(p, 20); },
-            [GeneId.CursedBlood] = p => { Assert.That(p.ComboLengthBonus, Is.EqualTo(1)); Gold(p, 40); },
-            [GeneId.ThinSkinned] = p => { Assert.That(p.ChipThornHeavyScale, Is.EqualTo(1.5)); Gold(p, 15); },
-            [GeneId.ShakyHands] = p => { Assert.That(p.Timing.TraceRadiusScale, Is.EqualTo(0.7)); Assert.That(p.WeakSpotRadiusScale, Is.EqualTo(0.7)); Gold(p, 15); },
-            [GeneId.Restless] = p => { Assert.That(p.PatternSpeedScale, Is.EqualTo(1.15)); Assert.That(p.MinigameSpeedScale, Is.EqualTo(1.15)); Gold(p, 25); },
+            [GeneId.CursedBlood] = p => { Assert.That(p.ComboLengthBonus, Is.EqualTo(1)); Gold(p, 60); },
+            [GeneId.ThinSkinned] = p => { Assert.That(p.ChipThornHeavyScale, Is.EqualTo(1.5)); Gold(p, 30); },
+            [GeneId.ShakyHands] = p => { Assert.That(p.Timing.TraceRadiusScale, Is.EqualTo(0.8).Within(1e-9)); Assert.That(p.WeakSpotRadiusScale, Is.EqualTo(0.8).Within(1e-9)); Gold(p, 35); },
+            [GeneId.Restless] = p => { Assert.That(p.PatternSpeedScale, Is.EqualTo(1.05).Within(1e-9)); Assert.That(p.MinigameSpeedScale, Is.EqualTo(1.05).Within(1e-9)); Gold(p, 80); },
 
             [GeneId.Giant] = p =>
             {
-                Assert.That(p.MaxHp, Is.EqualTo(140));
+                Assert.That(p.MaxHp, Is.EqualTo(115));
                 Assert.That(p.Timing.GoodScale, Is.EqualTo(1.0).Within(1e-9));
                 Assert.That(p.Timing.DodgeScale, Is.EqualTo(1.0).Within(1e-9));
                 Assert.That(p.ModelScale, Is.EqualTo(1.3));
             },
-            [GeneId.Tiny] = p => { Assert.That(p.MaxHp, Is.EqualTo(70)); Assert.That(p.WhiffPercent, Is.EqualTo(25)); Assert.That(p.ModelScale, Is.EqualTo(0.72)); },
-            [GeneId.GlassCannon] = p => { Assert.That(p.MaxHp, Is.EqualTo(50)); Assert.That(p.OutgoingScale, Is.EqualTo(2)); },
+            [GeneId.Tiny] = p => { Assert.That(p.MaxHp, Is.EqualTo(85)); Assert.That(p.WhiffPercent, Is.EqualTo(25)); Assert.That(p.ModelScale, Is.EqualTo(0.72)); },
+            [GeneId.GlassCannon] = p => { Assert.That(p.MaxHp, Is.EqualTo(85)); Assert.That(p.OutgoingScale, Is.EqualTo(2)); },
             [GeneId.OldSoul] = p =>
             {
-                Assert.That(p.MaxHp, Is.EqualTo(85));
+                Assert.That(p.MaxHp, Is.EqualTo(92));
                 Assert.That(p.Timing.PerfectScale, Is.EqualTo(1.25).Within(1e-9));
                 Assert.That(p.Timing.GoodScale, Is.EqualTo(1.25 * 1.15).Within(1e-9));
             },
@@ -80,9 +80,9 @@ namespace GaliosDen.Core.Tests
             {
                 Assert.That(p.StartingRagePotions, Is.EqualTo(1));
                 Assert.That(p.RageChargeBonus, Is.EqualTo(2));
-                Assert.That(p.IncomingScale, Is.EqualTo(1.15));
+                Assert.That(p.IncomingScale, Is.EqualTo(1.08).Within(1e-9));
             },
-            [GeneId.Sleepy] = p => { Assert.That(p.PatternSpeedScale, Is.EqualTo(0.9)); Gold(p, -15); },
+            [GeneId.Sleepy] = p => { Assert.That(p.PatternSpeedScale, Is.EqualTo(0.97).Within(1e-9)); Gold(p, -15); },
             [GeneId.HeavyStep] = p =>
             {
                 Assert.That(p.Timing.DodgeScale, Is.EqualTo(1.25 * 0.75).Within(1e-9));
@@ -93,22 +93,22 @@ namespace GaliosDen.Core.Tests
             {
                 Assert.That(p.OutgoingScaleAt(1, 0.4), Is.EqualTo(1.5));
                 Assert.That(p.OutgoingScaleAt(1, 0.6), Is.EqualTo(1));
-                Assert.That(p.PotionHealScale, Is.EqualTo(0.7));
+                Assert.That(p.PotionHealScale, Is.EqualTo(0.8).Within(1e-9));
             },
             [GeneId.Glutton] = p =>
             {
                 Assert.That(p.PotionHealScale, Is.EqualTo(2));
-                Assert.That(p.PotionCap, Is.EqualTo(2));
-                Assert.That(p.CappedPotionGoldPerFloor, Is.EqualTo(25));
+                Assert.That(p.PotionCap, Is.EqualTo(3));
+                Assert.That(p.CappedPotionGoldPerFloor, Is.EqualTo(10));
             },
-            [GeneId.Teetotaler] = p => { Assert.That(p.NeverDrinksRage, Is.True); Assert.That(p.RagePotionGoldPerFloor, Is.EqualTo(25)); },
+            [GeneId.Teetotaler] = p => { Assert.That(p.NeverDrinksRage, Is.True); Assert.That(p.RagePotionGoldPerFloor, Is.EqualTo(12)); },
             [GeneId.Hypochondriac] = p => { Assert.That(p.AutoDrinkBelowHp, Is.EqualTo(0.30)); Assert.That(p.PotionDropScale, Is.EqualTo(1.2)); },
-            [GeneId.Magpie] = p => { Assert.That(p.KillGoldScale, Is.EqualTo(1.5)); Assert.That(p.NoEventPotions, Is.True); },
+            [GeneId.Magpie] = p => { Assert.That(p.KillGoldScale, Is.EqualTo(1.15).Within(1e-9)); Assert.That(p.NoEventPotions, Is.True); },
             [GeneId.Paranoid] = p => { Assert.That(p.TellLeadSeconds, Is.EqualTo(0.15)); Assert.That(p.Timing.DecoyChance, Is.EqualTo(0.15)); },
-            [GeneId.GhostTouched] = p => { Assert.That(p.Timing.NeverFadeRings, Is.True); Assert.That(p.PotionHealScale, Is.EqualTo(0.75)); },
-            [GeneId.Collector] = p => { Assert.That(p.EventRoomScale, Is.EqualTo(2)); Assert.That(p.KillGoldScale, Is.EqualTo(0.8)); },
-            [GeneId.LateBloomer] = p => { Assert.That(p.OutgoingScaleAt(6, 1), Is.EqualTo(0.8)); Assert.That(p.OutgoingScaleAt(7, 1), Is.EqualTo(1.3)); },
-            [GeneId.EarlyRiser] = p => { Assert.That(p.OutgoingScaleAt(6, 1), Is.EqualTo(1.3)); Assert.That(p.OutgoingScaleAt(7, 1), Is.EqualTo(0.85)); },
+            [GeneId.GhostTouched] = p => { Assert.That(p.Timing.NeverFadeRings, Is.True); Assert.That(p.PotionHealScale, Is.EqualTo(0.85).Within(1e-9)); },
+            [GeneId.Collector] = p => { Assert.That(p.EventRoomScale, Is.EqualTo(2)); Assert.That(p.KillGoldScale, Is.EqualTo(0.9).Within(1e-9)); },
+            [GeneId.LateBloomer] = p => { Assert.That(p.OutgoingScaleAt(6, 1), Is.EqualTo(0.9).Within(1e-9)); Assert.That(p.OutgoingScaleAt(7, 1), Is.EqualTo(1.3)); },
+            [GeneId.EarlyRiser] = p => { Assert.That(p.OutgoingScaleAt(6, 1), Is.EqualTo(1.15).Within(1e-9)); Assert.That(p.OutgoingScaleAt(7, 1), Is.EqualTo(0.85)); },
             [GeneId.Hoarder] = p => { Assert.That(p.StartingHealthPotions, Is.EqualTo(5)); Gold(p, -15); },
             [GeneId.Showboat] = p =>
             {
@@ -121,18 +121,18 @@ namespace GaliosDen.Core.Tests
 
         private static readonly Dictionary<GeneComboId, Action<HeroProfile>> ComboTable = new Dictionary<GeneComboId, Action<HeroProfile>>
         {
-            [GeneComboId.Mountain] = p => Assert.That(p.MaxHp, Is.EqualTo(168)),
+            [GeneComboId.Mountain] = p => Assert.That(p.MaxHp, Is.EqualTo(138)),
             [GeneComboId.Sparrow] = p =>
             {
                 Assert.That(p.Timing.DodgeScale, Is.EqualTo(1.25 * 1.4 * 1.2).Within(1e-9));
-                Assert.That(p.WhiffPercent, Is.EqualTo(35));
+                Assert.That(p.WhiffPercent, Is.EqualTo(30));
             },
             [GeneComboId.Virtuoso] = p => Assert.That(p.ChainCritMultiplier, Is.EqualTo(2.5)),
             [GeneComboId.SecondSight] = p =>
             {
                 Assert.That(p.Timing.NeverFadeRings, Is.True);
                 Assert.That(p.Timing.AlwaysFadeRings, Is.False);
-                Gold(p, 35);
+                Gold(p, 45);
             },
             [GeneComboId.LostInFog] = p => Gold(p, 60),
             [GeneComboId.Wildfire] = p => Assert.That(p.RageChargeBonus, Is.EqualTo(4)),
