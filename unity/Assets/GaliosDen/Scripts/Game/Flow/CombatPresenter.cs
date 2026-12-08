@@ -45,6 +45,7 @@ namespace GaliosDen.Game.Flow
         private int _shownGold;
         private bool _galioIntroduced;
         private float _holdUntil;
+        private float _clipLock;
 
         public CombatPresenter(GameContext context, MonoBehaviour host)
         {
@@ -80,6 +81,7 @@ namespace GaliosDen.Game.Flow
             _streak = 0;
             _galioIntroduced = false;
             _holdUntil = 0f;
+            _clipLock = 0f;
             PhaseBanners = 0;
             LastBanner = null;
             run.EncounterStarted += OnEncounter;
@@ -237,12 +239,26 @@ namespace GaliosDen.Game.Flow
             _host.StartCoroutine(SwingToMeet(view, step));
         }
 
-        private static IEnumerator SwingToMeet(EnemyView view, DuelStep step)
+        private IEnumerator SwingToMeet(EnemyView view, DuelStep step)
         {
             var challenge = step.Challenge;
             double start = ImpactOf(challenge) - BossMoves.LeadFor(step.Pattern.Value);
             while (view.Alive && !challenge.IsDone && challenge.Elapsed < start) yield return null;
-            if (view.Alive && !challenge.IsDone) BossMoves.Play(view.Clips, step.Pattern.Value);
+            if (view.Alive && !challenge.IsDone && ClipFree(view)) BossMoves.Play(view.Clips, step.Pattern.Value);
+        }
+
+        /// <summary>
+        /// True when a boss's own clip may start now: an entrance or a phase
+        /// shift is not cut short by a flinch (Galio's phase only changes at
+        /// the clip's break, so a flinch before it would lose the new look).
+        /// </summary>
+        private bool ClipFree(EnemyView view) => view.Clips is RigClips || (Time.time >= _clipLock && view.Enemy.Hp > 0);
+
+        /// <summary>Plays a clip that nothing else may cut, and holds the flow for it.</summary>
+        private void Lock(float clip)
+        {
+            if (clip <= 0f) return;
+            _clipLock = Mathf.Max(_clipLock, Time.time + clip);
         }
 
         /// <summary>When the attack's blow lands on the challenge's clock (0 when it has no single impact).</summary>
@@ -264,6 +280,7 @@ namespace GaliosDen.Game.Flow
             if (Enemy != null) Enemy.Destroy();
             _encounter = encounter;
             _streak = 0;
+            _clipLock = 0f;
             var enemy = encounter.Enemy;
             Enemy = encounter.IsFallenKin
                 ? new EnemyView(_c.Cast, _c.Fx, enemy, ShadeSpec(encounter.Shade))
@@ -319,6 +336,7 @@ namespace GaliosDen.Game.Flow
             bool first = view.Clips is GalioClips && !_galioIntroduced;
             if (view.Clips is GalioClips) _galioIntroduced = true;
             float clip = first ? view.Clips.Intro() : view.Clips.Roar();
+            Lock(clip);
             Hold(Mathf.Min(clip, first ? 3.4f : 1.8f));
         }
 
@@ -504,7 +522,7 @@ namespace GaliosDen.Game.Flow
             {
                 bool heavy = crit || e.Source == BlowSource.Finisher || e.Source == BlowSource.Quake;
                 // The views spark and flinch a plain rig on their own blows; a model with its own clips flinches here.
-                if (!heroBlow || !(view.Clips is RigClips)) view.Clips.Hit(heavy);
+                if ((!heroBlow || !(view.Clips is RigClips)) && ClipFree(view)) view.Clips.Hit(heavy);
                 if (!heroBlow)
                 {
                     _c.Fx.Sparks(at, color, crit ? 22 : 12, 6f);
@@ -535,7 +553,7 @@ namespace GaliosDen.Game.Flow
             if (view == null || !view.Alive) return;
             // The whole combo was read: the hero lunges into the opening and the enemy reels.
             _c.Hero.Counter();
-            float clip = view.Clips.Stagger();
+            float clip = ClipFree(view) ? view.Clips.Stagger() : 0f;
             _c.Sound.Play(Sfx.Crit, 0.8f, 0.9f);
             _c.Fx.Shockwave(view.Focus, allPerfect ? Palette.Perfect : Palette.Good, 2.4f);
             if (!Reduced) _c.Camera.Punch(allPerfect ? 3f : 2f);
@@ -566,7 +584,9 @@ namespace GaliosDen.Game.Flow
             _c.Sound.Play(Sfx.Roar, 1f, view.VoicePitch * 0.85f, 0f);
             _c.Camera.Shake(0.5f);
             if (!Reduced) _c.Camera.Punch(2.5f);
-            float clip = view.Alive ? view.Clips.PhaseShift(phase) : 0f;
+            // A killing blow can cross a phase line: the death plays, not the shift.
+            float clip = view.Alive && enemy.Hp > 0 ? view.Clips.PhaseShift(phase) : 0f;
+            if (!(view.Clips is RigClips)) Lock(clip);
             Hold(Mathf.Max(1.2f, Mathf.Min(clip, 2.2f)));
         }
 
@@ -618,6 +638,7 @@ namespace GaliosDen.Game.Flow
             float clip = view.Clips.OwnsDeath ? view.Clips.Death() : 0f;
             if (clip > 0f)
             {
+                Lock(clip);
                 // Galio crumbles himself: the key falls onto the heap.
                 _c.Sound.Play(Sfx.Shatter, 0.8f, 0.7f);
                 Hold(clip + 0.2f);
