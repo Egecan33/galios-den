@@ -177,8 +177,8 @@ namespace GaliosDen.Game.Characters
                 if (Cache.TryGetValue(name, out var cached) && cached != null) return cached;
                 var glow = Palette.GalioGlow;
                 var hot = Palette.GalioGlowHot;
-                glow.a = 0.5f;
-                hot.a = 0.67f;
+                glow.a = 0.15f;
+                hot.a = 0.3f;
                 var deep = Palette.GalioStoneDeep;
                 deep.a = 0f;
                 var vertices = new List<Vector3>();
