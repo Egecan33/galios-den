@@ -131,8 +131,9 @@ namespace GaliosDen.Game.Tests
         /// <summary>
         /// From the fight camera, the enemy's head must stay in view past every
         /// heir with any one gene: props, hats and plumes keep to the side of the
-        /// heir away from the enemy. Giant is left out: there the heir's own
-        /// head, not a prop, is what rises into the frame.
+        /// heir away from the enemy. Floating props bob and turn from a random
+        /// start, so each heir is checked at three moments of its idle. Giant is
+        /// left out: there the heir's own head, not a prop, rises into the frame.
         /// </summary>
         [Test]
         public void No_gene_hides_the_enemy_head_from_the_fight_camera()
@@ -153,8 +154,18 @@ namespace GaliosDen.Game.Tests
                 foreach (var set in genes)
                 {
                     var model = Build(heroClass, set);
-                    string part = Hides(model, camera, enemyHead, vertices, triangles);
-                    if (part != null) failures.Add(heroClass + ":" + (set.Length == 0 ? "plain" : set[0].ToString()) + " (" + part + ")");
+                    for (int moment = 0; moment < 3; moment++)
+                    {
+                        string part = Hides(model, camera, enemyHead, vertices, triangles);
+                        if (part != null)
+                        {
+                            failures.Add(heroClass + ":" + (set.Length == 0 ? "plain" : set[0].ToString()) + " (" + part + ")");
+                            break;
+                        }
+
+                        for (int i = 0; i < 60; i++) Tick(model);
+                    }
+
                     Object.DestroyImmediate(model.gameObject);
                 }
             }
