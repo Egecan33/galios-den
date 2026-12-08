@@ -403,6 +403,7 @@ namespace GaliosDen.Game.Flow
             _run = new Run(setup);
             _run.FloorStarted += plan => _presenter.EnterFloor(plan.Floor);
             _presenter.Tutorial = !Family.TutorialDone;
+            _presenter.LessonsOn = _autopilot == null;
             // The run first, so the encounter's view exists before the duel speaks about it (a Haunted ghost strikes as it starts).
             _presenter.BindRun(_run, _runHeir);
             _duel = new Duel(_run);
@@ -540,6 +541,10 @@ namespace GaliosDen.Game.Flow
             yield return WaitHold();
             if (_run.Phase != RunPhase.Fighting || step.IsComplete) yield break;
 
+            // The first meeting with anything in this step stops the game and explains it.
+            yield return _presenter.TeachStep(step);
+            if (_run.Phase != RunPhase.Fighting || step.IsComplete) yield break;
+
             _step = step;
             _decisions = 0;
             var context = _presenter.ContextFor(step, _autopilot?.Skill, _autopilot?.ChallengeRandom);
@@ -582,6 +587,7 @@ namespace GaliosDen.Game.Flow
             var challenge = _run.OpenRoom();
             yield return _presenter.EnterRoom(room);
             while (_paused) yield return null;
+            yield return _presenter.TeachRoom(room);
 
             var context = _presenter.RoomContext(room, _autopilot?.Skill, _autopilot?.ChallengeRandom);
             _challenges.Begin(challenge, context);
@@ -617,6 +623,7 @@ namespace GaliosDen.Game.Flow
                 }
             }
 
+            yield return _presenter.Teach(LessonCatalog.For(BasicLesson.FloorGate), null);
             var hero = _run.Hero;
             _gateChoice = null;
             SetScreen(Screen.Gate);

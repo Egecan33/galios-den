@@ -1,0 +1,241 @@
+using System.Collections;
+using GaliosDen.Core.Meta;
+using GaliosDen.Game.Art;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace GaliosDen.Game.UI
+{
+    /// <summary>
+    /// The first meeting with a mechanic: the game stops, the screen dims around the thing being taught
+    /// (the enemy, a HUD button) and a card explains it in two or three lines. A tap closes it, and the
+    /// family never sees that card again (the Codex keeps it to read). Runs on unscaled time.
+    /// </summary>
+    public sealed class LessonCard : MonoBehaviour
+    {
+        /// <summary>Dim around the spotlight hole.</summary>
+        private static readonly Color Dim = new Color(0.02f, 0.01f, 0.04f, 0.8f);
+
+        /// <summary>The card cannot be closed before this, so a tap meant for the fight does not skip it.</summary>
+        public const float MinRead = 0.8f;
+
+        private UiContext _ui;
+        private RectTransform _root;
+        private readonly Image[] _dims = new Image[4];
+        private Image _frame;
+        private RectTransform _card;
+        private TextMeshProUGUI _kicker, _title, _verb, _body, _next;
+        private RectTransform _verbPlate;
+        private bool _tapped;
+        private CanvasGroup _group;
+
+        /// <summary>True while a card is up (tests and the playtest bridge read it).</summary>
+        public bool Showing { get; private set; }
+
+        /// <summary>The title of the last card shown.</summary>
+        public string LastTitle { get; private set; }
+
+        public int Shown { get; private set; }
+
+        public static LessonCard Create(UiContext ui)
+        {
+            var root = UiKit.Stretch(ui.Overlay, "LessonCard");
+            var card = root.gameObject.AddComponent<LessonCard>();
+            card._ui = ui;
+            card._root = root;
+            card._group = root.gameObject.AddComponent<CanvasGroup>();
+            card.Build();
+            root.gameObject.SetActive(false);
+            return card;
+        }
+
+        private void Build()
+        {
+            for (int i = 0; i < _dims.Length; i++)
+            {
+                var rt = UiKit.Rect(_root, "Dim", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+                _dims[i] = UiKit.Image(rt, null, Dim, false, true);
+            }
+
+            _frame = _ui.Chrome.Sprite(_root, "Spotlight", UiArt.RingThick, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200, 200), UiColors.Gold);
+            _frame.raycastTarget = false;
+
+            // The whole screen is the "continue" button once the card has been up long enough to read.
+            var hit = UiKit.Image(UiKit.Stretch(_root, "Tap"), null, new Color(0, 0, 0, 0), false, true);
+            var button = hit.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(() => _tapped = true);
+
+            _card = _ui.Chrome.Panel(_root, "Card", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(960, 620));
+            var top = new Vector2(0.5f, 1f);
+            _kicker = _ui.Type.Text(_card, "Kicker", "NEW", TextStyle.Caption, top, new Vector2(0, -56), new Vector2(880, 40));
+            _kicker.color = UiColors.Gold;
+            _title = _ui.Type.Text(_card, "Title", "", TextStyle.Heading, top, new Vector2(0, -122), new Vector2(900, 80));
+            _title.enableWordWrapping = false;
+            _title.enableAutoSizing = true;
+            _title.fontSizeMin = 40;
+            _title.fontSizeMax = 64;
+            _verbPlate = _ui.Chrome.Sprite(_card, "VerbPlate", UiArt.Pill, top, new Vector2(0, -200), new Vector2(300, 62), new Color(0.16f, 0.12f, 0.2f, 0.95f), true).rectTransform;
+            _verb = _ui.Type.Text(_verbPlate, "Verb", "", TextStyle.Label, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(520, 56));
+            _verb.color = UiColors.Gold;
+            _verb.fontSize = 34;
+            _verb.enableWordWrapping = false;
+            _body = _ui.Type.Text(_card, "Body", "", TextStyle.BodyStrong, top, new Vector2(0, -372), new Vector2(880, 280));
+            _body.fontSize = 36;
+            _body.color = UiColors.Ivory;
+            _body.lineSpacing = 6f;
+            _next = _ui.Type.Text(_card, "Next", "TAP TO CONTINUE", TextStyle.Caption, new Vector2(0.5f, 0f), new Vector2(0, 46), new Vector2(880, 40));
+            _next.color = UiColors.Ivory.WithAlpha(0.7f);
+        }
+
+        /// <summary>
+        /// Shows <paramref name="lesson"/> with the screen dimmed around <paramref name="spot"/>
+        /// (screen pixels; null dims everything) and waits for a tap. <paramref name="extra"/> is an
+        /// optional last line, such as a room's stakes in this floor's numbers.
+        /// </summary>
+        public IEnumerator Show(Lesson lesson, Rect? spot, string extra = null)
+        {
+            if (lesson == null) yield break;
+            Showing = true;
+            Shown++;
+            LastTitle = lesson.Title;
+            _root.gameObject.SetActive(true);
+            _root.SetAsLastSibling();
+
+            _kicker.text = KickerFor(lesson.Kind);
+            _title.text = lesson.Title.ToUpperInvariant();
+            _verb.text = lesson.Verb;
+            _verbPlate.sizeDelta = new Vector2(Mathf.Max(220f, _verb.GetPreferredValues(lesson.Verb).x + 80f), 62f);
+            var body = new System.Text.StringBuilder();
+            foreach (var line in lesson.Lines)
+            {
+                if (body.Length > 0) body.Append('\n');
+                body.Append(line);
+            }
+
+            if (!string.IsNullOrEmpty(extra)) body.Append('\n').Append("<color=#E8C46A>").Append(extra).Append("</color>");
+            _body.text = body.ToString();
+            float bodyHeight = Mathf.Max(160f, _body.GetPreferredValues(_body.text, 880f, 0f).y);
+            _body.rectTransform.sizeDelta = new Vector2(880f, bodyHeight);
+            _body.rectTransform.anchoredPosition = new Vector2(0, -246f - bodyHeight * 0.5f);
+            float cardHeight = 246f + bodyHeight + 110f;
+            _card.sizeDelta = new Vector2(960f, cardHeight);
+
+            Layout(spot, cardHeight);
+
+            float previousScale = Time.timeScale;
+            Time.timeScale = 0f;
+            _tapped = false;
+            _next.alpha = 0f;
+            var group = _group;
+            for (float t = 0f; t < 0.2f; t += Time.unscaledDeltaTime)
+            {
+                group.alpha = t / 0.2f;
+                yield return null;
+            }
+
+            group.alpha = 1f;
+            float age = 0.2f;
+            while (age < MinRead || !_tapped)
+            {
+                if (age < MinRead) _tapped = false;
+                age += Time.unscaledDeltaTime;
+                _next.alpha = age < MinRead ? 0f : 0.55f + 0.3f * Mathf.Sin(age * 4f);
+                float pulse = 1f + 0.04f * Mathf.Sin(age * 5f);
+                _frame.rectTransform.localScale = new Vector3(pulse, pulse, 1f);
+                yield return null;
+            }
+
+            _ui.Play(UiCue.Tab);
+            for (float t = 0f; t < 0.15f; t += Time.unscaledDeltaTime)
+            {
+                group.alpha = 1f - t / 0.15f;
+                yield return null;
+            }
+
+            _root.gameObject.SetActive(false);
+            Time.timeScale = previousScale;
+            Showing = false;
+            // A beat before the game moves, so the closing tap is not read as a parry.
+            yield return new WaitForSecondsRealtime(0.25f);
+        }
+
+        private static string KickerFor(LessonKind kind)
+        {
+            switch (kind)
+            {
+                case LessonKind.Attack: return "NEW ATTACK";
+                case LessonKind.Trait: return "NEW TRAIT";
+                case LessonKind.Room: return "NEW ROOM";
+                default: return "HOW IT WORKS";
+            }
+        }
+
+        /// <summary>Dims around the spot (a hole with a gold ring) and puts the card in the other half of the screen.</summary>
+        private void Layout(Rect? spot, float cardHeight)
+        {
+            var size = _root.rect.size;
+            float w = size.x, h = size.y;
+            if (spot.HasValue && ToLocal(spot.Value, out var hole))
+            {
+                float l = Mathf.Clamp(hole.xMin, -w / 2, w / 2), r = Mathf.Clamp(hole.xMax, -w / 2, w / 2);
+                float b = Mathf.Clamp(hole.yMin, -h / 2, h / 2), t = Mathf.Clamp(hole.yMax, -h / 2, h / 2);
+                Place(_dims[0], -w / 2, t, w / 2, h / 2);   // above
+                Place(_dims[1], -w / 2, -h / 2, w / 2, b);  // below
+                Place(_dims[2], -w / 2, b, l, t);           // left
+                Place(_dims[3], r, b, w / 2, t);            // right
+                float d = Mathf.Max(hole.width, hole.height) * 1.08f;
+                _frame.gameObject.SetActive(true);
+                _frame.rectTransform.anchoredPosition = hole.center;
+                _frame.rectTransform.sizeDelta = new Vector2(d, d);
+                // The card goes to the half of the screen the spotlight is not in, clear of its ring.
+                float y = hole.center.y < 0f
+                    ? Mathf.Min(h / 2 - cardHeight / 2 - 180f, hole.center.y + d / 2 + cardHeight / 2 + 40f)
+                    : Mathf.Max(-h / 2 + cardHeight / 2 + 420f, hole.center.y - d / 2 - cardHeight / 2 - 40f);
+                _card.anchoredPosition = new Vector2(0, y);
+            }
+            else
+            {
+                Place(_dims[0], -w / 2, -h / 2, w / 2, h / 2);
+                for (int i = 1; i < _dims.Length; i++) Place(_dims[i], 0, 0, 0, 0);
+                _frame.gameObject.SetActive(false);
+                _card.anchoredPosition = new Vector2(0, -h * 0.05f);
+            }
+        }
+
+        private static void Place(Image image, float x0, float y0, float x1, float y1)
+        {
+            var rt = image.rectTransform;
+            rt.anchoredPosition = new Vector2((x0 + x1) / 2f, (y0 + y1) / 2f);
+            rt.sizeDelta = new Vector2(Mathf.Max(0f, x1 - x0), Mathf.Max(0f, y1 - y0));
+        }
+
+        /// <summary>A screen-pixel rect in this overlay's local units (origin at the centre).</summary>
+        private bool ToLocal(Rect screen, out Rect local)
+        {
+            bool a = RectTransformUtility.ScreenPointToLocalPointInRectangle(_root, screen.min, null, out var min);
+            bool b = RectTransformUtility.ScreenPointToLocalPointInRectangle(_root, screen.max, null, out var max);
+            local = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+            return a && b;
+        }
+
+        /// <summary>The screen rect of a world point seen by <paramref name="camera"/>, <paramref name="radius"/> pixels around it.</summary>
+        public static Rect? AroundWorld(Camera camera, Vector3 world, float radius)
+        {
+            if (camera == null) return null;
+            var p = camera.WorldToScreenPoint(world);
+            if (p.z <= 0f) return null;
+            return new Rect(p.x - radius, p.y - radius, radius * 2f, radius * 2f);
+        }
+
+        /// <summary>The screen rect of a HUD element on the overlay canvas, padded.</summary>
+        public static Rect? AroundUi(RectTransform target, float pad)
+        {
+            if (target == null || !target.gameObject.activeInHierarchy) return null;
+            var corners = new Vector3[4];
+            target.GetWorldCorners(corners);
+            return Rect.MinMaxRect(corners[0].x - pad, corners[0].y - pad, corners[2].x + pad, corners[2].y + pad);
+        }
+    }
+}

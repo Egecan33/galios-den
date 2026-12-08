@@ -31,10 +31,18 @@ namespace GaliosDen.Game.Tests
 
         public static GameContext Context => GameBootstrap.Current;
 
+        /// <summary>When true the next Load keeps the family's lessons unread, so the first-meeting cards show.</summary>
+        public static bool Lessons;
+
         public static IEnumerator Load(System.Action<Progression> prepare, ulong seed = 7)
         {
             LaunchOptions.Override = LaunchOptions.Create(null, speed: 1f, seed: seed);
-            GameBootstrap.PrepareFamily = prepare;
+            // Lesson cards stop the game for a tap; harness families have read them all unless a test asks otherwise.
+            GameBootstrap.PrepareFamily = family =>
+            {
+                if (!Lessons) foreach (var lesson in LessonCatalog.All) family.MarkLearned(lesson);
+                prepare?.Invoke(family);
+            };
             yield return SceneManager.LoadSceneAsync("Main");
             GameBootstrap.PrepareFamily = null;
             yield return null;
@@ -44,6 +52,7 @@ namespace GaliosDen.Game.Tests
         {
             LaunchOptions.Override = null;
             GameBootstrap.PrepareFamily = null;
+            Lessons = false;
             if (WorldCamera != null) WorldCamera.targetTexture = null;
             if (UiCamera != null) UiCamera.targetTexture = null;
             if (Target != null)

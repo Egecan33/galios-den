@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using GaliosDen.Core.Combat;
 using GaliosDen.Core.Combat.Patterns;
 using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Meta;
 using GaliosDen.Core.Model;
 using GaliosDen.Core.Randomness;
 using GaliosDen.Core.Rules;
@@ -83,6 +84,49 @@ namespace GaliosDen.Game.Flow
         public EnemyView Enemy { get; private set; }
 
         public bool Tutorial { get; set; }
+
+        /// <summary>First-meeting lesson cards (off while the autopilot plays).</summary>
+        public bool LessonsOn { get; set; } = true;
+
+        private LessonCard _lessonCard;
+
+        /// <summary>The lesson card, once one has been shown (tests read it).</summary>
+        public LessonCard LessonCard => _lessonCard;
+
+        /// <summary>
+        /// The first time the family meets <paramref name="lesson"/>: the game stops, dims around
+        /// <paramref name="spot"/> and explains it; never again after that.
+        /// </summary>
+        public IEnumerator Teach(Lesson lesson, Rect? spot, string extra = null)
+        {
+            if (!LessonsOn || lesson == null || _c.Progression.HasLearned(lesson)) yield break;
+            if (_lessonCard == null) _lessonCard = LessonCard.Create(_c.Ui);
+            _c.Progression.MarkLearned(lesson);
+            yield return _lessonCard.Show(lesson, spot, extra);
+        }
+
+        /// <summary>Every lesson a duel step brings the first time: the boss or elite, the enemy's traits, the turn, the attack.</summary>
+        public IEnumerator TeachStep(DuelStep step)
+        {
+            if (!LessonsOn || step == null) yield break;
+            var encounter = _run.Current;
+            if (encounter != null && encounter.IsBoss) yield return Teach(LessonCatalog.For(BasicLesson.Boss), EnemySpot());
+            if (encounter != null && encounter.IsElite) yield return Teach(LessonCatalog.For(BasicLesson.Elite), EnemySpot());
+            if (Enemy != null)
+                foreach (var trait in LessonCatalog.TraitsOf(Enemy.Enemy.Traits)) yield return Teach(trait, EnemySpot());
+            var hero = _run.Hero;
+            if (hero.HpShare < 0.6 && hero.HealthPotions > 0) yield return Teach(LessonCatalog.For(BasicLesson.Potions), LessonCard.AroundUi(_c.Hud.HealthTarget, 18f));
+            if (step.IsHeroTurn && hero.AbilityReady) yield return Teach(LessonCatalog.For(BasicLesson.Focus), LessonCard.AroundUi(_c.Hud.AbilityTarget, 18f));
+            if (step.Kind == DuelStepKind.Stagger) yield return Teach(LessonCatalog.For(BasicLesson.Stagger), EnemySpot());
+            if (step.Kind == DuelStepKind.Chain) yield return Teach(LessonCatalog.For(BasicLesson.YourTurn), LessonCard.AroundWorld(Camera.main, _c.Hero.Focus, Screen.height * 0.16f));
+            if (step.Pattern.HasValue) yield return Teach(LessonCatalog.For(step.Pattern.Value), EnemySpot());
+        }
+
+        /// <summary>An event room's lesson, with its stakes in this floor's numbers.</summary>
+        public IEnumerator TeachRoom(EventRoom room) =>
+            Teach(LessonCatalog.For(room.Id), null, RoomRewards.Stakes(room.Id, room.Floor, _run.Hero.MaxHp));
+
+        private Rect? EnemySpot() => Enemy != null ? LessonCard.AroundWorld(Camera.main, Enemy.Focus, Screen.height * 0.13f) : null;
 
         /// <summary>The flow waits until this (scaled) time before the next challenge: walk-ins, intros, phase shifts, deaths.</summary>
         public float HoldUntil => _holdUntil;
