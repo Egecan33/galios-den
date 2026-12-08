@@ -181,6 +181,17 @@ namespace GaliosDen.Editor
             return rig;
         }
 
+        /// <summary>Builds a catalogue entry as the game does, e.g. a boss routed by its kind.</summary>
+        private static CharacterRig SpawnDefinition(EnemyDefinition definition, float settle = SettleSeconds)
+        {
+            var holder = new GameObject(definition.Id).transform;
+            holder.SetParent(_stage, false);
+            var rig = _cast.Enemy(holder, definition);
+            Wire(holder);
+            Settle(holder, settle);
+            return rig;
+        }
+
         private static void Wire(Transform root)
         {
             foreach (var life in root.GetComponentsInChildren<EnemyLife>(true)) life.Viewer = _camera;
@@ -646,6 +657,9 @@ namespace GaliosDen.Editor
             }
 
             Measure(EnemyModels.FirstKeeperId, log);
+            Measure(EnemyCatalog.Hexmother.Id, log, EnemyCatalog.Hexmother);
+            Measure(EnemyCatalog.Colossus.Id, log, EnemyCatalog.Colossus);
+            Measure(EnemyCatalog.ShadeKnight.Id, log, EnemyCatalog.ShadeKnight);
             ClearStage();
             var elite = Spawn("crystal-golem");
             var outline = _cast.Elite(elite);
@@ -655,10 +669,10 @@ namespace GaliosDen.Editor
             File.WriteAllText(Path.Combine(_outDir, "enemy_perf.txt"), log.ToString());
         }
 
-        private static void Measure(string id, StringBuilder log)
+        private static void Measure(string id, StringBuilder log, EnemyDefinition boss = null)
         {
             ClearStage();
-            var rig = Spawn(id, null, 0.5f);
+            var rig = boss == null ? Spawn(id, null, 0.5f) : SpawnDefinition(boss, 0.5f);
             var life = rig.GetComponent<EnemyLife>();
             var model = rig.GetComponent<HeroModel>();
             int renderers = rig.GetComponentsInChildren<Renderer>(true).Length;
