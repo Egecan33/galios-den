@@ -63,8 +63,8 @@ namespace GaliosDen.Core.Tests
         [Test]
         public void Every_enemy_old_and_new_has_exactly_one_home_biome()
         {
-            var all = EnemyCatalog.All().Concat(DenRoster.NewEnemies).ToList();
-            Assert.That(all.Count, Is.EqualTo(54), "28 + 20 commons, the Servant, the Monk and four bosses");
+            var all = EnemyCatalog.All().ToList();
+            Assert.That(all.Count, Is.EqualTo(55), "28 + 20 commons, the Servant, the Monk, four bosses and the First Keeper");
 
             foreach (var enemy in all)
             {

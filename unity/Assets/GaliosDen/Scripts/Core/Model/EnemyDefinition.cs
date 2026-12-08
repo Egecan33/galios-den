@@ -29,6 +29,12 @@ namespace GaliosDen.Core.Model
         Hexmother,
         Colossus,
         ShadeKnight,
+
+        /// <summary>The final boss of floor 15: four phases, the four bosses' moves.</summary>
+        FirstKeeper,
+
+        /// <summary>The shade of an ancestor who fell on this floor.</summary>
+        FallenKin,
     }
 
     /// <summary>Immutable catalogue entry: who the enemy is, not its rolled stats.</summary>

@@ -44,6 +44,9 @@ namespace GaliosDen.Core.Model
 
         public bool IsDead => Hp <= 0;
 
+        /// <summary>HP left as a share of max HP, 0 to 1: boss phases and the Bargain read it.</summary>
+        public double HpShare => (double)Hp / MaxHp;
+
         public virtual bool IsBoss => false;
 
         public virtual int GoldReward => Balance.GoldReward(Kind, Floor);

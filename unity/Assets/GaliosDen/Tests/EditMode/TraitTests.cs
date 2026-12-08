@@ -23,8 +23,15 @@ namespace GaliosDen.Core.Tests
             }
 
             // The Servant's style is its rule (it feeds the boss), so it may share a plain stat line.
+            // In the first edition the traits were the whole style; in the den the moves are too.
             var fighters = all.Where(d => d.Kind != EnemyKind.Servant).ToList();
-            Assert.That(fighters.Select(d => d.Traits.Signature).Distinct().Count(), Is.EqualTo(fighters.Count));
+            string Style(EnemyDefinition d) =>
+                d.Traits.Signature + "|" + (World.BossCatalog.FromEnemyId(d.Id).HasValue
+                    ? string.Join(",", World.BossCatalog.Get(World.BossCatalog.FromEnemyId(d.Id).Value).AllMoves)
+                    : string.Join(",", World.BiomeCatalog.AllMoves(d.Id)));
+            Assert.That(fighters.Select(Style).Distinct().Count(), Is.EqualTo(fighters.Count));
+            var firstEdition = EnemyCatalog.Commons.Concat(EnemyCatalog.Bosses).Concat(new[] { EnemyCatalog.Monk }).ToList();
+            Assert.That(firstEdition.Select(d => d.Traits.Signature).Distinct().Count(), Is.EqualTo(firstEdition.Count));
             Assert.That(all.Select(d => d.Traits.Quote).Distinct().Count(), Is.EqualTo(all.Count));
         }
 

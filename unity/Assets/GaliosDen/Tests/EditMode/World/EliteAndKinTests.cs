@@ -179,7 +179,11 @@ namespace GaliosDen.Core.Tests
 
             Assert.That(DenRoster.NewEnemies.Count, Is.EqualTo(20));
             Assert.That(DenRoster.NewEnemies.All(e => e.Kind == EnemyKind.Common), Is.True);
-            Assert.That(DenRoster.NewEnemies.Select(e => e.Id).Intersect(EnemyCatalog.All().Select(e => e.Id)), Is.Empty);
+            // The catalog takes them as they are, after the original roster; every old id stays.
+            Assert.That(EnemyCatalog.NewCommons, Is.EqualTo(DenRoster.NewEnemies));
+            Assert.That(EnemyCatalog.AllCommons.Select(e => e.Id),
+                Is.EqualTo(EnemyCatalog.Commons.Concat(DenRoster.NewEnemies).Select(e => e.Id)));
+            Assert.That(DenRoster.NewEnemies.All(e => EnemyCatalog.Find(e.Id) == e), Is.True);
         }
 
         [Test]
