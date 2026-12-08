@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using GaliosDen.Core.Combat;
+using GaliosDen.Core.Combat.Patterns;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Model;
@@ -9,8 +10,10 @@ using GaliosDen.Core.Modes;
 using GaliosDen.Core.Randomness;
 using GaliosDen.Core.Rules;
 using GaliosDen.Core.Runs;
+using GaliosDen.Core.World;
 using GaliosDen.Game.Art;
 using GaliosDen.Game.Audio;
+using GaliosDen.Game.Challenges;
 using GaliosDen.Game.Characters;
 using GaliosDen.Game.Fx;
 using GaliosDen.Game.Platform;
@@ -24,9 +27,10 @@ namespace GaliosDen.Game.Flow
     /// The screen flow around the family: the Hall (tabs, the heir by the
     /// fire), a run (Playing and Gate, plus pause), the run summary, the
     /// lineage moment on the tree, and the heir picker. It owns the current
-    /// <see cref="Run"/> and its <see cref="Duel"/>, feeds them input (or the
-    /// autopilot) and frame time, and asks the presenter to show what
-    /// happened.
+    /// <see cref="Run"/> and its <see cref="Duel"/>: each step's challenge
+    /// plays on the <see cref="ChallengePresenter"/> (by the player's hand or
+    /// the autopilot's), its verdicts go back to the duel, and the
+    /// <see cref="CombatPresenter"/> shows what the duel decided.
     /// </summary>
     public sealed class GameDirector : MonoBehaviour
     {
@@ -40,15 +44,21 @@ namespace GaliosDen.Game.Flow
             Picker,
         }
 
+        /// <summary>The bot gets this many choices (potions, tricks, the ability) between two challenges.</summary>
+        private const int MaxDecisionsPerStep = 3;
+
         private readonly PlayerInput _input = new PlayerInput();
         private readonly List<HeroModel> _children = new List<HeroModel>();
-        private readonly List<string> _enemiesMet = new List<string>();
         private GameContext _c;
         private CombatPresenter _presenter;
+        private ChallengePresenter _challenges;
         private Autopilot _autopilot;
         private Run _run;
         private Duel _duel;
-        private Encounter _lastEncounter;
+        private DuelStep _step;
+        private int _decisions;
+        private bool _abilityQueued;
+        private string _trickShown;
         private Screen _screen;
         private bool _paused;
         private bool? _gateChoice;
@@ -65,11 +75,46 @@ namespace GaliosDen.Game.Flow
 
         private Progression Family => _c.Progression;
 
+        /// <summary>The live director (tests and the playtest bridge read the run through it).</summary>
+        public static GameDirector Current { get; private set; }
+
+        public Run Run => _run;
+
+        public Duel Duel => _duel;
+
+        public ChallengePresenter Challenges => _challenges;
+
+        public CombatPresenter Presenter => _presenter;
+
+        public Autopilot Autopilot => _autopilot;
+
+        /// <summary>The heir of the run being played (the day's heir in the Daily Den).</summary>
+        public Heir RunHeir => _runHeir;
+
+        /// <summary>The last run's report, as recorded on the family.</summary>
+        public RunReport LastReport { get; private set; }
+
+        public RunSummary LastSummary { get; private set; }
+
+        /// <summary>The Map Room floor the next run starts on, when the manor has opened it (the Hall offers no choice yet).</summary>
+        public int StartFloor { get; set; } = 1;
+
+        /// <summary>Challenges started this session, fights only.</summary>
+        public int StepsPlayed { get; private set; }
+
+        /// <summary>Event rooms played this session.</summary>
+        public int RoomsPlayed { get; private set; }
+
+        public string ScreenName => _screen.ToString();
+
         public void Initialise(GameContext context, bool founding)
         {
             _c = context;
             _founding = founding;
+            Current = this;
             _presenter = new CombatPresenter(context, this);
+            _challenges = ChallengePresenter.Create(context.Art, context.Camera.Camera);
+            _challenges.Judged += OnJudged;
             _autopilot = Autopilot.Create(context.Options.Autopilot, context.Options.Seed ?? Autopilot.SeedFromClock());
             _nursery = new SeededRandom((context.Options.Seed ?? Autopilot.SeedFromClock()) ^ 0x5EEDF00Dul);
 
@@ -114,6 +159,8 @@ namespace GaliosDen.Game.Flow
             context.Hud.PausePressed += PauseGame;
             context.Hud.HealthPressed += DrinkHealth;
             context.Hud.RagePressed += DrinkRage;
+            context.Hud.AbilityPressed += RequestAbility;
+            context.Hud.TrickPressed += RequestTrick;
 
             ApplySettings();
             context.Hud.gameObject.SetActive(false);
@@ -149,7 +196,7 @@ namespace GaliosDen.Game.Flow
                 switch (_screen)
                 {
                     case Screen.Playing:
-                        Fight();
+                        PlayingFrame();
                         break;
                     case Screen.Hall:
                         if (_flow == null && (_input.Confirm || AutopilotWaited(1.5f))) _c.Hall.PressDescend();
@@ -177,33 +224,46 @@ namespace GaliosDen.Game.Flow
             }
         }
 
-        private void Fight()
+        /// <summary>
+        /// A frame of a run: the challenges take taps and swipes themselves,
+        /// so here only the potion, ability and trick keys, and the trick
+        /// button following what the run allows.
+        /// </summary>
+        private void PlayingFrame()
         {
             if (_run == null) return;
-            if (_run.Current != _lastEncounter)
+            if (_autopilot == null && _run.Phase == RunPhase.Fighting)
             {
-                _lastEncounter = _run.Current;
-                if (_lastEncounter != null) _enemiesMet.Add(_lastEncounter.Enemy.Definition.Id);
+                if (_input.Health) DrinkHealth();
+                if (_input.Rage) DrinkRage();
+                if (_input.Ability) RequestAbility();
+                if (_input.Trick) RequestTrick();
             }
 
-            if (_run.Phase == RunPhase.Fighting)
+            RefreshTrick();
+        }
+
+        /// <summary>Shows the Gatekey or the bargain on the HUD while the run allows it.</summary>
+        private void RefreshTrick()
+        {
+            string label = null;
+            bool bargain = false;
+            if (_run != null && _run.Phase == RunPhase.Fighting)
             {
-                _duel.Advance(Time.deltaTime);
-                if (_autopilot != null)
+                if (_run.CanBargain)
                 {
-                    if (_autopilot.ShouldDrinkHealth(_run)) DrinkHealth();
-                    if (_autopilot.ShouldDrinkRage(_run)) DrinkRage();
-                    if (_autopilot.ShouldTap(_duel)) _duel.Tap();
+                    bargain = true;
+                    label = "BARGAIN " + _run.BargainCost;
                 }
-                else
+                else if (_run.CanUseGatekey)
                 {
-                    if (_input.Strike) _duel.Tap();
-                    if (_input.Health) DrinkHealth();
-                    if (_input.Rage) DrinkRage();
+                    label = "GATEKEY";
                 }
             }
 
-            _presenter.Tick();
+            if (label == _trickShown) return;
+            _trickShown = label;
+            _c.Hud.SetTrick(label, bargain);
         }
 
         private bool AutopilotWaited(float seconds) => _autopilot != null && Time.unscaledTime - _screenSince > seconds;
@@ -285,7 +345,8 @@ namespace GaliosDen.Game.Flow
         private IEnumerator StartRun(GameModeId mode)
         {
             if (!Family.IsModeUnlocked(mode)) mode = GameModeId.Bloodline;
-            if (mode != GameModeId.DailyDen && ModeCatalog.RulesFor(mode).HeirSource == HeirSource.CurrentHeir && Family.NeedsHeir)
+            var rules = ModeCatalog.RulesFor(mode);
+            if (mode != GameModeId.DailyDen && rules.HeirSource == HeirSource.CurrentHeir && Family.NeedsHeir)
             {
                 yield return ToPicker();
                 yield break;
@@ -300,54 +361,68 @@ namespace GaliosDen.Game.Flow
 
             ulong seed = (_c.Options.Seed ?? Autopilot.SeedFromClock()) + (ulong)_runIndex++;
             _runHeir = Family.Bloodline.Current;
+            RunSetup setup = null;
             if (mode == GameModeId.DailyDen)
             {
                 var now = DateTime.Now;
-                seed = DailyDen.SeedFor(now.Year, now.Month, now.Day);
-                _runHeir = DailyDen.HeirFor(seed);
+                setup = RunSetup.ForDaily(Family, now.Year, now.Month, now.Day);
+                _runHeir = DailyDen.HeirFor(setup.Seed);
+            }
+            else if (!rules.IsPractice)
+            {
+                setup = RunSetup.ForFamily(Family, mode, seed, PickStartFloor(rules));
             }
 
-            _c.Dungeon.Hall.Hide(true);
-            _c.Hero.Mover.gameObject.SetActive(true);
-            _c.Hero.Mover.rotation = Quaternion.identity;
-            RebuildHero(_runHeir);
-            _presenter.Clear();
-            _presenter.EnterFloor(1);
-            _c.Camera.Showcase = false;
-            _c.Camera.FollowTarget(0.01f);
-            _c.Camera.SnapToTarget();
-            _c.Time.Clear();
-            _segment = int.MinValue;
-            _enemiesMet.Clear();
-            _lastEncounter = null;
+            PrepareWorld();
+            if (setup == null)
+            {
+                // The Training Yard has no run (Run refuses practice modes): it is its own short loop.
+                yield return Practice(seed);
+                yield break;
+            }
 
-            // The first edition's run takes a loadout; the heir's profile gives its numbers.
-            var profile = Family.BuildProfile(_runHeir, mode);
-            var loadout = new HeroLoadout(profile.MaxHp, profile.StartingHealthPotions, Family.Manor.Level(BuildingId.Forge));
-            _run = new Run(loadout, new SeededRandom(seed));
-            _duel = new Duel(_run);
-            if (_autopilot != null) _duel.WindupStarted += _ => _autopilot.OnWindup(_duel);
+            _run = new Run(setup);
+            _run.FloorStarted += plan => _presenter.EnterFloor(plan.Floor);
             _presenter.Tutorial = !Family.TutorialDone;
-            _presenter.Bind(_run, _duel);
+            // The run first, so the encounter's view exists before the duel speaks about it (a Haunted ghost strikes as it starts).
+            _presenter.BindRun(_run, _runHeir);
+            _duel = new Duel(_run);
+            _presenter.BindDuel(_duel);
+            _autopilot?.NewRun();
             _c.Hud.gameObject.SetActive(true);
             _c.Hud.SetHeir(_runHeir);
-            _c.Hud.SetFocus(0, 0);
-            _c.Hud.SetAbility(null, null, 0f);
-            _c.Hud.SetFloor(1, 1, Balance.IsBossFloor(1), _c.Dungeon.Theme.Name);
+            _c.Hud.SetTrick(null, false);
+            _trickShown = null;
+            _presenter.RefreshHero();
 
             _run.Start();
             yield return _c.Fader.FadeIn(0.35f);
 
             while (!_run.IsOver)
             {
+                if (_paused)
+                {
+                    yield return null;
+                    continue;
+                }
+
                 switch (_run.Phase)
                 {
+                    case RunPhase.Fighting:
+                        yield return FightStep();
+                        break;
+                    case RunPhase.EventRoom:
+                        yield return PlayRoom();
+                        break;
                     case RunPhase.EnemyDefeated:
-                        yield return new WaitForSeconds(0.55f);
+                    case RunPhase.RoomCleared:
+                        yield return WaitHold();
+                        yield return new WaitForSeconds(0.35f);
                         if (!Family.TutorialDone) Family.TutorialDone = true;
                         _run.NextEncounter();
                         break;
                     case RunPhase.FloorCleared:
+                        yield return WaitHold();
                         yield return FloorGate();
                         break;
                     default:
@@ -359,20 +434,175 @@ namespace GaliosDen.Game.Flow
             yield return Finish();
         }
 
+        /// <summary>The world for a run or the yard: the Hall folds away, the heir stands in the corridor.</summary>
+        private void PrepareWorld()
+        {
+            _c.Dungeon.Hall.Hide(true);
+            _c.Hero.Mover.gameObject.SetActive(true);
+            _c.Hero.Mover.rotation = Quaternion.identity;
+            RebuildHero(_runHeir);
+            _challenges.Stop();
+            _step = null;
+            _abilityQueued = false;
+            _presenter.Clear();
+            _c.Camera.Showcase = false;
+            _c.Camera.FollowTarget(0.01f);
+            _c.Camera.SnapToTarget();
+            _c.Time.Clear();
+            _segment = int.MinValue;
+        }
+
+        /// <summary>
+        /// The Map Room's start floor. The Hall does not offer the choice yet,
+        /// so it is <see cref="StartFloor"/> when the manor has opened that
+        /// floor, else the first one it has.
+        /// </summary>
+        private int PickStartFloor(ModeRules rules)
+        {
+            if (!rules.UsesMapRoom) return 1;
+            var floors = Family.StartFloors;
+            for (int i = 0; i < floors.Count; i++)
+            {
+                if (floors[i] == StartFloor) return StartFloor;
+            }
+
+            return floors.Count > 0 ? floors[0] : 1;
+        }
+
+        private IEnumerator WaitHold()
+        {
+            while (_presenter.Holding || _paused) yield return null;
+        }
+
+        /// <summary>
+        /// One step of a fight: the bot's (or the player's queued) choice, or
+        /// the next challenge of the duel played on the stage. Each verdict
+        /// reaches the duel as it is judged (<see cref="OnJudged"/>); the
+        /// step is completed when the challenge is over.
+        /// </summary>
+        private IEnumerator FightStep()
+        {
+            yield return WaitHold();
+            if (_run.Phase != RunPhase.Fighting) yield break;
+
+            if (_autopilot != null && _decisions < MaxDecisionsPerStep)
+            {
+                var move = _autopilot.Decide(_run, _duel);
+                if (move != AutopilotMove.None)
+                {
+                    _decisions++;
+                    Act(move);
+                    yield return null;
+                    yield break;
+                }
+            }
+
+            var step = _duel.NextChallenge();
+            if (step == null)
+            {
+                yield return null;
+                yield break;
+            }
+
+            if (_abilityQueued && step.IsHeroTurn)
+            {
+                _abilityQueued = false;
+                if (_duel.CanUseAbility)
+                {
+                    UseAbility();
+                    yield return null;
+                    yield break;
+                }
+            }
+
+            if (step.LeadIn > 0 && step.Resolved == 0) yield return new WaitForSeconds((float)step.LeadIn);
+            yield return WaitHold();
+            if (_run.Phase != RunPhase.Fighting || step.IsComplete) yield break;
+
+            _step = step;
+            _decisions = 0;
+            var context = _presenter.ContextFor(step, _autopilot?.Skill, _autopilot?.ChallengeRandom);
+            _challenges.Begin(step.Challenge, context);
+            _presenter.StepStarting(step);
+            StepsPlayed++;
+            while (_challenges.IsPlaying && _run.Phase == RunPhase.Fighting && !step.IsComplete) yield return null;
+
+            // The fight ended mid-challenge (a fall, the last blow, a Gatekey) or the ability replaced the chain.
+            if (_challenges.IsPlaying) _challenges.Stop();
+            _step = null;
+            if (!step.IsComplete) _duel.Complete();
+        }
+
+        /// <summary>Each verdict reaches the duel the moment it is judged, so damage, Focus and the HP bars land with the blow.</summary>
+        private void OnJudged(ChallengeVerdict verdict)
+        {
+            var step = _step;
+            if (step == null || _duel == null || step.IsComplete || _duel.Current != step) return;
+            if (_challenges.Current != step.Challenge || _run.Phase != RunPhase.Fighting) return;
+            _duel.Resolve(verdict);
+        }
+
+        private void Act(AutopilotMove move)
+        {
+            switch (move)
+            {
+                case AutopilotMove.DrinkHealth: DrinkHealth(); break;
+                case AutopilotMove.DrinkRage: DrinkRage(); break;
+                case AutopilotMove.Bargain: Bargain(); break;
+                case AutopilotMove.Gatekey: Gatekey(); break;
+                case AutopilotMove.Ability: UseAbility(); break;
+            }
+        }
+
+        /// <summary>An event room: walk in, play its minigame, take the prize or the penalty, walk out.</summary>
+        private IEnumerator PlayRoom()
+        {
+            var room = _run.CurrentRoom;
+            var challenge = _run.OpenRoom();
+            yield return _presenter.EnterRoom(room);
+            while (_paused) yield return null;
+
+            var context = _presenter.RoomContext(room, _autopilot?.Skill, _autopilot?.ChallengeRandom);
+            _challenges.Begin(challenge, context);
+            RoomsPlayed++;
+            while (_challenges.IsPlaying) yield return null;
+
+            var verdict = challenge.Verdicts.Count > 0 ? challenge.Verdicts[0] : new ChallengeVerdict(StrikeJudgement.Late, 1);
+            var result = _run.ResolveRoom(verdict);
+            yield return _presenter.ShowRoomResult(result);
+            if (_run.IsOver) yield break;
+            _presenter.LeaveRoom();
+            yield return new WaitForSeconds(0.3f);
+        }
+
         private IEnumerator FloorGate()
         {
             yield return new WaitForSeconds(0.7f);
-            yield return _presenter.WalkToStairs();
+            yield return _presenter.WalkToStairs(NextBossName());
+
+            if (!_run.Rules.EscapeAllowed)
+            {
+                // No gate in this mode (Boss Rush, the Gauntlet): straight down.
+                yield return Down();
+                yield break;
+            }
+
+            if (_autopilot != null)
+            {
+                while (_autopilot.ShouldTopUp(_run))
+                {
+                    if (!_run.DrinkHealthPotion().Accepted) break;
+                    yield return new WaitForSeconds(0.35f);
+                }
+            }
 
             var hero = _run.Hero;
             _gateChoice = null;
             SetScreen(Screen.Gate);
-            int next = _run.Floor + 1;
-            string boss = Balance.IsBossFloor(next) ? EnemyCatalog.BossDefinition(Balance.BossFor(next)).Name : null;
-            _c.Gate.Show(_run.Floor, _run.Gold, hero.Hp, hero.MaxHp, boss, _run.ServantsMet);
+            _c.Gate.Show(_run.Floor, _run.Gold, hero.Hp, hero.MaxHp, NextBossName(), _run.ServantsMet);
             while (_gateChoice == null)
             {
-                if (_autopilot != null && !_paused && Time.unscaledTime - _screenSince > 1.2f) _gateChoice = _autopilot.ShouldDescend(_run);
+                if (_autopilot != null && !_paused && Time.unscaledTime - _screenSince > 1.2f) _gateChoice = !_autopilot.ShouldEscape(_run);
                 yield return null;
             }
 
@@ -381,10 +611,7 @@ namespace GaliosDen.Game.Flow
             if (_gateChoice == true)
             {
                 Click();
-                yield return _c.Fader.FadeOut(0.35f);
-                _presenter.EnterFloor(_run.Floor + 1);
-                _run.Descend();
-                yield return _c.Fader.FadeIn(0.35f);
+                yield return Down();
             }
             else
             {
@@ -394,15 +621,33 @@ namespace GaliosDen.Game.Flow
             }
         }
 
+        /// <summary>Down the stairs: the next floor's theme is set as it starts (<see cref="Run.FloorStarted"/>).</summary>
+        private IEnumerator Down()
+        {
+            yield return _c.Fader.FadeOut(0.35f);
+            _run.Descend();
+            yield return _c.Fader.FadeIn(0.35f);
+        }
+
+        /// <summary>The boss waiting on the next floor, by its catalog name, or null.</summary>
+        private string NextBossName()
+        {
+            if (_run == null || _run.IsBossRush || _run.Rules.Endless) return null;
+            int next = _run.Floor + 1;
+            return Balance.IsBossFloor(next) ? BossCatalog.Get(BossCatalog.BossFor(next)).Name : null;
+        }
+
         // ===== Run end: the one exit point for a run =====
         private IEnumerator Finish()
         {
-            var result = _run.Result;
-            bool fell = result.Outcome == RunOutcome.Fallen;
-            string killer = fell && _run.Current != null ? _run.Current.Enemy.Name : null;
+            var report = _run.Report;
+            bool fell = report.Outcome == RunOutcome.Fallen;
+            if (_challenges.IsPlaying) _challenges.Stop();
+            _step = null;
             yield return new WaitForSeconds(fell ? 1.5f : 1.0f);
+            yield return WaitHold();
 
-            var summary = Record(result, killer);
+            var summary = Record(report);
             _lastOutcome = fell ? "fallen" : "escaped";
             _presenter.Clear();
             _c.Time.Clear();
@@ -411,10 +656,10 @@ namespace GaliosDen.Game.Flow
             var end = new RunEnd
             {
                 Escaped = !fell,
-                Floor = result.Floor,
-                GoldCarried = result.GoldBanked + result.GoldLost,
-                Kills = result.Kills,
-                Killer = killer,
+                Floor = report.Floor,
+                GoldCarried = report.GoldCarried,
+                Kills = _run.Kills,
+                Killer = fell ? report.KillerName : null,
                 Mode = _mode,
             };
             _c.Summary.Show(end, summary, _runHeir);
@@ -424,43 +669,111 @@ namespace GaliosDen.Game.Flow
         /// <summary>
         /// ============================================================
         /// CORE INTEGRATION POINT: RunReport.
-        /// The run is still the first edition's <see cref="Run"/>, so the
-        /// report is built from its <see cref="RunResult"/> plus what the
-        /// director saw (the killer, the enemies met). When the rebuilt turn
-        /// loop lands, fill <see cref="RunReport.Stats"/> here from it
-        /// (bosses by id, shades laid to rest, perfects, parries, patterns,
-        /// minigames, bargains, seconds) and nothing else in the UI changes:
-        /// the summary, the tree and the picker all read the RunSummary.
+        /// The run keeps its own <see cref="RunReport"/> (<see cref="Run.Report"/>):
+        /// outcome, floor, gold carried, the killer's name, and the full
+        /// stats (enemies met and defeated, bosses by id, shades laid to rest,
+        /// perfects, parries, patterns, minigames, bargains, seconds). It is
+        /// recorded on the family here, which saves through the family's
+        /// Changed hook (<see cref="SaveService"/>); the summary, the tree and
+        /// the picker all read the RunSummary.
         /// ============================================================
         /// </summary>
-        private RunSummary Record(RunResult result, string killer)
+        private RunSummary Record(RunReport report)
         {
-            var report = RunReport.From(result, _mode);
-            report.KillerName = killer;
-            if (_mode == GameModeId.DailyDen) report.DailyDate = DescendPage.TodayKey();
-            foreach (var id in _enemiesMet)
-            {
-                if (!report.Stats.EnemiesMet.Contains(id)) report.Stats.EnemiesMet.Add(id);
-            }
-
+            if (_mode == GameModeId.DailyDen && report.DailyDate == 0) report.DailyDate = DescendPage.TodayKey();
+            LastReport = report;
+            LastSummary = null;
             try
             {
-                return Family.Record(report);
+                LastSummary = Family.Record(report);
             }
             catch (InvalidOperationException exception)
             {
                 // A Bloodline run recorded while children wait (should not happen: the Hall routes to the picker).
                 Debug.LogWarning("Galio's Den: run not recorded on the family. " + exception.Message);
-                return null;
             }
+
+            return LastSummary;
         }
         // ===== end of the integration point =====
+
+        // ---------- The Training Yard ----------
+
+        /// <summary>
+        /// Practice on a sparring partner: each pattern the family has met
+        /// (Strike and Heavy before any), its rule line always shown, then a
+        /// slash chain. Nothing is at stake; only the codex learns.
+        /// </summary>
+        private IEnumerator Practice(ulong seed)
+        {
+            var random = new SeededRandom(seed);
+            var profile = Family.BuildProfile(_runHeir, GameModeId.TrainingYard);
+            _presenter.Spar(EncounterFactory.CreateEnemy(1, 1, 0, 0, random), _runHeir, profile);
+            _c.Hud.gameObject.SetActive(true);
+            _c.Hud.SetHeir(_runHeir);
+            _c.Hud.SetTrick(null, false);
+            yield return _c.Fader.FadeIn(0.35f);
+
+            var report = new RunReport { Mode = GameModeId.TrainingYard, Outcome = RunOutcome.Escaped };
+            var context = new PatternContext(Balance.WindupSeconds(1), profile.PatternSpeedScale, profile.Timing, 1);
+            foreach (var pattern in PracticePatterns())
+            {
+                yield return WaitHold();
+                var challenge = PatternFactory.Create(pattern, context, random);
+                _challenges.Begin(challenge, _presenter.PracticeContext(pattern, profile, _autopilot?.Skill, _autopilot?.ChallengeRandom));
+                while (_challenges.IsPlaying) yield return null;
+                if (!report.Stats.PatternsMet.Contains(pattern)) report.Stats.PatternsMet.Add(pattern);
+                if (AllPerfect(challenge) && !report.Stats.PatternsPerfected.Contains(pattern)) report.Stats.PatternsPerfected.Add(pattern);
+                yield return new WaitForSeconds(0.6f);
+            }
+
+            var chain = PatternFactory.CreateAttackChain(Duel.ChainStyleFor(profile), context, random);
+            _challenges.Begin(chain, _presenter.PracticeContext(null, profile, _autopilot?.Skill, _autopilot?.ChallengeRandom));
+            while (_challenges.IsPlaying) yield return null;
+
+            Record(report);
+            _c.Popups.Banner("PRACTICE DONE", "The den will not be so patient", Palette.Gold, 1.0f);
+            yield return new WaitForSeconds(1.4f);
+            yield return ToHall();
+        }
+
+        /// <summary>Up to five met patterns, in the catalog's order; Strike and Heavy for a family that has met none.</summary>
+        private IEnumerable<PatternId> PracticePatterns()
+        {
+            var codex = Family.Codex;
+            int count = 0;
+            foreach (PatternId pattern in Enum.GetValues(typeof(PatternId)))
+            {
+                if (pattern == PatternId.WeakSpot || !codex.HasSeen(pattern)) continue;
+                count++;
+                yield return pattern;
+                if (count == 5) yield break;
+            }
+
+            if (count > 0) yield break;
+            yield return PatternId.Strike;
+            yield return PatternId.Heavy;
+        }
+
+        private static bool AllPerfect(Challenge challenge)
+        {
+            var verdicts = challenge.Verdicts;
+            if (verdicts.Count == 0) return false;
+            for (int i = 0; i < verdicts.Count; i++)
+            {
+                if (verdicts[i].Judgement != StrikeJudgement.Perfect) return false;
+            }
+
+            return true;
+        }
 
         private IEnumerator AfterSummary()
         {
             Click();
             yield return _c.Fader.FadeOut(0.3f);
             _c.Summary.Hide();
+            _challenges.Stop();
+            _step = null;
             _run = null;
             _duel = null;
             EnterHall(instant: true);
@@ -484,6 +797,9 @@ namespace GaliosDen.Game.Flow
             _c.Gate.Hide();
             _c.Picker.Hide();
             yield return _c.Fader.FadeOut(0.25f);
+            _challenges.Stop();
+            _step = null;
+            _abilityQueued = false;
             _presenter.Clear();
             _c.Time.Clear();
             _run = null;
@@ -586,11 +902,64 @@ namespace GaliosDen.Game.Flow
             if (!result.Accepted) _presenter.Refused(result.Refusal);
         }
 
+        /// <summary>The ability button: used now on the hero's turn, or held for it.</summary>
+        private void RequestAbility()
+        {
+            if (_run == null || _duel == null || _paused || _run.Phase != RunPhase.Fighting) return;
+            if (!_run.Hero.AbilityReady)
+            {
+                _c.Sound.Play(Sfx.Click, 0.6f, 0.7f);
+                return;
+            }
+
+            if (_duel.CanUseAbility)
+            {
+                UseAbility();
+                return;
+            }
+
+            _abilityQueued = true;
+            _presenter.AbilityQueued();
+        }
+
+        private void UseAbility()
+        {
+            if (_duel == null || !_duel.CanUseAbility) return;
+            _abilityQueued = false;
+            _duel.UseAbility();
+        }
+
+        /// <summary>The trick button: a bargain with a wounded boss, or the Gatekey past anything else.</summary>
+        private void RequestTrick()
+        {
+            if (_run == null || _paused || _run.Phase != RunPhase.Fighting) return;
+            if (_run.CanBargain) Bargain();
+            else if (_run.CanUseGatekey) Gatekey();
+        }
+
+        private void Bargain()
+        {
+            if (_run == null || !_run.CanBargain) return;
+            int cost = _run.BargainCost;
+            _run.Bargain();
+            _presenter.Passed(true, cost);
+        }
+
+        private void Gatekey()
+        {
+            if (_run == null || !_run.CanUseGatekey) return;
+            _run.UseGatekey();
+            _presenter.Passed(false, 0);
+        }
+
         private void PauseGame()
         {
             if (_paused || (_screen != Screen.Playing && _screen != Screen.Gate)) return;
             _paused = true;
             _c.Time.Paused = true;
+            // The stage draws over every canvas; hide it (and its input) under the pause sheet.
+            _challenges.Stage.Canvas.enabled = false;
+            _challenges.Gestures.Listening = false;
             _c.Pause.Show();
             Click();
         }
@@ -600,6 +969,8 @@ namespace GaliosDen.Game.Flow
             if (!_paused) return;
             _paused = false;
             _c.Time.Paused = false;
+            _challenges.Stage.Canvas.enabled = true;
+            _challenges.Gestures.Listening = _challenges.IsPlaying && !_challenges.Autopiloting;
             _c.Pause.Hide();
             Click();
         }
@@ -633,6 +1004,11 @@ namespace GaliosDen.Game.Flow
             _c.Sound.SetMuted(Family.Muted);
         }
 
+        private void OnDestroy()
+        {
+            if (Current == this) Current = null;
+        }
+
         private void OnApplicationFocus(bool focused)
         {
             if (!focused && _autopilot == null) PauseGame();
@@ -656,6 +1032,14 @@ namespace GaliosDen.Game.Flow
             public string enemy;
             public int enemyHp;
             public string duel;
+            public string phase;
+            public string step;
+            public string room;
+            public int focus;
+            public int focusNeeded;
+            public bool abilityReady;
+            public int phaseBanners;
+            public int steps;
             public int kills;
             public int wallet;
             public int best;
@@ -688,7 +1072,12 @@ namespace GaliosDen.Game.Flow
             state.lastOutcome = _lastOutcome;
             state.fps = Mathf.Round(_c.Frames.AverageFps * 10f) / 10f;
             state.frameP95Ms = Mathf.Round(_c.Frames.P95Milliseconds * 10f) / 10f;
-            state.duel = _duel != null ? _duel.State.ToString() : "None";
+            state.duel = _duel != null ? _duel.Turn.ToString() : "None";
+            state.phase = _run != null ? _run.Phase.ToString() : "None";
+            state.step = _duel != null && _duel.Current != null ? _duel.Current.ToString() : string.Empty;
+            state.room = _run != null && _run.CurrentRoom != null && _run.Phase == RunPhase.EventRoom ? _run.CurrentRoom.Info.RoomName : string.Empty;
+            state.phaseBanners = _presenter.PhaseBanners;
+            state.steps = StepsPlayed;
             state.enemy = string.Empty;
             state.enemyHp = 0;
             state.family = bloodline.FamilyName;
@@ -707,6 +1096,9 @@ namespace GaliosDen.Game.Flow
             state.healthPotions = 0;
             state.ragePotions = 0;
             state.kills = 0;
+            state.focus = 0;
+            state.focusNeeded = 0;
+            state.abilityReady = false;
             if (_run != null)
             {
                 state.floor = _run.Floor;
@@ -717,6 +1109,9 @@ namespace GaliosDen.Game.Flow
                 state.healthPotions = _run.Hero.HealthPotions;
                 state.ragePotions = _run.Hero.RagePotions;
                 state.kills = _run.Kills;
+                state.focus = _run.Hero.Focus;
+                state.focusNeeded = _run.Hero.FocusNeeded;
+                state.abilityReady = _run.Hero.AbilityReady;
                 if (_run.Current != null)
                 {
                     state.enemy = _run.Current.Enemy.Name;
