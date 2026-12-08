@@ -21,7 +21,6 @@ namespace GaliosDen.Game.Characters
             float w = f.TorsoW;
             float d = f.TorsoD;
             var cloth = f.Cloth;
-            f.Gear = Headgear.Helmet;
 
             // Skirt and waist under the plate.
             k.Cone(b, new Vector3(0, 0.0f, 0), new Vector3(w * 1.12f, 0.42f, d * 1.14f), cloth);
@@ -38,27 +37,42 @@ namespace GaliosDen.Game.Characters
             k.Box(b, new Vector3(0, -0.21f, d * 0.5f + 0.045f + f.Belly * 0.5f), new Vector3(w * 0.42f, 0.03f, 0.04f), Gold, new Vector3(-6, 0, 0));
 
             // Gorget and layered pauldrons: the knight's shoulders are its back silhouette.
-            k.Can(b, new Vector3(0, 0.7f, 0), new Vector3(0.32f, 0.05f, 0.3f), SteelDark);
+            k.Can(b, new Vector3(0, f.NeckY - 0.12f, 0), new Vector3(0.32f, 0.05f, 0.3f), SteelDark);
+            float sy = f.ShoulderY;
             for (int s = -1; s <= 1; s += 2)
             {
-                k.Ball(b, new Vector3((f.ShoulderX + 0.02f) * s, 0.62f, 0), new Vector3(0.36f, 0.26f, 0.4f), Steel);
-                k.Ball(b, new Vector3((f.ShoulderX + 0.05f) * s, 0.56f, 0), new Vector3(0.34f, 0.2f, 0.38f), SteelDark);
-                k.Ball(b, new Vector3((f.ShoulderX + 0.02f) * s, 0.7f, 0), new Vector3(0.1f, 0.06f, 0.1f), Gold, emission: 0.2f);
+                if (f.NoPauldrons)
+                {
+                    k.Ball(b, new Vector3((f.ShoulderX - 0.02f) * s, sy + 0.02f, 0), new Vector3(0.24f, 0.18f, 0.3f), f.Cloth);
+                    continue;
+                }
+
+                k.Ball(b, new Vector3((f.ShoulderX + 0.02f) * s, sy + 0.06f, 0), new Vector3(0.36f, 0.26f, 0.4f), Steel);
+                k.Ball(b, new Vector3((f.ShoulderX + 0.05f) * s, sy, 0), new Vector3(0.34f, 0.2f, 0.38f), SteelDark);
+                k.Ball(b, new Vector3((f.ShoulderX + 0.02f) * s, sy + 0.14f, 0), new Vector3(0.1f, 0.06f, 0.1f), Gold, emission: 0.2f);
             }
 
             // Cape in two flaring panels with a crest device on its back.
-            var cape = k.Pivot(b, "Cape", new Vector3(0, 0.68f, -d * 0.5f - 0.05f));
+            var cape = k.Pivot(b, "Cape", new Vector3(0, f.ShoulderY + 0.12f, -d * 0.5f - 0.05f));
+            float len = 0.9f * CapeLength(f);
+            float cw = 0.32f * CapeWidth(f);
             for (int s = -1; s <= 1; s += 2)
             {
-                k.Box(cape, new Vector3(0.15f * s, -0.44f, -0.02f), new Vector3(0.32f, 0.9f, 0.045f), f.Crest, new Vector3(-6, 12f * s, -6f * s));
-                k.Box(cape, new Vector3(0.21f * s, -0.885f, -0.055f), new Vector3(0.33f, 0.045f, 0.05f), Gold, new Vector3(-6, 12f * s, -6f * s));
+                var turn = new Vector3(-6, 12f * s, -6f * s);
+                k.Box(cape, new Vector3((cw * 0.47f) * s, -len * 0.49f, -0.02f), new Vector3(cw, len, 0.045f), f.Crest, turn);
+                if (f.T.Cape == CapeStyle.Grand) k.Box(cape, new Vector3((cw * 0.47f) * s, -len * 0.49f, 0.01f), new Vector3(cw * 0.96f, len * 0.98f, 0.02f), Gold, turn, 0.2f);
+                var hem = new Vector3((cw * 0.66f) * s, -len * 0.985f, -0.055f);
+                k.Box(cape, hem, new Vector3(cw * 1.03f, 0.045f, 0.05f), Gold, turn);
+                Hem(f, cape, hem + new Vector3(0, 0.02f, 0), cw, turn, f.Crest);
             }
 
-            k.Can(cape, new Vector3(0, -0.36f, -0.06f), new Vector3(0.26f, 0.012f, 0.26f), Gold, new Vector3(90, 0, 0), 0.15f);
-            k.Can(cape, new Vector3(0, -0.36f, -0.07f), new Vector3(0.2f, 0.012f, 0.2f), f.CrestDark, new Vector3(90, 0, 0));
-            k.Box(cape, new Vector3(0, -0.36f, -0.08f), new Vector3(0.05f, 0.14f, 0.01f), Gold, emission: 0.15f);
-            k.Box(cape, new Vector3(0, -0.33f, -0.08f), new Vector3(0.12f, 0.04f, 0.01f), Gold, emission: 0.15f);
-            k.Ball(cape, new Vector3(0, 0, 0.02f), new Vector3(0.62f, 0.12f, 0.16f), f.Crest);
+            GrandCollar(f, b, new Vector3(0, f.NeckY - 0.04f, -d * 0.36f));
+
+            float device = -Mathf.Min(0.36f, len * 0.45f);
+            k.Can(cape, new Vector3(0, device, -0.06f), new Vector3(0.26f, 0.012f, 0.26f), Gold, new Vector3(90, 0, 0), 0.15f);
+            k.Can(cape, new Vector3(0, device, -0.07f), new Vector3(0.2f, 0.012f, 0.2f), f.CrestDark, new Vector3(90, 0, 0));
+            CrestDevice(f, cape, new Vector3(0, device, -0.08f));
+            k.Ball(cape, new Vector3(0, 0, 0.02f), new Vector3(0.62f * CapeWidth(f), 0.12f, 0.16f), f.Crest);
             Sway(f, cape, 2.2f, 0.4f, 0.55f);
 
             Helmet(f);
@@ -132,17 +146,72 @@ namespace GaliosDen.Game.Characters
             }
 
             k.Box(h, new Vector3(0, 0.5f, -0.07f), new Vector3(0.05f, 0.07f, 0.52f), Gold, emission: 0.15f);
-            var plume = k.Pivot(h, "Plume", new Vector3(0, 0.52f, -0.04f));
-            k.Ball(plume, new Vector3(0, 0.07f, -0.02f), new Vector3(0.16f, 0.2f, 0.16f), f.Crest);
-            k.Ball(plume, new Vector3(0, 0.12f, -0.15f), new Vector3(0.15f, 0.17f, 0.22f), f.Crest, new Vector3(-30, 0, 0));
-            k.Ball(plume, new Vector3(0, 0.08f, -0.3f), new Vector3(0.13f, 0.14f, 0.2f), f.Crest, new Vector3(-55, 0, 0));
-            k.Ball(plume, new Vector3(0, -0.01f, -0.41f), new Vector3(0.1f, 0.12f, 0.15f), f.CrestDark, new Vector3(-80, 0, 0));
-            Sway(f, plume, 3.5f, 0.55f, 0.6f);
+            if (!f.PlumeOff)
+            {
+                PlumeColors(f, out var a, out var b, out float glow);
+                float big = f.T.Cape == CapeStyle.Grand ? 1.4f : 1f;
+                var plume = k.Pivot(h, "Plume", new Vector3(0, 0.52f, -0.04f));
+                k.Ball(plume, new Vector3(0, 0.07f, -0.02f) * big, new Vector3(0.16f, 0.2f, 0.16f) * big, a, emission: glow);
+                k.Ball(plume, new Vector3(0, 0.12f, -0.15f) * big, new Vector3(0.15f, 0.17f, 0.22f) * big, a, new Vector3(-30, 0, 0), glow);
+                k.Ball(plume, new Vector3(0, 0.08f, -0.3f) * big, new Vector3(0.13f, 0.14f, 0.2f) * big, a, new Vector3(-55, 0, 0), glow);
+                k.Ball(plume, new Vector3(0, -0.01f, -0.41f) * big, new Vector3(0.1f, 0.12f, 0.15f) * big, b, new Vector3(-80, 0, 0), glow);
+                Sway(f, plume, 3.5f, 0.55f, 0.6f);
+            }
 
             f.HeadTop = 0.52f;
             f.BrimY = 0.27f;
             f.FeatherAt = new Vector3(-0.27f, 0.32f, -0.08f);
             f.FeatherEuler = new Vector3(-30, 0, 28);
+        }
+
+        /// <summary>The plume's colours: the crest, or flame for Ember Blood.</summary>
+        private static void PlumeColors(Frame f, out Color a, out Color b, out float glow)
+        {
+            if (f.T.Tips.HasValue)
+            {
+                a = Ember;
+                b = Flame;
+                glow = 1.6f;
+                return;
+            }
+
+            a = f.Crest;
+            b = f.CrestDark;
+            glow = 0f;
+        }
+
+        /// <summary>The family's device on the cape, the same for every heir of a bloodline: a cross, a chevron, a star or a sun.</summary>
+        private static void CrestDevice(Frame f, Transform pivot, Vector3 at)
+        {
+            var k = f.Kit;
+            switch (f.Spec.Look.crestColor % 4)
+            {
+                case 1:
+                    for (int s = -1; s <= 1; s += 2) k.Box(pivot, at + new Vector3(0.035f * s, 0, 0), new Vector3(0.04f, 0.13f, 0.01f), Gold, new Vector3(0, 0, 40f * s), 0.15f);
+                    break;
+                case 2:
+                    for (int i = 0; i < 5; i++)
+                    {
+                        float a = 90f + i * 72f;
+                        var dir = new Vector3(Mathf.Cos(a * Mathf.Deg2Rad), Mathf.Sin(a * Mathf.Deg2Rad), 0);
+                        k.Cone(pivot, at + dir * 0.04f, new Vector3(0.04f, 0.06f, 0.01f), Gold, new Vector3(0, 0, a - 90f), 0.15f);
+                    }
+
+                    break;
+                case 3:
+                    k.Can(pivot, at, new Vector3(0.08f, 0.01f, 0.08f), Gold, new Vector3(90, 0, 0), 0.15f);
+                    for (int i = 0; i < 6; i++)
+                    {
+                        float a = i * 60f * Mathf.Deg2Rad;
+                        k.Ball(pivot, at + new Vector3(Mathf.Cos(a) * 0.07f, Mathf.Sin(a) * 0.07f, 0), Vector3.one * 0.025f, Gold, emission: 0.15f);
+                    }
+
+                    break;
+                default:
+                    k.Box(pivot, at, new Vector3(0.05f, 0.14f, 0.01f), Gold, emission: 0.15f);
+                    k.Box(pivot, at + new Vector3(0, 0.03f, 0), new Vector3(0.12f, 0.04f, 0.01f), Gold, emission: 0.15f);
+                    break;
+            }
         }
 
         // ---------- Duelist: slim, long coat, half cape, rapier, gloves, feathered hat ----------
@@ -158,7 +227,6 @@ namespace GaliosDen.Game.Characters
             var breeches = Palette.Hex(0xB9A887);
             var boot = Palette.Hex(0x2B2026);
             var glove = Palette.Hex(0xE8D3A8);
-            f.Gear = Headgear.Hat;
 
             // Coat body: narrow waist, a little chest, shirt and cravat in the opening.
             k.Pill(b, new Vector3(0, 0.22f, 0), new Vector3(w * 0.86f, 0.2f, d * 0.86f), coat);
@@ -187,23 +255,30 @@ namespace GaliosDen.Game.Characters
             }
 
             var tails = k.Pivot(b, "CoatTails", new Vector3(0, 0.12f, -d * 0.42f));
+            float tl = 0.56f * CapeLength(f);
             for (int s = -1; s <= 1; s += 2)
             {
-                k.Box(tails, new Vector3(0.1f * s, -0.27f, -0.02f), new Vector3(0.2f, 0.56f, 0.035f), coat, new Vector3(-6, 0, -5f * s));
-                k.Box(tails, new Vector3(0.12f * s, -0.54f, -0.05f), new Vector3(0.2f, 0.03f, 0.04f), Gold, new Vector3(-6, 0, -5f * s));
+                k.Box(tails, new Vector3(0.1f * s, -tl * 0.48f, -0.02f), new Vector3(0.2f, tl, 0.035f), coat, new Vector3(-6, 0, -5f * s));
+                k.Box(tails, new Vector3(0.12f * s, -tl * 0.96f, -0.05f), new Vector3(0.2f, 0.03f, 0.04f), Gold, new Vector3(-6, 0, -5f * s));
+                Hem(f, tails, new Vector3(0.12f * s, -tl * 0.95f, -0.05f), 0.2f, new Vector3(-6, 0, -5f * s), coat);
             }
 
             Sway(f, tails, 2f, 0.4f, 0.7f);
 
             // The half cape over the off shoulder.
-            var cape = k.Pivot(b, "HalfCape", new Vector3(-0.17f, 0.7f, -0.08f));
-            k.Ball(cape, new Vector3(0.0f, -0.02f, 0.04f), new Vector3(0.34f, 0.14f, 0.42f), f.Crest);
-            k.Box(cape, new Vector3(0.0f, -0.36f, -0.12f), new Vector3(0.36f, 0.66f, 0.035f), f.Crest, new Vector3(-8, -14, -4));
-            k.Box(cape, new Vector3(0.02f, -0.69f, -0.17f), new Vector3(0.37f, 0.035f, 0.045f), Gold, new Vector3(-8, -14, -4));
+            var cape = k.Pivot(b, "HalfCape", new Vector3(-0.17f, f.ShoulderY + 0.16f, -0.08f));
+            float cl = 0.66f * CapeLength(f);
+            float cw = 0.36f * CapeWidth(f);
+            k.Ball(cape, new Vector3(0.0f, -0.02f, 0.04f), new Vector3(0.34f * CapeWidth(f), 0.14f, 0.42f), f.Crest);
+            k.Box(cape, new Vector3(0.0f, -cl * 0.55f, -0.12f), new Vector3(cw, cl, 0.035f), f.Crest, new Vector3(-8, -14, -4));
+            if (f.T.Cape == CapeStyle.Grand) k.Box(cape, new Vector3(0.0f, -cl * 0.55f, -0.09f), new Vector3(cw * 0.95f, cl * 0.97f, 0.02f), Gold, new Vector3(-8, -14, -4), 0.2f);
+            k.Box(cape, new Vector3(0.02f, -cl * 1.05f, -0.17f), new Vector3(cw * 1.03f, 0.035f, 0.045f), Gold, new Vector3(-8, -14, -4));
+            Hem(f, cape, new Vector3(0.02f, -cl * 1.04f, -0.17f), cw, new Vector3(-8, -14, -4), f.Crest);
+            GrandCollar(f, b, new Vector3(0, f.NeckY - 0.06f, -d * 0.34f));
             k.Ball(cape, new Vector3(0.16f, 0.0f, 0.2f), Vector3.one * 0.06f, Gold, emission: 0.3f);
             Sway(f, cape, 2.4f, 0.45f, 0.6f);
 
-            DuelistHat(f);
+            if (!f.HatOff) DuelistHat(f);
 
             for (int a = 0; a < 2; a++)
             {
@@ -250,17 +325,19 @@ namespace GaliosDen.Game.Characters
             var k = f.Kit;
             var h = f.Head;
             var felt = Palette.Hex(0x23273A);
-            var hat = k.Pivot(h, "Hat", new Vector3(0, 0.37f, -0.03f), new Vector3(-6, 0, 7));
+            var hat = k.Pivot(h, "Hat", new Vector3(0, 0.37f, -0.03f), new Vector3(-6, 0, 7 + f.T.HatTilt));
             k.Can(hat, Vector3.zero, new Vector3(0.76f, 0.02f, 0.7f), felt);
             k.Ball(hat, new Vector3(0, 0.1f, 0), new Vector3(0.42f, 0.34f, 0.42f), felt);
             k.Can(hat, new Vector3(0, 0.04f, 0), new Vector3(0.43f, 0.03f, 0.43f), Gold, emission: 0.2f);
             // The brim turned up on the off side, cavalier style.
             k.Box(hat, new Vector3(-0.3f, 0.09f, 0f), new Vector3(0.02f, 0.18f, 0.44f), felt, new Vector3(0, 0, -18));
 
+            PlumeColors(f, out var fa, out var fb, out float glow);
+            float big = f.T.Cape == CapeStyle.Grand ? 1.4f : 1f;
             var feather = k.Pivot(hat, "Feather", new Vector3(-0.17f, 0.12f, -0.04f));
-            k.Ball(feather, new Vector3(0, 0.12f, -0.1f), new Vector3(0.09f, 0.3f, 0.06f), f.Crest, new Vector3(-35, 0, 12));
-            k.Ball(feather, new Vector3(0.01f, 0.2f, -0.3f), new Vector3(0.08f, 0.26f, 0.05f), f.Crest, new Vector3(-70, 0, 10));
-            k.Ball(feather, new Vector3(0.02f, 0.16f, -0.47f), new Vector3(0.06f, 0.2f, 0.04f), Color.Lerp(f.Crest, Color.white, 0.35f), new Vector3(-110, 0, 8));
+            k.Ball(feather, new Vector3(0, 0.12f, -0.1f) * big, new Vector3(0.09f, 0.3f, 0.06f) * big, fa, new Vector3(-35, 0, 12), glow);
+            k.Ball(feather, new Vector3(0.01f, 0.2f, -0.3f) * big, new Vector3(0.08f, 0.26f, 0.05f) * big, fa, new Vector3(-70, 0, 10), glow);
+            k.Ball(feather, new Vector3(0.02f, 0.16f, -0.47f) * big, new Vector3(0.06f, 0.2f, 0.04f) * big, glow > 0f ? fb : Color.Lerp(f.Crest, Color.white, 0.35f), new Vector3(-110, 0, 8), glow);
             Sway(f, feather, 4f, 0.6f, 0.7f);
 
             f.HeadTop = 0.58f;
@@ -283,7 +360,6 @@ namespace GaliosDen.Game.Characters
             var furLight = Palette.Hex(0xA8957A);
             var furDark = Palette.Hex(0x54473A);
             var bracer = Palette.Hex(0x4A3428);
-            f.Gear = Headgear.Topknot;
 
             // A V-shaped bare torso: big chest, narrower waist.
             k.Pill(b, new Vector3(0, 0.2f, 0), new Vector3(w * 0.8f, 0.22f, d * 0.85f), skin);
@@ -317,18 +393,22 @@ namespace GaliosDen.Game.Characters
                 k.Ball(b, at, new Vector3(size, size * 0.85f, size), i % 2 == 0 ? furLight : fur);
             }
 
-            var pelt = k.Pivot(b, "Pelt", new Vector3(0, 0.74f, -d * 0.5f - 0.02f));
-            k.Ball(pelt, new Vector3(0, -0.28f, -0.05f), new Vector3(w * 0.9f, 0.62f, 0.2f), fur);
+            var pelt = k.Pivot(b, "Pelt", new Vector3(0, f.ShoulderY + 0.14f, -d * 0.5f - 0.02f));
+            float pl = CapeLength(f);
+            k.Ball(pelt, new Vector3(0, -0.28f * pl, -0.05f), new Vector3(w * 0.9f * CapeWidth(f), 0.62f * pl, 0.2f), fur);
             // Darker stripes across the pelt, so the back reads as a hide and not a blanket.
             for (int i = 0; i < 3; i++)
             {
-                k.Ball(pelt, new Vector3(0, -0.14f - i * 0.15f, -0.12f), new Vector3(w * (0.72f - i * 0.1f), 0.06f, 0.08f), furDark, new Vector3(0, 0, i % 2 == 0 ? 5 : -5));
+                k.Ball(pelt, new Vector3(0, (-0.14f - i * 0.15f) * pl, -0.12f), new Vector3(w * (0.72f - i * 0.1f), 0.06f, 0.08f), furDark, new Vector3(0, 0, i % 2 == 0 ? 5 : -5));
             }
             for (int i = -2; i <= 2; i++)
             {
-                k.Cone(pelt, new Vector3(i * 0.14f, -0.6f + Mathf.Abs(i) * 0.04f, -0.06f), new Vector3(0.13f, 0.2f, 0.1f),
+                k.Cone(pelt, new Vector3(i * 0.14f, -0.6f * pl + Mathf.Abs(i) * 0.04f, -0.06f), new Vector3(0.13f, 0.2f, 0.1f),
                     i % 2 == 0 ? furDark : fur, new Vector3(180, 0, 0));
             }
+
+            Hem(f, pelt, new Vector3(0, -0.56f * pl, -0.1f), w * 0.8f, Vector3.zero, fur);
+            GrandCollar(f, b, new Vector3(0, f.NeckY - 0.02f, -d * 0.3f));
 
             Sway(f, pelt, 1.8f, 0.35f, 0.4f);
 
@@ -419,7 +499,6 @@ namespace GaliosDen.Game.Characters
             var apronDark = Palette.Hex(0x7E5530);
             var copper = Palette.Hex(0xC8743A);
             var brass = Palette.Hex(0xD9A441);
-            f.Gear = Headgear.None;
 
             // Robe: a soft torso and a long flared skirt with the family colour at the hem.
             k.Pill(b, new Vector3(0, 0.24f, 0), new Vector3(w * 0.9f, 0.22f, d * 0.9f), robe);
@@ -427,6 +506,7 @@ namespace GaliosDen.Game.Characters
             if (f.Belly > 0f) k.Ball(b, new Vector3(0, 0.26f, 0.06f), new Vector3(w * 0.95f, 0.42f, d + f.Belly * 1.6f), robe);
             k.Cone(b, new Vector3(0, -0.06f, 0), new Vector3(w * 1.5f, 0.78f, d * 1.62f), robe);
             k.Ring(b, new Vector3(0, -0.44f, 0), new Vector3(w * 1.47f, 0.3f, d * 1.6f), f.Crest);
+            Hem(f, b, new Vector3(0, -0.42f, -d * 0.8f), w * 0.9f, new Vector3(0, 180, 0), robe);
 
             // Leather apron over the front, tied at the back.
             float front = d * 0.5f + f.Belly;
@@ -449,17 +529,19 @@ namespace GaliosDen.Game.Characters
             k.Box(b, new Vector3(0, 0.4f, strapZ), new Vector3(0.08f, 0.86f, 0.03f), LeatherDark, new Vector3(0, 0, strapTilt));
             k.Box(b, new Vector3(0, 0.4f, -d * 0.5f - 0.03f), new Vector3(0.08f, 0.86f, 0.03f), LeatherDark, new Vector3(0, 0, -strapTilt));
             Color[] potions = { Palette.Health, Palette.Good, Palette.Hex(0x5CC8FF), Palette.Rage };
+            // All four flasks hang from one bone, so the bandolier is one mesh that jiggles as one.
+            var bandolier = k.Pivot(b, "Bandolier", new Vector3(0, 0.4f, strapZ + 0.03f));
             for (int i = 0; i < potions.Length; i++)
             {
                 float t = -0.24f + i * 0.16f;
-                var at = new Vector3(0, 0.4f, strapZ + 0.03f) + dir * t;
-                var flask = k.Pivot(b, "Flask", at);
-                k.Can(flask, new Vector3(0, 0.0f, 0), new Vector3(0.03f, 0.03f, 0.03f), Ivory);
-                k.Can(flask, new Vector3(0, -0.04f, 0.01f), new Vector3(0.035f, 0.025f, 0.035f), Palette.Hex(0xBFE8F2));
-                k.Ball(flask, new Vector3(0, -0.1f, 0.02f), new Vector3(0.09f, 0.1f, 0.08f), potions[i], emission: 0.55f);
-                k.Ball(flask, new Vector3(0.018f, -0.08f, 0.055f), new Vector3(0.02f, 0.03f, 0.01f), Color.white, emission: 1.5f);
-                Sway(f, flask, 4f, 0.7f + i * 0.13f, 0.9f);
+                var at = dir * t;
+                k.Can(bandolier, at + new Vector3(0, 0.0f, 0), new Vector3(0.03f, 0.03f, 0.03f), Ivory);
+                k.Can(bandolier, at + new Vector3(0, -0.04f, 0.01f), new Vector3(0.035f, 0.025f, 0.035f), Palette.Hex(0xBFE8F2));
+                k.Ball(bandolier, at + new Vector3(0, -0.1f, 0.02f), new Vector3(0.09f, 0.1f, 0.08f), potions[i], emission: 0.55f);
+                k.Ball(bandolier, at + new Vector3(0.018f, -0.08f, 0.055f), new Vector3(0.02f, 0.03f, 0.01f), Color.white, emission: 1.5f);
             }
+
+            Sway(f, bandolier, 3f, 0.8f, 0.9f);
 
             // Backpack with a little copper still that puffs now and then.
             float back = -d * 0.5f - 0.15f;
@@ -552,7 +634,6 @@ namespace GaliosDen.Game.Characters
             var vest = f.Cloth;
             var shirt = Palette.Hex(0xF1E6CF);
             var hose = Palette.Hex(0x3E3550);
-            f.Gear = Headgear.Hat;
 
             k.Pill(b, new Vector3(0, 0.22f, 0), new Vector3(w * 0.9f, 0.2f, d * 0.9f), shirt);
             k.Ball(b, new Vector3(0, 0.45f, 0), new Vector3(w * 1.06f, 0.54f, d * 1.04f), vest);
@@ -576,15 +657,15 @@ namespace GaliosDen.Game.Characters
             var sash = k.Pivot(b, "SashTails", new Vector3(-w * 0.46f, f.BeltY - 0.02f, 0.08f));
             k.Pill(sash, new Vector3(-0.02f, -0.12f, 0.0f), new Vector3(0.07f, 0.11f, 0.04f), f.Crest, new Vector3(0, 0, -10));
             k.Pill(sash, new Vector3(0.04f, -0.16f, 0.02f), new Vector3(0.07f, 0.13f, 0.04f), f.CrestDark, new Vector3(0, 0, 8));
+            Hem(f, sash, new Vector3(0.01f, -0.28f, 0.01f), 0.12f, Vector3.zero, f.Crest);
             Sway(f, sash, 4f, 0.6f, 0.8f);
-            f.BeltY += 0.0f;
 
             // Strap across the chest for the oud.
             k.Box(b, new Vector3(0, 0.42f, front + 0.04f), new Vector3(0.06f, 0.82f, 0.025f), Leather, new Vector3(0, 0, -36));
             k.Box(b, new Vector3(0, 0.42f, -d * 0.5f - 0.03f), new Vector3(0.06f, 0.82f, 0.025f), Leather, new Vector3(0, 0, 36));
 
             Oud(f);
-            BardHat(f);
+            if (!f.HatOff) BardHat(f);
 
             for (int a = 0; a < 2; a++)
             {
@@ -661,7 +742,6 @@ namespace GaliosDen.Game.Characters
             k.Can(strings, new Vector3(0.0f, -0.02f, -0.06f), new Vector3(0.03f, 0.03f, 0.03f), f.Crest);
             k.Pill(strings, new Vector3(0.02f, -0.12f, -0.07f), new Vector3(0.04f, 0.08f, 0.04f), f.Crest, new Vector3(0, 0, 10));
             Sway(f, oud, 1.5f, 0.4f, 0.35f);
-            Sway(f, strings, 1.2f, 1.6f, 0.2f);
             f.CastPivot = k.Pivot(oud, "Rose", new Vector3(0, -0.14f, 0.1f));
         }
 
@@ -669,16 +749,18 @@ namespace GaliosDen.Game.Characters
         {
             var k = f.Kit;
             var felt = Palette.Hex(0x6A4530);
-            var hat = k.Pivot(f.Head, "Hat", new Vector3(0, 0.37f, -0.04f), new Vector3(-8, 0, -6));
+            var hat = k.Pivot(f.Head, "Hat", new Vector3(0, 0.37f, -0.04f), new Vector3(-8, 0, -6 - f.T.HatTilt));
             k.Can(hat, Vector3.zero, new Vector3(0.96f, 0.022f, 0.9f), felt);
             k.Ring(hat, new Vector3(0, 0.005f, 0), new Vector3(0.95f, 0.18f, 0.89f), Color.Lerp(felt, Palette.Night, 0.3f));
             k.Ball(hat, new Vector3(0, 0.11f, 0), new Vector3(0.44f, 0.34f, 0.44f), felt);
             k.Can(hat, new Vector3(0, 0.05f, 0), new Vector3(0.45f, 0.035f, 0.45f), f.Crest);
 
+            PlumeColors(f, out var pa, out var pb, out float glow);
+            float big = f.T.Cape == CapeStyle.Grand ? 1.4f : 1f;
             var plume = k.Pivot(hat, "Plume", new Vector3(0.18f, 0.12f, -0.06f));
-            k.Ball(plume, new Vector3(0.04f, 0.14f, -0.08f), new Vector3(0.12f, 0.36f, 0.07f), f.Crest, new Vector3(-28, 0, -22));
-            k.Ball(plume, new Vector3(0.1f, 0.26f, -0.26f), new Vector3(0.1f, 0.32f, 0.06f), f.Crest, new Vector3(-62, 0, -26));
-            k.Ball(plume, new Vector3(0.14f, 0.24f, -0.46f), new Vector3(0.08f, 0.26f, 0.05f), Color.Lerp(f.Crest, Color.white, 0.35f), new Vector3(-100, 0, -24));
+            k.Ball(plume, new Vector3(0.04f, 0.14f, -0.08f) * big, new Vector3(0.12f, 0.36f, 0.07f) * big, pa, new Vector3(-28, 0, -22), glow);
+            k.Ball(plume, new Vector3(0.1f, 0.26f, -0.26f) * big, new Vector3(0.1f, 0.32f, 0.06f) * big, pa, new Vector3(-62, 0, -26), glow);
+            k.Ball(plume, new Vector3(0.14f, 0.24f, -0.46f) * big, new Vector3(0.08f, 0.26f, 0.05f) * big, glow > 0f ? pb : Color.Lerp(f.Crest, Color.white, 0.35f), new Vector3(-100, 0, -24), glow);
             k.Ball(plume, new Vector3(-0.04f, 0.1f, -0.1f), new Vector3(0.07f, 0.26f, 0.05f), Ivory, new Vector3(-40, 0, 10));
             Sway(f, plume, 4.5f, 0.55f, 0.75f);
 

@@ -60,9 +60,12 @@ namespace GaliosDen.Game.Characters
             rig.facing = 1f;
             var f = new Frame(spec, rig, new HeroKit());
 
+            // Every prop finds its place first, so the body and the outfit can make room for it.
             PlaceGenes(f);
             Skeleton(f);
             Head(f);
+            // The outfit and its overlays wear the composed palette; skin, hair and the crest colour stay the family's.
+            f.Kit.Filter = DyeFilter(f);
             switch (spec.HeroClass)
             {
                 case HeroClassId.Duelist: Duelist(f); break;
@@ -71,6 +74,10 @@ namespace GaliosDen.Game.Characters
                 case HeroClassId.Bard: Bard(f); break;
                 default: Knight(f); break;
             }
+
+            if (f.T.Cape == CapeStyle.Grand && (spec.HeroClass == HeroClassId.Alchemist || spec.HeroClass == HeroClassId.Bard)) GrandCapelet(f);
+            Wear(f);
+            f.Kit.Filter = null;
 
             Beard(f);
             Genes(f);
@@ -84,26 +91,23 @@ namespace GaliosDen.Game.Characters
             f.Kit.Bake(rig.transform, f.Groups, _kit.Art.toonBaked, mirrored);
 
             var model = go.AddComponent<HeroModel>();
-            // The ghost, the steam and the lantern glow are not baked: they fade and billboard.
-            Extras(f, model);
+            // The ghost, the particle streams and the glows are not baked: they fade and billboard.
+            Extras(f, model, mirrored);
 
             var actions = new HeroActions(f.Moves, mirrored, f.OudMount, f.EyesPivot)
             {
-                Restless = spec.Has(GeneId.Restless),
-                Shaky = spec.Has(GeneId.ShakyHands),
-                Paranoid = spec.Has(GeneId.Paranoid),
-                Sleepy = spec.Has(GeneId.Sleepy),
-                Squeamish = spec.Has(GeneId.Squeamish),
+                Idle = f.T.Motion,
+                Stance = StanceFor(f),
             };
             rig.actions = actions;
             model.SetActions(actions);
 
             _kit.BlobShadow(rig.transform, 0.42f + f.TorsoW * 0.32f);
-            rig.focus = f.Kit.Pivot(rig.transform, "Focus", new Vector3(0, f.Hip + 0.45f, 0));
+            rig.focus = f.Kit.Pivot(rig.transform, "Focus", new Vector3(0, f.Hip + f.T.Hover + 0.45f, 0));
             IdleLife(f);
+            Hover(f);
 
-            if (spec.Has(GeneId.Giant)) rig.transform.localScale = Vector3.one * GiantScale;
-            else if (spec.Has(GeneId.Tiny)) rig.transform.localScale = Vector3.one * TinyScale;
+            if (!Mathf.Approximately(f.T.Scale, 1f)) rig.transform.localScale = Vector3.one * f.T.Scale;
 
             rig.Initialise();
             model.Initialise(rig, spec, mirrored, shapes);
@@ -223,35 +227,59 @@ namespace GaliosDen.Game.Characters
             public Vector3 StillTop;
             public HeroMoves Moves = HeroMoves.Sword;
 
-            // Where each gene's look went, decided before anything is built.
-            public readonly Dictionary<GeneId, Slot> Placed = new Dictionary<GeneId, Slot>();
+            // The composed genes and combos, highest priority first, and where each prop went.
+            public readonly List<GeneLook> Rows = new List<GeneLook>();
+            public readonly GeneLook T;
+            public readonly List<Placement> Placed = new List<Placement>();
             public int Badges;
             public bool Gloved;
+            public bool PlumeOff;
+            public bool HatOff;
+            public bool NoPauldrons;
+
+            /// <summary>Body props are drawn larger on a tiny heir and smaller on a giant, so they read the same.</summary>
+            public float PropScale = 1f;
+
+            /// <summary>How many baked meshes this heir may have; past it, sways and floaters are baked still.</summary>
+            public int MaxGroups = 13;
+
             public Transform Lantern;
+            public Transform LampAt;
+            public Color LampColor = Palette.Hex(0xFFC870);
             public readonly List<Transform> Floaters = new List<Transform>();
+            public readonly List<FxEmitter> Emitters = new List<FxEmitter>();
+
+            // The family's face: the same for every heir of the bloodline.
+            public readonly int FamilyNose;
+            public readonly int FamilyEars;
 
             public Frame(HeroSpec spec, CharacterRig rig, HeroKit kit)
             {
                 Spec = spec;
                 Rig = rig;
                 Kit = kit;
+                T = Compose(spec, Rows);
                 var look = spec.Look;
-                Skin = HeroLooks.SkinFor(look, spec.Genes);
+                var genes = spec.Genes ?? new GeneId[0];
+                Skin = HeroLooks.SkinFor(look, genes);
                 SkinShade = Color.Lerp(Skin, Palette.Hex(0x6B2E2A), 0.18f);
                 Blush = Color.Lerp(Skin, Palette.Hex(0xFF5A6A), 0.32f);
-                Hair = HeroLooks.HairFor(look, spec.Genes);
+                Hair = HeroLooks.HairFor(look, genes);
                 Brow = Color.Lerp(Hair, Palette.Hex(0x1A1418), 0.25f);
-                Eyes = HeroLooks.EyesFor(look, spec.Genes);
+                Eyes = HeroLooks.EyesFor(look, genes);
                 Crest = HeroLooks.Crest(look);
                 CrestDark = Color.Lerp(Crest, Palette.Night, 0.45f);
                 Cloth = HeroLooks.ClassColor(spec.HeroClass);
                 Style = HeroLooks.Style(look);
-                BeardStyle = spec.Has(GeneId.OldSoul) ? BeardStyle.Long : HeroLooks.Beard(look);
+                BeardStyle = T.Beard >= 0 ? (BeardStyle)T.Beard : HeroLooks.Beard(look);
                 HandColor = Skin;
-                BandagedHands = spec.Has(GeneId.Butterfingers);
                 // A little personality from the dice that are already rolled: brows, mouth.
                 Expression = ((look.eyeColor * 7 + look.hairStyle * 3 + look.skinTone) % 5) / 4f;
-                if (spec.Has(GeneId.Tiny)) HeadScale = 1.3f;
+                FamilyNose = look.crestColor % 4;
+                FamilyEars = (look.crestColor / 2) % 3;
+                HeadScale = T.Head;
+                PropScale = T.Scale < 0.9f ? 1.15f : T.Scale > 1.1f ? 0.92f : 1f;
+                NoPauldrons = T.NoPauldrons;
             }
 
             public bool Has(GeneId gene) => Spec.Has(gene);
@@ -283,20 +311,21 @@ namespace GaliosDen.Game.Characters
                     break;
             }
 
-            if (f.Has(GeneId.Giant))
-            {
-                f.TorsoW *= 1.14f; f.TorsoD *= 1.12f; f.ShoulderX *= 1.12f; f.ArmT *= 1.18f; f.LegT *= 1.15f; f.LegX *= 1.15f;
-            }
-
-            if (f.Has(GeneId.Tiny))
-            {
-                f.Hip *= 0.86f; f.LegT *= 0.95f;
-            }
-
-            if (f.Has(GeneId.IronGut))
-            {
-                f.Belly = 0.16f; f.TorsoW *= 1.08f; f.ShoulderX += 0.03f;
-            }
+            // The composed genes bend the class body: multipliers already clamped, so three genes stay a person.
+            var t = f.T;
+            f.Hip *= t.Height;
+            f.TorsoW *= t.Bulk;
+            f.TorsoD *= Mathf.Lerp(1f, t.Bulk, 0.85f);
+            f.ShoulderX *= Mathf.Lerp(1f, t.Bulk, 0.8f) * t.Shoulders;
+            f.ArmT *= t.Arms;
+            f.ArmLen *= t.Reach;
+            f.LegT *= t.Legs;
+            f.LegX *= t.Stance * Mathf.Lerp(1f, t.Bulk, 0.5f);
+            f.Belly = t.Belly;
+            if (t.Belly > 0f) f.TorsoW *= 1f + t.Belly * 0.45f;
+            // A shrug lifts the shoulders and sinks the head into them.
+            f.ShoulderY += t.Shrug;
+            f.NeckY -= t.Shrug * 0.7f;
 
             f.BeltRx = f.TorsoW * 0.5f + f.Belly * 0.4f;
             f.BeltRz = f.TorsoD * 0.5f + f.Belly;
@@ -307,7 +336,8 @@ namespace GaliosDen.Game.Characters
             f.Rig.body = f.Body;
             f.Groups.Add(f.Body);
 
-            f.Head = k.Pivot(f.Body, "Head", new Vector3(0, f.NeckY, 0));
+            // The head juts forward and rests tilted for the genes that say so; the rig keeps that rest pose.
+            f.Head = k.Pivot(f.Body, "Head", new Vector3(0, f.NeckY, t.HeadForward), new Vector3(t.HeadPitch, 0, -t.HeadRoll));
             f.Head.localScale = Vector3.one * f.HeadScale;
             f.Rig.head = f.Head;
             f.Groups.Add(f.Head);
@@ -324,274 +354,6 @@ namespace GaliosDen.Game.Characters
 
             // Neck: always skin, the collar and armour sit on it.
             k.Can(f.Body, new Vector3(0, f.NeckY - 0.08f, 0), new Vector3(0.17f, 0.07f, 0.17f), f.SkinShade);
-        }
-
-        // ---------- Head and face ----------
-
-        private static void Head(Frame f)
-        {
-            var k = f.Kit;
-            var h = f.Head;
-            k.Ball(h, new Vector3(0, HeadCentre, 0), Vector3.one * HeadRadius * 2f, f.Skin);
-            // Jaw: a softer, slightly wider lower face reads as a face rather than a ball.
-            k.Ball(h, new Vector3(0, 0.03f, 0.03f), new Vector3(0.44f, 0.3f, 0.42f), f.Skin);
-            for (int s = -1; s <= 1; s += 2)
-            {
-                k.Ball(h, new Vector3(0.245f * s, 0.1f, -0.01f), new Vector3(0.07f, 0.11f, 0.08f), f.Skin);
-                k.Ball(h, new Vector3(0.135f * s, 0.035f, 0.205f), new Vector3(0.075f, 0.045f, 0.03f), f.Blush);
-            }
-
-            var nose = f.Has(GeneId.ThinSkinned) ? Color.Lerp(f.Skin, Palette.Hex(0xE8324A), 0.6f) : f.SkinShade;
-            float noseSize = f.Has(GeneId.ThinSkinned) ? 1.35f : 1f;
-            k.Ball(h, new Vector3(0, 0.07f, 0.248f), new Vector3(0.075f, 0.07f, 0.075f) * noseSize, nose);
-
-            // Both eyes on one pivot at eye height: the rig blinks them by squashing it.
-            f.EyesPivot = k.Pivot(h, "Eyes", new Vector3(0, 0.135f, 0));
-            f.Rig.eyes.Add(f.EyesPivot);
-            f.Groups.Add(f.EyesPivot);
-            bool squint = f.Has(GeneId.NightBlind);
-            float glow = HeroLooks.EyeGlowFor(f.Spec.Genes);
-            // Paranoid: small pupils in wide eyes.
-            float pupil = f.Has(GeneId.Paranoid) ? 0.62f : 1f;
-            for (int s = -1; s <= 1; s += 2)
-            {
-                float x = 0.097f * s;
-                k.Ball(f.EyesPivot, new Vector3(x, 0, 0.2f), new Vector3(0.12f, 0.13f, 0.1f), EyeWhite);
-                k.Ball(f.EyesPivot, new Vector3(x, -0.004f, 0.242f), new Vector3(0.078f, 0.088f, 0.04f), f.Eyes, emission: glow);
-                k.Ball(f.EyesPivot, new Vector3(x, -0.004f, 0.256f), new Vector3(0.042f * pupil, 0.05f * pupil, 0.02f), Pupil);
-                k.Ball(f.EyesPivot, new Vector3(x + 0.016f, 0.02f, 0.266f), new Vector3(0.024f, 0.024f, 0.01f), Color.white, emission: 2.5f);
-            }
-
-            // Brows: hair-coloured, angled by personality; a squint pulls them down hard.
-            float tilt = squint ? 16f : Mathf.Lerp(-8f, 14f, f.Expression);
-            float browY = squint ? 0.205f : 0.228f;
-            if (f.Has(GeneId.Paranoid) && !squint)
-            {
-                // Raised, worried brows.
-                tilt = -14f;
-                browY = 0.245f;
-            }
-            for (int s = -1; s <= 1; s += 2)
-            {
-                k.Box(h, new Vector3(0.1f * s, browY, 0.214f), new Vector3(0.105f, 0.028f, 0.04f), f.Brow,
-                    new Vector3(0, -14f * s, tilt * s));
-            }
-
-            if (squint || f.Has(GeneId.Sleepy))
-            {
-                // Heavy lids over the top half of each eye: a squint, or eyes that want to close.
-                for (int s = -1; s <= 1; s += 2)
-                {
-                    k.Ball(f.Head, new Vector3(0.097f * s, 0.168f, 0.213f), new Vector3(0.13f, 0.075f, 0.1f), f.SkinShade, new Vector3(0, 0, -8f * s));
-                }
-            }
-
-            Hair(f);
-        }
-
-        /// <summary>
-        /// The hair the headgear leaves visible. Without headgear the whole
-        /// style shows; under a helmet a fringe under the brim and whatever
-        /// hangs below it at the back; hats sit on top of the full style.
-        /// </summary>
-        private static void Hair(Frame f)
-        {
-            var k = f.Kit;
-            var h = f.Head;
-            var hair = f.Hair;
-            var style = f.Style;
-            bool helmet = f.Spec.HeroClass == HeroClassId.Knight;
-            bool hat = f.Spec.HeroClass == HeroClassId.Duelist || f.Spec.HeroClass == HeroClassId.Bard;
-
-            if (!helmet)
-            {
-                if (style == HairStyle.Shaved)
-                {
-                    k.Ball(h, new Vector3(0, 0.17f, -0.03f), new Vector3(0.52f, 0.44f, 0.52f), Color.Lerp(hair, f.Skin, 0.45f));
-                }
-                else if (style == HairStyle.Curly)
-                {
-                    k.Ball(h, new Vector3(0, 0.2f, -0.05f), new Vector3(0.54f, 0.44f, 0.52f), hair);
-                    for (int i = 0; i < 11; i++)
-                    {
-                        float a = (i / 11f) * Mathf.PI * 2f;
-                        var dir = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
-                        // Skip the face: curls only round the sides, the back and the crown.
-                        if (dir.z > 0.55f) continue;
-                        k.Ball(h, new Vector3(0, 0.22f, -0.06f) + dir * 0.23f + Vector3.up * (0.06f * Mathf.Sin(a * 3f)),
-                            Vector3.one * (0.17f + 0.03f * Mathf.Sin(a * 5f)), hair);
-                    }
-
-                    if (!hat)
-                    {
-                        for (int i = -1; i <= 1; i++) k.Ball(h, new Vector3(0.1f * i, 0.4f, -0.04f + 0.04f * Mathf.Abs(i)), Vector3.one * 0.18f, hair);
-                    }
-
-                    for (int i = -1; i <= 1; i++) k.Ball(h, new Vector3(0.09f * i, 0.32f, 0.17f), new Vector3(0.12f, 0.1f, 0.1f), hair);
-                }
-                else
-                {
-                    k.Ball(h, new Vector3(0, 0.2f, -0.05f), new Vector3(0.54f, 0.44f, 0.52f), hair);
-                    if (style == HairStyle.Long)
-                    {
-                        k.Ball(h, new Vector3(0.07f, 0.315f, 0.165f), new Vector3(0.3f, 0.1f, 0.12f), hair, new Vector3(0, 0, -12));
-                        k.Ball(h, new Vector3(-0.1f, 0.31f, 0.16f), new Vector3(0.14f, 0.09f, 0.1f), hair, new Vector3(0, 0, 18));
-                    }
-                    else
-                    {
-                        for (int i = -1; i <= 1; i++)
-                        {
-                            k.Ball(h, new Vector3(0.09f * i, 0.315f - 0.01f * Mathf.Abs(i), 0.17f), new Vector3(0.15f, 0.09f, 0.1f), hair,
-                                new Vector3(0, 0, -14f * i));
-                        }
-                    }
-
-                    if (style == HairStyle.Short)
-                    {
-                        for (int s = -1; s <= 1; s += 2) k.Box(h, new Vector3(0.232f * s, 0.12f, 0.07f), new Vector3(0.04f, 0.09f, 0.05f), hair);
-                    }
-                }
-            }
-            else
-            {
-                // Under the helmet: a fringe of locks under the brim, unless shaved.
-                if (style != HairStyle.Shaved)
-                {
-                    for (int i = -1; i <= 1; i++)
-                    {
-                        k.Ball(h, new Vector3(0.095f * i, 0.262f - 0.012f * Mathf.Abs(i), 0.205f), new Vector3(0.12f, 0.075f, 0.07f), hair,
-                            new Vector3(0, 0, -16f * i));
-                    }
-                }
-
-                if (style == HairStyle.Short || style == HairStyle.Curly)
-                {
-                    for (int s = -1; s <= 1; s += 2) k.Ball(h, new Vector3(0.215f * s, 0.06f, 0.1f), new Vector3(0.05f, 0.11f, 0.06f), hair);
-                }
-
-                if (style == HairStyle.Curly)
-                {
-                    for (int i = 0; i < 5; i++)
-                    {
-                        float x = (i - 2) * 0.085f;
-                        k.Ball(h, new Vector3(x, -0.06f - 0.015f * Mathf.Abs(i - 2), -0.2f + 0.02f * Mathf.Abs(i - 2)), Vector3.one * 0.12f, hair);
-                    }
-                }
-            }
-
-            // Hanging styles sway; they hang lower when a helmet pushes them down.
-            float hang = helmet ? -0.04f : 0f;
-            switch (style)
-            {
-                case HairStyle.Long:
-                {
-                    var back = k.Pivot(h, "HairBack", new Vector3(0, 0.26f + hang, -0.16f));
-                    k.Pill(back, new Vector3(0, -0.16f, -0.035f), new Vector3(0.44f, 0.18f, 0.18f), hair);
-                    // Three locks at the ends, so it falls as hair rather than a block.
-                    for (int i = -1; i <= 1; i++)
-                    {
-                        k.Pill(back, new Vector3(0.13f * i, -0.36f + 0.03f * Mathf.Abs(i), -0.04f), new Vector3(0.15f, 0.15f, 0.14f), hair, new Vector3(0, 0, -8f * i));
-                    }
-                    Sway(f, back, 2.5f, 0.35f, 0.25f);
-                    if (!helmet)
-                    {
-                        for (int s = -1; s <= 1; s += 2)
-                        {
-                            k.Pill(h, new Vector3(0.215f * s, 0.0f, 0.075f), new Vector3(0.09f, 0.15f, 0.1f), hair, new Vector3(0, 0, -6f * s));
-                        }
-                    }
-
-                    break;
-                }
-
-                case HairStyle.Ponytail:
-                {
-                    float y = helmet ? 0.08f : 0.27f;
-                    var tail = k.Pivot(h, "Ponytail", new Vector3(0, y, -0.27f));
-                    k.Can(tail, Vector3.zero, new Vector3(0.09f, 0.03f, 0.09f), f.Crest, new Vector3(70, 0, 0));
-                    k.Pill(tail, new Vector3(0, -0.14f, -0.07f), new Vector3(0.14f, 0.16f, 0.13f), hair, new Vector3(28, 0, 0));
-                    k.Ball(tail, new Vector3(0, -0.3f, -0.08f), new Vector3(0.11f, 0.14f, 0.1f), hair);
-                    Sway(f, tail, 4f, 0.5f, 0.45f);
-                    break;
-                }
-
-                case HairStyle.Braids:
-                {
-                    var braids = k.Pivot(h, "Braids", new Vector3(0, 0.1f + hang, -0.18f));
-                    for (int s = -1; s <= 1; s += 2)
-                    {
-                        for (int i = 0; i < 4; i++)
-                        {
-                            float size = 0.095f - i * 0.007f;
-                            k.Ball(braids, new Vector3(0.14f * s, -0.07f - i * 0.075f, -0.03f - i * 0.012f), new Vector3(size, size * 0.95f, size), hair);
-                        }
-
-                        k.Can(braids, new Vector3(0.14f * s, -0.37f, -0.08f), new Vector3(0.05f, 0.02f, 0.05f), f.Crest);
-                        k.Ball(braids, new Vector3(0.14f * s, -0.42f, -0.08f), new Vector3(0.06f, 0.08f, 0.06f), hair);
-                    }
-
-                    Sway(f, braids, 3f, 0.45f, 0.35f);
-                    break;
-                }
-            }
-        }
-
-        /// <summary>Beards and the mouth on top of them. Old Soul always wears the long one.</summary>
-        private static void Beard(Frame f)
-        {
-            var k = f.Kit;
-            var h = f.Head;
-            var beardColor = f.Hair;
-            float mouthZ = 0.212f;
-            switch (f.BeardStyle)
-            {
-                case BeardStyle.Stubble:
-                    k.Ball(h, new Vector3(0, -0.005f, 0.045f), new Vector3(0.45f, 0.24f, 0.4f), Color.Lerp(f.Skin, beardColor, 0.42f));
-                    mouthZ = 0.228f;
-                    break;
-                case BeardStyle.Full:
-                case BeardStyle.Long:
-                    k.Ball(h, new Vector3(0, -0.035f, 0.06f), new Vector3(0.46f, 0.3f, 0.42f), beardColor);
-                    k.Ball(h, new Vector3(0, -0.1f, 0.12f), new Vector3(0.3f, 0.2f, 0.24f), beardColor);
-                    if (f.BeardStyle == BeardStyle.Long)
-                    {
-                        k.Cone(h, new Vector3(0, -0.3f, 0.15f), new Vector3(0.3f, 0.36f, 0.22f), beardColor, new Vector3(188, 0, 0));
-                        k.Ball(h, new Vector3(0, -0.2f, 0.15f), new Vector3(0.28f, 0.22f, 0.2f), beardColor);
-                    }
-
-                    // Moustache.
-                    for (int s = -1; s <= 1; s += 2)
-                    {
-                        k.Pill(h, new Vector3(0.055f * s, 0.018f, 0.248f), new Vector3(0.05f, 0.06f, 0.045f), beardColor, new Vector3(0, 0, 68f * s));
-                    }
-
-                    mouthZ = 0.262f;
-                    break;
-            }
-
-            // Mouth: a smile, a flat line or a grim set, from the same personality dial as the brows.
-            float y = f.BeardStyle >= BeardStyle.Full ? -0.025f : -0.02f;
-            if (f.Has(GeneId.Optimist))
-            {
-                // A wide open grin with teeth: the one face that reads from across the room.
-                k.Ball(h, new Vector3(0, y - 0.016f, mouthZ - 0.012f), new Vector3(0.17f, 0.085f, 0.05f), Mouth);
-                k.Box(h, new Vector3(0, y + 0.008f, mouthZ + 0.006f), new Vector3(0.13f, 0.024f, 0.02f), EyeWhite);
-                for (int s = -1; s <= 1; s += 2)
-                {
-                    k.Ball(h, new Vector3(0.14f * s, 0.045f, 0.2f), new Vector3(0.08f, 0.05f, 0.035f), Color.Lerp(f.Skin, Palette.Hex(0xFF5A6A), 0.5f));
-                }
-            }
-            else if (f.Expression < 0.4f)
-            {
-                for (int s = -1; s <= 1; s += 2)
-                {
-                    k.Box(h, new Vector3(0.025f * s, y + 0.004f, mouthZ), new Vector3(0.05f, 0.016f, 0.02f), Mouth, new Vector3(0, 0, 16f * s));
-                }
-            }
-            else
-            {
-                k.Box(h, new Vector3(0, y, mouthZ), new Vector3(f.Expression > 0.8f ? 0.08f : 0.065f, 0.016f, 0.02f), Mouth);
-            }
         }
 
         // ---------- Limbs ----------
@@ -615,8 +377,17 @@ namespace GaliosDen.Game.Characters
             var k = f.Kit;
             float floor = -f.Hip;
             float w = f.LegT;
-            k.Ball(leg, new Vector3(0, floor + 0.075f, 0.05f), new Vector3(w * 1.3f, 0.16f, w * 1.85f), boot);
-            k.Box(leg, new Vector3(0, floor + 0.02f, 0.04f), new Vector3(w * 1.25f, 0.04f, w * 1.8f), LeatherDark);
+            if (f.T.Gait == Gait.Tiptoe || f.T.Gait == Gait.Float)
+            {
+                // On tiptoe (or adrift): heels up, toes pointed down.
+                k.Ball(leg, new Vector3(0, floor + 0.1f, 0.06f), new Vector3(w * 1.2f, 0.15f, w * 1.85f), boot, new Vector3(f.T.Gait == Gait.Float ? 50 : 30, 0, 0));
+                k.Box(leg, new Vector3(0, floor + 0.045f, 0.09f), new Vector3(w * 1.15f, 0.04f, w * 1.1f), LeatherDark, new Vector3(f.T.Gait == Gait.Float ? 50 : 30, 0, 0));
+            }
+            else
+            {
+                k.Ball(leg, new Vector3(0, floor + 0.075f, 0.05f), new Vector3(w * 1.3f, 0.16f, w * 1.85f), boot);
+                k.Box(leg, new Vector3(0, floor + 0.02f, 0.04f), new Vector3(w * 1.25f, 0.04f, w * 1.8f), LeatherDark);
+            }
             if (shaft > 0f) k.Can(leg, new Vector3(0, floor + 0.08f + shaft * 0.5f, 0), new Vector3(w * 1.22f, shaft * 0.5f, w * 1.22f), boot);
             if (cuff.HasValue) k.Can(leg, new Vector3(0, floor + 0.1f + shaft, 0), new Vector3(w * 1.42f, 0.04f, w * 1.42f), cuff.Value);
         }
@@ -631,7 +402,7 @@ namespace GaliosDen.Game.Characters
         private static void Hand(Frame f, Transform hand, Color glove)
         {
             var k = f.Kit;
-            float s = f.HandSize;
+            float s = f.HandSize * f.T.Hands;
             if (f.BandagedHands)
             {
                 var wrap = Palette.Hex(0xEFE8D8);
@@ -650,8 +421,14 @@ namespace GaliosDen.Game.Characters
         }
 
         /// <summary>Registers a hanging part: it gets its own spring and its own baked mesh.</summary>
+        /// <summary>
+        /// Registers a hanging part: it gets its own spring and its own baked
+        /// mesh while the heir's mesh budget lasts. Past it the part is baked
+        /// still into its parent, so a crowded heir keeps its draw calls.
+        /// </summary>
         private static void Sway(Frame f, Transform bone, float amplitude, float frequency, float inertia)
         {
+            if (f.Groups.Count >= f.MaxGroups) return;
             f.Rig.AddSway(bone, amplitude, frequency, inertia);
             f.Groups.Add(bone);
         }
@@ -669,23 +446,51 @@ namespace GaliosDen.Game.Characters
             rig.offArmGuard = HeroKit.MirrorEuler(rig.offArmGuard);
         }
 
+        /// <summary>The rig's idle from the class, scaled by the composed genes.</summary>
         private static void IdleLife(Frame f)
         {
             var rig = f.Rig;
-            rig.breathRate = f.Has(GeneId.OldSoul) ? 0.22f : 0.3f;
-            rig.breathDepth = f.Spec.HeroClass == HeroClassId.Brute ? 0.045f : 0.032f;
-            rig.lookAround = f.Has(GeneId.NightBlind) ? 7f : 11f;
-            rig.weightShift = 0.014f;
-            rig.bobAmplitude = 0.018f;
-            rig.bobSpeed = f.Spec.HeroClass == HeroClassId.Brute ? 0.9f : 1.1f;
-            if (f.Has(GeneId.OldSoul)) rig.hunch += 11f;
-            if (f.Has(GeneId.Giant)) rig.bobSpeed *= 0.85f;
-            if (f.Has(GeneId.Tiny)) rig.bobSpeed *= 1.25f;
-            // Light feet bounce, heavy feet plant; a restless body never settles.
-            if (f.Has(GeneId.Lightfoot)) { rig.bobSpeed *= 1.3f; rig.bobAmplitude *= 1.6f; }
-            if (f.Has(GeneId.HeavyStep)) { rig.bobSpeed *= 0.8f; rig.bobAmplitude *= 0.6f; }
-            if (f.Has(GeneId.Restless)) rig.weightShift *= 2.2f;
-            if (f.Has(GeneId.Daydreamer)) rig.lookAround *= 1.6f;
+            var t = f.T;
+            rig.breathRate = 0.3f * t.Breath;
+            rig.breathDepth = (f.Spec.HeroClass == HeroClassId.Brute ? 0.045f : 0.032f) * t.BreathDepth;
+            rig.lookAround = 11f * t.LookAround;
+            rig.weightShift = 0.014f * t.Shift;
+            rig.bobAmplitude = 0.018f * t.BobAmount;
+            rig.bobSpeed = (f.Spec.HeroClass == HeroClassId.Brute ? 0.9f : 1.1f) * t.BobSpeed;
+            rig.hunch += t.Lean;
+        }
+
+        /// <summary>The standing offsets the genes give the legs and hips, held under every clip.</summary>
+        private static RigPose StanceFor(Frame f)
+        {
+            var t = f.T;
+            var pose = new RigPose();
+            float splay = t.Splay;
+            float toes = 0f;
+            if (t.Gait == Gait.Pigeon) toes = 16f;
+            if (t.Gait == Gait.Planted) splay += 3f;
+            pose.LeftLeg = new Vector3(0, toes, -splay);
+            pose.RightLeg = new Vector3(0, -toes, splay);
+            pose.BodyEuler = new Vector3(0, 0, t.Hips);
+            if (t.Gait == Gait.Float)
+            {
+                // Adrift: legs trail a little behind.
+                pose.LeftLeg += new Vector3(-12, 0, -3);
+                pose.RightLeg += new Vector3(-6, 0, 3);
+            }
+
+            return pose;
+        }
+
+        /// <summary>Ghost-Touched: the body and legs float clear of the ground; the shadow stays down.</summary>
+        private static void Hover(Frame f)
+        {
+            float hover = f.T.Hover;
+            if (hover <= 0f) return;
+            var up = new Vector3(0, hover, 0);
+            f.Body.localPosition += up;
+            if (f.Rig.leftLeg != null) f.Rig.leftLeg.localPosition += up;
+            if (f.Rig.rightLeg != null) f.Rig.rightLeg.localPosition += up;
         }
     }
 }

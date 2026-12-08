@@ -8,32 +8,218 @@ namespace GaliosDen.Game.Characters
     /// <summary>
     /// The parts of a hero that are not baked into the toon meshes because
     /// they fade, glow, billboard or float: the Haunted parent's ghost, the
-    /// Hothead's steam, the Night-Blind lantern's halo, the Echo Blade's
-    /// afterimage, the Ghost-Touched aura, the alchemist's still puffs and the
-    /// floating star and cloud. Each costs one draw call; most heroes have
-    /// none of them.
+    /// gene particle streams (embers, steam, wisps, petals… all sharing two
+    /// particle systems), the lantern's halo, the Echo Blade's afterimage, an
+    /// aura for the ghostly and for combos, the alchemist's still puffs, and
+    /// the material tint and rim light some genes put on the whole body.
     /// </summary>
     public sealed partial class HeroModelFactory
     {
         private static readonly Color GhostTint = Palette.Hex(0xBFE6FF);
         private static readonly Vector3 GhostLight = new Vector3(-0.4f, 0.8f, -0.45f);
 
-        /// <summary>Where the ghost floats, beside the off shoulder in rig space; always screen left.</summary>
+        /// <summary>Where the ghost floats, beside the off shoulder in rig space (the other shoulder when mirrored).</summary>
         private static readonly Vector3 GhostPlace = new Vector3(-0.84f, 1.25f, -0.05f);
         private const float GhostScale = 0.66f;
 
-        private void Extras(Frame f, HeroModel model)
+        /// <summary>Renderers a crowded heir may use (three genes and a combo); optional glows give way first.</summary>
+        internal const int RendererBudget = 16;
+
+        /// <summary>At most this many particle streams per hero; builders' own streams come first.</summary>
+        private const int MaxStreams = 6;
+
+        private static readonly int ColorId2 = Shader.PropertyToID("_Color");
+        private static readonly int RimId = Shader.PropertyToID("_RimStrength");
+
+        private void Extras(Frame f, HeroModel model, bool mirrored)
         {
             var art = _kit.Art;
             model.Anchors(f.SparkPivot, f.TipPivot, f.ShieldPivot, f.ThrowPivot, f.CastPivot);
             if (f.Floaters.Count > 0) model.SetFloaters(f.Floaters.ToArray());
 
-            if (f.Has(GeneId.Haunted)) Ghost(f, model, art);
-            if (f.Has(GeneId.Hothead)) model.SetSteam(Steam(f, art));
-            if (f.Lantern != null) LanternGlow(f, model, art);
-            if (f.Has(GeneId.EchoBlade)) Echo(f, model, art);
-            if (f.Has(GeneId.GhostTouched)) Aura(f, model, art);
-            if (f.Spec.HeroClass == HeroClassId.Alchemist) model.SetStill(StillPuffs(f, art));
+            // The renderer budget: what is baked, the blob shadow still to come, then the extras a gene cannot do
+            // without (the ghost, the echo, the particle systems, the still); the glows only where there is room.
+            bool haunted = f.Has(GeneId.Haunted);
+            bool echo = f.Has(GeneId.EchoBlade);
+            bool still = f.Spec.HeroClass == HeroClassId.Alchemist;
+            bool soft = haunted;
+            bool glow = false;
+            for (int i = 0; i < f.Emitters.Count; i++)
+            {
+                if (f.Emitters[i].Glow) glow = true;
+                else soft = true;
+            }
+
+            int used = f.Rig.GetComponentsInChildren<Renderer>(true).Length + 1;
+            int room = RendererBudget - used - (haunted ? 1 : 0) - (echo ? 1 : 0) - (still ? 1 : 0) - (soft ? 1 : 0) - (glow ? 1 : 0);
+            if (room < 0 && soft && glow)
+            {
+                // Crowded: every stream shares the soft system.
+                for (int i = 0; i < f.Emitters.Count; i++)
+                {
+                    var e = f.Emitters[i];
+                    e.Glow = false;
+                    f.Emitters[i] = e;
+                }
+
+                room++;
+            }
+
+            bool lanternHalo = f.Lantern != null && room-- > 0;
+            bool aura = (f.T.AuraColor.HasValue || f.Has(GeneId.GhostTouched)) && room-- > 0;
+            bool ghostHalo = haunted && room-- > 0;
+
+            if (haunted) Ghost(f, model, art, mirrored, ghostHalo);
+            if (f.Lantern != null) LanternGlow(f, model, art, lanternHalo);
+            if (echo) Echo(f, model, art);
+            if (aura) Aura(f, model, art, f.T.AuraColor ?? Palette.Hex(0xBFE0FF), f.T.AuraColor.HasValue ? 0.34f : 0.3f);
+            if (still) model.SetStill(StillPuffs(f, art));
+            Streams(f, model, art);
+            Material(f, model);
+        }
+
+        // ---------- Particle streams ----------
+
+        /// <summary>Adds a builder's own stream (a candle flame, pipe smoke, drips), capped per hero.</summary>
+        private static void AddFx(Frame f, FxEmitter e)
+        {
+            if (f.Emitters.Count >= MaxStreams) return;
+            f.Emitters.Add(e);
+        }
+
+        /// <summary>The default stream of every flag the composed genes carry, from the place that flag belongs.</summary>
+        private static void DefaultStreams(Frame f, Fx fx)
+        {
+            if (fx == Fx.None) return;
+            var root = f.Rig.transform;
+            var body = f.Body;
+            var head = f.Head;
+            float w = f.TorsoW;
+            float d = f.TorsoD;
+            bool lucky = f.Has(GeneId.Lucky) && !f.Has(GeneId.Showboat) && !f.Has(GeneId.Prodigy);
+            bool goldGlint = f.Has(GeneId.Magpie) || f.T.Dye == Dye.Gilded || f.T.Dye == Dye.Treasure;
+            float ear = f.Gear == Headgear.Helmet ? 0.33f : 0.27f;
+
+            if ((fx & Fx.Flames) != 0)
+                AddFx(f, Stream(head, new Vector3(0, f.HeadTop, -0.03f), new Vector3(0.2f, 0.03f, 0.2f), new Vector3(0, 0.8f, 0), new Vector3(0.1f, 0.2f, 0.1f), new Color(1f, 0.6f, 0.2f, 1f), 0.13f, 0.5f, 10f, true));
+            if ((fx & Fx.Embers) != 0)
+                AddFx(f, Stream(body, new Vector3(0, f.ShoulderY, 0), new Vector3(w * 0.5f, 0.25f, d * 0.4f), new Vector3(0, 0.5f, 0), new Vector3(0.15f, 0.2f, 0.15f), new Color(1f, 0.55f, 0.15f, 1f), 0.05f, 1f, 7f, true));
+            if ((fx & Fx.Steam) != 0)
+            {
+                var steam = Stream(head, new Vector3(ear, 0.1f, -0.02f), new Vector3(0.01f, 0.02f, 0.02f), new Vector3(0, 0.75f, 0), new Vector3(0.15f, 0.15f, 0.1f), new Color(1f, 1f, 1f, 0.75f), 0.15f, 0.9f, 7f, false);
+                steam.Sides = true;
+                AddFx(f, steam);
+            }
+
+            if ((fx & Fx.Wisps) != 0)
+                AddFx(f, Stream(root, new Vector3(0, 0.2f, 0), new Vector3(0.38f, 0.12f, 0.32f), new Vector3(0, 0.28f, 0), new Vector3(0.1f, 0.05f, 0.1f), new Color(0.75f, 0.9f, 1f, 0.5f), 0.22f, 1.6f, 4f, false));
+            if ((fx & Fx.Mist) != 0)
+                AddFx(f, Stream(root, new Vector3(0, 0.25f, 0), new Vector3(0.36f, 0.2f, 0.3f), new Vector3(0, 0.2f, 0), new Vector3(0.1f, 0.05f, 0.1f), new Color(0.62f, 0.35f, 0.92f, 0.5f), 0.26f, 1.6f, 4f, false));
+            if ((fx & Fx.Fog) != 0)
+                AddFx(f, Stream(root, new Vector3(0, 0.12f, 0), new Vector3(0.55f, 0.05f, 0.45f), new Vector3(0, 0.05f, 0), new Vector3(0.15f, 0.03f, 0.15f), new Color(0.84f, 0.87f, 0.92f, 0.5f), 0.42f, 2.4f, 5f, false));
+            if ((fx & Fx.Sparkle) != 0)
+                AddFx(f, Stream(body, new Vector3(0, 0.45f, 0), new Vector3(w * 0.75f, 0.6f, d * 0.7f), new Vector3(0, 0.1f, 0), new Vector3(0.1f, 0.1f, 0.1f), lucky ? new Color(0.55f, 1f, 0.5f, 1f) : new Color(1f, 0.9f, 0.5f, 1f), 0.06f, 0.6f, 5f, true));
+            if ((fx & Fx.Glint) != 0)
+                AddFx(f, Stream(body, new Vector3(0, 0.45f, 0), new Vector3(w * 0.6f, 0.5f, d * 0.6f), Vector3.zero, new Vector3(0.02f, 0.02f, 0.02f), goldGlint ? new Color(1f, 0.85f, 0.35f, 1f) : new Color(0.8f, 0.95f, 1f, 1f), 0.08f, 0.35f, 3f, true));
+            if ((fx & Fx.Notes) != 0)
+                AddFx(f, Stream(head, new Vector3(0, 0.3f, -0.1f), new Vector3(0.3f, 0.1f, 0.2f), new Vector3(0, 0.35f, -0.05f), new Vector3(0.15f, 0.05f, 0.1f), new Color(1f, 0.85f, 0.4f, 1f), 0.08f, 1.6f, 2.5f, true));
+            if ((fx & Fx.Hearts) != 0)
+                AddFx(f, Stream(head, new Vector3(0, 0.35f, 0), new Vector3(0.3f, 0.1f, 0.2f), new Vector3(0, 0.35f, 0), new Vector3(0.1f, 0.05f, 0.1f), new Color(1f, 0.45f, 0.65f, 1f), 0.08f, 1.4f, 2.2f, true));
+            if ((fx & Fx.Coins) != 0)
+                AddFx(f, Stream(body, new Vector3(0, 0.3f, 0), new Vector3(0.3f, 0.2f, 0.2f), new Vector3(0, 0.5f, 0), new Vector3(0.2f, 0.1f, 0.2f), new Color(1f, 0.82f, 0.25f, 1f), 0.06f, 0.8f, 3f, true));
+            if ((fx & Fx.Sweat) != 0)
+            {
+                var sweat = Stream(head, new Vector3(0.2f, 0.28f, 0.1f), new Vector3(0.02f, 0.02f, 0.02f), new Vector3(0, -0.4f, 0), new Vector3(0.05f, 0.05f, 0.05f), new Color(0.75f, 0.93f, 1f, 0.9f), 0.045f, 0.6f, 2f, true);
+                sweat.Sides = true;
+                AddFx(f, sweat);
+            }
+
+            if ((fx & Fx.Bubbles) != 0)
+                AddFx(f, Stream(head, new Vector3(0, 0.0f, 0.25f), new Vector3(0.06f, 0.03f, 0.02f), new Vector3(0, 0.4f, 0.1f), new Vector3(0.1f, 0.1f, 0.05f), new Color(0.6f, 0.9f, 0.5f, 0.7f), 0.07f, 1.2f, 2.5f, false));
+            if ((fx & Fx.Petals) != 0)
+                AddFx(f, Stream(body, new Vector3(0, 0.6f, 0), new Vector3(0.4f, 0.3f, 0.3f), new Vector3(0, -0.15f, -0.05f), new Vector3(0.15f, 0.05f, 0.15f), new Color(1f, 0.55f, 0.75f, 0.9f), 0.07f, 2f, 2.5f, false));
+            if ((fx & Fx.Leaves) != 0)
+                AddFx(f, Stream(head, new Vector3(0, f.HeadTop + 0.2f, 0), new Vector3(0.2f, 0.05f, 0.2f), new Vector3(0, -0.2f, -0.05f), new Vector3(0.15f, 0.05f, 0.15f), new Color(0.45f, 0.85f, 0.35f, 0.9f), 0.07f, 1.8f, 2f, false));
+            if ((fx & Fx.Feathers) != 0)
+                AddFx(f, Stream(root, new Vector3(0, 0.25f, 0), new Vector3(0.3f, 0.1f, 0.25f), new Vector3(0, -0.1f, -0.1f), new Vector3(0.15f, 0.05f, 0.15f), new Color(0.92f, 0.96f, 1f, 0.9f), 0.08f, 1.6f, 1.5f, false));
+            if ((fx & Fx.Pebbles) != 0)
+            {
+                var pebbles = Stream(body, new Vector3(f.ShoulderX, f.ShoulderY + 0.1f, 0), new Vector3(0.08f, 0.04f, 0.12f), new Vector3(0, -0.6f, 0), new Vector3(0.1f, 0.1f, 0.1f), new Color(0.6f, 0.58f, 0.65f, 1f), 0.06f, 0.7f, 1.5f, false);
+                pebbles.Sides = true;
+                AddFx(f, pebbles);
+            }
+
+            if ((fx & Fx.Dust) != 0)
+            {
+                var dust = Stream(root, new Vector3(f.LegX, 0.04f, 0.05f), new Vector3(0.06f, 0.02f, 0.12f), new Vector3(0, 0.15f, 0), new Vector3(0.25f, 0.05f, 0.2f), new Color(0.75f, 0.68f, 0.58f, 0.5f), 0.17f, 0.9f, 3f, false);
+                dust.Sides = true;
+                AddFx(f, dust);
+            }
+        }
+
+        private static FxEmitter Stream(Transform anchor, Vector3 offset, Vector3 spread, Vector3 velocity, Vector3 jitter, Color color, float size, float life, float rate, bool glow) =>
+            new FxEmitter
+            {
+                Anchor = anchor, Offset = offset, Spread = spread, Velocity = velocity, Jitter = jitter, Color = color, Size = size, Life = life, Rate = rate, Glow = glow,
+            };
+
+        /// <summary>Tone-Deaf: sour notes, dull green and wobbling, from the mouth.</summary>
+        private static void SourNotes(Frame f)
+        {
+            AddFx(f, Stream(f.Head, new Vector3(0.05f, 0.0f, 0.28f), new Vector3(0.04f, 0.02f, 0.02f), new Vector3(0.1f, 0.3f, 0.15f), new Vector3(0.2f, 0.1f, 0.1f),
+                new Color(0.62f, 0.7f, 0.35f, 1f), 0.08f, 1.3f, 2f, false));
+        }
+
+        /// <summary>One soft and one glowing particle system shared by every stream of the hero; each exists only when used.</summary>
+        private static void Streams(Frame f, HeroModel model, GameArt art)
+        {
+            if (f.Emitters.Count == 0) return;
+            bool soft = false;
+            bool glow = false;
+            for (int i = 0; i < f.Emitters.Count; i++)
+            {
+                if (f.Emitters[i].Glow) glow = true;
+                else soft = true;
+            }
+
+            ParticleSystem softSystem = null;
+            ParticleSystem glowSystem = null;
+            if (soft)
+            {
+                softSystem = Particles(f.Rig.transform, "FxSoft", art.glowAlpha, 90);
+                var size = softSystem.sizeOverLifetime;
+                size.enabled = true;
+                size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 0.6f, 1, 1.8f));
+                FadeOnly(softSystem);
+                softSystem.Play();
+            }
+
+            if (glow)
+            {
+                glowSystem = Particles(f.Rig.transform, "FxGlow", art.glowAdditive, 70);
+                FadeAndShrink(glowSystem);
+                glowSystem.Play();
+            }
+
+            model.SetFx(f.Emitters.ToArray(), softSystem, glowSystem);
+        }
+
+        /// <summary>Genes that change what the body is made of: a glassy or ghostly tint, a strong rim of light.</summary>
+        private static void Material(Frame f, HeroModel model)
+        {
+            var tint = f.T.Tint;
+            float rim = f.T.Rim;
+            bool tinted = tint.r < 0.999f || tint.g < 0.999f || tint.b < 0.999f;
+            if (!tinted && rim < 0f) return;
+            var block = new MaterialPropertyBlock();
+            foreach (var r in model.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (r.GetComponent<BakedMesh>() == null || r.sharedMaterial == null || !r.sharedMaterial.HasProperty(RimId)) continue;
+                r.GetPropertyBlock(block);
+                if (tinted) block.SetColor(ColorId2, tint);
+                if (rim >= 0f) block.SetFloat(RimId, rim);
+                r.SetPropertyBlock(block);
+            }
         }
 
         // ---------- Ghost ----------
@@ -43,13 +229,15 @@ namespace GaliosDen.Game.Characters
         /// parent's own hair, beard and colours, trailing off into a wisp.
         /// Without a parent look the ghost is an older take on the heir.
         /// </summary>
-        private static void Ghost(Frame f, HeroModel model, GameArt art)
+        private static void Ghost(Frame f, HeroModel model, GameArt art, bool mirrored, bool withHalo)
         {
             var look = f.Spec.ParentLook ?? f.Spec.Look;
             bool elder = !f.Spec.ParentLook.HasValue;
             var root = new GameObject("Ghost").transform;
             root.SetParent(f.Rig.transform, false);
-            root.localPosition = GhostPlace;
+            var place = GhostPlace;
+            if (mirrored) place.x = -place.x;
+            root.localPosition = place;
             root.localScale = Vector3.one * GhostScale;
 
             var k = new HeroKit();
@@ -104,27 +292,14 @@ namespace GaliosDen.Game.Characters
 
             var body = k.BakeTranslucent(root, art.glowAlpha, GhostLight);
 
-            // A soft halo behind it and a few wisps falling off the tail.
-            var halo = Billboard(root, "GhostHalo", new Vector3(0, 0.0f, -0.1f), 1.9f, art.glowAlpha);
+            // A soft halo behind it; the wisps falling off the tail share the hero's soft stream.
+            var halo = withHalo ? Billboard(root, "GhostHalo", new Vector3(0, 0.0f, -0.1f), 1.9f, art.glowAlpha) : null;
             var haloColor = new Color(GhostTint.r, GhostTint.g, GhostTint.b, 0.3f);
-            var trail = Particles(root, "GhostTrail", art.glowAdditive, 40);
-            trail.transform.localPosition = new Vector3(0.08f, -0.85f, -0.05f);
-            var main = trail.main;
-            main.startLifetime = 1.1f;
-            main.startSpeed = 0.15f;
-            main.startSize = 0.16f;
-            main.startColor = new Color(GhostTint.r, GhostTint.g, GhostTint.b, 0.45f);
-            main.gravityModifier = -0.04f;
-            var emission = trail.emission;
-            emission.rateOverTime = 7f;
-            var shape = trail.shape;
-            shape.enabled = true;
-            shape.shapeType = ParticleSystemShapeType.Sphere;
-            shape.radius = 0.08f;
-            FadeAndShrink(trail);
-            trail.Play();
+            var trail = Stream(root, new Vector3(0.08f, -0.85f, -0.05f), new Vector3(0.08f, 0.08f, 0.08f), new Vector3(0, 0.1f, 0), new Vector3(0.1f, 0.05f, 0.1f),
+                new Color(GhostTint.r, GhostTint.g, GhostTint.b, 0.45f), 0.16f, 1.1f, 7f, false);
+            f.Emitters.Insert(0, trail);
 
-            model.SetGhost(root, body, halo, halo.GetComponent<Renderer>(), haloColor, trail);
+            model.SetGhost(root, body, halo, halo != null ? halo.GetComponent<Renderer>() : null, haloColor, null);
         }
 
         private static Color Ghostly(Color c, float pull, float alpha)
@@ -134,35 +309,7 @@ namespace GaliosDen.Game.Characters
             return g;
         }
 
-        // ---------- Steam, still, lantern, echo, aura ----------
-
-        /// <summary>Hothead: puffs out of both ears, rising and spreading.</summary>
-        private static ParticleSystem Steam(Frame f, GameArt art)
-        {
-            var ps = Particles(f.Head, "Steam", art.glowAlpha, 30);
-            ps.transform.localPosition = new Vector3(0, 0.1f, -0.02f);
-            var main = ps.main;
-            main.startLifetime = 0.9f;
-            main.startSpeed = 0.7f;
-            main.startSize = 0.13f;
-            main.startColor = new Color(1f, 1f, 1f, 0.7f);
-            var shape = ps.shape;
-            shape.enabled = true;
-            shape.shapeType = ParticleSystemShapeType.SingleSidedEdge;
-            shape.radius = 0.28f;
-            shape.radiusMode = ParticleSystemShapeMultiModeValue.Random;
-            var velocity = ps.velocityOverLifetime;
-            velocity.enabled = true;
-            velocity.space = ParticleSystemSimulationSpace.Local;
-            velocity.x = new ParticleSystem.MinMaxCurve(-0.15f, 0.15f);
-            velocity.y = new ParticleSystem.MinMaxCurve(0.5f, 0.8f);
-            velocity.z = new ParticleSystem.MinMaxCurve(-0.1f, 0.1f);
-            var size = ps.sizeOverLifetime;
-            size.enabled = true;
-            size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, 0.6f, 1, 2.4f));
-            FadeOnly(ps);
-            return ps;
-        }
+        // ---------- Still, lantern, echo, aura ----------
 
         private static ParticleSystem StillPuffs(Frame f, GameArt art)
         {
@@ -182,12 +329,13 @@ namespace GaliosDen.Game.Characters
             return ps;
         }
 
-        private static void LanternGlow(Frame f, HeroModel model, GameArt art)
+        private static void LanternGlow(Frame f, HeroModel model, GameArt art, bool withHalo)
         {
             var baked = f.Lantern.Find("Baked");
             if (baked == null) return;
-            var halo = Billboard(f.Lantern, "LanternHalo", new Vector3(0, -0.22f, 0), 0.34f, art.glowAdditive);
-            model.SetLantern(baked.GetComponent<Renderer>(), halo, halo.GetComponent<Renderer>(), new Color(1f, 0.72f, 0.32f, 0.7f));
+            var halo = withHalo ? Billboard(f.Lantern, "LanternHalo", new Vector3(0, -0.22f, 0), 0.34f, art.glowAdditive) : null;
+            var c = f.LampColor;
+            model.SetLantern(baked.GetComponent<Renderer>(), halo, halo != null ? halo.GetComponent<Renderer>() : null, new Color(c.r, c.g * 0.9f, c.b * 0.6f, 0.7f));
         }
 
         /// <summary>Echo Blade: a cyan copy of the weapon that trails it a moment behind.</summary>
@@ -223,11 +371,12 @@ namespace GaliosDen.Game.Characters
             model.SetEcho(go.transform, weapon);
         }
 
-        /// <summary>Ghost-Touched: a pale glow behind the body that breathes slowly.</summary>
-        private static void Aura(Frame f, HeroModel model, GameArt art)
+        /// <summary>A glow behind the body that breathes slowly: Ghost-Touched's pale one, or a combo's own colour.</summary>
+        private static void Aura(Frame f, HeroModel model, GameArt art, Color color, float alpha)
         {
-            var halo = Billboard(f.Rig.transform, "Aura", new Vector3(0, f.Hip + 0.55f, -0.25f), 2.6f, art.glowAlpha);
-            model.SetAura(halo, halo.GetComponent<Renderer>(), new Color(0.75f, 0.88f, 1f, 0.38f));
+            // Centred in the body, so the body hides its middle from either side and only a rim shows; small and faint enough to see the enemy through.
+            var halo = Billboard(f.Rig.transform, "Aura", new Vector3(0, f.Hip + f.T.Hover + 0.5f, 0f), 2.0f, art.glowAlpha);
+            model.SetAura(halo, halo.GetComponent<Renderer>(), new Color(color.r, color.g, color.b, alpha));
         }
 
         // ---------- Helpers ----------

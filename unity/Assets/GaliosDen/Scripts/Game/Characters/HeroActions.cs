@@ -14,6 +14,116 @@ namespace GaliosDen.Game.Characters
         Strum,
     }
 
+    /// <summary>A short idle flourish a gene plays now and then while nothing else is happening.</summary>
+    public enum HeroGesture
+    {
+        None,
+        Yawn,
+        Cough,
+        GlanceBack,
+        HeadShake,
+        Flourish,
+        Stretch,
+        Stomp,
+        Hop,
+        Stumble,
+        LookDown,
+        Hitch,
+        Sip,
+        Twirl,
+        Peer,
+        Flinch,
+        PatBelly,
+        LookAtPet,
+        Crow,
+        Fumble,
+    }
+
+    /// <summary>
+    /// How a gene moves the idle, on top of the rig's breathing and bob.
+    /// Amounts add up across genes and are clamped; gestures queue up to three.
+    /// </summary>
+    public struct HeroIdle
+    {
+        /// <summary>Degrees of slow side-to-side roll (a boat, a daydream, a doze).</summary>
+        public float Sway;
+
+        /// <summary>Sway cycles per second; 0 uses 0.3.</summary>
+        public float SwayRate;
+
+        /// <summary>Metres of springy bounce on the toes.</summary>
+        public float Bounce;
+
+        /// <summary>Degrees of hand tremor (1 is Shaky Hands).</summary>
+        public float Tremor;
+
+        /// <summary>Degrees of a fast whole-body shiver.</summary>
+        public float Shiver;
+
+        /// <summary>How often (per second) the head snaps to look somewhere else.</summary>
+        public float Dart;
+
+        /// <summary>Nodding off: the head sinks and jerks back up (1 is a deep doze).</summary>
+        public float Nod;
+
+        /// <summary>Head bobbing to a beat only the heir hears.</summary>
+        public float Beat;
+
+        /// <summary>Heavy, angry or tired breathing through the shoulders.</summary>
+        public float Huff;
+
+        /// <summary>A tapping foot (1 is Restless).</summary>
+        public float Tap;
+
+        public HeroGesture Gesture1;
+        public HeroGesture Gesture2;
+        public HeroGesture Gesture3;
+
+        /// <summary>Adds another gene's idle: amounts add, gestures fill the free places.</summary>
+        public void Add(HeroIdle other)
+        {
+            Sway += other.Sway;
+            SwayRate = Mathf.Max(SwayRate, other.SwayRate);
+            Bounce += other.Bounce;
+            Tremor += other.Tremor;
+            Shiver += other.Shiver;
+            Dart += other.Dart;
+            Nod += other.Nod;
+            Beat += other.Beat;
+            Huff += other.Huff;
+            Tap += other.Tap;
+            AddGesture(other.Gesture1);
+            AddGesture(other.Gesture2);
+            AddGesture(other.Gesture3);
+        }
+
+        public void AddGesture(HeroGesture gesture)
+        {
+            if (gesture == HeroGesture.None || gesture == Gesture1 || gesture == Gesture2 || gesture == Gesture3) return;
+            if (Gesture1 == HeroGesture.None) Gesture1 = gesture;
+            else if (Gesture2 == HeroGesture.None) Gesture2 = gesture;
+            else if (Gesture3 == HeroGesture.None) Gesture3 = gesture;
+        }
+
+        /// <summary>Keeps three genes together from shaking the heir apart.</summary>
+        public void Clamp()
+        {
+            Sway = Mathf.Min(Sway, 6f);
+            Bounce = Mathf.Min(Bounce, 0.035f);
+            Tremor = Mathf.Min(Tremor, 1.5f);
+            Shiver = Mathf.Min(Shiver, 1f);
+            Dart = Mathf.Min(Dart, 1.2f);
+            Nod = Mathf.Min(Nod, 1f);
+            Beat = Mathf.Min(Beat, 1f);
+            Huff = Mathf.Min(Huff, 1.2f);
+            Tap = Mathf.Min(Tap, 1f);
+        }
+
+        public int GestureCount => (Gesture1 != HeroGesture.None ? 1 : 0) + (Gesture2 != HeroGesture.None ? 1 : 0) + (Gesture3 != HeroGesture.None ? 1 : 0);
+
+        public HeroGesture GestureAt(int index) => index == 0 ? Gesture1 : index == 1 ? Gesture2 : Gesture3;
+    }
+
     /// <summary>
     /// A class's weapon-arm poses (Euler degrees, right-handed; Mirror-Handed
     /// mirrors them at play time) and how heavy its swings are.
@@ -121,6 +231,7 @@ namespace GaliosDen.Game.Characters
             Hit,
             Cast,
             Yawn,
+            Gesture,
         }
 
         /// <summary>How fast the output follows the clip: higher is snappier, lower is smoother.</summary>
@@ -151,6 +262,12 @@ namespace GaliosDen.Game.Characters
         private float _dart;
         private float _dartTarget;
         private float _tremor;
+        private float _headDart;
+        private float _headDartTarget;
+        private float _nextHeadDart = 1.5f;
+        private float _nodPhase;
+        private HeroGesture _gesture;
+        private int _gestureTurn;
 
         public HeroActions(HeroMoves moves, bool mirrored, Transform prop, Transform eyes)
         {
@@ -162,17 +279,27 @@ namespace GaliosDen.Game.Characters
             _eyesRest = eyes != null ? eyes.localPosition : Vector3.zero;
         }
 
-        /// <summary>Gene quirks that show in the idle.</summary>
+        /// <summary>Gene quirks that show in the idle (kept for callers; <see cref="Idle"/> carries the full set).</summary>
         public bool Restless;
         public bool Shaky;
         public bool Paranoid;
         public bool Sleepy;
         public bool Squeamish;
 
+        /// <summary>The genes' idle motion: sway, bounce, tremor, darting looks, nodding, gestures.</summary>
+        public HeroIdle Idle;
+
+        /// <summary>
+        /// A standing offset the genes give the body at all times, under every
+        /// clip: a cocked hip (BodyEuler.z), legs set wide or pigeon-toed
+        /// (LeftLeg, RightLeg). Written in right-handed terms; mirrored here.
+        /// </summary>
+        public RigPose Stance;
+
         /// <summary>Seconds after the last call at which its blow, release or note happens.</summary>
         public float Impact { get; private set; }
 
-        public bool Busy => _clip != Clip.None && _clip != Clip.Yawn;
+        public bool Busy => _clip != Clip.None && _clip != Clip.Yawn && _clip != Clip.Gesture;
 
         public HeroMoves Moves => _moves;
 
@@ -275,6 +402,13 @@ namespace GaliosDen.Game.Characters
             }
 
             Quirks(rig, dt);
+            _target.BodyEuler += new Vector3(Stance.BodyEuler.x, Mirror1(Stance.BodyEuler.y), Mirror1(Stance.BodyEuler.z));
+            _target.HeadEuler += new Vector3(Stance.HeadEuler.x, Mirror1(Stance.HeadEuler.y), Mirror1(Stance.HeadEuler.z));
+            // Legs: the left pivot is always on screen left, so a mirrored stance swaps them.
+            var left = _mirrored ? Mirror(Stance.RightLeg) : Stance.LeftLeg;
+            var right = _mirrored ? Mirror(Stance.LeftLeg) : Stance.RightLeg;
+            _target.LeftLeg += left;
+            _target.RightLeg += right;
 
             float k = 1f - Mathf.Exp(-dt * Follow);
             _out.Root = Vector3.Lerp(_out.Root, _target.Root, k);
@@ -314,6 +448,7 @@ namespace GaliosDen.Game.Characters
                 case Clip.Hit: EvaluateHit(u); break;
                 case Clip.Cast: EvaluateCast(u); break;
                 case Clip.Yawn: EvaluateYawn(u); break;
+                case Clip.Gesture: EvaluateGesture(u); break;
             }
         }
 
@@ -552,6 +687,152 @@ namespace GaliosDen.Game.Characters
             _target.BodyEuler = new Vector3(-6f * w, 0, 0);
         }
 
+        private static float GestureLength(HeroGesture gesture)
+        {
+            switch (gesture)
+            {
+                case HeroGesture.Hop:
+                case HeroGesture.Flinch: return 0.6f;
+                case HeroGesture.Cough:
+                case HeroGesture.HeadShake:
+                case HeroGesture.Fumble: return 1.1f;
+                case HeroGesture.Stretch:
+                case HeroGesture.LookDown:
+                case HeroGesture.Sip:
+                case HeroGesture.PatBelly: return 1.8f;
+                default: return 1.4f;
+            }
+        }
+
+        /// <summary>The genes' idle flourishes: each a small pose that eases in and out.</summary>
+        private void EvaluateGesture(float u)
+        {
+            float w = Envelope(u, 0.25f, 0.7f);
+            switch (_gesture)
+            {
+                case HeroGesture.Cough:
+                {
+                    float hack = Mathf.Max(0f, Mathf.Sin(u * Mathf.PI * 6f)) * w;
+                    _target.HeadEuler = new Vector3(14f * hack, 0, 0);
+                    _target.BodyEuler = new Vector3(8f * hack, 0, 0);
+                    _target.Off = Mirror(new Vector3(-120, -30, 60));
+                    _target.OffWeight = 0.8f * w;
+                    break;
+                }
+
+                case HeroGesture.GlanceBack:
+                    _target.HeadEuler = new Vector3(-4f * w, Mirror1(-75f * w), 0);
+                    _target.BodyEuler = new Vector3(0, Mirror1(-18f * w), 0);
+                    break;
+                case HeroGesture.HeadShake:
+                    _target.HeadEuler = new Vector3(4f * w, Mathf.Sin(u * Mathf.PI * 6f) * 20f * w, 0);
+                    break;
+                case HeroGesture.Flourish:
+                    _target.Weapon = Mirror(new Vector3(-140, 0, -50));
+                    _target.WeaponWeight = w;
+                    _target.HeadEuler = new Vector3(-12f * w, 0, Mirror1(-6f * w));
+                    _target.BodyEuler = new Vector3(-6f * w, Mirror1(10f * w), 0);
+                    break;
+                case HeroGesture.Stretch:
+                    _target.Weapon = Mirror(new Vector3(-165, 0, -25));
+                    _target.WeaponWeight = 0.8f * w;
+                    _target.Off = Mirror(new Vector3(-170, 0, 20));
+                    _target.OffWeight = 0.8f * w;
+                    _target.BodyEuler = new Vector3(-9f * w, 0, 0);
+                    _target.HeadEuler = new Vector3(-14f * w, 0, 0);
+                    break;
+                case HeroGesture.Stomp:
+                {
+                    float lift = Bump(u, 0.05f, 0.55f);
+                    _target.RightLeg = new Vector3(-45f * lift, 0, 0);
+                    _target.BodyEuler = new Vector3(-5f * lift + 8f * Bump(u, 0.5f, 0.8f), 0, Mirror1(-4f * lift));
+                    _target.Crouch = 0.25f * Bump(u, 0.5f, 0.85f);
+                    break;
+                }
+
+                case HeroGesture.Hop:
+                {
+                    float air = Window(u, 0.15f, 0.75f);
+                    _target.Root = new Vector3(0, 0.16f * 4f * air * (1f - air), 0);
+                    _target.Crouch = 0.3f * (Bump(u, 0f, 0.18f) + Bump(u, 0.72f, 1f));
+                    break;
+                }
+
+                case HeroGesture.Stumble:
+                {
+                    float wobble = Mathf.Sin(u * Mathf.PI * 3f) * (1f - u);
+                    _target.BodyEuler = new Vector3(6f * Bump(u, 0f, 0.4f), 0, Mirror1(12f * wobble));
+                    _target.Root = new Vector3(0.06f * wobble, 0, 0.04f * Bump(u, 0f, 0.5f));
+                    _target.Weapon = Mirror(new Vector3(-60, 0, 55));
+                    _target.WeaponWeight = 0.5f * Bump(u, 0f, 0.6f);
+                    break;
+                }
+
+                case HeroGesture.LookDown:
+                    _target.HeadEuler = new Vector3(26f * w, Mirror1(-12f * w), 0);
+                    _target.Off = Mirror(new Vector3(-55, 25, 25));
+                    _target.OffWeight = 0.6f * w;
+                    break;
+                case HeroGesture.Hitch:
+                {
+                    float shrug = Bump(u, 0.1f, 0.6f);
+                    _target.Root = new Vector3(0, 0.05f * shrug, 0);
+                    _target.BodyEuler = new Vector3(-6f * shrug + 4f * Bump(u, 0.55f, 0.9f), 0, Mirror1(4f * shrug));
+                    break;
+                }
+
+                case HeroGesture.Sip:
+                    _target.Off = Mirror(new Vector3(-150, -35, 45));
+                    _target.OffWeight = 0.85f * w;
+                    _target.HeadEuler = new Vector3(-14f * Bump(u, 0.3f, 0.75f), 0, 0);
+                    break;
+                case HeroGesture.Twirl:
+                {
+                    float a = u * Mathf.PI * 4f;
+                    _target.Weapon = Mirror(new Vector3(-70f + Mathf.Sin(a) * 35f, 0, -20f + Mathf.Cos(a) * 35f));
+                    _target.WeaponWeight = w;
+                    break;
+                }
+
+                case HeroGesture.Peer:
+                    _target.HeadEuler = new Vector3(-6f * w, 0, Mirror1(5f * w));
+                    _target.BodyEuler = new Vector3(9f * w, 0, 0);
+                    _target.Root = new Vector3(0, 0, 0.05f * w);
+                    break;
+                case HeroGesture.Flinch:
+                {
+                    float jerk = Bump(u, 0f, 0.35f);
+                    _target.BodyEuler = new Vector3(-10f * jerk, 0, Mirror1(5f * jerk));
+                    _target.HeadEuler = new Vector3(8f * jerk, 0, 0);
+                    _target.Root = new Vector3(0, 0, -0.05f * jerk);
+                    break;
+                }
+
+                case HeroGesture.PatBelly:
+                    _target.Off = Mirror(new Vector3(-40f + Mathf.Sin(u * Mathf.PI * 8f) * 10f * w, 10, 55));
+                    _target.OffWeight = 0.8f * w;
+                    _target.BodyEuler = new Vector3(-5f * w, 0, 0);
+                    break;
+                case HeroGesture.LookAtPet:
+                    _target.HeadEuler = new Vector3(8f * w, Mirror1(-48f * w), Mirror1(-10f * w));
+                    break;
+                case HeroGesture.Crow:
+                    _target.HeadEuler = new Vector3(-28f * w, 0, 0);
+                    _target.BodyEuler = new Vector3(-10f * w, 0, 0);
+                    _target.Off = Mirror(new Vector3(-30, 0, -70));
+                    _target.OffWeight = 0.6f * w;
+                    break;
+                case HeroGesture.Fumble:
+                {
+                    float juggle = Mathf.Sin(u * Mathf.PI * 5f) * w;
+                    _target.Weapon = Mirror(new Vector3(-70f + juggle * 35f, 0, -15f));
+                    _target.WeaponWeight = 0.9f * w;
+                    _target.BodyEuler = new Vector3(4f * w, 0, Mirror1(-5f * juggle));
+                    break;
+                }
+            }
+        }
+
         /// <summary>One-off kicks at moments inside a clip: the rig's springs give them their snap.</summary>
         private void Fire(CharacterRig rig, float from, float to)
         {
@@ -617,36 +898,105 @@ namespace GaliosDen.Game.Characters
             }
         }
 
-        /// <summary>Idle fidgets for the genes that have them; only while no clip plays.</summary>
+        /// <summary>Folds the old quirk switches into <see cref="Idle"/>, once.</summary>
+        private void MergeLegacyQuirks()
+        {
+            _merged = true;
+            if (Shaky) Idle.Tremor = Mathf.Max(Idle.Tremor, 1f);
+            if (Restless) Idle.Tap = Mathf.Max(Idle.Tap, 1f);
+            if (Paranoid) Idle.Dart = Mathf.Max(Idle.Dart, 0.8f);
+            if (Sleepy) Idle.AddGesture(HeroGesture.Yawn);
+        }
+
+        private bool _merged;
+
+        /// <summary>
+        /// Idle life for the genes that have it: a tremor always; sway,
+        /// bounce, shivers, nods, beats, huffs and darting looks while no
+        /// combat clip plays; a gesture every few seconds while idle.
+        /// </summary>
         private void Quirks(CharacterRig rig, float dt)
         {
+            if (!_merged) MergeLegacyQuirks();
             _quirkClock += dt;
-            if (Shaky)
+            float t = _quirkClock;
+            if (Idle.Tremor > 0f)
             {
                 // A fast, small tremor in both hands.
-                _tremor = Mathf.Sin(_quirkClock * 47f) * 1.8f + Mathf.Sin(_quirkClock * 31f) * 1.2f;
+                _tremor = (Mathf.Sin(t * 47f) * 1.8f + Mathf.Sin(t * 31f) * 1.2f) * Idle.Tremor;
                 _target.WeaponAdd = Mirror(new Vector3(_tremor, 0, _tremor * 0.6f));
             }
 
-            if (Restless && _clip == Clip.None)
+            bool calm = _clip == Clip.None || _clip == Clip.Yawn || _clip == Clip.Gesture;
+            if (calm)
             {
-                // A foot taps and the weight never settles.
-                float tap = Mathf.Max(0f, Mathf.Sin(_quirkClock * 9f)) * (Mathf.Sin(_quirkClock * 0.7f) > 0.2f ? 1f : 0f);
-                _target.RightLeg = new Vector3(-8f * tap, 0, 0);
-                _target.Root = new Vector3(Mathf.Sin(_quirkClock * 1.9f) * 0.02f, 0, 0);
+                if (Idle.Tap > 0f)
+                {
+                    // A foot taps and the weight never settles.
+                    float tap = Mathf.Max(0f, Mathf.Sin(t * 9f)) * (Mathf.Sin(t * 0.7f) > 0.2f ? 1f : 0f);
+                    _target.RightLeg += new Vector3(-8f * tap * Idle.Tap, 0, 0);
+                    _target.Root += new Vector3(Mathf.Sin(t * 1.9f) * 0.02f * Idle.Tap, 0, 0);
+                }
+
+                if (Idle.Sway > 0f)
+                {
+                    float rate = Idle.SwayRate > 0f ? Idle.SwayRate : 0.3f;
+                    float s = Mathf.Sin(t * rate * Mathf.PI * 2f);
+                    _target.BodyEuler += new Vector3(0, 0, s * Idle.Sway);
+                    _target.HeadEuler += new Vector3(0, 0, s * Idle.Sway * 0.6f);
+                }
+
+                if (Idle.Bounce > 0f) _target.Root += new Vector3(0, Mathf.Abs(Mathf.Sin(t * 2.6f * Mathf.PI)) * Idle.Bounce, 0);
+                if (Idle.Shiver > 0f) _target.BodyEuler += new Vector3(0, 0, Mathf.Sin(t * 41f) * 1.4f * Idle.Shiver);
+                if (Idle.Nod > 0f)
+                {
+                    // The head sinks over a few seconds and jerks back up.
+                    _nodPhase += dt / 4.5f;
+                    if (_nodPhase > 1f) _nodPhase -= 1f;
+                    float sink = _nodPhase < 0.85f ? EaseInOut(_nodPhase / 0.85f) : 1f - (_nodPhase - 0.85f) / 0.15f;
+                    _target.HeadEuler += new Vector3(16f * sink * Idle.Nod, 0, 0);
+                }
+
+                if (Idle.Beat > 0f) _target.HeadEuler += new Vector3(Mathf.Max(0f, Mathf.Sin(t * Mathf.PI * 3.6f)) * 7f * Idle.Beat, 0, 0);
+                if (Idle.Huff > 0f)
+                {
+                    float huff = Mathf.Sin(t * 9f);
+                    _target.BodyEuler += new Vector3(huff * 1.8f * Idle.Huff, 0, 0);
+                    _target.Root += new Vector3(0, Mathf.Max(0f, huff) * 0.01f * Idle.Huff, 0);
+                }
+
+                if (Idle.Dart > 0f)
+                {
+                    _nextHeadDart -= dt;
+                    if (_nextHeadDart <= 0f)
+                    {
+                        _nextHeadDart = Random.Range(0.6f, 2.2f) / Idle.Dart;
+                        _headDartTarget = Random.value < 0.3f ? 0f : Random.Range(-1f, 1f) * 38f;
+                    }
+                }
+                else
+                {
+                    _headDartTarget = 0f;
+                }
+
+                _headDart = Mathf.Lerp(_headDart, _headDartTarget, 1f - Mathf.Exp(-dt * 16f));
+                _target.HeadEuler += new Vector3(0, _headDart, 0);
             }
 
-            if (Sleepy && _clip == Clip.None)
+            int gestures = Idle.GestureCount;
+            if (gestures > 0 && _clip == Clip.None)
             {
                 _nextQuirk -= dt;
                 if (_nextQuirk <= 0f)
                 {
-                    _nextQuirk = Random.Range(7f, 12f);
-                    Start(Clip.Yawn, 1.6f);
+                    _nextQuirk = Random.Range(6f, 11f);
+                    _gesture = Idle.GestureAt(_gestureTurn++ % gestures);
+                    if (_gesture == HeroGesture.Yawn) Start(Clip.Yawn, 1.6f);
+                    else Start(Clip.Gesture, GestureLength(_gesture));
                 }
             }
 
-            if (Paranoid && _eyes != null)
+            if (Idle.Dart >= 0.5f && _eyes != null)
             {
                 if (Random.value < dt * 2.2f) _dartTarget = Random.Range(-1f, 1f) * 0.018f;
                 _dart = Mathf.Lerp(_dart, _dartTarget, 1f - Mathf.Exp(-dt * 40f));
