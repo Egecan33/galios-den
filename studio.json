@@ -336,8 +336,8 @@
     ]
   },
   "build": {
-    "rev": 2,
-    "commit": "2403d91",
+    "rev": 3,
+    "commit": "70d96fa",
     "run": "https://egecan33.github.io/galios-den/play/ (docs/play; locally the galios-den launch entry on port 8140)",
     "fixed_step_ms": 16.67,
     "fixed_step_note": "Core simulation and pilots step at 1/60 s. In the Game, challenges are time-based with timestamped input, so the same inputs give the same verdict at any frame rate.",
@@ -360,9 +360,9 @@
       "R10"
     ],
     "rubric_hooks_note": "R1-R3 and R5-R10: IntegrationTests.Full_loop_plays_a_floor_a_room_a_boss_and_records_the_reports; R4: that test plus IntegrationTests.A_perfect_slash_beat_deals_about_twice_a_good_one. Camera: FightFramingTests, HallFramingTests.",
-    "frame_ms_p95": null,
+    "frame_ms_p95": 3.1,
     "frame_budget_ms": 8.3,
-    "frame_note": "Target is 120 fps on desktop (8.3 ms) and 60 fps on phones; FrameStats.cs records it. Measure on the integrated WebGL build.",
+    "frame_note": "Target is 120 fps on desktop (8.3 ms) and 60 fps on phones; FrameStats.cs records it. Measured 2026-12-09 on the live Pages build (70d96fa) in headless Chrome on an Apple-silicon Mac at a 390x844 phone viewport, vsync and the frame-rate limit off: hall p50 1.7 / p95 3.0 ms, fight p50 1.5 / p95 3.1 ms. With vsync on it holds 60 fps (p95 16.7 ms). A real phone will be slower.",
     "accessibility": {
       "no_colour_only_cues": true,
       "readable_text": true,
