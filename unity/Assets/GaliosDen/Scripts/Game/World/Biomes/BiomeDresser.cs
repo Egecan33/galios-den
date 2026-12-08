@@ -48,15 +48,17 @@ namespace GaliosDen.Game.World
     /// <summary>
     /// Furnishes corridor segments for one biome. Subclasses decide what the
     /// place is; this base holds the shared carpentry (floors, walls, arches,
-    /// candles, flames) and keeps the fight lane, |x| &lt; 1.3, clear of
-    /// anything tall.
+    /// candles, flames, lanterns, the far gate) and keeps the fight lane,
+    /// |x| &lt; 1.3, clear of anything standing, and the air above it clear
+    /// of anything hanging lower than <see cref="HeadRoom"/>.
     /// </summary>
     internal abstract class BiomeDresser
     {
         protected const float HalfWidth = DungeonView.HalfWidth;
         protected const float Length = DungeonView.SegmentLength;
         protected const float WallFace = HalfWidth;
-        protected const float LaneHalfWidth = 1.3f;
+        protected const float LaneHalfWidth = DungeonView.LaneHalfWidth;
+        protected const float HeadRoom = DungeonView.HeadRoom;
 
         protected static readonly Color Wax = Palette.Hex(0xEDE3C8);
         protected static readonly Color WaxShade = Palette.Hex(0xD8C9A4);
@@ -110,6 +112,17 @@ namespace GaliosDen.Game.World
             color = theme.Accent;
             rate = 0f;
             rising = false;
+        }
+
+        /// <summary>
+        /// The far end that closes the view, built once per biome: static parts
+        /// under <paramref name="still"/> (baked), moving ones under
+        /// <paramref name="live"/>. Its frame is the corridor's, with z = 0 at
+        /// the gate's face; the dungeon keeps it <see cref="DungeonView.VistaAhead"/>
+        /// past the hero. Builds nothing by default: an open, fogged vista.
+        /// </summary>
+        public virtual void Vista(Transform still, Transform live, WorldMotion motion, BiomeTheme theme)
+        {
         }
 
         // ---------- Floors ----------
@@ -375,6 +388,201 @@ namespace GaliosDen.Game.World
             }
 
             Skull(p, new Vector3(0.12f * size, 0.02f, -0.1f * size), 0.3f * size, s.Range(-40f, 40f), Bone, Palette.Night);
+        }
+
+        /// <summary>A small skull resting on two crossed bones, the way the den leaves its warnings.</summary>
+        protected void SkullAndBones(Segment s, Vector3 at, float size, float yaw)
+        {
+            var p = Kit.Pivot(s.Static, "SkullBones", at, new Vector3(0, yaw, 0));
+            for (int i = -1; i <= 1; i += 2)
+            {
+                var bone = Color.Lerp(Bone, BoneShade, s.Range(0.1f, 0.4f));
+                Kit.Pill(p, new Vector3(0, 0.045f * size, 0.06f * size), new Vector3(0.07f, 0.3f, 0.07f) * size, bone, new Vector3(0, i * 38f, 90));
+                for (int end = -1; end <= 1; end += 2)
+                {
+                    var dir = Quaternion.Euler(0, i * 38f, 0) * Vector3.right;
+                    Kit.Ball(p, new Vector3(0, 0.045f * size, 0.06f * size) + dir * (end * 0.29f * size), Vector3.one * 0.1f * size, bone);
+                }
+            }
+
+            Skull(p, new Vector3(0, 0.04f * size, -0.04f * size), 0.32f * size, 0f, Bone, Palette.Night);
+            Kit.Shadow(p, Vector3.zero, 0.8f * size, 0.35f);
+        }
+
+        // ---------- Concept-art carpentry ----------
+
+        /// <summary>
+        /// Big square slabs in running bond, each with a slightly paler chamfer
+        /// on top: the calm, readable floor of the concept views.
+        /// </summary>
+        protected void Slabs(Segment s, int rows, float slab, Color dark, Color light, float gap, float tilt, System.Collections.Generic.List<Vector3> seams = null)
+        {
+            float rowLength = Length / rows;
+            for (int r = 0; r < rows; r++)
+            {
+                bool offset = ((r + s.Index * rows) & 1) == 1;
+                float x0 = -HalfWidth - (offset ? slab * 0.5f : 0f);
+                for (float x = x0; x < HalfWidth - 0.05f; x += slab)
+                {
+                    float a = Mathf.Max(x, -HalfWidth);
+                    float b = Mathf.Min(x + slab, HalfWidth);
+                    if (b - a < 0.2f) continue;
+                    var tone = Color.Lerp(dark, light, s.Range(0.15f, 0.85f));
+                    var euler = new Vector3(s.Range(-tilt, tilt), 0, s.Range(-tilt, tilt));
+                    var centre = new Vector3((a + b) * 0.5f, -0.1f + s.Range(-0.01f, 0.01f), r * rowLength + rowLength * 0.5f);
+                    Kit.Box(s.Static, centre, new Vector3(b - a - gap, 0.2f, rowLength - gap), tone, euler);
+                    Kit.Box(s.Static, centre + new Vector3(0, 0.1f, 0), new Vector3(b - a - gap - 0.12f, 0.02f, rowLength - gap - 0.12f), Color.Lerp(tone, Color.white, 0.05f), euler);
+                    if (seams != null && x > x0)
+                    {
+                        seams.Add(new Vector3(a, 0, r * rowLength));
+                        seams.Add(new Vector3(a, 0, (r + 1) * rowLength));
+                    }
+                }
+
+                if (seams != null)
+                {
+                    seams.Add(new Vector3(-HalfWidth, 0, r * rowLength));
+                    seams.Add(new Vector3(HalfWidth, 0, r * rowLength));
+                }
+            }
+        }
+
+        /// <summary>
+        /// A six-sided lantern hanging from an iron bracket on a pier face:
+        /// glowing glass, caps and a point, a baked halo around it and a soft
+        /// pool on the floor. <paramref name="face"/> is where the bracket meets
+        /// the stone; the arm reaches towards the lane. Returns the glass centre.
+        /// </summary>
+        protected Vector3 WallLantern(Segment s, Vector3 face, int side, Color metal, Color glass, Color glow, float reach = 0.5f, float scale = 1f, float shine = 0.75f)
+        {
+            var k = Kit;
+            var p = k.Pivot(s.Static, "Lantern", face, new Vector3(0, side < 0 ? 0f : 180f, 0));
+            k.Box(p, new Vector3(0.03f, 0f, 0f), new Vector3(0.06f, 0.32f, 0.18f), metal);
+            k.Box(p, new Vector3(reach * 0.5f + 0.02f, 0f, 0f), new Vector3(reach + 0.04f, 0.05f, 0.05f), metal);
+            k.Box(p, new Vector3(reach * 0.38f, -0.13f, 0f), new Vector3(0.035f, reach * 0.75f, 0.035f), metal, new Vector3(0, 0, 52f));
+            k.Ball(p, new Vector3(reach + 0.05f, 0.02f, 0f), Vector3.one * 0.07f, metal);
+            k.Box(p, new Vector3(reach, -0.08f * scale, 0f), new Vector3(0.02f, 0.14f * scale, 0.02f), metal);
+
+            var lamp = k.Pivot(p, "Lamp", new Vector3(reach, -0.15f * scale, 0f));
+            lamp.localScale = Vector3.one * scale;
+            k.Cone(lamp, new Vector3(0, -0.06f, 0), new Vector3(0.3f, 0.14f, 0.3f), metal);
+            k.Ball(lamp, new Vector3(0, 0.02f, 0), Vector3.one * 0.06f, metal);
+            k.Prism(lamp, 6, new Vector3(0, -0.15f, 0), new Vector3(0.34f, 0.05f, 0.34f), metal);
+            k.Prism(lamp, 6, new Vector3(0, -0.34f, 0), new Vector3(0.27f, 0.34f, 0.27f), glass, default, shine);
+            for (int i = 0; i < 3; i++)
+            {
+                float a = (i * 120f + 30f) * Mathf.Deg2Rad;
+                k.Box(lamp, new Vector3(Mathf.Cos(a) * 0.14f, -0.34f, Mathf.Sin(a) * 0.14f), new Vector3(0.025f, 0.36f, 0.025f), metal);
+            }
+
+            k.Prism(lamp, 6, new Vector3(0, -0.53f, 0), new Vector3(0.31f, 0.05f, 0.31f), metal);
+            k.Cone(lamp, new Vector3(0, -0.61f, 0), new Vector3(0.12f, 0.12f, 0.12f), metal, new Vector3(180f, 0, 0));
+
+            var centre = face + new Vector3(-side * reach, -(0.15f + 0.34f) * scale, 0f);
+            k.Halo(s.Static, centre + new Vector3(0, 0, -0.2f), 1.4f * scale, glow.WithAlpha(0.3f));
+            k.Halo(s.Static, centre + new Vector3(side * 0.25f, 0, 0.05f), 2.4f * scale, glow.WithAlpha(0.06f));
+            k.Pool(s.Static, new Vector3(centre.x, 0, centre.z), 2.2f * scale, glow.WithAlpha(0.1f));
+            return centre;
+        }
+
+        /// <summary>A rectangular stone coffin along the wall: plinth, panelled chest, bevelled lid and a cross in relief.</summary>
+        protected void StoneCoffin(Segment s, int side, float z, Color stone, Color lid, Color relief, Color shade, float x = 2.05f)
+        {
+            var k = Kit;
+            var p = k.Pivot(s.Static, "StoneCoffin", new Vector3(side * x, 0, z), new Vector3(0, s.Range(-2.5f, 2.5f), 0));
+            k.Box(p, new Vector3(0, 0.06f, 0), new Vector3(1.0f, 0.12f, 1.98f), shade);
+            k.Box(p, new Vector3(0, 0.42f, 0), new Vector3(0.86f, 0.6f, 1.82f), stone);
+            for (int i = -1; i <= 1; i += 2)
+            {
+                k.Box(p, new Vector3(-side * 0.425f, 0.42f, i * 0.44f), new Vector3(0.03f, 0.36f, 0.68f), Color.Lerp(stone, shade, 0.55f));
+            }
+
+            k.Box(p, new Vector3(0, 0.78f, 0), new Vector3(0.98f, 0.13f, 1.96f), lid);
+            k.Box(p, new Vector3(0, 0.865f, 0), new Vector3(0.84f, 0.06f, 1.8f), Color.Lerp(lid, Color.white, 0.07f));
+            k.Box(p, new Vector3(0, 0.91f, 0.12f), new Vector3(0.11f, 0.05f, 1.12f), relief);
+            k.Box(p, new Vector3(0, 0.91f, 0.4f), new Vector3(0.52f, 0.05f, 0.11f), relief);
+            k.Shadow(s.Static, new Vector3(side * x, 0, z), 2.6f, 0.4f);
+        }
+
+        /// <summary>A squat stone block with a cluster of candles burning on it.</summary>
+        protected Vector3 CandleBlock(Segment s, Vector3 at, Color stone, Color top, int candles, float height = 0.42f)
+        {
+            Kit.Box(s.Static, at + Vector3.up * (height * 0.5f), new Vector3(0.62f, height, 0.62f), stone);
+            Kit.Box(s.Static, at + Vector3.up * (height + 0.02f), new Vector3(0.68f, 0.05f, 0.68f), top);
+            Kit.Shadow(s.Static, at, 1.2f, 0.4f);
+            return Candles(s, at + Vector3.up * (height + 0.045f), candles, 0.2f, pool: true, scale: 1.05f);
+        }
+
+        /// <summary>
+        /// The carved gate that closes a vista (Crypt, Forge, Deep): a stepped
+        /// face of stone tiers with a scowling brow and two glowing eyes, a
+        /// lit doorway in nested stepped frames up three steps, lamps either
+        /// side and a sigil glowing on each flank. A dark wall behind it seals
+        /// the corridor. Built at z = 0 facing -z.
+        /// </summary>
+        protected void CarvedGate(Transform still, BiomeTheme t, Color stone, Color light, Color dark, Color eyes, Color door, Color sigil)
+        {
+            var k = Kit;
+            k.Box(still, new Vector3(0, 5f, 1.0f), new Vector3(HalfWidth * 2f + 2f, 12f, 1.2f), dark);
+            float[] half = { 2.25f, 1.85f, 1.45f, 1.05f, 0.64f, 0.3f };
+            float[] top = { 3.0f, 3.9f, 4.7f, 5.4f, 5.95f, 6.35f };
+            float y0 = 0f;
+            for (int i = 0; i < half.Length; i++)
+            {
+                var tone = (i & 1) == 0 ? stone : Color.Lerp(stone, light, 0.35f);
+                k.Box(still, new Vector3(0, (y0 + top[i]) * 0.5f, -0.4f + i * 0.08f), new Vector3(half[i] * 2f, top[i] - y0, 0.9f), tone);
+                k.Box(still, new Vector3(0, top[i] - 0.05f, -0.42f + i * 0.08f), new Vector3(half[i] * 2f + 0.1f, 0.12f, 0.96f), light);
+                y0 = top[i];
+            }
+
+            // The face: brows lowered towards the nose, eyes burning beneath them.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                k.Box(still, new Vector3(side * 0.56f, 4.28f, -0.83f), new Vector3(0.62f, 0.26f, 0.1f), dark, new Vector3(0, 0, -side * 9f));
+                k.Box(still, new Vector3(side * 0.56f, 4.27f, -0.9f), new Vector3(0.44f, 0.12f, 0.05f), eyes, new Vector3(0, 0, -side * 9f), 1.2f);
+                k.Box(still, new Vector3(side * 0.6f, 4.58f, -0.92f), new Vector3(0.78f, 0.16f, 0.22f), light, new Vector3(0, 0, side * 16f));
+                k.Halo(still, new Vector3(side * 0.56f, 4.27f, -1.05f), 0.95f, eyes.WithAlpha(0.6f));
+            }
+
+            k.Box(still, new Vector3(0, 4.05f, -0.92f), new Vector3(0.2f, 0.55f, 0.18f), light);
+
+            // The doorway: three nested stepped frames around a lit opening.
+            float[] frameHalf = { 0.98f, 0.8f, 0.62f };
+            float[] frameTop = { 2.55f, 2.3f, 2.05f };
+            for (int i = 0; i < frameHalf.Length; i++)
+            {
+                var tone = i == 0 ? light : i == 1 ? stone : dark;
+                float z = -0.76f - i * 0.08f;
+                k.Box(still, new Vector3(0, frameTop[i] * 0.5f, z), new Vector3(frameHalf[i] * 2f, frameTop[i], 0.14f), tone);
+                k.Box(still, new Vector3(0, frameTop[i] + 0.1f, z), new Vector3(frameHalf[i] * 2f - 0.4f, 0.2f, 0.14f), tone);
+            }
+
+            k.Box(still, new Vector3(0, 0.98f, -1.0f), new Vector3(0.88f, 1.62f, 0.05f), door, default, 1.1f);
+            k.Box(still, new Vector3(0, 1.86f, -1.0f), new Vector3(0.5f, 0.2f, 0.05f), door, default, 1.1f);
+            for (int i = 0; i < 3; i++)
+            {
+                k.Box(still, new Vector3(0, 0.06f + i * 0.11f, -1.55f + i * 0.26f), new Vector3(1.8f - i * 0.2f, 0.12f + i * 0.11f, 0.3f),
+                    Color.Lerp(light, door, 0.18f));
+            }
+
+            k.Halo(still, new Vector3(0, 1.1f, -1.2f), 3.2f, door.WithAlpha(0.5f));
+            k.Pool(still, new Vector3(0, 0, -2.2f), 4.2f, door.WithAlpha(0.32f));
+
+            // Lamps beside the door and a sigil on each flank.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var lamp = new Vector3(side * 1.25f, 1.35f, -0.95f);
+                k.Box(still, lamp + new Vector3(0, 0.22f, 0), new Vector3(0.24f, 0.06f, 0.2f), dark);
+                k.Box(still, lamp, new Vector3(0.16f, 0.32f, 0.12f), door, default, 1.1f);
+                k.Halo(still, lamp + new Vector3(0, 0, -0.15f), 1.0f, door.WithAlpha(0.45f));
+
+                var at = new Vector3(side * 1.72f, 2.45f, -0.9f);
+                k.Box(still, at, new Vector3(0.1f, 0.95f, 0.04f), sigil, default, 1.2f);
+                k.Box(still, at + new Vector3(-0.16f, 0.3f, 0), new Vector3(0.09f, 0.46f, 0.04f), sigil, new Vector3(0, 0, 38f), 1.2f);
+                k.Box(still, at + new Vector3(0.16f, 0.3f, 0), new Vector3(0.09f, 0.46f, 0.04f), sigil, new Vector3(0, 0, -38f), 1.2f);
+                k.Box(still, at + new Vector3(0, -0.2f, 0), new Vector3(0.36f, 0.08f, 0.04f), sigil, default, 1.2f);
+                k.Halo(still, at + new Vector3(0, 0.05f, -0.15f), 1.8f, sigil.WithAlpha(0.5f));
+            }
         }
     }
 }

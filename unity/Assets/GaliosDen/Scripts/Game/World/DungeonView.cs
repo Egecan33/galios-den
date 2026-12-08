@@ -53,17 +53,33 @@ namespace GaliosDen.Game.World
     /// recycled behind, furnished by the current biome's dresser. Segment
     /// content is seeded by a variant of its index (twelve per biome), and
     /// each variant's stone is baked once and cached, so walking on costs a
-    /// few live parts per segment rather than a rebuild. A biome change pulls
-    /// the fog in, swaps the geometry while nothing is visible, and lets the
-    /// new place emerge.
+    /// few live parts per segment rather than a rebuild. The far end is a
+    /// vista (a carved gate, a dark doorway) that rides a fixed distance
+    /// ahead of the camera and closes the view, so segments past it are
+    /// never built. A biome change pulls the fog in, swaps the geometry
+    /// while nothing is visible, and lets the new place emerge.
     /// </summary>
     public sealed class DungeonView : MonoBehaviour
     {
         public const float SegmentLength = 4f;
         public const float HalfWidth = 3f;
         public const int Variants = 12;
+
+        /// <summary>Half the width of the fight lane down the middle: no prop stands in it.</summary>
+        public const float LaneHalfWidth = 1.3f;
+
+        /// <summary>
+        /// The lowest anything may hang over the lane: above the tallest boss's
+        /// crown (the First Keeper's halo, about 5.6) as the wide boss camera sees it.
+        /// </summary>
+        public const float HeadRoom = 5.8f;
+
+        /// <summary>How far past the hero the vista stands (the fight camera sits 4.9 behind the hero).</summary>
+        public const float VistaAhead = 27f;
+
+        private const float CameraBehindHero = 4.9f;
         private const int Behind = 2;
-        private const int Ahead = 11;
+        private const int Ahead = 7;
         private const float CloseSeconds = 0.45f;
         private const float HoldSeconds = 0.12f;
         private const float OpenSeconds = 0.85f;
@@ -85,6 +101,8 @@ namespace GaliosDen.Game.World
         private ParticleSystem _motes;
         private ParticleSystem _accent;
         private Transform _stairs;
+        private Transform _vista;
+        private WorldBaker.Baked _vistaBaked;
         private float _followZ;
         private BiomeTheme _incoming;
         private float _transitionTime = -1f;
@@ -192,6 +210,20 @@ namespace GaliosDen.Game.World
             }
 
             _ambience.localPosition = new Vector3(0, 0, z);
+            if (_vista != null) _vista.localPosition = new Vector3(0, 0, z + VistaAhead);
+        }
+
+        /// <summary>The vista's root while one is built (for tests and galleries).</summary>
+        public Transform Vista => _vista;
+
+        /// <summary>Keeps the vista a fixed distance ahead of the camera as it walks, so the far end never comes closer.</summary>
+        private void LateUpdate()
+        {
+            if (_vista == null) return;
+            var camera = Camera.main;
+            if (camera == null) return;
+            float z = camera.transform.position.z - transform.position.z + CameraBehindHero + VistaAhead;
+            _vista.localPosition = new Vector3(0, 0, z);
         }
 
         /// <summary>A glowing stairway down, placed at the end of a cleared floor.</summary>
@@ -275,6 +307,7 @@ namespace GaliosDen.Game.World
             if (_accent != null) WorldKit.Discard(_accent.gameObject);
             _motes = null;
             _accent = null;
+            BuildVista(theme);
 
             var centre = new Vector3(0, 2.4f, AmbienceDepth * 0.5f);
             var box = new Vector3(HalfWidth * 1.8f, 4.4f, AmbienceDepth);
@@ -288,6 +321,33 @@ namespace GaliosDen.Game.World
                     ? _worldFx.Embers(_ambience, new Vector3(0, 0.1f, AmbienceDepth * 0.5f), new Vector3(HalfWidth * 1.9f, 0.1f, AmbienceDepth), accentColor, accentRate)
                     : _worldFx.Motes(_ambience, centre, box, accentColor, accentRate, 0.09f);
             }
+        }
+
+        /// <summary>The biome's far end: built once, baked to a few draw calls, and moved, never rebuilt, as the hero walks.</summary>
+        private void BuildVista(BiomeTheme theme)
+        {
+            if (_vista != null) WorldKit.Discard(_vista.gameObject);
+            _vistaBaked?.Release();
+            _vista = null;
+            _vistaBaked = null;
+
+            var root = new GameObject("Vista").transform;
+            root.SetParent(transform, false);
+            var still = new GameObject("Static").transform;
+            still.SetParent(root, false);
+            var live = new GameObject("Live").transform;
+            live.SetParent(root, false);
+            var motion = root.gameObject.AddComponent<WorldMotion>();
+            _dresser.Vista(still, live, motion, theme);
+            if (still.childCount == 0 && live.childCount == 0)
+            {
+                WorldKit.Discard(root.gameObject);
+                return;
+            }
+
+            _vistaBaked = WorldBaker.Bake(still, _kit.Art);
+            _vista = root;
+            _vista.localPosition = new Vector3(0, 0, _followZ + VistaAhead);
         }
 
         private GameObject BuildSegment(int index)
@@ -341,6 +401,8 @@ namespace GaliosDen.Game.World
         {
             foreach (var baked in _cache.Values) baked.Release();
             _cache.Clear();
+            _vistaBaked?.Release();
+            _vistaBaked = null;
             if (_dressers == null) return;
             foreach (var dresser in _dressers) dresser.Release();
         }
