@@ -1,0 +1,186 @@
+using System;
+using System.Collections.Generic;
+using GaliosDen.Core.Combat.Patterns;
+using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Minigames;
+using GaliosDen.Core.Model;
+using GaliosDen.Core.Modes;
+using GaliosDen.Core.Runs;
+using GaliosDen.Core.World;
+
+namespace GaliosDen.Core.Meta
+{
+    /// <summary>
+    /// What happened inside one run, counted by the run as it goes. Feats,
+    /// the codex and the lifetime stats are worked out from this alone, so
+    /// the run never needs to know about any of them.
+    /// </summary>
+    public sealed class RunStats
+    {
+        /// <summary>Enemies defeated, bosses included.</summary>
+        public int Kills { get; set; }
+
+        /// <summary>Bosses defeated in order. A boss met twice (the Deep) appears twice.</summary>
+        public List<BossId> BossesDefeated { get; } = new List<BossId>();
+
+        /// <summary>Ids (<see cref="EnemyDefinition.Id"/>) of every enemy met, for the bestiary.</summary>
+        public List<string> EnemiesMet { get; } = new List<string>();
+
+        /// <summary>Ids of every enemy defeated; the One-Hit Monk's feat reads it.</summary>
+        public List<string> EnemiesDefeated { get; } = new List<string>();
+
+        /// <summary>Ids of the commons met as elites, for the codex's elite pages.</summary>
+        public List<string> ElitesMet { get; } = new List<string>();
+
+        /// <summary>
+        /// Heir ids of the Fallen Kin beaten this run. Recording the run lays
+        /// each to rest and pays back 25% of the gold that heir lost.
+        /// </summary>
+        public List<int> ShadesLaidToRest { get; } = new List<int>();
+
+        /// <summary>Every Perfect verdict: parries, dodges, chain beats, weak spots, minigames.</summary>
+        public int Perfects { get; set; }
+
+        /// <summary>Longest run of Perfect verdicts with nothing worse in between.</summary>
+        public int LongestPerfectStreak { get; set; }
+
+        /// <summary>Enemy attacks parried, Perfect or Good.</summary>
+        public int Parries { get; set; }
+
+        public int PerfectParries { get; set; }
+
+        /// <summary>Enemy attacks dodged.</summary>
+        public int Dodges { get; set; }
+
+        /// <summary>Counters earned by parrying a whole combo.</summary>
+        public int Counters { get; set; }
+
+        /// <summary>Attack-chain beats hit Perfect (crits).</summary>
+        public int PerfectChainBeats { get; set; }
+
+        /// <summary>Enemy attacks that got through.</summary>
+        public int HitsTaken { get; set; }
+
+        /// <summary>Patterns met this run, for the codex.</summary>
+        public List<PatternId> PatternsMet { get; } = new List<PatternId>();
+
+        /// <summary>Patterns answered Perfect at least once this run.</summary>
+        public List<PatternId> PatternsPerfected { get; } = new List<PatternId>();
+
+        public List<MinigameId> MinigamesPlayed { get; } = new List<MinigameId>();
+
+        /// <summary>Minigames cleared Perfect this run.</summary>
+        public List<MinigameId> MinigamesPerfected { get; } = new List<MinigameId>();
+
+        /// <summary>Silver Tongue bargains struck.</summary>
+        public int Bargains { get; set; }
+
+        /// <summary>Time spent fighting and in rooms, for the Boss Rush score.</summary>
+        public double Seconds { get; set; }
+
+        public int DistinctBossesDefeated => new HashSet<BossId>(BossesDefeated).Count;
+
+        public bool BeatFirstKeeper => BossesDefeated.Contains(BossId.FirstKeeper);
+    }
+
+    /// <summary>
+    /// The end of one run, as the game hands it to <see cref="Progression.Record(RunReport)"/>.
+    /// The integrator fills it from the run; everything else is derived.
+    /// </summary>
+    public sealed class RunReport
+    {
+        public GameModeId Mode { get; set; } = GameModeId.Bloodline;
+
+        public RunOutcome Outcome { get; set; }
+
+        /// <summary>The floor the run ended on.</summary>
+        public int Floor { get; set; } = 1;
+
+        /// <summary>Gold on the hero when the run ended: banked on an escape, lost on a fall but for the vault's share.</summary>
+        public int GoldCarried { get; set; }
+
+        /// <summary>Display name of whoever ended a fall ("The Hexmother"); null on an escape.</summary>
+        public string KillerName { get; set; }
+
+        /// <summary>The Daily Den's date as yyyymmdd (see <see cref="DailyDen.DateKey"/>); 0 in other modes.</summary>
+        public int DailyDate { get; set; }
+
+        public RunStats Stats { get; } = new RunStats();
+
+        /// <summary>
+        /// A report from the old <see cref="RunResult"/>, for code that has not
+        /// moved to the new run yet; the stats beyond kills are left empty.
+        /// </summary>
+        public static RunReport From(RunResult result, GameModeId mode = GameModeId.Bloodline)
+        {
+            if (result == null) throw new ArgumentNullException(nameof(result));
+            var report = new RunReport
+            {
+                Mode = mode,
+                Outcome = result.Outcome,
+                Floor = Math.Max(1, result.Floor),
+                GoldCarried = result.GoldBanked + result.GoldLost,
+            };
+            report.Stats.Kills = result.Kills;
+            return report;
+        }
+    }
+
+    /// <summary>What <see cref="Progression.Record(RunReport)"/> changed, for the result screen.</summary>
+    public sealed class RunSummary
+    {
+        internal RunSummary()
+        {
+        }
+
+        public GameModeId Mode { get; internal set; }
+
+        /// <summary>The heir whose story ended; null in modes that do not end heirs.</summary>
+        public Heir Heir { get; internal set; }
+
+        /// <summary>The heir's story sentence; null when no heir ended.</summary>
+        public string Story { get; internal set; }
+
+        public int GoldCarried { get; internal set; }
+
+        /// <summary>Gold that reached the wallet from the run (an escape's haul, or the vault's share of a fall).</summary>
+        public int GoldBanked { get; internal set; }
+
+        /// <summary>The Family Vault's share of a fall, part of <see cref="GoldBanked"/>.</summary>
+        public int VaultKept { get; internal set; }
+
+        public int GoldLost { get; internal set; }
+
+        /// <summary>The run's score in its mode (see <see cref="ModeCatalog.Score"/>).</summary>
+        public int Score { get; internal set; }
+
+        public bool NewBestScore { get; internal set; }
+
+        public bool NewDeepestFloor { get; internal set; }
+
+        public bool NewDailyBest { get; internal set; }
+
+        public IReadOnlyList<HeirloomId> NewHeirlooms { get; internal set; } = Array.Empty<HeirloomId>();
+
+        public IReadOnlyList<FeatId> NewFeats { get; internal set; } = Array.Empty<FeatId>();
+
+        /// <summary>Gold from the new feats, already in the wallet.</summary>
+        public int FeatGold { get; internal set; }
+
+        public IReadOnlyList<GameModeId> ModesUnlocked { get; internal set; } = Array.Empty<GameModeId>();
+
+        public bool CursesUnlocked { get; internal set; }
+
+        /// <summary>The next heir must be chosen before the next run.</summary>
+        public bool ChildrenAwait { get; internal set; }
+
+        /// <summary>Fallen Kin laid to rest by this run, oldest first.</summary>
+        public IReadOnlyList<Heir> ShadesLaidToRest { get; internal set; } = Array.Empty<Heir>();
+
+        /// <summary>Gold the laid shades returned to the wallet (25% of what each lost).</summary>
+        public int ShadeGold { get; internal set; }
+
+        /// <summary>This run beat the First Keeper for the first time and ended the family's saga.</summary>
+        public bool SagaEnded { get; internal set; }
+    }
+}

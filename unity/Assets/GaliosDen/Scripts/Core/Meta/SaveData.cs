@@ -1,0 +1,161 @@
+using System;
+using System.Collections.Generic;
+using GaliosDen.Core.Lineage;
+
+namespace GaliosDen.Core.Meta
+{
+    // Save v2. Plain records for UnityEngine.JsonUtility: [Serializable]
+    // classes, public fields, List<T> only, no dictionaries, no properties.
+    // Enums are stored by name so reordering an enum never corrupts a save.
+    // The domain classes never see these; SaveMapper converts both ways.
+
+    /// <summary>The whole save: the family, its manor, its records and the player's settings.</summary>
+    [Serializable]
+    public sealed class SaveData
+    {
+        public const int CurrentVersion = 2;
+
+        public int version = CurrentVersion;
+        public int wallet;
+        public SettingsRecord settings = new SettingsRecord();
+        public StatsRecord stats = new StatsRecord();
+        public ManorRecord manor = new ManorRecord();
+        public BloodlineRecord bloodline = new BloodlineRecord();
+        public List<HeirloomRecord> heirlooms = new List<HeirloomRecord>();
+        public CursesRecord curses = new CursesRecord();
+        public List<string> feats = new List<string>();
+        public CodexRecord codex = new CodexRecord();
+        public List<string> unlockedModes = new List<string>();
+        public List<DailyBestRecord> dailyBests = new List<DailyBestRecord>();
+    }
+
+    [Serializable]
+    public sealed class SettingsRecord
+    {
+        public bool tutorialDone;
+        public bool reducedMotion;
+        public bool muted;
+    }
+
+    [Serializable]
+    public sealed class StatsRecord
+    {
+        public int runs;
+        public int escapes;
+        public int falls;
+        public int kills;
+        public int perfects;
+        public int parries;
+        public int dodges;
+        public int counters;
+        public int longestPerfectStreak;
+        public int bestScore;
+        public int deepestFloor;
+        public int goldBanked;
+        public int bossKills;
+        public int gauntletBestKills;
+        public int bossRushBestScore;
+        public List<string> bossesBeaten = new List<string>();
+        public List<string> classesRun = new List<string>();
+    }
+
+    [Serializable]
+    public sealed class ManorRecord
+    {
+        public List<BuildingLevelRecord> buildings = new List<BuildingLevelRecord>();
+        public List<string> unlockedClasses = new List<string>();
+    }
+
+    [Serializable]
+    public sealed class BuildingLevelRecord
+    {
+        public string building;
+        public int level;
+    }
+
+    [Serializable]
+    public sealed class BloodlineRecord
+    {
+        public string familyName;
+        public int currentId;
+        public int rerollsUsed;
+        public List<HeirRecord> heirs = new List<HeirRecord>();
+
+        /// <summary>Children on offer and not yet chosen; empty most of the time.</summary>
+        public List<HeirRecord> offer = new List<HeirRecord>();
+
+        /// <summary>Heir who beat the First Keeper; -1 while the saga goes on.</summary>
+        public int sagaEndedById = -1;
+    }
+
+    [Serializable]
+    public sealed class HeirRecord
+    {
+        public int id;
+        public int parentId;
+        public int generation;
+        public string name;
+        public string heroClass;
+        public List<string> genes = new List<string>();
+        public List<string> inheritedGenes = new List<string>();
+        public Look look;
+        public string fate;
+        public int fateFloor;
+        public string killer;
+        public int goldCarried;
+        public int goldBanked;
+        public List<string> bossesDefeated = new List<string>();
+        public List<string> heirloomsFound = new List<string>();
+
+        /// <summary>Title of the heir who laid this one's shade to rest; empty while it walks.</summary>
+        public string laidToRestBy;
+    }
+
+    [Serializable]
+    public sealed class HeirloomRecord
+    {
+        public string heirloom;
+        public int foundBy;
+    }
+
+    [Serializable]
+    public sealed class CursesRecord
+    {
+        public bool unlocked;
+        public List<string> active = new List<string>();
+    }
+
+    [Serializable]
+    public sealed class CodexRecord
+    {
+        public List<string> enemies = new List<string>();
+        public List<string> patterns = new List<string>();
+        public List<string> taughtPatterns = new List<string>();
+        public List<string> perfectedPatterns = new List<string>();
+        public List<string> minigames = new List<string>();
+        public List<string> perfectedMinigames = new List<string>();
+        public List<SightingRecord> genes = new List<SightingRecord>();
+        public List<SightingRecord> combos = new List<SightingRecord>();
+        public List<string> elites = new List<string>();
+        public List<string> heirlooms = new List<string>();
+    }
+
+    /// <summary>A codex entry for a gene or combo and the heir who showed it first.</summary>
+    [Serializable]
+    public sealed class SightingRecord
+    {
+        /// <summary>The gene or combo, by name.</summary>
+        public string id;
+
+        /// <summary>The heir who showed it first, for the "NEW GENE" badge; -1 when unknown.</summary>
+        public int heirId = -1;
+    }
+
+    /// <summary>One entry of the daily-best map: a yyyymmdd date and the best score that day.</summary>
+    [Serializable]
+    public sealed class DailyBestRecord
+    {
+        public int date;
+        public int score;
+    }
+}

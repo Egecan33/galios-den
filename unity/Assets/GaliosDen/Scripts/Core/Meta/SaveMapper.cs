@@ -1,0 +1,352 @@
+using System;
+using System.Collections.Generic;
+using GaliosDen.Core.Combat.Patterns;
+using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Minigames;
+using GaliosDen.Core.Modes;
+using GaliosDen.Core.Randomness;
+using GaliosDen.Core.World;
+
+namespace GaliosDen.Core.Meta
+{
+    /// <summary>The live domain objects behind <see cref="Progression"/>.</summary>
+    internal sealed class ProgressionState
+    {
+        public int Wallet;
+        public bool TutorialDone;
+        public bool ReducedMotion;
+        public bool Muted;
+        public Manor Manor;
+        public Bloodline Bloodline;
+        public readonly Heirlooms Heirlooms = new Heirlooms();
+        public readonly Curses Curses = new Curses();
+        public readonly FeatBook Feats = new FeatBook();
+        public readonly Codex Codex = new Codex();
+        public readonly LifetimeStats Stats = new LifetimeStats();
+        public readonly HashSet<GameModeId> UnlockedModes = new HashSet<GameModeId>();
+        public readonly SortedDictionary<int, int> DailyBests = new SortedDictionary<int, int>();
+
+        /// <summary>A new family: an empty manor and a founder rolled from <paramref name="random"/>.</summary>
+        public static ProgressionState NewGame(IRandom random)
+        {
+            var manor = new Manor();
+            return new ProgressionState { Manor = manor, Bloodline = Bloodline.Found(manor, random) };
+        }
+    }
+
+    /// <summary>
+    /// Converts between the domain and the save records. Reading is
+    /// forgiving: unknown names are skipped and levels clamped, so a save
+    /// from a later build degrades instead of failing. A broken family tree
+    /// still throws, because guessing a family would be worse.
+    /// </summary>
+    internal static class SaveMapper
+    {
+        /// <summary>Seed for the founder of a save that has no tree (a hand-written or emptied save).</summary>
+        private const ulong EmptyTreeSeed = 0x5EED;
+
+        public static ProgressionState Load(SaveData data)
+        {
+            if (data == null) throw new ArgumentNullException(nameof(data));
+            if (data.version != SaveData.CurrentVersion)
+            {
+                throw new ArgumentException($"Save version {data.version} is not {SaveData.CurrentVersion}.", nameof(data));
+            }
+
+            var manor = LoadManor(data.manor);
+            var state = new ProgressionState
+            {
+                Wallet = Math.Max(0, data.wallet),
+                Manor = manor,
+                Bloodline = LoadBloodline(data.bloodline, manor),
+            };
+
+            var settings = data.settings ?? new SettingsRecord();
+            state.TutorialDone = settings.tutorialDone;
+            state.ReducedMotion = settings.reducedMotion;
+            state.Muted = settings.muted;
+
+            foreach (var record in Items(data.heirlooms))
+            {
+                if (record == null || !TryParse(record.heirloom, out HeirloomId heirloom)) continue;
+                state.Heirlooms.Grant(heirloom, record.foundBy);
+                state.Codex.Find(heirloom);
+            }
+
+            var curses = data.curses ?? new CursesRecord();
+            if (curses.unlocked) state.Curses.Unlock();
+            foreach (var name in Items(curses.active))
+            {
+                if (TryParse(name, out CurseId curse)) state.Curses.SetActive(curse, true);
+            }
+
+            foreach (var name in Items(data.feats))
+            {
+                if (TryParse(name, out FeatId feat)) state.Feats.Earn(feat);
+            }
+
+            LoadCodex(data.codex ?? new CodexRecord(), state.Codex);
+            LoadStats(data.stats ?? new StatsRecord(), state.Stats);
+
+            foreach (var name in Items(data.unlockedModes))
+            {
+                if (TryParse(name, out GameModeId mode)) state.UnlockedModes.Add(mode);
+            }
+
+            foreach (var record in Items(data.dailyBests))
+            {
+                if (record != null && record.date > 0) state.DailyBests[record.date] = Math.Max(0, record.score);
+            }
+
+            return state;
+        }
+
+        public static SaveData Save(ProgressionState state)
+        {
+            var data = new SaveData
+            {
+                wallet = state.Wallet,
+                settings = new SettingsRecord { tutorialDone = state.TutorialDone, reducedMotion = state.ReducedMotion, muted = state.Muted },
+                stats = SaveStats(state.Stats),
+                manor = SaveManor(state.Manor),
+                bloodline = SaveBloodline(state.Bloodline),
+                curses = new CursesRecord { unlocked = state.Curses.Unlocked, active = Names(state.Curses.Active) },
+                feats = Names(state.Feats.Earned),
+                codex = SaveCodex(state.Codex),
+                unlockedModes = Names(Sorted(state.UnlockedModes)),
+            };
+
+            foreach (var find in state.Heirlooms.Found)
+            {
+                data.heirlooms.Add(new HeirloomRecord { heirloom = find.Heirloom.ToString(), foundBy = find.HeirId });
+            }
+
+            foreach (var best in state.DailyBests) data.dailyBests.Add(new DailyBestRecord { date = best.Key, score = best.Value });
+            return data;
+        }
+
+        public static HeirRecord SaveHeir(Heir heir) =>
+            new HeirRecord
+            {
+                id = heir.Id,
+                parentId = heir.ParentId,
+                generation = heir.Generation,
+                name = heir.Name,
+                heroClass = heir.Class.ToString(),
+                genes = Names(heir.Genes),
+                inheritedGenes = Names(heir.InheritedGenes),
+                look = heir.Look,
+                fate = heir.Fate.ToString(),
+                fateFloor = heir.FateFloor,
+                killer = heir.Killer ?? string.Empty,
+                goldCarried = heir.GoldCarried,
+                goldBanked = heir.GoldBanked,
+                bossesDefeated = Names(heir.BossesDefeated),
+                heirloomsFound = Names(heir.HeirloomsFound),
+                laidToRestBy = heir.LaidToRestBy ?? string.Empty,
+            };
+
+        public static Heir LoadHeir(HeirRecord record)
+        {
+            if (record == null) throw new ArgumentException("An heir record is missing.");
+            if (!TryParse(record.heroClass, out HeroClassId heroClass))
+            {
+                throw new ArgumentException($"Heir {record.id} has an unknown class '{record.heroClass}'.");
+            }
+
+            var heir = new Heir(record.id, record.parentId, record.generation, record.name, heroClass,
+                Parse<GeneId>(record.genes), Parse<GeneId>(record.inheritedGenes), record.look);
+            TryParse(record.fate, out HeirFate fate);
+            heir.Restore(fate, record.fateFloor, record.killer, record.goldCarried, record.goldBanked,
+                Parse<BossId>(record.bossesDefeated), Parse<HeirloomId>(record.heirloomsFound), record.laidToRestBy);
+            return heir;
+        }
+
+        private static Manor LoadManor(ManorRecord record)
+        {
+            var manor = new Manor();
+            if (record == null) return manor;
+            foreach (var building in Items(record.buildings))
+            {
+                if (building != null && TryParse(building.building, out BuildingId id)) manor.Restore(id, building.level);
+            }
+
+            foreach (var heroClass in Parse<HeroClassId>(record.unlockedClasses)) manor.RestoreClass(heroClass);
+            return manor;
+        }
+
+        private static ManorRecord SaveManor(Manor manor)
+        {
+            var record = new ManorRecord { unlockedClasses = Names(manor.UnlockedClasses) };
+            foreach (BuildingId id in Enum.GetValues(typeof(BuildingId)))
+            {
+                if (id == BuildingId.Barracks) continue;
+                record.buildings.Add(new BuildingLevelRecord { building = id.ToString(), level = manor.Level(id) });
+            }
+
+            return record;
+        }
+
+        private static Bloodline LoadBloodline(BloodlineRecord record, Manor manor)
+        {
+            if (record == null || record.heirs == null || record.heirs.Count == 0)
+            {
+                return Bloodline.Found(manor, new SeededRandom(EmptyTreeSeed));
+            }
+
+            var heirs = new List<Heir>();
+            foreach (var heir in record.heirs) heirs.Add(LoadHeir(heir));
+            var offer = new List<Heir>();
+            foreach (var child in Items(record.offer)) offer.Add(LoadHeir(child));
+            string family = string.IsNullOrWhiteSpace(record.familyName) ? Lineage.Names.Families[0] : record.familyName;
+            int? sagaEndedBy = record.sagaEndedById >= 0 ? record.sagaEndedById : (int?)null;
+            return Bloodline.Restore(manor, family, heirs, record.currentId, offer, record.rerollsUsed, sagaEndedBy);
+        }
+
+        private static BloodlineRecord SaveBloodline(Bloodline bloodline)
+        {
+            var record = new BloodlineRecord
+            {
+                familyName = bloodline.FamilyName,
+                currentId = bloodline.Current.Id,
+                rerollsUsed = bloodline.RerollsUsed,
+                sagaEndedById = bloodline.SagaEndedById ?? -1,
+            };
+            foreach (var heir in bloodline.All) record.heirs.Add(SaveHeir(heir));
+            foreach (var child in bloodline.PendingOffer) record.offer.Add(SaveHeir(child));
+            return record;
+        }
+
+        private static void LoadCodex(CodexRecord record, Codex codex)
+        {
+            foreach (var id in Items(record.enemies))
+            {
+                if (!string.IsNullOrEmpty(id)) codex.Meet(id);
+            }
+
+            foreach (var pattern in Parse<PatternId>(record.patterns)) codex.See(pattern);
+            foreach (var pattern in Parse<PatternId>(record.taughtPatterns)) codex.Teach(pattern);
+            foreach (var pattern in Parse<PatternId>(record.perfectedPatterns)) codex.Perfect(pattern);
+            foreach (var minigame in Parse<MinigameId>(record.minigames)) codex.See(minigame);
+            foreach (var minigame in Parse<MinigameId>(record.perfectedMinigames)) codex.Perfect(minigame);
+            foreach (var sighting in Items(record.genes))
+            {
+                if (sighting != null && TryParse(sighting.id, out GeneId gene)) codex.See(gene, sighting.heirId);
+            }
+
+            foreach (var sighting in Items(record.combos))
+            {
+                if (sighting != null && TryParse(sighting.id, out GeneComboId combo)) codex.See(combo, sighting.heirId);
+            }
+
+            foreach (var id in Items(record.elites))
+            {
+                if (!string.IsNullOrEmpty(id)) codex.MeetElite(id);
+            }
+
+            foreach (var heirloom in Parse<HeirloomId>(record.heirlooms)) codex.Find(heirloom);
+        }
+
+        private static CodexRecord SaveCodex(Codex codex) =>
+            new CodexRecord
+            {
+                enemies = Sorted(codex.Enemies),
+                patterns = Names(Sorted(codex.Patterns)),
+                taughtPatterns = Names(Sorted(codex.TaughtPatterns)),
+                perfectedPatterns = Names(Sorted(codex.PerfectedPatterns)),
+                minigames = Names(Sorted(codex.Minigames)),
+                perfectedMinigames = Names(Sorted(codex.PerfectedMinigames)),
+                genes = Sightings(Sorted(codex.Genes), gene => codex.FirstSeenBy(gene)),
+                combos = Sightings(Sorted(codex.Combos), combo => codex.FirstSeenBy(combo)),
+                elites = Sorted(codex.Elites),
+                heirlooms = Names(Sorted(codex.Heirlooms)),
+            };
+
+        private static List<SightingRecord> Sightings<T>(IEnumerable<T> entries, Func<T, int?> firstSeenBy)
+        {
+            var records = new List<SightingRecord>();
+            foreach (var entry in entries)
+            {
+                records.Add(new SightingRecord { id = entry.ToString(), heirId = firstSeenBy(entry) ?? Codex.NoHeir });
+            }
+
+            return records;
+        }
+
+        private static void LoadStats(StatsRecord record, LifetimeStats stats)
+        {
+            stats.Runs = Math.Max(0, record.runs);
+            stats.Escapes = Math.Max(0, record.escapes);
+            stats.Falls = Math.Max(0, record.falls);
+            stats.Kills = Math.Max(0, record.kills);
+            stats.Perfects = Math.Max(0, record.perfects);
+            stats.Parries = Math.Max(0, record.parries);
+            stats.Dodges = Math.Max(0, record.dodges);
+            stats.Counters = Math.Max(0, record.counters);
+            stats.LongestPerfectStreak = Math.Max(0, record.longestPerfectStreak);
+            stats.BestScore = Math.Max(0, record.bestScore);
+            stats.DeepestFloor = Math.Max(0, record.deepestFloor);
+            stats.GoldBanked = Math.Max(0, record.goldBanked);
+            stats.BossKills = Math.Max(0, record.bossKills);
+            stats.GauntletBestKills = Math.Max(0, record.gauntletBestKills);
+            stats.BossRushBestScore = Math.Max(0, record.bossRushBestScore);
+            foreach (var boss in Parse<BossId>(record.bossesBeaten)) stats.MarkBeaten(boss);
+            foreach (var heroClass in Parse<HeroClassId>(record.classesRun)) stats.MarkClassRun(heroClass);
+        }
+
+        private static StatsRecord SaveStats(LifetimeStats stats) =>
+            new StatsRecord
+            {
+                runs = stats.Runs,
+                escapes = stats.Escapes,
+                falls = stats.Falls,
+                kills = stats.Kills,
+                perfects = stats.Perfects,
+                parries = stats.Parries,
+                dodges = stats.Dodges,
+                counters = stats.Counters,
+                longestPerfectStreak = stats.LongestPerfectStreak,
+                bestScore = stats.BestScore,
+                deepestFloor = stats.DeepestFloor,
+                goldBanked = stats.GoldBanked,
+                bossKills = stats.BossKills,
+                gauntletBestKills = stats.GauntletBestKills,
+                bossRushBestScore = stats.BossRushBestScore,
+                bossesBeaten = Names(Sorted(stats.BossesBeaten)),
+                classesRun = Names(Sorted(stats.ClassesRun)),
+            };
+
+        private static bool TryParse<T>(string text, out T value) where T : struct
+        {
+            value = default;
+            return !string.IsNullOrEmpty(text) && Enum.TryParse(text, false, out value) && Enum.IsDefined(typeof(T), value);
+        }
+
+        private static List<T> Parse<T>(IEnumerable<string> names) where T : struct
+        {
+            var values = new List<T>();
+            foreach (var name in Items(names))
+            {
+                if (TryParse(name, out T value) && !values.Contains(value)) values.Add(value);
+            }
+
+            return values;
+        }
+
+        private static List<string> Names<T>(IEnumerable<T> values)
+        {
+            var names = new List<string>();
+            foreach (var value in values) names.Add(value.ToString());
+            return names;
+        }
+
+        private static List<T> Sorted<T>(IEnumerable<T> values)
+        {
+            var list = new List<T>(values);
+            list.Sort();
+            return list;
+        }
+
+        private static IEnumerable<T> Items<T>(IEnumerable<T> items) => items ?? Array.Empty<T>();
+    }
+}
