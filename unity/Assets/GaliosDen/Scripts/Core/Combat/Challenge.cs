@@ -165,6 +165,18 @@ namespace GaliosDen.Core.Combat
         /// <summary>Night-Blind or the Fog curse: every ring fades halfway.</summary>
         public bool AlwaysFadeRings { get; set; }
 
+        /// <summary>Ghost-Touched: rings never fade, even Shadow strikes. Wins over every fade.</summary>
+        public bool NeverFadeRings { get; set; }
+
+        /// <summary>Perfect Pitch: multiplies the Perfect window of the slash chain only.</summary>
+        public double ChainPerfectScale { get; set; } = 1;
+
+        /// <summary>Paranoid: chance per ring attack of an extra decoy ring that must not be tapped.</summary>
+        public double DecoyChance { get; set; }
+
+        /// <summary>Clumsy: chance per slash that it slips whatever the timing.</summary>
+        public double SlipChance { get; set; }
+
         /// <summary>Hex Thread: feints show themselves as they start.</summary>
         public bool FeintTell { get; set; }
 
