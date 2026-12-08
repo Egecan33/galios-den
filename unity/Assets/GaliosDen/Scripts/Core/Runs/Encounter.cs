@@ -193,10 +193,10 @@ namespace GaliosDen.Core.Runs
             Combo = EliteRules.Combo(Combo);
         }
 
-        /// <summary>Cursed Blood: every combo longer at both ends.</summary>
+        /// <summary>Cursed Blood: every combo can run <paramref name="extra"/> attacks longer.</summary>
         internal void LengthenCombos(int extra)
         {
-            if (extra > 0) Combo = Combo.Longer(extra);
+            if (extra > 0) Combo = new ComboRange(Combo.Min, Combo.Max + extra);
         }
 
         /// <summary>Beast Friend: Rats and Birds throw one attack per combo.</summary>

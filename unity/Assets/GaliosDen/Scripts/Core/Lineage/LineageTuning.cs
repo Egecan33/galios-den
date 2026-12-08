@@ -120,7 +120,7 @@ namespace GaliosDen.Core.Lineage
         public const int TinyWhiffPercent = 25;
 
         /// <summary>Sparrow combo: the larger whiff share.</summary>
-        public const int SparrowWhiffPercent = 35;
+        public const int SparrowWhiffPercent = 30;
 
         /// <summary>Butterfingers: share of potions that slip and are wasted.</summary>
         public const int ButterfingersSlipPercent = 25;
@@ -135,7 +135,7 @@ namespace GaliosDen.Core.Lineage
         public const double ParanoidTellLeadSeconds = 0.15;
 
         /// <summary>Ember Blood: share of an attack roll a Perfect parry burns the attacker for.</summary>
-        public const double EmberBurnFraction = 0.10;
+        public const double EmberBurnFraction = 0.5;
 
         /// <summary>Echo Blade: share of a Perfect slash's damage its echo deals.</summary>
         public const double EchoSlashScale = 0.5;
@@ -146,9 +146,10 @@ namespace GaliosDen.Core.Lineage
         /// <summary>Virtuoso combo: the stronger Perfect slash.</summary>
         public const double VirtuosoCritMultiplier = 2.5;
 
-        /// <summary>Stubborn and Last Stand switch on under this share of max HP.</summary>
-        public const double StubbornBelowHp = 0.25;
+        /// <summary>Stubborn switches on under this share of max HP.</summary>
+        public const double StubbornBelowHp = 0.65;
 
+        /// <summary>Last Stand switches on under this share of max HP.</summary>
         public const double LastStandBelowHp = 0.25;
 
         /// <summary>Berserker switches on under this share of max HP.</summary>
@@ -161,9 +162,12 @@ namespace GaliosDen.Core.Lineage
         public const int LateFloorsFrom = 7;
 
         /// <summary>Glutton: most potions of each kind carried.</summary>
-        public const int GluttonPotionCap = 2;
+        public const int GluttonPotionCap = 3;
 
-        /// <summary>Glutton and Teetotaler: gold per floor for each potion turned into gold (25 * floor).</summary>
-        public const int PotionGoldPerFloor = 25;
+        /// <summary>Glutton: gold per floor for each potion past the cap (10 * floor).</summary>
+        public const int GluttonPotionGoldPerFloor = 10;
+
+        /// <summary>Teetotaler: gold per floor for each rage potion found (12 * floor).</summary>
+        public const int TeetotalerPotionGoldPerFloor = 12;
     }
 }

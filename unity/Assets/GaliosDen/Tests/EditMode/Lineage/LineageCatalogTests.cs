@@ -26,7 +26,7 @@ namespace GaliosDen.Core.Tests
         [TestCase(HeroClassId.Duelist, 100, AbilityId.Riposte, 300, 4, 1.0)]
         [TestCase(HeroClassId.Brute, 125, AbilityId.Quake, 700, 2, 1.5)]
         [TestCase(HeroClassId.Alchemist, 120, AbilityId.Transmute, 500, 3, 1.0)]
-        [TestCase(HeroClassId.Bard, 120, AbilityId.Lullaby, 1000, 3, 1.0)]
+        [TestCase(HeroClassId.Bard, 125, AbilityId.Lullaby, 1000, 3, 1.0)]
         public void Class_table_matches_the_design(HeroClassId id, int hp, AbilityId ability, int unlockCost, int chainBeats, double chainHitScale)
         {
             var info = HeroClassCatalog.Get(id);
@@ -140,7 +140,7 @@ namespace GaliosDen.Core.Tests
         }
 
         [TestCase(GeneId.ToneDeaf, 25)]
-        [TestCase(GeneId.NightBlind, 35)]
+        [TestCase(GeneId.NightBlind, 45)]
         [TestCase(GeneId.Butterfingers, 10)]
         [TestCase(GeneId.MirrorHanded, 20)]
         [TestCase(GeneId.Colorblind, 20)]
@@ -150,10 +150,10 @@ namespace GaliosDen.Core.Tests
         [TestCase(GeneId.Clumsy, 15)]
         [TestCase(GeneId.Daydreamer, 20)]
         [TestCase(GeneId.Seasick, 20)]
-        [TestCase(GeneId.CursedBlood, 40)]
-        [TestCase(GeneId.ThinSkinned, 15)]
-        [TestCase(GeneId.ShakyHands, 15)]
-        [TestCase(GeneId.Restless, 25)]
+        [TestCase(GeneId.CursedBlood, 60)]
+        [TestCase(GeneId.ThinSkinned, 30)]
+        [TestCase(GeneId.ShakyHands, 35)]
+        [TestCase(GeneId.Restless, 80)]
         [TestCase(GeneId.Sleepy, -15)]
         [TestCase(GeneId.Hoarder, -15)]
         [TestCase(GeneId.Giant, 0)]

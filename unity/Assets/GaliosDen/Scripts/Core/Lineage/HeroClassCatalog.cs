@@ -107,7 +107,7 @@ namespace GaliosDen.Core.Lineage
                 new HeroModifier { PotionHealScale = 1.5, BonusHealthPotions = 1, GoodScale = 1.15 },
                 AbilityId.Transmute, "Transmute", "Brew one health and one rage potion",
                 500, 3, 1),
-            new HeroClassInfo(HeroClassId.Bard, "Bard", 120,
+            new HeroClassInfo(HeroClassId.Bard, "Bard", 125,
                 "Run gold +20%. The beat is always shown as pips: Good window +15%",
                 new HeroModifier { RunGoldPercent = 20, ShowsBeat = true, GoodScale = 1.15 },
                 AbilityId.Lullaby, "Lullaby", "The enemy's attacks play at 70% speed for the rest of the fight",

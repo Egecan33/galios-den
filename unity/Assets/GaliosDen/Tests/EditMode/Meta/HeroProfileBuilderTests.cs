@@ -71,7 +71,7 @@ namespace GaliosDen.Core.Tests
             var profile = Loaded(HeroClassId.Brute).ForMode(GameModeId.DailyDen).Build();
             Assert.That(profile.Class, Is.EqualTo(HeroClassId.Brute));
             Assert.That(profile.Genes, Is.EqualTo(new[] { GeneId.EagleEye, GeneId.Giant }));
-            Assert.That(profile.MaxHp, Is.EqualTo(175), "125 x Giant 1.4");
+            Assert.That(profile.MaxHp, Is.EqualTo(150), "125 x Giant 1.2");
             Assert.That(profile.AttackBonus, Is.Zero);
             Assert.That(profile.StartingHealthPotions, Is.EqualTo(Balance.StartingHealthPotions));
             Assert.That(profile.HasGatekey || profile.HasShadeCloak, Is.False);
@@ -101,10 +101,10 @@ namespace GaliosDen.Core.Tests
                 .WithHeirlooms(HeirloomId.ColossusMarrow)
                 .WithGenes(GeneId.Giant)
                 .Build();
-            Assert.That(brute.MaxHp, Is.EqualTo(234), "(125 + 30 + 12) x 1.4 = 233.8");
+            Assert.That(brute.MaxHp, Is.EqualTo(200), "(125 + 30 + 12) x 1.2 = 200.4");
 
             var glass = new HeroProfileBuilder().WithGenes(GeneId.Tiny, GeneId.GlassCannon).Build();
-            Assert.That(glass.MaxHp, Is.EqualTo(35), "100 x 0.7 x 0.5");
+            Assert.That(glass.MaxHp, Is.EqualTo(72), "100 x 0.85 x 0.85 = 72.25");
         }
 
         [Test]
@@ -125,7 +125,7 @@ namespace GaliosDen.Core.Tests
         public void Hex_Thread_stacks_on_Bookworm()
         {
             var profile = new HeroProfileBuilder().WithGenes(GeneId.Bookworm).WithHeirlooms(HeirloomId.HexThread).Build();
-            Assert.That(profile.Timing.ExtraTimeScale, Is.EqualTo(1.75).Within(1e-9));
+            Assert.That(profile.Timing.ExtraTimeScale, Is.EqualTo(1.25 * 1.25).Within(1e-9));
             Assert.That(profile.Timing.FeintTell, Is.True);
 
             var plain = new HeroProfileBuilder().WithGenes(GeneId.Bookworm).Build();
@@ -150,9 +150,9 @@ namespace GaliosDen.Core.Tests
         public void Curse_tempo_multiplies_the_genes_tempo_but_minigames_keep_the_genes_only()
         {
             var profile = new HeroProfileBuilder().WithGenes(GeneId.Restless).WithCurses(CurseId.SwiftFoes).Build();
-            Assert.That(profile.PatternSpeedScale, Is.EqualTo(1.15 * 1.15).Within(1e-9));
-            Assert.That(profile.MinigameSpeedScale, Is.EqualTo(1.15).Within(1e-9));
-            Assert.That(profile.RunGoldScale, Is.EqualTo(1.45).Within(1e-9), "Restless 25% + Swift Foes 20%");
+            Assert.That(profile.PatternSpeedScale, Is.EqualTo(1.05 * 1.15).Within(1e-9));
+            Assert.That(profile.MinigameSpeedScale, Is.EqualTo(1.05).Within(1e-9));
+            Assert.That(profile.RunGoldScale, Is.EqualTo(2.0).Within(1e-9), "Restless 80% + Swift Foes 20%");
         }
 
         [Test]
