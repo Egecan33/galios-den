@@ -97,9 +97,12 @@ namespace GaliosDen.Game.Challenges.Lab
 
         private void StageWorld()
         {
-            _c.Home.Hide();
+            _c.Hall.Hide();
+            _c.Picker.Hide();
+            _c.Summary.Hide();
+            _c.Settings.Close();
+            _c.Dungeon.Hall.Hide(true);
             _c.Gate.Hide();
-            _c.Result.Hide();
             _c.Pause.Hide();
             _c.Ring.Hide();
             _c.Hud.gameObject.SetActive(false);

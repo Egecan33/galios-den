@@ -1,164 +1,317 @@
 using System;
-using System.Collections;
+using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Model;
 using GaliosDen.Core.Rules;
 using GaliosDen.Game.Art;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace GaliosDen.Game.UI
 {
-    /// <summary>In-run interface: floor progress, gold, the two health bars and the potion buttons.</summary>
+    /// <summary>
+    /// In-run interface. Top: pause, the floor in Cinzel with the biome under
+    /// it, the five encounter pips, and gold. Under that the enemy's name and
+    /// bar. Bottom: the heir's crest and name, HP, the Focus pips, the two
+    /// potions and the class ability when the heir has one. The whole HUD is
+    /// its own canvas; numbers update without allocating.
+    /// </summary>
     public sealed class HudView : MonoBehaviour
     {
+        private const int MaxFocus = 6;
+        private const float BarWidth = 460f;
+
+        private UiContext _ui;
+        private RectTransform _root;
+
         private TextMeshProUGUI _floor;
+        private TextMeshProUGUI _biome;
         private Image[] _pips;
+        private RectTransform _pipRow;
         private TextMeshProUGUI _gold;
         private RectTransform _goldIcon;
+        private int _shownGold;
+        private int _goldFrom;
+        private int _goldTo;
+        private float _goldT = 1f;
+
         private RectTransform _enemyPanel;
+        private CanvasGroup _enemyGroup;
         private TextMeshProUGUI _enemyName;
-        private Bar _enemyBar;
+        private FillBar _enemyBar;
         private TextMeshProUGUI _enemyNote;
-        private Bar _heroBar;
+
+        private Medallion _crest;
+        private TextMeshProUGUI _heir;
+        private FillBar _heroBar;
         private TextMeshProUGUI _heroHp;
+        private RectTransform _focusRow;
+        private readonly Image[] _focus = new Image[MaxFocus];
+        private int _focusMax;
+        private int _focusNow = -1;
+
         private Button _health;
         private TextMeshProUGUI _healthCount;
         private Button _rage;
         private TextMeshProUGUI _rageCount;
+        private CanvasGroup _healthGroup;
+        private CanvasGroup _rageGroup;
         private Image[] _rageCharges;
+        private int _lastHealth = -1;
+        private int _lastRage = -1;
+
+        private RectTransform _ability;
+        private Medallion _abilityMedallion;
+        private Image _abilityCharge;
+        private TextMeshProUGUI _abilityName;
+        private bool _abilityReady;
+        private string _abilityShown;
+
         private TextMeshProUGUI _hint;
-        private int _shownGold;
-        private Coroutine _goldRoutine;
+        private CanvasGroup _hintGroup;
 
         public event Action PausePressed;
         public event Action HealthPressed;
         public event Action RagePressed;
 
+        /// <summary>The class ability button was tapped (only shown when the heir's class has one).</summary>
+        public event Action AbilityPressed;
+
         public RectTransform GoldTarget => _goldIcon;
         public RectTransform HealthTarget => (RectTransform)_health.transform;
         public RectTransform RageTarget => (RectTransform)_rage.transform;
+        public RectTransform AbilityTarget => _ability;
 
-        public static HudView Create(UiKit ui, Transform parent)
+        public static HudView Create(UiContext ui, Transform parent)
         {
             var root = UiKit.Stretch(parent, "HUD");
+            UiKit.SubCanvas(root, true);
             var hud = root.gameObject.AddComponent<HudView>();
-            hud.Build(ui, root);
+            hud._ui = ui;
+            hud._root = root;
+            hud.Build();
             return hud;
         }
 
-        private void Build(UiKit ui, RectTransform root)
+        private void Build()
         {
+            var chrome = _ui.Chrome;
+            var type = _ui.Type;
             var top = new Vector2(0.5f, 1f);
-            ui.Button(root, "Pause", "", new Vector2(0, 1), new Vector2(90, -95), new Vector2(120, 120),
-                Palette.Panel, Palette.Ink, () => PausePressed?.Invoke(), SpriteFactory.Pause);
 
-            _floor = ui.Label(root, "Floor", "FLOOR 1", 58, Palette.Ink, top, new Vector2(0, -70), new Vector2(700, 80));
+            // Top band.
+            var topShade = chrome.Sprite(_root, "TopShade", UiArt.Fade, top, new Vector2(0, -150), new Vector2(4000, 300), new Color(0.02f, 0.01f, 0.04f, 0.7f));
+            topShade.rectTransform.localScale = new Vector3(1, -1, 1);
+            chrome.Button(_root, "Pause", null, new Vector2(0, 1), new Vector2(86, -90), new Vector2(112, 112), ButtonKind.Secondary, () => PausePressed?.Invoke(), IconId.Pause);
+
+            _floor = type.Text(_root, "Floor", "FLOOR 1", TextStyle.Heading, top, new Vector2(0, -64), new Vector2(500, 64));
+            _floor.fontSize = 56;
+            _floor.enableWordWrapping = false;
+            type.Gold(_floor);
+            _biome = type.Text(_root, "Biome", "", TextStyle.LoreItalic, top, new Vector2(0, -118), new Vector2(500, 40));
+            _biome.fontSize = 32;
+            _biome.color = TypeKit.Parchment;
+            _biome.enableWordWrapping = false;
+
+            _pipRow = UiKit.Rect(_root, "Pips", top, new Vector2(0, -162), new Vector2(400, 40));
             _pips = new Image[Balance.FloorSize];
             for (int i = 0; i < _pips.Length; i++)
             {
-                var rt = UiKit.Rect(root, "Pip", top, new Vector2((i - 2) * 58, -138), new Vector2(38, 38));
-                _pips[i] = UiKit.Image(rt, SpriteFactory.Disc, Palette.InkSoft.WithAlpha(0.35f));
+                _pips[i] = chrome.Sprite(_pipRow, "Pip", UiArt.Diamond, new Vector2(0.5f, 0.5f), new Vector2((i - (_pips.Length - 1) * 0.5f) * 56, 0), new Vector2(26, 26), UiColors.Gold.WithAlpha(0.25f));
             }
 
-            var goldBox = UiKit.Panel(root, "GoldBox", new Vector2(1, 1), new Vector2(-170, -95), new Vector2(270, 96)).rectTransform;
-            _goldIcon = UiKit.Rect(goldBox, "Coin", new Vector2(0, 0.5f), new Vector2(52, 0), new Vector2(70, 70));
+            var goldBox = chrome.Panel(_root, "Gold", new Vector2(1, 1), new Vector2(-158, -90), new Vector2(256, 92), PanelStyle.Glass);
+            _goldIcon = UiKit.Rect(goldBox, "Coin", new Vector2(0, 0.5f), new Vector2(50, 0), new Vector2(60, 60));
             UiKit.Image(_goldIcon, SpriteFactory.Coin, Color.white);
-            _gold = ui.Label(goldBox, "Gold", "0", 52, Palette.Gold, new Vector2(0.5f, 0.5f), new Vector2(30, 0), new Vector2(170, 80), TextAlignmentOptions.Right);
+            _gold = type.Text(goldBox, "Amount", "0", TextStyle.Number, new Vector2(1, 0.5f), new Vector2(-92, 1), new Vector2(150, 70), TextAlignmentOptions.Right);
+            _gold.color = UiColors.Gold;
+            _gold.enableWordWrapping = false;
 
-            _enemyPanel = UiKit.Rect(root, "Enemy", top, new Vector2(0, -255), new Vector2(760, 200));
-            _enemyName = ui.Label(_enemyPanel, "Name", "", 46, Palette.Ink, new Vector2(0.5f, 1), new Vector2(0, -30), new Vector2(760, 64));
-            _enemyBar = ui.Bar(_enemyPanel, "Bar", new Vector2(0.5f, 1), new Vector2(0, -92), new Vector2(660, 46), Palette.Miss);
-            _enemyNote = ui.Label(_enemyPanel, "Note", "", 32, Palette.InkSoft, new Vector2(0.5f, 1), new Vector2(0, -146), new Vector2(760, 50), outline: 0.25f);
+            // Enemy.
+            _enemyPanel = UiKit.Rect(_root, "Enemy", top, new Vector2(0, -282), new Vector2(760, 170));
+            _enemyGroup = _enemyPanel.gameObject.AddComponent<CanvasGroup>();
+            _enemyGroup.blocksRaycasts = false;
+            _enemyName = type.Text(_enemyPanel, "Name", "", TextStyle.Subheading, new Vector2(0.5f, 1), new Vector2(0, -28), new Vector2(760, 56));
+            _enemyName.enableWordWrapping = false;
+            _enemyName.enableAutoSizing = true;
+            _enemyName.fontSizeMin = 28;
+            _enemyName.fontSizeMax = 46;
+            type.Shaded(_enemyName);
+            _enemyBar = FillBar.Create(chrome, _enemyPanel, "Bar", new Vector2(0.5f, 1), new Vector2(0, -84), new Vector2(600, 34), Palette.Miss);
+            _enemyNote = type.Text(_enemyPanel, "Note", "", TextStyle.Caption, new Vector2(0.5f, 1), new Vector2(0, -130), new Vector2(760, 40));
+            _enemyNote.color = TypeKit.Parchment;
+            _enemyNote.fontSize = 28;
+            type.Shaded(_enemyNote);
+            _enemyPanel.gameObject.SetActive(false);
 
+            // Bottom band.
             var bottom = new Vector2(0.5f, 0f);
-            var heart = UiKit.Rect(root, "Heart", bottom, new Vector2(-330, 300), new Vector2(84, 84));
-            UiKit.Image(heart, SpriteFactory.Heart, Color.white);
-            _heroBar = ui.Bar(root, "HeroBar", bottom, new Vector2(20, 300), new Vector2(600, 54), Palette.Good);
-            _heroHp = ui.Label(root, "HeroHp", "100 / 100", 36, Palette.Ink, bottom, new Vector2(20, 300), new Vector2(600, 54));
+            chrome.Sprite(_root, "BottomShade", UiArt.Fade, bottom, new Vector2(0, 180), new Vector2(4000, 360), new Color(0.02f, 0.01f, 0.04f, 0.72f));
+
+            _crest = chrome.Medallion(_root, "Crest", bottom, new Vector2(-230, 220), 52, IconId.Bloodline, Palette.Cape, UiColors.Ivory);
+            _heir = type.Text(_root, "Heir", "", TextStyle.BodyStrong, bottom, new Vector2(30, 218), new Vector2(BarWidth, 40), TextAlignmentOptions.Left);
+            _heir.fontSize = 28;
+            _heir.enableWordWrapping = false;
+            _heir.overflowMode = TextOverflowModes.Ellipsis;
+            type.Shaded(_heir);
+
+            var heart = chrome.Sprite(_root, "Heart", SpriteFactory.Heart, bottom, new Vector2(-230, 160), new Vector2(60, 60), Color.white);
+            _ = heart;
+            _heroBar = FillBar.Create(chrome, _root, "HeroBar", bottom, new Vector2(30, 160), new Vector2(BarWidth, 46), Palette.Good);
+            _heroHp = type.Text(_root, "HeroHp", "100 / 100", TextStyle.Number, bottom, new Vector2(30, 161), new Vector2(BarWidth, 46));
+            _heroHp.fontSize = 30;
+            type.Outlined(_heroHp);
+
+            _focusRow = UiKit.Rect(_root, "Focus", bottom, new Vector2(30, 108), new Vector2(BarWidth, 24));
+            var focusIcon = chrome.Icon(_root, "FocusIcon", IconId.Focus, bottom, new Vector2(-230, 108), 36, UiColors.Magic);
+            _ = focusIcon;
+            for (int i = 0; i < MaxFocus; i++)
+            {
+                _focus[i] = chrome.Sprite(_focusRow, "Pip", UiArt.Pill, new Vector2(0, 0.5f), Vector2.zero, new Vector2(80, 18), UiColors.Magic, true);
+                _focus[i].pixelsPerUnitMultiplier = 64f / 18f;
+                _focus[i].rectTransform.pivot = new Vector2(0, 0.5f);
+            }
+
+            _focusRow.gameObject.SetActive(false);
+            focusIcon.gameObject.SetActive(false);
+            _focusIcon = focusIcon;
 
             _rageCharges = new Image[3];
             for (int i = 0; i < 3; i++)
             {
-                var rt = UiKit.Rect(root, "Rage", bottom, new Vector2(-60 + i * 60, 375), new Vector2(44, 44));
-                _rageCharges[i] = UiKit.Image(rt, SpriteFactory.RageFlask, Color.white);
-                rt.gameObject.SetActive(false);
+                _rageCharges[i] = chrome.Sprite(_root, "RageCharge", SpriteFactory.RageFlask, new Vector2(1, 0), new Vector2(-230 + i * 46, 300), new Vector2(40, 40), Color.white);
+                _rageCharges[i].gameObject.SetActive(false);
             }
 
-            _health = PotionButton(ui, root, new Vector2(0, 0), new Vector2(165, 165), SpriteFactory.HealthFlask, Palette.Health,
-                () => HealthPressed?.Invoke(), out _healthCount);
-            _rage = PotionButton(ui, root, new Vector2(1, 0), new Vector2(-165, 165), SpriteFactory.RageFlask, Palette.Rage,
-                () => RagePressed?.Invoke(), out _rageCount);
+            _health = PotionButton(_root, "HealthPotion", new Vector2(0, 0), new Vector2(150, 148), SpriteFactory.HealthFlask, Palette.Health, () => HealthPressed?.Invoke(), out _healthCount, out _healthGroup);
+            _rage = PotionButton(_root, "RagePotion", new Vector2(1, 0), new Vector2(-150, 148), SpriteFactory.RageFlask, Palette.Rage, () => RagePressed?.Invoke(), out _rageCount, out _rageGroup);
 
-            _hint = ui.Label(root, "Hint", "", 34, Palette.InkSoft, bottom, new Vector2(0, 130), new Vector2(560, 120), outline: 0.25f);
+            _ability = UiKit.Rect(_root, "Ability", new Vector2(1, 0), new Vector2(-150, 420), new Vector2(150, 190));
+            var abilityHit = _ability.gameObject.AddComponent<Image>();
+            abilityHit.color = new Color(0, 0, 0, 0);
+            var abilityButton = _ability.gameObject.AddComponent<Button>();
+            abilityButton.transition = Selectable.Transition.None;
+            abilityButton.targetGraphic = abilityHit;
+            abilityButton.onClick.AddListener(() =>
+            {
+                if (!_abilityReady)
+                {
+                    Motion.Shake((RectTransform)_abilityMedallion.transform, 8f, 0.25f);
+                    return;
+                }
+
+                Motion.Punch((RectTransform)_abilityMedallion.transform, 0.18f, 0.22f);
+                AbilityPressed?.Invoke();
+            });
+            _abilityCharge = chrome.Sprite(_ability, "Charge", UiArt.RingThick, new Vector2(0.5f, 1f), new Vector2(0, -66), new Vector2(136, 136), UiColors.Magic);
+            _abilityCharge.type = Image.Type.Filled;
+            _abilityCharge.fillMethod = Image.FillMethod.Radial360;
+            _abilityCharge.fillOrigin = (int)Image.Origin360.Top;
+            _abilityMedallion = chrome.Medallion(_ability, "Icon", new Vector2(0.5f, 1f), new Vector2(0, -66), 112, IconId.Knight, Palette.Hex(0x2C2337), UiColors.Ivory);
+            _abilityName = type.Text(_ability, "Name", "", TextStyle.Label, new Vector2(0.5f, 0f), new Vector2(0, 24), new Vector2(220, 32));
+            _abilityName.fontSize = 21;
+            _abilityName.enableWordWrapping = false;
+            type.Shaded(_abilityName);
+            _ability.gameObject.SetActive(false);
+
+            _hint = type.Text(_root, "Hint", "", TextStyle.BodyStrong, top, new Vector2(0, -432), new Vector2(760, 90));
+            _hint.fontSize = 32;
+            _hint.color = TypeKit.Ivory;
+            type.Shaded(_hint);
+            _hintGroup = _hint.gameObject.AddComponent<CanvasGroup>();
         }
 
-        private Button PotionButton(UiKit ui, RectTransform root, Vector2 anchor, Vector2 position, Sprite icon, Color ring,
-            Action onClick, out TextMeshProUGUI count)
+        private Image _focusIcon;
+
+        private Button PotionButton(RectTransform root, string name, Vector2 anchor, Vector2 position, Sprite icon, Color ring,
+            Action onClick, out TextMeshProUGUI count, out CanvasGroup group)
         {
-            var rt = UiKit.Rect(root, "Potion", anchor, position, new Vector2(200, 200));
-            var bg = UiKit.Image(rt, SpriteFactory.Disc, Palette.Panel, raycast: true);
-            var edge = UiKit.Image(UiKit.Rect(rt, "Edge", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200, 200)), SpriteFactory.ThinRing, ring);
-            edge.raycastTarget = false;
-            UiKit.Image(UiKit.Rect(rt, "Icon", new Vector2(0.5f, 0.5f), new Vector2(0, 6), new Vector2(120, 120)), icon, Color.white);
-            var badge = UiKit.Rect(rt, "Badge", new Vector2(1, 1), new Vector2(-28, -28), new Vector2(76, 76));
-            UiKit.Image(badge, SpriteFactory.Disc, ring);
-            count = ui.Label(badge, "Count", "0", 44, Palette.Ink, new Vector2(0.5f, 0.5f), new Vector2(0, 2), new Vector2(76, 76));
+            var chrome = _ui.Chrome;
+            var rt = UiKit.Rect(root, name, anchor, position, new Vector2(184, 184));
+            group = rt.gameObject.AddComponent<CanvasGroup>();
+            var hit = rt.gameObject.AddComponent<Image>();
+            hit.color = new Color(0, 0, 0, 0);
+            chrome.Sprite(rt, "Shadow", UiArt.Glow, new Vector2(0.5f, 0.5f), new Vector2(0, -10), new Vector2(250, 250), new Color(0, 0, 0, 0.55f));
+            chrome.Sprite(rt, "Face", UiArt.MedallionFace, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(170, 170), Palette.Hex(0x2C2337));
+            chrome.Sprite(rt, "Glow", UiArt.Glow, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200, 200), ring.WithAlpha(0.25f));
+            chrome.Sprite(rt, "Icon", icon, new Vector2(0.5f, 0.5f), new Vector2(0, 4), new Vector2(108, 108), Color.white);
+            chrome.Sprite(rt, "Rim", UiArt.MedallionRim, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(170, 170), Color.white);
+            var badge = chrome.Medallion(rt, "Badge", new Vector2(1, 1), new Vector2(-36, -36), 66, IconId.Plus, ring, ring);
+            badge.Icon.enabled = false;
+            count = _ui.Type.Text(badge.transform, "Count", "0", TextStyle.Number, new Vector2(0.5f, 0.5f), new Vector2(0, 2), new Vector2(66, 66));
+            count.fontSize = 36;
+            count.color = UiColors.Ivory;
+            _ui.Type.Outlined(count);
             var button = rt.gameObject.AddComponent<Button>();
-            button.targetGraphic = bg;
-            button.onClick.AddListener(() => onClick());
-            rt.gameObject.AddComponent<PressFeedback>();
+            button.transition = Selectable.Transition.None;
+            button.targetGraphic = hit;
+            button.onClick.AddListener(() =>
+            {
+                Motion.Punch(rt, 0.14f, 0.2f);
+                onClick();
+            });
             return button;
         }
 
+        // ---------- Hooks the combat presenter calls ----------
+
         public void SetFloor(int floor, int slot, bool bossFloor, string themeName)
         {
-            _floor.text = $"FLOOR {floor}  <size=70%><color=#CFC6E6>{themeName}</color></size>";
+            _floor.SetText("FLOOR {0}", floor);
+            _biome.text = themeName ?? string.Empty;
             for (int i = 0; i < _pips.Length; i++)
             {
                 int number = i + 1;
-                bool boss = bossFloor && number == Balance.FloorSize;
-                _pips[i].sprite = boss ? SpriteFactory.Skull : SpriteFactory.Disc;
-                _pips[i].color = number < slot ? Palette.Gold
-                    : number == slot ? Palette.Ink
-                    : boss ? Palette.Miss.WithAlpha(0.8f) : Palette.InkSoft.WithAlpha(0.35f);
-                _pips[i].rectTransform.sizeDelta = Vector2.one * (number == slot ? 48 : boss ? 46 : 36);
+                bool boss = bossFloor && number == _pips.Length;
+                var pip = _pips[i];
+                pip.sprite = boss ? UiArt.Icon(IconId.Skull) : UiArt.Diamond;
+                pip.color = number < slot ? UiColors.Gold
+                    : number == slot ? UiColors.Ivory
+                    : boss ? UiColors.Danger.WithAlpha(0.85f) : UiColors.Gold.WithAlpha(0.25f);
+                float size = number == slot ? 36 : boss ? 40 : 24;
+                pip.rectTransform.sizeDelta = new Vector2(size, size);
             }
+
+            if (slot >= 1 && slot <= _pips.Length) Motion.Scale(_pips[slot - 1].rectTransform, 1.8f, 1f, 0.35f, Ease.OutBack);
         }
 
         public void SetGold(int gold, bool animate)
         {
-            if (_goldRoutine != null) StopCoroutine(_goldRoutine);
             if (!animate || !isActiveAndEnabled)
             {
                 _shownGold = gold;
-                _gold.text = gold.ToString();
+                _goldTo = gold;
+                _goldT = 1f;
+                _gold.SetText("{0}", gold);
                 return;
             }
 
-            _goldRoutine = StartCoroutine(CountTo(gold));
-        }
-
-        private IEnumerator CountTo(int gold)
-        {
-            int from = _shownGold;
-            yield return Tween.Run(0.35f, t =>
-            {
-                _shownGold = Mathf.RoundToInt(Mathf.Lerp(from, gold, t));
-                _gold.text = _shownGold.ToString();
-                _goldIcon.localScale = Vector3.one * (1f + 0.25f * Mathf.Sin(t * Mathf.PI));
-            });
+            _goldFrom = _shownGold;
+            _goldTo = gold;
+            _goldT = 0f;
         }
 
         public void ShowEnemy(Enemy enemy, string note)
         {
             _enemyPanel.gameObject.SetActive(true);
-            _enemyName.text = enemy.IsBoss ? $"<color=#FFD23F>{enemy.Name.ToUpperInvariant()}</color>" : enemy.Name;
-            _enemyName.fontSize = enemy.IsBoss ? 54 : 46;
+            _enemyName.text = enemy.IsBoss ? enemy.Name.ToUpperInvariant() : enemy.Name;
+            if (enemy.IsBoss)
+            {
+                _ui.Type.Gold(_enemyName);
+                MagicText.On(_enemyName).SpellIn(0.04f, true, 6f, 0.26f);
+            }
+            else
+            {
+                _ui.Type.Solid(_enemyName, TypeKit.Ivory);
+                _ui.Type.Shaded(_enemyName);
+            }
+
             _enemyBar.FillColor = enemy.IsBoss ? Palette.GalioGlow : Palette.Miss;
             _enemyBar.Set(1, instant: true);
             _enemyNote.text = note ?? string.Empty;
-            StartCoroutine(Tween.Run(0.3f, t => _enemyPanel.localScale = Vector3.one * Mathf.LerpUnclamped(0.6f, 1f, t), Tween.EaseOutBack));
+            Motion.Fade(_enemyGroup, 0f, 1f, 0.2f);
+            Motion.Scale(_enemyPanel, 0.7f, 1f, 0.32f, Ease.OutBack);
         }
 
         public void SetEnemyHp(int hp, int max) => _enemyBar.Set(max <= 0 ? 0 : hp / (float)max);
@@ -170,26 +323,140 @@ namespace GaliosDen.Game.UI
             float f = max <= 0 ? 0 : hp / (float)max;
             _heroBar.Set(f);
             _heroBar.FillColor = f > 0.5f ? Palette.Good : f > 0.25f ? Palette.Perfect : Palette.Miss;
-            _heroHp.text = $"{hp} / {max}";
+            _heroHp.SetText("{0} / {1}", hp, max);
         }
 
         public void SetPotions(int health, int rage, int charges, bool healthUsable)
         {
-            _healthCount.text = health.ToString();
-            _rageCount.text = rage.ToString();
-            _health.interactable = health > 0 && healthUsable;
+            if (health != _lastHealth)
+            {
+                if (_lastHealth >= 0) Motion.Punch(_healthCount.rectTransform, 0.3f, 0.2f);
+                _lastHealth = health;
+                _healthCount.SetText("{0}", health);
+            }
+
+            if (rage != _lastRage)
+            {
+                if (_lastRage >= 0) Motion.Punch(_rageCount.rectTransform, 0.3f, 0.2f);
+                _lastRage = rage;
+                _rageCount.SetText("{0}", rage);
+            }
+
+            bool healthOn = health > 0 && healthUsable;
+            _health.interactable = healthOn;
+            _healthGroup.alpha = healthOn ? 1f : 0.45f;
             _rage.interactable = rage > 0;
+            _rageGroup.alpha = rage > 0 ? 1f : 0.45f;
             for (int i = 0; i < _rageCharges.Length; i++)
             {
                 _rageCharges[i].gameObject.SetActive(i < Mathf.Min(charges, _rageCharges.Length));
             }
         }
 
-        public void Hint(string text) => _hint.text = text ?? string.Empty;
-
-        public void Bump(RectTransform target)
+        public void Hint(string text)
         {
-            if (isActiveAndEnabled) StartCoroutine(Tween.Run(0.25f, t => target.localScale = Vector3.one * (1f + 0.2f * Mathf.Sin(t * Mathf.PI))));
+            bool had = _hint.text.Length > 0;
+            _hint.text = text ?? string.Empty;
+            if (!had && _hint.text.Length > 0) Motion.Fade(_hintGroup, 0f, 1f, 0.25f);
+        }
+
+        public void Bump(RectTransform target) => Motion.Punch(target, 0.2f, 0.25f);
+
+        // ---------- New hooks for the rebuilt turn loop ----------
+
+        /// <summary>Shows the heir leading this run: name and crest above the HP bar.</summary>
+        public void SetHeir(Heir heir)
+        {
+            if (heir == null)
+            {
+                _heir.text = string.Empty;
+                _crest.gameObject.SetActive(false);
+                return;
+            }
+
+            _crest.gameObject.SetActive(true);
+            var crest = HeroLooks.Crest(heir.Look);
+            _crest.Set(Lexicon.ClassIcon(heir.Class), Color.Lerp(crest, Color.black, 0.2f), UiColors.Ivory);
+            _heir.text = heir.Title;
+        }
+
+        /// <summary>Focus pips under the HP bar; max 0 hides them.</summary>
+        public void SetFocus(int focus, int max)
+        {
+            max = Mathf.Clamp(max, 0, MaxFocus);
+            bool show = max > 0;
+            if (_focusRow.gameObject.activeSelf != show)
+            {
+                _focusRow.gameObject.SetActive(show);
+                _focusIcon.gameObject.SetActive(show);
+            }
+
+            if (!show) return;
+            if (max != _focusMax)
+            {
+                _focusMax = max;
+                float gap = 8f;
+                float width = (BarWidth - gap * (max - 1)) / max;
+                for (int i = 0; i < MaxFocus; i++)
+                {
+                    var pip = _focus[i];
+                    pip.gameObject.SetActive(i < max);
+                    pip.rectTransform.anchoredPosition = new Vector2(i * (width + gap), 0);
+                    pip.rectTransform.sizeDelta = new Vector2(width, 18);
+                }
+            }
+
+            for (int i = 0; i < max; i++)
+            {
+                bool lit = i < focus;
+                _focus[i].color = lit ? UiColors.Magic : UiColors.Magic.WithAlpha(0.16f);
+                if (lit && i >= _focusNow && _focusNow >= 0) Motion.ScaleXY(_focus[i].rectTransform, new Vector2(1f, 1.8f), Vector2.one, 0.3f, Ease.OutBack);
+            }
+
+            _focusNow = focus;
+        }
+
+        /// <summary>
+        /// The class ability button: hidden when <paramref name="name"/> is null.
+        /// <paramref name="charge"/> fills the ring (1 = ready).
+        /// </summary>
+        public void SetAbility(HeroClassId? heroClass, string name, float charge)
+        {
+            bool show = heroClass.HasValue && !string.IsNullOrEmpty(name);
+            if (_ability.gameObject.activeSelf != show) _ability.gameObject.SetActive(show);
+            if (!show) return;
+            charge = Mathf.Clamp01(charge);
+            bool ready = charge >= 0.999f;
+            _abilityMedallion.Set(Lexicon.ClassIcon(heroClass.Value), ready ? Lexicon.ClassColor(heroClass.Value) : Palette.Hex(0x2C2337), ready ? UiColors.Ivory : UiColors.Ivory.WithAlpha(0.5f));
+            _abilityMedallion.SetGlow(UiColors.Magic, ready ? 0.45f : 0f);
+            _abilityCharge.fillAmount = charge;
+            if (!ReferenceEquals(_abilityShown, name))
+            {
+                _abilityShown = name;
+                _abilityName.text = name.ToUpperInvariant();
+            }
+
+            if (ready && !_abilityReady) Motion.Scale((RectTransform)_abilityMedallion.transform, 1.3f, 1f, 0.35f, Ease.OutBack);
+            _abilityReady = ready;
+        }
+
+        public bool AbilityReady => _abilityReady;
+
+        private void Update()
+        {
+            if (_goldT < 1f)
+            {
+                _goldT = Mathf.Min(1f, _goldT + Time.unscaledDeltaTime / 0.35f);
+                int value = Mathf.RoundToInt(Mathf.Lerp(_goldFrom, _goldTo, Eases.Apply(Ease.OutCubic, _goldT)));
+                if (value != _shownGold)
+                {
+                    _shownGold = value;
+                    _gold.SetText("{0}", value);
+                }
+
+                float s = 1f + 0.25f * Mathf.Sin(_goldT * Mathf.PI);
+                _goldIcon.localScale = new Vector3(s, s, 1f);
+            }
         }
     }
 }

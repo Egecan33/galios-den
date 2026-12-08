@@ -1,0 +1,833 @@
+using System;
+using System.Collections.Generic;
+using GaliosDen.Game.Art;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace GaliosDen.Game.UI
+{
+    /// <summary>The UI's disciplined colours: obsidian and gold for chrome, crest for the family, red only for danger, teal for magic, green only for healing.</summary>
+    public static class UiColors
+    {
+        public static readonly Color ObsidianTop = Palette.Hex(0x241B2F);
+        public static readonly Color ObsidianBottom = Palette.Hex(0x0D0A13);
+        public static readonly Color ObsidianRow = Palette.Hex(0x1A1422);
+        public static readonly Color Gold = Palette.Hex(0xE8C467);
+        public static readonly Color GoldDeep = Palette.Hex(0xA8781F);
+        public static readonly Color GoldFaint = new Color(0.91f, 0.77f, 0.4f, 0.32f);
+        public static readonly Color Ivory = TypeKit.Ivory;
+        public static readonly Color Parchment = TypeKit.Parchment;
+        public static readonly Color Faint = TypeKit.Faint;
+        public static readonly Color Danger = Palette.Hex(0xE5484D);
+        public static readonly Color Heal = Palette.Hex(0x5BD68A);
+        public static readonly Color Magic = Palette.Hex(0x3CCFC4);
+        public static readonly Color Gift = Palette.Hex(0xF2C14E);
+        public static readonly Color Burden = Palette.Hex(0xE5585D);
+        public static readonly Color Quirk = Palette.Hex(0xA98BFF);
+        public static readonly Color InkDark = Palette.Hex(0x2B1A07);
+        public static readonly Color Shadow = new Color(0f, 0f, 0f, 0.6f);
+
+        public static string HexOf(Color c) => ColorUtility.ToHtmlStringRGB(c);
+    }
+
+    public enum PanelStyle
+    {
+        /// <summary>Full depth: shadow, obsidian gradient, grain, top highlight, gold trim, ornament corners.</summary>
+        Card,
+
+        /// <summary>Card without the corners: list rows and small cards.</summary>
+        Row,
+
+        /// <summary>Lighter, translucent: HUD plates over the world.</summary>
+        Glass,
+    }
+
+    public enum ButtonKind
+    {
+        /// <summary>Gold carved face, dark Cinzel label, crest glow behind: the one big action of a screen.</summary>
+        Primary,
+
+        /// <summary>Obsidian face with a gold trim and ivory label.</summary>
+        Secondary,
+
+        /// <summary>Face only on press: icon buttons in headers.</summary>
+        Quiet,
+
+        /// <summary>Dark red face: leaving or giving something up.</summary>
+        Danger,
+    }
+
+    /// <summary>
+    /// The panel and button kit. Panels are layered per DESIGN: a soft outer
+    /// shadow, an obsidian fill with a vertical gradient and faint grain, a
+    /// 1 px highlight along the top, a thin gold trim and ornamental corners.
+    /// Buttons are carved: a bevelled face over a darker lip that disappears
+    /// when the face sinks under a press.
+    /// </summary>
+    public sealed class Chrome
+    {
+        private RectTransform _toastRoot;
+        private TextMeshProUGUI _toastText;
+        private CanvasGroup _toastGroup;
+        private float _toastUntil;
+
+        public Chrome(TypeKit type)
+        {
+            Type = type;
+            UiArt.Build();
+        }
+
+        public TypeKit Type { get; }
+
+        /// <summary>The family's crest colour: primary buttons glow in it.</summary>
+        public Color Crest { get; private set; } = Palette.Cape;
+
+        private readonly List<Image> _crestGlows = new List<Image>();
+
+        public void SetCrest(Color crest)
+        {
+            Crest = crest;
+            for (int i = _crestGlows.Count - 1; i >= 0; i--)
+            {
+                if (_crestGlows[i] == null)
+                {
+                    _crestGlows.RemoveAt(i);
+                    continue;
+                }
+
+                _crestGlows[i].color = crest.WithAlpha(_crestGlows[i].color.a);
+            }
+        }
+
+        // ---------- Panels ----------
+
+        public RectTransform Panel(Transform parent, string name, Vector2 anchor, Vector2 position, Vector2 size, PanelStyle style = PanelStyle.Card)
+        {
+            var rt = UiKit.Rect(parent, name, anchor, position, size);
+            Dress(rt, style);
+            return rt;
+        }
+
+        /// <summary>Adds the panel layers under an existing rect (they stretch with it).</summary>
+        public void Dress(RectTransform rt, PanelStyle style)
+        {
+            bool glass = style == PanelStyle.Glass;
+            var shadow = Layer(rt, "Shadow", UiArt.Shadow, new Color(0, 0, 0, glass ? 0.35f : 0.62f), -46f, true);
+            var srt = shadow.rectTransform;
+            srt.offsetMin += new Vector2(0, -12f);
+            srt.offsetMax += new Vector2(0, -12f);
+
+            var fill = Layer(rt, "Fill", style == PanelStyle.Row ? UiArt.FillSmall : UiArt.Fill, Color.white, 0f, true);
+            var gradient = fill.gameObject.AddComponent<VerticalGradient>();
+            var top = style == PanelStyle.Row ? UiColors.ObsidianRow : UiColors.ObsidianTop;
+            gradient.Set(top.WithAlpha(glass ? 0.78f : 0.97f), UiColors.ObsidianBottom.WithAlpha(glass ? 0.7f : 0.97f));
+
+            if (!glass)
+            {
+                var grain = new GameObject("Grain", typeof(RectTransform)).AddComponent<RawImage>();
+                var grt = grain.rectTransform;
+                grt.SetParent(rt, false);
+                Stretch(grt, 6f);
+                grain.texture = UiArt.Grain;
+                grain.color = new Color(1, 1, 1, 0.12f);
+                grain.raycastTarget = false;
+                var tiler = grain.gameObject.AddComponent<GrainTiler>();
+                tiler.Refresh();
+            }
+
+            var highlight = Layer(rt, "Highlight", UiArt.Highlight, new Color(1f, 0.95f, 0.85f, glass ? 0.1f : 0.16f), 0f, false);
+            var hrt = highlight.rectTransform;
+            hrt.anchorMin = new Vector2(0, 1);
+            hrt.anchorMax = new Vector2(1, 1);
+            hrt.pivot = new Vector2(0.5f, 1f);
+            hrt.offsetMin = new Vector2(30f, -5f);
+            hrt.offsetMax = new Vector2(-30f, -1f);
+
+            var trim = Layer(rt, "Trim", style == PanelStyle.Row ? UiArt.TrimSmall : UiArt.Trim, UiColors.Gold.WithAlpha(style == PanelStyle.Card ? 0.5f : 0.3f), 6f, true);
+            if (style == PanelStyle.Card) Corners(rt, 56f, UiColors.Gold.WithAlpha(0.85f));
+        }
+
+        public void Corners(RectTransform rt, float size, Color color)
+        {
+            Corner(rt, new Vector2(0, 1), new Vector2(1, 1), size, color);
+            Corner(rt, new Vector2(1, 1), new Vector2(-1, 1), size, color);
+            Corner(rt, new Vector2(0, 0), new Vector2(1, -1), size, color);
+            Corner(rt, new Vector2(1, 0), new Vector2(-1, -1), size, color);
+        }
+
+        private static void Corner(RectTransform parent, Vector2 anchor, Vector2 flip, float size, Color color)
+        {
+            var rt = UiKit.Rect(parent, "Corner", anchor, new Vector2(flip.x * (size * 0.5f + 4f), -flip.y * (size * 0.5f + 4f)), new Vector2(size, size));
+            rt.localScale = new Vector3(flip.x, flip.y, 1f);
+            var image = rt.gameObject.AddComponent<Image>();
+            image.sprite = UiArt.Corner;
+            image.color = color;
+            image.raycastTarget = false;
+        }
+
+        /// <summary>A full-screen dimmer that also eats taps behind a sheet.</summary>
+        public Image Scrim(Transform parent, string name, float alpha, bool blocks = true)
+        {
+            var rt = UiKit.Stretch(parent, name);
+            var image = rt.gameObject.AddComponent<Image>();
+            image.color = new Color(0.02f, 0.01f, 0.04f, alpha);
+            image.raycastTarget = blocks;
+            return image;
+        }
+
+        public Image Divider(Transform parent, Vector2 anchor, Vector2 position, float width, float alpha = 0.8f)
+        {
+            var rt = UiKit.Rect(parent, "Divider", anchor, position, new Vector2(width, 30f));
+            var image = rt.gameObject.AddComponent<Image>();
+            image.sprite = UiArt.Divider;
+            image.type = Image.Type.Simple;
+            image.color = UiColors.Gold.WithAlpha(alpha);
+            image.raycastTarget = false;
+            return image;
+        }
+
+        public Image Sprite(Transform parent, string name, Sprite sprite, Vector2 anchor, Vector2 position, Vector2 size, Color color, bool sliced = false)
+        {
+            var rt = UiKit.Rect(parent, name, anchor, position, size);
+            var image = rt.gameObject.AddComponent<Image>();
+            image.sprite = sprite;
+            image.type = sliced ? Image.Type.Sliced : Image.Type.Simple;
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        public Image Icon(Transform parent, string name, IconId icon, Vector2 anchor, Vector2 position, float size, Color color) =>
+            Sprite(parent, name, UiArt.Icon(icon), anchor, position, new Vector2(size, size), color);
+
+        // ---------- Buttons ----------
+
+        public CarvedButton Button(Transform parent, string name, string label, Vector2 anchor, Vector2 position, Vector2 size,
+            ButtonKind kind, Action onClick, IconId? icon = null)
+        {
+            var rt = UiKit.Rect(parent, name, anchor, position, size);
+            var button = rt.gameObject.AddComponent<CarvedButton>();
+            button.Build(this, kind, label, icon, onClick);
+            return button;
+        }
+
+        internal void RegisterCrestGlow(Image glow)
+        {
+            glow.color = Crest.WithAlpha(glow.color.a);
+            _crestGlows.Add(glow);
+        }
+
+        // ---------- Medallions ----------
+
+        public Medallion Medallion(Transform parent, string name, Vector2 anchor, Vector2 position, float size, IconId icon, Color face, Color ink)
+        {
+            var rt = UiKit.Rect(parent, name, anchor, position, new Vector2(size, size));
+            var medallion = rt.gameObject.AddComponent<Medallion>();
+            medallion.Build(icon, face, ink);
+            return medallion;
+        }
+
+        public Portrait Portrait(Transform parent, string name, Vector2 anchor, Vector2 position, float size)
+        {
+            var rt = UiKit.Rect(parent, name, anchor, position, new Vector2(size, size));
+            var portrait = rt.gameObject.AddComponent<Portrait>();
+            portrait.Build();
+            return portrait;
+        }
+
+        // ---------- Chips ----------
+
+        /// <summary>A pill with an icon and a short word, tinted by meaning (gift, burden, quirk, magic...).</summary>
+        public RectTransform Chip(Transform parent, string name, string text, IconId icon, Color tint, Vector2 anchor, Vector2 position, float height = 56f, float width = 0f)
+        {
+            var rt = UiKit.Rect(parent, name, anchor, position, new Vector2(10, height));
+
+            var bg = Sprite(rt, "Bg", UiArt.Pill, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Color.white, true);
+            Stretch(bg.rectTransform, 0f);
+            bg.pixelsPerUnitMultiplier = 64f / height;
+
+            var edge = Sprite(rt, "Edge", UiArt.TrimPill, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Color.white, true);
+            Stretch(edge.rectTransform, 0f);
+            edge.pixelsPerUnitMultiplier = 64f / height;
+
+            Icon(rt, "Icon", icon, new Vector2(0, 0.5f), new Vector2(height * 0.55f, 0), height * 0.56f, Color.white);
+
+            var label = Type.Fill(rt, "Text", text, TextStyle.Label, new Vector4(height * 0.92f, 0, 14f, 0), TextAlignmentOptions.Left);
+            label.enableWordWrapping = false;
+            label.fontSize = height * 0.46f;
+            label.characterSpacing = 3f;
+
+            SetChip(rt, text, icon, tint, width);
+            return rt;
+        }
+
+        /// <summary>Re-labels and re-tints a chip made by <see cref="Chip"/> (pooled rows reuse them).</summary>
+        public void SetChip(RectTransform chip, string text, IconId icon, Color tint, float width = 0f)
+        {
+            float height = chip.sizeDelta.y;
+            var bg = chip.GetChild(0).GetComponent<Image>();
+            var edge = chip.GetChild(1).GetComponent<Image>();
+            var iconImage = chip.GetChild(2).GetComponent<Image>();
+            var label = chip.GetChild(3).GetComponent<TextMeshProUGUI>();
+            label.text = text;
+            label.color = Color.Lerp(tint, Color.white, 0.55f);
+            float textWidth = width > 0f ? width - height - 18f : label.GetPreferredValues(text, 2000f, height).x;
+            chip.sizeDelta = new Vector2(textWidth + height + 22f, height);
+            bg.color = Color.Lerp(tint, Color.black, 0.72f).WithAlpha(0.92f);
+            edge.color = tint.WithAlpha(0.6f);
+            iconImage.sprite = UiArt.Icon(icon);
+            iconImage.color = Color.Lerp(tint, Color.white, 0.2f);
+        }
+
+        // ---------- Toast ----------
+
+        /// <summary>A short line near the bottom of the screen ("Needs 300 gold"). One at a time.</summary>
+        public void Toast(Transform canvasRoot, string text, Color? tint = null)
+        {
+            if (_toastRoot == null)
+            {
+                _toastRoot = Panel(canvasRoot, "Toast", new Vector2(0.5f, 0f), new Vector2(0, 360f), new Vector2(820f, 110f), PanelStyle.Row);
+                _toastGroup = _toastRoot.gameObject.AddComponent<CanvasGroup>();
+                _toastGroup.blocksRaycasts = false;
+                _toastText = Type.Fill(_toastRoot, "Text", "", TextStyle.BodyStrong, new Vector4(30, 10, 30, 10));
+                _toastRoot.gameObject.AddComponent<ToastTimer>().Bind(this);
+            }
+
+            _toastRoot.SetAsLastSibling();
+            _toastRoot.gameObject.SetActive(true);
+            _toastText.text = text;
+            _toastText.color = tint ?? UiColors.Ivory;
+            float width = Mathf.Clamp(_toastText.GetPreferredValues(text, 1400f, 80f).x + 90f, 360f, 980f);
+            _toastRoot.sizeDelta = new Vector2(width, 110f);
+            Motion.Move(_toastRoot, new Vector2(0, 320f), new Vector2(0, 360f), 0.24f, Ease.OutBack);
+            Motion.Fade(_toastGroup, 0f, 1f, 0.16f);
+            _toastUntil = Time.unscaledTime + 2.2f;
+        }
+
+        internal void TickToast()
+        {
+            if (_toastRoot == null || !_toastRoot.gameObject.activeSelf || _toastUntil <= 0f) return;
+            if (Time.unscaledTime < _toastUntil) return;
+            _toastUntil = 0f;
+            Motion.Fade(_toastGroup, _toastGroup.alpha, 0f, 0.25f, Ease.InCubic, 0f, true);
+        }
+
+        // ---------- Helpers ----------
+
+        private static Image Layer(RectTransform parent, string name, Sprite sprite, Color color, float inset, bool sliced)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            Stretch(rt, inset);
+            var image = go.AddComponent<Image>();
+            image.sprite = sprite;
+            image.type = sliced ? Image.Type.Sliced : Image.Type.Simple;
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        public static void Stretch(RectTransform rt, float inset)
+        {
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.offsetMin = new Vector2(inset, inset);
+            rt.offsetMax = new Vector2(-inset, -inset);
+        }
+    }
+
+    /// <summary>Multiplies a graphic's vertex colours by a top-to-bottom gradient (works on sliced images).</summary>
+    public sealed class VerticalGradient : BaseMeshEffect
+    {
+        [SerializeField] private Color top = Color.white;
+        [SerializeField] private Color bottom = Color.white;
+
+        public void Set(Color topColor, Color bottomColor)
+        {
+            top = topColor;
+            bottom = bottomColor;
+            if (graphic != null) graphic.SetVerticesDirty();
+        }
+
+        public override void ModifyMesh(VertexHelper vh)
+        {
+            if (!IsActive() || vh.currentVertCount == 0) return;
+            var v = new UIVertex();
+            float min = float.MaxValue, max = float.MinValue;
+            for (int i = 0; i < vh.currentVertCount; i++)
+            {
+                vh.PopulateUIVertex(ref v, i);
+                min = Mathf.Min(min, v.position.y);
+                max = Mathf.Max(max, v.position.y);
+            }
+
+            float span = Mathf.Max(0.001f, max - min);
+            for (int i = 0; i < vh.currentVertCount; i++)
+            {
+                vh.PopulateUIVertex(ref v, i);
+                var tint = Color.Lerp(bottom, top, (v.position.y - min) / span);
+                v.color = (Color)v.color * tint;
+                vh.SetUIVertex(v, i);
+            }
+        }
+    }
+
+    /// <summary>Keeps the grain at one texel per canvas pixel however big the panel is.</summary>
+    [RequireComponent(typeof(RawImage))]
+    public sealed class GrainTiler : UIBehaviour
+    {
+        public void Refresh()
+        {
+            var image = GetComponent<RawImage>();
+            var size = ((RectTransform)transform).rect.size;
+            image.uvRect = new Rect(0, 0, Mathf.Max(1f, size.x) / 128f, Mathf.Max(1f, size.y) / 128f);
+        }
+
+        protected override void OnRectTransformDimensionsChange() => Refresh();
+    }
+
+    internal sealed class ToastTimer : MonoBehaviour
+    {
+        private Chrome _chrome;
+
+        public void Bind(Chrome chrome) => _chrome = chrome;
+
+        private void Update() => _chrome?.TickToast();
+    }
+
+    /// <summary>
+    /// A carved button. The face sinks 6 px onto its lip and the whole button
+    /// dips to 94% on press, then springs back. Locked buttons still take the
+    /// tap: they shake and say why.
+    /// </summary>
+    public sealed class CarvedButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler, IPointerEnterHandler
+    {
+        private const float Sink = 6f;
+
+        private Chrome _chrome;
+        private ButtonKind _kind;
+        private Action _onClick;
+        private RectTransform _face;
+        private Image _faceImage;
+        private Image _lip;
+        private Image _glow;
+        private Image _trim;
+        private Image _icon;
+        private Spring _press = new Spring(0f);
+        private Spring _hover = new Spring(0f);
+        private bool _held;
+        private string _lockReason;
+        private Color _faceColor;
+        private float _breath;
+
+        public TextMeshProUGUI Label { get; private set; }
+
+        public Button Button { get; private set; }
+
+        public RectTransform Rect => (RectTransform)transform;
+
+        public bool Locked => _lockReason != null;
+
+        /// <summary>Raised when a locked button is tapped, with the reason.</summary>
+        public event Action<string> LockedTap;
+
+        internal void Build(Chrome chrome, ButtonKind kind, string label, IconId? icon, Action onClick)
+        {
+            _chrome = chrome;
+            _kind = kind;
+            _onClick = onClick;
+            var size = Rect.sizeDelta;
+
+            var hit = gameObject.AddComponent<Image>();
+            hit.color = new Color(0, 0, 0, 0);
+            hit.raycastTarget = true;
+            Button = gameObject.AddComponent<Button>();
+            Button.transition = Selectable.Transition.None;
+            Button.targetGraphic = hit;
+            var nav = Button.navigation;
+            nav.mode = Navigation.Mode.None;
+            Button.navigation = nav;
+            Button.onClick.AddListener(Clicked);
+
+            if (kind == ButtonKind.Primary)
+            {
+                _glow = chrome.Sprite(transform, "Glow", UiArt.Glow, new Vector2(0.5f, 0.5f), new Vector2(0, -4), size + new Vector2(200, 150), new Color(1, 1, 1, 0.42f));
+                chrome.RegisterCrestGlow(_glow);
+            }
+
+            if (kind != ButtonKind.Quiet)
+            {
+                var shadow = chrome.Sprite(transform, "Shadow", UiArt.Shadow, new Vector2(0.5f, 0.5f), new Vector2(0, -14), size + new Vector2(70, 70), new Color(0, 0, 0, 0.5f), true);
+                _ = shadow;
+            }
+
+            _faceColor = kind == ButtonKind.Primary ? Palette.Hex(0xE9BC52)
+                : kind == ButtonKind.Danger ? Palette.Hex(0x7A2228)
+                : kind == ButtonKind.Quiet ? new Color(1, 1, 1, 0f)
+                : Palette.Hex(0x2C2337);
+
+            _lip = chrome.Sprite(transform, "Lip", UiArt.ButtonFace, new Vector2(0.5f, 0.5f), new Vector2(0, -Sink), size, Darker(_faceColor, 0.42f), true);
+            _faceImage = chrome.Sprite(transform, "Face", UiArt.ButtonFace, new Vector2(0.5f, 0.5f), Vector2.zero, size, _faceColor, true);
+            _face = _faceImage.rectTransform;
+            var gradient = _faceImage.gameObject.AddComponent<VerticalGradient>();
+            gradient.Set(Color.white, new Color(0.78f, 0.74f, 0.74f, 1f));
+
+            if (kind != ButtonKind.Quiet)
+            {
+                _trim = chrome.Sprite(_face, "Trim", UiArt.TrimSmall, new Vector2(0.5f, 0.5f), Vector2.zero, size - new Vector2(10, 10), kind == ButtonKind.Primary ? new Color(1f, 0.95f, 0.75f, 0.55f) : UiColors.Gold.WithAlpha(0.45f), true);
+                var hl = chrome.Sprite(_face, "Highlight", UiArt.Highlight, new Vector2(0.5f, 1f), new Vector2(0, -4), new Vector2(size.x - 40, 4), new Color(1, 1, 1, kind == ButtonKind.Primary ? 0.5f : 0.18f));
+                _ = hl;
+            }
+
+            var ink = kind == ButtonKind.Primary ? UiColors.InkDark : UiColors.Ivory;
+            float iconSize = Mathf.Min(size.y * 0.5f, 64f);
+            float textOffset = 0f;
+            if (icon.HasValue)
+            {
+                bool iconOnly = string.IsNullOrEmpty(label);
+                _icon = chrome.Icon(_face, "Icon", icon.Value, new Vector2(0.5f, 0.5f), Vector2.zero, iconOnly ? Mathf.Min(size.x, size.y) * 0.5f : iconSize, kind == ButtonKind.Primary ? UiColors.InkDark.WithAlpha(0.9f) : UiColors.Gold);
+                if (!iconOnly) textOffset = iconSize * 0.5f + 8f;
+            }
+
+            if (!string.IsNullOrEmpty(label))
+            {
+                var style = kind == ButtonKind.Primary ? TextStyle.Subheading : TextStyle.Button;
+                Label = chrome.Type.Text(_face, "Label", label, style, new Vector2(0.5f, 0.5f), new Vector2(textOffset, 2), new Vector2(size.x - 48 - textOffset * 2, size.y - 16));
+                Label.color = ink;
+                Label.enableWordWrapping = false;
+                Label.enableAutoSizing = true;
+                Label.fontSizeMax = kind == ButtonKind.Primary ? Mathf.Min(56f, size.y * 0.4f) : Mathf.Min(40f, size.y * 0.38f);
+                Label.fontSizeMin = 22f;
+                if (kind == ButtonKind.Primary) Label.characterSpacing = 3f;
+                if (_icon != null) LayoutIcon();
+            }
+        }
+
+        /// <summary>Puts the icon just left of the label's text.</summary>
+        public void LayoutIcon()
+        {
+            if (_icon == null || Label == null) return;
+            Label.ForceMeshUpdate();
+            float textWidth = Mathf.Min(Label.preferredWidth, Label.rectTransform.rect.width);
+            float iconSize = _icon.rectTransform.sizeDelta.x;
+            float total = iconSize + 14f + textWidth;
+            _icon.rectTransform.anchoredPosition = new Vector2(-total * 0.5f + iconSize * 0.5f, 0);
+            Label.rectTransform.anchoredPosition = new Vector2(iconSize * 0.5f + 7f, 2);
+        }
+
+        public void SetLabel(string text)
+        {
+            if (Label == null) return;
+            Label.text = text;
+            LayoutIcon();
+        }
+
+        public void SetIcon(IconId icon)
+        {
+            if (_icon != null) _icon.sprite = UiArt.Icon(icon);
+        }
+
+        public void SetAction(Action onClick) => _onClick = onClick;
+
+        /// <summary>Locks with a reason (shown on tap) or unlocks with null.</summary>
+        public void SetLocked(string reason)
+        {
+            _lockReason = reason;
+            ApplyColors();
+        }
+
+        public void SetFace(Color color)
+        {
+            _faceColor = color;
+            ApplyColors();
+        }
+
+        private void ApplyColors()
+        {
+            if (_faceImage == null) return;
+            bool locked = _lockReason != null;
+            var face = locked ? Desaturate(_faceColor, _kind == ButtonKind.Primary ? 0.75f : 0.4f) : _faceColor;
+            _faceImage.color = face;
+            _lip.color = Darker(face, 0.42f);
+            if (_glow != null) _glow.enabled = !locked;
+            if (Label != null) Label.alpha = locked ? 0.55f : 1f;
+            if (_icon != null) _icon.color = _icon.color.WithAlpha(locked ? 0.55f : 0.95f);
+        }
+
+        private void Clicked()
+        {
+            if (_lockReason != null)
+            {
+                Motion.Shake(_face, 12f, 0.34f);
+                LockedTap?.Invoke(_lockReason);
+                return;
+            }
+
+            _onClick?.Invoke();
+        }
+
+        /// <summary>Invokes the click as if tapped (tests, keyboard, autopilot).</summary>
+        public void Press() => Clicked();
+
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            _held = true;
+            _press.Target = 1f;
+        }
+
+        public void OnPointerUp(PointerEventData eventData)
+        {
+            _held = false;
+            _press.Target = 0f;
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            _held = false;
+            _press.Target = 0f;
+            _hover.Target = 0f;
+        }
+
+        public void OnPointerEnter(PointerEventData eventData) => _hover.Target = 1f;
+
+        private void OnDisable()
+        {
+            _held = false;
+            _press.Snap(0f);
+            _hover.Snap(0f);
+            if (_face != null) _face.anchoredPosition = Vector2.zero;
+            transform.localScale = Vector3.one;
+        }
+
+        private void Update()
+        {
+            float dt = Time.unscaledDeltaTime;
+            if (!_press.Settled || _held)
+            {
+                _press.Step(dt, 900f, 30f);
+                float p = Mathf.Clamp(_press.Value, -0.4f, 1.2f);
+                _face.anchoredPosition = new Vector2(0, -Sink * Mathf.Clamp01(p));
+                float s = 1f - 0.06f * p;
+                transform.localScale = new Vector3(s, s, 1f);
+                _lip.enabled = p < 0.85f;
+            }
+
+            if (!_hover.Settled)
+            {
+                _hover.Step(dt, 300f, 30f);
+                if (_lockReason == null) _faceImage.color = Color.Lerp(_faceColor, Color.Lerp(_faceColor, Color.white, 0.12f), _hover.Value);
+            }
+
+            if (_glow != null && _glow.enabled)
+            {
+                _breath += dt;
+                float a = 0.34f + 0.1f * Mathf.Sin(_breath * 2.2f);
+                var c = _glow.color;
+                c.a = Motion.Reduced ? 0.38f : a;
+                _glow.color = c;
+            }
+        }
+
+        private static Color Darker(Color c, float k) => new Color(c.r * k, c.g * k, c.b * k, c.a);
+
+        private static Color Desaturate(Color c, float amount)
+        {
+            float grey = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
+            var g = new Color(grey, grey, grey, c.a);
+            return Color.Lerp(c, g, amount) * new Color(0.8f, 0.8f, 0.8f, 1f);
+        }
+    }
+
+    /// <summary>An icon in a round medallion with a gold rim lit from above.</summary>
+    public sealed class Medallion : MonoBehaviour
+    {
+        public Image Glow { get; private set; }
+        public Image Face { get; private set; }
+        public Image Icon { get; private set; }
+        public Image Rim { get; private set; }
+
+        internal void Build(IconId icon, Color face, Color ink)
+        {
+            var rt = (RectTransform)transform;
+            float size = rt.sizeDelta.x;
+            Glow = Add("Glow", UiArt.Glow, size * 1.7f, new Color(1f, 0.75f, 0.35f, 0f));
+            Face = Add("Face", UiArt.MedallionFace, size, face);
+            Icon = Add("Icon", UiArt.Icon(icon), size * 0.52f, ink);
+            Rim = Add("Rim", UiArt.MedallionRim, size, Color.white);
+        }
+
+        public void Set(IconId icon, Color face, Color ink)
+        {
+            Icon.sprite = UiArt.Icon(icon);
+            Face.color = face;
+            Icon.color = ink;
+        }
+
+        public void SetGlow(Color color, float alpha)
+        {
+            Glow.color = color.WithAlpha(alpha);
+        }
+
+        private Image Add(string name, Sprite sprite, float size, Color color)
+        {
+            var rt = UiKit.Rect(transform, name, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size, size));
+            var image = rt.gameObject.AddComponent<Image>();
+            image.sprite = sprite;
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
+        }
+    }
+
+    /// <summary>
+    /// An heir's face in a medallion: class colour behind, shoulders in the
+    /// family crest, skin, hair and beard from their look, a class badge.
+    /// </summary>
+    public sealed class Portrait : MonoBehaviour
+    {
+        private Image _glow;
+        private Image _face;
+        private Image _shoulders;
+        private Image _head;
+        private Image _hair;
+        private Image _beard;
+        private Image _rim;
+        private Image _badgeFace;
+        private Image _badgeIcon;
+        private Image _badgeRim;
+        private CanvasGroup _group;
+
+        public Image Glow => _glow;
+
+        internal void Build()
+        {
+            float size = ((RectTransform)transform).sizeDelta.x;
+            _group = gameObject.AddComponent<CanvasGroup>();
+            _group.blocksRaycasts = false;
+            _glow = Add(transform, "Glow", UiArt.Glow, size * 1.8f, Vector2.zero, new Color(1, 1, 1, 0));
+            _face = Add(transform, "Face", UiArt.MedallionFace, size, Vector2.zero, Color.grey);
+            _shoulders = Add(transform, "Shoulders", UiArt.Shoulders, size, Vector2.zero, Color.red);
+            _hair = Add(transform, "HairBack", UiArt.HairLong, size, Vector2.zero, Color.black);
+            _head = Add(transform, "Head", UiArt.Head, size, Vector2.zero, Color.white);
+            _beard = Add(transform, "Beard", UiArt.Beard, size, Vector2.zero, Color.black);
+            _rim = Add(transform, "Rim", UiArt.MedallionRim, size, Vector2.zero, Color.white);
+            float badge = size * 0.36f;
+            var at = new Vector2(size * 0.34f, -size * 0.34f);
+            _badgeFace = Add(transform, "BadgeFace", UiArt.MedallionFace, badge, at, Color.grey);
+            _badgeIcon = Add(transform, "BadgeIcon", UiArt.Icon(IconId.Knight), badge * 0.56f, at, UiColors.Ivory);
+            _badgeRim = Add(transform, "BadgeRim", UiArt.MedallionRim, badge, at, Color.white);
+        }
+
+        /// <summary>Paints the portrait from an heir's look, class colour and crest.</summary>
+        public void Set(Color classColor, Color crest, Color skin, Color hair, int hairStyle, bool beard, IconId classIcon)
+        {
+            _face.color = Color.Lerp(classColor, Color.white, 0.12f);
+            _shoulders.color = crest;
+            _head.color = skin;
+            _hair.color = hair;
+            _hair.sprite = hairStyle <= 1 ? UiArt.HairShort : hairStyle <= 3 ? UiArt.HairLong : UiArt.HairTied;
+            _beard.enabled = beard;
+            _beard.color = hair;
+            _badgeFace.color = Color.Lerp(classColor, Color.black, 0.2f);
+            _badgeIcon.sprite = UiArt.Icon(classIcon);
+        }
+
+        public void SetBadge(bool show)
+        {
+            _badgeFace.enabled = show;
+            _badgeIcon.enabled = show;
+            _badgeRim.enabled = show;
+        }
+
+        public void SetGlow(Color color, float alpha) => _glow.color = color.WithAlpha(alpha);
+
+        /// <summary>Dims siblings who stayed home and the shades already laid to rest.</summary>
+        public void SetDim(float alpha) => _group.alpha = alpha;
+
+        private static Image Add(Transform parent, string name, Sprite sprite, float size, Vector2 at, Color color)
+        {
+            var rt = UiKit.Rect(parent, name, new Vector2(0.5f, 0.5f), at, new Vector2(size, size));
+            var image = rt.gameObject.AddComponent<Image>();
+            image.sprite = sprite;
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
+        }
+    }
+
+    /// <summary>
+    /// An on/off switch: a pill track with a knob that springs across. Teal
+    /// when on (it is a setting, not danger or healing).
+    /// </summary>
+    public sealed class SwitchView : MonoBehaviour, IPointerClickHandler
+    {
+        private Image _track;
+        private RectTransform _knob;
+        private Spring _spring = new Spring(0f);
+        private bool _on;
+        private Action<bool> _changed;
+        private float _travel;
+
+        public bool On => _on;
+
+        public static SwitchView Create(Transform parent, string name, Vector2 anchor, Vector2 position, Action<bool> changed)
+        {
+            var rt = UiKit.Rect(parent, name, anchor, position, new Vector2(140, 76));
+            var view = rt.gameObject.AddComponent<SwitchView>();
+            view._changed = changed;
+            view._track = rt.gameObject.AddComponent<Image>();
+            view._track.sprite = UiArt.Pill;
+            view._track.type = Image.Type.Sliced;
+            view._track.pixelsPerUnitMultiplier = 64f / 76f;
+            view._track.raycastTarget = true;
+            var edge = UiKit.Stretch(rt, "Edge").gameObject.AddComponent<Image>();
+            edge.sprite = UiArt.TrimPill;
+            edge.pixelsPerUnitMultiplier = 64f / 76f;
+            edge.type = Image.Type.Sliced;
+            edge.color = UiColors.Gold.WithAlpha(0.35f);
+            edge.raycastTarget = false;
+            view._knob = UiKit.Rect(rt, "Knob", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(60, 60));
+            var knob = view._knob.gameObject.AddComponent<Image>();
+            knob.sprite = UiArt.MedallionFace;
+            knob.color = UiColors.Ivory;
+            knob.raycastTarget = false;
+            view._travel = 32f;
+            view.Set(false, true);
+            return view;
+        }
+
+        public void Set(bool on, bool instant = false)
+        {
+            _on = on;
+            _spring.Target = on ? 1f : 0f;
+            if (instant) _spring.Snap(_spring.Target);
+            Apply();
+        }
+
+        public void OnPointerClick(PointerEventData eventData) => Toggle();
+
+        public void Toggle()
+        {
+            Set(!_on);
+            _changed?.Invoke(_on);
+        }
+
+        private void Update()
+        {
+            if (_spring.Settled) return;
+            _spring.Step(Time.unscaledDeltaTime, 500f, 26f);
+            Apply();
+        }
+
+        private void Apply()
+        {
+            float v = _spring.Value;
+            _knob.anchoredPosition = new Vector2(Mathf.Lerp(-_travel, _travel, v), 0);
+            _track.color = Color.Lerp(Palette.Hex(0x2A2234), Color.Lerp(UiColors.Magic, Color.black, 0.25f), Mathf.Clamp01(v));
+        }
+    }
+}

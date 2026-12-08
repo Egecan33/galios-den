@@ -1,0 +1,200 @@
+using System;
+using System.Collections.Generic;
+using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Meta;
+using GaliosDen.Core.Modes;
+using GaliosDen.Game.Art;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace GaliosDen.Game.UI
+{
+    /// <summary>What the summary shows about a finished run, filled by the director from the run.</summary>
+    public struct RunEnd
+    {
+        public bool Escaped;
+        public int Floor;
+        public int GoldCarried;
+        public int Kills;
+        public string Killer;
+        public GameModeId Mode;
+    }
+
+    /// <summary>
+    /// The end of a run: ESCAPED or FALLEN written in, the heir's story line,
+    /// the numbers rolling up (floor, gold carried, banked, kills), then what
+    /// the run earned the family: feats, heirlooms, records, unlocks.
+    /// </summary>
+    public sealed class RunSummaryView : MonoBehaviour
+    {
+        private UiContext _ui;
+        private RectTransform _root;
+        private CanvasGroup _group;
+        private RectTransform _panel;
+        private TextMeshProUGUI _banner;
+        private TextMeshProUGUI _heir;
+        private TextMeshProUGUI _story;
+        private readonly RollingNumber[] _numbers = new RollingNumber[4];
+        private readonly TextMeshProUGUI[] _labels = new TextMeshProUGUI[4];
+        private readonly RectTransform[] _cells = new RectTransform[4];
+        private RectTransform _extras;
+        private readonly List<GameObject> _extraRows = new List<GameObject>();
+        private CarvedButton _continue;
+        private Image _glow;
+
+        public event Action Continue;
+
+        public bool Visible => _root.gameObject.activeSelf;
+        public CarvedButton ContinueButton => _continue;
+
+        public static RunSummaryView Create(UiContext ui, Transform parent)
+        {
+            var root = UiKit.Stretch(parent, "RunSummary");
+            UiKit.SubCanvas(root, true);
+            var view = root.gameObject.AddComponent<RunSummaryView>();
+            view._ui = ui;
+            view._root = root;
+            view.Build();
+            root.gameObject.SetActive(false);
+            return view;
+        }
+
+        private void Build()
+        {
+            var chrome = _ui.Chrome;
+            var type = _ui.Type;
+            _group = _root.gameObject.AddComponent<CanvasGroup>();
+            chrome.Scrim(_root, "Scrim", 0.7f);
+            _glow = chrome.Sprite(_root, "Glow", UiArt.Glow, new Vector2(0.5f, 1f), new Vector2(0, -300), new Vector2(1500, 700), new Color(1f, 0.75f, 0.3f, 0.25f));
+
+            var top = new Vector2(0.5f, 1f);
+            _banner = type.Text(_root, "Banner", "ESCAPED", TextStyle.Title, top, new Vector2(0, -230), new Vector2(1040, 160));
+            _banner.enableWordWrapping = false;
+            _banner.enableAutoSizing = true;
+            _banner.fontSizeMin = 60;
+            _banner.fontSizeMax = 132;
+            _heir = type.Text(_root, "Heir", "", TextStyle.Subheading, top, new Vector2(0, -350), new Vector2(980, 60));
+            _heir.enableWordWrapping = false;
+            _heir.enableAutoSizing = true;
+            _heir.fontSizeMin = 28;
+            _heir.fontSizeMax = 46;
+            _heir.color = TypeKit.Ivory;
+            _story = type.Text(_root, "Story", "", TextStyle.LoreItalic, top, new Vector2(0, -440), new Vector2(940, 110));
+            _story.color = TypeKit.Parchment;
+
+            _panel = chrome.Panel(_root, "Numbers", top, new Vector2(0, -700), new Vector2(1000, 330));
+            string[] names = { "FLOOR", "GOLD CARRIED", "GOLD BANKED", "KILLS" };
+            for (int i = 0; i < 4; i++)
+            {
+                float x = (i % 2 == 0 ? -1 : 1) * 245f;
+                float y = i < 2 ? 70f : -86f;
+                var cell = UiKit.Rect(_panel, "Cell", new Vector2(0.5f, 0.5f), new Vector2(x, y), new Vector2(470, 140));
+                _cells[i] = cell;
+                var number = type.Text(cell, "Value", "0", TextStyle.Number, new Vector2(0.5f, 0.5f), new Vector2(0, 18), new Vector2(460, 84));
+                number.fontSize = 72;
+                number.enableWordWrapping = false;
+                _ui.Type.Gold(number, glow: false);
+                _numbers[i] = RollingNumber.On(number);
+                _labels[i] = type.Text(cell, "Label", names[i], TextStyle.Label, new Vector2(0.5f, 0.5f), new Vector2(0, -48), new Vector2(460, 34));
+                _labels[i].color = TypeKit.Parchment;
+                _labels[i].fontSize = 22;
+            }
+
+            _extras = UiKit.Rect(_root, "Extras", top, new Vector2(0, -900), new Vector2(1000, 600), new Vector2(0.5f, 1f));
+            _continue = chrome.Button(_root, "Continue", "CONTINUE", new Vector2(0.5f, 0f), new Vector2(0, 150), new Vector2(860, 140), ButtonKind.Primary, () =>
+            {
+                _ui.Play(UiCue.Click);
+                Continue?.Invoke();
+            }, IconId.ChevronRight);
+        }
+
+        public void Show(RunEnd end, RunSummary summary, Heir heir)
+        {
+            _root.gameObject.SetActive(true);
+            _root.SetAsLastSibling();
+            _ui.Play(UiCue.Reveal);
+
+            _banner.text = end.Escaped ? "ESCAPED" : "FALLEN";
+            if (end.Escaped) _ui.Type.Gold(_banner);
+            else _ui.Type.Tinted(_banner, UiColors.Danger);
+            _glow.color = end.Escaped ? new Color(1f, 0.75f, 0.3f, 0.28f) : new Color(0.9f, 0.15f, 0.2f, 0.22f);
+            MagicText.On(_banner).SpellIn(0.07f, true, 10f, 0.4f);
+
+            var info = ModeCatalog.Get(end.Mode);
+            _heir.text = heir != null ? heir.Title : info.Name;
+            string story = summary != null && !string.IsNullOrEmpty(summary.Story) ? summary.Story
+                : end.Escaped ? $"Climbed out of floor {end.Floor} with {end.GoldCarried} gold."
+                : $"Fell to {(string.IsNullOrEmpty(end.Killer) ? "the den" : end.Killer)} on floor {end.Floor}.";
+            _story.text = story;
+            MagicText.On(_story).SpellIn(0.012f, false, 0f, 0.2f);
+
+            int banked = summary != null ? summary.GoldBanked : end.Escaped ? end.GoldCarried : 0;
+            _numbers[0].Roll(0, end.Floor, 0.5f);
+            _numbers[1].Roll(0, end.GoldCarried, 0.65f);
+            _numbers[2].Roll(0, banked, 0.8f);
+            _numbers[3].Roll(0, end.Kills, 0.95f);
+            _labels[2].text = summary != null && summary.VaultKept > 0 ? "BANKED BY THE VAULT" : "GOLD BANKED";
+            for (int i = 0; i < 4; i++) Motion.Scale(_cells[i], 0.6f, 1f, 0.4f, Ease.OutBack, 0.45f + i * 0.12f);
+
+            BuildExtras(end, summary);
+
+            _continue.SetLabel(summary != null && summary.ChildrenAwait ? "THE FAMILY GROWS" : "BACK TO THE HALL");
+            _continue.SetIcon(summary != null && summary.ChildrenAwait ? IconId.Family : IconId.Manor);
+            Motion.Fade(_group, 0f, 1f, 0.3f);
+            Motion.Scale(_continue.Rect, 0.5f, 1f, 0.4f, Ease.OutBack, 1.3f);
+            Motion.Move(_panel, new Vector2(0, -760), new Vector2(0, -700), 0.45f, Ease.OutBackSoft, 0.35f);
+        }
+
+        public void Hide()
+        {
+            if (!_root.gameObject.activeSelf) return;
+            _root.gameObject.SetActive(false);
+        }
+
+        private void BuildExtras(RunEnd end, RunSummary summary)
+        {
+            foreach (var go in _extraRows) Destroy(go);
+            _extraRows.Clear();
+            float y = 0f;
+            int n = 0;
+            if (!end.Escaped && !string.IsNullOrEmpty(end.Killer)) Extra(ref y, ref n, IconId.Skull, UiColors.Danger, "Felled by " + end.Killer);
+            if (summary != null)
+            {
+                if (summary.GoldLost > 0 && !end.Escaped) Extra(ref y, ref n, IconId.Coin, UiColors.Danger, $"{summary.GoldLost} gold lost in the den" + (summary.VaultKept > 0 ? $", the vault kept {summary.VaultKept}" : ""));
+                if (summary.SagaEnded) Extra(ref y, ref n, IconId.Crown, UiColors.Gold, "The First Keeper falls. The saga is ended.");
+                if (summary.NewBestScore) Extra(ref y, ref n, IconId.Star, UiColors.Gold, $"New best score: {summary.Score}");
+                if (summary.NewDeepestFloor) Extra(ref y, ref n, IconId.Descend, UiColors.Gold, $"Deepest floor yet: {end.Floor}");
+                if (summary.NewDailyBest) Extra(ref y, ref n, IconId.Daily, UiColors.Gold, "Best run of today's den");
+                foreach (var feat in summary.NewFeats)
+                {
+                    var info = FeatCatalog.Get(feat);
+                    Extra(ref y, ref n, IconId.Feats, UiColors.Gold, $"Feat: {info.Name}  +{info.RewardGold} gold");
+                }
+
+                foreach (var heirloom in summary.NewHeirlooms) Extra(ref y, ref n, IconId.Heirloom, UiColors.Magic, "Heirloom found: " + HeirloomCatalog.Get(heirloom).Name);
+                foreach (var shade in summary.ShadesLaidToRest) Extra(ref y, ref n, IconId.Candle, UiColors.Parchment, $"{shade.Title} is laid to rest");
+                foreach (var mode in summary.ModesUnlocked) Extra(ref y, ref n, Lexicon.ModeIcon(mode), UiColors.Magic, "Unlocked: " + ModeCatalog.Get(mode).Name);
+                if (summary.CursesUnlocked) Extra(ref y, ref n, IconId.Curses, UiColors.Danger, "Den Curses unlocked");
+            }
+        }
+
+        private void Extra(ref float y, ref int n, IconId icon, Color tint, string text)
+        {
+            if (n >= 6) return;
+            var row = UiKit.Rect(_extras, "Extra", new Vector2(0.5f, 1f), new Vector2(0, -y - 36f), new Vector2(940, 68));
+            var group = row.gameObject.AddComponent<CanvasGroup>();
+            _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(34, 0), 60, icon, Color.Lerp(tint, Color.black, 0.65f), tint);
+            var label = _ui.Type.Text(row, "Text", text, TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(84 + 420, 0), new Vector2(840, 60), TextAlignmentOptions.Left);
+            label.fontSize = 30;
+            label.enableWordWrapping = false;
+            label.overflowMode = TextOverflowModes.Ellipsis;
+            label.color = Color.Lerp(tint, Color.white, 0.5f);
+            Motion.Fade(group, 0f, 1f, 0.25f, Ease.OutCubic, 1.0f + n * 0.12f);
+            Motion.Move(row, new Vector2(-40, -y - 36f), new Vector2(0, -y - 36f), 0.35f, Ease.OutBackSoft, 1.0f + n * 0.12f);
+            _extraRows.Add(row.gameObject);
+            y += 76f;
+            n++;
+        }
+    }
+}
