@@ -473,7 +473,7 @@ namespace GaliosDen.Editor
                 dungeon.Hall.Show();
                 Capture(dungeon.Hall.HallPose, Path.Combine(_outDir, "galio_hall.png"));
                 var hall = dungeon.Hall.transform;
-                var den = new CameraPose(hall.TransformPoint(new Vector3(0.6f, 2.0f, -1.8f)), hall.TransformPoint(new Vector3(0f, 3.0f, 9f)), 50f);
+                var den = new CameraPose(hall.TransformPoint(new Vector3(0.9f, 2.2f, -3.2f)), hall.TransformPoint(new Vector3(0f, 3.4f, 9f)), 52f);
                 Capture(den, Path.Combine(_outDir, "galio_hall_den.png"));
                 dungeon.Hall.Hide();
             }
