@@ -16,6 +16,9 @@ namespace GaliosDen.Game.Challenges.Views
     /// </summary>
     public sealed class FlurryView : ChallengeView
     {
+        /// <summary>A guard held or a hold broken is a block, not a sidestep.</summary>
+        public override DefenseKind HeroAnswer(ChallengeVerdict verdict) => DefenseKind.Parry;
+
         private const float MeterRadius = 150f;
         private const float MeterThickness = 30f;
         private const float TimerRadius = 196f;

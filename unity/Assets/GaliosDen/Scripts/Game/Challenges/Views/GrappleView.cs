@@ -18,6 +18,9 @@ namespace GaliosDen.Game.Challenges.Views
     /// </summary>
     public sealed class GrappleView : ChallengeView
     {
+        /// <summary>A guard held or a hold broken is a block, not a sidestep.</summary>
+        public override DefenseKind HeroAnswer(ChallengeVerdict verdict) => DefenseKind.Parry;
+
         private const float ZoneWidth = 500f;
         private const float ZoneHeight = 700f;
         private const float ZoneY = -400f;

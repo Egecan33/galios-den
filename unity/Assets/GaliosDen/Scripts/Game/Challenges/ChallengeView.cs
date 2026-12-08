@@ -91,6 +91,13 @@ namespace GaliosDen.Game.Challenges
         /// <summary>Where keyboard presses land, in action space; null for the thumb point.</summary>
         public virtual Vector2? KeyboardAim => null;
 
+        /// <summary>
+        /// The clip the hero answers a landed verdict with. Core reports some
+        /// answers as dodges that the hero should not play as a sidestep (a
+        /// Flurry blocked, a Grapple broken): those views answer Parry.
+        /// </summary>
+        public virtual DefenseKind HeroAnswer(ChallengeVerdict verdict) => verdict.Defense;
+
         /// <summary>Whether this verdict calls for a heavy flinch.</summary>
         public virtual bool HeavyHit(ChallengeVerdict verdict) => verdict.IncomingScale >= 1.35;
 

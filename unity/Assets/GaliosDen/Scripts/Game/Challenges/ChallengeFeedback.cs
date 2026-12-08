@@ -141,12 +141,13 @@ namespace GaliosDen.Game.Challenges
         {
             var hero = _context.Hero;
             if (!_context.HeroReactions || hero == null || !hero.Alive) return;
-            if (verdict.Defense == DefenseKind.Parry)
+            var answer = verdict.Landed ? view.HeroAnswer(verdict) : DefenseKind.None;
+            if (answer == DefenseKind.Parry)
             {
                 hero.Parry(verdict.Judgement == StrikeJudgement.Perfect);
                 Schedule(hero.Impact, Spark.Parry, verdict.Judgement == StrikeJudgement.Perfect ? _sense.Theme.Gold : _sense.Theme.Ivory);
             }
-            else if (verdict.Defense == DefenseKind.Dodge)
+            else if (answer == DefenseKind.Dodge)
             {
                 hero.Dodge(view.LastSwipe != SwipeDirection.None ? view.LastSwipe : SwipeDirection.Left);
             }
