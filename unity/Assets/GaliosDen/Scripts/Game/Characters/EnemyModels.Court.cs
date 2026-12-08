@@ -245,7 +245,8 @@ namespace GaliosDen.Game.Characters
             for (int t = 0; t < 2; t++)
             {
                 float s = t == 0 ? -1f : 1f;
-                var twin = Part(f, pair, t == 0 ? "TwinA" : "TwinB", new Vector3(0.4f * s, 0, 0), new Vector3(0, 12 * s, 6 * s));
+                // Set wide apart, so clear air shows between the two at the fight camera.
+                var twin = Part(f, pair, t == 0 ? "TwinA" : "TwinB", new Vector3(0.54f * s, 0, 0), new Vector3(0, 12 * s, 4 * s));
                 k.Custom(twin, WispMesh, Vector3.zero, new Vector3(1f, 1.1f, 0.9f), shade);
                 k.Custom(twin, WispMesh, new Vector3(0.0f, -0.06f, -0.03f), new Vector3(0.8f, 1f, 0.8f), shadeSoft);
                 for (int i = 0; i < 3; i++)
@@ -385,10 +386,11 @@ namespace GaliosDen.Game.Characters
             k.Can(bow, new Vector3(0, -0.4f, -0.06f), new Vector3(0.022f, 0.18f, 0.022f), Palette.Hex(0x6A4A2A));
             k.Cone(bow, new Vector3(0, -0.62f, -0.06f), new Vector3(0.05f, 0.08f, 0.04f), Silver, new Vector3(180, 0, 0), 0.4f);
             k.Box(bow, new Vector3(0, -0.24f, -0.06f), new Vector3(0.05f, 0.04f, 0.005f), CourtRed);
+            // Held level at the hero: the bow is a height cue at chest height.
             rig.weaponArm = bowArm;
-            rig.weaponRest = new Vector3(72, 0, 0);
-            rig.weaponRaised = new Vector3(92, 0, 0);
-            rig.weaponStruck = new Vector3(58, 0, 0);
+            rig.weaponRest = new Vector3(88, 0, 0);
+            rig.weaponRaised = new Vector3(96, 0, 0);
+            rig.weaponStruck = new Vector3(78, 0, 0);
             rig.weaponTip = Anchor(f, bow, "Tip", new Vector3(0, -0.66f, -0.06f));
             rig.castOrigin = rig.weaponTip;
 
