@@ -1,0 +1,267 @@
+using System.Collections.Generic;
+using GaliosDen.Game.Art;
+using UnityEngine;
+
+namespace GaliosDen.Game.Characters
+{
+    /// <summary>
+    /// The cut-stone shapes Galio is built from, shared with the Hall's carved
+    /// likeness of him: chamfered blocks (every plate and brick catches a
+    /// highlight on its bevel), the pointed gate arch of his chest, wedge
+    /// voussoirs, fluted column shafts and the outline of his key's bow. Each
+    /// mesh is made once, cached and CPU-readable so the kits can bake it.
+    /// Sizes follow the primitives: about one unit across, centred.
+    /// </summary>
+    public static class GalioShapes
+    {
+        private static readonly Dictionary<string, Mesh> Cache = new Dictionary<string, Mesh>();
+
+        /// <summary>A cube with its edges and corners chamfered by 0.14: a dressed stone block.</summary>
+        public static Mesh Block => BevelBox("GD_GalioBlock", 0.14f);
+
+        /// <summary>A block with a deep chamfer, almost a cut gem: knuckles, rubble, worn corners.</summary>
+        public static Mesh Worn => BevelBox("GD_GalioWorn", 0.26f);
+
+        /// <summary>A gothic pointed arch, flat on the bottom, one unit wide and one tall, extruded one unit along Z.</summary>
+        public static Mesh Arch
+        {
+            get
+            {
+                if (Cache.TryGetValue("GD_GalioArch", out var cached) && cached != null) return cached;
+                var outline = new List<Vector2> { new Vector2(0.5f, -0.5f) };
+                // Two arcs of radius 0.8 springing at y = -0.05, each centred on the opposite
+                // side, meet in a point at the top (cos a = 0.3 / 0.8 there).
+                const int steps = 6;
+                const float apex = 67.98f;
+                const float squash = 0.742f;
+                for (int i = 0; i <= steps; i++)
+                {
+                    float a = Mathf.Lerp(0f, apex, i / (float)steps) * Mathf.Deg2Rad;
+                    outline.Add(new Vector2(-0.3f + Mathf.Cos(a) * 0.8f, -0.05f + Mathf.Sin(a) * 0.8f * squash));
+                }
+
+                for (int i = steps - 1; i >= 0; i--)
+                {
+                    float a = Mathf.Lerp(0f, apex, i / (float)steps) * Mathf.Deg2Rad;
+                    outline.Add(new Vector2(0.3f - Mathf.Cos(a) * 0.8f, -0.05f + Mathf.Sin(a) * 0.8f * squash));
+                }
+
+                outline.Add(new Vector2(-0.5f, -0.5f));
+                var mesh = ShapeMeshes.Slab("GD_GalioArch", outline.ToArray());
+                Cache["GD_GalioArch"] = mesh;
+                return mesh;
+            }
+        }
+
+        /// <summary>A wedge stone of an arch, wide end up (+Y), one unit each way.</summary>
+        public static Mesh Voussoir => ShapeMeshes.Slab("GD_GalioVoussoir", new[]
+        {
+            new Vector2(-0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.34f, -0.5f), new Vector2(-0.34f, -0.5f),
+        });
+
+        /// <summary>A keystone: a wedge that widens upward more sharply, with a flat crown.</summary>
+        public static Mesh Keystone => ShapeMeshes.Slab("GD_GalioKeystone", new[]
+        {
+            new Vector2(-0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.28f, -0.5f), new Vector2(-0.28f, -0.5f),
+        });
+
+        /// <summary>A tooth or a claw: a squared bar ending in a point (-Y).</summary>
+        public static Mesh Fang => ShapeMeshes.Slab("GD_GalioFang", new[]
+        {
+            new Vector2(-0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, -0.1f), new Vector2(0f, -0.5f), new Vector2(-0.5f, -0.1f),
+        });
+
+        /// <summary>A tapering lathe for horns and tusks: wide at the bottom, a blunt tip at the top, eight facets.</summary>
+        public static Mesh Horn => ShapeMeshes.Lathe("GD_GalioHorn", new[]
+        {
+            new Vector2(0.5f, -0.5f), new Vector2(0.44f, -0.15f), new Vector2(0.3f, 0.2f), new Vector2(0.12f, 0.46f), new Vector2(0f, 0.5f),
+        }, 8, true);
+
+        /// <summary>A fluted column drum: twelve facets, one unit tall and wide.</summary>
+        public static Mesh Column => ShapeMeshes.Lathe("GD_GalioColumn", new[]
+        {
+            new Vector2(0.5f, -0.5f), new Vector2(0.46f, 0f), new Vector2(0.43f, 0.5f),
+        }, 12, true);
+
+        /// <summary>A torus-like band of a column (base or capital moulding): a short faceted lathe.</summary>
+        public static Mesh Torus => ShapeMeshes.Lathe("GD_GalioTorus", new[]
+        {
+            new Vector2(0.38f, -0.5f), new Vector2(0.5f, -0.2f), new Vector2(0.5f, 0.2f), new Vector2(0.38f, 0.5f),
+        }, 12, true);
+
+        /// <summary>A barrel-shaped chunk of rough stone, wider in the middle: biceps, forearms, thighs.</summary>
+        public static Mesh Barrel => ShapeMeshes.Lathe("GD_GalioBarrel", new[]
+        {
+            new Vector2(0.34f, -0.5f), new Vector2(0.48f, -0.25f), new Vector2(0.5f, 0.05f), new Vector2(0.44f, 0.32f), new Vector2(0.3f, 0.5f),
+        }, 9, true);
+
+        /// <summary>A forearm that swells toward the wrist (the bottom, -Y), nine facets.</summary>
+        public static Mesh Forearm => ShapeMeshes.Lathe("GD_GalioForearm", new[]
+        {
+            new Vector2(0.4f, -0.5f), new Vector2(0.5f, -0.32f), new Vector2(0.47f, 0f), new Vector2(0.36f, 0.32f), new Vector2(0.3f, 0.5f),
+        }, 9, true);
+
+        /// <summary>A drip of wax: a rounded bead longer than wide, the drop at the bottom.</summary>
+        public static Mesh Drip => ShapeMeshes.Lathe("GD_GalioDrip", new[]
+        {
+            new Vector2(0.3f, 0.5f), new Vector2(0.32f, 0.1f), new Vector2(0.4f, -0.25f), new Vector2(0.34f, -0.42f), new Vector2(0f, -0.5f),
+        }, 8, false);
+
+        /// <summary>
+        /// Galio's gate rune as one finished mesh for the baked toon material
+        /// (vertex colour, emission in alpha): two lit posts under a pointed
+        /// arch with a keyhole between them, on a dark patch. One unit tall,
+        /// facing -Z; his servants wear it on their chests.
+        /// </summary>
+        public static Mesh GateMark
+        {
+            get
+            {
+                const string name = "GD_GalioGateMark";
+                if (Cache.TryGetValue(name, out var cached) && cached != null) return cached;
+                var glow = Palette.GalioGlow;
+                var hot = Palette.GalioGlowHot;
+                glow.a = 0.5f;
+                hot.a = 0.67f;
+                var deep = Palette.GalioStoneDeep;
+                deep.a = 0f;
+                var vertices = new List<Vector3>();
+                var normals = new List<Vector3>();
+                var colors = new List<Color>();
+                var triangles = new List<int>();
+                var cube = MeshFactory.Primitive(PrimitiveType.Cube);
+                void Bar(Vector3 at, Vector3 size, float roll, Color color)
+                {
+                    var m = Matrix4x4.TRS(at, Quaternion.Euler(0, 0, roll), size);
+                    int start = vertices.Count;
+                    var v = cube.vertices;
+                    var n = cube.normals;
+                    for (int i = 0; i < v.Length; i++)
+                    {
+                        vertices.Add(m.MultiplyPoint3x4(v[i]));
+                        normals.Add(m.inverse.transpose.MultiplyVector(n[i]).normalized);
+                        colors.Add(color);
+                    }
+
+                    foreach (int t in cube.triangles) triangles.Add(start + t);
+                }
+
+                Bar(new Vector3(0, 0, 0.02f), new Vector3(0.8f, 1f, 0.04f), 0f, deep);
+                Bar(new Vector3(-0.27f, -0.12f, -0.01f), new Vector3(0.12f, 0.56f, 0.04f), 0f, glow);
+                Bar(new Vector3(0.27f, -0.12f, -0.01f), new Vector3(0.12f, 0.56f, 0.04f), 0f, glow);
+                Bar(new Vector3(-0.14f, 0.27f, -0.01f), new Vector3(0.12f, 0.42f, 0.04f), -42f, glow);
+                Bar(new Vector3(0.14f, 0.27f, -0.01f), new Vector3(0.12f, 0.42f, 0.04f), 42f, glow);
+                Bar(new Vector3(0, -0.04f, -0.02f), new Vector3(0.15f, 0.15f, 0.04f), 45f, hot);
+                Bar(new Vector3(0, -0.24f, -0.02f), new Vector3(0.08f, 0.22f, 0.04f), 0f, hot);
+
+                var mesh = new Mesh { name = name };
+                mesh.SetVertices(vertices);
+                mesh.SetNormals(normals);
+                mesh.SetColors(colors);
+                mesh.SetTriangles(triangles, 0);
+                mesh.RecalculateBounds();
+                Cache[name] = mesh;
+                return mesh;
+            }
+        }
+
+        /// <summary>
+        /// A chamfered unit cube. Each corner splits into three points, one per
+        /// face it touches; the faces, the twelve edge bevels and the eight
+        /// corner triangles are flat-shaded, so the toon light picks out every
+        /// cut edge.
+        /// </summary>
+        public static Mesh BevelBox(string name, float bevel)
+        {
+            if (Cache.TryGetValue(name, out var cached) && cached != null) return cached;
+            float i = 0.5f - bevel;
+            var vertices = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var triangles = new List<int>();
+
+            // Point of corner (sx, sy, sz) lying on the face of the given axis.
+            Vector3 P(int axis, float sx, float sy, float sz)
+            {
+                switch (axis)
+                {
+                    case 0: return new Vector3(sx * 0.5f, sy * i, sz * i);
+                    case 1: return new Vector3(sx * i, sy * 0.5f, sz * i);
+                    default: return new Vector3(sx * i, sy * i, sz * 0.5f);
+                }
+            }
+
+            float[] s = { -1f, 1f };
+            // The six faces.
+            foreach (float f in s)
+            {
+                Flat(vertices, normals, triangles, P(0, f, -1, -1), P(0, f, 1, -1), P(0, f, 1, 1), P(0, f, -1, 1));
+                Flat(vertices, normals, triangles, P(1, -1, f, -1), P(1, 1, f, -1), P(1, 1, f, 1), P(1, -1, f, 1));
+                Flat(vertices, normals, triangles, P(2, -1, -1, f), P(2, 1, -1, f), P(2, 1, 1, f), P(2, -1, 1, f));
+            }
+
+            // The twelve edge bevels: between the X and Y faces, Y and Z, X and Z.
+            foreach (float a in s)
+            {
+                foreach (float b in s)
+                {
+                    Flat(vertices, normals, triangles, P(0, a, b, -1), P(0, a, b, 1), P(1, a, b, 1), P(1, a, b, -1));
+                    Flat(vertices, normals, triangles, P(1, -1, a, b), P(1, 1, a, b), P(2, 1, a, b), P(2, -1, a, b));
+                    Flat(vertices, normals, triangles, P(0, a, -1, b), P(0, a, 1, b), P(2, a, 1, b), P(2, a, -1, b));
+                }
+            }
+
+            // The eight corners.
+            foreach (float x in s)
+            {
+                foreach (float y in s)
+                {
+                    foreach (float z in s) Flat(vertices, normals, triangles, P(0, x, y, z), P(1, x, y, z), P(2, x, y, z));
+                }
+            }
+
+            var mesh = new Mesh { name = name };
+            mesh.SetVertices(vertices);
+            mesh.SetNormals(normals);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateBounds();
+            Cache[name] = mesh;
+            return mesh;
+        }
+
+        /// <summary>A convex polygon around the origin, fanned, its normal pointing away from the centre of the shape.</summary>
+        private static void Flat(List<Vector3> vertices, List<Vector3> normals, List<int> triangles, params Vector3[] points)
+        {
+            var centre = Vector3.zero;
+            foreach (var p in points) centre += p;
+            centre /= points.Length;
+            var normal = Vector3.Cross(points[1] - points[0], points[2] - points[0]).normalized;
+            if (Vector3.Dot(normal, centre) < 0f) normal = -normal;
+
+            int start = vertices.Count;
+            foreach (var p in points)
+            {
+                vertices.Add(p);
+                normals.Add(normal);
+            }
+
+            for (int t = 1; t < points.Length - 1; t++)
+            {
+                int a = start;
+                int b = start + t;
+                int c = start + t + 1;
+                // Unity draws the side that Cross(b - a, c - a) points to.
+                var face = Vector3.Cross(vertices[b] - vertices[a], vertices[c] - vertices[a]);
+                if (Vector3.Dot(face, normal) < 0f)
+                {
+                    int swap = b;
+                    b = c;
+                    c = swap;
+                }
+
+                triangles.Add(a);
+                triangles.Add(b);
+                triangles.Add(c);
+            }
+        }
+    }
+}

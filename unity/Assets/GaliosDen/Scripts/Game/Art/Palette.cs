@@ -41,10 +41,23 @@ namespace GaliosDen.Game.Art
         public static readonly Color Heavy = Hex(0xFF3B3B);
         public static readonly Color MonkOnly = Hex(0xC59BFF);
 
-        // Galio and his servants
-        public static readonly Color GalioStone = Hex(0x6E7F80);
-        public static readonly Color GalioStoneDark = Hex(0x4C5A5C);
-        public static readonly Color GalioGlow = Hex(0x5CF2FF);
+        // Galio the Gatekeeper and his servants: weathered violet-grey crypt
+        // stone, moss and old candle wax, black iron, and ember rune light
+        // leaking through the cracks (warm, so it never reads as the First
+        // Keeper's cold cyan or the gold of the interface).
+        public static readonly Color GalioStone = Hex(0x8E8598);
+        public static readonly Color GalioStoneLight = Hex(0xB6ACBF);
+        public static readonly Color GalioStoneDark = Hex(0x5E5570);
+        public static readonly Color GalioStoneDeep = Hex(0x2B2433);
+        public static readonly Color GalioMoss = Hex(0x7E9C4C);
+        public static readonly Color GalioMossDark = Hex(0x4F6B37);
+        public static readonly Color GalioWax = Hex(0xEFE2C0);
+        public static readonly Color GalioIron = Hex(0x3C3744);
+        public static readonly Color GalioIronLight = Hex(0x6E6679);
+        public static readonly Color GalioRust = Hex(0x9A5634);
+        public static readonly Color GalioGlow = Hex(0xFF9A3C);
+        public static readonly Color GalioGlowHot = Hex(0xFFE3A8);
+        public static readonly Color GalioGlowDeep = Hex(0xE0521C);
 
         // Interface
         public static readonly Color Ink = Hex(0xFFFFFF);

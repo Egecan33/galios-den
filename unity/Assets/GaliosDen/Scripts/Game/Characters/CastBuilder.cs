@@ -408,7 +408,7 @@ namespace GaliosDen.Game.Characters
             var body = k.Pivot(rig.transform, "Body", new Vector3(0, 0.05f, 0));
             rig.body = body;
             k.Cone(body, new Vector3(0, 0.62f, 0), new Vector3(1.0f, 1.25f, 1.0f), robe);
-            k.Box(body, new Vector3(0, 0.85f, -0.23f), new Vector3(0.18f, 0.18f, 0.02f), Palette.GalioGlow, new Vector3(0, 0, 45), 1f);
+            GateMark(body, new Vector3(0, 0.86f, -0.245f), 0.24f);
 
             var head = k.Pivot(body, "Head", new Vector3(0, 1.4f, 0));
             rig.head = head;
@@ -523,56 +523,11 @@ namespace GaliosDen.Game.Characters
             return Finish(rig);
         }
 
-        private CharacterRig Galio(Transform parent)
-        {
-            var k = _kit;
-            var stone = Palette.GalioStone;
-            var dark = Palette.GalioStoneDark;
-            var glow = Palette.GalioGlow;
-
-            var rig = NewRig(parent, "GatekeeperGalio", -1);
-            var body = k.Pivot(rig.transform, "Body", new Vector3(0, 0.75f, 0));
-            rig.body = body;
-            k.Box(body, new Vector3(0, 0.6f, 0), new Vector3(1.25f, 1.05f, 0.85f), stone);
-            k.Box(body, new Vector3(0, 0.12f, 0), new Vector3(1.05f, 0.35f, 0.75f), dark);
-            k.Ring(body, new Vector3(0, 0.3f, 0), new Vector3(1.3f, 0.8f, 0.95f), Palette.Gold);
-            k.Glow(body, new Vector3(0, 0.75f, -0.43f), new Vector3(0.12f, 0.55f, 0.02f), glow, PrimitiveType.Cube);
-            k.Glow(body, new Vector3(0, 0.82f, -0.43f), new Vector3(0.5f, 0.1f, 0.02f), glow, PrimitiveType.Cube);
-            k.Box(body, new Vector3(-0.32f, 0.5f, -0.43f), new Vector3(0.04f, 0.4f, 0.02f), dark, new Vector3(0, 0, 20));
-            k.Ball(body, new Vector3(-0.72f, 1.05f, 0), new Vector3(0.62f, 0.5f, 0.62f), dark);
-            k.Ball(body, new Vector3(0.72f, 1.05f, 0), new Vector3(0.62f, 0.5f, 0.62f), dark);
-
-            var head = k.Pivot(body, "Head", new Vector3(0, 1.3f, -0.05f));
-            rig.head = head;
-            k.Box(head, new Vector3(0, 0.12f, 0), new Vector3(0.62f, 0.52f, 0.58f), stone);
-            k.Box(head, new Vector3(0, 0.27f, -0.24f), new Vector3(0.7f, 0.12f, 0.16f), dark, new Vector3(-10, 0, 0));
-            k.Box(head, new Vector3(0, -0.12f, -0.12f), new Vector3(0.5f, 0.14f, 0.4f), dark);
-            rig.eyes.Add(k.Glow(head, new Vector3(-0.14f, 0.16f, -0.3f), new Vector3(0.14f, 0.07f, 0.04f), glow, PrimitiveType.Cube));
-            rig.eyes.Add(k.Glow(head, new Vector3(0.14f, 0.16f, -0.3f), new Vector3(0.14f, 0.07f, 0.04f), glow, PrimitiveType.Cube));
-            k.Cone(head, new Vector3(-0.42f, 0.42f, 0), new Vector3(0.18f, 0.5f, 0.18f), Palette.Gold, new Vector3(0, 0, 40), 0.2f);
-            k.Cone(head, new Vector3(0.42f, 0.42f, 0), new Vector3(0.18f, 0.5f, 0.18f), Palette.Gold, new Vector3(0, 0, -40), 0.2f);
-
-            rig.weaponArm = Arm(body, new Vector3(-0.78f, 0.9f, 0), stone, 0.34f, 0.4f);
-            k.Ball(rig.weaponArm, new Vector3(0, -0.78f, 0), Vector3.one * 0.48f, dark);
-            var key = k.Pivot(rig.weaponArm, "Key", new Vector3(0, -0.78f, -0.1f));
-            k.Can(key, new Vector3(0, 0, -0.75f), new Vector3(0.12f, 0.75f, 0.12f), Palette.Gold, new Vector3(90, 0, 0), 0.25f);
-            k.Ring(key, new Vector3(0, 0, 0.1f), new Vector3(0.6f, 0.9f, 0.6f), Palette.Gold, new Vector3(90, 0, 0), 0.25f);
-            k.Box(key, new Vector3(0.18f, 0, -1.35f), new Vector3(0.3f, 0.1f, 0.18f), Palette.Gold, emission: 0.25f);
-            k.Box(key, new Vector3(0.18f, 0, -1.12f), new Vector3(0.22f, 0.1f, 0.12f), Palette.Gold, emission: 0.25f);
-            rig.offArm = Arm(body, new Vector3(0.78f, 0.9f, 0), stone, 0.34f, 0.4f);
-            k.Ball(rig.offArm, new Vector3(0, -0.78f, 0), Vector3.one * 0.5f, dark);
-
-            rig.leftLeg = Leg(rig.transform, new Vector3(-0.32f, 0.75f, 0), dark, stone, -1, 0.36f);
-            rig.rightLeg = Leg(rig.transform, new Vector3(0.32f, 0.75f, 0), dark, stone, -1, 0.36f);
-            Shadow(rig, 1.0f);
-            rig.focus = k.Pivot(rig.transform, "Focus", new Vector3(0, 1.4f, 0));
-            rig.transform.localScale = Vector3.one * 1.9f;
-            rig.ringScale = 1.35f;
-            rig.bobSpeed = 1.1f;
-            rig.weaponRaised = new Vector3(-165, 0, 10);
-            rig.weaponStruck = new Vector3(60, 0, 0);
-            return Finish(rig);
-        }
+        /// <summary>
+        /// Gatekeeper Galio, the den's title boss: built by
+        /// <see cref="GalioBuilder"/>, with his own clips on <see cref="GalioModel"/>.
+        /// </summary>
+        private CharacterRig Galio(Transform parent) => GalioBuilder.Build(_kit, parent).Rig;
 
         // ---------- Creatures ----------
 
@@ -798,6 +753,25 @@ namespace GaliosDen.Game.Characters
         }
 
         // ---------- Parts ----------
+
+        /// <summary>
+        /// Galio's gate rune, worn by his servants: two posts under a pointed
+        /// arch with a keyhole, in his ember light. One shared mesh, one renderer.
+        /// </summary>
+        private void GateMark(Transform pivot, Vector3 at, float size)
+        {
+            var go = new GameObject("GateMark");
+            go.transform.SetParent(pivot, false);
+            go.transform.localPosition = at;
+            go.transform.localScale = Vector3.one * size;
+            go.AddComponent<MeshFilter>().sharedMesh = GalioShapes.GateMark;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = _kit.Art.toonBaked;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            renderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            renderer.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+        }
 
         private CharacterRig NewRig(Transform parent, string name, float facing)
         {
