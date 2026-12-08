@@ -35,7 +35,7 @@ namespace GaliosDen.Editor
         private const string ArtPath = "Assets/GaliosDen/Resources/GameArt.asset";
         private const int Supersample = 2;
         private const float Step = 1f / 60f;
-        private const float HeroZ = 40f;
+        private const float HeroZ = 47f;
 
         private static readonly Color Background = Palette.Hex(0x1E1630);
 
@@ -446,8 +446,11 @@ namespace GaliosDen.Editor
                 {
                     var root = new GameObject("Fighters").transform;
                     root.SetParent(world, false);
-                    var heroModel = _cast.Heroes.Build(root, HeroSpec.Default);
-                    heroModel.transform.position = hero;
+                    // The rig keeps the place it was built at, so the hero is built under a holder at the hero's spot.
+                    var heroAt = new GameObject("Hero").transform;
+                    heroAt.SetParent(root, false);
+                    heroAt.position = hero;
+                    var heroModel = _cast.Heroes.Build(heroAt, HeroSpec.Default);
                     heroModel.Viewer = _camera;
                     var mover = new GameObject("EnemyMover").transform;
                     mover.SetParent(root, false);

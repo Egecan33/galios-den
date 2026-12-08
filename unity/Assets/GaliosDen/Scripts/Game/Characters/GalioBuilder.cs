@@ -231,11 +231,11 @@ namespace GaliosDen.Game.Characters
                 Lump(t, at + turn * new Vector3(size * 0.2f, -size * 0.16f, -size * 0.36f), new Vector3(size * 0.14f, size * 0.36f, size * 0.1f), MossDark);
             }
 
-            /// <summary>Old wax pooled on a ledge's edge at <paramref name="edge"/> and run down the face below it (the face looks along -Z).</summary>
+            /// <summary>Old wax run down a face from a ledge's edge at <paramref name="edge"/> (the face looks along -Z): a long drip and a short one beside it, rooted in the ledge.</summary>
             private void WaxRun(Transform t, Vector3 edge, float length, float width = 0.045f)
             {
-                Lump(t, edge + new Vector3(0, width * 0.15f, width * 0.35f), new Vector3(width * 2.6f, width * 0.6f, width * 1.6f), Wax);
-                k.Custom(t, GalioShapes.Drip, edge + new Vector3(0, -length * 0.5f + width * 0.2f, -width * 0.15f), new Vector3(width, length, width), Wax);
+                k.Custom(t, GalioShapes.Drip, edge + new Vector3(0, width - length * 0.5f, -width * 0.1f), new Vector3(width, length + width, width * 0.8f), Wax);
+                k.Custom(t, GalioShapes.Drip, edge + new Vector3(width * 0.95f, width - length * 0.3f, -width * 0.05f), new Vector3(width * 0.75f, length * 0.6f + width, width * 0.6f), Wax);
             }
 
             /// <summary>A candle stub in a pool of its own wax; returns the flame's anchor.</summary>
