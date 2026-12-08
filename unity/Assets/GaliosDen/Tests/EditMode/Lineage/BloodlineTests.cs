@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
-using GaliosDen.Core.Model;
 using GaliosDen.Core.Randomness;
+using GaliosDen.Core.World;
 using NUnit.Framework;
 
 namespace GaliosDen.Core.Tests
@@ -196,7 +196,7 @@ namespace GaliosDen.Core.Tests
         public void A_fall_reads_like_the_design_example()
         {
             var bloodline = LineageTestKit.FourGenerations();
-            bloodline.EndRun(new HeirEnding(HeirFate.Fell, 6, "The Hexmother", 410, 0, new[] { EnemyKind.Galio }));
+            bloodline.EndRun(new HeirEnding(HeirFate.Fell, 6, "The Hexmother", 410, 0, new[] { BossId.Galio }));
 
             Assert.That(bloodline.Current.Story(), Is.EqualTo(
                 "Defne the Eagle-Eyed, Duelist, generation 4. Beat Gatekeeper Galio. Fell to the Hexmother on floor 6 with 410 gold."));
@@ -207,7 +207,7 @@ namespace GaliosDen.Core.Tests
         {
             var bloodline = LineageTestKit.FourGenerations();
             bloodline.EndRun(new HeirEnding(HeirFate.Escaped, 9, null, 1200, 1200,
-                new[] { EnemyKind.Galio, EnemyKind.Hexmother, EnemyKind.Colossus }, new[] { HeirloomId.ColossusMarrow }));
+                new[] { BossId.Galio, BossId.Hexmother, BossId.Colossus }, new[] { HeirloomId.ColossusMarrow }));
 
             Assert.That(bloodline.Current.Story(), Is.EqualTo(
                 "Defne the Eagle-Eyed, Duelist, generation 4. Beat Gatekeeper Galio, the Hexmother and Bone Colossus. " +
@@ -223,6 +223,55 @@ namespace GaliosDen.Core.Tests
             bloodline.Choose(0);
 
             Assert.That(offer[1].Story(), Does.EndWith("generation 2. Stayed home."));
+        }
+
+        /// <summary>Defne falls on floor 6 with 410 gold, keeps 41 through the vault, and her daughter Ece the Bard takes over.</summary>
+        private static Bloodline AfterDefneFell()
+        {
+            var bloodline = LineageTestKit.FourGenerations();
+            bloodline.EndRun(new HeirEnding(HeirFate.Fell, 6, "The Hexmother", 410, 41));
+            bloodline.Offer(new SeededRandom(3));
+            bloodline.Choose(0);
+            return bloodline;
+        }
+
+        [Test]
+        public void A_fallen_heir_walks_the_floor_where_they_fell()
+        {
+            var bloodline = AfterDefneFell();
+            Assert.That(bloodline.ShadesOn(6).Select(h => h.Name), Is.EqualTo(new[] { "Defne" }));
+            Assert.That(bloodline.ShadesOn(5), Is.Empty);
+            Assert.That(bloodline.Get(4).GoldLost, Is.EqualTo(369));
+        }
+
+        [Test]
+        public void A_shade_is_laid_to_rest_once_by_the_heir_who_beat_it()
+        {
+            var bloodline = AfterDefneFell();
+            var defne = bloodline.LayToRest(4);
+
+            Assert.That(defne.IsLaidToRest, Is.True);
+            Assert.That(defne.LaidToRestBy, Is.EqualTo(bloodline.Current.Title));
+            Assert.That(defne.Story(), Does.EndWith("Laid to rest by " + bloodline.Current.Title + "."));
+            Assert.That(bloodline.ShadesOn(6), Is.Empty);
+            Assert.Throws<InvalidOperationException>(() => bloodline.LayToRest(4));
+            Assert.Throws<InvalidOperationException>(() => bloodline.LayToRest(1), "the founder never fell");
+        }
+
+        [Test]
+        public void The_heir_who_beats_the_First_Keeper_ends_the_saga_once()
+        {
+            var bloodline = LineageTestKit.FourGenerations();
+            Assert.That(bloodline.SagaEnded, Is.False);
+            bloodline.EndSaga();
+            Assert.That(bloodline.SagaEndedById, Is.EqualTo(4));
+
+            bloodline.EndRun(new HeirEnding(HeirFate.Escaped, 15, null, 900, 900, new[] { BossId.FirstKeeper }));
+            bloodline.Offer(new SeededRandom(1));
+            bloodline.Choose(0);
+            bloodline.EndSaga();
+            Assert.That(bloodline.SagaEndedById, Is.EqualTo(4));
+            Assert.That(bloodline.Get(4).Story(), Does.Contain("Beat the First Keeper."));
         }
     }
 }

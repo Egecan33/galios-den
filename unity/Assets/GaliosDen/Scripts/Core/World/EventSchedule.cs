@@ -60,10 +60,16 @@ namespace GaliosDen.Core.World
         private bool _previousHadEvent = true;
 
         /// <param name="enabled">False for modes without events and under the No Rest curse.</param>
-        public EventSchedule(bool enabled = true)
+        /// <param name="eventRoomScale">Multiplies the 45% roll (Collector 2, so 90%); capped at 100.</param>
+        public EventSchedule(bool enabled = true, double eventRoomScale = 1)
         {
+            if (eventRoomScale <= 0) throw new ArgumentOutOfRangeException(nameof(eventRoomScale));
             _enabled = enabled;
+            Percent = Math.Min(100, (int)Math.Round(EventPercent * eventRoomScale, MidpointRounding.AwayFromZero));
         }
+
+        /// <summary>Chance an unforced floor holds an event room in this run.</summary>
+        public int Percent { get; }
 
         public FloorPlan Plan(int floor, IRandom random)
         {
@@ -71,7 +77,7 @@ namespace GaliosDen.Core.World
             if (!_enabled || Balance.IsBossFloor(floor)) return new FloorPlan(floor, null);
 
             bool forced = !_previousHadEvent;
-            bool hasEvent = forced || random.Percent(EventPercent);
+            bool hasEvent = forced || random.Percent(Percent);
             _previousHadEvent = hasEvent;
             return new FloorPlan(floor, hasEvent ? PickRoom(BiomeCatalog.BiomeFor(floor), random) : (MinigameId?)null);
         }

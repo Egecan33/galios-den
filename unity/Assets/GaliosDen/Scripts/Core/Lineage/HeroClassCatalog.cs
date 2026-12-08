@@ -29,10 +29,14 @@ namespace GaliosDen.Core.Lineage
             AbilityId ability,
             string abilityName,
             string abilityText,
-            int unlockCost)
+            int unlockCost,
+            int chainBeats,
+            double chainHitScale)
         {
             if (baseHp <= 0) throw new ArgumentOutOfRangeException(nameof(baseHp));
             if (unlockCost < 0) throw new ArgumentOutOfRangeException(nameof(unlockCost));
+            if (chainBeats < 1) throw new ArgumentOutOfRangeException(nameof(chainBeats));
+            if (chainHitScale <= 0) throw new ArgumentOutOfRangeException(nameof(chainHitScale));
             Id = id;
             Name = name;
             BaseHp = baseHp;
@@ -42,6 +46,8 @@ namespace GaliosDen.Core.Lineage
             AbilityName = abilityName;
             AbilityText = abilityText;
             UnlockCost = unlockCost;
+            ChainBeats = chainBeats;
+            ChainHitScale = chainHitScale;
         }
 
         public HeroClassId Id { get; }
@@ -68,6 +74,12 @@ namespace GaliosDen.Core.Lineage
         public int UnlockCost { get; }
 
         public bool StartsUnlocked => UnlockCost == 0;
+
+        /// <summary>Beats in the hero's attack chain: 3, the Duelist's 4 light ones, the Brute's 2 heavy ones.</summary>
+        public int ChainBeats { get; }
+
+        /// <summary>Multiplies each chain hit: the Brute's heavy beats land for 1.5x.</summary>
+        public double ChainHitScale { get; }
     }
 
     /// <summary>The five classes, each with a passive and an ability.</summary>
@@ -76,30 +88,30 @@ namespace GaliosDen.Core.Lineage
         private static readonly HeroClassInfo[] Classes =
         {
             new HeroClassInfo(HeroClassId.Knight, "Knight", 100,
-                "Good window +25%",
-                HeroModifier.None.WithWindows(1, 1.25),
+                "Good and dodge windows +25%",
+                new HeroModifier { GoodScale = 1.25, DodgeWindowScale = 1.25 },
                 AbilityId.Bulwark, "Bulwark", "The next 2 failed challenges deal no damage",
-                0),
+                0, 3, 1),
             new HeroClassInfo(HeroClassId.Duelist, "Duelist", 80,
                 "Perfect window +35%",
-                HeroModifier.None.WithWindows(1.35),
+                new HeroModifier { PerfectScale = 1.35 },
                 AbilityId.Riposte, "Riposte", "The next counter that lands deals 4x",
-                300),
+                300, 4, 1),
             new HeroClassInfo(HeroClassId.Brute, "Brute", 130,
                 "Counters deal +30%, Perfect window -20%",
-                HeroModifier.None.WithOutgoing(1.3).WithWindows(0.8),
+                new HeroModifier { OutgoingScale = 1.3, PerfectScale = 0.8 },
                 AbilityId.Quake, "Quake", "Hit the enemy for 25% of its max HP (12% on bosses)",
-                700),
+                700, 2, 1.5),
             new HeroClassInfo(HeroClassId.Alchemist, "Alchemist", 90,
                 "Potions heal +50%, +1 starting health potion",
-                HeroModifier.None.WithPotionHeal(1.5).WithHealthPotions(1),
+                new HeroModifier { PotionHealScale = 1.5, BonusHealthPotions = 1 },
                 AbilityId.Transmute, "Transmute", "Brew one health and one rage potion",
-                500),
+                500, 3, 1),
             new HeroClassInfo(HeroClassId.Bard, "Bard", 90,
                 "Run gold +20%. The beat is always shown as pips",
-                HeroModifier.None.WithRunGold(20).WithBeatShown(),
+                new HeroModifier { RunGoldPercent = 20, ShowsBeat = true },
                 AbilityId.Lullaby, "Lullaby", "The next 3 attacks play at 70% speed",
-                1000),
+                1000, 3, 1),
         };
 
         public static IReadOnlyList<HeroClassInfo> All => Classes;

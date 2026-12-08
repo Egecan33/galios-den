@@ -86,7 +86,8 @@ namespace GaliosDen.Core.Lineage
             IEnumerable<Heir> heirs,
             int currentId,
             IEnumerable<Heir> offer = null,
-            int rerollsUsed = 0)
+            int rerollsUsed = 0,
+            int? sagaEndedById = null)
         {
             if (heirs == null) throw new ArgumentNullException(nameof(heirs));
             var bloodline = new Bloodline(nursery, familyName);
@@ -137,6 +138,7 @@ namespace GaliosDen.Core.Lineage
                 bloodline.RerollsUsed = Math.Max(0, rerollsUsed);
             }
 
+            if (sagaEndedById.HasValue && bloodline._byId.ContainsKey(sagaEndedById.Value)) bloodline.SagaEndedById = sagaEndedById;
             return bloodline;
         }
 
@@ -172,6 +174,44 @@ namespace GaliosDen.Core.Lineage
             for (var heir = Current; heir != null; heir = ParentOf(heir)) line.Add(heir);
             line.Reverse();
             return line;
+        }
+
+        /// <summary>
+        /// The heir who beat the First Keeper and ended the family's saga,
+        /// written at the top of the tree with the founder; null until then.
+        /// </summary>
+        public int? SagaEndedById { get; private set; }
+
+        public bool SagaEnded => SagaEndedById.HasValue;
+
+        /// <summary>Records the current heir as the one who ended the saga. Only the first time counts.</summary>
+        public void EndSaga()
+        {
+            if (!SagaEnded) SagaEndedById = Current.Id;
+        }
+
+        /// <summary>
+        /// Ancestors whose shades walk <paramref name="floor"/>: heirs who fell
+        /// there and were not yet laid to rest, oldest first.
+        /// </summary>
+        public IReadOnlyList<Heir> ShadesOn(int floor)
+        {
+            var shades = new List<Heir>();
+            foreach (var heir in _heirs)
+            {
+                if (heir.Fate == HeirFate.Fell && heir.FateFloor == floor && !heir.IsLaidToRest) shades.Add(heir);
+            }
+
+            return shades;
+        }
+
+        /// <summary>The current heir beat the shade of <paramref name="fallenId"/>: it is laid to rest, once.</summary>
+        public Heir LayToRest(int fallenId)
+        {
+            var fallen = Get(fallenId);
+            if (fallen == Current) throw new InvalidOperationException("An heir cannot lay their own shade to rest.");
+            fallen.LayToRest(Current.Title);
+            return fallen;
         }
 
         /// <summary>Writes the end of the current heir's run into the tree.</summary>

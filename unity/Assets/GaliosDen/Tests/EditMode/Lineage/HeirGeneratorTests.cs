@@ -56,14 +56,35 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
-        public void Gene_counts_are_15_55_30_percent()
+        public void Gene_counts_are_10_45_35_10_percent()
         {
             var children = ManyChildren(LineageTestKit.Parent(GeneId.Lucky, GeneId.Stonehide));
             double Share(int count) => children.Count(c => c.Genes.Count == count) / (double)children.Count;
 
-            Assert.That(Share(0), Is.EqualTo(0.15).Within(0.01));
-            Assert.That(Share(1), Is.EqualTo(0.55).Within(0.015));
-            Assert.That(Share(2), Is.EqualTo(0.30).Within(0.015));
+            Assert.That(Share(0), Is.EqualTo(0.10).Within(0.01));
+            Assert.That(Share(1), Is.EqualTo(0.45).Within(0.015));
+            Assert.That(Share(2), Is.EqualTo(0.35).Within(0.015));
+            Assert.That(Share(3), Is.EqualTo(0.10).Within(0.01));
+            Assert.That(children.Max(c => c.Genes.Count), Is.EqualTo(LineageTuning.MaxGenes));
+        }
+
+        [Test]
+        public void Fresh_genes_follow_the_kind_weights()
+        {
+            // Tickets: 15 gifts x 2, 15 burdens x 4, 20 quirks x 5 = 190.
+            var first = ManyChildren(LineageTestKit.Parent()).Where(c => c.Genes.Count > 0).Select(c => GeneCatalog.Get(c.Genes[0]).Kind).ToList();
+            double Share(GeneKind kind) => first.Count(k => k == kind) / (double)first.Count;
+
+            Assert.That(Share(GeneKind.Gift), Is.EqualTo(30 / 190.0).Within(0.012));
+            Assert.That(Share(GeneKind.Burden), Is.EqualTo(60 / 190.0).Within(0.015));
+            Assert.That(Share(GeneKind.Quirk), Is.EqualTo(100 / 190.0).Within(0.015));
+        }
+
+        [Test]
+        public void Every_gene_is_born_sooner_or_later()
+        {
+            var seen = ManyChildren(LineageTestKit.Parent()).SelectMany(c => c.Genes).Distinct().Count();
+            Assert.That(seen, Is.EqualTo(50));
         }
 
         [Test]
@@ -102,14 +123,37 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
-        public void Giant_and_Tiny_never_meet()
+        public void Excluded_pairs_never_meet()
         {
-            var children = ManyChildren(LineageTestKit.Parent(GeneId.Giant))
-                .Concat(ManyChildren(LineageTestKit.Parent(GeneId.Tiny), samples: 5000));
-            Assert.That(children.Any(c => c.Genes.Contains(GeneId.Giant) && c.Genes.Contains(GeneId.Tiny)), Is.False);
+            var parents = GeneCatalog.ExclusionPairs.Select(p => LineageTestKit.Parent(p.First)).ToList();
+            var children = parents.SelectMany(p => ManyChildren(p, samples: 4000)).ToList();
+            var strangers = Enumerable.Range(1, 4000).Select(s => HeirGenerator.Stranger(0, 3, new SeededRandom((ulong)s))).ToList();
 
-            var strangers = Enumerable.Range(1, 3000).Select(s => HeirGenerator.Stranger(0, 2, new SeededRandom((ulong)s)));
-            Assert.That(strangers.Any(h => h.Genes.Contains(GeneId.Giant) && h.Genes.Contains(GeneId.Tiny)), Is.False);
+            foreach (var pair in GeneCatalog.ExclusionPairs)
+            {
+                Assert.That(children.Concat(strangers).Any(h => h.Genes.Contains(pair.First) && h.Genes.Contains(pair.Second)), Is.False, pair.ToString());
+            }
+
+            Assert.That(children.Any(c => c.Genes.Count == 3), Is.True);
+            Assert.Throws<ArgumentException>(() =>
+                new Heir(7, 3, 4, "Kaan", HeroClassId.Knight, new[] { GeneId.Sleepy, GeneId.Restless }, Array.Empty<GeneId>(), default));
+        }
+
+        [Test]
+        public void An_heir_carries_at_most_three_genes()
+        {
+            Assert.That(HeirGenerator.Stranger(0, 3, new SeededRandom(4)).Genes.Count, Is.EqualTo(3));
+            Assert.Throws<ArgumentOutOfRangeException>(() => HeirGenerator.Stranger(0, 4, new SeededRandom(4)));
+            Assert.Throws<ArgumentException>(() => new Heir(7, 3, 4, "Kaan", HeroClassId.Knight,
+                new[] { GeneId.EagleEye, GeneId.Lucky, GeneId.Stonehide, GeneId.IronGut }, Array.Empty<GeneId>(), default));
+        }
+
+        [Test]
+        public void A_child_carries_the_combos_its_genes_form()
+        {
+            var child = new Heir(8, 7, 5, "Ece", HeroClassId.Bard, new[] { GeneId.Haunted, GeneId.GhostTouched, GeneId.NightBlind },
+                new[] { GeneId.Haunted }, default);
+            Assert.That(child.Combos, Is.EqualTo(new[] { GeneComboId.SecondSight, GeneComboId.Medium }));
         }
 
         [Test]

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using GaliosDen.Core.Meta;
-using GaliosDen.Core.Model;
+using GaliosDen.Core.World;
 
 namespace GaliosDen.Core.Lineage
 {
@@ -31,7 +31,7 @@ namespace GaliosDen.Core.Lineage
             string killer,
             int goldCarried,
             int goldBanked,
-            IEnumerable<EnemyKind> bossesDefeated = null,
+            IEnumerable<BossId> bossesDefeated = null,
             IEnumerable<HeirloomId> heirloomsFound = null)
         {
             if (fate != HeirFate.Fell && fate != HeirFate.Escaped)
@@ -47,7 +47,7 @@ namespace GaliosDen.Core.Lineage
             Killer = fate == HeirFate.Fell ? killer : null;
             GoldCarried = goldCarried;
             GoldBanked = goldBanked;
-            BossesDefeated = new List<EnemyKind>(bossesDefeated ?? Array.Empty<EnemyKind>());
+            BossesDefeated = new List<BossId>(bossesDefeated ?? Array.Empty<BossId>());
             HeirloomsFound = new List<HeirloomId>(heirloomsFound ?? Array.Empty<HeirloomId>());
         }
 
@@ -64,7 +64,7 @@ namespace GaliosDen.Core.Lineage
         /// <summary>Gold that reached the wallet: all of it on an escape, the Family Vault's share on a fall.</summary>
         public int GoldBanked { get; }
 
-        public IReadOnlyList<EnemyKind> BossesDefeated { get; }
+        public IReadOnlyList<BossId> BossesDefeated { get; }
 
         public IReadOnlyList<HeirloomId> HeirloomsFound { get; }
     }
@@ -80,7 +80,7 @@ namespace GaliosDen.Core.Lineage
 
         private readonly GeneId[] _genes;
         private readonly GeneId[] _inherited;
-        private List<EnemyKind> _bosses = new List<EnemyKind>();
+        private List<BossId> _bosses = new List<BossId>();
         private List<HeirloomId> _heirlooms = new List<HeirloomId>();
 
         public Heir(
@@ -125,7 +125,7 @@ namespace GaliosDen.Core.Lineage
 
         public HeroClassId Class { get; }
 
-        /// <summary>Zero to two genes. The first one gives the heir an epithet.</summary>
+        /// <summary>Zero to three genes. The first one gives the heir an epithet.</summary>
         public IReadOnlyList<GeneId> Genes => _genes;
 
         /// <summary>Genes the heir shares with the parent, shown as "from Kaan" in the picker.</summary>
@@ -147,9 +147,24 @@ namespace GaliosDen.Core.Lineage
 
         public int GoldBanked { get; private set; }
 
-        public IReadOnlyList<EnemyKind> BossesDefeated => _bosses;
+        public IReadOnlyList<BossId> BossesDefeated => _bosses;
 
         public IReadOnlyList<HeirloomId> HeirloomsFound => _heirlooms;
+
+        /// <summary>
+        /// A fallen heir's shade that a descendant beat in the den, which puts
+        /// it to rest for good; written as "laid to rest by Ece the Bard".
+        /// </summary>
+        public bool IsLaidToRest => LaidToRestBy != null;
+
+        /// <summary>Title of the heir who laid this shade to rest; null while it still walks the den.</summary>
+        public string LaidToRestBy { get; private set; }
+
+        /// <summary>Gold the heir carried and did not bank: what a fall cost the family.</summary>
+        public int GoldLost => Math.Max(0, GoldCarried - GoldBanked);
+
+        /// <summary>The heir's named gene combos, in catalog order.</summary>
+        public IReadOnlyList<GeneComboId> Combos => GeneComboCatalog.CombosFor(_genes);
 
         public HeroClassInfo ClassInfo => HeroClassCatalog.Get(Class);
 
@@ -175,7 +190,7 @@ namespace GaliosDen.Core.Lineage
             if (_bosses.Count > 0)
             {
                 var names = new List<string>();
-                foreach (var boss in Distinct(_bosses)) names.Add(Prose.MidSentence(EnemyCatalog.BossDefinition(boss).Name));
+                foreach (var boss in Distinct(_bosses)) names.Add(Prose.MidSentence(BossCatalog.Get(boss).Name));
                 text.Append(" Beat ").Append(Prose.JoinAnd(names)).Append('.');
             }
 
@@ -187,6 +202,7 @@ namespace GaliosDen.Core.Lineage
             }
 
             text.Append(' ').Append(FateSentence());
+            if (IsLaidToRest) text.Append(" Laid to rest by ").Append(LaidToRestBy).Append('.');
             return text.ToString();
         }
 
@@ -200,7 +216,7 @@ namespace GaliosDen.Core.Lineage
             Killer = ending.Killer;
             GoldCarried = ending.GoldCarried;
             GoldBanked = ending.GoldBanked;
-            _bosses = new List<EnemyKind>(ending.BossesDefeated);
+            _bosses = new List<BossId>(ending.BossesDefeated);
             _heirlooms = new List<HeirloomId>(ending.HeirloomsFound);
         }
 
@@ -216,16 +232,25 @@ namespace GaliosDen.Core.Lineage
             Fate = HeirFate.Retired;
         }
 
+        internal void LayToRest(string byTitle)
+        {
+            if (Fate != HeirFate.Fell) throw new InvalidOperationException($"Only a fallen heir walks the den as a shade; {Title} {Fate}.");
+            if (IsLaidToRest) throw new InvalidOperationException($"{Title} was already laid to rest by {LaidToRestBy}.");
+            if (string.IsNullOrWhiteSpace(byTitle)) throw new ArgumentException("Someone lays a shade to rest.", nameof(byTitle));
+            LaidToRestBy = byTitle;
+        }
+
         /// <summary>Puts back a fate read from a save, without the checks a live ending gets.</summary>
         internal void Restore(HeirFate fate, int floor, string killer, int goldCarried, int goldBanked,
-            IEnumerable<EnemyKind> bosses, IEnumerable<HeirloomId> heirlooms)
+            IEnumerable<BossId> bosses, IEnumerable<HeirloomId> heirlooms, string laidToRestBy = null)
         {
+            LaidToRestBy = fate == HeirFate.Fell && !string.IsNullOrEmpty(laidToRestBy) ? laidToRestBy : null;
             Fate = fate;
             FateFloor = Math.Max(0, floor);
             Killer = string.IsNullOrEmpty(killer) ? null : killer;
             GoldCarried = Math.Max(0, goldCarried);
             GoldBanked = Math.Max(0, goldBanked);
-            _bosses = new List<EnemyKind>(bosses ?? Array.Empty<EnemyKind>());
+            _bosses = new List<BossId>(bosses ?? Array.Empty<BossId>());
             _heirlooms = new List<HeirloomId>(heirlooms ?? Array.Empty<HeirloomId>());
         }
 
@@ -253,9 +278,9 @@ namespace GaliosDen.Core.Lineage
             if (Fate != HeirFate.Alive) throw new InvalidOperationException($"{Title}'s story already ended: {Fate}.");
         }
 
-        private static IEnumerable<EnemyKind> Distinct(IEnumerable<EnemyKind> kinds)
+        private static IEnumerable<BossId> Distinct(IEnumerable<BossId> kinds)
         {
-            var seen = new HashSet<EnemyKind>();
+            var seen = new HashSet<BossId>();
             foreach (var kind in kinds)
             {
                 if (seen.Add(kind)) yield return kind;
@@ -264,7 +289,7 @@ namespace GaliosDen.Core.Lineage
 
         private static void ValidateGenes(GeneId[] genes, GeneId[] inherited, bool hasParent)
         {
-            if (genes.Length > LineageTuning.MaxGenes) throw new ArgumentException("An heir carries at most two genes.", nameof(genes));
+            if (genes.Length > LineageTuning.MaxGenes) throw new ArgumentException($"An heir carries at most {LineageTuning.MaxGenes} genes.", nameof(genes));
             var accepted = new List<GeneId>();
             foreach (var gene in genes)
             {

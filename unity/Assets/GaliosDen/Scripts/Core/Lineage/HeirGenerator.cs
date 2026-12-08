@@ -105,12 +105,13 @@ namespace GaliosDen.Core.Lineage
             return unlockedClasses[random.Range(0, unlockedClasses.Count - 1)];
         }
 
-        /// <summary>0, 1 or 2 by <see cref="LineageTuning.GeneCountWeights"/>.</summary>
+        /// <summary>0 to 3 by <see cref="LineageTuning.GeneCountWeights"/>.</summary>
         public static int RollGeneCount(IRandom random) => WeightedIndex(LineageTuning.GeneCountWeights, random);
 
         /// <summary>
-        /// A gene that may join <paramref name="genes"/>, by rarity weight, or
-        /// null when none can (never in practice: fifteen genes, two slots).
+        /// A gene that may join <paramref name="genes"/>, by rarity weight (drawn
+        /// in whole tickets), or null when none can (never in practice: fifty
+        /// genes, three slots).
         /// </summary>
         public static GeneId? RollGene(IReadOnlyList<GeneId> genes, bool hasParent, IRandom random)
         {
@@ -118,7 +119,7 @@ namespace GaliosDen.Core.Lineage
             int total = 0;
             foreach (var info in catalog)
             {
-                if (GeneCatalog.CanJoin(info.Id, genes, hasParent)) total += info.RarityWeight;
+                if (GeneCatalog.CanJoin(info.Id, genes, hasParent)) total += info.Tickets;
             }
 
             if (total == 0) return null;
@@ -126,7 +127,7 @@ namespace GaliosDen.Core.Lineage
             foreach (var info in catalog)
             {
                 if (!GeneCatalog.CanJoin(info.Id, genes, hasParent)) continue;
-                roll -= info.RarityWeight;
+                roll -= info.Tickets;
                 if (roll <= 0) return info.Id;
             }
 

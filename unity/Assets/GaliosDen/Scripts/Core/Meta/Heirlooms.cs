@@ -1,21 +1,22 @@
 using System;
 using System.Collections.Generic;
-using GaliosDen.Core.Model;
+using GaliosDen.Core.World;
 
 namespace GaliosDen.Core.Meta
 {
-    /// <summary>The four boss relics; see unity/DESIGN.md.</summary>
+    /// <summary>The five boss relics; see unity/DESIGN.md. Saved by name, so new ones go at the end.</summary>
     public enum HeirloomId
     {
         Gatekey,
         HexThread,
         ColossusMarrow,
         ShadeCloak,
+        KeepersLantern,
     }
 
     public sealed class HeirloomInfo
     {
-        internal HeirloomInfo(HeirloomId id, string name, EnemyKind source, string effectText)
+        internal HeirloomInfo(HeirloomId id, string name, BossId source, string effectText)
         {
             Id = id;
             Name = name;
@@ -28,7 +29,7 @@ namespace GaliosDen.Core.Meta
         public string Name { get; }
 
         /// <summary>The boss whose first defeat gives the family this heirloom.</summary>
-        public EnemyKind Source { get; }
+        public BossId Source { get; }
 
         public string EffectText { get; }
     }
@@ -41,16 +42,24 @@ namespace GaliosDen.Core.Meta
         /// <summary>Hex Thread: extra time on Sigils, Chants and the rune door.</summary>
         public const double HexThreadTimeScale = 1.25;
 
+        /// <summary>Keeper's Lantern: Focus pips already filled as every run starts.</summary>
+        public const int LanternStartingFocus = 1;
+
+        /// <summary>Keeper's Lantern: run gold, in percent, added to the other gold bonuses.</summary>
+        public const int LanternRunGoldPercent = 10;
+
         private static readonly HeirloomInfo[] Heirlooms =
         {
-            new HeirloomInfo(HeirloomId.Gatekey, "Gatekey", EnemyKind.Galio,
+            new HeirloomInfo(HeirloomId.Gatekey, "Gatekey", BossId.Galio,
                 "Once per run, walk past a non-boss enemy"),
-            new HeirloomInfo(HeirloomId.HexThread, "Hex Thread", EnemyKind.Hexmother,
+            new HeirloomInfo(HeirloomId.HexThread, "Hex Thread", BossId.Hexmother,
                 "Feints flash purple as they start; Sigils and Chants get 25% more time"),
-            new HeirloomInfo(HeirloomId.ColossusMarrow, "Colossus Marrow", EnemyKind.Colossus,
+            new HeirloomInfo(HeirloomId.ColossusMarrow, "Colossus Marrow", BossId.Colossus,
                 "+12 max HP for every heir"),
-            new HeirloomInfo(HeirloomId.ShadeCloak, "Shade Cloak", EnemyKind.ShadeKnight,
+            new HeirloomInfo(HeirloomId.ShadeCloak, "Shade Cloak", BossId.ShadeKnight,
                 "Once per run, a lethal hit leaves you at 1 HP"),
+            new HeirloomInfo(HeirloomId.KeepersLantern, "Keeper's Lantern", BossId.FirstKeeper,
+                "Every heir starts with one extra Focus pip filled, and run gold +10%"),
         };
 
         public static IReadOnlyList<HeirloomInfo> All => Heirlooms;
@@ -63,7 +72,7 @@ namespace GaliosDen.Core.Meta
         }
 
         /// <summary>The heirloom a boss guards, or null for an enemy that is not a boss.</summary>
-        public static HeirloomId? ForBoss(EnemyKind boss)
+        public static HeirloomId? ForBoss(BossId boss)
         {
             foreach (var heirloom in Heirlooms)
             {

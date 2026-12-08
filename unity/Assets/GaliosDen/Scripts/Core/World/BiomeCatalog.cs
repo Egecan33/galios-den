@@ -2,19 +2,30 @@ using System;
 using System.Collections.Generic;
 using GaliosDen.Core.Combat.Patterns;
 using GaliosDen.Core.Minigames;
-using GaliosDen.Core.Model;
+using GaliosDen.Core.Randomness;
 
 namespace GaliosDen.Core.World
 {
-    /// <summary>An enemy's moves, signature first, as the biome table lists them.</summary>
+    /// <summary>
+    /// An enemy's moves, signature first, as the biome table lists them.
+    /// <see cref="PatternId.WeakSpot"/> in the list is not an attack: it marks
+    /// an enemy that may show a weak spot on the hero's turn.
+    /// </summary>
     public sealed class EnemyMoveSet
     {
         public EnemyMoveSet(string enemyId, params PatternId[] moves)
+            : this(enemyId, false, moves)
+        {
+        }
+
+        public EnemyMoveSet(string enemyId, bool alwaysShowsWeakSpot, params PatternId[] moves)
         {
             if (string.IsNullOrEmpty(enemyId)) throw new ArgumentException("An enemy id is needed.", nameof(enemyId));
             if (moves == null || moves.Length == 0) throw new ArgumentException("An enemy has at least its signature move.", nameof(moves));
+            if (moves[0] == PatternId.WeakSpot) throw new ArgumentException("The signature move must be an attack.", nameof(moves));
             EnemyId = enemyId;
             Moves = moves;
+            AlwaysShowsWeakSpot = alwaysShowsWeakSpot;
         }
 
         public string EnemyId { get; }
@@ -22,28 +33,35 @@ namespace GaliosDen.Core.World
         public IReadOnlyList<PatternId> Moves { get; }
 
         public PatternId Signature => Moves[0];
+
+        /// <summary>The One-Hit Monk: every hero turn is a weak spot, never the chain.</summary>
+        public bool AlwaysShowsWeakSpot { get; }
     }
 
-    /// <summary>A boss's moves by phase: each phase adds the moves in its group.</summary>
-    public sealed class BossMoveSet
+    /// <summary>How many attacks an enemy turn's combo holds, both ends inclusive.</summary>
+    public readonly struct ComboRange
     {
-        private readonly PatternId[][] _phases;
-
-        public BossMoveSet(EnemyKind boss, params PatternId[][] phases)
+        public ComboRange(int min, int max)
         {
-            if (phases == null || phases.Length == 0) throw new ArgumentException("A boss has at least one phase.", nameof(phases));
-            Boss = boss;
-            _phases = phases;
+            if (min < 1 || max < min) throw new ArgumentOutOfRangeException(nameof(max), $"Bad combo range {min}..{max}.");
+            Min = min;
+            Max = max;
         }
 
-        public EnemyKind Boss { get; }
+        public int Min { get; }
 
-        /// <summary>Phases with a move of their own (three in every biome boss).</summary>
-        public int AddingPhases => _phases.Length;
+        public int Max { get; }
 
-        /// <summary>The moves a phase adds; a phase past the last adds nothing.</summary>
-        public IReadOnlyList<PatternId> Added(int phase) =>
-            phase >= 1 && phase <= _phases.Length ? _phases[phase - 1] : (IReadOnlyList<PatternId>)Array.Empty<PatternId>();
+        public int Roll(IRandom random) => random.Range(Min, Max);
+
+        /// <summary>The same range <paramref name="extra"/> attacks longer at both ends: elites, Cursed Blood.</summary>
+        public ComboRange Longer(int extra)
+        {
+            if (extra < 0) throw new ArgumentOutOfRangeException(nameof(extra));
+            return new ComboRange(Min + extra, Max + extra);
+        }
+
+        public override string ToString() => Min == Max ? Min.ToString() : $"{Min}-{Max}";
     }
 
     /// <summary>A region of the den: its look, residents, boss and favourite event rooms.</summary>
@@ -55,7 +73,7 @@ namespace GaliosDen.Core.World
             string paletteKey,
             string flavour,
             int firstFloor,
-            BossMoveSet boss,
+            BossId boss,
             EnemyMoveSet[] residents,
             EnemyMoveSet[] wanderers,
             MinigameId[] signatureRooms)
@@ -83,10 +101,10 @@ namespace GaliosDen.Core.World
 
         public int FirstFloor { get; }
 
-        /// <summary>The boss at the end of the biome's third floor; null for the Deep, where all four return.</summary>
-        public BossMoveSet Boss { get; }
+        /// <summary>The boss at the end of the biome's third floor; the First Keeper for the Deep (floor 15).</summary>
+        public BossId Boss { get; }
 
-        /// <summary>Common enemies that live here and fill its slots.</summary>
+        /// <summary>Common enemies that live here and fill its slots. The Deep's four natives live only there.</summary>
         public IReadOnlyList<EnemyMoveSet> Residents { get; }
 
         /// <summary>
@@ -105,7 +123,7 @@ namespace GaliosDen.Core.World
     /// <para>
     /// Tiers: within a biome an enemy uses only its signature move on the
     /// first floor, adds its second on the second floor and its full set on
-    /// the third. The Deep is always tier 3, and its bosses get a fourth phase.
+    /// the third. The Deep is always tier 3. Bosses live in <see cref="BossCatalog"/>.
     /// </para>
     /// </summary>
     public static class BiomeCatalog
@@ -117,11 +135,18 @@ namespace GaliosDen.Core.World
 
         public const int MaxTier = 3;
 
-        /// <summary>Phases of a biome boss: it changes phase at 66% and 33% HP.</summary>
-        public const int BossPhases = 3;
+        /// <summary>Chance a hero turn shows the weak spot instead of the attack chain, for enemies that have one.</summary>
+        public const int WeakSpotTurnPercent = 50;
 
-        /// <summary>Phases of a boss in the Deep; the fourth uses all its moves.</summary>
-        public const int DeepBossPhases = 4;
+        /// <summary>Longest combo on the first, second and third floor of a biome.</summary>
+        public static readonly IReadOnlyList<int> ComboMaxByTier = new[] { 1, 2, 3 };
+
+        /// <summary>Longest combo of a boss, anywhere, and of every enemy in the Deep.</summary>
+        public const int BossComboMax = 4;
+
+        public const int DeepComboMax = 4;
+
+        public const int ComboMin = 1;
 
         private static readonly IReadOnlyList<PatternId> Classic = new[] { PatternId.Strike, PatternId.Heavy };
 
@@ -130,8 +155,7 @@ namespace GaliosDen.Core.World
             new BiomeInfo(BiomeId.Crypt, "The Crypt", "crypt",
                 "Cold violet stone, candles and coffins. The dead still keep the door.",
                 1,
-                new BossMoveSet(EnemyKind.Galio,
-                    new[] { PatternId.Strike, PatternId.Heavy }, new[] { PatternId.Charge }, new[] { PatternId.Sweep }),
+                BossId.Galio,
                 new[]
                 {
                     new EnemyMoveSet("skeletons", PatternId.Strike, PatternId.Twin),
@@ -142,18 +166,21 @@ namespace GaliosDen.Core.World
                     new EnemyMoveSet("craving-giant-rat", PatternId.Twin, PatternId.Flurry),
                     new EnemyMoveSet("silver-rat", PatternId.Strike, PatternId.Sweep),
                     new EnemyMoveSet("gold-rat", PatternId.Strike),
+                    new EnemyMoveSet("gravedigger", PatternId.Heavy, PatternId.Sweep),
+                    new EnemyMoveSet("coffin-mimic", PatternId.Grapple, PatternId.Heavy),
+                    new EnemyMoveSet("candle-wraith", PatternId.Twin, PatternId.Flurry),
+                    new EnemyMoveSet("bone-hound", PatternId.Twin, PatternId.Strike),
                 },
                 new[]
                 {
                     new EnemyMoveSet("servant", PatternId.Strike),
-                    new EnemyMoveSet("monk", PatternId.WeakSpot),
+                    new EnemyMoveSet("monk", true, PatternId.Strike, PatternId.WeakSpot),
                 },
                 new[] { MinigameId.Lockpick, MinigameId.RatChase }),
             new BiomeInfo(BiomeId.HexLibrary, "The Hex Library", "hex-library",
                 "Teal and gold, floating books and green fire. Every page bites back.",
                 4,
-                new BossMoveSet(EnemyKind.Hexmother,
-                    new[] { PatternId.Feint, PatternId.Sigil }, new[] { PatternId.Chant }, new[] { PatternId.Shadow }),
+                BossId.Hexmother,
                 new[]
                 {
                     new EnemyMoveSet("shock-wizard", PatternId.Strike, PatternId.Sigil),
@@ -163,14 +190,17 @@ namespace GaliosDen.Core.World
                     new EnemyMoveSet("wisp", PatternId.Shadow, PatternId.Strike),
                     new EnemyMoveSet("phantom", PatternId.Feint, PatternId.Shadow),
                     new EnemyMoveSet("dancing-demons", PatternId.Chant, PatternId.Twin),
+                    new EnemyMoveSet("ink-imp", PatternId.Feint, PatternId.Bomb),
+                    new EnemyMoveSet("librarian-lich", PatternId.Sigil, PatternId.Chant),
+                    new EnemyMoveSet("living-tome", PatternId.Flurry, PatternId.Sigil),
+                    new EnemyMoveSet("crystal-golem", PatternId.Heavy, PatternId.Charge, PatternId.WeakSpot),
                 },
                 null,
                 new[] { MinigameId.RuneDoor, MinigameId.Brew }),
             new BiomeInfo(BiomeId.OssuaryForge, "The Ossuary Forge", "ossuary-forge",
                 "Bone and ember, lava cracks and chains. The anvils never cool.",
                 7,
-                new BossMoveSet(EnemyKind.Colossus,
-                    new[] { PatternId.Heavy, PatternId.WeakSpot }, new[] { PatternId.Volley }, new[] { PatternId.Grapple }),
+                BossId.Colossus,
                 new[]
                 {
                     new EnemyMoveSet("hungry-cyclops", PatternId.Heavy, PatternId.Grapple),
@@ -179,14 +209,17 @@ namespace GaliosDen.Core.World
                     new EnemyMoveSet("giant-penguin", PatternId.Sweep, PatternId.Heavy),
                     new EnemyMoveSet("raging-warrior", PatternId.Heavy, PatternId.Flurry),
                     new EnemyMoveSet("warden", PatternId.Charge, PatternId.Strike),
+                    new EnemyMoveSet("forge-golem", PatternId.Charge, PatternId.Heavy),
+                    new EnemyMoveSet("ember-bats", PatternId.Volley, PatternId.Flurry),
+                    new EnemyMoveSet("chain-jailer", PatternId.Grapple, PatternId.Sweep),
+                    new EnemyMoveSet("slag-slime", PatternId.Bomb, PatternId.Grapple),
                 },
                 null,
                 new[] { MinigameId.Temper, MinigameId.SpikeRun }),
             new BiomeInfo(BiomeId.ShadowCourt, "The Shadow Court", "shadow-court",
                 "Black marble, red banners and moonlight. Everyone here is somebody's shadow.",
                 10,
-                new BossMoveSet(EnemyKind.ShadeKnight,
-                    new[] { PatternId.Shadow, PatternId.Twin }, new[] { PatternId.Sweep }, new[] { PatternId.Chant }),
+                BossId.ShadeKnight,
                 new[]
                 {
                     new EnemyMoveSet("faceless-assassin", PatternId.Shadow, PatternId.Twin),
@@ -196,14 +229,24 @@ namespace GaliosDen.Core.World
                     new EnemyMoveSet("ninja-flamingo", PatternId.Volley, PatternId.Sweep),
                     new EnemyMoveSet("con-man", PatternId.Feint, PatternId.Bomb),
                     new EnemyMoveSet("oversized-spider", PatternId.Volley, PatternId.WeakSpot, PatternId.Shadow),
+                    new EnemyMoveSet("masked-courtier", PatternId.Feint, PatternId.Chant),
+                    new EnemyMoveSet("royal-executioner", PatternId.Heavy, PatternId.Charge),
+                    new EnemyMoveSet("twin-shadows", PatternId.Twin, PatternId.Sweep, PatternId.Shadow),
+                    new EnemyMoveSet("crossbow-guard", PatternId.Volley, PatternId.Strike),
                 },
                 null,
                 new[] { MinigameId.Lockpick, MinigameId.SpikeRun }),
             new BiomeInfo(BiomeId.Deep, "The Deep", "deep",
                 "Every biome's colours, darker each floor. Nothing down here was meant to be beaten.",
                 DeepFirstFloor,
-                null,
-                null,
+                BossId.FirstKeeper,
+                new[]
+                {
+                    new EnemyMoveSet("abyss-eye", PatternId.Shadow, PatternId.Volley, PatternId.WeakSpot),
+                    new EnemyMoveSet("rust-sentinel", PatternId.Charge, PatternId.Heavy, PatternId.Sweep),
+                    new EnemyMoveSet("den-leech", PatternId.Grapple, PatternId.Flurry),
+                    new EnemyMoveSet("mirror-shade", PatternId.Feint, PatternId.Chant, PatternId.Sweep),
+                },
                 null,
                 null),
         };
@@ -239,34 +282,37 @@ namespace GaliosDen.Core.World
             return floor >= DeepFirstFloor ? MaxTier : (floor - 1) % FloorsPerBiome + 1;
         }
 
-        /// <summary>How many phases the boss guarding <paramref name="floor"/> has: 3, or 4 in the Deep.</summary>
-        public static int BossPhaseCount(int floor) => BiomeFor(floor) == BiomeId.Deep ? DeepBossPhases : BossPhases;
-
         /// <summary>
-        /// HP shares at which a boss enters phases 2, 3 (and 4): evenly spaced,
-        /// so 66% and 33% for three phases, 75%, 50% and 25% for four.
+        /// The commons that fill the biome's slots, by their move sets. The
+        /// Deep draws from everyone: the four biomes' residents and its own
+        /// four natives, who appear nowhere else and so never before floor 13.
         /// </summary>
-        public static IReadOnlyList<double> PhaseThresholds(int phases)
+        public static IReadOnlyList<EnemyMoveSet> Pool(BiomeId biome)
         {
-            if (phases < 1) throw new ArgumentOutOfRangeException(nameof(phases));
-            var thresholds = new double[phases - 1];
-            for (int i = 1; i < phases; i++) thresholds[i - 1] = 1.0 - (double)i / phases;
-            return thresholds;
-        }
-
-        /// <summary>The common enemies that fill the biome's slots. The Deep draws from everyone.</summary>
-        public static IReadOnlyList<EnemyDefinition> Pool(BiomeId biome)
-        {
-            var pool = new List<EnemyDefinition>();
-            foreach (var definition in EnemyCatalog.Commons)
-            {
-                if (biome == BiomeId.Deep || HomeOf(definition.Id) == biome) pool.Add(definition);
-            }
-
+            if (biome != BiomeId.Deep) return Get(biome).Residents;
+            var pool = new List<EnemyMoveSet>();
+            foreach (var info in Biomes) pool.AddRange(info.Residents);
             return pool;
         }
 
-        /// <summary>The one biome an enemy calls home: where it lives, roams from or rules.</summary>
+        /// <summary>The pool of the biome <paramref name="floor"/> is in.</summary>
+        public static IReadOnlyList<EnemyMoveSet> PoolFor(int floor) => Pool(BiomeFor(floor));
+
+        /// <summary>True when <paramref name="enemyId"/> may fill a common slot on <paramref name="floor"/>.</summary>
+        public static bool CanAppearOn(string enemyId, int floor)
+        {
+            foreach (var set in PoolFor(floor))
+            {
+                if (set.EnemyId == enemyId) return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>Every common with a move set, biome by biome: 48.</summary>
+        public static IReadOnlyList<EnemyMoveSet> AllResidents => Pool(BiomeId.Deep);
+
+        /// <summary>The one biome an enemy calls home: where it lives, roams from or rules (the First Keeper: the Deep).</summary>
         public static BiomeId HomeOf(string enemyId)
         {
             foreach (var biome in Biomes)
@@ -294,38 +340,57 @@ namespace GaliosDen.Core.World
             return cut;
         }
 
-        /// <summary>
-        /// The moves a boss uses in <paramref name="phase"/>: each phase adds a
-        /// move to the last. Phase 4 (the Deep) uses all of them.
-        /// </summary>
-        public static IReadOnlyList<PatternId> BossMoves(EnemyKind boss, int phase)
+        /// <summary>The attacks an enemy may put in a combo on <paramref name="floor"/>: its moves without Weak Spot.</summary>
+        public static IReadOnlyList<PatternId> AttackMovesFor(string enemyId, int floor) => WithoutWeakSpot(MovesFor(enemyId, floor));
+
+        /// <summary>True when, on <paramref name="floor"/>, the enemy may show a weak spot on the hero's turn.</summary>
+        public static bool ShowsWeakSpot(string enemyId, int floor) =>
+            Find(enemyId).AlwaysShowsWeakSpot || Contains(MovesFor(enemyId, floor), PatternId.WeakSpot);
+
+        /// <summary>Chance a hero turn against this enemy is a weak spot: 0, 50, or 100 for the Monk.</summary>
+        public static int WeakSpotPercent(string enemyId, int floor)
         {
-            if (phase < 1 || phase > DeepBossPhases) throw new ArgumentOutOfRangeException(nameof(phase), phase, "Phases run from 1 to 4.");
-            var set = BossSet(boss);
-            int upTo = phase >= DeepBossPhases ? set.AddingPhases : Math.Min(phase, set.AddingPhases);
-            var moves = new List<PatternId>();
-            for (int p = 1; p <= upTo; p++) moves.AddRange(set.Added(p));
-            return moves;
+            if (Find(enemyId).AlwaysShowsWeakSpot) return 100;
+            return ShowsWeakSpot(enemyId, floor) ? WeakSpotTurnPercent : 0;
         }
 
-        public static BossMoveSet BossSet(EnemyKind boss)
+        /// <summary>
+        /// Attacks per enemy turn: 1 on a biome's first floor, 1 to 2 on its
+        /// second, 1 to 3 on its third; up to 4 for bosses and in the Deep.
+        /// </summary>
+        public static ComboRange ComboRangeFor(int floor, bool isBoss)
         {
-            foreach (var biome in Biomes)
+            if (isBoss) return new ComboRange(ComboMin, BossComboMax);
+            if (BiomeFor(floor) == BiomeId.Deep) return new ComboRange(ComboMin, DeepComboMax);
+            return new ComboRange(ComboMin, ComboMaxByTier[TierFor(floor) - 1]);
+        }
+
+        private static IReadOnlyList<PatternId> WithoutWeakSpot(IReadOnlyList<PatternId> moves)
+        {
+            var attacks = new List<PatternId>(moves.Count);
+            foreach (var move in moves)
             {
-                if (biome.Boss != null && biome.Boss.Boss == boss) return biome.Boss;
+                if (move != PatternId.WeakSpot) attacks.Add(move);
             }
 
-            throw new ArgumentOutOfRangeException(nameof(boss), boss, "Not a boss.");
+            return attacks;
+        }
+
+        private static bool Contains(IReadOnlyList<PatternId> moves, PatternId move)
+        {
+            for (int i = 0; i < moves.Count; i++)
+            {
+                if (moves[i] == move) return true;
+            }
+
+            return false;
         }
 
         private static EnemyMoveSet Find(string enemyId)
         {
             if (enemyId == null) throw new ArgumentNullException(nameof(enemyId));
             if (MoveSets.TryGetValue(enemyId, out var set)) return set;
-            foreach (var boss in EnemyCatalog.Bosses)
-            {
-                if (boss.Id == enemyId) throw new ArgumentException($"'{enemyId}' is a boss; use BossMoves.", nameof(enemyId));
-            }
+            if (BossCatalog.FromEnemyId(enemyId).HasValue) throw new ArgumentException($"'{enemyId}' is a boss; use BossCatalog.Moves.", nameof(enemyId));
 
             throw new ArgumentException($"No moves for enemy '{enemyId}'.", nameof(enemyId));
         }
@@ -342,7 +407,7 @@ namespace GaliosDen.Core.World
                 if (set.EnemyId == enemyId) return true;
             }
 
-            return biome.Boss != null && EnemyCatalog.BossDefinition(biome.Boss.Boss).Id == enemyId;
+            return BossCatalog.Get(biome.Boss).EnemyId == enemyId;
         }
 
         private static Dictionary<string, EnemyMoveSet> IndexMoveSets()

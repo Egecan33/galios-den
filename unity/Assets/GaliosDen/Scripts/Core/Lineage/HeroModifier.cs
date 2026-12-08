@@ -1,146 +1,311 @@
 using System;
+using System.Collections.Generic;
 
 namespace GaliosDen.Core.Lineage
 {
     /// <summary>
-    /// What a class passive, a gene or a curse does to the hero, written as
-    /// data. The profile builder folds these in a fixed order, so a catalog
-    /// row is the whole truth about an effect and no rule ever switches on a
-    /// gene id. Scales multiply; percents and counts add, except max HP
-    /// percents, which apply one after the other.
-    /// <para>Immutable: every <c>With…</c> returns a changed copy.</para>
+    /// How the hero perceives the den. These genes change only presentation;
+    /// the rules, the bots and the tests ignore them.
+    /// </summary>
+    [Flags]
+    public enum Perception
+    {
+        None = 0,
+
+        /// <summary>No beat or chant sounds.</summary>
+        ToneDeaf = 1 << 0,
+
+        /// <summary>The den is grey; shapes still tell attacks apart.</summary>
+        Colorblind = 1 << 1,
+
+        /// <summary>Tells appear only in the last 60% of a windup; the far hall is blurred.</summary>
+        Nearsighted = 1 << 2,
+
+        /// <summary>The HP bar always looks full; only the heartbeat speeds up.</summary>
+        Optimist = 1 << 3,
+
+        /// <summary>No damage numbers and no enemy HP bar.</summary>
+        Squeamish = 1 << 4,
+
+        /// <summary>No pattern labels: read the tell.</summary>
+        Daydreamer = 1 << 5,
+
+        /// <summary>The den sways and the strike line drifts.</summary>
+        Seasick = 1 << 6,
+    }
+
+    /// <summary>
+    /// What a class passive, a gene, a gene combo or a curse does to the hero,
+    /// written as data. The profile builder combines them with
+    /// <see cref="Combine"/>, so a catalog row is the whole truth about an
+    /// effect and no rule ever switches on a gene id.
+    /// <para>
+    /// Combining: scales multiply, bonuses add, chances and strengths take
+    /// the largest, caps and costs take the smallest, flags are or-ed. Rows
+    /// are written in the catalogs with object initialisers; outside this
+    /// assembly a modifier is read-only.
+    /// </para>
     /// </summary>
     public sealed class HeroModifier
     {
         public static readonly HeroModifier None = new HeroModifier();
 
-        private HeroModifier()
+        internal HeroModifier()
         {
         }
 
-        /// <summary>Change to max HP in percent, applied after all flat HP (Giant +40, Tiny -30).</summary>
-        public int MaxHpPercent { get; private set; }
+        // Scales: multiply.
 
-        /// <summary>Multiplies the Perfect window of every timed challenge.</summary>
-        public double PerfectScale { get; private set; } = 1;
+        /// <summary>Max HP after all flat HP (Giant 1.4, Tiny 0.7, Mountain 1.2).</summary>
+        public double MaxHpScale { get; internal set; } = 1;
 
-        /// <summary>Multiplies the Good window of every timed challenge.</summary>
-        public double GoodScale { get; private set; } = 1;
+        public double PerfectScale { get; internal set; } = 1;
 
-        /// <summary>Multiplies the damage of the hero's counters.</summary>
-        public double OutgoingScale { get; private set; } = 1;
+        public double GoodScale { get; internal set; } = 1;
 
-        /// <summary>Multiplies the damage the hero takes.</summary>
-        public double IncomingScale { get; private set; } = 1;
+        /// <summary>The dodge window (Knight 1.25, Lightfoot 1.4, Heavy Step 0.75).</summary>
+        public double DodgeWindowScale { get; internal set; } = 1;
 
-        /// <summary>Multiplies what a health potion heals.</summary>
-        public double PotionHealScale { get; private set; } = 1;
+        /// <summary>The slash chain's Perfect window only (Perfect Pitch 1.25).</summary>
+        public double ChainPerfectScale { get; internal set; } = 1;
 
-        /// <summary>Multiplies the chance an enemy drops a potion.</summary>
-        public double PotionDropScale { get; private set; } = 1;
+        /// <summary>Time limit of Sigil, Chant and the Rune Door (Bookworm 1.4).</summary>
+        public double ExtraTimeScale { get; internal set; } = 1;
 
-        /// <summary>Multiplies how often a Gold Rat fills a slot.</summary>
-        public double GoldRatScale { get; private set; } = 1;
+        /// <summary>Trace and weak-spot radii (Steady Hands 1.4, Shaky Hands 0.7).</summary>
+        public double TargetRadiusScale { get; internal set; } = 1;
 
-        /// <summary>Extra gold from every kill and room in a run, in percent. Bonuses add up.</summary>
-        public int RunGoldPercent { get; private set; }
+        /// <summary>All damage the hero deals: counters, slashes, finishers, abilities.</summary>
+        public double OutgoingScale { get; internal set; } = 1;
 
-        /// <summary>Extra health potions at the start of a run.</summary>
-        public int BonusHealthPotions { get; private set; }
+        /// <summary>All damage the hero takes.</summary>
+        public double IncomingScale { get; internal set; } = 1;
 
-        /// <summary>Rage potions at the start of a run.</summary>
-        public int StartingRagePotions { get; private set; }
+        /// <summary>Damage dealt on floors before <see cref="GeneTuning.LateFloorsFrom"/>.</summary>
+        public double EarlyFloorsOutgoingScale { get; internal set; } = 1;
 
-        /// <summary>Extra rage charges from every rage potion.</summary>
-        public int RageChargeBonus { get; private set; }
+        /// <summary>Damage dealt from <see cref="GeneTuning.LateFloorsFrom"/> on.</summary>
+        public double LateFloorsOutgoingScale { get; internal set; } = 1;
 
-        /// <summary>Share of failed challenges that miss the hero entirely.</summary>
-        public int DodgePercent { get; private set; }
+        /// <summary>Stubborn: damage taken while under <see cref="GeneTuning.StubbornBelowHp"/>.</summary>
+        public double StubbornIncomingScale { get; internal set; } = 1;
 
-        /// <summary>Share of potions that slip and are wasted.</summary>
-        public int PotionSlipPercent { get; private set; }
+        /// <summary>Berserker: damage dealt while under <see cref="GeneTuning.BerserkerBelowHp"/>.</summary>
+        public double BerserkerOutgoingScale { get; internal set; } = 1;
 
-        /// <summary>Share of an enemy's max HP the parent's ghost takes as each encounter starts.</summary>
-        public double HauntStrikeFraction { get; private set; }
+        /// <summary>Last Stand combo: damage dealt while under <see cref="GeneTuning.LastStandBelowHp"/>.</summary>
+        public double LastStandOutgoingScale { get; internal set; } = 1;
 
-        /// <summary>No beat or chant sounds.</summary>
-        public bool Silent { get; private set; }
+        /// <summary>Thin-Skinned: chip damage, thorns and heavy slams.</summary>
+        public double ChipThornHeavyScale { get; internal set; } = 1;
 
-        /// <summary>Every ring fades halfway.</summary>
-        public bool FadeRings { get; private set; }
+        public double PotionHealScale { get; internal set; } = 1;
 
-        /// <summary>Swipes count mirrored.</summary>
-        public bool MirrorSwipes { get; private set; }
+        public double PotionDropScale { get; internal set; } = 1;
 
-        /// <summary>May buy a way past a wounded boss.</summary>
-        public bool CanBargain { get; private set; }
+        /// <summary>How often a Gold Rat fills a slot (Lucky 2).</summary>
+        public double GoldRatScale { get; internal set; } = 1;
 
-        /// <summary>The beat is always drawn as pips.</summary>
-        public bool ShowsBeat { get; private set; }
+        /// <summary>Gold a Gold Rat drops (Beast Friend 2).</summary>
+        public double GoldRatRewardScale { get; internal set; } = 1;
 
-        public HeroModifier WithMaxHp(int percent) => Copy(m => m.MaxHpPercent = percent);
+        /// <summary>Gold from kills (Magpie 1.5, Collector 0.8).</summary>
+        public double KillGoldScale { get; internal set; } = 1;
 
-        public HeroModifier WithWindows(double perfectScale, double goodScale = 1) =>
-            Copy(m =>
+        /// <summary>How often a floor holds an event room (Collector 2).</summary>
+        public double EventRoomScale { get; internal set; } = 1;
+
+        /// <summary>Tempo of everything, enemies and rooms (Restless 1.15, Sleepy 0.9). Above 1 is faster.</summary>
+        public double WorldSpeedScale { get; internal set; } = 1;
+
+        /// <summary>Focus from a Perfect answer (Showboat 2).</summary>
+        public double PerfectFocusScale { get; internal set; } = 1;
+
+        // Bonuses: add.
+
+        /// <summary>Gold from everything in the run, in percent. Burdens pay, a few quirks cost.</summary>
+        public int RunGoldPercent { get; internal set; }
+
+        public int BonusHealthPotions { get; internal set; }
+
+        public int StartingRagePotions { get; internal set; }
+
+        public int RageChargeBonus { get; internal set; }
+
+        /// <summary>Prodigy: Focus pips the ability needs fewer.</summary>
+        public int FocusDiscount { get; internal set; }
+
+        /// <summary>Heavy Step: extra Focus from every parry.</summary>
+        public int ParryFocusBonus { get; internal set; }
+
+        /// <summary>Cursed Blood: extra attacks in every enemy combo.</summary>
+        public int ComboLengthBonus { get; internal set; }
+
+        /// <summary>Paranoid: tells show this much earlier, in seconds.</summary>
+        public double TellLeadSeconds { get; internal set; }
+
+        // Chances and strengths: the largest wins.
+
+        /// <summary>Share of failed answers that whiff past the hero (Tiny 25, Sparrow 35).</summary>
+        public int WhiffPercent { get; internal set; }
+
+        /// <summary>Share of potions that slip and are wasted (Butterfingers 25).</summary>
+        public int PotionSlipPercent { get; internal set; }
+
+        /// <summary>Chance a slash slips whatever the timing (Clumsy 0.10).</summary>
+        public double SlashSlipChance { get; internal set; }
+
+        /// <summary>Chance of a decoy ring per ring attack (Paranoid 0.15).</summary>
+        public double DecoyChance { get; internal set; }
+
+        /// <summary>Share of the enemy's max HP the parent's ghost takes per strike (Haunted 0.15).</summary>
+        public double HauntStrikeFraction { get; internal set; }
+
+        /// <summary>Ghost strikes as each encounter starts (Haunted 1, Medium 2).</summary>
+        public int HauntStrikes { get; internal set; }
+
+        /// <summary>Ember Blood: share of an attack roll each Perfect parry burns the attacker for.</summary>
+        public double EmberBurnFraction { get; internal set; }
+
+        /// <summary>Echo Blade: share of a Perfect slash's damage its echo deals.</summary>
+        public double EchoSlashScale { get; internal set; }
+
+        /// <summary>Hypochondriac: a health potion drinks itself under this HP share; 0 is off.</summary>
+        public double AutoDrinkBelowHp { get; internal set; }
+
+        /// <summary>Glutton: gold per floor for each potion over the cap.</summary>
+        public int CappedPotionGoldPerFloor { get; internal set; }
+
+        /// <summary>Teetotaler: gold per floor for each rage potion found.</summary>
+        public int RagePotionGoldPerFloor { get; internal set; }
+
+        /// <summary>Multiplier of a Perfect slash (2, Virtuoso 2.5).</summary>
+        public double ChainCritMultiplier { get; internal set; } = GeneTuning.ChainCritMultiplier;
+
+        // Caps and costs: the smallest wins.
+
+        /// <summary>Glutton: most potions of each kind carried; 0 is no cap.</summary>
+        public int PotionCap { get; internal set; }
+
+        /// <summary>Share of carried gold a Bargain costs (0.4, Charmer 0.25).</summary>
+        public double BargainGoldShare { get; internal set; } = GeneTuning.BargainGoldShare;
+
+        // Flags: any one is enough.
+
+        public Perception Perception { get; internal set; }
+
+        /// <summary>Every ring fades halfway (Night-Blind, the Fog curse).</summary>
+        public bool FadeRings { get; internal set; }
+
+        /// <summary>Rings never fade, Shadow strikes included (Ghost-Touched). Wins over every fade.</summary>
+        public bool NeverFadeRings { get; internal set; }
+
+        public bool MirrorSwipes { get; internal set; }
+
+        public bool CanBargain { get; internal set; }
+
+        /// <summary>The beat is always drawn as pips (Bard, Perfect Pitch).</summary>
+        public bool ShowsBeat { get; internal set; }
+
+        /// <summary>Teetotaler: rage potions are never drunk.</summary>
+        public bool NeverDrinksRage { get; internal set; }
+
+        /// <summary>Magpie: event rooms never give potions.</summary>
+        public bool NoEventPotions { get; internal set; }
+
+        /// <summary>Gentle: a Perfect deals Good damage.</summary>
+        public bool NeverCrits { get; internal set; }
+
+        /// <summary>Showboat: Good answers give no Focus.</summary>
+        public bool GoodGivesNoFocus { get; internal set; }
+
+        /// <summary>Beast Friend: Rats and Birds throw one attack per combo.</summary>
+        public bool BeastsThrowOneAttack { get; internal set; }
+
+        /// <summary>Treasure Nose: a Gold Rat appears once on every floor.</summary>
+        public bool GoldRatEveryFloor { get; internal set; }
+
+        /// <summary>Scribe: a finished Sigil is always reflected.</summary>
+        public bool SigilAlwaysReflects { get; internal set; }
+
+        /// <summary>A copy to adjust while building a catalog row; rows themselves never change.</summary>
+        internal HeroModifier Clone() => (HeroModifier)MemberwiseClone();
+
+        /// <summary>Folds modifiers by the rules above. The order does not matter.</summary>
+        public static HeroModifier Combine(IEnumerable<HeroModifier> parts)
+        {
+            if (parts == null) throw new ArgumentNullException(nameof(parts));
+            var sum = new HeroModifier();
+            foreach (var m in parts)
             {
-                m.PerfectScale = Positive(perfectScale);
-                m.GoodScale = Positive(goodScale);
-            });
+                if (m == null) continue;
+                sum.MaxHpScale *= m.MaxHpScale;
+                sum.PerfectScale *= m.PerfectScale;
+                sum.GoodScale *= m.GoodScale;
+                sum.DodgeWindowScale *= m.DodgeWindowScale;
+                sum.ChainPerfectScale *= m.ChainPerfectScale;
+                sum.ExtraTimeScale *= m.ExtraTimeScale;
+                sum.TargetRadiusScale *= m.TargetRadiusScale;
+                sum.OutgoingScale *= m.OutgoingScale;
+                sum.IncomingScale *= m.IncomingScale;
+                sum.EarlyFloorsOutgoingScale *= m.EarlyFloorsOutgoingScale;
+                sum.LateFloorsOutgoingScale *= m.LateFloorsOutgoingScale;
+                sum.StubbornIncomingScale *= m.StubbornIncomingScale;
+                sum.BerserkerOutgoingScale *= m.BerserkerOutgoingScale;
+                sum.LastStandOutgoingScale *= m.LastStandOutgoingScale;
+                sum.ChipThornHeavyScale *= m.ChipThornHeavyScale;
+                sum.PotionHealScale *= m.PotionHealScale;
+                sum.PotionDropScale *= m.PotionDropScale;
+                sum.GoldRatScale *= m.GoldRatScale;
+                sum.GoldRatRewardScale *= m.GoldRatRewardScale;
+                sum.KillGoldScale *= m.KillGoldScale;
+                sum.EventRoomScale *= m.EventRoomScale;
+                sum.WorldSpeedScale *= m.WorldSpeedScale;
+                sum.PerfectFocusScale *= m.PerfectFocusScale;
 
-        public HeroModifier WithOutgoing(double scale) => Copy(m => m.OutgoingScale = Positive(scale));
+                sum.RunGoldPercent += m.RunGoldPercent;
+                sum.BonusHealthPotions += m.BonusHealthPotions;
+                sum.StartingRagePotions += m.StartingRagePotions;
+                sum.RageChargeBonus += m.RageChargeBonus;
+                sum.FocusDiscount += m.FocusDiscount;
+                sum.ParryFocusBonus += m.ParryFocusBonus;
+                sum.ComboLengthBonus += m.ComboLengthBonus;
+                sum.TellLeadSeconds += m.TellLeadSeconds;
 
-        public HeroModifier WithIncoming(double scale) => Copy(m => m.IncomingScale = Positive(scale));
+                sum.WhiffPercent = Math.Max(sum.WhiffPercent, m.WhiffPercent);
+                sum.PotionSlipPercent = Math.Max(sum.PotionSlipPercent, m.PotionSlipPercent);
+                sum.SlashSlipChance = Math.Max(sum.SlashSlipChance, m.SlashSlipChance);
+                sum.DecoyChance = Math.Max(sum.DecoyChance, m.DecoyChance);
+                sum.HauntStrikeFraction = Math.Max(sum.HauntStrikeFraction, m.HauntStrikeFraction);
+                sum.HauntStrikes = Math.Max(sum.HauntStrikes, m.HauntStrikes);
+                sum.EmberBurnFraction = Math.Max(sum.EmberBurnFraction, m.EmberBurnFraction);
+                sum.EchoSlashScale = Math.Max(sum.EchoSlashScale, m.EchoSlashScale);
+                sum.AutoDrinkBelowHp = Math.Max(sum.AutoDrinkBelowHp, m.AutoDrinkBelowHp);
+                sum.CappedPotionGoldPerFloor = Math.Max(sum.CappedPotionGoldPerFloor, m.CappedPotionGoldPerFloor);
+                sum.RagePotionGoldPerFloor = Math.Max(sum.RagePotionGoldPerFloor, m.RagePotionGoldPerFloor);
+                sum.ChainCritMultiplier = Math.Max(sum.ChainCritMultiplier, m.ChainCritMultiplier);
 
-        public HeroModifier WithPotionHeal(double scale) => Copy(m => m.PotionHealScale = Positive(scale));
+                if (m.PotionCap > 0) sum.PotionCap = sum.PotionCap == 0 ? m.PotionCap : Math.Min(sum.PotionCap, m.PotionCap);
+                sum.BargainGoldShare = Math.Min(sum.BargainGoldShare, m.BargainGoldShare);
 
-        public HeroModifier WithPotionDrops(double scale) => Copy(m => m.PotionDropScale = Positive(scale));
+                sum.Perception |= m.Perception;
+                sum.FadeRings |= m.FadeRings;
+                sum.NeverFadeRings |= m.NeverFadeRings;
+                sum.MirrorSwipes |= m.MirrorSwipes;
+                sum.CanBargain |= m.CanBargain;
+                sum.ShowsBeat |= m.ShowsBeat;
+                sum.NeverDrinksRage |= m.NeverDrinksRage;
+                sum.NoEventPotions |= m.NoEventPotions;
+                sum.NeverCrits |= m.NeverCrits;
+                sum.GoodGivesNoFocus |= m.GoodGivesNoFocus;
+                sum.BeastsThrowOneAttack |= m.BeastsThrowOneAttack;
+                sum.GoldRatEveryFloor |= m.GoldRatEveryFloor;
+                sum.SigilAlwaysReflects |= m.SigilAlwaysReflects;
+            }
 
-        public HeroModifier WithGoldRats(double scale) => Copy(m => m.GoldRatScale = Positive(scale));
-
-        public HeroModifier WithRunGold(int percent) => Copy(m => m.RunGoldPercent = percent);
-
-        public HeroModifier WithHealthPotions(int extra) => Copy(m => m.BonusHealthPotions = extra);
-
-        public HeroModifier WithRage(int startingPotions, int chargeBonus) =>
-            Copy(m =>
-            {
-                m.StartingRagePotions = startingPotions;
-                m.RageChargeBonus = chargeBonus;
-            });
-
-        public HeroModifier WithDodge(int percent) => Copy(m => m.DodgePercent = Percent(percent));
-
-        public HeroModifier WithPotionSlip(int percent) => Copy(m => m.PotionSlipPercent = Percent(percent));
-
-        public HeroModifier WithHaunt(double fraction) => Copy(m => m.HauntStrikeFraction = fraction);
-
-        public HeroModifier WithSilence() => Copy(m => m.Silent = true);
-
-        public HeroModifier WithFadingRings() => Copy(m => m.FadeRings = true);
-
-        public HeroModifier WithMirroredSwipes() => Copy(m => m.MirrorSwipes = true);
-
-        public HeroModifier WithBargain() => Copy(m => m.CanBargain = true);
-
-        public HeroModifier WithBeatShown() => Copy(m => m.ShowsBeat = true);
-
-        private HeroModifier Copy(Action<HeroModifier> change)
-        {
-            var copy = (HeroModifier)MemberwiseClone();
-            change(copy);
-            return copy;
+            return sum;
         }
 
-        private static double Positive(double value)
-        {
-            if (value <= 0) throw new ArgumentOutOfRangeException(nameof(value), value, "Scales must be positive.");
-            return value;
-        }
-
-        private static int Percent(int value)
-        {
-            if (value < 0 || value > 100) throw new ArgumentOutOfRangeException(nameof(value), value, "Percent must be 0 to 100.");
-            return value;
-        }
+        public static HeroModifier Combine(params HeroModifier[] parts) => Combine((IEnumerable<HeroModifier>)parts);
     }
 }

@@ -127,5 +127,26 @@ namespace GaliosDen.Core.Tests
                 Assert.That(picks.Count(p => p == room) / 30000.0, Is.EqualTo(1.0 / 6).Within(0.012), room.ToString());
             }
         }
+
+        [Test]
+        public void Collector_doubles_the_event_chance_up_to_certain()
+        {
+            Assert.That(new EventSchedule().Percent, Is.EqualTo(45));
+            Assert.That(new EventSchedule(true, 2).Percent, Is.EqualTo(90));
+            Assert.That(new EventSchedule(true, 3).Percent, Is.EqualTo(100));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new EventSchedule(true, 0));
+
+            var random = new SeededRandom(21);
+            int floors = 0, events = 0;
+            for (int run = 0; run < 2000; run++)
+            {
+                var schedule = new EventSchedule(true, 2);
+                var plan = schedule.Plan(1, random);
+                floors++;
+                if (plan.HasEvent) events++;
+            }
+
+            Assert.That(events / (double)floors, Is.EqualTo(0.90).Within(0.02));
+        }
     }
 }
