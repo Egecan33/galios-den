@@ -1,0 +1,674 @@
+using System.Collections.Generic;
+using GaliosDen.Core.Minigames;
+using GaliosDen.Core.World;
+using GaliosDen.Game.Art;
+using UnityEngine;
+
+namespace GaliosDen.Game.World
+{
+    /// <summary>
+    /// Builds the six event-room setpieces. Coordinates are local to the
+    /// room's origin on the corridor centre line: x across, y up, z ahead.
+    /// Static parts go under the static root (baked by the caller); anchors,
+    /// lights and moving parts go under the live root. Each room returns the
+    /// camera pose that frames it and an outcome animation.
+    /// </summary>
+    internal sealed class RoomBuilder
+    {
+        public const float GlyphRadius = 1.3f;
+        public const float LaneLength = 6f;
+        public const float HeroBack = 1.2f;
+        public const float ResolveSeconds = 0.6f;
+
+        private const float LaneWidth = 1f;
+        private const float DoorZ = 2.5f;
+        private const float WallZ = 2.6f;
+
+        private static readonly Color Oak = Palette.Hex(0x7A4A2A);
+        private static readonly Color OakDark = Palette.Hex(0x553220);
+        private static readonly Color IronDark = Palette.Hex(0x2E2B33);
+        private static readonly Color IronLight = Palette.Hex(0x6A6E7A);
+        private static readonly Color Wax = Palette.Hex(0xEDE3C8);
+        private static readonly Color RatFur = Palette.Hex(0x8A8090);
+
+        private readonly WorldKit _k;
+        private readonly WorldFx _fx;
+        private readonly BiomeTheme _t;
+        private readonly Transform _static;
+        private readonly Transform _live;
+        private readonly WorldMotion _motion;
+        private readonly Dictionary<string, Transform> _anchors;
+        private readonly System.Random _random = new System.Random(4242);
+
+        public RoomBuilder(WorldKit kit, WorldFx fx, BiomeTheme theme, Transform staticRoot, Transform liveRoot, WorldMotion motion, Dictionary<string, Transform> anchors)
+        {
+            _k = kit;
+            _fx = fx;
+            _t = theme;
+            _static = staticRoot;
+            _live = liveRoot;
+            _motion = motion;
+            _anchors = anchors;
+        }
+
+        /// <summary>Generated meshes to release once the static parts are baked.</summary>
+        public List<Mesh> Scratch { get; } = new List<Mesh>();
+
+        /// <summary>Generated meshes that live parts share; release them when the room goes.</summary>
+        public List<Mesh> Owned { get; } = new List<Mesh>();
+
+        /// <summary>What a built room hands back to the view.</summary>
+        public sealed class Result
+        {
+            public Vector3 CameraPosition;
+            public Vector3 CameraFocus;
+            public float CameraFov;
+
+            /// <summary>The centrepiece an outcome flashes on.</summary>
+            public Transform Focus;
+
+            /// <summary>Poses the outcome animation: success or not, and eased progress 0..1.</summary>
+            public System.Action<bool, float> Resolve;
+        }
+
+        public Result Build(MinigameId id)
+        {
+            switch (id)
+            {
+                case MinigameId.Lockpick: return Chest();
+                case MinigameId.SpikeRun: return SpikeRun();
+                case MinigameId.RuneDoor: return RuneDoor();
+                case MinigameId.Brew: return Brew();
+                case MinigameId.RatChase: return RatHole();
+                default: return Anvil();
+            }
+        }
+
+        // ---------- Treasure Chest (Lockpick) ----------
+
+        private Result Chest()
+        {
+            var k = _k;
+            const float z = 1.2f;
+            Dais(new Vector3(0, 0, z), 1.25f);
+
+            var body = k.Pivot(_static, "Chest", new Vector3(0, 0.15f, z));
+            k.Box(body, new Vector3(0, 0.31f, 0), new Vector3(1.3f, 0.62f, 0.82f), Oak);
+            for (int i = 0; i < 3; i++)
+            {
+                k.Box(body, new Vector3(0, 0.12f + i * 0.2f, -0.415f), new Vector3(1.26f, 0.02f, 0.01f), OakDark);
+            }
+
+            for (int side = -1; side <= 1; side += 2)
+            {
+                k.Box(body, new Vector3(side * 0.45f, 0.31f, 0), new Vector3(0.1f, 0.64f, 0.85f), IronDark);
+                for (int end = -1; end <= 1; end += 2)
+                {
+                    k.Box(body, new Vector3(side * 0.62f, 0.04f, end * 0.38f), new Vector3(0.12f, 0.1f, 0.12f), Palette.Gold, default, 0.3f);
+                }
+            }
+
+            // The lid hinges at the back top edge; mimic teeth peek under its front lip.
+            var hinge = k.Pivot(_live, "Hinge", new Vector3(0, 0.77f, z + 0.41f));
+            var lid = k.Pivot(hinge, "Lid", Vector3.zero);
+            k.LiveSolid(lid, MeshFactory.Primitive(PrimitiveType.Cylinder), new Vector3(0, 0, -0.41f), new Vector3(0.82f, 0.65f, 0.82f), Oak, new Vector3(0, 0, 90f));
+            for (int side = -1; side <= 1; side += 2)
+            {
+                k.LiveSolid(lid, MeshFactory.Primitive(PrimitiveType.Cylinder), new Vector3(side * 0.45f, 0, -0.41f), new Vector3(0.86f, 0.05f, 0.86f), IronDark, new Vector3(0, 0, 90f));
+            }
+
+            for (int i = 0; i < 6; i++)
+            {
+                k.LiveSolid(lid, MeshFactory.Cone, new Vector3(-0.5f + i * 0.2f, -0.03f, -0.82f), new Vector3(0.06f, 0.1f, 0.06f), Palette.Hex(0xF4EEDC), new Vector3(180f, 0, 0));
+            }
+
+            _motion.Rattle(lid, Vector3.right, 5f, 2.6f, 0.4f);
+
+            // The padlock: plate, body, shackle and keyhole.
+            k.Box(body, new Vector3(0, 0.47f, -0.43f), new Vector3(0.36f, 0.36f, 0.04f), Palette.GoldDark, default, 0.2f);
+            k.Box(_static, new Vector3(0, 0.5f, z - 0.49f), new Vector3(0.28f, 0.25f, 0.1f), Palette.Gold, default, 0.35f);
+            k.Ring(_static, new Vector3(0, 0.66f, z - 0.49f), new Vector3(0.22f, 0.6f, 0.22f), Palette.Gold, new Vector3(90f, 0, 0), 0.3f);
+            k.Ball(_static, new Vector3(0, 0.53f, z - 0.545f), Vector3.one * 0.07f, Palette.Night);
+            k.Box(_static, new Vector3(0, 0.47f, z - 0.545f), new Vector3(0.035f, 0.08f, 0.02f), Palette.Night);
+            var lockAnchor = Anchor("Lock", new Vector3(0, 0.5f, z - 0.55f));
+            var glint = k.LiveShine(_live, MeshFactory.Quad, new Vector3(0.08f, 0.6f, z - 0.6f), Vector3.one * 0.5f, Palette.Perfect.WithAlpha(0.6f));
+            _motion.Pulse(glint.GetComponent<Renderer>(), Palette.Perfect.WithAlpha(0.6f), 0.8f, 2.4f, 0f);
+            Anchor("Chest", new Vector3(0, 0.6f, z));
+
+            // Spilled gold and a couple of gems.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var pile = new Vector3(side * 0.85f, 0.15f, z - 0.55f);
+                for (int i = 0; i < 7; i++)
+                {
+                    k.Can(_static, pile + new Vector3(Range(-0.2f, 0.2f), 0.012f + i * 0.022f, Range(-0.2f, 0.2f)), new Vector3(0.16f, 0.012f, 0.16f), Palette.Gold, new Vector3(Range(-8f, 8f), 0, Range(-8f, 8f)), 0.35f);
+                }
+            }
+
+            k.Prism(_static, 6, new Vector3(0.62f, 0.2f, z - 0.7f), new Vector3(0.12f, 0.1f, 0.12f), Palette.Health, new Vector3(0, 20f, 0), 0.9f);
+            k.Prism(_static, 6, new Vector3(-0.55f, 0.2f, z - 0.78f), new Vector3(0.1f, 0.09f, 0.1f), Palette.HeroTunic, new Vector3(0, 50f, 0), 0.9f);
+
+            var light = k.Lamp(_live, new Vector3(0.3f, 2.4f, z - 1.0f), Palette.Ember, 5.5f, 1.8f);
+            _motion.Flicker(light, 0.08f, 3f);
+            k.Pool(_static, new Vector3(0, 0.16f, z), 2.6f, Palette.Ember.WithAlpha(0.25f));
+            k.Halo(_static, new Vector3(0, 0.8f, z - 0.2f), 2.4f, Palette.Ember.WithAlpha(0.14f));
+            _fx.Embers(_live, new Vector3(0, 0.3f, z), new Vector3(1.6f, 0.2f, 1.2f), Palette.Gold, 6f);
+            Corners(new Vector3(0, 0, z));
+
+            return new Result
+            {
+                CameraPosition = new Vector3(0.5f, 2.6f, z - 3.5f),
+                CameraFocus = new Vector3(0, 0.55f, z),
+                CameraFov = 48f,
+                Focus = lockAnchor,
+                Resolve = (ok, e) => hinge.localRotation = Quaternion.Euler(ok ? -78f * e : Mathf.Sin(e * Mathf.PI * 6f) * 10f * (1f - e), 0, 0),
+            };
+        }
+
+        // ---------- Trap Corridor (Spike Run) ----------
+
+        private Result SpikeRun()
+        {
+            var k = _k;
+            const int rows = 6;
+            var spikes = k.Model("Spikes", root =>
+            {
+                for (int i = 0; i < 5; i++)
+                {
+                    var p = i == 4 ? Vector3.zero : new Vector3((i & 1) == 0 ? -0.22f : 0.22f, 0, i < 2 ? -0.22f : 0.22f);
+                    k.Cone(root, p + Vector3.up * 0.3f, new Vector3(0.17f, 0.6f, 0.17f), Palette.SteelDark);
+                    k.Cone(root, p + Vector3.up * 0.53f, new Vector3(0.06f, 0.14f, 0.06f), Palette.Steel);
+                    k.Can(root, p + Vector3.up * 0.02f, new Vector3(0.2f, 0.02f, 0.2f), IronDark);
+                }
+            });
+            if (spikes != null) Owned.Add(spikes);
+
+            for (int lane = 0; lane < 3; lane++)
+            {
+                float x = (lane - 1) * LaneWidth;
+                var laneAnchor = Anchor("Lane" + lane, new Vector3(x, 0, 0));
+                var end = new GameObject("End").transform;
+                end.SetParent(laneAnchor, false);
+                end.localPosition = new Vector3(0, 0, LaneLength);
+                for (int r = 0; r < rows; r++)
+                {
+                    float z = 0.5f + r;
+                    var plate = Color.Lerp(Palette.Night, _t.StoneDark, (lane + r) % 2 == 0 ? 0.35f : 0.7f);
+                    k.Box(_static, new Vector3(x, 0.03f, z), new Vector3(0.9f, 0.06f, 0.9f), plate);
+                    for (int h = 0; h < 5; h++)
+                    {
+                        var p = h == 4 ? Vector3.zero : new Vector3((h & 1) == 0 ? -0.22f : 0.22f, 0, h < 2 ? -0.22f : 0.22f);
+                        k.Box(_static, new Vector3(x, 0.061f, z) + p, new Vector3(0.12f, 0.01f, 0.12f), Palette.Night);
+                    }
+
+                    if (spikes == null) continue;
+                    var cluster = k.Instance(_live, spikes, new Vector3(x, 0.06f, z), new Vector3(0, (lane * 7 + r * 13) % 90, 0), Vector3.one);
+                    _motion.Spike(cluster, 0.55f, 2.4f, r * 0.32f + lane * 0.5f);
+                }
+            }
+
+            // Low kerbs between the lanes and raised stone edges outside them.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                k.Box(_static, new Vector3(side * 0.5f, 0.05f, LaneLength * 0.5f), new Vector3(0.08f, 0.1f, LaneLength + 0.2f), _t.Trim, default, 0.15f);
+                k.Box(_static, new Vector3(side * 1.55f, 0.12f, LaneLength * 0.5f), new Vector3(0.2f, 0.24f, LaneLength + 0.2f), _t.StoneLight);
+            }
+
+            k.Box(_static, new Vector3(0, 0.02f, -0.15f), new Vector3(3.2f, 0.04f, 0.22f), Palette.Heavy, default, 0.4f);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var post = new Vector3(side * 1.85f, 0, -0.2f);
+                k.Can(_static, post + Vector3.up * 0.7f, new Vector3(0.08f, 0.7f, 0.08f), Palette.Wood);
+                SkullAt(post + Vector3.up * 1.42f, 0.34f, side * -20f);
+            }
+
+            var light = k.Lamp(_live, new Vector3(0, 3.2f, 2.5f), Color.Lerp(_t.Accent, Color.white, 0.5f), 8f, 1.4f);
+            _motion.Flicker(light, 0.06f, 7f);
+            k.Pool(_static, new Vector3(0, 0.07f, 2.5f), 5f, Color.Lerp(_t.Accent, Color.white, 0.5f).WithAlpha(0.12f));
+            _fx.Motes(_live, new Vector3(0, 1.2f, 3f), new Vector3(3f, 2f, 6f), _t.Mote.WithAlpha(0.4f), 8f, 0.05f);
+
+            return new Result
+            {
+                CameraPosition = new Vector3(0, 4.7f, -3.1f),
+                CameraFocus = new Vector3(0, 0, 2.7f),
+                CameraFov = 54f,
+                Focus = Anchor("Lane1"),
+                Resolve = null,
+            };
+        }
+
+        // ---------- Rune Door ----------
+
+        private Result RuneDoor()
+        {
+            var k = _k;
+            var stone = _t.Stone;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                k.Box(_static, new Vector3(side * 2.05f, 2.6f, DoorZ), new Vector3(0.9f, 5.2f, 1.1f), stone);
+                k.Box(_static, new Vector3(side * 2.05f, 0.2f, DoorZ), new Vector3(1.1f, 0.4f, 1.3f), _t.StoneLight);
+                k.Box(_static, new Vector3(side * 1.62f, 2.4f, DoorZ - 0.5f), new Vector3(0.08f, 4.6f, 0.08f), _t.Trim, default, 0.2f);
+            }
+
+            k.Box(_static, new Vector3(0, 5.4f, DoorZ), new Vector3(5.2f, 1.0f, 1.2f), _t.StoneLight);
+            k.Box(_static, new Vector3(0, 4.88f, DoorZ - 0.56f), new Vector3(3.3f, 0.1f, 0.1f), _t.Trim, default, 0.25f);
+            k.Box(_static, new Vector3(0, 0.06f, DoorZ - 0.7f), new Vector3(3.4f, 0.12f, 0.8f), _t.StoneLight);
+
+            var door = Color.Lerp(_t.StoneDark, IronDark, 0.4f);
+            var leaves = new Transform[2];
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var leaf = k.Pivot(_live, side < 0 ? "LeafL" : "LeafR", new Vector3(side * 0.8f, 0, DoorZ));
+                leaves[side < 0 ? 0 : 1] = leaf;
+                k.LiveSolid(leaf, MeshFactory.Primitive(PrimitiveType.Cube), new Vector3(0, 2.4f, 0), new Vector3(1.58f, 4.8f, 0.36f), door);
+                k.LiveSolid(leaf, MeshFactory.Primitive(PrimitiveType.Cube), new Vector3(0, 2.4f, -0.17f), new Vector3(1.38f, 4.5f, 0.06f), Color.Lerp(door, Color.white, 0.06f));
+                for (int row = 0; row < 6; row++)
+                {
+                    k.LiveSolid(leaf, MeshFactory.Primitive(PrimitiveType.Sphere), new Vector3(-side * 0.6f, 0.5f + row * 0.78f, -0.2f), Vector3.one * 0.1f, IronLight);
+                }
+            }
+
+            // The seal: a turning rune circle with a soft disc of light behind it.
+            float cy = 2.45f;
+            var centre = Anchor("GlyphCenter", new Vector3(0, cy, DoorZ - 0.25f));
+            k.Ring(_static, new Vector3(0, cy, DoorZ - 0.19f), new Vector3(GlyphRadius * 2.15f, 0.5f, GlyphRadius * 2.15f), IronDark, new Vector3(90f, 0, 0));
+            var glow = Color.Lerp(_t.Accent, _t.AccentAlt, 0.3f);
+            k.Halo(_static, new Vector3(0, cy, DoorZ - 0.21f), GlyphRadius * 2.6f, glow.WithAlpha(0.28f));
+            var seal = k.Pivot(_live, "Seal", new Vector3(0, cy, DoorZ - 0.24f), new Vector3(-90f, 0, 0));
+            var circle = k.LiveShine(seal, WorldMeshes.RuneCircle, Vector3.zero, new Vector3(GlyphRadius * 2f, 1f, GlyphRadius * 2f), glow.WithAlpha(0.95f));
+            _motion.Spin(seal, Vector3.up, 7f);
+            _motion.Pulse(circle.GetComponent<Renderer>(), glow.WithAlpha(0.95f), 0.25f, 1.7f, 0f);
+
+            // The three glyphs to trace, hovering above the door.
+            for (int i = 0; i < 3; i++)
+            {
+                var g = k.Pivot(_live, "Glyph" + i, new Vector3((i - 1) * 0.95f, 4.25f, DoorZ - 0.6f), new Vector3(-90f, 0, (i - 1) * 12f));
+                k.LiveShine(g, WorldMeshes.Glyph, Vector3.zero, Vector3.one * 0.55f, glow.WithAlpha(0.8f));
+                _motion.Bob(g, 0.06f, 1.6f, i * 2.1f);
+            }
+
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var at = new Vector3(side * 1.95f, 0, 0.9f);
+                k.Can(_static, at + Vector3.up * 0.4f, new Vector3(0.36f, 0.4f, 0.36f), _t.StoneLight);
+                k.Ball(_static, at + Vector3.up * 0.86f, new Vector3(0.6f, 0.26f, 0.6f), _t.Trim);
+                FlameAt(at + Vector3.up * 0.9f, 0.7f, _t.Fire, _t.FireCore, side < 0);
+                k.Halo(_static, at + new Vector3(0, 1.3f, -0.2f), 1.8f, _t.Fire.WithAlpha(0.3f));
+            }
+
+            k.Pool(_static, new Vector3(0, 0.13f, DoorZ - 1.2f), 4f, glow.WithAlpha(0.2f));
+            _fx.Motes(_live, new Vector3(0, 2.4f, DoorZ - 1f), new Vector3(3.5f, 4f, 2f), glow.WithAlpha(0.5f), 10f, 0.06f);
+            var lamp = k.Lamp(_live, new Vector3(0, cy, DoorZ - 1.4f), glow, 6f, 1.3f);
+            _motion.Flicker(lamp, 0.1f, 11f);
+
+            return new Result
+            {
+                CameraPosition = new Vector3(0, 2.9f, DoorZ - 6.8f),
+                CameraFocus = new Vector3(0, cy + 0.1f, DoorZ),
+                CameraFov = 56f,
+                Focus = centre,
+                Resolve = (ok, e) =>
+                {
+                    if (!ok) return;
+                    leaves[0].localPosition = new Vector3(-0.8f - 1.5f * e, 0, DoorZ);
+                    leaves[1].localPosition = new Vector3(0.8f + 1.5f * e, 0, DoorZ);
+                    seal.localScale = Vector3.one * (1f + e * 0.4f);
+                },
+            };
+        }
+
+        // ---------- Alchemist's Table (Brew) ----------
+
+        private Result Brew()
+        {
+            var k = _k;
+            const float z = 1.4f;
+            const float top = 0.95f;
+            k.Box(_static, new Vector3(0, top - 0.05f, z), new Vector3(2.1f, 0.1f, 1.25f), Oak);
+            k.Box(_static, new Vector3(0, top - 0.11f, z), new Vector3(1.95f, 0.06f, 1.1f), OakDark);
+            for (int i = 0; i < 4; i++)
+            {
+                k.Box(_static, new Vector3((i & 1) == 0 ? -0.92f : 0.92f, (top - 0.1f) * 0.5f, z + (i < 2 ? -0.5f : 0.5f)), new Vector3(0.12f, top - 0.1f, 0.12f), OakDark);
+            }
+
+            k.Box(_static, new Vector3(0, top + 0.005f, z), new Vector3(1.3f, 0.01f, 0.95f), Palette.Hex(0x3A2A4A));
+            k.Shadow(_static, new Vector3(0, 0, z), 2.8f, 0.45f);
+
+            // Four flasks, each its own colour and its own shape, so colour never carries the sequence alone.
+            var colors = new[] { Palette.Health, Palette.Hex(0x4DA3FF), Palette.Good, Palette.Gold };
+            for (int i = 0; i < 4; i++)
+            {
+                float fx = (i & 1) == 0 ? -0.4f : 0.4f;
+                float fz = z + (i < 2 ? 0.26f : -0.26f);
+                var at = new Vector3(fx, top, fz);
+                var c = colors[i];
+                float centreY;
+                switch (i)
+                {
+                    case 0:
+                        k.Ball(_static, at + Vector3.up * 0.19f, Vector3.one * 0.36f, c, default, 0.7f);
+                        centreY = 0.19f;
+                        break;
+                    case 1:
+                        k.Can(_static, at + Vector3.up * 0.2f, new Vector3(0.22f, 0.2f, 0.22f), c, default, 0.7f);
+                        centreY = 0.2f;
+                        break;
+                    case 2:
+                        k.Cone(_static, at + Vector3.up * 0.19f, new Vector3(0.38f, 0.38f, 0.38f), c, default, 0.7f);
+                        centreY = 0.14f;
+                        break;
+                    default:
+                        k.Box(_static, at + Vector3.up * 0.17f, new Vector3(0.26f, 0.34f, 0.26f), c, new Vector3(0, 20f, 0), 0.7f);
+                        centreY = 0.17f;
+                        break;
+                }
+
+                float neck = i == 1 ? 0.46f : 0.38f;
+                k.Can(_static, at + Vector3.up * neck, new Vector3(0.09f, 0.07f, 0.09f), Color.Lerp(c, Color.white, 0.55f), default, 0.3f);
+                k.Can(_static, at + Vector3.up * (neck + 0.09f), new Vector3(0.1f, 0.04f, 0.1f), Palette.Hex(0xB08A5A));
+                k.Ball(_static, at + new Vector3(-0.07f, centreY + 0.08f, -0.12f), Vector3.one * 0.05f, Color.white, default, 2f);
+                var anchor = Anchor("Flask" + i, at + Vector3.up * centreY);
+                var halo = k.LiveShine(_live, MeshFactory.Quad, at + new Vector3(0, centreY + 0.05f, -0.05f), new Vector3(0.75f, 0.75f, 1f), c.WithAlpha(0.35f), new Vector3(40f, 0, 0));
+                _motion.Pulse(halo.GetComponent<Renderer>(), c.WithAlpha(0.35f), 0.35f, 2f + i * 0.4f, i * 1.3f);
+            }
+
+            // Odds and ends: a mortar, a book, a candle, a skull.
+            k.Can(_static, new Vector3(0.82f, top + 0.08f, z + 0.38f), new Vector3(0.2f, 0.08f, 0.2f), _t.StoneLight);
+            k.Box(_static, new Vector3(0.86f, top + 0.18f, z + 0.36f), new Vector3(0.04f, 0.26f, 0.04f), _t.StoneLight, new Vector3(0, 0, 25f));
+            k.Box(_static, new Vector3(-0.8f, top + 0.04f, z + 0.35f), new Vector3(0.36f, 0.07f, 0.46f), Palette.Hex(0x6E2A2A), new Vector3(0, -15f, 0));
+            k.Can(_static, new Vector3(-0.82f, top + 0.15f, z - 0.42f), new Vector3(0.08f, 0.15f, 0.08f), Wax);
+            FlameAt(new Vector3(-0.82f, top + 0.31f, z - 0.42f), 0.2f, Palette.Torch, Palette.Hex(0xFFF1C2), true);
+            SkullAt(new Vector3(0.84f, top, z - 0.4f), 0.26f, -30f);
+
+            // The cauldron, bubbling on its fire behind the table.
+            var pot = new Vector3(0.45f, 0, z + 1.5f);
+            var brew = _t.Id == BiomeId.HexLibrary ? _t.Accent : Palette.Good;
+            k.Ball(_static, pot + Vector3.up * 0.62f, new Vector3(1.15f, 0.85f, 1.15f), IronDark);
+            k.Ring(_static, pot + Vector3.up * 0.98f, new Vector3(1.0f, 0.5f, 1.0f), IronLight);
+            k.Can(_static, pot + Vector3.up * 0.97f, new Vector3(0.9f, 0.01f, 0.9f), brew, default, 1.6f);
+            for (int i = 0; i < 3; i++)
+            {
+                float a = (i * 120f + 30f) * Mathf.Deg2Rad;
+                k.Box(_static, pot + new Vector3(Mathf.Cos(a) * 0.4f, 0.16f, Mathf.Sin(a) * 0.4f), new Vector3(0.08f, 0.32f, 0.08f), IronDark);
+            }
+
+            var cauldron = Anchor("Cauldron", pot + Vector3.up * 0.98f);
+            FlameAt(pot + new Vector3(0, 0.05f, -0.1f), 0.55f, Palette.Flame, Palette.Ember, true);
+            _fx.Bubbles(_live, pot + Vector3.up * 1.0f, Color.Lerp(brew, Color.white, 0.3f), 0.36f, 9f, 0.16f);
+            _fx.Smoke(_live, pot + Vector3.up * 1.1f, brew.WithAlpha(0.18f), 0.3f, 3f, 0.7f);
+            k.Halo(_static, pot + new Vector3(0, 1.25f, -0.4f), 2f, brew.WithAlpha(0.3f));
+            var lamp = k.Lamp(_live, pot + new Vector3(-0.4f, 1.5f, -0.4f), brew, 6f, 1.6f);
+            _motion.Flicker(lamp, 0.15f, 5f);
+            var warm = k.Lamp(_live, new Vector3(-0.8f, 1.9f, z - 0.6f), Palette.Torch, 4.5f, 1.1f);
+            _motion.Flicker(warm, 0.18f, 9f);
+            k.Pool(_static, new Vector3(0, 0.02f, z), 3.6f, Palette.Torch.WithAlpha(0.12f));
+
+            return new Result
+            {
+                CameraPosition = new Vector3(0, 3.7f, z - 2.4f),
+                CameraFocus = new Vector3(0.1f, top, z + 0.6f),
+                CameraFov = 52f,
+                Focus = cauldron,
+                Resolve = null,
+            };
+        }
+
+        // ---------- Rat Hole (Rat Chase) ----------
+
+        private Result RatHole()
+        {
+            var k = _k;
+            // A crumbling wall across the corridor, six burrows in two columns of three.
+            var holes = new Vector3[6];
+            for (int row = 0; row < 3; row++)
+            {
+                for (int col = 0; col < 2; col++)
+                {
+                    holes[row * 2 + col] = new Vector3(col == 0 ? -0.78f : 0.78f, 2.5f - row * 1.02f, WallZ);
+                }
+            }
+
+            k.Box(_static, new Vector3(0, 1.9f, WallZ + 0.45f), new Vector3(6.2f, 3.8f, 0.5f), _t.Grout);
+            const float brickH = 0.34f;
+            for (int row = 0; row < 11; row++)
+            {
+                float y = row * brickH + brickH * 0.5f;
+                float x = -3.1f + ((row & 1) == 0 ? 0f : 0.35f);
+                while (x < 3.1f)
+                {
+                    float w = Range(0.55f, 0.8f);
+                    var centre = new Vector3(x + w * 0.5f, y, WallZ);
+                    x += w;
+                    var tone = Color.Lerp(_t.StoneDark, _t.Stone, Range(0f, 0.85f));
+                    k.Box(_static, centre, new Vector3(w - 0.05f, brickH - 0.05f, 0.42f + Range(-0.06f, 0.06f)), tone, new Vector3(0, 0, Range(-1.5f, 1.5f)));
+                }
+            }
+
+            k.Box(_static, new Vector3(0, 3.85f, WallZ - 0.05f), new Vector3(6.2f, 0.3f, 0.6f), Palette.Wood);
+            for (int i = 0; i < holes.Length; i++)
+            {
+                var h = holes[i];
+                // A black burrow mouth on the face, ringed by a pale gnawed rim.
+                k.Can(_static, h + new Vector3(0, 0, -0.22f), new Vector3(0.66f, 0.02f, 0.56f), Palette.Night, new Vector3(-90f, 0, 0));
+                k.Solid(_static, MeshFactory.Torus, h + new Vector3(0, 0, -0.24f), new Vector3(0.74f, 0.64f, 0.5f), Color.Lerp(_t.StoneLight, Palette.Hex(0xC9B79A), 0.35f), new Vector3(-90f, 0, 0));
+                for (int r = 0; r < 3; r++)
+                {
+                    float a = (0.15f + r * 0.32f) * Mathf.PI * 2f;
+                    var p = h + new Vector3(Mathf.Cos(a) * 0.42f, Mathf.Sin(a) * 0.36f, -0.28f);
+                    k.Rock(_static, r, p, Vector3.one * Range(0.12f, 0.18f), Color.Lerp(_t.StoneDark, _t.StoneLight, Range(0.2f, 0.6f)), new Vector3(Range(0f, 360f), Range(0f, 360f), 0));
+                }
+
+                Anchor("Hole" + i, h + new Vector3(0, 0, -0.2f));
+            }
+
+            // Who lives here: two snouts that peek out, two pairs of eyes in the dark.
+            Snout(holes[2], RatFur, 3.4f, 0.3f);
+            Snout(holes[5], Palette.Gold, 4.6f, 2.2f);
+            Eyes(holes[1], Palette.Miss, 0.5f);
+            Eyes(holes[4], Palette.Perfect, 1.7f);
+
+            // Rubble, straw, a gnawed wedge of cheese and a trail of coins.
+            for (int i = 0; i < 8; i++)
+            {
+                k.Rock(_static, i, new Vector3(Range(-2.4f, 2.4f), 0.08f, WallZ - Range(0.4f, 1.0f)), Vector3.one * Range(0.15f, 0.35f), Color.Lerp(_t.StoneDark, _t.Stone, Range(0f, 1f)), new Vector3(0, Range(0f, 360f), 0));
+            }
+
+            for (int i = 0; i < 10; i++)
+            {
+                k.Box(_static, new Vector3(Range(-1.4f, 1.4f), 0.015f, WallZ - Range(0.3f, 1.2f)), new Vector3(0.03f, 0.02f, Range(0.25f, 0.45f)), Palette.Hex(0xC9A55A), new Vector3(0, Range(0f, 180f), 0));
+            }
+
+            k.Solid(_static, WorldMeshes.Wedge, new Vector3(0.55f, 0.0f, WallZ - 0.7f), new Vector3(0.36f, 0.22f, 0.26f), Palette.Gold, new Vector3(0, 30f, 0));
+            for (int i = 0; i < 5; i++)
+            {
+                k.Can(_static, new Vector3(-0.3f + i * 0.28f, 0.012f, WallZ - 0.9f - i * 0.12f), new Vector3(0.14f, 0.012f, 0.14f), Palette.Gold, default, 0.35f);
+            }
+
+            var candle = new Vector3(-1.6f, 0, WallZ - 0.55f);
+            k.Can(_static, candle + Vector3.up * 0.2f, new Vector3(0.12f, 0.2f, 0.12f), Wax);
+            var lamp = k.Lamp(_live, new Vector3(-0.6f, 1.8f, WallZ - 1.6f), _t.Fire, 6.5f, 1.8f);
+            FlameAt(candle + Vector3.up * 0.41f, 0.24f, _t.Fire, _t.FireCore, false, lamp);
+            k.Halo(_static, candle + new Vector3(0, 0.5f, -0.15f), 1.3f, _t.Fire.WithAlpha(0.3f));
+            k.Pool(_static, new Vector3(0, 0.01f, WallZ - 0.8f), 4.5f, _t.Fire.WithAlpha(0.14f));
+            k.Shadow(_static, new Vector3(0, 0, WallZ - 0.3f), 5f, 0.4f);
+            _fx.Motes(_live, new Vector3(0, 1.4f, WallZ - 1.2f), new Vector3(3f, 2.6f, 1.6f), _t.Mote.WithAlpha(0.35f), 6f, 0.05f);
+
+            return new Result
+            {
+                CameraPosition = new Vector3(0, 1.7f, WallZ - 4.9f),
+                CameraFocus = new Vector3(0, 1.48f, WallZ),
+                CameraFov = 50f,
+                Focus = Anchor("Hole2"),
+                Resolve = null,
+            };
+        }
+
+        // ---------- Forge Anvil (Temper) ----------
+
+        private Result Anvil()
+        {
+            var k = _k;
+            const float z = 1.4f;
+            var stump = new Vector3(0, 0, z);
+            k.Can(_static, stump + Vector3.up * 0.3f, new Vector3(0.95f, 0.3f, 0.95f), Palette.Hex(0x5A3A26));
+            k.Can(_static, stump + Vector3.up * 0.605f, new Vector3(0.88f, 0.006f, 0.88f), Palette.Hex(0x9A7552));
+            k.Shadow(_static, stump, 1.8f, 0.5f);
+
+            var iron = Palette.Hex(0x3A3740);
+            k.Box(_static, new Vector3(0, 0.7f, z), new Vector3(0.62f, 0.18f, 0.44f), iron);
+            k.Box(_static, new Vector3(0, 0.88f, z), new Vector3(0.34f, 0.2f, 0.28f), iron);
+            k.Box(_static, new Vector3(0, 1.04f, z), new Vector3(1.0f, 0.16f, 0.42f), iron);
+            k.Box(_static, new Vector3(0.05f, 1.125f, z), new Vector3(0.86f, 0.012f, 0.38f), IronLight);
+            k.Cone(_static, new Vector3(-0.72f, 1.06f, z), new Vector3(0.3f, 0.48f, 0.3f), iron, new Vector3(0, 0, 90f));
+            k.Box(_static, new Vector3(0.56f, 1.06f, z), new Vector3(0.14f, 0.12f, 0.3f), iron);
+
+            // The blade on the anvil: hot, cooling, flaring again.
+            var bladeColor = Palette.Hex(0xFFB347);
+            var blade = k.LiveSolid(_live, MeshFactory.Primitive(PrimitiveType.Cube), new Vector3(0.05f, 1.15f, z - 0.02f), new Vector3(0.82f, 0.03f, 0.12f), bladeColor, new Vector3(0, -6f, 0), 2.5f);
+            k.LiveSolid(_live, MeshFactory.Primitive(PrimitiveType.Cube), new Vector3(-0.46f, 1.15f, z - 0.06f), new Vector3(0.18f, 0.035f, 0.05f), Palette.Hex(0x6A3A2A), new Vector3(0, -6f, 0));
+            _motion.Heat(blade.GetComponent<Renderer>(), bladeColor, 2.6f, 4.5f, 0f);
+            var halo = k.LiveShine(_live, MeshFactory.Quad, new Vector3(0.05f, 1.25f, z - 0.25f), new Vector3(1.2f, 0.5f, 1f), Palette.Flame.WithAlpha(0.45f));
+            _motion.Breathe(halo, 0.15f, 1.4f, 0f);
+            Anchor("Blade", new Vector3(0.05f, 1.16f, z - 0.02f));
+            Anchor("Anvil", new Vector3(0.12f, 1.17f, z - 0.02f));
+
+            // The hammer leans on the stump, head up, ready.
+            var hammer = k.Pivot(_live, "HammerPivot", new Vector3(0.62f, 0.02f, z - 0.42f), new Vector3(0, -20f, -16f));
+            k.LiveSolid(hammer, MeshFactory.Primitive(PrimitiveType.Cube), new Vector3(0, 0.42f, 0), new Vector3(0.06f, 0.84f, 0.06f), Palette.Wood);
+            k.LiveSolid(hammer, MeshFactory.Primitive(PrimitiveType.Cube), new Vector3(0, 0.86f, 0), new Vector3(0.3f, 0.14f, 0.15f), iron);
+            k.LiveSolid(hammer, MeshFactory.Primitive(PrimitiveType.Cube), new Vector3(0.16f, 0.86f, 0), new Vector3(0.03f, 0.12f, 0.13f), IronLight);
+            var hammerHead = new GameObject("Hammer").transform;
+            hammerHead.SetParent(hammer, false);
+            hammerHead.localPosition = new Vector3(0, 0.86f, 0);
+            _anchors["Hammer"] = hammerHead;
+
+            // The forge behind: a stone hearth full of coals, a hood and a chimney.
+            var hearth = new Vector3(0, 0, z + 2.0f);
+            k.Box(_static, hearth + Vector3.up * 0.5f, new Vector3(2.4f, 1.0f, 1.1f), _t.StoneLight);
+            k.Box(_static, hearth + new Vector3(0, 0.75f, -0.2f), new Vector3(1.6f, 0.5f, 0.8f), Palette.Night);
+            for (int i = 0; i < 9; i++)
+            {
+                k.Ball(_static, hearth + new Vector3(Range(-0.65f, 0.65f), 0.98f + Range(0f, 0.08f), Range(-0.45f, 0.1f)), Vector3.one * Range(0.14f, 0.24f), Palette.Flame, default, Range(1.5f, 2.8f));
+            }
+
+            k.Solid(_static, WorldMeshes.Wedge, hearth + new Vector3(0, 2.0f, 0), new Vector3(2.6f, 1.0f, 1.2f), _t.StoneDark);
+            k.Box(_static, hearth + new Vector3(0, 3.6f, 0.1f), new Vector3(0.8f, 2.6f, 0.8f), _t.StoneDark);
+            FlameAt(hearth + new Vector3(-0.3f, 1.05f, -0.2f), 0.6f, Palette.Flame, Palette.Ember, true);
+            FlameAt(hearth + new Vector3(0.35f, 1.05f, -0.1f), 0.5f, Palette.Flame, Palette.Ember, false);
+            _fx.Sparks(_live, hearth + new Vector3(0, 1.15f, -0.2f), Palette.Ember, 5f, 0.4f);
+            k.Halo(_static, hearth + new Vector3(0, 1.3f, -0.7f), 3.2f, Palette.Flame.WithAlpha(0.32f));
+            var forgeLight = k.Lamp(_live, hearth + new Vector3(0, 1.4f, -1.2f), Palette.Flame, 7f, 2.0f);
+            _motion.Flicker(forgeLight, 0.22f, 13f);
+            var bladeLight = k.Lamp(_live, new Vector3(0.1f, 1.6f, z - 0.4f), Palette.Ember, 3.5f, 1.0f);
+            _motion.Flicker(bladeLight, 0.12f, 17f);
+
+            // A quench barrel and a pair of tongs.
+            var barrel = new Vector3(-1.25f, 0, z + 0.4f);
+            k.Can(_static, barrel + Vector3.up * 0.45f, new Vector3(0.7f, 0.45f, 0.7f), Palette.Wood);
+            k.Ring(_static, barrel + Vector3.up * 0.2f, new Vector3(0.78f, 0.4f, 0.78f), IronDark);
+            k.Ring(_static, barrel + Vector3.up * 0.7f, new Vector3(0.78f, 0.4f, 0.78f), IronDark);
+            k.Can(_static, barrel + Vector3.up * 0.86f, new Vector3(0.62f, 0.01f, 0.62f), Palette.Hex(0x1E2A38));
+            _fx.Smoke(_live, barrel + Vector3.up * 0.9f, new Color(0.8f, 0.8f, 0.85f, 0.12f), 0.2f, 1.5f, 0.5f);
+            k.Box(_static, new Vector3(-0.85f, 0.65f, z - 0.15f), new Vector3(0.04f, 0.04f, 0.6f), IronDark, new Vector3(-40f, 15f, 0));
+
+            k.Pool(_static, new Vector3(0, 0.01f, z + 0.6f), 4.6f, Palette.Flame.WithAlpha(0.2f));
+            _fx.Embers(_live, new Vector3(0, 0.6f, z + 1.2f), new Vector3(2.4f, 0.3f, 1.6f), Palette.Flame, 8f);
+
+            return new Result
+            {
+                CameraPosition = new Vector3(0.9f, 2.9f, z - 3.2f),
+                CameraFocus = new Vector3(0, 1.0f, z + 0.7f),
+                CameraFov = 50f,
+                Focus = Anchor("Anvil"),
+                Resolve = (ok, e) => hammer.localRotation = Quaternion.Euler(0, -20f, -16f + Mathf.Sin(e * Mathf.PI) * (ok ? -70f : -25f)),
+            };
+        }
+
+        // ---------- Shared pieces ----------
+
+        private Transform Anchor(string name, Vector3 position)
+        {
+            var t = new GameObject(name).transform;
+            t.SetParent(_live, false);
+            t.localPosition = position;
+            _anchors[name] = t;
+            return t;
+        }
+
+        private Transform Anchor(string name) => _anchors.TryGetValue(name, out var t) ? t : null;
+
+        /// <summary>A low round platform that sets a centrepiece apart from the corridor floor.</summary>
+        private void Dais(Vector3 at, float radius)
+        {
+            _k.Prism(_static, 12, at + Vector3.up * 0.07f, new Vector3(radius * 2f, 0.14f, radius * 2f), _t.StoneLight);
+            _k.Prism(_static, 12, at + Vector3.up * 0.145f, new Vector3(radius * 1.9f, 0.012f, radius * 1.9f), Color.Lerp(_t.Stone, _t.StoneDark, 0.3f));
+            _k.Ring(_static, at + Vector3.up * 0.1f, new Vector3(radius * 2.05f, 0.5f, radius * 2.05f), Color.Lerp(_t.Trim, _t.StoneDark, 0.5f));
+        }
+
+        /// <summary>Candles at the room's front corners, so it reads as a place someone prepared.</summary>
+        private void Corners(Vector3 at)
+        {
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var p = at + new Vector3(side * 1.35f, 0, -0.9f);
+                _k.Can(_static, p + Vector3.up * 0.18f, new Vector3(0.1f, 0.18f, 0.1f), Wax);
+                _k.Can(_static, p + new Vector3(0.12f, 0.11f, 0.08f), new Vector3(0.08f, 0.11f, 0.08f), Wax);
+                FlameAt(p + Vector3.up * 0.37f, 0.2f, _t.Fire, _t.FireCore, false);
+                FlameAt(p + new Vector3(0.12f, 0.23f, 0.08f), 0.16f, _t.Fire, _t.FireCore, false);
+                _k.Halo(_static, p + new Vector3(0, 0.45f, -0.1f), 0.9f, _t.Fire.WithAlpha(0.3f));
+            }
+        }
+
+        private void FlameAt(Vector3 at, float size, Color outer, Color core, bool light, Light paired = null)
+        {
+            var pivot = _k.Pivot(_live, "Flame", at);
+            _k.Flame(pivot, Vector3.zero, new Vector3(0.45f, 1f, 0.45f) * size, outer);
+            _k.Flame(pivot, new Vector3(0, 0.02f * size, 0), new Vector3(0.24f, 0.55f, 0.24f) * size, core);
+            var lamp = paired;
+            if (lamp == null && light) lamp = _k.Lamp(_live, at + new Vector3(0, 0.4f, -0.3f), outer, 4f + size * 3f, 1.2f);
+            _motion.Fire(pivot, lamp, 0.3f, at.x * 3.1f + at.z * 1.7f);
+        }
+
+        private void SkullAt(Vector3 at, float size, float yaw)
+        {
+            var p = _k.Pivot(_static, "Skull", at, new Vector3(0, yaw, 0));
+            var bone = Palette.Hex(0xE3D8BE);
+            _k.Ball(p, new Vector3(0, size * 0.55f, 0), new Vector3(size, size * 0.92f, size * 1.05f), bone);
+            _k.Box(p, new Vector3(0, size * 0.16f, -size * 0.2f), new Vector3(size * 0.62f, size * 0.3f, size * 0.55f), bone);
+            _k.Ball(p, new Vector3(-size * 0.2f, size * 0.52f, -size * 0.4f), Vector3.one * size * 0.27f, Palette.Night);
+            _k.Ball(p, new Vector3(size * 0.2f, size * 0.52f, -size * 0.4f), Vector3.one * size * 0.27f, Palette.Night);
+        }
+
+        /// <summary>A rat's snout that slides out of a hole, sniffs, and slips back.</summary>
+        private void Snout(Vector3 hole, Color fur, float period, float phase)
+        {
+            var p = _k.Pivot(_live, "Snout", hole + new Vector3(0, -0.06f, -0.12f));
+            _k.LiveSolid(p, MeshFactory.Primitive(PrimitiveType.Sphere), new Vector3(0, 0.02f, 0.02f), new Vector3(0.3f, 0.26f, 0.26f), fur, default, fur == Palette.Gold ? 0.6f : 0f);
+            _k.LiveSolid(p, MeshFactory.Cone, new Vector3(0, 0, -0.14f), new Vector3(0.22f, 0.26f, 0.2f), fur, new Vector3(-90f, 0, 0), fur == Palette.Gold ? 0.6f : 0f);
+            _k.LiveSolid(p, MeshFactory.Primitive(PrimitiveType.Sphere), new Vector3(0, 0, -0.28f), Vector3.one * 0.08f, Palette.Hex(0xFF8FA3));
+            for (int side = -1; side <= 1; side += 2)
+            {
+                _k.LiveSolid(p, MeshFactory.Primitive(PrimitiveType.Sphere), new Vector3(side * 0.12f, 0.16f, 0.04f), new Vector3(0.12f, 0.12f, 0.04f), Palette.Hex(0xE8A0B0));
+            }
+
+            for (int side = -1; side <= 1; side += 2)
+            {
+                _k.LiveSolid(p, MeshFactory.Primitive(PrimitiveType.Cube), new Vector3(side * 0.1f, -0.01f, -0.22f), new Vector3(0.22f, 0.008f, 0.008f), Palette.Hex(0xEEEEEE), new Vector3(0, side * 15f, side * 8f));
+                _k.LiveSolid(p, MeshFactory.Primitive(PrimitiveType.Sphere), new Vector3(side * 0.07f, 0.08f, -0.1f), Vector3.one * 0.05f, Palette.Night);
+            }
+
+            _motion.Peek(p, new Vector3(0, 0, -0.2f), period, phase);
+        }
+
+        private void Eyes(Vector3 hole, Color color, float phase)
+        {
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var eye = _k.Kit.Glow(_live, hole + new Vector3(side * 0.1f, 0.03f, -0.25f), new Vector3(0.09f, 0.07f, 0.02f), color);
+                _motion.Pulse(eye.GetComponent<Renderer>(), color, 0.9f, 1.1f, phase);
+            }
+        }
+
+        private float Range(float min, float max) => min + (max - min) * (float)_random.NextDouble();
+    }
+}
