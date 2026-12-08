@@ -25,9 +25,15 @@ namespace GaliosDen.Core.Simulation
         /// <summary>What the wallet gained from the run: banked or vault gold, shade gold and feat gold.</summary>
         public int GoldGained { get; internal set; }
 
+        /// <summary>The part of <see cref="GoldGained"/> paid by feats finished on this run.</summary>
+        public int FeatGold { get; internal set; }
+
+        /// <summary>Gold the run itself brought home: banked or vault gold and shade gold.</summary>
+        public int RunGold => GoldGained - FeatGold;
+
         public double Seconds { get; internal set; }
 
-        /// <summary>Play time from the family's first run to the end of this one.</summary>
+        /// <summary>Play time from the family's first run to the end of this one, time between runs included.</summary>
         public double TotalSeconds { get; internal set; }
 
         /// <summary>Gold spent on the manor so far.</summary>
@@ -60,8 +66,8 @@ namespace GaliosDen.Core.Simulation
     /// the Bloodline den with a pilot and a <see cref="BotPolicy"/>, the report
     /// is recorded, the first child offered is chosen, and the wallet is spent
     /// greedily on the cheapest building level or class it can afford. With
-    /// the Map Room built, a run starts at the deepest opened floor at least
-    /// two floors above the family's record.
+    /// the Map Room built, a run starts at the deepest opened floor the
+    /// family has already walked up to.
     /// </summary>
     public static class FamilySimulator
     {
@@ -89,10 +95,10 @@ namespace GaliosDen.Core.Simulation
                 var run = RunSimulator.Simulate(setup, skill, policy, seed * 104729UL + (ulong)i);
                 var heroClass = progression.Bloodline.Current.Class;
                 int before = progression.Wallet;
-                progression.Record(run.Report);
+                var summary = progression.Record(run.Report);
                 int gained = progression.Wallet - before;
                 spent += SpendGreedily(progression);
-                clock += run.Seconds;
+                clock += run.Seconds + BetweenRunsSeconds;
                 runs.Add(new FamilyRunLog
                 {
                     Index = i + 1,
@@ -101,6 +107,7 @@ namespace GaliosDen.Core.Simulation
                     Floor = run.Floor,
                     Escaped = run.Escaped,
                     GoldGained = gained,
+                    FeatGold = summary.FeatGold,
                     Seconds = run.Seconds,
                     TotalSeconds = clock,
                     ManorSpent = spent,
@@ -116,15 +123,19 @@ namespace GaliosDen.Core.Simulation
             return new FamilySimulation(progression, runs, finished);
         }
 
+        /// <summary>Time between two runs: the story card, the family tree, choosing a child, the manor.</summary>
+        public const double BetweenRunsSeconds = 45;
+
         /// <summary>Total gold of every building level and class unlock.</summary>
         public static int ManorTotal => ManorCatalog.TotalCost();
 
+        /// <summary>The deepest floor the Map Room opens that the family has already walked up to.</summary>
         private static int StartFloor(Progression progression)
         {
             int best = 1;
             foreach (int floor in progression.StartFloors)
             {
-                if (floor > best && floor <= progression.DeepestFloor - 2) best = floor;
+                if (floor > best && floor <= progression.DeepestFloor + 1) best = floor;
             }
 
             return best;

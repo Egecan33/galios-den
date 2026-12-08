@@ -60,7 +60,7 @@ namespace GaliosDen.Core.Simulation
         public static BotPolicy Greedy() => new BotPolicy { EscapeBelowHp = 0, TopUpBelowHp = 0.35 };
 
         /// <summary>Gold the sensible human thinks is "a lot" after a boss.</summary>
-        public const int SensibleGoldToLeave = 600;
+        public const int SensibleGoldToLeave = 300;
     }
 
     /// <summary>Hero profiles for the simulator: a class, genes and a manor, as a family would have them.</summary>
