@@ -12,6 +12,7 @@ using GaliosDen.Core.Runs;
 using GaliosDen.Game.Art;
 using GaliosDen.Game.Audio;
 using GaliosDen.Game.Characters;
+using GaliosDen.Game.Fx;
 using GaliosDen.Game.Platform;
 using GaliosDen.Game.UI;
 using GaliosDen.Game.World;
@@ -247,8 +248,25 @@ namespace GaliosDen.Game.Flow
             }
 
             _c.Camera.Showcase = false;
-            if (instant) _c.Camera.SnapTo(hall.HallPose);
-            else _c.Camera.ShowHall();
+            if (instant) _c.Camera.SnapTo(MenuPose());
+            else _c.Camera.GoTo(MenuPose());
+        }
+
+        /// <summary>
+        /// The Hall framed for the menu: the heir stands by the fire between
+        /// the header and the Descend card, the den's mouth behind them.
+        /// </summary>
+        private CameraPose MenuPose()
+        {
+            var hall = _c.Dungeon.Hall.transform;
+            return new CameraPose(hall.TransformPoint(new Vector3(0.7f, 0.9f, -5.9f)), hall.TransformPoint(new Vector3(0.45f, 0.36f, 0.7f)), 56f);
+        }
+
+        /// <summary>The picker framed so the children stand between the row of faces and the card.</summary>
+        private CameraPose PickerFraming()
+        {
+            var pose = _c.Dungeon.Hall.PickerPose;
+            return new CameraPose(pose.Position + new Vector3(0f, -0.4f, -0.6f), pose.Focus + new Vector3(0f, -0.95f, 0f), 54f);
         }
 
         private void RebuildHero(Heir heir)
@@ -296,6 +314,7 @@ namespace GaliosDen.Game.Flow
             _presenter.Clear();
             _presenter.EnterFloor(1);
             _c.Camera.Showcase = false;
+            _c.Camera.FollowTarget(0.01f);
             _c.Camera.SnapToTarget();
             _c.Time.Clear();
             _segment = int.MinValue;
@@ -489,8 +508,9 @@ namespace GaliosDen.Game.Flow
             SetScreen(Screen.Picker);
             _c.Hall.Hide();
             _c.Ui.Play(UiCue.Reveal);
+            _c.Hero.Mover.gameObject.SetActive(false);
             BuildChildren(offer);
-            _c.Camera.ShowPicker(Family.ReducedMotion ? 0.01f : 1.1f);
+            _c.Camera.GoTo(PickerFraming(), Family.ReducedMotion ? 0.01f : 1.1f);
             _c.Picker.Show(Family, offer, false);
             yield return null;
         }

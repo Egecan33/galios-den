@@ -41,6 +41,8 @@ namespace GaliosDen.Game.UI
         private RectTransform _deltaRow;
         private readonly RectTransform[] _deltas = new RectTransform[MaxDeltas];
         private RectTransform _content;
+        private RectTransform _listArea;
+        private RectTransform _divider;
         private ScrollRect _scroll;
         private CarvedButton _reroll;
         private CarvedButton _choose;
@@ -99,7 +101,7 @@ namespace GaliosDen.Game.UI
 
             for (int i = 0; i < MaxChildren; i++)
             {
-                var slot = UiKit.Rect(_root, "Face" + i, top, new Vector2(0, -332), new Vector2(170, 190));
+                var slot = UiKit.Rect(_root, "Face" + i, top, new Vector2(0, -342), new Vector2(170, 190));
                 var hit = slot.gameObject.AddComponent<Image>();
                 hit.color = new Color(0, 0, 0, 0);
                 var button = slot.gameObject.AddComponent<Button>();
@@ -140,8 +142,9 @@ namespace GaliosDen.Game.UI
                 _deltas[i].pivot = new Vector2(0, 1);
             }
 
-            chrome.Divider(body, top, new Vector2(0, -318), 800f, 0.5f);
+            _divider = chrome.Divider(body, top, new Vector2(0, -318), 800f, 0.5f).rectTransform;
             var listArea = UiKit.Stretch(body, "List");
+            _listArea = listArea;
             listArea.offsetMin = new Vector2(40, 200);
             listArea.offsetMax = new Vector2(-40, -340);
             _scroll = UiKit.Scroll(listArea, "Genes", Vector4.zero, out _content);
@@ -178,7 +181,7 @@ namespace GaliosDen.Game.UI
                 bool on = i < count;
                 _faceSlots[i].gameObject.SetActive(on);
                 if (!on) continue;
-                _faceSlots[i].anchoredPosition = new Vector2((i - (count - 1) * 0.5f) * step, -332);
+                _faceSlots[i].anchoredPosition = new Vector2((i - (count - 1) * 0.5f) * step, -342);
                 Lexicon.Paint(_faces[i], offer[i]);
                 _faceNames[i].text = offer[i].Name;
                 Motion.Scale(_faceSlots[i], 0f, 1f, 0.42f, Ease.OutBack, 0.15f + i * 0.07f);
@@ -246,7 +249,10 @@ namespace GaliosDen.Game.UI
             _class.text = $"{cls.Name}  ·  {cls.AbilityName}: {cls.AbilityText}";
             _choose.SetLabel("CHOOSE " + child.Name.ToUpperInvariant());
 
-            LayoutDeltas(child);
+            int lines = LayoutDeltas(child);
+            float top = lines > 1 ? 340f : 282f;
+            _divider.anchoredPosition = new Vector2(0, -(top - 22f));
+            _listArea.offsetMax = new Vector2(-40, -top);
 
             HeirCard.Clear(_content);
             float y = HeirCard.GeneList(_ui, _content, child, _family.Bloodline, 4f, 920f, _family.Codex);
@@ -260,7 +266,7 @@ namespace GaliosDen.Game.UI
         private readonly List<string> _deltaText = new List<string>(8);
         private readonly List<bool> _deltaGood = new List<bool>(8);
 
-        private void LayoutDeltas(Heir child)
+        private int LayoutDeltas(Heir child)
         {
             Deltas(child);
             float x = 0f, y = 0f;
@@ -286,7 +292,7 @@ namespace GaliosDen.Game.UI
                     if (y < -60f)
                     {
                         for (int j = i; j < MaxDeltas; j++) _deltas[j].gameObject.SetActive(false);
-                        return;
+                        return 2;
                     }
                 }
 
@@ -298,6 +304,7 @@ namespace GaliosDen.Game.UI
             }
 
             Center(lineStart, Mathf.Min(_deltaText.Count, MaxDeltas), x - 10f, width);
+            return y < 0f ? 2 : 1;
         }
 
         private void Center(int from, int to, float used, float width)
@@ -341,6 +348,21 @@ namespace GaliosDen.Game.UI
             AddScale(mine.KillGoldScale / plain.KillGoldScale, "gold per kill", true);
             AddScale(mine.PatternSpeedScale / plain.PatternSpeedScale, "enemy speed", false);
             AddScale(mine.PotionHealScale / plain.PotionHealScale, "potion healing", true);
+            AddInt(plain.FocusNeeded - mine.FocusNeeded, "ability cost", true, "Focus");
+            AddInt(mine.StartingRagePotions - plain.StartingRagePotions, "rage potions", true);
+            AddScale(mine.MinigameSpeedScale / plain.MinigameSpeedScale, "minigame speed", false);
+            AddScale(mine.WeakSpotRadiusScale / plain.WeakSpotRadiusScale, "weak spot size", true);
+            if (mine.TellLeadSeconds - plain.TellLeadSeconds > 0.01)
+            {
+                _deltaText.Add($"+{mine.TellLeadSeconds - plain.TellLeadSeconds:0.0}s warning");
+                _deltaGood.Add(true);
+            }
+
+            if (mine.PotionCap > 0 && plain.PotionCap == 0)
+            {
+                _deltaText.Add($"carries {mine.PotionCap} potions at most");
+                _deltaGood.Add(false);
+            }
 
             int bonus = 0;
             foreach (var gene in child.Genes) bonus += GeneCatalog.Get(gene).GoldBonusPercent;
@@ -357,10 +379,10 @@ namespace GaliosDen.Game.UI
             }
         }
 
-        private void AddInt(int delta, string what, bool moreIsGood)
+        private void AddInt(int delta, string what, bool moreIsGood, string unit = null)
         {
             if (delta == 0) return;
-            _deltaText.Add((delta > 0 ? "+" : "") + delta + " " + what);
+            _deltaText.Add(unit != null ? $"{what}: {(delta > 0 ? "-" : "+")}{Mathf.Abs(delta)} {unit}" : (delta > 0 ? "+" : "") + delta + " " + what);
             _deltaGood.Add(delta > 0 == moreIsGood);
         }
 
