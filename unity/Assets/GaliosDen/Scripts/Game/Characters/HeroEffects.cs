@@ -22,6 +22,9 @@ namespace GaliosDen.Game.Characters
         private static readonly Vector3 GhostPlace = new Vector3(-0.84f, 1.25f, -0.05f);
         private const float GhostScale = 0.66f;
 
+        /// <summary>Renderers a crowded heir may use (three genes and a combo); optional glows give way first.</summary>
+        internal const int RendererBudget = 16;
+
         /// <summary>At most this many particle streams per hero; builders' own streams come first.</summary>
         private const int MaxStreams = 6;
 
@@ -34,12 +37,43 @@ namespace GaliosDen.Game.Characters
             model.Anchors(f.SparkPivot, f.TipPivot, f.ShieldPivot, f.ThrowPivot, f.CastPivot);
             if (f.Floaters.Count > 0) model.SetFloaters(f.Floaters.ToArray());
 
-            if (f.Has(GeneId.Haunted)) Ghost(f, model, art, mirrored);
-            if (f.Lantern != null) LanternGlow(f, model, art);
-            if (f.Has(GeneId.EchoBlade)) Echo(f, model, art);
-            if (f.T.AuraColor.HasValue) Aura(f, model, art, f.T.AuraColor.Value, 0.34f);
-            else if (f.Has(GeneId.GhostTouched)) Aura(f, model, art, Palette.Hex(0xBFE0FF), 0.3f);
-            if (f.Spec.HeroClass == HeroClassId.Alchemist) model.SetStill(StillPuffs(f, art));
+            // The renderer budget: what is baked, the blob shadow still to come, then the extras a gene cannot do
+            // without (the ghost, the echo, the particle systems, the still); the glows only where there is room.
+            bool haunted = f.Has(GeneId.Haunted);
+            bool echo = f.Has(GeneId.EchoBlade);
+            bool still = f.Spec.HeroClass == HeroClassId.Alchemist;
+            bool soft = haunted;
+            bool glow = false;
+            for (int i = 0; i < f.Emitters.Count; i++)
+            {
+                if (f.Emitters[i].Glow) glow = true;
+                else soft = true;
+            }
+
+            int used = f.Rig.GetComponentsInChildren<Renderer>(true).Length + 1;
+            int room = RendererBudget - used - (haunted ? 1 : 0) - (echo ? 1 : 0) - (still ? 1 : 0) - (soft ? 1 : 0) - (glow ? 1 : 0);
+            if (room < 0 && soft && glow)
+            {
+                // Crowded: every stream shares the soft system.
+                for (int i = 0; i < f.Emitters.Count; i++)
+                {
+                    var e = f.Emitters[i];
+                    e.Glow = false;
+                    f.Emitters[i] = e;
+                }
+
+                room++;
+            }
+
+            bool lanternHalo = f.Lantern != null && room-- > 0;
+            bool aura = (f.T.AuraColor.HasValue || f.Has(GeneId.GhostTouched)) && room-- > 0;
+            bool ghostHalo = haunted && room-- > 0;
+
+            if (haunted) Ghost(f, model, art, mirrored, ghostHalo);
+            if (f.Lantern != null) LanternGlow(f, model, art, lanternHalo);
+            if (echo) Echo(f, model, art);
+            if (aura) Aura(f, model, art, f.T.AuraColor ?? Palette.Hex(0xBFE0FF), f.T.AuraColor.HasValue ? 0.34f : 0.3f);
+            if (still) model.SetStill(StillPuffs(f, art));
             Streams(f, model, art);
             Material(f, model);
         }
@@ -195,7 +229,7 @@ namespace GaliosDen.Game.Characters
         /// parent's own hair, beard and colours, trailing off into a wisp.
         /// Without a parent look the ghost is an older take on the heir.
         /// </summary>
-        private static void Ghost(Frame f, HeroModel model, GameArt art, bool mirrored)
+        private static void Ghost(Frame f, HeroModel model, GameArt art, bool mirrored, bool withHalo)
         {
             var look = f.Spec.ParentLook ?? f.Spec.Look;
             bool elder = !f.Spec.ParentLook.HasValue;
@@ -259,13 +293,13 @@ namespace GaliosDen.Game.Characters
             var body = k.BakeTranslucent(root, art.glowAlpha, GhostLight);
 
             // A soft halo behind it; the wisps falling off the tail share the hero's soft stream.
-            var halo = Billboard(root, "GhostHalo", new Vector3(0, 0.0f, -0.1f), 1.9f, art.glowAlpha);
+            var halo = withHalo ? Billboard(root, "GhostHalo", new Vector3(0, 0.0f, -0.1f), 1.9f, art.glowAlpha) : null;
             var haloColor = new Color(GhostTint.r, GhostTint.g, GhostTint.b, 0.3f);
             var trail = Stream(root, new Vector3(0.08f, -0.85f, -0.05f), new Vector3(0.08f, 0.08f, 0.08f), new Vector3(0, 0.1f, 0), new Vector3(0.1f, 0.05f, 0.1f),
                 new Color(GhostTint.r, GhostTint.g, GhostTint.b, 0.45f), 0.16f, 1.1f, 7f, false);
             f.Emitters.Insert(0, trail);
 
-            model.SetGhost(root, body, halo, halo.GetComponent<Renderer>(), haloColor, null);
+            model.SetGhost(root, body, halo, halo != null ? halo.GetComponent<Renderer>() : null, haloColor, null);
         }
 
         private static Color Ghostly(Color c, float pull, float alpha)
@@ -295,13 +329,13 @@ namespace GaliosDen.Game.Characters
             return ps;
         }
 
-        private static void LanternGlow(Frame f, HeroModel model, GameArt art)
+        private static void LanternGlow(Frame f, HeroModel model, GameArt art, bool withHalo)
         {
             var baked = f.Lantern.Find("Baked");
             if (baked == null) return;
-            var halo = Billboard(f.Lantern, "LanternHalo", new Vector3(0, -0.22f, 0), 0.34f, art.glowAdditive);
+            var halo = withHalo ? Billboard(f.Lantern, "LanternHalo", new Vector3(0, -0.22f, 0), 0.34f, art.glowAdditive) : null;
             var c = f.LampColor;
-            model.SetLantern(baked.GetComponent<Renderer>(), halo, halo.GetComponent<Renderer>(), new Color(c.r, c.g * 0.9f, c.b * 0.6f, 0.7f));
+            model.SetLantern(baked.GetComponent<Renderer>(), halo, halo != null ? halo.GetComponent<Renderer>() : null, new Color(c.r, c.g * 0.9f, c.b * 0.6f, 0.7f));
         }
 
         /// <summary>Echo Blade: a cyan copy of the weapon that trails it a moment behind.</summary>
