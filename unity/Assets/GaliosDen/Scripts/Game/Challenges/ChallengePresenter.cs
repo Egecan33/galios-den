@@ -1,0 +1,359 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using GaliosDen.Core.Combat;
+using GaliosDen.Core.Randomness;
+using GaliosDen.Game.Gestures;
+using GaliosDen.Game.UI;
+using UnityEngine;
+
+namespace GaliosDen.Game.Challenges
+{
+    /// <summary>
+    /// Plays one challenge on screen: it owns the challenge's clock, feeds it
+    /// the player's gestures (or the autopilot's, through the same path),
+    /// shows the matching view, and raises <see cref="Judged"/> for every
+    /// verdict. The integration only creates challenges and waits:
+    /// <code>
+    /// presenter.Judged += OnVerdict;
+    /// yield return presenter.Play(challenge, context);
+    /// </code>
+    /// Do not advance a challenge yourself while it plays here. The clock
+    /// runs on scaled time, so pause, slow motion and hit-stop hold it too;
+    /// the views' own motion runs on unscaled time.
+    /// </summary>
+    [DefaultExecutionOrder(100)]
+    public sealed class ChallengePresenter : MonoBehaviour
+    {
+        private readonly Dictionary<Type, Stack<ChallengeView>> _pool = new Dictionary<Type, Stack<ChallengeView>>();
+        private readonly List<ChallengeView> _retiring = new List<ChallengeView>();
+        private readonly ChallengeAutopilot _autopilot = new ChallengeAutopilot();
+        private ChallengeServices _s;
+        private ChallengeViewContext _context;
+        private PerceptionState _sense = new PerceptionState();
+        private PerceptionImageFx _imageFx;
+        private PerceptionSway _sway;
+        private ChallengeView _view;
+        private float _lead;
+        private int _verdicts;
+        private bool _ended;
+
+        /// <summary>Raised for every verdict, as it happens: Twin Strike and the slash chain raise it more than once.</summary>
+        public event Action<ChallengeVerdict> Judged;
+
+        /// <summary>Raised once when a challenge is over and its last verdict is in.</summary>
+        public event Action<Challenge> Finished;
+
+        /// <summary>Raised when a challenge starts on screen.</summary>
+        public event Action<Challenge> Started;
+
+        public ChallengeStage Stage => _s.Stage;
+
+        public GestureInput Gestures { get; private set; }
+
+        public Challenge Current { get; private set; }
+
+        public ChallengeView CurrentView => _view;
+
+        public bool IsPlaying => Current != null && !_ended;
+
+        /// <summary>The perception the current (or last) challenge is drawn with.</summary>
+        public PerceptionState Perception => _sense;
+
+        /// <summary>Freezes the challenge clock; the views keep drawing (the gallery's stills).</summary>
+        public bool Paused { get; set; }
+
+        /// <summary>Multiplies the clock, for fast tests. 1 in the game.</summary>
+        public float Rate { get; set; } = 1f;
+
+        /// <summary>The autopilot plays the current challenge.</summary>
+        public bool Autopiloting => _autopilot.Active;
+
+        /// <summary>
+        /// Builds the stage (its own canvas over everything else), the gesture
+        /// input and the shared parts. <paramref name="worldCamera"/> is the 3D
+        /// camera the anchors are projected with; the perception pass and the
+        /// Seasick sway are added to it.
+        /// </summary>
+        public static ChallengePresenter Create(UiKit ui, Camera worldCamera, Transform parent = null, int sortingOrder = 20)
+        {
+            var stage = ChallengeStage.Create(ui, worldCamera, parent, sortingOrder);
+            var presenter = stage.gameObject.AddComponent<ChallengePresenter>();
+            presenter.Gestures = stage.gameObject.AddComponent<GestureInput>();
+            presenter.Gestures.Bind(stage.Stage, null);
+            presenter.Gestures.Listening = false;
+            presenter.Gestures.Emitted += presenter.OnGesture;
+
+            var s = new ChallengeServices { Stage = stage, Ui = ui };
+            s.Overlay = ScreenOverlay.Create(stage.Screen);
+            s.Touch = TouchFeedback.Create(stage.Touch);
+            s.Pill = VerbPill.Create(ui, stage.Popups);
+            s.Popups = JudgementPopups.Create(ui, stage.Popups);
+            s.Feedback = new ChallengeFeedback(s);
+            presenter._s = s;
+            presenter.AttachCamera(worldCamera);
+            return presenter;
+        }
+
+        /// <summary>Points the anchors and the perception pass at another world camera.</summary>
+        public void AttachCamera(Camera worldCamera)
+        {
+            _s.Stage.WorldCamera = worldCamera;
+            if (worldCamera == null) return;
+            _imageFx = worldCamera.GetComponent<PerceptionImageFx>() ?? worldCamera.gameObject.AddComponent<PerceptionImageFx>();
+            _sway = worldCamera.GetComponent<PerceptionSway>() ?? worldCamera.gameObject.AddComponent<PerceptionSway>();
+            _imageFx.enabled = false;
+            _sway.Amount = 0f;
+        }
+
+        /// <summary>Plays <paramref name="challenge"/> to its end; yield on it from the turn loop.</summary>
+        public IEnumerator Play(Challenge challenge, ChallengeViewContext context)
+        {
+            Begin(challenge, context);
+            while (IsPlaying) yield return null;
+        }
+
+        /// <summary>Starts a challenge on screen without waiting; poll <see cref="IsPlaying"/> or listen to <see cref="Finished"/>.</summary>
+        public void Begin(Challenge challenge, ChallengeViewContext context)
+        {
+            if (challenge == null) throw new ArgumentNullException(nameof(challenge));
+            if (IsPlaying) Stop();
+            _context = context ?? ChallengeViewContext.Bare();
+            _sense = new PerceptionState(_context.Genes, _context.Timing, _context.ReducedMotion, _context.BeatPips);
+            Current = challenge;
+            _ended = false;
+            _verdicts = 0;
+            _lead = _sense.TellLead;
+
+            ApplyPerception();
+            _s.Feedback.Bind(_context, _sense);
+            _s.Popups.SetTheme(_sense.Theme);
+            _s.Popups.ReducedMotion = _sense.ReducedMotion;
+            _s.Touch.SetTheme(_sense.Theme);
+
+            _view = Rent(challenge);
+            UpdateAnchors();
+            _view.Bind(challenge, _context, _sense);
+
+            Gestures.ResetPointers();
+            Gestures.Keyboard = _view.Keyboard;
+            Gestures.SingleFinger = _view.SingleFinger;
+            Gestures.KeyboardAim = _view.KeyboardAim.HasValue ? (Func<Vector2>)KeyboardAim : null;
+            _s.Touch.TrailEnabled = _view.TouchTrail;
+            _s.Touch.HoldRing = _view.HoldRing;
+
+            if (_context.Autopilot.HasValue)
+            {
+                _autopilot.Begin(challenge, _context.Autopilot.Value, _context.AutopilotRandom ?? new SeededRandom((ulong)Environment.TickCount));
+                Gestures.Listening = false;
+            }
+            else
+            {
+                _autopilot.Stop();
+                Gestures.Listening = true;
+            }
+
+            if (_context.ShowVerb && !_sense.HideVerbs && !string.IsNullOrEmpty(_view.Verb))
+            {
+                _s.Pill.Show(_view.Verb, _view.Input, _sense.Theme, _sense.MirrorHanded && HasArrow(_view.Verb), _context.RuleLine, _sense.ReducedMotion);
+                _s.Pill.Follow(PillPosition());
+            }
+            else
+            {
+                _s.Pill.HideNow();
+            }
+
+            challenge.Judged += OnJudged;
+            Started?.Invoke(challenge);
+        }
+
+        /// <summary>Abandons the current challenge without waiting for it (the fight ended, the player quit).</summary>
+        public void Stop()
+        {
+            if (Current == null) return;
+            End(false);
+        }
+
+        /// <summary>Moves the clock by hand while <see cref="Paused"/>: the gallery steps to exact moments.</summary>
+        public void Step(float dt)
+        {
+            if (!IsPlaying) return;
+            Advance(dt);
+        }
+
+        private Vector2 KeyboardAim() => _view != null && _view.KeyboardAim.HasValue ? _view.KeyboardAim.Value : ActionSpace.FromStage(ActionSpace.Thumb);
+
+        private static bool HasArrow(string verb) => !string.IsNullOrEmpty(verb) && VerbPill.ArrowOf(verb[verb.Length - 1]) != SwipeDirection.None;
+
+        private void ApplyPerception()
+        {
+            bool shader = _imageFx != null && _imageFx.Available;
+            if (_imageFx != null) _imageFx.Configure(_sense);
+            if (_sway != null) _sway.Amount = _sense.Seasick ? (_sense.ReducedMotion ? 0.35f : 1f) : 0f;
+            var haze = _s.Stage.WorldCamera != null ? _s.Stage.WorldCamera.backgroundColor : new Color(0.14f, 0.1f, 0.2f);
+            _s.Overlay.SetFallback(_sense.NightBlind && !shader, _sense.Nearsighted && !shader, haze);
+        }
+
+        private void ClearPerception()
+        {
+            if (_imageFx != null) _imageFx.enabled = false;
+            if (_sway != null) _sway.Amount = 0f;
+            _s.Overlay.SetFallback(false, false, Color.clear);
+            _s.Stage.Stage.anchoredPosition = Vector2.zero;
+            _s.Stage.Stage.localEulerAngles = Vector3.zero;
+        }
+
+        private void OnGesture(GestureEvent e)
+        {
+            if (!IsPlaying) return;
+            if (!e.Injected && _autopilot.Active) return;
+            _s.Touch.OnGesture(e);
+            _view.Gesture(e);
+            if (_lead > 0f) return; // the tell is up but the attack has not started: a touch now is nothing
+            Current.Handle(e.Action);
+            CheckEnd();
+        }
+
+        private void OnJudged(ChallengeVerdict verdict)
+        {
+            int index = _verdicts++;
+            _view.Judge(verdict, index);
+            _s.Feedback.Verdict(_view, verdict, index);
+            Judged?.Invoke(verdict);
+        }
+
+        private void Update()
+        {
+            float dt = Time.deltaTime;
+            _s.Feedback.Tick(dt);
+            if (!IsPlaying || Paused) return;
+            Advance(dt * Rate);
+        }
+
+        private void Advance(float dt)
+        {
+            if (_lead > 0f)
+            {
+                _lead -= dt;
+                if (_lead > 0f) return;
+                dt = -_lead;
+                _lead = 0f;
+            }
+
+            double target = Current.Elapsed + dt;
+            while (!Current.IsDone && _autopilot.Due(target, out var scheduled))
+            {
+                double step = scheduled.At - Current.Elapsed;
+                if (step > 0) Current.Advance(step);
+                if (Current.IsDone) break;
+                Gestures.Inject(scheduled.Action);
+                if (!IsPlaying) return;
+            }
+
+            if (!Current.IsDone && target > Current.Elapsed) Current.Advance(target - Current.Elapsed);
+            CheckEnd();
+        }
+
+        private void LateUpdate()
+        {
+            float dt = Time.unscaledDeltaTime;
+            for (int i = _retiring.Count - 1; i >= 0; i--)
+            {
+                if (!_retiring[i].TickRetire(dt)) continue;
+                Return(_retiring[i]);
+                _retiring.RemoveAt(i);
+            }
+
+            if (!IsPlaying || _view == null) return;
+            UpdateAnchors();
+            _sense.Sway(Time.unscaledTime, out var offset, out var degrees);
+            _s.Stage.Stage.anchoredPosition = offset;
+            _s.Stage.Stage.localEulerAngles = new Vector3(0f, 0f, degrees);
+            _view.Tick(dt);
+            _s.Pill.Follow(PillPosition());
+        }
+
+        private void UpdateAnchors()
+        {
+            var focus = _context?.FocusPoint;
+            Vector2 at;
+            if (focus.HasValue && _s.Stage.WorldToStage(focus.Value, out at))
+            {
+                _s.EnemyStage = at;
+                _s.EnemyAnchored = true;
+            }
+            else
+            {
+                _s.EnemyStage = ChallengeServices.DefaultEnemyStage;
+                _s.EnemyAnchored = false;
+            }
+
+            var hero = _context?.Hero;
+            if (hero != null && hero.Alive && _s.Stage.WorldToStage(hero.Focus, out at)) _s.HeroStage = at;
+            else _s.HeroStage = new Vector2(0f, -420f);
+        }
+
+        private Vector2 PillPosition()
+        {
+            var anchor = _view.PillAnchor;
+            if (anchor.HasValue) return anchor.Value;
+            var at = _s.EnemyStage + new Vector2(0f, 330f);
+            at.y = Mathf.Min(at.y, ActionSpace.HalfHeight - 210f);
+            return at;
+        }
+
+        private void CheckEnd()
+        {
+            if (Current != null && !_ended && Current.IsDone) End(true);
+        }
+
+        private void End(bool finished)
+        {
+            var challenge = Current;
+            _ended = true;
+            challenge.Judged -= OnJudged;
+            _autopilot.Stop();
+            Gestures.Listening = false;
+            Gestures.ResetPointers();
+            _s.Pill.Hide();
+            if (_view != null)
+            {
+                _view.Retire();
+                _retiring.Add(_view);
+                _view = null;
+            }
+
+            ClearPerception();
+            Current = null;
+            if (finished) Finished?.Invoke(challenge);
+        }
+
+        private ChallengeView Rent(Challenge challenge)
+        {
+            var type = challenge.GetType();
+            if (_pool.TryGetValue(type, out var stack) && stack.Count > 0) return stack.Pop();
+            var view = ChallengeViewRegistry.Create(challenge);
+            view.Build(_s, type);
+            return view;
+        }
+
+        private void Return(ChallengeView view)
+        {
+            if (view.Challenge != null) view.Unbind();
+            var key = view.PoolKey;
+            if (!_pool.TryGetValue(key, out var stack))
+            {
+                stack = new Stack<ChallengeView>();
+                _pool[key] = stack;
+            }
+
+            stack.Push(view);
+        }
+
+        private void OnDestroy()
+        {
+            if (Gestures != null) Gestures.Emitted -= OnGesture;
+            if (Current != null) Current.Judged -= OnJudged;
+        }
+    }
+}
