@@ -1,27 +1,39 @@
 using System.Collections.Generic;
+using GaliosDen.Core.World;
 using GaliosDen.Game.Art;
 using GaliosDen.Game.Fx;
 using UnityEngine;
 
 namespace GaliosDen.Game.World
 {
-    /// <summary>The look of one floor. Every third floor burns red: Galio is near.</summary>
+    /// <summary>
+    /// The look of one floor as the flow knows it: the biome's name for the HUD
+    /// and its main colours. Built from <see cref="BiomeThemes"/>, so the floor
+    /// label reads "The Crypt", "The Hex Library" and so on by itself.
+    /// </summary>
     public readonly struct FloorTheme
     {
-        public FloorTheme(string name, Color stone, Color stoneLight, Color stoneDark, Color banner, Color fog, Color torch, Color ambientTop, Color ambientBottom)
+        public FloorTheme(BiomeTheme biome)
         {
-            Name = name;
-            Stone = stone;
-            StoneLight = stoneLight;
-            StoneDark = stoneDark;
-            Banner = banner;
-            Fog = fog;
-            Torch = torch;
-            AmbientTop = ambientTop;
-            AmbientBottom = ambientBottom;
+            Biome = biome.Id;
+            Floor = biome.Floor;
+            Name = biome.Name;
+            Subtitle = biome.Subtitle;
+            Stone = biome.Stone;
+            StoneLight = biome.StoneLight;
+            StoneDark = biome.StoneDark;
+            Banner = biome.Cloth;
+            Fog = biome.Fog;
+            Torch = biome.Fire;
+            AmbientTop = biome.AmbientTop;
+            AmbientBottom = biome.AmbientBottom;
+            UiTint = biome.UiTint;
         }
 
+        public BiomeId Biome { get; }
+        public int Floor { get; }
         public string Name { get; }
+        public string Subtitle { get; }
         public Color Stone { get; }
         public Color StoneLight { get; }
         public Color StoneDark { get; }
@@ -30,118 +42,252 @@ namespace GaliosDen.Game.World
         public Color Torch { get; }
         public Color AmbientTop { get; }
         public Color AmbientBottom { get; }
+        public Color UiTint { get; }
 
-        private static readonly FloorTheme[] Cycle =
-        {
-            new FloorTheme("The Crypt", Palette.Hex(0x3B3350), Palette.Hex(0x524670), Palette.Hex(0x2A2339), Palette.HeroTunic,
-                Palette.Hex(0x1E1630), Palette.Torch, Palette.Hex(0x4A3F6B), Palette.Hex(0x1A1424)),
-            new FloorTheme("The Mossy Halls", Palette.Hex(0x34443F), Palette.Hex(0x4B6359), Palette.Hex(0x232E2A), Palette.Hex(0x7CF29A),
-                Palette.Hex(0x14201C), Palette.Hex(0xFFC46B), Palette.Hex(0x3C5A4E), Palette.Hex(0x111A17)),
-            new FloorTheme("Galio's Gate", Palette.Hex(0x4A2E2E), Palette.Hex(0x6A4040), Palette.Hex(0x2E1C1C), Palette.Hex(0xFF5D73),
-                Palette.Hex(0x2A1010), Palette.Flame, Palette.Hex(0x6B3434), Palette.Hex(0x1E0C0C)),
-        };
-
-        public static FloorTheme For(int floor) => Cycle[(floor - 1) % Cycle.Length];
+        /// <summary>The theme of a floor under the local biome rule (see <see cref="BiomeThemes.BiomeForFloor"/>).</summary>
+        public static FloorTheme For(int floor) => new FloorTheme(BiomeThemes.ForFloor(floor));
     }
 
     /// <summary>
     /// An endless corridor built from 4-unit segments ahead of the hero and
-    /// recycled behind. Segment content is seeded by its index, so walking back
-    /// and forth always shows the same stones.
+    /// recycled behind, furnished by the current biome's dresser. Segment
+    /// content is seeded by a variant of its index (twelve per biome), and
+    /// each variant's stone is baked once and cached, so walking on costs a
+    /// few live parts per segment rather than a rebuild. A biome change pulls
+    /// the fog in, swaps the geometry while nothing is visible, and lets the
+    /// new place emerge.
     /// </summary>
     public sealed class DungeonView : MonoBehaviour
     {
         public const float SegmentLength = 4f;
         public const float HalfWidth = 3f;
+        public const int Variants = 12;
         private const int Behind = 2;
         private const int Ahead = 11;
+        private const float CloseSeconds = 0.45f;
+        private const float HoldSeconds = 0.12f;
+        private const float OpenSeconds = 0.85f;
+        private const float AmbienceDepth = 26f;
 
         private readonly Dictionary<int, GameObject> _segments = new Dictionary<int, GameObject>();
-        private ModelKit _kit;
+        private readonly Dictionary<int, WorldBaker.Baked> _cache = new Dictionary<int, WorldBaker.Baked>();
+        private readonly List<int> _stale = new List<int>();
+        private ModelKit _modelKit;
+        private WorldKit _kit;
+        private WorldFx _worldFx;
         private FxFactory _fx;
+        private BiomeDresser[] _dressers;
+        private BiomeDresser _dresser;
+        private BiomeTheme _biome;
         private FloorTheme _theme;
+        private WorldAtmosphere _atmosphere;
+        private Transform _ambience;
+        private ParticleSystem _motes;
+        private ParticleSystem _accent;
         private Transform _stairs;
+        private float _followZ;
+        private BiomeTheme _incoming;
+        private float _transitionTime = -1f;
+        private bool _swapped;
 
+        /// <summary>The floor's theme in the shape the flow and HUD already use.</summary>
         public FloorTheme Theme => _theme;
+
+        /// <summary>The full biome look of the current floor.</summary>
+        public BiomeTheme Biome => _biome;
+
+        /// <summary>True while a biome change is fogged out and swapping.</summary>
+        public bool Transitioning => _transitionTime >= 0f;
+
+        /// <summary>The z the corridor was last built around (the hero's).</summary>
+        public float FollowZ => _followZ;
+
+        /// <summary>The event-room setpieces, placed in this corridor.</summary>
+        public EventRoomView Rooms { get; private set; }
+
+        /// <summary>The den's mouth at dusk: the home and heir-picker backdrop. Hidden until shown.</summary>
+        public HallView Hall { get; private set; }
+
+        public WorldKit Kit => _kit;
 
         public void Initialise(ModelKit kit, FxFactory fx)
         {
-            _kit = kit;
+            _modelKit = kit;
             _fx = fx;
-            ApplyTheme(FloorTheme.For(1));
+            _kit = new WorldKit(kit);
+            _worldFx = new WorldFx(kit.Art);
+            _dressers = new BiomeDresser[]
+            {
+                new CryptDresser(_kit),
+                new LibraryDresser(_kit),
+                new ForgeDresser(_kit),
+                new CourtDresser(_kit),
+                new DeepDresser(_kit),
+            };
+            _atmosphere = WorldAtmosphere.Current;
+            _ambience = new GameObject("Ambience").transform;
+            _ambience.SetParent(transform, false);
+
+            var parent = transform.parent != null ? transform.parent : transform;
+            Rooms = new GameObject("EventRooms").AddComponent<EventRoomView>();
+            Rooms.transform.SetParent(parent, false);
+            Rooms.Initialise(this, _kit, _worldFx);
+            Hall = new GameObject("Hall").AddComponent<HallView>();
+            Hall.transform.SetParent(parent, false);
+            Hall.Initialise(_kit, _worldFx);
+
+            SetBiome(BiomeId.Crypt, 1, true);
         }
 
-        public void ApplyTheme(FloorTheme theme)
+        /// <summary>
+        /// Shows a biome as it looks on a floor. A new biome (or a new floor of
+        /// the Deep) fogs out, swaps and fogs back in over about a second and a
+        /// half; another floor of the same biome only eases the light.
+        /// </summary>
+        public void SetBiome(BiomeId biome, int floor, bool instant = false)
         {
-            _theme = theme;
-            RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = theme.Fog;
-            RenderSettings.fogStartDistance = 9f;
-            RenderSettings.fogEndDistance = 34f;
-            Shader.SetGlobalColor("_GD_AmbientTop", theme.AmbientTop);
-            Shader.SetGlobalColor("_GD_AmbientBottom", theme.AmbientBottom);
-            Shader.SetGlobalColor("_GD_RimColor", Color.Lerp(theme.Torch, Color.white, 0.4f));
-            if (Camera.main != null) Camera.main.backgroundColor = theme.Fog;
+            var theme = BiomeThemes.For(biome, floor);
+            bool rebuild = _biome == null || _biome.Id != biome || (biome == BiomeId.Deep && _biome.Floor != floor);
+            _theme = new FloorTheme(theme);
+            if (instant || _biome == null || !rebuild)
+            {
+                _transitionTime = -1f;
+                _atmosphere.Dip = 0f;
+                if (rebuild) Swap(theme);
+                else _biome = theme;
+                _atmosphere.SetBase(Atmosphere.From(theme), instant);
+                return;
+            }
 
-            foreach (var segment in _segments.Values) Destroy(segment);
-            _segments.Clear();
+            _incoming = theme;
+            _transitionTime = 0f;
+            _swapped = false;
+            _atmosphere.SetBase(Atmosphere.From(theme), false);
         }
+
+        /// <summary>The flow's existing entry point: shows the theme's biome on its floor.</summary>
+        public void ApplyTheme(FloorTheme theme) => SetBiome(theme.Biome, theme.Floor);
 
         /// <summary>Builds segments around the given z and drops the ones far behind.</summary>
         public void Follow(float z)
         {
+            _followZ = z;
+            if (_dresser == null) return;
             int current = Mathf.FloorToInt(z / SegmentLength);
             for (int i = current - Behind; i <= current + Ahead; i++)
             {
                 if (!_segments.ContainsKey(i)) _segments[i] = BuildSegment(i);
             }
 
-            var stale = new List<int>();
+            _stale.Clear();
             foreach (var key in _segments.Keys)
             {
-                if (key < current - Behind - 1 || key > current + Ahead + 2) stale.Add(key);
+                if (key < current - Behind - 1 || key > current + Ahead + 2) _stale.Add(key);
             }
 
-            foreach (var key in stale)
+            foreach (var key in _stale)
             {
-                Destroy(_segments[key]);
+                WorldKit.Discard(_segments[key]);
                 _segments.Remove(key);
             }
+
+            _ambience.localPosition = new Vector3(0, 0, z);
         }
 
         /// <summary>A glowing stairway down, placed at the end of a cleared floor.</summary>
         public void ShowStairs(float z)
         {
             HideStairs();
+            var t = _biome;
             _stairs = new GameObject("Stairs").transform;
             _stairs.SetParent(transform, false);
             _stairs.position = new Vector3(0, 0, z);
             var k = _kit;
-            k.Box(_stairs, new Vector3(-1.5f, 1.6f, 0), new Vector3(0.7f, 3.2f, 0.7f), _theme.StoneDark);
-            k.Box(_stairs, new Vector3(1.5f, 1.6f, 0), new Vector3(0.7f, 3.2f, 0.7f), _theme.StoneDark);
-            k.Box(_stairs, new Vector3(0, 3.35f, 0), new Vector3(3.8f, 0.5f, 0.8f), _theme.StoneLight);
-            k.Glow(_stairs, new Vector3(0, 1.45f, 0.2f), new Vector3(2.3f, 2.9f, 0.05f), Color.Lerp(_theme.Fog, Color.black, 0.7f), PrimitiveType.Cube);
+            k.Box(_stairs, new Vector3(-1.5f, 1.6f, 0), new Vector3(0.7f, 3.2f, 0.7f), t.StoneDark);
+            k.Box(_stairs, new Vector3(1.5f, 1.6f, 0), new Vector3(0.7f, 3.2f, 0.7f), t.StoneDark);
+            k.Box(_stairs, new Vector3(0, 3.35f, 0), new Vector3(3.8f, 0.5f, 0.8f), t.StoneLight);
+            k.Kit.Glow(_stairs, new Vector3(0, 1.45f, 0.2f), new Vector3(2.3f, 2.9f, 0.05f), Color.Lerp(t.Fog, Color.black, 0.7f), PrimitiveType.Cube);
             for (int i = 0; i < 4; i++)
             {
-                k.Glow(_stairs, new Vector3(0, 0.05f - i * 0.12f, 0.6f + i * 0.45f), new Vector3(2.2f, 0.06f, 0.08f), _theme.Torch, PrimitiveType.Cube);
+                k.Kit.Glow(_stairs, new Vector3(0, 0.05f - i * 0.12f, 0.6f + i * 0.45f), new Vector3(2.2f, 0.06f, 0.08f), t.Fire, PrimitiveType.Cube);
             }
 
-            k.Glow(_stairs, new Vector3(0, 3.35f, -0.42f), new Vector3(0.5f, 0.3f, 0.05f), Palette.GalioGlow, PrimitiveType.Cube);
-            var light = new GameObject("StairLight").AddComponent<Light>();
-            light.transform.SetParent(_stairs, false);
-            light.transform.localPosition = new Vector3(0, 1.2f, -0.6f);
-            light.type = LightType.Point;
-            light.color = _theme.Torch;
-            light.range = 6f;
-            light.intensity = 2.2f;
-            _fx.Sparkle(_stairs.position + new Vector3(0, 0.4f, 0), _theme.Torch, 1.2f, 24);
+            k.Kit.Glow(_stairs, new Vector3(0, 3.35f, -0.42f), new Vector3(0.5f, 0.3f, 0.05f), Palette.GalioGlow, PrimitiveType.Cube);
+            k.Halo(_stairs, new Vector3(0, 1.4f, -0.1f), 3.4f, t.Fire.WithAlpha(0.35f));
+            var light = k.Lamp(_stairs, new Vector3(0, 1.2f, -0.6f), t.Fire, 6f, 2.2f);
+            _stairs.gameObject.AddComponent<WorldMotion>().Flicker(light, 0.15f, z);
+            _fx?.Sparkle(_stairs.position + new Vector3(0, 0.4f, 0), t.Fire, 1.2f, 24);
         }
 
         public void HideStairs()
         {
-            if (_stairs != null) Destroy(_stairs.gameObject);
+            if (_stairs != null) WorldKit.Discard(_stairs.gameObject);
             _stairs = null;
+        }
+
+        private void Update()
+        {
+            if (_transitionTime < 0f) return;
+            _transitionTime += Time.unscaledDeltaTime;
+            float t = _transitionTime;
+            if (t < CloseSeconds)
+            {
+                _atmosphere.Dip = Mathf.SmoothStep(0f, 1f, t / CloseSeconds);
+                return;
+            }
+
+            if (!_swapped)
+            {
+                _atmosphere.Dip = 1f;
+                Swap(_incoming);
+                _swapped = true;
+            }
+
+            float open = t - CloseSeconds - HoldSeconds;
+            if (open < 0f) return;
+            _atmosphere.Dip = 1f - Mathf.SmoothStep(0f, 1f, open / OpenSeconds);
+            if (open >= OpenSeconds)
+            {
+                _atmosphere.Dip = 0f;
+                _transitionTime = -1f;
+            }
+        }
+
+        /// <summary>Replaces every segment, the shared models and the ambient particles with a new biome's.</summary>
+        private void Swap(BiomeTheme theme)
+        {
+            foreach (var segment in _segments.Values) WorldKit.Discard(segment);
+            _segments.Clear();
+            foreach (var baked in _cache.Values) baked.Release();
+            _cache.Clear();
+            if (_dresser != null) _dresser.Release();
+
+            _biome = theme;
+            _dresser = _dressers[(int)theme.Id];
+            _dresser.Prepare(theme);
+            BuildAmbience(theme);
+            Follow(_followZ);
+        }
+
+        private void BuildAmbience(BiomeTheme theme)
+        {
+            if (_motes != null) WorldKit.Discard(_motes.gameObject);
+            if (_accent != null) WorldKit.Discard(_accent.gameObject);
+            _motes = null;
+            _accent = null;
+
+            var centre = new Vector3(0, 2.4f, AmbienceDepth * 0.5f);
+            var box = new Vector3(HalfWidth * 1.8f, 4.4f, AmbienceDepth);
+            _dresser.Motes(theme, out var moteColor, out float moteRate, out float moteSize);
+            if (moteRate > 0f) _motes = _worldFx.Motes(_ambience, centre, box, moteColor, moteRate, moteSize);
+
+            _dresser.Accent(theme, out var accentColor, out float accentRate, out bool rising);
+            if (accentRate > 0f)
+            {
+                _accent = rising
+                    ? _worldFx.Embers(_ambience, new Vector3(0, 0.1f, AmbienceDepth * 0.5f), new Vector3(HalfWidth * 1.9f, 0.1f, AmbienceDepth), accentColor, accentRate)
+                    : _worldFx.Motes(_ambience, centre, box, accentColor, accentRate, 0.09f);
+            }
         }
 
         private GameObject BuildSegment(int index)
@@ -149,143 +295,58 @@ namespace GaliosDen.Game.World
             var root = new GameObject("Segment " + index).transform;
             root.SetParent(transform, false);
             root.localPosition = new Vector3(0, 0, index * SegmentLength);
-            var random = new System.Random(index * 7919 + 17);
-            var k = _kit;
-            var t = _theme;
+            var staticRoot = new GameObject("Static").transform;
+            staticRoot.SetParent(root, false);
+            var liveRoot = new GameObject("Live").transform;
+            liveRoot.SetParent(root, false);
 
-            // Flagstones.
-            for (int x = -1; x <= 1; x++)
+            int variant = ((index % Variants) + Variants) % Variants;
+            var segment = new Segment
             {
-                for (int z = 0; z < 2; z++)
-                {
-                    var tone = Color.Lerp(t.Stone, t.StoneLight, (float)random.NextDouble() * 0.6f);
-                    float h = 0.28f + (float)random.NextDouble() * 0.05f;
-                    k.Box(root, new Vector3(x * 2f, -h * 0.5f, z * 2f + 1f), new Vector3(1.92f, h, 1.92f), tone);
-                }
+                Index = index,
+                Variant = variant,
+                Static = staticRoot,
+                Live = liveRoot,
+                Random = new System.Random(variant * 7919 + 17 + (int)_biome.Id * 104729),
+                Theme = _biome,
+                Motion = root.gameObject.AddComponent<WorldMotion>(),
+            };
+
+            bool cached = _cache.TryGetValue(variant, out var baked);
+            _kit.Muted = cached;
+            try
+            {
+                _dresser.Dress(segment);
+            }
+            finally
+            {
+                _kit.Muted = false;
             }
 
-            // Walls: big offset bricks.
-            for (int side = -1; side <= 1; side += 2)
+            if (cached) WorldBaker.Attach(staticRoot, baked, _kit.Art);
+            else _cache[variant] = baked = WorldBaker.Bake(staticRoot, _kit.Art);
+            foreach (var mesh in segment.Scratch) WorldKit.Discard(mesh);
+
+            // The segment's baked glow breathes as one, out of step with its neighbours.
+            if (baked.Glow != null && _biome.GlowPulse > 0f)
             {
-                for (int row = 0; row < 4; row++)
-                {
-                    float offset = row % 2 == 0 ? 0 : 1f;
-                    for (int b = 0; b < 3; b++)
-                    {
-                        float zc = -1f + offset + b * 2f;
-                        if (zc < -0.01f || zc > SegmentLength + 0.01f) continue;
-                        var tone = Color.Lerp(t.StoneDark, t.Stone, (float)random.NextDouble() * 0.7f);
-                        float depth = 0.7f + (float)random.NextDouble() * 0.15f;
-                        k.Box(root, new Vector3(side * (HalfWidth + 0.45f), 0.6f + row * 1.2f, zc), new Vector3(depth, 1.12f, 1.92f), tone);
-                    }
-                }
+                var glow = staticRoot.Find("BakedGlow");
+                if (glow != null) segment.Motion.Pulse(glow.GetComponent<Renderer>(), Color.white, _biome.GlowPulse, 1.3f, index * 2.17f);
             }
 
-            // Pillars and an arch on every segment edge.
-            for (int side = -1; side <= 1; side += 2)
-            {
-                k.Box(root, new Vector3(side * (HalfWidth - 0.1f), 2.4f, 0), new Vector3(0.75f, 4.8f, 0.75f), t.StoneDark);
-                k.Box(root, new Vector3(side * (HalfWidth - 0.1f), 4.85f, 0), new Vector3(0.95f, 0.3f, 0.95f), t.StoneLight);
-                k.Box(root, new Vector3(side * (HalfWidth - 0.1f), 0.15f, 0), new Vector3(0.95f, 0.3f, 0.95f), t.StoneLight);
-            }
-
-            if (index % 2 == 0)
-            {
-                k.Box(root, new Vector3(0, 5.2f, 0), new Vector3(2 * HalfWidth + 0.8f, 0.5f, 0.8f), t.StoneDark);
-            }
-
-            // Torches on alternate pillars, with real light.
-            if (index % 2 == 1)
-            {
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    var bracket = k.Pivot(root, "Torch", new Vector3(side * (HalfWidth - 0.55f), 2.6f, 0));
-                    k.Box(bracket, Vector3.zero, new Vector3(0.12f, 0.5f, 0.12f), Palette.Wood, new Vector3(0, 0, -20 * side));
-                    k.Glow(bracket, new Vector3(-0.08f * side, 0.32f, 0), new Vector3(0.18f, 0.24f, 0.18f), t.Torch);
-                    var flame = k.Pivot(bracket, "Flame", new Vector3(-0.08f * side, 0.4f, 0));
-                    _fx.TorchFlame(flame, t.Torch);
-                    var light = new GameObject("TorchLight").AddComponent<Light>();
-                    light.transform.SetParent(bracket, false);
-                    light.transform.localPosition = new Vector3(-0.5f * side, 0.5f, 0);
-                    light.type = LightType.Point;
-                    light.color = t.Torch;
-                    light.range = 7.5f;
-                    light.intensity = 1.6f;
-                    light.shadows = LightShadows.None;
-                    bracket.gameObject.AddComponent<Flicker>().Bind(light);
-                }
-            }
-
-            // Banners.
-            if (index % 3 == 0)
-            {
-                int side = random.Next(2) == 0 ? -1 : 1;
-                var banner = k.Pivot(root, "Banner", new Vector3(side * (HalfWidth - 0.05f), 4.2f, 2f));
-                k.Box(banner, new Vector3(0, -0.9f, 0), new Vector3(0.05f, 1.8f, 1.0f), t.Banner);
-                k.Box(banner, new Vector3(-0.03f * side, -0.9f, 0), new Vector3(0.02f, 0.5f, 0.5f), Palette.Gold, new Vector3(45, 0, 0), 0.2f);
-                k.Box(banner, new Vector3(0, 0.02f, 0), new Vector3(0.08f, 0.08f, 1.2f), Palette.Wood);
-            }
-
-            // Props along the walls.
-            int props = random.Next(1, 4);
-            for (int i = 0; i < props; i++)
-            {
-                int side = random.Next(2) == 0 ? -1 : 1;
-                float x = side * (HalfWidth - 0.55f - (float)random.NextDouble() * 0.35f);
-                float z = 0.8f + (float)random.NextDouble() * 2.4f;
-                Prop(root, random.Next(6), new Vector3(x, 0, z), random);
-            }
-
-            MeshBaker.Bake(root, _kit.Art.toon, _kit.Art.toonBaked);
             return root.gameObject;
         }
 
-        private void Prop(Transform root, int kind, Vector3 at, System.Random random)
+        private void OnDestroy()
         {
-            var k = _kit;
-            var p = k.Pivot(root, "Prop", at, new Vector3(0, random.Next(360), 0));
-            switch (kind)
-            {
-                case 0: // barrel
-                    k.Can(p, new Vector3(0, 0.45f, 0), new Vector3(0.7f, 0.45f, 0.7f), Palette.Wood);
-                    k.Ring(p, new Vector3(0, 0.2f, 0), new Vector3(0.78f, 0.4f, 0.78f), Palette.SteelDark);
-                    k.Ring(p, new Vector3(0, 0.7f, 0), new Vector3(0.78f, 0.4f, 0.78f), Palette.SteelDark);
-                    break;
-                case 1: // crates
-                    k.Box(p, new Vector3(0, 0.3f, 0), Vector3.one * 0.6f, Palette.Hex(0x7A5A40));
-                    k.Box(p, new Vector3(0.1f, 0.82f, 0.05f), Vector3.one * 0.44f, Palette.Hex(0x8A6A4C), new Vector3(0, 25, 0));
-                    break;
-                case 2: // bones and a skull
-                    k.Pill(p, new Vector3(0, 0.05f, 0), new Vector3(0.08f, 0.25f, 0.08f), Palette.Hex(0xE3DCC6), new Vector3(0, 0, 90));
-                    k.Pill(p, new Vector3(0.1f, 0.05f, 0.15f), new Vector3(0.07f, 0.2f, 0.07f), Palette.Hex(0xE3DCC6), new Vector3(0, 40, 90));
-                    k.Ball(p, new Vector3(-0.2f, 0.14f, -0.1f), Vector3.one * 0.26f, Palette.Hex(0xEDE6D3));
-                    k.Ball(p, new Vector3(-0.25f, 0.16f, -0.21f), Vector3.one * 0.07f, Palette.Night);
-                    k.Ball(p, new Vector3(-0.14f, 0.16f, -0.22f), Vector3.one * 0.07f, Palette.Night);
-                    break;
-                case 3: // gold pile
-                    for (int i = 0; i < 5; i++)
-                    {
-                        k.Can(p, new Vector3((float)random.NextDouble() * 0.4f - 0.2f, 0.03f + i * 0.04f, (float)random.NextDouble() * 0.4f - 0.2f),
-                            new Vector3(0.18f, 0.02f, 0.18f), Palette.Gold, emission: 0.3f);
-                    }
-
-                    break;
-                case 4: // pot
-                    k.Ball(p, new Vector3(0, 0.3f, 0), new Vector3(0.5f, 0.55f, 0.5f), Palette.Hex(0xB5651D));
-                    k.Can(p, new Vector3(0, 0.6f, 0), new Vector3(0.26f, 0.06f, 0.26f), Palette.Hex(0x8E4E16));
-                    break;
-                default: // mushrooms
-                    var cap = _theme.Banner;
-                    k.Can(p, new Vector3(0, 0.12f, 0), new Vector3(0.08f, 0.12f, 0.08f), Palette.Hex(0xEDE6D3));
-                    k.Ball(p, new Vector3(0, 0.26f, 0), new Vector3(0.28f, 0.14f, 0.28f), cap, emission: 0.5f);
-                    k.Can(p, new Vector3(0.18f, 0.08f, 0.1f), new Vector3(0.05f, 0.08f, 0.05f), Palette.Hex(0xEDE6D3));
-                    k.Ball(p, new Vector3(0.18f, 0.17f, 0.1f), new Vector3(0.18f, 0.09f, 0.18f), cap, emission: 0.5f);
-                    break;
-            }
+            foreach (var baked in _cache.Values) baked.Release();
+            _cache.Clear();
+            if (_dressers == null) return;
+            foreach (var dresser in _dressers) dresser.Release();
         }
     }
 
-    /// <summary>Torchlight that breathes: two noise octaves on intensity.</summary>
+    /// <summary>Torchlight that breathes: two noise octaves on intensity. Kept for older callers; the world uses <see cref="WorldMotion"/>.</summary>
     public sealed class Flicker : MonoBehaviour
     {
         private Light _light;

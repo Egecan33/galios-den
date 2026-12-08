@@ -1,0 +1,122 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace GaliosDen.Game.Art
+{
+    /// <summary>
+    /// Folds a built root into at most three draw calls: toon solids into one
+    /// vertex-coloured mesh (as <see cref="MeshBaker"/> does), additive glows
+    /// into one, and alpha-blended haze into one. Unlike MeshBaker it returns
+    /// the meshes, so a corridor segment can be cached and reused, and it is
+    /// safe in edit mode, where the world gallery builds the same scenes.
+    /// </summary>
+    public static class WorldBaker
+    {
+        private static readonly int ColorId = Shader.PropertyToID("_Color");
+        private static readonly int EmissionId = Shader.PropertyToID("_Emission");
+
+        /// <summary>The meshes one bake produced. Any of them may be null when nothing of that kind was built.</summary>
+        public sealed class Baked
+        {
+            public Mesh Solid;
+            public Mesh Glow;
+            public Mesh Haze;
+
+            public void Release()
+            {
+                WorldKit.Discard(Solid);
+                WorldKit.Discard(Glow);
+                WorldKit.Discard(Haze);
+                Solid = Glow = Haze = null;
+            }
+        }
+
+        /// <summary>Bakes every toon, additive and haze part under the root, removes them, and attaches the result.</summary>
+        public static Baked Bake(Transform root, GameArt art)
+        {
+            var baked = Collect(root, art);
+            Attach(root, baked, art);
+            return baked;
+        }
+
+        /// <summary>Bakes the parts under the root into meshes without attaching them; the parts are removed.</summary>
+        public static Baked Collect(Transform root, GameArt art)
+        {
+            var block = new MaterialPropertyBlock();
+            var solid = new WorldMeshBuilder();
+            var glow = new WorldMeshBuilder();
+            var haze = new WorldMeshBuilder();
+            var doomed = new List<GameObject>();
+            var toLocal = root.worldToLocalMatrix;
+
+            foreach (var filter in root.GetComponentsInChildren<MeshFilter>())
+            {
+                var renderer = filter.GetComponent<MeshRenderer>();
+                if (renderer == null || filter.sharedMesh == null) continue;
+                var material = renderer.sharedMaterial;
+                WorldMeshBuilder target;
+                if (material == art.toon) target = solid;
+                else if (material == art.glowAdditive) target = glow;
+                else if (material == art.glowAlpha) target = haze;
+                else continue;
+
+                renderer.GetPropertyBlock(block);
+                var color = block.isEmpty ? Color.white : block.GetColor(ColorId);
+                if (target == solid)
+                {
+                    // Baked toon meshes carry emission / 3 in vertex alpha.
+                    color.a = Mathf.Clamp01(block.GetFloat(EmissionId) / 3f);
+                }
+
+                var matrix = toLocal * filter.transform.localToWorldMatrix;
+                target.Append(filter.sharedMesh, matrix, color, target != solid);
+                doomed.Add(filter.gameObject);
+            }
+
+            foreach (var go in doomed) WorldKit.Discard(go);
+
+            return new Baked
+            {
+                Solid = solid.VertexCount > 0 ? solid.ToMesh(root.name + " (solid)") : null,
+                Glow = glow.VertexCount > 0 ? glow.ToMesh(root.name + " (glow)") : null,
+                Haze = haze.VertexCount > 0 ? haze.ToMesh(root.name + " (haze)") : null,
+            };
+        }
+
+        /// <summary>Adds renderers for already baked meshes under a root: how a cached segment is reused.</summary>
+        public static void Attach(Transform root, Baked baked, GameArt art)
+        {
+            if (baked.Solid != null) Renderer(root, "Baked", baked.Solid, art.toonBaked);
+            if (baked.Glow != null) Renderer(root, "BakedGlow", baked.Glow, art.glowAdditive);
+            if (baked.Haze != null) Renderer(root, "BakedHaze", baked.Haze, art.glowAlpha);
+        }
+
+        /// <summary>
+        /// Bakes a small model into one solid mesh and throws the parts away: a
+        /// prop built once (a floating book, a chain, a banner) that many
+        /// instanced renderers then share.
+        /// </summary>
+        public static Mesh Model(Transform root, GameArt art)
+        {
+            var baked = Collect(root, art);
+            WorldKit.Discard(baked.Glow);
+            WorldKit.Discard(baked.Haze);
+            return baked.Solid;
+        }
+
+        public static MeshRenderer Renderer(Transform parent, string name, Mesh mesh, Material material)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            renderer.lightProbeUsage = LightProbeUsage.Off;
+            renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            return renderer;
+        }
+    }
+}

@@ -2,10 +2,32 @@ using UnityEngine;
 
 namespace GaliosDen.Game.Fx
 {
+    /// <summary>A fixed camera placement: where it stands, what it looks at, and its vertical field of view.</summary>
+    public readonly struct CameraPose
+    {
+        public CameraPose(Vector3 position, Vector3 focus, float fov)
+        {
+            Position = position;
+            Focus = focus;
+            Fov = fov;
+        }
+
+        public Vector3 Position { get; }
+        public Vector3 Focus { get; }
+        public float Fov { get; }
+
+        public bool IsSet => Fov > 0f;
+
+        public Quaternion Rotation => Quaternion.LookRotation(Focus - Position);
+    }
+
     /// <summary>
     /// Third-person camera behind the hero. Trauma-based shake (Perlin, falls
     /// off quadratically), a field-of-view punch for crits, a wider framing for
     /// bosses and a slow orbit on the title screen. Shake obeys reduced motion.
+    /// It can also leave the hero for a fixed <see cref="CameraPose"/> (the
+    /// Hall, the heir picker, an event room) and come back, each move eased
+    /// with smootherstep so it starts and lands softly.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public sealed class CameraRig : MonoBehaviour
@@ -23,6 +45,34 @@ namespace GaliosDen.Game.Fx
         private float _wideTarget;
         private float _orbit;
         private float _seed;
+
+        /// <summary>Seconds a pose move takes unless the caller says otherwise.</summary>
+        public const float DefaultMoveSeconds = 0.9f;
+
+        /// <summary>A move longer than this is a cut (Hall to den): the camera jumps near and settles in.</summary>
+        private const float CutDistance = 30f;
+        private const float SettleBack = 1.6f;
+        private const float SettleUp = 0.5f;
+
+        private bool _posed;
+        private CameraPose _pose;
+        private float _move = 1f;
+        private float _moveSeconds = DefaultMoveSeconds;
+        private Vector3 _fromPosition;
+        private Quaternion _fromRotation;
+        private float _fromFov;
+
+        /// <summary>The Hall at dusk: the heir by the fire. Registered by the world's HallView.</summary>
+        public CameraPose HallPose { get; set; }
+
+        /// <summary>The children in a row before the den's mouth. Registered by the world's HallView.</summary>
+        public CameraPose PickerPose { get; set; }
+
+        /// <summary>True while the camera holds a fixed pose rather than following the hero.</summary>
+        public bool Posed => _posed;
+
+        /// <summary>True while a pose move or the return to the hero is still easing.</summary>
+        public bool Moving => _move < 1f;
 
         public bool ReducedMotion { get; set; }
 
@@ -53,6 +103,68 @@ namespace GaliosDen.Game.Fx
         /// <summary>0 for a normal fight, 1 to frame a giant.</summary>
         public void Frame(float wide) => _wideTarget = Mathf.Clamp01(wide);
 
+        /// <summary>Eases to a fixed pose. Over a long distance it cuts close to the pose and settles the rest of the way.</summary>
+        public void GoTo(CameraPose pose, float seconds = DefaultMoveSeconds)
+        {
+            if (!pose.IsSet) return;
+            BeginMove(pose.Position, pose.Rotation, seconds);
+            _pose = pose;
+            _posed = true;
+        }
+
+        public void ShowHall(float seconds = DefaultMoveSeconds) => GoTo(HallPose, seconds);
+
+        public void ShowPicker(float seconds = DefaultMoveSeconds) => GoTo(PickerPose, seconds);
+
+        /// <summary>Leaves any pose and eases back behind the hero (the dungeon framing).</summary>
+        public void FollowTarget(float seconds = DefaultMoveSeconds)
+        {
+            if (!_posed) return;
+            _posed = false;
+            if (target == null)
+            {
+                _move = 1f;
+                return;
+            }
+
+            BeginMove(target.position + offset, Quaternion.LookRotation(lookAhead - offset), seconds);
+        }
+
+        /// <summary>Jumps straight onto a pose with no easing.</summary>
+        public void SnapTo(CameraPose pose)
+        {
+            if (!pose.IsSet) return;
+            _pose = pose;
+            _posed = true;
+            _move = 1f;
+            transform.SetPositionAndRotation(pose.Position, pose.Rotation);
+            if (_camera != null) _camera.fieldOfView = pose.Fov;
+        }
+
+        private void BeginMove(Vector3 goalPosition, Quaternion goalRotation, float seconds)
+        {
+            _fromPosition = transform.position;
+            _fromRotation = transform.rotation;
+            _fromFov = _camera != null ? _camera.fieldOfView : baseFov;
+            if ((goalPosition - _fromPosition).sqrMagnitude > CutDistance * CutDistance)
+            {
+                // Too far to fly: start just behind and above the goal, then settle in.
+                var back = goalRotation * Vector3.back;
+                _fromPosition = goalPosition + back * SettleBack + Vector3.up * SettleUp;
+                _fromRotation = goalRotation;
+                transform.SetPositionAndRotation(_fromPosition, _fromRotation);
+            }
+
+            _moveSeconds = Mathf.Max(0.01f, seconds);
+            _move = 0f;
+        }
+
+        private static float SmootherStep(float t)
+        {
+            t = Mathf.Clamp01(t);
+            return t * t * t * (t * (t * 6f - 15f) + 10f);
+        }
+
         public void SnapToTarget()
         {
             if (target == null) return;
@@ -62,8 +174,14 @@ namespace GaliosDen.Game.Fx
 
         private void LateUpdate()
         {
-            if (target == null) return;
             float dt = Time.unscaledDeltaTime;
+            if (_posed)
+            {
+                UpdatePose(dt);
+                return;
+            }
+
+            if (target == null) return;
 
             _wide = Mathf.MoveTowards(_wide, _wideTarget, dt * 1.5f);
             var desiredOffset = offset + new Vector3(0.2f, 1.3f, -1.8f) * _wide;
@@ -78,9 +196,22 @@ namespace GaliosDen.Game.Fx
             }
 
             var desired = target.position + desiredOffset;
-            transform.position = Vector3.Lerp(transform.position, desired, 1f - Mathf.Exp(-6f * dt));
-            var look = Quaternion.LookRotation(focus - transform.position);
-            transform.rotation = Quaternion.Slerp(transform.rotation, look, 1f - Mathf.Exp(-8f * dt));
+            if (_move < 1f)
+            {
+                // Returning from a pose: ease along a smootherstep onto the live follow framing.
+                _move = Mathf.Min(1f, _move + dt / _moveSeconds);
+                float e = SmootherStep(_move);
+                transform.position = Vector3.Lerp(_fromPosition, desired, e);
+                transform.rotation = Quaternion.Slerp(_fromRotation, Quaternion.LookRotation(focus - desired), e);
+                _fovKick = Mathf.Lerp(_fromFov - baseFov - _wide * 4f, 0f, e);
+                _fovVelocity = 0f;
+            }
+            else
+            {
+                transform.position = Vector3.Lerp(transform.position, desired, 1f - Mathf.Exp(-6f * dt));
+                var look = Quaternion.LookRotation(focus - transform.position);
+                transform.rotation = Quaternion.Slerp(transform.rotation, look, 1f - Mathf.Exp(-8f * dt));
+            }
 
             // Field-of-view spring.
             float force = -180f * _fovKick - 16f * _fovVelocity;
@@ -88,6 +219,37 @@ namespace GaliosDen.Game.Fx
             _fovKick += _fovVelocity * dt;
             _camera.fieldOfView = baseFov + _fovKick + _wide * 4f;
 
+            ApplyShake(dt);
+        }
+
+        private void UpdatePose(float dt)
+        {
+            if (_move < 1f)
+            {
+                _move = Mathf.Min(1f, _move + dt / _moveSeconds);
+                float e = SmootherStep(_move);
+                transform.position = Vector3.Lerp(_fromPosition, _pose.Position, e);
+                transform.rotation = Quaternion.Slerp(_fromRotation, _pose.Rotation, e);
+                _camera.fieldOfView = Mathf.Lerp(_fromFov, _pose.Fov, e);
+            }
+            else
+            {
+                transform.SetPositionAndRotation(_pose.Position, _pose.Rotation);
+                _camera.fieldOfView = _pose.Fov;
+            }
+
+            // A pose breathes very slightly, so a held menu shot never looks frozen.
+            if (!ReducedMotion)
+            {
+                float t = Time.unscaledTime;
+                transform.position += transform.right * (Mathf.Sin(t * 0.31f) * 0.03f) + transform.up * (Mathf.Sin(t * 0.43f + 1f) * 0.02f);
+            }
+
+            ApplyShake(dt);
+        }
+
+        private void ApplyShake(float dt)
+        {
             if (_trauma > 0)
             {
                 float shake = _trauma * _trauma;
