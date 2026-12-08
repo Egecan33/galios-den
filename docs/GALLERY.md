@@ -42,9 +42,23 @@ The art direction sheets for the next visual pass. They define the target palett
 
 ## Renders
 
+### In a fight
+
+<p>
+<img src="gallery/fight-enemy-turn.jpg" alt="Enemy turn: the verb pill, its rule and the ring" width="200">
+<img src="gallery/fight-stagger.jpg" alt="A stagger with the finisher arrows" width="200">
+<img src="gallery/fight-slash-chain.jpg" alt="The hero's slash chain on the beat" width="200">
+</p>
+
+<p>
+<img src="gallery/fight-focus-ability.jpg" alt="Focus full and the ability ready" width="200">
+<img src="gallery/fight-boss-phase.jpg" alt="A boss phase banner" width="200">
+<img src="gallery/fight-event-room.jpg" alt="An event room minigame" width="200">
+</p>
+
 ### Gatekeeper Galio
 
-He is the den's flagship: a hunched stone gargoyle built from the den's own masonry. He has ember eyes, a tusked underbite, manacled fists, a gate arch in his chest guarding a glowing core, and a giant key turned in his back. He opens his wings in phase 2, and in phase 3 his plates break off and debris orbits him.
+He is the den's flagship, a violet stone gatehouse that walks. He has teal eye slots and a mouth lantern. In his chest, stepped arches with amber seams guard the core, and an iron gate key runs down his spine with its ring above his head. His wings are slabs of masonry: tucked while he is Bound, fanned once he is Unbound. When he is Exposed, his chest shell breaks into blocks that orbit him and the burning core shows.
 
 <p>
 <img src="gallery/galio-fight-phase1.jpg" alt="The heir faces Galio in the crypt" width="270">
