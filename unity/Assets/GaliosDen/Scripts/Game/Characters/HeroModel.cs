@@ -38,6 +38,40 @@ namespace GaliosDen.Game.Characters
     }
 
     /// <summary>
+    /// One stream of gene particles (embers, wisps, steam, petals…) riding on
+    /// a pivot of the hero. All of a hero's streams share two particle
+    /// systems, one soft and one glowing, so a gene effect costs no draw call
+    /// of its own.
+    /// </summary>
+    internal struct FxEmitter
+    {
+        public Transform Anchor;
+
+        /// <summary>Start point in the anchor's space.</summary>
+        public Vector3 Offset;
+
+        /// <summary>Half-size of the box particles start in, anchor space.</summary>
+        public Vector3 Spread;
+
+        /// <summary>When set, each particle starts on a random side (±X): two ears, two feet.</summary>
+        public bool Sides;
+
+        /// <summary>World-space velocity in metres per second for a person-sized hero.</summary>
+        public Vector3 Velocity;
+
+        public Vector3 Jitter;
+        public Color Color;
+        public float Size;
+        public float Life;
+
+        /// <summary>Particles per second.</summary>
+        public float Rate;
+
+        public bool Glow;
+        public float Due;
+    }
+
+    /// <summary>
     /// A built hero: the rig the views animate, its combat clips, the anchors
     /// effects attach to, and the few extras that live beside it (a parent's
     /// ghost, Hothead's steam, Night-Blind's lantern glow, the Echo Blade's
@@ -137,6 +171,15 @@ namespace GaliosDen.Game.Characters
         private Renderer _auraRenderer;
         private Color _auraColor;
 
+        private FxEmitter[] _fx;
+        private ParticleSystem _fxSoft;
+        private ParticleSystem _fxGlow;
+        private ParticleSystem.EmitParams _emit;
+        private byte[] _floatKind;
+
+        /// <summary>The genes the hero wears, for tests and the gallery: particle streams, see-through parts.</summary>
+        public int FxStreams => _fx != null ? _fx.Length : 0;
+
         /// <summary>How far behind the weapon the afterimage runs: higher follows tighter.</summary>
         private const float EchoFollow = 10f;
         private const float GhostYaw = 150f;
@@ -183,7 +226,20 @@ namespace GaliosDen.Game.Characters
         {
             _floaters = floaters;
             _floatBase = new Vector3[floaters.Length];
-            for (int i = 0; i < floaters.Length; i++) _floatBase[i] = floaters[i].localPosition;
+            _floatKind = new byte[floaters.Length];
+            for (int i = 0; i < floaters.Length; i++)
+            {
+                _floatBase[i] = floaters[i].localPosition;
+                var name = floaters[i].name;
+                _floatKind[i] = (byte)(name == "Star" ? 1 : name == "Orbit" ? 2 : name == "Flutter" ? 3 : 0);
+            }
+        }
+
+        internal void SetFx(FxEmitter[] emitters, ParticleSystem soft, ParticleSystem glow)
+        {
+            _fx = emitters;
+            _fxSoft = soft;
+            _fxGlow = glow;
         }
 
         internal void SetEcho(Transform echo, Transform source)
@@ -227,9 +283,10 @@ namespace GaliosDen.Game.Characters
             if (_floaters != null) TickFloaters();
             if (_echo != null) TickEcho(dt);
             if (_aura != null) TickAura(facingCamera);
+            if (_fx != null) TickFx(dt);
         }
 
-        /// <summary>Stars spin and clouds drift, each bobbing on its own beat.</summary>
+        /// <summary>Stars spin, rings of candles orbit, wings flutter, clouds drift; each bobs on its own beat.</summary>
         private void TickFloaters()
         {
             for (int i = 0; i < _floaters.Length; i++)
@@ -237,10 +294,63 @@ namespace GaliosDen.Game.Characters
                 var t = _floaters[i];
                 if (t == null) continue;
                 float phase = _time * 1.7f + i * 2.1f;
-                t.localPosition = _floatBase[i] + new Vector3(Mathf.Sin(phase * 0.5f) * 0.02f, Mathf.Sin(phase) * 0.035f, 0);
-                bool star = t.name == "Star";
-                t.localRotation = star ? Quaternion.Euler(0, _time * 120f, Mathf.Sin(phase) * 8f) : Quaternion.Euler(0, Mathf.Sin(phase * 0.4f) * 14f, Mathf.Sin(phase * 0.7f) * 5f);
+                switch (_floatKind[i])
+                {
+                    case 1:
+                        t.localPosition = _floatBase[i] + new Vector3(Mathf.Sin(phase * 0.5f) * 0.02f, Mathf.Sin(phase) * 0.035f, 0);
+                        t.localRotation = Quaternion.Euler(0, _time * 120f, Mathf.Sin(phase) * 8f);
+                        break;
+                    case 2:
+                        t.localPosition = _floatBase[i] + new Vector3(0, Mathf.Sin(phase) * 0.02f, 0);
+                        t.localRotation = Quaternion.Euler(0, _time * 70f, 0);
+                        break;
+                    case 3:
+                        t.localPosition = _floatBase[i] + new Vector3(Mathf.Sin(_time * 1.3f + i) * 0.08f, Mathf.Abs(Mathf.Sin(_time * 7f)) * 0.04f + Mathf.Sin(phase * 0.6f) * 0.05f, Mathf.Cos(_time * 1.1f + i) * 0.05f);
+                        t.localRotation = Quaternion.Euler(0, Mathf.Sin(_time * 1.3f + i) * 40f, 0);
+                        break;
+                    default:
+                        t.localPosition = _floatBase[i] + new Vector3(Mathf.Sin(phase * 0.5f) * 0.02f, Mathf.Sin(phase) * 0.035f, 0);
+                        t.localRotation = Quaternion.Euler(0, Mathf.Sin(phase * 0.4f) * 14f, Mathf.Sin(phase * 0.7f) * 5f);
+                        break;
+                }
             }
+        }
+
+        /// <summary>Emits each gene stream at its rate into the shared systems. Allocates nothing.</summary>
+        private void TickFx(float dt)
+        {
+            float size = Rig.transform.lossyScale.y;
+            for (int i = 0; i < _fx.Length; i++)
+            {
+                ref var e = ref _fx[i];
+                if (e.Anchor == null) continue;
+                e.Due += dt * e.Rate;
+                while (e.Due >= 1f)
+                {
+                    e.Due -= 1f;
+                    EmitOne(ref e, size);
+                }
+            }
+        }
+
+        private void EmitOne(ref FxEmitter e, float size)
+        {
+            var system = e.Glow ? _fxGlow : _fxSoft;
+            if (system == null) return;
+            var local = e.Offset + new Vector3(
+                UnityEngine.Random.Range(-1f, 1f) * e.Spread.x,
+                UnityEngine.Random.Range(-1f, 1f) * e.Spread.y,
+                UnityEngine.Random.Range(-1f, 1f) * e.Spread.z);
+            if (e.Sides && UnityEngine.Random.value < 0.5f) local.x = -local.x;
+            _emit.position = e.Anchor.TransformPoint(local);
+            _emit.velocity = (e.Velocity + new Vector3(
+                UnityEngine.Random.Range(-1f, 1f) * e.Jitter.x,
+                UnityEngine.Random.Range(-1f, 1f) * e.Jitter.y,
+                UnityEngine.Random.Range(-1f, 1f) * e.Jitter.z)) * size;
+            _emit.startSize = e.Size * size * UnityEngine.Random.Range(0.8f, 1.2f);
+            _emit.startLifetime = e.Life * UnityEngine.Random.Range(0.85f, 1.15f);
+            _emit.startColor = e.Color;
+            system.Emit(_emit, 1);
         }
 
         /// <summary>The afterimage chases the weapon with a lag, so a swing leaves a ghost blade behind.</summary>
@@ -361,6 +471,32 @@ namespace GaliosDen.Game.Characters
             }
 
             if (_ghostTrail != null) _ghostTrail.Simulate(seconds, true, true);
+
+            if (_fx != null)
+            {
+                // Run the gene streams forward in small steps, so every stream shows a full trail.
+                if (_fxSoft != null) _fxSoft.Clear(true);
+                if (_fxGlow != null) _fxGlow.Clear(true);
+                const float step = 1f / 30f;
+                float size = Rig.transform.lossyScale.y;
+                for (float t = 0f; t < seconds; t += step)
+                {
+                    for (int i = 0; i < _fx.Length; i++)
+                    {
+                        ref var e = ref _fx[i];
+                        if (e.Anchor == null) continue;
+                        e.Due += step * e.Rate;
+                        while (e.Due >= 1f)
+                        {
+                            e.Due -= 1f;
+                            EmitOne(ref e, size);
+                        }
+                    }
+
+                    if (_fxSoft != null) _fxSoft.Simulate(step, true, false, false);
+                    if (_fxGlow != null) _fxGlow.Simulate(step, true, false, false);
+                }
+            }
         }
     }
 }
