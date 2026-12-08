@@ -93,13 +93,13 @@ namespace GaliosDen.Game.UI
             _title.enableAutoSizing = true;
             _title.fontSizeMin = 40;
             _title.fontSizeMax = 70;
-            _subtitle = type.Text(_root, "Subtitle", "", TextStyle.LoreItalic, top, new Vector2(0, -196), new Vector2(980, 44));
+            _subtitle = type.Text(_root, "Subtitle", "", TextStyle.LoreItalic, top, new Vector2(0, -208), new Vector2(980, 44));
             _subtitle.color = TypeKit.Parchment;
             _subtitle.fontSize = 34;
 
             for (int i = 0; i < MaxChildren; i++)
             {
-                var slot = UiKit.Rect(_root, "Face" + i, top, new Vector2(0, -318), new Vector2(170, 190));
+                var slot = UiKit.Rect(_root, "Face" + i, top, new Vector2(0, -332), new Vector2(170, 190));
                 var hit = slot.gameObject.AddComponent<Image>();
                 hit.color = new Color(0, 0, 0, 0);
                 var button = slot.gameObject.AddComponent<Button>();
@@ -178,7 +178,7 @@ namespace GaliosDen.Game.UI
                 bool on = i < count;
                 _faceSlots[i].gameObject.SetActive(on);
                 if (!on) continue;
-                _faceSlots[i].anchoredPosition = new Vector2((i - (count - 1) * 0.5f) * step, -318);
+                _faceSlots[i].anchoredPosition = new Vector2((i - (count - 1) * 0.5f) * step, -332);
                 Lexicon.Paint(_faces[i], offer[i]);
                 _faceNames[i].text = offer[i].Name;
                 Motion.Scale(_faceSlots[i], 0f, 1f, 0.42f, Ease.OutBack, 0.15f + i * 0.07f);

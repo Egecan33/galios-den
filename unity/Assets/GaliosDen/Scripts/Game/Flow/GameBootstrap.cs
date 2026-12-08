@@ -1,3 +1,4 @@
+using System;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Randomness;
 using GaliosDen.Game.Art;
@@ -51,6 +52,12 @@ namespace GaliosDen.Game.Flow
     {
         [SerializeField] private GameArt art;
 
+        /// <summary>The live context, for PlayMode tests and the gallery.</summary>
+        public static GameContext Current { get; private set; }
+
+        /// <summary>Test hook: runs on the family after it loads and before the Hall is built around it.</summary>
+        public static Action<Progression> PrepareFamily { get; set; }
+
         private void Awake()
         {
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -79,6 +86,8 @@ namespace GaliosDen.Game.Flow
                 ?? (context.Options.Seed.HasValue ? Progression.NewGame(new SeededRandom(context.Options.Seed.Value)) : new Progression());
             if (founding && WebBridge.PrefersReducedMotion) context.Progression.ReducedMotion = true;
             if (founding && !context.Options.Fresh) context.Saves.Save(context.Progression);
+            PrepareFamily?.Invoke(context.Progression);
+            Current = context;
 
             var services = new GameObject("Services");
             context.Sound = services.AddComponent<SoundBank>();
