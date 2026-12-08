@@ -41,6 +41,10 @@ namespace GaliosDen.Game.Challenges
         private const int PoolSize = 8;
         private const int SparksPer = 6;
         private const float Gap = 12f;
+        /// <summary>How far the pill may drift with its enemy while a word is up, in stage pixels.</summary>
+        private const float PillDrift = 16f;
+
+        private static Rect Grow(Rect rect, float by) => Rect.MinMaxRect(rect.xMin, rect.yMin - by, rect.xMax, rect.yMax + by);
         private const float MinRise = 24f;
         private const float CutSeconds = 0.12f;
         private const float EdgeMargin = 24f;
@@ -115,9 +119,19 @@ namespace GaliosDen.Game.Challenges
             // A word anchored to an enemy near the side of the screen is pulled in so no letter leaves the stage.
             float half = _stage != null ? _stage.rect.width * 0.5f - EdgeMargin : 0f;
             if (half > 0f) entry.KeepInside(half);
-            if (KeepClearOfHero.HasValue && entry.Path.Overlaps(KeepClearOfHero.Value)) entry.MoveTo(KeepClearOfHero.Value.yMax + Gap + entry.Below);
+            bool lifted = false;
+            if (KeepClearOfHero.HasValue && entry.Path.Overlaps(KeepClearOfHero.Value))
+            {
+                entry.MoveTo(KeepClearOfHero.Value.yMax + Gap + entry.Below);
+                lifted = true;
+            }
 
-            if (KeepClearOf != null && KeepClearOf.TryGetBounds(out var pill) && entry.Path.Overlaps(pill))
+            // A word lifted over the hero goes over the pill too, with room for the pill following its enemy.
+            if (lifted && KeepClearOf != null && KeepClearOf.TryGetBounds(out var over) && entry.Path.Overlaps(Grow(over, PillDrift)))
+            {
+                entry.MoveTo(over.yMax + Gap + PillDrift + entry.Below);
+            }
+            else if (KeepClearOf != null && KeepClearOf.TryGetBounds(out var pill) && entry.Path.Overlaps(pill))
             {
                 if (entry.Style == JudgementStyle.Slam)
                 {
