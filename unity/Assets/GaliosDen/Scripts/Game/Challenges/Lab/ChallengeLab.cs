@@ -163,6 +163,22 @@ namespace GaliosDen.Game.Challenges.Lab
 
         // ---------- Playing ----------
 
+        /// <summary>Picks what plays next, for tests and the gallery; null leaves a setting as it is.</summary>
+        public void Configure(string pick, int? depth = null, IReadOnlyList<GeneId> genes = null, string pilot = null)
+        {
+            int index = LabCatalog.IndexOf(pick);
+            if (index >= 0) _index = index;
+            if (depth.HasValue) _depth = Mathf.Clamp(depth.Value, 1, 30);
+            if (genes != null)
+            {
+                _genes.Clear();
+                _genes.AddRange(genes);
+            }
+
+            if (pilot != null) _pilot = PilotIndex(pilot);
+            Refresh();
+        }
+
         public void Play()
         {
             if (_busy) return;

@@ -32,6 +32,9 @@ namespace GaliosDen.Game.Challenges
             { typeof(Lockpick), () => new LockpickView() },
             { typeof(SpikeRun), () => new SpikeRunView() },
             { typeof(RuneDoor), () => new RuneDoorView() },
+            { typeof(Brew), () => new BrewView() },
+            { typeof(RatChase), () => new RatChaseView() },
+            { typeof(Temper), () => new TemperView() },
         };
 
         /// <summary>Draws <typeparamref name="T"/> with views from <paramref name="factory"/> (replaces any earlier one).</summary>
