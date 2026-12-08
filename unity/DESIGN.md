@@ -4,7 +4,7 @@ This is the design of the Unity edition after the Bloodline update. It is the co
 
 ## Pillars
 
-1. **One rule for every fight.** Each enemy attack is a short challenge. Beat it and you strike back. Beat it cleanly (Perfect) and you strike for double. Fail and you take the hit. Every pattern, minigame and gene only changes *how* you beat the challenge, never this rule.
+1. **Defend, then strike.** A fight is a dance of turns. On the enemy's turn it throws a combo, and you answer each attack: **parry** (tight timing) or **dodge** (wider and safe). What works depends on the attack, and so on the enemy. Parry the whole combo and you **counter**. On your turn you swing an attack chain on the beat, and every Perfect is a crit. Patterns, minigames and genes change how you answer, never this rhythm.
 2. **Every pattern says what it wants.** As an attack starts, its verb and icon appear over the enemy: TAP, HOLD, SWIPE ←, MASH, WIGGLE, TRACE, REPEAT, DODGE, FLICK, HIT THE SPOT. The first time a family meets a pattern, the game pauses, shows a one-line card, then plays that attack at 60% speed with no damage.
 3. **The family is the save file.** You never play the same hero twice. Each heir is a person with a class, genes you can see on their body, and a story written into the family tree when they fall or escape.
 4. **Know when to leave.** The original game's tension stays: gold you carry is lost if you fall, and banked only if you escape at a floor gate.
@@ -19,11 +19,41 @@ This is the design of the Unity edition after the Bloodline update. It is the co
 | 8 to 15 h | All four bosses and heirlooms, manor maxed, every pattern and minigame mastered, the Deep |
 | Days | Den Curses (eight difficulty modifiers), daily dens, feats, codex completion, deepest-floor records |
 
+## The combat loop
+
+An encounter repeats one **exchange** until someone falls:
+
+1. **Enemy turn.** The enemy throws a combo: 1 attack on the first floor of a biome, 1 to 2 on the second, 1 to 3 on the third, up to 4 for bosses and the Deep. The attacks come from its move set, 0.35 s apart. Each attack is a challenge, and its verdict says how the hero answered it:
+   - **Parry.** Perfect or Good timing. No damage. A Perfect parry adds 2 Focus, a Good one adds 1.
+   - **Dodge.** No damage, or chip damage for projectiles. A perfectly timed dodge adds 1 Focus. A dodge breaks the counter.
+   - **Hit.** Whiff or Late. The hero takes the incoming scale times the enemy's attack roll.
+2. **Counter.** If every attack of the combo was parried, the hero counters at once for 1.5x the attack roll, or 2.5x if every parry was Perfect. A counter can finish the enemy.
+3. **Hero turn.** An **attack chain**: beat markers slide to a strike line at the darbuka's tempo, and you tap each one. Perfect is a crit (2x), Good a hit (1x), a miss does nothing. Each hit deals half an attack roll. The chain is 3 beats long: the Duelist swings 4 light beats, the Brute 2 heavy beats at 1.5x each. Some enemies expose a **weak spot** instead: tap it for 2.5x in the core, 1x in the ring. When Focus is full, the ability button replaces the chain with the class ability.
+
+Gene and class effects on damage apply to counters, chain hits and abilities alike.
+
+### How each attack is answered
+
+| Attack | Parry | Dodge | Tell |
+| --- | --- | --- | --- |
+| Strike, Shadow, Feint, Twin | TAP at impact | SWIPE any way, window -0.30 to +0.15 s (x dodge scale) | white ring |
+| Heavy Slam | cannot be parried: a tap is a hit at 1.5x | SWIPE | **red** ring |
+| Charge | HOLD, release on the line | cannot be dodged: a swipe is a hit | **gold** bar |
+| Sweep | cannot be parried | SWIPE the way the arrow points; ↑ means jump | arrow |
+| Flurry | meter full | meter at least 60% | jabs |
+| Grapple | free in the first half of the time | free in time | hands |
+| Sigil | Perfect trace: the spell is reflected | Good trace: dispelled | glyph |
+| Chant | Perfect rhythm | Good rhythm | drum pips |
+| Volley | cannot be parried | 0 hits, or 1 hit with 0.35 chip | lane markers |
+| Bomb | FLICK it back: it also hits the enemy for 0.5x a roll | cannot be dodged | lit fuse |
+
+So enemies feel different. A Volley archer can never be countered. A Charge brute must be met head-on. Learning a boss means learning its combos.
+
 ## The forty gameplay mechanics
 
 ### Attack patterns (14)
 
-Every pattern produces one or more verdicts: a `StrikeJudgement` plus an incoming damage scale (how much of the enemy's attack roll the hero takes) and an outgoing scale (how hard the hero's counter lands).
+Every pattern produces one or more verdicts: a `StrikeJudgement`, a `DefenseKind` (Parry, Dodge or None), an incoming damage scale (how much of the enemy's attack roll the hero takes) and an outgoing scale. In the table below, Perfect and Good map to Parry or Dodge as listed in "How each attack is answered". Weak Spot is not an enemy attack: it belongs to the hero's turn.
 
 | # | Pattern | Verb | Input | Perfect | Good | Fail |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -63,7 +93,7 @@ Each class has its own model, weapon and silhouette, a passive and an **ability*
 
 | # | Class | HP | Passive | Ability | Unlock |
 | --- | --- | --- | --- | --- | --- |
-| 21 | Knight | 100 | Good window +25% | **Bulwark**: the next 2 failed challenges deal no damage | start |
+| 21 | Knight | 100 | Good and dodge windows +25% | **Bulwark**: the next 2 failed challenges deal no damage | start |
 | 22 | Duelist | 80 | Perfect window +35% | **Riposte**: the next counter that lands deals 4x | Barracks, 300 |
 | 23 | Brute | 130 | Counters deal +30%, Perfect window -20% | **Quake**: hit the enemy for 25% of its max HP (12% on bosses) | Barracks, 700 |
 | 24 | Alchemist | 90 | Potions heal +50%, +1 starting health potion | **Transmute**: brew one health and one rage potion | Barracks, 500 |
@@ -118,7 +148,9 @@ Floors are grouped into biomes of three floors. The third floor ends at the biom
 | 10-12 | **The Shadow Court** | Black marble, red banners, moonlight | Faceless Assassin (Shadow, Twin), Slasher (Twin, Flurry), Wanderer (Strike, Sweep), Yourself but Better (Sweep, Feint, Chant; evasion), Ninja Flamingo (Volley, Sweep; fast), Con-man (Feint, Bomb), Oversized Spider (Volley, Weak Spot, Shadow) | **The Shade Knight**: Shadow, Twin → Sweep → Chant |
 | 13+ | **The Deep** | Every biome's palette, darker each floor | Everyone, full move sets | The four bosses repeat with a fourth phase: all their moves |
 
-Servants of Galio (signature Strike, feeds the next boss) and the One-Hit Monk (Weak Spot only, dodges everything but a Perfect) can appear on any floor from 2 on, as before.
+Servants of Galio (signature Strike, feeds the next boss) and the One-Hit Monk can appear on any floor from 2 on, as before. The Monk throws one crushing Strike per turn. On your turn it shows only a weak spot, and only a hit in the core lands.
+
+Weak Spot in a move list is not an attack. It means that on the hero's turn this enemy shows a weak spot instead of the attack chain, half of the time.
 
 A boss changes phase at 66% and 33% HP. Each phase adds a move (the arrows in the table), with a roar and a banner, so a boss fight builds up.
 
