@@ -84,7 +84,7 @@ namespace GaliosDen.Game.UI
             for (int i = 0; i < 3; i++)
             {
                 var type = (UpgradeType)i;
-                _cards[i] = new UpgradeCard(Ui, Root, type, new Vector2((i - 1) * 330, 640), () => Buy?.Invoke(type));
+                _cards[i] = new UpgradeCard(Ui, Root, type, new Vector2((i - 1) * 330, 690), () => Buy?.Invoke(type));
             }
 
             Ui.Button(Root, "Descend", "DESCEND", bottom, new Vector2(0, 410), new Vector2(720, 170), Palette.Button, Palette.ButtonInk,
@@ -291,6 +291,7 @@ namespace GaliosDen.Game.UI
             var root = UiKit.Stretch(parent, "Fader");
             var fader = root.gameObject.AddComponent<Fader>();
             fader._vignette = UiKit.Image(UiKit.Stretch(root, "Vignette"), SpriteFactory.Vignette, new Color(0, 0, 0, 0.75f));
+            fader._vignette.preserveAspect = false; // the square sprite must stretch to the screen, or it draws as a dark square
             fader._black = UiKit.Image(UiKit.Stretch(root, "Black"), null, new Color(0, 0, 0, 0));
             return fader;
         }
