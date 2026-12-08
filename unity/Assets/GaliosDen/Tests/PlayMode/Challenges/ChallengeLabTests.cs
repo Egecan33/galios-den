@@ -114,7 +114,7 @@ namespace GaliosDen.Game.Tests.Challenges
             new Shot("ring-twin", "Twin", 0.3f),
             new Shot("ring-twin-words", "Twin", 0.5f),
             new Shot("ring-twin-second", "Twin", 0.83f),
-            new Shot("fight-camera", "Strike", 0.15f),
+            new Shot("fight-camera", "Strike", 0.4f),
             new Shot("charge", "Charge", 0.62f),
             new Shot("sweep", "Sweep", 0.6f),
             new Shot("flurry", "Flurry", 0.5f),

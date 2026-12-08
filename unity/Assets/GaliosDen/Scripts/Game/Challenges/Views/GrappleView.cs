@@ -54,7 +54,7 @@ namespace GaliosDen.Game.Challenges.Views
         private float BarY => Mathf.Clamp(S.EnemyStage.y - 230f, -40f, 300f);
 
         /// <summary>The bar centres on the enemy (it fits on screen up to here), off the middle of the hero.</summary>
-        private float BarX => Mathf.Clamp(S.EnemyStage.x, -170f, 170f);
+        private float BarX => Mathf.Clamp(S.EnemyStage.x, -140f, 140f);
 
         /// <summary>Where each hand rests: the left one a little further out, off the hero's shoulder.</summary>
         private static float HandX(int side) => side == 0 ? -330f : 270f;
