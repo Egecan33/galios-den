@@ -35,8 +35,6 @@ namespace GaliosDen.Core.Combat.Patterns
         /// <summary>Where pilots tap on each half of the screen.</summary>
         private const double ThumbX = 0.5;
 
-        private const double ThumbY = -0.3;
-
         public GrappleAttack(PatternContext context)
         {
             if (context == null) throw new ArgumentNullException(nameof(context));
@@ -80,7 +78,7 @@ namespace GaliosDen.Core.Combat.Patterns
             {
                 double at = PlanBuilder.After(previous, start + i / skill.TapsPerSecond + plan.Jitter(MashJitterScale));
                 if (at >= TimeLimit) break;
-                plan.Tap(at, side == GrappleSide.Left ? -ThumbX : ThumbX, ThumbY);
+                plan.Tap(at, side == GrappleSide.Left ? -ThumbX : ThumbX, PatternTuning.ThumbY);
                 previous = at + PatternTuning.TapHoldSeconds;
                 if (i + 1 < stuckFrom) side = side == GrappleSide.Left ? GrappleSide.Right : GrappleSide.Left;
             }

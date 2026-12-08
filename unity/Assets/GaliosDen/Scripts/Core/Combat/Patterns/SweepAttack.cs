@@ -23,12 +23,6 @@ namespace GaliosDen.Core.Combat.Patterns
 
         private const double GoodLateSeconds = 0.15;
 
-        /// <summary>Pilots: how long the finger is down before it travels far enough to count as a swipe.</summary>
-        private const double SwipeLeadSeconds = 0.06;
-
-        /// <summary>Pilots swipe from the lower middle of the screen, where a thumb rests.</summary>
-        private const double ThumbY = -0.3;
-
         private static readonly SwipeDirection[] Directions =
             { SwipeDirection.Left, SwipeDirection.Right, SwipeDirection.Up, SwipeDirection.Down };
 
@@ -90,9 +84,7 @@ namespace GaliosDen.Core.Combat.Patterns
             double swipeAt = ImpactTime + plan.Jitter();
             // The classic slip: swiping the other way (for a mirrored hero, the way the arrow points).
             var direction = plan.Mistake ? Opposite(Expected) : Expected;
-            plan.Add(swipeAt - SwipeLeadSeconds, PlayerAction.Press(0, ThumbY));
-            plan.Add(swipeAt, PlayerAction.Swipe(direction, 0, ThumbY));
-            plan.Add(swipeAt + PatternTuning.TapHoldSeconds, PlayerAction.Release(0, ThumbY));
+            plan.Swipe(swipeAt, direction);
             return plan.Build();
         }
 

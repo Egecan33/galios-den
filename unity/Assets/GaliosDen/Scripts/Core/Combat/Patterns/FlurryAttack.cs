@@ -26,9 +26,6 @@ namespace GaliosDen.Core.Combat.Patterns
         /// <summary>Pilots keep a steadier rhythm between taps than their reaction to the start.</summary>
         private const double MashJitterScale = 0.25;
 
-        /// <summary>Pilots press the middle of the screen; any press counts.</summary>
-        private const double ThumbY = -0.3;
-
         private readonly double[] _jabTimes = new double[JabCount];
 
         public FlurryAttack(PatternContext context)
@@ -70,7 +67,7 @@ namespace GaliosDen.Core.Combat.Patterns
             for (int i = 0; i < taps; i++)
             {
                 double at = PlanBuilder.After(previous, start + i / skill.TapsPerSecond + plan.Jitter(MashJitterScale));
-                plan.Tap(at, 0, ThumbY);
+                plan.Tap(at, 0, PatternTuning.ThumbY);
                 previous = at + PatternTuning.TapHoldSeconds;
             }
 
