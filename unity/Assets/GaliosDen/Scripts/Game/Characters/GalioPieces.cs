@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -11,9 +12,9 @@ namespace GaliosDen.Game.Characters
     /// orbit him in his last phase, the shoulder stones that fall when he is
     /// beaten and the rubble around them. Every piece is a small mesh copied
     /// into one shared vertex buffer at build time; each frame the pieces
-    /// that move are re-posed on the CPU into preallocated arrays and uploaded
-    /// together, so the whole cloud is one draw call and allocates nothing
-    /// after <see cref="Seal"/>. Positions are in the rig root's local space;
+    /// that move are re-posed on the CPU into a preallocated array and only the
+    /// span of vertices that changed is uploaded, so the whole cloud is one
+    /// draw call and allocates nothing after <see cref="Seal"/>. Positions are in the rig root's local space;
     /// the floor is y = 0.
     /// </summary>
     public sealed class GalioPieces
@@ -66,6 +67,22 @@ namespace GaliosDen.Game.Characters
             public bool Dirty;
         }
 
+        [StructLayout(LayoutKind.Sequential)]
+        private struct Vertex
+        {
+            public Vector3 Position;
+            public Vector3 Normal;
+        }
+
+        private static readonly VertexAttributeDescriptor[] Layout =
+        {
+            new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3, 0),
+            new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.Float32, 3, 0),
+            new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.Float32, 4, 1),
+        };
+
+        private const MeshUpdateFlags Quiet = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontResetBoneBounds;
+
         private struct Range
         {
             public int First;
@@ -85,8 +102,7 @@ namespace GaliosDen.Game.Characters
 
         private Vector3[] _base;
         private Vector3[] _baseNormals;
-        private Vector3[] _vertices;
-        private Vector3[] _normals;
+        private Vertex[] _stream;
         private Piece[] _pieces;
         private Mesh _mesh;
         private uint _seed = 2166136261u;
@@ -165,17 +181,17 @@ namespace GaliosDen.Game.Characters
             _pieces = _buildPieces.ToArray();
             _base = _buildVertices.ToArray();
             _baseNormals = _buildNormals.ToArray();
-            _vertices = new Vector3[_base.Length];
-            _normals = new Vector3[_base.Length];
-            for (int i = 0; i < _normals.Length; i++) _normals[i] = Vector3.up;
+            _stream = new Vertex[_base.Length];
+            for (int i = 0; i < _stream.Length; i++) _stream[i].Normal = Vector3.up;
 
+            // Positions and normals in one stream, rewritten in spans; colours in a second that never changes.
             _mesh = new Mesh { name = "Galio pieces" };
             if (_base.Length > 65000) _mesh.indexFormat = IndexFormat.UInt32;
             _mesh.MarkDynamic();
-            _mesh.SetVertices(_vertices);
-            _mesh.SetNormals(_normals);
-            _mesh.SetColors(_buildColors);
-            _mesh.SetTriangles(_buildTriangles, 0);
+            _mesh.SetVertexBufferParams(_base.Length, Layout);
+            _mesh.SetVertexBufferData(_stream, 0, 0, _stream.Length, 0, Quiet);
+            _mesh.SetVertexBufferData(_buildColors, 0, 0, _buildColors.Count, 1, Quiet);
+            _mesh.SetTriangles(_buildTriangles, 0, false);
             _mesh.bounds = new Bounds(new Vector3(0, 1.2f, 0), new Vector3(7f, 6f, 7f));
             _buildVertices.Clear();
             _buildNormals.Clear();
@@ -415,7 +431,8 @@ namespace GaliosDen.Game.Characters
         public void Tick(float dt)
         {
             if (_pieces == null) return;
-            bool changed = false;
+            int lo = int.MaxValue;
+            int hi = 0;
             for (int i = 0; i < _pieces.Length; i++)
             {
                 ref var p = ref _pieces[i];
@@ -423,12 +440,12 @@ namespace GaliosDen.Game.Characters
                 if (!p.Dirty) continue;
                 Write(ref p);
                 p.Dirty = false;
-                changed = true;
+                if (p.Start < lo) lo = p.Start;
+                if (p.Start + p.Count > hi) hi = p.Start + p.Count;
             }
 
-            if (!changed) return;
-            _mesh.SetVertices(_vertices);
-            _mesh.SetNormals(_normals);
+            // Only the span that changed goes up: in the last phase that is just the orbiting arch.
+            if (hi > lo) _mesh.SetVertexBufferData(_stream, lo, lo, hi - lo, 0, Quiet);
         }
 
         private void Step(ref Piece p, float dt)
@@ -530,15 +547,15 @@ namespace GaliosDen.Game.Characters
             int end = p.Start + p.Count;
             if (p.Mode == Mode.Off || p.Scale <= 0.001f)
             {
-                for (int v = p.Start; v < end; v++) _vertices[v] = Vector3.zero;
+                for (int v = p.Start; v < end; v++) _stream[v].Position = Vector3.zero;
                 return;
             }
 
             var m = Matrix4x4.TRS(p.Position, p.Rotation, new Vector3(p.Scale, p.Scale, p.Scale));
             for (int v = p.Start; v < end; v++)
             {
-                _vertices[v] = m.MultiplyPoint3x4(_base[v]);
-                _normals[v] = p.Rotation * _baseNormals[v];
+                _stream[v].Position = m.MultiplyPoint3x4(_base[v]);
+                _stream[v].Normal = p.Rotation * _baseNormals[v];
             }
         }
 
