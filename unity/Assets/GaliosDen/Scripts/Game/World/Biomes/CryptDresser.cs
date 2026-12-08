@@ -5,15 +5,21 @@ using UnityEngine;
 namespace GaliosDen.Game.World
 {
     /// <summary>
-    /// Floors 1-3. A low barrel vault of cold violet stone; burial niches in the
-    /// walls; coffins along the sides; candles everywhere, which are the only
-    /// warm thing down here; cobwebs in the arches and mist on the flagstones.
+    /// Floors 1-3, after the concept view. A tall barrel vault of violet stone
+    /// with a heavy rib over every square pier; six-sided amber lanterns on
+    /// iron brackets light each pier; stone coffins with a cross in relief,
+    /// candles on blocks and small skulls line the walls; big slabs pave the
+    /// floor; iron chandeliers hang high on the axis; and far ahead a carved
+    /// gate with teal eyes closes the view. Burial niches, old wooden coffins
+    /// and urns from the first crypt still turn up between them.
     /// </summary>
     internal sealed class CryptDresser : BiomeDresser
     {
-        private const float PillarX = 2.75f;
-        private const float Spring = 3.9f;
-        private const float Apex = 5.3f;
+        private const float PillarX = 2.6f;
+        private const float PierWidth = 0.84f;
+        private const float Spring = 4.4f;
+        private const float Apex = 6.9f;
+        private const float LanternY = 3.15f;
         private const float NicheStart = 1.3f;
         private const float NicheEnd = 2.7f;
         private const float RowHeight = 0.85f;
@@ -21,6 +27,9 @@ namespace GaliosDen.Game.World
         private static readonly Color CoffinWood = Palette.Hex(0x4A3430);
         private static readonly Color CoffinLid = Palette.Hex(0x5C423A);
         private static readonly Color Silver = Palette.Hex(0xB8B4C8);
+        private static readonly Color LanternGlass = Palette.Hex(0xA8581A);
+        private static readonly Color GateEyes = Palette.Hex(0x2A9A9A);
+        private static readonly Color GateDoor = Palette.Hex(0xA8601E);
 
         private Mesh _chandelier;
 
@@ -71,86 +80,109 @@ namespace GaliosDen.Game.World
             size = 0.055f;
         }
 
+        public override void Vista(Transform still, Transform live, WorldMotion motion, BiomeTheme theme)
+        {
+            CarvedGate(still, theme, Color.Lerp(theme.Stone, theme.StoneLight, 0.4f), theme.StoneLight, theme.StoneDark, GateEyes, GateDoor, GateEyes);
+        }
+
         public override void Dress(Segment s)
         {
             var t = s.Theme;
             var k = Kit;
 
-            // Floor: flagstones in a grout bed, sometimes a grave slab in the middle.
+            // Floor: big slabs in a grout bed, sometimes a grave slab in the middle.
             Bed(s, t.Grout);
-            Flagstones(s, 2, 3, 4, t.Ground, t.GroundLight, 1.4f);
+            Slabs(s, 2, 2f, t.Ground, t.GroundLight, 0.09f, 0.5f);
             if (s.Variant % 3 == 1) GraveSlab(s);
-            WallShadows(s, 0.4f, 1.3f);
+            WallShadows(s, 0.35f, 1.3f);
 
-            // Walls: ashlar with burial niches, square pillars and a barrel vault.
+            // Walls: ashlar with burial niches, square piers, a cornice and a ribbed vault.
             bool niche = s.Variant % 2 == 0;
             WallMass(s, Apex + 1f, t.StoneDark);
             Bricks(s, 6, RowHeight, t.StoneDark, t.Stone, niche ? 1 << 2 : 0, NicheStart, NicheEnd);
             for (int side = -1; side <= 1; side += 2)
             {
-                SquarePillar(s, side * PillarX, 0f, 0.62f, Spring, t.Stone, t.StoneLight);
+                SquarePillar(s, side * PillarX, 0f, PierWidth, Spring, t.Stone, t.StoneLight);
+                k.Box(s.Static, new Vector3(side * (PillarX - PierWidth * 0.5f - 0.02f), Spring * 0.5f, 0f), new Vector3(0.05f, Spring - 0.8f, PierWidth * 0.55f),
+                    Color.Lerp(t.Stone, t.StoneDark, 0.35f));
+                k.Box(s.Static, new Vector3(side * (WallFace - 0.1f), Spring - 0.12f, Length * 0.5f), new Vector3(0.4f, 0.24f, Length + 0.02f), t.StoneLight);
                 if (niche) Niche(s, side);
             }
 
-            Arch(s, 0f, PillarX, Spring, Apex, 0.48f, 0.8f, 9, t.StoneLight, Color.Lerp(t.StoneLight, Color.white, 0.12f));
-            Vault(s, PillarX, Spring, Apex, 0.3f, 9, t.StoneDark);
+            Arch(s, 0f, PillarX, Spring, Apex, 0.62f, 1.0f, 9, t.StoneLight, Color.Lerp(t.StoneLight, Color.white, 0.12f));
+            Vault(s, PillarX, Spring, Apex, 0.4f, 11, t.StoneDark);
+
+            // A lantern on a bracket on each pier; every other segment one of them casts real light.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var face = new Vector3(side * (PillarX - PierWidth * 0.5f), LanternY, 0f);
+                var glass = WallLantern(s, face, side, Iron, LanternGlass, t.Fire, 0.46f);
+                int lit = ((s.Index >> 1) & 1) == 0 ? -1 : 1;
+                if ((s.Index & 1) == 0 && side == lit)
+                {
+                    var lamp = k.Lamp(s.Live, glass + new Vector3(-side * 0.5f, -0.3f, -0.4f), t.Fire, 7.5f, 1.2f);
+                    s.Motion.Flicker(lamp, 0.16f, s.Phase());
+                }
+            }
 
             // Ground mist.
             for (int i = 0; i < 2; i++)
             {
                 k.Haze(s.Static, MeshFactory.Quad, new Vector3(s.Range(-2f, 2f), 0.12f, s.Range(0.5f, 3.5f)), new Vector3(s.Range(2.5f, 3.5f), s.Range(1.6f, 2.4f), 1),
-                    t.AccentAlt.WithAlpha(0.09f), new Vector3(90, s.Range(0f, 180f), 0));
+                    t.AccentAlt.WithAlpha(0.07f), new Vector3(90, s.Range(0f, 180f), 0));
             }
 
-            // Props along the walls.
-            int light = s.Side();
-            var lampAt = Candles(s, new Vector3(light * s.Range(2.1f, 2.4f), 0, s.Range(0.8f, 3.2f)), 3 + s.Pick(3), 0.45f);
-            var lamp = k.Lamp(s.Live, lampAt + new Vector3(-light * 0.6f, 0.6f, 0), t.Fire, 6.5f, 1.5f);
-            s.Motion.Flicker(lamp, 0.22f, s.Phase());
-
-            int other = -light;
+            // Along the walls: a stone coffin on one side, and on the other candles, skulls or the old crypt's things.
+            int coffin = (s.Index & 1) == 0 ? -1 : 1;
+            int other = -coffin;
+            var lid = Color.Lerp(t.StoneLight, t.Trim, 0.15f);
+            StoneCoffin(s, coffin, 2f, t.Stone, lid, Color.Lerp(lid, Color.white, 0.18f), t.StoneDark);
             switch (s.Variant % 4)
             {
                 case 0:
-                    Coffin(s, other, s.Range(0.8f, 1.6f), lying: true);
+                    CandleBlock(s, new Vector3(other * 1.85f, 0, s.Range(0.9f, 1.3f)), t.Stone, t.StoneLight, 2 + s.Pick(2));
+                    SkullAndBones(s, new Vector3(other * 1.75f, 0, s.Range(2.4f, 2.9f)), 1f, other * 25f);
                     break;
                 case 1:
-                    Coffin(s, other, s.Range(1.4f, 2.6f), lying: false);
-                    BonePile(s, new Vector3(light * 2.2f, 0, s.Range(2.6f, 3.4f)), 0.9f);
+                    StoneCoffin(s, other, 2f, t.Stone, lid, Color.Lerp(lid, Color.white, 0.18f), t.StoneDark);
+                    CandleBlock(s, new Vector3(coffin * 1.7f, 0, 3.45f), t.Stone, t.StoneLight, 2);
                     break;
                 case 2:
                     Sarcophagus(s, other);
                     break;
                 default:
-                    Urns(s, new Vector3(other * 2.35f, 0, s.Range(1f, 3f)));
-                    BonePile(s, new Vector3(other * 2.0f, 0, s.Range(0.6f, 1.4f)), 1f);
+                    if (s.Chance(0.5f)) Coffin(s, other, s.Range(1.5f, 2.5f), lying: false);
+                    else Urns(s, new Vector3(other * 2.3f, 0, s.Range(1.2f, 2.2f)));
+                    BonePile(s, new Vector3(other * 1.85f, 0, s.Range(2.9f, 3.2f)), 0.9f);
                     break;
             }
 
-            if (s.Chance(0.5f)) BonePile(s, new Vector3(s.Side() * s.Range(1.5f, 2.1f), 0, s.Range(0.4f, 3.6f)), s.Range(0.6f, 0.9f));
+            if (s.Chance(0.45f)) SkullAndBones(s, new Vector3(coffin * s.Range(1.4f, 1.55f), 0, s.Range(0.6f, 0.8f)), 0.85f, s.Range(-30f, 30f));
+            if (s.Variant % 3 == 2) Candles(s, new Vector3(coffin * 2.25f, 0.94f, 2.8f), 2, 0.1f, pool: false, scale: 0.75f);
 
-            // A cobweb in an arch corner, swaying in a draught nobody can feel.
-            if (s.Variant % 2 == 1)
+            // A faint cobweb tucked into a pier corner now and then, well below the vault.
+            if (s.Variant % 4 == 3)
             {
                 int side = s.Side();
-                var web = k.Pivot(s.Live, "Cobweb", new Vector3(side * (PillarX - 0.3f), Spring + 0.65f, 0.45f), new Vector3(0, side < 0 ? 0f : 180f, 0));
-                k.LiveHaze(web, WorldMeshes.Web, Vector3.zero, new Vector3(1.25f, 1.25f, 1f), Color.white.WithAlpha(0.32f));
+                var web = k.Pivot(s.Live, "Cobweb", new Vector3(side * (WallFace - 0.05f), 3.3f, PierWidth * 0.5f + 0.02f), new Vector3(0, side < 0 ? 0f : 180f, 0));
+                k.LiveHaze(web, WorldMeshes.Web, Vector3.zero, new Vector3(0.8f, 0.8f, 1f), Color.white.WithAlpha(0.18f));
                 s.Motion.Sway(web, Vector3.right, 4f, 0.9f, s.Phase());
             }
 
-            // An iron chandelier hanging from the vault every third segment.
+            // An iron chandelier on the axis every third segment, hung clear of the tallest boss's head.
             if (s.Variant % 3 == 0 && _chandelier != null)
             {
                 var hang = k.Pivot(s.Live, "Chandelier", new Vector3(0, Apex + 0.25f, 2f));
-                var ring = k.Instance(hang, _chandelier, new Vector3(0, -1.55f, 0), Vector3.zero, Vector3.one);
+                float ringY = HeadRoom + 0.32f - (Apex + 0.25f);
+                var ring = k.Instance(hang, _chandelier, new Vector3(0, ringY, 0), Vector3.zero, Vector3.one);
                 for (int i = 0; i < 6; i++)
                 {
                     float a = i * 60f * Mathf.Deg2Rad;
                     var p = ring.localPosition + new Vector3(Mathf.Cos(a) * 0.65f, 0.33f, Mathf.Sin(a) * 0.65f);
-                    Flame(s, hang, p, 0.2f, t.Fire, t.FireCore);
+                    Flame(s, hang, p, 0.15f, t.Fire, t.FireCore);
                 }
 
-                s.Motion.Sway(hang, Vector3.forward, 2.2f, 0.6f, s.Phase());
+                s.Motion.Sway(hang, Vector3.forward, 1.6f, 0.6f, s.Phase());
             }
         }
 

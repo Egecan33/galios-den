@@ -287,6 +287,9 @@ namespace GaliosDen.Editor
             var rig = cast.Enemy(enemy, boss);
             float scale = rig != null ? rig.transform.lossyScale.x : 1f;
             enemy.position = new Vector3(0, 0, HeroZ + 2.25f + Mathf.Max(0f, scale - 1f) * 1.1f);
+            var bounds = new Bounds(enemy.position, Vector3.zero);
+            foreach (var renderer in enemy.GetComponentsInChildren<Renderer>()) bounds.Encapsulate(renderer.bounds);
+            Debug.Log($"World gallery: {boss.Name} stands {bounds.max.y:0.00} tall, {bounds.size.x:0.00} wide, at z {enemy.position.z - HeroZ:0.00} past the hero");
             return root.gameObject;
         }
 
