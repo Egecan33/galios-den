@@ -73,6 +73,12 @@ namespace GaliosDen.Core.Modes
 
         public bool HeirloomsApply { get; internal set; }
 
+        /// <summary>The family's equipped gear counts. Off in Classic (the original rules) and the Daily Den (everyone's den is the same).</summary>
+        public bool GearApplies { get; internal set; }
+
+        /// <summary>Enemies may drop gear; it is banked on an escape and lost on a fall. Bloodline only.</summary>
+        public bool GearDrops { get; internal set; }
+
         public bool CursesApply { get; internal set; }
 
         public HeirSource HeirSource { get; internal set; }
@@ -154,6 +160,7 @@ namespace GaliosDen.Core.Modes
                 {
                     UsesBiomes = true, HasEvents = true, EscapeAllowed = true,
                     ClassesApply = true, GenesApply = true, ManorApplies = true, HeirloomsApply = true, CursesApply = true,
+                    GearApplies = true, GearDrops = true,
                     HeirSource = HeirSource.CurrentHeir, EndsHeir = true, PaysWallet = true, UsesMapRoom = true, TracksDepth = true,
                 }),
             new ModeInfo(GameModeId.DailyDen, "Daily Den",
@@ -171,7 +178,7 @@ namespace GaliosDen.Core.Modes
                 new ModeRules
                 {
                     UsesBiomes = true, BossRushSequence = RushOrder, PotionsBetweenBosses = 1,
-                    ClassesApply = true, GenesApply = true, ManorApplies = true, HeirloomsApply = true,
+                    ClassesApply = true, GenesApply = true, ManorApplies = true, HeirloomsApply = true, GearApplies = true,
                     HeirSource = HeirSource.CurrentHeir, PaysWallet = true,
                 }),
             new ModeInfo(GameModeId.Gauntlet, "Gauntlet",
@@ -180,7 +187,7 @@ namespace GaliosDen.Core.Modes
                 new ModeRules
                 {
                     Endless = true, GauntletStepKills = 5, GauntletPotionKills = 10,
-                    ClassesApply = true, GenesApply = true, ManorApplies = true, HeirloomsApply = true,
+                    ClassesApply = true, GenesApply = true, ManorApplies = true, HeirloomsApply = true, GearApplies = true,
                     HeirSource = HeirSource.CurrentHeir,
                 }),
             new ModeInfo(GameModeId.Classic, "Classic",
@@ -197,7 +204,7 @@ namespace GaliosDen.Core.Modes
                 ModeUnlock.Start, 0, "",
                 new ModeRules
                 {
-                    ClassesApply = true, GenesApply = true, ManorApplies = true, HeirloomsApply = true,
+                    ClassesApply = true, GenesApply = true, ManorApplies = true, HeirloomsApply = true, GearApplies = true,
                     HeirSource = HeirSource.CurrentHeir, IsPractice = true,
                 }),
         };

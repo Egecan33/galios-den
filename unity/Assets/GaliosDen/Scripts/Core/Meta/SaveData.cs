@@ -27,6 +27,9 @@ namespace GaliosDen.Core.Meta
         public CodexRecord codex = new CodexRecord();
         public List<string> unlockedModes = new List<string>();
         public List<DailyBestRecord> dailyBests = new List<DailyBestRecord>();
+
+        /// <summary>The family's gear. Added after v2 shipped: a save without it loads with an empty locker.</summary>
+        public GearRecord gear = new GearRecord();
     }
 
     [Serializable]
@@ -150,6 +153,34 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>The heir who showed it first, for the "NEW GENE" badge; -1 when unknown.</summary>
         public int heirId = -1;
+    }
+
+    /// <summary>The family's gear: owned items, what is worn, shards and the shrine's pity.</summary>
+    [Serializable]
+    public sealed class GearRecord
+    {
+        public List<GearItemRecord> stash = new List<GearItemRecord>();
+
+        /// <summary>Keys ("base-id:Rarity") of the worn items.</summary>
+        public List<string> equipped = new List<string>();
+
+        public int shards;
+
+        /// <summary>Pulls since the last Epic or Legendary.</summary>
+        public int pullsSinceEpic;
+
+        /// <summary>Pulls since the last Legendary.</summary>
+        public int pullsSinceLegendary;
+
+        public int totalPulls;
+    }
+
+    [Serializable]
+    public sealed class GearItemRecord
+    {
+        public string baseId;
+        public string rarity;
+        public int level;
     }
 
     /// <summary>One entry of the daily-best map: a yyyymmdd date and the best score that day.</summary>

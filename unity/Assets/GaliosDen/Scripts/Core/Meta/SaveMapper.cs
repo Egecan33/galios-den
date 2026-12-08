@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GaliosDen.Core.Combat.Patterns;
+using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Minigames;
 using GaliosDen.Core.Modes;
@@ -23,6 +24,7 @@ namespace GaliosDen.Core.Meta
         public readonly FeatBook Feats = new FeatBook();
         public readonly Codex Codex = new Codex();
         public readonly LifetimeStats Stats = new LifetimeStats();
+        public readonly GearLocker Gear = new GearLocker();
         public readonly HashSet<GameModeId> UnlockedModes = new HashSet<GameModeId>();
         public readonly SortedDictionary<int, int> DailyBests = new SortedDictionary<int, int>();
 
@@ -85,6 +87,7 @@ namespace GaliosDen.Core.Meta
                 if (TryParse(name, out FeatId feat)) state.Feats.Earn(feat);
             }
 
+            LoadGear(data.gear ?? new GearRecord(), state.Gear);
             LoadCodex(data.codex ?? new CodexRecord(), state.Codex);
             LoadStats(data.stats ?? new StatsRecord(), state.Stats);
 
@@ -114,6 +117,7 @@ namespace GaliosDen.Core.Meta
                 feats = Names(state.Feats.Earned),
                 codex = SaveCodex(state.Codex),
                 unlockedModes = Names(Sorted(state.UnlockedModes)),
+                gear = SaveGear(state.Gear),
             };
 
             foreach (var find in state.Heirlooms.Found)
@@ -214,6 +218,36 @@ namespace GaliosDen.Core.Meta
             };
             foreach (var heir in bloodline.All) record.heirs.Add(SaveHeir(heir));
             foreach (var child in bloodline.PendingOffer) record.offer.Add(SaveHeir(child));
+            return record;
+        }
+
+        private static void LoadGear(GearRecord record, GearLocker locker)
+        {
+            var stash = new List<GearItem>();
+            foreach (var entry in Items(record.stash))
+            {
+                if (entry == null || !GearCatalog.TryGet(entry.baseId, out var info) || !TryParse(entry.rarity, out GearRarity rarity)) continue;
+                stash.Add(new GearItem(info, rarity, Math.Max(0, Math.Min(GearTuning.MaxLevel, entry.level))));
+            }
+
+            locker.Restore(stash, Items(record.equipped), record.shards, record.pullsSinceEpic, record.pullsSinceLegendary, record.totalPulls);
+        }
+
+        private static GearRecord SaveGear(GearLocker locker)
+        {
+            var record = new GearRecord
+            {
+                shards = locker.Shards,
+                pullsSinceEpic = locker.Pity.SinceEpic,
+                pullsSinceLegendary = locker.Pity.SinceLegendary,
+                totalPulls = locker.Pity.TotalPulls,
+            };
+            foreach (var item in locker.Stash)
+            {
+                record.stash.Add(new GearItemRecord { baseId = item.Base.Id, rarity = item.Rarity.ToString(), level = item.Level });
+            }
+
+            foreach (var item in locker.Loadout) record.equipped.Add(item.Key);
             return record;
         }
 

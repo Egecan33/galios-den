@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GaliosDen.Core.Combat;
+using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Rules;
@@ -63,6 +64,9 @@ namespace GaliosDen.Core.Model
 
         /// <summary>Focus pips already filled as the run starts (Keeper's Lantern 1).</summary>
         public int StartingFocus { get; internal set; }
+
+        /// <summary>What the equipped gear adds, already folded into the fields above; for the hero card.</summary>
+        public GearBonus Gear { get; internal set; } = GearBonus.None;
 
         // Damage dealt
 

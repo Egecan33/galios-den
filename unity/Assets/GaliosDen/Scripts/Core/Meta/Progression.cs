@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GaliosDen.Core.Combat.Patterns;
+using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Model;
 using GaliosDen.Core.Modes;
@@ -82,6 +83,9 @@ namespace GaliosDen.Core.Meta
         public Codex Codex => _state.Codex;
 
         public LifetimeStats Stats => _state.Stats;
+
+        /// <summary>The family's gear: stash, loadout, shards and shrine pity. Change it with the verbs below.</summary>
+        public GearLocker Gear => _state.Gear;
 
         public bool TutorialDone
         {
@@ -175,6 +179,112 @@ namespace GaliosDen.Core.Meta
         /// <summary>The shades walking <paramref name="floor"/>, for the run's fourth slot.</summary>
         public IReadOnlyList<Heir> ShadesOn(int floor) => FallenKinRules.Candidates(Bloodline, floor);
 
+        // Gear, the shrine and packs
+
+        /// <summary>Gold for 1 or 10 pulls at the shrine.</summary>
+        public int ShrineCost(int pulls) => ShrineTuning.CostFor(pulls);
+
+        public ShrineCheck CheckShrine(int pulls) => Wallet >= ShrineTuning.CostFor(pulls) ? ShrineCheck.Ok : ShrineCheck.NeedsGold;
+
+        /// <summary>
+        /// Pays gold for 1 or 10 pulls and returns what came out, in order
+        /// (duplicates already turned into shards); null, and nothing taken,
+        /// when the wallet is short. All chance is <paramref name="random"/>'s.
+        /// </summary>
+        public ShrineResult PullShrine(int pulls, IRandom random)
+        {
+            if (random == null) throw new ArgumentNullException(nameof(random));
+            if (CheckShrine(pulls) != ShrineCheck.Ok) return null;
+            _state.Wallet -= ShrineTuning.CostFor(pulls);
+            var result = Shrine.Pull(Gear, pulls, random);
+            Changed?.Invoke();
+            return result;
+        }
+
+        public PackCheck CheckPack(PackId id)
+        {
+            var pack = PackCatalog.Get(id);
+            if (!Stats.HasBeaten(pack.RequiredBoss)) return PackCheck.Locked;
+            return Wallet >= pack.Price ? PackCheck.Ok : PackCheck.NeedsGold;
+        }
+
+        /// <summary>Packs the family has unlocked by beating their boss, in catalog order.</summary>
+        public IReadOnlyList<PackInfo> UnlockedPacks
+        {
+            get
+            {
+                var list = new List<PackInfo>();
+                foreach (var pack in PackCatalog.All)
+                {
+                    if (Stats.HasBeaten(pack.RequiredBoss)) list.Add(pack);
+                }
+
+                return list;
+            }
+        }
+
+        /// <summary>Buys a pack: its gold is taken and its items go to the stash (duplicates to shards). Null, nothing taken, unless <see cref="CheckPack"/> is Ok.</summary>
+        public PackResult BuyPack(PackId id, IRandom random)
+        {
+            if (random == null) throw new ArgumentNullException(nameof(random));
+            if (CheckPack(id) != PackCheck.Ok) return null;
+            var pack = PackCatalog.Get(id);
+            _state.Wallet -= pack.Price;
+            var grants = new List<GearGrant>();
+            foreach (var item in PackCatalog.Roll(pack, random)) grants.Add(Gear.Add(item));
+            Changed?.Invoke();
+            return new PackResult(pack, grants);
+        }
+
+        /// <summary>Wears an owned item in its slot, replacing what was there. False when it is not owned.</summary>
+        public bool Equip(GearItem item)
+        {
+            if (!Gear.Equip(item)) return false;
+            Changed?.Invoke();
+            return true;
+        }
+
+        public bool Unequip(GearSlot slot)
+        {
+            if (!Gear.Unequip(slot)) return false;
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Wears the strongest owned item of every slot. Returns how many slots changed.</summary>
+        public int EquipBest()
+        {
+            int changed = 0;
+            foreach (GearSlot slot in Enum.GetValues(typeof(GearSlot)))
+            {
+                var best = Gear.BestFor(slot);
+                if (best == null || ReferenceEquals(Gear.Equipped(slot), best)) continue;
+                Gear.Equip(best);
+                changed++;
+            }
+
+            if (changed > 0) Changed?.Invoke();
+            return changed;
+        }
+
+        /// <summary>Breaks an owned item into shards (a share of its levels comes back). Returns the shards, or -1 when it is not owned.</summary>
+        public int Salvage(GearItem item)
+        {
+            int shards = Gear.Salvage(item);
+            if (shards >= 0) Changed?.Invoke();
+            return shards;
+        }
+
+        public GearCheck CheckLevelUp(GearItem item) => Gear.CheckLevelUp(item);
+
+        /// <summary>Spends shards to raise an owned item one level (+5 at most).</summary>
+        public bool TryLevelUp(GearItem item)
+        {
+            if (!Gear.LevelUp(item)) return false;
+            Changed?.Invoke();
+            return true;
+        }
+
         // Curses and modes
 
         /// <summary>Turns a curse on or off; false while curses are locked.</summary>
@@ -224,6 +334,7 @@ namespace GaliosDen.Core.Meta
             return HeroProfileBuilder.For(heir, parentName)
                 .WithManor(Manor)
                 .WithHeirlooms(Heirlooms.Owned())
+                .WithGear(Gear.Loadout)
                 .WithCurses(Curses.Active)
                 .ForMode(mode)
                 .Build();
@@ -275,6 +386,22 @@ namespace GaliosDen.Core.Meta
             {
                 _state.Wallet += banked;
                 Stats.GoldBanked += banked;
+            }
+
+            // Gear: banked on an escape like gold, lost on a fall.
+            if (rules.GearDrops)
+            {
+                if (escaped)
+                {
+                    var grants = new List<GearGrant>();
+                    foreach (var item in stats.GearFound) grants.Add(Gear.Add(item));
+                    summary.GearBanked = grants;
+                    foreach (var grant in grants) summary.GearShards += grant.ShardsGained;
+                }
+                else
+                {
+                    summary.GearLost = new List<GearItem>(stats.GearFound);
+                }
             }
 
             if (familyRun)

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GaliosDen.Core.Combat;
+using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Minigames;
@@ -88,7 +89,11 @@ namespace GaliosDen.Core.Runs
 
         public const double TempoPerDepth = 0.02;
 
+        /// <summary>Gear has its own dice (seeded from the den's seed), so finding it never shifts the fights of a seed.</summary>
+        private const ulong GearSeedMix = 0x6EA2D12057A9F3C5UL;
+
         private readonly IRandom _random;
+        private readonly IRandom _gearRandom;
         private readonly bool _legacy;
         private readonly EventSchedule _schedule;
         private readonly Func<int, IReadOnlyList<Heir>> _shadesOn;
@@ -122,6 +127,7 @@ namespace GaliosDen.Core.Runs
             if (Rules.IsPractice) throw new ArgumentException("The Training Yard has no run: practise challenges on their own.", nameof(setup));
 
             _random = new SeededRandom(setup.Seed);
+            if (Rules.GearDrops) _gearRandom = new SeededRandom(setup.Seed ^ GearSeedMix);
             _shadesOn = setup.ShadesOn;
             Hero = new Hero(Profile);
             _schedule = new EventSchedule(Rules.HasEvents && !Profile.NoEvents, Profile.EventRoomScale);
@@ -147,6 +153,13 @@ namespace GaliosDen.Core.Runs
         public event Action<StrikeOutcome> StrikeResolved;
 
         public event Action<LootDrop> LootDropped;
+
+        /// <summary>
+        /// A kill dropped gear (also carried by <see cref="LootDrop.Gear"/> in
+        /// <see cref="LootDropped"/>, which fires right before). The item's
+        /// rarity is the drop banner's color; the find is carried like gold.
+        /// </summary>
+        public event Action<GearItem> GearDropped;
 
         /// <summary>The enemy healed: a mending enemy at a windup, a vampiric one after a hit.</summary>
         public event Action<int> EnemyHealed;
@@ -190,6 +203,9 @@ namespace GaliosDen.Core.Runs
 
         /// <summary>Unbanked gold: kept on escape, lost on a fall.</summary>
         public int Gold { get; private set; }
+
+        /// <summary>Gear found so far: banked in the stash on an escape, lost on a fall.</summary>
+        public IReadOnlyList<GearItem> GearFound => Stats.GearFound;
 
         public int Kills { get; private set; }
 
@@ -776,7 +792,15 @@ namespace GaliosDen.Core.Runs
             var loot = _legacy ? LootDrop.Roll(enemy, Depth, _random) : RollLoot(encounter);
             Gold += loot.Gold;
             if (_legacy) Hero.Collect(loot);
+            var gear = RollGear(encounter);
+            if (gear != null)
+            {
+                Stats.GearFound.Add(gear);
+                loot = loot.WithGear(gear);
+            }
+
             LootDropped?.Invoke(loot);
+            if (gear != null) GearDropped?.Invoke(gear);
 
             if (!_legacy && Rules.Endless && Rules.GauntletPotionKills > 0 && Kills % Rules.GauntletPotionKills == 0) GivePotions(1, 0);
 
@@ -789,6 +813,14 @@ namespace GaliosDen.Core.Runs
             }
 
             AfterSlot();
+        }
+
+        /// <summary>Gear from the kill: bosses always (Rare or better), elites often (Uncommon or better), the rest rarely.</summary>
+        private GearItem RollGear(Encounter encounter)
+        {
+            if (_gearRandom == null) return null;
+            var source = encounter.IsBoss ? DropSource.Boss : encounter.IsElite ? DropSource.Elite : DropSource.Common;
+            return GearDrops.Roll(source, encounter.Floor, _gearRandom);
         }
 
         /// <summary>The Gatekey and the Bargain: the slot passes with no kill and no loot.</summary>
