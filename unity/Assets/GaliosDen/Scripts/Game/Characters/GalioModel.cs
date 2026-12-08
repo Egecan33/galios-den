@@ -4,19 +4,25 @@ using UnityEngine;
 namespace GaliosDen.Game.Characters
 {
     /// <summary>
-    /// Gatekeeper Galio as a living statue: the boss clips, the three phase
-    /// looks and the idle life of a colossus of crypt stone. Built by
+    /// Gatekeeper Galio as a living gatehouse: the boss clips, the three phase
+    /// looks and the idle life of a colossus of violet masonry. Built by
     /// <see cref="GalioBuilder"/> on the rig's own GameObject; find it with
     /// <see cref="Of"/>. The rig keeps its usual contract (body, head, arms,
     /// legs, eyes, weapon tip, cast origin, weak spot), so combat code that
     /// only knows <see cref="CharacterRig"/> works unchanged, and Galio
-    /// answers its plain calls on his own: a wind-up gathers ember light in
-    /// his fist and a knock-back sheds stone chips.
+    /// answers its plain calls on his own: a wind-up heats his fist and a
+    /// knock-back sheds stone chips.
+    ///
+    /// The phases: Bound (wings tucked, a closed stance), Unbound (a wider
+    /// stance, the wings fanned open, hotter seams) and Exposed (the arches on
+    /// his chest split into blocks that orbit him at two heights, baring the
+    /// round core in its dark collar). Beaten, he drops to one knee, the
+    /// lantern in his mouth fades, his shoulder stones fall and the gate key
+    /// slides out of his back and plants itself in the floor beside him.
     ///
     /// Clips return their length in seconds; <see cref="Impact"/> says when
-    /// the last one's blow lands (the roar peaks, the plates break). After
-    /// <see cref="Death"/> the rig stays as a pile of rubble with the key on
-    /// top: call it instead of <c>Shatter</c>.
+    /// the last one's blow lands (the roar peaks, the shell breaks). Call
+    /// <see cref="Death"/> instead of <c>Shatter</c>.
     ///
     /// Runs in LateUpdate on scaled time after the rig has posed its pivots;
     /// the gallery and tests step <see cref="Tick"/> by hand. Allocates
@@ -30,24 +36,39 @@ namespace GaliosDen.Game.Characters
         private const int EyeHaloLeftSlot = 2;
         private const int EyeHaloRightSlot = 3;
         private const int MouthSlot = 4;
-        private const int CoreSlot = 5;
-        private const int CoreHaloSlot = 6;
-        private const int OrbSlot = 7;
-        private const int OrbHaloSlot = 8;
-        private const int FistSlot = 9;
-        private const int KeyholeSlot = 10;
-        private const int KeyBowSlot = 11;
+        private const int MouthHaloSlot = 5;
+        private const int CoreSlot = 6;
+        private const int CoreHaloSlot = 7;
+        private const int RecessSlot = 8;
+        private const int OrbSlot = 9;
+        private const int OrbHaloSlot = 10;
+        private const int FistSlot = 11;
         private const int CandleSlot = 12;
-        private const int CandleSlots = 5;
+        private const int CandleSlots = 2;
         private const int RuneSlot = CandleSlot + CandleSlots;
-        private const int RuneSlots = 14;
+        private const int RuneSlots = 8;
         private const int EmberSlot = RuneSlot + RuneSlots;
-        private const int EmberSlots = 22;
+        private const int EmberSlots = 18;
         internal const int SpriteSlots = EmberSlot + EmberSlots;
+
+        // The orbit of the broken arch: two rings, counter-rotating.
+        private const float UpperRing = 0.66f;
+        private const float LowerRing = -0.8f;
+        private const float ShellStagger = 0.09f;
 
         private static readonly Color Glow = Palette.GalioGlow;
         private static readonly Color Hot = Palette.GalioGlowHot;
         private static readonly Color Deep = Palette.GalioGlowDeep;
+        private static readonly Color CoreLight = Palette.GalioCore;
+        private static readonly Color Teal = Palette.GalioSigil;
+        private static readonly Color EyeLight = Color.Lerp(Palette.GalioSigil, Color.white, 0.35f);
+
+        // Where each arch section goes when the shell breaks: ring height, angle (degrees; -90 is in front of him), radius, speed.
+        // Sections in build order: outer right, outer left, inner right, inner left, door right, door left.
+        private static readonly float[] ShellHeight = { LowerRing, LowerRing, UpperRing, UpperRing, UpperRing, LowerRing };
+        private static readonly float[] ShellAngle = { -150f, -30f, -140f, -40f, 80f, 90f };
+        private static readonly float[] ShellRadius = { 1.12f, 1.12f, 1.18f, 1.18f, 1.18f, 1.12f };
+        private static readonly float[] ShellSpeed = { -0.45f, -0.45f, 0.55f, 0.55f, 0.55f, -0.45f };
 
         // ---------- Parts, set by the builder ----------
         internal CharacterRig rig;
@@ -63,6 +84,7 @@ namespace GaliosDen.Game.Characters
         internal Transform wingLeft;
         internal Transform wingRight;
         internal Transform plates;
+        internal Transform shoulderStones;
         internal Transform key;
         internal Transform core;
         internal Transform mouth;
@@ -70,43 +92,58 @@ namespace GaliosDen.Game.Characters
         internal Transform eyeRight;
         internal Transform fistRight;
         internal Transform fistLeft;
-        internal Transform keyhole;
-        internal Transform keyBow;
         internal Transform[] candles;
-        internal Vector3[] floorCandles;
         internal Transform[] runes;
         internal float[] runeSizes;
+        internal bool[] runeTeal;
         internal Transform[] shoulders;
         internal Renderer[] plateRenderers;
+        internal Renderer[] shoulderRenderers;
         internal Renderer[] wingRenderers;
         internal Renderer[] headRenderers;
         internal Renderer[] armRenderers;
         internal Renderer[] bodyRenderers;
         internal Renderer[] legRenderers;
-        internal Matrix4x4[] fragmentPoses;
+        internal Vector2Int[] shellRanges;
+        internal Matrix4x4[] shellPoses;
+        internal Matrix4x4[] stonePoses;
         internal Mesh[] litMeshes;
         internal Quaternion wingLeftClosed;
         internal Quaternion wingLeftOpen;
         internal Quaternion wingRightClosed;
         internal Quaternion wingRightOpen;
         internal Quaternion wingRightSwept;
-        internal float restElbow = 14f;
-        internal float wingFold = 0.36f;
+        internal float restElbow = 12f;
+        internal Vector3 offRest;
+        internal float wingFold = 0.82f;
         internal GalioPieces pieces;
-        internal GalioPieces orbit;
+        internal GalioChains chains;
         internal GalioSprites sprites;
 
         private GalioActions _actions;
         private Color[][] _litColors;
         private Color[][] _litScratch;
+        private Mesh _shellMesh;
+        private Vector3[] _shellRest;
+        private Vector3[] _shellWork;
         private Quaternion _jawRest;
         private Quaternion _forearmRightRest;
         private Quaternion _forearmLeftRest;
         private Vector3 _rootBase;
+        private Vector3 _weaponRest;
+        private float _legLeftX;
+        private float _legRightX;
         private bool _sealed;
         private float _time;
         private float _glow = 1f;
-        private float _brightened = 1f;
+        private float _heat = 1f;
+        private float _douse = 1f;
+        private float _stance;
+
+        // The shell: which sections have broken away, and the clock that staggers them.
+        private int _shellOut;
+        private bool _shellBreaking;
+        private float _shellClock;
 
         // Idle life
         private float _nextGrit;
@@ -120,7 +157,7 @@ namespace GaliosDen.Game.Characters
         private readonly float[] _candleGoal = new float[CandleSlots];
         private float _candleTimer;
 
-        // Embers: rising motes of rune light.
+        // Embers: rising motes of seam light.
         private readonly Vector3[] _emberPos = new Vector3[EmberSlots];
         private readonly Vector3[] _emberVel = new Vector3[EmberSlots];
         private readonly float[] _emberAge = new float[EmberSlots];
@@ -132,22 +169,21 @@ namespace GaliosDen.Game.Characters
         private float _recoilPrev;
         private float _recoilCooldown;
 
-        // The death
-        private int _crumbled;
+        // The defeat
+        private bool _stonesDown;
+        private int _douseStep;
         private bool _keyFalling;
         private bool _keyLanded;
-        private Vector3 _keyVelocity;
-        private Vector3 _keySpin;
-        private float _keyRest;
-        private Quaternion _keyLanding;
-        private float _keyLandTime;
+        private float _keyTime;
+        private Vector3 _keyFrom;
+        private Quaternion _keyFromRotation;
 
         /// <summary>The Galio built on <paramref name="rig"/>, or null for any other enemy.</summary>
         public static GalioModel Of(CharacterRig rig) => rig != null ? rig.GetComponent<GalioModel>() : null;
 
         public CharacterRig Rig => rig;
 
-        /// <summary>1, 2 or 3: folded wings; wings open and brighter runes; plates broken off, a blazing core and orbiting debris.</summary>
+        /// <summary>1, 2 or 3: Bound (wings tucked); Unbound (wider stance, wings open, hotter seams); Exposed (the arch shell orbiting, the core bare).</summary>
         public int Phase { get; private set; } = 1;
 
         /// <summary>Seconds after the last clip started at which its blow lands.</summary>
@@ -159,36 +195,48 @@ namespace GaliosDen.Game.Characters
         /// <summary>The clip playing now.</summary>
         public GalioActions.Clip Clip => _actions != null ? _actions.Current : GalioActions.Clip.None;
 
-        /// <summary>True once the death has run its course: a pile of rubble and the key.</summary>
+        /// <summary>True once the defeat has run its course: on one knee, dark, the key planted beside him.</summary>
         public bool Crumbled { get; private set; }
 
-        /// <summary>True while the armour plates are still on him (phases 1 and 2).</summary>
-        public bool PlatesOn => plateRenderers != null && plateRenderers.Length > 0 && plateRenderers[0].enabled;
+        /// <summary>True while the stepped arches are whole on his chest (phases 1 and 2).</summary>
+        public bool PlatesOn => _shellOut == 0 && plateRenderers != null && plateRenderers.Length > 0 && plateRenderers[0].enabled;
 
         /// <summary>0 folded, 1 fully spread, this frame.</summary>
         public float WingSpread { get; private set; }
 
+        /// <summary>0 his bound stance, 1 the wide stance of the later phases, this frame.</summary>
+        public float Stance { get; private set; }
+
         /// <summary>The camera his light faces; Camera.main when left empty.</summary>
         public Camera Viewer { get; set; }
 
-        /// <summary>The ember core behind the portcullis in his chest: the cast origin and the weak spot.</summary>
+        /// <summary>The round core behind the arches on his chest: the cast origin and the weak spot.</summary>
         public Transform Core => core;
 
-        /// <summary>The gate key in his back; it falls when he dies.</summary>
+        /// <summary>The gate key down his spine; it falls when he is beaten.</summary>
         public Transform Key => key;
 
-        /// <summary>His mouth, where the lantern light burns: roars and breath start here.</summary>
+        /// <summary>His mouth, where the little lantern hangs: roars and breath start here.</summary>
         public Transform Mouth => mouth;
 
-        /// <summary>Stone pieces out in the world now (chips, grit, orbit, rubble).</summary>
-        public int LoosePieces => pieces != null ? pieces.Active + orbit.Active : 0;
+        /// <summary>Stone pieces out in the world now (chips, grit, blocks, dust, the orbiting shell, rubble).</summary>
+        public int LoosePieces => pieces != null ? pieces.Active : 0;
 
-        /// <summary>Stones orbiting him now (phase 3).</summary>
-        public int Orbiting => orbit != null ? orbit.Orbiting : 0;
+        /// <summary>Arch sections orbiting him now (phase 3).</summary>
+        public int Orbiting => pieces != null ? pieces.Orbiting : 0;
+
+        /// <summary>Blocks a slam lifted off the floor that are still out.</summary>
+        internal GalioPieces Pieces => pieces;
+
+        /// <summary>The wrist chains.</summary>
+        internal GalioChains Chains => chains;
+
+        /// <summary>The offset of the defeat's dimming: 1 lit, toward 0 dark.</summary>
+        internal float Lit => _douse;
 
         // ---------- Clips ----------
 
-        /// <summary>Rises from a crouch in the rubble, eyes and runes kindling, wings flare, and he roars. Impact: the roar.</summary>
+        /// <summary>Rises from a crouch, eye slots and seams kindling, wings flare, and he roars. Impact: the roar.</summary>
         public float Intro()
         {
             if (Crumbled) return 0f;
@@ -199,9 +247,9 @@ namespace GaliosDen.Game.Characters
         public float Roar() => Crumbled ? 0f : _actions.Roar();
 
         /// <summary>
-        /// Phase 2: the wings burst open and the runes burn brighter. Phase 3:
-        /// the armour plates break off, the core blazes and debris lifts into
-        /// orbit. Impact: the moment of the change.
+        /// Phase 2: the stance widens, the wings fan open and the seams burn
+        /// hotter. Phase 3: the arches split from his chest and orbit him,
+        /// baring the core. Impact: the moment of the change.
         /// </summary>
         public float PhaseShift(int phase)
         {
@@ -210,25 +258,25 @@ namespace GaliosDen.Game.Characters
             return _actions.PhaseShift(phase);
         }
 
-        /// <summary>A hooked backhand with the manacled right fist.</summary>
+        /// <summary>A hooked backhand with the cuffed right fist.</summary>
         public float Strike() => Crumbled ? 0f : _actions.Strike();
 
-        /// <summary>Both fists raised overhead and slammed into the floor.</summary>
+        /// <summary>Both fists raised overhead and planted in the floor on the same frame; blocks lift around them.</summary>
         public float Heavy() => Crumbled ? 0f : _actions.Heavy();
 
-        /// <summary>Ember light drawn out of his cracks into a ball between his fists, then thrust forward.</summary>
+        /// <summary>He pitches into a diagonal, draws light into his core, holds, then drives forward.</summary>
         public float Charge() => Crumbled ? 0f : _actions.Charge();
 
-        /// <summary>A twist and a scything sweep of the stone wing across the floor.</summary>
+        /// <summary>The hips twist, the torso follows and the near wing scythes flat across the floor, raising dust.</summary>
         public float Sweep() => Crumbled ? 0f : _actions.Sweep();
 
-        /// <summary>A flinch: chips fly off his chest, the runes flicker.</summary>
+        /// <summary>A flinch: chips fly off his chest, the seams flicker.</summary>
         public float Hit(bool heavy) => Crumbled ? 0f : _actions.Hit(heavy);
 
         /// <summary>A stagger: rocked, a knee gives, the light gutters, he hauls himself up.</summary>
         public float Stagger() => Crumbled ? 0f : _actions.Stagger();
 
-        /// <summary>A last flare, the knees go, and he crumbles to a heap of masonry; the key falls out of his back onto it. Impact: the collapse.</summary>
+        /// <summary>A last flare, then down on one knee: the lantern fades, the shoulder stones fall, the key slides out and plants itself in the floor. Impact: the fall.</summary>
         public float Death() => Crumbled ? 0f : _actions.Death();
 
         /// <summary>Jumps to a phase's look without a clip (a fight that starts late).</summary>
@@ -250,12 +298,22 @@ namespace GaliosDen.Game.Characters
             _forearmRightRest = forearmRight.localRotation;
             _forearmLeftRest = forearmLeft.localRotation;
             _rootBase = transform.localPosition;
+            _weaponRest = rig.weaponRest;
+            _legLeftX = legLeft.localPosition.x;
+            _legRightX = legRight.localPosition.x;
             _litColors = new Color[litMeshes.Length][];
             _litScratch = new Color[litMeshes.Length][];
             for (int i = 0; i < litMeshes.Length; i++)
             {
                 _litColors[i] = litMeshes[i].colors;
                 _litScratch[i] = new Color[_litColors[i].Length];
+            }
+
+            if (plateRenderers.Length > 0)
+            {
+                _shellMesh = plateRenderers[0].GetComponent<MeshFilter>().sharedMesh;
+                _shellRest = _shellMesh.vertices;
+                _shellWork = (Vector3[])_shellRest.Clone();
             }
 
             for (int i = 0; i < CandleSlots; i++)
@@ -274,7 +332,7 @@ namespace GaliosDen.Game.Characters
 
         // ---------- Frame ----------
 
-        /// <summary>Poses the jaw, elbows and wings, runs the idle life and the light. Allocates nothing.</summary>
+        /// <summary>Poses the jaw, elbows, wings and stance, runs the idle life and the light. Allocates nothing.</summary>
         public void Tick(float dt)
         {
             if (!_sealed || dt <= 0f) return;
@@ -285,41 +343,57 @@ namespace GaliosDen.Game.Characters
 
             DetectKnockBack(dt);
 
-            // Rune light: the phase's level, the clip's, a wind-up's, and a slow wave along the cracks.
+            // Seam light: the phase's level, the clip's, a wind-up's, dimmed as he goes dark.
             float phaseGlow = Phase == 1 ? 1f : Phase == 2 ? 1.3f : 1.6f;
-            _glow = Mathf.Max(0f, phaseGlow * x.Glow * (1f + 0.6f * windup));
+            _glow = Mathf.Max(0f, phaseGlow * x.Glow * (1f + 0.6f * windup) * _douse);
             float tremor = x.Tremor > 0f ? Mathf.Sin(_time * 63f) * x.Tremor : 0f;
+
+            // The stance widens once he is unbound; the legs step out (the rig splays and lowers them).
+            _stance = Mathf.MoveTowards(_stance, Phase >= 2 ? 1f : 0f, dt * 1.4f);
+            Stance = _stance * _stance * (3f - 2f * _stance);
+            if (!rig.IsDead)
+            {
+                SetX(legLeft, _legLeftX + 0.06f * Stance);
+                SetX(legRight, _legRightX - 0.06f * Stance);
+                rig.weaponRest = _weaponRest + new Vector3(0, 0, -8f * Stance);
+            }
 
             // Jaw: breathes a little, opens on a roar or a wind-up.
             float breath = Mathf.Sin(_time * Mathf.PI * 2f * 0.22f) * 0.5f + 0.5f;
-            jaw.localRotation = _jawRest * Quaternion.Euler(-(x.Jaw * 30f + windup * 9f + breath * 2.5f), 0, 0);
+            jaw.localRotation = _jawRest * Quaternion.Euler(-(x.Jaw * 24f + windup * 8f + breath * 2f), 0, 0);
 
             // Elbows: a resting bend, what the clip asks, a fist drawn back for a wind-up.
             forearmRight.localRotation = _forearmRightRest * Quaternion.Euler(restElbow + x.ElbowRight + windup * 50f + tremor, 0, 0);
             forearmLeft.localRotation = _forearmLeftRest * Quaternion.Euler(restElbow + x.ElbowLeft + windup * 12f - tremor, 0, 0);
 
-            PoseWings(dt, x, windup);
+            PoseWings(x, windup);
             if (!dying && !Crumbled) IdleLife(dt);
-            orbit.OrbitCentre = transform.InverseTransformPoint(core.position) + new Vector3(0, -0.1f, 0.15f);
-            if (dying || Crumbled) Crumble(dt);
+            pieces.OrbitCentre = transform.InverseTransformPoint(core.position) + new Vector3(0, 0, 0.12f);
+            StepShell(dt);
+            if (dying || Crumbled) Defeat();
             StepKey(dt);
             StepEmbers(dt);
             Light(x, windup, breath);
             pieces.Tick(dt);
-            orbit.Tick(dt);
-            // The orbit's draw call only runs in the last phase.
-            orbit.Renderer.enabled = orbit.Active > 0;
+            chains.Tick(dt);
             CommitLight();
         }
 
-        private void PoseWings(float dt, GalioPose x, float windup)
+        private static void SetX(Transform t, float x)
         {
-            float phaseSpread = Phase == 1 ? 0f : Phase == 2 ? 0.62f : 0.78f;
-            float spread = Mathf.Lerp(phaseSpread, x.Spread, Mathf.Clamp01(x.SpreadWeight)) + windup * 0.12f;
+            var p = t.localPosition;
+            if (Mathf.Abs(p.x - x) < 1e-5f) return;
+            t.localPosition = new Vector3(x, p.y, p.z);
+        }
+
+        private void PoseWings(GalioPose x, float windup)
+        {
+            float phaseSpread = Phase == 1 ? 0f : Phase == 2 ? 0.8f : 0.9f;
+            float spread = Mathf.Lerp(phaseSpread, x.Spread, Mathf.Clamp01(x.SpreadWeight)) + windup * 0.1f;
             spread = Mathf.Clamp01(spread);
             WingSpread = spread;
-            float twitch = _twitch > 0f ? Mathf.Sin((1f - _twitch / 0.5f) * Mathf.PI) * 7f : 0f;
-            float breathe = Mathf.Sin(_time * 1.38f) * 1.2f;
+            float twitch = _twitch > 0f ? Mathf.Sin((1f - _twitch / 0.5f) * Mathf.PI) * 5f : 0f;
+            float breathe = Mathf.Sin(_time * 1.38f) * 1f;
             float flapLeft = x.Flap + breathe + (_twitchSide > 0 ? twitch : 0f);
             float flapRight = x.Flap + breathe + (_twitchSide < 0 ? twitch : 0f);
             wingLeft.localRotation = Quaternion.Slerp(wingLeftClosed, wingLeftOpen, spread) * Quaternion.Euler(0, 0, flapLeft);
@@ -327,7 +401,7 @@ namespace GaliosDen.Game.Characters
             if (x.Sweep > 0.001f) right = Quaternion.Slerp(right, wingRightSwept, x.Sweep);
             wingRight.localRotation = right * Quaternion.Euler(0, 0, -flapRight);
 
-            // Folded, the fingers close up like a shut fan; they open as the wing spreads.
+            // Tucked, the slabs close up like a shut fan; they open out as the wing spreads.
             float foldLeft = Mathf.Lerp(wingFold, 1f, spread);
             float foldRight = Mathf.Lerp(wingFold, 1f, Mathf.Max(spread, x.Sweep));
             wingLeft.localScale = new Vector3(foldLeft, 1f, 1f);
@@ -360,7 +434,7 @@ namespace GaliosDen.Game.Characters
                 _twitchSide = Random.value < 0.5f ? -1 : 1;
             }
 
-            // The eyes flare from time to time.
+            // The eye slots flare from time to time.
             _nextFlare -= dt;
             if (_flare > 0f) _flare = Mathf.Max(0f, _flare - dt * 2.5f);
             if (_nextFlare <= 0f)
@@ -369,15 +443,25 @@ namespace GaliosDen.Game.Characters
                 _flare = 1f;
             }
 
-            // Embers rise out of the cracks.
-            float rate = Phase == 1 ? 2.2f : Phase == 2 ? 3.6f : 6f;
+            // Embers rise out of the amber seams, or off the bare core.
+            float rate = Phase == 1 ? 1.6f : Phase == 2 ? 2.8f : 4.5f;
             _emberClock += dt * rate * Mathf.Clamp(_glow, 0.3f, 2f);
             while (_emberClock >= 1f)
             {
                 _emberClock -= 1f;
-                int r = Random.Range(0, runes.Length);
-                var at = transform.InverseTransformPoint(runes[r].position);
-                Ember(at, new Vector3(pieces.Signed() * 0.06f, 0.3f + pieces.Next01() * 0.25f, pieces.Signed() * 0.06f), 1.6f + pieces.Next01(), 0.05f);
+                Vector3 at;
+                if (!PlatesOn)
+                {
+                    at = transform.InverseTransformPoint(core.position) + new Vector3(pieces.Signed() * 0.12f, pieces.Signed() * 0.12f, -0.02f);
+                }
+                else
+                {
+                    int r = Random.Range(0, runes.Length);
+                    if (runeTeal[r]) continue;
+                    at = transform.InverseTransformPoint(runes[r].position);
+                }
+
+                Ember(at, new Vector3(pieces.Signed() * 0.06f, 0.3f + pieces.Next01() * 0.25f, pieces.Signed() * 0.06f - 0.05f), 1.4f + pieces.Next01(), 0.045f);
             }
 
             // Candle flames hop to a new height a few times a second.
@@ -414,12 +498,6 @@ namespace GaliosDen.Game.Characters
             {
                 case GalioEvent.Ignite:
                     _flare = 1f;
-                    for (int s = -1; s <= 1; s += 2)
-                    {
-                        var eye = transform.InverseTransformPoint((s < 0 ? eyeLeft : eyeRight).position);
-                        for (int i = 0; i < 3; i++) Ember(eye, new Vector3(s * 0.15f, 0.2f + i * 0.1f, -0.1f), 0.8f, 0.05f);
-                    }
-
                     break;
                 case GalioEvent.Rise:
                     for (int i = 0; i < 10; i++)
@@ -434,7 +512,7 @@ namespace GaliosDen.Game.Characters
                 case GalioEvent.Roar:
                 {
                     var m = transform.InverseTransformPoint(mouth.position);
-                    for (int i = 0; i < 10; i++) Ember(m, new Vector3(pieces.Signed() * 0.5f, 0.3f + pieces.Next01() * 0.5f, -0.7f - pieces.Next01() * 0.6f), 1.0f, 0.07f);
+                    for (int i = 0; i < 8; i++) Ember(m, new Vector3(pieces.Signed() * 0.5f, 0.3f + pieces.Next01() * 0.5f, -0.7f - pieces.Next01() * 0.6f), 1.0f, 0.06f);
                     Grit(8);
                     break;
                 }
@@ -446,34 +524,29 @@ namespace GaliosDen.Game.Characters
                     Chips(transform.InverseTransformPoint(fistRight.position), 5, 0.8f);
                     break;
                 case GalioEvent.Slam:
-                {
-                    var r = transform.InverseTransformPoint(fistRight.position);
-                    var l = transform.InverseTransformPoint(fistLeft.position);
-                    var at = (r + l) * 0.5f;
-                    at.y = 0.05f;
-                    for (int i = 0; i < 16; i++)
-                    {
-                        float a = pieces.Next01() * Mathf.PI * 2f;
-                        float speed = 1.2f + pieces.Next01() * 1.6f;
-                        pieces.Throw(GalioPieces.Kind.Chip, at, new Vector3(Mathf.Cos(a) * speed, 1.8f + pieces.Next01() * 1.8f, Mathf.Sin(a) * speed), 1.4f);
-                    }
-
-                    for (int i = 0; i < 8; i++) Ember(at + Vector3.up * 0.1f, new Vector3(pieces.Signed() * 0.8f, 0.6f + pieces.Next01() * 0.6f, pieces.Signed() * 0.8f), 0.8f, 0.06f);
-                    Grit(8);
+                    Slam();
                     break;
-                }
-
                 case GalioEvent.ChargeRelease:
                 {
                     var orb = OrbCentre();
-                    for (int i = 0; i < 16; i++) Ember(orb, new Vector3(pieces.Signed() * 0.7f, pieces.Signed() * 0.5f, -1.4f - pieces.Next01() * 1.2f), 0.7f, 0.08f);
+                    for (int i = 0; i < 14; i++) Ember(orb, new Vector3(pieces.Signed() * 0.7f, pieces.Signed() * 0.5f, -1.4f - pieces.Next01() * 1.2f), 0.7f, 0.07f);
+                    Dust(transform.InverseTransformPoint(legLeft.position), 0f, 3);
                     break;
                 }
 
                 case GalioEvent.SweepLands:
-                    for (int i = 0; i < 9; i++)
+                    // The wing's edge drags an arc of dust from his right round to the front.
+                    for (int i = 0; i < 7; i++)
                     {
-                        var at = new Vector3(-0.9f + i * 0.22f, 0.05f, -0.75f + Mathf.Sin(i) * 0.1f);
+                        float a = Mathf.Lerp(200f, 285f, i / 6f) * Mathf.Deg2Rad;
+                        var at = new Vector3(Mathf.Cos(a) * 1.35f, 0.04f, Mathf.Sin(a) * 1.1f - 0.1f);
+                        var along = new Vector3(-Mathf.Sin(a), 0, Mathf.Cos(a) * 0.8f);
+                        pieces.Throw(GalioPieces.Kind.Dust, at, along * (1.4f + pieces.Next01() * 0.6f) + Vector3.up * (0.5f + pieces.Next01() * 0.4f), 0.9f, 0.8f + pieces.Next01() * 0.5f);
+                    }
+
+                    for (int i = 0; i < 6; i++)
+                    {
+                        var at = new Vector3(-0.9f + i * 0.3f, 0.05f, -0.9f + Mathf.Sin(i) * 0.1f);
                         pieces.Throw(GalioPieces.Kind.Grit, at, new Vector3(1.2f + pieces.Next01(), 0.8f + pieces.Next01(), -0.3f), 1.2f);
                     }
 
@@ -486,9 +559,51 @@ namespace GaliosDen.Game.Characters
                     Grit(8);
                     break;
                 case GalioEvent.Collapse:
-                    orbit.ScatterOrbit(1.6f);
-                    Grit(12);
+                    pieces.ScatterOrbit(1.6f);
+                    Dust(new Vector3(0, 0, -0.2f), 0.9f, 5);
+                    Grit(10);
                     break;
+            }
+        }
+
+        /// <summary>Both fists hit the floor: seven blocks lift out of it in a ring round them, with chips, grit and dust.</summary>
+        private void Slam()
+        {
+            var r = transform.InverseTransformPoint(fistRight.position);
+            var l = transform.InverseTransformPoint(fistLeft.position);
+            var at = (r + l) * 0.5f;
+            at.y = 0.05f;
+            const int blocks = 7;
+            for (int i = 0; i < blocks; i++)
+            {
+                float a = (i / (float)blocks * 300f - 240f + pieces.Signed() * 10f) * Mathf.Deg2Rad;
+                var from = at + new Vector3(Mathf.Cos(a) * 0.8f, 0.02f, Mathf.Sin(a) * 0.55f);
+                var v = new Vector3(Mathf.Cos(a) * 0.5f, 2.6f + pieces.Next01() * 0.9f, Mathf.Sin(a) * 0.4f);
+                pieces.Throw(GalioPieces.Kind.Block, from, v, 1.4f, 1f + pieces.Next01() * 0.35f);
+            }
+
+            for (int i = 0; i < 8; i++)
+            {
+                float a = pieces.Next01() * Mathf.PI * 2f;
+                float speed = 1.2f + pieces.Next01() * 1.4f;
+                pieces.Throw(GalioPieces.Kind.Chip, at, new Vector3(Mathf.Cos(a) * speed, 1.6f + pieces.Next01() * 1.6f, Mathf.Sin(a) * speed), 1.3f);
+            }
+
+            Dust(at, 0.5f, 6);
+            for (int i = 0; i < 6; i++) Ember(at + Vector3.up * 0.1f, new Vector3(pieces.Signed() * 0.8f, 0.6f + pieces.Next01() * 0.6f, pieces.Signed() * 0.8f), 0.8f, 0.05f);
+            Grit(6);
+        }
+
+        /// <summary>Low puffs of stone dust rolling out from <paramref name="at"/>.</summary>
+        private void Dust(Vector3 at, float radius, int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                float a = pieces.Next01() * Mathf.PI * 2f;
+                var dir = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
+                var from = at + dir * radius;
+                from.y = 0.04f;
+                pieces.Throw(GalioPieces.Kind.Dust, from, dir * (0.8f + pieces.Next01() * 0.8f) + Vector3.up * 0.4f, 0.8f, 0.8f + pieces.Next01() * 0.6f);
             }
         }
 
@@ -518,54 +633,95 @@ namespace GaliosDen.Game.Characters
         {
             int from = Phase;
             Phase = phase;
-            if (phase >= 3 && from < 3) BreakPlates(burst);
-            if (phase < 3 && from >= 3) RestorePlates();
-            Brighten(phase == 1 ? 1f : phase == 2 ? 1.6f : 2.3f);
+            if (phase >= 3 && from < 3) BreakShell(burst);
+            if (phase < 3 && from >= 3) RestoreShell();
+            _heat = phase == 1 ? 1f : phase == 2 ? 1.6f : 2.2f;
+            Recolour();
             if (burst)
             {
                 var c = transform.InverseTransformPoint(core.position);
-                for (int i = 0; i < 12; i++) Ember(c, new Vector3(pieces.Signed() * 0.9f, pieces.Next01() * 0.9f, -0.4f - pieces.Next01() * 0.8f), 1.0f, 0.07f);
+                for (int i = 0; i < 10; i++) Ember(c, new Vector3(pieces.Signed() * 0.9f, pieces.Next01() * 0.9f, -0.4f - pieces.Next01() * 0.8f), 1.0f, 0.06f);
                 Grit(10);
             }
         }
 
-        private void BreakPlates(bool burst)
+        /// <summary>
+        /// The arches split off his chest. In a phase shift the sections go one
+        /// after another, outer first, each bursting outward and swinging round
+        /// onto its ring; jumping straight to the phase puts them all in orbit.
+        /// </summary>
+        private void BreakShell(bool burst)
         {
-            if (!PlatesOn) return;
-            var toRoot = transform.worldToLocalMatrix * plates.localToWorldMatrix;
-            for (int i = 0; i < fragmentPoses.Length; i++)
+            if (_shellOut != 0 || _shellMesh == null) return;
+            if (!burst)
             {
-                if (!burst) break;
-                var pose = toRoot * fragmentPoses[i];
-                var p = (Vector3)pose.GetColumn(3);
-                var c = transform.InverseTransformPoint(core.position);
-                var away = new Vector3(p.x - c.x, 0.2f, p.z - c.z - 0.6f).normalized;
-                pieces.Break(i, pose, away * (1.4f + pieces.Next01() * 0.8f) + Vector3.up * (1.2f + pieces.Next01()), 2.6f);
+                for (int i = 0; i < shellPoses.Length; i++) Release(i, false);
+                return;
             }
 
-            foreach (var r in plateRenderers) r.enabled = false;
-            if (burst) Chips(transform.InverseTransformPoint(core.position), 10, 1.3f);
-            // Debris lifts off the floor into a slow orbit.
-            for (int i = 0; i < 8; i++)
+            _shellBreaking = true;
+            _shellClock = 0f;
+            Release(0, true);
+            Chips(transform.InverseTransformPoint(core.position), 10, 1.3f);
+        }
+
+        private void StepShell(float dt)
+        {
+            if (!_shellBreaking) return;
+            _shellClock += dt;
+            for (int i = 0; i < shellPoses.Length; i++)
             {
-                float a = i * Mathf.PI * 2f / 8f + 0.3f;
-                orbit.Orbit(a, 0.95f + (i % 3) * 0.12f, 0.15f + (i % 4) * 0.32f, 0.55f + (i % 2) * 0.15f);
+                if ((_shellOut & (1 << i)) == 0 && _shellClock >= i * ShellStagger) Release(i, true);
             }
         }
 
-        private void RestorePlates()
+        private void Release(int section, bool lift)
         {
+            _shellOut |= 1 << section;
+            // The section leaves the baked shell: its vertices fold to one point, a one-off upload.
+            var range = shellRanges[section];
+            var pin = _shellRest[range.x];
+            for (int v = range.x; v < range.x + range.y; v++) _shellWork[v] = pin;
+            _shellMesh.SetVertices(_shellWork);
+
+            var pose = transform.worldToLocalMatrix * plates.localToWorldMatrix * shellPoses[section];
+            pieces.OrbitFragment(section, pose, ShellAngle[section] * Mathf.Deg2Rad, ShellRadius[section], ShellHeight[section], ShellSpeed[section], lift);
+            if (lift)
+            {
+                var at = (Vector3)pose.GetColumn(3);
+                for (int i = 0; i < 3; i++) Ember(at, new Vector3(pieces.Signed() * 0.6f, 0.3f + pieces.Next01() * 0.5f, -0.5f - pieces.Next01() * 0.5f), 0.9f, 0.05f);
+            }
+
+            if (_shellOut == (1 << shellPoses.Length) - 1)
+            {
+                // Every section is out: the shell's draw call stops.
+                _shellBreaking = false;
+                foreach (var r in plateRenderers) r.enabled = false;
+            }
+        }
+
+        private void RestoreShell()
+        {
+            _shellBreaking = false;
+            _shellOut = 0;
+            if (_shellMesh != null)
+            {
+                System.Array.Copy(_shellRest, _shellWork, _shellRest.Length);
+                _shellMesh.SetVertices(_shellWork);
+            }
+
             foreach (var r in plateRenderers) r.enabled = true;
             pieces.Clear();
-            orbit.Clear();
         }
 
-        /// <summary>Recolours the baked rune light toward white-hot: once per phase change, never per frame.</summary>
-        private void Brighten(float level)
+        /// <summary>
+        /// Recolours the baked light: the amber seams run toward white-hot with
+        /// the phase (the teal sigils and eye slots stay teal), and everything
+        /// dims as he goes dark. Once per change, never per frame.
+        /// </summary>
+        private void Recolour()
         {
-            if (Mathf.Approximately(level, _brightened)) return;
-            _brightened = level;
-            float heat = Mathf.Clamp01((level - 1f) * 0.45f);
+            float heat = Mathf.Clamp01((_heat - 1f) * 0.45f);
             for (int m = 0; m < litMeshes.Length; m++)
             {
                 var src = _litColors[m];
@@ -573,72 +729,66 @@ namespace GaliosDen.Game.Characters
                 for (int v = 0; v < src.Length; v++)
                 {
                     var c = src[v];
-                    if (c.a >= 0.08f)
-                    {
-                        var hot = Color.Lerp(c, Hot, heat);
-                        hot.a = Mathf.Min(1f, c.a * (0.6f + 0.4f * level));
-                        dst[v] = hot;
-                    }
-                    else
+                    if (c.a < 0.04f)
                     {
                         dst[v] = c;
+                        continue;
                     }
+
+                    bool warm = c.r > c.b + 0.1f;
+                    var lit = warm ? Color.Lerp(c, Hot, heat) : c;
+                    float level = warm ? 0.6f + 0.4f * _heat : 1f;
+                    lit.a = Mathf.Min(1f, c.a * level * _douse);
+                    dst[v] = lit;
                 }
 
                 litMeshes[m].colors = dst;
             }
         }
 
-        // ---------- The death ----------
+        // ---------- The defeat ----------
 
-        private void Crumble(float dt)
+        private void Defeat()
         {
             float u = _actions.Current == GalioActions.Clip.Death ? _actions.Progress : 1f;
-            CrumbleAt(u, 0.3f, 1, wingRenderers, 5, 7);
-            if (u >= 0.34f && (_crumbled & 2) == 0)
+            if (u >= 0.34f && !_keyFalling) DropKey();
+            if (u >= 0.4f && !_stonesDown) DropStones();
+            // The light goes in steps: three recolours in all.
+            int step = u >= 0.78f ? 3 : u >= 0.56f ? 2 : u >= 0.3f ? 1 : 0;
+            if (step > _douseStep)
             {
-                _crumbled |= 2;
-                DropKey();
+                _douseStep = step;
+                _douse = step == 1 ? 0.6f : step == 2 ? 0.3f : 0.08f;
+                Recolour();
             }
 
-            CrumbleAt(u, 0.4f, 4, headRenderers, 4, 6);
-            CrumbleAt(u, 0.46f, 8, armRenderers, 6, 8);
-            if (u >= 0.52f && (_crumbled & 16) == 0 && PlatesOn) CrumbleAt(u, 0.52f, 16, plateRenderers, 4, 6);
-            else _crumbled |= u >= 0.52f ? 16 : 0;
-            CrumbleAt(u, 0.55f, 32, bodyRenderers, 9, 10);
-            CrumbleAt(u, 0.62f, 64, legRenderers, 5, 6);
-            if (u >= 1f && !Crumbled && _actions.Current == GalioActions.Clip.Death)
-            {
-                Crumbled = true;
-            }
+            if (u >= 1f && !Crumbled && _actions.Current == GalioActions.Clip.Death) Crumbled = true;
         }
 
-        private void CrumbleAt(float u, float moment, int bit, Renderer[] parts, int rubble, int chips)
+        /// <summary>His shoulder stones, with their lichen, wax and candle, tip off and land at his sides.</summary>
+        private void DropStones()
         {
-            if (u < moment || (_crumbled & bit) != 0) return;
-            _crumbled |= bit;
-            var centre = new Vector3(0, 0, -0.05f);
-            foreach (var r in parts)
+            _stonesDown = true;
+            foreach (var r in shoulderRenderers) r.enabled = false;
+            var toRoot = transform.worldToLocalMatrix * shoulderStones.localToWorldMatrix;
+            int first = shellPoses.Length;
+            for (int i = 0; i < stonePoses.Length; i++)
             {
-                if (r == null || !r.enabled) continue;
-                var at = transform.InverseTransformPoint(r.bounds.center);
-                for (int i = 0; i < rubble; i++)
-                {
-                    var from = at + new Vector3(pieces.Signed() * 0.15f, pieces.Signed() * 0.15f, pieces.Signed() * 0.15f);
-                    var v = new Vector3((from.x - centre.x) * 0.6f + pieces.Signed() * 0.4f, 0.3f + pieces.Next01() * 0.8f, (from.z - centre.z) * 0.4f + pieces.Signed() * 0.4f);
-                    pieces.Heap(GalioPieces.Kind.Rubble, from, v, centre, 0.42f, 0.95f, 0.8f + pieces.Next01() * 0.5f);
-                }
-
-                for (int i = 0; i < chips; i++)
-                {
-                    var v = new Vector3(pieces.Signed() * 1.3f, 0.6f + pieces.Next01() * 1.2f, pieces.Signed() * 1.3f);
-                    pieces.Throw(GalioPieces.Kind.Chip, at, v, 2.2f);
-                }
-
-                r.enabled = false;
-                rubble = Mathf.Max(1, rubble / 2);
-                chips = Mathf.Max(2, chips / 2);
+                var pose = toRoot * stonePoses[i];
+                var p = (Vector3)pose.GetColumn(3);
+                float side = p.x >= 0f ? 1f : -1f;
+                var v = new Vector3(side * (0.7f + pieces.Next01() * 0.5f), 0.6f + pieces.Next01() * 0.5f, -0.2f + pieces.Signed() * 0.3f);
+                pieces.Break(first + i, pose, v, 0f, 0.1f);
             }
+
+            for (int i = 0; i < 6; i++)
+            {
+                var at = transform.InverseTransformPoint(shoulders[i % shoulders.Length].position);
+                var v = new Vector3(Mathf.Sign(at.x) * (0.5f + pieces.Next01() * 0.5f), 0.3f + pieces.Next01() * 0.4f, pieces.Signed() * 0.4f);
+                pieces.Heap(GalioPieces.Kind.Rubble, at, v, new Vector3(0, 0, -0.1f), 0.12f, 1.4f, 0.7f + pieces.Next01() * 0.4f);
+            }
+
+            Grit(10);
         }
 
         private void DropKey()
@@ -646,42 +796,49 @@ namespace GaliosDen.Game.Characters
             if (key == null || _keyFalling) return;
             key.SetParent(transform, true);
             _keyFalling = true;
-            _keyVelocity = new Vector3(0.7f, 1.3f, -0.5f);
-            _keySpin = new Vector3(-260f, 90f, 160f);
-            _keyRest = 0.36f;
-            _keyLanding = Quaternion.Euler(0f, 35f, 96f);
+            _keyTime = 0f;
+            _keyFrom = key.localPosition;
+            _keyFromRotation = key.localRotation;
         }
 
+        /// <summary>
+        /// The key slides out of his back and drops wards-first: the wards bite
+        /// into the floor beside him, then the shaft tips over onto a lean and
+        /// rocks to rest. Posed from its own clock, so it settles the same way
+        /// at any frame rate.
+        /// </summary>
         private void StepKey(float dt)
         {
             if (!_keyFalling) return;
+            const float fall = 0.6f;
+            const float lean = 22f;
+            _keyTime += dt;
+            var land = new Vector3(0.8f, -0.04f, 0.4f);
+            var axis = Vector3.Cross(Vector3.up, new Vector3(0.55f, 0f, 0.83f)).normalized;
+            var turn = Quaternion.Euler(0f, 18f, 0f);
+            float f = Mathf.Clamp01(_keyTime / fall);
+            if (f < 1f)
+            {
+                float drop = f * f;
+                var at = Vector3.Lerp(_keyFrom, land, drop) + new Vector3(0, Mathf.Sin(f * Mathf.PI) * 0.15f, 0);
+                float tip = Mathf.Clamp01((f - 0.25f) / 0.75f);
+                var goal = Quaternion.AngleAxis(lean * tip * tip, axis) * turn;
+                key.localPosition = at;
+                key.localRotation = Quaternion.Slerp(_keyFromRotation, goal, f * (2f - f));
+                return;
+            }
+
             if (!_keyLanded)
             {
-                _keyVelocity.y -= GalioPieces.Gravity * dt;
-                key.localPosition += _keyVelocity * dt;
-                key.localRotation = key.localRotation * Quaternion.Euler(_keySpin * dt);
-                if (key.localPosition.y <= _keyRest && _keyVelocity.y < 0f)
-                {
-                    key.localPosition = new Vector3(key.localPosition.x, _keyRest, key.localPosition.z);
-                    if (_keyVelocity.y < -2.2f)
-                    {
-                        // One clanging bounce before it settles.
-                        _keyVelocity = new Vector3(_keyVelocity.x * 0.3f, -_keyVelocity.y * 0.28f, _keyVelocity.z * 0.3f);
-                        _keySpin *= 0.35f;
-                        Chips(key.localPosition, 4, 0.5f);
-                    }
-                    else
-                    {
-                        _keyLanded = true;
-                        _keyLandTime = 0f;
-                    }
-                }
+                _keyLanded = true;
+                Chips(land + new Vector3(0, 0.05f, 0), 5, 0.6f);
+                Dust(land, 0.1f, 4);
             }
-            else
-            {
-                _keyLandTime += dt;
-                key.localRotation = Quaternion.Slerp(key.localRotation, _keyLanding, 1f - Mathf.Exp(-dt * 10f));
-            }
+
+            float t = _keyTime - fall;
+            float wobble = t < 3f ? 7f * Mathf.Exp(-t * 3.2f) * Mathf.Sin(t * 14f) : 0f;
+            key.localPosition = land;
+            key.localRotation = Quaternion.AngleAxis(lean + wobble, axis) * turn;
         }
 
         // ---------- Light ----------
@@ -711,56 +868,63 @@ namespace GaliosDen.Game.Characters
                     continue;
                 }
 
-                // While he gathers for a Charge, the embers stream into the ball of light.
+                // While he gathers for a Charge, the embers stream into his core.
                 if (gather > 0.05f) _emberVel[i] = Vector3.Lerp(_emberVel[i], (orb - _emberPos[i]) * 3f, dt * 6f * gather);
                 _emberVel[i] *= 1f - dt * 0.8f;
                 _emberPos[i] += _emberVel[i] * dt + new Vector3(Mathf.Sin(_time * 3f + i) * 0.04f * dt, 0, 0);
             }
         }
 
-        private Vector3 OrbCentre()
-        {
-            var r = transform.InverseTransformPoint(fistRight.position);
-            var l = transform.InverseTransformPoint(fistLeft.position);
-            return (r + l) * 0.5f + new Vector3(0, 0.12f, -0.12f);
-        }
+        /// <summary>Where a Charge's light gathers: just in front of the core in his chest.</summary>
+        private Vector3 OrbCentre() => transform.InverseTransformPoint(core.position) + new Vector3(0, 0.02f, -0.14f);
 
         private void Light(GalioPose x, float windup, float breath)
         {
             float g = _glow;
             float pulse = 0.88f + 0.12f * Mathf.Sin(_time * 2.3f);
 
-            // Eyes: deep-set ember slits; the rig's blink squints them.
-            float eyes = Mathf.Max(0f, (0.9f + x.Eyes + _flare * 0.6f) * Mathf.Min(g, 1.6f) * (Phase == 3 ? 1.25f : 1f));
+            // Eye slots: pale teal bars, kept soft; the rig's blink squints them.
+            float eyes = Mathf.Max(0f, (0.8f + x.Eyes + _flare * 0.5f) * Mathf.Min(g, 1.5f) * (Phase == 3 ? 1.15f : 1f));
             for (int s = 0; s < 2; s++)
             {
                 var eye = s == 0 ? eyeLeft : eyeRight;
                 var at = transform.InverseTransformPoint(eye.position);
                 float open = eye.localScale.y;
-                float a = Mathf.Clamp01(eyes * 0.9f);
-                sprites.Set(s == 0 ? EyeLeftSlot : EyeRightSlot, at, 0.15f * (0.8f + 0.2f * eyes), 0.075f * open * (0.8f + 0.2f * eyes), Hot.WithAlpha(a));
-                sprites.Set(s == 0 ? EyeHaloLeftSlot : EyeHaloRightSlot, at, 0.34f * (0.7f + 0.3f * eyes) * (0.6f + 0.4f * open), Glow.WithAlpha(0.45f * a));
+                float a = Mathf.Clamp01(eyes * 0.5f) * 0.55f;
+                sprites.Set(s == 0 ? EyeLeftSlot : EyeRightSlot, at, 0.15f * (0.85f + 0.15f * eyes), 0.05f * open, EyeLight.WithAlpha(a));
+                sprites.Set(s == 0 ? EyeHaloLeftSlot : EyeHaloRightSlot, at, 0.26f * (0.8f + 0.2f * open), Teal.WithAlpha(0.35f * a));
             }
 
-            // The lantern in his mouth breathes with him and roars with him.
+            // The lantern in his mouth breathes with him and roars with him; it fades as he falls.
             var mouthAt = transform.InverseTransformPoint(mouth.position);
-            float lantern = Mathf.Clamp01((0.35f + 0.25f * breath + 0.7f * x.Jaw + 0.3f * windup) * Mathf.Min(g, 1.5f));
-            sprites.Set(MouthSlot, mouthAt, 0.26f + 0.24f * x.Jaw, 0.16f + 0.2f * x.Jaw, Glow.WithAlpha(lantern));
+            float lantern = Mathf.Clamp01((0.6f + 0.2f * breath + 0.4f * x.Jaw + 0.2f * windup) * Mathf.Min(g, 1.4f));
+            sprites.Set(MouthSlot, mouthAt, 0.11f + 0.04f * x.Jaw, 0.13f + 0.04f * x.Jaw, Hot.WithAlpha(lantern));
+            sprites.Set(MouthHaloSlot, mouthAt, 0.36f + 0.2f * x.Jaw, Glow.WithAlpha(0.5f * lantern));
 
-            // The core behind the portcullis; blazing once the plates are gone.
+            // The core: hidden behind the arches until they break, then a round yellow sun.
             var coreAt = transform.InverseTransformPoint(core.position);
-            float coreSize = Phase == 3 ? 0.62f : 0.36f;
-            sprites.Set(CoreSlot, coreAt, coreSize * 0.55f * pulse, Hot.WithAlpha(Mathf.Clamp01(0.55f * g)));
-            sprites.Set(CoreHaloSlot, coreAt, coreSize * (1.2f + 0.2f * pulse) * Mathf.Min(1.4f, 0.6f + 0.4f * g), Glow.WithAlpha(Mathf.Clamp01(0.32f * g)));
+            if (!PlatesOn)
+            {
+                float bare = Mathf.Clamp01(g * 0.7f);
+                sprites.Set(CoreSlot, coreAt, 0.3f * pulse, CoreLight.WithAlpha(0.8f * bare));
+                sprites.Set(CoreHaloSlot, coreAt, 0.7f * (0.9f + 0.1f * pulse), Glow.WithAlpha(0.42f * bare));
+                sprites.Set(RecessSlot, coreAt + new Vector3(0, 0.04f, 0.02f), 0.95f, 1.1f, Deep.WithAlpha(0.16f * bare));
+            }
+            else
+            {
+                sprites.Hide(CoreSlot);
+                sprites.Hide(CoreHaloSlot);
+                sprites.Hide(RecessSlot);
+            }
 
-            // The Charge's ball of light between his fists.
+            // A Charge's light gathered at his core.
             if (x.Gather > 0.01f)
             {
                 var orb = OrbCentre();
                 float flick = 0.9f + 0.1f * Mathf.Sin(_time * 31f);
-                float orbSize = (0.12f + 0.4f * x.Gather) * flick;
-                sprites.Set(OrbSlot, orb, orbSize, orbSize, Hot.WithAlpha(Mathf.Clamp01(0.3f + x.Gather)), _time * 2f);
-                sprites.Set(OrbHaloSlot, orb, (0.3f + 1.0f * x.Gather) * flick, Glow.WithAlpha(0.6f * x.Gather));
+                float orbSize = (0.12f + 0.36f * x.Gather) * flick;
+                sprites.Set(OrbSlot, orb, orbSize, orbSize, CoreLight.WithAlpha(Mathf.Clamp01(0.3f + x.Gather)), _time * 2f);
+                sprites.Set(OrbHaloSlot, orb, (0.3f + 0.9f * x.Gather) * flick, Glow.WithAlpha(0.6f * x.Gather));
             }
             else
             {
@@ -772,42 +936,43 @@ namespace GaliosDen.Game.Characters
             if (windup > 0.02f) sprites.Set(FistSlot, transform.InverseTransformPoint(fistRight.position), 0.2f + 0.45f * windup, Glow.WithAlpha(0.75f * windup));
             else sprites.Hide(FistSlot);
 
-            // The lock in his back and the eye of the key's bow.
-            float keyLight = _keyFalling ? (_keyLanded ? Mathf.Lerp(0.9f, 0.3f, Mathf.Clamp01(_keyLandTime / 2f)) : 0.9f) : Mathf.Clamp01(0.5f * g * pulse);
-            if (!_keyFalling) sprites.Set(KeyholeSlot, transform.InverseTransformPoint(keyhole.position), 0.24f, Glow.WithAlpha(keyLight));
-            else sprites.Hide(KeyholeSlot);
-            sprites.Set(KeyBowSlot, transform.InverseTransformPoint(keyBow.position), 0.2f, Glow.WithAlpha(keyLight));
-
-            // Candles: on his shoulder until the plates break, at his feet until he falls.
+            // Candles on his shoulder, out once the stones fall.
             for (int i = 0; i < CandleSlots; i++)
             {
                 int slot = CandleSlot + i;
-                bool shoulder = i < candles.Length;
-                bool lit = shoulder ? PlatesOn && !Crumbled : !Crumbled;
-                if (!lit)
+                if (i >= candles.Length || _stonesDown || Crumbled)
                 {
                     sprites.Hide(slot);
                     continue;
                 }
 
-                var at = shoulder ? transform.InverseTransformPoint(candles[i].position) : floorCandles[i - candles.Length];
+                var at = transform.InverseTransformPoint(candles[i].position);
                 float level = _candleLevel[i];
-                sprites.Set(slot, at + new Vector3(0, 0.03f * level, 0), 0.09f * (2f - level) * 0.6f, 0.16f * level, Palette.Torch.WithAlpha(0.95f));
+                sprites.Set(slot, at + new Vector3(0, 0.03f * level, 0), 0.08f * (2f - level) * 0.6f, 0.14f * level, Palette.Torch.WithAlpha(0.95f));
             }
 
-            // Rune cracks: a slow wave of light runs along them.
+            // Sigils and seams: a slow wave of light runs along them.
             for (int i = 0; i < RuneSlots; i++)
             {
                 int slot = RuneSlot + i;
-                if (i >= runes.Length || !runes[i].gameObject.activeInHierarchy || Hidden(runes[i]))
+                if (i >= runes.Length || (!PlatesOn && runes[i].IsChildOf(plates)))
                 {
                     sprites.Hide(slot);
                     continue;
                 }
 
                 float wave = 0.6f + 0.4f * Mathf.Sin(_time * 1.9f - i * 0.75f);
-                float a = Mathf.Clamp01(0.42f * g * wave);
-                sprites.Set(slot, transform.InverseTransformPoint(runes[i].position), runeSizes[i] * (0.8f + 0.25f * wave) * Mathf.Min(1.5f, 0.7f + 0.3f * g), Deep.WithAlpha(a));
+                var at = transform.InverseTransformPoint(runes[i].position);
+                if (runeTeal[i])
+                {
+                    float a = Mathf.Clamp01(0.32f * Mathf.Min(g, 1.3f) * wave);
+                    sprites.Set(slot, at, runeSizes[i] * (0.85f + 0.2f * wave), Teal.WithAlpha(a));
+                }
+                else
+                {
+                    float a = Mathf.Clamp01(0.36f * g * wave);
+                    sprites.Set(slot, at, runeSizes[i] * (0.8f + 0.25f * wave) * Mathf.Min(1.5f, 0.7f + 0.3f * g), Deep.WithAlpha(a));
+                }
             }
 
             // Embers.
@@ -826,18 +991,6 @@ namespace GaliosDen.Game.Characters
                 color.a = a;
                 sprites.Set(slot, _emberPos[i], _emberSize[i] * (1f - 0.4f * t), color);
             }
-        }
-
-        /// <summary>A rune whose part has crumbled or broken away stops glowing.</summary>
-        private bool Hidden(Transform rune)
-        {
-            if (!PlatesOn && rune.IsChildOf(plates)) return true;
-            if (_crumbled == 0) return false;
-            if ((_crumbled & 1) != 0 && (rune.IsChildOf(wingLeft) || rune.IsChildOf(wingRight))) return true;
-            if ((_crumbled & 8) != 0 && (rune.IsChildOf(armLeft) || rune.IsChildOf(armRight))) return true;
-            if ((_crumbled & 32) != 0 && rune.IsChildOf(body)) return true;
-            if ((_crumbled & 64) != 0 && (rune.IsChildOf(legLeft) || rune.IsChildOf(legRight))) return true;
-            return false;
         }
 
         private void CommitLight()

@@ -6,14 +6,15 @@ namespace GaliosDen.Game.Characters
 {
     /// <summary>
     /// Galio's loose stone in one renderer: chips knocked off by blows, grit
-    /// shed from his shoulders, the debris that orbits him when he is angry,
-    /// the armour plates that break away in his last phase and the rubble he
-    /// crumbles into. Every piece is a small mesh copied into one shared
-    /// vertex buffer at build time; each frame the pieces that move are
-    /// re-posed on the CPU into preallocated arrays and uploaded together, so
-    /// the whole cloud is one draw call and allocates nothing after
-    /// <see cref="Seal"/>. Positions are in the rig root's local space; the
-    /// floor is y = 0.
+    /// shed from his shoulders, the blocks a slam lifts off the floor, the
+    /// dust of a sweep, the sections of his chest arch that break away and
+    /// orbit him in his last phase, the shoulder stones that fall when he is
+    /// beaten and the rubble around them. Every piece is a small mesh copied
+    /// into one shared vertex buffer at build time; each frame the pieces
+    /// that move are re-posed on the CPU into preallocated arrays and uploaded
+    /// together, so the whole cloud is one draw call and allocates nothing
+    /// after <see cref="Seal"/>. Positions are in the rig root's local space;
+    /// the floor is y = 0.
     /// </summary>
     public sealed class GalioPieces
     {
@@ -21,10 +22,13 @@ namespace GaliosDen.Game.Characters
         {
             Chip,
             Grit,
-            Orbit,
             Fragment,
             Rubble,
+            Block,
+            Dust,
         }
+
+        private const int KindCount = 6;
 
         private enum Mode : byte
         {
@@ -56,6 +60,8 @@ namespace GaliosDen.Game.Characters
             public float Height;
             public float Speed;
             public Vector3 From;
+            public Quaternion FromRotation;
+            public bool Face;
             public bool Dirty;
         }
 
@@ -74,7 +80,7 @@ namespace GaliosDen.Game.Characters
         private readonly List<Color> _buildColors = new List<Color>();
         private readonly List<int> _buildTriangles = new List<int>();
         private readonly List<Piece> _buildPieces = new List<Piece>();
-        private readonly Range[] _ranges = new Range[5];
+        private readonly Range[] _ranges = new Range[KindCount];
 
         private Vector3[] _base;
         private Vector3[] _baseNormals;
@@ -208,12 +214,17 @@ namespace GaliosDen.Game.Characters
             p.Life = life;
             p.Ground = 0f;
             p.Pile = false;
+            p.Face = false;
             p.Bounces = 0;
             p.Dirty = true;
         }
 
-        /// <summary>A plate fragment, posed where it sat on the body, set flying: index into the fragments, in build order.</summary>
-        public void Break(int fragment, Matrix4x4 pose, Vector3 velocity, float life)
+        /// <summary>
+        /// A fragment, posed where it sat on the body, set flying: index into
+        /// the fragments, in build order. It comes to rest with its centre at
+        /// <paramref name="ground"/>; a <paramref name="life"/> of 0 keeps it there.
+        /// </summary>
+        public void Break(int fragment, Matrix4x4 pose, Vector3 velocity, float life, float ground = 0.04f)
         {
             var range = _ranges[(int)Kind.Fragment];
             if (fragment < 0 || fragment >= range.Count) return;
@@ -227,9 +238,48 @@ namespace GaliosDen.Game.Characters
             p.Scale = 1f;
             p.Age = 0f;
             p.Life = life;
-            p.Ground = 0.04f;
+            p.Ground = ground;
             p.Pile = false;
+            p.Face = false;
             p.Bounces = 0;
+            p.Dirty = true;
+        }
+
+        /// <summary>
+        /// Sends a fragment, posed where it sat on the body, into a slow orbit
+        /// round <see cref="OrbitCentre"/> at <paramref name="height"/> above
+        /// it, its face turned outward. With <paramref name="lift"/> it eases
+        /// off the body first; without, it is placed on the orbit at once.
+        /// </summary>
+        public void OrbitFragment(int fragment, Matrix4x4 pose, float angle, float radius, float height, float speed, bool lift)
+        {
+            var range = _ranges[(int)Kind.Fragment];
+            if (fragment < 0 || fragment >= range.Count) return;
+            ref var p = ref _pieces[range.First + fragment];
+            if (p.Mode == Mode.Off) Active++;
+            p.Angle = angle;
+            p.Radius = radius;
+            p.Height = height;
+            p.Speed = speed;
+            p.Face = true;
+            p.Spin = Vector3.zero;
+            p.Scale = 1f;
+            p.Age = 0f;
+            p.From = pose.GetColumn(3);
+            p.FromRotation = pose.rotation;
+            if (lift)
+            {
+                p.Mode = Mode.Lift;
+                p.Position = p.From;
+                p.Rotation = p.FromRotation;
+            }
+            else
+            {
+                p.Mode = Mode.Orbit;
+                p.Position = OrbitPoint(ref p);
+                p.Rotation = Facing(ref p);
+            }
+
             p.Dirty = true;
         }
 
@@ -248,32 +298,13 @@ namespace GaliosDen.Game.Characters
             p.Age = 0f;
             p.Life = 0f;
             p.Pile = true;
+            p.Face = false;
             p.Bounces = 0;
             // The landing height follows a mound: highest in the middle, the floor at its rim.
             var flat = new Vector2(at.x + velocity.x * 0.45f - centre.x, at.z + velocity.z * 0.45f - centre.z);
             float r = Mathf.Clamp01(flat.magnitude / radius);
             p.Ground = mound * (1f - r * r) + 0.04f * scale;
             p.From = centre;
-            p.Dirty = true;
-        }
-
-        /// <summary>Lifts a stone off the floor at <paramref name="radius"/> into a slow orbit round <see cref="OrbitCentre"/>.</summary>
-        public void Orbit(float angle, float radius, float height, float speed)
-        {
-            int i = Take(Kind.Orbit);
-            if (i < 0) return;
-            ref var p = ref _pieces[i];
-            p.Mode = Mode.Lift;
-            p.Angle = angle;
-            p.Radius = radius;
-            p.Height = height;
-            p.Speed = speed;
-            p.Position = OrbitCentre + new Vector3(Mathf.Cos(angle) * radius, -OrbitCentre.y + 0.05f, Mathf.Sin(angle) * radius);
-            p.From = p.Position;
-            p.Rotation = Quaternion.Euler(Next01() * 360f, Next01() * 360f, Next01() * 360f);
-            p.Spin = new Vector3(Signed() * 40f, Signed() * 60f, Signed() * 40f);
-            p.Scale = 1f;
-            p.Age = 0f;
             p.Dirty = true;
         }
 
@@ -287,8 +318,10 @@ namespace GaliosDen.Game.Characters
                 var out2 = new Vector3(p.Position.x - OrbitCentre.x, 0, p.Position.z - OrbitCentre.z).normalized;
                 p.Mode = Mode.Fly;
                 p.Velocity = out2 * speed + Vector3.up * speed * 0.4f;
+                p.Spin = new Vector3(Signed() * 200f, Signed() * 120f, Signed() * 200f);
+                p.Face = false;
                 p.Life = 1.2f;
-                p.Ground = 0f;
+                p.Ground = 0.04f;
                 p.Pile = false;
                 p.Bounces = 0;
                 p.Age = 0f;
@@ -321,6 +354,20 @@ namespace GaliosDen.Game.Characters
 
                 return n;
             }
+        }
+
+        /// <summary>Fragments built (arch sections, then shoulder stones).</summary>
+        public int Fragments => _ranges[(int)Kind.Fragment].Count;
+
+        /// <summary>Where fragment <paramref name="fragment"/> is now, in root space; false while it is still on the body.</summary>
+        public bool FragmentOut(int fragment, out Vector3 position)
+        {
+            var range = _ranges[(int)Kind.Fragment];
+            position = Vector3.zero;
+            if (_pieces == null || fragment < 0 || fragment >= range.Count) return false;
+            var p = _pieces[range.First + fragment];
+            position = p.Position;
+            return p.Mode != Mode.Off;
         }
 
         private int Take(Kind kind)
@@ -416,8 +463,12 @@ namespace GaliosDen.Game.Characters
                     float e = k * k * (3f - 2f * k);
                     p.Angle += p.Speed * dt * e;
                     var target = OrbitPoint(ref p);
-                    p.Position = Vector3.Lerp(p.From, target, e);
-                    p.Rotation = Normalised(p.Rotation * Quaternion.Euler(p.Spin * dt));
+                    // It bursts outward from where it sat before swinging round, so it never passes through him.
+                    var away = new Vector3(p.From.x - OrbitCentre.x, 0f, p.From.z - OrbitCentre.z).normalized;
+                    p.Position = Vector3.Lerp(p.From, target, e) + away * (Mathf.Sin(k * Mathf.PI) * 0.55f);
+                    p.Rotation = p.Face
+                        ? Quaternion.Slerp(p.FromRotation, Facing(ref p), e)
+                        : Normalised(p.Rotation * Quaternion.Euler(p.Spin * dt));
                     if (k >= 1f) p.Mode = Mode.Orbit;
                     p.Dirty = true;
                     break;
@@ -426,7 +477,7 @@ namespace GaliosDen.Game.Characters
                 case Mode.Orbit:
                     p.Angle += p.Speed * dt;
                     p.Position = OrbitPoint(ref p);
-                    p.Rotation = Normalised(p.Rotation * Quaternion.Euler(p.Spin * dt));
+                    p.Rotation = p.Face ? Facing(ref p) : Normalised(p.Rotation * Quaternion.Euler(p.Spin * dt));
                     p.Dirty = true;
                     break;
             }
@@ -434,8 +485,16 @@ namespace GaliosDen.Game.Characters
 
         private Vector3 OrbitPoint(ref Piece p)
         {
-            float bob = Mathf.Sin(p.Age * 1.3f + p.Radius * 9f) * 0.06f;
+            float bob = Mathf.Sin(p.Age * 1.3f + p.Radius * 9f) * 0.04f;
             return OrbitCentre + new Vector3(Mathf.Cos(p.Angle) * p.Radius, p.Height + bob, Mathf.Sin(p.Angle) * p.Radius * 0.8f);
+        }
+
+        /// <summary>An orbiting arch section keeps its carved face turned outward, rocking a little as it goes.</summary>
+        private static Quaternion Facing(ref Piece p)
+        {
+            var outward = new Vector3(Mathf.Cos(p.Angle), 0f, Mathf.Sin(p.Angle) * 0.8f);
+            float rock = Mathf.Sin(p.Age * 1.7f + p.Height * 5f) * 8f;
+            return Quaternion.LookRotation(-outward, Vector3.up) * Quaternion.Euler(0f, 0f, rock);
         }
 
         /// <summary>Spin integrated every frame drifts off unit length; this keeps the rotation valid without allocating.</summary>
