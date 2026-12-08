@@ -1,0 +1,509 @@
+using System;
+using System.Collections.Generic;
+using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Meta;
+using GaliosDen.Core.Modes;
+using GaliosDen.Game.Art;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace GaliosDen.Game.UI
+{
+    public enum HallTab
+    {
+        Descend,
+        Family,
+        Manor,
+        Codex,
+        Feats,
+        Curses,
+    }
+
+    /// <summary>A page of the Hall: built once, refreshed from the family whenever it changes.</summary>
+    public abstract class HallPage : MonoBehaviour
+    {
+        protected UiContext Ui;
+        protected HallScreen Hall;
+        protected Progression Family;
+
+        public RectTransform Root { get; private set; }
+        public CanvasGroup Group { get; private set; }
+
+        internal void Init(UiContext ui, HallScreen hall, RectTransform root)
+        {
+            Ui = ui;
+            Hall = hall;
+            Root = root;
+            Group = root.gameObject.AddComponent<CanvasGroup>();
+            Build();
+        }
+
+        protected abstract void Build();
+
+        public virtual void Bind(Progression family)
+        {
+            Family = family;
+        }
+
+        public abstract void Refresh();
+
+        /// <summary>Called each time the page comes to the front (staggered entrances go here).</summary>
+        public virtual void Shown()
+        {
+        }
+    }
+
+    /// <summary>
+    /// The Hall: the main menu over the den's mouth at dusk. The heir stands by
+    /// the fire in 3D behind it. Title and the family's name at the top,
+    /// wallet and generation under them, six tabs at the bottom (Descend,
+    /// Family, Manor, Codex, Feats, Curses) and a cog for settings.
+    /// </summary>
+    public sealed class HallScreen : MonoBehaviour
+    {
+        private const float HeaderHeight = 300f;
+        private const float TabBarHeight = 196f;
+        private const float TabWidth = 172f;
+
+        private static readonly string[] TabNames = { "Descend", "Family", "Manor", "Codex", "Feats", "Curses" };
+        private static readonly IconId[] TabIcons = { IconId.Descend, IconId.Family, IconId.Manor, IconId.Codex, IconId.Feats, IconId.Curses };
+
+        private UiContext _ui;
+        private RectTransform _root;
+        private CanvasGroup _group;
+        private Progression _family;
+        private HallTab _tab = HallTab.Descend;
+
+        // Header
+        private RectTransform _header;
+        private Medallion _crest;
+        private TextMeshProUGUI _title;
+        private TextMeshProUGUI _house;
+        private RollingNumber _wallet;
+        private RectTransform _coin;
+        private TextMeshProUGUI _generation;
+        private CarvedButton _settings;
+
+        // Tabs
+        private RectTransform _tabBar;
+        private readonly TabButton[] _tabs = new TabButton[6];
+        private RectTransform _underline;
+        private Spring _underlineX;
+        private readonly HallPage[] _pages = new HallPage[6];
+        private readonly RectTransform[] _sheets = new RectTransform[6];
+        private readonly Vector2[] _rest = new Vector2[6];
+        private Image _scrim;
+
+        // Lineage moment
+        private CarvedButton _growthButton;
+        private bool _growth;
+
+        public event Action<GameModeId> Descend;
+        public event Action ChooseHeir;
+        public event Action OpenSettings;
+        public event Action GrowthContinue;
+
+        public HallTab Tab => _tab;
+        public bool Visible => _root != null && _root.gameObject.activeSelf;
+        public RectTransform WalletTarget => _coin;
+        public UiContext Ui => _ui;
+        public DescendPage DescendPage => (DescendPage)_pages[(int)HallTab.Descend];
+        public FamilyPage FamilyPage => (FamilyPage)_pages[(int)HallTab.Family];
+        public ManorPage ManorPage => (ManorPage)_pages[(int)HallTab.Manor];
+        public CursesPage CursesPage => (CursesPage)_pages[(int)HallTab.Curses];
+        public GameModeId SelectedMode => DescendPage.Selected;
+
+        public static HallScreen Create(UiContext ui, Transform parent)
+        {
+            var root = UiKit.Stretch(parent, "Hall");
+            var hall = root.gameObject.AddComponent<HallScreen>();
+            hall._ui = ui;
+            hall._root = root;
+            hall._group = root.gameObject.AddComponent<CanvasGroup>();
+            hall.Build();
+            root.gameObject.SetActive(false);
+            return hall;
+        }
+
+        private void Build()
+        {
+            _scrim = _ui.Chrome.Scrim(_root, "Scrim", 0f, blocks: false);
+
+            // Soft darkening at the top and bottom so chrome reads over the dusk sky and fire.
+            var topShade = _ui.Chrome.Sprite(_root, "TopShade", UiArt.Fade, new Vector2(0.5f, 1f), new Vector2(0, -210), new Vector2(4000, 420), new Color(0.02f, 0.01f, 0.04f, 0.78f));
+            topShade.rectTransform.localScale = new Vector3(1, -1, 1);
+            _ui.Chrome.Sprite(_root, "BottomShade", UiArt.Fade, new Vector2(0.5f, 0f), new Vector2(0, 420), new Vector2(4000, 840), new Color(0.02f, 0.01f, 0.04f, 0.82f));
+
+            var content = UiKit.Stretch(_root, "Content");
+            content.offsetMin = new Vector2(0, TabBarHeight);
+            content.offsetMax = new Vector2(0, -HeaderHeight);
+
+            BuildPage<DescendPage>(content, HallTab.Descend, null);
+            BuildPage<FamilyPage>(content, HallTab.Family, "The Family Tree");
+            BuildPage<ManorPage>(content, HallTab.Manor, "The Manor");
+            BuildPage<CodexPage>(content, HallTab.Codex, "The Codex");
+            BuildPage<FeatsPage>(content, HallTab.Feats, "Feats");
+            BuildPage<CursesPage>(content, HallTab.Curses, "Den Curses");
+
+            BuildHeader();
+            BuildTabBar();
+
+            _growthButton = _ui.Chrome.Button(_root, "MeetChildren", "MEET THE CHILDREN", new Vector2(0.5f, 0f), new Vector2(0, 104), new Vector2(900, 140),
+                ButtonKind.Primary, () => GrowthContinue?.Invoke(), IconId.Nursery);
+            _growthButton.gameObject.SetActive(false);
+        }
+
+        private void BuildPage<T>(RectTransform content, HallTab tab, string title) where T : HallPage
+        {
+            RectTransform body;
+            RectTransform holder;
+            if (title == null)
+            {
+                holder = UiKit.Stretch(content, tab.ToString());
+                body = holder;
+            }
+            else
+            {
+                holder = UiKit.Stretch(content, tab.ToString());
+                holder.offsetMin = new Vector2(24, 16);
+                holder.offsetMax = new Vector2(-24, -6);
+                UiKit.SubCanvas(holder, true);
+                var sheet = UiKit.Stretch(holder, "Sheet");
+                _ui.Chrome.Dress(sheet, PanelStyle.Card);
+                var heading = _ui.Type.Text(sheet, "Title", title.ToUpperInvariant(), TextStyle.Subheading, new Vector2(0.5f, 1f), new Vector2(0, -58), new Vector2(860, 64));
+                _ui.Type.Gold(heading, glow: false);
+                heading.characterSpacing = 6f;
+                _ui.Chrome.Divider(sheet, new Vector2(0.5f, 1f), new Vector2(0, -104), 720f, 0.7f);
+                body = UiKit.Stretch(sheet, "Body");
+                body.offsetMin = new Vector2(26, 26);
+                body.offsetMax = new Vector2(-26, -128);
+            }
+
+            _sheets[(int)tab] = holder;
+            _rest[(int)tab] = holder.anchoredPosition;
+            var page = holder.gameObject.AddComponent<T>();
+            page.Init(_ui, this, body);
+            _pages[(int)tab] = page;
+            holder.gameObject.SetActive(false);
+        }
+
+        private void BuildHeader()
+        {
+            _header = UiKit.Rect(_root, "Header", new Vector2(0.5f, 1f), new Vector2(0, -HeaderHeight * 0.5f), new Vector2(1080, HeaderHeight));
+            UiKit.SubCanvas(_header, true);
+            var top = new Vector2(0.5f, 1f);
+
+            _crest = _ui.Chrome.Medallion(_header, "Crest", new Vector2(0, 1), new Vector2(92, -96), 116, IconId.Bloodline, Palette.Cape, UiColors.Ivory);
+            _settings = _ui.Chrome.Button(_header, "Settings", null, new Vector2(1, 1), new Vector2(-92, -96), new Vector2(112, 112), ButtonKind.Secondary,
+                () =>
+                {
+                    _ui.Play(UiCue.Click);
+                    OpenSettings?.Invoke();
+                }, IconId.Settings);
+
+            _title = _ui.Type.Text(_header, "Title", "GALIO'S DEN", TextStyle.Title, top, new Vector2(0, -88), new Vector2(740, 124));
+            _title.fontSize = 98;
+            _title.enableWordWrapping = false;
+            MagicText.On(_title).Shimmer(true, 4.2f, 1.2f);
+
+            _house = _ui.Type.Text(_header, "House", "The House of ...", TextStyle.LoreItalic, top, new Vector2(0, -164), new Vector2(760, 54));
+            _house.fontSize = 42;
+            _house.color = TypeKit.Parchment;
+
+            var wallet = _ui.Chrome.Panel(_header, "Wallet", top, new Vector2(-168, -246), new Vector2(300, 84), PanelStyle.Row);
+            _coin = UiKit.Rect(wallet, "Coin", new Vector2(0, 0.5f), new Vector2(52, 0), new Vector2(54, 54));
+            UiKit.Image(_coin, SpriteFactory.Coin, Color.white);
+            var walletText = _ui.Type.Text(wallet, "Gold", "0", TextStyle.Number, new Vector2(0, 0.5f), new Vector2(178, 1), new Vector2(190, 70), TextAlignmentOptions.Left);
+            walletText.color = UiColors.Gold;
+            walletText.enableWordWrapping = false;
+            _wallet = RollingNumber.On(walletText);
+
+            var generation = _ui.Chrome.Panel(_header, "Generation", top, new Vector2(168, -246), new Vector2(300, 84), PanelStyle.Row);
+            _ui.Chrome.Icon(generation, "Icon", IconId.Family, new Vector2(0, 0.5f), new Vector2(50, 0), 46, UiColors.Gold);
+            _generation = _ui.Type.Text(generation, "Text", "GENERATION I", TextStyle.Label, new Vector2(0, 0.5f), new Vector2(170, 0), new Vector2(210, 60), TextAlignmentOptions.Left);
+            _generation.enableWordWrapping = false;
+            _generation.color = TypeKit.Ivory;
+            _generation.characterSpacing = 3f;
+            _generation.fontSize = 26;
+        }
+
+        private void BuildTabBar()
+        {
+            _tabBar = UiKit.Rect(_root, "TabBar", new Vector2(0.5f, 0f), new Vector2(0, TabBarHeight * 0.5f), new Vector2(0, TabBarHeight));
+            _tabBar.anchorMin = new Vector2(0, 0);
+            _tabBar.anchorMax = new Vector2(1, 0);
+            _tabBar.sizeDelta = new Vector2(0, TabBarHeight);
+            UiKit.SubCanvas(_tabBar, true);
+            var plate = UiKit.Stretch(_tabBar, "Plate");
+            plate.offsetMin = new Vector2(-40, -40);
+            plate.offsetMax = new Vector2(40, 0);
+            _ui.Chrome.Dress(plate, PanelStyle.Glass);
+
+            var row = UiKit.Rect(_tabBar, "Tabs", new Vector2(0.5f, 0.5f), new Vector2(0, -6), new Vector2(TabWidth * 6, TabBarHeight));
+            for (int i = 0; i < _tabs.Length; i++)
+            {
+                var tab = (HallTab)i;
+                _tabs[i] = TabButton.Create(_ui, row, TabNames[i], TabIcons[i], new Vector2((i - 2.5f) * TabWidth, 0), new Vector2(TabWidth, TabBarHeight - 20), () => Select(tab));
+            }
+
+            _underline = _ui.Chrome.Sprite(row, "Underline", UiArt.Pill, new Vector2(0.5f, 1f), new Vector2(0, -8), new Vector2(92, 8), UiColors.Gold, true).rectTransform;
+            _underline.GetComponent<Image>().pixelsPerUnitMultiplier = 8f;
+            _underlineX = new Spring(TabX(HallTab.Descend));
+        }
+
+        private static float TabX(HallTab tab) => ((int)tab - 2.5f) * TabWidth;
+
+        // ---------- Public ----------
+
+        public void Bind(Progression family)
+        {
+            _family = family;
+            foreach (var page in _pages) page.Bind(family);
+        }
+
+        public void Refresh()
+        {
+            if (_family == null) return;
+            var bloodline = _family.Bloodline;
+            _house.text = "The House of " + bloodline.FamilyName;
+            _generation.text = "GENERATION " + Lexicon.Roman(bloodline.Generation);
+            _wallet.Set(_family.Wallet, Visible);
+            var crest = HeroLooks.Crest(bloodline.Current.Look);
+            _crest.Set(IconId.Bloodline, Color.Lerp(crest, Color.black, 0.25f), UiColors.Ivory);
+            _ui.Chrome.SetCrest(crest);
+
+            bool cursesOpen = _family.Curses.Unlocked;
+            _tabs[(int)HallTab.Curses].SetLocked(!cursesOpen);
+            _tabs[(int)HallTab.Manor].SetBadge(AnyAffordable());
+
+            foreach (var page in _pages) page.Refresh();
+        }
+
+        private bool AnyAffordable()
+        {
+            foreach (BuildingId id in Enum.GetValues(typeof(BuildingId)))
+            {
+                if (id != BuildingId.Barracks && _family.CheckBuild(id) == BuildCheck.Ok) return true;
+            }
+
+            foreach (var info in HeroClassCatalog.All)
+            {
+                if (_family.CheckUnlock(info.Id) == BuildCheck.Ok) return true;
+            }
+
+            return false;
+        }
+
+        public void Show(HallTab tab = HallTab.Descend)
+        {
+            _root.gameObject.SetActive(true);
+            _growth = false;
+            _growthButton.gameObject.SetActive(false);
+            _tabBar.gameObject.SetActive(true);
+            Refresh();
+            Motion.Fade(_group, 0f, 1f, 0.3f);
+            Motion.Move(_header, new Vector2(0, -HeaderHeight * 0.5f + 40), new Vector2(0, -HeaderHeight * 0.5f), 0.38f, Ease.OutBackSoft);
+            Motion.Move(_tabBar, new Vector2(0, TabBarHeight * 0.5f - 60), new Vector2(0, TabBarHeight * 0.5f), 0.38f, Ease.OutBackSoft, 0.05f);
+            Select(tab, true);
+        }
+
+        public void Hide()
+        {
+            if (!_root.gameObject.activeSelf) return;
+            _root.gameObject.SetActive(false);
+        }
+
+        public void Select(HallTab tab, bool force = false)
+        {
+            if (!force && tab == _tab && _sheets[(int)tab].gameObject.activeSelf) return;
+            if (tab == HallTab.Curses && _family != null && !_family.Curses.Unlocked && !force)
+            {
+                _tabs[(int)tab].Shake();
+                _ui.Deny("Beat the Shade Knight once to unlock Den Curses");
+                return;
+            }
+
+            if (!force) _ui.Play(UiCue.Tab);
+            var previous = _tab;
+            _tab = tab;
+            for (int i = 0; i < _sheets.Length; i++)
+            {
+                bool on = i == (int)tab;
+                _tabs[i].SetActive(on);
+                if (!on && _sheets[i].gameObject.activeSelf && i != (int)previous) _sheets[i].gameObject.SetActive(false);
+            }
+
+            if (previous != tab && _sheets[(int)previous].gameObject.activeSelf)
+            {
+                var old = Holder(previous);
+                Motion.Fade(old, old.alpha, 0f, 0.12f, Ease.InCubic, 0f, true);
+            }
+
+            var sheet = _sheets[(int)tab];
+            sheet.gameObject.SetActive(true);
+            sheet.SetAsLastSibling();
+            var group = Holder(tab);
+            Motion.Fade(group, 0f, 1f, 0.2f, Ease.OutCubic, 0.04f);
+            var rest = _rest[(int)tab];
+            Motion.Move(sheet, rest + new Vector2(0, -26f), rest, 0.26f, Ease.OutBackSoft, 0.04f);
+            float scrim = tab == HallTab.Descend ? 0f : 0.5f;
+            Motion.Tint(_scrim, _scrim.color, new Color(0.02f, 0.01f, 0.04f, scrim), 0.25f);
+            _underlineX.Target = TabX(tab);
+            _pages[(int)tab].Refresh();
+            _pages[(int)tab].Shown();
+        }
+
+        private CanvasGroup Holder(HallTab tab)
+        {
+            var holder = _sheets[(int)tab];
+            var group = holder.GetComponent<CanvasGroup>();
+            if (group == null) group = holder.gameObject.AddComponent<CanvasGroup>();
+            return group;
+        }
+
+        /// <summary>
+        /// The lineage moment after a run: the tree opens on the newest
+        /// generation, the fallen heir's fate writes itself, the children who
+        /// wait pop in, and one button leads to them.
+        /// </summary>
+        public void ShowGrowth()
+        {
+            Show(HallTab.Family);
+            _growth = true;
+            _tabBar.gameObject.SetActive(false);
+            _growthButton.gameObject.SetActive(true);
+            Motion.Scale(_growthButton.Rect, 0.6f, 1f, 0.4f, Ease.OutBack, 0.9f);
+            FamilyPage.Celebrate();
+        }
+
+        public bool InGrowth => _growth;
+
+        /// <summary>The founding banner of a brand-new family: the house name writes itself over the Hall.</summary>
+        public void Founding(string familyName, string founder)
+        {
+            var banner = UiKit.Rect(_ui.Overlay, "Founding", new Vector2(0.5f, 0.62f), Vector2.zero, new Vector2(1080, 360));
+            var group = banner.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            _ui.Chrome.Sprite(banner, "Glow", UiArt.Glow, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1300, 520), new Color(0.05f, 0.02f, 0.08f, 0.85f));
+            var kicker = _ui.Type.Text(banner, "Kicker", "A NEW BLOODLINE", TextStyle.Label, new Vector2(0.5f, 0.5f), new Vector2(0, 120), new Vector2(900, 40));
+            kicker.color = UiColors.Gold;
+            var title = _ui.Type.Text(banner, "Title", "THE HOUSE OF " + familyName.ToUpperInvariant(), TextStyle.Banner, new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(1040, 120));
+            title.fontSize = 76;
+            title.enableWordWrapping = false;
+            title.enableAutoSizing = true;
+            title.fontSizeMin = 40;
+            title.fontSizeMax = 76;
+            var sub = _ui.Type.Text(banner, "Founder", founder + " founds the family and walks to the den.", TextStyle.LoreItalic, new Vector2(0.5f, 0.5f), new Vector2(0, -60), new Vector2(940, 60));
+            sub.color = TypeKit.Ivory;
+            _ui.Chrome.Divider(banner, new Vector2(0.5f, 0.5f), new Vector2(0, -116), 600f);
+            MagicText.On(title).SpellIn(0.05f, true);
+            MagicText.On(sub).SpellIn(0.018f, false, 0f, 0.2f);
+            Motion.Fade(group, 0f, 1f, 0.3f);
+            Motion.Fade(group, 1f, 0f, 0.6f, Ease.InCubic, 4.2f, true);
+            _ui.Play(UiCue.Reveal);
+        }
+
+        public void PunchWallet() => Motion.Punch(_coin, 0.3f, 0.25f);
+
+        internal void RaiseDescend(GameModeId mode) => Descend?.Invoke(mode);
+
+        internal void RaiseChooseHeir() => ChooseHeir?.Invoke();
+
+        /// <summary>The DESCEND button, for the autopilot and tests.</summary>
+        public void PressDescend() => DescendPage.DescendButton.Press();
+
+        private void Update()
+        {
+            if (!_underlineX.Settled)
+            {
+                _underlineX.Step(Time.unscaledDeltaTime, 520f, 34f);
+                _underline.anchoredPosition = new Vector2(_underlineX.Value, -8f);
+            }
+        }
+
+        // ---------- Tab button ----------
+
+        private sealed class TabButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+        {
+            private Image _icon;
+            private Image _glow;
+            private Image _lock;
+            private Image _badge;
+            private TextMeshProUGUI _label;
+            private RectTransform _iconRt;
+            private Action _onClick;
+            private bool _active;
+            private bool _locked;
+            private Spring _press = new Spring(0f);
+
+            public static TabButton Create(UiContext ui, RectTransform parent, string name, IconId icon, Vector2 at, Vector2 size, Action onClick)
+            {
+                var rt = UiKit.Rect(parent, "Tab " + name, new Vector2(0.5f, 0.5f), at, size);
+                var tab = rt.gameObject.AddComponent<TabButton>();
+                tab._onClick = onClick;
+                var hit = rt.gameObject.AddComponent<Image>();
+                hit.color = new Color(0, 0, 0, 0);
+                var button = rt.gameObject.AddComponent<Button>();
+                button.transition = Selectable.Transition.None;
+                var nav = button.navigation;
+                nav.mode = Navigation.Mode.None;
+                button.navigation = nav;
+                button.onClick.AddListener(() => tab._onClick?.Invoke());
+                tab._glow = ui.Chrome.Sprite(rt, "Glow", UiArt.Glow, new Vector2(0.5f, 0.5f), new Vector2(0, 24), new Vector2(170, 150), new Color(1f, 0.78f, 0.36f, 0f));
+                tab._icon = ui.Chrome.Icon(rt, "Icon", icon, new Vector2(0.5f, 0.5f), new Vector2(0, 24), 62, TypeKit.Parchment);
+                tab._iconRt = tab._icon.rectTransform;
+                tab._label = ui.Type.Text(rt, "Label", name, TextStyle.Caption, new Vector2(0.5f, 0.5f), new Vector2(0, -40), new Vector2(size.x, 36));
+                tab._label.fontSize = 25;
+                tab._label.enableWordWrapping = false;
+                tab._lock = ui.Chrome.Icon(rt, "Lock", IconId.Lock, new Vector2(0.5f, 0.5f), new Vector2(30, 50), 30, TypeKit.Parchment);
+                tab._lock.enabled = false;
+                tab._badge = ui.Chrome.Sprite(rt, "Badge", UiArt.Disc, new Vector2(0.5f, 0.5f), new Vector2(34, 52), new Vector2(18, 18), UiColors.Gold);
+                tab._badge.enabled = false;
+                tab.SetActive(false);
+                return tab;
+            }
+
+            public void SetActive(bool active)
+            {
+                _active = active;
+                var ink = _active ? UiColors.Gold : TypeKit.Parchment.WithAlpha(_locked ? 0.35f : 0.75f);
+                Motion.TintTo(_icon, ink, 0.18f);
+                _label.color = _active ? TypeKit.Ivory : TypeKit.Parchment.WithAlpha(_locked ? 0.4f : 0.8f);
+                Motion.TintTo(_glow, new Color(1f, 0.78f, 0.36f, _active ? 0.28f : 0f), 0.22f);
+                if (_active) Motion.Scale(_iconRt, 0.82f, 1f, 0.3f, Ease.OutBack);
+            }
+
+            public void SetLocked(bool locked)
+            {
+                _locked = locked;
+                _lock.enabled = locked;
+                SetActive(_active);
+            }
+
+            public void SetBadge(bool on)
+            {
+                if (_badge.enabled == on) return;
+                _badge.enabled = on;
+                if (on) Motion.Scale(_badge.rectTransform, 0f, 1f, 0.3f, Ease.OutBack);
+            }
+
+            public void Shake() => Motion.Shake(_iconRt, 10f, 0.32f);
+
+            public void OnPointerDown(PointerEventData eventData) => _press.Target = 1f;
+
+            public void OnPointerUp(PointerEventData eventData) => _press.Target = 0f;
+
+            public void OnPointerExit(PointerEventData eventData) => _press.Target = 0f;
+
+            private void Update()
+            {
+                if (_press.Settled) return;
+                _press.Step(Time.unscaledDeltaTime, 900f, 30f);
+                float s = 1f - 0.08f * _press.Value;
+                transform.localScale = new Vector3(s, s, 1f);
+            }
+        }
+    }
+}

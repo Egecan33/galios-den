@@ -242,40 +242,43 @@ namespace GaliosDen.Game.UI
         /// <summary>A pill with an icon and a short word, tinted by meaning (gift, burden, quirk, magic...).</summary>
         public RectTransform Chip(Transform parent, string name, string text, IconId icon, Color tint, Vector2 anchor, Vector2 position, float height = 56f, float width = 0f)
         {
-            var label = Type.Text(parent, name, text, TextStyle.Label, anchor, position, new Vector2(10, height));
-            var rt = label.rectTransform;
+            var rt = UiKit.Rect(parent, name, anchor, position, new Vector2(10, height));
+
+            var bg = Sprite(rt, "Bg", UiArt.Pill, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Color.white, true);
+            Stretch(bg.rectTransform, 0f);
+            bg.pixelsPerUnitMultiplier = 64f / height;
+
+            var edge = Sprite(rt, "Edge", UiArt.TrimPill, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Color.white, true);
+            Stretch(edge.rectTransform, 0f);
+            edge.pixelsPerUnitMultiplier = 64f / height;
+
+            Icon(rt, "Icon", icon, new Vector2(0, 0.5f), new Vector2(height * 0.55f, 0), height * 0.56f, Color.white);
+
+            var label = Type.Fill(rt, "Text", text, TextStyle.Label, new Vector4(height * 0.92f, 0, 14f, 0), TextAlignmentOptions.Left);
             label.enableWordWrapping = false;
             label.fontSize = height * 0.46f;
             label.characterSpacing = 3f;
-            label.color = Color.Lerp(tint, Color.white, 0.55f);
-            label.alignment = TextAlignmentOptions.Left;
-            float textWidth = width > 0f ? width - height - 18f : label.GetPreferredValues(text, 2000f, height).x;
-            rt.sizeDelta = new Vector2(textWidth + height + 22f, height);
-            label.margin = new Vector4(height * 0.92f, 0, 14f, 0);
 
-            var bg = new GameObject("Bg", typeof(RectTransform)).AddComponent<Image>();
-            bg.rectTransform.SetParent(rt, false);
-            Stretch(bg.rectTransform, 0f);
-            bg.rectTransform.SetAsFirstSibling();
-            bg.sprite = UiArt.Pill;
-            bg.type = Image.Type.Sliced;
-            bg.pixelsPerUnitMultiplier = 64f / height;
-            bg.color = Color.Lerp(tint, Color.black, 0.72f).WithAlpha(0.92f);
-            bg.raycastTarget = false;
-
-            var edge = new GameObject("Edge", typeof(RectTransform)).AddComponent<Image>();
-            edge.rectTransform.SetParent(rt, false);
-            Stretch(edge.rectTransform, 0f);
-            edge.rectTransform.SetSiblingIndex(1);
-            edge.sprite = UiArt.TrimPill;
-            edge.type = Image.Type.Sliced;
-            edge.pixelsPerUnitMultiplier = 64f / height;
-            edge.color = tint.WithAlpha(0.6f);
-            edge.raycastTarget = false;
-
-            var iconImage = Icon(rt, "Icon", icon, new Vector2(0, 0.5f), new Vector2(height * 0.55f, 0), height * 0.56f, Color.Lerp(tint, Color.white, 0.2f));
-            iconImage.transform.SetSiblingIndex(2);
+            SetChip(rt, text, icon, tint, width);
             return rt;
+        }
+
+        /// <summary>Re-labels and re-tints a chip made by <see cref="Chip"/> (pooled rows reuse them).</summary>
+        public void SetChip(RectTransform chip, string text, IconId icon, Color tint, float width = 0f)
+        {
+            float height = chip.sizeDelta.y;
+            var bg = chip.GetChild(0).GetComponent<Image>();
+            var edge = chip.GetChild(1).GetComponent<Image>();
+            var iconImage = chip.GetChild(2).GetComponent<Image>();
+            var label = chip.GetChild(3).GetComponent<TextMeshProUGUI>();
+            label.text = text;
+            label.color = Color.Lerp(tint, Color.white, 0.55f);
+            float textWidth = width > 0f ? width - height - 18f : label.GetPreferredValues(text, 2000f, height).x;
+            chip.sizeDelta = new Vector2(textWidth + height + 22f, height);
+            bg.color = Color.Lerp(tint, Color.black, 0.72f).WithAlpha(0.92f);
+            edge.color = tint.WithAlpha(0.6f);
+            iconImage.sprite = UiArt.Icon(icon);
+            iconImage.color = Color.Lerp(tint, Color.white, 0.2f);
         }
 
         // ---------- Toast ----------
