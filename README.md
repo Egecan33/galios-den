@@ -5,7 +5,9 @@
 
 A dungeon game by Egecan Aktan, in two editions that share one set of rules: descend floor by floor, fight what you meet, and decide when to leave with your gold. Every third floor ends at a boss. Fall, and the gold is lost: no loot for whom does not exist.
 
-<img src="docs/media/fight.jpg" alt="The Unity edition: a Raging Warrior winds up while the ring closes" width="320">
+<img src="docs/media/fight.jpg" alt="The Unity edition: a Raging Warrior winds up while the ring closes" width="320"> <img src="docs/gallery/galio-fight-phase1.jpg" alt="Bloodline: the heir faces Gatekeeper Galio" width="320">
+
+Renders of the Bloodline expansion (Galio, heirs and genes, enemies, biomes, the Hall) are in the [gallery](docs/GALLERY.md).
 
 | Edition | What it is | Start here |
 | --- | --- | --- |
@@ -28,6 +30,8 @@ cd java && ./gradlew -q run
 
 ```text
 docs/GAME_RULES.md   shared rules, formulas and rosters
+docs/GALLERY.md      renders of the Bloodline expansion
+docs/BALANCE.md      balance report from simulated runs
 docs/play/           Unity WebGL build
 java/                console edition (Gradle, JUnit 5, JaCoCo)
 unity/               Unity 2022.3 project; Core rules are engine-free C#
