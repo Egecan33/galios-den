@@ -62,6 +62,52 @@ namespace GaliosDen.Game.UI
             return rt;
         }
 
+        /// <summary>
+        /// Gives a rect its own canvas, so what animates inside it re-batches
+        /// alone instead of dirtying the whole screen (static and dynamic UI
+        /// split). Interactive canvases get their own raycaster.
+        /// </summary>
+        public static Canvas SubCanvas(RectTransform rt, bool interactive)
+        {
+            var canvas = rt.gameObject.GetComponent<Canvas>();
+            if (canvas == null) canvas = rt.gameObject.AddComponent<Canvas>();
+            if (interactive && rt.gameObject.GetComponent<GraphicRaycaster>() == null) rt.gameObject.AddComponent<GraphicRaycaster>();
+            return canvas;
+        }
+
+        /// <summary>
+        /// A vertical scroll view: a clipped viewport (its own canvas) and a
+        /// content rect anchored to the top whose height the caller sets.
+        /// </summary>
+        public static ScrollRect Scroll(RectTransform parent, string name, Vector4 insets, out RectTransform content)
+        {
+            var viewport = Stretch(parent, name);
+            viewport.offsetMin = new Vector2(insets.x, insets.y);
+            viewport.offsetMax = new Vector2(-insets.z, -insets.w);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            var hit = viewport.gameObject.AddComponent<Image>();
+            hit.color = new Color(0, 0, 0, 0);
+            hit.raycastTarget = true;
+            SubCanvas(viewport, true);
+
+            content = Rect(viewport, "Content", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0, 100), new Vector2(0.5f, 1f));
+            content.anchorMin = new Vector2(0, 1);
+            content.anchorMax = new Vector2(1, 1);
+            content.sizeDelta = new Vector2(0, 100);
+
+            var scroll = viewport.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = viewport;
+            scroll.content = content;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Elastic;
+            scroll.elasticity = 0.12f;
+            scroll.inertia = true;
+            scroll.decelerationRate = 0.12f;
+            scroll.scrollSensitivity = 36f;
+            return scroll;
+        }
+
         public static Image Image(RectTransform rt, Sprite sprite, Color color, bool sliced = false, bool raycast = false)
         {
             var image = rt.gameObject.AddComponent<Image>();

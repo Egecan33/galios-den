@@ -1,4 +1,6 @@
+using System;
 using GaliosDen.Core.Meta;
+using GaliosDen.Core.Randomness;
 using GaliosDen.Game.Art;
 using GaliosDen.Game.Audio;
 using GaliosDen.Game.Characters;
@@ -28,12 +30,15 @@ namespace GaliosDen.Game.Flow
         public CastBuilder Cast;
         public DungeonView Dungeon;
         public HeroView Hero;
+        public UiContext Ui;
         public HudView Hud;
         public RingView Ring;
         public PopupLayer Popups;
-        public HomeView Home;
+        public HallScreen Hall;
+        public HeirPickerView Picker;
+        public RunSummaryView Summary;
+        public SettingsSheet Settings;
         public GateView Gate;
-        public ResultView Result;
         public PauseView Pause;
         public Fader Fader;
     }
@@ -46,6 +51,12 @@ namespace GaliosDen.Game.Flow
     public sealed class GameBootstrap : MonoBehaviour
     {
         [SerializeField] private GameArt art;
+
+        /// <summary>The live context, for PlayMode tests and the gallery.</summary>
+        public static GameContext Current { get; private set; }
+
+        /// <summary>Test hook: runs on the family after it loads and before the Hall is built around it.</summary>
+        public static Action<Progression> PrepareFamily { get; set; }
 
         private void Awake()
         {
@@ -69,9 +80,14 @@ namespace GaliosDen.Game.Flow
             }
 
             var context = new GameContext { Art = art, Options = LaunchOptions.Read(), Saves = new SaveService() };
-            var snapshot = context.Options.Fresh ? null : context.Saves.Load();
-            context.Progression = new Progression(snapshot);
-            if (snapshot == null && WebBridge.PrefersReducedMotion) context.Progression.ReducedMotion = true;
+            var saved = context.Options.Fresh ? null : context.Saves.Load();
+            bool founding = saved == null;
+            context.Progression = saved
+                ?? (context.Options.Seed.HasValue ? Progression.NewGame(new SeededRandom(context.Options.Seed.Value)) : new Progression());
+            if (founding && WebBridge.PrefersReducedMotion) context.Progression.ReducedMotion = true;
+            if (founding && !context.Options.Fresh) context.Saves.Save(context.Progression);
+            PrepareFamily?.Invoke(context.Progression);
+            Current = context;
 
             var services = new GameObject("Services");
             context.Sound = services.AddComponent<SoundBank>();
@@ -105,7 +121,7 @@ namespace GaliosDen.Game.Flow
             }
 
             var director = gameObject.AddComponent<GameDirector>();
-            director.Initialise(context);
+            director.Initialise(context, founding && !context.Options.Fresh);
         }
 
         private static CameraRig CreateCamera()
@@ -154,14 +170,25 @@ namespace GaliosDen.Game.Flow
             canvasGo.AddComponent<ScalerFit>().Bind(scaler);
 
             var ui = new UiKit(context.Art.font, context.Art.fontOutline);
+            var type = new TypeKit(Resources.Load<TypeArt>("TypeArt"), context.Art.font);
+            type.Prewarm();
+            UiArt.Build();
+            var chrome = new Chrome(type);
             var root = canvasGo.transform;
+
             context.Ring = RingView.Create(ui, root);
-            context.Popups = PopupLayer.Create(ui, root, context.Camera.Camera);
-            context.Hud = HudView.Create(ui, root);
-            context.Home = HomeView.Create(ui, root);
-            context.Gate = GateView.Create(ui, root);
-            context.Result = ResultView.Create(ui, root);
-            context.Pause = PauseView.Create(ui, root);
+            context.Popups = PopupLayer.Create(ui, type, root, context.Camera.Camera);
+            var overlay = UiKit.Stretch(root, "Overlay");
+            context.Ui = new UiContext(chrome, overlay);
+            context.Hud = HudView.Create(context.Ui, root);
+            context.Hall = HallScreen.Create(context.Ui, root);
+            context.Gate = GateView.Create(context.Ui, root);
+            context.Picker = HeirPickerView.Create(context.Ui, root);
+            context.Summary = RunSummaryView.Create(context.Ui, root);
+            context.Pause = PauseView.Create(context.Ui, root);
+            overlay.SetAsLastSibling();
+            UiKit.SubCanvas(overlay, true);
+            context.Settings = SettingsSheet.Create(context.Ui);
             context.Fader = Fader.Create(root);
         }
     }
@@ -174,9 +201,14 @@ namespace GaliosDen.Game.Flow
 
         public void Bind(CanvasScaler scaler) => _scaler = scaler;
 
+        private Canvas _canvas;
+
         private void Update()
         {
+            if (_canvas == null) _canvas = GetComponent<Canvas>();
             var size = new Vector2Int(Screen.width, Screen.height);
+            var camera = _canvas != null && _canvas.renderMode == RenderMode.ScreenSpaceCamera ? _canvas.worldCamera : null;
+            if (camera != null && camera.targetTexture != null) size = new Vector2Int(camera.targetTexture.width, camera.targetTexture.height);
             if (size == _size || _scaler == null) return;
             _size = size;
             float aspect = size.x / (float)Mathf.Max(1, size.y);

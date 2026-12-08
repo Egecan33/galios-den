@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17ab148d11bef4a10936b4c3d98958f5, type: 3}
+  m_Name: TypeArt
+  m_EditorClassIdentifier: 
+  display: {fileID: 12800000, guid: fdaee138fe6a7469d993824f6ff32353, type: 3}
+  ui: {fileID: 12800000, guid: a60d75e1527094fa99c1e2f29d37cbe9, type: 3}
+  uiSemiBold: {fileID: 12800000, guid: 8d49a4e597c8747cab86af5c247b1bdc, type: 3}
+  uiBold: {fileID: 12800000, guid: 27416fd24f4534ab780e49228f83dc82, type: 3}
+  lore: {fileID: 12800000, guid: dc24a7a6a9c97499eabce0e14944eaeb, type: 3}
+  loreItalic: {fileID: 12800000, guid: 472a988772f3a4f369754f72b385cc60, type: 3}
+  outline: {fileID: 2100000, guid: 5ac550d1ea29a4fc59682fe29739ffc7, type: 2}
+  glow: {fileID: 2100000, guid: fb2be83d5777a4ac3aa76c17ad99e1e0, type: 2}

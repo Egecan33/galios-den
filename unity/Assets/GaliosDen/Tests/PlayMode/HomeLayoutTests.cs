@@ -1,77 +1,129 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using GaliosDen.Game.Platform;
+using GaliosDen.Core.Lineage;
+using GaliosDen.Game.UI;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
 namespace GaliosDen.Game.Tests
 {
-    /// <summary>Layout checks for the home screen: nothing overlaps and the vignette frames the whole screen.</summary>
+    /// <summary>
+    /// Layout checks for the Hall (the home screen) and the heir picker at
+    /// 1080x1920 and on a tall phone (1080x2340): no control overlaps
+    /// another or leaves the screen, and the vignette frames the whole screen.
+    /// </summary>
     public sealed class HomeLayoutTests
     {
+        private static readonly string[] HallControls =
+        {
+            "Header/Crest", "Header/Settings", "Header/Title", "Header/Wallet", "Header/Generation",
+            "Content/Descend/HeirCard", "Content/Descend/Modes", "TabBar",
+        };
+
         [TearDown]
-        public void TearDown() => LaunchOptions.Override = null;
+        public void TearDown() => UiHarness.Teardown();
 
         [UnityTest]
         public IEnumerator Vignette_covers_the_whole_screen()
         {
-            yield return LoadHome();
-            var vignette = Find("Vignette").GetComponent<Image>();
+            yield return UiHarness.Load(null);
+            var vignette = UiHarness.Find("Vignette").GetComponent<Image>();
             Assert.That(vignette.preserveAspect, Is.False,
                 "A square vignette with preserved aspect draws as a dark square in the middle of a portrait screen.");
         }
 
         [UnityTest]
-        public IEnumerator Home_buttons_and_cards_do_not_overlap()
-        {
-            yield return LoadHome();
-            var home = Find("Home").GetComponent<RectTransform>();
-            var names = new[] { "Upgrade Sword", "Upgrade Heart", "Upgrade Flask", "Descend", "Sound", "Motion", "Stats" };
-            var rects = names.ToDictionary(n => n, n => LocalRect(home, Find("Home/" + n).GetComponent<RectTransform>()));
+        public IEnumerator Hall_controls_do_not_overlap_at_1080x1920() => HallAt(1080, 1920);
 
-            var overlaps = new List<string>();
-            for (int i = 0; i < names.Length; i++)
+        [UnityTest]
+        public IEnumerator Hall_controls_do_not_overlap_on_a_tall_phone() => HallAt(1080, 2340);
+
+        [UnityTest]
+        public IEnumerator Picker_controls_do_not_overlap_at_1080x1920() => PickerAt(1080, 1920);
+
+        [UnityTest]
+        public IEnumerator Picker_controls_do_not_overlap_on_a_tall_phone() => PickerAt(1080, 2340);
+
+        [UnityTest]
+        public IEnumerator Hud_stays_at_the_edges_at_1080x1920() => HudAt(1080, 1920);
+
+        [UnityTest]
+        public IEnumerator Hud_stays_at_the_edges_on_a_tall_phone() => HudAt(1080, 2340);
+
+        private static readonly string[] HudControls =
+        {
+            "Pause", "Floor", "Biome", "Pips", "Gold", "Enemy",
+            "Crest", "Heir", "HeroBar", "Focus", "HealthPotion", "RagePotion", "Ability",
+        };
+
+        /// <summary>
+        /// The HUD keeps to a top band and a bottom band: nothing overlaps and
+        /// the middle of the screen, where the hero meets the enemy, stays clear.
+        /// </summary>
+        private static IEnumerator HudAt(int width, int height)
+        {
+            yield return UiHarness.Load(family => UiHarness.SeedHistory(family, 2, false));
+            yield return UiHarness.Resolution(width, height);
+            yield return UiHarness.Wait(0.4f);
+            UiHarness.Context.Hall.PressDescend();
+            yield return UiHarness.Wait(2.5f);
+            var hud = UiHarness.Context.Hud;
+            hud.SetFocus(3, 5);
+            hud.SetAbility(HeroClassId.Knight, "Bulwark", 1f);
+            yield return UiHarness.Wait(0.5f);
+
+            var problems = UiHarness.Problems("HUD", HudControls);
+            var space = UiHarness.Find("HUD").GetComponent<RectTransform>();
+            var screen = space.rect;
+            float clearBottom = screen.yMin + 520f, clearTop = screen.yMax - 480f;
+            foreach (var name in HudControls)
             {
-                for (int j = i + 1; j < names.Length; j++)
-                {
-                    if (rects[names[i]].Overlaps(rects[names[j]])) overlaps.Add($"{names[i]} x {names[j]}");
-                }
+                var rect = UiHarness.LocalRect(space, UiHarness.Find("HUD/" + name).GetComponent<RectTransform>());
+                if (rect.yMax > clearBottom && rect.yMin < clearTop) problems.Add($"{name} reaches into the middle of the screen ({rect})");
             }
 
-            Assert.That(overlaps, Is.Empty);
+            Assert.That(problems, Is.Empty);
         }
 
-        private static IEnumerator LoadHome()
+        private static IEnumerator HallAt(int width, int height)
         {
-            LaunchOptions.Override = LaunchOptions.Create(null, speed: 1f, seed: 1);
-            yield return SceneManager.LoadSceneAsync("Main");
-            yield return null;
-            yield return null;
+            yield return UiHarness.Load(family => UiHarness.SeedHistory(family, 4, false));
+            yield return UiHarness.Resolution(width, height);
+            yield return UiHarness.Wait(0.6f);
+
+            var problems = UiHarness.Problems("Hall", HallControls);
+            var tabs = Enumerable.Range(0, 6).Select(i => "TabBar/Tabs/" + UiHarness.Find("Hall/TabBar/Tabs").transform.GetChild(i).name).ToList();
+            problems.AddRange(UiHarness.Problems("Hall", tabs));
+
+            var hall = UiHarness.Context.Hall;
+            foreach (var tab in new[] { HallTab.Family, HallTab.Manor, HallTab.Codex, HallTab.Feats, HallTab.Curses })
+            {
+                hall.Select(tab, true);
+                yield return UiHarness.Wait(0.4f);
+                problems.AddRange(UiHarness.Problems("Hall", new[] { "Header/Wallet", "Header/Generation", "Content/" + tab, "TabBar" }));
+            }
+
+            Assert.That(problems, Is.Empty);
         }
 
-        private static GameObject Find(string path)
+        private static IEnumerator PickerAt(int width, int height)
         {
-            var parts = path.Split('/');
-            string rest = string.Join("/", parts.Skip(1));
-            var match = Object.FindObjectsOfType<Transform>(true)
-                .Where(t => t.name == parts[0])
-                .Select(t => rest.Length == 0 ? t : t.Find(rest))
-                .FirstOrDefault(t => t != null);
-            Assert.That(match, Is.Not.Null, $"Nothing at {path}");
-            return match.gameObject;
-        }
+            yield return UiHarness.Load(family => UiHarness.SeedHistory(family, 3, true));
+            yield return UiHarness.Resolution(width, height);
+            yield return UiHarness.Wait(0.4f);
+            UiHarness.Context.Hall.PressDescend();
+            yield return UiHarness.Wait(1.4f); // let the faces finish their pop-in overshoot
+            Assert.That(UiHarness.Context.Picker.Visible, Is.True, "A fallen heir's family should open the picker from the Descend button.");
 
-        private static Rect LocalRect(RectTransform space, RectTransform target)
-        {
-            var corners = new Vector3[4];
-            target.GetWorldCorners(corners);
-            var min = space.InverseTransformPoint(corners[0]);
-            var max = space.InverseTransformPoint(corners[2]);
-            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+            int children = UiHarness.Context.Progression.Bloodline.PendingOffer.Count;
+            var names = new List<string> { "Kicker", "Title", "Subtitle", "Card" };
+            for (int i = 0; i < children; i++) names.Add("Face" + i);
+            var problems = UiHarness.Problems("HeirPicker", names);
+            problems.AddRange(UiHarness.Problems("HeirPicker", new[] { "Card/Reroll", "Card/Choose" }));
+            Assert.That(problems, Is.Empty);
         }
     }
 }
