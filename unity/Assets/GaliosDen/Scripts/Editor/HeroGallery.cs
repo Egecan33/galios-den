@@ -666,10 +666,13 @@ namespace GaliosDen.Editor
         /// <summary>The five classes in front, three-quarter and back views, one column each.</summary>
         private static void ConceptClasses()
         {
+            // Each class in the family colour the concept dresses it in: mulberry, cobalt, ochre, ochre, plum.
+            int[] crests = { 0, 1, 3, 3, 4 };
             var sheet = new Sheet(5, 3, 280, 380);
             for (int c = 0; c < AllClasses.Length; c++)
             {
-                Hero(AllClasses[c], null, HeroLooks.Default);
+                var look = HeroLooks.Default;
+                Hero(AllClasses[c], null, new Look(look.skinTone, look.hairColor, look.hairStyle, look.beard, look.eyeColor, crests[c]));
                 for (int v = 0; v < Turnaround.Length; v++)
                 {
                     Aim(Turnaround[v]);
