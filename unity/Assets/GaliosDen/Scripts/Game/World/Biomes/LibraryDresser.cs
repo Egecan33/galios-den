@@ -146,13 +146,15 @@ namespace GaliosDen.Game.World
             // Light: a brass lantern on a bracket every segment, alternating walls; every other one is real.
             int side0 = (s.Index & 1) == 0 ? -1 : 1;
             var glass = WallLantern(s, new Vector3(side0 * (PillarX - 0.33f), 3.75f, 0f), side0, Brass, LanternGlass, t.AccentAlt, 0.5f, 1.15f);
-            if (((s.Index >> 1) & 1) == 0)
+            bool lanternLit = ((s.Index >> 1) & 1) == 0;
+            if (lanternLit)
             {
                 var lamp = k.Lamp(s.Live, glass + new Vector3(-side0 * 0.6f, -0.4f, -0.4f), t.AccentAlt, 7.5f, 1.2f);
                 s.Motion.Flicker(lamp, 0.12f, s.Phase());
             }
 
-            if (s.Variant % 4 == 0) Brazier(s, side0);
+            // A brazier carries real light only where the lantern does not, so the two never stack.
+            if (s.Variant % 4 == 0) Brazier(s, side0, !lanternLit);
             if (s.Variant % 3 == 2) RuneCircle(s);
 
             switch (s.Variant % 4)
@@ -278,8 +280,8 @@ namespace GaliosDen.Game.World
             }
         }
 
-        /// <summary>A gold tripod brazier burning green: real green light, a halo and a pool.</summary>
-        private void Brazier(Segment s, int side)
+        /// <summary>A gold tripod brazier burning green: a halo, a pool and, when lit, real green light.</summary>
+        private void Brazier(Segment s, int side, bool lit)
         {
             var t = s.Theme;
             var k = Kit;
@@ -299,7 +301,7 @@ namespace GaliosDen.Game.World
                 k.Ball(s.Static, at + new Vector3(s.Range(-0.15f, 0.15f), 1.14f, s.Range(-0.15f, 0.15f)), Vector3.one * 0.13f, Palette.Hex(0x1C2A22), default, 0.4f);
             }
 
-            var light = k.Lamp(s.Live, at + new Vector3(-side * 0.5f, 1.7f, 0), t.Accent, 7f, 1.5f);
+            var light = lit ? k.Lamp(s.Live, at + new Vector3(-side * 0.5f, 1.7f, 0), t.Accent, 7f, 1.5f) : null;
             Flame(s, s.Live, at + Vector3.up * 1.12f, 0.85f, t.Accent, t.FireCore, light, 0.3f);
             Flame(s, s.Live, at + new Vector3(0.14f, 1.12f, 0.06f), 0.5f, t.Accent, t.FireCore);
             Flame(s, s.Live, at + new Vector3(-0.12f, 1.12f, -0.08f), 0.45f, t.Accent, t.FireCore);
