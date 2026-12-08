@@ -1,0 +1,183 @@
+using System;
+using System.Collections.Generic;
+using GaliosDen.Core.Combat.Patterns;
+using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Minigames;
+
+namespace GaliosDen.Core.Meta
+{
+    /// <summary>
+    /// What the family has seen and learned: the bestiary (elites apart),
+    /// patterns, rooms, genes, gene combos and heirlooms, plus which patterns
+    /// were already taught with the first-sight card. Entries are only ever
+    /// added.
+    /// <para>
+    /// Genes and combos remember the heir who showed them first, so a child's
+    /// card can say "NEW GENE" for as long as the offer stands, across saves.
+    /// </para>
+    /// </summary>
+    public sealed class Codex
+    {
+        private readonly HashSet<string> _enemies = new HashSet<string>();
+        private readonly HashSet<string> _elites = new HashSet<string>();
+        private readonly HashSet<PatternId> _patterns = new HashSet<PatternId>();
+        private readonly HashSet<PatternId> _taught = new HashSet<PatternId>();
+        private readonly HashSet<PatternId> _perfectedPatterns = new HashSet<PatternId>();
+        private readonly HashSet<MinigameId> _minigames = new HashSet<MinigameId>();
+        private readonly HashSet<MinigameId> _perfectedMinigames = new HashSet<MinigameId>();
+        private readonly Dictionary<GeneId, int> _genes = new Dictionary<GeneId, int>();
+        private readonly Dictionary<GeneComboId, int> _combos = new Dictionary<GeneComboId, int>();
+        private readonly HashSet<HeirloomId> _heirlooms = new HashSet<HeirloomId>();
+
+        /// <summary>Heir id for an entry whose first sighting has no heir (an old save, a test).</summary>
+        public const int NoHeir = -1;
+
+        public IReadOnlyCollection<string> Enemies => _enemies;
+
+        /// <summary>Enemies met as an elite; the elite entry is its own page.</summary>
+        public IReadOnlyCollection<string> Elites => _elites;
+
+        public IReadOnlyCollection<PatternId> Patterns => _patterns;
+
+        public IReadOnlyCollection<PatternId> TaughtPatterns => _taught;
+
+        public IReadOnlyCollection<PatternId> PerfectedPatterns => _perfectedPatterns;
+
+        public IReadOnlyCollection<MinigameId> Minigames => _minigames;
+
+        public IReadOnlyCollection<MinigameId> PerfectedMinigames => _perfectedMinigames;
+
+        public IReadOnlyCollection<GeneId> Genes => _genes.Keys;
+
+        /// <summary>Combos found so far; the codex draws the rest as silhouettes.</summary>
+        public IReadOnlyCollection<GeneComboId> Combos => _combos.Keys;
+
+        public IReadOnlyCollection<HeirloomId> Heirlooms => _heirlooms;
+
+        public bool HasMet(string enemyId) => enemyId != null && _enemies.Contains(enemyId);
+
+        public bool HasMetElite(string enemyId) => enemyId != null && _elites.Contains(enemyId);
+
+        public bool HasSeen(PatternId pattern) => _patterns.Contains(pattern);
+
+        public bool HasSeen(MinigameId minigame) => _minigames.Contains(minigame);
+
+        public bool HasSeen(GeneId gene) => _genes.ContainsKey(gene);
+
+        public bool HasSeen(GeneComboId combo) => _combos.ContainsKey(combo);
+
+        public bool HasFound(HeirloomId heirloom) => _heirlooms.Contains(heirloom);
+
+        /// <summary>The first-sight card for this pattern was shown; it plays at full speed from now on.</summary>
+        public bool IsTaught(PatternId pattern) => _taught.Contains(pattern);
+
+        public bool HasPerfected(PatternId pattern) => _perfectedPatterns.Contains(pattern);
+
+        public bool HasPerfected(MinigameId minigame) => _perfectedMinigames.Contains(minigame);
+
+        /// <summary>The heir who showed the gene first, <see cref="NoHeir"/> when unknown, or null when unseen.</summary>
+        public int? FirstSeenBy(GeneId gene) => _genes.TryGetValue(gene, out int heir) ? heir : (int?)null;
+
+        public int? FirstSeenBy(GeneComboId combo) => _combos.TryGetValue(combo, out int heir) ? heir : (int?)null;
+
+        /// <summary>The genes this heir brought into the family first: the card's "NEW GENE" badges.</summary>
+        public IReadOnlyList<GeneId> NewGenesOf(Heir heir)
+        {
+            if (heir == null) throw new ArgumentNullException(nameof(heir));
+            var fresh = new List<GeneId>();
+            foreach (var gene in heir.Genes)
+            {
+                if (FirstSeenBy(gene) == heir.Id) fresh.Add(gene);
+            }
+
+            return fresh;
+        }
+
+        /// <summary>The combos this heir formed first.</summary>
+        public IReadOnlyList<GeneComboId> NewCombosOf(Heir heir)
+        {
+            if (heir == null) throw new ArgumentNullException(nameof(heir));
+            var fresh = new List<GeneComboId>();
+            foreach (var combo in heir.Combos)
+            {
+                if (FirstSeenBy(combo) == heir.Id) fresh.Add(combo);
+            }
+
+            return fresh;
+        }
+
+        /// <summary>Each returns true when the entry is new.</summary>
+        public bool Meet(string enemyId)
+        {
+            if (string.IsNullOrEmpty(enemyId)) throw new ArgumentException("An enemy id is needed.", nameof(enemyId));
+            return _enemies.Add(enemyId);
+        }
+
+        /// <summary>An elite has been met; the plain enemy counts as met too.</summary>
+        public bool MeetElite(string enemyId)
+        {
+            Meet(enemyId);
+            return _elites.Add(enemyId);
+        }
+
+        public bool See(PatternId pattern) => _patterns.Add(pattern);
+
+        public bool See(MinigameId minigame) => _minigames.Add(minigame);
+
+        public bool See(GeneId gene, int heirId = NoHeir)
+        {
+            if (_genes.ContainsKey(gene)) return false;
+            _genes.Add(gene, heirId);
+            return true;
+        }
+
+        public bool See(GeneComboId combo, int heirId = NoHeir)
+        {
+            if (_combos.ContainsKey(combo)) return false;
+            _combos.Add(combo, heirId);
+            return true;
+        }
+
+        /// <summary>An heir has been seen by the family (a child on offer): its genes and combos enter the codex.</summary>
+        public void SeeHeir(Heir heir)
+        {
+            if (heir == null) throw new ArgumentNullException(nameof(heir));
+            foreach (var gene in heir.Genes) See(gene, heir.Id);
+            foreach (var combo in heir.Combos) See(combo, heir.Id);
+        }
+
+        public bool Find(HeirloomId heirloom) => _heirlooms.Add(heirloom);
+
+        /// <summary>Marks a pattern taught; a taught pattern has been seen too.</summary>
+        public bool Teach(PatternId pattern)
+        {
+            _patterns.Add(pattern);
+            return _taught.Add(pattern);
+        }
+
+        public bool Perfect(PatternId pattern)
+        {
+            _patterns.Add(pattern);
+            return _perfectedPatterns.Add(pattern);
+        }
+
+        public bool Perfect(MinigameId minigame)
+        {
+            _minigames.Add(minigame);
+            return _perfectedMinigames.Add(minigame);
+        }
+
+        /// <summary>Folds a run's sightings in.</summary>
+        public void Absorb(RunStats stats)
+        {
+            if (stats == null) throw new ArgumentNullException(nameof(stats));
+            foreach (var id in stats.EnemiesMet) Meet(id);
+            foreach (var id in stats.EnemiesDefeated) Meet(id);
+            foreach (var id in stats.ElitesMet) MeetElite(id);
+            foreach (var pattern in stats.PatternsMet) See(pattern);
+            foreach (var pattern in stats.PatternsPerfected) Perfect(pattern);
+            foreach (var minigame in stats.MinigamesPlayed) See(minigame);
+            foreach (var minigame in stats.MinigamesPerfected) Perfect(minigame);
+        }
+    }
+}

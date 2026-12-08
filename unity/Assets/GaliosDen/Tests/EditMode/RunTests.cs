@@ -317,7 +317,7 @@ namespace GaliosDen.Core.Tests
             Assert.That(bought, Is.EqualTo(3));
             Assert.That(progression.IsMaxed(UpgradeType.Flask), Is.True);
             Assert.That(progression.NextCost(UpgradeType.Flask), Is.Null);
-            Assert.That(progression.Wallet, Is.EqualTo(10000 - 60 - 150 - 300));
+            Assert.That(progression.Wallet, Is.EqualTo(10000 - 150 - 450 - 900), "the Apothecary's prices");
         }
 
         [Test]

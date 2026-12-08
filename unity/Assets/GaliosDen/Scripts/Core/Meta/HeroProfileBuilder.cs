@@ -1,0 +1,263 @@
+using System;
+using System.Collections.Generic;
+using GaliosDen.Core.Combat;
+using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Model;
+using GaliosDen.Core.Modes;
+using GaliosDen.Core.Rules;
+
+namespace GaliosDen.Core.Meta
+{
+    /// <summary>
+    /// Computes a <see cref="HeroProfile"/> from everything that shapes a hero.
+    /// The order is fixed and is the contract:
+    /// <list type="number">
+    /// <item>The mode decides what applies. Classic: a Knight with no ability,
+    /// no genes (so no combos), no curses. Daily Den: no manor, no heirlooms.
+    /// Curses apply in Bloodline only.</item>
+    /// <item>Flat HP: class HP + Infirmary + Colossus Marrow.</item>
+    /// <item>Modifiers: the class passive, each gene, each combo the genes
+    /// form, each active curse, folded by <see cref="HeroModifier.Combine"/>
+    /// (scales multiply, bonuses add, chances take the largest). Max HP is the
+    /// flat HP times every HP scale (Tiny and Glass Cannon: x0.7 then x0.5).</item>
+    /// <item>The Training Yard multiplies the Perfect, Good and dodge windows
+    /// by 1 + 0.06 per level, so windows are class x genes x combos x Training Yard.</item>
+    /// <item>Heirlooms: Hex Thread sets the feint tell and multiplies extra
+    /// time by 1.25 (on top of Bookworm); Keeper's Lantern fills one Focus pip
+    /// and adds 10% run gold; Gatekey and Shade Cloak set their flags.</item>
+    /// <item>Curses on the den: enemy HP, damage, tempo (times the genes'
+    /// tempo), events, boss phase.</item>
+    /// </list>
+    /// Max HP rounds half away from zero and is never below 1; the ability
+    /// never needs fewer than one pip; run gold is never below x0. Rings that
+    /// never fade (Ghost-Touched) win over Night-Blind and Fog.
+    /// </summary>
+    public sealed class HeroProfileBuilder
+    {
+        private readonly List<GeneId> _genes = new List<GeneId>();
+        private readonly HashSet<HeirloomId> _heirlooms = new HashSet<HeirloomId>();
+        private readonly List<CurseId> _curses = new List<CurseId>();
+        private HeroClassId _class = HeroClassId.Knight;
+        private string _name = "Hero";
+        private string _parentName;
+        private Look _look;
+        private Manor _manor;
+        private ModeRules _mode = ModeCatalog.RulesFor(GameModeId.Bloodline);
+
+        /// <summary>Starts from an heir: class, genes, name and look.</summary>
+        public static HeroProfileBuilder For(Heir heir, string parentName = null)
+        {
+            if (heir == null) throw new ArgumentNullException(nameof(heir));
+            var builder = new HeroProfileBuilder
+            {
+                _class = heir.Class,
+                _name = heir.Name,
+                _look = heir.Look,
+                _parentName = parentName,
+            };
+            builder._genes.AddRange(heir.Genes);
+            return builder;
+        }
+
+        public HeroProfileBuilder WithClass(HeroClassId heroClass)
+        {
+            HeroClassCatalog.Get(heroClass);
+            _class = heroClass;
+            return this;
+        }
+
+        public HeroProfileBuilder WithGenes(params GeneId[] genes) => WithGenes((IEnumerable<GeneId>)genes);
+
+        public HeroProfileBuilder WithGenes(IEnumerable<GeneId> genes)
+        {
+            _genes.Clear();
+            if (genes != null) _genes.AddRange(genes);
+            return this;
+        }
+
+        /// <summary>The parent's name, for a Haunted heir's ghost.</summary>
+        public HeroProfileBuilder WithParentName(string parentName)
+        {
+            _parentName = parentName;
+            return this;
+        }
+
+        public HeroProfileBuilder WithManor(Manor manor)
+        {
+            _manor = manor;
+            return this;
+        }
+
+        public HeroProfileBuilder WithHeirlooms(params HeirloomId[] heirlooms) => WithHeirlooms((IEnumerable<HeirloomId>)heirlooms);
+
+        public HeroProfileBuilder WithHeirlooms(IEnumerable<HeirloomId> heirlooms)
+        {
+            _heirlooms.Clear();
+            if (heirlooms != null) _heirlooms.UnionWith(heirlooms);
+            return this;
+        }
+
+        public HeroProfileBuilder WithCurses(params CurseId[] curses) => WithCurses((IEnumerable<CurseId>)curses);
+
+        public HeroProfileBuilder WithCurses(IEnumerable<CurseId> curses)
+        {
+            _curses.Clear();
+            if (curses == null) return this;
+            foreach (var curse in curses)
+            {
+                if (!_curses.Contains(curse)) _curses.Add(curse);
+            }
+
+            return this;
+        }
+
+        public HeroProfileBuilder ForMode(GameModeId mode)
+        {
+            _mode = ModeCatalog.RulesFor(mode);
+            return this;
+        }
+
+        public HeroProfile Build()
+        {
+            // 1. What the mode lets through.
+            var heroClass = HeroClassCatalog.Get(_mode.ClassesApply ? _class : HeroClassId.Knight);
+            var genes = _mode.GenesApply ? _genes.ToArray() : Array.Empty<GeneId>();
+            var combos = GeneComboCatalog.CombosFor(genes);
+            var manor = _mode.ManorApplies ? _manor : null;
+            var heirlooms = _mode.HeirloomsApply ? _heirlooms : new HashSet<HeirloomId>();
+            var curses = _mode.CursesApply ? _curses.ToArray() : Array.Empty<CurseId>();
+
+            // 2. Flat HP.
+            double flatHp = heroClass.BaseHp
+                + (manor?.BonusMaxHp ?? 0)
+                + (heirlooms.Contains(HeirloomId.ColossusMarrow) ? HeirloomCatalog.ColossusMarrowHp : 0);
+
+            // 3. Class passive, genes, combos, curses.
+            var parts = new List<HeroModifier> { heroClass.Passive };
+            double modelScale = 1;
+            foreach (var gene in genes)
+            {
+                var info = GeneCatalog.Get(gene);
+                parts.Add(info.Effects);
+                modelScale *= info.ModelScale;
+            }
+
+            foreach (var combo in combos) parts.Add(GeneComboCatalog.Get(combo).Effects);
+            foreach (var curse in curses) parts.Add(CurseCatalog.Get(curse).HeroEffects);
+            var sum = HeroModifier.Combine(parts);
+
+            // 4. Training Yard.
+            double window = manor?.WindowScale ?? 1;
+
+            // 5. Heirlooms.
+            bool hexThread = heirlooms.Contains(HeirloomId.HexThread);
+            bool lantern = heirlooms.Contains(HeirloomId.KeepersLantern);
+            var timing = new TimingProfile
+            {
+                PerfectScale = sum.PerfectScale * window,
+                GoodScale = sum.GoodScale * window,
+                DodgeScale = sum.DodgeWindowScale * window,
+                ChainPerfectScale = sum.ChainPerfectScale,
+                TraceRadiusScale = sum.TargetRadiusScale,
+                ExtraTimeScale = sum.ExtraTimeScale * (hexThread ? HeirloomCatalog.HexThreadTimeScale : 1),
+                FeintTell = hexThread,
+                AlwaysFadeRings = sum.FadeRings && !sum.NeverFadeRings,
+                NeverFadeRings = sum.NeverFadeRings,
+                MirrorSwipes = sum.MirrorSwipes,
+                Silent = (sum.Perception & Perception.ToneDeaf) != 0,
+                DecoyChance = sum.DecoyChance,
+                SlipChance = sum.SlashSlipChance,
+            };
+
+            int goldPercent = sum.RunGoldPercent + (lantern ? HeirloomCatalog.LanternRunGoldPercent : 0);
+            var profile = new HeroProfile
+            {
+                Name = _name,
+                Class = heroClass.Id,
+                Genes = genes,
+                Combos = combos,
+                Look = _look,
+                ModelScale = modelScale,
+                Perception = sum.Perception,
+
+                MaxHp = Math.Max(1, (int)Math.Round(flatHp * sum.MaxHpScale, MidpointRounding.AwayFromZero)),
+                StartingHealthPotions = Balance.StartingHealthPotions + (manor?.BonusHealthPotions ?? 0) + sum.BonusHealthPotions,
+                StartingRagePotions = sum.StartingRagePotions,
+                AttackBonus = manor?.AttackBonus ?? 0,
+                StartingFocus = lantern ? HeirloomCatalog.LanternStartingFocus : 0,
+
+                OutgoingScale = sum.OutgoingScale,
+                EarlyFloorsOutgoingScale = sum.EarlyFloorsOutgoingScale,
+                LateFloorsOutgoingScale = sum.LateFloorsOutgoingScale,
+                BerserkerOutgoingScale = sum.BerserkerOutgoingScale,
+                LastStandOutgoingScale = sum.LastStandOutgoingScale,
+                ChainCritMultiplier = sum.ChainCritMultiplier,
+                NeverCrits = sum.NeverCrits,
+                EchoSlashScale = sum.EchoSlashScale,
+                EmberBurnFraction = sum.EmberBurnFraction,
+                HauntStrikeFraction = sum.HauntStrikeFraction,
+                HauntStrikes = sum.HauntStrikeFraction > 0 ? sum.HauntStrikes : 0,
+                GhostName = sum.HauntStrikeFraction > 0 ? _parentName : null,
+
+                IncomingScale = sum.IncomingScale,
+                StubbornIncomingScale = sum.StubbornIncomingScale,
+                ChipThornHeavyScale = sum.ChipThornHeavyScale,
+                WhiffPercent = sum.WhiffPercent,
+
+                Ability = _mode.ClassesApply ? heroClass.Ability : AbilityId.None,
+                FocusNeeded = Math.Max(AbilityTuning.MinFocusNeeded, heroClass.FocusNeeded - sum.FocusDiscount),
+                PerfectFocusScale = sum.PerfectFocusScale,
+                GoodGivesFocus = !sum.GoodGivesNoFocus,
+                ParryFocusBonus = sum.ParryFocusBonus,
+                ChainBeats = heroClass.ChainBeats,
+                ChainHitScale = heroClass.ChainHitScale,
+                Timing = timing,
+                WeakSpotRadiusScale = sum.TargetRadiusScale,
+                TellLeadSeconds = sum.TellLeadSeconds,
+                ShowBeatPips = sum.ShowsBeat,
+                SigilAlwaysReflects = sum.SigilAlwaysReflects,
+
+                PatternSpeedScale = sum.WorldSpeedScale,
+                MinigameSpeedScale = sum.WorldSpeedScale,
+                ComboLengthBonus = sum.ComboLengthBonus,
+                BeastsThrowOneAttack = sum.BeastsThrowOneAttack,
+
+                PotionHealScale = sum.PotionHealScale,
+                PotionSlipPercent = sum.PotionSlipPercent,
+                PotionDropScale = sum.PotionDropScale,
+                PotionCap = sum.PotionCap,
+                CappedPotionGoldPerFloor = sum.CappedPotionGoldPerFloor,
+                NeverDrinksRage = sum.NeverDrinksRage,
+                RagePotionGoldPerFloor = sum.RagePotionGoldPerFloor,
+                AutoDrinkBelowHp = sum.AutoDrinkBelowHp,
+                RageChargeBonus = sum.RageChargeBonus,
+                GoldRatScale = sum.GoldRatScale,
+                GoldRatRewardScale = sum.GoldRatRewardScale,
+                GoldRatEveryFloor = sum.GoldRatEveryFloor,
+                KillGoldScale = sum.KillGoldScale,
+                NoEventPotions = sum.NoEventPotions,
+                EventRoomScale = sum.EventRoomScale,
+                RunGoldScale = Math.Max(0, 1 + goldPercent / 100.0),
+
+                CanBargain = sum.CanBargain,
+                BargainGoldShare = sum.BargainGoldShare,
+                HasGatekey = heirlooms.Contains(HeirloomId.Gatekey),
+                HasShadeCloak = heirlooms.Contains(HeirloomId.ShadeCloak),
+                Curses = curses,
+            };
+
+            // 6. Curses on the den.
+            foreach (var curse in curses)
+            {
+                var info = CurseCatalog.Get(curse);
+                profile.EnemyHpScale *= info.EnemyHpScale;
+                profile.EnemyDamageScale *= info.EnemyDamageScale;
+                profile.PatternSpeedScale *= info.AttackSpeedScale;
+                profile.NoEvents |= info.NoEvents;
+                profile.BossStartPhase = Math.Max(profile.BossStartPhase, info.BossStartPhase);
+            }
+
+            return profile;
+        }
+    }
+}

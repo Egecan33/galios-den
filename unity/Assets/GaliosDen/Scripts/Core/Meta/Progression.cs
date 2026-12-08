@@ -1,133 +1,482 @@
 using System;
+using System.Collections.Generic;
+using GaliosDen.Core.Combat.Patterns;
+using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Model;
-using GaliosDen.Core.Rules;
+using GaliosDen.Core.Modes;
+using GaliosDen.Core.Randomness;
 using GaliosDen.Core.Runs;
+using GaliosDen.Core.World;
 
 namespace GaliosDen.Core.Meta
 {
-    public enum UpgradeType
-    {
-        Sword,
-        Heart,
-        Flask,
-    }
-
     /// <summary>
-    /// Plain serialisable state. Public fields on purpose: Unity's JsonUtility
-    /// and System.Text.Json both read them without attributes.
+    /// Everything that survives between runs, behind one façade: the wallet,
+    /// the manor, the family tree, heirlooms, curses, feats, the codex, the
+    /// lifetime records and the settings. Screens read it and call its verbs;
+    /// <see cref="Record(RunReport)"/> folds a finished run in and says what
+    /// changed. <see cref="Changed"/> fires after every change, so the caller
+    /// can save.
+    /// <para>
+    /// The first Unity edition's API (Sword, Heart and Flask upgrades, a
+    /// <see cref="HeroLoadout"/>, <see cref="Record(RunResult)"/> and the v1
+    /// <see cref="Snapshot"/>) is kept as a thin layer over the manor until the
+    /// game layer moves to the new verbs.
+    /// </para>
     /// </summary>
-    [Serializable]
-    public sealed class ProgressionSnapshot
-    {
-        public int version = 1;
-        public int wallet;
-        public int bestScore;
-        public int deepestFloor;
-        public int runs;
-        public int swordLevel;
-        public int heartLevel;
-        public int flaskLevel;
-        public bool tutorialDone;
-        public bool reducedMotion;
-        public bool muted;
-    }
-
-    /// <summary>Everything that survives between runs: gold, records and upgrades.</summary>
     public sealed class Progression
     {
-        private readonly ProgressionSnapshot _state;
+        private readonly ProgressionState _state;
 
-        public Progression(ProgressionSnapshot state = null)
+        /// <summary>A new family, founded from the clock.</summary>
+        public Progression()
+            : this(ProgressionState.NewGame(ClockRandom()))
         {
-            _state = state ?? new ProgressionSnapshot();
         }
 
+        /// <summary>
+        /// From a v1 save, migrated on the spot (see <see cref="SaveMigration.FromV1"/>);
+        /// null starts a new family, as the first edition did.
+        /// </summary>
+        public Progression(ProgressionSnapshot legacy)
+            : this(legacy == null ? ProgressionState.NewGame(ClockRandom()) : SaveMapper.Load(SaveMigration.FromV1(legacy)))
+        {
+        }
+
+        /// <summary>From a v2 save.</summary>
+        public Progression(SaveData save)
+            : this(SaveMapper.Load(save ?? throw new ArgumentNullException(nameof(save))))
+        {
+        }
+
+        private Progression(ProgressionState state)
+        {
+            _state = state;
+            RefreshUnlocks();
+        }
+
+        /// <summary>A new family with its founder rolled from <paramref name="random"/>.</summary>
+        public static Progression NewGame(IRandom random)
+        {
+            if (random == null) throw new ArgumentNullException(nameof(random));
+            return new Progression(ProgressionState.NewGame(random));
+        }
+
+        /// <summary>Raised after anything here changes.</summary>
         public event Action Changed;
 
-        public int Wallet => _state.wallet;
+        // State
 
-        public int BestScore => _state.bestScore;
+        public int Wallet => _state.Wallet;
 
-        public int DeepestFloor => _state.deepestFloor;
+        public Manor Manor => _state.Manor;
 
-        public int Runs => _state.runs;
+        public Bloodline Bloodline => _state.Bloodline;
+
+        public Heirlooms Heirlooms => _state.Heirlooms;
+
+        public Curses Curses => _state.Curses;
+
+        public FeatBook Feats => _state.Feats;
+
+        public Codex Codex => _state.Codex;
+
+        public LifetimeStats Stats => _state.Stats;
 
         public bool TutorialDone
         {
-            get => _state.tutorialDone;
-            set => Set(ref _state.tutorialDone, value);
+            get => _state.TutorialDone;
+            set => Set(ref _state.TutorialDone, value);
         }
 
         public bool ReducedMotion
         {
-            get => _state.reducedMotion;
-            set => Set(ref _state.reducedMotion, value);
+            get => _state.ReducedMotion;
+            set => Set(ref _state.ReducedMotion, value);
         }
 
         public bool Muted
         {
-            get => _state.muted;
-            set => Set(ref _state.muted, value);
+            get => _state.Muted;
+            set => Set(ref _state.Muted, value);
         }
 
-        public ProgressionSnapshot Snapshot => _state;
+        public SaveData ToSaveData() => SaveMapper.Save(_state);
 
-        public int Level(UpgradeType type)
+        // Manor
+
+        public BuildCheck CheckBuild(BuildingId id) => Manor.Check(id, Wallet, Stats.BossesBeaten);
+
+        public bool TryBuild(BuildingId id)
         {
-            switch (type)
-            {
-                case UpgradeType.Sword: return _state.swordLevel;
-                case UpgradeType.Heart: return _state.heartLevel;
-                case UpgradeType.Flask: return _state.flaskLevel;
-                default: throw new ArgumentOutOfRangeException(nameof(type), type, null);
-            }
-        }
-
-        public bool IsMaxed(UpgradeType type) => Level(type) >= Balance.UpgradeMaxLevel(type);
-
-        /// <summary>Price of the next level, or null when the upgrade is maxed.</summary>
-        public int? NextCost(UpgradeType type) => IsMaxed(type) ? (int?)null : Balance.UpgradeCost(Level(type));
-
-        public bool CanBuy(UpgradeType type)
-        {
-            int? cost = NextCost(type);
-            return cost.HasValue && cost.Value <= _state.wallet;
-        }
-
-        public bool TryBuy(UpgradeType type)
-        {
-            if (!CanBuy(type)) return false;
-
-            _state.wallet -= NextCost(type).Value;
-            switch (type)
-            {
-                case UpgradeType.Sword: _state.swordLevel++; break;
-                case UpgradeType.Heart: _state.heartLevel++; break;
-                case UpgradeType.Flask: _state.flaskLevel++; break;
-            }
-
+            if (CheckBuild(id) != BuildCheck.Ok) return false;
+            _state.Wallet -= Manor.NextCost(id).Value;
+            Manor.Build(id);
             Changed?.Invoke();
             return true;
         }
 
-        public HeroLoadout CreateLoadout() =>
-            new HeroLoadout(
-                Balance.BaseMaxHp + Balance.HeartHpPerLevel * _state.heartLevel,
-                Balance.StartingHealthPotions + _state.flaskLevel,
-                _state.swordLevel);
+        public BuildCheck CheckUnlock(HeroClassId heroClass) => Manor.Check(heroClass, Wallet);
 
-        /// <summary>Records a finished run. Returns true when it set a new best score.</summary>
+        /// <summary>Buys a class in the Barracks.</summary>
+        public bool TryUnlock(HeroClassId heroClass)
+        {
+            if (CheckUnlock(heroClass) != BuildCheck.Ok) return false;
+            _state.Wallet -= Manor.NextCost(heroClass).Value;
+            Manor.Unlock(heroClass);
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Floors a Bloodline run may start on: 1, then 4, 7 and 10 with the Map Room.</summary>
+        public IReadOnlyList<int> StartFloors => Manor.StartFloors;
+
+        // Family
+
+        /// <summary>The current heir's story ended: children must be offered and one chosen before the next Bloodline run.</summary>
+        public bool NeedsHeir => Bloodline.AwaitingChoice;
+
+        /// <summary>
+        /// The children on offer, rolled on the first call and stable after.
+        /// Their genes and combos enter the codex; <see cref="Codex.NewGenesOf"/>
+        /// tells which ones each child brought first.
+        /// </summary>
+        public IReadOnlyList<Heir> OfferChildren(IRandom random)
+        {
+            bool fresh = Bloodline.PendingOffer.Count == 0;
+            var offer = Bloodline.Offer(random);
+            if (fresh) SeeOffer(offer);
+            return offer;
+        }
+
+        public bool CanReroll => Bloodline.CanReroll;
+
+        public IReadOnlyList<Heir> RerollChildren(IRandom random)
+        {
+            var offer = Bloodline.Reroll(random);
+            SeeOffer(offer);
+            return offer;
+        }
+
+        public Heir ChooseHeir(int index)
+        {
+            var heir = Bloodline.Choose(index);
+            Changed?.Invoke();
+            return heir;
+        }
+
+        /// <summary>The living heir steps aside so the next can be chosen.</summary>
+        public void RetireHeir()
+        {
+            Bloodline.Retire();
+            Changed?.Invoke();
+        }
+
+        /// <summary>The shades walking <paramref name="floor"/>, for the run's fourth slot.</summary>
+        public IReadOnlyList<Heir> ShadesOn(int floor) => FallenKinRules.Candidates(Bloodline, floor);
+
+        // Curses and modes
+
+        /// <summary>Turns a curse on or off; false while curses are locked.</summary>
+        public bool SetCurse(CurseId curse, bool active)
+        {
+            bool changed = Curses.SetActive(curse, active);
+            if (changed) Changed?.Invoke();
+            return changed;
+        }
+
+        public bool IsModeUnlocked(GameModeId mode) => _state.UnlockedModes.Contains(mode);
+
+        public IReadOnlyCollection<GameModeId> UnlockedModes => _state.UnlockedModes;
+
+        /// <summary>The best Daily Den score for a yyyymmdd date, or 0.</summary>
+        public int DailyBest(int dateKey) => _state.DailyBests.TryGetValue(dateKey, out int score) ? score : 0;
+
+        // Codex
+
+        /// <summary>The first-sight card for a pattern was shown.</summary>
+        public void MarkTaught(PatternId pattern)
+        {
+            if (Codex.Teach(pattern)) Changed?.Invoke();
+        }
+
+        public bool IsTaught(PatternId pattern) => Codex.IsTaught(pattern);
+
+        // Hero
+
+        /// <summary>The current heir's profile for <paramref name="mode"/>.</summary>
+        public HeroProfile BuildProfile(GameModeId mode = GameModeId.Bloodline) => BuildProfile(Bloodline.Current, mode);
+
+        /// <summary>A profile for any heir (the Daily Den's guest, a child on offer) with the family's manor, heirlooms and curses.</summary>
+        public HeroProfile BuildProfile(Heir heir, GameModeId mode)
+        {
+            if (heir == null) throw new ArgumentNullException(nameof(heir));
+            string parentName = Bloodline.TryGet(heir.ParentId, out var parent) ? parent.Name : null;
+            return HeroProfileBuilder.For(heir, parentName)
+                .WithManor(Manor)
+                .WithHeirlooms(Heirlooms.Owned())
+                .WithCurses(Curses.Active)
+                .ForMode(mode)
+                .Build();
+        }
+
+        // The end of a run
+
+        /// <summary>
+        /// Folds a finished run in, in this order: practice runs only teach the
+        /// codex. Otherwise gold (all of it on an escape, the Family Vault's
+        /// share on a fall, into the wallet in paying modes); Fallen Kin laid to
+        /// rest and their gold; heirlooms for first boss kills by a family heir;
+        /// the saga's end when the First Keeper falls; the heir's fate and
+        /// story; the codex; lifetime records; the daily best; curses after the
+        /// Shade Knight; feats and their gold; mode unlocks.
+        /// </summary>
+        public RunSummary Record(RunReport report)
+        {
+            if (report == null) throw new ArgumentNullException(nameof(report));
+            var rules = ModeCatalog.RulesFor(report.Mode);
+            var stats = report.Stats;
+            var summary = new RunSummary { Mode = report.Mode };
+
+            if (rules.IsPractice)
+            {
+                Codex.Absorb(stats);
+                Changed?.Invoke();
+                return summary;
+            }
+
+            bool familyRun = rules.HeirSource == HeirSource.CurrentHeir;
+            if (familyRun && rules.EndsHeir && Bloodline.AwaitingChoice)
+            {
+                throw new InvalidOperationException("Choose the next heir before recording another Bloodline run.");
+            }
+
+            var heir = familyRun ? Bloodline.Current : null;
+            bool escaped = report.Outcome == RunOutcome.Escaped;
+
+            // Gold.
+            int carried = Math.Max(0, report.GoldCarried);
+            int vaultKept = !escaped && rules.ManorApplies && rules.PaysWallet ? Manor.VaultShare(carried) : 0;
+            int banked = escaped ? carried : vaultKept;
+            summary.GoldCarried = carried;
+            summary.GoldBanked = banked;
+            summary.VaultKept = vaultKept;
+            summary.GoldLost = carried - banked;
+            if (rules.PaysWallet)
+            {
+                _state.Wallet += banked;
+                Stats.GoldBanked += banked;
+            }
+
+            if (familyRun)
+            {
+                LayShadesToRest(stats, rules, summary);
+                summary.NewHeirlooms = GrantHeirlooms(stats, heir);
+                if (stats.BeatFirstKeeper && !Bloodline.SagaEnded)
+                {
+                    Bloodline.EndSaga();
+                    summary.SagaEnded = true;
+                }
+
+                if (rules.EndsHeir)
+                {
+                    Bloodline.EndRun(new HeirEnding(
+                        escaped ? HeirFate.Escaped : HeirFate.Fell,
+                        Math.Max(1, report.Floor),
+                        report.KillerName,
+                        carried,
+                        banked,
+                        stats.BossesDefeated,
+                        summary.NewHeirlooms));
+                    summary.ChildrenAwait = true;
+                }
+
+                summary.Heir = heir;
+                summary.Story = heir.Story();
+            }
+
+            Codex.Absorb(stats);
+            RecordStats(report, rules, heir, summary);
+            RecordDaily(report, summary);
+
+            if (stats.BossesDefeated.Contains(BossId.ShadeKnight)) summary.CursesUnlocked = Curses.Unlock();
+
+            AwardFeats(report, rules, heir, summary);
+            summary.ModesUnlocked = RefreshUnlocks();
+            Changed?.Invoke();
+            return summary;
+        }
+
+        // The first edition's API
+
+        public int BestScore => Stats.BestScore;
+
+        public int DeepestFloor => Stats.DeepestFloor;
+
+        public int Runs => Stats.Runs;
+
+        /// <summary>The v1 view of the family for the old save service: upgrades from the manor, records from the stats.</summary>
+        public ProgressionSnapshot Snapshot => SaveMigration.ToV1(_state);
+
+        public int Level(UpgradeType type) => Manor.Level(SaveMigration.BuildingFor(type));
+
+        public bool IsMaxed(UpgradeType type) => Manor.IsMaxed(SaveMigration.BuildingFor(type));
+
+        /// <summary>Price of the next level, or null when maxed. The manor's prices.</summary>
+        public int? NextCost(UpgradeType type) => Manor.NextCost(SaveMigration.BuildingFor(type));
+
+        public bool CanBuy(UpgradeType type) => CheckBuild(SaveMigration.BuildingFor(type)) == BuildCheck.Ok;
+
+        public bool TryBuy(UpgradeType type) => TryBuild(SaveMigration.BuildingFor(type));
+
+        /// <summary>The Classic hero: a Knight's body with the Forge, Infirmary, Apothecary and heirlooms.</summary>
+        public HeroLoadout CreateLoadout()
+        {
+            var profile = BuildProfile(GameModeId.Classic);
+            return new HeroLoadout(profile.MaxHp, profile.StartingHealthPotions, Manor.Level(BuildingId.Forge));
+        }
+
+        /// <summary>
+        /// Records a run of the first edition: banks its gold (with the
+        /// Family Vault's share of a fall), counts it and keeps the records.
+        /// The family tree is left alone. Returns true on a new best score.
+        /// </summary>
         public bool Record(RunResult result)
         {
             if (result == null) throw new ArgumentNullException(nameof(result));
-
-            _state.runs++;
-            _state.wallet += result.GoldBanked;
-            _state.deepestFloor = Math.Max(_state.deepestFloor, result.Floor);
-            bool best = result.GoldBanked > _state.bestScore;
-            if (best) _state.bestScore = result.GoldBanked;
+            int banked = Math.Max(0, result.GoldBanked) + Manor.VaultShare(result.GoldLost);
+            _state.Wallet += banked;
+            Stats.GoldBanked += banked;
+            Stats.Runs++;
+            if (result.Outcome == RunOutcome.Escaped) Stats.Escapes++;
+            else Stats.Falls++;
+            Stats.Kills += Math.Max(0, result.Kills);
+            Stats.BossKills += Math.Max(0, result.BossesDefeated);
+            Stats.DeepestFloor = Math.Max(Stats.DeepestFloor, result.Floor);
+            bool best = result.GoldBanked > Stats.BestScore;
+            if (best) Stats.BestScore = result.GoldBanked;
+            RefreshUnlocks();
             Changed?.Invoke();
             return best;
+        }
+
+        // Steps of Record
+
+        private void SeeOffer(IReadOnlyList<Heir> offer)
+        {
+            foreach (var child in offer) Codex.SeeHeir(child);
+            Changed?.Invoke();
+        }
+
+        private void LayShadesToRest(RunStats stats, ModeRules rules, RunSummary summary)
+        {
+            var laid = new List<Heir>();
+            int gold = 0;
+            foreach (int id in stats.ShadesLaidToRest)
+            {
+                if (!Bloodline.TryGet(id, out var fallen) || fallen == Bloodline.Current) continue;
+                if (fallen.Fate != HeirFate.Fell || fallen.IsLaidToRest) continue;
+                Bloodline.LayToRest(id);
+                laid.Add(fallen);
+                gold += FallenKinRules.GoldReturned(fallen);
+            }
+
+            if (rules.PaysWallet) _state.Wallet += gold;
+            else gold = 0;
+            summary.ShadesLaidToRest = laid;
+            summary.ShadeGold = gold;
+        }
+
+        private List<HeirloomId> GrantHeirlooms(RunStats stats, Heir heir)
+        {
+            var found = new List<HeirloomId>();
+            foreach (var boss in stats.BossesDefeated)
+            {
+                var heirloom = HeirloomCatalog.ForBoss(boss);
+                if (!heirloom.HasValue || !Heirlooms.Grant(heirloom.Value, heir.Id)) continue;
+                Codex.Find(heirloom.Value);
+                found.Add(heirloom.Value);
+            }
+
+            return found;
+        }
+
+        private void RecordStats(RunReport report, ModeRules rules, Heir heir, RunSummary summary)
+        {
+            Stats.Runs++;
+            if (report.Outcome == RunOutcome.Escaped) Stats.Escapes++;
+            else Stats.Falls++;
+            Stats.Add(report.Stats);
+            if (heir != null && rules.ClassesApply) Stats.MarkClassRun(heir.Class);
+
+            int score = ModeCatalog.Score(report);
+            summary.Score = score;
+            if (rules.TracksDepth)
+            {
+                summary.NewDeepestFloor = report.Floor > Stats.DeepestFloor;
+                Stats.DeepestFloor = Math.Max(Stats.DeepestFloor, report.Floor);
+                summary.NewBestScore = score > Stats.BestScore;
+                if (summary.NewBestScore) Stats.BestScore = score;
+            }
+
+            if (report.Mode == GameModeId.Gauntlet) Stats.GauntletBestKills = Math.Max(Stats.GauntletBestKills, score);
+            if (report.Mode == GameModeId.BossRush) Stats.BossRushBestScore = Math.Max(Stats.BossRushBestScore, score);
+        }
+
+        private void RecordDaily(RunReport report, RunSummary summary)
+        {
+            if (report.Mode != GameModeId.DailyDen || report.DailyDate <= 0) return;
+            int score = ModeCatalog.Score(report);
+            bool played = _state.DailyBests.TryGetValue(report.DailyDate, out int best);
+            if (!played || score > best)
+            {
+                _state.DailyBests[report.DailyDate] = score;
+                summary.NewDailyBest = true;
+            }
+
+            while (_state.DailyBests.Count > DailyDen.KeepDays)
+            {
+                using (var oldest = _state.DailyBests.Keys.GetEnumerator())
+                {
+                    oldest.MoveNext();
+                    _state.DailyBests.Remove(oldest.Current);
+                }
+            }
+        }
+
+        private void AwardFeats(RunReport report, ModeRules rules, Heir heir, RunSummary summary)
+        {
+            var family = new FamilyState(
+                heir?.Generation ?? 0,
+                heir?.InheritedGenes.Count ?? 0,
+                Stats.ClassesRun,
+                Codex.PerfectedPatterns,
+                Codex.PerfectedMinigames,
+                rules.CursesApply ? Curses.Active.Count : 0,
+                Codex.Combos.Count);
+            var met = FeatTracker.Evaluate(report, family, Feats.Earned);
+            int gold = 0;
+            foreach (var feat in met)
+            {
+                if (!Feats.Earn(feat)) continue;
+                gold += FeatCatalog.Get(feat).RewardGold;
+            }
+
+            _state.Wallet += gold;
+            summary.NewFeats = met;
+            summary.FeatGold = gold;
+        }
+
+        /// <summary>Opens every mode whose condition is now met; returns the ones opened just now.</summary>
+        private IReadOnlyList<GameModeId> RefreshUnlocks()
+        {
+            var opened = new List<GameModeId>();
+            foreach (var mode in ModeCatalog.All)
+            {
+                if (ModeCatalog.IsUnlocked(mode, Stats) && _state.UnlockedModes.Add(mode.Id)) opened.Add(mode.Id);
+            }
+
+            return opened;
         }
 
         private void Set(ref bool field, bool value)
@@ -136,5 +485,7 @@ namespace GaliosDen.Core.Meta
             field = value;
             Changed?.Invoke();
         }
+
+        private static IRandom ClockRandom() => new SeededRandom((ulong)DateTime.UtcNow.Ticks);
     }
 }
