@@ -305,12 +305,30 @@ namespace GaliosDen.Game.Challenges
             else _s.HeroStage = new Vector2(0f, -420f);
         }
 
+        /// <summary>Room a judgement word needs under the pill: its letters over its centre, a short rise and a gap.</summary>
+        private const float WordClearance = 100f;
+
         private Vector2 PillPosition()
         {
             var anchor = _view.PillAnchor;
-            if (anchor.HasValue) return anchor.Value;
-            var at = _s.EnemyStage + new Vector2(0f, 330f);
-            at.y = Mathf.Min(at.y, ActionSpace.HalfHeight - 210f);
+            var at = anchor ?? _s.EnemyStage + new Vector2(0f, 330f);
+            bool raised = !anchor.HasValue;
+
+            // A pill over the spot where the words pop sits high enough for a word
+            // to pop and rise under its rule line instead of on it.
+            var judge = _view.JudgeAnchor;
+            float floor = judge.y + WordClearance + _s.Pill.BelowExtent;
+            if (at.y >= judge.y && at.y < floor)
+            {
+                at.y = floor;
+                raised = true;
+            }
+
+            if (raised) at.y = Mathf.Min(at.y, ActionSpace.HalfHeight - 210f);
+
+            // Keep the pill and its rule line on screen when the enemy stands off centre.
+            float reach = ActionSpace.HalfWidth - _s.Pill.HalfWidth - 8f;
+            at.x = reach > 0f ? Mathf.Clamp(at.x, -reach, reach) : 0f;
             return at;
         }
 

@@ -48,13 +48,16 @@ namespace GaliosDen.Game.Challenges
                 return false;
             }
 
-            float halfWidth = Mathf.Max(_width + 8f, _ruleSize.x) * 0.5f;
             float top = Height * 0.5f + 4f + 6f;
-            float bottom = _ruleSize.y > 0f ? Height * 0.5f + 36f + _ruleSize.y * 0.5f : Height * 0.5f + 4f;
-            bottom += 6f;
-            bounds = Rect.MinMaxRect(_position.x - halfWidth, _position.y - bottom, _position.x + halfWidth, _position.y + top);
+            bounds = Rect.MinMaxRect(_position.x - HalfWidth, _position.y - BelowExtent, _position.x + HalfWidth, _position.y + top);
             return true;
         }
+
+        /// <summary>Half the width of the pill or its rule line, whichever is wider.</summary>
+        public float HalfWidth => Mathf.Max(_width + 8f, _ruleSize.x) * 0.5f;
+
+        /// <summary>How far the pill and its rule line reach below the pill's centre (the bob included).</summary>
+        public float BelowExtent => (_ruleSize.y > 0f ? Height * 0.5f + 36f + _ruleSize.y * 0.5f : Height * 0.5f + 4f) + 6f;
 
         public static VerbPill Create(UiKit ui, RectTransform parent)
         {
