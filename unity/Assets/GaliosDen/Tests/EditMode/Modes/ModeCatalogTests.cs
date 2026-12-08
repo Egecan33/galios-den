@@ -15,7 +15,7 @@ namespace GaliosDen.Core.Tests
         [Test]
         public void Six_modes_in_enum_order()
         {
-            Assert.That(ModeCatalog.All, Has.Count.EqualTo(Enum.GetValues(typeof(GameModeId)).Length));
+            Assert.That(ModeCatalog.All.Count, Is.EqualTo(Enum.GetValues(typeof(GameModeId)).Length));
             for (int i = 0; i < ModeCatalog.All.Count; i++) Assert.That((int)ModeCatalog.All[i].Id, Is.EqualTo(i));
             Assert.That(ModeCatalog.All.Select(m => m.Name), Is.Unique);
             Assert.Throws<ArgumentOutOfRangeException>(() => ModeCatalog.Get((GameModeId)99));
@@ -163,7 +163,7 @@ namespace GaliosDen.Core.Tests
                 var heir = DailyDen.HeirFor(DailyDen.SeedFor(2027, 2, day));
                 Assert.That(heir.Id, Is.EqualTo(DailyDen.HeirId));
                 Assert.That(heir.HasParent, Is.False);
-                Assert.That(heir.Genes, Has.Count.EqualTo(DailyDen.GeneCount));
+                Assert.That(heir.Genes.Count, Is.EqualTo(DailyDen.GeneCount));
                 Assert.That(GeneCatalog.Compatible(heir.Genes[0], heir.Genes[1]), Is.True);
                 Assert.That(heir.Genes.Any(g => GeneCatalog.Get(g).NeedsParent), Is.False, heir.Title);
             }
