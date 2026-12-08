@@ -53,13 +53,15 @@ namespace GaliosDen.Game.Characters
                 }
             }
 
-            // The furnace door: an iron frame, a grille, and the fire inside.
-            k.Box(body, new Vector3(0, 0.5f, -0.56f), new Vector3(0.56f, 0.5f, 0.06f), IronDark);
-            k.Box(body, new Vector3(0, 0.5f, -0.585f), new Vector3(0.42f, 0.36f, 0.02f), Palette.Hex(0x9A2A06), emission: 1.4f);
-            for (int i = -2; i <= 2; i++) k.Box(body, new Vector3(i * 0.08f, 0.5f, -0.61f), new Vector3(0.025f, 0.38f, 0.03f), IronDark);
-            k.Box(body, new Vector3(0, 0.75f, -0.6f), new Vector3(0.6f, 0.06f, 0.06f), IronEdge);
-            k.Box(body, new Vector3(0, 0.25f, -0.6f), new Vector3(0.6f, 0.06f, 0.06f), IronEdge);
-            Flame(f, body, "Furnace", new Vector3(0, 0.33f, -0.58f), 0.36f, FlameColors.Forge, 1.2f, 0.3f);
+            // The whole golem is built round its furnace mouth: a broad orange aperture behind
+            // four thick bars, framed in edged iron, the fire showing through.
+            k.Box(body, new Vector3(0, 0.5f, -0.56f), new Vector3(0.7f, 0.6f, 0.08f), IronDark);
+            k.Box(body, new Vector3(0, 0.5f, -0.6f), new Vector3(0.54f, 0.44f, 0.02f), Palette.Hex(0xFC923A), emission: 1.9f);
+            for (int i = 0; i < 4; i++) k.Box(body, new Vector3(-0.18f + i * 0.12f, 0.5f, -0.625f), new Vector3(0.05f, 0.46f, 0.04f), IronDark);
+            k.Box(body, new Vector3(0, 0.8f, -0.625f), new Vector3(0.74f, 0.07f, 0.07f), IronEdge);
+            k.Box(body, new Vector3(0, 0.2f, -0.625f), new Vector3(0.74f, 0.07f, 0.07f), IronEdge);
+            for (int s = -1; s <= 1; s += 2) k.Box(body, new Vector3(0.34f * s, 0.5f, -0.625f), new Vector3(0.06f, 0.6f, 0.07f), IronEdge);
+            Flame(f, body, "Furnace", new Vector3(0, 0.3f, -0.585f), 0.4f, FlameColors.Forge, 1.3f, 0.3f);
 
             // Chimneys out of the back, coughing embers.
             for (int s = -1; s <= 1; s += 2)
@@ -112,10 +114,11 @@ namespace GaliosDen.Game.Characters
                 }
             }
 
-            rig.castOrigin = Anchor(f, body, "Cast", new Vector3(0, 0.5f, -0.64f));
+            rig.castOrigin = Anchor(f, body, "Cast", new Vector3(0, 0.5f, -0.66f));
             rig.ringScale = 1.15f;
             rig.bobSpeed = 1.4f;
-            return Finish(f, 0.75f, new Vector3(0, 1.15f, 0), 1.08f);
+            // Taller than the Knight's helmet, as golems should be.
+            return Finish(f, 0.75f, new Vector3(0, 1.15f, 0), 1.24f);
         }
 
         // ---------- Ember Bats: a little swarm ----------
@@ -222,12 +225,13 @@ namespace GaliosDen.Game.Characters
             k.Ball(hookArm, new Vector3(0, -0.56f, 0), new Vector3(0.2f, 0.2f, 0.2f), Ash);
             rig.weaponArm = hookArm;
             rig.weaponRest = new Vector3(18, 0, -8);
+            // The chain is held short, so the hook swings at hand level instead of trailing on the floor.
             var drag = Hang(f, hookArm, "Chain", new Vector3(0, -0.6f, 0), 16f, 1.2f, 0.7f);
-            Chain(k, drag, new Vector3(0, -0.06f, 0), new Vector3(0, -0.1f, 0), 6, 0.14f, chain);
-            k.Arc(drag, new Vector3(0, -0.8f, 0), new Vector2(0.15f, 0.17f), 180f, 380f, 8, new Vector2(0.055f, 0.05f), Palette.Hex(0x9A949A));
-            k.Cone(drag, new Vector3(0.14f, -0.74f, 0), new Vector3(0.07f, 0.13f, 0.05f), Palette.Hex(0x9A949A), new Vector3(0, 0, 20));
-            k.Box(drag, new Vector3(0.0f, -0.96f, 0), new Vector3(0.04f, 0.04f, 0.04f), Palette.Hex(0x6A1E12));
-            rig.weaponTip = Anchor(f, drag, "Tip", new Vector3(0, -0.97f, 0));
+            Chain(k, drag, new Vector3(0, -0.06f, 0), new Vector3(0, -0.11f, 0), 3, 0.16f, chain);
+            k.Arc(drag, new Vector3(0, -0.52f, 0), new Vector2(0.16f, 0.18f), 180f, 380f, 8, new Vector2(0.06f, 0.055f), Palette.Hex(0x9A949A));
+            k.Cone(drag, new Vector3(0.15f, -0.46f, 0), new Vector3(0.075f, 0.14f, 0.055f), Palette.Hex(0x9A949A), new Vector3(0, 0, 20));
+            k.Box(drag, new Vector3(0.0f, -0.69f, 0), new Vector3(0.045f, 0.045f, 0.045f), Palette.Hex(0x6A1E12));
+            rig.weaponTip = Anchor(f, drag, "Tip", new Vector3(0, -0.7f, 0));
 
             var coilArm = Arm(f, body, "CoilArm", new Vector3(0.5f, 0.6f, 0), Ash, 0.17f, 0.25f, new Vector3(30, 0, 18));
             k.Ring(coilArm, new Vector3(0, -0.36f, 0), new Vector3(0.26f, 0.5f, 0.26f), Leather);
@@ -258,7 +262,7 @@ namespace GaliosDen.Game.Characters
             var k = f.Kit;
             var rig = f.Rig;
             var molten = Palette.Hex(0xD9480F);
-            var crust = Palette.Hex(0x2A2220);
+            var crust = Palette.Hex(0x1E1716);
             var crustEdge = Palette.Hex(0x4A3A34);
 
             k.Can(f.Root, new Vector3(0, 0.012f, -0.05f), new Vector3(1.55f, 0.012f, 1.4f), Palette.Hex(0xB8380A), emission: 1.1f);
@@ -272,11 +276,12 @@ namespace GaliosDen.Game.Characters
             rig.body = body;
             k.Custom(body, DomeMesh, Vector3.zero, new Vector3(1.36f, 1.5f, 1.24f), molten, emission: 0.75f);
             k.Custom(body, DomeMesh, new Vector3(0, 0.02f, 0), new Vector3(1.0f, 1.36f, 0.95f), Palette.Hex(0xFF8A1E), emission: 1.2f);
+            // Dark crust islands, each with molten gaps all round it.
             var plates = new[]
             {
-                (lat: 55f, lon: 0f, s: 0.34f), (lat: 62f, lon: 120f, s: 0.38f), (lat: 58f, lon: 240f, s: 0.36f),
-                (lat: 28f, lon: 60f, s: 0.3f), (lat: 24f, lon: 170f, s: 0.34f), (lat: 30f, lon: 290f, s: 0.3f),
-                (lat: 82f, lon: 30f, s: 0.3f), (lat: 12f, lon: 215f, s: 0.28f), (lat: 14f, lon: 130f, s: 0.26f),
+                (lat: 58f, lon: -28f, s: 0.24f), (lat: 50f, lon: 38f, s: 0.2f), (lat: 66f, lon: 120f, s: 0.26f), (lat: 56f, lon: 230f, s: 0.24f),
+                (lat: 30f, lon: 75f, s: 0.2f), (lat: 22f, lon: 160f, s: 0.24f), (lat: 32f, lon: 300f, s: 0.2f), (lat: 84f, lon: 30f, s: 0.22f),
+                (lat: 14f, lon: 215f, s: 0.2f), (lat: 26f, lon: -55f, s: 0.17f), (lat: 12f, lon: 120f, s: 0.18f), (lat: 40f, lon: 180f, s: 0.16f),
             };
             foreach (var p in plates)
             {

@@ -28,7 +28,11 @@ namespace GaliosDen.Editor
     /// they come from. Ends with a per-enemy cost table (renderers, shapes,
     /// microseconds and bytes allocated per frame).
     /// Run: <c>Unity -batchmode -quit -projectPath unity -executeMethod GaliosDen.Editor.EnemyGallery.Run</c>,
-    /// optionally with <c>-enemyOnly crypt,keeper</c> to render a subset while iterating.
+    /// optionally with <c>-enemyOnly crypt,keeper</c> to render a subset while iterating
+    /// and <c>-enemyOut concept/after</c> to write into a folder under <c>unity/Gallery/</c>.
+    /// The concept sheets: <c>roster</c> (each biome's four beside the Knight),
+    /// <c>mimic</c> (the elite Coffin Mimic turned round) and <c>bosses</c>
+    /// (the Hexmother, the Bone Colossus, the Shade Knight and the First Keeper turned round).
     /// </summary>
     public static class EnemyGallery
     {
@@ -53,6 +57,7 @@ namespace GaliosDen.Editor
             Front,
             ThreeQuarter,
             Side,
+            Back,
         }
 
         private static string _outDir;
@@ -76,6 +81,9 @@ namespace GaliosDen.Editor
                 if (Wanted("keeper")) Keeper();
                 if (Wanted("elite")) Elites();
                 if (Wanted("kin")) Kin();
+                if (Wanted("roster")) Roster();
+                if (Wanted("mimic")) MimicTurnaround();
+                if (Wanted("bosses")) BossTurnaround();
                 if (Wanted("perf")) Benchmark();
                 Debug.Log("[EnemyGallery] done: " + _outDir);
             }
@@ -91,7 +99,7 @@ namespace GaliosDen.Editor
         private static void Setup()
         {
             _only = ReadFilter();
-            _outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Gallery"));
+            _outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Gallery", ReadArg("-enemyOut") ?? ""));
             Directory.CreateDirectory(_outDir);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -173,6 +181,17 @@ namespace GaliosDen.Editor
             return rig;
         }
 
+        /// <summary>Builds a catalogue entry as the game does, e.g. a boss routed by its kind.</summary>
+        private static CharacterRig SpawnDefinition(EnemyDefinition definition, float settle = SettleSeconds)
+        {
+            var holder = new GameObject(definition.Id).transform;
+            holder.SetParent(_stage, false);
+            var rig = _cast.Enemy(holder, definition);
+            Wire(holder);
+            Settle(holder, settle);
+            return rig;
+        }
+
         private static void Wire(Transform root)
         {
             foreach (var life in root.GetComponentsInChildren<EnemyLife>(true)) life.Viewer = _camera;
@@ -229,6 +248,7 @@ namespace GaliosDen.Editor
             {
                 case View.ThreeQuarter: dir = new Vector3(0.72f, 0.3f, -0.72f); break;
                 case View.Side: dir = new Vector3(1f, 0.18f, -0.05f); break;
+                case View.Back: dir = new Vector3(-0.12f, 0.2f, 1f); break;
                 default: dir = new Vector3(0.12f, 0.2f, -1f); break;
             }
 
@@ -527,6 +547,106 @@ namespace GaliosDen.Editor
             sheet.Save("fallen_kin.png");
         }
 
+        /// <summary>
+        /// The roster as the concept sheet lays it out: a row per biome, the
+        /// Knight first for scale, then the biome's four, all from one fixed
+        /// camera so heights compare across the whole sheet.
+        /// </summary>
+        private static void Roster()
+        {
+            var sheet = new Sheet(5, Biomes.Length, 250, 300);
+            for (int row = 0; row < Biomes.Length; row++)
+            {
+                var b = Biomes[row];
+                Lighting(b.biome);
+                for (int col = 0; col < 5; col++)
+                {
+                    ClearStage();
+                    if (col == 0)
+                    {
+                        var turn = new GameObject("KnightTurn").transform;
+                        turn.SetParent(_stage, false);
+                        turn.localEulerAngles = new Vector3(0, 180, 0);
+                        var hero = _cast.Heroes.Build(turn, HeroSpec.Default);
+                        hero.Viewer = _camera;
+                        Settle(_stage, SettleSeconds);
+                    }
+                    else
+                    {
+                        _cast.MirrorSubject = HeroSpec.Default;
+                        Spawn(b.ids[col - 1]);
+                    }
+
+                    RosterFrame(sheet.Aspect);
+                    sheet.Put(col, row, Shoot(sheet));
+                }
+            }
+
+            sheet.Save("roster_knight_scale.png");
+        }
+
+        /// <summary>A fixed three-quarter camera showing a 3 m tall slice from the floor up.</summary>
+        private static void RosterFrame(float aspect)
+        {
+            _camera.fieldOfView = 30f;
+            var target = new Vector3(0, 1.3f, 0);
+            float distance = 1.55f / Mathf.Tan(15f * Mathf.Deg2Rad);
+            _camera.transform.position = target + new Vector3(0.42f, 0.22f, -1f).normalized * distance;
+            _camera.transform.LookAt(target);
+        }
+
+        /// <summary>The elite Coffin Mimic from the front, three-quarter and back, then from the fight camera beside the hero.</summary>
+        private static void MimicTurnaround()
+        {
+            Lighting(BiomeId.Crypt);
+            var sheet = new Sheet(4, 1, 300, 420);
+            ClearStage();
+            var rig = Spawn("coffin-mimic");
+            var outline = _cast.Elite(rig);
+            outline.Viewer = _camera;
+            Settle(_stage, 0.4f);
+            var views = new[] { View.Front, View.ThreeQuarter, View.Back };
+            for (int i = 0; i < views.Length; i++)
+            {
+                Frame(views[i], sheet.Aspect);
+                sheet.Put(i, 0, Shoot(sheet));
+            }
+
+            ClearStage();
+            FightPair("coffin-mimic", true);
+            FightFrame();
+            _camera.backgroundColor = BiomeThemes.For(BiomeId.Crypt, 1).Fog;
+            sheet.Put(3, 0, Shoot(sheet));
+            _camera.backgroundColor = Background;
+            sheet.Save("mimic_elite_turnaround.png");
+        }
+
+        /// <summary>The Hexmother, the Bone Colossus, the Shade Knight and the First Keeper, each from the front, three-quarter and back.</summary>
+        private static void BossTurnaround()
+        {
+            var bosses = new[] { EnemyCatalog.Hexmother, EnemyCatalog.Colossus, EnemyCatalog.ShadeKnight, EnemyCatalog.FirstKeeper };
+            var lights = new[] { BiomeId.HexLibrary, BiomeId.OssuaryForge, BiomeId.ShadowCourt, BiomeId.Deep };
+            var views = new[] { View.Front, View.ThreeQuarter, View.Back };
+            var sheet = new Sheet(bosses.Length, views.Length, 300, 400);
+            for (int i = 0; i < bosses.Length; i++)
+            {
+                Lighting(lights[i]);
+                ClearStage();
+                var holder = new GameObject(bosses[i].Id).transform;
+                holder.SetParent(_stage, false);
+                _cast.Enemy(holder, bosses[i]);
+                Wire(_stage);
+                Settle(_stage, SettleSeconds);
+                for (int v = 0; v < views.Length; v++)
+                {
+                    Frame(views[v], sheet.Aspect);
+                    sheet.Put(i, v, Shoot(sheet));
+                }
+            }
+
+            sheet.Save("bosses_turnaround.png");
+        }
+
         /// <summary>Renderers, shapes and per-frame cost of every new enemy, with a wind-up and a swing every second.</summary>
         private static void Benchmark()
         {
@@ -537,6 +657,9 @@ namespace GaliosDen.Editor
             }
 
             Measure(EnemyModels.FirstKeeperId, log);
+            Measure(EnemyCatalog.Hexmother.Id, log, EnemyCatalog.Hexmother);
+            Measure(EnemyCatalog.Colossus.Id, log, EnemyCatalog.Colossus);
+            Measure(EnemyCatalog.ShadeKnight.Id, log, EnemyCatalog.ShadeKnight);
             ClearStage();
             var elite = Spawn("crystal-golem");
             var outline = _cast.Elite(elite);
@@ -546,10 +669,10 @@ namespace GaliosDen.Editor
             File.WriteAllText(Path.Combine(_outDir, "enemy_perf.txt"), log.ToString());
         }
 
-        private static void Measure(string id, StringBuilder log)
+        private static void Measure(string id, StringBuilder log, EnemyDefinition boss = null)
         {
             ClearStage();
-            var rig = Spawn(id, null, 0.5f);
+            var rig = boss == null ? Spawn(id, null, 0.5f) : SpawnDefinition(boss, 0.5f);
             var life = rig.GetComponent<EnemyLife>();
             var model = rig.GetComponent<HeroModel>();
             int renderers = rig.GetComponentsInChildren<Renderer>(true).Length;
@@ -598,11 +721,17 @@ namespace GaliosDen.Editor
 
         private static HashSet<string> ReadFilter()
         {
+            var only = ReadArg("-enemyOnly");
+            return only == null ? null : new HashSet<string>(only.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
+        }
+
+        /// <summary>The value after <paramref name="flag"/> on the command line, or null.</summary>
+        private static string ReadArg(string flag)
+        {
             var args = Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length - 1; i++)
             {
-                if (args[i] != "-enemyOnly") continue;
-                return new HashSet<string>(args[i + 1].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
+                if (args[i] == flag) return args[i + 1];
             }
 
             return null;

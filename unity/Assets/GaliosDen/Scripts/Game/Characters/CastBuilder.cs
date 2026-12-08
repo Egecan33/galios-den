@@ -140,9 +140,10 @@ namespace GaliosDen.Game.Characters
 
             switch (definition.Kind)
             {
-                case EnemyKind.Hexmother: return Giant(Caster(parent, "hex"), 1.55f, 1.3f);
-                case EnemyKind.Colossus: return Giant(Undead(parent, "colossus"), 1.8f, 1.35f);
-                case EnemyKind.ShadeKnight: return Giant(Knight(parent, KnightColors.Shade, -1f), 1.4f, 1.25f);
+                // The bosses are built at a person's scale and grown in the build, ring and all.
+                case EnemyKind.Hexmother: return Models.Hexmother(parent);
+                case EnemyKind.Colossus: return Models.BoneColossus(parent);
+                case EnemyKind.ShadeKnight: return Models.ShadeKnight(parent);
             }
 
             switch (definition.Archetype)

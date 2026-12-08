@@ -18,14 +18,16 @@ namespace GaliosDen.Game.Characters
         public static readonly Color KinTint = new Color(0.66f, 0.68f, 1f, 1f);
 
         /// <summary>The Mirror Shade's glass: silvered and cool, lit from within.</summary>
-        public static readonly Color GlassTint = new Color(0.8f, 0.9f, 1.05f, 1f);
+        public static readonly Color GlassTint = new Color(0.82f, 0.88f, 1.08f, 1f);
 
         // A resting flash washes both toward a pale colour: it lifts the darks
-        // and greys the hues, which a multiplying tint alone cannot do.
+        // and greys the hues, which a multiplying tint alone cannot do. The
+        // glass veil is heavier, so the echo reads see-through pale next to the
+        // hero it copies.
         private const float KinVeil = 0.3f;
         private static readonly Color KinVeilColor = new Color(0.62f, 0.72f, 1f, 1f);
-        private const float GlassVeil = 0.24f;
-        private static readonly Color GlassVeilColor = new Color(0.86f, 0.95f, 1f, 1f);
+        private const float GlassVeil = 0.36f;
+        private static readonly Color GlassVeilColor = new Color(0.84f, 0.88f, 1f, 1f);
 
         /// <summary>
         /// A fallen heir as an enemy: same class model and genes, ghost-tinted,
@@ -73,7 +75,7 @@ namespace GaliosDen.Game.Characters
             var model = _cast.Heroes.BuildShade(parent, reflected);
             var rig = model.Rig;
             rig.name = "MirrorShade";
-            Wash(rig.transform, GlassTint, 0.42f, 1f);
+            Wash(rig.transform, GlassTint, 0.5f, 1f);
             rig.restFlash = GlassVeil;
             rig.restFlashColor = GlassVeilColor;
 
@@ -93,6 +95,9 @@ namespace GaliosDen.Game.Characters
             f.Life.Spin(orbit, new Vector3(0, 24f, 0));
             var halo = Glow(rig.transform, new Vector3(0, 1.1f, -0.3f), 2.3f, new Color(0.65f, 0.78f, 1f, 0.32f), "Halo");
             f.Life.Halo(halo.transform, halo, new Color(0.65f, 0.78f, 1f, 0.32f), 0.2f, 0.6f);
+            // A pale glass sheen over the front of the body, breathing: the echo looks lit through.
+            var sheen = Glow(rig.transform, new Vector3(0, 1.0f, -0.42f), 1.5f, new Color(0.75f, 0.82f, 1f, 0.22f), "Halo");
+            f.Life.Halo(sheen.transform, sheen, new Color(0.75f, 0.82f, 1f, 0.22f), 0.3f, 0.9f);
             f.Life.Seal();
             rig.RefreshRenderers();
             return rig;

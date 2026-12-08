@@ -122,6 +122,71 @@ namespace GaliosDen.Game.Tests
             Assert.That(hulls, Is.EqualTo(outline.HullCount));
         }
 
+        [Test]
+        public void Bosses_are_built_in_code_at_their_old_scale()
+        {
+            var hex = _cast.Enemy(_holder, new EnemyDefinition("hexmother", "The Hexmother", Archetype.Caster, EnemyKind.Hexmother, "hex"));
+            AssertBoss(hex, "Hexmother", 1.55f, 1.3f);
+            Assert.That(hex.castOrigin, Is.Not.Null, "Hexmother staff orb");
+            Assert.That(hex.castOrigin.IsChildOf(hex.weaponArm), Is.True, "The orb rides the staff hand.");
+
+            var colossus = _cast.Enemy(_holder, new EnemyDefinition("colossus", "Bone Colossus", Archetype.Undead, EnemyKind.Colossus, "colossus"));
+            AssertBoss(colossus, "BoneColossus", 1.8f, 1.35f);
+            Assert.That(colossus.weakSpot, Is.Not.Null, "Bone Colossus soul light");
+            Assert.That(colossus.weakSpot.IsChildOf(colossus.body), Is.True, "The weak spot sits in the ribs.");
+
+            var knight = _cast.Enemy(_holder, new EnemyDefinition("shade-knight", "The Shade Knight", Archetype.Humanoid, EnemyKind.ShadeKnight, "shade"));
+            AssertBoss(knight, "ShadeKnight", 1.4f, 1.25f);
+            Assert.That(knight.offArm, Is.Not.Null);
+            Assert.That(knight.leftLeg, Is.Not.Null);
+            Assert.That(knight.rightLeg, Is.Not.Null);
+            Assert.That(knight.weaponTip.IsChildOf(knight.weaponArm), Is.True, "The sword moves with the sword arm.");
+        }
+
+        private static void AssertBoss(CharacterRig rig, string name, float scale, float ringScale)
+        {
+            Assert.That(rig.name, Is.EqualTo(name));
+            Assert.That(rig.transform.localScale.x, Is.EqualTo(scale).Within(1e-4f), name + " scale");
+            Assert.That(rig.ringScale, Is.EqualTo(ringScale).Within(1e-4f), name + " ring");
+            Assert.That(rig.body, Is.Not.Null, name);
+            Assert.That(rig.head, Is.Not.Null, name);
+            Assert.That(rig.weaponArm, Is.Not.Null, name);
+            Assert.That(rig.weaponTip, Is.Not.Null, name);
+            Assert.That(rig.GetComponent<EnemyLife>(), Is.Not.Null, name);
+            Assert.That(rig.GetComponentsInChildren<Renderer>(true).Length, Is.LessThanOrEqualTo(RendererBudget), name + " renderers");
+        }
+
+        [Test]
+        public void Coffin_mimic_lid_is_the_hinged_weapon()
+        {
+            var mimic = _cast.Models.Build(_holder, "coffin-mimic");
+            Assert.That(mimic.weaponArm.name, Is.EqualTo("LidHinge"));
+            Assert.That(mimic.weaponRest.x, Is.GreaterThan(0f), "The lid rests a little open, showing the mouth.");
+            Assert.That(mimic.weaponTip.IsChildOf(mimic.weaponArm), Is.True, "The bite lands at the lid's front edge.");
+        }
+
+        [Test]
+        public void Elite_outline_is_a_continuous_gold_line()
+        {
+            Assert.That((Color32)EliteOutline.Gold, Is.EqualTo(new Color32(0xFF, 0xBF, 0x35, 0xFF)));
+            var rig = _cast.Models.Build(_holder, "coffin-mimic");
+            var outline = _cast.Elite(rig);
+            Assume.That(outline.ScreenSpace, Is.True, "The outline shader is not supported on this graphics device.");
+            Assert.That(outline.LineMaterial.shader, Is.EqualTo(EliteOutline.OutlineShader));
+            Assert.That((Color32)outline.LineMaterial.GetColor("_Color"), Is.EqualTo((Color32)EliteOutline.Gold));
+
+            int hulls = 0;
+            foreach (var r in rig.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r.name != EliteOutline.HullName) continue;
+                hulls++;
+                Assert.That(r.sharedMaterials.Length, Is.EqualTo(2), "a stencil mask and the line");
+                Assert.That(r.sharedMaterials[1], Is.SameAs(outline.LineMaterial));
+            }
+
+            Assert.That(hulls, Is.EqualTo(outline.HullCount));
+        }
+
         private static NUnit.Framework.Constraints.IResolveConstraint NotAllocating() =>
             UnityEngine.TestTools.Constraints.ConstraintExtensions.AllocatingGCMemory(Is.Not);
 

@@ -118,25 +118,36 @@ namespace GaliosDen.Game.Characters
             return Finish(f, 0.55f, new Vector3(0, 1.15f, 0));
         }
 
-        // ---------- Coffin Mimic: a standing coffin with a toothy lid ----------
+        // ---------- Coffin Mimic: an upright coffin whose lid is a jaw ----------
 
-        private static readonly Vector2[] CoffinOutline =
+        // The coffin splits low: a short base box, and the tall lid above it that
+        // hinges up about brass barrels at the back, opening a wedge of mouth.
+        private const float CoffinSeam = 0.52f;
+        private const float CoffinDepth = 0.5f;
+
+        private static Mesh CoffinBaseMesh => ShapeMeshes.Slab("GD_CoffinBase", new[]
         {
-            new Vector2(-0.24f, 0f), new Vector2(0.24f, 0f), new Vector2(0.42f, 1.05f), new Vector2(0.3f, 1.6f),
-            new Vector2(-0.3f, 1.6f), new Vector2(-0.42f, 1.05f),
-        };
-
-        private static Mesh CoffinMesh => ShapeMeshes.Slab("GD_Coffin", CoffinOutline);
-
-        private static Mesh CoffinLowMesh => ShapeMeshes.Slab("GD_CoffinLow", new[]
-        {
-            new Vector2(-0.24f, 0f), new Vector2(0.24f, 0f), new Vector2(0.385f, 0.82f), new Vector2(-0.385f, 0.82f),
+            new Vector2(-0.25f, 0f), new Vector2(0.25f, 0f), new Vector2(0.354f, CoffinSeam), new Vector2(-0.354f, CoffinSeam),
         });
 
-        private static Mesh CoffinLidMesh => ShapeMeshes.Slab("GD_CoffinLid", new[]
+        /// <summary>The lid in hinge space, from the seam up: widest at the shoulders, corners clipped at the head.</summary>
+        private static Mesh CoffinLidMesh => ShapeMeshes.Slab("GD_CoffinTop", new[]
         {
-            new Vector2(-0.385f, -0.78f), new Vector2(0.385f, -0.78f), new Vector2(0.42f, -0.55f), new Vector2(0.3f, 0f),
-            new Vector2(-0.3f, 0f), new Vector2(-0.42f, -0.55f),
+            new Vector2(-0.354f, 0f), new Vector2(0.354f, 0f), new Vector2(0.43f, 0.38f), new Vector2(0.3f, 1.17f),
+            new Vector2(-0.3f, 1.17f), new Vector2(-0.43f, 0.38f),
+        });
+
+        /// <summary>The narrow panel inset in the lid's face.</summary>
+        private static Mesh CoffinPanelMesh => ShapeMeshes.Slab("GD_CoffinPanel", new[]
+        {
+            new Vector2(-0.24f, 0.12f), new Vector2(0.24f, 0.12f), new Vector2(0.3f, 0.4f), new Vector2(0.21f, 1.04f),
+            new Vector2(-0.21f, 1.04f), new Vector2(-0.3f, 0.4f),
+        });
+
+        private static Mesh CoffinGrooveMesh => ShapeMeshes.Slab("GD_CoffinGroove", new[]
+        {
+            new Vector2(-0.27f, 0.09f), new Vector2(0.27f, 0.09f), new Vector2(0.335f, 0.4f), new Vector2(0.235f, 1.075f),
+            new Vector2(-0.235f, 1.075f), new Vector2(-0.335f, 0.4f),
         });
 
         private CharacterRig CoffinMimic(Transform parent)
@@ -144,81 +155,87 @@ namespace GaliosDen.Game.Characters
             var f = Begin(parent, "CoffinMimic");
             var k = f.Kit;
             var rig = f.Rig;
-            var wood = Hex(0x4E2E40);
-            var woodDark = Hex(0x2C1824);
-            var lid = Hex(0x633C50);
-            var iron = Hex(0x3A3440);
-            var brass = Hex(0xC9941A);
-            var flesh = Hex(0x4A2A4E);
-            var maw = Hex(0x2A0810);
+            var lid = Hex(0x48243F);
+            var panel = Hex(0x56294C);
+            var lining = Hex(0x783568);
+            var liningDeep = Hex(0x5A2650);
+            var shadow = Hex(0x332138);
+            var tooth = Hex(0xF4D8AF);
+            var brass = Hex(0xBC8132);
+            var mark = Hex(0xF2B030);
+            float half = CoffinDepth * 0.5f;
 
-            // Stubby clawed legs under the box.
+            // Two short feet outside the base corners, ivory claws to the front.
             for (int side = -1; side <= 1; side += 2)
             {
-                var leg = Part(f, f.Root, side < 0 ? "LeftLeg" : "RightLeg", new Vector3(0.15f * side, 0.32f, 0.02f));
-                k.Pill(leg, new Vector3(0, -0.14f, 0), new Vector3(0.15f, 0.14f, 0.15f), flesh);
-                k.Ball(leg, new Vector3(0, -0.27f, -0.05f), new Vector3(0.2f, 0.1f, 0.24f), flesh);
+                var leg = Part(f, f.Root, side < 0 ? "LeftLeg" : "RightLeg", new Vector3(0.3f * side, 0.26f, 0f));
+                k.Box(leg, new Vector3(0, -0.1f, 0), new Vector3(0.16f, 0.2f, 0.22f), shadow);
+                k.Box(leg, new Vector3(0.01f * side, -0.215f, -0.02f), new Vector3(0.21f, 0.09f, 0.3f), lid);
                 for (int t = -1; t <= 1; t++)
                 {
-                    k.Cone(leg, new Vector3(0.06f * t, -0.29f, -0.18f), new Vector3(0.05f, 0.1f, 0.05f), Bone, new Vector3(-100, 0, 0));
+                    k.Cone(leg, new Vector3(0.065f * t + 0.01f * side, -0.23f, -0.19f), new Vector3(0.055f, 0.1f, 0.055f), tooth, new Vector3(-100, 0, 0));
                 }
 
                 if (side < 0) rig.leftLeg = leg;
                 else rig.rightLeg = leg;
             }
 
-            var body = Part(f, f.Root, "Body", new Vector3(0, 0.3f, 0));
+            // The base box: a latch line with brass plates, and the padded floor of the mouth.
+            var body = Part(f, f.Root, "Body", new Vector3(0, 0.24f, 0));
             rig.body = body;
-            k.Custom(body, CoffinMesh, new Vector3(0, 0, 0.04f), new Vector3(1f, 1f, 0.48f), wood);
-            k.Custom(body, CoffinMesh, new Vector3(0, -0.03f, 0.1f), new Vector3(1.08f, 1.04f, 0.38f), woodDark);
-            k.Custom(body, CoffinLowMesh, new Vector3(0, 0, -0.235f), new Vector3(1f, 1f, 0.07f), lid);
-            for (int i = 0; i < 2; i++)
+            k.Custom(body, CoffinBaseMesh, Vector3.zero, new Vector3(1f, 1f, CoffinDepth), lid);
+            k.Box(body, new Vector3(0, CoffinSeam - 0.07f, -half - 0.005f), new Vector3(0.6f, 0.025f, 0.02f), shadow);
+            for (int s = -1; s <= 1; s += 2)
             {
-                float y = 0.2f + i * 0.4f;
-                float w = 0.52f + i * 0.17f;
-                k.Box(body, new Vector3(0, y, -0.275f), new Vector3(w, 0.05f, 0.02f), iron);
-                for (int s = -1; s <= 1; s += 2) k.Ball(body, new Vector3(w * 0.42f * s, y, -0.29f), Vector3.one * 0.045f, brass, emission: 0.15f);
+                k.Box(body, new Vector3(0.22f * s, CoffinSeam - 0.11f, -half - 0.012f), new Vector3(0.07f, 0.05f, 0.025f), brass, emission: 0.2f);
             }
 
-            k.Box(body, new Vector3(0, 0.82f, -0.25f), new Vector3(0.76f, 0.04f, 0.06f), woodDark);
-            // The maw behind the lid: dark red, two candle-yellow eyes, a lolling tongue.
-            k.Box(body, new Vector3(0, 1.2f, -0.12f), new Vector3(0.62f, 0.78f, 0.14f), maw);
-            GlowEyes(f, body, new Vector3(0, 1.34f, -0.2f), 0.12f, new Vector3(0.12f, 0.08f, 0.04f), Hex(0xFFC23A), 2f);
-            Teeth(k, body, new Vector3(-0.32f, 0.88f, -0.23f), new Vector3(0.32f, 0.88f, -0.23f), 8, new Vector3(0.075f, 0.14f, 0.05f), Bone, Vector3.up);
-            var tongue = Hang(f, body, "Tongue", new Vector3(0.02f, 0.86f, -0.2f), 6f, 0.7f, 0.5f);
-            k.Pill(tongue, new Vector3(0.03f, -0.1f, -0.07f), new Vector3(0.15f, 0.16f, 0.06f), Hex(0xC2405A), new Vector3(-35, 0, 12));
-            k.Ball(tongue, new Vector3(0.06f, -0.24f, -0.12f), new Vector3(0.14f, 0.1f, 0.07f), Hex(0xD9566E));
+            k.Box(body, new Vector3(0, 0.12f, half + 0.005f), new Vector3(0.48f, 0.025f, 0.02f), shadow);
+            k.Box(body, new Vector3(0, CoffinSeam - 0.005f, 0), new Vector3(0.62f, 0.02f, CoffinDepth - 0.06f), liningDeep);
+            for (int i = -1; i <= 1; i++)
+            {
+                k.Ball(body, new Vector3(0.205f * i, CoffinSeam + 0.025f, -0.02f), new Vector3(0.2f, 0.09f, 0.4f), lining);
+            }
 
-            // The lid is the weapon: ajar at rest, flung open on the wind-up, slammed on the strike.
-            var hinge = Pivot(f, body, "LidHinge", new Vector3(0, 1.6f, -0.235f));
+            // Two thick brass barrels carry the lid at the back, on one iron pin.
+            k.Can(body, new Vector3(0, CoffinSeam, half + 0.04f), new Vector3(0.04f, 0.3f, 0.04f), shadow, new Vector3(0, 0, 90));
+            for (int s = -1; s <= 1; s += 2)
+            {
+                k.Can(body, new Vector3(0.17f * s, CoffinSeam, half + 0.04f), new Vector3(0.14f, 0.12f, 0.14f), brass, new Vector3(0, 0, 90), 0.2f);
+                k.Can(body, new Vector3(0.17f * s + 0.125f * s, CoffinSeam, half + 0.04f), new Vector3(0.09f, 0.012f, 0.09f), Hex(0x8A5A22), new Vector3(0, 0, 90));
+            }
+
+            // The lid is the jaw: ajar at rest, flung up on the wind-up, slammed shut on the strike.
+            var hinge = Pivot(f, body, "LidHinge", new Vector3(0, CoffinSeam, half));
             rig.weaponArm = hinge;
             var jaw = Part(f, hinge, "Lid", Vector3.zero);
-            k.Custom(jaw, CoffinLidMesh, Vector3.zero, new Vector3(1f, 1f, 0.07f), lid);
-            Teeth(k, jaw, new Vector3(-0.33f, -0.82f, 0.02f), new Vector3(0.33f, -0.82f, 0.02f), 8, new Vector3(0.075f, 0.14f, 0.05f), Bone, Vector3.down);
-            k.Box(jaw, new Vector3(0, -0.4f, -0.05f), new Vector3(0.08f, 0.46f, 0.025f), brass, emission: 0.2f);
-            k.Box(jaw, new Vector3(0, -0.28f, -0.05f), new Vector3(0.3f, 0.08f, 0.025f), brass, emission: 0.2f);
-            k.Box(jaw, new Vector3(0, -0.7f, -0.045f), new Vector3(0.74f, 0.05f, 0.02f), iron);
-            for (int s = -1; s <= 1; s += 2) k.Ball(jaw, new Vector3(0.28f * s, -0.08f, -0.05f), Vector3.one * 0.05f, brass, emission: 0.15f);
-            f.Life.Swing(jaw, new Vector3(5f, 0, 0), 0.55f);
-            rig.weaponTip = Anchor(f, jaw, "Tip", new Vector3(0, -0.8f, -0.05f));
-            rig.weaponRest = new Vector3(12, 0, 0);
-            rig.weaponRaised = new Vector3(72, 0, 0);
-            rig.weaponStruck = new Vector3(-3, 0, 0);
+            k.Custom(jaw, CoffinLidMesh, new Vector3(0, 0, -half), new Vector3(1f, 1f, CoffinDepth), lid);
+            k.Box(jaw, new Vector3(0, -0.008f, -half), new Vector3(0.64f, 0.02f, CoffinDepth - 0.06f), lining);
+            k.Custom(jaw, CoffinGrooveMesh, new Vector3(0, 0, -CoffinDepth - 0.004f), new Vector3(1f, 1f, 0.012f), shadow);
+            k.Custom(jaw, CoffinPanelMesh, new Vector3(0, 0, -CoffinDepth - 0.009f), new Vector3(1f, 1f, 0.014f), panel);
+            k.Box(jaw, new Vector3(0, 0.38f, 0.005f), new Vector3(0.84f, 0.025f, 0.02f), shadow);
 
-            // Long grasping arms out of the sides.
-            for (int side = -1; side <= 1; side += 2)
+            // The broad gold mark, a small crest pin by the upper corner, brass studs at the head.
+            k.Box(jaw, new Vector3(0, 0.6f, -CoffinDepth - 0.024f), new Vector3(0.12f, 0.54f, 0.03f), mark, emission: 0.3f);
+            k.Box(jaw, new Vector3(0, 0.75f, -CoffinDepth - 0.024f), new Vector3(0.4f, 0.12f, 0.03f), mark, emission: 0.3f);
+            k.Custom(jaw, ShapeMeshes.Gem, new Vector3(0.23f, 1.06f, -CoffinDepth - 0.03f), new Vector3(0.13f, 0.14f, 0.08f), mark, new Vector3(-90, 0, 45), 0.35f);
+            k.Ball(jaw, new Vector3(0.23f, 1.06f, -CoffinDepth - 0.06f), Vector3.one * 0.04f, brass, emission: 0.3f);
+            k.Ball(jaw, new Vector3(-0.2f, 1.1f, -CoffinDepth - 0.01f), Vector3.one * 0.055f, brass, emission: 0.2f);
+
+            // Ivory cone teeth spaced along the lid's front rim and round its sides.
+            Teeth(k, jaw, new Vector3(-0.27f, -0.05f, -CoffinDepth + 0.05f), new Vector3(0.27f, -0.05f, -CoffinDepth + 0.05f), 5,
+                new Vector3(0.085f, 0.15f, 0.085f), tooth, Vector3.down);
+            for (int s = -1; s <= 1; s += 2)
             {
-                var claw = Part(f, body, side < 0 ? "LeftClaw" : "RightClaw", new Vector3(0.4f * side, 0.98f, -0.02f), new Vector3(40, 0, -35 * side));
-                k.Pill(claw, new Vector3(0, -0.2f, 0), new Vector3(0.11f, 0.2f, 0.11f), flesh);
-                k.Ball(claw, new Vector3(0, -0.4f, 0), Vector3.one * 0.12f, flesh);
-                k.Pill(claw, new Vector3(0, -0.56f, -0.08f), new Vector3(0.1f, 0.17f, 0.1f), flesh, new Vector3(-30, 0, 0));
-                for (int t = -1; t <= 1; t++)
-                {
-                    k.Cone(claw, new Vector3(0.04f * t, -0.75f, -0.2f), new Vector3(0.04f, 0.13f, 0.04f), Bone, new Vector3(-140, 0, 15 * t));
-                }
-
-                f.Life.Swing(claw, new Vector3(9f, 0, 5f * side), 0.35f, side * 0.25f);
+                Teeth(k, jaw, new Vector3(0.3f * s, -0.04f, -CoffinDepth + 0.15f), new Vector3(0.3f * s, -0.04f, -0.2f), 2,
+                    new Vector3(0.07f, 0.12f, 0.07f), tooth, Vector3.down);
             }
+
+            f.Life.Swing(jaw, new Vector3(5f, 0, 0), 0.55f);
+            rig.weaponTip = Anchor(f, jaw, "Tip", new Vector3(0, -0.02f, -CoffinDepth));
+            rig.weaponRest = new Vector3(28, 0, 0);
+            rig.weaponRaised = new Vector3(56, 0, 0);
+            rig.weaponStruck = new Vector3(0, 0, 0);
 
             rig.bobSpeed = 1.3f;
             rig.ringScale = 1.1f;
@@ -414,7 +431,8 @@ namespace GaliosDen.Game.Characters
 
             rig.bobSpeed = 2.4f;
             rig.ringScale = 0.95f;
-            return Finish(f, 0.7f, new Vector3(0, 0.85f, -0.25f));
+            // Grounded: the back stays below the Knight's waist.
+            return Finish(f, 0.7f, new Vector3(0, 0.85f, -0.25f), 0.88f);
         }
 
         /// <summary>A bone leg from the hip to a paw: thigh, knee, shin, paw and toes. Hind legs bend back.</summary>
