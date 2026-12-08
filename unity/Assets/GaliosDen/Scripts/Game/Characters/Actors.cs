@@ -1,4 +1,7 @@
 using System.Collections;
+using System.Collections.Generic;
+using GaliosDen.Core.Combat;
+using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Model;
 using GaliosDen.Game.Art;
 using GaliosDen.Game.Fx;
@@ -100,9 +103,16 @@ namespace GaliosDen.Game.Characters
         }
     }
 
+    /// <summary>
+    /// The heir on the floor. Rebuild it with the heir's class, genes and
+    /// looks; the combat clips (parry, dodge, counter, slash, finisher, hit,
+    /// cast) each return their length in seconds so the flow can wait on
+    /// them, and <see cref="Impact"/> says when the last one's blow lands.
+    /// </summary>
     public sealed class HeroView : Actor
     {
         private readonly CastBuilder _cast;
+        private HeroSpec _spec = HeroSpec.Default;
 
         public HeroView(CastBuilder cast, FxFactory fx) : base("Hero", fx)
         {
@@ -110,12 +120,62 @@ namespace GaliosDen.Game.Characters
             Rebuild();
         }
 
-        /// <summary>Builds a fresh knight, e.g. after the last one shattered.</summary>
+        /// <summary>The built hero: its clips, anchors and extras. Null only between a shatter and a rebuild.</summary>
+        public HeroModel Model { get; private set; }
+
+        /// <summary>Who is standing there now.</summary>
+        public HeroSpec Spec => _spec;
+
+        /// <summary>Builds the current heir afresh, e.g. after the last one shattered. The founder knight by default.</summary>
         public void Rebuild()
         {
             if (Rig != null) Object.Destroy(Rig.gameObject);
-            Rig = _cast.Knight(Mover, CastBuilder.KnightColors.Hero, 1f);
+            Model = _cast.Heroes.Build(Mover, _spec);
+            Rig = Model.Rig;
         }
+
+        /// <summary>
+        /// Builds a new heir in place of the current one. <paramref name="parentLook"/>
+        /// is the parent's look, which a Haunted heir's ghost wears; pass null
+        /// for the founder.
+        /// </summary>
+        public void Rebuild(HeroClassId heroClass, IReadOnlyList<GeneId> genes, Look look, Look? parentLook = null)
+        {
+            _spec = new HeroSpec(heroClass, genes, look, parentLook);
+            Rebuild();
+        }
+
+        private HeroActions Clips => Alive && Model != null ? Model.Actions : null;
+
+        /// <summary>Weapon (or the Knight's shield) meets the blow; a perfect parry is crisper and flashes. Spark at <see cref="ParrySpark"/>.</summary>
+        public float Parry(bool perfect) => Clips != null ? Clips.Parry(perfect) : 0f;
+
+        /// <summary>Left/Right sidestep, Down ducks, Up jumps. Screen directions, whatever the hand.</summary>
+        public float Dodge(SwipeDirection direction) => Clips != null ? Clips.Dodge(direction) : 0f;
+
+        /// <summary>A big lunging strike after a parry.</summary>
+        public float Counter() => Clips != null ? Clips.Counter() : 0f;
+
+        /// <summary>One cut: Left/Right horizontal, Up rising, Down overhead. Chains at five a second; the Brute always chops.</summary>
+        public float Slash(SwipeDirection direction, bool heavy) => Clips != null ? Clips.Slash(direction, heavy) : 0f;
+
+        /// <summary>The leaping spin that ends a fight.</summary>
+        public float Finisher() => Clips != null ? Clips.Finisher() : 0f;
+
+        /// <summary>A flinch, bigger when heavy.</summary>
+        public float Hit(bool heavy) => Clips != null ? Clips.Hit(heavy) : 0f;
+
+        /// <summary>The class ability's flourish: shield raised, salute, stomp, flask thrown, oud strummed. Effect at <see cref="CastOrigin"/>.</summary>
+        public float Cast() => Clips != null ? Clips.Cast() : 0f;
+
+        /// <summary>Seconds after the last clip started at which its blow lands (or the flask leaves the hand, or the foot hits the floor).</summary>
+        public float Impact => Model != null && Model.Actions != null ? Model.Actions.Impact : 0f;
+
+        public Vector3 ParrySpark => Model != null && Model.ParrySpark != null ? Model.ParrySpark.position : Focus;
+
+        public Vector3 WeaponTip => Model != null && Model.Tip != null ? Model.Tip.position : Focus;
+
+        public Vector3 CastOrigin => Model != null ? Model.CastOrigin : Focus;
 
         /// <summary>Raises the guard a little while the enemy winds up, so the beat reads on both sides.</summary>
         public void Brace(float progress)

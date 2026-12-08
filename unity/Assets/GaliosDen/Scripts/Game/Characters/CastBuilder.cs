@@ -12,11 +12,15 @@ namespace GaliosDen.Game.Characters
     public sealed class CastBuilder
     {
         private readonly ModelKit _kit;
+        private HeroModelFactory _heroes;
 
         public CastBuilder(ModelKit kit)
         {
             _kit = kit;
         }
+
+        /// <summary>Builds heirs: class silhouette, inherited looks, genes on the body.</summary>
+        public HeroModelFactory Heroes => _heroes ?? (_heroes = new HeroModelFactory(_kit));
 
         public struct KnightColors
         {
