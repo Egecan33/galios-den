@@ -22,7 +22,7 @@ namespace GaliosDen.Game.Challenges.Views
     {
         private const float BaseRadius = 118f;
         private const float StartScale = 3f;
-        private const float RingThickness = 11f;
+        private const float RingThickness = 13f;
 
         private RectTransform _backRoot;
         private RectTransform _cueRoot;
@@ -32,6 +32,7 @@ namespace GaliosDen.Game.Challenges.Views
         private ArcGraphic _perfectBand;
         private ArcGraphic _target;
         private ArcGraphic _closing;
+        private ArcGraphic _under;
         private ArcGraphic _double;
         private ArcGraphic _decoy;
         private ArcGraphic _shatter;
@@ -63,7 +64,7 @@ namespace GaliosDen.Game.Challenges.Views
         {
             _backRoot = Draw.Group(Back, "Ring");
             _cueRoot = Draw.Group(Cues, "Ring");
-            _shade = Draw.Image(_backRoot, "Shade", ChallengeSprites.SoftDot, new Color(0f, 0f, 0f, 0.3f), Vector2.zero, new Vector2(300f, 300f));
+            _shade = Draw.Image(_backRoot, "Shade", ChallengeSprites.SoftDot, new Color(0f, 0f, 0f, 0.38f), Vector2.zero, new Vector2(300f, 300f));
             _dodgeBand = Draw.Arc(_backRoot, "DodgeBand", BaseRadius, 40f, Color.white);
             _goodBand = Draw.Arc(_backRoot, "GoodBand", BaseRadius, 30f, Color.white);
             _perfectBand = Draw.Arc(_backRoot, "PerfectBand", BaseRadius, 16f, Color.white);
@@ -74,6 +75,7 @@ namespace GaliosDen.Game.Challenges.Views
                 _marks[i] = Draw.Image(_backRoot, "Mark" + i, ChallengeSprites.Diamond, Color.white, Vector2.zero, new Vector2(30f, 30f));
 
             _decoy = Draw.Arc(_cueRoot, "Decoy", BaseRadius, RingThickness, Color.white);
+            _under = Draw.Arc(_cueRoot, "Under", BaseRadius, RingThickness + 10f, Color.black);
             _closing = Draw.Arc(_cueRoot, "Closing", BaseRadius, RingThickness, Color.white);
             _double = Draw.Arc(_cueRoot, "Double", BaseRadius, 5f, Color.white);
             _shatter = Draw.Arc(_cueRoot, "Shatter", BaseRadius, RingThickness, Color.white);
@@ -113,6 +115,9 @@ namespace GaliosDen.Game.Challenges.Views
             }
 
             StyleClosing(_closing);
+            StyleClosing(_under);
+            _under.Thickness = RingThickness + 10f;
+            _under.SpikeLength = 26f;
             StyleClosing(_decoy);
             Draw.Show(_decoy, false);
             Draw.Show(_double, twin);
@@ -163,6 +168,7 @@ namespace GaliosDen.Game.Challenges.Views
             bool fake = _ring.IsFakeRing;
             _closing.color = ClosingColor(fake);
             _closing.Dashes = fake && Sense.FeintTell ? 14 : 0;
+            _under.Dashes = _closing.Dashes;
             _double.color = ChallengeTheme.Fade(_closing.color, 0.6f);
             Draw.Show(_double, _ring.StrikeCount > 1 && index == 0);
             if (_ring.Heavy && index == 0) S.Feedback.Play(Sfx.Roar, 0.35f, 1.1f);
@@ -215,6 +221,7 @@ namespace GaliosDen.Game.Challenges.Views
             // The closing ring.
             float radius = Mathf.Max(_r0 * 0.3f, _r0 + (_rs - _r0) * (1f - p));
             _closing.Radius = radius;
+            _under.Radius = radius;
             _double.Radius = radius - 15f;
             float alpha = between ? 0f : Mathf.Clamp01(p * 8f) * Sense.CueAlpha(p);
             if (_ring.HidesAfter.HasValue)
@@ -225,6 +232,7 @@ namespace GaliosDen.Game.Challenges.Views
 
             if (delta > 0) alpha *= Mathf.Clamp01(1f - (float)(delta / _ring.LateLimit) * 0.6f);
             SetAlpha(_closing, ClosingColor(_ring.IsFakeRing), alpha);
+            SetAlpha(_under, new Color(0.04f, 0.02f, 0.06f, 0.5f), alpha);
             SetAlpha(_double, ClosingColor(_ring.IsFakeRing), alpha * 0.6f);
 
             // The target lights inside the windows, unless the ring is hidden: no glow may give a Shadow's beat away.
@@ -237,7 +245,7 @@ namespace GaliosDen.Game.Challenges.Views
             Color target = inPerfect ? Theme.Gold : inGood ? Theme.Ivory : ChallengeTheme.Fade(Theme.Ivory, 0.55f);
             _target.color = target;
             _target.Thickness = _pressed ? 9f : inPerfect ? 7f : 4f;
-            _shade.color = new Color(0f, 0f, 0f, inGood ? 0.42f : 0.3f);
+            _shade.color = new Color(0f, 0f, 0f, inGood ? 0.5f : 0.38f);
 
             // Eagle Eye: a ping a beat before the moment.
             if (Sense.EagleEye && !_pinged && !between && !_ring.IsFakeRing && delta >= -0.14)

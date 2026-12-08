@@ -155,6 +155,7 @@ namespace GaliosDen.Game.Tests.Challenges
             yield return null;
             yield return null;
             Canvas.ForceUpdateCanvases();
+            if (System.Environment.GetEnvironmentVariable("GALLERY_DUMP") == "1") Dump(lab);
             camera.Render();
             Graphics.Blit(msaa, resolved);
             var previous = RenderTexture.active;
@@ -179,5 +180,22 @@ namespace GaliosDen.Game.Tests.Challenges
             float until = Time.realtimeSinceStartup + seconds;
             while (Time.realtimeSinceStartup < until) yield return null;
         }
+
+        private static void Dump(ChallengeLab lab)
+        {
+            var sb = new StringBuilder("Gallery dump:\n");
+            foreach (var g in lab.Presenter.Stage.GetComponentsInChildren<UnityEngine.UI.Graphic>(false))
+            {
+                var rt = g.rectTransform;
+                sb.Append(GetPath(rt)).Append(" pos=").Append(rt.anchoredPosition).Append(" world=").Append(rt.position)
+                    .Append(" size=").Append(rt.rect.size).Append(" a=").Append(g.color.a.ToString("0.00"))
+                    .Append(" cr=").Append(g.canvasRenderer.GetAlpha().ToString("0.00")).Append(" cull=").Append(g.canvasRenderer.cull)
+                    .Append(" canvas=").Append(g.canvas != null ? g.canvas.name : "none").Append('\n');
+            }
+
+            Debug.Log(sb.ToString());
+        }
+
+        private static string GetPath(Transform t) => t.parent == null || t.GetComponent<Canvas>() != null && t.parent.GetComponent<Canvas>() == null ? t.name : GetPath(t.parent) + "/" + t.name;
     }
 }

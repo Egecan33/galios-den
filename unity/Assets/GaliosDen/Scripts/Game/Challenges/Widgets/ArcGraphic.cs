@@ -10,6 +10,7 @@ namespace GaliosDen.Game.Challenges
     /// degrees clockwise from the top. The mesh is rebuilt only when a value
     /// changes, and closing rings live on a canvas of their own.
     /// </summary>
+    [RequireComponent(typeof(CanvasRenderer))]
     public sealed class ArcGraphic : MaskableGraphic
     {
         private const float Feather = 1.6f;

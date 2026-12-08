@@ -8,6 +8,7 @@ namespace GaliosDen.Game.Challenges
     /// a glyph. Points live in a fixed buffer, so redrawing a trail every
     /// frame allocates nothing. The alpha can fade from the tail to the head.
     /// </summary>
+    [RequireComponent(typeof(CanvasRenderer))]
     public sealed class LineGraphic : MaskableGraphic
     {
         private const float Feather = 1.8f;

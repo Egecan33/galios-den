@@ -135,8 +135,9 @@ namespace GaliosDen.Game.Challenges.Lab
             if (entry.IsMinigame && rooms != null)
             {
                 if (_enemy != null && _enemy.Rig != null) _enemy.Rig.gameObject.SetActive(false);
+                // The room is built ahead of the hero, who stays put: its camera pose looks past them.
+                _c.Hero.Place(0f);
                 rooms.Show(entry.Minigame);
-                _c.Hero.Place(rooms.HeroSpot.z);
                 if (rooms.CameraPose.IsSet) _c.Camera.GoTo(rooms.CameraPose, 0.45f);
                 yield return Wait(0.5f);
                 yield break;

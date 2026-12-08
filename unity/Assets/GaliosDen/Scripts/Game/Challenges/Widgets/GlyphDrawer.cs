@@ -57,8 +57,8 @@ namespace GaliosDen.Game.Challenges
             _ink.TailAlpha = 0.35f;
             for (int i = 0; i < MaxDots; i++)
             {
-                _dots[i] = Draw.Image(_root, "Dot" + i, ChallengeSprites.Dot, Color.white, Vector2.zero, new Vector2(46f, 46f));
-                _numbers[i] = Draw.Text(ui, _dots[i].rectTransform, "N", (i + 1).ToString(), 26f, ChallengeTheme.Obsidian, Vector2.zero, new Vector2(46f, 46f), 0f);
+                _dots[i] = Draw.Image(_root, "Dot" + i, ChallengeSprites.Dot, Color.white, Vector2.zero, new Vector2(62f, 62f));
+                _numbers[i] = Draw.Text(ui, _dots[i].rectTransform, "N", (i + 1).ToString(), 34f, ChallengeTheme.Obsidian, Vector2.zero, new Vector2(62f, 62f), 0f);
                 _numbers[i].fontStyle = FontStyles.Bold;
                 _numbers[i].alignment = TextAlignmentOptions.Center;
             }

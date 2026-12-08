@@ -38,6 +38,7 @@ namespace GaliosDen.Game.Challenges
         public static ArcGraphic Arc(Transform parent, string name, float radius, float thickness, Color color)
         {
             var rt = UiKit.Rect(parent, name, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(radius * 2f, radius * 2f));
+            rt.gameObject.AddComponent<CanvasRenderer>();
             var arc = rt.gameObject.AddComponent<ArcGraphic>();
             arc.raycastTarget = false;
             arc.Radius = radius;
@@ -49,6 +50,7 @@ namespace GaliosDen.Game.Challenges
         public static LineGraphic Line(Transform parent, string name, float width, Color color, int capacity = 16)
         {
             var rt = UiKit.Rect(parent, name, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            rt.gameObject.AddComponent<CanvasRenderer>();
             var line = rt.gameObject.AddComponent<LineGraphic>();
             line.raycastTarget = false;
             line.Width = width;

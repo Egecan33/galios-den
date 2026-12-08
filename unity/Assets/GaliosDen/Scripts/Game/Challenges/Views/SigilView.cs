@@ -45,6 +45,9 @@ namespace GaliosDen.Game.Challenges.Views
 
         public override bool TouchTrail => false;
 
+        /// <summary>Above the glyph (its dots reach y = 0.4, 384 on the stage), never over a dot.</summary>
+        public override Vector2? PillAnchor => new Vector2(0f, 600f);
+
         protected override float RetireSeconds => OutroSeconds;
 
         protected override void OnBuild()

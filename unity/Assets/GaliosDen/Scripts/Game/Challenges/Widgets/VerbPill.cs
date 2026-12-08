@@ -26,6 +26,7 @@ namespace GaliosDen.Game.Challenges
         private Image _mirror;
         private TextMeshProUGUI _label;
         private TextMeshProUGUI _rule;
+        private Image _rulePlate;
         private float _age = -1f;
         private float _hideAge = -1f;
         private Vector2 _position;
@@ -46,6 +47,7 @@ namespace GaliosDen.Game.Challenges
             pill._label = Draw.Display(ui, root, "Verb", "", 58, Vector2.zero, new Vector2(600, Height));
             pill._arrow = Draw.Image(root, "Arrow", ChallengeSprites.Arrow, Color.white, Vector2.zero, new Vector2(58, 58));
             pill._mirror = Draw.Image(root, "Mirror", ChallengeSprites.Icon(InputKind.Wiggle), Color.white, Vector2.zero, new Vector2(44, 44));
+            pill._rulePlate = Draw.Sliced(root, "RulePlate", new Color(0.05f, 0.03f, 0.08f, 0.62f), new Vector2(0, -Height * 0.5f - 36f), new Vector2(980, 56));
             pill._rule = Draw.Text(ui, root, "Rule", "", 30, new Color(0.95f, 0.92f, 0.86f), new Vector2(0, -Height * 0.5f - 36f), new Vector2(980, 50));
             pill._rule.enableWordWrapping = true;
             pill._rule.fontStyle = FontStyles.Normal;
@@ -92,6 +94,12 @@ namespace GaliosDen.Game.Challenges
             _mirror.rectTransform.anchoredPosition = new Vector2(left + iconSpace + textWidth + arrowSpace + 30f, 0);
             _rule.text = rule ?? string.Empty;
             _rule.gameObject.SetActive(!string.IsNullOrEmpty(rule));
+            _rulePlate.gameObject.SetActive(!string.IsNullOrEmpty(rule));
+            if (!string.IsNullOrEmpty(rule))
+            {
+                var size = _rule.GetPreferredValues(rule, 980f, 50f);
+                _rulePlate.rectTransform.sizeDelta = new Vector2(Mathf.Min(1020f, size.x + 44f), Mathf.Max(54f, size.y + 14f));
+            }
 
             _age = 0f;
             _hideAge = -1f;
@@ -155,6 +163,7 @@ namespace GaliosDen.Game.Challenges
         {
             _label.alpha = alpha;
             _rule.alpha = alpha;
+            _rulePlate.canvasRenderer.SetAlpha(alpha);
             SetAlpha(_trim, alpha * 0.95f);
             SetAlpha(_fill, alpha * 0.9f);
             SetAlpha(_icon, alpha);
