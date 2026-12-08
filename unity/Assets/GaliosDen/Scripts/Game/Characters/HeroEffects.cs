@@ -16,6 +16,14 @@ namespace GaliosDen.Game.Characters
     public sealed partial class HeroModelFactory
     {
         private static readonly Color GhostTint = Palette.Hex(0xBFE6FF);
+
+        /// <summary>The Haunted companion's pale violet.</summary>
+        private static readonly Color GhostPale = Palette.Hex(0xC3AFDC);
+
+        /// <summary>Every heir's edge light: warm, whatever colour the biome lights the rest of the world's rims with.</summary>
+        internal static readonly Color HeroRim = Palette.Hex(0xFFAE68);
+
+        private const float HeroRimStrength = 0.55f;
         private static readonly Vector3 GhostLight = new Vector3(-0.4f, 0.8f, -0.45f);
 
         /// <summary>Where the ghost floats, beside the off shoulder in rig space (the other shoulder when mirrored).</summary>
@@ -30,6 +38,7 @@ namespace GaliosDen.Game.Characters
 
         private static readonly int ColorId2 = Shader.PropertyToID("_Color");
         private static readonly int RimId = Shader.PropertyToID("_RimStrength");
+        private static readonly int RimColorId = Shader.PropertyToID("_GD_RimColor");
 
         private void Extras(Frame f, HeroModel model, bool mirrored)
         {
@@ -98,7 +107,6 @@ namespace GaliosDen.Game.Characters
             float d = f.TorsoD;
             bool lucky = f.Has(GeneId.Lucky) && !f.Has(GeneId.Showboat) && !f.Has(GeneId.Prodigy);
             bool goldGlint = f.Has(GeneId.Magpie) || f.T.Dye == Dye.Gilded || f.T.Dye == Dye.Treasure;
-            float ear = f.Gear == Headgear.Helmet ? 0.33f : 0.27f;
 
             if ((fx & Fx.Flames) != 0)
                 AddFx(f, Stream(head, new Vector3(0, f.HeadTop, -0.03f), new Vector3(0.2f, 0.03f, 0.2f), new Vector3(0, 0.8f, 0), new Vector3(0.1f, 0.2f, 0.1f), new Color(1f, 0.6f, 0.2f, 1f), 0.13f, 0.5f, 10f, true));
@@ -106,9 +114,10 @@ namespace GaliosDen.Game.Characters
                 AddFx(f, Stream(body, new Vector3(0, f.ShoulderY, 0), new Vector3(w * 0.5f, 0.25f, d * 0.4f), new Vector3(0, 0.5f, 0), new Vector3(0.15f, 0.2f, 0.15f), new Color(1f, 0.55f, 0.15f, 1f), 0.05f, 1f, 7f, true));
             if ((fx & Fx.Steam) != 0)
             {
-                var steam = Stream(head, new Vector3(ear, 0.1f, -0.02f), new Vector3(0.01f, 0.02f, 0.02f), new Vector3(0, 0.75f, 0), new Vector3(0.15f, 0.15f, 0.1f), new Color(1f, 1f, 1f, 0.75f), 0.15f, 0.9f, 7f, false);
-                steam.Sides = true;
-                AddFx(f, steam);
+                // Three puffs at a time rising off a hot head, above the plume and toward the shield side.
+                float top = f.HeadTop + (f.Gear == Headgear.Helmet && !f.PlumeOff ? 0.3f : 0.1f);
+                AddFx(f, Stream(head, new Vector3(-0.08f, top, -0.06f), new Vector3(0.08f, 0.03f, 0.04f), new Vector3(0, 0.42f, 0), new Vector3(0.08f, 0.06f, 0.05f),
+                    new Color(0.93f, 0.9f, 0.96f, 0.85f), 0.22f, 1f, 3f, false));
             }
 
             if ((fx & Fx.Wisps) != 0)
@@ -204,20 +213,24 @@ namespace GaliosDen.Game.Characters
             model.SetFx(f.Emitters.ToArray(), softSystem, glowSystem);
         }
 
-        /// <summary>Genes that change what the body is made of: a glassy or ghostly tint, a strong rim of light.</summary>
+        /// <summary>
+        /// The shared warm edge light on every baked part, stronger where a
+        /// gene asks (glass); and the genes that change what the body is made
+        /// of: a glassy or ghostly tint.
+        /// </summary>
         private static void Material(Frame f, HeroModel model)
         {
             var tint = f.T.Tint;
-            float rim = f.T.Rim;
+            float rim = Mathf.Max(HeroRimStrength, f.T.Rim);
             bool tinted = tint.r < 0.999f || tint.g < 0.999f || tint.b < 0.999f;
-            if (!tinted && rim < 0f) return;
             var block = new MaterialPropertyBlock();
             foreach (var r in model.GetComponentsInChildren<MeshRenderer>(true))
             {
                 if (r.GetComponent<BakedMesh>() == null || r.sharedMaterial == null || !r.sharedMaterial.HasProperty(RimId)) continue;
                 r.GetPropertyBlock(block);
                 if (tinted) block.SetColor(ColorId2, tint);
-                if (rim >= 0f) block.SetFloat(RimId, rim);
+                block.SetFloat(RimId, rim);
+                block.SetColor(RimColorId, HeroRim);
                 r.SetPropertyBlock(block);
             }
         }
@@ -225,8 +238,10 @@ namespace GaliosDen.Game.Characters
         // ---------- Ghost ----------
 
         /// <summary>
-        /// The parent watches over the heir: a small see-through bust with the
-        /// parent's own hair, beard and colours, trailing off into a wisp.
+        /// The parent watches over the heir: a small companion built from pale
+        /// translucent spheres (a round head with the parent's hair and beard
+        /// in ghost colours, a body, two small hands, a tail of shrinking
+        /// spheres), floating beside the off shoulder, clear of the weapon.
         /// Without a parent look the ghost is an older take on the heir.
         /// </summary>
         private static void Ghost(Frame f, HeroModel model, GameArt art, bool mirrored, bool withHalo)
@@ -241,38 +256,38 @@ namespace GaliosDen.Game.Characters
             root.localScale = Vector3.one * GhostScale;
 
             var k = new HeroKit();
-            float a = 0.62f;
-            var skin = Ghostly(HeroLooks.Skin(look), 0.55f, a);
-            var hair = Ghostly(elder ? Color.Lerp(HeroLooks.Hair(look), HeroLooks.GreyHair, 0.6f) : HeroLooks.Hair(look), 0.45f, a);
-            var cloth = Ghostly(HeroLooks.Crest(look), 0.5f, a * 0.85f);
-            var eye = new Color(0.12f, 0.2f, 0.35f, 0.95f);
+            const float a = 0.58f;
+            var pale = new Color(GhostPale.r, GhostPale.g, GhostPale.b, a);
+            var light = Ghostly(GhostPale, 0f, a);
+            light = Color.Lerp(light, new Color(1f, 1f, 1f, a), 0.3f);
+            var hair = Ghostly(elder ? Color.Lerp(HeroLooks.Hair(look), HeroLooks.GreyHair, 0.6f) : HeroLooks.Hair(look), 0.72f, a);
+            var eye = new Color(0.32f, 0.26f, 0.48f, 0.9f);
 
-            // Body: shoulders into a tapering wisp.
-            k.Shape(root, PrimitiveType.Sphere, new Vector3(0, -0.12f, 0), new Vector3(0.62f, 0.5f, 0.45f), cloth);
-            k.Shape(root, PrimitiveType.Capsule, new Vector3(0, -0.42f, -0.02f), new Vector3(0.42f, 0.32f, 0.34f), cloth);
-            k.Shape(root, PrimitiveType.Capsule, new Vector3(0.05f, -0.72f, -0.05f), new Vector3(0.24f, 0.2f, 0.2f), new Color(cloth.r, cloth.g, cloth.b, a * 0.6f), new Vector3(0, 0, 12));
-            k.Shape(root, PrimitiveType.Sphere, new Vector3(0.1f, -0.92f, -0.08f), new Vector3(0.12f, 0.16f, 0.12f), new Color(cloth.r, cloth.g, cloth.b, a * 0.4f));
+            // Body and a tail of shrinking spheres.
+            k.Shape(root, PrimitiveType.Sphere, new Vector3(0, -0.1f, 0), new Vector3(0.46f, 0.52f, 0.42f), pale);
+            k.Shape(root, PrimitiveType.Sphere, new Vector3(0.03f, -0.42f, -0.03f), new Vector3(0.3f, 0.3f, 0.28f), new Color(pale.r, pale.g, pale.b, a * 0.8f));
+            k.Shape(root, PrimitiveType.Sphere, new Vector3(0.07f, -0.62f, -0.06f), Vector3.one * 0.19f, new Color(pale.r, pale.g, pale.b, a * 0.6f));
+            k.Shape(root, PrimitiveType.Sphere, new Vector3(0.1f, -0.76f, -0.08f), Vector3.one * 0.11f, new Color(pale.r, pale.g, pale.b, a * 0.4f));
             for (int s = -1; s <= 1; s += 2)
             {
-                k.Shape(root, PrimitiveType.Capsule, new Vector3(0.33f * s, -0.22f, 0.02f), new Vector3(0.16f, 0.2f, 0.16f), cloth, new Vector3(0, 0, 18f * s));
+                k.Shape(root, PrimitiveType.Sphere, new Vector3(0.27f * s, -0.02f, 0.05f), Vector3.one * 0.16f, light);
             }
 
-            // Head.
-            k.Shape(root, PrimitiveType.Sphere, new Vector3(0, 0.36f, 0), new Vector3(0.5f, 0.5f, 0.5f), skin);
-            k.Shape(root, PrimitiveType.Sphere, new Vector3(0, 0.28f, 0.03f), new Vector3(0.44f, 0.3f, 0.42f), skin);
+            // Head: a round pale face, two soft eyes, the parent's hair over it.
+            k.Shape(root, PrimitiveType.Sphere, new Vector3(0, 0.36f, 0), Vector3.one * 0.5f, light);
             for (int s = -1; s <= 1; s += 2)
             {
-                k.Shape(root, PrimitiveType.Sphere, new Vector3(0.1f * s, 0.38f, 0.215f), new Vector3(0.09f, 0.11f, 0.06f), eye);
+                k.Shape(root, PrimitiveType.Sphere, new Vector3(0.1f * s, 0.36f, 0.215f), new Vector3(0.08f, 0.1f, 0.05f), eye);
             }
 
             var style = HeroLooks.Style(look);
             if (style != HairStyle.Shaved)
             {
-                k.Shape(root, PrimitiveType.Sphere, new Vector3(0, 0.46f, -0.05f), new Vector3(0.54f, 0.42f, 0.52f), hair);
+                k.Shape(root, PrimitiveType.Sphere, new Vector3(0, 0.47f, -0.05f), new Vector3(0.53f, 0.4f, 0.5f), hair);
                 if (style == HairStyle.Long || style == HairStyle.Braids)
-                    k.Shape(root, PrimitiveType.Capsule, new Vector3(0, 0.22f, -0.2f), new Vector3(0.46f, 0.26f, 0.16f), hair);
+                    k.Shape(root, PrimitiveType.Sphere, new Vector3(0, 0.24f, -0.2f), new Vector3(0.44f, 0.36f, 0.18f), hair);
                 if (style == HairStyle.Ponytail)
-                    k.Shape(root, PrimitiveType.Capsule, new Vector3(0, 0.36f, -0.3f), new Vector3(0.13f, 0.18f, 0.13f), hair, new Vector3(30, 0, 0));
+                    k.Shape(root, PrimitiveType.Sphere, new Vector3(0, 0.36f, -0.3f), new Vector3(0.15f, 0.22f, 0.15f), hair);
                 if (style == HairStyle.Curly)
                 {
                     for (int i = 0; i < 6; i++)
@@ -286,17 +301,17 @@ namespace GaliosDen.Game.Characters
             var beard = elder ? BeardStyle.Full : HeroLooks.Beard(look);
             if (beard == BeardStyle.Full || beard == BeardStyle.Long)
             {
-                k.Shape(root, PrimitiveType.Sphere, new Vector3(0, 0.23f, 0.1f), new Vector3(0.4f, 0.3f, 0.36f), hair);
-                if (beard == BeardStyle.Long) k.Shape(root, PrimitiveType.Capsule, new Vector3(0, 0.08f, 0.15f), new Vector3(0.24f, 0.2f, 0.18f), hair);
+                k.Shape(root, PrimitiveType.Sphere, new Vector3(0, 0.22f, 0.1f), new Vector3(0.38f, 0.28f, 0.34f), hair);
+                if (beard == BeardStyle.Long) k.Shape(root, PrimitiveType.Sphere, new Vector3(0, 0.07f, 0.15f), new Vector3(0.22f, 0.26f, 0.18f), hair);
             }
 
             var body = k.BakeTranslucent(root, art.glowAlpha, GhostLight);
 
             // A soft halo behind it; the wisps falling off the tail share the hero's soft stream.
             var halo = withHalo ? Billboard(root, "GhostHalo", new Vector3(0, 0.0f, -0.1f), 1.9f, art.glowAlpha) : null;
-            var haloColor = new Color(GhostTint.r, GhostTint.g, GhostTint.b, 0.3f);
-            var trail = Stream(root, new Vector3(0.08f, -0.85f, -0.05f), new Vector3(0.08f, 0.08f, 0.08f), new Vector3(0, 0.1f, 0), new Vector3(0.1f, 0.05f, 0.1f),
-                new Color(GhostTint.r, GhostTint.g, GhostTint.b, 0.45f), 0.16f, 1.1f, 7f, false);
+            var haloColor = new Color(GhostPale.r, GhostPale.g, GhostPale.b, 0.28f);
+            var trail = Stream(root, new Vector3(0.1f, -0.82f, -0.08f), new Vector3(0.06f, 0.06f, 0.06f), new Vector3(0, 0.1f, 0), new Vector3(0.1f, 0.05f, 0.1f),
+                new Color(GhostPale.r, GhostPale.g, GhostPale.b, 0.45f), 0.14f, 1.1f, 6f, false);
             f.Emitters.Insert(0, trail);
 
             model.SetGhost(root, body, halo, halo != null ? halo.GetComponent<Renderer>() : null, haloColor, null);

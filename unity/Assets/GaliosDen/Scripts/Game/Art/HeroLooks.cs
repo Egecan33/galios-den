@@ -85,11 +85,29 @@ namespace GaliosDen.Game.Art
 
         public static readonly string[] CrestNames = { "crimson", "azure", "emerald", "amber", "violet", "teal", "orange", "rose" };
 
+        /// <summary>
+        /// The same family colours as cloth on the 3D heirs: deeper and dustier
+        /// than the bright crests the UI glows with, so capes, sashes and aprons
+        /// sit with the armour (mulberry, cobalt, moss, ochre, plum, deep teal,
+        /// copper, dusky rose).
+        /// </summary>
+        public static readonly Color[] CrestCloth =
+        {
+            Palette.Hex(0x72375F),
+            Palette.Hex(0x4055BD),
+            Palette.Hex(0x3E8A5C),
+            Palette.Hex(0xAF793F),
+            Palette.Hex(0x7449A6),
+            Palette.Hex(0x2E8E98),
+            Palette.Hex(0xAA6546),
+            Palette.Hex(0xB0587F),
+        };
+
         /// <summary>Eagle Eye's irises: the one eye colour no family is born with.</summary>
         public static readonly Color GoldenEye = Palette.Hex(0xFFC51F);
 
         /// <summary>Old Soul's hair, before the bloodline's own colour shows through.</summary>
-        public static readonly Color GreyHair = Palette.Hex(0xC9C6C2);
+        public static readonly Color GreyHair = Palette.Hex(0xD4CCE0);
 
         /// <summary>
         /// The founder: a knight with the original hero's skin, brown hair and
@@ -104,6 +122,9 @@ namespace GaliosDen.Game.Art
         public static Color Eyes(Look look) => EyeColors[Index(look.eyeColor, EyeColors.Length)];
 
         public static Color Crest(Look look) => CrestColors[Index(look.crestColor, CrestColors.Length)];
+
+        /// <summary>The family colour as the heir's cloth: see <see cref="CrestCloth"/>.</summary>
+        public static Color CrestClothFor(Look look) => CrestCloth[Index(look.crestColor, CrestCloth.Length)];
 
         public static HairStyle Style(Look look) => (HairStyle)Index(look.hairStyle, Look.HairStyles);
 
@@ -160,11 +181,11 @@ namespace GaliosDen.Game.Art
             return skin;
         }
 
-        /// <summary>Old Soul greys the hair but keeps the family colour showing through, so a parent's line still reads.</summary>
+        /// <summary>Old Soul turns the hair silver but keeps a trace of the family colour, so a parent's line still reads.</summary>
         public static Color HairFor(Look look, IReadOnlyList<GeneId> genes)
         {
             var hair = Hair(look);
-            return Has(genes, GeneId.OldSoul) ? Color.Lerp(hair, GreyHair, 0.62f) : hair;
+            return Has(genes, GeneId.OldSoul) ? Color.Lerp(hair, GreyHair, 0.8f) : hair;
         }
 
         /// <summary>Eagle Eye gilds the eyes; Ember Blood and Cursed Blood light them from inside.</summary>
