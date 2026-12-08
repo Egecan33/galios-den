@@ -1,4 +1,5 @@
 using System;
+using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Randomness;
 using GaliosDen.Core.Rules;
 
@@ -24,6 +25,9 @@ namespace GaliosDen.Core.Model
         public int StartingHealthPotions { get; }
 
         public int SwordLevel { get; }
+
+        /// <summary>The same hero as a profile: a plain Knight's body with the sword's attack.</summary>
+        public HeroProfile ToProfile() => HeroProfile.Basic(MaxHp, StartingHealthPotions, SwordLevel * Balance.SwordAttackPerLevel);
     }
 
     public enum PotionRefusal
@@ -32,38 +36,64 @@ namespace GaliosDen.Core.Model
         NoPotion,
         FullHealth,
         RunOver,
+
+        /// <summary>Teetotaler: rage is never drunk.</summary>
+        NeverDrinks,
     }
 
     public readonly struct PotionResult
     {
-        private PotionResult(bool accepted, int amount, PotionRefusal refusal)
+        private PotionResult(bool accepted, int amount, PotionRefusal refusal, bool slipped)
         {
             Accepted = accepted;
             Amount = amount;
             Refusal = refusal;
+            Slipped = slipped;
         }
 
+        /// <summary>The potion was used up: drunk, or slipped out of Butterfingers' hands.</summary>
         public bool Accepted { get; }
 
-        /// <summary>HP healed for a health potion, rage charges gained for a rage potion.</summary>
+        /// <summary>HP healed for a health potion, rage charges gained for a rage potion; 0 when it slipped.</summary>
         public int Amount { get; }
 
         public PotionRefusal Refusal { get; }
 
-        public static PotionResult Drank(int amount) => new PotionResult(true, amount, PotionRefusal.None);
+        /// <summary>Butterfingers: the flask slipped and was wasted.</summary>
+        public bool Slipped { get; }
 
-        public static PotionResult Refused(PotionRefusal why) => new PotionResult(false, 0, why);
+        public static PotionResult Drank(int amount) => new PotionResult(true, amount, PotionRefusal.None, false);
+
+        public static PotionResult Slip() => new PotionResult(true, 0, PotionRefusal.None, true);
+
+        public static PotionResult Refused(PotionRefusal why) => new PotionResult(false, 0, why, false);
     }
 
+    /// <summary>
+    /// The hero inside one run: HP, potions, rage, Focus and the once-per-run
+    /// tricks. Everything it needs to know comes from its <see cref="HeroProfile"/>.
+    /// </summary>
     public sealed class Hero
     {
+        /// <summary>The first edition's hero: a plain Knight with the sword's attack.</summary>
         public Hero(HeroLoadout loadout)
+            : this(loadout.ToProfile())
         {
-            MaxHp = loadout.MaxHp;
-            Hp = loadout.MaxHp;
-            HealthPotions = loadout.StartingHealthPotions;
             SwordLevel = loadout.SwordLevel;
         }
+
+        public Hero(HeroProfile profile)
+        {
+            Profile = profile ?? throw new ArgumentNullException(nameof(profile));
+            MaxHp = profile.MaxHp;
+            Hp = profile.MaxHp;
+            HealthPotions = profile.StartingHealthPotions;
+            RagePotions = profile.NeverDrinksRage ? 0 : profile.StartingRagePotions;
+            AttackBonus = profile.AttackBonus;
+            Focus = Math.Min(profile.StartingFocus, profile.FocusNeeded);
+        }
+
+        public HeroProfile Profile { get; }
 
         public int MaxHp { get; }
 
@@ -75,7 +105,31 @@ namespace GaliosDen.Core.Model
 
         public int RageCharges { get; private set; }
 
+        /// <summary>The first edition's sword level; 0 for a hero built from a profile.</summary>
         public int SwordLevel { get; }
+
+        /// <summary>Flat attack on both ends of the roll: the Forge, plus Temper rooms won this run.</summary>
+        public int AttackBonus { get; private set; }
+
+        /// <summary>Focus pips filled, 0 to <see cref="FocusNeeded"/>.</summary>
+        public int Focus { get; private set; }
+
+        public int FocusNeeded => Profile.FocusNeeded;
+
+        /// <summary>The class ability can be used on the hero's turn.</summary>
+        public bool AbilityReady => Profile.Ability != AbilityId.None && Focus >= FocusNeeded;
+
+        /// <summary>Bulwark: failed answers left that deal no damage.</summary>
+        public int BulwarkBlocks { get; private set; }
+
+        /// <summary>Riposte: the next hero blow that lands deals 4x.</summary>
+        public bool RiposteReady { get; private set; }
+
+        /// <summary>Lullaby: enemy attacks left that play at 70% speed.</summary>
+        public int LullabyAttacks { get; private set; }
+
+        /// <summary>Shade Cloak: the lethal hit it turns aside, once per run.</summary>
+        public bool ShadeCloakUsed { get; private set; }
 
         public bool IsDead => Hp <= 0;
 
@@ -83,8 +137,10 @@ namespace GaliosDen.Core.Model
 
         public float HpFraction => (float)Hp / MaxHp;
 
+        public double HpShare => (double)Hp / MaxHp;
+
         public int RollAttack(IRandom random, int depth) =>
-            random.Range(Balance.HeroAttackMin(SwordLevel), Balance.HeroAttackMax(depth, SwordLevel));
+            random.Range(Balance.BaseAttackMin + AttackBonus, Balance.HeroAttackMax(depth, 0) + AttackBonus);
 
         /// <summary>Spends one rage charge if there is one; returns the damage multiplier.</summary>
         public int ConsumeRage()
@@ -94,37 +150,127 @@ namespace GaliosDen.Core.Model
             return Balance.RageMultiplier;
         }
 
+        /// <summary>Takes a hit. A Shade Cloak turns the first lethal one into 1 HP left.</summary>
         public int TakeDamage(int amount)
         {
             if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount));
+            if (amount >= Hp && Hp > 1 && Profile.HasShadeCloak && !ShadeCloakUsed)
+            {
+                ShadeCloakUsed = true;
+                int cut = Hp - 1;
+                Hp = 1;
+                return cut;
+            }
+
             int applied = Math.Min(amount, Hp);
             Hp -= applied;
             return applied;
         }
 
-        public PotionResult DrinkHealthPotion(int depth)
+        public void Heal(int amount)
+        {
+            if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount));
+            Hp = Math.Min(MaxHp, Hp + amount);
+        }
+
+        /// <summary>Drinks a health potion. With <paramref name="random"/>, Butterfingers may drop it.</summary>
+        public PotionResult DrinkHealthPotion(int depth, IRandom random = null)
         {
             if (HealthPotions <= 0) return PotionResult.Refused(PotionRefusal.NoPotion);
             if (Hp >= MaxHp) return PotionResult.Refused(PotionRefusal.FullHealth);
 
-            int healed = Math.Min(Balance.HealAmount(depth), MaxHp - Hp);
-            Hp += healed;
             HealthPotions--;
+            if (random != null && Profile.PotionSlipPercent > 0 && random.Percent(Profile.PotionSlipPercent)) return PotionResult.Slip();
+
+            int heal = Math.Max(1, (int)Math.Round(Balance.HealAmount(depth) * Profile.PotionHealScale, MidpointRounding.AwayFromZero));
+            int healed = Math.Min(heal, MaxHp - Hp);
+            Hp += healed;
             return PotionResult.Drank(healed);
         }
 
         public PotionResult DrinkRagePotion()
         {
+            if (Profile.NeverDrinksRage) return PotionResult.Refused(PotionRefusal.NeverDrinks);
             if (RagePotions <= 0) return PotionResult.Refused(PotionRefusal.NoPotion);
             RagePotions--;
-            RageCharges += Balance.RageChargesPerPotion;
-            return PotionResult.Drank(Balance.RageChargesPerPotion);
+            int charges = Balance.RageChargesPerPotion + Profile.RageChargeBonus;
+            RageCharges += charges;
+            return PotionResult.Drank(charges);
         }
 
+        /// <summary>The first edition's loot: a potion of each kind it holds, no caps.</summary>
         public void Collect(LootDrop loot)
         {
             if (loot.HealthPotion) HealthPotions++;
             if (loot.RagePotion) RagePotions++;
+        }
+
+        /// <summary>Takes a health potion found in the run; false when Glutton's belt is full.</summary>
+        public bool TryAddHealthPotion()
+        {
+            if (Profile.PotionCap > 0 && HealthPotions >= Profile.PotionCap) return false;
+            HealthPotions++;
+            return true;
+        }
+
+        /// <summary>Takes a rage potion found in the run; false for a Teetotaler or a full Glutton.</summary>
+        public bool TryAddRagePotion()
+        {
+            if (Profile.NeverDrinksRage) return false;
+            if (Profile.PotionCap > 0 && RagePotions >= Profile.PotionCap) return false;
+            RagePotions++;
+            return true;
+        }
+
+        public void AddAttack(int amount)
+        {
+            if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount));
+            AttackBonus += amount;
+        }
+
+        /// <summary>Fills Focus pips, never past the ability's need. Returns pips actually added.</summary>
+        public int AddFocus(int pips)
+        {
+            if (pips <= 0) return 0;
+            int before = Focus;
+            Focus = Math.Min(FocusNeeded, Focus + pips);
+            return Focus - before;
+        }
+
+        /// <summary>Spends the Focus for the class ability and arms what it leaves behind.</summary>
+        internal void SpendFocusFor(AbilityId ability)
+        {
+            Focus = Math.Max(0, Focus - FocusNeeded);
+            switch (ability)
+            {
+                case AbilityId.Bulwark: BulwarkBlocks += AbilityTuning.BulwarkBlocks; break;
+                case AbilityId.Riposte: RiposteReady = true; break;
+                case AbilityId.Lullaby: LullabyAttacks += AbilityTuning.LullabyAttacks; break;
+            }
+        }
+
+        /// <summary>Gives back a rage charge taken for a turn that never happened.</summary>
+        internal void RefundRage() => RageCharges++;
+
+        internal bool UseBulwark()
+        {
+            if (BulwarkBlocks <= 0) return false;
+            BulwarkBlocks--;
+            return true;
+        }
+
+        internal bool UseRiposte()
+        {
+            if (!RiposteReady) return false;
+            RiposteReady = false;
+            return true;
+        }
+
+        internal bool UseLullaby()
+        {
+            if (LullabyAttacks <= 0) return false;
+            LullabyAttacks--;
+            return true;
         }
     }
 }

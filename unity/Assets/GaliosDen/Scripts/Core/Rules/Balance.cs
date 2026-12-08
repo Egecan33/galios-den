@@ -38,7 +38,6 @@ namespace GaliosDen.Core.Rules
         public const double GoodEarlyWindow = 0.20;
         public const double GoodLateWindow = 0.12;
         public const double MinWindupSeconds = 0.55;
-        public const double GalioHeavyDamageScale = 1.5;
         public const double RecoverSeconds = 0.55;
         public const double ApproachSeconds = 0.9;
 
@@ -104,11 +103,13 @@ namespace GaliosDen.Core.Rules
                 case EnemyKind.Common: return 10 * floor;
                 case EnemyKind.GoldRat: return 30 * floor;
                 case EnemyKind.Servant: return 10 * floor;
+                case EnemyKind.FallenKin: return 10 * floor;
                 case EnemyKind.Monk: return 50 * floor;
                 case EnemyKind.Galio:
                 case EnemyKind.Hexmother:
                 case EnemyKind.Colossus:
                 case EnemyKind.ShadeKnight:
+                case EnemyKind.FirstKeeper:
                     return 150 * floor;
                 default: throw new ArgumentOutOfRangeException(nameof(kind), kind, null);
             }
