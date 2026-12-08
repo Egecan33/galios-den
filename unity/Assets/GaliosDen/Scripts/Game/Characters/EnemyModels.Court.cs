@@ -124,6 +124,9 @@ namespace GaliosDen.Game.Characters
 
             rig.hunch = -5f;
             rig.lookAround = 7f;
+            rig.breathRate = 0.32f;
+            rig.breathDepth = 0.025f;
+            rig.weightShift = 0.014f;
             rig.ringScale = 0.85f;
             return Finish(f, 0.38f, new Vector3(0, 1.2f, 0));
         }
@@ -211,6 +214,9 @@ namespace GaliosDen.Game.Characters
             k.Box(cape, new Vector3(0, -0.92f, 0.08f), new Vector3(0.86f, 0.05f, 0.03f), CourtRed, new Vector3(8, 0, 0));
 
             rig.hunch = 10f;
+            rig.breathRate = 0.26f;
+            rig.breathDepth = 0.045f;
+            rig.lookAround = 5f;
             rig.ringScale = 1.15f;
             rig.bobSpeed = 1.5f;
             return Finish(f, 0.62f, new Vector3(0, 1.25f, 0), 1.1f);
@@ -390,7 +396,10 @@ namespace GaliosDen.Game.Characters
             k.Ball(offArm, new Vector3(0, -0.44f, 0), Vector3.one * 0.12f, Palette.Hex(0x2A1A16));
             rig.offArm = offArm;
 
-            rig.lookAround = 4f;
+            rig.lookAround = 6f;
+            rig.breathRate = 0.3f;
+            rig.breathDepth = 0.03f;
+            rig.weightShift = 0.012f;
             rig.ringScale = 0.95f;
             return Finish(f, 0.42f, new Vector3(0, 1.2f, 0));
         }

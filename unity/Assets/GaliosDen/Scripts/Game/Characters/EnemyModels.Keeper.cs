@@ -199,7 +199,7 @@ namespace GaliosDen.Game.Characters
             rig.ringScale = 1.45f;
             rig.bobSpeed = 0.9f;
             rig.bobAmplitude = 0.02f;
-            rig.breathRate = 0.5f;
+            rig.breathRate = 0.25f;
             rig.breathDepth = 0.01f;
             return Finish(f, 0.8f, new Vector3(0, 1.45f, 0), 2.1f);
         }

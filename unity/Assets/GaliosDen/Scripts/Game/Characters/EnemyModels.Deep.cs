@@ -276,7 +276,7 @@ namespace GaliosDen.Game.Characters
             rig.castOrigin = rig.weaponTip;
             rig.ringScale = 1.05f;
             rig.bobAmplitude = 0.02f;
-            rig.breathRate = 0.9f;
+            rig.breathRate = 0.45f;
             rig.breathDepth = 0.04f;
             return Finish(f, 0.6f, new Vector3(0, 0.95f, 0));
         }

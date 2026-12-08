@@ -242,6 +242,9 @@ namespace GaliosDen.Game.Characters
             k.Ring(keys, new Vector3(0, -0.2f, 0), new Vector3(0.09f, 0.3f, 0.09f), Palette.Hex(0x8A6A2A), new Vector3(90, 0, 0));
 
             rig.hunch = 8f;
+            rig.breathRate = 0.28f;
+            rig.breathDepth = 0.045f;
+            rig.lookAround = 6f;
             rig.ringScale = 1.1f;
             rig.bobSpeed = 1.6f;
             return Finish(f, 0.6f, new Vector3(0, 1.15f, 0), 1.05f);
