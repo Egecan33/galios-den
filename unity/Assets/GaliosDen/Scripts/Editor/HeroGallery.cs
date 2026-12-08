@@ -43,6 +43,10 @@ namespace GaliosDen.Editor
             Fight,
             Side,
             Behind,
+            StraightFront,
+            ThreeQuarter,
+            StraightBack,
+            Row,
         }
 
         private static string _outDir;
@@ -76,11 +80,53 @@ namespace GaliosDen.Editor
             }
         }
 
+        /// <summary>
+        /// The sheets to hold against the concept art: the classes, the knight's
+        /// genes from behind, the family and the fight camera, written to
+        /// <c>Gallery/concept/&lt;stage&gt;/</c> where the stage comes from
+        /// <c>-conceptOut before|after</c> (after by default). Rendering the
+        /// after stage also writes a before-and-after sheet for each one found.
+        /// Run: <c>Unity -batchmode -quit -projectPath unity -executeMethod GaliosDen.Editor.HeroGallery.Concept -conceptOut before</c>
+        /// </summary>
+        public static void Concept()
+        {
+            try
+            {
+                string stage = Argument("-conceptOut") ?? "after";
+                Setup(Path.Combine("concept", stage));
+                ConceptClasses();
+                ConceptGenes();
+                ConceptFamily();
+                ConceptFight();
+                Renderers();
+                Benchmark();
+                if (stage != "before") SideBySide();
+                Debug.Log("[HeroGallery] concept done: " + _outDir);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("[HeroGallery] concept failed: " + e);
+                if (Application.isBatchMode) EditorApplication.Exit(1);
+            }
+        }
+
+        private static string Argument(string name)
+        {
+            var args = Environment.GetCommandLineArgs();
+            for (int i = 0; i < args.Length - 1; i++)
+            {
+                if (args[i] == name) return args[i + 1];
+            }
+
+            return null;
+        }
+
         // ---------- Scene ----------
 
-        private static void Setup()
+        private static void Setup(string folder = null)
         {
             _outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Gallery"));
+            if (folder != null) _outDir = Path.Combine(_outDir, folder);
             Directory.CreateDirectory(_outDir);
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -172,6 +218,28 @@ namespace GaliosDen.Editor
                     _camera.fieldOfView = 30f;
                     _camera.transform.position = new Vector3(4.6f, 1.5f, 2.6f) * Mathf.Max(1f, scale);
                     _camera.transform.LookAt(new Vector3(0, 1.05f * scale, 0.2f));
+                    break;
+                case View.StraightFront:
+                    _camera.fieldOfView = 30f;
+                    _camera.transform.position = new Vector3(0f, 1.4f, 5.5f);
+                    _camera.transform.LookAt(new Vector3(0, 1.1f, 0));
+                    break;
+                case View.ThreeQuarter:
+                    // In front and to the shield side, so the cape shows past the off shoulder.
+                    _camera.fieldOfView = 30f;
+                    _camera.transform.position = new Vector3(-3.3f, 1.45f, 4.35f);
+                    _camera.transform.LookAt(new Vector3(0, 1.1f, 0));
+                    break;
+                case View.StraightBack:
+                    _camera.fieldOfView = 30f;
+                    _camera.transform.position = new Vector3(0f, 1.6f, -5.5f);
+                    _camera.transform.LookAt(new Vector3(0, 1.1f, 0));
+                    break;
+                case View.Row:
+                    // Straight behind and a little above, wide enough for a giant: every gene on one baseline.
+                    _camera.fieldOfView = 34f;
+                    _camera.transform.position = new Vector3(0f, 2.1f, -6.4f);
+                    _camera.transform.LookAt(new Vector3(0, 1.35f, 0));
                     break;
                 default:
                     // The game's fight camera, CameraRig defaults.
@@ -591,6 +659,191 @@ namespace GaliosDen.Editor
             Debug.Log(log.ToString());
         }
 
+        // ---------- Concept sheets ----------
+
+        private static readonly View[] Turnaround = { View.StraightFront, View.ThreeQuarter, View.StraightBack };
+
+        /// <summary>The five classes in front, three-quarter and back views, one column each.</summary>
+        private static void ConceptClasses()
+        {
+            var sheet = new Sheet(5, 3, 280, 380);
+            for (int c = 0; c < AllClasses.Length; c++)
+            {
+                Hero(AllClasses[c], null, HeroLooks.Default);
+                for (int v = 0; v < Turnaround.Length; v++)
+                {
+                    Aim(Turnaround[v]);
+                    sheet.Put(c, v, Shoot(sheet));
+                }
+            }
+
+            sheet.Save("classes.png");
+        }
+
+        /// <summary>The genes the knight concept shows, each alone, from straight behind on one baseline and one camera.</summary>
+        private static void ConceptGenes()
+        {
+            GeneId[] genes =
+            {
+                GeneId.Giant, GeneId.Tiny, GeneId.GlassCannon, GeneId.Stonehide,
+                GeneId.EmberBlood, GeneId.OldSoul, GeneId.Berserker, GeneId.Hothead,
+                GeneId.Sleepy, GeneId.Paranoid, GeneId.Colorblind, GeneId.Hoarder,
+            };
+            var sheet = new Sheet(4, 3, 300, 330);
+            var single = new GeneId[1];
+            for (int i = 0; i < genes.Length; i++)
+            {
+                single[0] = genes[i];
+                Hero(HeroClassId.Knight, single, HeroLooks.Default);
+                Aim(View.Row);
+                sheet.Put(i % 4, i / 4, Label(Shoot(sheet), sheet, genes[i].ToString()));
+            }
+
+            sheet.Save("genes_knight_behind.png");
+        }
+
+        /// <summary>A stubborn knight and three children (haunted duelist, eagle-eyed lucky bard, old brute) in three views.</summary>
+        private static void ConceptFamily()
+        {
+            // Warm brown skin, auburn hair, amber eyes, the violet crest: the parent's colouring runs through the children.
+            var grand = new Look(5, 6, (int)HairStyle.Short, (int)BeardStyle.Long, 1, 4);
+            var parent = new Look(5, 3, (int)HairStyle.Short, (int)BeardStyle.Full, 1, 4);
+            var looks = new[]
+            {
+                parent,
+                new Look(5, 3, (int)HairStyle.Ponytail, (int)BeardStyle.None, 1, 4),
+                new Look(5, 3, (int)HairStyle.Curly, (int)BeardStyle.None, 1, 4),
+                new Look(5, 3, (int)HairStyle.Short, (int)BeardStyle.None, 1, 4),
+            };
+            var classes = new[] { HeroClassId.Knight, HeroClassId.Duelist, HeroClassId.Bard, HeroClassId.Brute };
+            var genes = new[]
+            {
+                new[] { GeneId.Stubborn },
+                new[] { GeneId.Haunted },
+                new[] { GeneId.EagleEye, GeneId.Lucky },
+                new[] { GeneId.OldSoul },
+            };
+            string[] labels = { "Parent Stubborn", "Haunted", "EagleEye+Lucky", "OldSoul" };
+
+            var sheet = new Sheet(4, 3, 300, 380);
+            for (int i = 0; i < classes.Length; i++)
+            {
+                Hero(classes[i], genes[i], looks[i], i == 0 ? grand : parent);
+                for (int v = 0; v < Turnaround.Length; v++)
+                {
+                    Aim(Turnaround[v]);
+                    var cell = Shoot(sheet);
+                    if (v == 0) cell = Label(cell, sheet, labels[i]);
+                    sheet.Put(i, v, cell);
+                }
+            }
+
+            sheet.Save("family.png");
+        }
+
+        /// <summary>Every class from the game's fight camera with a stand-in enemy, portrait: the silhouette must read and the enemy stay clear.</summary>
+        private static void ConceptFight()
+        {
+            var enemy = new GameObject("EnemyStandIn").transform;
+            var kit = new ModelKit(AssetDatabase.LoadAssetAtPath<GameArt>(ArtPath));
+            kit.Can(enemy, new Vector3(0, 0.9f, 3.2f), new Vector3(0.9f, 0.9f, 0.9f), Palette.Hex(0xB0384A));
+            kit.Ball(enemy, new Vector3(0, 2.05f, 3.2f), new Vector3(0.6f, 0.6f, 0.6f), Palette.Hex(0xD05A6A));
+
+            var sheet = new Sheet(5, 2, 216, 384);
+            var rows = new[] { new GeneId[0], new[] { GeneId.Hoarder, GeneId.Giant } };
+            for (int r = 0; r < rows.Length; r++)
+            {
+                for (int c = 0; c < AllClasses.Length; c++)
+                {
+                    Hero(AllClasses[c], rows[r], HeroLooks.Default);
+                    Aim(View.Fight);
+                    string label = AllClasses[c] + (rows[r].Length == 0 ? "" : " " + string.Join("+", rows[r]));
+                    sheet.Put(c, r, Label(Shoot(sheet), sheet, label));
+                }
+            }
+
+            sheet.Save("fight.png");
+            Object.DestroyImmediate(enemy.gameObject);
+        }
+
+        /// <summary>Each before sheet beside its after sheet, labelled, in <c>Gallery/concept/</c>.</summary>
+        private static void SideBySide()
+        {
+            string root = Path.GetFullPath(Path.Combine(_outDir, ".."));
+            string before = Path.Combine(root, "before");
+            if (!Directory.Exists(before)) return;
+            foreach (var path in Directory.GetFiles(_outDir, "*.png"))
+            {
+                string name = Path.GetFileName(path);
+                string old = Path.Combine(before, name);
+                if (!File.Exists(old)) continue;
+                var a = new Texture2D(2, 2);
+                var b = new Texture2D(2, 2);
+                a.LoadImage(File.ReadAllBytes(old));
+                b.LoadImage(File.ReadAllBytes(path));
+                const int gap = 16;
+                const int top = 24;
+                int w = a.width + gap + b.width;
+                int h = Mathf.Max(a.height, b.height) + top;
+                var pixels = new Color32[w * h];
+                var edge = new Color32(10, 8, 16, 255);
+                for (int i = 0; i < pixels.Length; i++) pixels[i] = edge;
+                Blit(pixels, w, a, 0);
+                Blit(pixels, w, b, a.width + gap);
+                Caption(pixels, w, h, 6, "BEFORE");
+                Caption(pixels, w, h, a.width + gap + 6, "AFTER");
+                var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+                tex.SetPixels32(pixels);
+                tex.Apply();
+                File.WriteAllBytes(Path.Combine(root, "side_by_side_" + name), tex.EncodeToPNG());
+                Object.DestroyImmediate(tex);
+                Object.DestroyImmediate(a);
+                Object.DestroyImmediate(b);
+                Debug.Log("[HeroGallery] wrote side_by_side_" + name);
+            }
+        }
+
+        private static void Blit(Color32[] pixels, int width, Texture2D tex, int x0)
+        {
+            var src = tex.GetPixels32();
+            for (int y = 0; y < tex.height; y++)
+            {
+                Array.Copy(src, y * tex.width, pixels, y * width + x0, tex.width);
+            }
+        }
+
+        /// <summary>A word in the pixel font across the top band of a side-by-side sheet.</summary>
+        private static void Caption(Color32[] pixels, int width, int height, int x, string text)
+        {
+            EnsureFont();
+            const int scale = 3;
+            int baseY = height - 6 - 5 * scale;
+            foreach (char ch in text)
+            {
+                if (_font.TryGetValue(ch, out var glyph))
+                {
+                    for (int gy = 0; gy < 5; gy++)
+                    {
+                        for (int gx = 0; gx < 3; gx++)
+                        {
+                            if (glyph[gy * 3 + gx] != '1') continue;
+                            for (int dy = 0; dy < scale; dy++)
+                            {
+                                for (int dx = 0; dx < scale; dx++)
+                                {
+                                    int px = x + gx * scale + dx;
+                                    int py = baseY + (4 - gy) * scale + dy;
+                                    if (px >= 0 && py >= 0 && px < width && py < height) pixels[py * width + px] = new Color32(255, 240, 200, 255);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                x += 4 * scale;
+            }
+        }
+
         // ---------- Rendering ----------
 
         private static Look RandomLook() => new Look(
@@ -661,13 +914,16 @@ namespace GaliosDen.Editor
         private static Dictionary<char, string> _font;
 
         /// <summary>Writes <paramref name="text"/> along the bottom of a cell, wrapping onto a second line above when long.</summary>
+        private static void EnsureFont()
+        {
+            if (_font != null) return;
+            _font = new Dictionary<char, string>();
+            foreach (var g in Glyphs) _font[g[0]] = g.Substring(1);
+        }
+
         private static Color32[] Label(Color32[] cell, Sheet sheet, string text)
         {
-            if (_font == null)
-            {
-                _font = new Dictionary<char, string>();
-                foreach (var g in Glyphs) _font[g[0]] = g.Substring(1);
-            }
+            EnsureFont();
 
             const int scale = 2;
             const int advance = 4 * scale;
