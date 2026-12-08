@@ -158,14 +158,14 @@ namespace GaliosDen.Core.Gear
         /// <summary>A stat value as the game keeps it: whole attack and HP, one decimal for the rest.</summary>
         public static double Round(GearStat stat, double value)
         {
-            if (stat == GearStat.Attack || stat == GearStat.MaxHp) return Math.Round(value, MidpointRounding.AwayFromZero);
+            if (stat == GearStat.MaxHp) return Math.Round(value, MidpointRounding.AwayFromZero);
             return Math.Round(value, 1, MidpointRounding.AwayFromZero);
         }
 
         /// <summary>The line the item card shows for a stat value, such as "+4 attack" or "+7.5% gold found".</summary>
         public static string Format(GearStat stat, double value)
         {
-            string number = value.ToString(stat == GearStat.Attack || stat == GearStat.MaxHp ? "0" : "0.#", System.Globalization.CultureInfo.InvariantCulture);
+            string number = value.ToString(stat == GearStat.MaxHp ? "0" : "0.#", System.Globalization.CultureInfo.InvariantCulture);
             switch (stat)
             {
                 case GearStat.Attack: return "+" + number + " attack";

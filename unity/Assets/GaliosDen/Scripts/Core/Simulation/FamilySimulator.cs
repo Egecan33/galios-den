@@ -51,6 +51,18 @@ namespace GaliosDen.Core.Simulation
 
         /// <summary>Power points of the equipped loadout after this run's spending.</summary>
         public double GearPower { get; internal set; }
+
+        /// <summary>Mean item level of the worn gear (0 to 5), 0 with nothing worn.</summary>
+        public double GearLevel { get; internal set; }
+
+        /// <summary>Mean rarity of the worn gear (0 Common to 4 Legendary).</summary>
+        public double GearRarity { get; internal set; }
+
+        /// <summary>Shards held after this run's spending.</summary>
+        public int Shards { get; internal set; }
+
+        /// <summary>Items owned after this run.</summary>
+        public int StashSize { get; internal set; }
     }
 
     /// <summary>A family played from its founder: every run, and when the manor was finished.</summary>
@@ -146,6 +158,10 @@ namespace GaliosDen.Core.Simulation
                     GearFound = run.Report.GearFound.Count,
                     GearBanked = summary.GearBanked.Count,
                     GearPower = progression.BuildProfile().Gear.Power,
+                    GearLevel = Mean(progression.Gear.Loadout, item => item.Level),
+                    GearRarity = Mean(progression.Gear.Loadout, item => (int)item.Rarity),
+                    Shards = progression.Gear.Shards,
+                    StashSize = progression.Gear.Stash.Count,
                 });
 
                 if (!finished.HasValue && IsManorDone(progression.Manor))
@@ -215,6 +231,14 @@ namespace GaliosDen.Core.Simulation
                 else if (heroClass.HasValue && progression.TryUnlock(heroClass.Value)) spent += bestCost;
                 else return spent;
             }
+        }
+
+        private static double Mean(IReadOnlyList<GearItem> items, Func<GearItem, int> value)
+        {
+            if (items.Count == 0) return 0;
+            double total = 0;
+            foreach (var item in items) total += value(item);
+            return total / items.Count;
         }
 
         /// <summary>Wears the best owned gear, then spends shards on the worn items' levels, cheapest first.</summary>

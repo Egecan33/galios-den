@@ -148,13 +148,13 @@ namespace GaliosDen.Core.Gear
     {
         private static readonly PackInfo[] Packs =
         {
-            new PackInfo(PackId.CryptCache, "Crypt Cache", "3 items, one Uncommon or better", 250,
+            new PackInfo(PackId.CryptCache, "Crypt Cache", "3 items, one Uncommon or better", 200,
                 BossId.Galio, GearRarity.Uncommon, null, null, null),
-            new PackInfo(PackId.ForgeCrate, "Forge Crate", "2 weapons, one Rare or better", 500,
+            new PackInfo(PackId.ForgeCrate, "Forge Crate", "2 weapons, one Rare or better", 400,
                 BossId.Hexmother, GearRarity.Rare, GearSlot.Weapon, GearSlot.Weapon),
-            new PackInfo(PackId.PlateChest, "Plate Chest", "3 armors, one Rare or better", 700,
+            new PackInfo(PackId.PlateChest, "Plate Chest", "3 armors, one Rare or better", 560,
                 BossId.Colossus, GearRarity.Rare, GearSlot.Armor, GearSlot.Armor, GearSlot.Armor),
-            new PackInfo(PackId.RoyalCoffer, "Royal Coffer", "5 items, one Epic or better", 1500,
+            new PackInfo(PackId.RoyalCoffer, "Royal Coffer", "5 items, one Epic or better", 1200,
                 BossId.ShadeKnight, GearRarity.Epic, null, null, null, null, null),
         };
 

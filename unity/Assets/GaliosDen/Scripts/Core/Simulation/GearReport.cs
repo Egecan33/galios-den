@@ -45,7 +45,7 @@ namespace GaliosDen.Core.Simulation
     public static class GearReport
     {
         /// <summary>Share of its income a family sets aside for the shrine in the economy runs (see docs/BALANCE.md).</summary>
-        public const double AssumedShrineShare = 0.12;
+        public const double AssumedShrineShare = 0.10;
 
         // ---------- Power ----------
 
@@ -267,6 +267,23 @@ namespace GaliosDen.Core.Simulation
             var shrine = Families(families, AssumedShrineShare);
             text.Append(BalanceReport.Table(new[] { "Family", "Finished the manor", "Runs to finish", "Hours to finish", "Shrine gold per run", "Ten-pulls bought", "Gear power at the end (PP)" },
                 new[] { ("Manor only", bare), ($"Manor and shrine ({BalanceReport.Percent(AssumedShrineShare)})", shrine) }.Select(f => EconomyRow(f.Item1, f.Item2))));
+
+            text.AppendLine().AppendLine("### Gear over a family's life (manor and shrine; means over the families that were still playing)").AppendLine();
+            var steps = new List<string[]>();
+            foreach (int run in new[] { 5, 10, 20, 30, 40, 50, 60, 70, 80 })
+            {
+                var rows = shrine.Where(s => s.Runs.Count >= run).Select(s => s.Runs[run - 1]).ToList();
+                if (rows.Count < Math.Max(1, shrine.Count / 2)) continue;
+                steps.Add(new[]
+                {
+                    run.ToString(CultureInfo.InvariantCulture), BalanceReport.Number(rows.Average(r => r.GearPower), "0"), BalanceReport.Percent(rows.Average(r => r.GearPower) / manor),
+                    BalanceReport.Number(rows.Average(r => r.GearRarity), "0.0"), BalanceReport.Number(rows.Average(r => r.GearLevel), "0.0"),
+                    BalanceReport.Number(rows.Average(r => r.StashSize), "0"), BalanceReport.Number(rows.Average(r => r.Shards), "0"),
+                    BalanceReport.Number(rows.Average(r => r.GearFound), "0.0"),
+                });
+            }
+
+            text.Append(BalanceReport.Table(new[] { "Run", "Worn gear PP", "Share of the Manor", "Mean rarity (0 Common to 4 Legendary)", "Mean item level", "Items owned", "Shards held", "Gear found that run" }, steps));
             return text.ToString();
         }
 

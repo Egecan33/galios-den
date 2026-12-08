@@ -236,6 +236,15 @@ namespace GaliosDen.Core.Meta
             return new PackResult(pack, grants);
         }
 
+        /// <summary>Gives the family an item (a reward, a gift, a test): a copy of one it owns turns into shards.</summary>
+        public GearGrant Receive(GearItem item)
+        {
+            if (item == null) throw new ArgumentNullException(nameof(item));
+            var grant = Gear.Add(item);
+            Changed?.Invoke();
+            return grant;
+        }
+
         /// <summary>Wears an owned item in its slot, replacing what was there. False when it is not owned.</summary>
         public bool Equip(GearItem item)
         {

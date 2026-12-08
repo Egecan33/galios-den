@@ -8,10 +8,10 @@ namespace GaliosDen.Core.Gear
     public static class ShrineTuning
     {
         /// <summary>Gold for one pull.</summary>
-        public const int SinglePullCost = 100;
+        public const int SinglePullCost = 80;
 
         /// <summary>Gold for ten pulls at once: 15% off, with one Rare or better guaranteed.</summary>
-        public const int TenPullCost = 850;
+        public const int TenPullCost = 680;
 
         public const int TenPulls = 10;
 
