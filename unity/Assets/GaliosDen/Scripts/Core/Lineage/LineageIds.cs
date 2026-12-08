@@ -12,24 +12,85 @@ namespace GaliosDen.Core.Lineage
         Bard,
     }
 
-    /// <summary>The fifteen genes an heir can carry; see unity/DESIGN.md.</summary>
+    /// <summary>
+    /// The fifty genes an heir can carry, in the DESIGN order: gifts (1-15),
+    /// burdens (16-30), quirks (31-50). The values are saved, so new genes
+    /// go at the end.
+    /// </summary>
     public enum GeneId
     {
+        // Gifts
         EagleEye,
         IronGut,
         Lucky,
         Stonehide,
+        SilverTongue,
+        Haunted,
+        Lightfoot,
+        Bookworm,
+        PerfectPitch,
+        BeastFriend,
+        EmberBlood,
+        Prodigy,
+        EchoBlade,
+        SteadyHands,
+        Stubborn,
+
+        // Burdens
+        ToneDeaf,
+        NightBlind,
+        Butterfingers,
+        MirrorHanded,
+        Colorblind,
+        Nearsighted,
+        Optimist,
+        Squeamish,
+        Clumsy,
+        Daydreamer,
+        Seasick,
+        CursedBlood,
+        ThinSkinned,
+        ShakyHands,
+        Restless,
+
+        // Quirks
         Giant,
         Tiny,
         GlassCannon,
         OldSoul,
         Hothead,
-        ToneDeaf,
-        NightBlind,
-        Butterfingers,
-        MirrorHanded,
-        SilverTongue,
-        Haunted,
+        Sleepy,
+        HeavyStep,
+        Berserker,
+        Glutton,
+        Teetotaler,
+        Hypochondriac,
+        Magpie,
+        Paranoid,
+        GhostTouched,
+        Collector,
+        LateBloomer,
+        EarlyRiser,
+        Hoarder,
+        Showboat,
+        Gentle,
+    }
+
+    /// <summary>The twelve named gene combos; see unity/DESIGN.md.</summary>
+    public enum GeneComboId
+    {
+        Mountain,
+        Sparrow,
+        Virtuoso,
+        SecondSight,
+        LostInFog,
+        Wildfire,
+        Elder,
+        LastStand,
+        Medium,
+        TreasureNose,
+        Charmer,
+        Scribe,
     }
 
     /// <summary>
