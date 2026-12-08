@@ -20,7 +20,7 @@ namespace GaliosDen.Game.Challenges.Views
         private const int Arrows = 3;
         private const int MaxPips = 8;
         private const int Streaks = 4;
-        private const float RowY = -130f;
+        private const float RowY = -380f;
         private const float BarWidth = 600f;
         private const float StreakSeconds = 0.28f;
 

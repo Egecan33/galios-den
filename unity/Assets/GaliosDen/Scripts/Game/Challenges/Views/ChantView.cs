@@ -83,7 +83,7 @@ namespace GaliosDen.Game.Challenges.Views
             _demoBeat = 0;
             _response = false;
             _enemyPose = 0f;
-            _demoY = Mathf.Clamp(S.EnemyStage.y - 200f, -100f, 140f);
+            _demoY = Mathf.Clamp(S.EnemyStage.y - 200f, -200f, 140f);
             _responseY = _demoY - 220f;
 
             Place(_demoLine.rectTransform, 0f, _demoY);

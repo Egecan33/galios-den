@@ -48,7 +48,7 @@ namespace GaliosDen.Game.Challenges.Views
 
         public override InputKind Input => InputKind.Mash;
 
-        private Vector2 Center => new Vector2(0f, Mathf.Clamp(S.EnemyStage.y - 360f, -380f, 40f));
+        private Vector2 Center => new Vector2(Mathf.Clamp(S.EnemyStage.x, -300f, 300f), Mathf.Clamp(S.EnemyStage.y - 360f, -380f, 40f));
 
         public override Vector2 JudgeAnchor => Center + new Vector2(0f, TimerRadius + 90f);
 
