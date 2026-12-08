@@ -417,28 +417,32 @@ The game should feel finished at 120 fps. Small animations everywhere, none of t
 
 ## Type, text and the look of the UI
 
-The words should feel like magic, and the screens should look like a professional, finished game. Detail and depth matter.
+The text should be exciting and fun to read, and the screens should look like a professional, finished mobile game. Think of a polished arcade game, not a spell book. Detail and depth matter.
 
 **Three typefaces**, all under the SIL Open Font License, in `Assets/GaliosDen/Fonts` with their licenses:
 
 | Role | Font | Used for |
 | --- | --- | --- |
-| Display | **Cinzel** (carved fantasy capitals) | Title, biome and boss names, banners, heir names, the pattern verbs (TAP, SWIPE ←, TRACE), PERFECT, STAGGER, damage numbers |
-| UI | **Inter** (Regular, SemiBold, Bold) | Buttons, counters (HP, gold, Focus), short labels, effect text in cards |
+| Display | **Cinzel** at its heaviest weight | Title, biome and boss names, banners, heir names |
+| Punch | **Inter Bold**, slanted 8° | The pattern verbs (TAP, SWIPE ←, TRACE), PERFECT, STAGGER, FINISHER, damage numbers, combo counters |
+| UI | **Inter** (Regular, SemiBold) | Buttons, counters (HP, gold, Focus), short labels, effect text in cards |
 | Lore | **IM Fell English** (and Italic) | Enemy quotes, heir stories, the family tree's inscriptions, Codex entries, gene flavour |
 
 **Type scale.** 72 for the title, 44 for banners, 32 for headings, 22 for body, 16 for captions. Line height 1.2. Never more than two sizes in one card.
 
-**Magic in the letters.** Used with restraint: the bigger the moment, the more effect.
-- **Gold fill.** Display text uses a vertical gradient: pale gold at the top, deep amber at the bottom. It has a thin dark outline and a soft warm glow underlay (TMP SDF), never a hard drop shadow.
-- **Shimmer.** On titles, boss names and newly unlocked items, a bright band sweeps across the letters every few seconds.
-- **Spelled-in reveals.** Banners write themselves letter by letter. Each letter rises 6 px, fades in and leaves a short spark. Lore text types in, but faster.
-- **Living words.**
-  - PERFECT pulses and throws a few sparks.
-  - Damage numbers pop with an overshoot, drift up and fade. Crits are bigger, shake once and are gold.
-  - STAGGER and FINISHER slam in with a brief chromatic glow.
-  - The pattern verbs ride over the enemy with a small bob.
-- **Runes and ornaments.** Thin gold dividers with a diamond in the middle, corner flourishes on panels, small rune glyphs as bullets. They are built in code like the rest of the art.
+**Lively letters.** The bigger the moment, the bigger the text, but always clean and readable.
+- **Chunky and outlined.** Display and Punch text have a thick dark outline (about 18% of the letter height), so they read over any background.
+- **Gradient fill.** A vertical gradient lit from the top: light at the top, saturated at the bottom. Gold for rewards and titles, white to ice for PERFECT, orange to red for crits and STAGGER, the crest colour for family names.
+- **Real depth.** A dark drop shadow 3 px down, plus a 1 px light line on the top edge of the letters, like a sticker. These are TMP SDF underlay and face settings, so they cost nothing.
+- **Bouncy entrances.**
+  - Banners drop in with an overshoot (scale 1.25 → 0.95 → 1) and settle in 0.3 s.
+  - PERFECT pops, squashes once and flies off upward.
+  - Damage numbers jump out on a small arc, bounce once and fade. Crits are bigger and shake once.
+  - STAGGER and FINISHER slam in with a short camera nudge.
+  - Combo counters punch up a step on every hit (x2, x3, x4).
+- **Rolling numbers.** Gold, scores and HP count up or down quickly instead of jumping. The last digit lands with a tiny bump.
+- **Pattern verbs** sit in a pill above the enemy with a small bob, so you can read the answer at a glance.
+- **Clean ornaments.** Thin gold dividers with a small diamond in the middle, simple corner pieces on panels, round dots as bullets. They are built in code like the rest of the art.
 
 **Depth in the panels.** Every panel is layered:
 - a soft outer shadow
@@ -456,7 +460,7 @@ Icons sit in round medallions with a rim light. The HUD floats over a gentle vig
 - obsidian and gold for chrome
 - the crest colour for the family
 - red only for danger
-- teal for magic and Focus
+- teal for Focus and sigils
 - green only for healing
 
 **Text is short.** One line of rules per card. Numbers carry the meaning, words give the flavour.
