@@ -5,10 +5,6 @@ namespace GaliosDen.Game.Characters
     // Temporary stand-ins while the remaining biomes are written.
     public sealed partial class EnemyModels
     {
-        private CharacterRig InkImp(Transform parent) => Gravedigger(parent);
-        private CharacterRig LibrarianLich(Transform parent) => Gravedigger(parent);
-        private CharacterRig LivingTome(Transform parent) => Gravedigger(parent);
-        private CharacterRig CrystalGolem(Transform parent) => Gravedigger(parent);
         private CharacterRig ForgeGolem(Transform parent) => Gravedigger(parent);
         private CharacterRig EmberBats(Transform parent) => Gravedigger(parent);
         private CharacterRig ChainJailer(Transform parent) => Gravedigger(parent);
