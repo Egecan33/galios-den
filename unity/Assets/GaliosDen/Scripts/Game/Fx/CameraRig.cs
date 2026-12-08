@@ -37,12 +37,23 @@ namespace GaliosDen.Game.Fx
         public Vector3 lookAhead = new Vector3(0, 1.25f, 3.2f);
         public float baseFov = 52f;
 
+        [Header("Fight framing")]
+        [Tooltip("The fight camera, higher and pitched down a little: the hero from behind in the bottom of the frame, the enemy clear above and beside them, the corridor beyond.")]
+        public Vector3 fightOffset = new Vector3(0.7f, 3.75f, -4.65f);
+        public Vector3 fightLookAhead = new Vector3(0.1f, 1.1f, 3.2f);
+        public float fightFov = 58f;
+
+        [Tooltip("How much lower the wide (boss) framing looks while fighting, so the hero's feet stay above the HUD's bottom band.")]
+        public float fightWideDrop = 0.25f;
+
         private Camera _camera;
         private float _trauma;
         private float _fovKick;
         private float _fovVelocity;
         private float _wide;
         private float _wideTarget;
+        private float _fight;
+        private float _fightTarget;
         private float _orbit;
         private float _seed;
 
@@ -102,6 +113,19 @@ namespace GaliosDen.Game.Fx
 
         /// <summary>0 for a normal fight, 1 to frame a giant.</summary>
         public void Frame(float wide) => _wideTarget = Mathf.Clamp01(wide);
+
+        /// <summary>
+        /// Eases into the fight framing (or back to the walk's). <see cref="Frame"/>
+        /// still widens from it toward the boss framing, so bosses, big enemies
+        /// and the Giant pull-back keep working on top of it.
+        /// </summary>
+        public void Fight(bool on) => _fightTarget = on ? 1f : 0f;
+
+        /// <summary>0 on the walk's framing, 1 on the fight's.</summary>
+        public float Fighting => _fight;
+
+        /// <summary>The field of view the follow framing wants before any punch.</summary>
+        private float FollowFov => Mathf.LerpUnclamped(Mathf.Lerp(baseFov, fightFov, _fight), baseFov + 4f, _wide);
 
         /// <summary>Eases to a fixed pose. Over a long distance it cuts close to the pose and settles the rest of the way.</summary>
         public void GoTo(CameraPose pose, float seconds = DefaultMoveSeconds)
@@ -184,8 +208,14 @@ namespace GaliosDen.Game.Fx
             if (target == null) return;
 
             _wide = Mathf.MoveTowards(_wide, _wideTarget, dt * 1.5f);
-            var desiredOffset = offset + new Vector3(0.2f, 1.3f, -1.8f) * _wide;
-            var focus = target.position + lookAhead + new Vector3(0, 0.9f, 1.0f) * _wide;
+            _fight = Mathf.MoveTowards(_fight, _fightTarget, dt * 1.5f);
+            // Near framing: the walk's, or the fight's when fighting. Wide framing: the boss's (looking a little lower in a fight).
+            var nearOffset = Vector3.Lerp(offset, fightOffset, _fight);
+            var nearLook = Vector3.Lerp(lookAhead, fightLookAhead, _fight);
+            var wideOffset = offset + new Vector3(0.2f, 1.3f, -1.8f);
+            var wideLook = lookAhead + new Vector3(0, 0.9f - fightWideDrop * _fight, 1.0f);
+            var desiredOffset = Vector3.LerpUnclamped(nearOffset, wideOffset, _wide);
+            var focus = target.position + Vector3.LerpUnclamped(nearLook, wideLook, _wide);
 
             if (Showcase)
             {
@@ -203,7 +233,7 @@ namespace GaliosDen.Game.Fx
                 float e = SmootherStep(_move);
                 transform.position = Vector3.Lerp(_fromPosition, desired, e);
                 transform.rotation = Quaternion.Slerp(_fromRotation, Quaternion.LookRotation(focus - desired), e);
-                _fovKick = Mathf.Lerp(_fromFov - baseFov - _wide * 4f, 0f, e);
+                _fovKick = Mathf.Lerp(_fromFov - FollowFov, 0f, e);
                 _fovVelocity = 0f;
             }
             else
@@ -217,7 +247,7 @@ namespace GaliosDen.Game.Fx
             float force = -180f * _fovKick - 16f * _fovVelocity;
             _fovVelocity += force * dt;
             _fovKick += _fovVelocity * dt;
-            _camera.fieldOfView = baseFov + _fovKick + _wide * 4f;
+            _camera.fieldOfView = FollowFov + _fovKick;
 
             ApplyShake(dt);
         }

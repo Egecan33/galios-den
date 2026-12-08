@@ -96,6 +96,9 @@ namespace GaliosDen.Game.Flow
         /// <summary>Seeds the next run once instead of the launch seed (tests pick a seed whose first floor has an event room).</summary>
         public ulong? NextRunSeed { get; set; }
 
+        /// <summary>The Training Yard's next sparring partner instead of a rolled one, used once (tests set it).</summary>
+        public Enemy NextSparringEnemy { get; set; }
+
         /// <summary>The heir of the run being played (the day's heir in the Daily Den).</summary>
         public Heir RunHeir => _runHeir;
 
@@ -718,7 +721,9 @@ namespace GaliosDen.Game.Flow
         {
             var random = new SeededRandom(seed);
             var profile = Family.BuildProfile(_runHeir, GameModeId.TrainingYard);
-            _presenter.Spar(EncounterFactory.CreateEnemy(1, 1, 0, 0, random), _runHeir, profile);
+            var partner = NextSparringEnemy ?? EncounterFactory.CreateEnemy(1, 1, 0, 0, random);
+            NextSparringEnemy = null;
+            _presenter.Spar(partner, _runHeir, profile);
             _c.Hud.gameObject.SetActive(true);
             _c.Hud.SetHeir(_runHeir);
             _c.Hud.SetTrick(null, false);

@@ -137,6 +137,7 @@ namespace GaliosDen.Game.Flow
             _c.Hud.HideEnemy();
             _c.Hud.Hint(null);
             _c.Camera.Frame(0);
+            _c.Camera.Fight(false);
             var rooms = _c.Dungeon.Rooms;
             if (rooms != null && rooms.Showing) rooms.Hide();
         }
@@ -255,6 +256,7 @@ namespace GaliosDen.Game.Flow
             _c.Hud.SetFocus(0, 0);
             _c.Hud.SetAbility(null, null, 0f);
             _c.Camera.Frame(FrameFor(Enemy));
+            _c.Camera.Fight(true);
             Banner("TRAINING YARD", "Practise what the den has shown you", Palette.Gold, 1.0f);
         }
 
@@ -327,6 +329,7 @@ namespace GaliosDen.Game.Flow
             _c.Hud.ShowEnemy(enemy, NoteFor(encounter));
             _c.Hud.SetEnemyHp(enemy.Hp, enemy.MaxHp);
             _c.Camera.Frame(FrameFor(Enemy));
+            _c.Camera.Fight(true);
 
             if (enemy.IsBoss)
             {
@@ -928,6 +931,7 @@ namespace GaliosDen.Game.Flow
             _c.Hud.HideEnemy();
             _c.Hud.SetFloor(room.Floor, room.Slot, IsBossFloor(room.Floor), _c.Dungeon.Theme.Name);
             _c.Camera.Frame(0);
+            _c.Camera.Fight(false);
             if (rooms == null) yield break;
             rooms.Show(room.Id);
             // The hero walks to the room's spot, but stops behind its camera so the minigame is never hidden behind them.
@@ -1015,6 +1019,7 @@ namespace GaliosDen.Game.Flow
             float stairs = _c.Hero.Z + Stride + 1.5f;
             _c.Dungeon.ShowStairs(stairs);
             _c.Camera.Frame(0);
+            _c.Camera.Fight(false);
             _c.Sound.Play(Sfx.FloorClear, 0.9f);
             Banner($"FLOOR {_run.Floor} CLEARED", nextBoss != null ? nextBoss + " waits below..." : "Stairs lead down", Palette.Gold, 1.0f);
             yield return _c.Hero.Walk(stairs - 1.2f, 1.1f);
