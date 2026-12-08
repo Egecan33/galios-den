@@ -415,6 +415,52 @@ The game should feel finished at 120 fps. Small animations everywhere, none of t
 - **World life.** Heroes breathe, blink and sway (plumes, capes, oud). Fires and candles flicker. Dust drifts. Props idle (rune circles turn, cauldrons bubble).
 - **Reduced motion** turns off shakes and big camera moves. Fades and small scale changes stay.
 
+## Type, text and the look of the UI
+
+The words should feel like magic, and the screens should look like a professional, finished game. Detail and depth matter.
+
+**Three typefaces**, all under the SIL Open Font License, in `Assets/GaliosDen/Fonts` with their licenses:
+
+| Role | Font | Used for |
+| --- | --- | --- |
+| Display | **Cinzel** (carved fantasy capitals) | Title, biome and boss names, banners, heir names, the pattern verbs (TAP, SWIPE ←, TRACE), PERFECT, STAGGER, damage numbers |
+| UI | **Inter** (Regular, SemiBold, Bold) | Buttons, counters (HP, gold, Focus), short labels, effect text in cards |
+| Lore | **IM Fell English** (and Italic) | Enemy quotes, heir stories, the family tree's inscriptions, Codex entries, gene flavour |
+
+**Type scale.** 72 for the title, 44 for banners, 32 for headings, 22 for body, 16 for captions. Line height 1.2. Never more than two sizes in one card.
+
+**Magic in the letters.** Used with restraint: the bigger the moment, the more effect.
+- **Gold fill.** Display text uses a vertical gradient: pale gold at the top, deep amber at the bottom. It has a thin dark outline and a soft warm glow underlay (TMP SDF), never a hard drop shadow.
+- **Shimmer.** On titles, boss names and newly unlocked items, a bright band sweeps across the letters every few seconds.
+- **Spelled-in reveals.** Banners write themselves letter by letter. Each letter rises 6 px, fades in and leaves a short spark. Lore text types in, but faster.
+- **Living words.**
+  - PERFECT pulses and throws a few sparks.
+  - Damage numbers pop with an overshoot, drift up and fade. Crits are bigger, shake once and are gold.
+  - STAGGER and FINISHER slam in with a brief chromatic glow.
+  - The pattern verbs ride over the enemy with a small bob.
+- **Runes and ornaments.** Thin gold dividers with a diamond in the middle, corner flourishes on panels, small rune glyphs as bullets. They are built in code like the rest of the art.
+
+**Depth in the panels.** Every panel is layered:
+- a soft outer shadow
+- a dark obsidian fill with a subtle vertical gradient and faint grain
+- a 1 px inner highlight along the top edge
+- a thin gold trim
+- ornamental corners
+
+Buttons are carved:
+- a bevelled top, a darker lip underneath
+- pressed, they sink 2 px and the lip disappears
+- primary buttons glow faintly in the family's crest colour
+
+Icons sit in round medallions with a rim light. The HUD floats over a gentle vignette. Colour is disciplined:
+- obsidian and gold for chrome
+- the crest colour for the family
+- red only for danger
+- teal for magic and Focus
+- green only for healing
+
+**Text is short.** One line of rules per card. Numbers carry the meaning, words give the flavour.
+
 ## Screens
 
 All screens are built in code with `UiKit`, portrait, one-thumb.
