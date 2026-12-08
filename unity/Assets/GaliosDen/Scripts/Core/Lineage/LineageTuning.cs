@@ -50,8 +50,11 @@ namespace GaliosDen.Core.Lineage
         /// <summary>The ability never needs fewer pips than this, whatever trims it.</summary>
         public const int MinFocusNeeded = 1;
 
-        /// <summary>Bulwark: failed challenges that deal no damage.</summary>
-        public const int BulwarkBlocks = 1;
+        /// <summary>Bulwark: failed challenges that deal no damage. It can be raised once per fight.</summary>
+        public const int BulwarkBlocks = 2;
+
+        /// <summary>Bulwark: share of a failed challenge's damage that still gets through the shield.</summary>
+        public const double BulwarkDamageScale = 0.5;
 
         /// <summary>Riposte: multiplier on every beat of the next hero turn that lands, or on the next finisher, bomb return or reflected spell.</summary>
         public const double RiposteMultiplier = 4;

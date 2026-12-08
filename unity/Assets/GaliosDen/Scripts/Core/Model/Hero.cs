@@ -117,7 +117,10 @@ namespace GaliosDen.Core.Model
         public int FocusNeeded => Profile.FocusNeeded;
 
         /// <summary>The class ability can be used on the hero's turn.</summary>
-        public bool AbilityReady => Profile.Ability != AbilityId.None && Focus >= FocusNeeded;
+        public bool AbilityReady => Profile.Ability != AbilityId.None && Focus >= FocusNeeded && !(Profile.Ability == AbilityId.Bulwark && BulwarkRaised);
+
+        /// <summary>Bulwark was raised in this fight: it comes once per fight.</summary>
+        public bool BulwarkRaised { get; private set; }
 
         /// <summary>Bulwark: failed answers left that deal no damage.</summary>
         public int BulwarkBlocks { get; private set; }
@@ -247,7 +250,10 @@ namespace GaliosDen.Core.Model
             Focus = Math.Max(0, Focus - FocusNeeded);
             switch (ability)
             {
-                case AbilityId.Bulwark: BulwarkBlocks = Math.Max(BulwarkBlocks, AbilityTuning.BulwarkBlocks); break;
+                case AbilityId.Bulwark:
+                    BulwarkBlocks = Math.Max(BulwarkBlocks, AbilityTuning.BulwarkBlocks);
+                    BulwarkRaised = true;
+                    break;
                 case AbilityId.Riposte: RiposteReady = true; break;
                 case AbilityId.Lullaby: LullabyAttacks = Math.Max(LullabyAttacks, AbilityTuning.LullabyAttacks); break;
             }
@@ -262,6 +268,7 @@ namespace GaliosDen.Core.Model
         {
             Focus = Math.Min(Profile.StartingFocus, FocusNeeded);
             BulwarkBlocks = 0;
+            BulwarkRaised = false;
             RiposteReady = false;
             LullabyAttacks = 0;
         }

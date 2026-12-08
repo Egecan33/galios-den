@@ -488,15 +488,13 @@ namespace GaliosDen.Core.Combat
                     Emit(new DuelEvent(DuelEventKind.WhiffedPast, pattern: pattern));
                     return;
                 }
-
-                if (Hero.UseBulwark())
-                {
-                    Emit(new DuelEvent(DuelEventKind.Blocked, pattern: pattern));
-                    return;
-                }
             }
 
+            bool blocked = failed && Hero.UseBulwark();
+            if (blocked) Emit(new DuelEvent(DuelEventKind.Blocked, pattern: pattern));
+
             double raw = roll * scale * Profile.EnemyDamageScale * Profile.IncomingScaleAt(Hero.HpShare) * (chipOrHeavy ? Profile.ChipThornHeavyScale : 1);
+            if (blocked) raw *= AbilityTuning.BulwarkDamageScale;
             int taken = HurtHero(Math.Max(1, Round(raw)), failed ? BlowSource.Attack : BlowSource.Chip, pattern);
             if (taken > 0 && !_run.IsOver && Foe.Traits.Vampiric)
             {
