@@ -301,7 +301,7 @@ namespace GaliosDen.Core.Runs
         public PotionResult DrinkHealthPotion()
         {
             if (IsOver || Phase == RunPhase.NotStarted) return PotionResult.Refused(PotionRefusal.RunOver);
-            var result = Hero.DrinkHealthPotion(Depth, _legacy ? null : _random);
+            var result = _legacy ? Hero.DrinkHealthPotion(Depth) : Hero.DrinkHealthPotion(Depth, _random, DenBalance.PotionHealScale);
             if (result.Accepted) HealthPotionDrunk?.Invoke(result);
             return result;
         }
@@ -377,7 +377,7 @@ namespace GaliosDen.Core.Runs
             Require(RunPhase.EventRoom, nameof(ResolveRoom));
             var room = CurrentRoom;
             var result = RoomRewards.For(room.Id, verdict, Floor, Hero.MaxHp);
-            double goldScale = Profile.RunGoldScale * (room.Id == MinigameId.RatChase ? Profile.GoldRatRewardScale : 1);
+            double goldScale = DenBalance.RoomGoldScale * Profile.RunGoldScale * (room.Id == MinigameId.RatChase ? Profile.GoldRatRewardScale : 1);
             int gold = Scaled(result.Gold, goldScale);
 
             int health = Profile.NoEventPotions ? 0 : result.HealthPotions;
@@ -560,6 +560,7 @@ namespace GaliosDen.Core.Runs
         private void Begin(Encounter encounter)
         {
             Current = encounter;
+            Hero.StartFight();
             if (!Stats.EnemiesMet.Contains(encounter.Enemy.Definition.Id)) Stats.EnemiesMet.Add(encounter.Enemy.Definition.Id);
             if (encounter.IsElite) Stats.ElitesMet.Add(encounter.Enemy.Definition.Id);
             Phase = RunPhase.Fighting;
@@ -624,7 +625,7 @@ namespace GaliosDen.Core.Runs
                 if (roll <= Balance.MonkEncounterPercent + Balance.ServantEncounterPercent)
                 {
                     ServantsMet++;
-                    return new Encounter(Floor, Slot, Depth, new StandardEnemy(EnemyCatalog.Servant, Floor, Depth, _random), LastSlot);
+                    return new Encounter(Floor, Slot, Depth, new StandardEnemy(Cursed(EnemyCatalog.Servant), Floor, Depth, _random), LastSlot);
                 }
             }
 
@@ -738,11 +739,13 @@ namespace GaliosDen.Core.Runs
             return encounter;
         }
 
-        /// <summary>Iron Hides: the curse's HP scale folded into the definition.</summary>
+        /// <summary>The den's scaling for the floor (<see cref="DenBalance"/>) and Iron Hides' HP scale, folded into the definition.</summary>
         private EnemyDefinition Cursed(EnemyDefinition definition)
         {
-            if (Math.Abs(Profile.EnemyHpScale - 1) < 1e-9) return definition;
-            var traits = definition.Traits.WithStats(definition.Traits.HpScale * Profile.EnemyHpScale, definition.Traits.AttackScale);
+            double hp = DenBalance.HpScale(definition.Kind, Floor) * Profile.EnemyHpScale;
+            double attack = DenBalance.AttackScale(definition.Kind, Floor);
+            if (Math.Abs(hp - 1) < 1e-9 && Math.Abs(attack - 1) < 1e-9) return definition;
+            var traits = definition.Traits.WithStats(definition.Traits.HpScale * hp, definition.Traits.AttackScale * attack);
             return new EnemyDefinition(definition.Id, definition.Name, definition.Archetype, definition.Kind, definition.Variant, traits);
         }
 
@@ -818,12 +821,13 @@ namespace GaliosDen.Core.Runs
         private LootDrop RollLoot(Encounter encounter)
         {
             var enemy = encounter.Enemy;
-            double scale = encounter.GoldMultiplier * Profile.KillGoldScale * Profile.RunGoldScale;
+            double scale = encounter.GoldMultiplier * DenBalance.KillGoldScale * Profile.KillGoldScale * Profile.RunGoldScale;
             if (enemy.Kind == EnemyKind.GoldRat) scale *= Profile.GoldRatRewardScale;
             int gold = Scaled(enemy.GoldReward, scale);
 
-            bool health = encounter.IsElite || _random.Percent(Clamp(Balance.HealthPotionDropPercent(Depth) * Profile.PotionDropScale));
-            bool rage = _random.Percent(Clamp(Balance.RagePotionDropPercent * Profile.PotionDropScale));
+            double drops = DenBalance.PotionDropScale * Profile.PotionDropScale;
+            bool health = encounter.IsElite || _random.Percent(Clamp(Balance.HealthPotionDropPercent(Depth) * drops));
+            bool rage = _random.Percent(Clamp(Balance.RagePotionDropPercent * drops));
             var gift = GivePotions(health ? 1 : 0, rage ? 1 : 0);
             return new LootDrop(gold + gift.Gold, gift.Health > 0, gift.Rage > 0);
         }

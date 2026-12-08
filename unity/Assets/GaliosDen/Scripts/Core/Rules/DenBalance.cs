@@ -1,0 +1,48 @@
+using System;
+using GaliosDen.Core.Model;
+
+namespace GaliosDen.Core.Rules
+{
+    /// <summary>
+    /// The Bloodline den's tuning on top of <see cref="Balance"/>. Balance
+    /// keeps the first edition's table (shared with the Java edition and the
+    /// first-edition run); the den's turn loop deals far more damage per
+    /// exchange (slash chains, staggers) and answers far more attacks (combos),
+    /// so its enemies are scaled here. docs/BALANCE.md records how each number
+    /// was found.
+    /// </summary>
+    public static class DenBalance
+    {
+        // TUNING: mutable while the balance pass runs.
+        public static double CommonHpScale = 1;
+        public static double CommonHpPerFloor = 0;
+        public static double CommonAttackScale = 1;
+        public static double CommonAttackPerFloor = 0;
+        public static double BossHpScale = 1;
+        public static double BossHpPerFloor = 0;
+        public static double BossAttackScale = 1;
+        public static double BossAttackPerFloor = 0;
+        public static double PotionDropScale = 1;
+        public static double PotionHealScale = 1;
+        public static double KillGoldScale = 1;
+        public static double RoomGoldScale = 1;
+
+        public static bool IsBoss(EnemyKind kind) =>
+            kind == EnemyKind.Galio || kind == EnemyKind.Hexmother || kind == EnemyKind.Colossus
+            || kind == EnemyKind.ShadeKnight || kind == EnemyKind.FirstKeeper;
+
+        /// <summary>Den HP scale for an enemy of <paramref name="kind"/> on <paramref name="floor"/>.</summary>
+        public static double HpScale(EnemyKind kind, int floor)
+        {
+            int steps = Math.Max(0, floor - 1);
+            return IsBoss(kind) ? BossHpScale * (1 + BossHpPerFloor * steps) : CommonHpScale * (1 + CommonHpPerFloor * steps);
+        }
+
+        /// <summary>Den attack scale for an enemy of <paramref name="kind"/> on <paramref name="floor"/>.</summary>
+        public static double AttackScale(EnemyKind kind, int floor)
+        {
+            int steps = Math.Max(0, floor - 1);
+            return IsBoss(kind) ? BossAttackScale * (1 + BossAttackPerFloor * steps) : CommonAttackScale * (1 + CommonAttackPerFloor * steps);
+        }
+    }
+}

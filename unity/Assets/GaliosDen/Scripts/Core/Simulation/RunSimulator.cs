@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GaliosDen.Core.Combat;
+using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Model;
 using GaliosDen.Core.Randomness;
@@ -205,13 +206,25 @@ namespace GaliosDen.Core.Simulation
                 return true;
             }
 
-            if (policy.UsesAbility && duel.CanUseAbility)
+            if (policy.UsesAbility && duel.CanUseAbility && AbilityHelps(hero))
             {
                 duel.UseAbility();
                 return true;
             }
 
             return false;
+        }
+
+        /// <summary>A sensible player does not re-arm what is still armed.</summary>
+        private static bool AbilityHelps(Hero hero)
+        {
+            switch (hero.Profile.Ability)
+            {
+                case AbilityId.Bulwark: return hero.BulwarkBlocks == 0;
+                case AbilityId.Riposte: return !hero.RiposteReady;
+                case AbilityId.Lullaby: return hero.LullabyAttacks == 0;
+                default: return true;
+            }
         }
 
         private static void AtGate(Run run, BotPolicy policy)

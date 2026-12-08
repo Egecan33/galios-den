@@ -173,8 +173,12 @@ namespace GaliosDen.Core.Model
             Hp = Math.Min(MaxHp, Hp + amount);
         }
 
-        /// <summary>Drinks a health potion. With <paramref name="random"/>, Butterfingers may drop it.</summary>
-        public PotionResult DrinkHealthPotion(int depth, IRandom random = null)
+        /// <summary>
+        /// Drinks a health potion. With <paramref name="random"/>, Butterfingers
+        /// may drop it; <paramref name="healScale"/> is the den's scale on
+        /// <see cref="Balance.HealAmount"/>.
+        /// </summary>
+        public PotionResult DrinkHealthPotion(int depth, IRandom random = null, double healScale = 1)
         {
             if (HealthPotions <= 0) return PotionResult.Refused(PotionRefusal.NoPotion);
             if (Hp >= MaxHp) return PotionResult.Refused(PotionRefusal.FullHealth);
@@ -182,7 +186,7 @@ namespace GaliosDen.Core.Model
             HealthPotions--;
             if (random != null && Profile.PotionSlipPercent > 0 && random.Percent(Profile.PotionSlipPercent)) return PotionResult.Slip();
 
-            int heal = Math.Max(1, (int)Math.Round(Balance.HealAmount(depth) * Profile.PotionHealScale, MidpointRounding.AwayFromZero));
+            int heal = Math.Max(1, (int)Math.Round(Balance.HealAmount(depth) * healScale * Profile.PotionHealScale, MidpointRounding.AwayFromZero));
             int healed = Math.Min(heal, MaxHp - Hp);
             Hp += healed;
             return PotionResult.Drank(healed);
@@ -243,10 +247,23 @@ namespace GaliosDen.Core.Model
             Focus = Math.Max(0, Focus - FocusNeeded);
             switch (ability)
             {
-                case AbilityId.Bulwark: BulwarkBlocks += AbilityTuning.BulwarkBlocks; break;
+                case AbilityId.Bulwark: BulwarkBlocks = Math.Max(BulwarkBlocks, AbilityTuning.BulwarkBlocks); break;
                 case AbilityId.Riposte: RiposteReady = true; break;
-                case AbilityId.Lullaby: LullabyAttacks += AbilityTuning.LullabyAttacks; break;
+                case AbilityId.Lullaby: LullabyAttacks = Math.Max(LullabyAttacks, AbilityTuning.LullabyAttacks); break;
             }
+        }
+
+        /// <summary>
+        /// Focus and what an ability armed last for one fight: a new fight
+        /// starts with the profile's starting pips (Keeper's Lantern) and
+        /// nothing armed.
+        /// </summary>
+        internal void StartFight()
+        {
+            Focus = Math.Min(Profile.StartingFocus, FocusNeeded);
+            BulwarkBlocks = 0;
+            RiposteReady = false;
+            LullabyAttacks = 0;
         }
 
         /// <summary>Gives back a rage charge taken for a turn that never happened.</summary>
