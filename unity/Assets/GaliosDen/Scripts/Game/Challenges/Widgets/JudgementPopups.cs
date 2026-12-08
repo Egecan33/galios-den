@@ -121,6 +121,12 @@ namespace GaliosDen.Game.Challenges
             }
         }
 
+        /// <summary>A new challenge is starting: words left from the last one fade out quickly instead of lingering under its pill.</summary>
+        public void FadeAll()
+        {
+            for (int i = 0; i < _entries.Length; i++) _entries[i].FadeOut();
+        }
+
         public void Clear()
         {
             for (int i = 0; i < _entries.Length; i++) _entries[i].Stop();

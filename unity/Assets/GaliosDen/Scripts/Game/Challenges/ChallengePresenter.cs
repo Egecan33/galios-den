@@ -133,6 +133,7 @@ namespace GaliosDen.Game.Challenges
 
             ApplyPerception();
             _s.Feedback.Bind(_context, _sense);
+            _s.Popups.FadeAll();
             _s.Popups.SetTheme(_sense.Theme);
             _s.Popups.ReducedMotion = _sense.ReducedMotion;
             _s.Touch.SetTheme(_sense.Theme);
