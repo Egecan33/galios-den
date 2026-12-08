@@ -202,6 +202,15 @@ namespace GaliosDen.Core.Meta
 
         public bool IsTaught(PatternId pattern) => Codex.IsTaught(pattern);
 
+        /// <summary>The first-meeting card of a mechanic was read: it never stops the game again.</summary>
+        public void MarkLearned(Lesson lesson)
+        {
+            if (lesson == null) throw new ArgumentNullException(nameof(lesson));
+            if (Codex.Learn(lesson.Id)) Changed?.Invoke();
+        }
+
+        public bool HasLearned(Lesson lesson) => lesson != null && Codex.HasLearned(lesson.Id);
+
         // Hero
 
         /// <summary>The current heir's profile for <paramref name="mode"/>.</summary>

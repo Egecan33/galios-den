@@ -138,6 +138,7 @@ namespace GaliosDen.Core.Meta
         public List<SightingRecord> combos = new List<SightingRecord>();
         public List<string> elites = new List<string>();
         public List<string> heirlooms = new List<string>();
+        public List<string> lessons = new List<string>();
     }
 
     /// <summary>A codex entry for a gene or combo and the heir who showed it first.</summary>

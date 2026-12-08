@@ -245,6 +245,10 @@ namespace GaliosDen.Core.Meta
             }
 
             foreach (var heirloom in Parse<HeirloomId>(record.heirlooms)) codex.Find(heirloom);
+            foreach (var id in Items(record.lessons))
+            {
+                if (!string.IsNullOrEmpty(id)) codex.Learn(id);
+            }
         }
 
         private static CodexRecord SaveCodex(Codex codex) =>
@@ -260,6 +264,7 @@ namespace GaliosDen.Core.Meta
                 combos = Sightings(Sorted(codex.Combos), combo => codex.FirstSeenBy(combo)),
                 elites = Sorted(codex.Elites),
                 heirlooms = Names(Sorted(codex.Heirlooms)),
+                lessons = Sorted(codex.Lessons),
             };
 
         private static List<SightingRecord> Sightings<T>(IEnumerable<T> entries, Func<T, int?> firstSeenBy)

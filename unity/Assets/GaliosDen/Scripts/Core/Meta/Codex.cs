@@ -28,6 +28,7 @@ namespace GaliosDen.Core.Meta
         private readonly Dictionary<GeneId, int> _genes = new Dictionary<GeneId, int>();
         private readonly Dictionary<GeneComboId, int> _combos = new Dictionary<GeneComboId, int>();
         private readonly HashSet<HeirloomId> _heirlooms = new HashSet<HeirloomId>();
+        private readonly HashSet<string> _lessons = new HashSet<string>();
 
         /// <summary>Heir id for an entry whose first sighting has no heir (an old save, a test).</summary>
         public const int NoHeir = -1;
@@ -40,6 +41,18 @@ namespace GaliosDen.Core.Meta
         public IReadOnlyCollection<PatternId> Patterns => _patterns;
 
         public IReadOnlyCollection<PatternId> TaughtPatterns => _taught;
+
+        /// <summary>Lesson ids (<see cref="LessonCatalog"/>) whose first-meeting card the family has read.</summary>
+        public IReadOnlyCollection<string> Lessons => _lessons;
+
+        public bool HasLearned(string lessonId) => _lessons.Contains(lessonId);
+
+        /// <summary>Marks a lesson read; false when it already was.</summary>
+        public bool Learn(string lessonId)
+        {
+            if (string.IsNullOrEmpty(lessonId)) throw new ArgumentException("A lesson needs an id.", nameof(lessonId));
+            return _lessons.Add(lessonId);
+        }
 
         public IReadOnlyCollection<PatternId> PerfectedPatterns => _perfectedPatterns;
 
