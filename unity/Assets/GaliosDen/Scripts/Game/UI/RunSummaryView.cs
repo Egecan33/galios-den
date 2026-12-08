@@ -166,6 +166,7 @@ namespace GaliosDen.Game.UI
                 if (summary.NewBestScore) Extra(ref y, ref n, IconId.Star, UiColors.Gold, $"New best score: {summary.Score}");
                 if (summary.NewDeepestFloor) Extra(ref y, ref n, IconId.Descend, UiColors.Gold, $"Deepest floor yet: {end.Floor}");
                 if (summary.NewDailyBest) Extra(ref y, ref n, IconId.Daily, UiColors.Gold, "Best run of today's den");
+                if (summary.Mode == GameModeId.DailyDen) DailyPlace(ref y, ref n, summary.Score);
                 foreach (var feat in summary.NewFeats)
                 {
                     var info = FeatCatalog.Get(feat);
@@ -177,6 +178,16 @@ namespace GaliosDen.Game.UI
                 foreach (var mode in summary.ModesUnlocked) Extra(ref y, ref n, Lexicon.ModeIcon(mode), UiColors.Magic, "Unlocked: " + ModeCatalog.Get(mode).Name);
                 if (summary.CursesUnlocked) Extra(ref y, ref n, IconId.Curses, UiColors.Danger, "Den Curses unlocked");
             }
+        }
+
+        /// <summary>Where this Daily Den run lands among today's rival houses.</summary>
+        private void DailyPlace(ref float y, ref int n, int score)
+        {
+            var rivals = DailyBoardView.Rivals(DateTime.Now);
+            var board = DailyBoard.With(rivals, "You", score, true);
+            int place = DailyBoard.PlaceOfPlayer(board);
+            Extra(ref y, ref n, IconId.Feats, place <= 3 ? UiColors.Gold : UiColors.Ivory,
+                place == 1 ? "First on today's board: no rival house banked more" : $"Place {place} of {board.Count} on today's board");
         }
 
         private void Extra(ref float y, ref int n, IconId icon, Color tint, string text)

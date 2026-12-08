@@ -31,6 +31,8 @@ namespace GaliosDen.Game.UI
         private readonly List<GameObject> _chipObjects = new List<GameObject>();
         private RectTransform _curseChip;
         private CarvedButton _descend;
+        private CarvedButton _boardButton;
+        private DailyBoardView _board;
         private readonly List<ModeCard> _modes = new List<ModeCard>();
         private RectTransform _modeContent;
         private GameModeId _selected = GameModeId.Bloodline;
@@ -38,6 +40,9 @@ namespace GaliosDen.Game.UI
         public GameModeId Selected => _selected;
 
         public CarvedButton DescendButton => _descend;
+
+        /// <summary>Today's board, once it has been opened.</summary>
+        public DailyBoardView Board => _board;
 
         /// <summary>Tapped the heir's card: the director opens the story card.</summary>
         public event Action<Heir> HeirTapped;
@@ -77,6 +82,10 @@ namespace GaliosDen.Game.UI
 
             _descend = Ui.Chrome.Button(_card, "Descend", "DESCEND", new Vector2(0.5f, 0f), new Vector2(0, 96), new Vector2(920, 136), ButtonKind.Primary, Press, IconId.Descend);
             _descend.LockedTap += Ui.Deny;
+
+            // Daily Den only: today's board against the rival houses.
+            _boardButton = Ui.Chrome.Button(_card, "Board", "BOARD", new Vector2(1f, 1f), new Vector2(-136, -62), new Vector2(232, 76), ButtonKind.Secondary, OpenBoard, IconId.Feats);
+            _boardButton.gameObject.SetActive(false);
 
             BuildModes();
         }
@@ -128,7 +137,7 @@ namespace GaliosDen.Game.UI
             if (daily)
             {
                 int best = Family.DailyBest(TodayKey());
-                _kicker.text = best > 0 ? $"TODAY'S DEN  ·  BEST {best}" : "TODAY'S DEN  ·  THE SAME FOR EVERYONE";
+                _kicker.text = best > 0 ? $"TODAY'S DEN  ·  BEST {best}" : "TODAY'S DEN";
             }
             else if (_selected != GameModeId.Bloodline)
             {
@@ -182,6 +191,24 @@ namespace GaliosDen.Game.UI
 
             _descend.SetIcon(icon);
             _descend.SetLabel(label);
+            _boardButton.gameObject.SetActive(daily);
+            // The BOARD button takes the card's top-right corner, so the heading narrows beside it.
+            float width = daily ? 480f : 680f;
+            foreach (var text in new[] { _kicker, _name })
+            {
+                var rt = text.rectTransform;
+                rt.sizeDelta = new Vector2(width, rt.sizeDelta.y);
+                rt.anchoredPosition = new Vector2(255f + width * 0.5f, rt.anchoredPosition.y);
+            }
+        }
+
+        /// <summary>Opens today's board over the Hall.</summary>
+        public void OpenBoard()
+        {
+            if (Family == null) return;
+            Ui.Play(UiCue.Click);
+            if (_board == null) _board = DailyBoardView.Create(Ui);
+            _board.Show(Family, "House " + Family.Bloodline.FamilyName);
         }
 
         private void BuildChips(Heir heir, bool waiting)
