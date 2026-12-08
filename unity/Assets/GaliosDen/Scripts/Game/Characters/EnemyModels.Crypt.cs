@@ -431,7 +431,8 @@ namespace GaliosDen.Game.Characters
 
             rig.bobSpeed = 2.4f;
             rig.ringScale = 0.95f;
-            return Finish(f, 0.7f, new Vector3(0, 0.85f, -0.25f));
+            // Grounded: the back stays below the Knight's waist.
+            return Finish(f, 0.7f, new Vector3(0, 0.85f, -0.25f), 0.88f);
         }
 
         /// <summary>A bone leg from the hip to a paw: thigh, knee, shin, paw and toes. Hind legs bend back.</summary>
