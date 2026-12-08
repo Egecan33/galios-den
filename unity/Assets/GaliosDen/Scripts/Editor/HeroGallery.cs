@@ -17,11 +17,13 @@ using Random = UnityEngine.Random;
 namespace GaliosDen.Editor
 {
     /// <summary>
-    /// Renders the hero models to PNG contact sheets in <c>unity/Gallery/</c>
-    /// so they can be judged without playing: every class front, back and
-    /// from the fight camera, every gene on a knight, random heirs and looks,
-    /// a family, the combat poses, and the fight-camera framing. Also times
-    /// the per-frame animation cost and checks it allocates nothing.
+    /// Renders the hero models to labelled PNG contact sheets in
+    /// <c>unity/Gallery/</c> so they can be judged without playing: every
+    /// class, every gene on a knight and a duelist from behind and the front,
+    /// the twelve combos, random heirs, a family, the combat poses on plain and
+    /// gene-changed bodies, and the fight-camera framing with a stand-in enemy.
+    /// Also counts renderers over every gene, combo and many random heirs,
+    /// times the per-frame animation cost and checks it allocates nothing.
     /// Run: <c>Unity -batchmode -quit -projectPath unity -executeMethod GaliosDen.Editor.HeroGallery.Run</c>
     /// </summary>
     public static class HeroGallery
@@ -40,6 +42,7 @@ namespace GaliosDen.Editor
             Back,
             Fight,
             Side,
+            Behind,
         }
 
         private static string _outDir;
@@ -54,13 +57,15 @@ namespace GaliosDen.Editor
             {
                 Setup();
                 Classes();
-                Portraits();
-                Genes();
+                Genes(HeroClassId.Knight);
+                Genes(HeroClassId.Duelist);
+                Combos();
                 Heirs();
-                Looks();
                 Family();
                 Poses();
+                GenePoses();
                 Fight();
+                Renderers();
                 Benchmark();
                 Debug.Log("[HeroGallery] done: " + _outDir);
             }
@@ -157,6 +162,12 @@ namespace GaliosDen.Editor
                     _camera.transform.position = new Vector3(-0.9f, 1.6f, -5.4f) * Mathf.Max(1f, scale);
                     _camera.transform.LookAt(new Vector3(0, 1.05f * scale, 0));
                     break;
+                case View.Behind:
+                    // Behind and to the right, a little above: how the fight camera sees the hero, framed on the hero alone.
+                    _camera.fieldOfView = 34f;
+                    _camera.transform.position = new Vector3(0.8f, 2.35f, -4.4f) * Mathf.Max(1f, scale);
+                    _camera.transform.LookAt(new Vector3(0, 1.12f * scale, 0));
+                    break;
                 case View.Side:
                     _camera.fieldOfView = 30f;
                     _camera.transform.position = new Vector3(4.6f, 1.5f, 2.6f) * Mathf.Max(1f, scale);
@@ -197,119 +208,128 @@ namespace GaliosDen.Editor
             sheet.Save("classes.png");
         }
 
-        private static void Portraits()
-        {
-            for (int c = 0; c < AllClasses.Length; c++)
-            {
-                var sheet = new Sheet(2, 1, 600, 800);
-                var look = new Look(c * 2 + 1, c + 1, c, c % 4, c, c * 3);
-                Hero(AllClasses[c], null, look);
-                Aim(View.Front);
-                sheet.Put(0, 0, Shoot(sheet));
-                Aim(View.Back);
-                sheet.Put(1, 0, Shoot(sheet));
-                sheet.Save("hero_" + AllClasses[c].ToString().ToLowerInvariant() + ".png");
-            }
-        }
+        private static readonly Look BaseLook = new Look(2, 2, (int)HairStyle.Short, (int)BeardStyle.None, 1, 0);
+        private static readonly Look BaseParent = new Look(4, 0, (int)HairStyle.Long, (int)BeardStyle.Full, 2, 0);
 
-        private static void Genes()
+        /// <summary>Every gene on the same heir, from behind (the fight camera's side) and from the front, labelled.</summary>
+        private static void Genes(HeroClassId heroClass)
         {
             var genes = (GeneId[])Enum.GetValues(typeof(GeneId));
+            var behind = new Sheet(10, 5, 200, 270);
             var front = new Sheet(10, 5, 200, 270);
-            var back = new Sheet(10, 5, 200, 270);
             var single = new GeneId[1];
-            var order = new System.Text.StringBuilder();
             for (int i = 0; i < genes.Length; i++)
             {
                 single[0] = genes[i];
-                float scale = genes[i] == GeneId.Giant ? 1.3f : 1f;
-                Hero(HeroClassId.Knight, single, HeroLooks.Default, new Look(4, 0, 1, 2, 1, 1));
-                Aim(View.Front, scale);
-                front.Put(i % 10, i / 10, Shoot(front));
-                Aim(View.Back, scale);
-                back.Put(i % 10, i / 10, Shoot(back));
-                order.Append(i).Append('=').Append(genes[i]).Append(' ');
+                Hero(heroClass, single, BaseLook, BaseParent);
+                string label = genes[i].ToString();
+                Aim(View.Behind);
+                behind.Put(i % 10, i / 10, Label(Shoot(behind), behind, label));
+                Aim(View.Front);
+                front.Put(i % 10, i / 10, Label(Shoot(front), front, label));
             }
 
-            front.Save("genes_front.png");
-            back.Save("genes_back.png");
-            Debug.Log("[HeroGallery] gene order: " + order);
+            string name = heroClass.ToString().ToLowerInvariant();
+            behind.Save("genes_" + name + "_behind.png");
+            front.Save("genes_" + name + "_front.png");
         }
 
+        /// <summary>The twelve combos, each on a different class, from behind and the front.</summary>
+        private static void Combos()
+        {
+            var sheet = new Sheet(6, 4, 220, 300);
+            var combos = GeneComboCatalog.All;
+            for (int i = 0; i < combos.Count; i++)
+            {
+                var combo = combos[i];
+                var genes = new[] { combo.Genes.First, combo.Genes.Second };
+                var heroClass = AllClasses[i % AllClasses.Length];
+                Hero(heroClass, genes, BaseLook, BaseParent);
+                int col = i % 6;
+                int row = (i / 6) * 2;
+                string label = combo.Id + " " + Short(heroClass);
+                Aim(View.Behind);
+                sheet.Put(col, row, Label(Shoot(sheet), sheet, label));
+                Aim(View.Front);
+                sheet.Put(col, row + 1, Label(Shoot(sheet), sheet, label));
+            }
+
+            sheet.Save("combos.png");
+        }
+
+        /// <summary>24 random heirs with two or three compatible genes, as the family tree would breed them.</summary>
         private static void Heirs()
         {
             Random.InitState(7);
-            var genes = (GeneId[])Enum.GetValues(typeof(GeneId));
-            var sheet = new Sheet(6, 4, 240, 320);
+            var behind = new Sheet(6, 4, 240, 320);
+            var front = new Sheet(6, 4, 240, 320);
             var log = new System.Text.StringBuilder();
-            for (int i = 0; i < 12; i++)
+            for (int i = 0; i < 24; i++)
             {
-                var heroClass = AllClasses[i % AllClasses.Length];
-                int count = 2 + (i % 2);
-                var picked = new List<GeneId>();
-                while (picked.Count < count)
-                {
-                    var g = genes[Random.Range(0, genes.Length)];
-                    if (!picked.Contains(g) && g != GeneId.Giant && g != GeneId.Tiny) picked.Add(g);
-                }
-
+                var heroClass = AllClasses[Random.Range(0, AllClasses.Length)];
+                var picked = RandomGenes(2 + Random.Range(0, 2));
                 var look = RandomLook();
                 Hero(heroClass, picked, look, RandomLook());
-                int col = i % 6;
-                int row = (i / 6) * 2;
+                string label = Short(heroClass) + " " + string.Join("+", picked);
+                Aim(View.Behind);
+                behind.Put(i % 6, i / 6, Label(Shoot(behind), behind, label));
                 Aim(View.Front);
-                sheet.Put(col, row, Shoot(sheet));
-                Aim(View.Back);
-                sheet.Put(col, row + 1, Shoot(sheet));
-                log.Append(i).Append(": ").Append(heroClass).Append(' ').Append(string.Join("+", picked)).Append(" | ");
+                front.Put(i % 6, i / 6, Label(Shoot(front), front, label));
+                var combos = GeneComboCatalog.CombosFor(picked);
+                log.Append(i).Append(": ").Append(label);
+                if (combos.Count > 0) log.Append(" (").Append(string.Join(",", combos)).Append(')');
+                log.Append(" | ");
             }
 
-            sheet.Save("heirs.png");
+            behind.Save("heirs_behind.png");
+            front.Save("heirs_front.png");
             Debug.Log("[HeroGallery] heirs: " + log);
         }
 
-        private static void Looks()
+        private static List<GeneId> RandomGenes(int count)
         {
-            Random.InitState(21);
-            var sheet = new Sheet(6, 2, 240, 320);
-            for (int i = 0; i < 12; i++)
+            var all = (GeneId[])Enum.GetValues(typeof(GeneId));
+            var picked = new List<GeneId>();
+            int guard = 0;
+            while (picked.Count < count && guard++ < 500)
             {
-                Hero(AllClasses[i % AllClasses.Length], null, RandomLook());
-                Aim(i % 2 == 0 ? View.Front : View.Side);
-                sheet.Put(i % 6, i / 6, Shoot(sheet));
+                var g = all[Random.Range(0, all.Length)];
+                if (GeneCatalog.CanJoin(g, picked, true)) picked.Add(g);
             }
 
-            sheet.Save("looks.png");
+            return picked;
         }
 
-        /// <summary>A parent and three children: same crest, inherited colouring, one child haunted by the parent.</summary>
+        /// <summary>A parent and three children: the children take the parent's nose, ears and colouring; one is haunted by the parent.</summary>
         private static void Family()
         {
-            var parent = new Look(5, 1, (int)HairStyle.Long, (int)BeardStyle.Full, 2, 4);
+            var parent = new Look(5, 3, (int)HairStyle.Long, (int)BeardStyle.Full, 2, 4);
+            var grand = new Look(1, 6, (int)HairStyle.Short, (int)BeardStyle.Long, 0, 4);
             var children = new[]
             {
-                new Look(5, 1, (int)HairStyle.Ponytail, (int)BeardStyle.None, 2, 4),
-                new Look(4, 2, (int)HairStyle.Curly, (int)BeardStyle.Stubble, 1, 4),
+                new Look(5, 3, (int)HairStyle.Ponytail, (int)BeardStyle.None, 2, 4),
+                new Look(4, 3, (int)HairStyle.Curly, (int)BeardStyle.Stubble, 1, 4),
                 new Look(6, 1, (int)HairStyle.Braids, (int)BeardStyle.None, 2, 4),
             };
             var classes = new[] { HeroClassId.Knight, HeroClassId.Duelist, HeroClassId.Bard, HeroClassId.Brute };
             var genes = new[]
             {
-                new GeneId[0],
-                new[] { GeneId.Haunted },
+                new[] { GeneId.Stubborn },
+                new[] { GeneId.Haunted, GeneId.Stubborn },
                 new[] { GeneId.EagleEye, GeneId.Lucky },
-                new[] { GeneId.OldSoul },
+                new[] { GeneId.OldSoul, GeneId.Stubborn },
             };
+            string[] labels = { "Parent Stubborn", "Child Haunted", "Child EagleEye+Lucky", "Child OldSoul" };
 
             var sheet = new Sheet(4, 2, 300, 400);
             for (int i = 0; i < 4; i++)
             {
                 var look = i == 0 ? parent : children[i - 1];
-                Hero(classes[i], genes[i], look, i == 0 ? (Look?)null : parent);
+                Hero(classes[i], genes[i], look, i == 0 ? grand : parent);
                 Aim(View.Front);
-                sheet.Put(i, 0, Shoot(sheet));
-                Aim(View.Back);
-                sheet.Put(i, 1, Shoot(sheet));
+                sheet.Put(i, 0, Label(Shoot(sheet), sheet, labels[i]));
+                Aim(View.Behind);
+                sheet.Put(i, 1, Label(Shoot(sheet), sheet, labels[i]));
             }
 
             sheet.Save("family.png");
@@ -318,13 +338,35 @@ namespace GaliosDen.Editor
         /// <summary>Every class through its combat clips, frozen at each clip's most telling moment.</summary>
         private static void Poses()
         {
+            var specs = new IReadOnlyList<GeneId>[AllClasses.Length];
+            Posed(AllClasses, specs, "poses.png");
+        }
+
+        /// <summary>The clips on the bodies genes change most: they must still swing, parry and dodge cleanly.</summary>
+        private static void GenePoses()
+        {
+            var classes = new[] { HeroClassId.Knight, HeroClassId.Duelist, HeroClassId.Brute, HeroClassId.Alchemist, HeroClassId.Bard, HeroClassId.Knight };
+            var specs = new IReadOnlyList<GeneId>[]
+            {
+                new[] { GeneId.Giant, GeneId.Glutton, GeneId.HeavyStep },
+                new[] { GeneId.Tiny, GeneId.Lightfoot, GeneId.MirrorHanded },
+                new[] { GeneId.Hoarder, GeneId.Stonehide },
+                new[] { GeneId.GhostTouched, GeneId.Haunted, GeneId.Butterfingers },
+                new[] { GeneId.Showboat, GeneId.OldSoul, GeneId.Clumsy },
+                new[] { GeneId.MirrorHanded, GeneId.GlassCannon, GeneId.Berserker },
+            };
+            Posed(classes, specs, "poses_genes.png");
+        }
+
+        private static void Posed(HeroClassId[] classes, IReadOnlyList<GeneId>[] specs, string file)
+        {
             const int poses = 14;
-            var sheet = new Sheet(poses, AllClasses.Length, 170, 210);
-            for (int c = 0; c < AllClasses.Length; c++)
+            var sheet = new Sheet(poses, classes.Length, 170, 210);
+            for (int c = 0; c < classes.Length; c++)
             {
                 for (int p = 0; p < poses; p++)
                 {
-                    var model = Hero(AllClasses[c], null, HeroLooks.Default, null, 0.6f);
+                    var model = Hero(classes[c], specs[c], HeroLooks.Default, BaseParent, 0.6f);
                     var rig = model.Rig;
                     var a = model.Actions;
                     float hold;
@@ -347,12 +389,16 @@ namespace GaliosDen.Editor
                     }
 
                     Advance(model, hold);
-                    Aim(View.Side);
-                    sheet.Put(p, c, Shoot(sheet));
+                    Aim(View.Side, model.Rig.transform.lossyScale.y);
+                    var cell = Shoot(sheet);
+                    if (p == 0 && specs[c] != null) cell = Label(cell, sheet, string.Join("+", specs[c]));
+                    sheet.Put(p, c, cell);
                 }
             }
 
-            sheet.Save("poses.png");
+            sheet.Save(file);
+
+            if (file != "poses.png") return;
 
             // A slash chain at five a second, sampled every 40 ms, to check the blends.
             var strip = new Sheet(12, 2, 170, 210);
@@ -380,32 +426,47 @@ namespace GaliosDen.Editor
             strip.Save("slash_chain.png");
         }
 
-        /// <summary>What the player sees: the fight camera, portrait 9:16, with heirs that should read from behind.</summary>
+        /// <summary>
+        /// What the player sees: the fight camera, portrait 9:16, with a
+        /// stand-in enemy where the real one stands, and the heirs whose genes
+        /// add the most: nothing may hide the enemy.
+        /// </summary>
         private static void Fight()
         {
-            var sheet = new Sheet(5, 2, 270, 480);
-            Random.InitState(3);
-            var specs = new[]
+            var enemy = new GameObject("EnemyStandIn").transform;
+            var kit = new ModelKit(AssetDatabase.LoadAssetAtPath<GameArt>(ArtPath));
+            kit.Can(enemy, new Vector3(0, 0.9f, 3.2f), new Vector3(0.9f, 0.9f, 0.9f), Palette.Hex(0xB0384A));
+            kit.Ball(enemy, new Vector3(0, 2.05f, 3.2f), new Vector3(0.6f, 0.6f, 0.6f), Palette.Hex(0xD05A6A));
+
+            var sheet = new Sheet(6, 2, 230, 410);
+            var specs = new IReadOnlyList<GeneId>[]
             {
                 new GeneId[0],
-                new[] { GeneId.Hoarder, GeneId.BeastFriend },
-                new[] { GeneId.Haunted, GeneId.GlassCannon },
-                new[] { GeneId.Giant, GeneId.NightBlind },
-                new[] { GeneId.MirrorHanded, GeneId.Daydreamer, GeneId.Hothead },
+                new[] { GeneId.Showboat, GeneId.Prodigy },
+                new[] { GeneId.Hoarder, GeneId.BeastFriend, GeneId.Optimist },
+                new[] { GeneId.Giant, GeneId.Glutton },
+                new[] { GeneId.Haunted, GeneId.GhostTouched },
+                new[] { GeneId.Daydreamer, GeneId.Stonehide, GeneId.EchoBlade },
+                new[] { GeneId.GlassCannon, GeneId.Stubborn },
+                new[] { GeneId.Tiny, GeneId.Lightfoot },
+                new[] { GeneId.Hothead, GeneId.Berserker, GeneId.EmberBlood },
+                new[] { GeneId.OldSoul, GeneId.Sleepy, GeneId.NightBlind },
+                new[] { GeneId.Bookworm, GeneId.SteadyHands, GeneId.PerfectPitch },
+                new[] { GeneId.MirrorHanded, GeneId.LateBloomer, GeneId.Collector },
             };
-            for (int c = 0; c < AllClasses.Length; c++)
+            for (int i = 0; i < specs.Length; i++)
             {
-                Hero(AllClasses[c], null, RandomLook());
+                Hero(AllClasses[i % AllClasses.Length], specs[i], BaseLook, BaseParent);
                 Aim(View.Fight);
-                sheet.Put(c, 0, Shoot(sheet));
-                Hero(AllClasses[c], specs[c], RandomLook(), RandomLook());
-                Aim(View.Fight);
-                sheet.Put(c, 1, Shoot(sheet));
+                string label = Short(AllClasses[i % AllClasses.Length]) + " " + (specs[i].Count == 0 ? "plain" : string.Join("+", specs[i]));
+                sheet.Put(i % 6, i / 6, Label(Shoot(sheet), sheet, label));
             }
 
             sheet.Save("fight.png");
+            Object.DestroyImmediate(enemy.gameObject);
 
             // The Fallen Kin: two fallen heirs as the hero would meet them.
+            Random.InitState(3);
             var shades = new Sheet(2, 1, 300, 400);
             for (int i = 0; i < 2; i++)
             {
@@ -421,6 +482,74 @@ namespace GaliosDen.Editor
 
             shades.Save("shades.png");
         }
+
+        /// <summary>Renderer counts over every gene, every combo and many random three-gene heirs on every class.</summary>
+        private static void Renderers()
+        {
+            var genes = (GeneId[])Enum.GetValues(typeof(GeneId));
+            int max = 0;
+            string worst = "";
+            long sum = 0;
+            int count = 0;
+            int over = 0;
+            var single = new GeneId[1];
+            var heavy = new System.Text.StringBuilder();
+            var watch = new Stopwatch();
+            for (int c = 0; c < AllClasses.Length; c++)
+            {
+                for (int i = 0; i < genes.Length; i++)
+                {
+                    single[0] = genes[i];
+                    Count(AllClasses[c], single);
+                }
+
+                foreach (var combo in GeneComboCatalog.All) Count(AllClasses[c], new[] { combo.Genes.First, combo.Genes.Second });
+            }
+
+            Random.InitState(11);
+            int triples = 0;
+            int tripleMax = 0;
+            long tripleSum = 0;
+            for (int i = 0; i < 250; i++)
+            {
+                var picked = RandomGenes(3);
+                int n = Count(AllClasses[i % AllClasses.Length], picked);
+                triples++;
+                tripleSum += n;
+                tripleMax = Mathf.Max(tripleMax, n);
+            }
+
+            Debug.Log("[HeroGallery] renderers: max " + max + " (" + worst + "), mean " + (sum / (float)count).ToString("F1") + " over " + count +
+                      " heirs; three-gene heirs max " + tripleMax + ", mean " + (tripleSum / (float)triples).ToString("F1") + "; over 16: " + over +
+                      "; build " + (watch.Elapsed.TotalMilliseconds / count).ToString("F1") + " ms each. " + heavy);
+
+            int Count(HeroClassId heroClass, IReadOnlyList<GeneId> spec)
+            {
+                ClearStage();
+                watch.Start();
+                var model = _factory.Build(_stage, heroClass, spec, BaseLook, BaseParent);
+                watch.Stop();
+                int n = model.RendererCount;
+                sum += n;
+                count++;
+                string name = heroClass + ":" + string.Join("+", spec);
+                if (n > max)
+                {
+                    max = n;
+                    worst = name;
+                }
+
+                if (n > 16)
+                {
+                    over++;
+                    if (over <= 12) heavy.Append(name).Append('=').Append(n).Append(' ');
+                }
+
+                return n;
+            }
+        }
+
+        private static string Short(HeroClassId heroClass) => heroClass.ToString().Substring(0, 3);
 
         /// <summary>Times the per-frame cost of a hero and checks nothing allocates.</summary>
         private static void Benchmark()
@@ -507,6 +636,93 @@ namespace GaliosDen.Editor
             }
 
             return dst;
+        }
+
+        // ---------- Labels ----------
+
+        /// <summary>A 3x5 pixel font, rows top to bottom, for the cell labels.</summary>
+        private static readonly string[] Glyphs =
+        {
+            "A010101111101101", "B110101110101110", "C011100100100011", "D110101101101110", "E111100110100111",
+            "F111100110100100", "G011100101101011", "H101101111101101", "I111010010010111", "J001001001101010",
+            "K101101110101101", "L100100100100111", "M101111111101101", "N110101101101101", "O010101101101010",
+            "P110101110100100", "Q010101101110011", "R110101110101101", "S011100010001110", "T111010010010010",
+            "U101101101101111", "V101101101101010", "W101101111111101", "X101101010101101", "Y101101010010010",
+            "Z111001010100111", "0111101101101111", "1010110010010111", "2110001010100111", "3110001010001110",
+            "4101101111001001", "5111100110001110", "6011100111101111", "7111001010010010", "8111101111101111",
+            "9111101111001110", "+000010111010000", "-000000111000000", ":000010000010000", "/001001010100100",
+            ".000000000000010", "(001010010010001", ")100010010010100", ",000000000010100",
+        };
+
+        private static Dictionary<char, string> _font;
+
+        /// <summary>Writes <paramref name="text"/> along the bottom of a cell, wrapping onto a second line above when long.</summary>
+        private static Color32[] Label(Color32[] cell, Sheet sheet, string text)
+        {
+            if (_font == null)
+            {
+                _font = new Dictionary<char, string>();
+                foreach (var g in Glyphs) _font[g[0]] = g.Substring(1);
+            }
+
+            const int scale = 2;
+            const int advance = 4 * scale;
+            int perLine = Mathf.Max(1, (sheet.CellWidth - 8) / advance);
+            text = text.ToUpperInvariant();
+            var lines = new List<string>();
+            while (text.Length > perLine)
+            {
+                int cut = text.LastIndexOf('+', perLine - 1);
+                if (cut <= 0) cut = text.LastIndexOf(' ', perLine - 1);
+                if (cut <= 0) cut = perLine - 1;
+                lines.Add(text.Substring(0, cut + 1).TrimEnd());
+                text = text.Substring(cut + 1).TrimStart();
+            }
+
+            lines.Add(text);
+            int lineHeight = 7 * scale;
+            for (int l = 0; l < lines.Count; l++)
+            {
+                // Row 0 of the cell is its bottom; the last line sits lowest.
+                int baseY = 4 + (lines.Count - 1 - l) * lineHeight;
+                int x = 4;
+                foreach (char ch in lines[l])
+                {
+                    string glyph;
+                    if (_font.TryGetValue(ch, out glyph))
+                    {
+                        for (int gy = 0; gy < 5; gy++)
+                        {
+                            for (int gx = 0; gx < 3; gx++)
+                            {
+                                if (glyph[gy * 3 + gx] != '1') continue;
+                                int px = x + gx * scale;
+                                int py = baseY + (4 - gy) * scale;
+                                Dot(cell, sheet, px + 1, py - 1, scale, new Color32(0, 0, 0, 255));
+                                Dot(cell, sheet, px, py, scale, new Color32(255, 240, 200, 255));
+                            }
+                        }
+                    }
+
+                    x += advance;
+                }
+            }
+
+            return cell;
+        }
+
+        private static void Dot(Color32[] cell, Sheet sheet, int x, int y, int size, Color32 color)
+        {
+            for (int dy = 0; dy < size; dy++)
+            {
+                for (int dx = 0; dx < size; dx++)
+                {
+                    int px = x + dx;
+                    int py = y + dy;
+                    if (px < 0 || py < 0 || px >= sheet.CellWidth || py >= sheet.CellHeight) continue;
+                    cell[py * sheet.CellWidth + px] = color;
+                }
+            }
         }
 
         /// <summary>A grid of equal cells written to one PNG; row 0 is the top row.</summary>

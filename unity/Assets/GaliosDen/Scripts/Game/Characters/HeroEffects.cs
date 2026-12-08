@@ -37,8 +37,8 @@ namespace GaliosDen.Game.Characters
             if (f.Has(GeneId.Haunted)) Ghost(f, model, art, mirrored);
             if (f.Lantern != null) LanternGlow(f, model, art);
             if (f.Has(GeneId.EchoBlade)) Echo(f, model, art);
-            if (f.T.AuraColor.HasValue) Aura(f, model, art, f.T.AuraColor.Value, 0.42f);
-            else if (f.Has(GeneId.GhostTouched)) Aura(f, model, art, Palette.Hex(0xBFE0FF), 0.38f);
+            if (f.T.AuraColor.HasValue) Aura(f, model, art, f.T.AuraColor.Value, 0.34f);
+            else if (f.Has(GeneId.GhostTouched)) Aura(f, model, art, Palette.Hex(0xBFE0FF), 0.3f);
             if (f.Spec.HeroClass == HeroClassId.Alchemist) model.SetStill(StillPuffs(f, art));
             Streams(f, model, art);
             Material(f, model);
@@ -340,7 +340,8 @@ namespace GaliosDen.Game.Characters
         /// <summary>A glow behind the body that breathes slowly: Ghost-Touched's pale one, or a combo's own colour.</summary>
         private static void Aura(Frame f, HeroModel model, GameArt art, Color color, float alpha)
         {
-            var halo = Billboard(f.Rig.transform, "Aura", new Vector3(0, f.Hip + f.T.Hover + 0.55f, -0.25f), 2.6f, art.glowAlpha);
+            // Centred in the body, so the body hides its middle from either side and only a rim shows; small and faint enough to see the enemy through.
+            var halo = Billboard(f.Rig.transform, "Aura", new Vector3(0, f.Hip + f.T.Hover + 0.5f, 0f), 2.0f, art.glowAlpha);
             model.SetAura(halo, halo.GetComponent<Renderer>(), new Color(color.r, color.g, color.b, alpha));
         }
 
