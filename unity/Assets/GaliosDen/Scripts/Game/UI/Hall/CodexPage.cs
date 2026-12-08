@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
@@ -11,37 +12,41 @@ using UnityEngine.UI;
 namespace GaliosDen.Game.UI
 {
     /// <summary>
-    /// The Codex: what the family has learned. Four shelves (genes, combos,
-    /// heirlooms, the bestiary); unseen entries stay sealed with a hint of
-    /// their kind so there is always something left to find.
+    /// The Codex: what the family has learned. Five shelves: the guide (every
+    /// rule, attack, trait and room met so far, with its gesture drawn beside
+    /// it), genes, combos, heirlooms and the bestiary, where each enemy gives
+    /// up more about itself every time it is met. Unseen entries stay sealed
+    /// with a hint of their kind so there is always something left to find.
     /// </summary>
     public sealed class CodexPage : HallPage
     {
         private enum Shelf
         {
+            Guide,
             Genes,
             Combos,
             Heirlooms,
             Bestiary,
         }
 
-        private static readonly string[] ShelfNames = { "Genes", "Combos", "Heirlooms", "Bestiary" };
+        private static readonly string[] ShelfNames = { "Guide", "Genes", "Combos", "Heirlooms", "Bestiary" };
+        private static readonly string[] KindNames = { "BASICS", "ATTACK", "ELITE TRAIT", "ROOM" };
 
         private RectTransform _content;
         private ScrollRect _scroll;
         private TextMeshProUGUI _count;
-        private readonly CarvedButton[] _shelves = new CarvedButton[4];
+        private readonly CarvedButton[] _shelves = new CarvedButton[5];
         private readonly List<EntryRow> _rows = new List<EntryRow>();
-        private Shelf _shelf = Shelf.Genes;
+        private Shelf _shelf = Shelf.Guide;
         private int _signature = -1;
 
         protected override void Build()
         {
-            float width = 232f;
+            float width = 196f;
             for (int i = 0; i < _shelves.Length; i++)
             {
                 var shelf = (Shelf)i;
-                _shelves[i] = Ui.Chrome.Button(Root, ShelfNames[i], ShelfNames[i].ToUpperInvariant(), new Vector2(0.5f, 1f), new Vector2((i - 1.5f) * (width + 10f), -40), new Vector2(width, 76),
+                _shelves[i] = Ui.Chrome.Button(Root, ShelfNames[i], ShelfNames[i].ToUpperInvariant(), new Vector2(0.5f, 1f), new Vector2((i - 2f) * (width + 8f), -40), new Vector2(width, 76),
                     ButtonKind.Secondary, () => Pick(shelf));
             }
 
@@ -67,7 +72,10 @@ namespace GaliosDen.Game.UI
             for (int i = 0; i < _shelves.Length; i++) _shelves[i].SetFace(i == (int)_shelf ? Palette.Hex(0x4A3A22) : Palette.Hex(0x2C2337));
 
             var codex = Family.Codex;
-            int signature = (int)_shelf * 100000 + codex.Genes.Count * 1000 + codex.Combos.Count * 100 + codex.Heirlooms.Count * 10 + codex.Enemies.Count;
+            int meetings = 0;
+            foreach (var pair in codex.AllMeetings) meetings += pair.Value;
+            int signature = (int)_shelf * 100000 + codex.Genes.Count * 1000 + codex.Combos.Count * 100 + codex.Heirlooms.Count * 10 + codex.Enemies.Count
+                + codex.Lessons.Count * 7919 + meetings * 104729;
             if (signature == _signature) return;
             _signature = signature;
 
@@ -76,6 +84,25 @@ namespace GaliosDen.Game.UI
             float y = 4f;
             switch (_shelf)
             {
+                case Shelf.Guide:
+                {
+                    int read = 0;
+                    foreach (var lesson in LessonCatalog.All)
+                    {
+                        bool known = Family.HasLearned(lesson);
+                        if (known) read++;
+                        string kind = KindNames[(int)lesson.Kind];
+                        var row = Add(ref y, known ? IconId.Codex : IconId.Lock, known ? Palette.Hex(0x2A2240) : Palette.Hex(0x1A1422), known ? UiColors.Gold : TypeKit.Faint,
+                            known ? lesson.Title : "Sealed " + kind.ToLowerInvariant(),
+                            known ? kind + "  ·  " + lesson.Verb : kind,
+                            known ? string.Join(" ", lesson.Lines) : "Meet it in the den and it is explained here.", known, known ? 132f : 0f);
+                        if (known) GestureDemo.Create(Ui, row.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), GestureDemo.For(lesson.Verb), UiColors.Gold);
+                    }
+
+                    _count.text = $"{read} of {LessonCatalog.All.Count} lessons learned in the den";
+                    break;
+                }
+
                 case Shelf.Genes:
                 {
                     int seen = 0;
@@ -154,9 +181,29 @@ namespace GaliosDen.Game.UI
             total++;
             bool known = codex.HasMet(enemy.Id);
             if (known) met++;
-            return Add(y, known ? IconId.Skull : IconId.Lock, known ? Palette.Hex(0x3A1A1E) : Palette.Hex(0x1A1422), known ? UiColors.Danger : TypeKit.Faint,
-                known ? Title(enemy.Name) : "Unmet", known && codex.HasMetElite(enemy.Id) ? "ELITE MET" : string.Empty,
-                known ? enemy.Variant : "Somewhere below.", known);
+            if (!known)
+            {
+                return Add(y, IconId.Lock, Palette.Hex(0x1A1422), TypeKit.Faint, "Unmet", string.Empty, "Somewhere below.", false);
+            }
+
+            // Every meeting teaches more: a family that met it before the Codex kept count still knows its face.
+            int needed = CodexKnowledge.Needed(enemy);
+            int meetings = Math.Max(1, codex.Meetings(CodexKnowledge.EnemyKey(enemy.Id)));
+            int tier = CodexKnowledge.Tier(meetings, needed);
+            var lines = new List<string>();
+            foreach (var fact in CodexKnowledge.Facts(enemy, meetings))
+            {
+                if (fact.Known) lines.Add("<b>" + fact.Label + ".</b> " + fact.Text);
+                else
+                {
+                    int more = CodexKnowledge.MeetingsFor(fact.Tier, needed) - meetings;
+                    lines.Add("<color=#6E6280><b>" + fact.Label + ".</b> Sealed: meet it " + more + (more == 1 ? " more time" : " more times") + ".</color>");
+                }
+            }
+
+            string kicker = tier >= CodexKnowledge.MaxTier ? "FULLY KNOWN" : "MET " + meetings + " OF " + needed;
+            if (codex.HasMetElite(enemy.Id)) kicker = "ELITE MET  ·  " + kicker;
+            return Add(y, IconId.Skull, Palette.Hex(0x3A1A1E), tier >= CodexKnowledge.MaxTier ? UiColors.Gold : UiColors.Danger, Title(enemy.Name), kicker, string.Join("\n", lines), true);
         }
 
         private static string Title(string name)
@@ -176,7 +223,13 @@ namespace GaliosDen.Game.UI
 
         private float Add(float y, IconId icon, Color face, Color ink, string title, string kicker, string body, bool known)
         {
-            var row = EntryRow.Create(Ui, _content, y, icon, face, ink, title, kicker, body);
+            Add(ref y, icon, face, ink, title, kicker, body, known);
+            return y;
+        }
+
+        private EntryRow Add(ref float y, IconId icon, Color face, Color ink, string title, string kicker, string body, bool known, float rightInset = 0f)
+        {
+            var row = EntryRow.Create(Ui, _content, y, icon, face, ink, title, kicker, body, rightInset);
             row.Title.color = known ? TypeKit.Ivory : TypeKit.Faint;
             if (!known)
             {
@@ -185,7 +238,8 @@ namespace GaliosDen.Game.UI
             }
 
             _rows.Add(row);
-            return y + row.Height + 10f;
+            y += row.Height + 10f;
+            return row;
         }
 
         public override void Shown()
