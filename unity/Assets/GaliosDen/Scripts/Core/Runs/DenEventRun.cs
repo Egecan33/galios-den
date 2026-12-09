@@ -264,6 +264,9 @@ namespace GaliosDen.Core.Runs
             _forcedEvent = id;
         }
 
+        /// <summary>Tests and galleries: the card <paramref name="id"/> would be on this floor, built but not dealt (the run does not wait on it).</summary>
+        internal DenEvent Preview(DenEventId id) => Deal(DenEventCatalog.Get(id));
+
         /// <summary>Takes a choice of the card in play, pays its cost, rolls its odds if it has any, and moves the run on.</summary>
         public DenEventResult Choose(int choice)
         {
