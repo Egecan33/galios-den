@@ -289,9 +289,7 @@ namespace GaliosDen.Game.UI
                 _lineDelta[i].color = line.Sign > 0 ? UiColors.Heal : line.Sign < 0 ? UiColors.Danger : UiColors.Faint;
             }
 
-            _compare.text = compare.IsWorn ? "You are wearing this."
-                : compare.Worn != null ? "Against " + compare.Worn.Name + ", worn now."
-                : "Nothing is worn in this slot.";
+            _compare.text = compare.WornLine ?? "You are wearing this.";
 
             _perk.gameObject.SetActive(item.HasPerk);
             if (item.HasPerk)

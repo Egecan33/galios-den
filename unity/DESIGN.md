@@ -514,7 +514,7 @@ An item has a level from +0 to +5. Each level adds 8% to its stats. Shards pay f
 
 ### Equipping
 
-The player chooses what the heir wears in the Armory (the seventh Hall tab, third from the left): tap an item to put it on or take it off, or EQUIP BEST. At the start of every descent each **empty** slot is filled with the strongest owned item for it (`Progression.FillEmptySlots`, called by `GameDirector.StartRun`); a slot that already wears something keeps it, so an item the player chose is never swapped out. A slot emptied in the Armory is filled again at the next descent. The Daily Den and practice runs wear nothing. The autopilot also runs `EquipBest()` and `RepairWorn()` before it descends, as a careful player would.
+The player chooses what the heir wears in the Armory (the seventh Hall tab, third from the left): tap an item to put it on or take it off, or EQUIP BEST. At the start of every descent each **empty** slot is filled with the strongest owned item for it (`Progression.FillEmptySlots`, called by `GameDirector.StartRun`); a slot that already wears something keeps it, so an item the player chose is never swapped out. A slot emptied in the Armory is filled again at the next descent. The Daily Den and practice runs wear nothing. The autopilot also runs `EquipBest()` and `RepairWorn()` before it descends, as a careful player would. An item's sheet sets it against the item worn in its slot, line by line (`GearComparison`); the line under the stats names what is worn, and when both share a name it says which rarity or level is worn ("Against the Common Bone-Handled Axe, level 2, worn now."). The worn item itself (or another copy of it, the same key and level) is not compared: "You are wearing this."
 
 ### Durability and repair
 

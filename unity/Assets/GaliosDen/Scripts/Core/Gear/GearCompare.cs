@@ -74,8 +74,30 @@ namespace GaliosDen.Core.Gear
         /// <summary>The item worn in the same slot; null when the slot is empty.</summary>
         public GearItem Worn { get; }
 
-        /// <summary>True when the item is the worn one: there is nothing to compare.</summary>
-        public bool IsWorn => Worn != null && ReferenceEquals(Item, Worn);
+        /// <summary>
+        /// True when the item is the worn one: there is nothing to compare. The same item
+        /// (one key, one level) counts even when the sheet holds another copy of it.
+        /// </summary>
+        public bool IsWorn => Worn != null && (ReferenceEquals(Item, Worn) || (Item.Key == Worn.Key && Item.Level == Worn.Level));
+
+        /// <summary>
+        /// The line under the stats: what the item is set against. Null for the worn item itself
+        /// (nothing to compare). When both share a name, it says which rarity, or which level,
+        /// is worn, so it never reads as an item set against itself.
+        /// </summary>
+        public string WornLine
+        {
+            get
+            {
+                if (IsWorn) return null;
+                if (Worn == null) return "Nothing is worn in this slot.";
+                if (Worn.Name != Item.Name) return "Against " + Worn.Name + ", worn now.";
+                string level = "level " + Worn.Level;
+                return Worn.Rarity != Item.Rarity
+                    ? "Against the " + GearRarities.NameOf(Worn.Rarity) + " " + Worn.Name + ", " + level + ", worn now."
+                    : "Against the " + Worn.Name + " at " + level + ", worn now.";
+            }
+        }
 
         public IReadOnlyList<GearDelta> Lines { get; }
 

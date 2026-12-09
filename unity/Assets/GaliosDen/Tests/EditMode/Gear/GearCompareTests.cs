@@ -113,5 +113,32 @@ namespace GaliosDen.Core.Tests
             Assert.That(() => GearComparison.Of(axe, mail), Throws.ArgumentException);
             Assert.That(() => GearComparison.Of(null, mail), Throws.ArgumentNullException);
         }
+
+        [Test]
+        public void The_worn_line_says_which_copy_is_worn_and_is_silent_for_the_worn_item()
+        {
+            var common = Item("bone-handled-axe", GearRarity.Common, 2);
+            var rare = Item("bone-handled-axe", GearRarity.Rare);
+            var mail = Item("bone-handled-axe", GearRarity.Epic);
+
+            Assert.That(GearComparison.Of(rare, common).WornLine, Is.EqualTo("Against the Common " + common.Name + ", level 2, worn now."));
+            Assert.That(GearComparison.Of(rare, null).WornLine, Is.EqualTo("Nothing is worn in this slot."));
+            Assert.That(GearComparison.Of(rare, rare).WornLine, Is.Null, "the worn item is not compared with itself");
+
+            // Another copy of the worn item (the same key and level) is the worn item.
+            var copy = Item("bone-handled-axe", GearRarity.Rare);
+            Assert.That(GearComparison.Of(copy, rare).IsWorn, Is.True);
+            Assert.That(GearComparison.Of(copy, rare).WornLine, Is.Null);
+
+            // Same name and rarity at another level: the level tells them apart.
+            var levelled = Item("bone-handled-axe", GearRarity.Rare, 3);
+            var line = GearComparison.Of(rare, levelled).WornLine;
+            Assert.That(line, Is.EqualTo("Against the " + rare.Name + " at level 3, worn now."));
+
+            var other = GearCatalog.All.First(b => b.Slot == rare.Slot && b.Name != rare.Name);
+            Assert.That(GearComparison.Of(Item(other.Id, GearRarity.Rare), rare).WornLine, Is.EqualTo("Against " + rare.Name + ", worn now."));
+            foreach (var pair in new[] { (rare, common), (common, rare), (mail, rare) })
+                Assert.That(GearComparison.Of(pair.Item1, pair.Item2).WornLine, Does.Not.EqualTo("Against " + pair.Item1.Name + ", worn now."), "an item set against its own name");
+        }
     }
 }
