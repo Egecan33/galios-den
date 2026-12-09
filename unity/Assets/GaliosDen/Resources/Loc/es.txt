@@ -14110,8 +14110,8 @@ msgstr "Construye el Cuartel para abrir más. Un primo de la nueva clase llega e
 
 #. {heir}: the cousin's name; {class}: class name (Knight, Duelist...); family chronicle line when a class is opened
 #: Core/Lineage/Bloodline.Living.cs
-msgid "{heir}, a {class} of a cadet branch, came home to the manor."
-msgstr "{heir}, de clase {class} y de una rama menor, llegó al solar."
+msgid "{heir} of a cadet branch came home to the manor to serve as {class}."
+msgstr "{heir}, de una rama menor, llegó al solar para servir como {class}."
 
 #. Codex, a class active's page: when it can be used (Bulwark)
 #: Game/UI/Hall/CodexShelves.cs
@@ -14150,7 +14150,7 @@ msgstr "Si nadie de la sangre es mayor de edad, responde un primo de una rama me
 
 #. {heir}: the cousin's name; {class}: class name; Barracks toast when a class is opened
 #: Game/UI/Hall/ManorPage.cs
-msgid "{heir}, a {class} cousin, comes home"
+msgid "{class} cousin {heir} comes home"
 msgstr "{heir}, primo de clase {class}, llega a casa"
 
 #. the held ability button's panel: the ability can be used now (short, capitals)

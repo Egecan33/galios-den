@@ -14138,8 +14138,8 @@ msgstr "Daha çok sınıf için Kışla'yı kur. Yeni sınıftan bir kuzen hemen
 
 #. {heir}: the cousin's name; {class}: class name (Knight, Duelist...); family chronicle line when a class is opened
 #: Core/Lineage/Bloodline.Living.cs
-msgid "{heir}, a {class} of a cadet branch, came home to the manor."
-msgstr "{heir}, yan koldan bir {class}, konağa geldi."
+msgid "{heir} of a cadet branch came home to the manor to serve as {class}."
+msgstr "Yan koldan {heir}, {class} olarak hizmet etmek üzere konağa geldi."
 
 #. Codex, a class active's page: when it can be used (Bulwark)
 #: Game/UI/Hall/CodexShelves.cs
@@ -14178,7 +14178,7 @@ msgstr "Soydan yetişkin kimse kalmayınca yan koldan bir kuzen çağrıya uyar;
 
 #. {heir}: the cousin's name; {class}: class name; Barracks toast when a class is opened
 #: Game/UI/Hall/ManorPage.cs
-msgid "{heir}, a {class} cousin, comes home"
+msgid "{class} cousin {heir} comes home"
 msgstr "{heir} eve geliyor: {class} bir kuzen"
 
 #. the held ability button's panel: the ability can be used now (short, capitals)

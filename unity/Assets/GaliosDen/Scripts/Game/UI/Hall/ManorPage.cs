@@ -105,7 +105,7 @@ namespace GaliosDen.Game.UI
 
             if (!Family.TryUnlock(id, out var cousin)) return;
             Ui.Play(UiCue.Unlock);
-            Ui.Toast(cousin != null ? $"{cousin.Name}, a {info.Name} cousin, comes home" : $"The {info.Name} joins the family's children", UiColors.Gold);
+            Ui.Toast(cousin != null ? $"{info.Name} cousin {cousin.Name} comes home" : $"The {info.Name} joins the family's children", UiColors.Gold);
             Hall.PunchWallet();
             Hall.Refresh();
             slot.Celebrate();
