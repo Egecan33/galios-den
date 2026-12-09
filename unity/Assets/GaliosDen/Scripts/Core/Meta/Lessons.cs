@@ -17,6 +17,32 @@ namespace GaliosDen.Core.Meta
         Room,
         Mode,
         Gear,
+        Live,
+    }
+
+    /// <summary>The live side of the game (the Today sheet), each explained the first time it is opened.</summary>
+    public enum LiveLesson
+    {
+        /// <summary>The Today banner and its sheet.</summary>
+        Today,
+
+        /// <summary>The Hearth's daily gift and the streak.</summary>
+        Hearth,
+
+        /// <summary>Daily and weekly deeds.</summary>
+        Deeds,
+
+        /// <summary>House Rank, Renown and the rank track.</summary>
+        Rank,
+
+        /// <summary>The mutator of the day and the weekly theme.</summary>
+        Mutator,
+
+        /// <summary>Fair boards and open boards.</summary>
+        Boards,
+
+        /// <summary>Sigils and the wardrobe.</summary>
+        Wardrobe,
     }
 
     /// <summary>The gear rules, each explained the first time the family meets it.</summary>
@@ -178,6 +204,36 @@ namespace GaliosDen.Core.Meta
                 "The best item always comes back, the others only sometimes. The rest is gone for good.",
                 "What you recover is carried: escape to keep it."));
 
+            // The live side: the Today sheet.
+            Add(Live(LiveLesson.Today, "Today in Gabalio's Den", "TODAY",
+                "The banner at the top of this page opens Today: the gift, the deeds and the boards.",
+                "Everything there is free and none of it runs out: skip a day and nothing is lost.",
+                "Play for fun; the den keeps count."));
+            Add(Live(LiveLesson.Hearth, "The Hearth", "GIFT",
+                "Light the Hearth once a day for a small gift. 28 gifts make a round.",
+                "Come back the next day to grow your streak. One missed day a week is forgiven.",
+                "Every 7th day of a streak adds Sigils."));
+            Add(Live(LiveLesson.Deeds, "Deeds", "DEED",
+                "Three deeds a day and three a week, drawn the same for everyone.",
+                "Play real runs to fill them, then tap CLAIM. The Training Yard does not count.",
+                "Swap one deed a day for free if it does not suit you."));
+            Add(Live(LiveLesson.Rank, "House Rank", "RANK",
+                "Runs and deeds earn Renown. Renown raises your House Rank, up to 50.",
+                "Each rank pays a reward: Sigils, shards, packs, crests and titles.",
+                "A few ranks add a small perk, in open modes only."));
+            Add(Live(LiveLesson.Mutator, "Rule of the Day", "TWIST",
+                "Every day the Daily Den gets one twist, like double gold or tougher foes.",
+                "Each week also has a theme: a featured class or boss that scores more.",
+                "Both follow the date, so everyone plays the same day."));
+            Add(Live(LiveLesson.Boards, "Fair and Open Boards", "BOARDS",
+                "FAIR boards use the same heir and the same den for everyone: only skill counts.",
+                "OPEN boards take your real Bloodline runs, with your manor and gear.",
+                "Rival houses fill the boards until real players arrive."));
+            Add(Live(LiveLesson.Wardrobe, "Sigils and the Wardrobe", "WEAR",
+                "Sigils are earned in play, never bought. Spend them on crests, cloaks and trails.",
+                "Tap an item to see it on your heir before you buy it.",
+                "Looks only: nothing here makes a run easier."));
+
             // The enemies' attacks.
             Add(Attack(PatternId.Strike, "A gold ring closes around the enemy's blow.",
                 "Tap the moment it closes to parry. A swipe dodges instead.",
@@ -261,6 +317,13 @@ namespace GaliosDen.Core.Meta
         public static Lesson For(GearLesson gear) => ById[GearId(gear)];
 
         public static string GearId(GearLesson gear) => "gear:" + gear;
+
+        public static Lesson For(LiveLesson live) => ById[LiveId(live)];
+
+        public static string LiveId(LiveLesson live) => "live:" + live;
+
+        private static Lesson Live(LiveLesson live, string title, string verb, params string[] lines) =>
+            new Lesson(LiveId(live), LessonKind.Live, title, verb, lines);
 
         private static Lesson Gear(GearLesson gear, string title, string verb, params string[] lines) =>
             new Lesson(GearId(gear), LessonKind.Gear, title, verb, lines);
