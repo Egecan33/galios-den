@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using GaliosDen.Core.Combat;
 using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
