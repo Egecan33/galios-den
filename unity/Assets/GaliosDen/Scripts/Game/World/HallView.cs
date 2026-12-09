@@ -58,6 +58,8 @@ namespace GaliosDen.Game.World
         private Color _crest = Palette.Cape;
         private Renderer _lining;
         private Transform _glow;
+        private Transform[] _decor;
+        private int _decorShown = -1;
         private Vector3 _glowTarget;
         private bool _built;
 
@@ -681,6 +683,109 @@ namespace GaliosDen.Game.World
             _motion.Pulse(pool.GetComponent<Renderer>(), Palette.Torch.WithAlpha(0.4f), 0.3f, 2f, 0f);
             _kit.Lamp(_glow, new Vector3(0, 1.7f, -0.6f), Palette.Ember, 3.2f, 1.5f);
             _glow.gameObject.SetActive(false);
+        }
+
+        // ---------- The wardrobe's ornaments ----------
+
+        /// <summary>Shows one of the wardrobe's Hall ornaments (0: none, 1 lanterns, 2 trophies, 3 standards, 4 brazier). Built on first use.</summary>
+        public void SetDecor(int decor)
+        {
+            if (!_built || decor == _decorShown) return;
+            _decorShown = decor;
+            if (_decor == null)
+            {
+                _decor = new Transform[5];
+                _decor[1] = Lanterns();
+                _decor[2] = Trophies();
+                _decor[3] = Standards();
+                _decor[4] = Brazier();
+                SetCrestColor(_crest);
+            }
+
+            for (int i = 1; i < _decor.Length; i++) _decor[i].gameObject.SetActive(i == decor);
+        }
+
+        /// <summary>The ornament on show, or -1 before the Hall is built.</summary>
+        public int DecorShown => _decorShown;
+
+        private Transform Lanterns()
+        {
+            var root = _kit.Pivot(_root, "Lanterns", Vector3.zero);
+            var spots = new[] { new Vector3(1.55f, 0, 5.4f), new Vector3(3.6f, 0, 3.1f), new Vector3(-4.3f, 0, 2.7f), new Vector3(-0.2f, 0, 6.4f) };
+            for (int i = 0; i < spots.Length; i++)
+            {
+                var at = spots[i];
+                _kit.Can(root, at + Vector3.up * 0.6f, new Vector3(0.05f, 0.6f, 0.05f), Palette.Wood);
+                _kit.Box(root, at + new Vector3(0.16f, 1.18f, 0), new Vector3(0.36f, 0.04f, 0.04f), Palette.Wood);
+                var hang = _kit.Pivot(root, "Lantern", at + new Vector3(0.3f, 1.1f, 0));
+                _kit.Box(hang, new Vector3(0, -0.14f, 0), new Vector3(0.16f, 0.2f, 0.16f), Palette.Hex(0xFFC46A), default, 2.2f);
+                _kit.Box(hang, new Vector3(0, -0.02f, 0), new Vector3(0.2f, 0.04f, 0.2f), Palette.Hex(0x3A2A22));
+                _kit.Halo(hang, new Vector3(0, -0.14f, -0.1f), 0.9f, Palette.Torch.WithAlpha(0.4f));
+                _motion.Sway(hang, Vector3.right, 5f, 0.7f, i * 0.9f);
+            }
+
+            return root;
+        }
+
+        private Transform Trophies()
+        {
+            var root = _kit.Pivot(_root, "Trophies", new Vector3(-1.75f, 0, 5.1f), new Vector3(0, 20f, 0));
+            for (int side = -1; side <= 1; side += 2)
+            {
+                _kit.Can(root, new Vector3(side * 0.55f, 0.6f, 0), new Vector3(0.05f, 0.6f, 0.05f), Palette.Wood, new Vector3(0, 0, side * -8f));
+            }
+
+            _kit.Box(root, new Vector3(0, 1.15f, 0), new Vector3(1.3f, 0.06f, 0.06f), Palette.Wood);
+            _kit.Box(root, new Vector3(0, 0.7f, -0.04f), new Vector3(0.44f, 0.52f, 0.05f), Palette.Gold, default, 0.35f);
+            _kit.Box(root, new Vector3(0, 0.7f, -0.07f), new Vector3(0.18f, 0.18f, 0.03f), Palette.Hex(0x3A2230), new Vector3(0, 0, 45f));
+            for (int side = -1; side <= 1; side += 2)
+            {
+                _kit.Box(root, new Vector3(side * 0.36f, 0.82f, -0.02f), new Vector3(0.05f, 0.9f, 0.02f), Palette.Hex(0xC9CED8), new Vector3(0, 0, side * 32f), 0.2f);
+            }
+
+            _kit.Ball(root, new Vector3(0.62f, 1.28f, 0), new Vector3(0.22f, 0.2f, 0.2f), Palette.Hex(0xE8D9C6));
+            _kit.Halo(root, new Vector3(0, 0.8f, -0.3f), 1.4f, Palette.Gold.WithAlpha(0.18f));
+            return root;
+        }
+
+        private Transform Standards()
+        {
+            var root = _kit.Pivot(_root, "Standards", Vector3.zero);
+            var spots = new[] { new Vector3(1.4f, 0, 5.9f), new Vector3(3.5f, 0, 5.5f) };
+            foreach (var at in spots)
+            {
+                _kit.Can(root, at + Vector3.up * 1.5f, new Vector3(0.06f, 1.5f, 0.06f), Palette.Wood);
+                _kit.Ball(root, at + Vector3.up * 3.05f, Vector3.one * 0.12f, Palette.Gold, default, 0.4f);
+                var hang = _kit.Pivot(root, "Standard", at + new Vector3(0, 2.85f, -0.05f));
+                var cloth = _kit.LiveSolid(hang, WorldMeshes.Pennant, Vector3.zero, new Vector3(0.6f, 0.95f, 1f), _crest);
+                _kit.LiveSolid(hang, MeshFactory.Primitive(PrimitiveType.Cube), new Vector3(0, -0.45f, -0.03f), new Vector3(0.14f, 0.14f, 0.02f), Palette.Gold, new Vector3(0, 0, 45f), 0.3f);
+                _motion.Sway(hang, Vector3.right, 6f, 0.75f, at.x);
+                AddCrest(cloth, null, null);
+            }
+
+            return root;
+        }
+
+        private Transform Brazier()
+        {
+            var at = new Vector3(3.3f, 0, 2.2f);
+            var root = _kit.Pivot(_root, "Brazier", at);
+            for (int i = 0; i < 3; i++)
+            {
+                float yaw = i * 120f;
+                _kit.Can(root, new Vector3(Mathf.Sin(yaw * Mathf.Deg2Rad) * 0.18f, 0.45f, Mathf.Cos(yaw * Mathf.Deg2Rad) * 0.18f), new Vector3(0.04f, 0.48f, 0.04f), Palette.Hex(0x3A3346), new Vector3(Mathf.Cos(yaw * Mathf.Deg2Rad) * 12f, 0, -Mathf.Sin(yaw * Mathf.Deg2Rad) * 12f));
+            }
+
+            _kit.Can(root, new Vector3(0, 0.98f, 0), new Vector3(0.62f, 0.1f, 0.62f), Palette.Hex(0x4A4256));
+            _kit.Ring(root, new Vector3(0, 1.06f, 0), new Vector3(0.62f, 0.62f, 0.62f), Palette.Gold, new Vector3(90f, 0, 0), 0.3f);
+            var light = _kit.Lamp(root, new Vector3(0, 1.6f, -0.3f), Palette.Flame, 5f, 1.4f);
+            var flame = _kit.Pivot(root, "Flame", new Vector3(0, 1.08f, 0));
+            _kit.Flame(flame, Vector3.zero, new Vector3(0.34f, 0.7f, 0.34f), Palette.Flame);
+            _kit.Flame(flame, new Vector3(0, 0.02f, 0), new Vector3(0.18f, 0.42f, 0.18f), Palette.Ember);
+            _motion.Fire(flame, light, 0.32f, 3.7f);
+            _fx.Fire(root, new Vector3(0, 1.12f, 0), Palette.Flame, Palette.Ember, 0.28f, 10f);
+            _kit.Halo(root, new Vector3(0, 1.2f, -0.2f), 1.8f, Palette.Flame.WithAlpha(0.3f));
+            return root;
         }
 
         private void Flame(Vector3 at, float size, Light light)

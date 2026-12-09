@@ -167,6 +167,9 @@ namespace GaliosDen.Game.Challenges
             Sound?.Play(Sfx.Swing, 0.45f, heavy ? 0.85f : 1.05f);
             if (!_context.HeroReactions || hero == null || !hero.Alive) return;
             hero.Slash(direction == SwipeDirection.None ? SwipeDirection.Right : direction, heavy);
+            // The wardrobe's blade trail: an arc of the trail's colour off the blade.
+            var trail = GaliosDen.Game.Art.HouseStyle.TrailColor;
+            if (trail.HasValue && _context.Fx != null) _context.Fx.SlashArc(hero.WeaponTip, hero.Mover.rotation, trail.Value);
             if (lands) Schedule(hero.Impact, crit ? Spark.EnemyHeavy : Spark.Enemy, crit ? _sense.Theme.Gold : _sense.Theme.Ivory);
         }
 

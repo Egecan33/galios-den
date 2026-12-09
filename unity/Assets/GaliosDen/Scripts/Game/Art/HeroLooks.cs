@@ -121,10 +121,21 @@ namespace GaliosDen.Game.Art
 
         public static Color Eyes(Look look) => EyeColors[Index(look.eyeColor, EyeColors.Length)];
 
-        public static Color Crest(Look look) => CrestColors[Index(look.crestColor, CrestColors.Length)];
+        /// <summary>The house's crest colour from the wardrobe, over every heir's own (null: each heir's colour). Set by <see cref="HouseStyle"/>.</summary>
+        public static Color? HouseCrest { get; internal set; }
 
-        /// <summary>The family colour as the heir's cloth: see <see cref="CrestCloth"/>.</summary>
-        public static Color CrestClothFor(Look look) => CrestCloth[Index(look.crestColor, CrestCloth.Length)];
+        /// <summary>The house's cloak cloth from the wardrobe (null: each heir's colour). Set by <see cref="HouseStyle"/>.</summary>
+        public static Color? HouseCloth { get; internal set; }
+
+        public static Color Crest(Look look) => HouseCrest ?? CrestColors[Index(look.crestColor, CrestColors.Length)];
+
+        /// <summary>The family colour as the heir's cloth: see <see cref="CrestCloth"/>. A cloak from the wardrobe wins, then a crest colour, deepened to cloth.</summary>
+        public static Color CrestClothFor(Look look)
+        {
+            if (HouseCloth.HasValue) return HouseCloth.Value;
+            if (HouseCrest.HasValue) return Color.Lerp(HouseCrest.Value, Palette.Night, 0.3f);
+            return CrestCloth[Index(look.crestColor, CrestCloth.Length)];
+        }
 
         public static HairStyle Style(Look look) => (HairStyle)Index(look.hairStyle, Look.HairStyles);
 
