@@ -133,10 +133,10 @@ namespace GaliosDen.Core.Minigames
 
         public const int GoodRounds = 2;
 
-        /// <summary>The cups stand in a row this far apart, centred on the table.</summary>
+        /// <summary>The cups stand in a row this far apart, a little under the middle of the screen where a thumb reaches all three.</summary>
         private const double SlotSpacing = 0.5;
 
-        private const double SlotY = 0;
+        private const double SlotY = -0.08;
 
         /// <summary>A tap this close to a slot's centre picks its cup. Neighbours never overlap.</summary>
         private const double SlotRadius = 0.22;

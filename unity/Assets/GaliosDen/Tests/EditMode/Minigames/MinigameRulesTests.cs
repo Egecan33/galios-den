@@ -525,12 +525,13 @@ namespace GaliosDen.Core.Tests.Minigames
             Assert.That(cups.IsPicking, Is.False);
             Assert.That(cups.LostCount, Is.Zero, "nothing is picked before the cups stop");
 
-            ChallengeRunner.Tap(cups, cups.Round.PickOpensAt + 0.1, 0.25, 0);
+            ChallengeRunner.Tap(cups, cups.Round.PickOpensAt + 0.1, 0.25, -0.08);
             ChallengeRunner.Tap(cups, cups.Round.PickOpensAt + 0.2, 0, 0.6);
             Assert.That(cups.IsPicking, "a tap between cups picks nothing");
-            Assert.That(SkullCups.SlotAt(0.25, 0), Is.Null);
+            Assert.That(SkullCups.SlotAt(0.25, -0.08), Is.Null);
             Assert.That(SkullCups.SlotAt(-0.5, 0.1), Is.EqualTo(0));
             Assert.That(SkullCups.SlotAt(0.45, -0.1), Is.EqualTo(2));
+            Assert.That(SkullCups.SlotAt(0, -0.08), Is.EqualTo(1));
         }
 
         [Test]
