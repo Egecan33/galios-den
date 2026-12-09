@@ -155,10 +155,17 @@ namespace GaliosDen.Game.Flow
                 ApplySettings();
             };
 
+            context.Settings.CreditsRequested += () => Begin(ReplayCredits());
+            context.Credits.Rolled += progress =>
+            {
+                // The camera drifts through the Hall with the roll; with Reduced Motion it holds still.
+                if (!family.ReducedMotion) context.Camera.SnapTo(CreditsPose(progress));
+            };
+
             context.Picker.Selected += index => context.Dungeon.Hall.LightChild(SpotFor(index, family.Bloodline.PendingOffer.Count));
             context.Picker.Chosen += index => Begin(Choose(index));
             context.Picker.Reroll += Reroll;
-            context.Summary.Continue += () => Begin(AfterSummary());
+            context.Summary.Continue += () => ContinueAfter(LastSummary);
 
             context.Gate.Descend += () => _gateChoice = true;
             context.Gate.Escape += () => _gateChoice = false;
@@ -799,7 +806,10 @@ namespace GaliosDen.Game.Flow
             return true;
         }
 
-        private IEnumerator AfterSummary()
+        /// <summary>The summary screen's Continue for <paramref name="summary"/>: back to the Hall, with the credits first when the run ended the saga.</summary>
+        public void ContinueAfter(RunSummary summary) => Begin(AfterSummary(summary));
+
+        private IEnumerator AfterSummary(RunSummary summary)
         {
             Click();
             yield return _c.Fader.FadeOut(0.3f);
@@ -809,6 +819,8 @@ namespace GaliosDen.Game.Flow
             _run = null;
             _duel = null;
             EnterHall(instant: true);
+            var credits = CreditsFor(summary);
+            if (credits.HasValue) yield return RollCredits(credits.Value, fromBlack: true);
             if (Family.NeedsHeir)
             {
                 SetScreen(Screen.Growth);
@@ -820,6 +832,91 @@ namespace GaliosDen.Game.Flow
                 ShowHall(HallTab.Descend);
                 yield return _c.Fader.FadeIn(0.35f);
             }
+        }
+
+        // ---------- The credits ----------
+
+        /// <summary>
+        /// The credits a finished run calls for, or null for none: the whole
+        /// sequence the first time the saga ends (the First Keeper falls),
+        /// once per save. The autopilot never rolls them, so automated runs
+        /// cannot stall. A later boss (the secret one) asks
+        /// <see cref="Credits.WhenSagaEnds"/> with its own "first time" and the
+        /// short reprise follows through <see cref="RollCredits"/> unchanged.
+        /// </summary>
+        public CreditsKind? CreditsFor(RunSummary summary)
+        {
+            if (_autopilot != null || summary == null) return null;
+            return Credits.WhenSagaEnds(summary.SagaEnded, Family.CreditsSeen);
+        }
+
+        /// <summary>
+        /// Rolls the credits over the Hall and waits until they are left. The
+        /// track plays once through and carries on afterwards (see
+        /// <see cref="MusicPlayer.PlayOnce"/>). From black (after a run) they
+        /// fade up out of it and back into it; from the Hall they simply open.
+        /// </summary>
+        private IEnumerator RollCredits(CreditsKind kind, bool fromBlack)
+        {
+            if (kind == CreditsKind.Ending) Family.CreditsSeen = true;
+            _c.Hall.Hide();
+            _c.Camera.Showcase = false;
+            _c.Camera.SnapTo(CreditsPose(0f));
+            _c.Sound.Music?.PlayOnce(MusicKeys.Credits);
+            _c.Credits.Show(Family, kind);
+            if (fromBlack) yield return _c.Fader.FadeIn(0.8f);
+            while (_c.Credits.Open) yield return null;
+            if (fromBlack)
+            {
+                yield return _c.Fader.FadeOut(0.4f);
+                _c.Camera.SnapTo(MenuPose());
+            }
+            else
+            {
+                _c.Camera.GoTo(MenuPose(), Family.ReducedMotion ? 0.01f : 1.2f);
+            }
+        }
+
+        /// <summary>The Settings sheet's Credits row: the whole sequence again, then the Hall as it was.</summary>
+        private IEnumerator ReplayCredits()
+        {
+            var tab = _c.Hall.Tab;
+            bool growth = _c.Hall.InGrowth;
+            yield return RollCredits(CreditsKind.Replay, fromBlack: false);
+            if (growth) _c.Hall.ShowGrowth();
+            else _c.Hall.Show(tab);
+        }
+
+        private static readonly Vector3[] CreditsAt =
+        {
+            new Vector3(-1.0f, 5.45f, -15.75f), new Vector3(0.3f, 2.3f, -5.6f), new Vector3(2.4f, 1.5f, -1.4f),
+            new Vector3(-4.8f, 1.9f, 2.2f), new Vector3(-0.5f, 3.6f, -9.5f),
+        };
+
+        private static readonly Vector3[] CreditsLook =
+        {
+            new Vector3(-1.2f, 0f, 2.65f), new Vector3(-0.7f, 2.9f, 6f), new Vector3(-0.75f, 0.9f, 1.1f),
+            new Vector3(-1.45f, 2.6f, 8.8f), new Vector3(-0.9f, 1.6f, 2.5f),
+        };
+
+        private static readonly float[] CreditsFov = { 40.5f, 54f, 44f, 48f, 46f };
+
+        /// <summary>
+        /// The camera's drift through the Hall over the credits (0 to 1): it
+        /// starts on the menu's framing, passes the banners, the fire and the
+        /// den's mouth, and settles wide behind the heir for the last words.
+        /// Allocation-free: it runs every frame.
+        /// </summary>
+        public CameraPose CreditsPose(float t)
+        {
+            var hall = _c.Dungeon.Hall.transform;
+            float scaled = Mathf.Clamp01(t) * (CreditsAt.Length - 1);
+            int i = Mathf.Min(CreditsAt.Length - 2, Mathf.FloorToInt(scaled));
+            float f = scaled - i;
+            f = f * f * f * (f * (f * 6f - 15f) + 10f);
+            var position = Vector3.Lerp(CreditsAt[i], CreditsAt[i + 1], f);
+            var focus = Vector3.Lerp(CreditsLook[i], CreditsLook[i + 1], f);
+            return new CameraPose(hall.TransformPoint(position), hall.TransformPoint(focus), Mathf.Lerp(CreditsFov[i], CreditsFov[i + 1], f), MenuAspect);
         }
 
         private IEnumerator ToHall()

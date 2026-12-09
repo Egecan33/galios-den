@@ -20,6 +20,9 @@ namespace GaliosDen.Game.UI
         public event Action<bool> SoundChanged;
         public event Action<bool> ReducedMotionChanged;
 
+        /// <summary>The Credits row was tapped; the sheet has closed itself.</summary>
+        public event Action CreditsRequested;
+
         public bool Open => _root.gameObject.activeSelf;
 
         public static SettingsSheet Create(UiContext ui)
@@ -42,7 +45,7 @@ namespace GaliosDen.Game.UI
             close.transition = Selectable.Transition.None;
             close.onClick.AddListener(Close);
 
-            _card = _ui.Chrome.Panel(_root, "Card", new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(940, 820));
+            _card = _ui.Chrome.Panel(_root, "Card", new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(940, 960));
             var block = _card.gameObject.AddComponent<Image>();
             block.color = new Color(0, 0, 0, 0);
             var title = _ui.Type.Text(_card, "Title", "SETTINGS", TextStyle.Subheading, new Vector2(0.5f, 1f), new Vector2(0, -70), new Vector2(800, 64));
@@ -59,8 +62,10 @@ namespace GaliosDen.Game.UI
                 if (!_syncing) ReducedMotionChanged?.Invoke(on);
             });
 
+            CreditsRow(-540);
+
             var keys = _ui.Type.Text(_card, "Keys", "Strike: tap, click, SPACE or J  ·  Potions: H and R  ·  Pause: P or ESC", TextStyle.Caption,
-                new Vector2(0.5f, 1f), new Vector2(0, -520), new Vector2(820, 90));
+                new Vector2(0.5f, 1f), new Vector2(0, -690), new Vector2(820, 90));
             keys.color = TypeKit.Faint;
             keys.fontSize = 25;
 
@@ -83,6 +88,31 @@ namespace GaliosDen.Game.UI
                 _ui.Play(UiCue.Toggle);
                 changed(on);
             });
+        }
+
+        /// <summary>The row that opens the credits: the same row as the switches, with a chevron where the switch would be.</summary>
+        private void CreditsRow(float y)
+        {
+            var row = _ui.Chrome.Panel(_card, "CreditsRow", new Vector2(0.5f, 1f), new Vector2(0, y), new Vector2(840, 136), PanelStyle.Row);
+            var hit = row.gameObject.AddComponent<Image>();
+            hit.color = new Color(0, 0, 0, 0);
+            var button = row.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            button.targetGraphic = hit;
+            button.onClick.AddListener(() =>
+            {
+                Close();
+                CreditsRequested?.Invoke();
+            });
+            _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(72, 0), 84, IconId.Book, Palette.Hex(0x2C2337), UiColors.Gold);
+            var label = _ui.Type.Text(row, "Name", "Credits", TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(140 + 230, 18), new Vector2(460, 44), TextAlignmentOptions.Left);
+            label.fontSize = 34;
+            var sub = _ui.Type.Text(row, "Hint", "Who made the den, and your family's page", TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(140 + 230, -26), new Vector2(460, 36), TextAlignmentOptions.Left);
+            sub.fontSize = 24;
+            sub.color = TypeKit.Parchment;
+            sub.enableWordWrapping = false;
+            sub.overflowMode = TextOverflowModes.Ellipsis;
+            _ui.Chrome.Icon(row, "Chevron", IconId.ChevronRight, new Vector2(1, 0.5f), new Vector2(-90, 0), 56, UiColors.Gold);
         }
 
         public void Show(bool soundOn, bool reducedMotion)
