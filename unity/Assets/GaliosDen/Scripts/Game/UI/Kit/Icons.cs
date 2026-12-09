@@ -69,6 +69,26 @@ namespace GaliosDen.Game.UI
         Plus,
         Eye,
         Book,
+
+        // Gear: the Armory tab, the item silhouettes, and the things the Armory deals in
+        Armory,
+        GearSword,
+        GearAxe,
+        GearSpear,
+        GearDagger,
+        GearHammer,
+        GearWhip,
+        GearArmor,
+        GearRobe,
+        GearCharm,
+        GearHelm,
+        GearHood,
+        GearBoots,
+        GearRing,
+        Shard,
+        Satchel,
+        Shrine,
+        Pack,
     }
 
     /// <summary>The icon shapes. Each is a signed distance function in [-1, 1].</summary>
@@ -130,6 +150,24 @@ namespace GaliosDen.Game.UI
                 case IconId.Heart: return HeartShape(p);
                 case IconId.Combo: return Union(Ring(p, new Vector2(-0.28f, 0), 0.42f, 0.1f), Ring(p, new Vector2(0.28f, 0), 0.42f, 0.1f));
                 case IconId.Plus: return Union(Box(p, Vector2.zero, new Vector2(0.13f, 0.62f)), Box(p, Vector2.zero, new Vector2(0.62f, 0.13f)));
+                case IconId.Armory: return ArmoryShape(p);
+                case IconId.GearSword: return SwordShape(p, 30f);
+                case IconId.GearAxe: return AxeShape(p);
+                case IconId.GearSpear: return SpearShape(p);
+                case IconId.GearDagger: return DaggerShape(p);
+                case IconId.GearHammer: return HammerShape(p);
+                case IconId.GearWhip: return WhipShape(p);
+                case IconId.GearArmor: return BreastplateShape(p);
+                case IconId.GearRobe: return RobeShape(p);
+                case IconId.GearCharm: return AmuletShape(p);
+                case IconId.GearHelm: return HelmShape(p);
+                case IconId.GearHood: return HoodShape(p);
+                case IconId.GearBoots: return BootShape(p);
+                case IconId.GearRing: return Union(Ring(p, new Vector2(0, -0.22f), 0.5f, 0.1f), Diamond(p, new Vector2(0, 0.52f), 0.34f));
+                case IconId.Shard: return ShardShape(p);
+                case IconId.Satchel: return SatchelShape(p);
+                case IconId.Shrine: return ShrineShape(p);
+                case IconId.Pack: return PackShape(p);
                 default: return Circle(p, 0.5f);
             }
         }
@@ -217,6 +255,171 @@ namespace GaliosDen.Game.UI
             }
 
             return Subtract(Union(body, teeth), Circle(p, 0.26f));
+        }
+
+        // ---------- Gear ----------
+
+        /// <summary>A plain shield over a sword: the Armory's door sign.</summary>
+        private static float ArmoryShape(Vector2 p)
+        {
+            var q = p / 0.78f;
+            float shield = ShieldShape(q + new Vector2(0, 0.06f), false) * 0.78f;
+            float sword = SwordShape(p, 45f);
+            return Union(Subtract(sword, shield - 0.07f), shield);
+        }
+
+        private static float AxeShape(Vector2 p)
+        {
+            var q = Rotate(p, Vector2.zero, -28f);
+            float handle = Segment(q, new Vector2(0, -0.9f), new Vector2(0, 0.82f), 0.07f);
+            float wedge = Triangle(q, new Vector2(-0.02f, 0.42f), new Vector2(0.86f, 1.02f), new Vector2(0.86f, -0.18f));
+            float blade = Intersect(wedge, Circle(q, new Vector2(0, 0.42f), 0.7f));
+            float poll = RoundBox(q, new Vector2(-0.16f, 0.42f), new Vector2(0.12f, 0.14f), 0.04f);
+            float wrap = Box(q, new Vector2(0, -0.6f), new Vector2(0.11f, 0.14f));
+            return Union(Union(handle, blade, poll), wrap);
+        }
+
+        private static float SpearShape(Vector2 p)
+        {
+            var q = Rotate(p, Vector2.zero, -35f);
+            float shaft = Segment(q, new Vector2(0, -0.94f), new Vector2(0, 0.36f), 0.05f);
+            float head = Intersect(Circle(q, new Vector2(-0.3f, 0.6f), 0.46f), Circle(q, new Vector2(0.3f, 0.6f), 0.46f));
+            float bar = RoundBox(q, new Vector2(0, 0.22f), new Vector2(0.2f, 0.045f), 0.02f);
+            float butt = Circle(q, new Vector2(0, -0.92f), 0.08f);
+            return Union(Union(shaft, head, bar), butt);
+        }
+
+        private static float DaggerShape(Vector2 p)
+        {
+            var q = Rotate(p, Vector2.zero, -40f);
+            float blade = Triangle(q, new Vector2(-0.15f, -0.12f), new Vector2(0.15f, -0.12f), new Vector2(0, 0.9f));
+            float guard = RoundBox(q, new Vector2(0, -0.16f), new Vector2(0.32f, 0.06f), 0.03f);
+            float grip = Box(q, new Vector2(0, -0.46f), new Vector2(0.065f, 0.24f));
+            float pommel = Circle(q, new Vector2(0, -0.78f), 0.11f);
+            return Union(Union(blade, guard, grip), pommel);
+        }
+
+        private static float WhipShape(Vector2 p)
+        {
+            float handle = Segment(p, new Vector2(-0.82f, -0.82f), new Vector2(-0.46f, -0.4f), 0.1f);
+            float outer = Subtract(Ring(p, new Vector2(0.08f, 0.1f), 0.62f, 0.055f), Triangle(p, new Vector2(0.08f, 0.1f), new Vector2(-0.2f, -0.9f), new Vector2(-0.9f, -0.2f)));
+            float lead = Segment(p, new Vector2(-0.46f, -0.4f), new Vector2(-0.4f, -0.28f), 0.055f);
+            float inner = Intersect(Ring(p, new Vector2(0.16f, 0.06f), 0.32f, 0.05f), 0.02f - p.y + (p.x - 0.16f) * 0.4f);
+            float tail = Segment(p, new Vector2(0.16f, -0.26f), new Vector2(0.52f, -0.16f), 0.045f);
+            float tip = Circle(p, new Vector2(0.56f, -0.14f), 0.08f);
+            return Union(Union(handle, outer, lead), Union(inner, tail, tip));
+        }
+
+        private static float BreastplateShape(Vector2 p)
+        {
+            var a = new Vector2(Mathf.Abs(p.x), p.y);
+            float torso = RoundBox(p, new Vector2(0, -0.14f), new Vector2(0.56f, 0.7f), 0.24f);
+            float neck = Circle(p, new Vector2(0, 0.82f), 0.3f);
+            float arm = Circle(a, new Vector2(0.84f, 0.3f), 0.32f);
+            float pad = Circle(a, new Vector2(0.56f, 0.52f), 0.24f);
+            float ridge = Box(p, new Vector2(0, -0.12f), new Vector2(0.025f, 0.46f));
+            float belt = Box(p, new Vector2(0, -0.52f), new Vector2(0.6f, 0.03f));
+            float plate = Subtract(Subtract(torso, Union(neck, arm)), Union(ridge, belt));
+            return Union(plate, Subtract(pad, neck));
+        }
+
+        private static float RobeShape(Vector2 p)
+        {
+            var a = new Vector2(Mathf.Abs(p.x), p.y);
+            float body = Intersect(Triangle(p, new Vector2(0, 1.5f), new Vector2(-0.74f, -0.86f), new Vector2(0.74f, -0.86f)), p.y - 0.66f);
+            float sleeve = Segment(a, new Vector2(0.26f, 0.48f), new Vector2(0.78f, -0.08f), 0.17f);
+            float collar = Triangle(p, new Vector2(-0.2f, 0.7f), new Vector2(0.2f, 0.7f), new Vector2(0, 0.14f));
+            float sash = Box(p, new Vector2(0, -0.2f), new Vector2(0.7f, 0.035f));
+            float fold = Segment(p, new Vector2(0, -0.3f), new Vector2(0.1f, -0.86f), 0.02f);
+            return Subtract(Union(body, sleeve), Union(collar, sash, fold));
+        }
+
+        private static float AmuletShape(Vector2 p)
+        {
+            var a = new Vector2(Mathf.Abs(p.x), p.y);
+            float cord = Segment(a, new Vector2(0.56f, 0.9f), new Vector2(0.06f, 0.16f), 0.04f);
+            float loop = Ring(p, new Vector2(0, 0.14f), 0.1f, 0.04f);
+            float stone = Diamond(p, new Vector2(0, -0.38f), 0.54f);
+            float facet = Stroke(Diamond(p, new Vector2(0, -0.38f), 0.26f), 0.03f);
+            return Union(Union(cord, loop), Subtract(stone, facet));
+        }
+
+        private static float HelmShape(Vector2 p)
+        {
+            var a = new Vector2(Mathf.Abs(p.x), p.y);
+            float dome = Intersect(Circle(p, new Vector2(0, -0.02f), 0.76f), -0.1f - p.y);
+            float brim = RoundBox(p, new Vector2(0, -0.12f), new Vector2(0.82f, 0.07f), 0.03f);
+            float cheek = RoundBox(a, new Vector2(0.54f, -0.5f), new Vector2(0.2f, 0.36f), 0.08f);
+            float nasal = RoundBox(p, new Vector2(0, -0.42f), new Vector2(0.075f, 0.34f), 0.03f);
+            float crest = RoundBox(p, new Vector2(0, 0.74f), new Vector2(0.06f, 0.16f), 0.03f);
+            float rivet = Circle(a, new Vector2(0.5f, -0.12f), 0.035f);
+            return Subtract(Union(Union(dome, brim, cheek), nasal, crest), rivet);
+        }
+
+        private static float HoodShape(Vector2 p)
+        {
+            float cloth = Intersect(Circle(p, new Vector2(0, 0.02f), 0.84f), Triangle(p, new Vector2(0, 1.5f), new Vector2(-1.05f, -0.9f), new Vector2(1.05f, -0.9f)));
+            float drape = RoundBox(p, new Vector2(0, -0.74f), new Vector2(0.74f, 0.12f), 0.1f);
+            float face = Circle(new Vector2(p.x * 1.32f, p.y + 0.1f), 0.46f) / 1.32f;
+            float clasp = Diamond(p, new Vector2(0, -0.72f), 0.09f);
+            return Subtract(Union(cloth, drape), Union(face, clasp));
+        }
+
+        private static float BootShape(Vector2 p)
+        {
+            float shaft = RoundBox(p, new Vector2(-0.2f, 0.16f), new Vector2(0.27f, 0.6f), 0.08f);
+            float foot = RoundBox(p, new Vector2(0.1f, -0.56f), new Vector2(0.6f, 0.22f), 0.16f);
+            float cuff = RoundBox(p, new Vector2(-0.2f, 0.76f), new Vector2(0.35f, 0.1f), 0.04f);
+            float heel = Box(p, new Vector2(-0.34f, -0.82f), new Vector2(0.16f, 0.08f));
+            float sole = Box(p, new Vector2(0.1f, -0.7f), new Vector2(0.72f, 0.025f));
+            float strap = Box(p, new Vector2(-0.2f, -0.2f), new Vector2(0.3f, 0.03f));
+            return Subtract(Union(Union(shaft, foot, cuff), heel), Union(sole, strap));
+        }
+
+        /// <summary>A splinter of crystal and a chip beside it: what a duplicate breaks into.</summary>
+        private static float ShardShape(Vector2 p)
+        {
+            float upper = Triangle(p, new Vector2(-0.16f, 0.92f), new Vector2(0.34f, 0.1f), new Vector2(-0.5f, -0.16f));
+            float lower = Triangle(p, new Vector2(0.34f, 0.1f), new Vector2(-0.5f, -0.16f), new Vector2(0.02f, -0.92f));
+            float facet = Union(Segment(p, new Vector2(-0.16f, 0.92f), new Vector2(0.02f, -0.92f), 0.022f), Segment(p, new Vector2(-0.5f, -0.16f), new Vector2(0.34f, 0.1f), 0.022f));
+            float chip = Triangle(p, new Vector2(0.52f, 0.8f), new Vector2(0.86f, 0.36f), new Vector2(0.5f, 0.3f));
+            float crumb = Diamond(p, new Vector2(0.62f, -0.46f), 0.16f);
+            return Union(Subtract(Union(upper, lower), facet), chip, crumb);
+        }
+
+        private static float SatchelShape(Vector2 p)
+        {
+            float body = RoundBox(p, new Vector2(0, -0.26f), new Vector2(0.74f, 0.56f), 0.2f);
+            float strap = Intersect(Ring(p, new Vector2(0, 0.26f), 0.56f, 0.07f), 0.26f - p.y);
+            float seam = Stroke(Circle(p, new Vector2(0, 1.02f), 1.1f), 0.03f);
+            float buckle = Stroke(RoundBox(p, new Vector2(0, -0.16f), new Vector2(0.1f, 0.14f), 0.03f), 0.03f);
+            return Union(Subtract(body, Union(seam, buckle)), strap);
+        }
+
+        /// <summary>An altar stone with a flame on it and two sparks.</summary>
+        private static float ShrineShape(Vector2 p)
+        {
+            float foot = RoundBox(p, new Vector2(0, -0.76f), new Vector2(0.7f, 0.12f), 0.04f);
+            float pillar = Box(p, new Vector2(0, -0.36f), new Vector2(0.3f, 0.3f));
+            float slab = RoundBox(p, new Vector2(0, 0.02f), new Vector2(0.54f, 0.09f), 0.03f);
+            float flame = Intersect(Circle(p, new Vector2(-0.22f, 0.5f), 0.44f), Circle(p, new Vector2(0.22f, 0.5f), 0.44f));
+            float core = Intersect(Circle(p, new Vector2(-0.12f, 0.38f), 0.22f), Circle(p, new Vector2(0.12f, 0.38f), 0.22f));
+            float sparks = Union(Star(p, new Vector2(0.64f, 0.66f), 0.17f, 4, 0.3f), Star(p, new Vector2(-0.64f, 0.44f), 0.13f, 4, 0.3f));
+            float rune = Diamond(p, new Vector2(0, -0.38f), 0.12f);
+            return Union(Subtract(Union(foot, pillar, slab), rune), Subtract(flame, core), sparks);
+        }
+
+        /// <summary>A lidded crate tied with a ribbon.</summary>
+        private static float PackShape(Vector2 p)
+        {
+            var a = new Vector2(Mathf.Abs(p.x), p.y);
+            float box = RoundBox(p, new Vector2(0, -0.26f), new Vector2(0.7f, 0.56f), 0.07f);
+            float lid = RoundBox(p, new Vector2(0, 0.42f), new Vector2(0.8f, 0.13f), 0.05f);
+            float gap = Box(p, new Vector2(0, 0.28f), new Vector2(0.9f, 0.022f));
+            float ribbon = Box(a, new Vector2(0.14f, -0.14f), new Vector2(0.022f, 0.8f));
+            float bow = Ring(a, new Vector2(0.2f, 0.74f), 0.15f, 0.055f);
+            float knot = Circle(p, new Vector2(0, 0.62f), 0.09f);
+            return Union(Subtract(Union(box, lid), Union(gap, ribbon)), bow, knot);
         }
 
         private static float ShieldShape(Vector2 p, bool emblem)
