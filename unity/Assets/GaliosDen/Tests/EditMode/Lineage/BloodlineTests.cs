@@ -201,7 +201,7 @@ namespace GaliosDen.Core.Tests
             bloodline.EndRun(new HeirEnding(HeirFate.Fell, 6, "The Hexmother", 410, 0, new[] { BossId.Galio }));
 
             Assert.That(bloodline.Current.Story(), Is.EqualTo(
-                "Defne the Eagle-Eyed, Duelist, generation 4. Beat Gatekeeper Galio. Fell to the Hexmother on floor 6 with 410 gold."));
+                "Defne the Eagle-Eyed, Duelist, generation 4. Beat Gatekeeper Gabalio. Fell to the Hexmother on floor 6 with 410 gold."));
         }
 
         [Test]
@@ -212,7 +212,7 @@ namespace GaliosDen.Core.Tests
                 new[] { BossId.Galio, BossId.Hexmother, BossId.Colossus }, new[] { HeirloomId.ColossusMarrow }));
 
             Assert.That(bloodline.Current.Story(), Is.EqualTo(
-                "Defne the Eagle-Eyed, Duelist, generation 4. Beat Gatekeeper Galio, the Hexmother and Bone Colossus. " +
+                "Defne the Eagle-Eyed, Duelist, generation 4. Beat Gatekeeper Gabalio, the Hexmother and Bone Colossus. " +
                 "Brought home the Colossus Marrow. Escaped from floor 9 with 1200 gold."));
         }
 

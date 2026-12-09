@@ -197,7 +197,7 @@ namespace GaliosDen.Core.Modes
                     HeirSource = HeirSource.CurrentHeir,
                 }),
             new ModeInfo(GameModeId.Classic, "Classic",
-                "The original rules: Strike and Heavy only, Gatekeeper Galio every third floor, no classes or events.",
+                "The original rules: Strike and Heavy only, Gatekeeper Gabalio every third floor, no classes or events.",
                 ModeUnlock.Start, 0, "",
                 new ModeRules
                 {

@@ -1,4 +1,4 @@
-# Galio's Den: Bloodline design
+# Gabalio's Den: Bloodline design
 
 This is the design of the Unity edition after the Bloodline update. It is the contract the code follows: numbers here are the numbers in `Balance` and the catalogs. The base rules shared with the Java edition stay in [`docs/GAME_RULES.md`](../docs/GAME_RULES.md).
 
@@ -304,15 +304,17 @@ Floors are grouped into biomes of three floors. The third floor ends at the biom
 - 48 common enemies: the original 28, plus 4 new ones per biome and 4 natives of the Deep
 - the Servant and the Monk
 - the Fallen Kin
-- 5 bosses and a secret sixth, Ultimate Gabalio In a biome, each enemy uses only its **signature move** on the first floor, adds its second move on the second floor, and its full move set on the third. New patterns arrive a few at a time, and each is taught once.
+- 5 bosses and a secret sixth, Ultimate Gabalio
+
+In a biome, each enemy uses only its **signature move** on the first floor, adds its second move on the second floor, and its full move set on the third. New patterns arrive a few at a time, and each is taught once.
 
 | Floors | Biome | Look | Enemies (signature move first) | Boss |
 | --- | --- | --- | --- | --- |
-| 1-3 | **The Crypt** | Cold violet stone, candles, coffins | Skeletons (Strike, Twin; thorns), Baby Zombie (Strike; fast), Zombie (Heavy, Strike), Ghoul (Strike, Grapple; regen), Vampire (Strike, Grapple; drain), Craving Giant Rat (Twin, Flurry), Silver Rat (Strike, Sweep; evasion), Gold Rat (Strike; fast, rich) | **Gatekeeper Galio**: Strike, Heavy → Charge → Sweep |
+| 1-3 | **The Crypt** | Cold violet stone, candles, coffins | Skeletons (Strike, Twin; thorns), Baby Zombie (Strike; fast), Zombie (Heavy, Strike), Ghoul (Strike, Grapple; regen), Vampire (Strike, Grapple; drain), Craving Giant Rat (Twin, Flurry), Silver Rat (Strike, Sweep; evasion), Gold Rat (Strike; fast, rich) | **Gatekeeper Gabalio**: Strike, Heavy → Charge → Sweep |
 | 4-6 | **The Hex Library** | Teal and gold, floating books, green fire | Shock Wizard (Strike, Sigil; fast), Earth Wizard (Heavy, Sigil, Weak Spot), Fire Wizard (Sigil, Bomb), Windcaster (Sweep, Feint; erratic), Wisp (Shadow, Strike), Phantom (Feint, Shadow; evasion), Dancing Demons (Chant, Twin; erratic) | **The Hexmother**: Feint, Sigil → Chant → Shadow |
 | 7-9 | **The Ossuary Forge** | Bone and ember, lava cracks, chains | Hungry Cyclops (Heavy, Grapple), Grump (Charge, Heavy; regen), Mutant (Flurry, Bomb; thorns, erratic), Giant Penguin (Sweep, Heavy), Raging Warrior (Heavy, Flurry), Warden (Charge, Strike; armor) | **Bone Colossus**: Heavy, Weak Spot → Volley → Grapple (armor) |
 | 10-12 | **The Shadow Court** | Black marble, red banners, moonlight | Faceless Assassin (Shadow, Twin), Slasher (Twin, Flurry), Wanderer (Strike, Sweep), Yourself but Better (Sweep, Feint, Chant; evasion), Ninja Flamingo (Volley, Sweep; fast), Con-man (Feint, Bomb), Oversized Spider (Volley, Weak Spot, Shadow) | **The Shade Knight**: Shadow, Twin → Sweep → Chant |
-| 13+ | **The Deep** | Every biome's palette, darker each floor | Everyone, full move sets | Floor 15: **The First Keeper**, the final boss. From floor 18 on, the five bosses repeat with a fourth phase: all their moves. A run that beat the First Keeper finds **Ultimate Gabalio** on floor 18 instead of Galio |
+| 13+ | **The Deep** | Every biome's palette, darker each floor | Everyone, full move sets | Floor 15: **The First Keeper**, the final boss. From floor 18 on, the five bosses repeat with a fourth phase: all their moves. A run that beat the First Keeper finds **Ultimate Gabalio** on floor 18 instead of Gabalio |
 
 **New enemies (20).** Each joins its biome's pool. Moves are listed signature first; the extra traits use the trait system. The id is in brackets.
 
@@ -350,13 +352,13 @@ Floors are grouped into biomes of three floors. The third floor ends at the biom
 - It has HP scale 1.3.
 - Beating it returns 25% of the gold that heir lost and lays them to rest in the tree: "laid to rest by Ece the Bard". A shade is laid to rest only once.
 
-Servants of Galio (signature Strike, feeds the next boss) and the One-Hit Monk can appear on any floor from 2 on, as before. The Monk throws one crushing Strike per turn. On your turn it shows only a weak spot, and only a hit in the core lands.
+Servants of Gabalio (signature Strike, feeds the next boss) and the One-Hit Monk can appear on any floor from 2 on, as before. The Monk throws one crushing Strike per turn. On your turn it shows only a weak spot, and only a hit in the core lands.
 
 Weak Spot in a move list is not an attack. It means that on the hero's turn this enemy shows a weak spot instead of the attack chain, half of the time.
 
-**The First Keeper** is Galio's ancestor, who built the den. It is tall, stone and gold, and carries a lantern and a ring of keys. It has four phases at 75%, 50% and 25% HP: phase 1 is Galio's moves, phase 2 the Hexmother's, phase 3 the Colossus's, phase 4 the Shade Knight's. Its HP scale is 1.6 and its attack 1.2, and it is armored. Beating it ends the family's saga: a short ending, the founder's name and the heir who did it written at the top of the tree. Then the Deep goes on.
+**The First Keeper** is Gabalio's ancestor, who built the den. It is tall, stone and gold, and carries a lantern and a ring of keys. It has four phases at 75%, 50% and 25% HP: phase 1 is Gabalio's moves, phase 2 the Hexmother's, phase 3 the Colossus's, phase 4 the Shade Knight's. Its HP scale is 1.6 and its attack 1.2, and it is armored. Beating it ends the family's saga: a short ending, the founder's name and the heir who did it written at the top of the tree. Then the Deep goes on.
 
-**Ultimate Gabalio** is the secret sixth boss (`BossId.UltimateGalio`): the Gatekeeper again, woken by the First Keeper's fall, 12% taller, with red eyes, runes, core and lantern. A run that beat the First Keeper on floor 15 meets him on floor 18 in place of Galio, once. Only the den wakes him (Bloodline and the Daily Den). Classic, the Boss Rush and the Gauntlet never do. He has four phases of his own, and each adds moves: Strike, Heavy and Charge, then Sweep and Feint, then Twin and Flurry, then Shadow. His HP and attack are 1.1 times Galio's, he is armored (a Good counter deals 50%), and his windup is 1.0 against Galio's 1.15. The numbers are small on purpose. On floor 18 a human with a full manor already beats Galio only about one time in four (26%). The same heroes beat Ultimate Gabalio about one time in five (21%), and a perfect player always beats him. Nothing names him before he is met: the floor gate says "Something red-eyed guards floor 18", and the Codex has no row for him or for his lesson, sealed or not. Meeting him teaches his lesson, and from then on his tile in the Codex's Bosses and his lesson's tile in its Rules show his picture, a dark gatekeeper with burning eyes. Beating him gives the feat The Last Gate (3,000 gold) and no heirloom.
+**Ultimate Gabalio** is the secret sixth boss (`BossId.UltimateGalio`): the Gatekeeper again, woken by the First Keeper's fall, 12% taller, with red eyes, runes, core and lantern. A run that beat the First Keeper on floor 15 meets him on floor 18 in place of Gabalio, once. Only the den wakes him (Bloodline and the Daily Den). Classic, the Boss Rush and the Gauntlet never do. He has four phases of his own, and each adds moves: Strike, Heavy and Charge, then Sweep and Feint, then Twin and Flurry, then Shadow. His HP and attack are 1.1 times Gabalio's, he is armored (a Good counter deals 50%), and his windup is 1.0 against Gabalio's 1.15. The numbers are small on purpose. On floor 18 a human with a full manor already beats Gabalio only about one time in four (26%). The same heroes beat Ultimate Gabalio about one time in five (21%), and a perfect player always beats him. Nothing names him before he is met: the floor gate says "Something red-eyed guards floor 18", and the Codex has no row for him or for his lesson, sealed or not. Meeting him teaches his lesson, and from then on his tile in the Codex's Bosses and his lesson's tile in its Rules show his picture, a dark gatekeeper with burning eyes. Beating him gives the feat The Last Gate (3,000 gold) and no heirloom.
 
 **Elites.** From floor 4 on, the fourth slot of a floor is an elite 35% of the time: a common enemy of the biome with a gold outline and an extra trait (Armor, Evasion, Thorns, Regeneration or Life Drain). It has +60% HP and +1 at both ends of its combo length, and drops 3x gold and always a potion. Elites are the floor's mid-point test.
 
@@ -393,7 +395,7 @@ Fate: none (alive), Fell(floor, killer), Escaped(floor, gold), Retired (the next
 
 ### Family tree
 
-A vertical tree, generation 1 at the top. Each heir node shows a portrait (class colour and icon), name, genes and fate. The chosen line is drawn bold, siblings are dimmed. Tap a node for the heir's story card: "Defne the Eagle-Eyed, Duelist, generation 4. Beat Gatekeeper Galio. Fell to the Hexmother on floor 6 with 410 gold." Heirlooms show the heir who found them.
+A vertical tree, generation 1 at the top. Each heir node shows a portrait (class colour and icon), name, genes and fate. The chosen line is drawn bold, siblings are dimmed. Tap a node for the heir's story card: "Defne the Eagle-Eyed, Duelist, generation 4. Beat Gatekeeper Gabalio. Fell to the Hexmother on floor 6 with 410 gold." Heirlooms show the heir who found them.
 
 ### The Living Family
 
@@ -460,7 +462,7 @@ Beating a boss for the first time gives the family its heirloom, kept forever:
 
 | Heirloom | From | Effect |
 | --- | --- | --- |
-| **Gatekey** | Gatekeeper Galio | Once per run, walk past a non-boss enemy |
+| **Gatekey** | Gatekeeper Gabalio | Once per run, walk past a non-boss enemy |
 | **Hex Thread** | The Hexmother | Feints flash purple as they start; Sigils and Chants get 25% more time |
 | **Colossus Marrow** | Bone Colossus | +12 max HP for every heir |
 | **Shade Cloak** | The Shade Knight | Once per run, a lethal hit leaves you at 1 HP |
@@ -528,7 +530,7 @@ A fall does not make it vanish. The loot carried stays on the heir's **body** on
 
 The shrine pulls at 80 gold (one) or 680 gold (ten, with a Rare or better guaranteed). Rates are Common 50%, Uncommon 30%, Rare 14%, Epic 5%, Legendary 1%. Pity: an Epic or better within 20 pulls, a Legendary within 60 (about 41 on average, about 3,300 gold at single pulls). A copy of an item the family owns turns into shards (5, 10, 25, 60, 150 by rarity).
 
-Packs cost gold and unlock with a boss: **Crypt Cache** (Galio, 200 gold, three items, one Uncommon or better), **Forge Crate** (Hexmother, 400, two weapons, one Rare or better), **Plate Chest** (Colossus, 560, three armors, one Rare or better) and **Royal Coffer** (Shade Knight, 1,200, five items, one Epic or better). Their odds are listed on the card.
+Packs cost gold and unlock with a boss: **Crypt Cache** (Gabalio, 200 gold, three items, one Uncommon or better), **Forge Crate** (Hexmother, 400, two weapons, one Rare or better), **Plate Chest** (Colossus, 560, three armors, one Rare or better) and **Royal Coffer** (Shade Knight, 1,200, five items, one Epic or better). Their odds are listed on the card.
 
 ### What earns and what spends
 
@@ -612,12 +614,12 @@ Balance is checked by simulation, not by feel alone. `RunSimulator.Simulate` pla
 
 | Who | Family state | Bot | Target |
 | --- | --- | --- | --- |
-| Novice | new family, Knight | sensible | clears floor 1: at least 75%. Beats Galio: at most 25% |
-| Human | new family, Knight | sensible | clears floor 1: at least 95%. Beats Galio: 45 to 65% |
+| Novice | new family, Knight | sensible | clears floor 1: at least 75%. Beats Gabalio: at most 25% |
+| Human | new family, Knight | sensible | clears floor 1: at least 95%. Beats Gabalio: 45 to 65% |
 | Human | manor about half built (Forge 3, Infirmary 3, Apothecary 2, Training Yard 1) | pushes to floor 6 | beats the Hexmother: 40 to 60% |
 | Human | manor complete, three heirlooms, starting at floor 10 (Map Room) | pushes to floor 15 | beats the Shade Knight: 40 to 60%. Beats the First Keeper: 15 to 30% |
 | Perfect | new family, Knight | pushes to floor 15 | beats every boss: at least 95%. The game is always fair |
-| Human | manor complete, three heirlooms, on floor 18 after the First Keeper | pushes to floor 18 | beats Ultimate Gabalio in 20 to 45% of the fights, and less often than Galio on the same floor. A Perfect pilot beats him at least 95% |
+| Human | manor complete, three heirlooms, on floor 18 after the First Keeper | pushes to floor 18 | beats Ultimate Gabalio in 20 to 45% of the fights, and less often than Gabalio on the same floor. A Perfect pilot beats him at least 95% |
 
 The **sensible** bot leaves at a gate when HP is under 45% after drinking up to 55%, or after a boss when it carries at least 200 gold. It drinks a health potion in a fight under 50% HP (5 points earlier for every potion past two). The **pushing** bot leaves only when hurt or at its target floor. The bands for later bosses push, because a sensible bot would leave before the boss it is measured on. Depth comparisons (classes, genes) use a bot that never leaves.
 
@@ -643,9 +645,9 @@ The levers are, in this order: the den's scaling (`DenBalance`), combo length, t
 | Common HP | 2.67x, +1.6% per floor | the turn loop deals far more damage per exchange than the first edition's one swing |
 | Common attack | 1.27x | combos answer many attacks, but a Human misses few of them |
 | Boss HP, attack | 2.75x, 2.21x | a boss is few heavy blows: one or two misses decide the fight |
-| Per-boss attack | Galio 1.55, Hexmother 0.87, Shade Knight 1.38, First Keeper 0.51 (and 0.72 HP) | centres each boss band |
+| Per-boss attack | Gabalio 1.55, Hexmother 0.87, Shade Knight 1.38, First Keeper 0.51 (and 0.72 HP) | centres each boss band |
 | Bone Colossus HP | 0.55 | armor and a weak spot made it twice as long as the other bosses |
-| Ultimate Gabalio HP, attack | 1.1x, 1.1x Galio's, with armor 50 and windup 1.0 | Galio on floor 18 is already beaten only 26% of the time, so a little more takes it to 21% |
+| Ultimate Gabalio HP, attack | 1.1x, 1.1x Gabalio's, with armor 50 and windup 1.0 | Gabalio on floor 18 is already beaten only 26% of the time, so a little more takes it to 21% |
 | Per-enemy HP and attack | a table of 42 common enemies | brings every enemy within 30% of its biome |
 | Attack roll | the middle half of `Balance`'s range | one roll never decides a fight |
 | The Monk's strike | at most `20 + 10 * floor` | the first edition's `5 (floor + 1)^2` one-shots a hero by floor 4 |
@@ -675,7 +677,7 @@ How the Bloodline core was put together, where it differs from the rest of this 
 - The First Keeper's phases use the four bosses' full move sets.
 - Feats: "first kill" became "discover six gene combos", and "reach floor 20" became "beat the First Keeper".
 - The Codex records genes and combos when a child is offered. Second Sight adds no rule of its own. The Daily Den pays no gold.
-- Classic uses the turn loop and the den's scaling, with the first edition's roster, Strike and Heavy only, Galio every third floor, and the Monk and the Servant from floor 2. Boss Rush puts each boss on its own floor (3, 6, 9, 12), gives a potion between bosses and allows no escape. The Gauntlet is one endless floor drawing from every biome; move tier and combo length grow every few kills, with a potion every few kills.
+- Classic uses the turn loop and the den's scaling, with the first edition's roster, Strike and Heavy only, Gabalio every third floor, and the Monk and the Servant from floor 2. Boss Rush puts each boss on its own floor (3, 6, 9, 12), gives a potion between bosses and allows no escape. The Gauntlet is one endless floor drawing from every biome; move tier and combo length grow every few kills, with a potion every few kills.
 
 **Balance changes from the first draft of this document.** Class HP and windows (Duelist 80 to 100 with Good +15%, Brute 130 to 125, Alchemist 90 to 125 with Good +15%, Bard 90 to 125 with Good +15%), the abilities above, and gene numbers: Iron Gut, Stonehide, Bookworm, Ember Blood, Stubborn, Night-Blind, Cursed Blood, Thin-Skinned, Shaky Hands, Restless, Giant, Tiny, Glass Cannon, Old Soul, Hothead, Sleepy, Berserker, Glutton, Teetotaler, Magpie, Ghost-Touched, Collector, Late Bloomer, Early Riser and Sparrow. The tables above hold the new numbers; `docs/BALANCE.md` says why. The economy targets changed with the manor's real cost: 21,310 gold, not 34,000, so a late run is worth about 250 gold, not 700, and the manor takes about 75 runs.
 
@@ -685,8 +687,8 @@ How the Bloodline core was put together, where it differs from the rest of this 
 - **Gatekey and Bargain** share one HUD button above the health potion, mirroring the ability button on the right, shown only while the run allows one of them (the G key on a keyboard; Q is the ability).
 - **Map Room.** The Hall does not offer a start floor yet. A run starts on `GameDirector.StartFloor` when the manor has opened that floor, and on floor 1 otherwise.
 - **Training Yard.** `Run` refuses practice modes, so the yard is its own short loop on a sparring enemy: up to five patterns the family has met (Strike and Heavy for a new family), each with its rule line, then a slash chain. Nothing is at stake and only the codex records it. There is no pattern picker and no minigame practice yet.
-- **Bosses.** Every enemy view has one clip hook (`IBossClips`). Gatekeeper Galio plays his own clips: Intro the first time a run meets him and Roar after that, PhaseShift with the phase banner, Strike, Heavy, Charge or Sweep timed to land on the attack's impact, Hit, Stagger, and Death with the crumble before the floor clears. Other bosses use a generic fallback on their rig (shudder, flash, squash). An entrance, a phase shift or a death is never cut short by a later flinch, and a killing blow that crosses a phase line plays the death, not the shift. Phase banners carry the boss's own name and the phase's moves.
-- **Camera.** In a fight the camera rises and leans over the hero (`CameraRig.Fight`), and the challenge's sideways nudge is wider (0.5 m for the hero, 0.7 m for the enemy), so the hero fills the bottom third with the feet just above the HUD, the enemy stands whole in the middle third with floor between them, and the corridor sits above. Between fights the follow camera is as before. For a Giant, or any heir whose model stands over 1.15x, the fight camera pulls back at least 55% of the way to the wide frame so the enemy stays in view. A boss's wide frame looks a little lower, so Galio fills the arch. Galio's gatehouse body is 3.4 m wide and would need a camera about 11 m up to clear the hero completely, so for a boss the check is his head and chest core, not the whole shell.
+- **Bosses.** Every enemy view has one clip hook (`IBossClips`). Gatekeeper Gabalio plays his own clips: Intro the first time a run meets him and Roar after that, PhaseShift with the phase banner, Strike, Heavy, Charge or Sweep timed to land on the attack's impact, Hit, Stagger, and Death with the crumble before the floor clears. Other bosses use a generic fallback on their rig (shudder, flash, squash). An entrance, a phase shift or a death is never cut short by a later flinch, and a killing blow that crosses a phase line plays the death, not the shift. Phase banners carry the boss's own name and the phase's moves.
+- **Camera.** In a fight the camera rises and leans over the hero (`CameraRig.Fight`), and the challenge's sideways nudge is wider (0.5 m for the hero, 0.7 m for the enemy), so the hero fills the bottom third with the feet just above the HUD, the enemy stands whole in the middle third with floor between them, and the corridor sits above. Between fights the follow camera is as before. For a Giant, or any heir whose model stands over 1.15x, the fight camera pulls back at least 55% of the way to the wide frame so the enemy stays in view. A boss's wide frame looks a little lower, so Gabalio fills the arch. Gabalio's gatehouse body is 3.4 m wide and would need a camera about 11 m up to clear the hero completely, so for a boss the check is his head and chest core, not the whole shell.
 - **Hall camera.** The menu pose keeps its horizontal field of view across phone shapes (a taller phone sees more above and below, not less to the sides): the den's face sits large in the upper half, the tent on the left, and the heir small at lower right by the fire, above the bottom panel, at both 1080x1920 and 1080x2340.
 - **Type.** The challenges' carved lettering (verb pills, judgement words, the stagger) uses Cinzel, the display face.
 - **Text never lands on text.** An enemy's line is shorter (about 1.4 seconds), and a fight with one waits for it before the first attack, so it never sits under the verb pill. A phase banner waits 0.75 seconds for the judgement word of the blow that crossed the line, and the next step waits for the banner. A room's banner fades before its minigame starts. Damage numbers that land together (a finisher's beats, an echo) come a beat apart on alternate sides. Judgement words anchored to an enemy near the side of the screen slide in so no letter leaves it, and a word that would cross the hero rises over the hero's head (hat and crest included).
@@ -700,7 +702,7 @@ How the Bloodline core was put together, where it differs from the rest of this 
 | **Daily Den** | The seed is the date. Everyone gets the same heir (random class, two genes) and den. Manor bonuses are off, so it is fair. Best score per day is kept | first escape |
 | **Boss Rush** | The four bosses back to back with your current heir, one potion between bosses. No escape. Time and gold score | first boss beaten |
 | **Gauntlet** | One endless floor, enemies from every biome, harder every 5 kills, a potion every 10. Score: kills | reach floor 4 |
-| **Classic** | The original rules: Strike and Heavy only, Gatekeeper Galio every third floor, the whole roster everywhere, no classes or events | start |
+| **Classic** | The original rules: Strike and Heavy only, Gatekeeper Gabalio every third floor, the whole roster everywhere, no classes or events | start |
 | **Training Yard** | Pick any pattern or minigame you have met and practise it on a dummy. No damage, feedback after each try | start |
 
 The Pact of Damnation applies in Bloodline, Boss Rush and the Gauntlet, and never in the Daily Den, Classic or the Training Yard (`ModeRules.PactApplies`; see "The Pact of Damnation").
@@ -718,7 +720,7 @@ Gabalio's Den gives a reason to come back each day: a small gift, three deeds, a
   - season tiers pay the moment they are reached.
 - Perks are small and only apply in open modes. The Daily Den is the fair board: everyone gets the same heir, den and rule, with no manor, gear or perks.
 - All boards are local and offline for now, behind an `ILeaderboards` interface ready for a network service (see docs/LEADERBOARDS.md).
-- New user-facing text says "Gabalio" and "Gabalio's Den". Code names (`GaliosDen`, `BossId.Galio`) and existing strings are unchanged.
+- Everything a player reads says "Gabalio" and "Gabalio's Den": names, lessons, the Codex, credits and the event cards. Code names (`GaliosDen`, `BossId.Galio`), ids and keys (`galio`, `ultimate-galio`), the project's `productName` and the save's place keep the old spelling, so an old save still loads; the names a save wrote (a heir's killer, chronicle lines) are brought up to date as it is read (`Renames`). `PlayerFacingNameTests` fails on any display text that still says "Gabalio".
 
 ### The clock
 

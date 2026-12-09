@@ -228,7 +228,7 @@ namespace GaliosDen.Core.Meta
                 "Your score is your kills. Fight until you fall."));
             Add(Mode(GameModeId.Classic, "CLASSIC",
                 "The original rules: only Strike and Heavy attacks, no classes, genes or event rooms.",
-                "Gatekeeper Galio guards every third floor.",
+                "Gatekeeper Gabalio guards every third floor.",
                 "Your manor and heirlooms still help, and escaping banks your gold."));
             Add(Mode(GameModeId.TrainingYard, "PRACTISE",
                 "Practise any attack or room you have met, on a training dummy.",

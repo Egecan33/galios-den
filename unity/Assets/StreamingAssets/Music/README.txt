@@ -1,4 +1,4 @@
-Music for Galio's Den, composed by Egecan Aktan. Drop an mp3 here named after its place and it plays there, looping.
+Music for Gabalio's Den, composed by Egecan Aktan. Drop an mp3 here named after its place and it plays there, looping.
 The game fetches a track the first time its place is entered, so tracks add nothing to the first download.
 
 hall      the Hall (home screen)

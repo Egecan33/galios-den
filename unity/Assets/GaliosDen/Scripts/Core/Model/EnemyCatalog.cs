@@ -13,7 +13,7 @@ namespace GaliosDen.Core.Model
         private static EnemyTraits T(string trait, string tell, string quote) => new EnemyTraits(trait, tell, quote);
 
         public static readonly EnemyDefinition Servant =
-            new EnemyDefinition("servant", "Servant of Galio", Archetype.Cultist, EnemyKind.Servant, "",
+            new EnemyDefinition("servant", "Servant of Gabalio", Archetype.Cultist, EnemyKind.Servant, "",
                 T("DEVOTED", "Feeds the next boss +75 HP", "For the gate! For the snacks!"));
 
         public static readonly EnemyDefinition Monk =
@@ -21,7 +21,7 @@ namespace GaliosDen.Core.Model
                 T("ONE PUNCH", "Only a PERFECT lands", "One punch. Make yours count.").WithDodge(100));
 
         public static readonly EnemyDefinition Galio =
-            new EnemyDefinition("galio", "Gatekeeper Galio", Archetype.Gatekeeper, EnemyKind.Galio, "",
+            new EnemyDefinition("galio", "Gatekeeper Gabalio", Archetype.Gatekeeper, EnemyKind.Galio, "",
                 T("GATEKEEPER", "Red ring = heavy slam", "None shall pass. Some shall pay.")
                     .WithWindup(1.15).WithHeavySlams(33));
 

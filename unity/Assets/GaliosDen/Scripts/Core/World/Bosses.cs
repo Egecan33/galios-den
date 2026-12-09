@@ -163,7 +163,7 @@ namespace GaliosDen.Core.World
 
         private static readonly BossInfo[] Bosses =
         {
-            new BossInfo(BossId.Galio, "galio", "Gatekeeper Galio", BiomeId.Crypt, false, 1, 1, 100,
+            new BossInfo(BossId.Galio, "galio", "Gatekeeper Gabalio", BiomeId.Crypt, false, 1, 1, 100,
                 GalioMoves1, new[] { PatternId.Charge }, new[] { PatternId.Sweep }),
             new BossInfo(BossId.Hexmother, "hexmother", "The Hexmother", BiomeId.HexLibrary, false, 1, 1, 100,
                 HexMoves1, new[] { PatternId.Chant }, new[] { PatternId.Shadow }),

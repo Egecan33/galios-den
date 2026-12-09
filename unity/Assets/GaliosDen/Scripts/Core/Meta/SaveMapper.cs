@@ -243,7 +243,7 @@ namespace GaliosDen.Core.Meta
                 record.otherParentId > 0 ? record.otherParentId : Heir.NoParent,
                 Carried(Parse<GeneId>(record.fromOtherParent), genes), Carried(Parse<GeneId>(record.trueBred), genes), record.house);
             TryParse(record.fate, out HeirFate fate);
-            heir.Restore(fate, record.fateFloor, record.killer, record.goldCarried, record.goldBanked,
+            heir.Restore(fate, record.fateFloor, Renames.Current(record.killer), record.goldCarried, record.goldBanked,
                 Parse<BossId>(record.bossesDefeated), Parse<HeirloomId>(record.heirloomsFound), record.laidToRestBy);
             if (record.lifespan > 0)
             {
@@ -309,7 +309,7 @@ namespace GaliosDen.Core.Meta
             {
                 if (line == null || string.IsNullOrWhiteSpace(line.text)) continue;
                 if (!Enum.TryParse(line.kind, out ChronicleKind kind)) continue;
-                lines.Add(new ChronicleEvent(kind, line.year, line.person, line.other, line.text));
+                lines.Add(new ChronicleEvent(kind, line.year, line.person, line.other, Renames.Current(line.text)));
             }
 
             return lines;

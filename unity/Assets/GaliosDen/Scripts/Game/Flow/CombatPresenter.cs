@@ -1075,7 +1075,7 @@ namespace GaliosDen.Game.Flow
             if (!boss.HasValue) return encounter != null ? encounter.Enemy.Name.ToUpperInvariant() : "THE BOSS";
             switch (boss.Value)
             {
-                case BossId.Galio: return "GALIO";
+                case BossId.Galio: return "GABALIO";
                 case BossId.Colossus: return "THE COLOSSUS";
                 default: return BossCatalog.Get(boss.Value).Name.ToUpperInvariant();
             }

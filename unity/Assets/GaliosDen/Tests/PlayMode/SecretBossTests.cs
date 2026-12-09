@@ -41,7 +41,7 @@ namespace GaliosDen.Game.Tests
         public void The_gate_names_the_rotation_boss_but_not_the_one_the_Keepers_fall_wakes()
         {
             var run = NewRun();
-            Assert.That(GameDirector.BossNameFor(run, 18), Is.EqualTo("Gatekeeper Galio"));
+            Assert.That(GameDirector.BossNameFor(run, 18), Is.EqualTo("Gatekeeper Gabalio"));
             Assert.That(GameDirector.BossNameFor(run, 17), Is.Null);
 
             run.Stats.BossesDefeated.Add(BossId.FirstKeeper);
@@ -50,11 +50,11 @@ namespace GaliosDen.Game.Tests
             Assert.That(name.Contains("Galio"), Is.False, name);
             Assert.That(name.Contains("Gabalio"), Is.False, name);
             Assert.That(name.Contains("Ultimate"), Is.False, name);
-            Assert.That(GameDirector.BossNameFor(run, 3), Is.EqualTo("Gatekeeper Galio"));
+            Assert.That(GameDirector.BossNameFor(run, 3), Is.EqualTo("Gatekeeper Gabalio"));
             Assert.That(GameDirector.BossNameFor(run, 21), Is.EqualTo("The Hexmother"));
 
             run.Stats.BossesDefeated.Add(BossId.UltimateGalio);
-            Assert.That(GameDirector.BossNameFor(run, 33), Is.EqualTo("Gatekeeper Galio"), "he wakes once per run");
+            Assert.That(GameDirector.BossNameFor(run, 33), Is.EqualTo("Gatekeeper Gabalio"), "he wakes once per run");
         }
 
         [Test]
@@ -70,7 +70,7 @@ namespace GaliosDen.Game.Tests
 
             var classic = NewRun(GameModeId.Classic);
             classic.Stats.BossesDefeated.Add(BossId.FirstKeeper);
-            Assert.That(GameDirector.BossNameFor(classic, 18), Is.EqualTo("Gatekeeper Galio"), "Classic never wakes him");
+            Assert.That(GameDirector.BossNameFor(classic, 18), Is.EqualTo("Gatekeeper Gabalio"), "Classic never wakes him");
         }
 
         [Test]

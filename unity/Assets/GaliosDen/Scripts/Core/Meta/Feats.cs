@@ -79,7 +79,7 @@ namespace GaliosDen.Core.Meta
         private static readonly FeatInfo[] Feats =
         {
             new FeatInfo(FeatId.DiscoverSixCombos, "Matchmaker", "Discover 6 gene combos", 600, 6),
-            new FeatInfo(FeatId.BeatGalio, "Gate Opened", "Defeat Gatekeeper Galio", 200),
+            new FeatInfo(FeatId.BeatGalio, "Gate Opened", "Defeat Gatekeeper Gabalio", 200),
             new FeatInfo(FeatId.BeatHexmother, "Hex Broken", "Defeat the Hexmother", 300),
             new FeatInfo(FeatId.BeatColossus, "Bones to Dust", "Defeat the Bone Colossus", 400),
             new FeatInfo(FeatId.BeatShadeKnight, "Shade Banished", "Defeat the Shade Knight", 500),
