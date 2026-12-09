@@ -50,7 +50,7 @@ namespace GaliosDen.Core.Tests
             [GeneId.Butterfingers] = p => { Assert.That(p.PotionSlipPercent, Is.EqualTo(25)); Assert.That(p.PotionDropScale, Is.EqualTo(1.6)); Gold(p, 10); },
             [GeneId.MirrorHanded] = p => { Assert.That(p.Timing.MirrorSwipes, Is.True); Gold(p, 20); },
             [GeneId.Colorblind] = p => { Assert.That(p.Perceives(Perception.Colorblind), Is.True); Gold(p, 20); },
-            [GeneId.Nearsighted] = p => { Assert.That(p.Perceives(Perception.Nearsighted), Is.True); Gold(p, 25); },
+            [GeneId.Nearsighted] = p => { Assert.That(p.Perceives(Perception.Nearsighted), Is.True); Gold(p, 40); },
             [GeneId.Optimist] = p => { Assert.That(p.Perceives(Perception.Optimist), Is.True); Gold(p, 25); },
             [GeneId.Squeamish] = p => { Assert.That(p.Perceives(Perception.Squeamish), Is.True); Gold(p, 15); },
             [GeneId.Clumsy] = p => { Assert.That(p.Timing.SlipChance, Is.EqualTo(0.10)); Gold(p, 15); },
@@ -138,6 +138,10 @@ namespace GaliosDen.Core.Tests
             [GeneId.Fanged] = p => { Assert.That(p.KillHealFraction, Is.EqualTo(0.08)); Assert.That(p.PotionHealScale, Is.EqualTo(0.7)); },
             [GeneId.Gambler] = p => Assert.That(p.KillTossDoublePercent, Is.EqualTo(50)),
             [GeneId.Loudmouth] = p => Assert.That(p.EliteChanceScale, Is.EqualTo(2)),
+
+            // The rare senses (61-62).
+            [GeneId.WordBlind] = p => { Assert.That(p.Perceives(Perception.WordBlind), Is.True); Gold(p, 45); },
+            [GeneId.TopsyTurvy] = p => { Assert.That(p.Perceives(Perception.Upturned), Is.True); Gold(p, 50); },
         };
 
         private static readonly Dictionary<GeneComboId, Action<HeroProfile>> ComboTable = new Dictionary<GeneComboId, Action<HeroProfile>>

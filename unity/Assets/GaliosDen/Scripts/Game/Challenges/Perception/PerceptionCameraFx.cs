@@ -37,11 +37,29 @@ namespace GaliosDen.Game.Challenges
 
         public void Configure(PerceptionState state)
         {
-            _desaturate = state.Colorblind ? 0.92f : 0f;
-            _blur = state.Nearsighted ? 3.2f : 0f;
-            _vignette = state.NightBlind ? 0.78f : 0f;
-            enabled = Available && (_desaturate > 0f || _blur > 0f || _vignette > 0f);
+            Configure(state.Colorblind ? 1f : 0f, state.Nearsighted ? 1f : 0f, state.NightBlind ? 1f : 0f);
         }
+
+        /// <summary>
+        /// The same by strength, 0 to 1 for each sense, so one can ease in while
+        /// another eases out. With all three at zero the pass is switched off.
+        /// </summary>
+        public void Configure(float colorblind, float nearsighted, float nightBlind)
+        {
+            _desaturate = 0.92f * Mathf.Clamp01(colorblind);
+            _blur = 3.2f * Mathf.Clamp01(nearsighted);
+            _vignette = 0.78f * Mathf.Clamp01(nightBlind);
+            enabled = (_desaturate > 0f || _blur > 0f || _vignette > 0f) && Available;
+        }
+
+        /// <summary>How grey the den is drawn right now, 0 to 0.92.</summary>
+        public float Desaturate => _desaturate * _weight;
+
+        /// <summary>The far blur's radius right now, in pixels at 1080p.</summary>
+        public float Blur => _blur * _weight;
+
+        /// <summary>How dark the edges are drawn right now, 0 to 0.78.</summary>
+        public float Vignette => _vignette * _weight;
 
         /// <summary>0 to 1: eases the effect in and out between challenges.</summary>
         public float Weight

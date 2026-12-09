@@ -126,6 +126,7 @@ namespace GaliosDen.Game.Flow
             _presenter = new CombatPresenter(context, this);
             _challenges = ChallengePresenter.Create(context.Art, context.Camera.Camera);
             _challenges.Judged += OnJudged;
+            SenseWatch.Attach(this, context); // the heir's senses hold for the whole run, in the Hall and in the picker
             _autopilot = Autopilot.Create(context.Options.Autopilot, context.Options.Seed ?? Autopilot.SeedFromClock());
             _nursery = new SeededRandom((context.Options.Seed ?? Autopilot.SeedFromClock()) ^ 0x5EEDF00Dul);
 

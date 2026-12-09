@@ -51,13 +51,13 @@ namespace GaliosDen.Core.Tests
                 Assert.That(info.LookText, Is.Not.Null);
             }
 
-            Assert.That(GeneCatalog.All.Count, Is.EqualTo(60));
-            Assert.That(GeneCatalog.All.Select(g => g.Name).Distinct().Count(), Is.EqualTo(60));
-            Assert.That(GeneCatalog.All.Select(g => g.Epithet).Distinct().Count(), Is.EqualTo(60));
+            Assert.That(GeneCatalog.All.Count, Is.EqualTo(62));
+            Assert.That(GeneCatalog.All.Select(g => g.Name).Distinct().Count(), Is.EqualTo(62));
+            Assert.That(GeneCatalog.All.Select(g => g.Epithet).Distinct().Count(), Is.EqualTo(62));
         }
 
         [Test]
-        public void Genes_come_in_fifteen_gifts_fifteen_burdens_and_twenty_quirks_then_the_later_ten()
+        public void Genes_come_in_fifteen_gifts_fifteen_burdens_and_twenty_quirks_then_the_later_batches()
         {
             var kinds = GeneCatalog.All.Select(g => g.Kind).ToArray();
             Assert.That(kinds.Take(15), Is.All.EqualTo(GeneKind.Gift));
@@ -65,11 +65,14 @@ namespace GaliosDen.Core.Tests
             Assert.That(kinds.Skip(30).Take(20), Is.All.EqualTo(GeneKind.Quirk));
 
             // Saved ids only grow at the end, so the later ten are a batch of every kind: 2 gifts, 2 burdens, 6 quirks.
-            var later = kinds.Skip(50).ToArray();
+            var later = kinds.Skip(50).Take(10).ToArray();
             Assert.That(later.Take(2), Is.All.EqualTo(GeneKind.Gift));
             Assert.That(later.Skip(2).Take(2), Is.All.EqualTo(GeneKind.Burden));
             Assert.That(later.Skip(4), Is.All.EqualTo(GeneKind.Quirk));
-            Assert.That(kinds.Length, Is.EqualTo(60));
+
+            // Then the two rare senses, both burdens.
+            Assert.That(kinds.Skip(60), Is.All.EqualTo(GeneKind.Burden));
+            Assert.That(kinds.Length, Is.EqualTo(62));
             Assert.That((int)GeneId.Gentle, Is.EqualTo(49), "the first fifty keep their saved order");
         }
 
@@ -78,10 +81,25 @@ namespace GaliosDen.Core.Tests
         [TestCase(GeneKind.Quirk, 2.5, 5)]
         public void Weight_comes_from_the_kind(GeneKind kind, double weight, int tickets)
         {
-            foreach (var info in GeneCatalog.All.Where(g => g.Kind == kind))
+            foreach (var info in GeneCatalog.All.Where(g => g.Kind == kind && !g.IsRare))
             {
                 Assert.That(info.RarityWeight, Is.EqualTo(weight), info.Name);
                 Assert.That(info.Tickets, Is.EqualTo(tickets), info.Name);
+            }
+        }
+
+        [Test]
+        public void The_heavy_senses_are_rare_rolls_with_one_ticket_each()
+        {
+            var rare = GeneCatalog.All.Where(g => g.IsRare).Select(g => g.Id).ToArray();
+            Assert.That(rare, Is.EqualTo(new[] { GeneId.Nearsighted, GeneId.WordBlind, GeneId.TopsyTurvy }));
+            foreach (var id in rare)
+            {
+                var info = GeneCatalog.Get(id);
+                Assert.That(info.Tickets, Is.EqualTo(GeneTuning.RareTickets));
+                Assert.That(info.IsViewOnly, Is.True, "a sense changes the picture, never the rules");
+                Assert.That(info.GoldBonusPercent, Is.GreaterThanOrEqualTo(40), "a heavy sense pays well");
+                Assert.That(info.EffectText, Does.StartWith("Rare. "));
             }
         }
 
@@ -125,7 +143,7 @@ namespace GaliosDen.Core.Tests
         [Test]
         public void View_genes_are_burdens_that_only_pay_gold()
         {
-            var view = new[] { GeneId.ToneDeaf, GeneId.Colorblind, GeneId.Nearsighted, GeneId.Optimist, GeneId.Squeamish, GeneId.Daydreamer, GeneId.Seasick };
+            var view = new[] { GeneId.ToneDeaf, GeneId.Colorblind, GeneId.Nearsighted, GeneId.Optimist, GeneId.Squeamish, GeneId.Daydreamer, GeneId.Seasick, GeneId.WordBlind, GeneId.TopsyTurvy };
             foreach (var info in GeneCatalog.All)
             {
                 Assert.That(info.IsViewOnly, Is.EqualTo(view.Contains(info.Id)), info.Name);
@@ -151,7 +169,9 @@ namespace GaliosDen.Core.Tests
         [TestCase(GeneId.Butterfingers, 10)]
         [TestCase(GeneId.MirrorHanded, 20)]
         [TestCase(GeneId.Colorblind, 20)]
-        [TestCase(GeneId.Nearsighted, 25)]
+        [TestCase(GeneId.Nearsighted, 40)]
+        [TestCase(GeneId.WordBlind, 45)]
+        [TestCase(GeneId.TopsyTurvy, 50)]
         [TestCase(GeneId.Optimist, 25)]
         [TestCase(GeneId.Squeamish, 15)]
         [TestCase(GeneId.Clumsy, 15)]

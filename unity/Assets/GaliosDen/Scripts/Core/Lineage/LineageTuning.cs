@@ -101,6 +101,9 @@ namespace GaliosDen.Core.Lineage
         /// </summary>
         public const int TicketsPerWeight = 2;
 
+        /// <summary>A rare gene has one ticket in the draw whatever its kind: about one fresh gene in 230.</summary>
+        public const int RareTickets = 1;
+
         /// <summary>Silver Tongue: the boss must be under this share of its max HP to take a Bargain.</summary>
         public const double BargainBossHpFraction = 0.5;
 

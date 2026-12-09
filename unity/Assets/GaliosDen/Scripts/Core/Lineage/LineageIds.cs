@@ -86,6 +86,10 @@ namespace GaliosDen.Core.Lineage
         Fanged,
         Gambler,
         Loudmouth,
+
+        // The rare senses (61-62): they change the whole picture for the whole descent.
+        WordBlind,
+        TopsyTurvy,
     }
 
     /// <summary>The named gene combos; see unity/DESIGN.md.</summary>

@@ -51,7 +51,8 @@ namespace GaliosDen.Core.Lineage
             HeroModifier effects,
             double modelScale = 1,
             bool viewOnly = false,
-            bool needsParent = false)
+            bool needsParent = false,
+            bool rare = false)
         {
             if (modelScale <= 0) throw new ArgumentOutOfRangeException(nameof(modelScale));
             Id = id;
@@ -64,6 +65,7 @@ namespace GaliosDen.Core.Lineage
             ModelScale = modelScale;
             IsViewOnly = viewOnly;
             NeedsParent = needsParent;
+            IsRare = rare;
         }
 
         public GeneId Id { get; }
@@ -87,7 +89,10 @@ namespace GaliosDen.Core.Lineage
         public int GoldBonusPercent => Effects.RunGoldPercent;
 
         /// <summary>Relative chance to be rolled, from the kind: Gift 1, Burden 2, Quirk 2.5.</summary>
-        public double RarityWeight => GeneCatalog.WeightOf(Kind);
+        public double RarityWeight => IsRare ? GeneTuning.RareTickets / (double)GeneTuning.TicketsPerWeight : GeneCatalog.WeightOf(Kind);
+
+        /// <summary>The heavy senses (a blur over everything, gibberish words, the world upside down) are rare rolls.</summary>
+        public bool IsRare { get; }
 
         /// <summary>The weight in whole tickets, which is what the generator draws.</summary>
         public int Tickets => (int)Math.Round(RarityWeight * GeneTuning.TicketsPerWeight);
@@ -177,9 +182,9 @@ namespace GaliosDen.Core.Lineage
 
             // Burdens
             View(GeneId.ToneDeaf, "Tone-Deaf", "the Tone-Deaf",
-                "No beat or chant sounds", "Earmuffs", Perception.ToneDeaf, 25),
+                "Everything sounds muffled the whole descent, and there are no beat or chant sounds", "Earmuffs", Perception.ToneDeaf, 25),
             Burden(GeneId.NightBlind, "Night-Blind", "the Night-Blind",
-                "Every ring fades halfway", "Squint, lantern on the belt",
+                "Every ring fades halfway, and the edges of the world stay dark the whole descent", "Squint, lantern on the belt",
                 new HeroModifier { FadeRings = true, RunGoldPercent = 45 }),
             Burden(GeneId.Butterfingers, "Butterfingers", "the Butterfingered",
                 "Potions slip 25% of the time; potion drops x1.6", "Bandaged hands",
@@ -188,11 +193,11 @@ namespace GaliosDen.Core.Lineage
                 "Swipes and slash arrows are mirrored", "Gear on the other side",
                 new HeroModifier { MirrorSwipes = true, RunGoldPercent = 20 }),
             View(GeneId.Colorblind, "Colorblind", "the Colorblind",
-                "The den is grey; shapes still tell attacks apart (spiked ring = heavy, striped bar = charge)", "",
+                "Everything is grey the whole descent; shapes still tell attacks apart (spiked ring = heavy, striped bar = charge)", "",
                 Perception.Colorblind, 20),
             View(GeneId.Nearsighted, "Nearsighted", "the Nearsighted",
-                "Rings, arrows and markers appear only in the last 60% of a windup; the far hall is blurred", "Thick round glasses",
-                Perception.Nearsighted, 25),
+                "Rare. Everything is blurred the whole descent, and rings, arrows and markers appear only in the last 60% of a windup", "Thick round glasses",
+                Perception.Nearsighted, 40, rare: true),
             View(GeneId.Optimist, "Optimist", "the Optimist",
                 "Your HP bar always looks full; only the heart beats faster when you are low", "Big grin",
                 Perception.Optimist, 25),
@@ -206,7 +211,7 @@ namespace GaliosDen.Core.Lineage
                 "No pattern labels (TAP, SWIPE…): read the tell", "Head in the clouds: tiny cloud puff",
                 Perception.Daydreamer, 20),
             View(GeneId.Seasick, "Seasick", "the Seasick",
-                "The den sways gently and the strike line drifts", "Green-tinted face",
+                "The den sways gently the whole descent and the strike line drifts", "Green-tinted face",
                 Perception.Seasick, 20),
             Burden(GeneId.CursedBlood, "Cursed Blood", "the Cursed",
                 "Enemy combos can run one attack longer", "Dark veins",
@@ -321,6 +326,14 @@ namespace GaliosDen.Core.Lineage
             Quirk(GeneId.Loudmouth, "Loudmouth", "the Loudmouth",
                 "Elites are twice as likely on the fourth slot", "Horn on the belt",
                 new HeroModifier { EliteChanceScale = GeneTuning.LoudmouthEliteScale }),
+
+            // The rare senses (61-62)
+            View(GeneId.WordBlind, "Word-Blind", "the Word-Blind",
+                "Rare. Words turn to gibberish the whole descent, most of all where you choose. Numbers stay", "Book held upside down",
+                Perception.WordBlind, 45, rare: true),
+            View(GeneId.TopsyTurvy, "Topsy-Turvy", "the Topsy-Turvy",
+                "Rare. The whole world is upside down, the whole descent. Turning the phone turns it back", "Hair standing on end",
+                Perception.Upturned, 50, rare: true),
         };
 
         public static IReadOnlyList<GeneInfo> All => Genes;
@@ -392,9 +405,9 @@ namespace GaliosDen.Core.Lineage
             new GeneInfo(id, GeneKind.Quirk, name, epithet, effect, look, effects);
 
         /// <summary>A Burden that changes only presentation and pays its gold.</summary>
-        private static GeneInfo View(GeneId id, string name, string epithet, string effect, string look, Perception perception, int gold) =>
+        private static GeneInfo View(GeneId id, string name, string epithet, string effect, string look, Perception perception, int gold, bool rare = false) =>
             new GeneInfo(id, GeneKind.Burden, name, epithet, effect, look,
-                new HeroModifier { Perception = perception, RunGoldPercent = gold }, viewOnly: true);
+                new HeroModifier { Perception = perception, RunGoldPercent = gold }, viewOnly: true, rare: rare);
     }
 
     /// <summary>A named combo: two genes in one heir and the bonus they give together.</summary>

@@ -32,6 +32,12 @@ namespace GaliosDen.Core.Lineage
 
         /// <summary>The den sways and the strike line drifts.</summary>
         Seasick = 1 << 6,
+
+        /// <summary>Some words on screen turn to gibberish, most of all where the player chooses.</summary>
+        WordBlind = 1 << 7,
+
+        /// <summary>The whole picture is drawn upside down, and touches are turned with it.</summary>
+        Upturned = 1 << 8,
     }
 
     /// <summary>

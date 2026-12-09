@@ -71,20 +71,21 @@ namespace GaliosDen.Core.Tests
         [Test]
         public void Fresh_genes_follow_the_kind_weights()
         {
-            // Tickets: 17 gifts x 2, 17 burdens x 4, 26 quirks x 5 = 232.
+            // Tickets: 17 gifts x 2, 16 burdens x 4 and 3 rare ones x 1, 26 quirks x 5 = 231.
             var first = ManyChildren(LineageTestKit.Parent()).Where(c => c.Genes.Count > 0).Select(c => GeneCatalog.Get(c.Genes[0]).Kind).ToList();
             double Share(GeneKind kind) => first.Count(k => k == kind) / (double)first.Count;
 
-            Assert.That(Share(GeneKind.Gift), Is.EqualTo(34 / 232.0).Within(0.012));
-            Assert.That(Share(GeneKind.Burden), Is.EqualTo(68 / 232.0).Within(0.015));
-            Assert.That(Share(GeneKind.Quirk), Is.EqualTo(130 / 232.0).Within(0.015));
+            Assert.That(GeneCatalog.All.Sum(g => g.Tickets), Is.EqualTo(231));
+            Assert.That(Share(GeneKind.Gift), Is.EqualTo(34 / 231.0).Within(0.012));
+            Assert.That(Share(GeneKind.Burden), Is.EqualTo(67 / 231.0).Within(0.015));
+            Assert.That(Share(GeneKind.Quirk), Is.EqualTo(130 / 231.0).Within(0.015));
         }
 
         [Test]
         public void Every_gene_is_born_sooner_or_later()
         {
             var seen = ManyChildren(LineageTestKit.Parent()).SelectMany(c => c.Genes).Distinct().Count();
-            Assert.That(seen, Is.EqualTo(60));
+            Assert.That(seen, Is.EqualTo(62));
         }
 
         [Test]

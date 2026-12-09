@@ -144,7 +144,7 @@ Gold bonuses add up. Effects marked *(view)* change only presentation: the rules
 | 18 | Butterfingers | Potions slip 25% of the time; potion drops x1.6 | +10% | Bandaged hands |
 | 19 | Mirror-Handed | Swipes and slash arrows are mirrored | +20% | Gear on the other side |
 | 20 | Colorblind | The den is grey: red, gold and arrow colours are gone. Shapes still tell them apart (spiked ring = heavy, striped bar = charge) *(view)* | +20% | none |
-| 21 | Nearsighted | Rings, arrows and markers appear only in the last 60% of a windup; the far hall is blurred *(view)* | +25% | Thick round glasses |
+| 21 | Nearsighted | Rare. Everything is blurred the whole descent, interface included; rings, arrows and markers appear only in the last 60% of a windup *(view)* | +40% | Thick round glasses |
 | 22 | Optimist | Your HP bar always looks full; only the heart beats faster when you are low *(view)* | +25% | Big grin |
 | 23 | Squeamish | No damage numbers and no enemy HP bar *(view)* | +15% | Pale, hand over the mouth when hit |
 | 24 | Clumsy | 10% of slashes slip, whatever the timing | +15% | Bandage on the forehead |
@@ -216,6 +216,15 @@ Rules:
 | 58 | Fanged | Quirk | Every kill heals 8% of max HP; potions heal 30% less | Pale, small fangs |
 | 59 | Gambler | Quirk | Every kill pays double or a quarter, even odds | Dice on the belt |
 | 60 | Loudmouth | Quirk | Elites are twice as likely on the fourth slot | Horn on the belt |
+
+**Senses last the whole descent.** A gene that changes what the player sees or hears (Tone-Deaf, Night-Blind, Colorblind, Nearsighted, Seasick and the two below) is on for as long as that heir lives: in the Hall for the heir by the fire, in the heir picker for the child being looked at (so the player sees what they are choosing), and in the den through fights, rooms, den events, the gate and the summary. The interface is changed with the world, by one full-screen pass drawn after the canvases. Settings, the pause panel and its confirmations, the Reset tips dialog, and the lesson card and Codex entry that explain the gene itself always stay as they are, so nobody gets stuck. Anything that moves follows Reduced motion.
+
+The heavy senses are rare rolls: one ticket each in the draw, whatever their kind (about one fresh gene in 230), and they pay well.
+
+| # | Gene | Kind | Effect | Look |
+| --- | --- | --- | --- | --- |
+| 61 | Word-Blind | Burden (rare, view), +45% gold | Words turn to gibberish with Greek letters, most of all where the player chooses (event choices, gene and item names, shop, heir cards). The same string always scrambles the same way; numbers stay readable | Book held upside down |
+| 62 | Topsy-Turvy | Burden (rare, view), +50% gold | The whole game is drawn upside down, and touches turn with the picture. Turning the phone makes it playable, which is the joke | Hair standing on end |
 
 | Combo | Genes | Bonus |
 | --- | --- | --- |

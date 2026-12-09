@@ -4,8 +4,9 @@ using GaliosDen.Core.Lineage;
 namespace GaliosDen.Core.Meta
 {
     /// <summary>
-    /// The first-meeting cards of the den events and of the later genes
-    /// (51-60), whose effects show up in a fight by themselves and so are
+    /// The first-meeting cards of the den events, of the later genes
+    /// (51-60), whose effects show up in a fight by themselves, and of the
+    /// senses, which change the whole picture for the whole descent. Each is
     /// worth a word the first time an heir carries one.
     /// <see cref="LessonCatalog"/> lists them after the rooms.
     /// </summary>
@@ -72,7 +73,43 @@ namespace GaliosDen.Core.Meta
             yield return Gene(GeneId.Loudmouth,
                 "They hear you coming: an elite is twice as likely on a floor's fourth slot.",
                 "Elites hit harder, pay triple and always drop a potion.");
+
+            // The senses last the whole descent, in the Hall and in the den, and each pays the family for the trouble.
+            yield return Gene(GeneId.ToneDeaf,
+                "This heir hears the world through wool: every sound is muffled, the whole descent.",
+                "There is no beat and no chant to time by. Watch the rings instead.",
+                "The family is paid 25% more gold for the trouble.");
+            yield return Gene(GeneId.NightBlind,
+                "The edges of the world stay dark for this heir, the whole descent.",
+                "In a fight every ring fades halfway in: count the rest of the way.",
+                "The family is paid 45% more gold for the trouble.");
+            yield return Gene(GeneId.Colorblind,
+                "This heir sees no colour, in the Hall or in the den, the whole descent.",
+                "Shapes still tell attacks apart: a spiked ring is heavy, a striped bar is a charge.",
+                "The family is paid 20% more gold for the trouble.");
+            yield return Gene(GeneId.Nearsighted,
+                "A rare one. Everything is a blur for this heir, the whole descent.",
+                "Rings, arrows and markers only show in the last part of a windup.",
+                "The family is paid 40% more gold for the trouble.");
+            yield return Gene(GeneId.Seasick,
+                "The world sways for this heir the whole descent, and the strike line drifts.",
+                "Reduced motion in Settings calms it.",
+                "The family is paid 20% more gold for the trouble.");
+            yield return Gene(GeneId.WordBlind,
+                "A rare one. Words turn to gibberish for this heir, most of all where you choose.",
+                "Numbers stay true, and so do Settings and the Codex. Read the odds, not the story.",
+                "The family is paid 45% more gold for the trouble.");
+            yield return Gene(GeneId.TopsyTurvy,
+                "A rare one. This heir sees the whole world upside down, the whole descent.",
+                "Turn the phone around and it all comes right. Touches turn with the picture.",
+                "The family is paid 50% more gold for the trouble.");
         }
+
+        /// <summary>The genes that change what the player sees or hears on every screen, for as long as the heir lives.</summary>
+        public static IReadOnlyList<GeneId> Senses { get; } = new[]
+        {
+            GeneId.ToneDeaf, GeneId.NightBlind, GeneId.Colorblind, GeneId.Nearsighted, GeneId.Seasick, GeneId.WordBlind, GeneId.TopsyTurvy,
+        };
 
         private static Lesson Gene(GeneId gene, params string[] lines)
         {
