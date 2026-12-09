@@ -178,6 +178,9 @@ namespace GaliosDen.Game.Flow
                 foreach (var trait in LessonCatalog.TraitsOf(Enemy.Enemy.Traits)) yield return Teach(trait, EnemySpot());
             var hero = _run.Hero;
             if (hero.HpShare < 0.6 && hero.HealthPotions > 0) yield return Teach(LessonCatalog.For(BasicLesson.Potions), LessonCard.AroundUi(_c.Hud.HealthTarget, 18f));
+            // The heir's class active, the first fight an heir who has it walks into (a good-to-know tip, never a card mid-fight).
+            var active = LessonCatalog.For(_run.Profile.Ability);
+            if (active != null) yield return Teach(active, LessonCard.AroundUi(_c.Hud.AbilityTarget, 18f));
             if (step.IsHeroTurn && hero.AbilityReady) yield return Teach(LessonCatalog.For(BasicLesson.Focus), LessonCard.AroundUi(_c.Hud.AbilityTarget, 18f));
             if (step.Kind == DuelStepKind.Stagger) yield return Teach(LessonCatalog.For(BasicLesson.Stagger), EnemySpot());
             if (step.Kind == DuelStepKind.Chain) yield return Teach(LessonCatalog.For(BasicLesson.YourTurn), LessonCard.AroundWorld(Camera.main, _c.Hero.Focus, Screen.height * 0.16f));

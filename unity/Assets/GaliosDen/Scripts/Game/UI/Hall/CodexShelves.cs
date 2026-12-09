@@ -123,11 +123,11 @@ namespace GaliosDen.Game.UI
         {
             switch (ability)
             {
-                case AbilityId.Bulwark: return IconId.Shield;
-                case AbilityId.Riposte: return IconId.Duelist;
-                case AbilityId.Quake: return IconId.Brute;
-                case AbilityId.Transmute: return IconId.Flask;
-                case AbilityId.Lullaby: return IconId.Bard;
+                case AbilityId.Bulwark: return IconId.AbilityBulwark;
+                case AbilityId.Riposte: return IconId.AbilityRiposte;
+                case AbilityId.Quake: return IconId.AbilityQuake;
+                case AbilityId.Transmute: return IconId.AbilityTransmute;
+                case AbilityId.Lullaby: return IconId.AbilityLullaby;
                 default: return IconId.Focus;
             }
         }
@@ -316,9 +316,15 @@ namespace GaliosDen.Game.UI
                 {
                     Kicker = "ABILITY OF THE " + info.Name.ToUpperInvariant(),
                 };
-                entry.Fact("Does", info.AbilityText);
-                entry.Fact("Use", "Fill the Focus bar (" + info.FocusNeeded + " pips) with PERFECT parries, then press the ability button on your turn.");
+                entry.Fact("Does", info.AbilityText + ".");
+                entry.Fact("When", info.Ability == AbilityId.Bulwark
+                    ? "In a fight, on your turn. Once per fight."
+                    : "In a fight, on your turn, as often as the Focus bar fills.");
+                entry.Fact("Cost", "A full Focus bar (" + info.FocusNeeded + " pips). A PERFECT parry gives 2, a PERFECT dodge 1. Each fight starts the bar over.");
+                entry.Fact("Button", "Bottom right in a fight: gold when ready. Hold it to read this.");
                 entry.Link(ClassKey(info.Id));
+                var tip = LessonCatalog.For(info.Ability);
+                if (tip != null && family.HasLearned(tip)) entry.Link(CodexBook.LessonKey(tip));
                 var focus = LessonCatalog.For(BasicLesson.Focus);
                 if (family.HasLearned(focus)) entry.Link(CodexBook.LessonKey(focus));
                 yield return entry;

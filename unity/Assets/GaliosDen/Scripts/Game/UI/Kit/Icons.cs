@@ -116,6 +116,23 @@ namespace GaliosDen.Game.UI
 
         /// <summary>Two beamed notes: the music list (Settings).</summary>
         Music,
+
+        // The class actives, each its own mark (the ability button, its Codex page and its tip).
+
+        /// <summary>A shield half full: failed challenges take half damage.</summary>
+        AbilityBulwark,
+
+        /// <summary>A rapier with an arrow turning back: the blow returned fourfold.</summary>
+        AbilityRiposte,
+
+        /// <summary>A crack running down from a fist of stone: the ground shakes.</summary>
+        AbilityQuake,
+
+        /// <summary>Two small flasks: one of each potion.</summary>
+        AbilityTransmute,
+
+        /// <summary>A crescent moon and a small star: the enemy slows.</summary>
+        AbilityLullaby,
     }
 
     /// <summary>The icon shapes. Each is a signed distance function in [-1, 1].</summary>
@@ -212,6 +229,11 @@ namespace GaliosDen.Game.UI
                 case IconId.Shrine: return ShrineShape(p);
                 case IconId.Pack: return PackShape(p);
                 case IconId.Music: return MusicShape(p);
+                case IconId.AbilityBulwark: return BulwarkShape(p);
+                case IconId.AbilityRiposte: return RiposteShape(p);
+                case IconId.AbilityQuake: return QuakeShape(p);
+                case IconId.AbilityTransmute: return TransmuteShape(p);
+                case IconId.AbilityLullaby: return LullabyShape(p);
                 default: return Circle(p, 0.5f);
             }
         }
@@ -817,6 +839,48 @@ namespace GaliosDen.Game.UI
         }
 
         /// <summary>Two notes on one slanted beam: tilted note heads, upright stems.</summary>
+        private static float BulwarkShape(Vector2 p)
+        {
+            float shield = ShieldShape(p, false);
+            // The outline all round, the lower half solid: half the blow gets through.
+            return Union(Stroke(shield, 0.07f), Intersect(shield, p.y - 0.1f));
+        }
+
+        private static float RiposteShape(Vector2 p)
+        {
+            float rapier = RapierShape(p * 1.15f) / 1.15f;
+            // A quarter arc over the upper left, its arrowhead turning the blow back down.
+            float arc = Intersect(Ring(p, new Vector2(0.05f, 0.05f), 0.78f, 0.07f), Intersect(p.x - 0.05f, 0.05f - p.y));
+            float head = Triangle(p, new Vector2(-0.9f, 0.1f), new Vector2(-0.56f, 0.1f), new Vector2(-0.73f, -0.2f));
+            return Union(rapier, arc, head);
+        }
+
+        private static float QuakeShape(Vector2 p)
+        {
+            float ground = RoundBox(p, new Vector2(0, -0.72f), new Vector2(0.86f, 0.14f), 0.05f);
+            float crack = Union(Segment(p, new Vector2(-0.1f, 0.84f), new Vector2(0.16f, 0.36f), 0.09f),
+                Segment(p, new Vector2(0.16f, 0.36f), new Vector2(-0.18f, -0.06f), 0.09f),
+                Segment(p, new Vector2(-0.18f, -0.06f), new Vector2(0.06f, -0.6f), 0.09f));
+            float shards = Union(Diamond(p, new Vector2(-0.6f, -0.3f), 0.16f), Diamond(p, new Vector2(0.62f, -0.26f), 0.13f));
+            return Union(Subtract(ground, Box(p, new Vector2(0.04f, -0.72f), new Vector2(0.07f, 0.2f))), crack, shards);
+        }
+
+        private static float TransmuteShape(Vector2 p)
+        {
+            float left = FlaskShape((p - new Vector2(-0.42f, -0.1f)) / 0.58f) * 0.58f;
+            float right = FlaskShape((p - new Vector2(0.42f, -0.1f)) / 0.58f) * 0.58f;
+            float spark = Star(p, new Vector2(0, 0.68f), 0.24f, 4, 0.35f);
+            return Union(left, right, spark);
+        }
+
+        private static float LullabyShape(Vector2 p)
+        {
+            float moon = Subtract(Circle(p, new Vector2(-0.12f, -0.02f), 0.72f), Circle(p, new Vector2(0.2f, 0.2f), 0.6f));
+            float star = Star(p, new Vector2(0.5f, -0.4f), 0.24f, 4, 0.38f);
+            float small = Star(p, new Vector2(0.62f, 0.5f), 0.14f, 4, 0.38f);
+            return Union(moon, star, small);
+        }
+
         private static float MusicShape(Vector2 p)
         {
             float left = Ellipse(p - new Vector2(-0.46f, -0.56f), 0.27f, 0.2f, -0.35f);

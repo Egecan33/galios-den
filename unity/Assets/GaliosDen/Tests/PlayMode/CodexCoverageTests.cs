@@ -49,6 +49,9 @@ namespace GaliosDen.Game.Tests
             yield return Of("biomes", BiomeCatalog.All.Select(b => CodexShelves.BiomeKey(b.Id)));
             yield return Of("classes", HeroClassCatalog.All.Select(c => CodexShelves.ClassKey(c.Id)));
             yield return Of("abilities", HeroClassCatalog.All.Where(c => c.Ability != AbilityId.None).Select(c => CodexShelves.AbilityKey(c.Ability)));
+            // A class active without a first-use tip fails here: its key names no page.
+            yield return Of("ability tips", HeroClassCatalog.All.Where(c => c.Ability != AbilityId.None)
+                .Select(c => LessonCatalog.For(c.Ability) is Lesson tip ? CodexBook.LessonKey(tip) : "no tip for " + c.Ability));
             yield return Of("genes", GeneCatalog.All.Select(g => CodexBook.GeneKey(g.Id)));
             yield return Of("combos", GeneComboCatalog.All.Select(c => CodexBook.ComboKey(c.Id)));
             yield return Of("heirlooms", HeirloomCatalog.All.Select(h => CodexBook.HeirloomKey(h.Id)));
