@@ -1,0 +1,228 @@
+using System.Collections.Generic;
+using GaliosDen.Core.Locale;
+using NUnit.Framework;
+
+namespace GaliosDen.Core.Tests.Locale
+{
+    public sealed class LocTests
+    {
+        private const string Po = @"
+msgid """"
+msgstr """"
+""Language: tr\n""
+
+#. the button
+msgid ""Back""
+msgstr ""Geri""
+
+msgctxt ""body part""
+msgid ""Back""
+msgstr ""Sırt""
+
+msgid ""Floor {0}""
+msgstr ""Kat {0}""
+
+msgid ""{0} foes""
+msgstr ""{0} düşman""
+
+msgid ""{boss} guards floor {0}.""
+msgstr ""{boss}, {0}. katı bekliyor.""
+
+msgid ""Bone Colossus""
+msgstr ""Kemik Devi""
+
+msgid ""{a} wed {b}""
+msgstr ""{a} ile {b} evlendi""
+
+msgid ""Two lines\nhere""
+msgstr ""İki satır\nburada""
+
+msgid ""Settings""
+msgstr ""Ayarlar""
+
+msgid ""Gold""
+msgstr ""Altın""
+
+msgid ""+{0}% gold""
+msgstr ""+%{0} altın""
+
+#, fuzzy
+msgid ""Maybe""
+msgstr ""Belki""
+
+msgid ""Untranslated""
+msgstr """"
+";
+
+        [SetUp]
+        public void SetUp()
+        {
+            Loc.Reset();
+            Loc.Register(LocTable.Parse("tr", Po));
+        }
+
+        [TearDown]
+        public void TearDown() => Loc.Reset();
+
+        private static Translator Tr => Loc.TranslatorFor("tr");
+
+        [Test]
+        public void ParsesEntriesContextsAndFlags()
+        {
+            var table = Loc.TableFor("tr");
+            Assert.That(table.TryGet("Back", null, out var back) && back.Text == "Geri" && back.Note == "the button");
+            Assert.That(table.TryGet("Back", "body part", out var body) && body.Text == "Sırt");
+            Assert.That(table.TryGet("Maybe", null, out var maybe) && maybe.Fuzzy && !maybe.Translated);
+            Assert.That(table.TryGet("Untranslated", null, out var none) && !none.Translated);
+            Assert.That(table.TryGet("Two lines\nhere", null, out var lines) && lines.Text == "İki satır\nburada");
+        }
+
+        [Test]
+        public void WriteThenParseKeepsEverything()
+        {
+            var table = Loc.TableFor("tr");
+            var again = LocTable.Parse("tr", table.Write("header line"));
+            Assert.That(again.Count, Is.EqualTo(table.Count));
+            foreach (var e in table.Entries)
+            {
+                Assert.That(again.TryGet(e.Key, e.Context, out var copy), e.Key);
+                Assert.That(copy.Text, Is.EqualTo(e.Text));
+                Assert.That(copy.Fuzzy, Is.EqualTo(e.Fuzzy));
+            }
+        }
+
+        [Test]
+        public void EnglishByDefaultAndForUnofferedLanguages()
+        {
+            Assert.That(Loc.Translate("Settings"), Is.EqualTo("Settings"));
+            Loc.Use("fr");
+            Assert.That(Loc.Language, Is.EqualTo("en"));
+            Assert.That(Loc.Translate("Settings"), Is.EqualTo("Settings"));
+        }
+
+        [Test]
+        public void ExactNumberedAndContextLookups()
+        {
+            Loc.Use("tr");
+            Assert.That(Loc.Translate("Settings"), Is.EqualTo("Ayarlar"));
+            Assert.That(Loc.Translate("Back"), Is.EqualTo("Geri"));
+            Assert.That(Loc.Translate("Back", "body part"), Is.EqualTo("Sırt"));
+            Assert.That(Loc.Translate("Floor 3"), Is.EqualTo("Kat 3"));
+            Assert.That(Loc.Translate("Floor 12"), Is.EqualTo("Kat 12"));
+            Assert.That(Loc.Translate("1,250 foes"), Is.EqualTo("1.250 düşman"));
+            Assert.That(Loc.Translate("+15% gold"), Is.EqualTo("+%15 altın"));
+            Assert.That(Loc.Translate("Two lines\nhere"), Is.EqualTo("İki satır\nburada"));
+        }
+
+        [Test]
+        public void CapitalsFollowTheInputWithTurkishLetters()
+        {
+            Loc.Use("tr");
+            Assert.That(Loc.Translate("SETTINGS"), Is.EqualTo("AYARLAR"));
+            Assert.That(Loc.Translate("FLOOR 4"), Is.EqualTo("KAT 4"));
+            Assert.That(Loc.Translate("gold"), Is.EqualTo("altın"));
+            Assert.That(LangRules.Upper("istif ılık <b>iz</b>", "tr"), Is.EqualTo("İSTİF ILIK <b>İZ</b>"));
+            Assert.That(LangRules.Lower("IŞIK İZİ", "tr"), Is.EqualTo("ışık izi"));
+            Assert.That(LangRules.Upper("Straße", "de"), Is.EqualTo("STRASSE"));
+            Assert.That(LangRules.Upper("istif", "en"), Is.EqualTo("ISTIF"));
+        }
+
+        [Test]
+        public void TemplatesReadSlotsBackAndTranslateThem()
+        {
+            Loc.Use("tr");
+            Assert.That(Loc.Translate("Bone Colossus guards floor 5."), Is.EqualTo("Kemik Devi, 5. katı bekliyor."));
+            Assert.That(Loc.Translate("Ayla wed Kerem"), Is.EqualTo("Ayla ile Kerem evlendi"));
+        }
+
+        [Test]
+        public void PartsAreTranslatedAcrossTagsLinesAndSeparators()
+        {
+            Loc.Use("tr");
+            Assert.That(Loc.Translate("<b>Settings</b>\nFloor 2"), Is.EqualTo("<b>Ayarlar</b>\nKat 2"));
+            Assert.That(Loc.Translate("Gold  ·  Floor 7"), Is.EqualTo("Altın  ·  Kat 7"));
+            Assert.That(Tr.Assembled, Does.Contain("Gold  ·  Floor 7"));
+        }
+
+        [Test]
+        public void MissingTextStaysEnglishAndIsReported()
+        {
+            Loc.Use("tr");
+            Assert.That(Loc.Translate("Untranslated"), Is.EqualTo("Untranslated"));
+            Assert.That(Loc.Translate("Maybe"), Is.EqualTo("Maybe"));
+            Assert.That(Tr.Misses, Does.Contain("Untranslated"));
+            Assert.That(Tr.Misses, Does.Contain("Maybe"));
+            Assert.That(Loc.Translate("12 / 30"), Is.EqualTo("12 / 30"), "no letters, nothing to translate");
+        }
+
+        [Test]
+        public void FormatRemembersTheTemplateForTheSink()
+        {
+            string english = Loc.Format("{a} wed {b}", ("a", "Ayla"), ("b", "Kerem"));
+            Assert.That(english, Is.EqualTo("Ayla wed Kerem"));
+            Loc.Use("tr");
+            Assert.That(Loc.Translate(english), Is.EqualTo("Ayla ile Kerem evlendi"));
+            Loc.Use("en");
+            Assert.That(Loc.Translate(english), Is.EqualTo("Ayla wed Kerem"));
+        }
+
+        [Test]
+        public void PluralBlocksChooseByTheLanguagesRule()
+        {
+            var slots = new Dictionary<string, string> { { "n", "1" } };
+            const string de = "{n, plural, one {# Feind} other {# Feinde}}";
+            Assert.That(Translator.Render(de, slots, "de"), Is.EqualTo("1 Feind"));
+            slots["n"] = "1500";
+            Assert.That(Translator.Render(de, slots, "de"), Is.EqualTo("1500 Feinde"));
+            slots["n"] = "1,500";
+            Assert.That(Translator.Render(de, slots, "de"), Is.EqualTo("1.500 Feinde"));
+            Assert.That(LangRules.Plural("tr", 3), Is.EqualTo("other"));
+            Assert.That(LangRules.Plural("es", 1), Is.EqualTo("one"));
+        }
+
+        [Test]
+        public void NumbersAreWrittenTheLanguagesWay()
+        {
+            Assert.That(LangRules.Number("1,200", "de"), Is.EqualTo("1.200"));
+            Assert.That(LangRules.Number("1.5", "tr"), Is.EqualTo("1,5"));
+            Assert.That(LangRules.Number("12,345.25", "es"), Is.EqualTo("12.345,25"));
+            Assert.That(LangRules.Number("05", "tr"), Is.EqualTo("05"));
+            Assert.That(LangRules.Number("1.5", "en"), Is.EqualTo("1.5"));
+        }
+
+        [TestCase("3", TurkishSuffix.Case.Locative, "3'te")]
+        [TestCase("3", TurkishSuffix.Case.Dative, "3'e")]
+        [TestCase("6", TurkishSuffix.Case.Dative, "6'ya")]
+        [TestCase("40", TurkishSuffix.Case.Accusative, "40'ı")]
+        [TestCase("12", TurkishSuffix.Case.Accusative, "12'yi")]
+        [TestCase("100", TurkishSuffix.Case.Ablative, "100'den")]
+        [TestCase("4", TurkishSuffix.Case.Ablative, "4'ten")]
+        [TestCase("1000", TurkishSuffix.Case.Locative, "1000'de")]
+        [TestCase("Ayşe", TurkishSuffix.Case.Genitive, "Ayşe'nin")]
+        [TestCase("Kerem", TurkishSuffix.Case.Genitive, "Kerem'in")]
+        [TestCase("Doruk", TurkishSuffix.Case.Dative, "Doruk'a")]
+        [TestCase("Ulaş", TurkishSuffix.Case.Locative, "Ulaş'ta")]
+        [TestCase("Işık", TurkishSuffix.Case.Instrumental, "Işık'la")]
+        [TestCase("Rowan", TurkishSuffix.Case.Genitive, "Rowan'ın")]
+        public void TurkishEndingsFollowTheSpokenWord(string word, TurkishSuffix.Case kind, string expected)
+        {
+            Assert.That(TurkishSuffix.Attach(word, kind), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void TemplatesCanAskForATurkishEnding()
+        {
+            var slots = new Dictionary<string, string> { { "name", "Ayşe" }, { "0", "3" } };
+            Assert.That(Translator.Render("{name|gen} kılıcı, {0|loc} kırıldı", slots, "tr"), Is.EqualTo("Ayşe'nin kılıcı, 3'te kırıldı"));
+        }
+
+        [Test]
+        public void NormalizeLeavesTagsAndTimersReadable()
+        {
+            Assert.That(Translator.Normalize("<color=#FF3300>Floor 12</color> of 30", out var n), Is.EqualTo("<color=#FF3300>Floor {0}</color> of {1}"));
+            Assert.That(n, Is.EqualTo(new[] { "12", "30" }));
+            Assert.That(Translator.Normalize("x1.5 in 0.8.1", out var v), Is.EqualTo("x{0} in 0.8.1"));
+            Assert.That(v, Is.EqualTo(new[] { "1.5" }));
+        }
+    }
+}
