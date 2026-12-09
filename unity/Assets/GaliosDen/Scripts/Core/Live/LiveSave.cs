@@ -91,6 +91,9 @@ namespace GaliosDen.Core.Live
         public int floor;
         public int blight;
         public bool escaped;
+
+        /// <summary>Times the run was continued after the game was closed; missing (0) in older saves.</summary>
+        public int resumes;
     }
 
     [Serializable]
@@ -272,13 +275,14 @@ namespace GaliosDen.Core.Live
                 floor = e.Floor,
                 blight = e.Blight,
                 escaped = e.Escaped,
+                resumes = e.Resumes,
             };
 
         private static LeaderboardEntry Entry(BoardEntryRecord r, string playerId)
         {
             if (r == null || !BoardId.TryParse(r.board, out var board)) return null;
             HeroClassId? cls = Enum.TryParse(r.heroClass, out HeroClassId c) && Enum.IsDefined(typeof(HeroClassId), c) ? c : (HeroClassId?)null;
-            return new LeaderboardEntry(playerId, r.house, r.title, cls, r.score, r.floor, r.blight, board, r.escaped);
+            return new LeaderboardEntry(playerId, r.house, r.title, cls, r.score, r.floor, r.blight, board, r.escaped, resumes: r.resumes);
         }
 
         private static List<T> Items<T>(List<T> items) => items ?? new List<T>();

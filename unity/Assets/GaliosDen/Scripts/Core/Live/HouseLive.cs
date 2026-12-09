@@ -427,7 +427,7 @@ namespace GaliosDen.Core.Live
                 int denDay = report.DailyDate > 0
                     ? LiveCalendar.DayIndex(new DateTime(report.DailyDate / 10000, report.DailyDate / 100 % 100, report.DailyDate % 100, 12, 0, 0, DateTimeKind.Utc))
                     : day;
-                var entry = new LeaderboardEntry(PlayerId, house, title, null, score, report.Floor, 0, BoardId.Daily(denDay), escaped);
+                var entry = new LeaderboardEntry(PlayerId, house, title, null, score, report.Floor, 0, BoardId.Daily(denDay), escaped, resumes: report.Resumes);
                 moves.Add(Keep(entry));
                 return moves;
             }
@@ -436,11 +436,11 @@ namespace GaliosDen.Core.Live
             int blight = LiveScore.BlightOf(summary);
             int open = LiveScore.Open(report, summary);
             var cls = heroClass.Value;
-            moves.Add(Keep(new LeaderboardEntry(PlayerId, house, title, cls, open, report.Floor, blight, BoardId.ClassToday(cls, day), escaped)));
-            moves.Add(Keep(new LeaderboardEntry(PlayerId, house, title, cls, open, report.Floor, blight, BoardId.ClassEver(cls), escaped)));
+            moves.Add(Keep(new LeaderboardEntry(PlayerId, house, title, cls, open, report.Floor, blight, BoardId.ClassToday(cls, day), escaped, resumes: report.Resumes)));
+            moves.Add(Keep(new LeaderboardEntry(PlayerId, house, title, cls, open, report.Floor, blight, BoardId.ClassEver(cls), escaped, resumes: report.Resumes)));
             int weekly = (int)Math.Round(open * WeeklyThemes.ForDay(day).WeeklyScaleFor(cls));
-            moves.Add(Keep(new LeaderboardEntry(PlayerId, house, title, cls, weekly, report.Floor, blight, BoardId.Week(LiveCalendar.WeekOf(day)), escaped)));
-            moves.Add(Keep(new LeaderboardEntry(PlayerId, house, title, cls, open, report.Floor, blight, BoardId.SeasonBoard(LiveCalendar.SeasonOf(day)), escaped)));
+            moves.Add(Keep(new LeaderboardEntry(PlayerId, house, title, cls, weekly, report.Floor, blight, BoardId.Week(LiveCalendar.WeekOf(day)), escaped, resumes: report.Resumes)));
+            moves.Add(Keep(new LeaderboardEntry(PlayerId, house, title, cls, open, report.Floor, blight, BoardId.SeasonBoard(LiveCalendar.SeasonOf(day)), escaped, resumes: report.Resumes)));
             return moves;
         }
 
