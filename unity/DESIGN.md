@@ -617,7 +617,7 @@ Twenty conditions, one to three ranks each, 50 Blight in all. Each boss unlocks 
 | | Blood Fury | 1 / 1 | Under half health a foe (not a boss or Monk) rages: +1 attack per combo, +25% (+50%) damage |
 | | Sleeping Relics | 2 | Heirlooms do nothing |
 | Shade Knight | Endless Litany | 2 / 2 | Combos up to one (two) attacks longer |
-| | Wardens' Wrath | 2 / 2 | Bosses end every combo with a learned move (Gabalio Grapple, Hexmother Bomb, Colossus Charge, Shade Knight Feint, First Keeper Flurry); rank 2: one more phase that throws everything and heals the boss by a fifth |
+| | Wardens' Wrath | 2 / 2 | Bosses end every combo with a learned move (Gabalio Grapple, Hexmother Bomb, Colossus Charge, Shade Knight Feint, First Keeper Flurry, Ultimate Gabalio Sigil); rank 2: one more phase that throws everything and heals the boss by a fifth |
 | | Sealed Gate | 1 | No escape at the gate on a boss floor |
 | | Tainted Blood | 2 | The heir carries one more burden, chosen from the heir's id, with none of its gold |
 | First Keeper | Sands of the Floor | 1 / 1 | After 90 s (70 s) of challenges on a floor, every exchange costs 3% max health |
