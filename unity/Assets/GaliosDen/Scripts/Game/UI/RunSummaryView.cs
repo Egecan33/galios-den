@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Modes;
@@ -40,6 +41,19 @@ namespace GaliosDen.Game.UI
         private readonly RectTransform[] _cells = new RectTransform[4];
         private RectTransform _extras;
         private readonly List<GameObject> _extraRows = new List<GameObject>();
+        private readonly List<string> _extraTexts = new List<string>();
+
+        /// <summary>Most lines under the numbers: what fits between them and the button at 1080x1920.</summary>
+        private const int MaxExtras = 10;
+
+        /// <summary>The lines under the numbers, top to bottom, as shown (rich text).</summary>
+        public IReadOnlyList<string> Lines => _extraTexts;
+
+        /// <summary>The line that says what stayed on the body, when a fall left gear there: the Body lesson points at it.</summary>
+        public RectTransform BodyRow { get; private set; }
+
+        /// <summary>The line that names the gear that broke, when some did: the Durability lesson points at it.</summary>
+        public RectTransform BrokeRow { get; private set; }
         private CarvedButton _continue;
         private Image _glow;
 
@@ -137,7 +151,7 @@ namespace GaliosDen.Game.UI
             _labels[2].text = summary != null && summary.VaultKept > 0 ? "BANKED BY THE VAULT" : "GOLD BANKED";
             for (int i = 0; i < 4; i++) Motion.Scale(_cells[i], 0.6f, 1f, 0.4f, Ease.OutBack, 0.45f + i * 0.12f);
 
-            BuildExtras(end, summary);
+            BuildExtras(end, summary, heir);
 
             _continue.SetLabel(summary != null && summary.ChildrenAwait ? "THE FAMILY GROWS" : "BACK TO THE HALL");
             _continue.SetIcon(summary != null && summary.ChildrenAwait ? IconId.Family : IconId.Manor);
@@ -152,16 +166,20 @@ namespace GaliosDen.Game.UI
             _root.gameObject.SetActive(false);
         }
 
-        private void BuildExtras(RunEnd end, RunSummary summary)
+        private void BuildExtras(RunEnd end, RunSummary summary, Heir heir)
         {
             foreach (var go in _extraRows) Destroy(go);
             _extraRows.Clear();
+            _extraTexts.Clear();
+            BodyRow = null;
+            BrokeRow = null;
             float y = 0f;
             int n = 0;
             if (!end.Escaped && !string.IsNullOrEmpty(end.Killer)) Extra(ref y, ref n, IconId.Skull, UiColors.Danger, "Felled by " + end.Killer);
             if (summary != null)
             {
                 if (summary.GoldLost > 0 && !end.Escaped) Extra(ref y, ref n, IconId.Coin, UiColors.Danger, $"{summary.GoldLost} gold lost in the den" + (summary.VaultKept > 0 ? $", the vault kept {summary.VaultKept}" : ""));
+                GearLines(ref y, ref n, summary, heir);
                 if (summary.SagaEnded) Extra(ref y, ref n, IconId.Crown, UiColors.Gold, "The First Keeper falls. The saga is ended.");
                 if (summary.NewBestScore) Extra(ref y, ref n, IconId.Star, UiColors.Gold, $"New best score: {summary.Score}");
                 if (summary.NewDeepestFloor) Extra(ref y, ref n, IconId.Descend, UiColors.Gold, $"Deepest floor yet: {end.Floor}");
@@ -180,6 +198,54 @@ namespace GaliosDen.Game.UI
             }
         }
 
+        /// <summary>
+        /// What the run did to the family's gear: what an escape banked and
+        /// the shards its copies gave, what came back from a body, and after
+        /// a fall what was lost, what stayed on the body and where, and
+        /// anything worn that broke.
+        /// </summary>
+        private void GearLines(ref float y, ref int n, RunSummary summary, Heir heir)
+        {
+            var kept = new List<GearItem>();
+            foreach (var grant in summary.GearBanked)
+            {
+                if (grant.IsNew) kept.Add(grant.Item);
+            }
+
+            if (kept.Count > 0) Extra(ref y, ref n, IconId.Satchel, UiColors.Gold, "Gear banked: " + GearUi.List(GearUi.Sorted(kept, false), 2));
+            if (summary.GearShards > 0)
+            {
+                int copies = summary.GearBanked.Count - kept.Count;
+                Extra(ref y, ref n, IconId.Shard, UiColors.Magic, "+" + summary.GearShards + " shards from " + (copies == 1 ? "a copy" : copies + " copies") + " of gear you own");
+            }
+
+            foreach (var recovery in summary.GearRecovered)
+            {
+                string left = recovery.LeftBehind > 0 ? ", " + recovery.LeftBehind + " left behind" : string.Empty;
+                Extra(ref y, ref n, IconId.Candle, UiColors.Parchment, "From " + recovery.Fallen.Name + "'s body: " + GearUi.List(GearUi.Sorted(recovery.Items, false), 1) + left);
+            }
+
+            if (summary.GearLost.Count > 0) Extra(ref y, ref n, IconId.Satchel, UiColors.Danger, "Gear lost in the den: " + GearUi.List(GearUi.Sorted(summary.GearLost, false), 2));
+            if (summary.GearLeftEquipped.Count > 0)
+            {
+                Extra(ref y, ref n, IconId.Armory, UiColors.Danger, "Worn gear that fell too: " + GearUi.List(GearUi.Sorted(summary.GearLeftEquipped, false), summary.GearLeftEquipped.Count > 2 ? 1 : 2));
+            }
+
+            if (summary.GearBody != null && summary.GearBody.Count > 0)
+            {
+                var body = summary.GearBody;
+                var fallen = heir != null && heir.Id == body.HeirId ? heir : summary.Heir;
+                BodyRow = Extra(ref y, ref n, IconId.Skull, UiColors.Magic, GearUi.BestAndMore(body.Items) + " left on " + GearUi.BodyPlace(fallen, body.Floor));
+            }
+
+            if (summary.GearBroke.Count > 0)
+            {
+                int broke = summary.GearBroke.Count;
+                BrokeRow = Extra(ref y, ref n, IconId.GearHammer, UiColors.Danger,
+                    "Broke: " + GearUi.List(GearUi.Sorted(summary.GearBroke, false), broke > 2 ? 1 : 2) + ". Mend " + (broke == 1 ? "it" : "them") + " in the Armory");
+            }
+        }
+
         /// <summary>Where this Daily Den run lands among today's rival houses.</summary>
         private void DailyPlace(ref float y, ref int n, int score)
         {
@@ -190,22 +256,28 @@ namespace GaliosDen.Game.UI
                 place == 1 ? "First on today's board: no rival house banked more" : $"Place {place} of {board.Count} on today's board");
         }
 
-        private void Extra(ref float y, ref int n, IconId icon, Color tint, string text)
+        private RectTransform Extra(ref float y, ref int n, IconId icon, Color tint, string text)
         {
-            if (n >= 6) return;
+            if (n >= MaxExtras) return null;
             var row = UiKit.Rect(_extras, "Extra", new Vector2(0.5f, 1f), new Vector2(0, -y - 36f), new Vector2(940, 68));
             var group = row.gameObject.AddComponent<CanvasGroup>();
             _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(34, 0), 60, icon, Color.Lerp(tint, Color.black, 0.65f), tint);
             var label = _ui.Type.Text(row, "Text", text, TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(84 + 420, 0), new Vector2(840, 60), TextAlignmentOptions.Left);
             label.fontSize = 30;
             label.enableWordWrapping = false;
+            // A long line (three gear names) shrinks a little before it is cut.
+            label.enableAutoSizing = true;
+            label.fontSizeMax = 30;
+            label.fontSizeMin = 23;
             label.overflowMode = TextOverflowModes.Ellipsis;
             label.color = Color.Lerp(tint, Color.white, 0.5f);
             Motion.Fade(group, 0f, 1f, 0.25f, Ease.OutCubic, 1.0f + n * 0.12f);
             Motion.Move(row, new Vector2(-40, -y - 36f), new Vector2(0, -y - 36f), 0.35f, Ease.OutBackSoft, 1.0f + n * 0.12f);
             _extraRows.Add(row.gameObject);
+            _extraTexts.Add(text);
             y += 76f;
             n++;
+            return row;
         }
     }
 }

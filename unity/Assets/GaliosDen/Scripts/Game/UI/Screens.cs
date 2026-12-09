@@ -79,20 +79,31 @@ namespace GaliosDen.Game.UI
             _escape = Ui.Chrome.Button(_panel, "Escape", "ESCAPE", new Vector2(0.5f, 0), new Vector2(0, 130), new Vector2(820, 120), ButtonKind.Secondary, () => Escape?.Invoke(), IconId.Escape);
         }
 
+        /// <summary>What the gate says the heir carries (rich text; tests read it).</summary>
+        public string CarryText => _carry.text;
+
+        /// <summary>What the gate warns about below (rich text; tests read it).</summary>
+        public string WarningText => _warning.text;
+
         /// <param name="nextBoss">The boss waiting on the next floor, or null.</param>
-        public void Show(int floor, int gold, int hp, int maxHp, string nextBoss, int servants)
+        /// <param name="gear">How many pieces of found gear the heir carries: kept by escaping, lost by falling.</param>
+        public void Show(int floor, int gold, int hp, int maxHp, string nextBoss, int servants, int gear = 0)
         {
             _title.text = $"FLOOR {floor} CLEARED";
             string goldHex = UiColors.HexOf(UiColors.Gold);
             string heal = UiColors.HexOf(UiColors.Heal);
-            _carry.text = $"You carry <color=#{goldHex}>{gold} gold</color> and <color=#{heal}>{hp}/{maxHp} HP</color>";
+            string magic = UiColors.HexOf(UiColors.Magic);
+            _carry.text = gear > 0
+                ? $"You carry <color=#{goldHex}>{gold} gold</color>, <color=#{magic}>{gear} gear</color> and <color=#{heal}>{hp}/{maxHp} HP</color>"
+                : $"You carry <color=#{goldHex}>{gold} gold</color> and <color=#{heal}>{hp}/{maxHp} HP</color>";
             string danger = UiColors.HexOf(UiColors.Danger);
+            string stake = gear > 0 ? "Fall, and the gold and the gear you found are lost." : "Fall, and the gold is lost.";
             _warning.text = nextBoss != null
-                ? $"<color=#{danger}>{nextBoss} guards floor {floor + 1}.</color>" + (servants > 0 ? $" {servants} servant{(servants > 1 ? "s" : "")} fed it." : "") + "\nFall, and the gold is lost."
-                : $"Floor {floor + 1} waits below.\nFall, and the gold is lost.";
+                ? $"<color=#{danger}>{nextBoss} guards floor {floor + 1}.</color>" + (servants > 0 ? $" {servants} servant{(servants > 1 ? "s" : "")} fed it." : "") + "\n" + stake
+                : $"Floor {floor + 1} waits below.\n" + stake;
+            Show();
             _descend.SetLabel($"DESCEND TO FLOOR {floor + 1}");
             _escape.SetLabel($"ESCAPE WITH {gold}");
-            Show();
             Motion.Move(_panel, new Vector2(0, 460), new Vector2(0, 560), 0.4f, Ease.OutBackSoft);
             MagicText.On(_title).SpellIn(0.035f, true);
         }
