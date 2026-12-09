@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
@@ -122,6 +123,7 @@ namespace GaliosDen.Game.UI
         public ManorPage ManorPage => (ManorPage)_pages[(int)HallTab.Manor];
         public CursesPage CursesPage => (CursesPage)_pages[(int)HallTab.Curses];
         public ArmoryPage ArmoryPage => (ArmoryPage)_pages[(int)HallTab.Armory];
+        public CodexPage CodexPage => (CodexPage)_pages[(int)HallTab.Codex];
 
         /// <summary>The Armory's tab button, for the lessons that point at it.</summary>
         public RectTransform ArmoryTab => (RectTransform)_tabs[(int)HallTab.Armory].transform;
@@ -340,6 +342,74 @@ namespace GaliosDen.Game.UI
             Motion.Move(_header, new Vector2(0, -HeaderHeight * 0.5f + 40), new Vector2(0, -HeaderHeight * 0.5f), 0.38f, Ease.OutBackSoft);
             Motion.Move(_tabBar, new Vector2(0, TabBarHeight * 0.5f - 60), new Vector2(0, TabBarHeight * 0.5f), 0.38f, Ease.OutBackSoft, 0.05f);
             Select(tab, true);
+            TeachGear();
+        }
+
+        // ---------- Gear lessons ----------
+
+        /// <summary>First-meeting lesson cards of the Hall itself (off while the autopilot plays).</summary>
+        public bool LessonsOn { get; set; } = true;
+
+        private LessonCard _lessonCard;
+        private Coroutine _teaching;
+
+        /// <summary>The Hall's lesson card, once one has been shown (tests read it).</summary>
+        public LessonCard LessonCard => _lessonCard;
+
+        /// <summary>True while a lesson card of the Hall or one of its pages is up: nothing else should start under it.</summary>
+        public bool Teaching => Up(_lessonCard) || Up(DescendPage.LessonCard) || Up(ArmoryPage.LessonCard);
+
+        private static bool Up(LessonCard card) => card != null && card.Showing;
+
+        /// <summary>
+        /// Coming home is when gear is first talked about: something to wear
+        /// came back from the den, what was worn came back worn down, a boss
+        /// opened a pack. Each is taught once, with the Armory's tab in the light.
+        /// </summary>
+        private void TeachGear()
+        {
+            if (_teaching != null) StopCoroutine(_teaching);
+            _teaching = null;
+            if (!LessonsOn || _family == null || NextGearLesson() == null) return;
+            _teaching = StartCoroutine(TeachGearRoutine());
+        }
+
+        private Lesson NextGearLesson()
+        {
+            if (_growth || _tab == HallTab.Armory) return null;
+            if (_family.Gear.Stash.Count > 0 && Unread(GearLesson.Equipping, out var equipping)) return equipping;
+            if (_family.RepairAllCost > 0 && Unread(GearLesson.Durability, out var durability)) return durability;
+            if (_family.UnlockedPacks.Count > 0 && Unread(GearLesson.Packs, out var packs)) return packs;
+            return null;
+        }
+
+        private bool Unread(GearLesson which, out Lesson lesson)
+        {
+            lesson = LessonCatalog.For(which);
+            return lesson != null && !_family.HasLearned(lesson);
+        }
+
+        private IEnumerator TeachGearRoutine()
+        {
+            // The Hall settles first (its header and tabs slide in), and another page's card goes first.
+            yield return new WaitForSecondsRealtime(0.7f);
+            while (LessonsOn && _root.gameObject.activeInHierarchy)
+            {
+                var descend = DescendPage.LessonCard;
+                if (descend != null && descend.Showing)
+                {
+                    yield return null;
+                    continue;
+                }
+
+                var lesson = NextGearLesson();
+                if (lesson == null) break;
+                if (_lessonCard == null) _lessonCard = LessonCard.Create(_ui);
+                _family.MarkLearned(lesson);
+                yield return _lessonCard.Show(lesson, LessonCard.AroundUi(ArmoryTab, 6f));
+            }
+
+            _teaching = null;
         }
 
         public void Hide()

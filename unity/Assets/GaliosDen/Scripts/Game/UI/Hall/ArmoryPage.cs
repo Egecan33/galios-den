@@ -339,6 +339,9 @@ namespace GaliosDen.Game.UI
                     for (int i = 0; i < _worn.Length; i++) _worn[i].Enter(0.03f + i * 0.035f);
                     int n = Mathf.Min(_stashItems.Count, 9);
                     for (int i = 0; i < n; i++) _stash[i].Enter(0.22f + i * 0.03f);
+                    // One card per visit: wearing first, then the wear that comes of it.
+                    if (Family != null && Family.Gear.Stash.Count > 0) Teach(GearLesson.Equipping, EquipBestButton.Rect);
+                    if (Family != null && Family.RepairAllCost > 0) Teach(GearLesson.Durability, RepairAllButton.Rect);
                     break;
                 case Shelf.Shrine:
                     Motion.Scale(_shrineIcon, 0.7f, 1f, 0.45f, Ease.OutBack);
