@@ -27,6 +27,8 @@ URL options, useful for demos and testing:
 | `?autopilot=perfect\|human\|novice` | A pilot plays the real controls: Perfect pushes deep, Human plays and leaves like the balance bot, Novice is sloppy |
 | `?speed=2` | Game speed, 0.25 to 8 |
 | `?fresh` | Ignores and does not touch the saved progress |
+| `?lang=tr` | Plays this session in a language (en, tr, de, fr, es, it, pt) without changing the saved one |
+| `?naming=0` | Skips the "Name your house" sheet of a new family and keeps the rolled name |
 | `?lab=1&pick=Sigil&depth=7` | Challenge Lab: plays one attack pattern or minigame on its own |
 
 While it runs, the page exposes the game state as `window.galiosDen` (screen, floor, HP, enemy, duel state, FPS, frame time).

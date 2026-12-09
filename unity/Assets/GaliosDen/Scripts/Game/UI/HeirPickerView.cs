@@ -173,7 +173,7 @@ namespace GaliosDen.Game.UI
             var bloodline = family.Bloodline;
             var parent = bloodline.Current;
             int generation = offer.Count > 0 ? offer[0].Generation : parent.Generation + 1;
-            _kicker.text = "GENERATION " + Lexicon.Roman(generation) + "  ·  THE HOUSE OF " + bloodline.FamilyName.ToUpperInvariant();
+            _kicker.text = "GENERATION " + Lexicon.Roman(generation) + "  ·  THE HOUSE OF " + Names.Upper(bloodline.FamilyName, family.Language);
             _subtitle.text = founding ? "The family begins with one of them" : $"The children of {parent.Title}";
             _ui.Type.Gold(_title);
 
@@ -250,7 +250,7 @@ namespace GaliosDen.Game.UI
             _ui.Type.Gold(_name, glow: false);
             var cls = child.ClassInfo;
             _class.text = $"{cls.Name}  ·  {cls.AbilityName}: {cls.AbilityText}";
-            _choose.SetLabel("CHOOSE " + child.Name.ToUpperInvariant());
+            _choose.SetLabel("CHOOSE " + Names.Upper(child.Name, _family.Language));
 
             int lines = LayoutDeltas(child);
             float top = lines > 1 ? 340f : 282f;

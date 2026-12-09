@@ -19,6 +19,19 @@ namespace GaliosDen.Game.Platform
         public const string Key = "galiosden.save";
         public const string BackupKey = "galiosden.save.backup";
 
+        private readonly string _key;
+        private readonly string _backupKey;
+
+        /// <summary>
+        /// The family's save. A <paramref name="slot"/> names a second,
+        /// separate save under its own keys: tests that must see a save
+        /// written use one, so they never touch the player's.
+        /// </summary>
+        public SaveService(string slot = null)
+            : this(DefaultStore(), slot)
+        {
+        }
+
         [Serializable]
         private sealed class VersionProbe
         {
@@ -36,14 +49,13 @@ namespace GaliosDen.Game.Platform
 
         private readonly ISaveStore _store;
 
-        public SaveService()
-            : this(DefaultStore())
-        {
-        }
-
-        public SaveService(ISaveStore store)
+        /// <summary>The save kept in <paramref name="store"/>, under the keys of <paramref name="slot"/>.</summary>
+        public SaveService(ISaveStore store, string slot = null)
         {
             _store = store ?? throw new ArgumentNullException(nameof(store));
+            string suffix = string.IsNullOrEmpty(slot) ? string.Empty : "." + slot;
+            _key = Key + suffix;
+            _backupKey = BackupKey + suffix;
         }
 
         /// <summary>Files on phones; PlayerPrefs everywhere else, so the web build keeps the save it has.</summary>
@@ -61,7 +73,7 @@ namespace GaliosDen.Game.Platform
         /// <summary>The saved family, migrated if needed; null when there is none (or it cannot be read).</summary>
         public Progression Load()
         {
-            string json = _store.Read(Key);
+            string json = _store.Read(_key);
             if (string.IsNullOrEmpty(json))
             {
                 LastLoad = LoadResult.Empty;
@@ -84,7 +96,7 @@ namespace GaliosDen.Game.Platform
                 {
                     var legacy = JsonUtility.FromJson<ProgressionSnapshot>(json);
                     var family = new Progression(legacy);
-                    _store.Write(BackupKey, json);
+                    _store.Write(_backupKey, json);
                     Save(family);
                     LastLoad = LoadResult.Migrated;
                     Debug.Log("Galio's Den: the v1 save was migrated to v2.");
@@ -96,7 +108,7 @@ namespace GaliosDen.Game.Platform
                 Debug.LogWarning("Galio's Den: the save could not be read and was set aside. " + exception.Message);
             }
 
-            _store.Write(BackupKey, json);
+            _store.Write(_backupKey, json);
             LastLoad = LoadResult.Unreadable;
             return null;
         }
@@ -104,12 +116,12 @@ namespace GaliosDen.Game.Platform
         public void Save(Progression family)
         {
             if (family == null) throw new ArgumentNullException(nameof(family));
-            _store.Write(Key, JsonUtility.ToJson(family.ToSaveData()));
+            _store.Write(_key, JsonUtility.ToJson(family.ToSaveData()));
         }
 
         public void Clear()
         {
-            _store.Delete(Key);
+            _store.Delete(_key);
         }
     }
 }

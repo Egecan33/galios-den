@@ -72,6 +72,9 @@ namespace GaliosDen.Game.UI
 
         // The secret boss's picture (see WrathPortrait)
         Gatekeeper,
+
+        /// <summary>A quill pen: "this can be rewritten" (the house name).</summary>
+        Quill,
     }
 
     /// <summary>The icon shapes. Each is a signed distance function in [-1, 1].</summary>
@@ -134,11 +137,26 @@ namespace GaliosDen.Game.UI
                 case IconId.Combo: return Union(Ring(p, new Vector2(-0.28f, 0), 0.42f, 0.1f), Ring(p, new Vector2(0.28f, 0), 0.42f, 0.1f));
                 case IconId.Plus: return Union(Box(p, Vector2.zero, new Vector2(0.13f, 0.62f)), Box(p, Vector2.zero, new Vector2(0.62f, 0.13f)));
                 case IconId.Gatekeeper: return GatekeeperShape(p);
+
+                case IconId.Quill: return QuillShape(p);
                 default: return Circle(p, 0.5f);
             }
         }
 
         // ---------- Shapes ----------
+
+        /// <summary>A feather leaning right with its shaft running down to a cut nib at lower left.</summary>
+        private static float QuillShape(Vector2 p)
+        {
+            // The vane is the lens where two circles overlap, along the feather's axis.
+            var middle = new Vector2(0.3f, 0.32f);
+            var across = new Vector2(-0.73f, 0.68f);
+            float vane = Intersect(Circle(p, middle + across * 0.62f, 0.9f), Circle(p, middle - across * 0.62f, 0.9f));
+            float notch = Triangle(p, new Vector2(0.5f, -0.02f), new Vector2(0.2f, -0.02f), new Vector2(0.36f, 0.2f));
+            float shaft = Segment(p, new Vector2(-0.7f, -0.74f), middle, 0.055f);
+            float nib = Triangle(p, new Vector2(-0.88f, -0.92f), new Vector2(-0.64f, -0.5f), new Vector2(-0.48f, -0.66f));
+            return Union(Subtract(vane, notch), shaft, nib);
+        }
 
         private static float DescendShape(Vector2 p)
         {

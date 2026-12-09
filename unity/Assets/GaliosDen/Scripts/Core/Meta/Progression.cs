@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using GaliosDen.Core.Combat.Patterns;
 using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Locale;
 using GaliosDen.Core.Model;
 using GaliosDen.Core.Modes;
 using GaliosDen.Core.Randomness;
@@ -28,6 +29,9 @@ namespace GaliosDen.Core.Meta
     public sealed class Progression
     {
         private readonly ProgressionState _state;
+
+        // A language for this session only (the lang= launch option); never saved.
+        private string _sessionLanguage;
 
         /// <summary>A new family, founded from the clock.</summary>
         public Progression()
@@ -56,15 +60,28 @@ namespace GaliosDen.Core.Meta
             RefreshUnlocks();
         }
 
-        /// <summary>A new family with its founder rolled from <paramref name="random"/>.</summary>
-        public static Progression NewGame(IRandom random)
+        /// <summary>
+        /// A new family with its founder rolled from <paramref name="random"/>.
+        /// With a <paramref name="language"/> the founder and the suggested
+        /// house name come from that language's pack and the language is
+        /// stored; without one the classic pack names them and
+        /// <see cref="Language"/> stays empty.
+        /// </summary>
+        public static Progression NewGame(IRandom random, string language = null)
         {
             if (random == null) throw new ArgumentNullException(nameof(random));
-            return new Progression(ProgressionState.NewGame(random));
+            return new Progression(ProgressionState.NewGame(random, language));
         }
 
         /// <summary>Raised after anything here changes.</summary>
         public event Action Changed;
+
+        /// <summary>
+        /// Raised with the new code when <see cref="Language"/> changes (a
+        /// choice or a session override), before <see cref="Changed"/>. The
+        /// place for text to re-translate itself.
+        /// </summary>
+        public event Action<string> LanguageChanged;
 
         // State
 
@@ -112,6 +129,84 @@ namespace GaliosDen.Core.Meta
             set => Set(ref _state.HapticsOff, !value);
         }
 
+        // Language
+
+        /// <summary>
+        /// The language the game is played in, as a code of
+        /// <see cref="Languages"/> ("en", "tr"...). Empty means "never
+        /// chosen": the game resolves it once from the device and stores it.
+        /// Setting it stores the choice (an unknown code is ignored), drops
+        /// any session override, and from then on new heirs and house
+        /// suggestions are named from that language's pack. While the house
+        /// still awaits its name the founder is renamed too.
+        /// </summary>
+        public string Language
+        {
+            get => _sessionLanguage ?? _state.Language;
+            set
+            {
+                string code = Languages.Normalize(value);
+                if (code.Length == 0) return;
+                string before = Language;
+                if (_sessionLanguage == null && _state.Language == code) return;
+                _sessionLanguage = null;
+                _state.Language = code;
+                if (before != code)
+                {
+                    Bloodline.RenameFounder(Lineage.Names.For(before), Lineage.Names.For(code));
+                    LanguageChanged?.Invoke(code);
+                }
+
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>The stored language, whatever this session shows; empty until one is chosen.</summary>
+        public string SavedLanguage => _state.Language;
+
+        /// <summary>True when the language was never chosen or resolved: the game should resolve it from the device.</summary>
+        public bool NeedsLanguage => _state.Language.Length == 0 && _sessionLanguage == null;
+
+        /// <summary>
+        /// Plays this session in <paramref name="code"/> without storing it
+        /// (the <c>lang=</c> launch option, for tests and screenshots). An
+        /// unknown code is ignored. The saved choice comes back next session.
+        /// </summary>
+        public void UseLanguageForSession(string code)
+        {
+            string wanted = Languages.Normalize(code);
+            if (wanted.Length == 0 || wanted == Language) return;
+            _sessionLanguage = wanted;
+            LanguageChanged?.Invoke(wanted);
+        }
+
+        /// <summary>The names of the current language: <see cref="Lineage.Names.Classic"/> while none is set.</summary>
+        public NamePack Names => Lineage.Names.For(Language);
+
+        // The house's name
+
+        /// <summary>The house has only the name rolled at its founding: ask the player for one.</summary>
+        public bool AwaitsHouseName => Bloodline.AwaitsName;
+
+        /// <summary>
+        /// Names the house what the player typed (or confirmed). An invalid
+        /// name is refused with the reason and nothing changes; see
+        /// <see cref="HouseName"/> for the rules. Free and unlimited.
+        /// </summary>
+        public HouseNameCheck RenameHouse(string typed)
+        {
+            var check = Bloodline.Rename(typed, Language);
+            if (check == HouseNameCheck.Ok) Changed?.Invoke();
+            return check;
+        }
+
+        /// <summary>
+        /// A house name from the current language's pack, never
+        /// <paramref name="not"/> (the one on screen), so "Another" always
+        /// shows a different one.
+        /// </summary>
+        public string SuggestHouseName(IRandom random, string not = null) => Names.PickFamily(random, not);
+
         public SaveData ToSaveData() => SaveMapper.Save(_state);
 
         // Manor
@@ -155,7 +250,7 @@ namespace GaliosDen.Core.Meta
         public IReadOnlyList<Heir> OfferChildren(IRandom random)
         {
             bool fresh = Bloodline.PendingOffer.Count == 0;
-            var offer = Bloodline.Offer(random);
+            var offer = Bloodline.Offer(random, Names);
             if (fresh) SeeOffer(offer);
             return offer;
         }
@@ -164,7 +259,7 @@ namespace GaliosDen.Core.Meta
 
         public IReadOnlyList<Heir> RerollChildren(IRandom random)
         {
-            var offer = Bloodline.Reroll(random);
+            var offer = Bloodline.Reroll(random, Names);
             SeeOffer(offer);
             return offer;
         }

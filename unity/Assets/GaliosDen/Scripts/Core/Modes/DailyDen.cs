@@ -33,8 +33,13 @@ namespace GaliosDen.Core.Modes
 
         public static ulong SeedFor(int year, int month, int day) => Mix((ulong)DateKey(year, month, day) ^ DateSalt);
 
-        /// <summary>The day's heir: a random class and two genes, from outside the family.</summary>
-        public static Heir HeirFor(ulong seed) => HeirGenerator.Stranger(HeirId, GeneCount, new SeededRandom(Mix(seed ^ HeirSalt)));
+        /// <summary>
+        /// The day's heir: a random class and two genes, from outside the
+        /// family. The same heir for everyone; only the name follows
+        /// <paramref name="names"/>, the pack of the player's language.
+        /// </summary>
+        public static Heir HeirFor(ulong seed, NamePack names = null) =>
+            HeirGenerator.Stranger(HeirId, GeneCount, new SeededRandom(Mix(seed ^ HeirSalt)), names);
 
         /// <summary>The random stream the day's run plays from.</summary>
         public static IRandom DenRandom(ulong seed) => new SeededRandom(seed);

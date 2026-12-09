@@ -121,7 +121,7 @@ namespace GaliosDen.Core.Lineage
 
         public int Generation { get; }
 
-        public string Name { get; }
+        public string Name { get; private set; }
 
         public HeroClassId Class { get; }
 
@@ -230,6 +230,16 @@ namespace GaliosDen.Core.Lineage
         {
             RequireAlive();
             Fate = HeirFate.Retired;
+        }
+
+        /// <summary>
+        /// A new given name. Only the family tree calls it, for a founder
+        /// whose house has not been named yet (see <see cref="Bloodline.RenameFounder"/>).
+        /// </summary>
+        internal void TakeName(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("An heir needs a name.", nameof(name));
+            Name = name;
         }
 
         internal void LayToRest(string byTitle)

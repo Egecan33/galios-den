@@ -65,6 +65,12 @@ namespace GaliosDen.Game.UI
     {
         private const float HeaderHeight = 300f;
         private const float TabBarHeight = 196f;
+
+        /// <summary>Height of the tap area over the house line: a full thumb target though the line is thin.</summary>
+        private const float RenameTapHeight = 96f;
+
+        /// <summary>Room the quill takes to the right of the house name.</summary>
+        private const float QuillSpace = 48f;
         private const float TabWidth = 172f;
 
         private static readonly string[] TabNames = { "Descend", "Family", "Manor", "Codex", "Feats", "Curses" };
@@ -81,6 +87,8 @@ namespace GaliosDen.Game.UI
         private Medallion _crest;
         private TextMeshProUGUI _title;
         private TextMeshProUGUI _house;
+        private Image _quill;
+        private Button _renameButton;
         private RollingNumber _wallet;
         private RectTransform _coin;
         private TextMeshProUGUI _generation;
@@ -104,6 +112,15 @@ namespace GaliosDen.Game.UI
         public event Action ChooseHeir;
         public event Action OpenSettings;
         public event Action GrowthContinue;
+
+        /// <summary>The house line in the header was tapped: the player wants to rename the house.</summary>
+        public event Action RenameHouse;
+
+        /// <summary>The house line as shown in the header ("The House of Bayrak").</summary>
+        public string HouseLine => _house.text;
+
+        /// <summary>Taps the house line, for tests.</summary>
+        public void PressRenameHouse() => _renameButton.onClick.Invoke();
 
         public HallTab Tab => _tab;
         public bool Visible => _root != null && _root.gameObject.activeSelf;
@@ -212,9 +229,29 @@ namespace GaliosDen.Game.UI
             _title.enableWordWrapping = false;
             MagicText.On(_title).Shimmer(true, 4.2f, 1.2f);
 
+            // The house line is a button: a tap opens the sheet that renames the house. The quill says so.
+            var rename = UiKit.Rect(_header, "RenameHouse", top, new Vector2(0, -170), new Vector2(760, RenameTapHeight));
+            UiKit.Image(rename, null, new Color(0, 0, 0, 0), false, true);
+            _renameButton = rename.gameObject.AddComponent<Button>();
+            _renameButton.transition = Selectable.Transition.None;
+            var navigation = _renameButton.navigation;
+            navigation.mode = Navigation.Mode.None;
+            _renameButton.navigation = navigation;
+            _renameButton.onClick.AddListener(() =>
+            {
+                _ui.Play(UiCue.Click);
+                Motion.Punch(_house.rectTransform, 0.06f, 0.2f);
+                RenameHouse?.Invoke();
+            });
+
             _house = _ui.Type.Text(_header, "House", "The House of ...", TextStyle.LoreItalic, top, new Vector2(0, -164), new Vector2(760, 54));
             _house.fontSize = 42;
             _house.color = TypeKit.Parchment;
+            _house.enableWordWrapping = false;
+            _house.enableAutoSizing = true;
+            _house.fontSizeMax = 42;
+            _house.fontSizeMin = 28;
+            _quill = _ui.Chrome.Icon(_header, "Quill", IconId.Quill, top, new Vector2(300, -164), 34, UiColors.Gold.WithAlpha(0.85f));
 
             var wallet = _ui.Chrome.Panel(_header, "Wallet", top, new Vector2(-176, -246), new Vector2(316, 84), PanelStyle.Row);
             _coin = UiKit.Rect(wallet, "Coin", new Vector2(0, 0.5f), new Vector2(52, 0), new Vector2(54, 54));
@@ -275,6 +312,12 @@ namespace GaliosDen.Game.UI
             if (_family == null) return;
             var bloodline = _family.Bloodline;
             _house.text = "The House of " + bloodline.FamilyName;
+            // The quill sits just after the last letter, and the two stay centred together.
+            _house.ForceMeshUpdate(true);
+            float nameWidth = _house.textBounds.size.x;
+            if (!(nameWidth > 0f) || nameWidth > 760f) nameWidth = Mathf.Min(760f, _house.preferredWidth);
+            _house.rectTransform.anchoredPosition = new Vector2(-QuillSpace * 0.5f, -164f);
+            _quill.rectTransform.anchoredPosition = new Vector2(nameWidth * 0.5f + QuillSpace * 0.5f - 6f, -160f);
             _generation.text = "GENERATION " + Lexicon.Roman(bloodline.Generation);
             _wallet.Set(_family.Wallet, Visible);
             var crest = HeroLooks.Crest(bloodline.Current.Look);
@@ -387,16 +430,24 @@ namespace GaliosDen.Game.UI
 
         public bool InGrowth => _growth;
 
+        /// <summary>How many founding banners have played, and the house name on the last one (tests read them).</summary>
+        public int Foundings { get; private set; }
+
+        public string LastFounding { get; private set; }
+
         /// <summary>The founding banner of a brand-new family: the house name writes itself over the Hall.</summary>
         public void Founding(string familyName, string founder)
         {
+            Foundings++;
+            LastFounding = familyName;
             var banner = UiKit.Rect(_ui.Overlay, "Founding", new Vector2(0.5f, 0.62f), Vector2.zero, new Vector2(1080, 360));
             var group = banner.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
             _ui.Chrome.Sprite(banner, "Glow", UiArt.Glow, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1300, 520), new Color(0.05f, 0.02f, 0.08f, 0.85f));
             var kicker = _ui.Type.Text(banner, "Kicker", "A NEW BLOODLINE", TextStyle.Label, new Vector2(0.5f, 0.5f), new Vector2(0, 120), new Vector2(900, 40));
             kicker.color = UiColors.Gold;
-            var title = _ui.Type.Text(banner, "Title", "THE HOUSE OF " + familyName.ToUpperInvariant(), TextStyle.Banner, new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(1040, 120));
+            string language = _family != null ? _family.Language : null;
+            var title = _ui.Type.Text(banner, "Title", "THE HOUSE OF " + Names.Upper(familyName, language), TextStyle.Banner, new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(1040, 120));
             title.fontSize = 76;
             title.enableWordWrapping = false;
             title.enableAutoSizing = true;

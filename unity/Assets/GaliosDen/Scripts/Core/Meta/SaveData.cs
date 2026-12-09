@@ -41,6 +41,9 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>Stored as "off" so a save from before phones existed reads as haptics on.</summary>
         public bool hapticsOff;
+
+        /// <summary>The game language as a code ("tr"); empty until one is chosen or read from the device.</summary>
+        public string language = string.Empty;
     }
 
     [Serializable]
@@ -83,6 +86,9 @@ namespace GaliosDen.Core.Meta
     public sealed class BloodlineRecord
     {
         public string familyName;
+
+        /// <summary>True while the family name is still the one rolled at founding; the game asks the player for it.</summary>
+        public bool namePending;
         public int currentId;
         public int rerollsUsed;
         public List<HeirRecord> heirs = new List<HeirRecord>();

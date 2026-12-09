@@ -1,10 +1,36 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using GaliosDen.Core.Locale;
 using UnityEngine;
 
 namespace GaliosDen.Game.Platform
 {
+    /// <summary>The device's language as one of the game's.</summary>
+    public static class DeviceLanguage
+    {
+        /// <summary>
+        /// The code for <see cref="Application.systemLanguage"/> (in a browser
+        /// Unity fills it from the page's language): one of the seven of
+        /// <see cref="Languages"/>, English for any other.
+        /// </summary>
+        public static string Code => CodeFor(Application.systemLanguage);
+
+        public static string CodeFor(SystemLanguage language)
+        {
+            switch (language)
+            {
+                case SystemLanguage.Turkish: return Languages.Turkish;
+                case SystemLanguage.German: return Languages.German;
+                case SystemLanguage.French: return Languages.French;
+                case SystemLanguage.Spanish: return Languages.Spanish;
+                case SystemLanguage.Italian: return Languages.Italian;
+                case SystemLanguage.Portuguese: return Languages.Portuguese;
+                default: return Languages.English;
+            }
+        }
+    }
+
     /// <summary>
     /// The page around the WebGL build: reads the query string and
     /// prefers-reduced-motion, and publishes a small state object as
@@ -18,7 +44,51 @@ namespace GaliosDen.Game.Platform
         [DllImport("__Internal")] private static extern string GaliosDen_Query();
         [DllImport("__Internal")] private static extern int GaliosDen_PrefersReducedMotion();
         [DllImport("__Internal")] private static extern void GaliosDen_Publish(string json);
+        [DllImport("__Internal")] private static extern int GaliosDen_TouchFirst();
+        [DllImport("__Internal")] private static extern string GaliosDen_Prompt(string title, string current);
 #endif
+
+        /// <summary>
+        /// Test hook: stands in for the page's text prompt. When set,
+        /// <see cref="UsesPrompt"/> is true and <see cref="Prompt"/> returns
+        /// what it returns (null for "cancelled").
+        /// </summary>
+        public static Func<string, string, string> PromptOverride { get; set; }
+
+        /// <summary>
+        /// True on a touch-first device in a browser (a phone or tablet: a
+        /// coarse pointer and no hover). Unity's soft keyboard is unreliable
+        /// there, so text is asked for with the page's own prompt instead.
+        /// </summary>
+        public static bool TouchFirst
+        {
+            get
+            {
+#if UNITY_WEBGL && !UNITY_EDITOR
+                return GaliosDen_TouchFirst() == 1;
+#else
+                return false;
+#endif
+            }
+        }
+
+        /// <summary>Whether text should be asked for with <see cref="Prompt"/> instead of an input field.</summary>
+        public static bool UsesPrompt => PromptOverride != null || TouchFirst;
+
+        /// <summary>
+        /// Asks the player for a line of text with the page's prompt, showing
+        /// <paramref name="current"/> ready to edit. Null when the player
+        /// cancels, and always null off the web (use an input field there).
+        /// </summary>
+        public static string Prompt(string title, string current)
+        {
+            if (PromptOverride != null) return PromptOverride(title, current);
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return GaliosDen_Prompt(title ?? string.Empty, current ?? string.Empty);
+#else
+            return null;
+#endif
+        }
 
         public static bool PrefersReducedMotion
         {
@@ -114,15 +184,63 @@ namespace GaliosDen.Game.Platform
         /// <summary>Comma-separated gene names for the lab's heir (<c>?genes=Colorblind,Seasick</c>).</summary>
         public string LabGenes { get; private set; }
 
+        /// <summary>
+        /// Forces the game language for this session (<c>?lang=tr</c>): one
+        /// of the codes of <see cref="Languages"/>, or null to use the saved
+        /// one. The save keeps its own choice.
+        /// </summary>
+        public string Language { get; private set; }
+
+        /// <summary>
+        /// Whether a family with no language yet takes the device's. On for
+        /// players; off for options made by <see cref="Create"/>, so tests
+        /// name their heirs the same on every machine (the classic pack).
+        /// </summary>
+        public bool UseDeviceLanguage { get; private set; } = true;
+
+        /// <summary>
+        /// The switch for the "Name your house" sheet: when on, a family
+        /// whose house was never named is asked for its name on entering the
+        /// Hall. On for players (<c>?naming=0</c> turns it off); off for
+        /// options made by <see cref="Create"/> unless the test asks, so
+        /// tests that start from a fresh save are not stopped by the sheet.
+        /// The autopilot never sees the sheet either way.
+        /// </summary>
+        public bool NameHouse { get; private set; } = true;
+
+        /// <summary>
+        /// A separate save for this session, by name (see <see cref="SaveService"/>);
+        /// null is the player's own. Only <see cref="Create"/> sets it: tests
+        /// that load and save use a slot of their own.
+        /// </summary>
+        public string SaveSlot { get; private set; }
+
         /// <summary>Set by tests before the scene loads; wins over the URL.</summary>
         public static LaunchOptions Override { get; set; }
 
         /// <summary>Options for the Challenge Lab; <paramref name="autopilot"/> is null, "perfect", "human" or "novice".</summary>
         public static LaunchOptions CreateLab(string pick, int depth = 1, string genes = null, string autopilot = null, float speed = 1f, ulong? seed = null) =>
-            new LaunchOptions { Lab = true, LabPick = pick, LabDepth = Mathf.Max(1, depth), LabGenes = genes, Autopilot = autopilot, Speed = speed, Seed = seed, Fresh = true };
+            new LaunchOptions
+            {
+                Lab = true, LabPick = pick, LabDepth = Mathf.Max(1, depth), LabGenes = genes, Autopilot = autopilot, Speed = speed, Seed = seed, Fresh = true,
+                UseDeviceLanguage = false, NameHouse = false,
+            };
 
-        public static LaunchOptions Create(string autopilot, float speed = 1f, ulong? seed = null, bool fresh = true) =>
-            new LaunchOptions { Autopilot = autopilot, Speed = speed, Seed = seed, Fresh = fresh };
+        /// <summary>
+        /// Options for tests and playtests. <paramref name="nameHouse"/> opens
+        /// the "Name your house" sheet on a new family (off by default here);
+        /// <paramref name="language"/> forces the session's language, and
+        /// without one the family keeps the classic name pack. With
+        /// <paramref name="fresh"/> off the family loads from and saves to
+        /// <paramref name="saveSlot"/>.
+        /// </summary>
+        public static LaunchOptions Create(string autopilot, float speed = 1f, ulong? seed = null, bool fresh = true, bool nameHouse = false, string language = null,
+            string saveSlot = null) =>
+            new LaunchOptions
+            {
+                Autopilot = autopilot, Speed = speed, Seed = seed, Fresh = fresh, NameHouse = nameHouse, UseDeviceLanguage = false, SaveSlot = saveSlot,
+                Language = Languages.IsSupported(language) ? Languages.Normalize(language) : null,
+            };
 
         public static LaunchOptions Read() => Override ?? From(WebBridge.Parameters());
 
@@ -140,6 +258,8 @@ namespace GaliosDen.Game.Platform
             }
 
             options.Fresh = p.ContainsKey("fresh");
+            if (p.TryGetValue("lang", out var lang) && Languages.IsSupported(lang)) options.Language = Languages.Normalize(lang);
+            if (p.TryGetValue("naming", out var naming) && (naming == "0" || naming == "false")) options.NameHouse = false;
             if (p.TryGetValue("lab", out var lab) && lab != "0" && lab != "false")
             {
                 options.Lab = true;
