@@ -34,6 +34,7 @@ namespace GaliosDen.Core.Meta
         private readonly HashSet<string> _lessons = new HashSet<string>();
         private readonly Dictionary<string, int> _meetings = new Dictionary<string, int>();
         private readonly HashSet<string> _gear = new HashSet<string>();
+        private readonly HashSet<string> _pages = new HashSet<string>();
 
         /// <summary>Heir id for an entry whose first sighting has no heir (an old save, a test).</summary>
         public const int NoHeir = -1;
@@ -220,6 +221,39 @@ namespace GaliosDen.Core.Meta
         public bool FindGear(GearItem item) => item != null && _gear.Add(item.Key);
 
         internal bool FindGear(string key) => !string.IsNullOrEmpty(key) && _gear.Add(key);
+
+        /// <summary>
+        /// Codex pages the player has opened, by the page's key ("enemy:gravedigger",
+        /// "gene:Lucky", "lesson:attack:Strike"). A known entry whose page was never
+        /// opened wears a NEW mark on its tile.
+        /// </summary>
+        public IReadOnlyCollection<string> ReadPages => _pages;
+
+        /// <summary>
+        /// True for a family saved before the Codex kept <see cref="ReadPages"/>:
+        /// everything it knew then counts as read the first time the Codex opens
+        /// (see <see cref="ReadAll"/>), so an old family is not buried in NEW marks.
+        /// </summary>
+        public bool PagesPredateTracking { get; internal set; }
+
+        public bool HasRead(string page) => page != null && _pages.Contains(page);
+
+        /// <summary>Records that the player opened a page; true the first time.</summary>
+        public bool Read(string page) => !string.IsNullOrEmpty(page) && _pages.Add(page);
+
+        /// <summary>Marks every page in <paramref name="pages"/> read and ends the old-save grace. Returns how many were new.</summary>
+        public int ReadAll(IEnumerable<string> pages)
+        {
+            if (pages == null) throw new ArgumentNullException(nameof(pages));
+            int added = 0;
+            foreach (var page in pages)
+            {
+                if (Read(page)) added++;
+            }
+
+            PagesPredateTracking = false;
+            return added;
+        }
 
         /// <summary>Marks a pattern taught; a taught pattern has been seen too.</summary>
         public bool Teach(PatternId pattern)
