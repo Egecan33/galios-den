@@ -502,6 +502,202 @@ How the Bloodline core was put together, where it differs from the rest of this 
 | **Classic** | The original rules: Strike and Heavy only, Gatekeeper Galio every third floor, the whole roster everywhere, no classes or events | start |
 | **Training Yard** | Pick any pattern or minigame you have met and practise it on a dummy. No damage, feedback after each try | start |
 
+## Live: the daily side
+
+Gabalio's Den gives a reason to come back each day: a small gift, three deeds, a rule of the day, boards to climb and looks to earn. None of it is sold, none of it runs out, and none of it is a second income. All of it follows the **UTC date** through one clock (`ILiveClock`, `LiveCalendar`; days counted from Monday 5 January 2026), so every player has the same day. The code is in `Core/Live`; the Today sheet is in `Game/UI/Hall/TodaySheet*.cs`.
+
+**Decisions (made without asking; recorded here).**
+
+- No monetization of any kind: there is no shop for money, no ads, and nothing that looks like either.
+- Nothing is lost by skipping days:
+  - deeds wait for the day;
+  - the Hearth's round never resets, a missed week only cools the streak, and one missed day a week is forgiven;
+  - season tiers pay the moment they are reached.
+- Perks are small and only apply in open modes. The Daily Den is the fair board: everyone gets the same heir, den and rule, with no manor, gear or perks.
+- All boards are local and offline for now, behind an `ILeaderboards` interface ready for a network service (see docs/LEADERBOARDS.md).
+- New user-facing text says "Gabalio" and "Gabalio's Den". Code names (`GaliosDen`, `BossId.Galio`) and existing strings are unchanged.
+
+### The clock
+
+- `ClockGuard` remembers the latest day it has seen. The day never moves back, so setting the device clock back gives no second gift or second set of deeds.
+- A clock more than **30 days** behind is believed (a real reset). The Hearth then accepts that day.
+- `Progression.Clock` is injectable; tests use `FixedClock`.
+
+### One reward door, Sigils and the ledger
+
+`Rewards.Grant(progression, reward, source)` is the only way the live side pays. The pact branch pays its Sigils through it too.
+
+- **Kinds:** Gold, Shards, Sigils, Renown, Gear, Pack, Cosmetic, Title.
+- **Sources:** DailyDeed, WeeklyDeed, Hearth, Rank, Season, Pact, Run.
+- **Daily caps** (deeds and the Hearth only): **250 gold, 12 shards, 40 Sigils**. Anything over the cap becomes Renown (1 per gold, 8 per shard, 4 per Sigil), so nothing is lost and nothing piles up.
+- A cosmetic already owned pays **10 Sigils** instead.
+- The ledger keeps the last **40** lines (day, source, kind, amount, id) and the day's totals.
+- **Sigils** are the house's cosmetic currency. They come only from play: deeds, the Hearth, House Rank, the season track and pacts. They buy looks and nothing else.
+
+### House Rank and Renown
+
+| | |
+| --- | --- |
+| Ranks | **50**. Rank r to r+1 needs **600 + 60·(r−1)** Renown; rank 50 needs **99,960** in all. Past 50, every **4,000** Renown is a laurel worth **10 Sigils** |
+| Renown per run | 10 a floor cleared, 50 a boss (×2 in that boss's theme week), 15 an elite, 8 an event room won, 25 a shade laid to rest. An escape adds 20 plus 1 per 10 gold banked (at most 60 more). New Codex entries add 10 each (at most 50). The first Daily Den run of the day adds 60. In Delvers' Week, floors past the 5th count double. At most **600** a run. The Training Yard gives **0** |
+| Track | Every rank from 2 to 50 pays: even ranks give Sigils (15 + 5·⌊r/8⌋), odd ranks give shards (10 + 5·⌊r/10⌋). The special ranks below replace those |
+| Perks (open modes only) | rank **10** +2 max HP; **25** +1 starting Focus; **40** +2 more max HP; **50** potions heal 10% more |
+
+The special ranks on the track:
+
+| Rank | Reward |
+| --- | --- |
+| 5 | title "the Wanderer" |
+| 7, 13 | Crypt Cache |
+| 9 | Ash crest |
+| 10 | 20 Sigils |
+| 15 | title "the Dauntless" |
+| 17 | Snowfield cloak |
+| 19, 27 | Forge Crate |
+| 20 | Gilt Edge trail |
+| 24 | Gold Leaf crest |
+| 25 | 25 shards |
+| 30 | Crown device |
+| 33, 39, 45 | Plate Chest |
+| 35 | title "the Deep Delver" |
+| 37 | Trophy Rack |
+| 40 | 40 Sigils |
+| 50 | title "the Undying" |
+
+The perks were first a potion and a rage potion; the guard test measured that at +11 to +13 points on the boss bands. They were cut to the current four, which together move the bands by **+4.5 points** (Hexmother, half manor) and **+3.3 points** (Shade Knight, late family) at rank 50.
+
+### Deeds
+
+- **Daily.** **43** daily deeds (parries, perfects, dodges, chains, kills, elites, bosses, floors, rooms, escapes, best escape, gold banked, shades, repairs, level-ups, class floors, mode runs, Gauntlet kills, the deepest floor).
+  - **3** are drawn a day from the date: everyone gets the same three.
+  - The draw is a deterministic shuffle of the pool in blocks of 14 days, so no deed repeats within 3 days.
+  - Deeds the family cannot do yet (no elites met, a class not unlocked, a mode locked) are swapped for one it can.
+- **Weekly.** **12** weekly deeds, **3** a week, plus a class deed for the week's featured class. They reset on Monday at 00:00 UTC.
+- **Rewards.**
+  - Daily: **80 Renown** (120 for a hard deed) and **50 gold**; the second slot adds **3 shards** and the third **5 Sigils**.
+  - Weekly: **300 Renown, 150 gold, 15 Sigils**.
+- **One free swap a day.** It pays nothing.
+- **Real runs only.** Deeds fill from real runs and family actions (a repair, a level-up). A Training Yard report fills nothing, so practice cannot fake them. A deed is claimed once.
+
+### The Hearth
+
+- **28 gifts** in a round. A round pays **390 gold**, **36 shards**, **700 Renown** and **26 Sigils** in currencies, plus:
+  - slot 7: the title "the Steadfast" (15 Sigils in later rounds);
+  - slot 14: a Crypt Cache;
+  - slot 21: the Ember crest (15 Sigils later);
+  - slot 28: the Hearthfire cloak, then the Heart device, then a Forge Crate.
+- **Streak.** It grows by one each day. One missed day a week is forgiven. A longer gap halves it (it never drops to zero). Every 7th day of a streak adds **10 Sigils**.
+- **The round never resets.** The next gift waits however long the player is away.
+
+### Rotations
+
+- **14 rules of the day** (Daily Den only, applied to the profile of the day; the rival houses play under them too):
+  - Gilded Peril: gold ×2, foes hit 60% harder.
+  - Dry Flasks: no potions, +40% health.
+  - Iron Hides: foes +35% health, +30% gold.
+  - Quick Wind-ups: attacks wind up 15% faster.
+  - Open Doors: event rooms ×2.
+  - No Rest: no event rooms, +1 potion.
+  - Restless Bosses: bosses start in phase two, gold ×1.3.
+  - Long Combos: +1 attack a combo.
+  - Rat Tide: a Gold Rat every floor.
+  - Glass Den: −40% health for everyone.
+  - Elite Hunt: every floor's fourth fight is an elite.
+  - Brimming Focus: a full Focus bar to start.
+  - Rage Feast: two rage potions, rage hits harder.
+  - Fading Rings: every ring fades halfway.
+
+  They are drawn in 14-day shuffled blocks, never the same two days running.
+- **10 weekly themes**, shuffled every 10 weeks:
+  - five class weeks (the class scores ×1.15 on the weekly board);
+  - four boss weeks (that boss gives double Renown; one of them is "Gabalio's Week");
+  - Delvers' Week (floors past the 5th give double Renown).
+- **Seasons of 28 days**, named in a cycle of 8.
+  - Each has its own board and an 8-tier track on the season's Renown:
+
+    | Season Renown | Reward |
+    | --- | --- |
+    | 1,000 | 10 Sigils |
+    | 2,500 | 15 shards |
+    | 4,500 | 15 Sigils |
+    | 7,000 | Crypt Cache |
+    | 10,000 | 20 Sigils |
+    | 13,500 | 25 shards |
+    | 17,500 | the season's look (Skull device, Gabalio's Night cloak, Shade Edge trail, Great Brazier, title "of the Season", in turn) |
+    | 22,000 | 30 Sigils |
+
+  - A season look comes round again five seasons later: nothing is gone for good.
+
+### Boards
+
+Five kinds of board: the Daily Den (**fair**), plus class today, class all time, this week and this season (**open**). The keys, the open score and the online plan are in docs/LEADERBOARDS.md.
+
+- **The open score** is `(50·floors cleared + 50·depth + 300·distinct bosses + banked/2) × (1 + 0.1·Blight)`.
+  - Blight comes from the seam `LiveScore.BlightOf(summary)`, which returns 0 on this branch.
+  - Floor 1 cannot be farmed: a board keeps a player's best, and a short run scores little.
+- **Local rivals.** Rivals are simulated from the board key: **8** for class-day, week and season boards (stages from a new family to a late one, Human pilots pushing to a target floor). The Daily Den keeps its 9 rival houses.
+- **Champions.** The class all-time board has **6 champions**. Each keeps its best season run of the last **6** seasons, so they only ever grow.
+- **Cost.** A class field takes about **15 ms** to simulate; the six champions take about **180 ms** for one class the first time. The UI warms one rival a frame.
+- **The anonymous player id** (16 hex characters) is saved with the family. Entries carry the house, title, class, score, floor, Blight, board and period.
+
+### Looks (the wardrobe)
+
+| Slot | Items | Where it shows |
+| --- | --- | --- |
+| Crest colour | Blood Colour (each heir's own), Ivory 40, Moss 40, Tide 40, Plum 60, Ash (rank 9), Gold Leaf (rank 24), Ember (Hearth) | the Hall header, banners and tent, HUD, portraits, the heir's cloth |
+| Crest device | Banner, Shield 50, Star 70, Candle 70, Heart (Hearth), Crown (rank 30), Skull (season) | the Hall header's crest |
+| Cloak | Family Cloth, Midnight 60, Forest 60, Wine 80, Snowfield (rank 17), Hearthfire (Hearth), Gabalio's Night (season) | the 3D heir's cape and sash |
+| Trail | Plain Steel, Ember Edge 90, Frost Edge 90, Gilt Edge (rank 20), Shade Edge (season) | an arc of colour off the blade on every slash |
+| Hall | Bare Camp, Lantern Row 80, Trophy Rack (rank 37), House Standards 120, Great Brazier (season) | built in the 3D Hall by the fire |
+| Title (4 tiers) | the Wanderer (I, rank 5), the Steadfast (I, Hearth), the Dauntless (II, rank 15), the Bold (II, 100), the Deep Delver (III, rank 35), of the Season (III), the Undying (IV, rank 50) | after the house name on every board |
+
+- **Live preview.** Tapping an item previews it at once: the sheet's portrait and marks, the header crest, and the 3D heir and Hall behind the sheet. WEAR or BUY makes it stay. Closing the sheet ends the preview.
+- **Prices are in Sigils (shown above).** A daily player earns about **590 Sigils** in four weeks, enough for most of the Sigil items in two months.
+
+### The Today sheet and the summary
+
+- **The banner.** It sits at the top of the Descend page, under the header and far from DESCEND, and is 136 tall. It shows the Hearth's flame with the streak, deeds done, and the rule of the day. A dot and a breathing flame mean something waits to be claimed; the flame is still under Reduced Motion.
+- **The sheet.** One tap opens a full-screen sheet with five pages:
+  - **Today:** the Hearth with its week and 28-gift round, today's and tomorrow's rule, the weekly theme, the season.
+  - **Deeds:** with bars, CLAIM and SWAP.
+  - **Rank:** House Rank with the next six steps, the perks, and the season track.
+  - **Boards:** Daily Den, class (five classes, today or all time), week and season, each labelled FAIR or OPEN with one line saying what that means. Rows are pooled.
+  - **Looks.**
+- **Touch targets.** Every button in the sheet is at least 96 px at the 1080 reference.
+- **No allocation per frame.** Rows are rebuilt only when a page opens or the family changes.
+- **The run summary** adds a live strip:
+  - the Renown earned and House Rank, with a bar and "UP n!";
+  - deeds done or moved;
+  - the board the run climbed ("Knight, today: 3rd, up from 7th, passed House Vell"), worked out one rival a frame.
+- **Stings.** Procedural, in the game's Hicaz palette: `DeedDone`, `GiftClaimed`, `RankUp` and `Overtaken`.
+- **The autopilot is never blocked.** It never opens the sheet, lessons are off for it, and DESCEND closes the sheet.
+
+### Lessons and the Codex
+
+- **Seven lessons** (`LessonKind.Live`, `LiveLesson`): Today, the Hearth, deeds, House Rank, the rule of the day, fair and open boards, Sigils and the wardrobe.
+  - Each is shown once: Today and the Hearth when the sheet first opens, the others with their page.
+  - The lesson card spotlights the page's tab and carries a small moving picture (`LivePicture`): a flickering flame over seven days, a bar that fills to a check, a laurel ring that fills, a turning twist, two marks trading places on a podium, a shield trying on colours.
+- **The Codex** lists the live lessons with the same pictures, and has a new **House** shelf: rank and perks, every rule of the day, the week and the season, Sigils and looks, the boards, and the Hearth.
+
+### Economy guard (measured)
+
+The live side must stay a top-up. `LiveEconomyTests` play a daily player through the family simulator (`LiveEconomy.Month`) for 28 days at 4 Bloodline runs a day. The player claims the Hearth's gift, every finished deed and every track reward, and swaps a deed a day. The ledger then says what the live side added. Three seeds:
+
+| | Runs (112) | Live side | Uplift |
+| --- | --- | --- | --- |
+| Gold | 44,539–52,500 | 4,380–4,530 gold, plus 86–163 gold if every reward item were sold | **9.5%** (limit 20%) |
+| Shards | 1,166–1,583 | 190–242 | **15.5%** (limit 20%) |
+| Sigils | – | about 591 | looks only |
+| House Rank reached | – | 22 | – |
+| Deeds claimed / gifts | – | 69–72 / 28 | – |
+
+The guard tests also check:
+
+- No day pays more than the caps, however much is claimed.
+- A swap pays nothing, and a deed or a gift cannot be claimed twice.
+- Selling every rank-track pack at the best price is under a quarter of the Manor.
+- Rank 50's perks move the boss bands by at most 5 points. Measured: Hexmother 53.5% → 58.0%, Shade Knight 48.2% → 51.5%, over 400 runs each.
+
 ## Feel and polish
 
 The game should feel finished at 120 fps. Small animations everywhere, none of them in the way.
