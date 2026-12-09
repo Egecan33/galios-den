@@ -58,6 +58,7 @@ namespace GaliosDen.Game.UI
             sheet._group = root.gameObject.AddComponent<CanvasGroup>();
             sheet.Build();
             root.gameObject.SetActive(false);
+            BackStack.Register(root, () => sheet.Visible, () => sheet.Close());
             return sheet;
         }
 
@@ -120,7 +121,7 @@ namespace GaliosDen.Game.UI
             _content.anchoredPosition = Vector2.zero;
 
             _root.gameObject.SetActive(true);
-            _root.SetAsLastSibling();
+            SheetOrder.Front(_root, SheetOrder.Layer.Sheet);
             Motion.Fade(_group, 0f, 1f, 0.18f);
             Motion.Scale(_card, 0.94f, 1f, 0.28f, Ease.OutBack);
             for (int i = 0; i < count && i < 12; i++) _cards[i].Enter(0.08f + i * 0.04f);

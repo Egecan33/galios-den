@@ -86,6 +86,7 @@ namespace GaliosDen.Game.UI
             card._clock = FindFirstObjectByType<TimeFx>();
             card.Build();
             root.gameObject.SetActive(false);
+            BackStack.Register(root, () => card.Showing, () => card.Continue());
             return card;
         }
 
@@ -137,11 +138,14 @@ namespace GaliosDen.Game.UI
         public IEnumerator Show(Lesson lesson, Rect? spot, string extra = null)
         {
             if (lesson == null) yield break;
+            // A sheet that must be answered first (the house naming at first launch) is never covered by a
+            // lesson: the card waits until it closes, so neither hides the other and no reading time is lost.
+            while (SheetOrder.Covered(_root, SheetOrder.Layer.Lesson)) yield return null;
             Showing = true;
             Shown++;
             LastTitle = lesson.Title;
             _root.gameObject.SetActive(true);
-            _root.SetAsLastSibling();
+            SheetOrder.Front(_root, SheetOrder.Layer.Lesson);
 
             // The secret boss's card opens with his picture; everything else moves down to make room.
             // The living family's lessons open with their own small picture.
@@ -264,6 +268,12 @@ namespace GaliosDen.Game.UI
             Showing = false;
             // A beat before the game moves, so the closing tap is not read as a parry.
             yield return new WaitForSecondsRealtime(0.25f);
+        }
+
+        /// <summary>Escape or Android's back: the same as a tap, so it continues once the card has been up <see cref="MinRead"/>.</summary>
+        public void Continue()
+        {
+            if (Showing) _tapped = true;
         }
 
         /// <summary>The picture slot of the card (tests).</summary>

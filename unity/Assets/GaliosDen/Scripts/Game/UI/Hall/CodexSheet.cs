@@ -119,6 +119,7 @@ namespace GaliosDen.Game.UI
             sheet._group = root.gameObject.AddComponent<CanvasGroup>();
             sheet.Build();
             root.gameObject.SetActive(false);
+            BackStack.Register(root, () => sheet.Open, () => sheet.Close());
             return sheet;
         }
 
@@ -230,12 +231,6 @@ namespace GaliosDen.Game.UI
             }
 
             Closed?.Invoke();
-        }
-
-        private void Update()
-        {
-            // Android's back is the director's (GameDirector closes the open sheet); elsewhere Escape closes it here.
-            if (Open && !Phone.IsAndroid && Input.GetKeyDown(KeyCode.Escape)) Close();
         }
 
         private void Present(int index)

@@ -62,6 +62,7 @@ namespace GaliosDen.Game.UI
             sheet._root = root;
             sheet.Build();
             root.gameObject.SetActive(false);
+            BackStack.Register(root, () => sheet.Open, () => sheet.Close());
             return sheet;
         }
 
@@ -106,7 +107,7 @@ namespace GaliosDen.Game.UI
             _family = family;
             if (family == null) return;
             _root.gameObject.SetActive(true);
-            _root.SetAsLastSibling();
+            SheetOrder.Front(_root, SheetOrder.Layer.Sheet);
             BuildRows();
             Refresh(false);
             _content.anchoredPosition = Vector2.zero;

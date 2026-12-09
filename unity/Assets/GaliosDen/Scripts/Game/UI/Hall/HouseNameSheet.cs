@@ -98,6 +98,7 @@ namespace GaliosDen.Game.UI
             sheet._root = root;
             sheet.Build();
             root.gameObject.SetActive(false);
+            BackStack.Register(root, () => sheet.Open, () => sheet.BackPressed());
             return sheet;
         }
 
@@ -271,7 +272,7 @@ namespace GaliosDen.Game.UI
             // Awake first, so the labels below lay themselves out on a live sheet.
             Open = true;
             _root.gameObject.SetActive(true);
-            _root.SetAsLastSibling();
+            SheetOrder.Front(_root, SheetOrder.Layer.FirstLaunch);
 
             _usesPrompt = WebBridge.UsesPrompt;
             _field.interactable = !_usesPrompt;
@@ -309,9 +310,13 @@ namespace GaliosDen.Game.UI
             else Close();
         }
 
-        private void Update()
+        /// <summary>
+        /// Escape or Android's back (through <see cref="BackStack"/>): leaves a renaming. The
+        /// first naming cannot be left, and while the name is being typed the key is the field's.
+        /// </summary>
+        public void BackPressed()
         {
-            if (Open && !Founding && !Typing && Input.GetKeyDown(KeyCode.Escape) && Time.unscaledTime - _editedAt > 0.25f) Close();
+            if (Open && !Founding && !Typing && Time.unscaledTime - _editedAt > 0.25f) Close();
         }
 
         // ---------- The name ----------

@@ -40,6 +40,7 @@ namespace GaliosDen.Game.UI
             card._root = root;
             card.Build();
             root.gameObject.SetActive(false);
+            BackStack.Register(root, () => card.Open, () => card.Close());
             return card;
         }
 
@@ -86,7 +87,7 @@ namespace GaliosDen.Game.UI
         public void Show(Heir heir, Bloodline bloodline, Progression family)
         {
             _root.gameObject.SetActive(true);
-            _root.SetAsLastSibling();
+            SheetOrder.Front(_root, SheetOrder.Layer.Sheet);
             _ui.Play(UiCue.Reveal);
 
             Lexicon.Paint(_portrait, heir);

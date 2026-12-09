@@ -264,16 +264,19 @@ namespace GaliosDen.Game.Flow
                 _c.Dungeon.Follow(_c.Hero.Z);
             }
 
-            if (_input.Pause && (_screen == Screen.Playing || _screen == Screen.Gate))
+            // Escape (and Android's back, which sends it) closes the sheet on top first, wherever it is open;
+            // only with no sheet up does it pause a fight, or, outside a run on Android, go home.
+            if (_input.Back && BackStack.CloseTop())
+            {
+            }
+            else if (_input.Pause && (_screen == Screen.Playing || _screen == Screen.Gate))
             {
                 if (_paused) Resume();
                 else PauseGame();
             }
-            else if (_input.Back && Phone.IsAndroid)
+            else if (_input.Back && Phone.IsAndroid && Phone.Back(false, false) == BackAction.LeaveApp)
             {
-                // Android's back outside a run (in one it is the pause key, above): close what is open, or go home.
-                if (Phone.Back(false, SheetOpen()) == BackAction.CloseSheet) CloseSheet();
-                else LeaveApp();
+                LeaveApp();
             }
 
             if (!_paused)
@@ -1620,17 +1623,6 @@ namespace GaliosDen.Game.Flow
         private void SaveNow()
         {
             if (!_c.Options.Fresh) _c.Saves.Save(Family);
-        }
-
-        private bool SheetOpen() =>
-            _c.Settings.Open || _c.Hall.FamilyPage.CardOpen || _c.Hall.CodexPage.SheetOpen || (_c.Hall.DescendPage.Board != null && _c.Hall.DescendPage.Board.Visible);
-
-        private void CloseSheet()
-        {
-            if (_c.Settings.Open) _c.Settings.Close();
-            else if (_c.Hall.FamilyPage.CardOpen) _c.Hall.FamilyPage.CloseCard();
-            else if (_c.Hall.CodexPage.SheetOpen) _c.Hall.CodexPage.CloseSheet();
-            else _c.Hall.DescendPage.Board.Hide();
         }
 
         /// <summary>Back with nothing left to close: save, then hand the screen to the home screen. The app is not killed.</summary>

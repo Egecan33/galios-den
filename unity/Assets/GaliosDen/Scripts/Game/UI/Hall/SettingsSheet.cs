@@ -57,6 +57,7 @@ namespace GaliosDen.Game.UI
             sheet._root = root;
             sheet.Build();
             root.gameObject.SetActive(false);
+            BackStack.Register(root, () => sheet.Open, () => sheet.Close());
             return sheet;
         }
 
@@ -226,7 +227,7 @@ namespace GaliosDen.Game.UI
             _resetHint.text = ResetHint;
             _confirm.gameObject.SetActive(false);
             _root.gameObject.SetActive(true);
-            _root.SetAsLastSibling();
+            SheetOrder.Front(_root, SheetOrder.Layer.Sheet);
             Motion.Fade(_group, 0f, 1f, 0.2f);
             Motion.Scale(_card, 0.9f, 1f, 0.3f, Ease.OutBack);
         }

@@ -66,6 +66,7 @@ namespace GaliosDen.Game.UI
             sheet._root = root;
             sheet.Build();
             root.gameObject.SetActive(false);
+            BackStack.Register(root, () => sheet.Open, () => sheet.Close());
             return sheet;
         }
 
@@ -106,7 +107,7 @@ namespace GaliosDen.Game.UI
         public void Show(IReadOnlyList<ChronicleEvent> events, string button = null)
         {
             _root.gameObject.SetActive(true);
-            _root.SetAsLastSibling();
+            SheetOrder.Front(_root, SheetOrder.Layer.Sheet);
             _ui.Play(UiCue.Page);
             _close.SetLabel(button ?? "SEE THE FAMILY");
             HeirCard.Clear(_content);

@@ -102,6 +102,7 @@ namespace GaliosDen.Game.UI
             sheet._group = root.gameObject.AddComponent<CanvasGroup>();
             sheet.Build();
             root.gameObject.SetActive(false);
+            BackStack.Register(root, () => sheet.Visible, () => sheet.Close());
             return sheet;
         }
 
@@ -214,7 +215,7 @@ namespace GaliosDen.Game.UI
             Item = _family.Gear.Owned(item) ?? item;
             _pending = Pending.None;
             _root.gameObject.SetActive(true);
-            _root.SetAsLastSibling();
+            SheetOrder.Front(_root, SheetOrder.Layer.Sheet);
             _actions.gameObject.SetActive(true);
             _confirm.gameObject.SetActive(false);
             Refresh(true);

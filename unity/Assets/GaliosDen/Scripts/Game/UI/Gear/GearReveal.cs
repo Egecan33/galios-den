@@ -110,6 +110,7 @@ namespace GaliosDen.Game.UI
             reveal._group = root.gameObject.AddComponent<CanvasGroup>();
             reveal.Build();
             root.gameObject.SetActive(false);
+            BackStack.Register(root, () => reveal.Showing, () => reveal.Skip());
             return reveal;
         }
 
@@ -291,7 +292,7 @@ namespace GaliosDen.Game.UI
             InSummary = false;
             Revealed = 0;
             _root.gameObject.SetActive(true);
-            _root.SetAsLastSibling();
+            SheetOrder.Front(_root, SheetOrder.Layer.Reveal);
             _title.text = title;
             _counter.text = string.Empty;
             _stage.gameObject.SetActive(true);

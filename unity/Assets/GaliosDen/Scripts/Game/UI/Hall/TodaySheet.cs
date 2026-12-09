@@ -75,6 +75,7 @@ namespace GaliosDen.Game.UI
             sheet._group = root.gameObject.AddComponent<CanvasGroup>();
             sheet.Build();
             root.gameObject.SetActive(false);
+            BackStack.Register(root, () => sheet.Showing, () => sheet.Hide());
             return sheet;
         }
 
@@ -114,7 +115,7 @@ namespace GaliosDen.Game.UI
         {
             _family = family;
             _root.gameObject.SetActive(true);
-            _root.SetAsLastSibling();
+            SheetOrder.Front(_root, SheetOrder.Layer.Sheet);
             _family.Live.Refresh();
             Motion.Fade(_group, 0f, 1f, 0.2f);
             Motion.Move(_panel, new Vector2(0, -40), Vector2.zero, 0.3f, Ease.OutBackSoft);

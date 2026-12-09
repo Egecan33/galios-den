@@ -66,6 +66,7 @@ namespace GaliosDen.Game.UI
             sheet._root = root;
             sheet.Build();
             root.gameObject.SetActive(false);
+            BackStack.Register(root, () => sheet.Open, () => sheet.Close());
             return sheet;
         }
 
@@ -111,7 +112,7 @@ namespace GaliosDen.Game.UI
             _family = family;
             _person = person;
             _root.gameObject.SetActive(true);
-            _root.SetAsLastSibling();
+            SheetOrder.Front(_root, SheetOrder.Layer.Sheet);
             _ui.Play(UiCue.Reveal);
             Fill();
             Motion.Fade(_group, 0f, 1f, 0.22f);

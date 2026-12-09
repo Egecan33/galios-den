@@ -55,6 +55,7 @@ namespace GaliosDen.Game.UI
             view._root = root;
             view.Build();
             root.gameObject.SetActive(false);
+            BackStack.Register(root, () => view.Visible, () => view.Hide());
             return view;
         }
 
@@ -80,7 +81,7 @@ namespace GaliosDen.Game.UI
         public void Show(Progression family, string house)
         {
             _root.gameObject.SetActive(true);
-            _root.SetAsLastSibling();
+            SheetOrder.Front(_root, SheetOrder.Layer.Sheet);
             if (_filling != null) StopCoroutine(_filling);
             _filling = StartCoroutine(Fill(family, house));
         }
