@@ -335,12 +335,14 @@ namespace GaliosDen.Core.Lineage
             }
         }
 
-        private void SummonCadet(IRandom random, NamePack names)
+        /// <summary>Adds a cousin of a cadet branch (no parents in the tree); internal for the playtest houses.</summary>
+        internal Heir SummonCadet(IRandom random, NamePack names)
         {
             var cadet = FamilyBreeding.Cadet(NextId, Generations, Year, Founder.Look.crestColor, _nursery.UnlockedClasses, random, names, TakenNames());
             Add(cadet);
             _chronicle.Add(new ChronicleEvent(ChronicleKind.CadetSummoned, Year, cadet.Id, -1,
                 $"No one of the blood was of age. {cadet.Name}, a cousin of a cadet branch, answered the summons."));
+            return cadet;
         }
 
         private bool HasLivingChild()
