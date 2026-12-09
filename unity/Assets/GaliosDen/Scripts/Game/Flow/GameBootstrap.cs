@@ -40,6 +40,7 @@ namespace GaliosDen.Game.Flow
         public HeirPickerView Picker;
         public RunSummaryView Summary;
         public SettingsSheet Settings;
+        public HouseNameSheet HouseName;
         public GateView Gate;
         public PauseView Pause;
         public Fader Fader;
@@ -210,6 +211,7 @@ namespace GaliosDen.Game.Flow
             overlay.SetAsLastSibling();
             UiKit.SubCanvas(overlay, true);
             context.Settings = SettingsSheet.Create(context.Ui);
+            context.HouseName = HouseNameSheet.Create(context.Ui);
             context.Fader = Fader.Create(root);
         }
     }

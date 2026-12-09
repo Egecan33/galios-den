@@ -87,14 +87,15 @@ namespace GaliosDen.Core.Lineage
         public static bool IsValid(string typed) => Clean(typed, out _) == HouseNameCheck.Ok;
 
         /// <summary>
-        /// Whether a key may go into the name field at all: a letter, a
-        /// space, a hyphen or an apostrophe. Digits and symbols are dropped as
-        /// they are typed; <see cref="Clean"/> still has the last word.
+        /// Whether a key may go into the name field at all: a Latin letter, a
+        /// space, a hyphen or an apostrophe. Digits, symbols and other
+        /// scripts are dropped as they are typed; <see cref="Clean"/> still
+        /// has the last word.
         /// </summary>
         public static bool Allows(char c)
         {
             c = Plain(c);
-            return c == ' ' || c == '-' || c == '\'' || char.IsLetter(c);
+            return c == ' ' || c == '-' || c == '\'' || NameLetters.IsDrawn(c) || NameLetters.TryFold(c, out _);
         }
 
         /// <summary>One short line that tells the player what is wrong, or empty for <see cref="HouseNameCheck.Ok"/>.</summary>

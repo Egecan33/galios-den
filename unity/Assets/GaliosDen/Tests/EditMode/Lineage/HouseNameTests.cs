@@ -95,8 +95,8 @@ namespace GaliosDen.Core.Tests
         [Test]
         public void Only_letters_and_joiners_may_be_typed()
         {
-            foreach (char c in "aZğßé '-’") Assert.That(HouseName.Allows(c), Is.True, c.ToString());
-            foreach (char c in "0<>_!@\n\t/\\") Assert.That(HouseName.Allows(c), Is.False, ((int)c).ToString());
+            foreach (char c in "aZğßéĉ '-’") Assert.That(HouseName.Allows(c), Is.True, c.ToString());
+            foreach (char c in "0<>_!@\n\t/\\Ж山") Assert.That(HouseName.Allows(c), Is.False, ((int)c).ToString());
         }
 
         [Test]

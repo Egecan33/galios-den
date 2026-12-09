@@ -71,6 +71,7 @@ namespace GaliosDen.Game.Flow
         private GameModeId _mode = GameModeId.Bloodline;
         private Heir _runHeir;
         private IRandom _nursery;
+        private IRandom _houseNames;
         private bool _founding;
 
         private Progression Family => _c.Progression;
@@ -128,6 +129,8 @@ namespace GaliosDen.Game.Flow
             _challenges.Judged += OnJudged;
             _autopilot = Autopilot.Create(context.Options.Autopilot, context.Options.Seed ?? Autopilot.SeedFromClock());
             _nursery = new SeededRandom((context.Options.Seed ?? Autopilot.SeedFromClock()) ^ 0x5EEDF00Dul);
+            // House-name suggestions have their own stream, so pressing "Another" never moves the children's rolls.
+            _houseNames = new SeededRandom((context.Options.Seed ?? Autopilot.SeedFromClock()) ^ 0x40B5EFA3E5ul);
 
             var family = context.Progression;
             family.Changed += () =>
@@ -144,6 +147,17 @@ namespace GaliosDen.Game.Flow
             context.Hall.GrowthContinue += () => Begin(ToPicker());
             context.Hall.OpenSettings += () => context.Settings.Show(!family.Muted, family.ReducedMotion);
             context.Hall.DescendPage.HeirTapped += heir => context.Hall.FamilyPage.OpenCard(heir);
+            // The house line in the header renames the house: the same sheet as the founding, in its other wording.
+            context.Hall.RenameHouse += () =>
+            {
+                if (_flow == null && _screen == Screen.Hall && !context.HouseName.Open) context.HouseName.Show(family, _houseNames, founding: false);
+            };
+            context.HouseName.Named += (name, first) =>
+            {
+                // The family's Changed has already saved the name and refreshed the Hall.
+                if (first) context.Hall.Founding(name, family.Bloodline.Founder.Title);
+                else context.Ui.Toast("The House of " + name, UiColors.Gold);
+            };
             context.Settings.SoundChanged += on =>
             {
                 family.Muted = !on;
@@ -179,7 +193,11 @@ namespace GaliosDen.Game.Flow
             context.Fader.SetBlack(1);
             EnterHall(instant: true);
             ShowHall(HallTab.Descend);
-            if (founding) context.Hall.Founding(family.Bloodline.FamilyName, family.Bloodline.Founder.Title);
+            // A house that was never named asks the player first; the founding banner then plays with the
+            // chosen name. The autopilot keeps the rolled name, and the launch options can switch the sheet off.
+            bool naming = family.AwaitsHouseName && context.Options.NameHouse && _autopilot == null;
+            if (naming) context.HouseName.Show(family, _houseNames, founding: true);
+            else if (founding) context.Hall.Founding(family.Bloodline.FamilyName, family.Bloodline.Founder.Title);
             StartCoroutine(context.Fader.FadeIn(0.8f));
         }
 
@@ -211,7 +229,16 @@ namespace GaliosDen.Game.Flow
                         PlayingFrame();
                         break;
                     case Screen.Hall:
-                        if (_flow == null && (_input.Confirm || AutopilotWaited(1.5f))) _c.Hall.PressDescend();
+                        // While the house is being named the Return key belongs to the sheet, never to the descent behind it.
+                        if (_c.HouseName.Open)
+                        {
+                            if (_input.Confirm) _c.HouseName.KeyConfirm();
+                        }
+                        else if (_flow == null && (_input.Confirm || AutopilotWaited(1.5f)))
+                        {
+                            _c.Hall.PressDescend();
+                        }
+
                         break;
                     case Screen.Gate:
                         if (_input.Confirm) _gateChoice = true;
@@ -1087,6 +1114,8 @@ namespace GaliosDen.Game.Flow
             public string mode;
             public string tab;
             public int children;
+            public string language;
+            public bool naming;
         }
 
         private readonly State _state = new State();
@@ -1120,6 +1149,8 @@ namespace GaliosDen.Game.Flow
             state.mode = _mode.ToString();
             state.tab = _c.Hall.Tab.ToString();
             state.children = Family.NeedsHeir ? bloodline.PendingOffer.Count : 0;
+            state.language = Family.Language;
+            state.naming = _c.HouseName.Open;
             state.floor = 0;
             state.slot = 0;
             state.gold = 0;
