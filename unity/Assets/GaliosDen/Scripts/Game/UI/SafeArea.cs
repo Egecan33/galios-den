@@ -1,0 +1,173 @@
+using System;
+using UnityEngine;
+
+namespace GaliosDen.Game.UI
+{
+    /// <summary>
+    /// The part of the screen clear of the notch, the Dynamic Island, the home
+    /// indicator and Android's cutouts. Screens read it through here, so a
+    /// test (or the editor) can pretend to be any phone with
+    /// <see cref="Simulate"/>. In the web build and on desktop it is the
+    /// whole screen and nothing moves.
+    /// </summary>
+    public static class SafeArea
+    {
+        /// <summary>
+        /// How far, in canvas units, a background reaches past a fitted root.
+        /// More than any phone's inset (an iPhone's notch is about 160 units
+        /// of the 1080 wide canvas), so scrims and edge shades still cover
+        /// the glass under the cutouts.
+        /// </summary>
+        public const float Bleed = 400f;
+
+        private const float ReferenceWidth = 1080f;
+        private const float ReferenceHeight = 1920f;
+
+        private static Func<Vector2> _screen;
+        private static Func<Rect> _rect;
+
+        /// <summary>Pretends the screen has this size and safe rectangle, both in pixels with the origin at the bottom left.</summary>
+        public static void Simulate(Vector2 screen, Rect safe)
+        {
+            _screen = () => screen;
+            _rect = () => safe;
+        }
+
+        /// <summary>Back to the real device.</summary>
+        public static void Reset()
+        {
+            _screen = null;
+            _rect = null;
+        }
+
+        /// <summary>The safe rectangle and the screen it belongs to, in pixels.</summary>
+        public static Rect Read(out Vector2 screen)
+        {
+            if (_rect != null && _screen != null)
+            {
+                screen = _screen();
+                return _rect();
+            }
+
+            screen = new Vector2(Screen.width, Screen.height);
+            return Screen.safeArea;
+        }
+
+        /// <summary>
+        /// A screen of <paramref name="screen"/> pixels whose safe rectangle
+        /// is inset by these amounts, given in points at <paramref name="scale"/>
+        /// pixels per point (how Apple's and Android's tables list them).
+        /// </summary>
+        public static Rect FromInsets(Vector2 screen, float scale, float top, float bottom, float left = 0f, float right = 0f) =>
+            Rect.MinMaxRect(left * scale, bottom * scale, screen.x - right * scale, screen.y - top * scale);
+
+        /// <summary>
+        /// The safe rectangle as anchors (0 to 1) of a full-screen rect. A
+        /// missing or senseless rectangle gives the whole screen, so a bad
+        /// reading can never fold the interface away.
+        /// </summary>
+        public static void Anchors(Rect safe, Vector2 screen, out Vector2 min, out Vector2 max)
+        {
+            min = Vector2.zero;
+            max = Vector2.one;
+            if (screen.x <= 0f || screen.y <= 0f || safe.width <= 0f || safe.height <= 0f) return;
+
+            var low = new Vector2(Mathf.Clamp01(safe.xMin / screen.x), Mathf.Clamp01(safe.yMin / screen.y));
+            var high = new Vector2(Mathf.Clamp01(safe.xMax / screen.x), Mathf.Clamp01(safe.yMax / screen.y));
+            if (high.x <= low.x || high.y <= low.y) return;
+            min = low;
+            max = high;
+        }
+
+        /// <summary>
+        /// How a canvas scaler fits the 1080 x 1920 layout inside the safe
+        /// rectangle: match width (0) when the safe area is taller than
+        /// 9:16, height (1) when it is wider, with the reference resolution
+        /// grown by what the cutouts take, so the layout's own 1080 x 1920
+        /// always lands on glass the player can see and touch. With no
+        /// insets this is the plain 1080 x 1920 rule.
+        /// </summary>
+        public static void Fit(Rect safe, Vector2 screen, out float match, out Vector2 reference)
+        {
+            reference = new Vector2(ReferenceWidth, ReferenceHeight);
+            if (screen.x <= 0f || screen.y <= 0f)
+            {
+                match = 0f;
+                return;
+            }
+
+            if (safe.width <= 0f || safe.height <= 0f) safe = new Rect(0f, 0f, screen.x, screen.y);
+            float width = Mathf.Min(safe.width, screen.x);
+            float height = Mathf.Min(safe.height, screen.y);
+            bool tall = width / height < ReferenceWidth / ReferenceHeight;
+            match = tall ? 0f : 1f;
+            if (tall) reference.x = ReferenceWidth * screen.x / width;
+            else reference.y = ReferenceHeight * screen.y / height;
+        }
+
+        /// <summary>Stretches a background past its (fitted) parent on every side, so it still covers the screen's edges.</summary>
+        public static RectTransform BleedOut(RectTransform background)
+        {
+            background.anchorMin = Vector2.zero;
+            background.anchorMax = Vector2.one;
+            background.offsetMin = new Vector2(-Bleed, -Bleed);
+            background.offsetMax = new Vector2(Bleed, Bleed);
+            return background;
+        }
+
+        /// <summary>
+        /// A solid band outside a fitted root's top or bottom edge, in the
+        /// colour of the edge shade that ends there, so the shade carries on
+        /// under the notch or the home indicator instead of stopping short.
+        /// Off screen when there is no inset.
+        /// </summary>
+        public static UnityEngine.UI.Image EdgeCap(RectTransform root, string name, bool top, Color color)
+        {
+            var rt = UiKit.Rect(root, name, new Vector2(0.5f, top ? 1f : 0f), new Vector2(0f, top ? Bleed * 0.5f : -Bleed * 0.5f), new Vector2(4000f, Bleed));
+            return UiKit.Image(rt, null, color);
+        }
+    }
+
+    /// <summary>
+    /// Keeps a full-screen root inside the safe area by moving its anchors,
+    /// so everything laid out against its edges clears the notch and the
+    /// home indicator. Backgrounds reach back out with
+    /// <see cref="SafeArea.BleedOut"/>. It looks again every frame (a
+    /// compare, no allocation) because a phone can change its mind: a
+    /// folding screen, split-screen on Android.
+    /// </summary>
+    public sealed class SafeAreaFitter : MonoBehaviour
+    {
+        private RectTransform _rect;
+        private Rect _safe;
+        private Vector2 _screen;
+        private bool _applied;
+
+        public static SafeAreaFitter Fit(RectTransform root)
+        {
+            var fitter = root.gameObject.GetComponent<SafeAreaFitter>();
+            if (fitter == null) fitter = root.gameObject.AddComponent<SafeAreaFitter>();
+            fitter.Apply();
+            return fitter;
+        }
+
+        private void OnEnable() => Apply();
+
+        private void Update() => Apply();
+
+        public void Apply()
+        {
+            var safe = SafeArea.Read(out var screen);
+            if (_applied && safe == _safe && screen == _screen) return;
+            if (_rect == null) _rect = (RectTransform)transform;
+            _applied = true;
+            _safe = safe;
+            _screen = screen;
+            SafeArea.Anchors(safe, screen, out var min, out var max);
+            _rect.anchorMin = min;
+            _rect.anchorMax = max;
+            _rect.offsetMin = Vector2.zero;
+            _rect.offsetMax = Vector2.zero;
+        }
+    }
+}

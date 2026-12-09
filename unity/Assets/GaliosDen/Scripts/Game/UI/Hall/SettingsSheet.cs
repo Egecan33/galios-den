@@ -1,12 +1,17 @@
 using System;
 using GaliosDen.Game.Art;
+using GaliosDen.Game.Platform;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace GaliosDen.Game.UI
 {
-    /// <summary>The cog's sheet: sound and reduced motion as switches, and the controls in one line.</summary>
+    /// <summary>
+    /// The cog's sheet: sound and reduced motion as switches, and the controls
+    /// in one line. On a phone the keyboard line gives its place to a third
+    /// switch, haptics.
+    /// </summary>
     public sealed class SettingsSheet : MonoBehaviour
     {
         private UiContext _ui;
@@ -15,10 +20,15 @@ namespace GaliosDen.Game.UI
         private RectTransform _card;
         private SwitchView _sound;
         private SwitchView _motion;
+        private SwitchView _haptics;
         private bool _syncing;
 
         public event Action<bool> SoundChanged;
         public event Action<bool> ReducedMotionChanged;
+        public event Action<bool> HapticsChanged;
+
+        /// <summary>The haptics switch exists (the sheet was built on a phone).</summary>
+        public bool HasHaptics => _haptics != null;
 
         public bool Open => _root.gameObject.activeSelf;
 
@@ -59,10 +69,20 @@ namespace GaliosDen.Game.UI
                 if (!_syncing) ReducedMotionChanged?.Invoke(on);
             });
 
-            var keys = _ui.Type.Text(_card, "Keys", "Strike: tap, click, SPACE or J  ·  Potions: H and R  ·  Pause: P or ESC", TextStyle.Caption,
-                new Vector2(0.5f, 1f), new Vector2(0, -520), new Vector2(820, 90));
-            keys.color = TypeKit.Faint;
-            keys.fontSize = 25;
+            if (Phone.IsHandheld)
+            {
+                _haptics = Row(-540, IconId.Star, "Haptics", "A tap on a Perfect, a thump on a hit", on =>
+                {
+                    if (!_syncing) HapticsChanged?.Invoke(on);
+                });
+            }
+            else
+            {
+                var keys = _ui.Type.Text(_card, "Keys", "Strike: tap, click, SPACE or J  ·  Potions: H and R  ·  Pause: P or ESC", TextStyle.Caption,
+                    new Vector2(0.5f, 1f), new Vector2(0, -520), new Vector2(820, 90));
+                keys.color = TypeKit.Faint;
+                keys.fontSize = 25;
+            }
 
             _ui.Chrome.Button(_card, "Close", "DONE", new Vector2(0.5f, 0f), new Vector2(0, 100), new Vector2(520, 116), ButtonKind.Secondary, Close, IconId.Check);
         }
@@ -85,11 +105,12 @@ namespace GaliosDen.Game.UI
             });
         }
 
-        public void Show(bool soundOn, bool reducedMotion)
+        public void Show(bool soundOn, bool reducedMotion, bool haptics = true)
         {
             _syncing = true;
             _sound.Set(soundOn, true);
             _motion.Set(reducedMotion, true);
+            if (_haptics != null) _haptics.Set(haptics, true);
             _syncing = false;
             _root.gameObject.SetActive(true);
             _root.SetAsLastSibling();

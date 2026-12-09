@@ -605,6 +605,7 @@ Game (Unity)
   UI/       Hall, tabs, family tree, manor, codex, heir picker, HUD, event room
 ```
 
+- **Platforms.** One code base runs in the browser, on iOS and on Android. What differs sits in `Game/Platform` and is chosen by the platform, never by the caller: `SaveService` writes through an `ISaveStore` (PlayerPrefs on the web, a file replaced whole on phones), `WebBridge` reads launch options from the URL where there is one, `Phone` answers the back button and silences a backgrounded app, and `Haptics` taps on a Perfect and thumps on a hit. Every screen root carries a `SafeAreaFitter`, and backgrounds bleed past it to the edge of the glass. Store preparation is in [`docs/MOBILE.md`](../docs/MOBILE.md).
 - A `Challenge` knows nothing about screens. It runs on its own clock (`Advance(dt)`), takes `PlayerAction`s (press, release, swipe, move, all in a normalised action space where x and y run from -1 to 1), and emits verdicts. The same class runs in the game, in tests and in the simulator.
 - Each challenge can plan its own solution (`PlanSolution`) with a skill level. The autopilot, the simulator and the balance tests use that plan, so every pattern is played by a bot in the tests.
 - `HeroProfile` is computed from class, genes, manor, heirlooms and curses by applying modifiers in order. `Hero`, the challenges and the loot rules read only the profile.

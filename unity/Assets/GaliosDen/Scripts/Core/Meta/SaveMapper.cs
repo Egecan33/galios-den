@@ -18,6 +18,7 @@ namespace GaliosDen.Core.Meta
         public bool TutorialDone;
         public bool ReducedMotion;
         public bool Muted;
+        public bool HapticsOff;
         public Manor Manor;
         public Bloodline Bloodline;
         public readonly Heirlooms Heirlooms = new Heirlooms();
@@ -68,6 +69,7 @@ namespace GaliosDen.Core.Meta
             state.TutorialDone = settings.tutorialDone;
             state.ReducedMotion = settings.reducedMotion;
             state.Muted = settings.muted;
+            state.HapticsOff = settings.hapticsOff;
 
             foreach (var record in Items(data.heirlooms))
             {
@@ -111,7 +113,7 @@ namespace GaliosDen.Core.Meta
             var data = new SaveData
             {
                 wallet = state.Wallet,
-                settings = new SettingsRecord { tutorialDone = state.TutorialDone, reducedMotion = state.ReducedMotion, muted = state.Muted },
+                settings = new SettingsRecord { tutorialDone = state.TutorialDone, reducedMotion = state.ReducedMotion, muted = state.Muted, hapticsOff = state.HapticsOff },
                 stats = SaveStats(state.Stats),
                 manor = SaveManor(state.Manor),
                 bloodline = SaveBloodline(state.Bloodline),

@@ -19,6 +19,9 @@ namespace GaliosDen.Game.Flow
 
         public bool Confirm { get; private set; }
 
+        /// <summary>ESC alone, which is what Android's back button (and its back gesture) sends.</summary>
+        public bool Back { get; private set; }
+
         /// <summary>Q: the class ability.</summary>
         public bool Ability { get; private set; }
 
@@ -32,7 +35,8 @@ namespace GaliosDen.Game.Flow
             Rage = Input.GetKeyDown(KeyCode.R);
             Ability = Input.GetKeyDown(KeyCode.Q);
             Trick = Input.GetKeyDown(KeyCode.G);
-            Pause = Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P);
+            Back = Input.GetKeyDown(KeyCode.Escape);
+            Pause = Back || Input.GetKeyDown(KeyCode.P);
             Confirm = Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
         }
 

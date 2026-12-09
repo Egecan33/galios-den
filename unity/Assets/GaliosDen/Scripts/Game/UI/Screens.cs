@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using GaliosDen.Game.Art;
+using GaliosDen.Game.Platform;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -18,6 +19,7 @@ namespace GaliosDen.Game.UI
         {
             Ui = ui;
             Root = root;
+            SafeAreaFitter.Fit(root);
             UiKit.SubCanvas(root, true);
             _group = root.gameObject.AddComponent<CanvasGroup>();
             root.gameObject.SetActive(false);
@@ -113,7 +115,11 @@ namespace GaliosDen.Game.UI
             var title = ui.Type.Text(panel, "Title", "PAUSED", TextStyle.Banner, new Vector2(0.5f, 1), new Vector2(0, -110), new Vector2(820, 120));
             title.fontSize = 84;
             ui.Chrome.Divider(panel, new Vector2(0.5f, 1), new Vector2(0, -190), 560f, 0.6f);
-            var keys = ui.Type.Text(panel, "Keys", "Strike: tap, click, SPACE or J\nHealth potion: H  \u00B7  Rage potion: R\nPause: P or ESC", TextStyle.Caption,
+            // A phone has no keys: the same three lines say what the fingers do.
+            string help = Phone.IsHandheld
+                ? "Tap, swipe and hold as each cue asks\nPotions and the ability are on the buttons\nThe run waits here until you resume"
+                : "Strike: tap, click, SPACE or J\nHealth potion: H  \u00B7  Rage potion: R\nPause: P or ESC";
+            var keys = ui.Type.Text(panel, "Keys", help, TextStyle.Caption,
                 new Vector2(0.5f, 1), new Vector2(0, -290), new Vector2(800, 150));
             keys.color = TypeKit.Parchment;
             ui.Chrome.Button(panel, "Resume", "RESUME", new Vector2(0.5f, 0), new Vector2(0, 290), new Vector2(700, 140), ButtonKind.Primary, () => view.Resume?.Invoke(), IconId.Descend);

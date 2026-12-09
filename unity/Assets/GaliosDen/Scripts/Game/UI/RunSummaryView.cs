@@ -51,6 +51,7 @@ namespace GaliosDen.Game.UI
         public static RunSummaryView Create(UiContext ui, Transform parent)
         {
             var root = UiKit.Stretch(parent, "RunSummary");
+            SafeAreaFitter.Fit(root);
             UiKit.SubCanvas(root, true);
             var view = root.gameObject.AddComponent<RunSummaryView>();
             view._ui = ui;

@@ -105,6 +105,13 @@ namespace GaliosDen.Core.Meta
             set => Set(ref _state.Muted, value);
         }
 
+        /// <summary>Phone vibration on a Perfect and on a hit taken; on unless the player turns it off.</summary>
+        public bool Haptics
+        {
+            get => !_state.HapticsOff;
+            set => Set(ref _state.HapticsOff, !value);
+        }
+
         public SaveData ToSaveData() => SaveMapper.Save(_state);
 
         // Manor

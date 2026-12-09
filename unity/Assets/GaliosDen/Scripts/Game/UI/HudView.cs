@@ -96,6 +96,7 @@ namespace GaliosDen.Game.UI
         public static HudView Create(UiContext ui, Transform parent)
         {
             var root = UiKit.Stretch(parent, "HUD");
+            SafeAreaFitter.Fit(root);
             UiKit.SubCanvas(root, true);
             var hud = root.gameObject.AddComponent<HudView>();
             hud._ui = ui;
@@ -113,6 +114,7 @@ namespace GaliosDen.Game.UI
             // Top band.
             var topShade = chrome.Sprite(_root, "TopShade", UiArt.Fade, top, new Vector2(0, -150), new Vector2(4000, 300), new Color(0.02f, 0.01f, 0.04f, 0.7f));
             topShade.rectTransform.localScale = new Vector3(1, -1, 1);
+            SafeArea.EdgeCap(_root, "TopCap", true, topShade.color);
             chrome.Button(_root, "Pause", null, new Vector2(0, 1), new Vector2(86, -90), new Vector2(112, 112), ButtonKind.Secondary, () => PausePressed?.Invoke(), IconId.Pause);
 
             _floor = type.Text(_root, "Floor", "FLOOR 1", TextStyle.Heading, top, new Vector2(0, -64), new Vector2(500, 64));
@@ -157,7 +159,8 @@ namespace GaliosDen.Game.UI
 
             // Bottom band.
             var bottom = new Vector2(0.5f, 0f);
-            chrome.Sprite(_root, "BottomShade", UiArt.Fade, bottom, new Vector2(0, 180), new Vector2(4000, 360), new Color(0.02f, 0.01f, 0.04f, 0.72f));
+            var bottomShade = chrome.Sprite(_root, "BottomShade", UiArt.Fade, bottom, new Vector2(0, 180), new Vector2(4000, 360), new Color(0.02f, 0.01f, 0.04f, 0.72f));
+            SafeArea.EdgeCap(_root, "BottomCap", false, bottomShade.color);
 
             _crest = chrome.Medallion(_root, "Crest", bottom, new Vector2(-230, 220), 52, IconId.Bloodline, Palette.Cape, UiColors.Ivory);
             _heir = type.Text(_root, "Heir", "", TextStyle.BodyStrong, bottom, new Vector2(30, 218), new Vector2(BarWidth, 40), TextAlignmentOptions.Left);

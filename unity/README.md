@@ -92,6 +92,7 @@ This writes each sound and a 24-second `DemoReel.wav` to `unity/SoundPreview/`, 
 
 - **EditMode (NUnit, 71 tests).** Rules and formulas, the duel timing windows, every trait, the boss rotation, servant stacking, full seeded runs, and balance simulations. One test checks that a perfect pilot beats all four bosses.
 - **PlayMode smoke test.** Loads the real scene with the human-like autopilot at 4x speed. It checks that the bot clears floors, reaches the floor gate and the result screen, and that no errors are logged.
+- **Platform tests (EditMode).** [`Tests/Platform`](Assets/GaliosDen/Tests/Platform) covers what a phone needs: the file save and its recovery, launch options without a URL, the safe area on simulated notched screens, the back button, haptics, the mobile player settings, the icon set and the privacy manifest.
 - **CI.** [`unity-core.yml`](../.github/workflows/unity-core.yml) compiles the core and its EditMode tests against .NET 8 through [`CoreTests`](CoreTests), so the rules are tested on every push without a Unity license.
 
 Run them locally (Unity 2022.3.27f1):
@@ -110,3 +111,14 @@ Unity -batchmode -nographics -quit -projectPath unity -executeMethod GaliosDen.E
 ```
 
 `BuildWebGL` runs `ProjectSetup` first, which generates materials, the game art asset, the `Main` scene and the player settings from code. It then writes the gzip-compressed build to `docs/play` with the custom loader template in `Assets/WebGLTemplates/GaliosDen`.
+
+### iOS and Android
+
+The project is prepared for both: saves go to a file on the device, the interface stays inside the safe area, the run pauses and saves when the app is backgrounded, and haptics, icons, player settings and the Apple privacy manifest are in place. With the Unity iOS or Android module installed, each build is one command from the repository root:
+
+```bash
+tools/build-ios.sh       # Xcode project in build/ios
+tools/build-android.sh   # build/android/galios-den.aab, signed with the keystore named in the environment
+```
+
+[`docs/MOBILE.md`](../docs/MOBILE.md) has the rest: what still has to be done by hand, the store forms answered, and what has not been verified on a device.
