@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 using GaliosDen.Core.Live;
+using GaliosDen.Core.Locale;
 using GaliosDen.Core.Meta;
 
 namespace GaliosDen.Game.UI
@@ -54,20 +55,19 @@ namespace GaliosDen.Game.UI
         /// <summary>"80 Renown, 50 gold" for a set of rewards (the daily cap's Renown noted).</summary>
         public static string Describe(IEnumerable<RewardResult> results)
         {
-            var text = new StringBuilder();
+            var text = new List<string>();
             int instead = 0;
             foreach (var r in results)
             {
                 if (r == null) continue;
                 instead += r.RenownInstead;
                 if (r.Asked.IsCurrency && r.Granted <= 0) continue;
-                if (text.Length > 0) text.Append(", ");
-                text.Append(r.Asked.IsCurrency ? new Reward(r.Asked.Kind, r.Granted).Text : r.Asked.Text);
-                if (r.DuplicateSigils > 0) text.Append(" (owned: ").Append(r.DuplicateSigils).Append(" Sigils)");
+                string reward = r.Asked.IsCurrency ? new Reward(r.Asked.Kind, r.Granted).Text : r.Asked.Text;
+                text.Add(r.DuplicateSigils > 0 ? Loc.Format("{reward} (owned: {0} Sigils)", ("reward", reward), ("0", r.DuplicateSigils)) : reward);
             }
 
-            if (instead > 0) text.Append(text.Length > 0 ? ", " : string.Empty).Append(instead).Append(" Renown over today's cap");
-            return text.ToString();
+            if (instead > 0) text.Add(instead + " Renown over today's cap");
+            return Loc.Join(", ", text);
         }
 
         public static string Describe(IReadOnlyList<Reward> rewards)

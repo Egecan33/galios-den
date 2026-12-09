@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Locale;
 using GaliosDen.Core.Randomness;
 using GaliosDen.Core.Rules;
 using GaliosDen.Core.World;
@@ -96,7 +97,7 @@ namespace GaliosDen.Core.Runs
             {
                 var names = new string[Deeds.Count];
                 for (int i = 0; i < names.Length; i++) names[i] = NameOf(Deeds[i]);
-                return string.Join(" > ", names);
+                return Loc.Join(" > ", names);
             }
         }
 
@@ -513,20 +514,23 @@ namespace GaliosDen.Core.Runs
         /// <summary>"Pay 80 gold: a health potion, a rage potion" or "60%: nothing changes. 40%: …".</summary>
         private string StakesOf(DenChoiceInfo choice, DenEvent card)
         {
+            // Joined with Loc.Join so the sink translates each phrase on its own; the line's first letter is a capital.
             string cost = CostPhrases(choice.Cost, card);
             string body;
             if (choice.IsRisky)
             {
-                body = choice.Odds + "%: " + (Phrases(choice.Win, card) ?? "nothing changes") + ". "
-                    + (100 - choice.Odds) + "%: " + (Phrases(choice.Lose, card) ?? "nothing");
+                body = Loc.Join(". ", new[]
+                {
+                    Loc.Join(": ", new[] { choice.Odds + "%", Phrases(choice.Win, card, false) ?? "nothing changes" }),
+                    Loc.Join(": ", new[] { (100 - choice.Odds) + "%", Phrases(choice.Lose, card, false) ?? "nothing" }),
+                });
             }
             else
             {
-                body = Phrases(choice.Win, card) ?? "nothing changes";
+                body = Phrases(choice.Win, card, cost == null) ?? (cost == null ? "Nothing changes" : "nothing changes");
             }
 
-            string line = cost == null ? body : cost + ": " + body;
-            return char.ToUpperInvariant(line[0]) + line.Substring(1);
+            return cost == null ? body : Loc.Join(": ", new[] { cost, body });
         }
 
         /// <summary>What a choice costs up front. A share of the purse is a price here, with its floor.</summary>
@@ -539,15 +543,21 @@ namespace GaliosDen.Core.Runs
                 parts[i] = costs[i].Kind == DenEffectKind.GoldShare ? "pay " + ShareCost(costs[i].Amount) + " gold" : Phrase(costs[i], card);
             }
 
-            return string.Join(", ", parts);
+            return JoinPhrases(parts, true);
         }
 
-        private string Phrases(IReadOnlyList<DenEffect> effects, DenEvent card)
+        private string Phrases(IReadOnlyList<DenEffect> effects, DenEvent card, bool capital)
         {
             if (effects.Count == 0) return null;
             var parts = new string[effects.Count];
             for (int i = 0; i < parts.Length; i++) parts[i] = Phrase(effects[i], card);
-            return string.Join(", ", parts);
+            return JoinPhrases(parts, capital);
+        }
+
+        private static string JoinPhrases(string[] parts, bool capital)
+        {
+            if (capital) parts[0] = char.ToUpperInvariant(parts[0][0]) + parts[0].Substring(1);
+            return Loc.Join(", ", parts);
         }
 
         private string Phrase(DenEffect effect, DenEvent card)
@@ -577,9 +587,10 @@ namespace GaliosDen.Core.Runs
                 case DenEffectKind.BindShade:
                     return "it opens your next " + n + " fights with a blow for " + ShadePercent() + "% of the enemy's HP";
                 case DenEffectKind.Vow:
-                    return card.Vow.Line + " in that order, before this floor ends. Kept: +" + EventGoldFor(DenEventTuning.VowGoldPerFloor, Floor) + " gold"
-                        + (Profile.NoEventPotions ? string.Empty : " and a health potion")
-                        + ". Broken: lose " + HpFor(DenEventTuning.VowBrokenHurtPercent) + " HP";
+                    return Loc.Format(Profile.NoEventPotions
+                            ? "{vow} in that order, before this floor ends. Kept: +{0} gold. Broken: lose {1} HP"
+                            : "{vow} in that order, before this floor ends. Kept: +{0} gold and a health potion. Broken: lose {1} HP",
+                        ("vow", card.Vow.Line), ("0", EventGoldFor(DenEventTuning.VowGoldPerFloor, Floor)), ("1", HpFor(DenEventTuning.VowBrokenHurtPercent)));
                 case DenEffectKind.Trial:
                     return (DenTrialKind)n == DenTrialKind.Untouched
                         ? "win the next fight without taking a blow: +" + EventGoldFor(DenEventTuning.UntouchedGoldPerFloor, Floor) + " gold"
@@ -682,7 +693,7 @@ namespace GaliosDen.Core.Runs
                     break;
                 case DenEffectKind.Vow:
                     Vow = card.Vow;
-                    result.Add("sworn: " + card.Vow.Line);
+                    result.Add(Loc.Format("sworn: {vow}", ("vow", card.Vow.Line)));
                     break;
                 case DenEffectKind.Trial:
                     _trial = (DenTrialKind)n;

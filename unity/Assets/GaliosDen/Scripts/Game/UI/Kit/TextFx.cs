@@ -392,7 +392,7 @@ namespace GaliosDen.Game.UI
         {
             if (value == _shown || _text == null) return;
             _shown = value;
-            _text.SetText(_format, value);
+            _text.text = _format.Replace("{0}", value.ToString());
         }
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using GaliosDen.Core.Gear;
+using GaliosDen.Core.Locale;
 using GaliosDen.Core.Meta;
 using GaliosDen.Game.Art;
 using TMPro;
@@ -397,8 +398,13 @@ namespace GaliosDen.Game.UI
             _confirm.gameObject.SetActive(asking);
             if (!asking) return;
             bool sell = what == Pending.Sell;
-            _confirmText.text = (sell ? "Sell " : "Break ") + GearUi.Named(Item) + (sell ? " for " + Item.SellValue + " gold?" : " into " + Item.SalvageValue + " shards?")
-                + "\n<size=80%>" + GearUi.Tinted(Item.IsShiny ? "A shiny is rare. It is gone for good." : "It is gone for good.", UiColors.Parchment) + "</size>";
+            _confirmText.text = Loc.Join("\n", new[]
+            {
+                sell
+                    ? Loc.Format("Sell {item} for {0} gold?", ("item", GearUi.Named(Item)), ("0", Item.SellValue))
+                    : Loc.Format("Break {item} into {0} shards?", ("item", GearUi.Named(Item)), ("0", Item.SalvageValue)),
+                "<size=80%>" + GearUi.Tinted(Item.IsShiny ? "A shiny is rare. It is gone for good." : "It is gone for good.", UiColors.Parchment) + "</size>",
+            });
             ConfirmButton.SetLabel(sell ? "SELL" : "SALVAGE");
             Motion.Scale(_confirm, 0.94f, 1f, 0.22f, Ease.OutBack);
         }

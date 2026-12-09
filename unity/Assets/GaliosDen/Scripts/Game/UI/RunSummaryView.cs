@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using GaliosDen.Core.Live;
 using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Locale;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Modes;
 using GaliosDen.Game.Art;
@@ -309,8 +310,11 @@ namespace GaliosDen.Game.UI
                 }
             }
 
-            string where = move.Board.Title + ": " + LiveBoards.Ordinal(after) + (before > after ? ", up from " + LiveBoards.Ordinal(before) : before == 0 ? ", a new place" : string.Empty);
-            if (count > 0) where += count == 1 ? ", passed " + passed : $", passed {count} houses";
+            string news = before > after ? ", up from " + LiveBoards.Ordinal(before) : before == 0 ? ", a new place" : string.Empty;
+            if (count > 0) news += count == 1 ? ", passed " + passed : $", passed {count} houses";
+
+            // "Weekly: 3rd" alone has no fixed words for the sink to match, so its two parts are joined for it.
+            string where = news.Length > 0 ? move.Board.Title + ": " + LiveBoards.Ordinal(after) + news : Loc.Join(": ", new[] { move.Board.Title, LiveBoards.Ordinal(after) });
             _boardLine.text = where;
             _boardLine.color = UiColors.Gold;
             if (count > 0) _ui.Play(UiCue.Overtaken);
@@ -391,7 +395,7 @@ namespace GaliosDen.Game.UI
                     names.Add(PactArt.BossName(bounty.Boss));
                 }
 
-                BountyRow = Extra(ref y, ref n, IconId.Vault, UiColors.Gold, $"Bounty paid for {string.Join(", ", names)}: +{gold} gold, +{shards} shards");
+                BountyRow = Extra(ref y, ref n, IconId.Vault, UiColors.Gold, Loc.Format("Bounty paid for {bosses}: +{0} gold, +{1} shards", ("bosses", Loc.Join(", ", names)), ("0", gold), ("1", shards)));
                 _ui.Play(UiCue.Bounty);
             }
 
@@ -431,8 +435,10 @@ namespace GaliosDen.Game.UI
 
             foreach (var recovery in summary.GearRecovered)
             {
-                string left = recovery.LeftBehind > 0 ? ", " + recovery.LeftBehind + " left behind" : string.Empty;
-                Extra(ref y, ref n, IconId.Candle, UiColors.Parchment, "From " + recovery.Fallen.Name + "'s body: " + GearUi.List(GearUi.Sorted(recovery.Items, false), 1) + left);
+                string items = GearUi.List(GearUi.Sorted(recovery.Items, false), 1);
+                Extra(ref y, ref n, IconId.Candle, UiColors.Parchment, recovery.LeftBehind > 0
+                    ? Loc.Format("From {heir}'s body: {items}, {0} left behind", ("heir", recovery.Fallen.Name), ("items", items), ("0", recovery.LeftBehind))
+                    : Loc.Format("From {heir}'s body: {items}", ("heir", recovery.Fallen.Name), ("items", items)));
             }
 
             if (summary.GearLost.Count > 0) Extra(ref y, ref n, IconId.Satchel, UiColors.Danger, "Gear lost in the den: " + GearUi.List(GearUi.Sorted(summary.GearLost, false), 2));
@@ -445,14 +451,15 @@ namespace GaliosDen.Game.UI
             {
                 var body = summary.GearBody;
                 var fallen = heir != null && heir.Id == body.HeirId ? heir : summary.Heir;
-                BodyRow = Extra(ref y, ref n, IconId.Skull, UiColors.Magic, GearUi.BestAndMore(body.Items) + " left on " + GearUi.BodyPlace(fallen, body.Floor));
+                BodyRow = Extra(ref y, ref n, IconId.Skull, UiColors.Magic, Loc.Format("{items} left on {place}", ("items", GearUi.BestAndMore(body.Items)), ("place", GearUi.BodyPlace(fallen, body.Floor))));
             }
 
             if (summary.GearBroke.Count > 0)
             {
                 int broke = summary.GearBroke.Count;
                 BrokeRow = Extra(ref y, ref n, IconId.GearHammer, UiColors.Danger,
-                    "Broke: " + GearUi.List(GearUi.Sorted(summary.GearBroke, false), broke > 2 ? 1 : 2) + ". Mend " + (broke == 1 ? "it" : "them") + " in the Armory");
+                    Loc.Format(broke == 1 ? "Broke: {items}. Mend it in the Armory" : "Broke: {items}. Mend them in the Armory",
+                        ("items", GearUi.List(GearUi.Sorted(summary.GearBroke, false), broke > 2 ? 1 : 2))));
             }
         }
 

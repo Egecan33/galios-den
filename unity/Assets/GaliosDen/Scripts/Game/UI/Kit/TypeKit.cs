@@ -57,7 +57,9 @@ namespace GaliosDen.Game.UI
         /// <summary>Every character the UI prints, rendered into the atlases at start so the first frame of a screen never hitches.</summary>
         public const string Charset =
             " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~" +
-            "·•–—‘’“”…×°←↑→↓";
+            "·•–—‘’“”…×°←↑→↓" +
+            // The letters and marks of the languages the text is offered in (Turkish, German, Spanish).
+            "ÇĞİÖŞÜçğıöşüÄäßÁÉÍÑÓÚáéíñóú¿¡„‚«»";
 
         public static readonly Color GoldTop = Palette.Hex(0xFFF3C4);
         public static readonly Color GoldMid = Palette.Hex(0xF6CF62);
@@ -95,6 +97,7 @@ namespace GaliosDen.Game.UI
             Link(Lore, Ui, Fallback);
             Link(LoreItalic, Ui, Fallback);
             LiningDigits.Use(Ui);
+            TextPipe.Display = Display;
         }
 
         public TMP_FontAsset Display { get; }
@@ -234,7 +237,8 @@ namespace GaliosDen.Game.UI
 
             // IM Fell's figures are old-style: a 0 reads as a small ring and a 1 as a dotless i
             // ("with ○ gold" on the summary). Lore text draws its numbers in the UI face instead.
-            label.textPreprocessor = style == TextStyle.Lore || style == TextStyle.LoreItalic ? LiningDigits.Shared : null;
+            // Every label's text also goes through the pipe: the player's language, then the senses.
+            TextPipe.On(label).Lining = style == TextStyle.Lore || style == TextStyle.LoreItalic;
         }
 
         /// <summary>Gold fill: pale gold at the top, deep amber at the bottom, with the warm glow underlay.</summary>

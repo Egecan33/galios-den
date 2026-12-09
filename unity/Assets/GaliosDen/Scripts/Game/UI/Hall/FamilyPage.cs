@@ -186,22 +186,22 @@ namespace GaliosDen.Game.UI
             _scroll.onValueChanged.AddListener(_ => Cull());
 
             var bottom = new Vector2(1f, 0f);
-            _find = Ui.Chrome.Button(Root, "FindHeir", "HEIR", bottom, new Vector2(-112, 76), new Vector2(196, 100), ButtonKind.Secondary, () =>
+            _find = Ui.Chrome.Button(Root, "FindHeir", "HEIR", bottom, new Vector2(-130, 76), new Vector2(232, 100), ButtonKind.Secondary, () =>
             {
                 Ui.Play(UiCue.Click);
                 FocusOn(Family?.Bloodline.Current, true);
             }, IconId.Crown);
-            _zoom = Ui.Chrome.Button(Root, "Zoom", "FIT ALL", bottom, new Vector2(-334, 76), new Vector2(232, 100), ButtonKind.Secondary, () =>
+            _zoom = Ui.Chrome.Button(Root, "Zoom", "FIT ALL", bottom, new Vector2(-370, 76), new Vector2(232, 100), ButtonKind.Secondary, () =>
             {
                 Ui.Play(UiCue.Click);
                 SetZoom(!ZoomedOut);
             }, IconId.Bloodline);
-            _zoomIn = Ui.Chrome.Button(Root, "ZoomIn", "+", bottom, new Vector2(-510, 76), new Vector2(100, 100), ButtonKind.Secondary, () =>
+            _zoomIn = Ui.Chrome.Button(Root, "ZoomIn", "+", bottom, new Vector2(-546, 76), new Vector2(100, 100), ButtonKind.Secondary, () =>
             {
                 Ui.Play(UiCue.Click);
                 ZoomBy(ZoomStep);
             });
-            _zoomOut = Ui.Chrome.Button(Root, "ZoomOut", "–", bottom, new Vector2(-616, 76), new Vector2(100, 100), ButtonKind.Secondary, () =>
+            _zoomOut = Ui.Chrome.Button(Root, "ZoomOut", "–", bottom, new Vector2(-652, 76), new Vector2(100, 100), ButtonKind.Secondary, () =>
             {
                 Ui.Play(UiCue.Click);
                 ZoomBy(1f / ZoomStep);
@@ -233,7 +233,7 @@ namespace GaliosDen.Game.UI
                 word.color = TypeKit.Parchment;
                 word.textWrappingMode = TextWrappingModes.NoWrap;
                 word.raycastTarget = false;
-                float w = word.GetPreferredValues(word.text).x + 2f;
+                float w = TextPipe.Preferred(word, word.text).x + 2f;
                 word.rectTransform.sizeDelta = new Vector2(w, 34);
                 word.rectTransform.anchoredPosition = new Vector2(40 + w * 0.5f, 0);
                 float total = 40 + w;
@@ -401,7 +401,7 @@ namespace GaliosDen.Game.UI
                 if (!on) continue;
                 var label = _rowLabels[row];
                 label.Text.text = $"GEN {Lexicon.Roman(row + 1)}  ·  {Born(first[row], last[row])}";
-                float w = label.Text.GetPreferredValues(label.Text.text).x + 36f;
+                float w = TextPipe.Preferred(label.Text, label.Text.text).x + 36f;
                 label.Rect.sizeDelta = new Vector2(w, 40);
                 label.Back.rectTransform.sizeDelta = new Vector2(w, 40);
                 label.Text.rectTransform.sizeDelta = new Vector2(w, 36);

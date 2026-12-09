@@ -47,7 +47,20 @@ namespace GaliosDen.Game.Platform
         [DllImport("__Internal")] private static extern int GaliosDen_TouchFirst();
         [DllImport("__Internal")] private static extern string GaliosDen_Prompt(string title, string current);
         [DllImport("__Internal")] private static extern void GaliosDen_WatchPage(Action callback);
+        [DllImport("__Internal")] private static extern void GaliosDen_RememberLanguage(string code);
 #endif
+
+        /// <summary>
+        /// Keeps the text language where the page can read it before the game
+        /// loads (localStorage <c>galiosden.lang</c>), so the next loading
+        /// screen speaks it too. Nothing off the web.
+        /// </summary>
+        public static void RememberLanguage(string code)
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            GaliosDen_RememberLanguage(code ?? string.Empty);
+#endif
+        }
 
         private static bool _watching;
 
@@ -120,7 +133,7 @@ namespace GaliosDen.Game.Platform
         {
             if (PromptOverride != null) return PromptOverride(title, current);
 #if UNITY_WEBGL && !UNITY_EDITOR
-            return GaliosDen_Prompt(title ?? string.Empty, current ?? string.Empty);
+            return GaliosDen_Prompt(Core.Locale.Loc.Translate(title ?? string.Empty), current ?? string.Empty);
 #else
             return null;
 #endif

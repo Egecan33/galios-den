@@ -477,7 +477,7 @@ namespace GaliosDen.Game.Tests
             Assert.That(watch.Words.On, Is.False);
             Assert.That(watch.Words.Reading, Is.EqualTo(0));
             Assert.That(WordScramble.Shown(label), Is.EqualTo(Choice));
-            Assert.That(label.textPreprocessor, Is.Null, "nothing is left on the labels");
+            Assert.That((label.textPreprocessor as TextPipe)?.Scramble, Is.Null, "no reader is left on the labels");
         }
 
         [UnityTest]

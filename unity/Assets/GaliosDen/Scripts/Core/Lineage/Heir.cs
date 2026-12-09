@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
+using GaliosDen.Core.Locale;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.World;
 
@@ -234,7 +234,7 @@ namespace GaliosDen.Core.Lineage
         public string Epithet => _genes.Length > 0 ? GeneCatalog.Get(_genes[0]).Epithet : "the " + ClassInfo.Name;
 
         /// <summary>"Kaan the Giant".</summary>
-        public string Title => Name + " " + Epithet;
+        public string Title => Loc.Format("{heir} " + Epithet, ("heir", Name));
 
         public bool IsInherited(GeneId gene) => Array.IndexOf(_inherited, gene) >= 0;
 
@@ -341,28 +341,32 @@ namespace GaliosDen.Core.Lineage
         /// </summary>
         public string Story()
         {
-            var text = new StringBuilder(Title);
-            if (_genes.Length > 0) text.Append(", ").Append(ClassInfo.Name);
-            text.Append(", generation ").Append(Generation).Append('.');
+            // One sentence per part, so each is translated on its own.
+            var text = new List<string>
+            {
+                _genes.Length > 0
+                    ? Loc.Format("{title}, {class}, generation {0}.", ("title", Title), ("class", ClassInfo.Name), ("0", Generation))
+                    : Loc.Format("{title}, generation {0}.", ("title", Title), ("0", Generation)),
+            };
 
             if (_bosses.Count > 0)
             {
                 var names = new List<string>();
                 foreach (var boss in Distinct(_bosses)) names.Add(Prose.MidSentence(BossCatalog.Get(boss).Name));
-                text.Append(" Beat ").Append(Prose.JoinAnd(names)).Append('.');
+                text.Add(Loc.Format("Beat {bosses}.", ("bosses", Loc.List(names))));
             }
 
             if (_heirlooms.Count > 0)
             {
                 var names = new List<string>();
                 foreach (var heirloom in _heirlooms) names.Add("the " + HeirloomCatalog.Get(heirloom).Name);
-                text.Append(" Brought home ").Append(Prose.JoinAnd(names)).Append('.');
+                text.Add(Loc.Format("Brought home {heirlooms}.", ("heirlooms", Loc.List(names))));
             }
 
-            text.Append(' ').Append(FateSentence());
-            if (DiedOfAge) text.Append(" Died of old age at ").Append(AgeIn(DeathYear.Value)).Append('.');
-            if (IsLaidToRest) text.Append(" Laid to rest by ").Append(LaidToRestBy).Append('.');
-            return text.ToString();
+            text.Add(FateSentence());
+            if (DiedOfAge) text.Add($"Died of old age at {AgeIn(DeathYear.Value)}.");
+            if (IsLaidToRest) text.Add(Loc.Format("Laid to rest by {heir}.", ("heir", LaidToRestBy)));
+            return Loc.Join(" ", text);
         }
 
         public override string ToString() => Title;
@@ -532,20 +536,5 @@ namespace GaliosDen.Core.Lineage
         /// <summary>"The Hexmother" reads "the Hexmother" inside a sentence.</summary>
         public static string MidSentence(string name) =>
             name != null && name.StartsWith("The ", StringComparison.Ordinal) ? "the " + name.Substring(4) : name;
-
-        /// <summary>"a", "a and b", "a, b and c".</summary>
-        public static string JoinAnd(IReadOnlyList<string> items)
-        {
-            if (items.Count == 0) return string.Empty;
-            if (items.Count == 1) return items[0];
-            var text = new StringBuilder();
-            for (int i = 0; i < items.Count; i++)
-            {
-                if (i > 0) text.Append(i == items.Count - 1 ? " and " : ", ");
-                text.Append(items[i]);
-            }
-
-            return text.ToString();
-        }
     }
 }

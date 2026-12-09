@@ -179,6 +179,7 @@ namespace GaliosDen.Game.UI
             // The lore face, not the display one: Cinzel writes small letters as small capitals,
             // which would drop the dot of a Turkish "i".
             _ui.Type.Apply(text, TextStyle.Lore);
+            TextPipe.Keep(text); // the player's own words are never translated
             text.fontSize = NameSize;
             text.color = TypeKit.Ivory;
             text.alignment = TextAlignmentOptions.Center;
@@ -226,9 +227,10 @@ namespace GaliosDen.Game.UI
         /// <summary>One chip per language, by its own name: the pack the names come from.</summary>
         private void BuildLanguages(Vector2 top)
         {
-            var label = _ui.Type.Text(_card, "NamesIn", "NAMES ONLY: THE GAME IS IN ENGLISH", TextStyle.Label, top, new Vector2(0, -678), new Vector2(760, 36));
+            var label = _ui.Type.Text(_card, "NamesIn", LanguageLabel, TextStyle.Label, top, new Vector2(0, -678), new Vector2(760, 36));
             label.color = TypeKit.Faint;
             label.fontSize = 24;
+            _namesIn = label;
 
             const float width = 200f;
             const float gap = 12f;
@@ -247,6 +249,7 @@ namespace GaliosDen.Game.UI
                     PickLanguage(code);
                 });
                 chip.Label.fontSizeMax = 30f;
+                TextPipe.Keep(chip.Label); // each language by its own name, whatever the text is in
                 _chips.Add(chip);
                 _chipCodes.Add(code);
             }
@@ -435,9 +438,18 @@ namespace GaliosDen.Game.UI
             return -1;
         }
 
+        /// <summary>Over the chips: the language of the game and its names.</summary>
+        public const string LanguageLabel = "LANGUAGE";
+
+        /// <summary>Over the chips when the chosen language has names but no text yet (French, Italian, Portuguese).</summary>
+        public const string NamesOnlyLabel = "NAMES ONLY: THE GAME IS IN ENGLISH";
+
+        private TMPro.TextMeshProUGUI _namesIn;
+
         private void MarkLanguage()
         {
             string current = _family != null ? _family.Language : string.Empty;
+            if (_namesIn != null) _namesIn.text = current.Length == 0 || Core.Locale.Loc.IsOffered(current) ? LanguageLabel : NamesOnlyLabel;
             for (int i = 0; i < _chips.Count; i++)
             {
                 bool chosen = _chipCodes[i] == current;

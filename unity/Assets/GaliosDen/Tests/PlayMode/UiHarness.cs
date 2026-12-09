@@ -34,6 +34,9 @@ namespace GaliosDen.Game.Tests
         /// <summary>When true the next Load keeps the family's lessons unread, so the first-meeting cards show.</summary>
         public static bool Lessons;
 
+        /// <summary>When set, the next Load's family reads the game in this language (the layout tests per language).</summary>
+        public static string Language;
+
         public static IEnumerator Load(System.Action<Progression> prepare, ulong seed = 7)
         {
             LaunchOptions.Override = LaunchOptions.Create(null, speed: 1f, seed: seed);
@@ -41,6 +44,7 @@ namespace GaliosDen.Game.Tests
             GameBootstrap.PrepareFamily = family =>
             {
                 if (!Lessons) foreach (var lesson in LessonCatalog.All) family.MarkLearned(lesson);
+                if (Language != null) family.Language = Language;
                 prepare?.Invoke(family);
             };
             yield return SceneManager.LoadSceneAsync("Main");
@@ -53,6 +57,7 @@ namespace GaliosDen.Game.Tests
             LaunchOptions.Override = null;
             GameBootstrap.PrepareFamily = null;
             Lessons = false;
+            Language = null;
             if (WorldCamera != null) WorldCamera.targetTexture = null;
             if (UiCamera != null) UiCamera.targetTexture = null;
             if (Target != null)

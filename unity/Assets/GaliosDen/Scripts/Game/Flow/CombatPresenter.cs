@@ -1,3 +1,4 @@
+using GaliosDen.Core.Locale;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -565,7 +566,7 @@ namespace GaliosDen.Game.Flow
 
             if (body != null && body.Count > 0)
             {
-                tag += "\nIts body still holds " + GearUi.BestAndMore(body.Items);
+                tag += "\nIts body still holds " + GearUi.BestAndMore(body.Items, tinted: false);
             }
 
             if (enemy is Boss boss && boss.ServantsMet > 0)
@@ -1416,7 +1417,7 @@ namespace GaliosDen.Game.Flow
             if (result.RagePotions > 0)
             {
                 _c.Popups.Fly(SpriteFactory.RageFlask, at, _c.Hud.RageTarget, result.RagePotions, () => { RefreshHero(); _c.Hud.Bump(_c.Hud.RageTarget); });
-                _c.Popups.Float($"+{result.RagePotions} RAGE POTION", at + Vector3.up * rise, Palette.Rage, 50, 140f, 1.3f);
+                _c.Popups.Float(Loc.Format("+{n, plural, one {# RAGE POTION} other {# RAGE POTIONS}}", ("n", result.RagePotions)), at + Vector3.up * rise, Palette.Rage, 50, 140f, 1.3f);
                 rise += 0.6f;
             }
 

@@ -197,6 +197,38 @@
       [0.64, "Waking the Gatekeeper"],
       [0.9, "Raising the gate"]
     ];
+    // The loading screen in the game's language: ?lang=, else the language the game last ran in, else the browser's.
+    var words = {
+      tr: { chores: ["Meşaleler yakılıyor", "Kapı zincirleri yağlanıyor", "Aile portrelerinin tozu alınıyor", "Kapı Bekçisi uyandırılıyor", "Kapı kaldırılıyor"],
+            fail: "Kapı açılmadı.", check: "Bağlantını kontrol et, sonra yeniden dene.", retry: "Yeniden dene", label: "Oyun yükleniyor" },
+      de: { chores: ["Die Fackeln werden entzündet", "Die Torketten werden geölt", "Die Ahnenbilder werden abgestaubt", "Der Torwächter wird geweckt", "Das Tor geht hoch"],
+            fail: "Das Tor blieb zu.", check: "Prüf deine Verbindung und versuch es noch einmal.", retry: "Noch einmal", label: "Das Spiel lädt" },
+      es: { chores: ["Encendiendo las antorchas", "Engrasando las cadenas del portón", "Desempolvando los retratos de familia", "Despertando al Guardián", "Alzando el portón"],
+            fail: "El portón no se abrió.", check: "Revisa tu conexión y vuelve a intentarlo.", retry: "Reintentar", label: "Cargando el juego" }
+    };
+    var checkLine = " Check your connection, then try again.";
+    (function () {
+      var lang = "";
+      var query = /[?&]lang=([a-zA-Z]{2})/.exec(window.location.search || "");
+      if (query) lang = query[1].toLowerCase();
+      if (!lang) { try { lang = window.localStorage.getItem("galiosden.lang") || ""; } catch (e) {} }
+      if (!lang) {
+        var tags = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+        for (var t = 0; t < tags.length && !lang; t++) {
+          var code = String(tags[t]).slice(0, 2).toLowerCase();
+          if (words[code] || code === "en") lang = code;
+        }
+      }
+      var w = words[lang];
+      if (!w) return;
+      document.documentElement.lang = lang;
+      for (var c = 0; c < chores.length; c++) chores[c][1] = w.chores[c];
+      statusLine.textContent = w.chores[0];
+      document.querySelector(".problem p").textContent = w.fail;
+      document.getElementById("retry").textContent = w.retry;
+      scene.setAttribute("aria-label", w.label);
+      checkLine = " " + w.check;
+    })();
     var gateTravel = 214;
     var target = 0;
     var shown = 0;
@@ -254,7 +286,7 @@
       if (opened) return;
       failed = true;
       loader.classList.add("failed");
-      document.getElementById("detail").textContent = detail.replace(/[.\s]*$/, ".") + " Check your connection, then try again.";
+      document.getElementById("detail").textContent = detail.replace(/[.\s]*$/, ".") + checkLine;
     }
 
     document.getElementById("retry").addEventListener("click", function () { window.location.reload(); });

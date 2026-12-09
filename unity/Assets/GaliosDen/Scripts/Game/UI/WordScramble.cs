@@ -8,10 +8,10 @@ namespace GaliosDen.Game.UI
 {
     /// <summary>
     /// Word-Blind: some of the words on screen come out as gibberish in Greek
-    /// letters. A label's <c>text</c> is never changed; each label gets a
-    /// reader (TextMesh Pro's preprocessor hook) that swaps the letters on
-    /// their way to the mesh, so everything that reads a label back still
-    /// gets the real words.
+    /// letters. A label's <c>text</c> is never changed; each label's
+    /// <see cref="TextPipe"/> gets a reader that swaps the letters on their
+    /// way to the mesh, after the translation, so everything that reads a
+    /// label back still gets the real words.
     /// <para>
     /// Which words go is decided by the word itself and the heir, not by
     /// chance at draw time: the same word is always the same gibberish for
@@ -44,7 +44,6 @@ namespace GaliosDen.Game.UI
         private const string Capitals = "\u0393\u0398\u039B\u039E\u03A3\u03A6\u03A8";
         private const string Smalls = "\u03B3\u03B8\u03BB\u03BE\u03C3\u03C6\u03C8";
 
-        private static readonly Reader Kept = new Reader(null, 0);
         private static readonly Predicate<TMP_Text> Gone = label => label == null;
         private static readonly StringBuilder Builder = new StringBuilder(256);
 
@@ -121,8 +120,9 @@ namespace GaliosDen.Game.UI
                 for (int i = 0; i < _found.Count; i++)
                 {
                     var label = _found[i];
-                    if (label.textPreprocessor != null) continue;
-                    label.textPreprocessor = InChoicePlace(label.transform) ? _choice : _elsewhere;
+                    var pipe = TextPipe.On(label);
+                    if (pipe.Scramble != null || pipe.Unscrambled) continue;
+                    pipe.Scramble = InChoicePlace(label.transform) ? _choice : _elsewhere;
                     _read.Add(label);
                     Redraw(label);
                 }
@@ -145,10 +145,10 @@ namespace GaliosDen.Game.UI
             for (int i = 0; i < _read.Count; i++)
             {
                 var label = _read[i];
-                if (label == null) continue;
-                var reader = label.textPreprocessor;
+                if (label == null || !(label.textPreprocessor is TextPipe pipe)) continue;
+                var reader = pipe.Scramble;
                 if (!ReferenceEquals(reader, _choice) && !ReferenceEquals(reader, _elsewhere)) continue;
-                label.textPreprocessor = null;
+                pipe.Scramble = null;
                 Redraw(label);
             }
 
@@ -158,7 +158,8 @@ namespace GaliosDen.Game.UI
         /// <summary>Marks a label as never to be scrambled (the Word-Blind picture's own plain word).</summary>
         public static void Keep(TMP_Text label)
         {
-            if (label != null) label.textPreprocessor = Kept;
+            var pipe = TextPipe.On(label);
+            if (pipe != null) pipe.Unscrambled = true;
         }
 
         /// <summary>What a label really shows: its text as the mesh has it, after any reader.</summary>

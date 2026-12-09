@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Live;
+using GaliosDen.Core.Locale;
 using GaliosDen.Core.Meta;
 using GaliosDen.Game.Art;
 using TMPro;
@@ -155,7 +156,8 @@ namespace GaliosDen.Game.UI
             var live = _family.Live;
             int hours = LiveCalendar.HoursToNextDay(_family.Clock.UtcNow);
             var season = live.Season;
-            _date.text = $"{season.Name}, day {LiveCalendar.DayOfSeason(live.Day) + 1} of {LiveCalendar.DaysPerSeason}  ·  new day in {hours} h";
+            _date.text = Loc.Format("{season}, day {day} of {days}  ·  new day in {hours} h",
+                ("season", season.Name), ("day", LiveCalendar.DayOfSeason(live.Day) + 1), ("days", LiveCalendar.DaysPerSeason), ("hours", hours));
 
             int signature = Signature();
             if (signature == _signature) return;
@@ -287,7 +289,7 @@ namespace GaliosDen.Game.UI
         {
             _ui.Play(cue);
             string text = LiveBoards.Describe(results);
-            _ui.Toast(string.IsNullOrEmpty(text) ? what : what + ": " + text, UiColors.Gold, true);
+            _ui.Toast(string.IsNullOrEmpty(text) ? what : Loc.Join(": ", new[] { what, text }), UiColors.Gold, true);
             int rank = _family.Live.Rank;
             if (rank > rankBefore)
             {

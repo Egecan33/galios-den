@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using GaliosDen.Core.Locale;
 
 namespace GaliosDen.Core.Lineage
 {
@@ -148,14 +149,16 @@ namespace GaliosDen.Core.Lineage
         public static string Relations(Bloodline bloodline, Heir person)
         {
             if (bloodline == null) throw new ArgumentNullException(nameof(bloodline));
-            var text = new StringBuilder();
+            var text = new List<string>();
             string parents = bloodline.ParentsLine(person);
-            if (parents != null) text.Append(char.ToUpperInvariant(parents[0])).Append(parents, 1, parents.Length - 1).Append(". ");
+            if (parents != null) text.Add(char.ToUpperInvariant(parents[0]) + parents.Substring(1) + ".");
             var spouse = bloodline.SpouseOf(person);
-            if (spouse != null) text.Append(spouse.IsAlive || !person.IsAlive ? "Wed to " : "Widowed of ").Append(bloodline.Called(spouse)).Append(". ");
+            if (spouse != null) text.Add((spouse.IsAlive || !person.IsAlive ? "Wed to " : "Widowed of ") + bloodline.Called(spouse) + ".");
             int children = bloodline.ChildrenOf(person).Count;
-            if (children > 0) text.Append(children == 1 ? "1 child." : children + " children.");
-            return text.Length > 0 ? text.ToString().TrimEnd() : null;
+            if (children > 0) text.Add(children == 1 ? "1 child." : children + " children.");
+
+            // Each sentence is translated on its own.
+            return text.Count > 0 ? Loc.Join(" ", text) : null;
         }
 
         /// <summary>Why no match can be arranged, or null when one can. <paramref name="dowry"/> is the suitor's, for <see cref="MatchCheck.NeedsGold"/>.</summary>

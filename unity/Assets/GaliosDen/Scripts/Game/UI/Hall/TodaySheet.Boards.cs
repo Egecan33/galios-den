@@ -118,7 +118,9 @@ namespace GaliosDen.Game.UI
             // Fair or open, said plainly.
             bool fair = board.Family == BoardFamily.Fair;
             var family = Card(ref y, 150f, "Family");
-            _ui.Chrome.Chip(family, "Chip", fair ? "FAIR" : "OPEN", fair ? IconId.Daily : IconId.Bloodline, fair ? UiColors.Gold : UiColors.Magic, new Vector2(0, 0.5f), new Vector2(110, 0), 64f);
+            var chip = _ui.Chrome.Chip(family, "Chip", fair ? "FAIR" : "OPEN", fair ? IconId.Daily : IconId.Bloodline, fair ? UiColors.Gold : UiColors.Magic, new Vector2(0, 0.5f), new Vector2(110, 0), 64f);
+            foreach (var word in chip.GetComponentsInChildren<TMPro.TMP_Text>(true))
+                TextPipe.On(word).Context = "board";  // OPEN here is the kind of board, not the verb on a pack
             var what = _ui.Type.Text(family, "What", fair
                     ? "The same heir, den and rule for everyone. No manor, gear or perks: only skill counts."
                     : "Real Bloodline runs, with your manor, gear and heirlooms. Score: floors, depth, bosses and banked gold.",
@@ -138,11 +140,13 @@ namespace GaliosDen.Game.UI
             switch (board.Kind)
             {
                 case BoardKind.ClassAllTime: return "Best run ever";
-                case BoardKind.Weekly: return $"{LiveCalendar.FirstDayOfWeek(live.Week + 1) - live.Day} days left  ·  theme class x{WeeklyThemes.FeaturedClassBonus:0.00}";
-                case BoardKind.Season: return $"{live.Season.LastDay - live.Day + 1} days left";
+                case BoardKind.Weekly: return DaysLeft(LiveCalendar.FirstDayOfWeek(live.Week + 1) - live.Day) + $"  ·  theme class x{WeeklyThemes.FeaturedClassBonus:0.00}";
+                case BoardKind.Season: return DaysLeft(live.Season.LastDay - live.Day + 1);
                 default: return $"New board in {LiveCalendar.HoursToNextDay(_family.Clock.UtcNow)} h";
             }
         }
+
+        private static string DaysLeft(int days) => days == 1 ? "1 day left" : days + " days left";
 
         /// <summary>Places the pooled rows under the page's other cards.</summary>
         private void LayoutBoard(ref float y)

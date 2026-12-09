@@ -298,7 +298,7 @@ namespace GaliosDen.Game.UI
             _kicker.text = KickerFor(lesson.Kind);
             _title.text = lesson.Title.ToUpperInvariant();
             _verb.text = lesson.Verb;
-            _verbPlate.sizeDelta = new Vector2(Mathf.Max(220f, _verb.GetPreferredValues(lesson.Verb).x + 80f), 62f);
+            _verbPlate.sizeDelta = new Vector2(Mathf.Max(220f, TextPipe.Preferred(_verb, lesson.Verb).x + 80f), 62f);
             var body = new System.Text.StringBuilder();
             foreach (var line in lesson.Lines)
             {
@@ -365,7 +365,7 @@ namespace GaliosDen.Game.UI
                 bodyTop += EventPictureSize.y + 22f;
             }
 
-            float bodyHeight = Mathf.Max(Pictured || eventPictured ? 110f : 160f, _body.GetPreferredValues(_body.text, 880f, 0f).y);
+            float bodyHeight = Mathf.Max(Pictured || eventPictured ? 110f : 160f, TextPipe.Preferred(_body, _body.text, 880f, 0f).y);
             _body.rectTransform.sizeDelta = new Vector2(880f, bodyHeight);
             _body.rectTransform.anchoredPosition = new Vector2(0, -bodyTop - bodyHeight * 0.5f);
             float cardHeight = bodyTop + bodyHeight + 110f;
