@@ -1,5 +1,6 @@
 using System.Collections;
 using GaliosDen.Core.Meta;
+using GaliosDen.Core.World;
 using GaliosDen.Game.Art;
 using GaliosDen.Game.Fx;
 using TMPro;
@@ -21,6 +22,10 @@ namespace GaliosDen.Game.UI
         /// <summary>The card cannot be closed before this, so a tap meant for the fight does not skip it.</summary>
         public const float MinRead = 0.8f;
 
+        /// <summary>The secret boss's picture at the top of his card, and the room it takes.</summary>
+        private const float PictureSize = 150f;
+        private const float PictureRoom = PictureSize + 22f;
+
         private UiContext _ui;
         private RectTransform _root;
         private readonly Image[] _dims = new Image[4];
@@ -30,6 +35,7 @@ namespace GaliosDen.Game.UI
         private RectTransform _verbPlate;
         private bool _tapped;
         private CanvasGroup _group;
+        private WrathPortrait _picture;
 
         // TimeFx owns Time.timeScale and rewrites it every frame, so the card pauses through it.
         private TimeFx _clock;
@@ -108,6 +114,15 @@ namespace GaliosDen.Game.UI
             _root.gameObject.SetActive(true);
             _root.SetAsLastSibling();
 
+            // The secret boss's card opens with his picture; everything else moves down to make room.
+            bool pictured = lesson.Boss.HasValue && BossCatalog.IsSecret(lesson.Boss.Value);
+            float head = pictured ? PictureRoom : 0f;
+            if (pictured && _picture == null) _picture = WrathPortrait.Create(_ui, _card, new Vector2(0.5f, 1f), new Vector2(0, -30f - PictureSize * 0.5f), PictureSize);
+            if (_picture != null) _picture.gameObject.SetActive(pictured);
+            _kicker.rectTransform.anchoredPosition = new Vector2(0, -56f - head);
+            _title.rectTransform.anchoredPosition = new Vector2(0, -122f - head);
+            _verbPlate.anchoredPosition = new Vector2(0, -200f - head);
+
             _kicker.text = KickerFor(lesson.Kind);
             _title.text = lesson.Title.ToUpperInvariant();
             _verb.text = lesson.Verb;
@@ -123,8 +138,8 @@ namespace GaliosDen.Game.UI
             _body.text = body.ToString();
             float bodyHeight = Mathf.Max(160f, _body.GetPreferredValues(_body.text, 880f, 0f).y);
             _body.rectTransform.sizeDelta = new Vector2(880f, bodyHeight);
-            _body.rectTransform.anchoredPosition = new Vector2(0, -246f - bodyHeight * 0.5f);
-            float cardHeight = 246f + bodyHeight + 110f;
+            _body.rectTransform.anchoredPosition = new Vector2(0, -246f - head - bodyHeight * 0.5f);
+            float cardHeight = 246f + head + bodyHeight + 110f;
             _card.sizeDelta = new Vector2(960f, cardHeight);
 
             Layout(spot, cardHeight);
@@ -177,6 +192,7 @@ namespace GaliosDen.Game.UI
                 case LessonKind.Trait: return "NEW TRAIT";
                 case LessonKind.Room: return "NEW ROOM";
                 case LessonKind.Mode: return "NEW MODE";
+                case LessonKind.Boss: return "NEW BOSS";
                 default: return "HOW IT WORKS";
             }
         }

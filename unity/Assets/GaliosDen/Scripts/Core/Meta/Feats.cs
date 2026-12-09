@@ -16,7 +16,7 @@ namespace GaliosDen.Core.Meta
     /// Rush already ask for it. "First kill" became "discover six combos" and
     /// "reach floor 20" became "beat the First Keeper", so every feat is a
     /// real goal. Saved by name: an old save's two retired feats are dropped.
-    /// The 25th, at the end, is the secret boss's and is not in DESIGN's list.
+    /// The 25th, at the end, is the secret boss's.
     /// </summary>
     public enum FeatId
     {

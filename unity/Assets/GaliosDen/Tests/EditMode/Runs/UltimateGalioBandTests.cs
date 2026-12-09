@@ -13,7 +13,7 @@ namespace GaliosDen.Core.Tests
     /// once in a run where the First Keeper has fallen, so Ultimate Galio
     /// stands at the gate, and once in a run where it has not, so Galio does.
     /// The heroes and the floor are the same; only the boss differs.
-    /// DESIGN ("Ultimate Galio") holds the target.
+    /// DESIGN ("Ultimate Gabalio" and "Balance targets") holds the target.
     /// </summary>
     public sealed class UltimateGalioBandTests
     {

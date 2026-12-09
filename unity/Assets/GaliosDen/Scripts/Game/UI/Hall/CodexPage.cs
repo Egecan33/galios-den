@@ -17,6 +17,8 @@ namespace GaliosDen.Game.UI
     /// it), genes, combos, heirlooms and the bestiary, where each enemy gives
     /// up more about itself every time it is met. Unseen entries stay sealed
     /// with a hint of their kind so there is always something left to find.
+    /// The secret boss is the exception: his lesson and his bestiary entry
+    /// have no row until he has been met, and then both show his picture.
     /// </summary>
     public sealed class CodexPage : HallPage
     {
@@ -30,7 +32,7 @@ namespace GaliosDen.Game.UI
         }
 
         private static readonly string[] ShelfNames = { "Guide", "Genes", "Combos", "Heirlooms", "Bestiary" };
-        private static readonly string[] KindNames = { "BASICS", "ATTACK", "ELITE TRAIT", "ROOM", "MODE" };
+        private static readonly string[] KindNames = { "BASICS", "ATTACK", "ELITE TRAIT", "ROOM", "MODE", "BOSS" };
 
         private RectTransform _content;
         private ScrollRect _scroll;
@@ -87,7 +89,8 @@ namespace GaliosDen.Game.UI
                 case Shelf.Guide:
                 {
                     int read = 0;
-                    foreach (var lesson in LessonCatalog.All)
+                    var lessons = CodexKnowledge.ListedLessons(codex);
+                    foreach (var lesson in lessons)
                     {
                         bool known = Family.HasLearned(lesson);
                         if (known) read++;
@@ -96,10 +99,13 @@ namespace GaliosDen.Game.UI
                             known ? lesson.Title : "Sealed " + kind.ToLowerInvariant(),
                             known ? kind + "  ·  " + lesson.Verb : kind,
                             known ? string.Join(" ", lesson.Lines) : "Meet it in the den and it is explained here.", known, known ? 132f : 0f);
-                        if (known) GestureDemo.Create(Ui, row.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), GestureDemo.For(lesson.Verb), UiColors.Gold);
+                        if (!known) continue;
+                        // A lesson shows its gesture; the secret boss's shows him.
+                        if (IsSecret(lesson.Boss)) WrathPortrait.Create(Ui, row.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), 112f);
+                        else GestureDemo.Create(Ui, row.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), GestureDemo.For(lesson.Verb), UiColors.Gold);
                     }
 
-                    _count.text = $"{read} of {LessonCatalog.All.Count} lessons learned in the den";
+                    _count.text = $"{read} of {lessons.Count} lessons learned in the den";
                     break;
                 }
 
@@ -205,8 +211,18 @@ namespace GaliosDen.Game.UI
 
             string kicker = tier >= CodexKnowledge.MaxTier ? "FULLY KNOWN" : "MET " + meetings + " OF " + needed;
             if (codex.HasMetElite(enemy.Id)) kicker = "ELITE MET  ·  " + kicker;
-            return Add(y, IconId.Skull, Palette.Hex(0x3A1A1E), tier >= CodexKnowledge.MaxTier ? UiColors.Gold : UiColors.Danger, Title(enemy.Name), kicker, string.Join("\n", lines), true);
+            var row = Add(ref y, IconId.Skull, Palette.Hex(0x3A1A1E), tier >= CodexKnowledge.MaxTier ? UiColors.Gold : UiColors.Danger, Title(enemy.Name), kicker, string.Join("\n", lines), true);
+            if (IsSecret(BossCatalog.FromEnemyId(enemy.Id)))
+            {
+                // The secret boss shows his face where the others show a skull.
+                row.Medallion.gameObject.SetActive(false);
+                WrathPortrait.Create(Ui, row.Rect, new Vector2(0f, 1f), new Vector2(66f, -64f), 100f);
+            }
+
+            return y;
         }
+
+        private static bool IsSecret(BossId? boss) => boss.HasValue && BossCatalog.IsSecret(boss.Value);
 
         private static string Title(string name)
         {

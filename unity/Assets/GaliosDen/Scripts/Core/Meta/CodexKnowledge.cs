@@ -112,6 +112,8 @@ namespace GaliosDen.Core.Meta
             var facts = new List<KnowledgeFact>();
 
             string seen = string.IsNullOrEmpty(enemy.Variant) ? enemy.Name + ", a " + enemy.Archetype.ToString().ToLowerInvariant() + " of the den." : enemy.Variant;
+            var secret = BossCatalog.FromEnemyId(enemy.Id);
+            if (secret.HasValue && BossCatalog.IsSecret(secret.Value)) seen = enemy.Name + ", woken by the First Keeper's fall.";
             facts.Add(Fact(1, "Seen", seen, tier));
 
             var traitText = new List<string>();

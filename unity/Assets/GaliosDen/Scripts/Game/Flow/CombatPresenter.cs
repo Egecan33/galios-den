@@ -111,6 +111,7 @@ namespace GaliosDen.Game.Flow
             if (!LessonsOn || step == null) yield break;
             var encounter = _run.Current;
             if (encounter != null && encounter.IsBoss) yield return Teach(LessonCatalog.For(BasicLesson.Boss), EnemySpot());
+            if (encounter != null && encounter.Boss.HasValue) yield return Teach(LessonCatalog.For(encounter.Boss.Value), EnemySpot());
             if (encounter != null && encounter.IsElite) yield return Teach(LessonCatalog.For(BasicLesson.Elite), EnemySpot());
             if (Enemy != null)
                 foreach (var trait in LessonCatalog.TraitsOf(Enemy.Enemy.Traits)) yield return Teach(trait, EnemySpot());

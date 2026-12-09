@@ -257,6 +257,14 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
+        public void His_bestiary_entry_opens_with_how_he_woke()
+        {
+            var facts = CodexKnowledge.Facts(EnemyCatalog.UltimateGalio, 1);
+            Assert.That(facts[0].Known, Is.True);
+            Assert.That(facts[0].Text, Is.EqualTo("Ultimate Gabalio, woken by the First Keeper's fall."));
+        }
+
+        [Test]
         public void He_has_a_lesson_of_his_own_kept_off_the_list_of_lessons()
         {
             var lesson = LessonCatalog.For(BossId.UltimateGalio);
