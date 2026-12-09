@@ -73,6 +73,54 @@ namespace GaliosDen.Game.Challenges
             Ellipse(p - new Vector2(0, 0.42f), new Vector2(0.8f, 0.28f)),
             Box(p - new Vector2(0, -0.12f), new Vector2(0.72f, 0.5f)) - 0.06f));
 
+        /// <summary>A skull turned over as a cup: the cranium on top, the cheeks and jaw as its foot.</summary>
+        public static Sprite SkullCup => Get("cs-skullcup", 160, p => Mathf.Min(
+            Ellipse(p - new Vector2(0, 0.16f), new Vector2(0.8f, 0.72f)),
+            Box(p - new Vector2(0, -0.52f), new Vector2(0.46f, 0.3f)) - 0.1f));
+
+        /// <summary>The hollows of a <see cref="SkullCup"/>, tinted dark over it: sockets, nose and the gaps between teeth.</summary>
+        public static Sprite SkullFace => Get("cs-skullface", 160, p =>
+        {
+            float sockets = Mathf.Min(
+                Ellipse(p - new Vector2(-0.32f, 0.06f), new Vector2(0.21f, 0.24f)),
+                Ellipse(p - new Vector2(0.32f, 0.06f), new Vector2(0.21f, 0.24f)));
+            float nose = Triangle(p, new Vector2(0, -0.14f), new Vector2(-0.1f, -0.36f), new Vector2(0.1f, -0.36f)) - 0.02f;
+            float teeth = Mathf.Min(
+                Box(p - new Vector2(0, -0.56f), new Vector2(0.44f, 0.018f)),
+                Mathf.Min(Box(p - new Vector2(-0.22f, -0.68f), new Vector2(0.018f, 0.14f)),
+                    Mathf.Min(Box(p - new Vector2(0, -0.68f), new Vector2(0.018f, 0.14f)), Box(p - new Vector2(0.22f, -0.68f), new Vector2(0.018f, 0.14f)))));
+            return Mathf.Min(sockets, Mathf.Min(nose, teeth));
+        });
+
+        /// <summary>A dart flying up: a barbed head, a thin shaft and two vanes.</summary>
+        public static Sprite Dart => Get("cs-dart", 128, p => Mathf.Min(
+            Triangle(p, new Vector2(0, 0.95f), new Vector2(-0.26f, 0.38f), new Vector2(0.26f, 0.38f)) - 0.03f,
+            Mathf.Min(Box(p - new Vector2(0, -0.1f), new Vector2(0.06f, 0.56f)),
+                Mathf.Min(Triangle(p, new Vector2(0, -0.42f), new Vector2(-0.3f, -0.92f), new Vector2(0, -0.78f)),
+                    Triangle(p, new Vector2(0, -0.42f), new Vector2(0.3f, -0.92f), new Vector2(0, -0.78f))) - 0.02f)));
+
+        /// <summary>A treasure chest seen from the front: a box under a rounded lid.</summary>
+        public static Sprite Chest => Get("cs-chest", 160, p => Mathf.Min(
+            Box(p - new Vector2(0, -0.34f), new Vector2(0.78f, 0.38f)) - 0.06f,
+            Mathf.Max(Ellipse(p - new Vector2(0, 0.06f), new Vector2(0.84f, 0.62f)), -(p.y - 0.1f))));
+
+        /// <summary>The ironwork of a <see cref="Chest"/>, tinted over it: two straps, the seam under the lid and a lock plate.</summary>
+        public static Sprite ChestBands => Get("cs-chestbands", 160, p =>
+        {
+            float straps = Mathf.Min(Box(p - new Vector2(-0.5f, -0.06f), new Vector2(0.07f, 0.74f)), Box(p - new Vector2(0.5f, -0.06f), new Vector2(0.07f, 0.74f)));
+            float seam = Box(p - new Vector2(0, 0.07f), new Vector2(0.82f, 0.035f));
+            float plate = Box(p - new Vector2(0, -0.1f), new Vector2(0.13f, 0.17f)) - 0.03f;
+            float inside = Mathf.Min(
+                Box(p - new Vector2(0, -0.34f), new Vector2(0.78f, 0.38f)) - 0.06f,
+                Mathf.Max(Ellipse(p - new Vector2(0, 0.06f), new Vector2(0.84f, 0.62f)), -(p.y - 0.1f)));
+            return Mathf.Max(Mathf.Min(straps, Mathf.Min(seam, plate)), inside);
+        });
+
+        /// <summary>A bubble: a thin ring with a glint.</summary>
+        public static Sprite Bubble => Get("cs-bubble", 64, p => Mathf.Min(
+            Mathf.Abs(Circle(p, 0.74f)) - 0.09f,
+            Circle(p - new Vector2(-0.28f, 0.3f), 0.13f)));
+
         /// <summary>Diagonal stripes, tileable: the Charge bar's shape cue for colourblind heirs.</summary>
         public static Sprite Stripes
         {

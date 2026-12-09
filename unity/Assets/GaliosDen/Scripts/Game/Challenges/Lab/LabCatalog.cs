@@ -61,7 +61,7 @@ namespace GaliosDen.Game.Challenges.Lab
     /// <summary>
     /// Everything the Challenge Lab and the view tests can play, and how to
     /// build each at a depth with an heir's timing: every pattern, the three
-    /// slash chain styles, both staggers and the six minigames.
+    /// slash chain styles, both staggers and the nine minigames.
     /// </summary>
     public static class LabCatalog
     {

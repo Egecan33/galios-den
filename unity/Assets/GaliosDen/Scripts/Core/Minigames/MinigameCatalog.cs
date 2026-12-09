@@ -41,7 +41,7 @@ namespace GaliosDen.Core.Minigames
         public string IconKey { get; }
     }
 
-    /// <summary>Presentation data for the six event-room minigames, in <see cref="MinigameId"/> order (DESIGN, "Minigames").</summary>
+    /// <summary>Presentation data for the nine event-room minigames, in <see cref="MinigameId"/> order (DESIGN, "Minigames").</summary>
     public static class MinigameCatalog
     {
         private static readonly MinigameInfo[] Infos =
@@ -70,6 +70,18 @@ namespace GaliosDen.Core.Minigames
                 "Tap on each of the eight beats to hammer the blade.",
                 "Perfect: +6 attack for the run. Good: +3 attack for the run. Fail: nothing.",
                 InputKind.Rhythm),
+            new MinigameInfo(MinigameId.SkullCups, "Gambler's Table", "Skull Cups", "FOLLOW",
+                "Watch the coin go under a skull cup, follow it through the shuffle, then tap that cup.",
+                "Perfect: 80 gold per floor for all three rounds. Good: 40 gold per floor for two. Fail: nothing.",
+                InputKind.Target),
+            new MinigameInfo(MinigameId.DartHall, "Dart Gallery", "Dart Gallery", "DEFLECT",
+                "Swipe toward each dart as it flies in to knock it away.",
+                "Perfect: 50 gold per floor and a rage potion. Good: 50 gold per floor. Fail: each dart costs 4% of your health.",
+                InputKind.Swipe),
+            new MinigameInfo(MinigameId.ChainHaul, "Sunken Chest", "Chain Haul", "HAUL",
+                "Hold to haul the chest up and let go before the chain snaps.",
+                "Perfect: +3 attack for the run and a health potion. Good: +1 attack for the run. Fail: the chest sinks.",
+                InputKind.Hold),
         };
 
         public static IReadOnlyList<MinigameInfo> All => Infos;

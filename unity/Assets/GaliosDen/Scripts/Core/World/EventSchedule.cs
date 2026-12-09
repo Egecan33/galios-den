@@ -49,7 +49,7 @@ namespace GaliosDen.Core.World
         public const int EventSlot = 3;
         public const int EventPercent = 45;
 
-        /// <summary>Weight of a biome's two signature rooms; every other room weighs 1.</summary>
+        /// <summary>Weight of a biome's signature rooms (two or three); every other room weighs 1.</summary>
         public const int SignatureWeight = 3;
 
         public const int BaseWeight = 1;

@@ -196,7 +196,8 @@ namespace GaliosDen.Game.Challenges
 
         /// <summary>The challenges whose arrows a Mirror-Handed heir must answer the other way.</summary>
         private static bool Mirrors(Challenge challenge) =>
-            challenge is Core.Combat.Patterns.SweepAttack || challenge is Core.Combat.Patterns.AttackChain || challenge is Core.Combat.Patterns.Stagger;
+            challenge is Core.Combat.Patterns.SweepAttack || challenge is Core.Combat.Patterns.AttackChain || challenge is Core.Combat.Patterns.Stagger
+            || challenge is Core.Minigames.DartHall;
 
         private void ApplyPerception()
         {

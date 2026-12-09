@@ -106,7 +106,7 @@ namespace GaliosDen.Game.UI
                             known ? kind + "  ·  " + lesson.Verb : kind,
                             known ? string.Join(" ", lesson.Lines) : "Meet it in the den and it is explained here.", known, known ? 132f : 0f);
                         if (!known) continue;
-                        // A lesson shows its gesture; the secret boss's shows him; live and pact lessons their own pictures.
+                        // A lesson shows its gesture; the secret boss's shows him; live and pact lessons and rooms with a game of their own show their own pictures.
                         var live = LivePicture.KindOf(lesson);
                         if (IsSecret(lesson.Boss)) WrathPortrait.Create(Ui, row.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), 112f);
                         else if (live.HasValue) LivePicture.Create(Ui, row.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), live.Value, 110f);
@@ -115,7 +115,8 @@ namespace GaliosDen.Game.UI
                             var picture = lesson.Id == LessonCatalog.PactId(PactLesson.Bounty) ? PactVisual.Extra.Bounty : PactVisual.Extra.Sigil;
                             PactVisual.Create(Ui, row.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), picture);
                         }
-                        else GestureDemo.Create(Ui, row.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), GestureDemo.For(lesson.Verb), UiColors.Gold);
+                        else if (RoomDemo.Create(Ui, row.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), 110f, lesson) == null)
+                            GestureDemo.Create(Ui, row.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), GestureDemo.For(lesson.Verb), UiColors.Gold);
                     }
 
                     _count.text = $"{read} of {lessons.Count} lessons learned in the den";

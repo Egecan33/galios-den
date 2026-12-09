@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace GaliosDen.Game.Challenges.Views
 {
     /// <summary>
-    /// What the six event-room views share: the room's turn and input, the
+    /// What the nine event-room views share: the room's turn and input, the
     /// pill high on the screen (rooms have no enemy to ride), the words a
     /// room ends with, and the room itself, lit and resolved when one is on
     /// screen. Every view still draws its tap targets where the rules judge

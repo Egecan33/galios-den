@@ -18,6 +18,7 @@ namespace GaliosDen.Core.Tests
                 Assert.That(stakes.Contains("Perfect") || stakes.Contains("All five") || stakes.Contains("Coins"), Is.True, room + ": " + stakes);
                 Assert.That(stakes.Contains("Fail") || stakes.Contains("spike"), Is.True, room + ": " + stakes);
                 Assert.That(stakes.Length, Is.LessThanOrEqualTo(72), room + ": fits two lines of the HUD hint");
+                Assert.That(RoomRewards.Stakes(room, 40, 400).Length, Is.LessThanOrEqualTo(72), room + ": still fits deep down");
             }
         }
 
@@ -27,6 +28,9 @@ namespace GaliosDen.Core.Tests
             Assert.That(RoomRewards.Stakes(MinigameId.Lockpick, 2, 100), Is.EqualTo("Perfect: 80 gold and a potion. Good: 80 gold. Fail: -10 HP"));
             Assert.That(RoomRewards.Stakes(MinigameId.SpikeRun, 3, 150), Is.EqualTo("Coins: up to 120 gold, +60 with no hits. Each spike: -12 HP"));
             Assert.That(RoomRewards.Stakes(MinigameId.Temper, 5, 100), Is.EqualTo("Perfect: +6 attack. Good: +3 attack. Fail: nothing"));
+            Assert.That(RoomRewards.Stakes(MinigameId.SkullCups, 2, 100), Is.EqualTo("Perfect: 160 gold. Good: 80 gold. Fail: nothing"));
+            Assert.That(RoomRewards.Stakes(MinigameId.ChainHaul, 7, 100), Is.EqualTo("Perfect: +3 attack and a potion. Good: +1 attack. Fail: nothing"));
+            Assert.That(RoomRewards.Stakes(MinigameId.DartHall, 10, 150), Is.EqualTo("Perfect: 500 gold, rage potion. Good: 500 gold. Fail: -6 HP a dart"));
         }
     }
 }

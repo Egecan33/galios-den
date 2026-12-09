@@ -157,6 +157,8 @@ namespace GaliosDen.Game.UI
             float bodyHeight = Mathf.Max(160f, _body.GetPreferredValues(_body.text, 880f, 0f).y);
             pictureHeight += PactPicture(lesson);
             _body.rectTransform.sizeDelta = new Vector2(880f, bodyHeight);
+            // A room with a picture of its game shows it between the verb and the words.
+            pictureHeight += RoomDemo.OnCard(_ui, _card, lesson, 246f + head);
             _body.rectTransform.anchoredPosition = new Vector2(0, -246f - head - pictureHeight - bodyHeight * 0.5f);
             float cardHeight = 246f + head + pictureHeight + bodyHeight + 110f;
             _card.sizeDelta = new Vector2(960f, cardHeight);

@@ -35,6 +35,9 @@ namespace GaliosDen.Game.Challenges
             { typeof(Brew), () => new BrewView() },
             { typeof(RatChase), () => new RatChaseView() },
             { typeof(Temper), () => new TemperView() },
+            { typeof(SkullCups), () => new SkullCupsView() },
+            { typeof(DartHall), () => new DartHallView() },
+            { typeof(ChainHaul), () => new ChainHaulView() },
         };
 
         /// <summary>Draws <typeparamref name="T"/> with views from <paramref name="factory"/> (replaces any earlier one).</summary>

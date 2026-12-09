@@ -58,6 +58,9 @@ namespace GaliosDen.Core.Tests.Minigames
         [TestCase(MinigameId.Brew)]
         [TestCase(MinigameId.RatChase)]
         [TestCase(MinigameId.Temper)]
+        [TestCase(MinigameId.SkullCups)]
+        [TestCase(MinigameId.ChainHaul)]
+        [TestCase(MinigameId.DartHall)]
         public void Doing_nothing_fails_late_and_wins_nothing(MinigameId id)
         {
             for (int seed = 1; seed <= 20; seed++)

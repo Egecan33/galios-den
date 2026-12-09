@@ -94,12 +94,14 @@ namespace GaliosDen.Core.Tests
             Assert.That(Plans(50, 15, enabled: false).Any(p => p.HasEvent), Is.False);
         }
 
-        [TestCase(BiomeId.Crypt, MinigameId.Lockpick, MinigameId.RatChase)]
-        [TestCase(BiomeId.HexLibrary, MinigameId.RuneDoor, MinigameId.Brew)]
-        [TestCase(BiomeId.OssuaryForge, MinigameId.Temper, MinigameId.SpikeRun)]
-        [TestCase(BiomeId.ShadowCourt, MinigameId.Lockpick, MinigameId.SpikeRun)]
-        public void A_biome_favours_its_two_signature_rooms(BiomeId biome, MinigameId first, MinigameId second)
+        [TestCase(BiomeId.Crypt, "Lockpick,RatChase,SkullCups")]
+        [TestCase(BiomeId.HexLibrary, "RuneDoor,Brew")]
+        [TestCase(BiomeId.OssuaryForge, "Temper,SpikeRun,ChainHaul")]
+        [TestCase(BiomeId.ShadowCourt, "Lockpick,SpikeRun,DartHall")]
+        public void A_biome_favours_its_signature_rooms(BiomeId biome, string rooms)
         {
+            var signature = rooms.Split(',').Select(name => (MinigameId)Enum.Parse(typeof(MinigameId), name)).ToArray();
+            Assert.That(BiomeCatalog.Get(biome).SignatureRooms, Is.EquivalentTo(signature));
             var random = new SeededRandom(13);
             var counts = new Dictionary<MinigameId, int>();
             const int samples = 30000;
@@ -109,10 +111,12 @@ namespace GaliosDen.Core.Tests
                 counts[room] = counts.TryGetValue(room, out int n) ? n + 1 : 1;
             }
 
+            // A signature room weighs 3 and every other room 1: with nine rooms, 3/13 against 1/13, or 3/15 against 1/15.
+            int count = Enum.GetValues(typeof(MinigameId)).Length;
+            double total = signature.Length * EventSchedule.SignatureWeight + (count - signature.Length) * EventSchedule.BaseWeight;
             foreach (MinigameId room in Enum.GetValues(typeof(MinigameId)))
             {
-                bool signature = room == first || room == second;
-                double expected = signature ? 3.0 / 10 : 1.0 / 10;
+                double expected = (signature.Contains(room) ? EventSchedule.SignatureWeight : EventSchedule.BaseWeight) / total;
                 Assert.That(counts[room] / (double)samples, Is.EqualTo(expected).Within(0.012), room.ToString());
             }
         }
@@ -124,7 +128,7 @@ namespace GaliosDen.Core.Tests
             var picks = Enumerable.Range(0, 30000).Select(_ => EventSchedule.PickRoom(BiomeId.Deep, random)).ToList();
             foreach (MinigameId room in Enum.GetValues(typeof(MinigameId)))
             {
-                Assert.That(picks.Count(p => p == room) / 30000.0, Is.EqualTo(1.0 / 6).Within(0.012), room.ToString());
+                Assert.That(picks.Count(p => p == room) / 30000.0, Is.EqualTo(1.0 / 9).Within(0.012), room.ToString());
             }
         }
 

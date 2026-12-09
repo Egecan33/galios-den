@@ -202,7 +202,7 @@ Rules:
 | Charmer | Silver Tongue + Optimist | Bargains cost 25% instead of 40% |
 | Scribe | Bookworm + Steady Hands | A finished Sigil is always reflected |
 
-## Minigames (6)
+## Minigames (9)
 
 Event rooms break up the fights. In Bloodline mode, the third slot of a floor without a boss is an event room 45% of the time (never two floors in a row without one). Each minigame is a `Challenge` and uses the same input as the patterns, so learning one teaches the other.
 
@@ -214,6 +214,32 @@ Event rooms break up the fights. In Bloodline mode, the third slot of a floor wi
 | Alchemist's Table | **Brew**: four flasks flash in a sequence (length 4 to 6), tap them back in order | Memory taps | 2 health potions / 1 / a fizzle (nothing) |
 | Rat Hole | **Rat Chase**: a Gold Rat darts between holes; tap it 5 times in 7 s | Target taps | `80 * floor` gold / `40 * floor` per catch fraction / nothing |
 | Forge Anvil | **Temper**: hammer on the beat, eight beats | Rhythm taps | +6 attack for the run / +3 / nothing |
+| Gambler's Table | **Skull Cups**: a coin goes under one of three skull cups, the cups trade places, tap the one that hides it; three rounds | Watch, then one tap | `80 * floor` gold for all three / `40 * floor` for two / nothing |
+| Dart Gallery | **Dart Gallery**: darts fly in from the four sides; swipe toward each one to knock it away | Swipe toward the threat | `50 * floor` gold + a rage potion / `50 * floor` gold / 4% max HP per dart that landed |
+| Sunken Chest | **Chain Haul**: hold to haul a chest up on its chain, let go before the chain snaps | Hold and release | +3 attack for the run + a health potion / +1 attack / the chest sinks |
+
+The last three use verbs the first six do not: watching and then picking, swiping toward a threat from any of four sides, and holding with a release that is the player's to time.
+
+Each of the three has a picture of its own game on its lesson card and its Codex entry (`RoomDemo`): a small loop, drawn from the room's sprites, of the cups trading places and the tap that finds the coin, a dart knocked back by a swipe, and a chest hauled up on a held chain. The other rooms keep the gesture sketch (`GestureDemo`) in the Codex.
+
+**Skull Cups** (Gambler's Table). Three cups in a row. Each round the coin's cup lifts for 0.6 s, the cups come down and swap places two at a time, then one tap picks a cup; the cups lift to show the coin for 0.5 s and the next round starts.
+- Rounds: 3, 4 and 5 swaps, each swap 0.42 s, 0.36 s and 0.30 s long. Every six floors add one swap per round (at most two more). Swap time shrinks with tempo but never under 0.22 s. The first swap always moves the coin's cup and no swap undoes the one before it.
+- Picking: 2.5 s at any depth; taps before the cups stop, or between cups, do nothing. A round nobody picks in is lost.
+- Outcome: three found is Perfect, two is Good, fewer fails; the game ends as soon as two rounds are lost. About 9 s.
+- Favoured by the Crypt.
+
+**Dart Gallery.** Seven darts, one more every five floors, at most nine. Each comes from a random side (left, right, ceiling, floor), flies 0.85 s (shrinks with tempo, never under the 0.45 s reaction floor), and the wait before the next starts at 1.05 s and shrinks by a tenth each dart (never under 0.4 s), so the last darts share the air.
+- A swipe toward a dart's side knocks the nearest dart from that side away. A swipe toward a side with no dart in the air opens the guard: the nearest dart can no longer be stopped. Swipes with nothing in the air cost nothing. A Mirror-Handed heir swipes away from the dart instead.
+- Outcome: no hits is Perfect, one or two is Good, three or more fails and every dart that landed costs 4% max HP. About 6 s.
+- Favoured by the Shadow Court.
+
+**Chain Haul** (Sunken Chest). A gauge and a chest on a chain. Holding winds tension on (0.8 per second, faster with tempo); letting go bleeds it off (1.6 per second). The chest climbs only while the chain is held: all the way in 3.4 s while the tension is in the bite (0.55 and up), in 7.5 s below it, so the quick way up is to ride close to the limit.
+- At the limit a link slips: the chest drops back 12% and the tension falls to 0.3. A second slip snaps the chain.
+- Something below tugs back twice (three times from floor 7): bubbles rise 0.8 s ahead (shrinks with tempo), then the tension jumps by 0.3. A chain held tight when the tug comes slips.
+- Outcome: up with no slip is Perfect, up with one is Good; a snapped chain, or a chest still under water after 10 s, fails. About 6 s.
+- Favoured by the Ossuary Forge.
+
+A biome's favoured rooms weigh 3 in the room roll and every other room 1. The Crypt, the Ossuary Forge and the Shadow Court favour three rooms each, the Hex Library two, and the Deep rolls all nine evenly. The new rewards were chosen so the mix a run gets (gold, potions, attack, harm) stays what it was with six rooms.
 
 ## Level design: biomes
 
@@ -862,7 +888,7 @@ All screens are built in code with `UiKit`, portrait, one-thumb.
 Core (pure C#)
   Combat/   Challenge, PlayerAction, ChallengeVerdict, TimingProfile, Duel
   Combat/Patterns/   RingStrike, Charge, Sweep, Flurry, Grapple, Sigil, Chant, Volley, Bomb, WeakSpot, PatternFactory, Glyphs
-  Minigames/   Lockpick, SpikeRun, RuneDoor, Brew, RatChase, Temper, MinigameFactory
+  Minigames/   Lockpick, SpikeRun, RuneDoor, Brew, RatChase, Temper, SkullCups, DartHall, ChainHaul, MinigameFactory
   Lineage/  HeroClass, Gene, Heir, Look, Bloodline, HeirGenerator, Names
   Meta/     Manor, Heirlooms, Curses, Feats, Progression (save v2)
   World/    Biome, BiomeCatalog, FloorPlan

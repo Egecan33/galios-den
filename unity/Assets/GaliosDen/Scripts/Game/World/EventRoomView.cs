@@ -10,7 +10,7 @@ namespace GaliosDen.Game.World
     /// The setpiece for an event room, standing in the corridor ahead of the
     /// hero and dressed in the current biome's stone. Each room names the
     /// transforms its minigame acts on (the lock, the lanes, the glyph centre,
-    /// the flasks, the holes, the anvil), so the minigame interface can map
+    /// the flasks, the holes, the anvil, the winch), so the minigame interface can map
     /// them to the screen with <see cref="Camera.WorldToScreenPoint(Vector3)"/>,
     /// and offers a camera pose that frames them on a portrait screen.
     ///
@@ -20,7 +20,10 @@ namespace GaliosDen.Game.World
     /// RuneDoor "GlyphCenter" (on the door face, <see cref="GlyphRadius"/> across);
     /// Brew "Flask0".."Flask3" (0 back left, 1 back right, 2 front left, 3 front right), "Cauldron";
     /// RatChase "Hole0".."Hole5" (row by row from the top left, as seen);
-    /// Temper "Anvil" (the strike point), "Hammer", "Blade".
+    /// Temper "Anvil" (the strike point), "Hammer", "Blade";
+    /// SkullCups "Table" (the felt where the cups play), "Dealer";
+    /// DartHall "Guard" (the niche the darts fly at, facing the camera);
+    /// ChainHaul "Winch" (the drum the chain winds on), "Water" (where the chain goes under).
     /// </summary>
     public sealed class EventRoomView : MonoBehaviour
     {

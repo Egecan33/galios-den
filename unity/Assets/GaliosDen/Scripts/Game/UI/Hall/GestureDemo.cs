@@ -41,13 +41,13 @@ namespace GaliosDen.Game.UI
         {
             string v = (verb ?? string.Empty).ToUpperInvariant();
             if (v.Contains("TAP TAP")) return Kind.DoubleTap;
-            if (v.Contains("HOLD")) return Kind.Hold;
+            if (v.Contains("HOLD") || v.Contains("HAUL")) return Kind.Hold;
             if (v.Contains("TRACE")) return Kind.Trace;
             if (v.Contains("MASH") || v.Contains("HAMMER")) return Kind.Mash;
             if (v.Contains("WIGGLE")) return Kind.Wiggle;
             if (v.Contains("REPEAT")) return Kind.Repeat;
-            if (v.Contains("SWIPE") || v.Contains("SLASH") || v.Contains("DODGE") || v.Contains("FLICK") || v.Contains("DRAG") || v.Contains("STAGGER")) return Kind.Swipe;
-            if (v.Contains("TAP") || v.Contains("SPOT") || v.Contains("CATCH") || v.Contains("DRINK") || v.Contains("FOCUS")) return Kind.Tap;
+            if (v.Contains("SWIPE") || v.Contains("SLASH") || v.Contains("DODGE") || v.Contains("FLICK") || v.Contains("DRAG") || v.Contains("STAGGER") || v.Contains("DEFLECT")) return Kind.Swipe;
+            if (v.Contains("TAP") || v.Contains("SPOT") || v.Contains("CATCH") || v.Contains("DRINK") || v.Contains("FOCUS") || v.Contains("FOLLOW")) return Kind.Tap;
             return Kind.Pulse;
         }
 

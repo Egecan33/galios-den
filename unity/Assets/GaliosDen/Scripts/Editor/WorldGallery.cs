@@ -20,7 +20,7 @@ namespace GaliosDen.Editor
     /// Renders every place in the world to a portrait PNG under unity/Gallery
     /// so the look can be reviewed without playing: each biome from the fight
     /// camera with a hero and a local enemy for scale, the Deep at three
-    /// depths, the six event rooms from their own poses, and the Hall and the
+    /// depths, the nine event rooms from their own poses, and the Hall and the
     /// heir picker. It builds the scene in edit mode, the same code the game
     /// runs, and needs a graphics device (batch mode without -nographics).
     /// <c>-executeMethod GaliosDen.Editor.WorldGallery.Run</c>, optionally with
@@ -460,6 +460,8 @@ namespace GaliosDen.Editor
                 case MinigameId.RuneDoor: return BiomeId.HexLibrary;
                 case MinigameId.Brew: return BiomeId.HexLibrary;
                 case MinigameId.RatChase: return BiomeId.Crypt;
+                case MinigameId.SkullCups: return BiomeId.Crypt;
+                case MinigameId.DartHall: return BiomeId.ShadowCourt;
                 default: return BiomeId.OssuaryForge;
             }
         }

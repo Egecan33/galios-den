@@ -133,6 +133,13 @@ namespace GaliosDen.Game.Tests.Challenges
             new Shot("room-brew", "Brew", 0.55f),
             new Shot("room-rat-chase", "RatChase", 0.4f),
             new Shot("room-temper", "Temper", 0.55f),
+            new Shot("room-skull-cups-show", "SkullCups", 0.03f),
+            new Shot("room-skull-cups", "SkullCups", 0.13f),
+            new Shot("room-skull-cups-reveal", "SkullCups", 0.27f),
+            new Shot("room-dart-gallery", "DartHall", 0.42f),
+            new Shot("room-dart-gallery-late", "DartHall", 0.9f),
+            new Shot("room-chain-haul", "ChainHaul", 0.2f),
+            new Shot("room-chain-haul-high", "ChainHaul", 0.45f),
             new Shot("perception-strike", "Strike", 0.62f, GeneId.Colorblind, GeneId.NightBlind, GeneId.EagleEye),
             new Shot("perception-chain", "Chain", 0.45f, GeneId.Seasick, GeneId.MirrorHanded, GeneId.PerfectPitch),
         };

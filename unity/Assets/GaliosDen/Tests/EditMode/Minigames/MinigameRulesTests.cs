@@ -436,5 +436,510 @@ namespace GaliosDen.Core.Tests.Minigames
             Assert.That(sharp.Windows.PerfectEarly, Is.EqualTo(0.14).Within(1e-9));
             Assert.That(Game<Temper>(MinigameId.Temper, 12).Interval, Is.EqualTo(0.55 / Contexts.Speed(12)).Within(1e-9));
         }
+
+        // Skull Cups
+
+        /// <summary>Taps a cup as soon as the cups stop: the coin's, or the one beside it.</summary>
+        private static void PickCup(SkullCups cups, bool right)
+        {
+            int slot = right ? cups.Round.CoinEndSlot : (cups.Round.CoinEndSlot + 1) % SkullCups.CupCount;
+            var spot = SkullCups.SlotPosition(slot);
+            ChallengeRunner.Tap(cups, cups.RoundStartedAt + cups.Round.PickOpensAt + 0.1, spot.X, spot.Y);
+        }
+
+        /// <summary>Waits out the reveal after a pick.</summary>
+        private static void NextRound(SkullCups cups) => ChallengeRunner.AdvanceTo(cups, cups.Elapsed + SkullCups.RevealSeconds);
+
+        [Test]
+        public void SkullCups_three_coins_found_is_perfect()
+        {
+            var cups = Game<SkullCups>(MinigameId.SkullCups);
+            for (int round = 0; round < SkullCups.RoundCount; round++)
+            {
+                Assert.That(cups.RoundIndex, Is.EqualTo(round));
+                PickCup(cups, true);
+                Assert.That(cups.IsRevealing, "the cups lift after a pick");
+                Assert.That(cups.Found[round], Is.True);
+                NextRound(cups);
+            }
+
+            Assert.That(Only(cups).Judgement, Is.EqualTo(StrikeJudgement.Perfect));
+            Assert.That(Only(cups).Score, Is.EqualTo(1));
+            Assert.That(Only(cups).IncomingScale, Is.Zero);
+        }
+
+        [Test]
+        public void SkullCups_two_coins_found_is_good_whichever_round_is_lost()
+        {
+            for (int lost = 0; lost < SkullCups.RoundCount; lost++)
+            {
+                var cups = Game<SkullCups>(MinigameId.SkullCups, seed: 4);
+                for (int round = 0; round < SkullCups.RoundCount; round++)
+                {
+                    PickCup(cups, round != lost);
+                    NextRound(cups);
+                }
+
+                Assert.That(Only(cups).Judgement, Is.EqualTo(StrikeJudgement.Good), "lost round " + lost);
+                Assert.That(Only(cups).Score, Is.EqualTo(2.0 / 3).Within(1e-9));
+            }
+        }
+
+        [Test]
+        public void SkullCups_two_wrong_cups_end_the_game_early()
+        {
+            var cups = Game<SkullCups>(MinigameId.SkullCups);
+            PickCup(cups, false);
+            Assert.That(cups.PickedSlot, Is.Not.EqualTo(cups.Round.CoinEndSlot));
+            NextRound(cups);
+            PickCup(cups, false);
+            NextRound(cups);
+            var verdict = Only(cups);
+            Assert.That(verdict.Judgement, Is.EqualTo(StrikeJudgement.Whiff));
+            Assert.That(verdict.IncomingScale, Is.EqualTo(1));
+            Assert.That(verdict.Score, Is.Zero);
+            Assert.That(cups.RoundIndex, Is.EqualTo(1), "the third round is never played");
+        }
+
+        [Test]
+        public void SkullCups_one_coin_is_not_enough()
+        {
+            var cups = Game<SkullCups>(MinigameId.SkullCups);
+            PickCup(cups, true);
+            NextRound(cups);
+            PickCup(cups, false);
+            NextRound(cups);
+            PickCup(cups, false);
+            NextRound(cups);
+            Assert.That(Only(cups).Landed, Is.False);
+            Assert.That(Only(cups).Score, Is.EqualTo(1.0 / 3).Within(1e-9));
+        }
+
+        [Test]
+        public void SkullCups_taps_during_the_shuffle_and_between_cups_are_ignored()
+        {
+            var cups = Game<SkullCups>(MinigameId.SkullCups);
+            var wrong = SkullCups.SlotPosition((cups.Round.CoinEndSlot + 1) % SkullCups.CupCount);
+            ChallengeRunner.Tap(cups, cups.Round.ShowSeconds * 0.5, wrong.X, wrong.Y);
+            ChallengeRunner.Tap(cups, cups.Round.Swaps[1].StartsAt + 0.05, wrong.X, wrong.Y);
+            Assert.That(cups.IsPicking, Is.False);
+            Assert.That(cups.LostCount, Is.Zero, "nothing is picked before the cups stop");
+
+            ChallengeRunner.Tap(cups, cups.Round.PickOpensAt + 0.1, 0.25, -0.08);
+            ChallengeRunner.Tap(cups, cups.Round.PickOpensAt + 0.2, 0, 0.6);
+            Assert.That(cups.IsPicking, "a tap between cups picks nothing");
+            Assert.That(SkullCups.SlotAt(0.25, -0.08), Is.Null);
+            Assert.That(SkullCups.SlotAt(-0.5, 0.1), Is.EqualTo(0));
+            Assert.That(SkullCups.SlotAt(0.45, -0.1), Is.EqualTo(2));
+            Assert.That(SkullCups.SlotAt(0, -0.08), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void SkullCups_a_round_nobody_picks_in_is_lost()
+        {
+            var cups = Game<SkullCups>(MinigameId.SkullCups);
+            ChallengeRunner.AdvanceTo(cups, cups.Round.PickClosesAt + 0.01);
+            Assert.That(cups.IsRevealing);
+            Assert.That(cups.Found[0], Is.False);
+            Assert.That(cups.PickedSlot, Is.Null);
+            ChallengeRunner.AdvanceTo(cups, cups.Round.PickClosesAt + SkullCups.RevealSeconds + 0.01);
+            Assert.That(cups.RoundIndex, Is.EqualTo(1));
+            Assert.That(cups.RoundStartedAt, Is.EqualTo(cups.Rounds[0].PickClosesAt + SkullCups.RevealSeconds).Within(1e-9), "the next round starts when the reveal ends, not a frame later");
+
+            PickCup(cups, true);
+            NextRound(cups);
+            PickCup(cups, true);
+            NextRound(cups);
+            Assert.That(Only(cups).Judgement, Is.EqualTo(StrikeJudgement.Good));
+        }
+
+        [Test]
+        public void SkullCups_every_shuffle_can_be_followed()
+        {
+            for (ulong seed = 1; seed <= 60; seed++)
+            {
+                var cups = Game<SkullCups>(MinigameId.SkullCups, 1 + (int)(seed % 20), seed);
+                foreach (var round in cups.Rounds)
+                {
+                    Assert.That(round.Swaps[0].Moves(round.CoinSlot), "the first swap moves the coin's cup");
+                    int slot = round.CoinSlot;
+                    for (int i = 0; i < round.Swaps.Count; i++)
+                    {
+                        var swap = round.Swaps[i];
+                        Assert.That(swap.SlotA, Is.LessThan(swap.SlotB));
+                        if (i > 0)
+                        {
+                            var before = round.Swaps[i - 1];
+                            Assert.That(swap.SlotA != before.SlotA || swap.SlotB != before.SlotB, "no swap undoes the one before it");
+                            Assert.That(swap.StartsAt, Is.GreaterThan(before.EndsAt));
+                        }
+
+                        slot = swap.After(slot);
+                    }
+
+                    Assert.That(round.CoinEndSlot, Is.EqualTo(slot));
+                    Assert.That(round.CupPlace(round.CoinSlot, round.PickOpensAt, out _, out _), Is.EqualTo(slot).Within(1e-9));
+                    Assert.That(round.CupPlace(round.CoinSlot, 0, out _, out _), Is.EqualTo(round.CoinSlot));
+
+                    // The three cups always stand on three different places.
+                    var middle = round.Swaps[0];
+                    double half = (middle.StartsAt + middle.EndsAt) / 2;
+                    double a = round.CupPlace(middle.SlotA, half, out double travel, out bool toRight);
+                    double b = round.CupPlace(middle.SlotB, half, out _, out bool otherToRight);
+                    Assert.That(travel, Is.EqualTo(0.5).Within(1e-9));
+                    Assert.That(a, Is.EqualTo(b).Within(1e-9), "the two cups cross in the middle");
+                    Assert.That(toRight, Is.True);
+                    Assert.That(otherToRight, Is.False);
+                }
+            }
+        }
+
+        [Test]
+        public void SkullCups_deeper_floors_shuffle_more_and_faster()
+        {
+            var first = Game<SkullCups>(MinigameId.SkullCups);
+            Assert.That(first.Rounds.Select(r => r.Swaps.Count).ToArray(), Is.EqualTo(new[] { 3, 4, 5 }));
+            Assert.That(first.Rounds[0].Swaps[0].EndsAt - first.Rounds[0].Swaps[0].StartsAt, Is.EqualTo(0.42).Within(1e-9));
+            Assert.That(first.Rounds[2].Swaps[0].EndsAt - first.Rounds[2].Swaps[0].StartsAt, Is.EqualTo(0.30).Within(1e-9));
+            Assert.That(first.Rounds[0].ShowSeconds, Is.EqualTo(0.6).Within(1e-9));
+
+            Assert.That(Game<SkullCups>(MinigameId.SkullCups, 7).Rounds.Select(r => r.Swaps.Count).ToArray(), Is.EqualTo(new[] { 4, 5, 6 }));
+            var deep = Game<SkullCups>(MinigameId.SkullCups, 40);
+            Assert.That(deep.Rounds.Select(r => r.Swaps.Count).ToArray(), Is.EqualTo(new[] { 5, 6, 7 }), "never more than two extra swaps");
+            Assert.That(deep.Rounds[0].Swaps[0].EndsAt - deep.Rounds[0].Swaps[0].StartsAt, Is.EqualTo(0.42 / Contexts.Speed(40)).Within(1e-9));
+            Assert.That(deep.Rounds[2].Swaps[0].EndsAt - deep.Rounds[2].Swaps[0].StartsAt, Is.EqualTo(0.22).Within(1e-9), "a swap never gets too quick to follow");
+            Assert.That(deep.Rounds[0].PickClosesAt - deep.Rounds[0].PickOpensAt, Is.EqualTo(first.Rounds[0].PickClosesAt - first.Rounds[0].PickOpensAt).Within(1e-9), "the time to pick does not shrink");
+        }
+
+        // Chain Haul
+
+        private static void Hold(ChainHaul haul, double from, double to)
+        {
+            ChallengeRunner.At(haul, from, PlayerAction.Press(0, -0.3));
+            ChallengeRunner.At(haul, to, PlayerAction.Release(0, -0.3));
+        }
+
+        /// <summary>Plays the haul by the gauge: pulls up to the red, eases off, and gives slack ahead of every tug.</summary>
+        private static void HaulByTheGauge(ChainHaul haul)
+        {
+            while (!haul.IsDone)
+            {
+                double? tug = haul.TugWarnedAt(haul.Elapsed);
+                bool tugWouldSlip = tug.HasValue && haul.Tension - haul.Fall * (tug.Value - haul.Elapsed) > 0.5;
+                bool want = haul.IsHolding ? haul.Tension < 0.85 && !tugWouldSlip : haul.Tension <= 0.6 && !tugWouldSlip;
+                if (want != haul.IsHolding) haul.Handle(want ? PlayerAction.Press(0, -0.3) : PlayerAction.Release(0, -0.3));
+                haul.Advance(ChallengeRunner.Step);
+            }
+        }
+
+        [Test]
+        public void ChainHaul_winds_tension_on_while_held_and_bleeds_it_off_when_let_go()
+        {
+            var haul = Game<ChainHaul>(MinigameId.ChainHaul);
+            Assert.That(haul.Rise, Is.EqualTo(0.8).Within(1e-9));
+            ChallengeRunner.At(haul, 0, PlayerAction.Press(0, -0.3));
+            ChallengeRunner.AdvanceTo(haul, 0.5);
+            Assert.That(haul.IsHolding);
+            Assert.That(haul.Tension, Is.EqualTo(0.4).Within(1e-9));
+            Assert.That(haul.Progress, Is.EqualTo(0.5 / 7.5).Within(1e-9), "a slack chain hauls slowly");
+            Assert.That(haul.IsBiting, Is.False);
+
+            ChallengeRunner.AdvanceTo(haul, 1.0);
+            Assert.That(haul.Tension, Is.EqualTo(0.8).Within(1e-9));
+            Assert.That(haul.IsBiting);
+            double bitingSince = ChainHaul.BiteTension / 0.8;
+            Assert.That(haul.Progress, Is.EqualTo(bitingSince / 7.5 + (1.0 - bitingSince) / 3.4).Within(1e-9), "in the bite it climbs more than twice as fast");
+
+            double held = haul.Progress;
+            ChallengeRunner.At(haul, 1.0, PlayerAction.Release(0, -0.3));
+            ChallengeRunner.AdvanceTo(haul, 1.25);
+            Assert.That(haul.Tension, Is.EqualTo(0.4).Within(1e-9), "slack bleeds off twice as fast as holding winds on");
+            Assert.That(haul.Progress, Is.EqualTo(held).Within(1e-9), "the chest stays where it is");
+            ChallengeRunner.AdvanceTo(haul, 1.9);
+            Assert.That(haul.Tension, Is.Zero);
+        }
+
+        [Test]
+        public void ChainHaul_a_chain_never_let_go_slips_twice_and_snaps()
+        {
+            var haul = Game<ChainHaul>(MinigameId.ChainHaul);
+            ChallengeRunner.At(haul, 0, PlayerAction.Press(0, -0.3));
+            ChallengeRunner.AdvanceTo(haul, 1.26);
+            Assert.That(haul.Slips, Is.EqualTo(1));
+            Assert.That(haul.LastSlipAt, Is.EqualTo(1.25).Within(1e-9));
+            Assert.That(haul.Tension, Is.EqualTo(0.3 + 0.8 * 0.01).Within(1e-6), "a slip lets most of the tension go");
+            var verdict = ChallengeRunner.Finish(haul).Single();
+            Assert.That(verdict.Judgement, Is.EqualTo(StrikeJudgement.Whiff));
+            Assert.That(verdict.IncomingScale, Is.EqualTo(1));
+            Assert.That(haul.Slips, Is.EqualTo(ChainHaul.MaxSlips));
+            Assert.That(haul.Elapsed, Is.LessThan(2.2), "the second slip ends it at once");
+        }
+
+        [Test]
+        public void ChainHaul_a_slip_drops_the_chest_back()
+        {
+            var haul = Game<ChainHaul>(MinigameId.ChainHaul);
+            ChallengeRunner.At(haul, 0, PlayerAction.Press(0, -0.3));
+            ChallengeRunner.AdvanceTo(haul, 1.24);
+            double before = haul.Progress;
+            ChallengeRunner.AdvanceTo(haul, 1.25);
+            Assert.That(haul.Slips, Is.EqualTo(1));
+            Assert.That(haul.Progress, Is.LessThan(before - 0.11));
+        }
+
+        [Test]
+        public void ChainHaul_a_tug_jolts_the_tension_and_slips_a_tight_chain()
+        {
+            var slack = Game<ChainHaul>(MinigameId.ChainHaul);
+            double tug = slack.Tugs[0];
+            Assert.That(slack.TugWarnedAt(tug - slack.TugLead - 0.05), Is.Null);
+            Assert.That(slack.TugWarnedAt(tug - slack.TugLead + 0.05), Is.EqualTo(tug), "bubbles rise ahead of the tug");
+            ChallengeRunner.AdvanceTo(slack, tug + 0.001);
+            Assert.That(slack.TugsPassed, Is.EqualTo(1));
+            Assert.That(slack.Tension, Is.EqualTo(ChainHaul.TugJolt - slack.Fall * 0.001).Within(1e-6));
+            Assert.That(slack.Slips, Is.Zero, "a slack chain takes the tug");
+
+            var tight = Game<ChainHaul>(MinigameId.ChainHaul);
+            ChallengeRunner.At(tight, tug - 1.0, PlayerAction.Press(0, -0.3));
+            ChallengeRunner.AdvanceTo(tight, tug + 0.001);
+            Assert.That(tight.Slips, Is.EqualTo(1), "0.8 of tension and a tug is past the limit");
+            Assert.That(tight.LastSlipAt, Is.EqualTo(tug).Within(1e-9));
+        }
+
+        [Test]
+        public void ChainHaul_hauled_by_the_gauge_is_perfect_and_one_slip_makes_it_good()
+        {
+            var clean = Game<ChainHaul>(MinigameId.ChainHaul);
+            HaulByTheGauge(clean);
+            Assert.That(Only(clean).Judgement, Is.EqualTo(StrikeJudgement.Perfect));
+            Assert.That(Only(clean).Score, Is.EqualTo(1));
+            Assert.That(clean.Slips, Is.Zero);
+            Assert.That(clean.Elapsed, Is.InRange(5.0, 9.0), "a clean haul takes its time but fits the limit");
+
+            var rough = Game<ChainHaul>(MinigameId.ChainHaul);
+            ChallengeRunner.At(rough, 0, PlayerAction.Press(0, -0.3));
+            ChallengeRunner.AdvanceTo(rough, 1.26);
+            HaulByTheGauge(rough);
+            Assert.That(Only(rough).Judgement, Is.EqualTo(StrikeJudgement.Good));
+            Assert.That(rough.Slips, Is.EqualTo(1));
+            Assert.That(Only(rough).IncomingScale, Is.Zero);
+        }
+
+        [Test]
+        public void ChainHaul_a_chest_still_under_water_at_the_limit_fails_late()
+        {
+            var haul = Game<ChainHaul>(MinigameId.ChainHaul);
+            Hold(haul, 0, 0.5);
+            var verdict = ChallengeRunner.Finish(haul).Single();
+            Assert.That(verdict.Judgement, Is.EqualTo(StrikeJudgement.Late));
+            Assert.That(verdict.Score, Is.EqualTo(0.5 / 7.5).Within(1e-9), "the score is how far up it got");
+            Assert.That(haul.Elapsed, Is.EqualTo(haul.Duration).Within(ChallengeRunner.Step));
+        }
+
+        [Test]
+        public void ChainHaul_moves_the_same_in_long_frames_and_short()
+        {
+            var fine = Game<ChainHaul>(MinigameId.ChainHaul, 9, 5);
+            var coarse = Game<ChainHaul>(MinigameId.ChainHaul, 9, 5);
+            double[] flips = { 0.2, 1.1, 1.5, 2.6, 3.1, 4.4 };
+            bool down = false;
+            foreach (double at in flips)
+            {
+                down = !down;
+                var action = down ? PlayerAction.Press(0, -0.3) : PlayerAction.Release(0, -0.3);
+                ChallengeRunner.At(fine, at, action);
+                coarse.Advance(at - coarse.Elapsed);
+                coarse.Handle(action);
+                Assert.That(coarse.Tension, Is.EqualTo(fine.Tension).Within(1e-6), "tension at " + at);
+                Assert.That(coarse.Progress, Is.EqualTo(fine.Progress).Within(1e-6), "progress at " + at);
+                Assert.That(coarse.Slips, Is.EqualTo(fine.Slips));
+            }
+        }
+
+        [Test]
+        public void ChainHaul_deeper_floors_wind_faster_and_tug_more()
+        {
+            var first = Game<ChainHaul>(MinigameId.ChainHaul);
+            Assert.That(first.Tugs.Count, Is.EqualTo(2));
+            Assert.That(first.TugLead, Is.EqualTo(0.8).Within(1e-9));
+            Assert.That(first.Duration, Is.EqualTo(10));
+
+            var deep = Game<ChainHaul>(MinigameId.ChainHaul, 40);
+            Assert.That(deep.Tugs.Count, Is.EqualTo(3));
+            Assert.That(Game<ChainHaul>(MinigameId.ChainHaul, 6).Tugs.Count, Is.EqualTo(2));
+            Assert.That(Game<ChainHaul>(MinigameId.ChainHaul, 7).Tugs.Count, Is.EqualTo(3));
+            Assert.That(deep.Rise, Is.EqualTo(0.8 * Contexts.Speed(40)).Within(1e-9));
+            Assert.That(deep.Fall, Is.EqualTo(first.Fall), "slack bleeds off the same at any depth");
+            Assert.That(deep.TugLead, Is.EqualTo(0.8 / Contexts.Speed(40)).Within(1e-9));
+            Assert.That(deep.Duration, Is.EqualTo(10), "the limit does not shrink");
+
+            for (ulong seed = 1; seed <= 50; seed++)
+            {
+                var haul = Game<ChainHaul>(MinigameId.ChainHaul, 1 + (int)(seed % 20), seed);
+                Assert.That(haul.Tugs[0], Is.GreaterThanOrEqualTo(2.0));
+                Assert.That(haul.Tugs[haul.Tugs.Count - 1], Is.LessThan(8.0));
+                for (int i = 1; i < haul.Tugs.Count; i++)
+                {
+                    Assert.That(haul.Tugs[i] - haul.Tugs[i - 1], Is.GreaterThanOrEqualTo(1.4 - 1e-9), "tugs keep their distance");
+                }
+            }
+        }
+
+        // Dart Gallery
+
+        /// <summary>Swipes at dart <paramref name="index"/> a moment after it leaves its slot.</summary>
+        private static void Answer(DartHall hall, int index, bool right = true)
+        {
+            var dart = hall.Darts[index];
+            var direction = right ? dart.Answer : SweepAttack.Opposite(dart.Answer);
+            ChallengeRunner.Swipe(hall, dart.ShownAt + 0.25, direction);
+        }
+
+        [Test]
+        public void DartHall_every_dart_knocked_away_is_perfect()
+        {
+            var hall = Game<DartHall>(MinigameId.DartHall);
+            Assert.That(hall.Darts.Count, Is.EqualTo(7));
+            for (int i = 0; i < hall.Darts.Count; i++)
+            {
+                Answer(hall, i);
+                Assert.That(hall.Fates[i], Is.EqualTo(DartFate.Deflected));
+            }
+
+            var verdict = Only(hall);
+            Assert.That(verdict.Judgement, Is.EqualTo(StrikeJudgement.Perfect));
+            Assert.That(verdict.Score, Is.EqualTo(1));
+            Assert.That(verdict.Hits, Is.Zero);
+            Assert.That(hall.Elapsed, Is.LessThan(hall.Duration), "the last swipe ends it; nothing is left in the air");
+        }
+
+        [Test]
+        public void DartHall_up_to_two_hits_is_good_and_a_third_fails()
+        {
+            var good = Game<DartHall>(MinigameId.DartHall);
+            for (int i = 0; i < good.Darts.Count; i++)
+            {
+                if (i != 1 && i != 4) Answer(good, i);
+            }
+
+            var verdict = ChallengeRunner.Finish(good).Single();
+            Assert.That(verdict.Judgement, Is.EqualTo(StrikeJudgement.Good));
+            Assert.That(verdict.Hits, Is.EqualTo(2));
+            Assert.That(verdict.Score, Is.EqualTo(5.0 / 7).Within(1e-9));
+            Assert.That(good.Fates[1], Is.EqualTo(DartFate.Hit));
+
+            var failed = Game<DartHall>(MinigameId.DartHall);
+            for (int i = 3; i < failed.Darts.Count; i++) Answer(failed, i);
+            verdict = ChallengeRunner.Finish(failed).Single();
+            Assert.That(verdict.Judgement, Is.EqualTo(StrikeJudgement.Late));
+            Assert.That(verdict.IncomingScale, Is.EqualTo(1));
+            Assert.That(verdict.Hits, Is.EqualTo(3), "the room charges for each dart that landed");
+            Assert.That(verdict.Score, Is.EqualTo(4.0 / 7).Within(1e-9));
+        }
+
+        [Test]
+        public void DartHall_doing_nothing_takes_every_dart()
+        {
+            var hall = Game<DartHall>(MinigameId.DartHall, 10);
+            var verdict = ChallengeRunner.Idle(hall).Single();
+            Assert.That(hall.Darts.Count, Is.EqualTo(9));
+            Assert.That(verdict.Hits, Is.EqualTo(9));
+            Assert.That(hall.Hits, Is.EqualTo(9));
+            Assert.That(hall.Elapsed, Is.EqualTo(hall.Duration).Within(ChallengeRunner.Step));
+        }
+
+        [Test]
+        public void DartHall_a_swipe_the_wrong_way_opens_the_guard_to_the_nearest_dart()
+        {
+            var hall = Game<DartHall>(MinigameId.DartHall);
+            Answer(hall, 0, right: false);
+            Assert.That(hall.IsOpenTo(0));
+            Assert.That(hall.Fates[0], Is.EqualTo(DartFate.Flying));
+            ChallengeRunner.Swipe(hall, hall.Elapsed + 0.1, hall.Darts[0].Answer);
+            Assert.That(hall.Fates[0], Is.EqualTo(DartFate.Flying), "it cannot be stopped any more");
+            ChallengeRunner.AdvanceTo(hall, hall.Darts[0].ArrivesAt + 0.01);
+            Assert.That(hall.Fates[0], Is.EqualTo(DartFate.Hit));
+
+            for (int i = 1; i < hall.Darts.Count; i++) Answer(hall, i);
+            Assert.That(Only(hall).Judgement, Is.EqualTo(StrikeJudgement.Good));
+            Assert.That(Only(hall).Hits, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void DartHall_swipes_with_nothing_in_the_air_cost_nothing()
+        {
+            var hall = Game<DartHall>(MinigameId.DartHall);
+            ChallengeRunner.Swipe(hall, 0.2, SwipeDirection.Left);
+            ChallengeRunner.Swipe(hall, 0.4, SwipeDirection.Up);
+            Assert.That(hall.IsFlying(0, hall.Elapsed), Is.False);
+            for (int i = 0; i < hall.Darts.Count; i++) Assert.That(hall.IsOpenTo(i), Is.False);
+            for (int i = 0; i < hall.Darts.Count; i++) Answer(hall, i);
+            Assert.That(Only(hall).Judgement, Is.EqualTo(StrikeJudgement.Perfect));
+        }
+
+        [Test]
+        public void DartHall_two_darts_in_the_air_can_be_answered_in_either_order()
+        {
+            // Find a gallery whose last two darts share the air and come from different sides.
+            for (ulong seed = 1; seed <= 200; seed++)
+            {
+                var hall = Game<DartHall>(MinigameId.DartHall, 1, seed);
+                int last = hall.Darts.Count - 1;
+                var first = hall.Darts[last - 1];
+                var second = hall.Darts[last];
+                if (first.Side == second.Side || second.ShownAt >= first.ArrivesAt - 0.15) continue;
+
+                for (int i = 0; i < last - 1; i++) Answer(hall, i);
+                ChallengeRunner.Swipe(hall, second.ShownAt + 0.07, second.Answer);
+                Assert.That(hall.Fates[last], Is.EqualTo(DartFate.Deflected), "the far dart goes first");
+                Assert.That(hall.IsOpenTo(last - 1), Is.False, "and the near one is not opened by it");
+                ChallengeRunner.Swipe(hall, hall.Elapsed + 0.03, first.Answer);
+                Assert.That(Only(hall).Judgement, Is.EqualTo(StrikeJudgement.Perfect));
+                return;
+            }
+
+            Assert.Fail("no gallery with two darts in the air was found");
+        }
+
+        [Test]
+        public void DartHall_a_mirror_handed_hero_swipes_away_from_side_darts()
+        {
+            var mirrored = Game<DartHall>(MinigameId.DartHall, 1, 3, Contexts.Profile(t => t.MirrorSwipes = true));
+            var plain = Game<DartHall>(MinigameId.DartHall, 1, 3);
+            for (int i = 0; i < plain.Darts.Count; i++)
+            {
+                Assert.That(plain.Darts[i].Answer, Is.EqualTo(plain.Darts[i].Side));
+                Assert.That(mirrored.Darts[i].Side, Is.EqualTo(plain.Darts[i].Side), "the darts fly the same");
+                var side = plain.Darts[i].Side;
+                var flipped = SweepAttack.Opposite(side);
+                Assert.That(mirrored.Darts[i].Answer, Is.EqualTo(flipped), "every side trades places with the one across");
+            }
+
+            Assert.That(plain.Darts.Select(d => d.Side).Distinct().Count(), Is.GreaterThan(1));
+            for (int i = 0; i < mirrored.Darts.Count; i++) Answer(mirrored, i);
+            Assert.That(Only(mirrored).Judgement, Is.EqualTo(StrikeJudgement.Perfect));
+        }
+
+        [Test]
+        public void DartHall_deeper_floors_send_more_darts_closer_together()
+        {
+            var first = Game<DartHall>(MinigameId.DartHall);
+            Assert.That(first.Flight, Is.EqualTo(0.85).Within(1e-9));
+            Assert.That(first.Darts[0].ShownAt, Is.EqualTo(0.6).Within(1e-9));
+            Assert.That(first.Darts[1].ShownAt - first.Darts[0].ShownAt, Is.EqualTo(1.05).Within(1e-9));
+            Assert.That(first.Darts[2].ShownAt - first.Darts[1].ShownAt, Is.EqualTo(1.05 * 0.9).Within(1e-9), "each wait is shorter than the last");
+            Assert.That(first.Duration, Is.InRange(6.0, 7.0));
+
+            Assert.That(Game<DartHall>(MinigameId.DartHall, 5).Darts.Count, Is.EqualTo(8));
+            var deep = Game<DartHall>(MinigameId.DartHall, 40);
+            Assert.That(deep.Darts.Count, Is.EqualTo(9));
+            Assert.That(deep.Flight, Is.EqualTo(0.85 / Contexts.Speed(40)).Within(1e-9));
+            Assert.That(deep.Flight, Is.GreaterThanOrEqualTo(PatternTuning.MinReactionSeconds));
+            for (int i = 1; i < deep.Darts.Count; i++)
+            {
+                Assert.That(deep.Darts[i].ShownAt - deep.Darts[i - 1].ShownAt, Is.GreaterThanOrEqualTo(0.4 - 1e-9), "never closer than the floor");
+                Assert.That(deep.Darts[i].ArrivesAt - deep.Darts[i].ShownAt, Is.EqualTo(deep.Flight).Within(1e-9));
+            }
+        }
     }
 }
