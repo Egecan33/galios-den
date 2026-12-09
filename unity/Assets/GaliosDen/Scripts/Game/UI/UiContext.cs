@@ -14,6 +14,12 @@ namespace GaliosDen.Game.UI
         Coin,
         Unlock,
         Toggle,
+
+        /// <summary>A pact condition sworn (a rank raised).</summary>
+        Swear,
+
+        /// <summary>A pact bounty paid.</summary>
+        Bounty,
     }
 
     /// <summary>What every menu needs: the kit, the top layer for toasts and modals, and a way to make a sound.</summary>

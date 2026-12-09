@@ -69,6 +69,11 @@ namespace GaliosDen.Game.UI
         Plus,
         Eye,
         Book,
+
+        // The Pact of Damnation
+        Sigil,
+        Hourglass,
+        Fang,
     }
 
     /// <summary>The icon shapes. Each is a signed distance function in [-1, 1].</summary>
@@ -130,6 +135,9 @@ namespace GaliosDen.Game.UI
                 case IconId.Heart: return HeartShape(p);
                 case IconId.Combo: return Union(Ring(p, new Vector2(-0.28f, 0), 0.42f, 0.1f), Ring(p, new Vector2(0.28f, 0), 0.42f, 0.1f));
                 case IconId.Plus: return Union(Box(p, Vector2.zero, new Vector2(0.13f, 0.62f)), Box(p, Vector2.zero, new Vector2(0.62f, 0.13f)));
+                case IconId.Sigil: return SigilShape(p);
+                case IconId.Hourglass: return HourglassShape(p);
+                case IconId.Fang: return FangShape(p);
                 default: return Circle(p, 0.5f);
             }
         }
@@ -495,6 +503,32 @@ namespace GaliosDen.Game.UI
             float nose = Diamond(p, new Vector2(0, -0.2f), 0.08f);
             float teeth = Union(Box(p, new Vector2(-0.12f, -0.56f), new Vector2(0.025f, 0.12f)), Box(p, new Vector2(0.12f, -0.56f), new Vector2(0.025f, 0.12f)));
             return Subtract(skull, Union(eyes, nose, teeth));
+        }
+
+        /// <summary>The Blight sigil: a ring around a five-point star stood on its head.</summary>
+        private static float SigilShape(Vector2 p)
+        {
+            float ring = Ring(p, Vector2.zero, 0.84f, 0.07f);
+            float star = Stroke(Star(p, new Vector2(0, 0.02f), 0.72f, 5, 0.3f, -90f), 0.06f);
+            return Union(ring, star, Circle(p, new Vector2(0, 0.02f), 0.1f));
+        }
+
+        private static float HourglassShape(Vector2 p)
+        {
+            float top = Triangle(p, new Vector2(-0.5f, 0.66f), new Vector2(0.5f, 0.66f), new Vector2(0, 0.02f));
+            float bottom = Triangle(p, new Vector2(-0.5f, -0.66f), new Vector2(0.5f, -0.66f), new Vector2(0, -0.02f));
+            float glass = Union(Stroke(top, 0.06f), Stroke(bottom, 0.06f));
+            float sand = Intersect(bottom, p.y + 0.3f);
+            float caps = Union(RoundBox(p, new Vector2(0, 0.76f), new Vector2(0.62f, 0.08f), 0.03f), RoundBox(p, new Vector2(0, -0.76f), new Vector2(0.62f, 0.08f), 0.03f));
+            return Union(glass, sand, caps);
+        }
+
+        private static float FangShape(Vector2 p)
+        {
+            float left = Triangle(p, new Vector2(-0.62f, 0.62f), new Vector2(-0.1f, 0.62f), new Vector2(-0.3f, -0.72f));
+            float right = Triangle(p, new Vector2(0.1f, 0.62f), new Vector2(0.62f, 0.62f), new Vector2(0.3f, -0.4f));
+            float gum = RoundBox(p, new Vector2(0, 0.72f), new Vector2(0.78f, 0.12f), 0.06f);
+            return Union(left, right, gum);
         }
 
         private static float CandleShape(Vector2 p)

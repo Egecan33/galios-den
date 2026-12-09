@@ -27,27 +27,30 @@ namespace GaliosDen.Game.UI
             Combos,
             Heirlooms,
             Bestiary,
+            Pact,
         }
 
-        private static readonly string[] ShelfNames = { "Guide", "Genes", "Combos", "Heirlooms", "Bestiary" };
-        private static readonly string[] KindNames = { "BASICS", "ATTACK", "ELITE TRAIT", "ROOM", "MODE", "GEAR" };
+        private static readonly string[] ShelfNames = { "Guide", "Genes", "Combos", "Heirlooms", "Bestiary", "Pact" };
+        private static readonly string[] KindNames = { "BASICS", "ATTACK", "ELITE TRAIT", "ROOM", "MODE", "GEAR", "PACT" };
 
         private RectTransform _content;
         private ScrollRect _scroll;
         private TextMeshProUGUI _count;
-        private readonly CarvedButton[] _shelves = new CarvedButton[5];
+        private readonly CarvedButton[] _shelves = new CarvedButton[6];
         private readonly List<EntryRow> _rows = new List<EntryRow>();
         private Shelf _shelf = Shelf.Guide;
         private int _signature = -1;
 
         protected override void Build()
         {
-            float width = 196f;
+            float width = 166f;
             for (int i = 0; i < _shelves.Length; i++)
             {
                 var shelf = (Shelf)i;
-                _shelves[i] = Ui.Chrome.Button(Root, ShelfNames[i], ShelfNames[i].ToUpperInvariant(), new Vector2(0.5f, 1f), new Vector2((i - 2f) * (width + 8f), -40), new Vector2(width, 76),
+                _shelves[i] = Ui.Chrome.Button(Root, ShelfNames[i], ShelfNames[i].ToUpperInvariant(), new Vector2(0.5f, 1f), new Vector2((i - 2.5f) * (width + 8f), -40), new Vector2(width, 76),
                     ButtonKind.Secondary, () => Pick(shelf));
+                _shelves[i].Label.enableAutoSizing = true;
+                _shelves[i].Label.fontSizeMin = 18;
             }
 
             _count = Ui.Type.Text(Root, "Count", "", TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0, -110), new Vector2(900, 34));
@@ -75,7 +78,7 @@ namespace GaliosDen.Game.UI
             int meetings = 0;
             foreach (var pair in codex.AllMeetings) meetings += pair.Value;
             int signature = (int)_shelf * 100000 + codex.Genes.Count * 1000 + codex.Combos.Count * 100 + codex.Heirlooms.Count * 10 + codex.Enemies.Count
-                + codex.Lessons.Count * 7919 + meetings * 104729;
+                + codex.Lessons.Count * 7919 + meetings * 104729 + Family.MaxBlight * 13 + Family.Pact.MilestoneIds.Count * 17 + Family.Pact.ClaimedKeys.Count * 31;
             if (signature == _signature) return;
             _signature = signature;
 
@@ -96,7 +99,15 @@ namespace GaliosDen.Game.UI
                             known ? lesson.Title : "Sealed " + kind.ToLowerInvariant(),
                             known ? kind + "  ·  " + lesson.Verb : kind,
                             known ? string.Join(" ", lesson.Lines) : "Meet it in the den and it is explained here.", known, known ? 132f : 0f);
-                        if (known) GestureDemo.Create(Ui, row.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), GestureDemo.For(lesson.Verb), UiColors.Gold);
+                        if (known && lesson.Kind == LessonKind.Pact)
+                        {
+                            var picture = lesson.Id == LessonCatalog.PactId(PactLesson.Bounty) ? PactVisual.Extra.Bounty : PactVisual.Extra.Sigil;
+                            PactVisual.Create(Ui, row.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), picture);
+                        }
+                        else if (known)
+                        {
+                            GestureDemo.Create(Ui, row.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), GestureDemo.For(lesson.Verb), UiColors.Gold);
+                        }
                     }
 
                     _count.text = $"{read} of {LessonCatalog.All.Count} lessons learned in the den";
@@ -155,6 +166,10 @@ namespace GaliosDen.Game.UI
                     break;
                 }
 
+                case Shelf.Pact:
+                    y = AddPact(y);
+                    break;
+
                 default:
                 {
                     int met = 0, total = 0;
@@ -166,6 +181,64 @@ namespace GaliosDen.Game.UI
             }
 
             _content.sizeDelta = new Vector2(0, y + 16f);
+        }
+
+        /// <summary>
+        /// The pact's shelf: the Blight sigil, the bounties and the trophies,
+        /// then every condition with its moving picture and all its ranks.
+        /// A condition stays sealed until the boss that unlocks it falls.
+        /// </summary>
+        private float AddPact(float y)
+        {
+            var book = Family.Pact;
+            bool open = Family.PactOpen;
+            var sigil = Add(ref y, open ? IconId.Sigil : IconId.Lock, open ? PactArt.Face : Palette.Hex(0x1A1422), open ? PactArt.Blight : TypeKit.Faint,
+                open ? "The Blight sigil" : "Sealed pact", open ? "HIGHEST BLIGHT " + book.HighestBlight : "FELL GABALIO TO OPEN IT",
+                open
+                    ? "Every condition sworn adds its points to the run's Blight. Higher Blight pays up to +35% gold, rarer loot and a higher score; past your skill, it costs more than it pays."
+                    : "When Gabalio falls, the Pact of Damnation opens above the DESCEND button.", open, open ? 132f : 0f);
+            if (open) PactVisual.Create(Ui, sigil.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), PactVisual.Extra.Sigil);
+
+            if (open)
+            {
+                var bounty = Add(ref y, IconId.Vault, Palette.Hex(0x4A3A22), UiColors.Gold, "Bounties", book.ClaimedKeys.Count + " CLAIMED",
+                    "Fell a boss in a Bloodline run at Blight 2, 4, 6 and on: it pays gold and shards once for each threshold. Raise the Blight and every boss pays again.", true, 132f);
+                PactVisual.Create(Ui, bounty.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), PactVisual.Extra.Bounty);
+
+                var titles = new List<string>();
+                foreach (var milestone in PactRules.AllMilestones)
+                {
+                    bool reached = book.HasMilestone(milestone);
+                    titles.Add(reached ? $"<b>{milestone.Title}</b> (Blight {milestone.Blight})" : $"<color=#6E6280>Sealed (Blight {milestone.Blight})</color>");
+                }
+
+                var trophy = Add(ref y, IconId.Feats, Palette.Hex(0x4A3A22), UiColors.Gold, "Trophies and titles", book.MilestoneIds.Count + " OF " + PactRules.AllMilestones.Count,
+                    "Fell a boss at a Blight to earn its title: " + string.Join(", ", titles) + ".", true, 132f);
+                PactVisual.Create(Ui, trophy.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), PactVisual.Extra.Trophy);
+            }
+
+            int known = 0;
+            foreach (var condition in PactCatalog.All)
+            {
+                bool unlocked = Family.IsPactUnlocked(condition.Id);
+                if (unlocked) known++;
+                string boss = PactArt.BossName(condition.UnlockedBy);
+                var ink = PactArt.Ink(condition.Id);
+                var ranks = new List<string>();
+                for (int rank = 1; rank <= condition.MaxRank; rank++)
+                {
+                    ranks.Add((condition.MaxRank > 1 ? "<b>" + Lexicon.Roman(rank) + ".</b> " : string.Empty) + condition.RuleAt(rank) + " (" + condition.PointsAt(rank) + ")");
+                }
+
+                var row = Add(ref y, unlocked ? PactArt.Icon(condition.Id) : IconId.Lock, unlocked ? Color.Lerp(ink, Color.black, 0.6f) : Palette.Hex(0x1A1422), unlocked ? ink : TypeKit.Faint,
+                    unlocked ? condition.Name : "Sealed condition",
+                    unlocked ? "SWORN AFTER " + boss.ToUpperInvariant() + "  ·  " + condition.MaxPoints + " BLIGHT" : "SEALED",
+                    unlocked ? "<i>" + condition.Flavor + "</i>\n" + string.Join("\n", ranks) : "Fell " + boss + " to unlock it.", unlocked, unlocked ? 132f : 0f);
+                if (unlocked) PactVisual.Create(Ui, row.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), condition.Id);
+            }
+
+            _count.text = $"{known} of {PactCatalog.Count} pact conditions unlocked";
+            return y;
         }
 
         private static List<T> KnownFirst<T>(IReadOnlyList<T> all, System.Func<T, bool> known)

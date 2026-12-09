@@ -408,6 +408,12 @@ namespace GaliosDen.Core.Meta
             return true;
         }
 
+        /// <summary>
+        /// A pact for playtests and the autopilot (<c>?blight=12</c>): sworn on
+        /// every run whatever the family has unlocked, and never saved.
+        /// </summary>
+        public Pact PlaytestPact { get; set; }
+
         /// <summary>Lifts every condition: the next descent is at Blight 0.</summary>
         public void ClearPact()
         {
@@ -472,7 +478,7 @@ namespace GaliosDen.Core.Meta
                 .WithHeirlooms(Heirlooms.Owned())
                 .WithGear(Gear.Loadout)
                 .WithCurses(Curses.Active)
-                .WithPact(SwornPact)
+                .WithPact(PlaytestPact ?? SwornPact)
                 .ForMode(mode)
                 .Build();
         }

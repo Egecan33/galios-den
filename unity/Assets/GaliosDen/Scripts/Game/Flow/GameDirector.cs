@@ -130,6 +130,8 @@ namespace GaliosDen.Game.Flow
             _nursery = new SeededRandom((context.Options.Seed ?? Autopilot.SeedFromClock()) ^ 0x5EEDF00Dul);
 
             var family = context.Progression;
+            // A playtest's pact (?blight=12 or ?pact=...): sworn on every run, never saved.
+            family.PlaytestPact = context.Options.PlaytestPact;
             family.Changed += () =>
             {
                 if (!context.Options.Fresh) context.Saves.Save(family);
@@ -161,7 +163,10 @@ namespace GaliosDen.Game.Flow
             context.Summary.Continue += () => Begin(AfterSummary());
 
             context.Gate.Descend += () => _gateChoice = true;
-            context.Gate.Escape += () => _gateChoice = false;
+            context.Gate.Escape += () =>
+            {
+                if (_run == null || !_run.GateSealed) _gateChoice = false;
+            };
             context.Pause.Resume += Resume;
             context.Pause.Abandon += () =>
             {
@@ -189,6 +194,8 @@ namespace GaliosDen.Game.Flow
         {
             _c.Fx.Tick();
             _input.Poll();
+
+            if (_run != null && !_run.IsOver && _screen == Screen.Playing) _c.Hud.SetSand(_run.SandLeft);
 
             int segment = Mathf.FloorToInt(_c.Hero.Z / 4f);
             if (segment != _segment && (_screen == Screen.Playing || _screen == Screen.Gate))
@@ -414,6 +421,8 @@ namespace GaliosDen.Game.Flow
             _c.Hud.gameObject.SetActive(true);
             _c.Hud.SetHeir(_runHeir);
             _c.Hud.SetTrick(null, false);
+            _c.Hud.SetPact(_run.Pact);
+            _c.Hud.SetSand(_run.SandLeft);
             _trickShown = null;
             _presenter.RefreshHero();
 
@@ -630,9 +639,10 @@ namespace GaliosDen.Game.Flow
             _gateChoice = null;
             SetScreen(Screen.Gate);
             _c.Gate.Show(_run.Floor, _run.Gold, hero.Hp, hero.MaxHp, NextBossName(), _run.ServantsMet);
+            _c.Gate.SetPact(_run.GateToll, _run.GateSealed);
             while (_gateChoice == null)
             {
-                if (_autopilot != null && !_paused && Time.unscaledTime - _screenSince > 1.2f) _gateChoice = !_autopilot.ShouldEscape(_run);
+                if (_autopilot != null && !_paused && Time.unscaledTime - _screenSince > 1.2f) _gateChoice = !_autopilot.ShouldEscape(_run) || _run.GateSealed;
                 yield return null;
             }
 
@@ -646,8 +656,9 @@ namespace GaliosDen.Game.Flow
             else
             {
                 _c.Sound.Play(Sfx.Escape, 1f);
-                _c.Popups.Banner("ESCAPED!", $"{_run.Gold} gold banked", Palette.Gold, 0.8f);
                 _run.Escape();
+                string toll = _run.Report.GateToll > 0 ? $"  ·  the gate took {_run.Report.GateToll}" : string.Empty;
+                _c.Popups.Banner("ESCAPED!", $"{_run.Gold} gold banked{toll}", Palette.Gold, 0.8f);
             }
         }
 
@@ -693,7 +704,16 @@ namespace GaliosDen.Game.Flow
                 Mode = _mode,
             };
             _c.Summary.Show(end, summary, _runHeir);
+            if (summary != null && summary.Bounties.Count > 0) StartCoroutine(TeachBounty());
             if (!fell) _c.Sound.Play(Sfx.Coin, 0.8f, 1.2f);
+        }
+
+        /// <summary>The first bounty paid: its lesson, with the summary's bounty line in the spotlight.</summary>
+        private IEnumerator TeachBounty()
+        {
+            yield return new WaitForSecondsRealtime(1.8f);
+            if (_c.Summary.Visible && _c.Summary.BountyRow != null)
+                yield return _presenter.Teach(LessonCatalog.For(PactLesson.Bounty), LessonCard.AroundUi(_c.Summary.BountyRow, 10f));
         }
 
         /// <summary>
@@ -1021,6 +1041,8 @@ namespace GaliosDen.Game.Flow
                 case UiCue.Coin: _c.Sound.Play(Sfx.Coin, 0.7f, 1.1f); break;
                 case UiCue.Unlock: _c.Sound.Play(Sfx.FloorClear, 0.6f); break;
                 case UiCue.Toggle: _c.Sound.Play(Sfx.Tek, 0.45f); break;
+                case UiCue.Swear: _c.Sound.Play(Sfx.Swear, 0.7f); break;
+                case UiCue.Bounty: _c.Sound.Play(Sfx.Bounty, 0.8f); break;
             }
         }
 

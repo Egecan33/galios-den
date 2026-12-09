@@ -116,6 +116,7 @@ namespace GaliosDen.Game.Flow
         {
             if (!LessonsOn || step == null) yield break;
             var encounter = _run.Current;
+            if (_run.Blight > 0) yield return Teach(LessonCatalog.For(PactLesson.Blight), LessonCard.AroundUi(_c.Hud.BlightBadge, 12f));
             if (encounter != null && encounter.IsBoss) yield return Teach(LessonCatalog.For(BasicLesson.Boss), EnemySpot());
             if (encounter != null && encounter.IsElite) yield return Teach(LessonCatalog.For(BasicLesson.Elite), EnemySpot());
             if (Enemy != null)
@@ -390,7 +391,7 @@ namespace GaliosDen.Game.Flow
                 if (encounter.Phase > 1) Enemy.Clips.SetPhase(encounter.Phase);
                 _c.Sound.Play(Sfx.Roar, 0.9f, Enemy.VoicePitch * 0.9f, 0f);
                 _c.Camera.Shake(0.35f);
-                Banner(enemy.Name.ToUpperInvariant(), enemy.Traits.Tell, EnemyView.AuraColor(enemy.Kind), 1.4f);
+                Banner(enemy.Name.ToUpperInvariant(), PactIntro(encounter, enemy.Traits.Tell), EnemyView.AuraColor(enemy.Kind), 1.4f);
                 _host.StartCoroutine(Entrance(Enemy));
             }
             else if (encounter.IsFallenKin)
@@ -400,6 +401,7 @@ namespace GaliosDen.Game.Flow
             else if (encounter.IsElite)
             {
                 string trait = encounter.EliteTrait.HasValue ? Spaced(encounter.EliteTrait.Value.ToString()) : string.Empty;
+                if (encounter.SecondEliteTrait.HasValue) trait += " + " + Spaced(encounter.SecondEliteTrait.Value.ToString());
                 Banner("ELITE " + enemy.Name.ToUpperInvariant(), trait, Palette.Gold, 0.9f);
             }
             else if (enemy.Kind == EnemyKind.Monk)
@@ -552,6 +554,17 @@ namespace GaliosDen.Game.Flow
                 case DuelEventKind.HeroDefeated:
                     Fall();
                     break;
+                case DuelEventKind.Enraged:
+                    // Blood Fury: the wounded foe rages.
+                    if (Enemy != null && Enemy.Alive)
+                    {
+                        _c.Popups.Float("ENRAGED!", Enemy.Focus + Vector3.up * 1.3f, UiColors.Danger, 64, 150f, 1.0f);
+                        _c.Fx.Sparks(Enemy.Focus, UiColors.Danger, 16, 5f);
+                        _c.Sound.Play(Sfx.Roar, 0.5f, Enemy.VoicePitch * 1.2f);
+                        _c.Camera.Shake(0.15f);
+                    }
+
+                    break;
                 case DuelEventKind.TurnChanged:
                     if (e.Turn == DuelTurn.Hero && _run.Hero.AbilityReady) _c.Hud.Bump(_c.Hud.AbilityTarget);
                     break;
@@ -577,6 +590,12 @@ namespace GaliosDen.Game.Flow
                 case BlowSource.Chip:
                     _c.Popups.Float("-" + e.Amount, heroAt + Vector3.left * 0.5f, Palette.Miss, 56, 150f, 0.8f);
                     _c.Fader.Hurt(0.3f);
+                    break;
+                case BlowSource.Sand:
+                    // Sands of the Floor: the floor ran long, and every exchange now costs.
+                    _c.Popups.Float($"-{e.Amount} SAND", heroAt + Vector3.left * 0.5f + Vector3.up * 0.4f, UiColors.Gold, 52, 130f, 0.9f);
+                    _c.Fader.Hurt(0.25f);
+                    _c.Sound.Play(Sfx.Swear, 0.45f, 1.2f);
                     break;
                 default:
                     _c.Fx.Sparks(heroAt, Palette.Miss, heavy ? 22 : 12, 6f);
@@ -1085,7 +1104,9 @@ namespace GaliosDen.Game.Flow
             _c.Camera.Frame(0);
             _c.Camera.Fight(false);
             _c.Sound.Play(Sfx.FloorClear, 0.9f);
-            Banner($"FLOOR {_run.Floor} CLEARED", nextBoss != null ? nextBoss + " waits below..." : "Stairs lead down", Palette.Gold, 1.0f);
+            string below = nextBoss != null ? nextBoss + " waits below..." : "Stairs lead down";
+            if (_run.Blight > 0) below += $"  ·  Blight {_run.Blight}";
+            Banner($"FLOOR {_run.Floor} CLEARED", below, Palette.Gold, 1.0f);
             FloorMusic();
             if (dungeon.Vista == null)
             {
@@ -1151,6 +1172,15 @@ namespace GaliosDen.Game.Flow
         }
 
         // ---------- Helpers ----------
+
+        /// <summary>A boss's banner line under a pact: its tell, the Blight, and the move Wardens' Wrath taught it.</summary>
+        private string PactIntro(Encounter encounter, string tell)
+        {
+            if (_run == null || _run.Blight <= 0) return tell;
+            string line = $"Sworn at Blight {_run.Blight}";
+            if (encounter.WardenMove.HasValue) line += $": it learned {Spaced(encounter.WardenMove.Value.ToString())}";
+            return string.IsNullOrEmpty(tell) ? line : tell + "\n" + line;
+        }
 
         private void Banner(string title, string subtitle, Color color, float hold)
         {

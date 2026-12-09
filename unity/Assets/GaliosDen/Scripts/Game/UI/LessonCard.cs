@@ -28,6 +28,7 @@ namespace GaliosDen.Game.UI
         private RectTransform _card;
         private TextMeshProUGUI _kicker, _title, _verb, _body, _next;
         private RectTransform _verbPlate;
+        private PactVisual _visual;
         private bool _tapped;
         private CanvasGroup _group;
 
@@ -41,6 +42,9 @@ namespace GaliosDen.Game.UI
         public string LastTitle { get; private set; }
 
         public int Shown { get; private set; }
+
+        /// <summary>The moving picture on the last card, when its kind has one (the pact's cards do).</summary>
+        public PactVisual Visual => _visual;
 
         public static LessonCard Create(UiContext ui)
         {
@@ -122,9 +126,10 @@ namespace GaliosDen.Game.UI
             if (!string.IsNullOrEmpty(extra)) body.Append('\n').Append("<color=#E8C46A>").Append(extra).Append("</color>");
             _body.text = body.ToString();
             float bodyHeight = Mathf.Max(160f, _body.GetPreferredValues(_body.text, 880f, 0f).y);
+            float pictureHeight = Picture(lesson);
             _body.rectTransform.sizeDelta = new Vector2(880f, bodyHeight);
-            _body.rectTransform.anchoredPosition = new Vector2(0, -246f - bodyHeight * 0.5f);
-            float cardHeight = 246f + bodyHeight + 110f;
+            _body.rectTransform.anchoredPosition = new Vector2(0, -246f - pictureHeight - bodyHeight * 0.5f);
+            float cardHeight = 246f + pictureHeight + bodyHeight + 110f;
             _card.sizeDelta = new Vector2(960f, cardHeight);
 
             Layout(spot, cardHeight);
@@ -169,6 +174,17 @@ namespace GaliosDen.Game.UI
             yield return new WaitForSecondsRealtime(0.25f);
         }
 
+        /// <summary>The pact's cards carry a picture under the verb: the Blight sigil, or the bounty chest. Returns the height it takes.</summary>
+        private float Picture(Lesson lesson)
+        {
+            if (_visual != null) Destroy(_visual.gameObject);
+            _visual = null;
+            if (lesson.Kind != LessonKind.Pact) return 0f;
+            var extra = lesson.Id == LessonCatalog.PactId(PactLesson.Bounty) ? PactVisual.Extra.Bounty : PactVisual.Extra.Sigil;
+            _visual = PactVisual.Create(_ui, _card, new Vector2(0.5f, 1f), new Vector2(0, -246f - 72f), extra, 128f);
+            return 150f;
+        }
+
         private static string KickerFor(LessonKind kind)
         {
             switch (kind)
@@ -178,6 +194,7 @@ namespace GaliosDen.Game.UI
                 case LessonKind.Room: return "NEW ROOM";
                 case LessonKind.Mode: return "NEW MODE";
                 case LessonKind.Gear: return "GEAR";
+                case LessonKind.Pact: return "THE PACT";
                 default: return "HOW IT WORKS";
             }
         }

@@ -1,5 +1,6 @@
 using System;
 using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Meta;
 using GaliosDen.Core.Model;
 using GaliosDen.Core.Rules;
 using GaliosDen.Game.Art;
@@ -76,7 +77,27 @@ namespace GaliosDen.Game.UI
         private TextMeshProUGUI _trickName;
         private string _trickShown;
 
+        private RectTransform _blight;
+        private Medallion _blightMedallion;
+        private TextMeshProUGUI _blightNumber;
+        private TextMeshProUGUI _sand;
+        private RectTransform _pactList;
+        private CanvasGroup _pactListGroup;
+        private TextMeshProUGUI _pactListBody;
+        private int _sandShown = -2;
+
         public event Action PausePressed;
+
+        /// <summary>The Blight sigil under the pause button (only shown on a pact run).</summary>
+        public RectTransform BlightBadge => _blight;
+
+        public string BlightText => _blightNumber.text;
+
+        public bool PactListOpen => _pactList.gameObject.activeSelf;
+
+        public string PactListText => _pactListBody.text;
+
+        public string SandText => _sand.text;
 
         /// <summary>The Gatekey or Bargain button was tapped (only shown while one applies).</summary>
         public event Action TrickPressed;
@@ -114,6 +135,8 @@ namespace GaliosDen.Game.UI
             var topShade = chrome.Sprite(_root, "TopShade", UiArt.Fade, top, new Vector2(0, -150), new Vector2(4000, 300), new Color(0.02f, 0.01f, 0.04f, 0.7f));
             topShade.rectTransform.localScale = new Vector3(1, -1, 1);
             chrome.Button(_root, "Pause", null, new Vector2(0, 1), new Vector2(86, -90), new Vector2(112, 112), ButtonKind.Secondary, () => PausePressed?.Invoke(), IconId.Pause);
+
+            BuildBlight();
 
             _floor = type.Text(_root, "Floor", "FLOOR 1", TextStyle.Heading, top, new Vector2(0, -64), new Vector2(500, 64));
             _floor.fontSize = 56;
@@ -408,6 +431,91 @@ namespace GaliosDen.Game.UI
         public void Bump(RectTransform target) => Motion.Punch(target, 0.2f, 0.25f);
 
         // ---------- New hooks for the rebuilt turn loop ----------
+
+        /// <summary>The Blight sigil (tap: the sworn conditions), its number, and the floor's sand under it.</summary>
+        private void BuildBlight()
+        {
+            var chrome = _ui.Chrome;
+            var corner = new Vector2(0, 1);
+            _blight = UiKit.Rect(_root, "Blight", corner, new Vector2(86, -222), new Vector2(112, 132));
+            var hit = UiKit.Image(_blight, null, new Color(0, 0, 0, 0), false, true);
+            var button = hit.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(TogglePactList);
+            _blightMedallion = chrome.Medallion(_blight, "Sigil", new Vector2(0.5f, 1f), new Vector2(0, -46), 92, IconId.Sigil, PactArt.Face, PactArt.Blight);
+            _blightNumber = _ui.Type.Text(_blight, "Number", "0", TextStyle.Number, new Vector2(0.5f, 0f), new Vector2(0, 22), new Vector2(112, 40));
+            _blightNumber.fontSize = 32;
+            _sand = _ui.Type.Text(_root, "Sand", "", TextStyle.Label, corner, new Vector2(86, -312), new Vector2(160, 30));
+            _sand.fontSize = 22;
+            _sand.color = TypeKit.Parchment;
+
+            _pactList = chrome.Panel(_root, "PactList", corner, new Vector2(190 + 330, -240), new Vector2(660, 420), PanelStyle.Glass);
+            _pactListGroup = _pactList.gameObject.AddComponent<CanvasGroup>();
+            var close = UiKit.Image(UiKit.Stretch(_pactList, "Tap"), null, new Color(0, 0, 0, 0), false, true).gameObject.AddComponent<Button>();
+            close.transition = Selectable.Transition.None;
+            close.onClick.AddListener(TogglePactList);
+            var head = _ui.Type.Text(_pactList, "Head", "THE PACT YOU SWORE", TextStyle.Label, new Vector2(0.5f, 1f), new Vector2(0, -36), new Vector2(600, 36));
+            head.color = PactArt.Blight;
+            _pactListBody = _ui.Type.Text(_pactList, "Body", "", TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0, -230), new Vector2(600, 340), TextAlignmentOptions.TopLeft);
+            _pactListBody.fontSize = 22;
+            _pactListBody.color = TypeKit.Ivory;
+            _pactListBody.enableAutoSizing = true;
+            _pactListBody.fontSizeMin = 14;
+            _pactListBody.fontSizeMax = 22;
+            _pactList.gameObject.SetActive(false);
+            _blight.gameObject.SetActive(false);
+            _sand.gameObject.SetActive(false);
+        }
+
+        /// <summary>Shows the run's pact: the sigil and its Blight; an empty pact hides both.</summary>
+        public void SetPact(Pact pact)
+        {
+            bool sworn = pact != null && !pact.IsEmpty;
+            _blight.gameObject.SetActive(sworn);
+            _pactList.gameObject.SetActive(false);
+            if (!sworn)
+            {
+                SetSand(null);
+                return;
+            }
+
+            int blight = pact.Blight;
+            var ink = PactArt.BlightColor(blight);
+            _blightMedallion.Set(IconId.Sigil, PactArt.Face, ink);
+            _blightMedallion.SetGlow(ink, 0.3f);
+            _blightNumber.text = blight.ToString();
+            _blightNumber.color = ink;
+            _pactListBody.text = PactArt.SwornLines(pact);
+            Motion.Scale(_blight, 0.6f, 1f, 0.35f, Ease.OutBack, 0.2f);
+        }
+
+        /// <summary>Sands of the Floor: seconds left on this floor, null when the pact has no sand.</summary>
+        public void SetSand(double? left)
+        {
+            _sand.gameObject.SetActive(left.HasValue);
+            if (!left.HasValue)
+            {
+                _sandShown = -2;
+                return;
+            }
+
+            int seconds = Mathf.CeilToInt((float)left.Value);
+            if (seconds == _sandShown) return;
+            bool ranOut = seconds <= 0;
+            if (ranOut && _sandShown != 0) Motion.Shake(_sand.rectTransform, 8f, 0.3f);
+            _sandShown = Mathf.Max(0, seconds);
+            _sand.text = ranOut ? "SAND RAN OUT" : $"SAND {seconds / 60}:{seconds % 60:00}";
+            _sand.color = ranOut ? UiColors.Danger : seconds <= 15 ? UiColors.Gold : TypeKit.Parchment;
+        }
+
+        /// <summary>Opens or closes the list of sworn conditions beside the sigil.</summary>
+        public void TogglePactList()
+        {
+            bool open = !_pactList.gameObject.activeSelf;
+            _ui.Play(UiCue.Click);
+            _pactList.gameObject.SetActive(open);
+            if (open) Motion.PopIn(_pactList, _pactListGroup);
+        }
 
         /// <summary>Shows the heir leading this run: name and crest above the HP bar.</summary>
         public void SetHeir(Heir heir)

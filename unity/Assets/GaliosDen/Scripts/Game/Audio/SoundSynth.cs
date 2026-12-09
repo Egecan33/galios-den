@@ -26,6 +26,12 @@ namespace GaliosDen.Game.Audio
         Slam,
         Feint,
         Heal,
+
+        /// <summary>A pact condition sworn: a low ney step down and a muffled dum.</summary>
+        Swear,
+
+        /// <summary>A pact bounty paid: zils over a rising oud figure.</summary>
+        Bounty,
     }
 
     /// <summary>
@@ -56,6 +62,7 @@ namespace GaliosDen.Game.Audio
             [Sfx.Coin] = 0.45f, [Sfx.Tink] = 0.3f, [Sfx.Potion] = 0.5f, [Sfx.Rage] = 0.6f, [Sfx.Shatter] = 0.6f,
             [Sfx.Roar] = 0.75f, [Sfx.Click] = 0.35f, [Sfx.FloorClear] = 0.6f, [Sfx.Fall] = 0.65f, [Sfx.Escape] = 0.6f,
             [Sfx.Dum] = 0.6f, [Sfx.Tek] = 0.4f, [Sfx.Slam] = 0.8f, [Sfx.Feint] = 0.45f, [Sfx.Heal] = 0.35f,
+            [Sfx.Swear] = 0.5f, [Sfx.Bounty] = 0.55f,
         };
 
         private readonly System.Random _noise;
@@ -103,6 +110,8 @@ namespace GaliosDen.Game.Audio
                 [Sfx.Fall] = Mix(Ney(new[] { (4, 0.3f), (3, 0.3f), (2, 0.3f), (1, 0.45f), (0, 1.1f) }, 0), Delay(Render(1.0f, t => Dum(t, 50f)), 2.0f)),
                 [Sfx.Feint] = Mix(Swish(0.16f, 900f, 400f), Delay(Mix(Scale(Tek(), 0.5f), Delay(Scale(Tek(), 0.35f), 0.07f)), 0.08f)),
                 [Sfx.Heal] = Ney(new[] { (4, 0.12f), (7, 0.3f) }, 12),
+                [Sfx.Swear] = Mix(Ney(new[] { (1, 0.14f), (0, 0.42f) }, -12, glide: 0.006f), Delay(Render(0.6f, t => Dum(t, 58f) * 0.9f), 0.04f)),
+                [Sfx.Bounty] = Mix(Phrase(oud, new[] { 0, 4, 7, 11 }, 0.09f), Delay(Render(1.3f, t => Zil(t, 1650f) * 0.5f + Zil(t, 1653.5f) * 0.35f + Zil(t, 2475f) * 0.2f), 0.3f)),
             };
 
             foreach (var key in new List<Sfx>(fx.Keys)) fx[key] = Normalise(fx[key], Peaks[key]);

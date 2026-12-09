@@ -79,6 +79,28 @@ namespace GaliosDen.Game.UI
             _escape = Ui.Chrome.Button(_panel, "Escape", "ESCAPE", new Vector2(0.5f, 0), new Vector2(0, 130), new Vector2(820, 120), ButtonKind.Secondary, () => Escape?.Invoke(), IconId.Escape);
         }
 
+        /// <summary>
+        /// The pact at the gate: the Gate's Toll shows what an escape leaves
+        /// behind, and the Sealed Gate locks ESCAPE for the floor after a boss.
+        /// </summary>
+        public void SetPact(int toll, bool sealedGate)
+        {
+            if (sealedGate)
+            {
+                _escape.SetLabel("THE PACT SEALS THE GATE");
+                _escape.SetLocked("Sealed Gate: clear one more floor before you can escape.");
+                _warning.text += "\n<color=#" + UiColors.HexOf(UiColors.Danger) + ">The pact seals the gate after a boss.</color>";
+                return;
+            }
+
+            if (toll <= 0) return;
+            string carry = _escape.Label.text.Replace("ESCAPE WITH ", string.Empty);
+            if (int.TryParse(carry, out int gold)) _escape.SetLabel($"ESCAPE WITH {gold - toll}");
+            _warning.text += $"\nThe gate's toll: {toll} gold stays here.";
+        }
+
+        public CarvedButton EscapeButton => _escape;
+
         /// <param name="nextBoss">The boss waiting on the next floor, or null.</param>
         public void Show(int floor, int gold, int hp, int maxHp, string nextBoss, int servants)
         {
@@ -92,6 +114,7 @@ namespace GaliosDen.Game.UI
                 : $"Floor {floor + 1} waits below.\nFall, and the gold is lost.";
             _descend.SetLabel($"DESCEND TO FLOOR {floor + 1}");
             _escape.SetLabel($"ESCAPE WITH {gold}");
+            _escape.SetLocked(null);
             Show();
             Motion.Move(_panel, new Vector2(0, 460), new Vector2(0, 560), 0.4f, Ease.OutBackSoft);
             MagicText.On(_title).SpellIn(0.035f, true);

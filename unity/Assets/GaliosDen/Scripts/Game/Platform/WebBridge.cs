@@ -94,6 +94,25 @@ namespace GaliosDen.Game.Platform
         /// <summary>Comma-separated gene names for the lab's heir (<c>?genes=Colorblind,Seasick</c>).</summary>
         public string LabGenes { get; private set; }
 
+        /// <summary>A pact for every run (<c>?blight=12</c>, the standard pact for that Blight), never saved.</summary>
+        public int? Blight { get; private set; }
+
+        /// <summary>Exact pact conditions (<c>?pact=WhettedFangs:2,Hourglass:1</c>); wins over <see cref="Blight"/>.</summary>
+        public string Pact { get; private set; }
+
+        /// <summary>The playtest pact these options ask for, or null.</summary>
+        public GaliosDen.Core.Meta.Pact PlaytestPact =>
+            !string.IsNullOrEmpty(Pact) ? GaliosDen.Core.Meta.Pact.Parse(Pact)
+            : Blight.HasValue ? GaliosDen.Core.Meta.PactRules.Standard(Blight.Value) : null;
+
+        /// <summary>The same options with a playtest pact (tests).</summary>
+        public LaunchOptions WithPact(int? blight, string pact = null)
+        {
+            Blight = blight;
+            Pact = pact;
+            return this;
+        }
+
         /// <summary>Set by tests before the scene loads; wins over the URL.</summary>
         public static LaunchOptions Override { get; set; }
 
@@ -118,6 +137,8 @@ namespace GaliosDen.Game.Platform
             }
 
             options.Fresh = p.ContainsKey("fresh");
+            if (p.TryGetValue("blight", out var blight) && int.TryParse(blight, out var b)) options.Blight = Mathf.Clamp(b, 0, GaliosDen.Core.Meta.PactCatalog.MaxBlight);
+            if (p.TryGetValue("pact", out var pact)) options.Pact = pact;
             if (p.TryGetValue("lab", out var lab) && lab != "0" && lab != "false")
             {
                 options.Lab = true;
