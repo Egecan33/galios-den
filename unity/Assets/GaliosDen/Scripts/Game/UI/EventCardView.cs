@@ -244,7 +244,7 @@ namespace GaliosDen.Game.UI
                     row.Tag.text = string.Empty;
                 }
 
-                float stakes = row.Stakes.GetPreferredValues(option.Stakes, RowWidth - RowPad * 2f, 0f).y;
+                float stakes = TextPipe.Preferred(row.Stakes, option.Stakes, RowWidth - RowPad * 2f, 0f).y;
                 float height = Mathf.Max(150f, 92f + stakes + 26f);
                 row.Rect.sizeDelta = new Vector2(RowWidth, height);
                 row.Stakes.rectTransform.sizeDelta = new Vector2(RowWidth - RowPad * 2f, stakes);
@@ -429,7 +429,7 @@ namespace GaliosDen.Game.UI
         /// <summary>Sizes a wrapped label to its text and puts it at <paramref name="y"/>; returns the y under it.</summary>
         private static float Place(TextMeshProUGUI label, float y, float gap)
         {
-            float height = label.GetPreferredValues(label.text, TextWidth, 0f).y;
+            float height = TextPipe.Preferred(label, label.text, TextWidth, 0f).y;
             label.rectTransform.sizeDelta = new Vector2(TextWidth, height);
             label.rectTransform.anchoredPosition = new Vector2(0, -(y + height * 0.5f));
             return y + height + gap;

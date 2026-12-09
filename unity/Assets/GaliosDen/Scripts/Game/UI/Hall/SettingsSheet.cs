@@ -41,6 +41,12 @@ namespace GaliosDen.Game.UI
         /// <summary>"Visual sound cues": the beats of a game played by ear show on screen with the sound on too.</summary>
         public event Action<bool> VisualCuesChanged;
 
+        /// <summary>A language was chosen in the Language sheet (its code).</summary>
+        public event Action<string> LanguageChosen;
+
+        /// <summary>The saved language, for the Language row and sheet.</summary>
+        public Func<string> CurrentLanguage { get; set; }
+
         /// <summary>The Music row was tapped.</summary>
         public event Action MusicRequested;
 
@@ -92,7 +98,7 @@ namespace GaliosDen.Game.UI
         private float RowY(int index) => FirstRowY - index * RowStep;
 
         /// <summary>The card's height: the ordinary rows, a gap, the dangerous row, then DONE.</summary>
-        public const float CardHeight = 1750f;
+        public const float CardHeight = 1900f;
 
         private void Build()
         {
@@ -110,22 +116,25 @@ namespace GaliosDen.Game.UI
             title.characterSpacing = 6f;
             _ui.Chrome.Divider(_card, new Vector2(0.5f, 1f), new Vector2(0, -116), 600f, 0.6f);
 
-            _sound = Row(RowY(0), IconId.SoundOn, "Sound", "Music and effects", on =>
+            // First, so a player who cannot read the current language finds it at once.
+            _languageHint = LinkRow(RowY(0), "LanguageRow", IconId.Scroll, "Language", "English", OpenLanguages);
+            TextPipe.Keep(_languageHint);
+            _sound = Row(RowY(1), IconId.SoundOn, "Sound", "Music and effects", on =>
             {
                 if (!_syncing) SoundChanged?.Invoke(on);
             });
-            _visualCues = Row(RowY(1), IconId.Eye, "Visual sound cues", "See the beats you would hear", on =>
+            _visualCues = Row(RowY(2), IconId.Eye, "Visual sound cues", "See the beats you would hear", on =>
             {
                 if (!_syncing) VisualCuesChanged?.Invoke(on);
             });
-            _motion = Row(RowY(2), IconId.Motion, "Reduced motion", "Calmer camera, no shakes or flashes", on =>
+            _motion = Row(RowY(3), IconId.Motion, "Reduced motion", "Calmer camera, no shakes or flashes", on =>
             {
                 if (!_syncing) ReducedMotionChanged?.Invoke(on);
             });
 
             if (Phone.IsHandheld)
             {
-                _haptics = Row(RowY(3), IconId.Star, "Haptics", "A tap on a Perfect, a thump on a hit", on =>
+                _haptics = Row(RowY(4), IconId.Star, "Haptics", "A tap on a Perfect, a thump on a hit", on =>
                 {
                     if (!_syncing) HapticsChanged?.Invoke(on);
                 });
@@ -133,29 +142,35 @@ namespace GaliosDen.Game.UI
             else
             {
                 var keys = _ui.Type.Text(_card, "Keys", "Strike: tap, click, SPACE or J  ·  Potions: H and R  ·  Pause: P or ESC", TextStyle.Caption,
-                    new Vector2(0.5f, 1f), new Vector2(0, RowY(3)), new Vector2(820, 90));
+                    new Vector2(0.5f, 1f), new Vector2(0, RowY(4)), new Vector2(820, 90));
                 keys.color = TypeKit.Faint;
                 keys.fontSize = 25;
             }
 
-            _tips = Row(RowY(4), IconId.Candle, "Tips", "First-time cards that explain things", on =>
+            _tips = Row(RowY(5), IconId.Candle, "Tips", "First-time cards that explain things", on =>
             {
                 if (!_syncing) TipsChanged?.Invoke(on);
             });
-            ResetRow(RowY(5));
-            LinkRow(RowY(6), "MusicRow", IconId.Music, "Music", "Every track, and the Hall's choice", () => MusicRequested?.Invoke());
-            LinkRow(RowY(7), "CreditsRow", IconId.Book, "Credits", "The makers, and your family", () =>
+            ResetRow(RowY(6));
+            LinkRow(RowY(7), "MusicRow", IconId.Music, "Music", "Every track, and the Hall's choice", () => MusicRequested?.Invoke());
+            LinkRow(RowY(8), "CreditsRow", IconId.Book, "Credits", "The makers, and your family", () =>
             {
                 Close();
                 CreditsRequested?.Invoke();
             });
 
             // Apart from the ordinary rows, in red: the one that cannot be undone.
-            _ui.Chrome.Divider(_card, new Vector2(0.5f, 1f), new Vector2(0, RowY(7) - 100f), 700f, 0.35f);
-            ResetAllRow(RowY(8) - 40f);
+            _ui.Chrome.Divider(_card, new Vector2(0.5f, 1f), new Vector2(0, RowY(8) - 100f), 700f, 0.35f);
+            ResetAllRow(RowY(9) - 40f);
             _ui.Chrome.Button(_card, "Close", "DONE", new Vector2(0.5f, 0f), new Vector2(0, 92), new Vector2(520, 112), ButtonKind.Secondary, Close, IconId.Check);
             BuildConfirm();
             Music = MusicSheet.Create(_ui, _root);
+            Languages = LanguageSheet.Create(_ui, _root);
+            Languages.Chosen += code =>
+            {
+                LanguageChosen?.Invoke(code);
+                ShowLanguage();
+            };
             _resetAll = ResetProgressSheet.Create(_ui, _root, () => FounderName?.Invoke());
             _resetAll.Confirmed += () =>
             {
@@ -308,7 +323,7 @@ namespace GaliosDen.Game.UI
         }
 
         /// <summary>A row that opens something: the same row as the switches, with a chevron where the switch would be.</summary>
-        private void LinkRow(float y, string name, IconId icon, string title, string hint, Action tapped)
+        private TextMeshProUGUI LinkRow(float y, string name, IconId icon, string title, string hint, Action tapped)
         {
             var row = _ui.Chrome.Panel(_card, name, new Vector2(0.5f, 1f), new Vector2(0, y), new Vector2(840, 136), PanelStyle.Row);
             var hit = row.gameObject.AddComponent<Image>();
@@ -330,6 +345,22 @@ namespace GaliosDen.Game.UI
             sub.textWrappingMode = TextWrappingModes.NoWrap;
             sub.overflowMode = TextOverflowModes.Ellipsis;
             _ui.Chrome.Icon(row, "Chevron", IconId.ChevronRight, new Vector2(1, 0.5f), new Vector2(-90, 0), 56, UiColors.Gold);
+            return sub;
+        }
+
+        private TextMeshProUGUI _languageHint;
+
+        /// <summary>The language list, opened from the Language row over this sheet.</summary>
+        public LanguageSheet Languages { get; private set; }
+
+        /// <summary>Opens the language list (the Language row, or a test).</summary>
+        public void OpenLanguages() => Languages.Show(CurrentLanguage?.Invoke() ?? Core.Locale.Languages.English);
+
+        /// <summary>The Language row's hint: the chosen language by its own name.</summary>
+        private void ShowLanguage()
+        {
+            string code = LocTables.TextLanguage(CurrentLanguage?.Invoke());
+            _languageHint.text = Core.Locale.Languages.Get(code).NativeName;
         }
 
         public void Show(bool soundOn, bool reducedMotion, bool haptics = true, bool tips = true, bool visualCues = false)
@@ -342,6 +373,8 @@ namespace GaliosDen.Game.UI
             _visualCues.Set(visualCues, true);
             _syncing = false;
             _resetHint.text = ResetHint;
+            ShowLanguage();
+            if (Languages.Open) Languages.Close();
             _confirm.gameObject.SetActive(false);
             if (_resetAll.Open) _resetAll.Cancel();
             FitCard();
@@ -364,6 +397,12 @@ namespace GaliosDen.Game.UI
             if (_resetAll.Open)
             {
                 _resetAll.Cancel();
+                return;
+            }
+
+            if (Languages.Open)
+            {
+                Languages.Close();
                 return;
             }
 

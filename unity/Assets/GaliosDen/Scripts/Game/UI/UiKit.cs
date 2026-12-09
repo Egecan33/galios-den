@@ -135,6 +135,7 @@ namespace GaliosDen.Game.UI
             var rt = Rect(parent, name, anchor, position, box);
             var label = rt.gameObject.AddComponent<TextMeshProUGUI>();
             if (_font != null) label.font = _font;
+            TextPipe.On(label);
             label.text = text;
             label.fontSize = size;
             label.color = color;

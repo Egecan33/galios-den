@@ -273,7 +273,7 @@ namespace GaliosDen.Game.UI
             var label = chip.GetChild(3).GetComponent<TextMeshProUGUI>();
             label.text = text;
             label.color = Color.Lerp(tint, Color.white, 0.55f);
-            float textWidth = width > 0f ? width - height - 18f : label.GetPreferredValues(text, 2000f, height).x;
+            float textWidth = width > 0f ? width - height - 18f : TextPipe.Preferred(label, text, 2000f, height).x;
             chip.sizeDelta = new Vector2(textWidth + height + 22f, height);
             bg.color = Color.Lerp(tint, Color.black, 0.72f).WithAlpha(0.92f);
             edge.color = tint.WithAlpha(0.6f);
@@ -300,7 +300,7 @@ namespace GaliosDen.Game.UI
             _toastRoot.gameObject.SetActive(true);
             _toastText.text = text;
             _toastText.color = tint ?? UiColors.Ivory;
-            float width = Mathf.Clamp(_toastText.GetPreferredValues(text, 1400f, 80f).x + 90f, 360f, 980f);
+            float width = Mathf.Clamp(TextPipe.Preferred(_toastText, text, 1400f, 80f).x + 90f, 360f, 980f);
             _toastRoot.sizeDelta = new Vector2(width, 110f);
             float y = high ? ToastHighY : 360f;
             Motion.Move(_toastRoot, new Vector2(0, y - 40f), new Vector2(0, y), 0.24f, Ease.OutBack);

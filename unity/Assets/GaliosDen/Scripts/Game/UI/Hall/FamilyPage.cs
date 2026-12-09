@@ -233,7 +233,7 @@ namespace GaliosDen.Game.UI
                 word.color = TypeKit.Parchment;
                 word.textWrappingMode = TextWrappingModes.NoWrap;
                 word.raycastTarget = false;
-                float w = word.GetPreferredValues(word.text).x + 2f;
+                float w = TextPipe.Preferred(word, word.text).x + 2f;
                 word.rectTransform.sizeDelta = new Vector2(w, 34);
                 word.rectTransform.anchoredPosition = new Vector2(40 + w * 0.5f, 0);
                 float total = 40 + w;
@@ -401,7 +401,7 @@ namespace GaliosDen.Game.UI
                 if (!on) continue;
                 var label = _rowLabels[row];
                 label.Text.text = $"GEN {Lexicon.Roman(row + 1)}  ·  {Born(first[row], last[row])}";
-                float w = label.Text.GetPreferredValues(label.Text.text).x + 36f;
+                float w = TextPipe.Preferred(label.Text, label.Text.text).x + 36f;
                 label.Rect.sizeDelta = new Vector2(w, 40);
                 label.Back.rectTransform.sizeDelta = new Vector2(w, 40);
                 label.Text.rectTransform.sizeDelta = new Vector2(w, 36);

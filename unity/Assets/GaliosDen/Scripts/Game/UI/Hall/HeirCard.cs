@@ -194,7 +194,7 @@ namespace GaliosDen.Game.UI
             if (style == TextStyle.Lore || style == TextStyle.LoreItalic) label.fontSize = 34;
             label.rectTransform.sizeDelta = new Vector2(width, 40f);
             label.ForceMeshUpdate(true);
-            float height = Mathf.Max(label.preferredHeight, label.GetPreferredValues(text, width, 0).y);
+            float height = Mathf.Max(label.preferredHeight, TextPipe.Preferred(label, text, width, 0).y);
             label.rectTransform.sizeDelta = new Vector2(width, height);
             return height;
         }

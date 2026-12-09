@@ -254,7 +254,7 @@ namespace GaliosDen.Game.UI
             if (verb)
             {
                 _verb.text = entry.Verb;
-                _verbPlate.sizeDelta = new Vector2(Mathf.Clamp(_verb.GetPreferredValues(entry.Verb).x + 70f, 200f, 560f), 56f);
+                _verbPlate.sizeDelta = new Vector2(Mathf.Clamp(TextPipe.Preferred(_verb, entry.Verb).x + 70f, 200f, 560f), 56f);
                 _verb.rectTransform.sizeDelta = new Vector2(_verbPlate.sizeDelta.x - 30f, 50f);
             }
 
@@ -370,7 +370,7 @@ namespace GaliosDen.Game.UI
                 label.text = text;
                 label.color = fact.Sealed ? TypeKit.Faint : TypeKit.Parchment;
                 label.fontStyle = fact.Sealed ? FontStyles.Italic : FontStyles.Normal;
-                float height = label.GetPreferredValues(text, width, 0f).y + 4f;
+                float height = TextPipe.Preferred(label, text, width, 0f).y + 4f;
                 var rt = label.rectTransform;
                 rt.sizeDelta = new Vector2(width, height);
                 rt.anchoredPosition = new Vector2(0f, -y);
@@ -409,7 +409,7 @@ namespace GaliosDen.Game.UI
                     var chip = ChipAt(chips++);
                     chip.Key = key;
                     chip.Label.text = target.Name;
-                    float chipWidth = Mathf.Min(width, Mathf.Max(150f, chip.Label.GetPreferredValues(target.Name).x + 64f));
+                    float chipWidth = Mathf.Min(width, Mathf.Max(150f, TextPipe.Preferred(chip.Label, target.Name).x + 64f));
                     if (x > 0f && x + chipWidth > width)
                     {
                         x = 0f;

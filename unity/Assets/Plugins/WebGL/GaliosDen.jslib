@@ -1,4 +1,9 @@
 mergeInto(LibraryManager.library, {
+  // The text language, for the next loading screen (the page reads galiosden.lang before the game starts).
+  GaliosDen_RememberLanguage: function (code) {
+    try { window.localStorage.setItem("galiosden.lang", UTF8ToString(code)); } catch (e) {}
+  },
+
   GaliosDen_Query: function () {
     var query = window.location.search || "";
     var size = lengthBytesUTF8(query) + 1;

@@ -93,7 +93,8 @@ namespace GaliosDen.Game.Flow
             // The language: the launch option for this session, else the saved one, else (once) the device's.
             // A new family is founded in it, so its founder and house suggestion come from that name pack.
             string forced = context.Options.Language;
-            string device = context.Options.UseDeviceLanguage ? DeviceLanguage.Code : null;
+            // A device language the text is not offered in starts the family in English.
+            string device = context.Options.UseDeviceLanguage ? LocTables.TextLanguage(DeviceLanguage.Code) : null;
             context.Progression = saved
                 ?? Progression.NewGame(context.Options.Seed.HasValue ? new SeededRandom(context.Options.Seed.Value) : SeededRandom.FromTime(), forced ?? device);
             bool resolved = false;
@@ -106,6 +107,13 @@ namespace GaliosDen.Game.Flow
                 context.Progression.Language = device;
                 resolved = true;
             }
+
+            // The text follows the same choice, and changes with it at once (everything on screen redraws).
+            LocTables.Load();
+            Loc.Use(context.Progression.Language);
+            context.Progression.LanguageChanged += Loc.Use;
+            WebBridge.RememberLanguage(Loc.Language);
+            context.Progression.LanguageChanged += WebBridge.RememberLanguage;
 
             if (founding && WebBridge.PrefersReducedMotion) context.Progression.ReducedMotion = true;
             if (context.Options.Stock && context.Options.Fresh) PlaytestStock.Apply(context.Progression, context.Options.Seed ?? 7);
