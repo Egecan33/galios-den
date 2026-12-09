@@ -29,6 +29,9 @@ namespace GaliosDen.Core.Meta
         public readonly HashSet<GameModeId> UnlockedModes = new HashSet<GameModeId>();
         public readonly SortedDictionary<int, int> DailyBests = new SortedDictionary<int, int>();
 
+        /// <summary>The live side's record, read by <see cref="Progression"/> when it builds its <see cref="Live.HouseLive"/>.</summary>
+        public Live.LiveRecord LiveRecord;
+
         /// <summary>A new family: an empty manor and a founder rolled from <paramref name="random"/>.</summary>
         public static ProgressionState NewGame(IRandom random)
         {
@@ -103,6 +106,7 @@ namespace GaliosDen.Core.Meta
                 if (record != null && record.date > 0) state.DailyBests[record.date] = Math.Max(0, record.score);
             }
 
+            state.LiveRecord = data.live;
             return state;
         }
 

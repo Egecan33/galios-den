@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using GaliosDen.Core.Combat.Patterns;
 using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Live;
 using GaliosDen.Core.Model;
 using GaliosDen.Core.Modes;
 using GaliosDen.Core.Randomness;
@@ -53,6 +54,9 @@ namespace GaliosDen.Core.Meta
         private Progression(ProgressionState state)
         {
             _state = state;
+            Live = new HouseLive(this);
+            LiveMapper.Load(state.LiveRecord, Live, ClockRandom);
+            state.LiveRecord = null;
             RefreshUnlocks();
         }
 
@@ -105,7 +109,26 @@ namespace GaliosDen.Core.Meta
             set => Set(ref _state.Muted, value);
         }
 
-        public SaveData ToSaveData() => SaveMapper.Save(_state);
+        /// <summary>The live side: House Rank, Sigils, the wardrobe, deeds, the Hearth, rotations and the family's board entries.</summary>
+        public HouseLive Live { get; }
+
+        /// <summary>The clock the live side reads; the device's UTC clock unless a test sets one.</summary>
+        public ILiveClock Clock { get; set; } = SystemClock.Instance;
+
+        public SaveData ToSaveData()
+        {
+            var data = SaveMapper.Save(_state);
+            data.live = LiveMapper.Save(Live);
+            return data;
+        }
+
+        internal void NotifyChanged() => Changed?.Invoke();
+
+        /// <summary>Gold from a live reward (already capped by the ledger).</summary>
+        internal void AddLiveGold(int gold) => _state.Wallet += Math.Max(0, gold);
+
+        /// <summary>An item from a live reward: into the stash (a copy turns into shards) and the codex.</summary>
+        internal GearGrant GrantLiveItem(GearItem item) => Grant(item);
 
         // Manor
 
@@ -281,6 +304,7 @@ namespace GaliosDen.Core.Meta
             var owned = Gear.Owned(item);
             _state.Wallet -= owned.RepairCost;
             Gear.Repair(owned);
+            Live.Note(DeedMetric.Repairs);
             Changed?.Invoke();
             return true;
         }
@@ -300,7 +324,12 @@ namespace GaliosDen.Core.Meta
                 spent += cost;
             }
 
-            if (spent > 0) Changed?.Invoke();
+            if (spent > 0)
+            {
+                Live.Note(DeedMetric.Repairs);
+                Changed?.Invoke();
+            }
+
             return spent;
         }
 
@@ -358,6 +387,7 @@ namespace GaliosDen.Core.Meta
         public bool TryLevelUp(GearItem item)
         {
             if (!Gear.LevelUp(item)) return false;
+            Live.Note(DeedMetric.LevelUps);
             Changed?.Invoke();
             return true;
         }
@@ -416,6 +446,7 @@ namespace GaliosDen.Core.Meta
                 .WithHeirlooms(Heirlooms.Owned())
                 .WithGear(Gear.Loadout)
                 .WithCurses(Curses.Active)
+                .WithRankPerks(Live.Rank)
                 .ForMode(mode)
                 .Build();
         }
@@ -441,6 +472,7 @@ namespace GaliosDen.Core.Meta
             if (rules.IsPractice)
             {
                 Codex.Absorb(stats);
+                summary.Live = Live.OnRun(report, summary, null, 0, false);
                 Changed?.Invoke();
                 return summary;
             }
@@ -520,6 +552,8 @@ namespace GaliosDen.Core.Meta
                 summary.Story = heir.Story();
             }
 
+            int codexBefore = CodexSize();
+            bool firstDaily = report.Mode == GameModeId.DailyDen && report.DailyDate > 0 && !PlayedDaily(report.DailyDate);
             Codex.Absorb(stats);
             RecordStats(report, rules, heir, summary);
             RecordDaily(report, summary);
@@ -528,6 +562,7 @@ namespace GaliosDen.Core.Meta
 
             AwardFeats(report, rules, heir, summary);
             summary.ModesUnlocked = RefreshUnlocks();
+            summary.Live = Live.OnRun(report, summary, heir != null && rules.ClassesApply ? heir.Class : (HeroClassId?)null, CodexSize() - codexBefore, firstDaily);
             Changed?.Invoke();
             return summary;
         }
@@ -732,6 +767,11 @@ namespace GaliosDen.Core.Meta
             field = value;
             Changed?.Invoke();
         }
+
+        /// <summary>Entries the codex holds: enemies, elites, patterns, rooms, genes, combos, heirlooms and gear, for the Renown of discoveries.</summary>
+        private int CodexSize() =>
+            Codex.Enemies.Count + Codex.Elites.Count + Codex.Patterns.Count + Codex.Minigames.Count
+            + Codex.Genes.Count + Codex.Combos.Count + Codex.Heirlooms.Count + Codex.FoundGear.Count;
 
         private static IRandom ClockRandom() => new SeededRandom((ulong)DateTime.UtcNow.Ticks);
     }

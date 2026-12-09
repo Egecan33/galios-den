@@ -416,6 +416,7 @@ namespace GaliosDen.Core.Runs
             if (room.Challenge != null) Stats.Seconds += room.Challenge.Elapsed;
             if (!Stats.MinigamesPlayed.Contains(room.Id)) Stats.MinigamesPlayed.Add(room.Id);
             if (result.Perfect && !Stats.MinigamesPerfected.Contains(room.Id)) Stats.MinigamesPerfected.Add(room.Id);
+            if (verdict.Judgement.Lands()) Stats.RoomsWon++;
             CountJudgement(verdict.Judgement);
             room.Result = result;
 
@@ -603,7 +604,7 @@ namespace GaliosDen.Core.Runs
 
             if (Slot == FourthSlot.Slot)
             {
-                var plan = FourthSlot.Roll(Floor, ShadeCandidates(), _random);
+                var plan = Profile.EliteEveryFloor ? new FourthSlotPlan(FourthSlotKind.Elite, null) : FourthSlot.Roll(Floor, ShadeCandidates(), _random);
                 if (plan.Kind == FourthSlotKind.FallenKin)
                 {
                     var shade = Fight(EnemyCatalog.FallenKin(plan.Shade));
@@ -790,6 +791,7 @@ namespace GaliosDen.Core.Runs
             Kills++;
             Stats.Kills++;
             Stats.EnemiesDefeated.Add(enemy.Definition.Id);
+            if (encounter.IsElite) Stats.ElitesDefeated++;
             if (enemy.IsBoss)
             {
                 BossesDefeated++;
