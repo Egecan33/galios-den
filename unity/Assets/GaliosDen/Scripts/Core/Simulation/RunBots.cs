@@ -112,6 +112,14 @@ namespace GaliosDen.Core.Simulation
         /// weapon, a Rare armor and a Rare charm, all at +2. About a third of
         /// the Manor's combat power (see <see cref="GearTuning.FullManorPower"/>).
         /// </summary>
+        /// <summary>Three Rare items at +0: the gear a family has by the time it has half a manor. The gene bands are measured on it.</summary>
+        public static IReadOnlyList<GearItem> EarlyGear() => new[]
+        {
+            GearItem.Create("bone-handled-axe", GearRarity.Rare),
+            GearItem.Create("gravemoss-mail", GearRarity.Rare),
+            GearItem.Create("apothecarys-locket", GearRarity.Rare),
+        };
+
         public static IReadOnlyList<GearItem> MidGear() => new[]
         {
             GearItem.Create("bone-handled-axe", GearRarity.Epic, 2),

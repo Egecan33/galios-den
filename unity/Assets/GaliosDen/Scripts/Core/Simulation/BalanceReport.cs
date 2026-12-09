@@ -134,7 +134,7 @@ namespace GaliosDen.Core.Simulation
         /// <summary>A gene set's mean depth (Greedy) and gold per run (Sensible) on a half-built manor's Knight.</summary>
         public static (double Depth, double Gold) Genes(IEnumerable<GeneId> genes, int runs)
         {
-            var profile = SimFamilies.Profile(HeroClassId.Knight, genes, SimFamilies.HalfManor(), null, null, GaliosDen.Core.Modes.GameModeId.Bloodline, SimFamilies.MidGear());
+            var profile = SimFamilies.Profile(HeroClassId.Knight, genes, SimFamilies.HalfManor(), null, null, GaliosDen.Core.Modes.GameModeId.Bloodline, SimFamilies.EarlyGear());
             return (Batch(profile, PilotSkill.Human, BotPolicy.Greedy(), runs).MeanDepth,
                 Batch(profile, PilotSkill.Human, BotPolicy.Sensible(), runs).MeanGold);
         }
@@ -251,7 +251,7 @@ namespace GaliosDen.Core.Simulation
 
             text.Append(Table(new[] { "Manor" }.Concat(HeroClassCatalog.All.Select(c => c.Name)), classRows));
 
-            text.AppendLine().AppendLine("### Genes (human Knight, half manor and mid gear; depth never leaving, gold leaving sensibly; vs a gene-free heir)").AppendLine();
+            text.AppendLine().AppendLine("### Genes (human Knight, half manor and three Rare +0 items; depth never leaving, gold leaving sensibly; vs a gene-free heir)").AppendLine();
             var baseline = Genes(Array.Empty<GeneId>(), runs / 2);
             var geneRows = new List<string[]>();
             foreach (var gene in GeneCatalog.All)
