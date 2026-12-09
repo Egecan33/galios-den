@@ -107,6 +107,7 @@ namespace GaliosDen.Game.Characters
         {
             var buckets = new Dictionary<Transform, Bucket>();
             var order = new List<Transform>();
+            int partIndex = 0;
             foreach (var part in _parts)
             {
                 var group = part.Pivot;
@@ -119,7 +120,7 @@ namespace GaliosDen.Game.Characters
                     order.Add(group);
                 }
 
-                var matrix = group.worldToLocalMatrix * part.Pivot.localToWorldMatrix * part.Local;
+                var matrix = FaceSeparation.Apply(part.Mesh, group.worldToLocalMatrix * part.Pivot.localToWorldMatrix * part.Local, FaceSeparation.CharacterReach, partIndex++);
                 Append(bucket, part.Mesh, matrix, part.Color);
             }
 

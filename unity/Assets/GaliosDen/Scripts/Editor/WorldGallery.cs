@@ -26,6 +26,7 @@ namespace GaliosDen.Editor
     /// <c>-executeMethod GaliosDen.Editor.WorldGallery.Run</c>, optionally with
     /// <c>-galleryOnly crypt,hall</c> to render a subset while iterating,
     /// <c>-galleryOut concept/after</c> to write under a subfolder of Gallery,
+    /// <c>-galleryOldGfx</c> to build without <see cref="GaliosDen.Game.Art.FaceSeparation"/>,
     /// and <c>-galleryConcept &lt;folder&gt;</c> (plus <c>-galleryBefore concept/before</c>)
     /// to add a before | after | concept strip per biome. Every biome shot
     /// also logs its renderer, light and draw-call counts to stats.txt.
@@ -75,6 +76,8 @@ namespace GaliosDen.Editor
         public static void Run()
         {
             var only = ReadFilter();
+            // -galleryOldGfx: the picture as it was before faces were kept apart (for before/after sheets).
+            GaliosDen.Game.Art.FaceSeparation.Enabled = Array.IndexOf(Environment.GetCommandLineArgs(), "-galleryOldGfx") < 0;
             string gallery = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Gallery");
             string sub = ReadArg("-galleryOut");
             string folder = string.IsNullOrEmpty(sub) ? gallery : Path.Combine(gallery, sub);
