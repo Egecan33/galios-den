@@ -564,7 +564,7 @@ namespace GaliosDen.Core.Meta
             Changed?.Invoke();
         }
 
-        /// <summary>A pact bounty's gold and shards; only <see cref="PactRewards.Pay"/> calls it.</summary>
+        /// <summary>A pact bounty's gold and shards; only <see cref="PactRewards.Pay(Progression, PactBounty)"/> calls it.</summary>
         internal void GrantBountyGoldAndShards(int gold, int shards)
         {
             if (gold > 0)
@@ -861,7 +861,9 @@ namespace GaliosDen.Core.Meta
             var milestones = new List<PactMilestone>();
             foreach (var milestone in PactRules.MilestonesUpTo(blight))
             {
-                if (Pact.Reach(milestone)) milestones.Add(milestone);
+                if (!Pact.Reach(milestone)) continue;
+                milestones.Add(milestone);
+                PactRewards.Pay(this, milestone);
             }
 
             summary.Bounties = bounties;

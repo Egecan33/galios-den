@@ -14,7 +14,7 @@ Gabalio's Den has five kinds of board. Today they are all local: the family's be
 
 - `<day>` counts UTC days from Monday 5 January 2026 (`LiveCalendar.Epoch`). `<week>` is `floor(day / 7)`, `<season>` is `floor(day / 28)`. `<Class>` is the C# enum name (`Knight`, `Duelist`, `Brute`, `Alchemist`, `Bard`).
 - **Fair** boards give everyone the same heir, den and rule of the day, with no manor, gear, heirlooms or House Rank perks. **Open** boards take real Bloodline runs with everything the family has built. The UI says which one a board is.
-- The **open score** is `(50 × floors cleared + 50 × deepest floor cleared + 300 × distinct bosses beaten + banked gold / 2) × (1 + 0.1 × Blight)` (`LiveScore.Open`). Blight is 0 until the pact branch fills the seam `LiveScore.BlightOf`.
+- The **open score** is `(50 × floors cleared + 50 × deepest floor cleared + 300 × distinct bosses beaten + banked gold / 2) × (1 + 0.1 × Blight)` (`LiveScore.Open`). Blight is the run's sworn pact (`LiveScore.BlightOf` reads `RunSummary.Blight`; 0 with no pact).
 - A board keeps each player's **best** entry. Ties are broken by escaping, then by depth, then real players before rivals (`BoardRanking`).
 
 ## In the client

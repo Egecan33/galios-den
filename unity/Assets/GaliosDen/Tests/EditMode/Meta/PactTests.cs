@@ -287,6 +287,48 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
+        public void Bounties_and_milestones_pay_Sigils_through_the_live_reward_door_uncapped()
+        {
+            var family = Veteran(AllBosses);
+            family.Clock = Live.FixedClock.On(2026, 12, 9);
+            Assert.That(family.Swear(PactRules.Standard(50)), Is.True);
+            var summary = family.Record(Beat(family.SwornPact, AllBosses));
+            Assert.That(summary.Bounties.Count, Is.EqualTo(AllBosses.Length));
+            Assert.That(summary.NewMilestones.Count, Is.EqualTo(PactRules.AllMilestones.Count));
+
+            var pactLines = family.Live.Ledger.Lines.Where(l => l.Source == Live.RewardSource.Pact).ToList();
+            int bountySigils = summary.Bounties.Sum(b => b.Sigils);
+            int milestoneSigils = PactRewards.MilestoneSigils * summary.NewMilestones.Count;
+            Assert.That(pactLines.All(l => l.Kind == Live.RewardKind.Sigils), Is.True, "the pact pays only Sigils through the reward door");
+            Assert.That(pactLines.Sum(l => l.Amount), Is.EqualTo(bountySigils + milestoneSigils));
+
+            // One run at Blight 50 pays more than the daily cap: the pact is a one-time track, so nothing is cut.
+            Assert.That(bountySigils + milestoneSigils, Is.GreaterThan(Live.RewardCaps.SigilsPerDay));
+            Assert.That(family.Live.Sigils, Is.GreaterThanOrEqualTo(bountySigils + milestoneSigils));
+
+            // Modest next to the live economy: every bounty of every boss (the secret one too) and every milestone pay less than a daily player's month (about 590).
+            int lifetime = PactRewards.MilestoneSigils * PactRules.AllMilestones.Count;
+            foreach (BossId boss in Enum.GetValues(typeof(BossId)))
+            {
+                foreach (int t in new[] { 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 25, 30, 35, 40, 45, 50 }) lifetime += PactRules.Bounty(boss, t).Sigils;
+            }
+
+            Assert.That(lifetime, Is.LessThan(590));
+        }
+
+        [Test]
+        public void An_open_board_score_carries_the_runs_real_Blight()
+        {
+            var family = Veteran(AllBosses);
+            family.Swear(PactRules.Standard(12));
+            var report = Beat(family.SwornPact, BossId.Galio);
+            var summary = family.Record(report);
+            Assert.That(Live.LiveScore.BlightOf(summary), Is.EqualTo(12));
+            Assert.That(Live.LiveScore.Open(report, summary), Is.EqualTo(Live.LiveScore.Open(report.Stats.FloorsCleared, report.Floor, report.Stats.DistinctBossesDefeated, report.GoldCarried, 12)));
+            Assert.That(Live.LiveScore.BlightOf(new RunSummary()), Is.EqualTo(0));
+        }
+
+        [Test]
         public void Boss_Rush_under_a_pact_pays_no_bounty()
         {
             var family = Veteran(AllBosses);

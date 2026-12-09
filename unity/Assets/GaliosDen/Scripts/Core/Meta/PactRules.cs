@@ -79,9 +79,8 @@ namespace GaliosDen.Core.Meta
         public int Shards { get; }
 
         /// <summary>
-        /// Sigils, the prestige currency another branch adds. The number is
-        /// part of the bounty already; <see cref="PactRewards.Pay"/> grants
-        /// them once that wallet exists.
+        /// Sigils, the live side's cosmetic currency; <see cref="PactRewards.Pay(Progression, PactBounty)"/>
+        /// grants them through the live reward door.
         /// </summary>
         public int Sigils { get; }
 
@@ -448,18 +447,31 @@ namespace GaliosDen.Core.Meta
         }
     }
 
-    /// <summary>Pays a pact bounty to the family: the one place bounty gold and shards reach the wallet.</summary>
+    /// <summary>
+    /// Pays the pact's prizes to the family: the one place bounty gold and
+    /// shards reach the wallet. Sigils go through the live side's one reward
+    /// door, <see cref="Live.Rewards.Grant"/>, as <see cref="Live.RewardSource.Pact"/>
+    /// (a one-time track, so the daily caps do not apply).
+    /// </summary>
     public static class PactRewards
     {
+        /// <summary>Sigils for each Blight milestone reached (a title and a trophy besides): 8 milestones, 40 Sigils in all.</summary>
+        public const int MilestoneSigils = 5;
+
         public static void Pay(Progression progression, PactBounty bounty)
         {
             if (progression == null) throw new ArgumentNullException(nameof(progression));
             if (bounty == null) throw new ArgumentNullException(nameof(bounty));
             progression.GrantBountyGoldAndShards(bounty.Gold, bounty.Shards);
+            if (bounty.Sigils > 0) Live.Rewards.Grant(progression, Live.Reward.Sigils(bounty.Sigils), Live.RewardSource.Pact);
+        }
 
-            // SIGILS SEAM: the Sigils wallet arrives with the prestige branch.
-            // After the merge, grant bounty.Sigils here (one call, e.g.
-            // progression.Sigils.Add(bounty.Sigils)); nothing else needs to change.
+        /// <summary>A Blight milestone reached for the first time: <see cref="MilestoneSigils"/> Sigils.</summary>
+        public static void Pay(Progression progression, PactMilestone milestone)
+        {
+            if (progression == null) throw new ArgumentNullException(nameof(progression));
+            if (milestone == null) throw new ArgumentNullException(nameof(milestone));
+            Live.Rewards.Grant(progression, Live.Reward.Sigils(MilestoneSigils), Live.RewardSource.Pact);
         }
     }
 

@@ -24,8 +24,8 @@ namespace GaliosDen.Core.Live
         /// <summary>Each Blight level adds this share to an open score.</summary>
         public const double BlightStep = 0.1;
 
-        /// <summary>The run's Blight level. Seam: the pact branch replaces this with <c>s.Blight</c>.</summary>
-        public static int BlightOf(RunSummary s) => 0; // seam: the pact branch replaces this with s.Blight
+        /// <summary>The run's Blight level: the pact it was sworn under (0 for none).</summary>
+        public static int BlightOf(RunSummary s) => s == null ? 0 : s.Blight;
 
         public static double Multiplier(int blight) => 1 + BlightStep * Math.Max(0, blight);
 
