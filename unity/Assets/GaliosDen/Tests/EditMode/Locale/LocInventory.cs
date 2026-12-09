@@ -158,7 +158,8 @@ namespace GaliosDen.Core.Tests.Locale
                              || Loc.In(table.Language, item.Text) != item.Text;
                         break;
                     default:
-                        ok = Pieces(item.Text).All(piece => all.Any(k => PieceFits(piece, k, item.Kind == Kind.Fragment)));
+                        bool glued = item.Kind == Kind.Fragment || (item.Text.Length > 0 && (char.IsWhiteSpace(item.Text[0]) || char.IsPunctuation(item.Text[0])));
+                        ok = Pieces(item.Text).All(piece => all.Any(k => PieceFits(piece, k, glued)));
                         break;
                 }
 
@@ -182,7 +183,7 @@ namespace GaliosDen.Core.Tests.Locale
                 parts = parts.SelectMany(p => p.Split(new[] { cut }, StringSplitOptions.None)).ToList();
             foreach (string part in parts)
             {
-                string piece = part.Trim(' ', '·', '\u00B7', ',', ':', '(', ')', '+');
+                string piece = part.Trim(' ', '·', '\u00B7', ',', ':', '(', ')', '+', '.', '<', '>');
                 if (IsWords(piece.Replace("{…}", " "))) yield return piece;
             }
         }
@@ -191,15 +192,16 @@ namespace GaliosDen.Core.Tests.Locale
         private static bool PieceFits(string piece, string key, bool fragment)
         {
             if (key.IndexOf(piece.Replace("{…}", string.Empty).Trim(), StringComparison.OrdinalIgnoreCase) >= 0 && piece.IndexOf("{…}", StringComparison.Ordinal) < 0) return true;
-            var pattern = new StringBuilder("^");
+            // The sink reads numbers as holes too ("Clear 3 floors" is "Clear {0} floors"), and the piece lost its outer punctuation.
+            var pattern = new StringBuilder(@"^[\s\p{P}\p{S}]*");
             string[] bits = piece.Split(new[] { "{…}" }, StringSplitOptions.None);
             for (int i = 0; i < bits.Length; i++)
             {
                 if (i > 0) pattern.Append(@"(\{[^}]+\}|.*?)");
-                pattern.Append(Regex.Escape(bits[i]));
+                pattern.Append(Regex.Replace(Regex.Escape(bits[i]), @"\d+", @"(\{[^}]+\}|\d+)"));
             }
 
-            pattern.Append('$');
+            pattern.Append(@"[\s\p{P}\p{S}]*$");
             string p = fragment ? pattern.ToString().Trim('^', '$') : pattern.ToString();
             return Regex.IsMatch(key, p, RegexOptions.IgnoreCase | RegexOptions.Singleline);
         }

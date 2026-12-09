@@ -60,7 +60,7 @@ msgstr "Legendär"
 
 #: Core/Lineage/Bloodline.Living.cs:400
 msgid "of a cadet branch of the house"
-msgstr "aus einem Seitenzweig des Hauses"
+msgstr "aus einer Nebenlinie des Hauses"
 
 #: Core/Lineage/Chronicle.cs:89
 msgid "came of age"
@@ -156,7 +156,7 @@ msgstr "Eingeheiratet"
 
 #: Core/Lineage/FamilyWords.cs:59
 msgid "Cadet branch"
-msgstr "Seitenzweig"
+msgstr "Nebenlinie"
 
 #: Core/Lineage/FamilyWords.cs:60
 msgid "Of the blood"
@@ -208,11 +208,11 @@ msgstr "Ein Name beginnt und endet mit einem Buchstaben."
 
 #: Core/Live/Deeds.cs:147
 msgid "Land 10 PERFECT parries"
-msgstr "Schaffe 10 PERFEKTE Paraden"
+msgstr "Schaffe 10 PERFEKT-Paraden"
 
 #: Core/Live/Deeds.cs:148
 msgid "Land 25 PERFECT parries"
-msgstr "Schaffe 25 PERFEKTE Paraden"
+msgstr "Schaffe 25 PERFEKT-Paraden"
 
 #: Core/Live/Deeds.cs:149
 msgid "Parry 30 blows"
@@ -228,11 +228,11 @@ msgstr "Weiche 30 Angriffen aus"
 
 #: Core/Live/Deeds.cs:152
 msgid "Land 12 PERFECT chain beats"
-msgstr "Schaffe 12 PERFEKTE Kettenschläge"
+msgstr "Schaffe 12 PERFEKT-Kettenschläge"
 
 #: Core/Live/Deeds.cs:153
 msgid "Land 30 PERFECT chain beats"
-msgstr "Schaffe 30 PERFEKTE Kettenschläge"
+msgstr "Schaffe 30 PERFEKT-Kettenschläge"
 
 #: Core/Live/Deeds.cs:154
 msgid "Earn 3 counters"
@@ -320,11 +320,11 @@ msgstr "Bring den Schatten eines gefallenen Verwandten zur Ruhe"
 
 #: Core/Live/Deeds.cs:175
 msgid "Repair a piece of gear"
-msgstr "Repariere ein Ausrüstungsteil"
+msgstr "Flicke ein Ausrüstungsteil"
 
 #: Core/Live/Deeds.cs:176
 msgid "Level up a piece of gear"
-msgstr "Steigere ein Ausrüstungsteil"
+msgstr "Werte ein Ausrüstungsteil auf"
 
 #: Core/Live/Deeds.cs:183
 msgid "Play the Daily Den"
@@ -372,7 +372,7 @@ msgstr "Besiege 12 Elitegegner"
 
 #: Core/Live/Deeds.cs:197
 msgid "Land 120 PERFECT parries"
-msgstr "Schaffe 120 PERFEKTE Paraden"
+msgstr "Schaffe 120 PERFEKT-Paraden"
 
 #: Core/Live/Deeds.cs:198
 msgid "Win 15 event rooms"
@@ -396,7 +396,7 @@ msgstr "Besiege 250 Feinde"
 
 #: Core/Live/Deeds.cs:203
 msgid "Land 150 PERFECT chain beats"
-msgstr "Schaffe 150 PERFEKTE Kettenschläge"
+msgstr "Schaffe 150 PERFEKT-Kettenschläge"
 
 #: Core/Live/Deeds.cs:204
 msgid "Lay 3 shades to rest"
@@ -408,11 +408,11 @@ msgstr "Räume 15 Ebenen mit der Klasse der Woche"
 
 #: Core/Live/HouseRank.cs:117
 msgid "+1 Focus at the start in open modes"
-msgstr "+1 Fokus zu Beginn in offenen Modi"
+msgstr "+1 Fokus zu Beginn in freien Modi"
 
 #: Core/Live/HouseRank.cs:119
 msgid "Potions heal 10% more in open modes"
-msgstr "Tränke heilen in offenen Modi 10 % mehr"
+msgstr "Tränke heilen in freien Modi 10 % mehr"
 
 #: Core/Live/Leaderboards.cs:130
 msgid "This week"
@@ -564,7 +564,7 @@ msgstr "Es schlägt ganz gewöhnlich zu."
 
 #: Core/Meta/CodexKnowledge.cs:140
 msgid "Parry on the ring and slash on your turn."
-msgstr "Pariere am Ring und führe in deinem Zug Hiebe."
+msgstr "Pariere am Ring und teil in deinem Zug Hiebe aus."
 
 #: Core/Meta/Credits.cs:156
 msgid "The credits song"
@@ -608,7 +608,7 @@ msgstr "Held"
 
 #: Core/Meta/LessonCoverage.cs:40
 msgid "den events"
-msgstr "Ereignisse im Bau"
+msgstr "Bau-Ereignisse"
 
 #: Core/Meta/LessonCoverage.cs:42
 msgid "the secret boss"
@@ -616,7 +616,7 @@ msgstr "der geheime Boss"
 
 #: Core/Meta/Lessons.cs:458
 msgid "The First Keeper fell, and Gabalio woke again with red eyes."
-msgstr "Der Erste Hüter fiel, und Gabalio erwachte erneut – mit roten Augen."
+msgstr "Der Erste Wächter fiel, und Gabalio erwachte erneut – mit roten Augen."
 
 #: Core/Meta/Lessons.cs:459
 msgid "He is armored and slams sooner, and he changes three times, gaining moves each time."
@@ -628,7 +628,7 @@ msgstr "Er erwacht nur einmal pro Abstieg. Besiege ihn, und das letzte Tor steht
 
 #: Core/Meta/Progression.cs:471
 msgid "Worn in the den. It comes off when the descent ends."
-msgstr "Wird im Bau getragen. Fällt ab, wenn der Abstieg endet."
+msgstr "Wird im Bau getragen und abgelegt, wenn der Abstieg endet."
 
 #: Core/Modes/DailyBoard.cs:123
 msgid "Your house"
@@ -656,7 +656,7 @@ msgstr "etwas, das du nie gesehen hast"
 
 #: Core/Runs/DenEventRun.cs:485
 msgid "Some delver never came back for it."
-msgstr "Wer immer es hier ablegte, kam nie zurück, um es zu holen."
+msgstr "Wer es hier liegen ließ, kam nie zurück."
 
 #: Core/Runs/DenEventRun.cs:493
 msgid "Not enough gold"
@@ -704,7 +704,7 @@ msgstr "Ebenengold x2"
 
 #: Core/Runs/DenEventRun.cs:660
 msgid "a meaner floor"
-msgstr "eine gemeinere Ebene"
+msgstr "eine fiesere Ebene"
 
 #: Core/Runs/DenEventRun.cs:668
 msgid "the gate is shut"
@@ -716,15 +716,15 @@ msgstr "Heilend"
 
 #: Core/World/Elites.cs:192
 msgid "Good hits glance off"
-msgstr "Gute Treffer prallen ab"
+msgstr "GUT-Treffer prallen ab"
 
 #: Core/World/Elites.cs:193
 msgid "Dodges some Good hits"
-msgstr "Weicht manchen guten Treffern aus"
+msgstr "Weicht manchen GUT-Treffern aus"
 
 #: Core/World/Elites.cs:194
 msgid "Good hits prick you back"
-msgstr "Gute Treffer stechen zurück"
+msgstr "GUT-Treffer stechen zurück"
 
 #: Core/World/Elites.cs:195
 msgid "Heals every turn"
@@ -740,7 +740,7 @@ msgstr "Schlägt unter halben LP härter zu"
 
 #: Core/World/Elites.cs:199
 msgid "Its blows steal gold. Kill it to get it back"
-msgstr "Seine Schläge stehlen Gold. Töte es, dann kriegst du es zurück"
+msgstr "Stiehlt mit jedem Schlag Gold. Töte es, um die Beute zurückzuholen"
 
 #: Core/World/Elites.cs:200
 msgid "Gets up once"
@@ -888,7 +888,7 @@ msgstr "{0:0} ms daneben"
 
 #: Game/Challenges/Views/ChantView.cs:286
 msgid "ON THE BEAT"
-msgstr "AUF DEN SCHLAG"
+msgstr "AUF DEN PUNKT"
 
 #: Game/Challenges/Views/ChantView.cs:292
 msgid "IN RHYTHM"
@@ -1092,7 +1092,7 @@ msgstr "SCHON ZU"
 
 #: Game/Challenges/Widgets/SoundNotice.cs:49
 msgid "Sound is off. Follow the pulses."
-msgstr "Ton ist aus. Folge den Impulsen."
+msgstr "Der Ton ist aus. Folge den Impulsen."
 
 #: Game/Challenges/Widgets/SoundNotice.cs:52
 msgid "SOUND ON"
@@ -1192,7 +1192,7 @@ msgstr "Eine Treppe führt hinab"
 
 #: Game/Flow/CombatPresenter.cs:351
 msgid "Your turn: slash along each arrow"
-msgstr "Dein Zug: Schlag entlang jedes Pfeils"
+msgstr "Dein Zug: Hiebe entlang der Pfeile"
 
 #: Game/Flow/CombatPresenter.cs:379
 msgid "<color=#FFD23F>Sparring partner</color>  No damage, no gold"
@@ -1208,7 +1208,7 @@ msgstr "Übe, was der Bau dir gezeigt hat"
 
 #: Game/Flow/CombatPresenter.cs:487
 msgid "ONE-HIT MONK"
-msgstr "EIN-TREFFER-MÖNCH"
+msgstr "EIN-SCHLAG-MÖNCH"
 
 #: Game/Flow/CombatPresenter.cs:500
 msgid "Tap to parry, swipe to dodge, then slash on your turn"
@@ -1220,7 +1220,7 @@ msgstr "Nimm dir, was mein Leib noch trägt."
 
 #: Game/Flow/CombatPresenter.cs:612
 msgid "WHIFFED PAST"
-msgstr "INS LEERE GESCHLAGEN"
+msgstr "LUFTSCHLAG"
 
 #: Game/Flow/CombatPresenter.cs:617
 msgid "BULWARK"
@@ -1320,7 +1320,7 @@ msgstr "Das Haus ist vergessen. Ein neues beginnt."
 
 #: Game/UI/CreditsView.cs:188
 msgid "Hold to hurry  ·  tap twice to leave"
-msgstr "Halten zum Beschleunigen  ·  zweimal tippen zum Verlassen"
+msgstr "Halten zum Vorspulen  ·  doppelt tippen zum Beenden"
 
 #: Game/UI/EventCardView.cs:322
 msgid "IT WORKED"
@@ -1368,7 +1368,7 @@ msgstr "DER SCHREIN ANTWORTET"
 
 #: Game/UI/Gear/GearReveal.cs:280
 msgid "1 pull"
-msgstr "1 Ziehung"
+msgstr "1 Zug"
 
 #: Game/UI/Gear/GearReveal.cs:292
 msgid "1 copy"
@@ -1408,7 +1408,7 @@ msgstr "Zerbrochen: bringt nichts, bis es repariert ist"
 
 #: Game/UI/Gear/GearSheet.cs:302
 msgid "You are wearing this."
-msgstr "Du trägst das."
+msgstr "Das trägst du gerade."
 
 #: Game/UI/Gear/GearSheet.cs:312
 msgid "TAKE OFF"
@@ -1420,11 +1420,11 @@ msgstr "MAX. STUFE"
 
 #: Game/UI/Gear/GearSheet.cs:317
 msgid "It is at the highest level"
-msgstr "Es hat die höchste Stufe"
+msgstr "Schon auf höchster Stufe"
 
 #: Game/UI/Gear/GearSheet.cs:319
 msgid "It is not in the stash"
-msgstr "Es liegt nicht in der Truhe"
+msgstr "Nicht in der Truhe"
 
 #: Game/UI/Gear/GearSheet.cs:322
 msgid "WHOLE"
@@ -1432,23 +1432,23 @@ msgstr "HEIL"
 
 #: Game/UI/Gear/GearSheet.cs:324
 msgid "It needs no mending"
-msgstr "Muss nicht geflickt werden"
+msgstr "Braucht keine Reparatur"
 
 #: Game/UI/Gear/GearSheet.cs:336
 msgid "WEARS WITH EACH FIGHT"
-msgstr "NUTZT SICH MIT JEDEM KAMPF AB"
+msgstr "VERSCHLEISST JE KAMPF"
 
 #: Game/UI/Gear/GearSheet.cs:337
 msgid "WEARS WITH EACH HIT TAKEN"
-msgstr "NUTZT SICH MIT JEDEM ERLITTENEN TREFFER AB"
+msgstr "VERSCHLEISST JE EINGESTECKTEM TREFFER"
 
 #: Game/UI/Gear/GearSheet.cs:338
 msgid "WEARS WITH EACH FLOOR"
-msgstr "NUTZT SICH MIT JEDER EBENE AB"
+msgstr "VERSCHLEISST JE EBENE"
 
 #: Game/UI/Gear/GearSheet.cs:401
 msgid "A shiny is rare. It is gone for good."
-msgstr "Schimmerndes ist selten. Es ist für immer weg."
+msgstr "Schimmernde Stücke sind selten. Dieses ist für immer weg."
 
 #: Game/UI/Gear/GearSheet.cs:401
 msgid "It is gone for good."
@@ -1529,7 +1529,7 @@ msgstr "BESTES ANLEGEN"
 
 #: Game/UI/Hall/ArmoryPage.cs:216
 msgid "REPAIR ALL"
-msgstr "ALLES REPARIEREN"
+msgstr "ALLES FLICKEN"
 
 #: Game/UI/Hall/ArmoryPage.cs:221
 msgid "STASH"
@@ -1541,7 +1541,7 @@ msgstr "NACH SELTENHEIT"
 
 #: Game/UI/Hall/ArmoryPage.cs:253
 msgid "THE ODDS OF EVERY PULL"
-msgstr "DIE CHANCEN JEDER ZIEHUNG"
+msgstr "DIE CHANCEN JEDES ZUGS"
 
 #: Game/UI/Hall/ArmoryPage.cs:272
 msgid "THE SHRINE'S PROMISES"
@@ -1565,7 +1565,7 @@ msgstr "SCHREIN"
 
 #: Game/UI/Hall/ArmoryPage.cs:38
 msgid "PACKS"
-msgstr "BÜNDEL"
+msgstr "PAKETE"
 
 #: Game/UI/Hall/ArmoryPage.cs:395
 msgid "1 shard"
@@ -1581,7 +1581,7 @@ msgstr "Du trägst schon dein Bestes"
 
 #: Game/UI/Hall/ArmoryPage.cs:411
 msgid "Nothing worn needs mending"
-msgstr "Nichts Angelegtes muss geflickt werden"
+msgstr "Alles Angelegte ist heil"
 
 #: Game/UI/Hall/ArmoryPage.cs:413
 msgid "BY POWER"
@@ -1601,7 +1601,7 @@ msgstr "Nichts für diesen Platz in der Truhe."
 
 #: Game/UI/Hall/ArmoryPage.cs:533
 msgid "1 slot now wears your best"
-msgstr "1 Platz trägt jetzt dein Bestes"
+msgstr "1 Platz mit deinem besten Stück belegt"
 
 #: Game/UI/Hall/ArmoryPage.cs:559
 msgid "The family has never pulled."
@@ -1629,7 +1629,7 @@ msgstr "Im Haus war es still. Noch nichts zu berichten."
 
 #: Game/UI/Hall/CodexBook.cs:1000
 msgid "Opens with the pact: beat the Bone Colossus to open it."
-msgstr "Öffnet sich mit dem Pakt: Besiege den Knochenkoloss, um ihn zu öffnen."
+msgstr "Kommt mit dem Pakt: Besiege erst den Knochenkoloss."
 
 #: Game/UI/Hall/CodexBook.cs:1005
 msgid "Trophies"
@@ -1689,7 +1689,7 @@ msgstr "Gewonnen von"
 
 #: Game/UI/Hall/CodexBook.cs:1155
 msgid "First seen"
-msgstr "Zuerst gesehen"
+msgstr "Erstmals gesehen"
 
 #: Game/UI/Hall/CodexBook.cs:331
 msgid "BASICS"
@@ -1793,7 +1793,7 @@ msgstr "Besiege den Knochenkoloss, um den Pakt zu öffnen."
 
 #: Game/UI/Hall/CodexBook.cs:546
 msgid "Meet it in the den and it is explained here."
-msgstr "Triff es im Bau, dann wird es hier erklärt."
+msgstr "Triff es im Bau, dann erfährst du hier mehr."
 
 #: Game/UI/Hall/CodexBook.cs:551
 msgid "The Pact"
@@ -1846,7 +1846,7 @@ msgstr "Noch hat es niemand versucht."
 
 #: Game/UI/Hall/CodexBook.cs:800
 msgid "Never held. The den drops it, the shrine gives it, a pack may hold it."
-msgstr "Nie besessen. Der Bau lässt es fallen, der Schrein gibt es, ein Bündel kann es enthalten."
+msgstr "Nie besessen. Der Bau lässt es fallen, der Schrein gibt es, ein Paket kann es enthalten."
 
 #: Game/UI/Hall/CodexBook.cs:862
 msgid "Held"
@@ -1930,7 +1930,7 @@ msgstr "Ein verpasster Tag pro Woche wird verziehen; eine längere Lücke halbie
 
 #: Game/UI/Hall/CodexBook.cs:969
 msgid "The Blight Sigil"
-msgstr "Das Fäulnis-Siegel"
+msgstr "Das Fäulnis-Emblem"
 
 #: Game/UI/Hall/CodexBook.cs:969
 msgid "Sealed pact"
@@ -1942,7 +1942,7 @@ msgstr "BESIEGE DEN KNOCHENKOLOSS ZUM ÖFFNEN"
 
 #: Game/UI/Hall/CodexBook.cs:975
 msgid "Every condition sworn adds its points to the run's Blight."
-msgstr "Jede geschworene Bedingung fügt der Fäulnis des Abstiegs ihre Punkte hinzu."
+msgstr "Jede geschworene Bedingung erhöht die Fäulnis des Abstiegs um ihre Punkte."
 
 #: Game/UI/Hall/CodexBook.cs:976
 msgid "Pays"
@@ -1966,7 +1966,7 @@ msgstr "KOPFGELDER"
 
 #: Game/UI/Hall/CodexBook.cs:994
 msgid "Fell a boss in a Bloodline run at Blight 2, 4, 6 and on: it pays gold and shards once for each threshold."
-msgstr "Fälle in einem Blutlinien-Abstieg einen Boss bei Fäulnis 2, 4, 6 und so weiter: Er zahlt einmal pro Schwelle Gold und Splitter."
+msgstr "Fälle in einem Blutlinien-Abstieg einen Boss bei Fäulnis 2, 4, 6 und so weiter: Das bringt einmal pro Schwelle Gold und Splitter."
 
 #: Game/UI/Hall/CodexBook.cs:995
 msgid "Again"
@@ -2003,7 +2003,7 @@ msgstr "Bewacht von"
 
 #: Game/UI/Hall/CodexShelves.cs:281
 msgid "A boss not met yet."
-msgstr "Einem Boss, dem noch niemand begegnet ist."
+msgstr "Ein Boss, dem noch niemand begegnet ist."
 
 #: Game/UI/Hall/CodexShelves.cs:284
 msgid "Rooms"
@@ -2063,15 +2063,15 @@ msgstr "Das Alter"
 
 #: Game/UI/Hall/CodexShelves.cs:341
 msgid "The old die at home. Whoever stays home long enough reaches it."
-msgstr "Die Alten sterben zu Hause. Wer lange genug daheim bleibt, kommt auch dahin."
+msgstr "Die Alten sterben zu Hause. Wer lange genug daheim bleibt, erlebt es."
 
 #: Game/UI/Hall/CodexShelves.cs:342
 msgid "A Cousin's Summons"
-msgstr "Ein Vetter wird gerufen"
+msgstr "Ruf an die Nebenlinie"
 
 #: Game/UI/Hall/CodexShelves.cs:342
 msgid "When no one of the blood is of age, a cousin of a cadet branch answers, so the house never ends."
-msgstr "Ist niemand vom Blut volljährig, folgt ein Vetter aus einem Seitenzweig dem Ruf, damit das Haus nie endet."
+msgstr "Ist niemand vom Blut volljährig, folgt jemand aus einer Nebenlinie dem Ruf, damit das Haus nie endet."
 
 #: Game/UI/Hall/CodexShelves.cs:350
 msgid "FAMILY EVENT"
@@ -2228,7 +2228,7 @@ msgstr "Tiefe"
 
 #: Game/UI/Hall/CodexShelves.cs:522
 msgid "TODAY'S RULE"
-msgstr "REGEL VON HEUTE"
+msgstr "HEUTIGE REGEL"
 
 #: Game/UI/Hall/CodexShelves.cs:522
 msgid "RULE OF THE DAY"
@@ -2244,7 +2244,7 @@ msgstr "Der heutige Tagesabstieg läuft unter dieser Regel."
 
 #: Game/UI/Hall/CodexShelves.cs:525
 msgid "Its day comes round with the calendar, the same for everyone."
-msgstr "Ihr Tag kommt mit dem Kalender, für alle gleich."
+msgstr "Ihr Tag kommt laut Kalender, für alle gleich."
 
 #: Game/UI/Hall/CursesPage.cs:28
 msgid "Curses apply to Bloodline runs. More danger, more gold."
@@ -2496,7 +2496,7 @@ msgstr "Zu Hause, bereit zum Abstieg"
 
 #: Game/UI/Hall/HeirCard.cs:123
 msgid "Beat the First Keeper and ended the family's saga."
-msgstr "Besiegte den Ersten Hüter und beendete die Saga der Familie."
+msgstr "Besiegte den Ersten Wächter und beendete die Saga der Familie."
 
 #: Game/UI/Hall/HeirCard.cs:146
 msgid "STORY"
@@ -2524,7 +2524,7 @@ msgstr "EINGEHEIRATET"
 
 #: Game/UI/Hall/HeirCard.cs:99
 msgid "CADET BRANCH"
-msgstr "SEITENZWEIG"
+msgstr "NEBENLINIE"
 
 #: Game/UI/Hall/HouseNameSheet.cs:122
 msgid "NAME YOUR HOUSE"
@@ -2585,7 +2585,7 @@ msgstr "Start auf Ebene 1"
 
 #: Game/UI/Hall/ManorPage.cs:309
 msgid "STARTER"
-msgstr "ANFANG"
+msgstr "STARTKLASSE"
 
 #: Game/UI/Hall/MusicSheet.cs:324
 msgid "HALL"
@@ -2617,11 +2617,11 @@ msgstr "Standard"
 
 #: Game/UI/Hall/MusicSheet.cs:90
 msgid "Shuffle"
-msgstr "Zufall"
+msgstr "Zufällig"
 
 #: Game/UI/Hall/MusicSheet.cs:91
 msgid "Tap a track to listen. The round mark plays it in the Hall."
-msgstr "Tippe auf ein Stück zum Anhören. Die runde Marke spielt es in der Halle."
+msgstr "Tippe auf ein Stück, um es anzuhören. Mit der runden Marke läuft es in der Halle."
 
 #: Game/UI/Hall/MusicSheet.cs:97
 msgid "The list is still on its way."
@@ -2648,8 +2648,8 @@ msgid "RESET ALL PROGRESS?"
 msgstr "ALLEN FORTSCHRITT ZURÜCKSETZEN?"
 
 #: Game/UI/Hall/ResetProgressSheet.cs:181
-msgid "Every heir, every coin, the manor, the gear and the whole Codex will be gone.\\nYour ancestors look up from their portraits."
-msgstr "Jeder Erbe, jede Münze, das Anwesen, die Ausrüstung und der ganze Kodex sind dann weg.\\nDeine Ahnen blicken von ihren Porträts auf."
+msgid "Every heir, every coin, the manor, the gear and the whole Codex will be gone.\nYour ancestors look up from their portraits."
+msgstr "Jeder Erbe, jede Münze, das Anwesen, die Ausrüstung und der ganze Kodex sind dann weg.\nDeine Ahnen blicken von ihren Porträts auf."
 
 #: Game/UI/Hall/ResetProgressSheet.cs:184
 msgid "ARE YOU QUITE SURE?"
@@ -2660,8 +2660,8 @@ msgid "LAST CHANCE"
 msgstr "LETZTE CHANCE"
 
 #: Game/UI/Hall/ResetProgressSheet.cs:189
-msgid "The whole family has gathered to glare at you.\\nHold the seal, and Gabalio's Den forgets them."
-msgstr "Die ganze Familie hat sich versammelt, um dich böse anzustarren.\\nHalte das Siegel, und Gabalio's Den vergisst sie."
+msgid "The whole family has gathered to glare at you.\nHold the seal, and Gabalio's Den forgets them."
+msgstr "Die ganze Familie hat sich versammelt, um dich böse anzustarren.\nHalte das Siegel, und Gabalio's Den vergisst sie."
 
 #: Game/UI/Hall/ResetProgressSheet.cs:202
 msgid "YES, ALL OF IT"
@@ -2693,7 +2693,7 @@ msgstr "Visuelle Tonhinweise"
 
 #: Game/UI/Hall/SettingsSheet.cs:126
 msgid "See the beats you would hear"
-msgstr "Sieh die Schläge, die du hören würdest"
+msgstr "Zeigt die Takte, die du sonst hörst"
 
 #: Game/UI/Hall/SettingsSheet.cs:130
 msgid "Reduced motion"
@@ -2709,7 +2709,7 @@ msgstr "Vibration"
 
 #: Game/UI/Hall/SettingsSheet.cs:137
 msgid "A tap on a Perfect, a thump on a hit"
-msgstr "Ein Tippen bei Perfekt, ein Rumms bei einem Treffer"
+msgstr "Kurzer Stups bei Perfekt, ein Rumms bei Treffern"
 
 #: Game/UI/Hall/SettingsSheet.cs:144
 msgid "Strike: tap, click, SPACE or J  ·  Potions: H and R  ·  Pause: P or ESC"
@@ -2721,7 +2721,7 @@ msgstr "Tipps"
 
 #: Game/UI/Hall/SettingsSheet.cs:150
 msgid "First-time cards that explain things"
-msgstr "Karten, die beim ersten Mal etwas erklären"
+msgstr "Erklärkarten beim ersten Mal"
 
 #: Game/UI/Hall/SettingsSheet.cs:155
 msgid "Music"
@@ -2729,7 +2729,7 @@ msgstr "Musik"
 
 #: Game/UI/Hall/SettingsSheet.cs:155
 msgid "Every track, and the Hall's choice"
-msgstr "Jedes Stück und die Wahl der Halle"
+msgstr "Alle Stücke und die Musik der Halle"
 
 #: Game/UI/Hall/SettingsSheet.cs:156
 msgid "Credits"
@@ -2745,7 +2745,7 @@ msgstr "Allen Fortschritt zurücksetzen"
 
 #: Game/UI/Hall/SettingsSheet.cs:190
 msgid "A new house, from nothing"
-msgstr "Ein neues Haus, aus dem Nichts"
+msgstr "Ein neues Haus, ganz von vorn"
 
 #: Game/UI/Hall/SettingsSheet.cs:195
 msgid "ERASE"
@@ -2780,20 +2780,20 @@ msgid "KEEP THEM"
 msgstr "BEHALTEN"
 
 #: Game/UI/Hall/SettingsSheet.cs:256
-msgid "Every first-time card and the opening hints will show again, as if you were seeing them for the first time.\\n\\nYour family, gold, gear and Codex are not touched."
-msgstr "Jede Erklärkarte und die Einstiegshinweise erscheinen wieder, als sähest du sie zum ersten Mal.\\n\\nFamilie, Gold, Ausrüstung und Kodex bleiben unberührt."
+msgid "Every first-time card and the opening hints will show again, as if you were seeing them for the first time.\n\nYour family, gold, gear and Codex are not touched."
+msgstr "Jede Erklärkarte und die Einstiegshinweise erscheinen wieder, als wären sie neu.\n\nFamilie, Gold, Ausrüstung und Kodex bleiben unberührt."
 
 #: Game/UI/Hall/SettingsSheet.cs:259
-msgid "Every first-time card and the opening hints will count as unseen again.\\n\\nTips are switched off, so none of them will show until you turn them on."
-msgstr "Jede Erklärkarte und die Einstiegshinweise gelten wieder als ungesehen.\\n\\nTipps sind ausgeschaltet, also erscheint keiner, bis du sie einschaltest."
+msgid "Every first-time card and the opening hints will count as unseen again.\n\nTips are switched off, so none of them will show until you turn them on."
+msgstr "Jede Erklärkarte und die Einstiegshinweise gelten wieder als ungesehen.\n\nTipps sind ausgeschaltet, also erscheint keiner, bis du sie einschaltest."
 
 #: Game/UI/Hall/SettingsSheet.cs:267
 msgid "RESET AND TURN ON"
-msgstr "ZURÜCKSETZEN UND EIN"
+msgstr "ZURÜCKSETZEN, TIPPS AN"
 
 #: Game/UI/Hall/SettingsSheet.cs:287
 msgid "Done. They wait for the Tips switch."
-msgstr "Erledigt. Sie warten auf den Tipps-Schalter."
+msgstr "Erledigt. Sie erscheinen, sobald du Tipps einschaltest."
 
 #: Game/UI/Hall/SettingsSheet.cs:287
 msgid "Done. Every tip will show again."
@@ -2813,11 +2813,11 @@ msgstr "Dein Geschenk wartet"
 
 #: Game/UI/Hall/TodayBanner.cs:97
 msgid "A deed to claim"
-msgstr "Eine Tat zum Einlösen"
+msgstr "Eine Tat zum Abholen"
 
 #: Game/UI/Hall/TodaySheet.Boards.cs:112
 msgid "ALL TIME"
-msgstr "ALLZEIT"
+msgstr "ALLE ZEITEN"
 
 #: Game/UI/Hall/TodaySheet.Boards.cs:121
 msgid "FAIR"
@@ -2849,7 +2849,7 @@ msgstr "UMHANG"
 
 #: Game/UI/Hall/TodaySheet.Boards.cs:17
 msgid "TRAIL"
-msgstr "SPUR"
+msgstr "SCHWEIF"
 
 #: Game/UI/Hall/TodaySheet.Boards.cs:17
 msgid "TITLE"
@@ -2901,11 +2901,11 @@ msgstr "Entzünde ihn heute, um eine Serie zu beginnen"
 
 #: Game/UI/Hall/TodaySheet.cs:347
 msgid "CLAIM"
-msgstr "EINLÖSEN"
+msgstr "ABHOLEN"
 
 #: Game/UI/Hall/TodaySheet.cs:347
 msgid "TAKEN"
-msgstr "EINGELÖST"
+msgstr "ABGEHOLT"
 
 #: Game/UI/Hall/TodaySheet.cs:351
 msgid "THE RULE OF THE DAY"
@@ -2941,23 +2941,23 @@ msgstr "SAISONRANGLISTE"
 
 #: Game/UI/Hall/TodaySheet.cs:366
 msgid "28 days with its own board and reward track. Every Renown you earn this season counts; the track pays the moment a tier is reached. See RANK."
-msgstr "28 Tage mit eigener Rangliste und Belohnungsleiste. Jeder Ruhm, den du in dieser Saison verdienst, zählt; die Leiste zahlt, sobald eine Stufe erreicht ist. Siehe RANG."
+msgstr "28 Tage mit eigener Rangliste und Belohnungsleiste. Aller Ruhm, den du in dieser Saison verdienst, zählt; die Leiste zahlt aus, sobald du eine Stufe erreichst. Siehe RANG."
 
 #: Game/UI/Hall/TodaySheet.cs:387
 msgid "Gift claimed, a missed day forgiven"
-msgstr "Geschenk eingelöst, ein verpasster Tag verziehen"
+msgstr "Geschenk abgeholt, ein verpasster Tag verziehen"
 
 #: Game/UI/Hall/TodaySheet.cs:387
 msgid "Gift claimed, the streak starts warm again"
-msgstr "Geschenk eingelöst, die Serie wärmt sich neu auf"
+msgstr "Geschenk abgeholt, die Serie kommt wieder in Gang"
 
 #: Game/UI/Hall/TodaySheet.cs:387
 msgid "Gift claimed"
-msgstr "Geschenk eingelöst"
+msgstr "Geschenk abgeholt"
 
 #: Game/UI/Hall/TodaySheet.cs:397
 msgid "TODAY'S DEEDS"
-msgstr "TATEN VON HEUTE"
+msgstr "HEUTIGE TATEN"
 
 #: Game/UI/Hall/TodaySheet.cs:397
 msgid "1 free swap today"
@@ -2997,7 +2997,7 @@ msgstr "ALS NÄCHSTES AUF DER LEISTE"
 
 #: Game/UI/Hall/TodaySheet.cs:486
 msgid "Paid the moment you reach it"
-msgstr "Wird ausgezahlt, sobald du es erreichst"
+msgstr "Wird ausgezahlt, sobald du sie erreichst"
 
 #: Game/UI/Hall/TodaySheet.cs:498
 msgid "PERKS"
@@ -3005,7 +3005,7 @@ msgstr "BONI"
 
 #: Game/UI/Hall/TodaySheet.cs:498
 msgid "Open modes only, never the Daily Den"
-msgstr "Nur offene Modi, nie im Tagesabstieg"
+msgstr "Nur in freien Modi, nie im Tagesabstieg"
 
 #: Game/UI/Hall/TodaySheet.cs:99
 msgid "Close"
@@ -3101,7 +3101,7 @@ msgstr "Ein unbeschriebenes Blatt"
 
 #: Game/UI/HeirPickerView.cs:627
 msgid "Changes how the run looks and feels"
-msgstr "Ändert, wie sich der Abstieg ansieht und anfühlt"
+msgstr "Ändert, wie der Abstieg aussieht und sich anfühlt"
 
 #: Game/UI/HudView.cs:157
 msgid "FLOOR 1"
@@ -3109,7 +3109,7 @@ msgstr "EBENE 1"
 
 #: Game/UI/HudView.cs:530
 msgid "THE PACT YOU SWORE"
-msgstr "DER PAKT, DEN DU GESCHWOREN HAST"
+msgstr "DEIN GESCHWORENER PAKT"
 
 #: Game/UI/HudView.cs:580
 msgid "SAND RAN OUT"
@@ -3250,7 +3250,7 @@ msgstr "Kein Pakt geschworen."
 
 #: Game/UI/Pact/PactSheet.cs:100
 msgid "CLEAR ALL"
-msgstr "ALLES LEEREN"
+msgstr "ALLES AUFHEBEN"
 
 #: Game/UI/Pact/PactSheet.cs:216
 msgid "Kept for the next descent"
@@ -3262,11 +3262,11 @@ msgstr "Kopfgelder beginnen bei Fäulnis 2: Jeder Boss zahlt einmal pro Schwelle
 
 #: Game/UI/Pact/PactSheet.cs:239
 msgid "No pact to clear."
-msgstr "Kein Pakt zum Leeren."
+msgstr "Kein Pakt zum Aufheben."
 
 #: Game/UI/Pact/PactSheet.cs:329
 msgid "Sworn to the full."
-msgstr "Voll geschworen."
+msgstr "Vollständig geschworen."
 
 #: Game/UI/Pact/PactSheet.cs:338
 msgid "Not sworn."
@@ -3355,7 +3355,7 @@ msgstr ", ein neuer Platz"
 
 #: Game/UI/RunSummaryView.cs:348
 msgid "The First Keeper falls. The saga is ended."
-msgstr "Der Erste Hüter fällt. Die Saga ist zu Ende."
+msgstr "Der Erste Wächter fällt. Die Saga ist zu Ende."
 
 #: Game/UI/RunSummaryView.cs:351
 msgid "Best run of today's den"
@@ -3383,11 +3383,11 @@ msgstr "Einmal fortgesetzt"
 
 #: Game/UI/RunSummaryView.cs:469
 msgid "1 den event"
-msgstr "1 Ereignis im Bau"
+msgstr "1 Bau-Ereignis"
 
 #: Game/UI/RunSummaryView.cs:482
 msgid "First on today's board: no rival house banked more"
-msgstr "Erster auf der heutigen Rangliste: Kein rivalisierendes Haus hat mehr gesichert"
+msgstr "Platz 1 der heutigen Rangliste: Kein rivalisierendes Haus hat mehr gesichert"
 
 #: Game/UI/Screens.cs:100
 msgid "Sealed Gate: clear one more floor before you can escape."
@@ -3414,12 +3414,12 @@ msgid "PAUSED"
 msgstr "PAUSE"
 
 #: Game/UI/Screens.cs:164
-msgid "Tap, swipe and hold as each cue asks\\nPotions and the ability are on the buttons\\nThe run waits here until you resume"
-msgstr "Tippe, wische und halte, wie es jeder Hinweis verlangt\\nTränke und die Fähigkeit liegen auf den Knöpfen\\nDer Abstieg wartet hier, bis du weitermachst"
+msgid "Tap, swipe and hold as each cue asks\nPotions and the ability are on the buttons\nThe run waits here until you resume"
+msgstr "Tippe, wische und halte, wie es jeder Hinweis verlangt\nTränke und die Fähigkeit liegen auf den Knöpfen\nDer Abstieg wartet hier, bis du weitermachst"
 
 #: Game/UI/Screens.cs:165
-msgid "Strike: tap, click, SPACE or J\\nHealth potion: H  ·  Rage potion: R\\nPause: P or ESC"
-msgstr "Schlagen: Tippen, Klicken, LEERTASTE oder J\\nHeiltrank: H  ·  Wuttrank: R\\nPause: P oder ESC"
+msgid "Strike: tap, click, SPACE or J\nHealth potion: H  ·  Rage potion: R\nPause: P or ESC"
+msgstr "Schlagen: Tippen, Klicken, LEERTASTE oder J\nHeiltrank: H  ·  Wuttrank: R\nPause: P oder ESC"
 
 #: Game/UI/Screens.cs:169
 msgid "RESUME"
@@ -3491,7 +3491,7 @@ msgstr "Der Schattenhof"
 
 #: Core/World/BiomeCatalog.cs:220; catalog: biomes
 msgid "Black marble, red banners and moonlight. Everyone here is somebody's shadow."
-msgstr "Schwarzer Marmor, rote Banner und Mondlicht. Jeder hier ist irgendwessen Schatten."
+msgstr "Schwarzer Marmor, rote Banner und Mondlicht. Jeder hier ist irgendjemandes Schatten."
 
 #: catalog: biomes
 msgid "The Deep"
@@ -3499,7 +3499,7 @@ msgstr "Die Tiefe"
 
 #: Core/World/BiomeCatalog.cs:240; catalog: biomes
 msgid "Every biome's colours, darker each floor. Nothing down here was meant to be beaten."
-msgstr "Die Farben aller Gebiete, dunkler mit jeder Ebene. Nichts hier unten war dazu gedacht, besiegt zu werden."
+msgstr "Die Farben aller Gebiete, dunkler mit jeder Ebene. Nichts hier unten sollte je besiegt werden."
 
 #: catalog: buildings
 msgid "Barracks"
@@ -3551,7 +3551,7 @@ msgstr "Familiengewölbe"
 
 #: Core/Meta/Manor.cs:100; catalog: buildings
 msgid "A fall keeps 30% / 40% / 50% of carried gold (20% with no Vault)"
-msgstr "Ein Sturz behält 30 % / 40 % / 50 % des mitgeführten Golds (20 % ohne Gewölbe)"
+msgstr "Wer fällt, behält 30 % / 40 % / 50 % des mitgeführten Golds (20 % ohne Gewölbe)"
 
 #: catalog: buildings
 msgid "Map Room"
@@ -3567,7 +3567,7 @@ msgstr "Ritter"
 
 #: Core/Lineage/HeroClassCatalog.cs:91; catalog: classes
 msgid "Good and dodge windows +25%"
-msgstr "Fenster für GUT und Ausweichen +25 %"
+msgstr "GUT- und Ausweichfenster +25 %"
 
 #: Core/Lineage/HeroClassCatalog.cs:93; catalog: classes
 msgid "Bulwark"
@@ -3583,7 +3583,7 @@ msgstr "Duellant"
 
 #: Core/Lineage/HeroClassCatalog.cs:96; catalog: classes
 msgid "Perfect window +35%, Good window +15%"
-msgstr "PERFEKT-Fenster +35 %, GUT-Fenster +15 %"
+msgstr "Perfekt-Fenster +35 %, Gut-Fenster +15 %"
 
 #: Core/Lineage/HeroClassCatalog.cs:98; catalog: classes
 msgid "Riposte"
@@ -3591,7 +3591,7 @@ msgstr "Riposte"
 
 #: Core/Lineage/HeroClassCatalog.cs:98; catalog: classes
 msgid "Your next turn's chain, or the next counter, deals 4x"
-msgstr "Deine Kette im nächsten Zug oder der nächste Konter verursacht 4x Schaden"
+msgstr "Deine Kette im nächsten Zug oder dein nächster Konter macht 4× Schaden"
 
 #: catalog: classes
 msgid "Brute"
@@ -3599,7 +3599,7 @@ msgstr "Grobian"
 
 #: Core/Lineage/HeroClassCatalog.cs:101; catalog: classes
 msgid "Counters deal +30%, Perfect window -20%"
-msgstr "Konter +30 % Schaden, PERFEKT-Fenster −20 %"
+msgstr "Konter +30 % Schaden, Perfekt-Fenster −20 %"
 
 #: Core/Lineage/HeroClassCatalog.cs:103; catalog: classes
 msgid "Quake"
@@ -3607,7 +3607,7 @@ msgstr "Beben"
 
 #: Core/Lineage/HeroClassCatalog.cs:103; catalog: classes
 msgid "Hit the enemy for 40% of its max HP (20% on bosses)"
-msgstr "Trifft den Feind für 40 % seiner max. LP (20 % bei Bossen)"
+msgstr "Zieht dem Feind 40 % seiner max. LP ab (20 % bei Bossen)"
 
 #: catalog: classes
 msgid "Alchemist"
@@ -3615,7 +3615,7 @@ msgstr "Alchemist"
 
 #: Core/Lineage/HeroClassCatalog.cs:106; catalog: classes
 msgid "Potions heal +50%, +1 starting health potion, Good window +15%"
-msgstr "Tränke heilen +50 %, +1 Heiltrank zu Beginn, GUT-Fenster +15 %"
+msgstr "Tränke heilen +50 %, +1 Heiltrank zu Beginn, Gut-Fenster +15 %"
 
 #: Core/Lineage/HeroClassCatalog.cs:108; catalog: classes
 msgid "Transmute"
@@ -3631,7 +3631,7 @@ msgstr "Barde"
 
 #: Core/Lineage/HeroClassCatalog.cs:111; catalog: classes
 msgid "Run gold +20%. The beat is always shown as pips: Good window +15%"
-msgstr "Gold im Abstieg +20 %. Der Takt wird immer als Punkte gezeigt: GUT-Fenster +15 %"
+msgstr "Gold im Abstieg +20 %. Der Takt wird immer als Punkte gezeigt: Gut-Fenster +15 %"
 
 #: Core/Lineage/HeroClassCatalog.cs:113; catalog: classes
 msgid "Lullaby"
@@ -3647,7 +3647,7 @@ msgstr "Gesehen"
 
 #: catalog: codex facts
 msgid "Skeletons, an undead of the den."
-msgstr "Skelette, Untote des Baus."
+msgstr "Skelette, Untote aus dem Bau."
 
 #: catalog: codex facts
 msgid "Traits"
@@ -3655,7 +3655,7 @@ msgstr "Eigenschaften"
 
 #: catalog: codex facts
 msgid "BONE SPIKES: GOOD hits prick you back. Thorns: Its spikes prick you back when your hit is only GOOD."
-msgstr "KNOCHENSTACHELN: GUT-Treffer stechen zurück. Dornen: Seine Stacheln stechen zurück, wenn dein Treffer nur GUT ist."
+msgstr "KNOCHENSTACHELN: GUT-Treffer stechen zurück. Dornen: Die Stacheln stechen zurück, wenn dein Treffer nur GUT ist."
 
 #: catalog: codex facts
 msgid "Moves"
@@ -3663,7 +3663,7 @@ msgstr "Angriffe"
 
 #: catalog: codex facts
 msgid "Strike (TAP), Twin Strike (TAP TAP)"
-msgstr "Schlag (TIPPEN), Doppelschlag (TIPPEN TIPPEN)"
+msgstr "Schlag (TIPPEN), Doppelschlag (TIPP TIPP)"
 
 #: catalog: codex facts
 msgid "Mastery"
@@ -3671,11 +3671,11 @@ msgstr "Meisterschaft"
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “Mind the pointy bits.”"
-msgstr "Gegen seinen Schlag: Tippe genau, wenn sich der Ring schließt, um zu parieren. Wischen weicht stattdessen aus. Es sagt: „Vorsicht, spitze Teile.“"
+msgstr "Gegen den Schlag: Tippe genau, wenn sich der Ring schließt, um zu parieren. Mit Wischen weichst du stattdessen aus. O-Ton: „Vorsicht, spitzes Zeug.“"
 
 #: catalog: codex facts
 msgid "Baby Zombie, an undead of the den."
-msgstr "Zombiebaby, ein Untoter des Baus."
+msgstr "Zombiebaby, Untoter aus dem Bau."
 
 #: catalog: codex facts
 msgid "TINY: Small and quick."
@@ -3687,11 +3687,11 @@ msgstr "Schlag (TIPPEN)"
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “Mama said bite the knees.”"
-msgstr "Gegen seinen Schlag: Tippe genau, wenn sich der Ring schließt, um zu parieren. Wischen weicht stattdessen aus. Es sagt: „Mama sagt, beiß in die Knie.“"
+msgstr "Gegen den Schlag: Tippe genau, wenn sich der Ring schließt, um zu parieren. Mit Wischen weichst du stattdessen aus. O-Ton: „Mama sagt: Beiß in die Knie.“"
 
 #: catalog: codex facts
 msgid "Zombie, an undead of the den."
-msgstr "Zombie, ein Untoter des Baus."
+msgstr "Zombie, Untoter aus dem Bau."
 
 #: catalog: codex facts
 msgid "SHAMBLING: Slow, but hits hard."
@@ -3703,39 +3703,39 @@ msgstr "Wuchtschlag (WISCHEN), Schlag (TIPPEN)"
 
 #: catalog: codex facts
 msgid "Against its Heavy Slam: Swipe out of the way as the ring closes. It says: “Brains... eventually.”"
-msgstr "Gegen seinen Wuchtschlag: Wisch dich aus dem Weg, während sich der Ring schließt. Es sagt: „Hirn … irgendwann.“"
+msgstr "Gegen den Wuchtschlag: Wische zur Seite, wenn sich der Ring schließt. O-Ton: „Hiiirn … irgendwann.“"
 
 #: catalog: codex facts
 msgid "Ghoul, an undead of the den."
-msgstr "Ghul, ein Untoter des Baus."
+msgstr "Ghul, Untoter aus dem Bau."
 
 #: catalog: codex facts
 msgid "MENDING: Heals before every swing. Regeneration: It heals a little at the start of each of its turns."
-msgstr "HEILEND: Heilt sich vor jedem Schlag. Regeneration: Es heilt sich zu Beginn jedes seiner Züge ein wenig."
+msgstr "HEILEND: Heilt sich vor jedem Schlag. Regeneration: Heilt sich zu Beginn jedes eigenen Zugs ein wenig."
 
 #: catalog: codex facts
 msgid "Strike (TAP), Grapple (WIGGLE)"
-msgstr "Schlag (TIPPEN), Umklammerung (WACKELN)"
+msgstr "Schlag (TIPPEN), Umklammerung (RÜTTELN)"
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “I mend between meals.”"
-msgstr "Gegen seinen Schlag: Tippe genau, wenn sich der Ring schließt, um zu parieren. Wischen weicht stattdessen aus. Es sagt: „Zwischen den Mahlzeiten flick ich mich.“"
+msgstr "Gegen den Schlag: Tippe genau, wenn sich der Ring schließt, um zu parieren. Mit Wischen weichst du stattdessen aus. O-Ton: „Zwischen den Mahlzeiten flick ich mich.“"
 
 #: catalog: codex facts
 msgid "Vampire, an undead of the den."
-msgstr "Vampir, ein Untoter des Baus."
+msgstr "Vampir, Untoter aus dem Bau."
 
 #: catalog: codex facts
 msgid "VAMPIRIC: Drinks the HP it takes. Life Drain: It drinks the health it takes from you."
-msgstr "VAMPIRISCH: Trinkt die LP, die es dir nimmt. Lebensentzug: Es trinkt die Lebenskraft, die es dir raubt."
+msgstr "VAMPIRISCH: Trinkt die LP, die du verlierst. Lebensraub: Trinkt das Leben, das es dir nimmt."
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “Just a sip. Then another.”"
-msgstr "Gegen seinen Schlag: Tippe genau, wenn sich der Ring schließt, um zu parieren. Wischen weicht stattdessen aus. Es sagt: „Nur ein Schlückchen. Und noch eins.“"
+msgstr "Gegen den Schlag: Tippe genau, wenn sich der Ring schließt, um zu parieren. Mit Wischen weichst du stattdessen aus. O-Ton: „Nur ein Schlückchen. Und noch eins.“"
 
 #: catalog: codex facts
 msgid "Raging Warrior, a humanoid of the den."
-msgstr "Rasender Krieger, ein Humanoid des Baus."
+msgstr "Rasender Krieger, Menschenwesen aus dem Bau."
 
 #: catalog: codex facts
 msgid "BERSERK: Red ring = heavy slam."
@@ -3743,15 +3743,15 @@ msgstr "BERSERKER: Roter Ring = Wuchtschlag."
 
 #: catalog: codex facts
 msgid "Heavy Slam (SWIPE), Flurry (MASH)"
-msgstr "Wuchtschlag (WISCHEN), Hagel (HÄMMERN)"
+msgstr "Wuchtschlag (WISCHEN), Schlaghagel (HÄMMERN)"
 
 #: catalog: codex facts
 msgid "Against its Heavy Slam: Swipe out of the way as the ring closes. It says: “RAAAH! That is the whole plan.”"
-msgstr "Gegen seinen Wuchtschlag: Wisch dich aus dem Weg, während sich der Ring schließt. Es sagt: „RAAAH! Das ist der ganze Plan.“"
+msgstr "Gegen den Wuchtschlag: Wische zur Seite, wenn sich der Ring schließt. O-Ton: „RAAAH! Das ist der ganze Plan.“"
 
 #: catalog: codex facts
 msgid "Faceless Assassin, a humanoid of the den."
-msgstr "Gesichtsloser Assassine, ein Humanoid des Baus."
+msgstr "Gesichtsloser Meuchler, Menschenwesen aus dem Bau."
 
 #: catalog: codex facts
 msgid "UNSEEN: The ring may vanish."
@@ -3759,15 +3759,15 @@ msgstr "UNGESEHEN: Der Ring kann verschwinden."
 
 #: catalog: codex facts
 msgid "Shadow Strike (TAP), Twin Strike (TAP TAP)"
-msgstr "Schattenschlag (TIPPEN), Doppelschlag (TIPPEN TIPPEN)"
+msgstr "Schattenschlag (TIPPEN), Doppelschlag (TIPP TIPP)"
 
 #: catalog: codex facts
 msgid "Against its Shadow Strike: Three sharp teks, then a deep dum: tap on the dum. Trust the sound, not your eyes. It says: “You won't see this coming. Literally.”"
-msgstr "Gegen seinen Schattenschlag: Drei helle Teks, dann ein tiefes Dumm: Tippe beim Dumm. Vertrau dem Klang, nicht deinen Augen. Es sagt: „Das siehst du nicht kommen. Wortwörtlich.“"
+msgstr "Gegen den Schattenschlag: Drei helle Teks, dann ein tiefes Dum: Tippe auf das Dum. Trau dem Klang, nicht deinen Augen. O-Ton: „Das siehst du nicht kommen. Wortwörtlich.“"
 
 #: catalog: codex facts
 msgid "Slasher, a humanoid of the den."
-msgstr "Schlitzer, ein Humanoid des Baus."
+msgstr "Schlitzer, Menschenwesen aus dem Bau."
 
 #: catalog: codex facts
 msgid "FRENZY: Strikes twice in a row."
@@ -3775,7 +3775,7 @@ msgstr "RASEREI: Schlägt zweimal hintereinander zu."
 
 #: catalog: codex facts
 msgid "Twin Strike (TAP TAP), Flurry (MASH)"
-msgstr "Doppelschlag (TIPPEN TIPPEN), Schlaghagel (HÄMMERN)"
+msgstr "Doppelschlag (TIPP TIPP), Schlaghagel (HÄMMERN)"
 
 #: catalog: codex facts
 msgid "Against its Twin Strike: Answer each one as it closes: tap, then tap again. It says: “One cut is never enough.”"
@@ -3807,7 +3807,7 @@ msgstr "TRICKSER: Täuscht manche Schläge nur an."
 
 #: catalog: codex facts
 msgid "Feint (WAIT… TAP), Bomb (FLICK)"
-msgstr "Finte (WARTEN… TIPPEN), Bombe (SCHNIPPEN)"
+msgstr "Finte (WARTEN … TIPPEN), Bombe (SCHNIPPEN)"
 
 #: catalog: codex facts
 msgid "Against its Feint: Keep your finger off it, then answer the quick ring that follows. It says: “Trust me. Wait. No, don't.”"
@@ -3823,11 +3823,11 @@ msgstr "MÜDE: Langsam und ausgelaugt."
 
 #: catalog: codex facts
 msgid "Strike (TAP), Sweep (SWIPE)"
-msgstr "Schlag (TIPPEN), Schwinger (WISCHEN)"
+msgstr "Schlag (TIPPEN), Rundumschlag (WISCHEN)"
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “Just passing through. Sadly, through you.”"
-msgstr "Gegen den Schlag: Tippe genau, wenn er sich schließt, um zu parieren. Wischen weicht stattdessen aus. O-Ton: „Bin nur auf der Durchreise. Leider durch dich.“"
+msgstr "Gegen den Schlag: Tippe genau, wenn sich der Ring schließt, um zu parieren. Mit Wischen weichst du stattdessen aus. O-Ton: „Bin nur auf der Durchreise. Leider durch dich.“"
 
 #: catalog: codex facts
 msgid "Yourself but Better, a humanoid of the den."
@@ -3839,11 +3839,11 @@ msgstr "SPIEGEL: Weicht manchen GUT-Treffern aus. Ausweichend: Weicht manchen de
 
 #: catalog: codex facts
 msgid "Sweep (SWIPE), Feint (WAIT… TAP), Chant (REPEAT)"
-msgstr "Schwinger (WISCHEN), Finte (WARTEN… TIPPEN), Singsang (WIEDERHOLEN)"
+msgstr "Rundumschlag (WISCHEN), Finte (WARTEN … TIPPEN), Litanei (WIEDERHOLEN)"
 
 #: catalog: codex facts
 msgid "Against its Sweep: Swipe the way it points just as the blow lands. It says: “Everything you do, but on time.”"
-msgstr "Gegen den Schwinger: Wische in die angezeigte Richtung, genau wenn der Schlag trifft. O-Ton: „Alles, was du tust, nur pünktlich.“"
+msgstr "Gegen den Rundumschlag: Wische in die angezeigte Richtung, genau wenn der Schlag trifft. O-Ton: „Alles, was du tust, nur pünktlich.“"
 
 #: catalog: codex facts
 msgid "Wisp, a spirit of the den."
@@ -3871,7 +3871,7 @@ msgstr "KÖRPERLOS: GUT-Treffer gehen mitunter durch. Ausweichend: Weicht manche
 
 #: catalog: codex facts
 msgid "Feint (WAIT… TAP), Shadow Strike (TAP)"
-msgstr "Finte (WARTEN… TIPPEN), Schattenschlag (TIPPEN)"
+msgstr "Finte (WARTEN … TIPPEN), Schattenschlag (TIPPEN)"
 
 #: catalog: codex facts
 msgid "Against its Feint: Keep your finger off it, then answer the quick ring that follows. It says: “Boo. Also: ha, missed.”"
@@ -3887,11 +3887,11 @@ msgstr "AUS DEM TAKT: Schlägt in wackligem Tempo zu."
 
 #: catalog: codex facts
 msgid "Chant (REPEAT), Twin Strike (TAP TAP)"
-msgstr "Singsang (WIEDERHOLEN), Doppelschlag (TIPPEN TIPPEN)"
+msgstr "Litanei (WIEDERHOLEN), Doppelschlag (TIPP TIPP)"
 
 #: catalog: codex facts
 msgid "Against its Chant: Listen for the deep dum and the sharp teks, or watch each drum flare; then tap the rhythm back. It says: “Dance with us! On our tempo.”"
-msgstr "Gegen den Singsang: Hör auf das tiefe Dum und die hellen Teks oder achte auf jede aufleuchtende Trommel; dann tippe den Rhythmus nach. O-Ton: „Tanz mit uns! In unserem Takt.“"
+msgstr "Gegen die Litanei: Hör auf das tiefe Dum und die hellen Teks oder achte auf jede aufleuchtende Trommel; dann tippe den Rhythmus nach. O-Ton: „Tanz mit uns! In unserem Takt.“"
 
 #: catalog: codex facts
 msgid "Shock Wizard, a caster of the den."
@@ -3907,7 +3907,7 @@ msgstr "Schlag (TIPPEN), Glyphe (NACHZIEHEN)"
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “Zap first, ask never.”"
-msgstr "Gegen den Schlag: Tippe genau, wenn er sich schließt, um zu parieren. Wischen weicht stattdessen aus. O-Ton: „Erst brutzeln, nie fragen.“"
+msgstr "Gegen den Schlag: Tippe genau, wenn sich der Ring schließt, um zu parieren. Mit Wischen weichst du stattdessen aus. O-Ton: „Erst brutzeln, nie fragen.“"
 
 #: catalog: codex facts
 msgid "Earth Wizard, a caster of the den."
@@ -3951,11 +3951,11 @@ msgstr "BÖIG: Sprunghaft, täuscht Schläge an."
 
 #: catalog: codex facts
 msgid "Sweep (SWIPE), Feint (WAIT… TAP)"
-msgstr "Schwinger (WISCHEN), Finte (WARTEN… TIPPEN)"
+msgstr "Rundumschlag (WISCHEN), Finte (WARTEN … TIPPEN)"
 
 #: catalog: codex facts
 msgid "Against its Sweep: Swipe the way it points just as the blow lands. It says: “Which way is the wind? Yes.”"
-msgstr "Gegen den Schwinger: Wische in die angezeigte Richtung, genau wenn der Schlag trifft. O-Ton: „Woher weht der Wind? Ja.“"
+msgstr "Gegen den Rundumschlag: Wische in die angezeigte Richtung, genau wenn der Schlag trifft. O-Ton: „Woher weht der Wind? Ja.“"
 
 #: catalog: codex facts
 msgid "Craving Giant Rat, a rat of the den."
@@ -3979,7 +3979,7 @@ msgstr "GLITSCHIG: Flink, weicht manchen GUT-Treffern aus. Ausweichend: Weicht m
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “Silver tail, gone tail.”"
-msgstr "Gegen den Schlag: Tippe genau, wenn er sich schließt, um zu parieren. Wischen weicht stattdessen aus. O-Ton: „Silberschweif – und weg.“"
+msgstr "Gegen den Schlag: Tippe genau, wenn sich der Ring schließt, um zu parieren. Mit Wischen weichst du stattdessen aus. O-Ton: „Silberschweif – und weg.“"
 
 #: catalog: codex facts
 msgid "Gold Rat, a rat of the den."
@@ -3991,7 +3991,7 @@ msgstr "GIERIG: Dreifach Gold, flinke Füße."
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “Finders keepers.”"
-msgstr "Gegen den Schlag: Tippe genau, wenn er sich schließt, um zu parieren. Wischen weicht stattdessen aus. O-Ton: „Wer's findet, dem gehört's.“"
+msgstr "Gegen den Schlag: Tippe genau, wenn sich der Ring schließt, um zu parieren. Mit Wischen weichst du stattdessen aus. O-Ton: „Wer's findet, dem gehört's.“"
 
 #: catalog: codex facts
 msgid "Oversized Spider, a spider of the den."
@@ -4019,7 +4019,7 @@ msgstr "NINJA: Blitzschnell. Ausweichend: Weicht manchen deiner GUT-Treffer aus.
 
 #: catalog: codex facts
 msgid "Volley (DODGE), Sweep (SWIPE)"
-msgstr "Salve (AUSWEICHEN), Schwinger (WISCHEN)"
+msgstr "Salve (AUSWEICHEN), Rundumschlag (WISCHEN)"
 
 #: catalog: codex facts
 msgid "Against its Volley: Drag your hero out of the glowing lanes before they fall. It says: “Pink is the color of stealth.”"
@@ -4035,11 +4035,11 @@ msgstr "BAUCHRUTSCHER: Langsames, schweres Rutschen."
 
 #: catalog: codex facts
 msgid "Sweep (SWIPE), Heavy Slam (SWIPE)"
-msgstr "Schwinger (WISCHEN), Wuchtschlag (WISCHEN)"
+msgstr "Rundumschlag (WISCHEN), Wuchtschlag (WISCHEN)"
 
 #: catalog: codex facts
 msgid "Against its Sweep: Swipe the way it points just as the blow lands. It says: “I came from the cold to be cold to you.”"
-msgstr "Gegen den Schwinger: Wische in die angezeigte Richtung, genau wenn der Schlag trifft. O-Ton: „Ich kam aus der Kälte, um dir die kalte Schulter zu zeigen.“"
+msgstr "Gegen den Rundumschlag: Wische in die angezeigte Richtung, genau wenn der Schlag trifft. O-Ton: „Ich kam aus der Kälte, um dir die kalte Schulter zu zeigen.“"
 
 #: catalog: codex facts
 msgid "Hungry Cyclops, a brute of the den."
@@ -4071,7 +4071,7 @@ msgstr "Anlauf (HALTEN), Wuchtschlag (WISCHEN)"
 
 #: catalog: codex facts
 msgid "Against its Charge: Hold your finger down: a gold bar fills. It says: “Go away. I'm busy being mad.”"
-msgstr "Gegen den Anlauf: Halte den Finger gedrückt: Ein goldener Balken füllt sich. O-Ton: „Geh weg. Ich hab zu tun: wütend sein.“"
+msgstr "Gegen den Anlauf: Halte den Finger gedrückt: Ein goldener Balken füllt sich. O-Ton: „Geh weg. Ich bin beschäftigt. Mit Wütendsein.“"
 
 #: catalog: codex facts
 msgid "Mutant, a brute of the den."
@@ -4095,11 +4095,11 @@ msgstr "Totengräber, Menschenwesen aus dem Bau."
 
 #: catalog: codex facts
 msgid "DIGGER: Heavy shovel, wide sweeps."
-msgstr "GRÄBER: Schwere Schaufel, weite Schwinger."
+msgstr "GRÄBER: Schwere Schaufel, weite Rundumschläge."
 
 #: catalog: codex facts
 msgid "Heavy Slam (SWIPE), Sweep (SWIPE)"
-msgstr "Wuchtschlag (WISCHEN), Schwinger (WISCHEN)"
+msgstr "Wuchtschlag (WISCHEN), Rundumschlag (WISCHEN)"
 
 #: catalog: codex facts
 msgid "Against its Heavy Slam: Swipe out of the way as the ring closes. It says: “Dig two. Just in case.”"
@@ -4143,7 +4143,7 @@ msgstr "HETZHUND: Schnelle Bisse."
 
 #: catalog: codex facts
 msgid "Twin Strike (TAP TAP), Strike (TAP)"
-msgstr "Doppelschlag (TIPPEN TIPPEN), Schlag (TIPPEN)"
+msgstr "Doppelschlag (TIPP TIPP), Schlag (TIPPEN)"
 
 #: catalog: codex facts
 msgid "Against its Twin Strike: Answer each one as it closes: tap, then tap again. It says: “Fetch. Your bones.”"
@@ -4171,7 +4171,7 @@ msgstr "BELESEN: Heilt sich vor jedem Schlag. Regeneration: Heilt sich zu Beginn
 
 #: catalog: codex facts
 msgid "Sigil (TRACE), Chant (REPEAT)"
-msgstr "Glyphe (NACHZIEHEN), Singsang (WIEDERHOLEN)"
+msgstr "Glyphe (NACHZIEHEN), Litanei (WIEDERHOLEN)"
 
 #: catalog: codex facts
 msgid "Against its Sigil: Draw through the dots in order without lifting your finger. It says: “Shh. This will be quiet.”"
@@ -4243,15 +4243,15 @@ msgstr "Kettenwärter, Menschenwesen aus dem Bau."
 
 #: catalog: codex facts
 msgid "JAILER: Grabs, then sweeps."
-msgstr "KERKERMEISTER: Packt zu, dann ein Schwinger."
+msgstr "KERKERMEISTER: Packt zu, dann Rundumschlag."
 
 #: catalog: codex facts
 msgid "Grapple (WIGGLE), Sweep (SWIPE)"
-msgstr "Umklammerung (RÜTTELN), Schwinger (WISCHEN)"
+msgstr "Umklammerung (RÜTTELN), Rundumschlag (WISCHEN)"
 
 #: catalog: codex facts
 msgid "Against its Grapple: Tap the left side, then the right side, again and again. It says: “Your cell is ready.”"
-msgstr "Gegen die Umklammerung: Tippe links, dann rechts, immer wieder. O-Ton: „Deine Zelle ist schon gemacht.“"
+msgstr "Gegen die Umklammerung: Tippe links, dann rechts, immer wieder. O-Ton: „Deine Zelle ist bereit.“"
 
 #: catalog: codex facts
 msgid "Slag Slime, a spirit of the den."
@@ -4279,7 +4279,7 @@ msgstr "MASKIERT: Weicht manchen GUT-Treffern aus. Ausweichend: Weicht manchen d
 
 #: catalog: codex facts
 msgid "Feint (WAIT… TAP), Chant (REPEAT)"
-msgstr "Finte (WARTEN… TIPPEN), Singsang (WIEDERHOLEN)"
+msgstr "Finte (WARTEN … TIPPEN), Litanei (WIEDERHOLEN)"
 
 #: catalog: codex facts
 msgid "Against its Feint: Keep your finger off it, then answer the quick ring that follows. It says: “Darling, you missed.”"
@@ -4311,7 +4311,7 @@ msgstr "GESPIEGELT: Schlägt in wackligem Tempo zu."
 
 #: catalog: codex facts
 msgid "Twin Strike (TAP TAP), Sweep (SWIPE), Shadow Strike (TAP)"
-msgstr "Doppelschlag (TIPPEN TIPPEN), Schwinger (WISCHEN), Schattenschlag (TIPPEN)"
+msgstr "Doppelschlag (TIPP TIPP), Rundumschlag (WISCHEN), Schattenschlag (TIPPEN)"
 
 #: catalog: codex facts
 msgid "Against its Twin Strike: Answer each one as it closes: tap, then tap again. It says: “Which of us? Both.”"
@@ -4359,7 +4359,7 @@ msgstr "ROSTPANZER: GUT-Treffer machen halben Schaden. Gepanzert: GUT-Treffer pr
 
 #: catalog: codex facts
 msgid "Charge (HOLD), Heavy Slam (SWIPE), Sweep (SWIPE)"
-msgstr "Anlauf (HALTEN), Wuchtschlag (WISCHEN), Schwinger (WISCHEN)"
+msgstr "Anlauf (HALTEN), Wuchtschlag (WISCHEN), Rundumschlag (WISCHEN)"
 
 #: catalog: codex facts
 msgid "Against its Charge: Hold your finger down: a gold bar fills. It says: “Still on duty. Forever.”"
@@ -4391,7 +4391,7 @@ msgstr "SPIEGELBILD: Weicht manchen GUT-Treffern aus. Ausweichend: Weicht manche
 
 #: catalog: codex facts
 msgid "Feint (WAIT… TAP), Chant (REPEAT), Sweep (SWIPE)"
-msgstr "Finte (WARTEN… TIPPEN), Singsang (WIEDERHOLEN), Schwinger (WISCHEN)"
+msgstr "Finte (WARTEN … TIPPEN), Litanei (WIEDERHOLEN), Rundumschlag (WISCHEN)"
 
 #: catalog: codex facts
 msgid "Against its Feint: Keep your finger off it, then answer the quick ring that follows. It says: “I am what you were.”"
@@ -4407,7 +4407,7 @@ msgstr "ERGEBEN: Füttert den nächsten Boss mit +75 LP."
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “For the gate! For the snacks!”"
-msgstr "Gegen den Schlag: Tippe genau, wenn er sich schließt, um zu parieren. Wischen weicht stattdessen aus. O-Ton: „Fürs Tor! Für die Häppchen!“"
+msgstr "Gegen den Schlag: Tippe genau, wenn sich der Ring schließt, um zu parieren. Mit Wischen weichst du stattdessen aus. O-Ton: „Fürs Tor! Für die Häppchen!“"
 
 #: catalog: codex facts
 msgid "One-Hit Monk, a monk of the den."
@@ -4423,7 +4423,7 @@ msgstr "Schlag (TIPPEN), Schwachstelle (PUNKT TREFFEN)"
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “One punch. Make yours count.”"
-msgstr "Gegen den Schlag: Tippe genau, wenn er sich schließt, um zu parieren. Wischen weicht stattdessen aus. O-Ton: „Ein Schlag. Deiner sollte sitzen.“"
+msgstr "Gegen den Schlag: Tippe genau, wenn sich der Ring schließt, um zu parieren. Mit Wischen weichst du stattdessen aus. O-Ton: „Ein Schlag. Deiner sollte sitzen.“"
 
 #: catalog: codex facts
 msgid "Gatekeeper Gabalio, a gatekeeper of the den."
@@ -4435,11 +4435,11 @@ msgstr "TORWÄCHTER: Roter Ring = Wuchtschlag."
 
 #: catalog: codex facts
 msgid "Strike (TAP), Heavy Slam (SWIPE), Charge (HOLD), Sweep (SWIPE)"
-msgstr "Schlag (TIPPEN), Wuchtschlag (WISCHEN), Anlauf (HALTEN), Schwinger (WISCHEN)"
+msgstr "Schlag (TIPPEN), Wuchtschlag (WISCHEN), Anlauf (HALTEN), Rundumschlag (WISCHEN)"
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “None shall pass. Some shall pay.”"
-msgstr "Gegen den Schlag: Tippe genau, wenn er sich schließt, um zu parieren. Wischen weicht stattdessen aus. O-Ton: „Keiner kommt vorbei. Manche zahlen.“"
+msgstr "Gegen den Schlag: Tippe genau, wenn sich der Ring schließt, um zu parieren. Mit Wischen weichst du stattdessen aus. O-Ton: „Keiner kommt vorbei. Manche zahlen.“"
 
 #: catalog: codex facts
 msgid "The Hexmother, a caster of the den."
@@ -4451,7 +4451,7 @@ msgstr "HEXEREI: Täuscht an, dann kommt ein schneller Schlag."
 
 #: catalog: codex facts
 msgid "Feint (WAIT… TAP), Sigil (TRACE), Chant (REPEAT), Shadow Strike (TAP)"
-msgstr "Finte (WARTEN… TIPPEN), Glyphe (NACHZIEHEN), Singsang (WIEDERHOLEN), Schattenschlag (TIPPEN)"
+msgstr "Finte (WARTEN … TIPPEN), Glyphe (NACHZIEHEN), Litanei (WIEDERHOLEN), Schattenschlag (TIPPEN)"
 
 #: catalog: codex facts
 msgid "Against its Feint: Keep your finger off it, then answer the quick ring that follows. It says: “Hee hee. Was that a swing? Was THIS?”"
@@ -4483,7 +4483,7 @@ msgstr "SCHATTEN: Kein Ring, Doppelschläge. Vertrau dem Takt."
 
 #: catalog: codex facts
 msgid "Shadow Strike (TAP), Twin Strike (TAP TAP), Sweep (SWIPE), Chant (REPEAT)"
-msgstr "Schattenschlag (TIPPEN), Doppelschlag (TIPPEN TIPPEN), Schwinger (WISCHEN), Singsang (WIEDERHOLEN)"
+msgstr "Schattenschlag (TIPPEN), Doppelschlag (TIPP TIPP), Rundumschlag (WISCHEN), Litanei (WIEDERHOLEN)"
 
 #: catalog: codex facts
 msgid "Against its Shadow Strike: Three sharp teks, then a deep dum: tap on the dum. Trust the sound, not your eyes. It says: “I am the knight you left behind.”"
@@ -4495,15 +4495,15 @@ msgstr "Der Erste Wächter, Torwächter aus dem Bau."
 
 #: catalog: codex facts
 msgid "FIRST KEEPER: Armored. Every boss's moves, phase by phase. Armored: GOOD hits glance off its armor and do little."
-msgstr "ERSTER WÄCHTER: Gepanzert. Die Züge jedes Bosses, Phase für Phase. Gepanzert: GUT-Treffer prallen am Panzer ab und richten wenig aus."
+msgstr "ERSTER WÄCHTER: Gepanzert. Die Angriffe aller Bosse, Phase für Phase. Gepanzert: GUT-Treffer prallen am Panzer ab und richten wenig aus."
 
 #: catalog: codex facts
 msgid "Strike (TAP), Heavy Slam (SWIPE), Charge (HOLD), Sweep (SWIPE), Feint (WAIT… TAP), Sigil (TRACE), Chant (REPEAT), Shadow Strike (TAP), Weak Spot (HIT THE SPOT), Volley (DODGE), Grapple (WIGGLE), Twin Strike (TAP TAP)"
-msgstr "Schlag (TIPPEN), Wuchtschlag (WISCHEN), Anlauf (HALTEN), Schwinger (WISCHEN), Finte (WARTEN… TIPPEN), Glyphe (NACHZIEHEN), Singsang (WIEDERHOLEN), Schattenschlag (TIPPEN), Schwachstelle (PUNKT TREFFEN), Salve (AUSWEICHEN), Umklammerung (RÜTTELN), Doppelschlag (TIPPEN TIPPEN)"
+msgstr "Schlag (TIPPEN), Wuchtschlag (WISCHEN), Anlauf (HALTEN), Rundumschlag (WISCHEN), Finte (WARTEN … TIPPEN), Glyphe (NACHZIEHEN), Litanei (WIEDERHOLEN), Schattenschlag (TIPPEN), Schwachstelle (PUNKT TREFFEN), Salve (AUSWEICHEN), Umklammerung (RÜTTELN), Doppelschlag (TIPP TIPP)"
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “I built this den. Then I built your family.”"
-msgstr "Gegen den Schlag: Tippe genau, wenn er sich schließt, um zu parieren. Wischen weicht stattdessen aus. O-Ton: „Ich habe diesen Bau gebaut. Dann deine Familie.“"
+msgstr "Gegen den Schlag: Tippe genau, wenn sich der Ring schließt, um zu parieren. Mit Wischen weichst du stattdessen aus. O-Ton: „Ich habe diesen Bau gebaut. Dann deine Familie.“"
 
 #: catalog: codex facts
 msgid "Ultimate Gabalio, woken by the First Keeper's fall."
@@ -4511,15 +4511,15 @@ msgstr "Ultimativer Gabalio, geweckt vom Fall des Ersten Wächters."
 
 #: catalog: codex facts
 msgid "ULTIMATE: Armored. Faster slams, new moves every phase. Armored: GOOD hits glance off its armor and do little."
-msgstr "ULTIMATIV: Gepanzert. Schnellere Wuchtschläge, neue Züge in jeder Phase. Gepanzert: GUT-Treffer prallen am Panzer ab und richten wenig aus."
+msgstr "ULTIMATIV: Gepanzert. Schnellere Wuchtschläge, neue Angriffe in jeder Phase. Gepanzert: GUT-Treffer prallen am Panzer ab und richten wenig aus."
 
 #: catalog: codex facts
 msgid "Strike (TAP), Heavy Slam (SWIPE), Charge (HOLD), Sweep (SWIPE), Feint (WAIT… TAP), Twin Strike (TAP TAP), Flurry (MASH), Shadow Strike (TAP)"
-msgstr "Schlag (TIPPEN), Wuchtschlag (WISCHEN), Anlauf (HALTEN), Schwinger (WISCHEN), Finte (WARTEN… TIPPEN), Doppelschlag (TIPPEN TIPPEN), Schlaghagel (HÄMMERN), Schattenschlag (TIPPEN)"
+msgstr "Schlag (TIPPEN), Wuchtschlag (WISCHEN), Anlauf (HALTEN), Rundumschlag (WISCHEN), Finte (WARTEN … TIPPEN), Doppelschlag (TIPP TIPP), Schlaghagel (HÄMMERN), Schattenschlag (TIPPEN)"
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “None shall pass. None shall leave.”"
-msgstr "Gegen den Schlag: Tippe genau, wenn er sich schließt, um zu parieren. Wischen weicht stattdessen aus. O-Ton: „Keiner kommt vorbei. Keiner kommt raus.“"
+msgstr "Gegen den Schlag: Tippe genau, wenn sich der Ring schließt, um zu parieren. Mit Wischen weichst du stattdessen aus. O-Ton: „Keiner kommt vorbei. Keiner kommt raus.“"
 
 #: Core/Live/Cosmetics.cs:138; catalog: cosmetics
 msgid "Blood Colour"
@@ -4987,7 +4987,7 @@ msgstr "Bosse beginnen in ihrer zweiten Phase"
 
 #: Core/World/DenEvents.cs:269; catalog: den events
 msgid "The Shut Gate"
-msgstr "Das zufallende Tor"
+msgstr "Das Tor fällt zu"
 
 #: Core/World/DenEvents.cs:270; catalog: den events
 msgid "Stone grinds behind you: the way up is closing."
@@ -5063,7 +5063,7 @@ msgstr "Die Zeile für heute ist leer, und die Feder ist schon nass."
 
 #: Core/World/DenEvents.cs:294; catalog: den events
 msgid "Sign the hard line"
-msgstr "Harte Zeile zeichnen"
+msgstr "Harte Zeile unterzeichnen"
 
 #: Core/World/DenEvents.cs:294; catalog: den events
 msgid "The ink dries red. The ledger is watching the next fight."
@@ -5071,7 +5071,7 @@ msgstr "Die Tinte trocknet rot. Das Buch beobachtet den nächsten Kampf."
 
 #: Core/World/DenEvents.cs:296; catalog: den events
 msgid "Sign the easy line"
-msgstr "Leichte Zeile zeichnen"
+msgstr "Leichte Zeile unterzeichnen"
 
 #: Core/World/DenEvents.cs:296; catalog: den events
 msgid "The ink dries black. The ledger is watching the next fight."
@@ -5331,7 +5331,7 @@ msgstr "Jemand kümmert sich noch darum. Die Kerzen sind neu."
 
 #: Core/World/DenEvents.cs:380; catalog: den events
 msgid "Tithe"
-msgstr "Zehnt geben"
+msgstr "Den Zehnten zahlen"
 
 #: Core/World/DenEvents.cs:380; catalog: den events
 msgid "The candles lean toward you. The aches go."
@@ -5359,7 +5359,7 @@ msgstr "Skelette"
 
 #: Core/Model/EnemyCatalog.cs:72; catalog: enemies
 msgid "BONE SPIKES"
-msgstr "KNOCHENDORNEN"
+msgstr "KNOCHENSTACHELN"
 
 #: Core/Model/EnemyCatalog.cs:72; catalog: enemies
 msgid "GOOD hits prick you back"
@@ -5367,7 +5367,7 @@ msgstr "GUT-Treffer stechen zurück"
 
 #: Core/Model/EnemyCatalog.cs:72; catalog: enemies
 msgid "Mind the pointy bits."
-msgstr "Vorsicht, spitze Stellen."
+msgstr "Vorsicht, spitzes Zeug."
 
 #: Core/Model/EnemyCatalog.cs:73; catalog: enemies
 msgid "Baby Zombie"
@@ -5383,7 +5383,7 @@ msgstr "Klein und flink"
 
 #: Core/Model/EnemyCatalog.cs:74; catalog: enemies
 msgid "Mama said bite the knees."
-msgstr "Mama hat gesagt: in die Knie beißen."
+msgstr "Mama sagt: Beiß in die Knie."
 
 #: Core/Model/EnemyCatalog.cs:75; catalog: enemies
 msgid "Zombie"
@@ -5395,11 +5395,11 @@ msgstr "SCHLURFEND"
 
 #: Core/Model/EnemyCatalog.cs:76; catalog: enemies
 msgid "Slow, but hits hard"
-msgstr "Langsam, aber trifft hart"
+msgstr "Langsam, schlägt aber hart zu"
 
 #: Core/Model/EnemyCatalog.cs:76; catalog: enemies
 msgid "Brains... eventually."
-msgstr "Hiiirn… irgendwann."
+msgstr "Hiiirn … irgendwann."
 
 #: Core/Model/EnemyCatalog.cs:77; catalog: enemies
 msgid "Ghoul"
@@ -5407,7 +5407,7 @@ msgstr "Ghul"
 
 #: Core/Model/EnemyCatalog.cs:78; catalog: enemies
 msgid "MENDING"
-msgstr "FLICKEND"
+msgstr "HEILEND"
 
 #: Core/Model/EnemyCatalog.cs:78; catalog: enemies
 msgid "Heals before every swing"
@@ -5463,7 +5463,7 @@ msgstr "Der Ring kann verschwinden"
 
 #: Core/Model/EnemyCatalog.cs:84; catalog: enemies
 msgid "You won't see this coming. Literally."
-msgstr "Das siehst du nicht kommen. Wörtlich."
+msgstr "Das siehst du nicht kommen. Wortwörtlich."
 
 #: Core/Model/EnemyCatalog.cs:85; catalog: enemies
 msgid "Slasher"
@@ -5783,7 +5783,7 @@ msgstr "Langsam, heilt beim Schmollen"
 
 #: Core/Model/EnemyCatalog.cs:124; catalog: enemies
 msgid "Go away. I'm busy being mad."
-msgstr "Geh weg. Ich hab zu tun: wütend sein."
+msgstr "Geh weg. Ich bin beschäftigt. Mit Wütendsein."
 
 #: Core/Model/EnemyCatalog.cs:125; catalog: enemies
 msgid "Mutant"
@@ -5811,7 +5811,7 @@ msgstr "GRÄBER"
 
 #: Core/World/DenRoster.cs:29; catalog: enemies
 msgid "Heavy shovel, wide sweeps"
-msgstr "Schwere Schaufel, weite Schwinger"
+msgstr "Schwere Schaufel, weite Rundumschläge"
 
 #: Core/World/DenRoster.cs:29; catalog: enemies
 msgid "Dig two. Just in case."
@@ -5951,11 +5951,11 @@ msgstr "KERKERMEISTER"
 
 #: Core/World/DenRoster.cs:53; catalog: enemies
 msgid "Grabs, then sweeps"
-msgstr "Packt zu, dann ein Schwinger"
+msgstr "Packt zu, dann Rundumschlag"
 
 #: Core/World/DenRoster.cs:53; catalog: enemies
 msgid "Your cell is ready."
-msgstr "Deine Zelle ist schon gemacht."
+msgstr "Deine Zelle ist bereit."
 
 #: Core/World/DenRoster.cs:54; catalog: enemies
 msgid "Slag Slime"
@@ -6087,7 +6087,7 @@ msgstr "ERGEBEN"
 
 #: Core/Model/EnemyCatalog.cs:17; catalog: enemies
 msgid "Feeds the next boss +75 HP"
-msgstr "Gibt dem nächsten Boss +75 LP"
+msgstr "Füttert den nächsten Boss mit +75 LP"
 
 #: Core/Model/EnemyCatalog.cs:17; catalog: enemies
 msgid "For the gate! For the snacks!"
@@ -6179,7 +6179,7 @@ msgstr "ERSTER WÄCHTER"
 
 #: Core/Model/EnemyCatalog.cs:49; catalog: enemies
 msgid "Armored. Every boss's moves, phase by phase"
-msgstr "Gepanzert. Die Züge jedes Bosses, Phase für Phase"
+msgstr "Gepanzert. Die Angriffe aller Bosse, Phase für Phase"
 
 #: Core/Model/EnemyCatalog.cs:49; catalog: enemies
 msgid "I built this den. Then I built your family."
@@ -6195,7 +6195,7 @@ msgstr "ULTIMATIV"
 
 #: Core/Model/EnemyCatalog.cs:62; catalog: enemies
 msgid "Armored. Faster slams, new moves every phase"
-msgstr "Gepanzert. Schnellere Wuchtschläge, neue Züge in jeder Phase"
+msgstr "Gepanzert. Schnellere Wuchtschläge, neue Angriffe in jeder Phase"
 
 #: Core/Model/EnemyCatalog.cs:62; catalog: enemies
 msgid "None shall pass. None shall leave."
@@ -6219,7 +6219,7 @@ msgstr "Besiege Torwächter Gabalio"
 
 #: catalog: feats
 msgid "Hex Broken"
-msgstr "Hexerei gebrochen"
+msgstr "Bann gebrochen"
 
 #: Core/Meta/Feats.cs:91; catalog: feats
 msgid "Defeat the Hexmother"
@@ -6351,7 +6351,7 @@ msgstr "Silberworte"
 
 #: Core/Meta/Feats.cs:107; catalog: feats
 msgid "Strike a Bargain with a boss"
-msgstr "Schließ eine Abmachung mit einem Boss"
+msgstr "Schließ einen Handel mit einem Boss"
 
 #: Core/Meta/Feats.cs:108; catalog: feats
 msgid "One Punch Less"
@@ -6407,7 +6407,7 @@ msgstr "Ein Funkeln in der Tiefe"
 
 #: Core/Meta/Feats.cs:114; catalog: feats
 msgid "Bring home a shiny item"
-msgstr "Bring einen schimmernden Gegenstand heim"
+msgstr "Bring ein schimmerndes Stück heim"
 
 #: Core/Meta/Feats.cs:115; catalog: feats
 msgid "Once in a Lifetime"
@@ -6415,7 +6415,7 @@ msgstr "Einmal im Leben"
 
 #: Core/Meta/Feats.cs:115; catalog: feats
 msgid "Bring home a Shiny Legendary"
-msgstr "Bring etwas Schimmernd-Legendäres heim"
+msgstr "Bring ein schimmerndes legendäres Stück heim"
 
 #: Core/Gear/GearCatalog.cs:89; catalog: gear
 msgid "Rust-Pitted Cleaver"
@@ -6471,7 +6471,7 @@ msgstr "Laternenpike"
 
 #: Core/Gear/GearCatalog.cs:93; catalog: gear
 msgid "Keeper's Reach"
-msgstr "Wächters Reichweite"
+msgstr "Reichweite des Wächters"
 
 #: Core/Gear/GearCatalog.cs:211; catalog: gear
 msgid "+8% damage on the early floors"
@@ -6555,7 +6555,7 @@ msgstr "Ereignisräume 12 % wahrscheinlicher"
 
 #: Core/Gear/GearCatalog.cs:103; catalog: gear
 msgid "Shroud of Shades"
-msgstr "Schattenleichentuch"
+msgstr "Leichentuch der Schatten"
 
 #: Core/Gear/GearCatalog.cs:103; catalog: gear
 msgid "Step Between Shadows"
@@ -6839,7 +6839,7 @@ msgstr "Knöchelglück"
 
 #: Core/Gear/GearCatalog.cs:150; catalog: gear
 msgid "Warden's Seal"
-msgstr "Aufsehersiegel"
+msgstr "Wächtersiegel"
 
 #: Core/Gear/GearCatalog.cs:150; catalog: gear
 msgid "Sealed Oath"
@@ -6899,7 +6899,7 @@ msgstr "Spatz"
 
 #: Core/Lineage/GeneCatalog.cs:460; catalog: gene combos
 msgid "Dodge window +20% more, and failed answers whiff past 30% of the time"
-msgstr "Ausweichfenster +20 %, und bei verpatzten Antworten verfehlt dich der Angriff in 30 % der Fälle"
+msgstr "Ausweichfenster +20 %; patzt du, geht der Angriff in 30 % der Fälle trotzdem daneben"
 
 #: catalog: gene combos
 msgid "Virtuoso"
@@ -6915,7 +6915,7 @@ msgstr "Zweites Gesicht"
 
 #: Core/Lineage/GeneCatalog.cs:465; catalog: gene combos
 msgid "Rings never fade, and Night-Blind's gold stays"
-msgstr "Ringe verblassen nie, und das Gold von Nachtblind bleibt"
+msgstr "Ringe verblassen nie, und der Goldbonus von Nachtblind bleibt"
 
 #: Core/Lineage/GeneCatalog.cs:469; catalog: gene combos
 msgid "Lost in Fog"
@@ -6971,7 +6971,7 @@ msgstr "Charmeur"
 
 #: Core/Lineage/GeneCatalog.cs:482; catalog: gene combos
 msgid "Bargains cost 25% instead of 40%"
-msgstr "Abmachungen kosten 25 % statt 40 %"
+msgstr "Ein Handel kostet 25 % statt 40 %"
 
 #: catalog: gene combos
 msgid "Scribe"
@@ -7071,7 +7071,7 @@ msgstr "Steinhaut"
 
 #: Core/Lineage/GeneCatalog.cs:146; catalog: genes
 msgid "Takes 10% less damage"
-msgstr "Nimmt 10 % weniger Schaden"
+msgstr "10 % weniger Schaden"
 
 #: Core/Lineage/GeneCatalog.cs:146; catalog: genes
 msgid "Grey stony patches"
@@ -7083,11 +7083,11 @@ msgstr "Silberzunge"
 
 #: Core/Lineage/GeneCatalog.cs:148; catalog: genes
 msgid "the Silver-Tongued"
-msgstr "Silbermund"
+msgstr "Silberzunge"
 
 #: Core/Lineage/GeneCatalog.cs:149; catalog: genes
 msgid "Once per boss, under 50% HP: Bargain, pay 40% of carried gold and the boss lets you pass"
-msgstr "Einmal pro Boss, unter 50 % LP: Abmachung – zahl 40 % deines Golds, und der Boss lässt dich vorbei"
+msgstr "Einmal pro Boss, unter 50 % LP: Handel – zahl 40 % deines Golds, und der Boss lässt dich vorbei"
 
 #: Core/Lineage/GeneCatalog.cs:149; catalog: genes
 msgid "Fancy collar, earring"
@@ -7123,7 +7123,7 @@ msgstr "Ausweichfenster +40 %"
 
 #: Core/Lineage/GeneCatalog.cs:156; catalog: genes
 msgid "Soft boots, light step"
-msgstr "Weiche Stiefel, leiser Schritt"
+msgstr "Weiche Stiefel, leichter Schritt"
 
 #: catalog: genes
 msgid "Bookworm"
@@ -7135,7 +7135,7 @@ msgstr "Bücherwurm"
 
 #: Core/Lineage/GeneCatalog.cs:159; catalog: genes
 msgid "Sigil, Chant and Rune Door get 25% more time"
-msgstr "Siegel, Litanei und Runentür: 25 % mehr Zeit"
+msgstr "Glyphe, Litanei und Runentür: 25 % mehr Zeit"
 
 #: Core/Lineage/GeneCatalog.cs:159; catalog: genes
 msgid "Book on the belt, ink-stained fingers"
@@ -7155,7 +7155,7 @@ msgstr "Taktpunkte immer sichtbar; Perfekt-Fenster bei Hiebketten +25 %"
 
 #: Core/Lineage/GeneCatalog.cs:162; catalog: genes
 msgid "Tiny bell earring"
-msgstr "Winziger Glöckchen-Ohrring"
+msgstr "Ohrring mit winzigem Glöckchen"
 
 #: catalog: genes
 msgid "Beast Friend"
@@ -7167,7 +7167,7 @@ msgstr "Tierfreund"
 
 #: Core/Lineage/GeneCatalog.cs:165; catalog: genes
 msgid "Rats and Birds only ever throw one attack per combo; Gold Rats drop double"
-msgstr "Ratten und Vögel greifen pro Kombo nur einmal an; Goldratten lassen doppelt fallen"
+msgstr "Ratten und Vögel greifen pro Kombo nur einmal an; Goldratten lassen doppelt so viel fallen"
 
 #: Core/Lineage/GeneCatalog.cs:165; catalog: genes
 msgid "A pet rat on the shoulder"
@@ -7259,7 +7259,7 @@ msgstr "Holzohr"
 
 #: Core/Lineage/GeneCatalog.cs:185; catalog: genes
 msgid "Everything sounds muffled the whole descent, and there are no beat or chant sounds"
-msgstr "Der ganze Abstieg klingt dumpf, und Takt und Litanei sind stumm"
+msgstr "Der ganze Abstieg klingt dumpf, und Takt und Litanei bleiben stumm"
 
 #: Core/Lineage/GeneCatalog.cs:185; catalog: genes
 msgid "Earmuffs"
@@ -7319,7 +7319,7 @@ msgstr "Den ganzen Abstieg ist alles grau; Formen verraten die Angriffe trotzdem
 
 #: Core/Lineage/GeneCatalog.cs:198; catalog: genes
 msgid "the Nearsighted"
-msgstr "Maulwurf"
+msgstr "Blindfisch"
 
 #: Core/Lineage/GeneCatalog.cs:199; catalog: genes
 msgid "Rare. Everything is blurred the whole descent, and rings, arrows and markers appear only in the last 60% of a windup"
@@ -7411,7 +7411,7 @@ msgstr "Fluchblut"
 
 #: Core/Lineage/GeneCatalog.cs:216; catalog: genes
 msgid "the Cursed"
-msgstr "Verflucht"
+msgstr "Unglücksrabe"
 
 #: Core/Lineage/GeneCatalog.cs:217; catalog: genes
 msgid "Enemy combos can run one attack longer"
@@ -7431,7 +7431,7 @@ msgstr "Dünnhaut"
 
 #: Core/Lineage/GeneCatalog.cs:220; catalog: genes
 msgid "Chip damage, thorns and heavy slams hurt 1.5x as much"
-msgstr "Streifschaden, Dornen und schwere Schläge tun 1,5-mal so weh"
+msgstr "Streifschaden, Dornen und Wuchtschläge tun 1,5-mal so weh"
 
 #: Core/Lineage/GeneCatalog.cs:220; catalog: genes
 msgid "Pink, sunburnt look"
@@ -7495,7 +7495,7 @@ msgstr "Winzling"
 
 #: Core/Lineage/GeneCatalog.cs:235; catalog: genes
 msgid "Max HP -15%; 25% of failed answers whiff past you"
-msgstr "Max. LP −15 %; 25 % der verpatzten Antworten gehen an dir vorbei"
+msgstr "Max. LP −15 %; patzt du, geht der Angriff in 25 % der Fälle trotzdem daneben"
 
 #: Core/Lineage/GeneCatalog.cs:235; catalog: genes
 msgid "Scale 0.65 from the feet, big head"
@@ -7543,7 +7543,7 @@ msgstr "Hitzkopf"
 
 #: Core/Lineage/GeneCatalog.cs:245; catalog: genes
 msgid "Starts with a rage potion, rage gives +2 charges, takes 8% more damage"
-msgstr "Beginnt mit einem Wuttrank, Wut gibt +2 Ladungen, nimmt 8 % mehr Schaden"
+msgstr "Startet mit einem Wuttrank; Wut gibt +2 Ladungen; nimmt 8 % mehr Schaden"
 
 #: Core/Lineage/GeneCatalog.cs:245; catalog: genes
 msgid "Red skin, steam puffs"
@@ -7619,11 +7619,11 @@ msgstr "Abstinenzler"
 
 #: Core/Lineage/GeneCatalog.cs:264; catalog: genes
 msgid "the Sober"
-msgstr "Nüchtern"
+msgstr "Klarkopf"
 
 #: Core/Lineage/GeneCatalog.cs:265; catalog: genes
 msgid "Never drinks rage; each rage potion found becomes 12 x floor gold"
-msgstr "Trinkt nie Wut; jeder gefundene Wuttrank wird zu 12 × Ebenengold"
+msgstr "Trinkt nie Wuttränke; jeder gefundene wird zu 12 × Ebenengold"
 
 #: Core/Lineage/GeneCatalog.cs:265; catalog: genes
 msgid "Water flask"
@@ -7639,7 +7639,7 @@ msgstr "Sorgenkind"
 
 #: Core/Lineage/GeneCatalog.cs:268; catalog: genes
 msgid "A health potion drinks itself when HP falls under 30%; potion drops +20%"
-msgstr "Unter 30 % LP trinkt sich ein Heiltrank von selbst; Tränke fallen +20 % öfter"
+msgstr "Unter 30 % LP trinkt sich ein Heiltrank von selbst; Trankfunde +20 %"
 
 #: Core/Lineage/GeneCatalog.cs:268; catalog: genes
 msgid "Scarf, pill pouch"
@@ -7731,7 +7731,7 @@ msgstr "Frühaufsteher"
 
 #: Core/Lineage/GeneCatalog.cs:285; catalog: genes
 msgid "the Early Riser"
-msgstr "Frühaufsteher"
+msgstr "Morgenstern"
 
 #: Core/Lineage/GeneCatalog.cs:286; catalog: genes
 msgid "Damage +15% on floors 1-6, -15% from floor 7"
@@ -7763,7 +7763,7 @@ msgstr "Angeber"
 
 #: Core/Lineage/GeneCatalog.cs:291; catalog: genes
 msgid "the Showboat"
-msgstr "Großtuer"
+msgstr "Pfau"
 
 #: Core/Lineage/GeneCatalog.cs:292; catalog: genes
 msgid "Perfect answers give double Focus, Good answers give none"
@@ -7783,7 +7783,7 @@ msgstr "Sanftmut"
 
 #: Core/Lineage/GeneCatalog.cs:295; catalog: genes
 msgid "You never crit (Perfect deals Good damage), enemies hit 25% softer"
-msgstr "Keine kritischen Treffer (PERFEKT macht nur GUT-Schaden), dafür treffen Gegner 25 % sanfter"
+msgstr "Keine kritischen Treffer (PERFEKT macht nur GUT-Schaden), dafür treffen Gegner 25 % schwächer"
 
 #: Core/Lineage/GeneCatalog.cs:295; catalog: genes
 msgid "Flower behind the ear"
@@ -7819,7 +7819,7 @@ msgstr "Hicks"
 
 #: Core/Lineage/GeneCatalog.cs:306; catalog: genes
 msgid "Every fourth slash is hiccuped away"
-msgstr "Jeder vierte Hieb geht in einem Hickser unter"
+msgstr "Jeder vierte Hieb wird weggehickst"
 
 #: Core/Lineage/GeneCatalog.cs:306; catalog: genes
 msgid "Puffed cheeks, a hic bubble"
@@ -7843,7 +7843,7 @@ msgstr "Schlafwandler"
 
 #: Core/Lineage/GeneCatalog.cs:312; catalog: genes
 msgid "The first attack of every fight is parried for you; your first slash of every fight misses"
-msgstr "Der erste Angriff jedes Kampfes wird für dich pariert; dein erster Hieb jedes Kampfes geht daneben"
+msgstr "In jedem Kampf wird der erste Angriff für dich pariert; dafür geht dein erster Hieb daneben"
 
 #: Core/Lineage/GeneCatalog.cs:312; catalog: genes
 msgid "Nightcap, shut eyes"
@@ -7851,11 +7851,11 @@ msgstr "Schlafmütze auf dem Kopf, geschlossene Augen"
 
 #: Core/Lineage/GeneCatalog.cs:314; catalog: genes
 msgid "the Pacifist"
-msgstr "Pazifist"
+msgstr "Taubenherz"
 
 #: Core/Lineage/GeneCatalog.cs:315; catalog: genes
 msgid "Slashes deal no damage on your first turn of a fight; every fight starts with 2 Focus"
-msgstr "In deinem ersten Zug eines Kampfes machen Hiebe keinen Schaden; jeder Kampf beginnt mit 2 Fokus"
+msgstr "In deinem ersten Zug jedes Kampfes richten Hiebe keinen Schaden an; jeder Kampf beginnt mit 2 Fokus"
 
 #: Core/Lineage/GeneCatalog.cs:315; catalog: genes
 msgid "White feather, open hands"
@@ -7871,7 +7871,7 @@ msgstr "Schaden +25 % auf geraden Ebenen, −15 % auf ungeraden"
 
 #: Core/Lineage/GeneCatalog.cs:318; catalog: genes
 msgid "Wide ringed eyes, owl feather"
-msgstr "Große Augen mit Ringen, Eulenfeder"
+msgstr "Große Augen mit dunklen Ringen, Eulenfeder"
 
 #: Core/Lineage/GeneCatalog.cs:320; catalog: genes
 msgid "the Fanged"
@@ -7903,7 +7903,7 @@ msgstr "Großmaul"
 
 #: Core/Lineage/GeneCatalog.cs:327; catalog: genes
 msgid "Elites are twice as likely on the fourth slot"
-msgstr "Auf dem vierten Platz kommen doppelt so oft Elite-Gegner"
+msgstr "An vierter Stelle kommen doppelt so oft Elite-Gegner"
 
 #: Core/Lineage/GeneCatalog.cs:327; catalog: genes
 msgid "Horn on the belt"
@@ -7939,7 +7939,7 @@ msgstr "Torschlüssel"
 
 #: Core/Meta/Heirlooms.cs:54; catalog: heirlooms
 msgid "Once per run, walk past a non-boss enemy"
-msgstr "Einmal pro Abstieg an einem Gegner vorbeigehen, der kein Boss ist"
+msgstr "Einmal pro Abstieg an einem Gegner vorbeigehen (kein Boss)"
 
 #: catalog: heirlooms
 msgid "Hex Thread"
@@ -7947,7 +7947,7 @@ msgstr "Hexenfaden"
 
 #: Core/Meta/Heirlooms.cs:56; catalog: heirlooms
 msgid "Feints flash purple as they start; Sigils and Chants get 25% more time"
-msgstr "Finten blitzen zu Beginn lila auf; Siegel und Litaneien bekommen 25 % mehr Zeit"
+msgstr "Finten blitzen zu Beginn lila auf; Glyphen und Litaneien bekommen 25 % mehr Zeit"
 
 #: catalog: heirlooms
 msgid "Colossus Marrow"
@@ -7967,11 +7967,11 @@ msgstr "Einmal pro Abstieg lässt dich ein tödlicher Treffer mit 1 LP stehen"
 
 #: Core/Meta/Heirlooms.cs:61; catalog: heirlooms
 msgid "Keeper's Lantern"
-msgstr "Laterne des Wächters"
+msgstr "Wächterlaterne"
 
 #: Core/Meta/Heirlooms.cs:62; catalog: heirlooms
 msgid "Every heir starts with one extra Focus pip filled, and run gold +10%"
-msgstr "Jeder Erbe beginnt mit einem gefüllten Fokuspunkt extra, und Abstiegsgold +10 %"
+msgstr "Jeder Erbe startet mit einem gefüllten Fokuspunkt extra; Abstiegsgold +10 %"
 
 #: catalog: lessons
 msgid "Your Turn"
@@ -7983,15 +7983,15 @@ msgstr "HIEB"
 
 #: Core/Meta/Lessons.cs:225; catalog: lessons
 msgid "When the enemy's attacks end, it is your turn to strike."
-msgstr "Wenn die Angriffe des Gegners enden, bist du mit Zuschlagen dran."
+msgstr "Sind die Angriffe des Gegners vorbei, schlägst du zurück."
 
 #: Core/Meta/Lessons.cs:226; catalog: lessons
 msgid "Arrows slide to the strike line: swipe each one's way as it crosses."
-msgstr "Pfeile gleiten zur Schlaglinie: wisch jeden in seine Richtung, sobald er sie kreuzt."
+msgstr "Pfeile gleiten zur Schlaglinie: Wisch in Pfeilrichtung, sobald einer sie kreuzt."
 
 #: Core/Meta/Lessons.cs:227; catalog: lessons
 msgid "A PERFECT beat deals double damage."
-msgstr "Ein PERFEKTER Takt macht doppelten Schaden."
+msgstr "PERFEKT im Takt macht doppelten Schaden."
 
 #: Core/Meta/Lessons.cs:228; catalog: lessons
 msgid "Stagger and Finisher"
@@ -8023,7 +8023,7 @@ msgstr "FOKUS"
 
 #: Core/Meta/Lessons.cs:233; catalog: lessons
 msgid "PERFECT parries fill the Focus bar under your health."
-msgstr "PERFEKTE Paraden füllen die Fokusleiste unter deinen LP."
+msgstr "PERFEKT-Paraden füllen die Fokusleiste unter deinen LP."
 
 #: Core/Meta/Lessons.cs:234; catalog: lessons
 msgid "When it is full, the ability button at the right lights up."
@@ -8051,7 +8051,7 @@ msgstr "Die lila Wutflasche rechts gibt dir Wut: deine nächsten Hiebe treffen h
 
 #: Core/Meta/Lessons.cs:239; catalog: lessons
 msgid "Potions are your real health in the den. Drink before it is too late."
-msgstr "Tränke sind deine wahre Gesundheit im Bau. Trink, bevor es zu spät ist."
+msgstr "Im Bau sind Tränke dein eigentliches Leben. Trink, bevor es zu spät ist."
 
 #: Core/Meta/Lessons.cs:240; catalog: lessons
 msgid "Descend or Escape"
@@ -8067,11 +8067,11 @@ msgstr "Jede geräumte Ebene endet an einem Tor."
 
 #: Core/Meta/Lessons.cs:242; catalog: lessons
 msgid "Descend for more gold and harder foes, or escape to bank what you carry."
-msgstr "Steig ab für mehr Gold und härtere Gegner, oder flieh und bring in Sicherheit, was du trägst."
+msgstr "Steig weiter ab für mehr Gold und härtere Gegner – oder flieh und bring in Sicherheit, was du trägst."
 
 #: Core/Meta/Lessons.cs:243; catalog: lessons
 msgid "Fall in the den and the gold you carry is lost."
-msgstr "Fällst du im Bau, ist das Gold, das du trägst, verloren."
+msgstr "Fällst du im Bau, ist dein mitgeführtes Gold verloren."
 
 #: Game/UI/Hall/CodexShelves.cs:494; catalog: lessons
 msgid "Bosses"
@@ -8111,7 +8111,7 @@ msgstr "Er hängt an jede Kombo einen Angriff mehr an."
 
 #: Core/Meta/Lessons.cs:251; catalog: lessons
 msgid "Beat it for triple gold and a sure potion."
-msgstr "Besieg ihn für dreifaches Gold und einen sicheren Trank."
+msgstr "Besieg ihn für dreifaches Gold und einen garantierten Trank."
 
 #: Core/Meta/Lessons.cs:252; catalog: lessons
 msgid "Continuing a Descent"
@@ -8163,7 +8163,7 @@ msgstr "TÄGLICH"
 
 #: Core/Meta/Lessons.cs:263; catalog: lessons
 msgid "One den and one heir a day, the same for every player. Your manor stays home."
-msgstr "Ein Bau und ein Erbe pro Tag, gleich für alle. Dein Anwesen bleibt zu Hause."
+msgstr "Ein Bau und ein Erbe pro Tag, gleich für alle. Dein Anwesen bleibt außen vor."
 
 #: Core/Meta/Lessons.cs:264; catalog: lessons
 msgid "Your score is the gold you bank by escaping; the best run of the day is kept."
@@ -8183,7 +8183,7 @@ msgstr "ANSTURM"
 
 #: Core/Meta/Lessons.cs:267; catalog: lessons
 msgid "The four bosses back to back with your heir, one potion between them. There is no escape."
-msgstr "Die vier Bosse nacheinander, mit deinem Erben und einem Trank für alle. Flucht gibt es nicht."
+msgstr "Die vier Bosse am Stück, mit deinem Erben und einem einzigen Trank für alle. Flucht gibt es nicht."
 
 #: catalog: lessons
 msgid "Each boss beaten is worth 1000 points, and the gold you carry counts too."
@@ -8191,7 +8191,7 @@ msgstr "Jeder besiegte Boss bringt 1.000 Punkte, und das Gold, das du trägst, z
 
 #: catalog: lessons
 msgid "Beat all four in under 10 minutes for a bonus on every second left."
-msgstr "Besieg alle vier in unter 10 Minuten, dann gibt es einen Bonus für jede übrige Sekunde."
+msgstr "Besieg alle vier in unter 10 Minuten, dann gibt es Bonus für jede verbleibende Sekunde."
 
 #: Game/UI/Hall/CodexShelves.cs:504; catalog: lessons
 msgid "Gauntlet"
@@ -8251,7 +8251,7 @@ msgstr "Hier geht nichts verloren: kein Schaden, keine Kosten und Rückmeldung n
 
 #: Core/Meta/Lessons.cs:281; catalog: lessons
 msgid "Learn a timing here before it costs an heir."
-msgstr "Lern ein Timing hier, bevor es dich einen Erben kostet."
+msgstr "Lern das Timing hier, bevor es dich einen Erben kostet."
 
 #: catalog: lessons
 msgid "Loot"
@@ -8263,7 +8263,7 @@ msgstr "BEUTE"
 
 #: Core/Meta/Lessons.cs:284; catalog: lessons
 msgid "The first foe you kill each descent drops gear. After that commons sometimes, elites often, bosses always."
-msgstr "Der erste Gegner, den du pro Abstieg tötest, lässt Ausrüstung fallen. Danach gewöhnliche Gegner manchmal, Elite-Gegner oft, Bosse immer."
+msgstr "Dein erstes Opfer in jedem Abstieg lässt Ausrüstung fallen. Danach normale Gegner manchmal, Elite-Gegner oft, Bosse immer."
 
 #: Core/Meta/Lessons.cs:285; catalog: lessons
 msgid "Your first find goes home whatever happens."
@@ -8347,7 +8347,7 @@ msgstr "Ausrüstung nutzt sich ab: Waffen mit jedem Kampf, Rüstung bei jedem Tr
 
 #: Core/Meta/Lessons.cs:301; catalog: lessons
 msgid "A broken item gives nothing until you repair it with gold."
-msgstr "Ein kaputter Gegenstand bringt nichts, bis du ihn mit Gold reparierst."
+msgstr "Ein kaputter Gegenstand bringt nichts, bis du ihn mit Gold flickst."
 
 #: Core/Meta/Lessons.cs:302; catalog: lessons
 msgid "Better and higher-level gear lasts longer and costs more to mend."
@@ -8492,7 +8492,7 @@ msgstr "Jeder Rang bringt eine Belohnung: Siegel, Splitter, Pakete, Wappen und T
 
 #: Core/Meta/Lessons.cs:332; catalog: lessons
 msgid "A few ranks add a small perk, in open modes only."
-msgstr "Einige Ränge geben einen kleinen Vorteil, nur in offenen Modi."
+msgstr "Einige Ränge geben einen kleinen Vorteil, nur in freien Modi."
 
 #: Core/Meta/Lessons.cs:333; catalog: lessons
 msgid "Rule of the Day"
@@ -8508,7 +8508,7 @@ msgstr "Jeden Tag bekommt der Tagesabstieg eine Wendung, etwa doppeltes Gold ode
 
 #: Core/Meta/Lessons.cs:335; catalog: lessons
 msgid "Each week also has a theme: a featured class or boss that scores more."
-msgstr "Jede Woche hat außerdem ein Thema: eine Klasse oder ein Boss im Fokus, der mehr Punkte bringt."
+msgstr "Jede Woche hat außerdem ein Thema: eine Klasse oder einen Boss, der mehr Punkte bringt."
 
 #: Core/Meta/Lessons.cs:336; catalog: lessons
 msgid "Both follow the date, so everyone plays the same day."
@@ -8524,11 +8524,11 @@ msgstr "RANGLISTEN"
 
 #: Core/Meta/Lessons.cs:338; catalog: lessons
 msgid "FAIR boards use the same heir and the same den for everyone: only skill counts."
-msgstr "FAIRE Ranglisten geben allen denselben Erben und denselben Bau: nur Können zählt."
+msgstr "Ranglisten mit FAIR geben allen denselben Erben und denselben Bau: Nur Können zählt."
 
 #: Core/Meta/Lessons.cs:339; catalog: lessons
 msgid "OPEN boards take your real Bloodline runs, with your manor and gear."
-msgstr "OFFENE Ranglisten nehmen deine echten Blutlinien-Abstiege, mit Anwesen und Ausrüstung."
+msgstr "Ranglisten mit OFFEN zählen deine echten Blutlinien-Abstiege, mit Anwesen und Ausrüstung."
 
 #: Core/Meta/Lessons.cs:340; catalog: lessons
 msgid "Rival houses fill the boards until real players arrive."
@@ -8540,7 +8540,7 @@ msgstr "Siegel und Kleiderkammer"
 
 #: Core/Meta/Lessons.cs:342; catalog: lessons
 msgid "Sigils are earned in play, never bought. Spend them on crests, cloaks and trails."
-msgstr "Siegel verdienst du im Spiel, kaufen kannst du sie nie. Gib sie für Wappen, Umhänge und Spuren aus."
+msgstr "Siegel verdienst du im Spiel, kaufen kannst du sie nie. Gib sie für Wappen, Umhänge und Schweife aus."
 
 #: Core/Meta/Lessons.cs:343; catalog: lessons
 msgid "Tap an item to see it on your heir before you buy it."
@@ -8580,7 +8580,7 @@ msgstr "FÄULNIS"
 
 #: Core/Meta/Lessons.cs:352; catalog: lessons
 msgid "This heir descends under the pact. The sigil at the top shows the Blight: tap it to read what you swore."
-msgstr "Dieser Erbe steigt unter dem Pakt ab. Das Siegel oben zeigt die Fäulnis: tipp darauf, um nachzulesen, was du geschworen hast."
+msgstr "Dieser Erbe steigt unter dem Pakt ab. Das Emblem oben zeigt die Fäulnis: Tipp darauf, um nachzulesen, was du geschworen hast."
 
 #: Core/Meta/Lessons.cs:353; catalog: lessons
 msgid "Every boss felled at a new Blight threshold pays a bounty, once."
@@ -8668,7 +8668,7 @@ msgstr "Finger weg davon, dann antworte auf den schnellen Ring danach."
 
 #: Core/Meta/Lessons.cs:369; catalog: lessons
 msgid "Touching the fake counts as a miss."
-msgstr "Wer die Finte berührt, verfehlt."
+msgstr "Berührst du die Finte, zählt das als verfehlt."
 
 #: catalog: lessons
 msgid "Shadow Strike"
@@ -8684,7 +8684,7 @@ msgstr "Drei helle Teks, dann ein tiefes Dum: tipp beim Dum. Trau dem Klang, nic
 
 #: Core/Meta/Lessons.cs:372; catalog: lessons
 msgid "Sound off? The beats show as ripples (or turn on Visual sound cues in Settings)."
-msgstr "Ton aus? Die Takte erscheinen als Wellen (oder schalte in den Einstellungen „Visuelle Tonsignale“ ein)."
+msgstr "Ton aus? Die Takte erscheinen als Wellen (oder schalte in den Einstellungen „Visuelle Tonhinweise“ ein)."
 
 #: catalog: lessons
 msgid "Twin Strike"
@@ -8768,7 +8768,7 @@ msgstr "Umklammerung"
 
 #: Core/Combat/Patterns/PatternCatalog.cs:74; catalog: lessons
 msgid "WIGGLE"
-msgstr "ZAPPELN"
+msgstr "RÜTTELN"
 
 #: Core/Meta/Lessons.cs:385; catalog: lessons
 msgid "The enemy grabs you."
@@ -8784,7 +8784,7 @@ msgstr "Reiß dich los, bevor er zudrückt."
 
 #: catalog: lessons
 msgid "Sigil"
-msgstr "Siegel"
+msgstr "Glyphe"
 
 #: Core/Combat/Patterns/PatternCatalog.cs:75; catalog: lessons
 msgid "TRACE"
@@ -8840,7 +8840,7 @@ msgstr "Zieh deinen Helden aus den leuchtenden Bahnen, bevor es einschlägt."
 
 #: Core/Meta/Lessons.cs:396; catalog: lessons
 msgid "Bolts cannot be parried, only dodged."
-msgstr "Bolzen kann man nicht parieren, nur ausweichen."
+msgstr "Bolzen kannst du nicht parieren, nur ausweichen."
 
 #: catalog: lessons
 msgid "Bomb"
@@ -8868,7 +8868,7 @@ msgstr "Schwachstelle"
 
 #: Core/Combat/Patterns/PatternCatalog.cs:79; catalog: lessons
 msgid "HIT THE SPOT"
-msgstr "VOLL DRAUF"
+msgstr "PUNKT TREFFEN"
 
 #: Core/Meta/Lessons.cs:400; catalog: lessons
 msgid "On your turn a spot on the enemy glows."
@@ -8892,11 +8892,11 @@ msgstr "PANZER"
 
 #: Core/Meta/Lessons.cs:406; catalog: lessons
 msgid "GOOD hits glance off its armor and do little."
-msgstr "GUTE Treffer prallen an seiner Rüstung ab und richten kaum etwas aus."
+msgstr "GUT-Treffer prallen an seiner Rüstung ab und richten kaum etwas aus."
 
 #: Core/Meta/Lessons.cs:407; catalog: lessons
 msgid "Land PERFECT beats on your turn to hurt it."
-msgstr "Landen in deinem Zug PERFEKTE Takte, tut es ihm weh."
+msgstr "Nur PERFEKT-Takte in deinem Zug tun ihm weh."
 
 #: Core/World/Elites.cs:180; catalog: lessons
 msgid "Evasive"
@@ -8908,11 +8908,11 @@ msgstr "FLINK"
 
 #: Core/Meta/Lessons.cs:409; catalog: lessons
 msgid "It dodges some of your GOOD hits."
-msgstr "Er weicht manchen deiner GUTEN Treffer aus."
+msgstr "Er weicht manchen deiner GUT-Treffer aus."
 
 #: Core/Meta/Lessons.cs:410; catalog: lessons
 msgid "PERFECT beats are the sure way through."
-msgstr "PERFEKTE Takte kommen sicher durch."
+msgstr "PERFEKT-Takte kommen sicher durch."
 
 #: catalog: lessons
 msgid "Thorns"
@@ -9032,7 +9032,7 @@ msgstr "Tipp, wenn der Dietrich die Goldmarke kreuzt, um jeden der drei Stifte z
 
 #: Core/Minigames/MinigameCatalog.cs:51; catalog: lessons
 msgid "Perfect: 40 gold per floor and a potion. Good: 40 gold per floor. Fail: the chest bites for 10% of your health."
-msgstr "Perfekt: 40 Gold pro Ebene und ein Trank. Gut: 40 Gold pro Ebene. Fehlschlag: Die Truhe beißt dir 10 % deiner Gesundheit ab."
+msgstr "Perfekt: 40 Gold pro Ebene und ein Trank. Gut: 40 Gold pro Ebene. Patzer: Die Truhe beißt dir 10 % deiner Gesundheit ab."
 
 #: catalog: lessons
 msgid "Trap Corridor"
@@ -9040,15 +9040,15 @@ msgstr "Fallengang"
 
 #: Core/Minigames/MinigameCatalog.cs:53; catalog: lessons
 msgid "DRAG"
-msgstr "ZIEHEN"
+msgstr "SCHIEBEN"
 
 #: Core/Minigames/MinigameCatalog.cs:54; catalog: lessons
 msgid "Drag your hero between the lanes to grab the coins and miss the spikes."
-msgstr "Zieh deinen Helden zwischen den Bahnen hin und her, schnapp dir die Münzen und meide die Stacheln."
+msgstr "Schieb deinen Helden zwischen den Bahnen hin und her, schnapp dir die Münzen und meide die Stacheln."
 
 #: Core/Minigames/MinigameCatalog.cs:55; catalog: lessons
 msgid "Perfect: the coins and 20 gold per floor for no hits. Good: the coins. Fail: each spike costs 8% of your health."
-msgstr "Perfekt: die Münzen und 20 Gold pro Ebene, wenn nichts trifft. Gut: die Münzen. Fehlschlag: Jeder Stachel kostet 8 % deiner Gesundheit."
+msgstr "Perfekt: die Münzen und 20 Gold pro Ebene, wenn dich nichts trifft. Gut: die Münzen. Patzer: Jeder Stachel kostet 8 % deiner Gesundheit."
 
 #: Core/Minigames/MinigameCatalog.cs:57; catalog: lessons
 msgid "Rune Door"
@@ -9060,7 +9060,7 @@ msgstr "Zeichne die drei Runen nacheinander nach, bevor sie jeweils verblassen."
 
 #: Core/Minigames/MinigameCatalog.cs:59; catalog: lessons
 msgid "Perfect: a rage potion and 60 gold per floor. Good: 60 gold per floor. Fail: the door stays shut."
-msgstr "Perfekt: ein Wuttrank und 60 Gold pro Ebene. Gut: 60 Gold pro Ebene. Fehlschlag: Die Tür bleibt zu."
+msgstr "Perfekt: ein Wuttrank und 60 Gold pro Ebene. Gut: 60 Gold pro Ebene. Patzer: Die Tür bleibt zu."
 
 #: Core/Minigames/MinigameCatalog.cs:61; catalog: lessons
 msgid "Alchemist's Table"
@@ -9072,7 +9072,7 @@ msgstr "Sieh zu, wie die Flaschen aufleuchten, jede mit ihrem eigenen Ton, dann 
 
 #: Core/Minigames/MinigameCatalog.cs:63; catalog: lessons
 msgid "Perfect: 2 health potions. Good: 1 health potion. Fail: the brew fizzles."
-msgstr "Perfekt: 2 Heiltränke. Gut: 1 Heiltrank. Fehlschlag: Das Gebräu verpufft."
+msgstr "Perfekt: 2 Heiltränke. Gut: 1 Heiltrank. Patzer: Das Gebräu verpufft."
 
 #: catalog: lessons
 msgid "Rat Hole"
@@ -9088,7 +9088,7 @@ msgstr "Tipp die Goldratte fünfmal an, bevor sie entwischt."
 
 #: Core/Minigames/MinigameCatalog.cs:67; catalog: lessons
 msgid "Perfect: 80 gold per floor. Good: 40 gold per floor for a full catch, less for fewer. Fail: nothing."
-msgstr "Perfekt: 80 Gold pro Ebene. Gut: 40 Gold pro Ebene für einen vollen Fang, weniger für weniger. Fehlschlag: nichts."
+msgstr "Perfekt: 80 Gold pro Ebene. Gut: 40 Gold pro Ebene bei vollem Fang, sonst weniger. Patzer: nichts."
 
 #: catalog: lessons
 msgid "Forge Anvil"
@@ -9104,7 +9104,7 @@ msgstr "Zähl mit Trommel und Ringen ein, dann tipp auf jeden der acht Takte, um
 
 #: Core/Minigames/MinigameCatalog.cs:71; catalog: lessons
 msgid "Perfect: +6 attack for the run. Good: +3 attack for the run. Fail: nothing."
-msgstr "Perfekt: +6 Angriff für den Abstieg. Gut: +3 Angriff für den Abstieg. Fehlschlag: nichts."
+msgstr "Perfekt: +6 Angriff für den Abstieg. Gut: +3 Angriff für den Abstieg. Patzer: nichts."
 
 #: Core/Minigames/MinigameCatalog.cs:73; catalog: lessons
 msgid "Gambler's Table"
@@ -9120,7 +9120,7 @@ msgstr "Sieh, unter welchen Schädelbecher die Münze wandert, folg ihr durchs M
 
 #: Core/Minigames/MinigameCatalog.cs:75; catalog: lessons
 msgid "Perfect: 80 gold per floor for all three rounds. Good: 40 gold per floor for two. Fail: nothing."
-msgstr "Perfekt: 80 Gold pro Ebene für alle drei Runden. Gut: 40 Gold pro Ebene für zwei. Fehlschlag: nichts."
+msgstr "Perfekt: 80 Gold pro Ebene für alle drei Runden. Gut: 40 Gold pro Ebene für zwei. Patzer: nichts."
 
 #: Core/Minigames/MinigameCatalog.cs:77; catalog: lessons
 msgid "Dart Gallery"
@@ -9136,7 +9136,7 @@ msgstr "Wisch jedem heranfliegenden Pfeil entgegen, um ihn wegzuschlagen."
 
 #: Core/Minigames/MinigameCatalog.cs:79; catalog: lessons
 msgid "Perfect: 50 gold per floor and a rage potion. Good: 50 gold per floor. Fail: each dart costs 4% of your health."
-msgstr "Perfekt: 50 Gold pro Ebene und ein Wuttrank. Gut: 50 Gold pro Ebene. Fehlschlag: Jeder Pfeil kostet 4 % deiner Gesundheit."
+msgstr "Perfekt: 50 Gold pro Ebene und ein Wuttrank. Gut: 50 Gold pro Ebene. Patzer: Jeder Pfeil kostet 4 % deiner Gesundheit."
 
 #: catalog: lessons
 msgid "Sunken Chest"
@@ -9148,11 +9148,11 @@ msgstr "HIEVEN"
 
 #: Core/Minigames/MinigameCatalog.cs:82; catalog: lessons
 msgid "Hold to haul the chest up; as the winch ticks higher and the needle climbs, let go before the chain snaps."
-msgstr "Halten, um die Truhe hochzuziehen; während die Winde höher tickt und die Nadel steigt, lass los, bevor die Kette reißt."
+msgstr "Halt gedrückt, um die Truhe hochzuziehen. Die Winde tickt höher, die Nadel steigt: Lass los, bevor die Kette reißt."
 
 #: Core/Minigames/MinigameCatalog.cs:83; catalog: lessons
 msgid "Perfect: +3 attack for the run and a health potion. Good: +1 attack for the run. Fail: the chest sinks."
-msgstr "Perfekt: +3 Angriff für den Abstieg und ein Heiltrank. Gut: +1 Angriff für den Abstieg. Fehlschlag: Die Truhe versinkt."
+msgstr "Perfekt: +3 Angriff für den Abstieg und ein Heiltrank. Gut: +1 Angriff für den Abstieg. Patzer: Die Truhe versinkt."
 
 #: Core/Meta/Lessons.cs:438; catalog: lessons
 msgid "The Living Family"
@@ -9168,7 +9168,7 @@ msgstr "Mit jedem Abstieg vergehen Jahre: Die Familie altert, heiratet, bekommt 
 
 #: Core/Meta/Lessons.cs:440; catalog: lessons
 msgid "Anyone of the blood who is 16 or older may go down, the heir who came home too."
-msgstr "Wer vom Blut ist und mindestens 16, darf hinab, auch der Erbe, der heimgekehrt ist."
+msgstr "Wer vom Blut und mindestens 16 ist, darf hinab – auch ein Erbe, der schon heimgekehrt ist."
 
 #: Core/Meta/Lessons.cs:441; catalog: lessons
 msgid "Who stays home lives on. Send whoever is strongest: the family tree marks who can go down."
@@ -9192,7 +9192,7 @@ msgstr "Sie sind nie vom Blut, also dürfen sie nie hinab in Gabalio's Den."
 
 #: catalog: lessons
 msgid "Might"
-msgstr "Stärke"
+msgstr "Kraft"
 
 #: Core/Meta/Lessons.cs:445; catalog: lessons
 msgid "GROWS"
@@ -9200,11 +9200,11 @@ msgstr "WÄCHST"
 
 #: Core/Meta/Lessons.cs:446; catalog: lessons
 msgid "Each season in the den makes a veteran stronger: +1% max HP and damage, up to +4%. Great age takes it back."
-msgstr "Jede Saison im Bau macht Veteranen stärker: +1 % max. LP und Schaden, bis +4 %. Hohes Alter nimmt es wieder."
+msgstr "Jede Saison im Bau macht Veteranen stärker: +1 % max. LP und Schaden, bis +4 %. Im hohen Alter schwindet es wieder."
 
 #: Core/Meta/Lessons.cs:447; catalog: lessons
 msgid "Children of proven parents are born with blood might, up to +5%. Together at most +8%."
-msgstr "Kinder bewährter Eltern kommen mit Blutstärke zur Welt, bis +5 %. Zusammen höchstens +8 %."
+msgstr "Kinder bewährter Eltern kommen mit Blutkraft zur Welt, bis +5 %. Zusammen höchstens +8 %."
 
 #: catalog: lessons
 msgid "Matches"
@@ -9402,11 +9402,11 @@ msgstr "Die Kreaturen weiter unten kennen mehr Angriffe und schlagen härter zu.
 
 #: Core/Meta/Lessons.cs:493; catalog: lessons
 msgid "The Codex lists each biome and who lives there."
-msgstr "Der Kodex listet jedes Biom und wer dort haust."
+msgstr "Der Kodex führt jedes Biom auf, samt seinen Bewohnern."
 
 #: Core/Meta/DenLessons.cs:39; catalog: lessons
 msgid "Den Events"
-msgstr "Ereignisse im Bau"
+msgstr "Bau-Ereignisse"
 
 #: Core/Meta/DenLessons.cs:40; catalog: lessons
 msgid "Between fights the den sometimes offers a choice."
@@ -9454,7 +9454,7 @@ msgstr "BÜRDE"
 
 #: Core/Meta/DenLessons.cs:51; catalog: lessons
 msgid "Every fourth slash is hiccuped away, however well you time it."
-msgstr "Jeder vierte Hieb geht in einem Hickser unter, egal wie gut dein Timing ist."
+msgstr "Jeder vierte Hieb wird weggehickst, egal wie gut dein Timing ist."
 
 #: Core/Meta/DenLessons.cs:52; catalog: lessons
 msgid "Count your slashes: the fourth never lands."
@@ -9502,7 +9502,7 @@ msgstr "Pazifist"
 
 #: Core/Meta/DenLessons.cs:62; catalog: lessons
 msgid "On your first turn of a fight your slashes do no damage."
-msgstr "In deinem ersten Zug eines Kampfes machen deine Hiebe keinen Schaden."
+msgstr "In deinem ersten Zug jedes Kampfes richten deine Hiebe keinen Schaden an."
 
 #: Core/Meta/DenLessons.cs:63; catalog: lessons
 msgid "Every fight starts with 2 Focus instead: open with your ability."
@@ -9542,7 +9542,7 @@ msgstr "Das Gold jedes Kills ist ein Münzwurf: doppelt oder ein Viertel, fifty-
 
 #: Core/Meta/DenLessons.cs:72; catalog: lessons
 msgid "Over a run it pays a little more. On one floor it may not."
-msgstr "Über einen Abstieg zahlt es sich etwas aus. Auf einer einzelnen Ebene vielleicht nicht."
+msgstr "Auf einen ganzen Abstieg gerechnet bringt es etwas mehr. Auf einer einzelnen Ebene vielleicht nicht."
 
 #: catalog: lessons
 msgid "Loudmouth"
@@ -9550,7 +9550,7 @@ msgstr "Großmaul"
 
 #: Core/Meta/DenLessons.cs:74; catalog: lessons
 msgid "They hear you coming: an elite is twice as likely on a floor's fourth slot."
-msgstr "Sie hören dich kommen: Auf dem vierten Platz einer Ebene kommen doppelt so oft Elite-Gegner."
+msgstr "Sie hören dich kommen: An vierter Stelle einer Ebene steht doppelt so oft ein Elite-Gegner."
 
 #: Core/Meta/DenLessons.cs:75; catalog: lessons
 msgid "Elites hit harder, pay triple and always drop a potion."
@@ -9582,7 +9582,7 @@ msgstr "Für diesen Erben bleiben die Ränder der Welt dunkel, den ganzen Abstie
 
 #: Core/Meta/DenLessons.cs:84; catalog: lessons
 msgid "In a fight every ring fades halfway in: count the rest of the way."
-msgstr "Im Kampf verblasst jeder Ring auf halbem Weg: Zähl den Rest selbst."
+msgstr "Im Kampf verblasst jeder Ring auf halbem Weg: Zähl den Rest im Kopf."
 
 #: Core/Meta/DenLessons.cs:85; catalog: lessons
 msgid "The family is paid 45% more gold for the trouble."
@@ -9626,7 +9626,7 @@ msgstr "Für diesen Erben schaukelt die Welt den ganzen Abstieg, und die Schlagl
 
 #: Core/Meta/DenLessons.cs:96; catalog: lessons
 msgid "Reduced motion in Settings calms it."
-msgstr "„Bewegung reduzieren“ in den Einstellungen beruhigt das."
+msgstr "„Weniger Bewegung“ in den Einstellungen beruhigt das."
 
 #: Core/Lineage/GeneCatalog.cs:331; catalog: lessons
 msgid "Word-Blind"
@@ -9650,7 +9650,7 @@ msgstr "Ein seltenes Gen. Dieser Erbe sieht die ganze Welt kopfüber, den ganzen
 
 #: Core/Meta/DenLessons.cs:104; catalog: lessons
 msgid "Turn the phone around and it all comes right. Touches turn with the picture."
-msgstr "Dreh das Handy um, und alles stimmt wieder. Die Berührungen drehen sich mit dem Bild."
+msgstr "Dreh das Handy um, und alles stimmt wieder. Die Steuerung dreht sich mit."
 
 #: Core/Meta/DenLessons.cs:105; catalog: lessons
 msgid "The family is paid 50% more gold for the trouble."
@@ -9810,7 +9810,7 @@ msgstr "Wutgelage"
 
 #: Core/Live/Rotations.cs:100; catalog: mutators
 msgid "Start with two rage potions; rage hits harder."
-msgstr "Beginne mit zwei Wuttränken; Wut schlägt härter zu."
+msgstr "Beginne mit zwei Wuttränken; Wut wirkt stärker."
 
 #: catalog: mutators
 msgid "Fading Rings"
@@ -9938,11 +9938,11 @@ msgstr "Das Tor nimmt seinen Anteil von allem, was den Bau verlässt."
 
 #: Core/Meta/Pact.cs:119; catalog: pact conditions
 msgid "Escaping keeps 85% of the gold carried"
-msgstr "Flucht behält 85 % des getragenen Golds"
+msgstr "Bei Flucht bleiben 85 % des getragenen Golds"
 
 #: Core/Meta/Pact.cs:119; catalog: pact conditions
 msgid "Escaping keeps 70% of the gold carried"
-msgstr "Flucht behält 70 % des getragenen Golds"
+msgstr "Bei Flucht bleiben 70 % des getragenen Golds"
 
 #: catalog: pact conditions
 msgid "Quickened Pulse"
@@ -10022,7 +10022,7 @@ msgstr "Ausrüstung gibt nur halbe LP und halben Angriff und nutzt sich doppelt 
 
 #: catalog: pact conditions
 msgid "Stone Skin"
-msgstr "Steinhaut"
+msgstr "Steinerne Haut"
 
 #: Core/Meta/Pact.cs:134; catalog: pact conditions
 msgid "Only a true blow finds the flesh beneath."
@@ -10030,11 +10030,11 @@ msgstr "Nur ein wahrer Hieb findet das Fleisch darunter."
 
 #: Core/Meta/Pact.cs:135; catalog: pact conditions
 msgid "GOOD hits deal 65%"
-msgstr "GUTE Treffer machen 65 %"
+msgstr "GUT-Treffer: nur 65 % Schaden"
 
 #: Core/Meta/Pact.cs:135; catalog: pact conditions
 msgid "GOOD hits deal 45%"
-msgstr "GUTE Treffer machen 45 %"
+msgstr "GUT-Treffer: nur 45 % Schaden"
 
 #: catalog: pact conditions
 msgid "Gilded Host"
@@ -10178,7 +10178,7 @@ msgstr "Bitter geschworen"
 
 #: catalog: pact milestones
 msgid "Ashen Vow"
-msgstr "Aschener Schwur"
+msgstr "Aschenschwur"
 
 #: catalog: pact milestones
 msgid "Blightwalker"
@@ -10186,7 +10186,7 @@ msgstr "Fäulnisgänger"
 
 #: Core/Meta/PactRules.cs:124; catalog: pact milestones
 msgid "Den-Scourged"
-msgstr "Geißel des Baus"
+msgstr "Vom Bau gegeißelt"
 
 #: catalog: pact milestones
 msgid "Gravebound"
@@ -10194,7 +10194,7 @@ msgstr "Grabgebunden"
 
 #: Core/Meta/PactRules.cs:126; catalog: pact milestones
 msgid "Damned of the Den"
-msgstr "Verdammt im Bau"
+msgstr "Im Bau verdammt"
 
 #: catalog: pact milestones
 msgid "The Unforgiven"
@@ -10439,7 +10439,7 @@ msgstr "{0} % weniger Schaden"
 #. {0}: percent (may have one decimal); gear stat line; keep short
 #: Core/Gear/GearTuning.cs:264
 msgid "+{0}% gold found"
-msgstr "+{0} % Goldfund"
+msgstr "+{0} % gefundenes Gold"
 
 #. {0}: percent (may have one decimal); gear stat line; keep short
 #: Core/Gear/GearTuning.cs:265
@@ -10454,7 +10454,7 @@ msgstr "+{0} Fokus zu Beginn"
 #. {0}: percent wider timing window for a PERFECT; gear stat line; keep short
 #: Core/Gear/GearTuning.cs:267
 msgid "+{0}% Perfect window"
-msgstr "+{0} % PERFEKT-Fenster"
+msgstr "+{0} % Perfekt-Fenster"
 
 #. {0}: years in this step (3 or more); {1}: the house's year count; family chronicle line
 #: Core/Lineage/Bloodline.Living.cs:273
@@ -10879,27 +10879,27 @@ msgstr "Barde, heute"
 #. leaderboard title: all-time board for Knights, keep short
 #: Core/Live/Leaderboards.cs:129
 msgid "Knight, all time"
-msgstr "Ritter, ewig"
+msgstr "Ritter, insgesamt"
 
 #. leaderboard title, keep short
 #: Core/Live/Leaderboards.cs:129
 msgid "Duelist, all time"
-msgstr "Duellant, ewig"
+msgstr "Duellant, insgesamt"
 
 #. leaderboard title, keep short
 #: Core/Live/Leaderboards.cs:129
 msgid "Brute, all time"
-msgstr "Grobian, ewig"
+msgstr "Grobian, insgesamt"
 
 #. leaderboard title, keep short
 #: Core/Live/Leaderboards.cs:129
 msgid "Alchemist, all time"
-msgstr "Alchemist, ewig"
+msgstr "Alchemist, insgesamt"
 
 #. leaderboard title, keep short
 #: Core/Live/Leaderboards.cs:129
 msgid "Bard, all time"
-msgstr "Barde, ewig"
+msgstr "Barde, insgesamt"
 
 #. {0}: floor; leaderboard row detail, keep short
 #: Core/Live/Leaderboards.cs:256
@@ -10934,7 +10934,7 @@ msgstr "Haus {house} der Kühnen"
 #. {house}: house name; leaderboard row with the worn title
 #: Core/Live/HouseLive.cs:422; Core/Live/Leaderboards.cs:254
 msgid "House {house} the Deep Delver"
-msgstr "Haus {house} der Tiefengräber"
+msgstr "Haus {house} der Tiefgräber"
 
 #. {house}: house name; leaderboard row with the worn title
 #: Core/Live/HouseLive.cs:422; Core/Live/Leaderboards.cs:254
@@ -10974,62 +10974,62 @@ msgstr "{0} Ruhm"
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
 msgid "{enemy}, an undead of the den."
-msgstr "{enemy}: ein Untoter aus dem Bau."
+msgstr "{enemy}, Untoter aus dem Bau."
 
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
 msgid "{enemy}, a humanoid of the den."
-msgstr "{enemy}: ein Menschenartiger aus dem Bau."
+msgstr "{enemy}, Menschenwesen aus dem Bau."
 
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
 msgid "{enemy}, a spirit of the den."
-msgstr "{enemy}: ein Geist aus dem Bau."
+msgstr "{enemy}, Geist aus dem Bau."
 
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
 msgid "{enemy}, a caster of the den."
-msgstr "{enemy}: ein Zauberwirker aus dem Bau."
+msgstr "{enemy}, Zauberwirker aus dem Bau."
 
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
 msgid "{enemy}, a rat of the den."
-msgstr "{enemy}: eine Ratte aus dem Bau."
+msgstr "{enemy}, Ungeziefer aus dem Bau."
 
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
 msgid "{enemy}, a spider of the den."
-msgstr "{enemy}: eine Spinne aus dem Bau."
+msgstr "{enemy}, Achtbeiner aus dem Bau."
 
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
 msgid "{enemy}, a bird of the den."
-msgstr "{enemy}: ein Vogel aus dem Bau."
+msgstr "{enemy}, Federvieh aus dem Bau."
 
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
 msgid "{enemy}, a brute of the den."
-msgstr "{enemy}: ein Rohling aus dem Bau."
+msgstr "{enemy}, Ungetüm aus dem Bau."
 
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
 msgid "{enemy}, a cultist of the den."
-msgstr "{enemy}: ein Kultist aus dem Bau."
+msgstr "{enemy}, Kultist aus dem Bau."
 
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
 msgid "{enemy}, a monk of the den."
-msgstr "{enemy}: ein Mönch aus dem Bau."
+msgstr "{enemy}, Mönch aus dem Bau."
 
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
 msgid "{enemy}, a gatekeeper of the den."
-msgstr "{enemy}: ein Torwächter des Baus."
+msgstr "{enemy}, Torwächter aus dem Bau."
 
 #. {enemy}: secret boss name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:124
 msgid "{enemy}, woken by the First Keeper's fall."
-msgstr "{enemy}, erwacht durch den Fall des Ersten Wächters."
+msgstr "{enemy}, geweckt vom Fall des Ersten Wächters."
 
 #. {move}: attack pattern name; {tip}: the lesson's advice sentence (translated on its own); Codex "Mastery" fact
 #: Core/Meta/CodexKnowledge.cs:139
@@ -11044,7 +11044,7 @@ msgstr "Gegen {move}: {tip} O-Ton: „{quote}“"
 #. {quote}: the enemy's quote; Codex "Mastery" fact for an enemy with plain strikes
 #: Core/Meta/CodexKnowledge.cs:141
 msgid "Parry on the ring and slash on your turn. It says: “{quote}”"
-msgstr "Pariere am Ring und hau in deinem Zug zu. O-Ton: „{quote}“"
+msgstr "Pariere am Ring und teil in deinem Zug Hiebe aus. O-Ton: „{quote}“"
 
 #. {house}: the family name; credits section heading
 #: Core/Meta/Credits.cs:166
@@ -11114,7 +11114,7 @@ msgstr "Jeder besiegte Boss bringt {0} Punkte, und dein mitgeführtes Gold zähl
 #. {0}: par time in minutes; Boss Rush mode lesson
 #: Core/Meta/Lessons.cs:269
 msgid "Beat all four in under {0} minutes for a bonus on every second left."
-msgstr "Besiege alle vier in unter {0} Minuten: Jede übrige Sekunde bringt Bonus."
+msgstr "Besieg alle vier in unter {0} Minuten: Jede verbleibende Sekunde bringt Bonus."
 
 #. {heir}: fallen relative's title ("Kaan the Giant"); name over the shade's HP bar, keep short
 #: Core/World/FallenKin.cs:99
@@ -11204,7 +11204,7 @@ msgstr "den nächsten Kampf mit {0} Fokus beginnen"
 #. {0}: percent; den event stakes phrase
 #: Core/Runs/DenEventRun.cs:571
 msgid "kills pay {0}% more on this floor"
-msgstr "Erlegtes bringt auf dieser Ebene {0} % mehr"
+msgstr "Kills bringen auf dieser Ebene {0} % mehr"
 
 #. {0}: HP percent; {1}: damage percent (half of {0}); den event stakes phrase
 #: Core/Runs/DenEventRun.cs:572
@@ -11224,7 +11224,7 @@ msgstr "Gegner treffen bis zum Ende des Abstiegs {0} % härter"
 #. {0}: percent; den event stakes phrase
 #: Core/Runs/DenEventRun.cs:576
 msgid "kills pay {0}% more until the run ends"
-msgstr "Erlegtes bringt bis zum Ende des Abstiegs {0} % mehr"
+msgstr "Kills bringen bis zum Ende des Abstiegs {0} % mehr"
 
 #. {0}: number of fights (3); {1}: percent of enemy HP; den event stakes phrase (the shade)
 #: Core/Runs/DenEventRun.cs:578
@@ -11274,7 +11274,7 @@ msgstr "Gegner +{0} % Schaden"
 #. {0}: percent; den event result chip, keep short
 #: Core/Runs/DenEventRun.cs:676
 msgid "kill gold +{0}%"
-msgstr "Beutegold +{0} %"
+msgstr "Kill-Gold +{0} %"
 
 #. {0}: number of fights (3); den event result chip, keep short
 #: Core/Runs/DenEventRun.cs:681
@@ -11514,17 +11514,17 @@ msgstr "Unbekannte Marotte"
 #. sealed Codex gene page
 #: Game/UI/Hall/CodexBook.cs:1078
 msgid "Born to some heir, some day. A gift: pure upside."
-msgstr "Wird eines Tages irgendeinem Erben geboren. Eine Gabe: nur Vorteile."
+msgstr "Zeigt sich eines Tages bei irgendeinem Erben. Eine Gabe: nur Vorteile."
 
 #. sealed Codex gene page
 #: Game/UI/Hall/CodexBook.cs:1078
 msgid "Born to some heir, some day. A burden: harder, pays more gold."
-msgstr "Wird eines Tages irgendeinem Erben geboren. Eine Bürde: härter, bringt mehr Gold."
+msgstr "Zeigt sich eines Tages bei irgendeinem Erben. Eine Bürde: härter, bringt mehr Gold."
 
 #. sealed Codex gene page
 #: Game/UI/Hall/CodexBook.cs:1078
 msgid "Born to some heir, some day. A quirk: a trade."
-msgstr "Wird eines Tages irgendeinem Erben geboren. Eine Marotte: ein Tauschhandel."
+msgstr "Zeigt sich eines Tages bei irgendeinem Erben. Eine Marotte: ein Tauschhandel."
 
 #. {first}, {second}: gene names; Codex combo page fact
 #: Game/UI/Hall/CodexBook.cs:1122
@@ -11739,12 +11739,12 @@ msgstr "Höchste Fäulnis bisher: {0}. Jetzt möglich: bis {1}."
 #. {0}: pact bounties claimed; Codex kicker, capitals
 #: Game/UI/Hall/CodexBook.cs:990
 msgid "{0} CLAIMED"
-msgstr "{0} EINGELÖST"
+msgstr "{0} ABGEHOLT"
 
 #. {0}: pact bounties claimed; Codex fact
 #: Game/UI/Hall/CodexBook.cs:995
 msgid "Raise the Blight and every boss pays again. {0} claimed so far."
-msgstr "Erhöhe die Fäulnis, und jeder Boss zahlt erneut. Bisher {0} eingelöst."
+msgstr "Erhöhe die Fäulnis, und jeder Boss zahlt erneut. Bisher {0} abgeholt."
 
 #. {0}: Codex pages known; {1}: all pages; Codex header count
 #: Game/UI/Hall/CodexPage.cs:444
@@ -11804,7 +11804,7 @@ msgstr "{0} LP"
 #. {0}: gold cost to unlock the class; Codex class fact
 #: Game/UI/Hall/CodexShelves.cs:306
 msgid "Build it in the Barracks for {0} gold."
-msgstr "Bau sie in der Kaserne für {0} Gold."
+msgstr "In der Kaserne für {0} Gold freischalten."
 
 #. {class}: hero class name in capitals; Codex kicker, capitals
 #: Game/UI/Hall/CodexShelves.cs:317
@@ -11814,7 +11814,7 @@ msgstr "FÄHIGKEIT: {class}"
 #. {0}: Focus pips the ability needs; Codex ability fact (PERFECT is the parry grade shown in combat)
 #: Game/UI/Hall/CodexShelves.cs:320
 msgid "Fill the Focus bar ({0} pips) with PERFECT parries, then press the ability button on your turn."
-msgstr "Füll die Fokusleiste ({0} Punkte) mit Paraden auf PERFEKT, dann drück in deinem Zug den Fähigkeitsknopf."
+msgstr "Füll die Fokusleiste ({0} Punkte) mit PERFEKT-Paraden, dann drück in deinem Zug den Fähigkeitsknopf."
 
 #. {0}, {1}: fewest and most years a descent takes; Codex family-event page
 #: Game/UI/Hall/CodexShelves.cs:337
@@ -11954,7 +11954,7 @@ msgstr "Gold und Ausrüstung von unten sind verloren."
 #. {0}: best score in today's Daily Den; Descend kicker after "TODAY'S DEN  ·  ", capitals
 #: Game/UI/Hall/DescendPage.cs:413
 msgid "BEST {0}"
-msgstr "BESTWERT {0}"
+msgstr "REKORD {0}"
 
 #. {gen}: generation as a Roman numeral (I, II, IV...), keep as is; Descend kicker, capitals
 #: Game/UI/Hall/DescendPage.cs:417; Game/UI/Hall/DescendPage.cs:421
@@ -12019,7 +12019,7 @@ msgstr "Erbe: {heir}, {0}"
 #. {0}: family members ready to descend (2 or more; "1 can go down" is its own text); Family heir line
 #: Game/UI/Hall/FamilyPage.cs:279
 msgid "{0} can go down"
-msgstr "{0} können hinab"
+msgstr "Bereit zum Abstieg: {0}"
 
 #. {gen}: generation as a Roman numeral, keep as is; family tree row label and Hall header, capitals, keep short
 #: Game/UI/Hall/FamilyPage.cs:403; Game/UI/Hall/HallScreen.cs:372
@@ -12074,7 +12074,7 @@ msgstr "{0}, zu jung"
 #. {0}: age; family tree, keep short
 #: Game/UI/Hall/FamilyPage.cs:773
 msgid "{0}, ended the saga"
-msgstr "{0}, beendete die Saga"
+msgstr "{0}, Ende der Saga"
 
 #. {0}: age; family tree, keep short
 #: Game/UI/Hall/FamilyPage.cs:774
@@ -12139,7 +12139,7 @@ msgstr "+{0} Tränke"
 #. {0}: wider parry timing in percent; what the Training Yard gives now
 #: Game/UI/Hall/ManorPage.cs:234
 msgid "+{0}% timing"
-msgstr "+{0} % Zeitfenster"
+msgstr "+{0} % Timing"
 
 #. {0}: children per generation; {1}: rerolls (1); what the Nursery gives now
 #: Game/UI/Hall/ManorPage.cs:236
@@ -12154,7 +12154,7 @@ msgstr "{0} Kinder"
 #. {0}: percent of gold kept when an heir falls; what the Family Vault gives now
 #: Game/UI/Hall/ManorPage.cs:237
 msgid "keeps {0}% on a fall"
-msgstr "behält {0} % beim Fall"
+msgstr "behält {0} % bei einem Sturz"
 
 #. {0}: deepest start floor; what the Map Room gives now
 #: Game/UI/Hall/ManorPage.cs:241
@@ -12179,7 +12179,7 @@ msgstr "JETZT +{0} Tränke"
 #. {0}: wider timing in percent; Manor card, shown in capitals
 #: Game/UI/Hall/ManorPage.cs:205; Game/UI/Hall/ManorPage.cs:234
 msgid "NOW +{0}% timing"
-msgstr "JETZT +{0} % Zeitfenster"
+msgstr "JETZT +{0} % Timing"
 
 #. {0}: children per generation; {1}: rerolls (1); Manor card, shown in capitals
 #: Game/UI/Hall/ManorPage.cs:205; Game/UI/Hall/ManorPage.cs:236
@@ -12194,7 +12194,7 @@ msgstr "JETZT {0} Kinder"
 #. {0}: percent of gold kept; Manor card, shown in capitals
 #: Game/UI/Hall/ManorPage.cs:205; Game/UI/Hall/ManorPage.cs:237
 msgid "NOW keeps {0}% on a fall"
-msgstr "JETZT behält {0} % beim Fall"
+msgstr "JETZT behält {0} % bei einem Sturz"
 
 #. {0}: deepest start floor; Manor card, shown in capitals
 #: Game/UI/Hall/ManorPage.cs:205; Game/UI/Hall/ManorPage.cs:241
@@ -12234,7 +12234,7 @@ msgstr "{0} TAGE"
 #. {0}: deeds ready to claim (2 or more; "A deed to claim" is its own text); Today banner
 #: Game/UI/Hall/TodayBanner.cs:97
 msgid "{0} deeds to claim"
-msgstr "{0} Taten einzulösen"
+msgstr "{0} Taten zum Abholen"
 
 #. {0}: daily deeds done; {1}: daily deeds; Today banner, after "  ·  "
 #: Game/UI/Hall/TodayBanner.cs:98
@@ -12259,7 +12259,7 @@ msgstr "Themenklasse x{0}"
 #. {0}: hours until the daily board resets; board caption
 #: Game/UI/Hall/TodaySheet.Boards.cs:143
 msgid "New board in {0} h"
-msgstr "Neue Tafel in {0} h"
+msgstr "Neue Rangliste in {0} h"
 
 #. board footer after "  ·  " when the online board is unreachable; Gabalio's Den is the game's name
 #: Game/UI/Hall/TodaySheet.Boards.cs:206
@@ -12374,7 +12374,7 @@ msgstr "Komm in {0} h wieder, dann gibt’s das nächste Geschenk"
 #. {rule}: today's rule text (a sentence from the mutator catalog); Today sheet row
 #: Game/UI/Hall/TodaySheet.cs:353
 msgid "{rule} The rival houses play under it too."
-msgstr "{rule} Die rivalisierenden Häuser spielen auch danach."
+msgstr "{rule} Das gilt auch für die rivalisierenden Häuser."
 
 #. {0}: Renown per laurel; {1}: Sigils per laurel; House Rank card
 #: Game/UI/Hall/TodaySheet.cs:482
@@ -12578,8 +12578,8 @@ msgstr "+{0} HEILTRÄNKE"
 
 #. {0}: rage potions gained (the code uses this form for any count); floating reward word, keep short
 #: Game/Flow/CombatPresenter.cs:1419
-msgid "+{0} RAGE POTION"
-msgstr "+{0} WUTTRANK"
+msgid "+{n, plural, one {# RAGE POTION} other {# RAGE POTIONS}}"
+msgstr "+{n, plural, one {# WUTTRANK} other {# WUTTRÄNKE}}"
 
 #. {0}: attack bonus gained; floating reward word, keep short
 #: Game/Flow/CombatPresenter.cs:1425
@@ -12609,12 +12609,12 @@ msgstr "Geschworen auf Fäulnis {0}"
 #. {0}: Blight level; {move}: the extra attack the boss learned (Grapple, Bomb, Charge, Feint, Flurry); boss banner line
 #: Game/Flow/CombatPresenter.cs:1546
 msgid "Sworn at Blight {0}: it learned {move}"
-msgstr "Geschworen auf Fäulnis {0}. Neue Attacke: {move}"
+msgstr "Geschworen auf Fäulnis {0}. Neuer Angriff: {move}"
 
 #. {0}: gold cost; button label, keep short
 #: Game/Flow/GameDirector.cs:427
 msgid "BARGAIN {0}"
-msgstr "FEILSCHEN {0}"
+msgstr "HANDEL {0}"
 
 #. {0}: gold kept by escaping; banner subtitle under ESCAPED!
 #: Game/Flow/GameDirector.cs:1277
@@ -13139,7 +13139,7 @@ msgstr "<color=#{ink}>{0} Kopfgelder offen ab Fäulnis {1}</color> ({2} Gold): {
 #. {0}: Blight threshold; pact sheet line
 #: Game/UI/Pact/PactSheet.cs:236
 msgid "Every bounty at Blight {0} is claimed. Raise the Blight for new ones."
-msgstr "Alle Kopfgelder auf Fäulnis {0} sind eingelöst. Erhöhe die Fäulnis für neue."
+msgstr "Alle Kopfgelder auf Fäulnis {0} sind abgeholt. Erhöhe die Fäulnis für neue."
 
 #. {0}: Blight points at full rank; {1}: number of ranks; pact row, capitals
 #: Game/UI/Pact/PactSheet.cs:318
@@ -13179,12 +13179,12 @@ msgstr "{0} HÖHER!"
 #. {deed}: a daily deed's text; run summary ("Today" is the daily tab's name)
 #: Game/UI/RunSummaryView.cs:264
 msgid "Deed done: {deed}. Claim it in Today."
-msgstr "Tat vollbracht: {deed}. Einlösen unter „Heute“."
+msgstr "Tat vollbracht: {deed}. Abholen unter „Heute“."
 
 #. {0}: deeds completed (2 or more); run summary ("Today" is the daily tab's name)
 #: Game/UI/RunSummaryView.cs:264
 msgid "{0} deeds done. Claim them in Today."
-msgstr "{0} Taten vollbracht. Einlösen unter „Heute“."
+msgstr "{0} Taten vollbracht. Abholen unter „Heute“."
 
 #. {0}: deeds that progressed (2 or more); run summary
 #: Game/UI/RunSummaryView.cs:265
@@ -13204,7 +13204,7 @@ msgstr "{board}: {place}, neu dabei"
 #. {board}: leaderboard title; {place}: place as an ordinal; {house}: a rival house's name; run summary
 #: Game/UI/RunSummaryView.cs:312; Game/UI/RunSummaryView.cs:313
 msgid "{board}: {place}, passed {house}"
-msgstr "{board}: {place}, vorbei an {house}"
+msgstr "{board}: {place}, {house} überholt"
 
 #. {board}: leaderboard title; {place}: place as an ordinal; {0}: rival houses overtaken (2 or more); run summary
 #: Game/UI/RunSummaryView.cs:312; Game/UI/RunSummaryView.cs:313
@@ -13214,7 +13214,7 @@ msgstr "{board}: {place}, {0} Häuser überholt"
 #. {board}: leaderboard title; {place}, {before}: new and old place (ordinals); {house}: a rival house's name; run summary
 #: Game/UI/RunSummaryView.cs:312; Game/UI/RunSummaryView.cs:313
 msgid "{board}: {place}, up from {before}, passed {house}"
-msgstr "{board}: {place}, vorher {before}, vorbei an {house}"
+msgstr "{board}: {place}, vorher {before}, {house} überholt"
 
 #. {board}: leaderboard title; {place}, {before}: new and old place (ordinals); {0}: houses overtaken; run summary
 #: Game/UI/RunSummaryView.cs:312; Game/UI/RunSummaryView.cs:313
@@ -13224,7 +13224,7 @@ msgstr "{board}: {place}, vorher {before}, {0} Häuser überholt"
 #. {board}: leaderboard title; {place}: place (ordinal); {house}: a rival house's name; run summary
 #: Game/UI/RunSummaryView.cs:312; Game/UI/RunSummaryView.cs:313
 msgid "{board}: {place}, a new place, passed {house}"
-msgstr "{board}: {place}, neu dabei, vorbei an {house}"
+msgstr "{board}: {place}, neu dabei, {house} überholt"
 
 #. {board}: leaderboard title; {place}: place (ordinal); {0}: houses overtaken; run summary
 #: Game/UI/RunSummaryView.cs:312; Game/UI/RunSummaryView.cs:313
@@ -13369,7 +13369,7 @@ msgstr "Im Bau verloren:"
 #. heading of a run summary row, followed by coloured gear names
 #: Game/UI/RunSummaryView.cs:441
 msgid "Worn gear that fell too:"
-msgstr "Getragen und mitgefallen:"
+msgstr "Auch getragene Ausrüstung verloren:"
 
 #. Loc.Format template (k3.callsites.md #6); {items}: coloured gear name(s); {place}: "{heir}'s body on floor {0}"; run summary line
 #: Game/UI/RunSummaryView.cs:448
@@ -13424,7 +13424,7 @@ msgstr "{0} Bau-Ereignisse, Gold unverändert"
 #. {0}: the player's place; {1}: houses on the Daily Den board; run summary line
 #: Game/UI/RunSummaryView.cs:482
 msgid "Place {0} of {1} on today's board"
-msgstr "Platz {0} von {1} auf der heutigen Tafel"
+msgstr "Platz {0} von {1} auf der heutigen Rangliste"
 
 #. gate screen warning line (red)
 #: Game/UI/Screens.cs:101
@@ -13539,7 +13539,7 @@ msgstr "das Kolossmark"
 #. heirloom with its article, an item in "Brought home {heirlooms}." (heir story)
 #: Core/Lineage/Heir.cs:362; Core/Meta/Heirlooms.cs
 msgid "the Shade Cloak"
-msgstr "der Schattenumhang"
+msgstr "der Schattenmantel"
 
 #. heirloom with its article, an item in "Brought home {heirlooms}." (heir story)
 #: Core/Lineage/Heir.cs:362; Core/Meta/Heirlooms.cs
@@ -13614,7 +13614,7 @@ msgstr "{heir} Ruhighand"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Stubborn"
-msgstr "{heir} Dickkopf"
+msgstr "{heir} Sturkopf"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13624,12 +13624,12 @@ msgstr "{heir} Holzohr"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Night-Blind"
-msgstr "{heir} Mondblind"
+msgstr "{heir} Funzel"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Butterfingered"
-msgstr "{heir} Butterhand"
+msgstr "{heir} Glitschfinger"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13664,7 +13664,7 @@ msgstr "{heir} Tollpatsch"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Daydreamer"
-msgstr "{heir} Tagträumer"
+msgstr "{heir} Guckindieluft"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13699,7 +13699,7 @@ msgstr "{heir} Glaskanone"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Old Soul"
-msgstr "{heir} Altseele"
+msgstr "{heir} Graubart"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13714,7 +13714,7 @@ msgstr "{heir} Schlafmütze"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Heavy-Footed"
-msgstr "{heir} Bleifuß"
+msgstr "{heir} Trampel"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13724,7 +13724,7 @@ msgstr "{heir} Berserker"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Glutton"
-msgstr "{heir} Vielfraß"
+msgstr "{heir} Nimmersatt"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13734,7 +13734,7 @@ msgstr "{heir} Klarkopf"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Worrier"
-msgstr "{heir} Sorgenfalte"
+msgstr "{heir} Sorgenkind"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13744,17 +13744,17 @@ msgstr "{heir} Elster"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Paranoid"
-msgstr "{heir} Argwohn"
+msgstr "{heir} Schwarzseher"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Ghost-Touched"
-msgstr "{heir} Geisterhand"
+msgstr "{heir} Geisterhauch"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Collector"
-msgstr "{heir} Sammelwut"
+msgstr "{heir} Sammler"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13784,7 +13784,7 @@ msgstr "{heir} Sanftmut"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Thick-Skulled"
-msgstr "{heir} Eisenschädel"
+msgstr "{heir} Dickschädel"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13794,7 +13794,7 @@ msgstr "{heir} Grollherz"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Hiccuper"
-msgstr "{heir} Schluckauf"
+msgstr "{heir} Hicks"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13819,7 +13819,7 @@ msgstr "{heir} Nachteule"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Fanged"
-msgstr "{heir} Reißzahn"
+msgstr "{heir} Spitzzahn"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13880,4 +13880,8 @@ msgstr "{item} in {0} Splitter zerlegen?"
 #: Game/UI/Gear/GearUi.cs:97; Game/UI/Gear/GearUi.cs:110
 msgid "{0} more"
 msgstr "{0} weitere"
+
+msgctxt "board"
+msgid "OPEN"
+msgstr "OFFEN"
 

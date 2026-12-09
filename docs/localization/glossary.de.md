@@ -84,3 +84,35 @@ Kreaturen, Bosse, Orte, Gegenstände, Gene, Gebäude, Musiktitel: übersetzt. Ga
 | wed / dowry / suitor | heiraten / Mitgift / Bewerber |
 | The Crypt / Hex Library / Ossuary Forge / Shadow Court / The Deep | Die Gruft / Die Hexenbibliothek / Die Beinhausschmiede / Der Schattenhof / Die Tiefe |
 | Bone Colossus / The Hexmother / Shade Knight | Knochenkoloss / Die Hexenmutter / Schattenritter |
+
+## Festgelegte Begriffe
+
+Im Spiel geprägte Begriffe, nach der Vereinheitlichung der ganzen Tabelle. Ein Knopf- oder Reitertext, der in Fließtext zitiert wird, steht dort genau so wie auf dem Knopf.
+
+| English | Deutsch |
+|---|---|
+| Strike / Heavy Slam / Charge / Sweep / Feint | Schlag / Wuchtschlag / Anlauf / Rundumschlag / Finte |
+| Shadow Strike / Twin Strike / Flurry / Grapple | Schattenschlag / Doppelschlag / Schlaghagel / Umklammerung |
+| Sigil (traced attack) / Chant / Volley / Bomb / Weak Spot | Glyphe / Litanei / Salve / Bombe / Schwachstelle |
+| TAP / SWIPE / WAIT… TAP / TAP TAP / HOLD / MASH | TIPPEN / WISCHEN / WARTEN … TIPPEN / TIPP TIPP / HALTEN / HÄMMERN |
+| WIGGLE / TRACE / REPEAT / DODGE / FLICK / HIT THE SPOT | RÜTTELN / NACHZIEHEN / WIEDERHOLEN / AUSWEICHEN / SCHNIPPEN / PUNKT TREFFEN |
+| GOOD hits / PERFECT parries (label in text) | GUT-Treffer / PERFEKT-Paraden (Label nie flektiert: keine „GUTEN“, „PERFEKTEN“) |
+| Perfect window / Good window | Perfekt-Fenster / Gut-Fenster |
+| Fail (event result) | Patzer |
+| CLAIM / TAKEN / claimed | ABHOLEN / ABGEHOLT / abgeholt |
+| den event / DEN EVENT | Bau-Ereignis / BAU-EREIGNIS |
+| Bargain / BARGAIN | Handel / HANDEL |
+| REPAIR / REPAIR ALL / repair | FLICKEN / ALLES FLICKEN / flicken |
+| pull (shrine) / pack | Zug / Paket |
+| trail (cosmetic) / TRAIL | Schweif / SCHWEIF |
+| the Blight sigil (pact emblem) | Fäulnis-Emblem (Siegel bleibt die Währung) |
+| First Keeper / Keeper's … | Der Erste Wächter / Wächter… |
+| Faceless Assassin / One-Hit Monk | Gesichtsloser Meuchler / Ein-Schlag-Mönch |
+| Life Drain / Stonehide (gene) / Stone Skin (pact) | Lebensraub / Steinhaut / Steinerne Haut |
+| Might / blood might | Kraft / Blutkraft |
+| board / FAIR / OPEN board | Rangliste / FAIR / OFFEN |
+| open modes / all time | freie Modi / insgesamt |
+| cadet branch | Nebenlinie |
+| Settings: Visual sound cues / Reduced motion | „Visuelle Tonhinweise“ / „Weniger Bewegung“ |
+| Codex enemy line | „{enemy}, Untoter / Menschenwesen / Geist / Zauberwirker / Ungeziefer / Achtbeiner / Federvieh / Ungetüm / Kultist / Mönch / Torwächter aus dem Bau.“ |
+| Codex quote (It says:) | O-Ton: „…“ |

@@ -36,7 +36,7 @@ msgstr "Círculo"
 
 #: Core/Gear/GearCompare.cs:93
 msgid "Nothing is worn in this slot."
-msgstr "No llevas nada en este hueco."
+msgstr "No llevas nada en esta ranura."
 
 #: Core/Gear/GearTypes.cs:122
 msgid "Common"
@@ -168,7 +168,7 @@ msgstr "1 año"
 
 #: Core/Lineage/FamilyWords.cs:75
 msgid "Might +"
-msgstr "Poder +"
+msgstr "Poderío +"
 
 #: Core/Lineage/FamilyWords.cs:84
 msgid "no change to max HP or damage"
@@ -188,7 +188,7 @@ msgstr "Se quedó en casa."
 
 #: Core/Lineage/Heir.cs:479
 msgid "Came home from the den."
-msgstr "Volvió a casa desde la guarida."
+msgstr "Volvió de la guarida."
 
 #: Core/Lineage/Heir.cs:481
 msgid "Married into the house."
@@ -296,7 +296,7 @@ msgstr "Ganar 5 salas de evento"
 
 #: Core/Live/Deeds.cs:169
 msgid "Clear an event room PERFECT"
-msgstr "Superar una sala de evento en PERFECTO"
+msgstr "Lograr un PERFECTO en una sala de evento"
 
 #: Core/Live/Deeds.cs:170
 msgid "Escape with 150 gold or more"
@@ -660,7 +660,7 @@ msgstr "No llevas oro"
 
 #: Core/Runs/DenEventRun.cs:495
 msgid "Too hurt for this"
-msgstr "Demasiado herido para esto"
+msgstr "Te faltan fuerzas para esto"
 
 #: Core/Runs/DenEventRun.cs:498
 msgid "A Magpie takes no potions"
@@ -816,11 +816,11 @@ msgstr "Desliza cada flecha cuando cruce la línea."
 
 #: Game/Challenges/Lab/LabCatalog.cs:55
 msgid "Slash freely, then swipe the three arrows."
-msgstr "Tajos a placer; luego desliza las tres flechas."
+msgstr "Da tajos a placer y luego desliza las tres flechas."
 
 #: Game/Challenges/Lab/LabCatalog.cs:55
 msgid "Slash freely before it recovers."
-msgstr "Tajos a placer antes de que se recupere."
+msgstr "Da tajos a placer antes de que se recupere."
 
 #: Game/Challenges/Views/BombView.cs:218
 msgid "SENT BACK"
@@ -928,7 +928,7 @@ msgstr "GUARDIA ROTA"
 
 #: Game/Challenges/Views/GrappleView.cs:240
 msgid "BROKE FREE"
-msgstr "TE SOLTASTE"
+msgstr "TE LIBERASTE"
 
 #: Game/Challenges/Views/GrappleView.cs:245
 msgid "FREE"
@@ -968,7 +968,7 @@ msgstr "LAS CINCO"
 
 #: Game/Challenges/Views/RatChaseView.cs:62
 msgid "CAUGHT ENOUGH"
-msgstr "BASTANTES"
+msgstr "ATRAPASTE BASTANTES"
 
 #: Game/Challenges/Views/RuneDoorView.cs:51
 msgid "THE DOOR OPENS"
@@ -1052,27 +1052,27 @@ msgstr "DOBLE"
 
 #: Game/Challenges/Views/VolleyView.cs:254
 msgid "3 BOLTS"
-msgstr "3 VIROTES"
+msgstr "3 PROYECTILES"
 
 #: Game/Challenges/Views/VolleyView.cs:255
 msgid "4 BOLTS"
-msgstr "4 VIROTES"
+msgstr "4 PROYECTILES"
 
 #: Game/Challenges/Views/VolleyView.cs:256
 msgid "5 BOLTS"
-msgstr "5 VIROTES"
+msgstr "5 PROYECTILES"
 
 #: Game/Challenges/Views/VolleyView.cs:257
 msgid "6 BOLTS"
-msgstr "6 VIROTES"
+msgstr "6 PROYECTILES"
 
 #: Game/Challenges/Views/VolleyView.cs:258
 msgid "7 BOLTS"
-msgstr "7 VIROTES"
+msgstr "7 PROYECTILES"
 
 #: Game/Challenges/Views/VolleyView.cs:259
 msgid "8 BOLTS"
-msgstr "8 VIROTES"
+msgstr "8 PROYECTILES"
 
 #: Game/Challenges/Views/WeakSpotView.cs:174
 msgid "IT CLOSED"
@@ -1216,7 +1216,7 @@ msgstr "BALUARTE"
 
 #: Game/Flow/CombatPresenter.cs:622
 msgid "SHADE CLOAK"
-msgstr "MANTO DE SOMBRA"
+msgstr "CAPA SOMBRÍA"
 
 #: Game/Flow/CombatPresenter.cs:642
 msgid "EVADED!"
@@ -1240,7 +1240,7 @@ msgstr "¡HIP!"
 
 #: Game/Flow/CombatPresenter.cs:816
 msgid "THICK SKULL"
-msgstr "CABEZA DURA"
+msgstr "CRÁNEO DURO"
 
 #: Game/Flow/CombatPresenter.cs:824
 msgid "QUIET TURN"
@@ -1264,7 +1264,7 @@ msgstr "Las estatuas no encuentran nada que llevarse"
 
 #: Game/Flow/CombatPresenter.cs:897
 msgid "THE LEDGER PAYS"
-msgstr "PAGA EL LIBRO MAYOR"
+msgstr "EL LIBRO PAGA"
 
 #: Game/Flow/CombatPresenter.cs:900
 msgid "LINE NOT MET"
@@ -1272,7 +1272,7 @@ msgstr "CIFRA NO ALCANZADA"
 
 #: Game/Flow/CombatPresenter.cs:900
 msgid "The Ledger pays nothing"
-msgstr "El Libro Mayor no paga nada"
+msgstr "El libro no paga nada"
 
 #: Game/Flow/GameDirector.cs:1277
 msgid "ESCAPED!"
@@ -1372,7 +1372,7 @@ msgstr "EQUIPAR"
 
 #: Game/UI/Gear/GearSheet.cs:200
 msgid "LEVEL UP"
-msgstr "SUBIR NIVEL"
+msgstr "MEJORAR"
 
 #: Game/UI/Gear/GearSheet.cs:202
 msgid "SELL"
@@ -1388,7 +1388,7 @@ msgstr "CONSERVAR"
 
 #: Game/UI/Gear/GearSheet.cs:276
 msgid "Broken: it gives nothing until it is repaired"
-msgstr "Roto: no aporta nada hasta que lo repares"
+msgstr "Roto: no aporta nada hasta que se repare"
 
 #: Game/UI/Gear/GearSheet.cs:302
 msgid "You are wearing this."
@@ -1432,11 +1432,11 @@ msgstr "SE GASTA EN CADA PISO"
 
 #: Game/UI/Gear/GearSheet.cs:401
 msgid "A shiny is rare. It is gone for good."
-msgstr "Un reluciente es raro. Desaparecerá para siempre."
+msgstr "Los relucientes escasean. Lo perderás para siempre."
 
 #: Game/UI/Gear/GearSheet.cs:401
 msgid "It is gone for good."
-msgstr "Desaparecerá para siempre."
+msgstr "Lo perderás para siempre."
 
 #: Game/UI/Gear/GearUi.cs:114
 msgid "1 item"
@@ -1473,7 +1473,7 @@ msgstr "Anillo"
 
 #: Game/UI/Gear/RecoveryCard.cs:113
 msgid "Nothing was left behind."
-msgstr "No quedó nada atrás."
+msgstr "No quedó nada por recuperar."
 
 #: Game/UI/Gear/SatchelSheet.cs:103
 msgid "THE SATCHEL IS EMPTY"
@@ -1549,7 +1549,7 @@ msgstr "SANTUARIO"
 
 #: Game/UI/Hall/ArmoryPage.cs:38
 msgid "PACKS"
-msgstr "COFRES"
+msgstr "LOTES"
 
 #: Game/UI/Hall/ArmoryPage.cs:395
 msgid "1 shard"
@@ -1581,19 +1581,19 @@ msgstr "Llevas puesto todo lo que tienes."
 
 #: Game/UI/Hall/ArmoryPage.cs:457
 msgid "Nothing for this slot in the stash."
-msgstr "Nada para este hueco en el baúl."
+msgstr "Nada para esta ranura en el baúl."
 
 #: Game/UI/Hall/ArmoryPage.cs:533
 msgid "1 slot now wears your best"
-msgstr "1 hueco lleva ya lo mejor"
+msgstr "1 ranura ya lleva lo mejor"
 
 #: Game/UI/Hall/ArmoryPage.cs:559
 msgid "The family has never pulled."
-msgstr "La familia nunca ha tirado."
+msgstr "La familia aún no ha hecho ninguna tirada."
 
 #: Game/UI/Hall/ArmoryPage.cs:651
 msgid "THE BEST ITEM INSIDE"
-msgstr "EL MEJOR OBJETO DEL COFRE"
+msgstr "EL MEJOR OBJETO DEL LOTE"
 
 #: Game/UI/Hall/ArmoryPage.cs:700
 msgid "LOCKED"
@@ -1613,7 +1613,7 @@ msgstr "La casa estuvo tranquila. Nada que contar aún."
 
 #: Game/UI/Hall/CodexBook.cs:1000
 msgid "Opens with the pact: beat the Bone Colossus to open it."
-msgstr "Se abre con el pacto: derrota al Coloso de Hueso para abrirlo."
+msgstr "Se desbloquea con el pacto: derrota al Coloso de Hueso."
 
 #: Game/UI/Hall/CodexBook.cs:1005
 msgid "Trophies"
@@ -1830,7 +1830,7 @@ msgstr "Nadie lo ha probado aún."
 
 #: Game/UI/Hall/CodexBook.cs:800
 msgid "Never held. The den drops it, the shrine gives it, a pack may hold it."
-msgstr "Nunca obtenido. Lo suelta la guarida, lo da el santuario y puede venir en un cofre."
+msgstr "Nunca obtenido. Lo suelta la guarida, lo da el santuario y puede venir en un lote."
 
 #: Game/UI/Hall/CodexBook.cs:862
 msgid "Held"
@@ -1850,7 +1850,7 @@ msgstr "Renombre"
 
 #: Game/UI/Hall/CodexBook.cs:911
 msgid "Fair"
-msgstr "Justo"
+msgstr "Justa"
 
 #: Game/UI/Hall/CodexBook.cs:911
 msgid "Perks never apply in the Daily Den, so its board stays fair."
@@ -1910,7 +1910,7 @@ msgstr "Días perdidos"
 
 #: Game/UI/Hall/CodexBook.cs:950
 msgid "One missed day a week is forgiven; a longer gap halves the streak, never resets it."
-msgstr "Se perdona un día perdido por semana; una pausa más larga reduce la racha a la mitad, pero nunca la reinicia."
+msgstr "Se perdona un día sin jugar por semana; una pausa más larga reduce la racha a la mitad, pero nunca la borra."
 
 #: Game/UI/Hall/CodexBook.cs:969
 msgid "The Blight Sigil"
@@ -1950,7 +1950,7 @@ msgstr "RECOMPENSAS"
 
 #: Game/UI/Hall/CodexBook.cs:994
 msgid "Fell a boss in a Bloodline run at Blight 2, 4, 6 and on: it pays gold and shards once for each threshold."
-msgstr "Abate a un jefe en un descenso de Linaje con Plaga 2, 4, 6 y más: paga oro y esquirlas una vez por cada umbral."
+msgstr "Abate a un jefe en un descenso de Linaje con Plaga 2, 4, 6 o más: paga oro y esquirlas una vez por cada umbral."
 
 #: Game/UI/Hall/CodexBook.cs:995
 msgid "Again"
@@ -2120,7 +2120,7 @@ msgstr "Meta"
 
 #: Game/UI/Hall/CodexShelves.cs:456
 msgid "Earned"
-msgstr "Lograda"
+msgstr "Conseguida"
 
 #: Game/UI/Hall/CodexShelves.cs:456
 msgid "Not yet"
@@ -2196,7 +2196,7 @@ msgstr "Oro diario"
 
 #: Game/UI/Hall/CodexShelves.cs:506
 msgid "Daily Days"
-msgstr "Días de diario"
+msgstr "Días jugados"
 
 #: Game/UI/Hall/CodexShelves.cs:507
 msgid "Training"
@@ -2256,7 +2256,7 @@ msgstr "LA MISMA GUARIDA PARA TODOS"
 
 #: Game/UI/Hall/DailyBoardView.cs:73
 msgid "TODAY'S BOARD"
-msgstr "LA TABLA DE HOY"
+msgstr "TABLA DE HOY"
 
 #: Game/UI/Hall/DailyBoardView.cs:74
 msgid "Nine rival houses ran today's den with the same heir. Bank more gold than they did."
@@ -2356,7 +2356,7 @@ msgstr "1 puede bajar"
 
 #: Game/UI/Hall/FamilyPage.cs:417
 msgid "BORN BEFORE THE HOUSE"
-msgstr "NACIDO ANTES DE LA CASA"
+msgstr "ANTERIOR A LA CASA"
 
 #: Game/UI/Hall/FamilyPage.cs:672
 msgid "CLOSE UP"
@@ -2364,7 +2364,7 @@ msgstr "DE CERCA"
 
 #: Game/UI/Hall/FamilyPage.cs:673
 msgid "As close as it goes."
-msgstr "No se acerca más."
+msgstr "Más cerca, imposible."
 
 #: Game/UI/Hall/FamilyPage.cs:674
 msgid "The whole house is in view."
@@ -2476,7 +2476,7 @@ msgstr "Creciendo en el solar"
 
 #: Game/UI/Hall/HeirCard.cs:116
 msgid "At home, ready to go down"
-msgstr "En casa, listo para bajar"
+msgstr "En casa, a la espera de bajar"
 
 #: Game/UI/Hall/HeirCard.cs:123
 msgid "Beat the First Keeper and ended the family's saga."
@@ -2512,7 +2512,7 @@ msgstr "RAMA MENOR"
 
 #: Game/UI/Hall/HouseNameSheet.cs:122
 msgid "NAME YOUR HOUSE"
-msgstr "NOMBRA TU CASA"
+msgstr "PON NOMBRE A TU CASA"
 
 #: Game/UI/Hall/HouseNameSheet.cs:132
 msgid "The House of"
@@ -2532,7 +2532,7 @@ msgstr "EL REGISTRO FAMILIAR"
 
 #: Game/UI/Hall/HouseNameSheet.cs:284
 msgid "RENAME YOUR HOUSE"
-msgstr "CAMBIA EL NOMBRE DE TU CASA"
+msgstr "RENOMBRA TU CASA"
 
 #: Game/UI/Hall/HouseNameSheet.cs:285
 msgid "KEEP THIS NAME"
@@ -2632,8 +2632,8 @@ msgid "RESET ALL PROGRESS?"
 msgstr "¿BORRAR TODO EL PROGRESO?"
 
 #: Game/UI/Hall/ResetProgressSheet.cs:181
-msgid "Every heir, every coin, the manor, the gear and the whole Codex will be gone.\\nYour ancestors look up from their portraits."
-msgstr "Cada heredero, cada moneda, el solar, el equipo y todo el Códice desaparecerán.\\nTus antepasados levantan la vista desde sus retratos."
+msgid "Every heir, every coin, the manor, the gear and the whole Codex will be gone.\nYour ancestors look up from their portraits."
+msgstr "Cada heredero, cada moneda, el solar, el equipo y todo el Códice desaparecerán.\nTus antepasados levantan la vista desde sus retratos."
 
 #: Game/UI/Hall/ResetProgressSheet.cs:184
 msgid "ARE YOU QUITE SURE?"
@@ -2644,8 +2644,8 @@ msgid "LAST CHANCE"
 msgstr "ÚLTIMA OPORTUNIDAD"
 
 #: Game/UI/Hall/ResetProgressSheet.cs:189
-msgid "The whole family has gathered to glare at you.\\nHold the seal, and Gabalio's Den forgets them."
-msgstr "La familia entera se ha reunido para fulminarte con la mirada.\\nMantén el sello y Gabalio's Den los olvidará."
+msgid "The whole family has gathered to glare at you.\nHold the seal, and Gabalio's Den forgets them."
+msgstr "La familia entera se ha reunido para fulminarte con la mirada.\nMantén el sello y Gabalio's Den los olvidará."
 
 #: Game/UI/Hall/ResetProgressSheet.cs:202
 msgid "YES, ALL OF IT"
@@ -2677,7 +2677,7 @@ msgstr "Señales visuales de sonido"
 
 #: Game/UI/Hall/SettingsSheet.cs:126
 msgid "See the beats you would hear"
-msgstr "Ve los ritmos que oirías"
+msgstr "Mira los ritmos que oirías"
 
 #: Game/UI/Hall/SettingsSheet.cs:130
 msgid "Reduced motion"
@@ -2693,7 +2693,7 @@ msgstr "Vibración"
 
 #: Game/UI/Hall/SettingsSheet.cs:137
 msgid "A tap on a Perfect, a thump on a hit"
-msgstr "Un toque en un Perfecto, un golpe seco al recibir"
+msgstr "Un toquecito con cada Perfecto, un golpe seco al recibir daño"
 
 #: Game/UI/Hall/SettingsSheet.cs:144
 msgid "Strike: tap, click, SPACE or J  ·  Potions: H and R  ·  Pause: P or ESC"
@@ -2721,7 +2721,7 @@ msgstr "Créditos"
 
 #: Game/UI/Hall/SettingsSheet.cs:156
 msgid "The makers, and your family"
-msgstr "Los creadores, y tu familia"
+msgstr "Los creadores y tu familia"
 
 #: Game/UI/Hall/SettingsSheet.cs:185
 msgid "Reset all progress"
@@ -2737,7 +2737,7 @@ msgstr "BORRAR"
 
 #: Game/UI/Hall/SettingsSheet.cs:204
 msgid "Not in the middle of a descent."
-msgstr "No en mitad de un descenso."
+msgstr "No durante un descenso."
 
 #: Game/UI/Hall/SettingsSheet.cs:215
 msgid "Reset tips"
@@ -2764,12 +2764,12 @@ msgid "KEEP THEM"
 msgstr "CONSERVARLOS"
 
 #: Game/UI/Hall/SettingsSheet.cs:256
-msgid "Every first-time card and the opening hints will show again, as if you were seeing them for the first time.\\n\\nYour family, gold, gear and Codex are not touched."
-msgstr "Todas las tarjetas de primera vez y las pistas iniciales volverán a salir, como si las vieras por primera vez.\\n\\nTu familia, tu oro, tu equipo y tu Códice no se tocan."
+msgid "Every first-time card and the opening hints will show again, as if you were seeing them for the first time.\n\nYour family, gold, gear and Codex are not touched."
+msgstr "Todas las tarjetas de primera vez y las pistas iniciales volverán a salir, como si las vieras por primera vez.\n\nTu familia, tu oro, tu equipo y tu Códice no se tocan."
 
 #: Game/UI/Hall/SettingsSheet.cs:259
-msgid "Every first-time card and the opening hints will count as unseen again.\\n\\nTips are switched off, so none of them will show until you turn them on."
-msgstr "Todas las tarjetas de primera vez y las pistas iniciales volverán a contar como no vistas.\\n\\nLos consejos están desactivados, así que no saldrá ninguno hasta que los actives."
+msgid "Every first-time card and the opening hints will count as unseen again.\n\nTips are switched off, so none of them will show until you turn them on."
+msgstr "Todas las tarjetas de primera vez y las pistas iniciales volverán a contar como no vistas.\n\nLos consejos están desactivados, así que no saldrá ninguno hasta que los actives."
 
 #: Game/UI/Hall/SettingsSheet.cs:267
 msgid "RESET AND TURN ON"
@@ -2785,7 +2785,7 @@ msgstr "Hecho. Todos los consejos volverán a salir."
 
 #: Game/UI/Hall/SettingsSheet.cs:65
 msgid "Show every first-time card again"
-msgstr "Volver a mostrar cada tarjeta de primera vez"
+msgstr "Volver a mostrar todas las tarjetas de primera vez"
 
 #: Game/UI/Hall/TodayBanner.cs:57
 msgid "TODAY IN GABALIO'S DEN"
@@ -2801,7 +2801,7 @@ msgstr "Una hazaña por cobrar"
 
 #: Game/UI/Hall/TodaySheet.Boards.cs:112
 msgid "ALL TIME"
-msgstr "DE SIEMPRE"
+msgstr "HISTÓRICO"
 
 #: Game/UI/Hall/TodaySheet.Boards.cs:121
 msgid "FAIR"
@@ -3414,12 +3414,12 @@ msgid "PAUSED"
 msgstr "PAUSA"
 
 #: Game/UI/Screens.cs:164
-msgid "Tap, swipe and hold as each cue asks\\nPotions and the ability are on the buttons\\nThe run waits here until you resume"
-msgstr "Toca, desliza y mantén según pida cada señal\\nLas pociones y la habilidad están en los botones\\nEl descenso espera aquí hasta que sigas"
+msgid "Tap, swipe and hold as each cue asks\nPotions and the ability are on the buttons\nThe run waits here until you resume"
+msgstr "Toca, desliza y mantén según pida cada señal\nLas pociones y la habilidad están en los botones\nEl descenso espera aquí hasta que sigas"
 
 #: Game/UI/Screens.cs:165
-msgid "Strike: tap, click, SPACE or J\\nHealth potion: H  ·  Rage potion: R\\nPause: P or ESC"
-msgstr "Golpe: toca, clic, ESPACIO o J\\nPoción de vida: H  ·  Poción de furia: R\\nPausa: P o ESC"
+msgid "Strike: tap, click, SPACE or J\nHealth potion: H  ·  Rage potion: R\nPause: P or ESC"
+msgstr "Golpe: toca, clic, ESPACIO o J\nPoción de vida: H  ·  Poción de furia: R\nPausa: P o ESC"
 
 #: Game/UI/Screens.cs:169
 msgid "RESUME"
@@ -3671,7 +3671,7 @@ msgstr "Movimientos"
 
 #: catalog: codex facts
 msgid "Strike (TAP), Twin Strike (TAP TAP)"
-msgstr "Golpe (TOCA), Golpe doble (TOCA TOCA)"
+msgstr "Golpe (TOCAR), Golpe doble (DOBLE TOQUE)"
 
 #: catalog: codex facts
 msgid "Mastery"
@@ -3679,11 +3679,11 @@ msgstr "Dominio"
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “Mind the pointy bits.”"
-msgstr "Contra su Golpe: toca justo cuando se cierre para desviar. Si deslizas, esquivas. Dice: «Ojo con lo que pincha»."
+msgstr "Contra su Golpe: toca justo cuando se cierre para desviar. Si deslizas, esquivas. Dice: «Cuidado con lo que pincha»."
 
 #: catalog: codex facts
 msgid "Baby Zombie, an undead of the den."
-msgstr "Zombi bebé, un no muerto de la guarida."
+msgstr "Bebé zombi, un no muerto de la guarida."
 
 #: catalog: codex facts
 msgid "TINY: Small and quick."
@@ -3691,7 +3691,7 @@ msgstr "DIMINUTO: pequeño y rápido."
 
 #: catalog: codex facts
 msgid "Strike (TAP)"
-msgstr "Golpe (TOCA)"
+msgstr "Golpe (TOCAR)"
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “Mama said bite the knees.”"
@@ -3703,11 +3703,11 @@ msgstr "Zombi, un no muerto de la guarida."
 
 #: catalog: codex facts
 msgid "SHAMBLING: Slow, but hits hard."
-msgstr "TAMBALEANTE: lento, pero pega fuerte."
+msgstr "RENQUEANTE: lento, pero pega fuerte."
 
 #: catalog: codex facts
 msgid "Heavy Slam (SWIPE), Strike (TAP)"
-msgstr "Mazazo (DESLIZA), Golpe (TOCA)"
+msgstr "Mazazo (DESLIZAR), Golpe (TOCAR)"
 
 #: catalog: codex facts
 msgid "Against its Heavy Slam: Swipe out of the way as the ring closes. It says: “Brains... eventually.”"
@@ -3723,7 +3723,7 @@ msgstr "REGENERANTE: se cura antes de cada golpe. Regeneración: se cura un poco
 
 #: catalog: codex facts
 msgid "Strike (TAP), Grapple (WIGGLE)"
-msgstr "Golpe (TOCA), Agarre (SACUDE)"
+msgstr "Golpe (TOCAR), Agarre (FORCEJEAR)"
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “I mend between meals.”"
@@ -3747,11 +3747,11 @@ msgstr "Guerrero furioso, un humanoide de la guarida."
 
 #: catalog: codex facts
 msgid "BERSERK: Red ring = heavy slam."
-msgstr "BERSERKER: anillo rojo = mazazo."
+msgstr "ENLOQUECIDO: anillo rojo = mazazo."
 
 #: catalog: codex facts
 msgid "Heavy Slam (SWIPE), Flurry (MASH)"
-msgstr "Mazazo (DESLIZA), Ráfaga (MACHACA)"
+msgstr "Mazazo (DESLIZAR), Ráfaga (MACHACAR)"
 
 #: catalog: codex facts
 msgid "Against its Heavy Slam: Swipe out of the way as the ring closes. It says: “RAAAH! That is the whole plan.”"
@@ -3767,11 +3767,11 @@ msgstr "INVISIBLE: el anillo puede desaparecer."
 
 #: catalog: codex facts
 msgid "Shadow Strike (TAP), Twin Strike (TAP TAP)"
-msgstr "Golpe sombrío (TOCA), Golpe doble (TOCA TOCA)"
+msgstr "Golpe sombrío (TOCAR), Golpe doble (DOBLE TOQUE)"
 
 #: catalog: codex facts
 msgid "Against its Shadow Strike: Three sharp teks, then a deep dum: tap on the dum. Trust the sound, not your eyes. It says: “You won't see this coming. Literally.”"
-msgstr "Contra su Golpe sombrío: tres teks secos y luego un dum grave; toca en el dum. Fíate del sonido, no de tus ojos. Dice: «No lo verás venir. Literalmente»."
+msgstr "Contra su Golpe sombrío: tres tacs secos y luego un bum grave: toca en el bum. Fíate del sonido, no de tus ojos. Dice: «No lo verás venir. Literalmente»."
 
 #: catalog: codex facts
 msgid "Slasher, a humanoid of the den."
@@ -3779,15 +3779,15 @@ msgstr "Destripador, un humanoide de la guarida."
 
 #: catalog: codex facts
 msgid "FRENZY: Strikes twice in a row."
-msgstr "FRENESÍ: Golpea dos veces seguidas."
+msgstr "FRENESÍ: golpea dos veces seguidas."
 
 #: catalog: codex facts
 msgid "Twin Strike (TAP TAP), Flurry (MASH)"
-msgstr "Ataque doble (TOCAR TOCAR), Ráfaga (MACHACAR)"
+msgstr "Golpe doble (DOBLE TOQUE), Ráfaga (MACHACAR)"
 
 #: catalog: codex facts
 msgid "Against its Twin Strike: Answer each one as it closes: tap, then tap again. It says: “One cut is never enough.”"
-msgstr "Contra su Ataque doble: responde a cada uno cuando se cierre: toca y vuelve a tocar. Dice: «Un corte nunca basta»."
+msgstr "Contra su Golpe doble: responde a cada uno cuando se cierre: toca y vuelve a tocar. Dice: «Un corte nunca basta»."
 
 #: catalog: codex facts
 msgid "Warden, a humanoid of the den."
@@ -3795,11 +3795,11 @@ msgstr "Alcaide, un humanoide de la guarida."
 
 #: catalog: codex facts
 msgid "ARMORED: GOOD hits do half damage. Armored: GOOD hits glance off its armor and do little."
-msgstr "ACORAZADO: Los golpes BIEN hacen la mitad de daño. Acorazado: Los golpes BIEN rebotan en su armadura y apenas hacen daño."
+msgstr "ACORAZADO: los golpes BIEN hacen la mitad de daño. Acorazado: los golpes BIEN rebotan en su armadura y apenas hacen daño."
 
 #: catalog: codex facts
 msgid "Charge (HOLD), Strike (TAP)"
-msgstr "Carga (MANTENER), Ataque (TOCAR)"
+msgstr "Carga (MANTENER), Golpe (TOCAR)"
 
 #: catalog: codex facts
 msgid "Against its Charge: Hold your finger down: a gold bar fills. It says: “Nobody leaves my block.”"
@@ -3811,11 +3811,11 @@ msgstr "Timador, un humanoide de la guarida."
 
 #: catalog: codex facts
 msgid "TRICKSTER: Fakes some swings."
-msgstr "TRAMPOSO: Amaga algunos golpes."
+msgstr "TRAMPOSO: amaga algunos golpes."
 
 #: catalog: codex facts
 msgid "Feint (WAIT… TAP), Bomb (FLICK)"
-msgstr "Finta (ESPERAR… TOCAR), Bomba (LANZAR)"
+msgstr "Finta (ESPERAR… TOCAR), Bomba (DEVOLVER)"
 
 #: catalog: codex facts
 msgid "Against its Feint: Keep your finger off it, then answer the quick ring that follows. It says: “Trust me. Wait. No, don't.”"
@@ -3827,15 +3827,15 @@ msgstr "Errante, un humanoide de la guarida."
 
 #: catalog: codex facts
 msgid "WEARY: Slow and worn out."
-msgstr "AGOTADO: Lento y desgastado."
+msgstr "AGOTADO: lento y desgastado."
 
 #: catalog: codex facts
 msgid "Strike (TAP), Sweep (SWIPE)"
-msgstr "Ataque (TOCAR), Barrido (DESLIZAR)"
+msgstr "Golpe (TOCAR), Barrido (DESLIZAR)"
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “Just passing through. Sadly, through you.”"
-msgstr "Contra su Ataque: toca justo cuando se cierre para desviar. Si deslizas, esquivas. Dice: «Solo estoy de paso. Por desgracia, a través de ti»."
+msgstr "Contra su Golpe: toca justo cuando se cierre para desviar. Si deslizas, esquivas. Dice: «Solo estoy de paso. Por desgracia, a través de ti»."
 
 #: catalog: codex facts
 msgid "Yourself but Better, a humanoid of the den."
@@ -3843,7 +3843,7 @@ msgstr "Tú, pero mejor, un humanoide de la guarida."
 
 #: catalog: codex facts
 msgid "MIRROR: Dodges some GOOD hits. Evasive: It dodges some of your GOOD hits."
-msgstr "ESPEJO: Esquiva algunos golpes BIEN. Escurridizo: Esquiva algunos de tus golpes BIEN."
+msgstr "ESPEJO: esquiva algunos golpes BIEN. Escurridizo: esquiva algunos de tus golpes BIEN."
 
 #: catalog: codex facts
 msgid "Sweep (SWIPE), Feint (WAIT… TAP), Chant (REPEAT)"
@@ -3859,15 +3859,15 @@ msgstr "Fuego fatuo, un espíritu de la guarida."
 
 #: catalog: codex facts
 msgid "FLICKER: The ring flickers out."
-msgstr "PARPADEO: El anillo parpadea y se esfuma."
+msgstr "PARPADEO: el anillo parpadea y se esfuma."
 
 #: catalog: codex facts
 msgid "Shadow Strike (TAP), Strike (TAP)"
-msgstr "Ataque sombrío (TOCAR), Ataque (TOCAR)"
+msgstr "Golpe sombrío (TOCAR), Golpe (TOCAR)"
 
 #: catalog: codex facts
 msgid "Against its Shadow Strike: Three sharp teks, then a deep dum: tap on the dum. Trust the sound, not your eyes. It says: “Blink and you'll miss me. Please blink.”"
-msgstr "Contra su Ataque sombrío: tres tacs secos y luego un bum grave: toca en el bum. Fíate del oído, no de los ojos. Dice: «Si parpadeas, me pierdes. Parpadea, por favor»."
+msgstr "Contra su Golpe sombrío: tres tacs secos y luego un bum grave: toca en el bum. Fíate del sonido, no de tus ojos. Dice: «Si parpadeas, me pierdes. Parpadea, por favor»."
 
 #: catalog: codex facts
 msgid "Phantom, a spirit of the den."
@@ -3875,11 +3875,11 @@ msgstr "Fantasma, un espíritu de la guarida."
 
 #: catalog: codex facts
 msgid "INTANGIBLE: GOOD hits may pass through. Evasive: It dodges some of your GOOD hits."
-msgstr "INTANGIBLE: Los golpes BIEN pueden atravesarlo. Escurridizo: Esquiva algunos de tus golpes BIEN."
+msgstr "INTANGIBLE: los golpes BIEN pueden atravesarlo. Escurridizo: esquiva algunos de tus golpes BIEN."
 
 #: catalog: codex facts
 msgid "Feint (WAIT… TAP), Shadow Strike (TAP)"
-msgstr "Finta (ESPERAR… TOCAR), Ataque sombrío (TOCAR)"
+msgstr "Finta (ESPERAR… TOCAR), Golpe sombrío (TOCAR)"
 
 #: catalog: codex facts
 msgid "Against its Feint: Keep your finger off it, then answer the quick ring that follows. It says: “Boo. Also: ha, missed.”"
@@ -3891,11 +3891,11 @@ msgstr "Demonios danzantes, un espíritu de la guarida."
 
 #: catalog: codex facts
 msgid "OFF-BEAT: Swings on a wobbly tempo."
-msgstr "DESCOMPASADO: Ataca a ritmo cojo."
+msgstr "DESCOMPASADO: ataca a ritmo cojo."
 
 #: catalog: codex facts
 msgid "Chant (REPEAT), Twin Strike (TAP TAP)"
-msgstr "Cántico (REPETIR), Ataque doble (TOCAR TOCAR)"
+msgstr "Cántico (REPETIR), Golpe doble (DOBLE TOQUE)"
 
 #: catalog: codex facts
 msgid "Against its Chant: Listen for the deep dum and the sharp teks, or watch each drum flare; then tap the rhythm back. It says: “Dance with us! On our tempo.”"
@@ -3907,15 +3907,15 @@ msgstr "Mago del rayo, un conjurador de la guarida."
 
 #: catalog: codex facts
 msgid "STATIC: Very fast swings."
-msgstr "ESTÁTICO: Golpes rapidísimos."
+msgstr "ESTÁTICO: golpes rapidísimos."
 
 #: catalog: codex facts
 msgid "Strike (TAP), Sigil (TRACE)"
-msgstr "Ataque (TOCAR), Sello (TRAZAR)"
+msgstr "Golpe (TOCAR), Sello (TRAZAR)"
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “Zap first, ask never.”"
-msgstr "Contra su Ataque: toca justo cuando se cierre para desviar. Si deslizas, esquivas. Dice: «Primero el chispazo. Las preguntas, nunca»."
+msgstr "Contra su Golpe: toca justo cuando se cierre para desviar. Si deslizas, esquivas. Dice: «Primero el chispazo. Las preguntas, nunca»."
 
 #: catalog: codex facts
 msgid "Earth Wizard, a caster of the den."
@@ -3923,11 +3923,11 @@ msgstr "Mago de tierra, un conjurador de la guarida."
 
 #: catalog: codex facts
 msgid "BEDROCK: Slow, tough as stone."
-msgstr "ROCA MADRE: Lento y duro como la piedra."
+msgstr "ROCA MADRE: lento y duro como la piedra."
 
 #: catalog: codex facts
 msgid "Heavy Slam (SWIPE), Sigil (TRACE), Weak Spot (HIT THE SPOT)"
-msgstr "Mazazo (DESLIZAR), Sello (TRAZAR), Punto débil (DAR EN EL PUNTO)"
+msgstr "Mazazo (DESLIZAR), Sello (TRAZAR), Punto débil (AL PUNTO DÉBIL)"
 
 #: catalog: codex facts
 msgid "Against its Heavy Slam: Swipe out of the way as the ring closes. It says: “I was here before the floor.”"
@@ -3939,11 +3939,11 @@ msgstr "Mago de fuego, un conjurador de la guarida."
 
 #: catalog: codex facts
 msgid "INFERNO: Hits hard, burns out fast."
-msgstr "INFIERNO: Pega fuerte y se apaga pronto."
+msgstr "INFIERNO: pega fuerte y se apaga pronto."
 
 #: catalog: codex facts
 msgid "Sigil (TRACE), Bomb (FLICK)"
-msgstr "Sello (TRAZAR), Bomba (LANZAR)"
+msgstr "Sello (TRAZAR), Bomba (DEVOLVER)"
 
 #: catalog: codex facts
 msgid "Against its Sigil: Draw through the dots in order without lifting your finger. It says: “Everything burns if you believe.”"
@@ -3955,7 +3955,7 @@ msgstr "Mago del viento, un conjurador de la guarida."
 
 #: catalog: codex facts
 msgid "GUSTY: Erratic, fakes swings."
-msgstr "RACHEADO: Errático; amaga golpes."
+msgstr "RACHEADO: errático; amaga golpes."
 
 #: catalog: codex facts
 msgid "Sweep (SWIPE), Feint (WAIT… TAP)"
@@ -3971,11 +3971,11 @@ msgstr "Rata gigante voraz, una rata de la guarida."
 
 #: catalog: codex facts
 msgid "GNAWING: Bites twice."
-msgstr "ROEDORA: Muerde dos veces."
+msgstr "ROEDORA: muerde dos veces."
 
 #: catalog: codex facts
 msgid "Against its Twin Strike: Answer each one as it closes: tap, then tap again. It says: “Is that cheese? Is that you?”"
-msgstr "Contra su Ataque doble: responde a cada uno cuando se cierre: toca y vuelve a tocar. Dice: «¿Eso es queso? ¿Eres tú?»."
+msgstr "Contra su Golpe doble: responde a cada uno cuando se cierre: toca y vuelve a tocar. Dice: «¿Eso es queso? ¿Eres tú?»."
 
 #: catalog: codex facts
 msgid "Silver Rat, a rat of the den."
@@ -3983,11 +3983,11 @@ msgstr "Rata de plata, una rata de la guarida."
 
 #: catalog: codex facts
 msgid "SLIPPERY: Quick, dodges some GOOD hits. Evasive: It dodges some of your GOOD hits."
-msgstr "RESBALADIZA: Rápida; esquiva algunos golpes BIEN. Escurridizo: Esquiva algunos de tus golpes BIEN."
+msgstr "RESBALADIZA: rápida; esquiva algunos golpes BIEN. Escurridizo: esquiva algunos de tus golpes BIEN."
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “Silver tail, gone tail.”"
-msgstr "Contra su Ataque: toca justo cuando se cierre para desviar. Si deslizas, esquivas. Dice: «Cola de plata, cola volada»."
+msgstr "Contra su Golpe: toca justo cuando se cierre para desviar. Si deslizas, esquivas. Dice: «Cola de plata, cola volada»."
 
 #: catalog: codex facts
 msgid "Gold Rat, a rat of the den."
@@ -3995,11 +3995,11 @@ msgstr "Rata de oro, una rata de la guarida."
 
 #: catalog: codex facts
 msgid "GREEDY: Triple gold, quick feet."
-msgstr "CODICIOSA: Triple de oro y pies ligeros."
+msgstr "CODICIOSA: triple de oro y pies ligeros."
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “Finders keepers.”"
-msgstr "Contra su Ataque: toca justo cuando se cierre para desviar. Si deslizas, esquivas. Dice: «El que se lo encuentra se lo queda»."
+msgstr "Contra su Golpe: toca justo cuando se cierre para desviar. Si deslizas, esquivas. Dice: «El que se lo encuentra se lo queda»."
 
 #: catalog: codex facts
 msgid "Oversized Spider, a spider of the den."
@@ -4007,11 +4007,11 @@ msgstr "Araña descomunal, una araña de la guarida."
 
 #: catalog: codex facts
 msgid "AMBUSH: Hides its ring, fakes swings."
-msgstr "EMBOSCADA: Oculta su anillo y amaga golpes."
+msgstr "EMBOSCADA: oculta su anillo y amaga golpes."
 
 #: catalog: codex facts
 msgid "Volley (DODGE), Weak Spot (HIT THE SPOT), Shadow Strike (TAP)"
-msgstr "Andanada (ESQUIVAR), Punto débil (DAR EN EL PUNTO), Ataque sombrío (TOCAR)"
+msgstr "Andanada (ESQUIVAR), Punto débil (AL PUNTO DÉBIL), Golpe sombrío (TOCAR)"
 
 #: catalog: codex facts
 msgid "Against its Volley: Drag your hero out of the glowing lanes before they fall. It says: “Eight eyes, zero patience.”"
@@ -4023,7 +4023,7 @@ msgstr "Flamenco ninja, un ave de la guarida."
 
 #: catalog: codex facts
 msgid "NINJA: Lightning fast. Evasive: It dodges some of your GOOD hits."
-msgstr "NINJA: Rápido como el rayo. Escurridizo: Esquiva algunos de tus golpes BIEN."
+msgstr "NINJA: rápido como el rayo. Escurridizo: esquiva algunos de tus golpes BIEN."
 
 #: catalog: codex facts
 msgid "Volley (DODGE), Sweep (SWIPE)"
@@ -4039,7 +4039,7 @@ msgstr "Pingüino gigante, un ave de la guarida."
 
 #: catalog: codex facts
 msgid "BELLY SLIDE: Slow, heavy slides."
-msgstr "PANZAZO: Resbala lento y pesado."
+msgstr "PANZAZO: resbala lento y pesado."
 
 #: catalog: codex facts
 msgid "Sweep (SWIPE), Heavy Slam (SWIPE)"
@@ -4055,11 +4055,11 @@ msgstr "Cíclope hambriento, una bestia de la guarida."
 
 #: catalog: codex facts
 msgid "SMASH: Big red slams."
-msgstr "APLASTANTE: Grandes mazazos rojos."
+msgstr "APLASTANTE: grandes mazazos rojos."
 
 #: catalog: codex facts
 msgid "Heavy Slam (SWIPE), Grapple (WIGGLE)"
-msgstr "Mazazo (DESLIZAR), Presa (FORCEJEAR)"
+msgstr "Mazazo (DESLIZAR), Agarre (FORCEJEAR)"
 
 #: catalog: codex facts
 msgid "Against its Heavy Slam: Swipe out of the way as the ring closes. It says: “Lunch has a sword today.”"
@@ -4071,7 +4071,7 @@ msgstr "Cascarrabias, una bestia de la guarida."
 
 #: catalog: codex facts
 msgid "SULKING: Slow, heals while sulking. Regeneration: It heals a little at the start of each of its turns."
-msgstr "ENFURRUÑADO: Lento; se cura mientras refunfuña. Regeneración: Se cura un poco al empezar cada uno de sus turnos."
+msgstr "ENFURRUÑADO: lento; se cura mientras refunfuña. Regeneración: se cura un poco al empezar cada uno de sus turnos."
 
 #: catalog: codex facts
 msgid "Charge (HOLD), Heavy Slam (SWIPE)"
@@ -4087,11 +4087,11 @@ msgstr "Mutante, una bestia de la guarida."
 
 #: catalog: codex facts
 msgid "UNSTABLE: Wobbly tempo, spiky hide. Thorns: Its spikes prick you back when your hit is only GOOD."
-msgstr "INESTABLE: Ritmo cojo, pellejo con púas. Espinas: Sus púas te pinchan cuando tu golpe es solo BIEN."
+msgstr "INESTABLE: ritmo cojo, pellejo con púas. Espinas: sus púas te pinchan cuando tu golpe es solo BIEN."
 
 #: catalog: codex facts
 msgid "Flurry (MASH), Bomb (FLICK)"
-msgstr "Ráfaga (MACHACAR), Bomba (LANZAR)"
+msgstr "Ráfaga (MACHACAR), Bomba (DEVOLVER)"
 
 #: catalog: codex facts
 msgid "Against its Flurry: Tap as fast as you can to fill your guard. It says: “Third arm says hello.”"
@@ -4103,7 +4103,7 @@ msgstr "Sepulturero, un humanoide de la guarida."
 
 #: catalog: codex facts
 msgid "DIGGER: Heavy shovel, wide sweeps."
-msgstr "CAVADOR: Pala pesada, barridos amplios."
+msgstr "CAVADOR: pala pesada, barridos amplios."
 
 #: catalog: codex facts
 msgid "Heavy Slam (SWIPE), Sweep (SWIPE)"
@@ -4119,15 +4119,15 @@ msgstr "Ataúd mímico, una bestia de la guarida."
 
 #: catalog: codex facts
 msgid "LIDDED: GOOD hits glance off the lid. Armored: GOOD hits glance off its armor and do little."
-msgstr "CON TAPA: Los golpes BIEN rebotan en la tapa. Acorazado: Los golpes BIEN rebotan en su armadura y apenas hacen daño."
+msgstr "CON TAPA: los golpes BIEN rebotan en la tapa. Acorazado: los golpes BIEN rebotan en su armadura y apenas hacen daño."
 
 #: catalog: codex facts
 msgid "Grapple (WIGGLE), Heavy Slam (SWIPE)"
-msgstr "Presa (FORCEJEAR), Mazazo (DESLIZAR)"
+msgstr "Agarre (FORCEJEAR), Mazazo (DESLIZAR)"
 
 #: catalog: codex facts
 msgid "Against its Grapple: Tap the left side, then the right side, again and again. It says: “Open me. I dare you.”"
-msgstr "Contra su Presa: toca el lado izquierdo, luego el derecho, una y otra vez. Dice: «Ábreme. A que no te atreves»."
+msgstr "Contra su Agarre: toca el lado izquierdo, luego el derecho, una y otra vez. Dice: «Ábreme. A que no te atreves»."
 
 #: catalog: codex facts
 msgid "Candle Wraith, a spirit of the den."
@@ -4135,11 +4135,11 @@ msgstr "Espectro de vela, un espíritu de la guarida."
 
 #: catalog: codex facts
 msgid "FLICKERING: Swings on a wobbly tempo."
-msgstr "TITILANTE: Ataca a ritmo cojo."
+msgstr "TITILANTE: ataca a ritmo cojo."
 
 #: catalog: codex facts
 msgid "Against its Twin Strike: Answer each one as it closes: tap, then tap again. It says: “Mind the drip.”"
-msgstr "Contra su Ataque doble: responde a cada uno cuando se cierre: toca y vuelve a tocar. Dice: «Cuidado, que gotea»."
+msgstr "Contra su Golpe doble: responde a cada uno cuando se cierre: toca y vuelve a tocar. Dice: «Cuidado, que gotea»."
 
 #: catalog: codex facts
 msgid "Bone Hound, a rat of the den."
@@ -4147,15 +4147,15 @@ msgstr "Sabueso de hueso, una rata de la guarida."
 
 #: catalog: codex facts
 msgid "HOUND: Quick bites."
-msgstr "SABUESO: Mordiscos rápidos."
+msgstr "SABUESO: mordiscos rápidos."
 
 #: catalog: codex facts
 msgid "Twin Strike (TAP TAP), Strike (TAP)"
-msgstr "Ataque doble (TOCAR TOCAR), Ataque (TOCAR)"
+msgstr "Golpe doble (DOBLE TOQUE), Golpe (TOCAR)"
 
 #: catalog: codex facts
 msgid "Against its Twin Strike: Answer each one as it closes: tap, then tap again. It says: “Fetch. Your bones.”"
-msgstr "Contra su Ataque doble: responde a cada uno cuando se cierre: toca y vuelve a tocar. Dice: «¡Busca! Tus huesos»."
+msgstr "Contra su Golpe doble: responde a cada uno cuando se cierre: toca y vuelve a tocar. Dice: «¡Busca! Tus huesos»."
 
 #: catalog: codex facts
 msgid "Ink Imp, a spirit of the den."
@@ -4163,7 +4163,7 @@ msgstr "Diablillo de tinta, un espíritu de la guarida."
 
 #: catalog: codex facts
 msgid "INKY: Dodges some GOOD hits. Evasive: It dodges some of your GOOD hits."
-msgstr "ENTINTADO: Esquiva algunos golpes BIEN. Escurridizo: Esquiva algunos de tus golpes BIEN."
+msgstr "ENTINTADO: esquiva algunos golpes BIEN. Escurridizo: esquiva algunos de tus golpes BIEN."
 
 #: catalog: codex facts
 msgid "Against its Feint: Keep your finger off it, then answer the quick ring that follows. It says: “Splat! Missed me.”"
@@ -4175,7 +4175,7 @@ msgstr "Liche bibliotecario, un conjurador de la guarida."
 
 #: catalog: codex facts
 msgid "STUDIOUS: Heals before every swing. Regeneration: It heals a little at the start of each of its turns."
-msgstr "ESTUDIOSO: Se cura antes de cada golpe. Regeneración: Se cura un poco al empezar cada uno de sus turnos."
+msgstr "ESTUDIOSO: se cura antes de cada golpe. Regeneración: se cura un poco al empezar cada uno de sus turnos."
 
 #: catalog: codex facts
 msgid "Sigil (TRACE), Chant (REPEAT)"
@@ -4191,7 +4191,7 @@ msgstr "Tomo viviente, un conjurador de la guarida."
 
 #: catalog: codex facts
 msgid "PAPER TEETH: GOOD hits prick you back. Thorns: Its spikes prick you back when your hit is only GOOD."
-msgstr "DIENTES DE PAPEL: Los golpes BIEN te pinchan. Espinas: Sus púas te pinchan cuando tu golpe es solo BIEN."
+msgstr "DIENTES DE PAPEL: los golpes BIEN te pinchan. Espinas: sus púas te pinchan cuando tu golpe es solo BIEN."
 
 #: catalog: codex facts
 msgid "Flurry (MASH), Sigil (TRACE)"
@@ -4207,11 +4207,11 @@ msgstr "Gólem de cristal, una bestia de la guarida."
 
 #: catalog: codex facts
 msgid "CRYSTAL: GOOD hits do half damage. Armored: GOOD hits glance off its armor and do little."
-msgstr "CRISTAL: Los golpes BIEN hacen la mitad de daño. Acorazado: Los golpes BIEN rebotan en su armadura y apenas hacen daño."
+msgstr "CRISTAL: los golpes BIEN hacen la mitad de daño. Acorazado: los golpes BIEN rebotan en su armadura y apenas hacen daño."
 
 #: catalog: codex facts
 msgid "Heavy Slam (SWIPE), Charge (HOLD), Weak Spot (HIT THE SPOT)"
-msgstr "Mazazo (DESLIZAR), Carga (MANTENER), Punto débil (DAR EN EL PUNTO)"
+msgstr "Mazazo (DESLIZAR), Carga (MANTENER), Punto débil (AL PUNTO DÉBIL)"
 
 #: catalog: codex facts
 msgid "Against its Heavy Slam: Swipe out of the way as the ring closes. It says: “Hit the glow. If you can.”"
@@ -4223,7 +4223,7 @@ msgstr "Gólem de forja, una bestia de la guarida."
 
 #: catalog: codex facts
 msgid "FURNACE: Armored and tough. Armored: GOOD hits glance off its armor and do little."
-msgstr "HORNO: Acorazado y duro. Acorazado: Los golpes BIEN rebotan en su armadura y apenas hacen daño."
+msgstr "HORNO: acorazado y duro. Acorazado: los golpes BIEN rebotan en su armadura y apenas hacen daño."
 
 #: catalog: codex facts
 msgid "Against its Charge: Hold your finger down: a gold bar fills. It says: “Stoke. Smelt. Stomp.”"
@@ -4235,7 +4235,7 @@ msgstr "Murciélagos de ascua, un ave de la guarida."
 
 #: catalog: codex facts
 msgid "SWARM: Quick wings."
-msgstr "ENJAMBRE: Alas rápidas."
+msgstr "ENJAMBRE: alas rápidas."
 
 #: catalog: codex facts
 msgid "Volley (DODGE), Flurry (MASH)"
@@ -4251,15 +4251,15 @@ msgstr "Carcelero de cadenas, un humanoide de la guarida."
 
 #: catalog: codex facts
 msgid "JAILER: Grabs, then sweeps."
-msgstr "CARCELERO: Agarra y luego barre."
+msgstr "CARCELERO: agarra y luego barre."
 
 #: catalog: codex facts
 msgid "Grapple (WIGGLE), Sweep (SWIPE)"
-msgstr "Presa (FORCEJEAR), Barrido (DESLIZAR)"
+msgstr "Agarre (FORCEJEAR), Barrido (DESLIZAR)"
 
 #: catalog: codex facts
 msgid "Against its Grapple: Tap the left side, then the right side, again and again. It says: “Your cell is ready.”"
-msgstr "Contra su Presa: toca el lado izquierdo, luego el derecho, una y otra vez. Dice: «Tu celda está lista»."
+msgstr "Contra su Agarre: toca el lado izquierdo, luego el derecho, una y otra vez. Dice: «Tu celda está lista»."
 
 #: catalog: codex facts
 msgid "Slag Slime, a spirit of the den."
@@ -4267,11 +4267,11 @@ msgstr "Limo de escoria, un espíritu de la guarida."
 
 #: catalog: codex facts
 msgid "MOLTEN: Heals before every swing. Regeneration: It heals a little at the start of each of its turns."
-msgstr "FUNDIDO: Se cura antes de cada golpe. Regeneración: Se cura un poco al empezar cada uno de sus turnos."
+msgstr "FUNDIDO: se cura antes de cada golpe. Regeneración: se cura un poco al empezar cada uno de sus turnos."
 
 #: catalog: codex facts
 msgid "Bomb (FLICK), Grapple (WIGGLE)"
-msgstr "Bomba (LANZAR), Presa (FORCEJEAR)"
+msgstr "Bomba (DEVOLVER), Agarre (FORCEJEAR)"
 
 #: catalog: codex facts
 msgid "Against its Bomb: Press on the bomb and swipe up to throw it back. It says: “Blorp. Re-blorp.”"
@@ -4283,7 +4283,7 @@ msgstr "Cortesano enmascarado, un humanoide de la guarida."
 
 #: catalog: codex facts
 msgid "MASKED: Dodges some GOOD hits. Evasive: It dodges some of your GOOD hits."
-msgstr "ENMASCARADO: Esquiva algunos golpes BIEN. Escurridizo: Esquiva algunos de tus golpes BIEN."
+msgstr "ENMASCARADO: esquiva algunos golpes BIEN. Escurridizo: esquiva algunos de tus golpes BIEN."
 
 #: catalog: codex facts
 msgid "Feint (WAIT… TAP), Chant (REPEAT)"
@@ -4299,7 +4299,7 @@ msgstr "Verdugo real, una bestia de la guarida."
 
 #: catalog: codex facts
 msgid "HEADSMAN: Hits very hard."
-msgstr "VERDUGO: Pega muy fuerte."
+msgstr "VERDUGO: pega muy fuerte."
 
 #: catalog: codex facts
 msgid "Heavy Slam (SWIPE), Charge (HOLD)"
@@ -4315,15 +4315,15 @@ msgstr "Sombras gemelas, un espíritu de la guarida."
 
 #: catalog: codex facts
 msgid "MIRRORED: Swings on a wobbly tempo."
-msgstr "REFLEJADAS: Atacan a ritmo cojo."
+msgstr "REFLEJADAS: atacan a ritmo cojo."
 
 #: catalog: codex facts
 msgid "Twin Strike (TAP TAP), Sweep (SWIPE), Shadow Strike (TAP)"
-msgstr "Ataque doble (TOCAR TOCAR), Barrido (DESLIZAR), Ataque sombrío (TOCAR)"
+msgstr "Golpe doble (DOBLE TOQUE), Barrido (DESLIZAR), Golpe sombrío (TOCAR)"
 
 #: catalog: codex facts
 msgid "Against its Twin Strike: Answer each one as it closes: tap, then tap again. It says: “Which of us? Both.”"
-msgstr "Contra su Ataque doble: responde a cada uno cuando se cierre: toca y vuelve a tocar. Dice: «¿Cuál de las dos? Ambas»."
+msgstr "Contra su Golpe doble: responde a cada uno cuando se cierre: toca y vuelve a tocar. Dice: «¿Cuál de las dos? Ambas»."
 
 #: catalog: codex facts
 msgid "Crossbow Guard, a humanoid of the den."
@@ -4331,11 +4331,11 @@ msgstr "Ballestero, un humanoide de la guarida."
 
 #: catalog: codex facts
 msgid "SHIELDED: GOOD hits glance off. Armored: GOOD hits glance off its armor and do little."
-msgstr "CON ESCUDO: Los golpes BIEN rebotan. Acorazado: Los golpes BIEN rebotan en su armadura y apenas hacen daño."
+msgstr "CON ESCUDO: los golpes BIEN rebotan. Acorazado: los golpes BIEN rebotan en su armadura y apenas hacen daño."
 
 #: catalog: codex facts
 msgid "Volley (DODGE), Strike (TAP)"
-msgstr "Andanada (ESQUIVAR), Ataque (TOCAR)"
+msgstr "Andanada (ESQUIVAR), Golpe (TOCAR)"
 
 #: catalog: codex facts
 msgid "Against its Volley: Drag your hero out of the glowing lanes before they fall. It says: “Halt. Then halt again.”"
@@ -4347,15 +4347,15 @@ msgstr "Ojo del abismo, un espíritu de la guarida."
 
 #: catalog: codex facts
 msgid "WATCHING: Look for the weak spot."
-msgstr "VIGILANTE: Busca el punto débil."
+msgstr "VIGILANTE: busca el punto débil."
 
 #: catalog: codex facts
 msgid "Shadow Strike (TAP), Volley (DODGE), Weak Spot (HIT THE SPOT)"
-msgstr "Ataque sombrío (TOCAR), Andanada (ESQUIVAR), Punto débil (DAR EN EL PUNTO)"
+msgstr "Golpe sombrío (TOCAR), Andanada (ESQUIVAR), Punto débil (AL PUNTO DÉBIL)"
 
 #: catalog: codex facts
 msgid "Against its Shadow Strike: Three sharp teks, then a deep dum: tap on the dum. Trust the sound, not your eyes. It says: “I see you. All of you.”"
-msgstr "Contra su Ataque sombrío: tres tacs secos y luego un bum grave: toca en el bum. Fíate del oído, no de los ojos. Dice: «Te veo. Hasta por dentro»."
+msgstr "Contra su Golpe sombrío: tres tacs secos y luego un bum grave: toca en el bum. Fíate del sonido, no de tus ojos. Dice: «Te veo. Hasta por dentro»."
 
 #: catalog: codex facts
 msgid "Rust Sentinel, a humanoid of the den."
@@ -4363,7 +4363,7 @@ msgstr "Centinela oxidado, un humanoide de la guarida."
 
 #: catalog: codex facts
 msgid "RUSTED PLATE: GOOD hits do half damage. Armored: GOOD hits glance off its armor and do little."
-msgstr "PLACAS OXIDADAS: Los golpes BIEN hacen la mitad de daño. Acorazado: Los golpes BIEN rebotan en su armadura y apenas hacen daño."
+msgstr "PLACAS OXIDADAS: los golpes BIEN hacen la mitad de daño. Acorazado: los golpes BIEN rebotan en su armadura y apenas hacen daño."
 
 #: catalog: codex facts
 msgid "Charge (HOLD), Heavy Slam (SWIPE), Sweep (SWIPE)"
@@ -4379,15 +4379,15 @@ msgstr "Sanguijuela de la guarida, una rata de la guarida."
 
 #: catalog: codex facts
 msgid "LEECH: Drinks the HP it takes. Life Drain: It drinks the health it takes from you."
-msgstr "SANGUIJUELA: Se bebe los PV que te quita. Drenaje vital: Se bebe la vida que te quita."
+msgstr "SANGUIJUELA: se bebe los PV que te quita. Drenaje vital: se bebe la vida que te quita."
 
 #: catalog: codex facts
 msgid "Grapple (WIGGLE), Flurry (MASH)"
-msgstr "Presa (FORCEJEAR), Ráfaga (MACHACAR)"
+msgstr "Agarre (FORCEJEAR), Ráfaga (MACHACAR)"
 
 #: catalog: codex facts
 msgid "Against its Grapple: Tap the left side, then the right side, again and again. It says: “Mm. Family blood.”"
-msgstr "Contra su Presa: toca el lado izquierdo, luego el derecho, una y otra vez. Dice: «Mm. Sangre de la familia»."
+msgstr "Contra su Agarre: toca el lado izquierdo, luego el derecho, una y otra vez. Dice: «Mm. Sangre de la familia»."
 
 #: catalog: codex facts
 msgid "Mirror Shade, a spirit of the den."
@@ -4395,7 +4395,7 @@ msgstr "Sombra espejo, un espíritu de la guarida."
 
 #: catalog: codex facts
 msgid "REFLECTION: Dodges some GOOD hits. Evasive: It dodges some of your GOOD hits."
-msgstr "REFLEJO: Esquiva algunos golpes BIEN. Escurridizo: Esquiva algunos de tus golpes BIEN."
+msgstr "REFLEJO: esquiva algunos golpes BIEN. Escurridizo: esquiva algunos de tus golpes BIEN."
 
 #: catalog: codex facts
 msgid "Feint (WAIT… TAP), Chant (REPEAT), Sweep (SWIPE)"
@@ -4411,11 +4411,11 @@ msgstr "Siervo de Gabalio, un sectario de la guarida."
 
 #: catalog: codex facts
 msgid "DEVOTED: Feeds the next boss +75 HP."
-msgstr "DEVOTO: Le da +75 PV al próximo jefe."
+msgstr "DEVOTO: le da +75 PV al próximo jefe."
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “For the gate! For the snacks!”"
-msgstr "Contra su Ataque: toca justo cuando se cierre para desviar. Si deslizas, esquivas. Dice: «¡Por el portón! ¡Por la merienda!»."
+msgstr "Contra su Golpe: toca justo cuando se cierre para desviar. Si deslizas, esquivas. Dice: «¡Por el portón! ¡Por la merienda!»."
 
 #: catalog: codex facts
 msgid "One-Hit Monk, a monk of the den."
@@ -4423,31 +4423,31 @@ msgstr "Monje de un golpe, un monje de la guarida."
 
 #: catalog: codex facts
 msgid "ONE PUNCH: Only a PERFECT lands. Evasive: It dodges some of your GOOD hits."
-msgstr "UN SOLO GOLPE: Solo entra un PERFECTO. Escurridizo: Esquiva algunos de tus golpes BIEN."
+msgstr "UN SOLO GOLPE: solo entra un PERFECTO. Escurridizo: esquiva algunos de tus golpes BIEN."
 
 #: catalog: codex facts
 msgid "Strike (TAP), Weak Spot (HIT THE SPOT)"
-msgstr "Ataque (TOCAR), Punto débil (DAR EN EL PUNTO)"
+msgstr "Golpe (TOCAR), Punto débil (AL PUNTO DÉBIL)"
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “One punch. Make yours count.”"
-msgstr "Contra su Ataque: toca justo cuando se cierre para desviar. Si deslizas, esquivas. Dice: «Un solo golpe. Que el tuyo cuente»."
+msgstr "Contra su Golpe: toca justo cuando se cierre para desviar. Si deslizas, esquivas. Dice: «Un solo golpe. Que el tuyo cuente»."
 
 #: catalog: codex facts
 msgid "Gatekeeper Gabalio, a gatekeeper of the den."
-msgstr "Gabalio el Guardián, el guardián de la guarida."
+msgstr "Gabalio el Guardián, un guardián de la guarida."
 
 #: catalog: codex facts
 msgid "GATEKEEPER: Red ring = heavy slam."
-msgstr "GUARDIÁN: Anillo rojo = mazazo."
+msgstr "GUARDIÁN: anillo rojo = mazazo."
 
 #: catalog: codex facts
 msgid "Strike (TAP), Heavy Slam (SWIPE), Charge (HOLD), Sweep (SWIPE)"
-msgstr "Ataque (TOCAR), Mazazo (DESLIZAR), Carga (MANTENER), Barrido (DESLIZAR)"
+msgstr "Golpe (TOCAR), Mazazo (DESLIZAR), Carga (MANTENER), Barrido (DESLIZAR)"
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “None shall pass. Some shall pay.”"
-msgstr "Contra su Ataque: toca justo cuando se cierre para desviar. Si deslizas, esquivas. Dice: «Nadie pasará. Alguno pagará»."
+msgstr "Contra su Golpe: toca justo cuando se cierre para desviar. Si deslizas, esquivas. Dice: «Nadie pasará. Alguno pagará»."
 
 #: catalog: codex facts
 msgid "The Hexmother, a caster of the den."
@@ -4455,11 +4455,11 @@ msgstr "La Madre Bruja, una conjuradora de la guarida."
 
 #: catalog: codex facts
 msgid "HEXER: Fakes swings, then strikes fast."
-msgstr "EMBRUJADORA: Amaga golpes y luego ataca rápido."
+msgstr "EMBRUJADORA: amaga golpes y luego ataca rápido."
 
 #: catalog: codex facts
 msgid "Feint (WAIT… TAP), Sigil (TRACE), Chant (REPEAT), Shadow Strike (TAP)"
-msgstr "Finta (ESPERAR… TOCAR), Sello (TRAZAR), Cántico (REPETIR), Ataque sombrío (TOCAR)"
+msgstr "Finta (ESPERAR… TOCAR), Sello (TRAZAR), Cántico (REPETIR), Golpe sombrío (TOCAR)"
 
 #: catalog: codex facts
 msgid "Against its Feint: Keep your finger off it, then answer the quick ring that follows. It says: “Hee hee. Was that a swing? Was THIS?”"
@@ -4471,11 +4471,11 @@ msgstr "Coloso de Hueso, un no muerto de la guarida."
 
 #: catalog: codex facts
 msgid "COLOSSAL: GOOD hits glance off. Go for PERFECT. Armored: GOOD hits glance off its armor and do little."
-msgstr "COLOSAL: Los golpes BIEN rebotan. Busca el PERFECTO. Acorazado: Los golpes BIEN rebotan en su armadura y apenas hacen daño."
+msgstr "COLOSAL: los golpes BIEN rebotan. Busca el PERFECTO. Acorazado: los golpes BIEN rebotan en su armadura y apenas hacen daño."
 
 #: catalog: codex facts
 msgid "Heavy Slam (SWIPE), Weak Spot (HIT THE SPOT), Volley (DODGE), Grapple (WIGGLE)"
-msgstr "Mazazo (DESLIZAR), Punto débil (DAR EN EL PUNTO), Andanada (ESQUIVAR), Presa (FORCEJEAR)"
+msgstr "Mazazo (DESLIZAR), Punto débil (AL PUNTO DÉBIL), Andanada (ESQUIVAR), Agarre (FORCEJEAR)"
 
 #: catalog: codex facts
 msgid "Against its Heavy Slam: Swipe out of the way as the ring closes. It says: “I am made of everyone who tried.”"
@@ -4487,15 +4487,15 @@ msgstr "El Caballero Sombrío, un humanoide de la guarida."
 
 #: catalog: codex facts
 msgid "SHADOW: No ring, twin strikes. Trust the beat."
-msgstr "SOMBRA: Sin anillo, ataques dobles. Fíate del ritmo."
+msgstr "SOMBRA: sin anillo, golpes dobles. Fíate del ritmo."
 
 #: catalog: codex facts
 msgid "Shadow Strike (TAP), Twin Strike (TAP TAP), Sweep (SWIPE), Chant (REPEAT)"
-msgstr "Ataque sombrío (TOCAR), Ataque doble (TOCAR TOCAR), Barrido (DESLIZAR), Cántico (REPETIR)"
+msgstr "Golpe sombrío (TOCAR), Golpe doble (DOBLE TOQUE), Barrido (DESLIZAR), Cántico (REPETIR)"
 
 #: catalog: codex facts
 msgid "Against its Shadow Strike: Three sharp teks, then a deep dum: tap on the dum. Trust the sound, not your eyes. It says: “I am the knight you left behind.”"
-msgstr "Contra su Ataque sombrío: tres tacs secos y luego un bum grave: toca en el bum. Fíate del oído, no de los ojos. Dice: «Soy el caballero que dejaste atrás»."
+msgstr "Contra su Golpe sombrío: tres tacs secos y luego un bum grave: toca en el bum. Fíate del sonido, no de tus ojos. Dice: «Soy el caballero que dejaste atrás»."
 
 #: catalog: codex facts
 msgid "The First Keeper, a gatekeeper of the den."
@@ -4503,15 +4503,15 @@ msgstr "El Primer Guardián, un guardián de la guarida."
 
 #: catalog: codex facts
 msgid "FIRST KEEPER: Armored. Every boss's moves, phase by phase. Armored: GOOD hits glance off its armor and do little."
-msgstr "PRIMER GUARDIÁN: Acorazado. Los movimientos de todos los jefes, fase a fase. Acorazado: Los golpes BIEN rebotan en su armadura y apenas hacen daño."
+msgstr "PRIMER GUARDIÁN: acorazado. Los movimientos de todos los jefes, fase a fase. Acorazado: los golpes BIEN rebotan en su armadura y apenas hacen daño."
 
 #: catalog: codex facts
 msgid "Strike (TAP), Heavy Slam (SWIPE), Charge (HOLD), Sweep (SWIPE), Feint (WAIT… TAP), Sigil (TRACE), Chant (REPEAT), Shadow Strike (TAP), Weak Spot (HIT THE SPOT), Volley (DODGE), Grapple (WIGGLE), Twin Strike (TAP TAP)"
-msgstr "Ataque (TOCAR), Mazazo (DESLIZAR), Carga (MANTENER), Barrido (DESLIZAR), Finta (ESPERAR… TOCAR), Sello (TRAZAR), Cántico (REPETIR), Ataque sombrío (TOCAR), Punto débil (DAR EN EL PUNTO), Andanada (ESQUIVAR), Presa (FORCEJEAR), Ataque doble (TOCAR TOCAR)"
+msgstr "Golpe (TOCAR), Mazazo (DESLIZAR), Carga (MANTENER), Barrido (DESLIZAR), Finta (ESPERAR… TOCAR), Sello (TRAZAR), Cántico (REPETIR), Golpe sombrío (TOCAR), Punto débil (AL PUNTO DÉBIL), Andanada (ESQUIVAR), Agarre (FORCEJEAR), Golpe doble (DOBLE TOQUE)"
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “I built this den. Then I built your family.”"
-msgstr "Contra su Ataque: toca justo cuando se cierre para desviar. Si deslizas, esquivas. Dice: «Construí esta guarida. Luego construí a tu familia»."
+msgstr "Contra su Golpe: toca justo cuando se cierre para desviar. Si deslizas, esquivas. Dice: «Construí esta guarida. Luego construí a tu familia»."
 
 #: catalog: codex facts
 msgid "Ultimate Gabalio, woken by the First Keeper's fall."
@@ -4519,15 +4519,15 @@ msgstr "Gabalio Supremo, despertado por la caída del Primer Guardián."
 
 #: catalog: codex facts
 msgid "ULTIMATE: Armored. Faster slams, new moves every phase. Armored: GOOD hits glance off its armor and do little."
-msgstr "SUPREMO: Acorazado. Mazazos más rápidos y movimientos nuevos en cada fase. Acorazado: Los golpes BIEN rebotan en su armadura y apenas hacen daño."
+msgstr "SUPREMO: acorazado. Mazazos más rápidos y movimientos nuevos en cada fase. Acorazado: los golpes BIEN rebotan en su armadura y apenas hacen daño."
 
 #: catalog: codex facts
 msgid "Strike (TAP), Heavy Slam (SWIPE), Charge (HOLD), Sweep (SWIPE), Feint (WAIT… TAP), Twin Strike (TAP TAP), Flurry (MASH), Shadow Strike (TAP)"
-msgstr "Ataque (TOCAR), Mazazo (DESLIZAR), Carga (MANTENER), Barrido (DESLIZAR), Finta (ESPERAR… TOCAR), Ataque doble (TOCAR TOCAR), Ráfaga (MACHACAR), Ataque sombrío (TOCAR)"
+msgstr "Golpe (TOCAR), Mazazo (DESLIZAR), Carga (MANTENER), Barrido (DESLIZAR), Finta (ESPERAR… TOCAR), Golpe doble (DOBLE TOQUE), Ráfaga (MACHACAR), Golpe sombrío (TOCAR)"
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “None shall pass. None shall leave.”"
-msgstr "Contra su Ataque: toca justo cuando se cierre para desviar. Si deslizas, esquivas. Dice: «Nadie pasará. Nadie saldrá»."
+msgstr "Contra su Golpe: toca justo cuando se cierre para desviar. Si deslizas, esquivas. Dice: «Nadie pasará. Nadie saldrá»."
 
 #: Core/Live/Cosmetics.cs:138; catalog: cosmetics
 msgid "Blood Colour"
@@ -4743,7 +4743,7 @@ msgstr "Filo sombrío"
 
 #: Core/Live/Cosmetics.cs:173; catalog: cosmetics
 msgid "Bare Camp"
-msgstr "Campamento pelado"
+msgstr "Campamento sencillo"
 
 #: Core/Live/Cosmetics.cs:173; catalog: cosmetics
 msgid "Only the fire and the tent."
@@ -4807,7 +4807,7 @@ msgstr "Grado I. Una semana junto al Hogar."
 
 #: Core/Live/Cosmetics.cs:183; catalog: cosmetics
 msgid "the Dauntless"
-msgstr "la Impávida"
+msgstr "la Intrépida"
 
 #: Core/Live/Cosmetics.cs:183; catalog: cosmetics
 msgid "Tier II. House Rank 15."
@@ -4823,7 +4823,7 @@ msgstr "Grado II."
 
 #: Core/Live/Cosmetics.cs:185; catalog: cosmetics
 msgid "the Deep Delver"
-msgstr "la de lo Hondo"
+msgstr "la Abisal"
 
 #: Core/Live/Cosmetics.cs:185; catalog: cosmetics
 msgid "Tier III. House Rank 35."
@@ -4835,7 +4835,7 @@ msgstr "de la Temporada"
 
 #: Core/Live/Cosmetics.cs:186; catalog: cosmetics
 msgid "Tier III. A season's track."
-msgstr "Grado III. La senda de una temporada."
+msgstr "Grado III. El recorrido de una temporada."
 
 #: Core/Live/Cosmetics.cs:187; catalog: cosmetics
 msgid "the Undying"
@@ -5071,7 +5071,7 @@ msgstr "La línea de hoy está en blanco, y la pluma ya está mojada."
 
 #: Core/World/DenEvents.cs:294; catalog: den events
 msgid "Sign the hard line"
-msgstr "Firmar la línea dura"
+msgstr "Firmar la línea difícil"
 
 #: Core/World/DenEvents.cs:294; catalog: den events
 msgid "The ink dries red. The ledger is watching the next fight."
@@ -5111,7 +5111,7 @@ msgstr "Atarla con sangre"
 
 #: Core/World/DenEvents.cs:307; catalog: den events
 msgid "It drinks, and falls in behind you."
-msgstr "Bebe, y se pone a tu espalda."
+msgstr "Bebe y se pone a tu espalda."
 
 #: Core/World/DenEvents.cs:309; catalog: den events
 msgid "Bind it with gold"
@@ -5119,7 +5119,7 @@ msgstr "Atarla con oro"
 
 #: Core/World/DenEvents.cs:309; catalog: den events
 msgid "It counts the coins twice, and falls in behind you."
-msgstr "Cuenta las monedas dos veces, y se pone a tu espalda."
+msgstr "Cuenta las monedas dos veces y se pone a tu espalda."
 
 #: Core/World/DenEvents.cs:311; catalog: den events
 msgid "Lay it to rest"
@@ -5415,7 +5415,7 @@ msgstr "Necrófago"
 
 #: Core/Model/EnemyCatalog.cs:78; catalog: enemies
 msgid "MENDING"
-msgstr "REMIENDOS"
+msgstr "REGENERANTE"
 
 #: Core/Model/EnemyCatalog.cs:78; catalog: enemies
 msgid "Heals before every swing"
@@ -5423,7 +5423,7 @@ msgstr "Se cura antes de cada golpe"
 
 #: Core/Model/EnemyCatalog.cs:78; catalog: enemies
 msgid "I mend between meals."
-msgstr "Me remiendo entre comidas."
+msgstr "Me remiendo entre comida y comida."
 
 #: Core/Model/EnemyCatalog.cs:79; catalog: enemies
 msgid "Vampire"
@@ -6171,7 +6171,7 @@ msgstr "SOMBRA"
 
 #: Core/Model/EnemyCatalog.cs:40; catalog: enemies
 msgid "No ring, twin strikes. Trust the beat"
-msgstr "Sin anillo, ataques dobles. Fíate del ritmo"
+msgstr "Sin anillo, golpes dobles. Fíate del ritmo"
 
 #: Core/Model/EnemyCatalog.cs:40; catalog: enemies
 msgid "I am the knight you left behind."
@@ -6351,7 +6351,7 @@ msgstr "Maestro de salas"
 
 #: Core/Meta/Feats.cs:106; catalog: feats
 msgid "Clear every event room Perfect"
-msgstr "Supera con Perfecto todas las salas de evento"
+msgstr "Logra un Perfecto en todas las salas de evento"
 
 #: catalog: feats
 msgid "Silver Words"
@@ -6375,7 +6375,7 @@ msgstr "El pan de cada día"
 
 #: Core/Meta/Feats.cs:109; catalog: feats
 msgid "Escape from a Daily Den"
-msgstr "Escapa de una guarida del Diario"
+msgstr "Escapa de una Guarida diaria"
 
 #: catalog: feats
 msgid "Gauntlet Runner"
@@ -6475,7 +6475,7 @@ msgstr "Cada aviso llega 0,03 s antes"
 
 #: Core/Gear/GearCatalog.cs:93; catalog: gear
 msgid "Lantern Pike"
-msgstr "Pica farol"
+msgstr "Pica con farol"
 
 #: Core/Gear/GearCatalog.cs:93; catalog: gear
 msgid "Keeper's Reach"
@@ -6507,7 +6507,7 @@ msgstr "Roer y acaparar"
 
 #: Core/Gear/GearCatalog.cs:214; catalog: gear
 msgid "Gold Rats appear 30% more often"
-msgstr "Las Ratas de oro salen un 30 % más"
+msgstr "Las Ratas de oro aparecen un 30 % más a menudo"
 
 #: Core/Gear/GearCatalog.cs:96; catalog: gear
 msgid "Gatebar Maul"
@@ -6535,7 +6535,7 @@ msgstr "Cota de musgo de tumba"
 
 #: Core/Gear/GearCatalog.cs:100; catalog: gear
 msgid "Mossy Pockets"
-msgstr "Bolsillos con musgo"
+msgstr "Bolsillos musgosos"
 
 #: Core/Gear/GearCatalog.cs:216; catalog: gear
 msgid "Potions drop 12% more often"
@@ -6551,7 +6551,7 @@ msgstr "Cera sobre las heridas"
 
 #: Core/Gear/GearCatalog.cs:102; catalog: gear
 msgid "Tombplate Cuirass"
-msgstr "Coraza de losa"
+msgstr "Coraza de lápida"
 
 #: Core/Gear/GearCatalog.cs:102; catalog: gear
 msgid "Lid of the Tomb"
@@ -6655,7 +6655,7 @@ msgstr "Metrónomo hueco"
 
 #: Core/Gear/GearCatalog.cs:116; catalog: gear
 msgid "On the Beat"
-msgstr "A compás"
+msgstr "Al compás"
 
 #: Core/Gear/GearCatalog.cs:118; catalog: gear
 msgid "Gravewarden Blade"
@@ -6739,7 +6739,7 @@ msgstr "Corona de costillas"
 
 #: Core/Gear/GearCatalog.cs:132; catalog: gear
 msgid "Lantern Hood"
-msgstr "Capucha farol"
+msgstr "Capucha con farol"
 
 #: Core/Gear/GearCatalog.cs:132; catalog: gear
 msgid "Lit Path"
@@ -6767,7 +6767,7 @@ msgstr "Visera del guardián"
 
 #: Core/Gear/GearCatalog.cs:135; catalog: gear
 msgid "Eyes on the Door"
-msgstr "Ojos en la puerta"
+msgstr "Ojo a la puerta"
 
 #: Core/Gear/GearCatalog.cs:138; catalog: gear
 msgid "Mud-Caked Boots"
@@ -6779,7 +6779,7 @@ msgstr "Sandalias de cripta"
 
 #: Core/Gear/GearCatalog.cs:139; catalog: gear
 msgid "Quiet Feet"
-msgstr "Pies callados"
+msgstr "Paso callado"
 
 #: Core/Gear/GearCatalog.cs:140; catalog: gear
 msgid "Ratskin Boots"
@@ -6843,7 +6843,7 @@ msgstr "Aro de hueso"
 
 #: Core/Gear/GearCatalog.cs:149; catalog: gear
 msgid "Knuckle Luck"
-msgstr "Suerte de nudillos"
+msgstr "Suerte de tabas"
 
 #: Core/Gear/GearCatalog.cs:150; catalog: gear
 msgid "Warden's Seal"
@@ -6875,7 +6875,7 @@ msgstr "Anillo de sebo"
 
 #: Core/Gear/GearCatalog.cs:153; catalog: gear
 msgid "Waxed Promise"
-msgstr "Promesa encerada"
+msgstr "Promesa de cera"
 
 #: Core/Gear/GearCatalog.cs:154; catalog: gear
 msgid "Mourning Band"
@@ -6915,7 +6915,7 @@ msgstr "Virtuoso"
 
 #: Core/Lineage/GeneCatalog.cs:463; catalog: gene combos
 msgid "Perfect slashes deal 2.5x instead of 2x"
-msgstr "Los tajos Perfectos hacen x2,5 en vez de x2"
+msgstr "Los tajos Perfectos hacen ×2,5 en vez de ×2"
 
 #: catalog: gene combos
 msgid "Second Sight"
@@ -6955,7 +6955,7 @@ msgstr "Último aliento"
 
 #: Core/Lineage/GeneCatalog.cs:476; catalog: gene combos
 msgid "Under 25% HP, damage x3"
-msgstr "Con menos del 25 % de PV, daño x3"
+msgstr "Con menos del 25 % de PV, daño ×3"
 
 #: catalog: gene combos
 msgid "Medium"
@@ -7059,11 +7059,11 @@ msgstr "Afortunado"
 
 #: Core/Lineage/GeneCatalog.cs:142; catalog: genes
 msgid "the Lucky"
-msgstr "Buenaestrella"
+msgstr "Buena Estrella"
 
 #: Core/Lineage/GeneCatalog.cs:143; catalog: genes
 msgid "Potion drops x1.5, Gold Rats twice as common"
-msgstr "Pociones x1,5; Ratas de oro el doble de comunes"
+msgstr "Pociones ×1,5; Ratas de oro el doble de comunes"
 
 #: Core/Lineage/GeneCatalog.cs:143; catalog: genes
 msgid "Four-leaf charm"
@@ -7111,7 +7111,7 @@ msgstr "del Fantasma"
 
 #: Core/Lineage/GeneCatalog.cs:152; catalog: genes
 msgid "The parent's ghost strikes for 15% of the enemy's max HP as each encounter starts"
-msgstr "El fantasma del progenitor golpea por el 15 % de los PV máximos del enemigo al empezar cada encuentro"
+msgstr "Al empezar cada encuentro, el fantasma del progenitor le quita al enemigo el 15 % de sus PV máximos"
 
 #: Core/Lineage/GeneCatalog.cs:152; catalog: genes
 msgid "Small ghost of the parent"
@@ -7143,7 +7143,7 @@ msgstr "Ratón de Biblioteca"
 
 #: Core/Lineage/GeneCatalog.cs:159; catalog: genes
 msgid "Sigil, Chant and Rune Door get 25% more time"
-msgstr "Sello, Cántico y Puerta rúnica dan un 25 % más de tiempo"
+msgstr "+25 % de tiempo en Sello, Cántico y Puerta rúnica"
 
 #: Core/Lineage/GeneCatalog.cs:159; catalog: genes
 msgid "Book on the belt, ink-stained fingers"
@@ -7175,7 +7175,7 @@ msgstr "de las Bestias"
 
 #: Core/Lineage/GeneCatalog.cs:165; catalog: genes
 msgid "Rats and Birds only ever throw one attack per combo; Gold Rats drop double"
-msgstr "Ratas y pájaros nunca lanzan más de un ataque por combo; las ratas doradas sueltan el doble"
+msgstr "Las ratas y las aves solo lanzan un ataque por combo; las Ratas de oro sueltan el doble"
 
 #: Core/Lineage/GeneCatalog.cs:165; catalog: genes
 msgid "A pet rat on the shoulder"
@@ -7195,7 +7195,7 @@ msgstr "Cada desvío Perfecto chamusca al atacante con media tirada de ataque"
 
 #: Core/Lineage/GeneCatalog.cs:168; catalog: genes
 msgid "Glowing veins, ember eyes"
-msgstr "Venas que brillan, ojos de brasa"
+msgstr "Venas incandescentes, ojos de brasa"
 
 #: catalog: genes
 msgid "Prodigy"
@@ -7203,7 +7203,7 @@ msgstr "Prodigio"
 
 #: Core/Lineage/GeneCatalog.cs:170; catalog: genes
 msgid "the Prodigy"
-msgstr "de Talento Precoz"
+msgstr "Mente Prodigiosa"
 
 #: Core/Lineage/GeneCatalog.cs:171; catalog: genes
 msgid "The class ability needs one Focus pip less"
@@ -7243,7 +7243,7 @@ msgstr "Radio de trazos y puntos débiles +40 %"
 
 #: Core/Lineage/GeneCatalog.cs:177; catalog: genes
 msgid "Calm, leather gloves"
-msgstr "Calma, guantes de cuero"
+msgstr "Gesto sereno, guantes de cuero"
 
 #: catalog: genes
 msgid "Stubborn"
@@ -7263,11 +7263,11 @@ msgstr "Cinta en la frente, mandíbula apretada"
 
 #: Core/Lineage/GeneCatalog.cs:184; catalog: genes
 msgid "the Tone-Deaf"
-msgstr "Sin Oído"
+msgstr "Oído de Lata"
 
 #: Core/Lineage/GeneCatalog.cs:185; catalog: genes
 msgid "Everything sounds muffled the whole descent, and there are no beat or chant sounds"
-msgstr "Todo suena amortiguado durante todo el descenso, y no hay sonidos de ritmo ni de cántico"
+msgstr "Todo suena apagado el descenso entero, sin sonidos de ritmo ni de cántico"
 
 #: Core/Lineage/GeneCatalog.cs:185; catalog: genes
 msgid "Earmuffs"
@@ -7275,11 +7275,11 @@ msgstr "Orejeras"
 
 #: Core/Lineage/GeneCatalog.cs:186; catalog: genes
 msgid "the Night-Blind"
-msgstr "Sin Luna"
+msgstr "Ojos de Día"
 
 #: Core/Lineage/GeneCatalog.cs:187; catalog: genes
 msgid "Every ring fades halfway, and the edges of the world stay dark the whole descent"
-msgstr "Cada anillo se desvanece a medio camino, y los bordes del mundo siguen a oscuras todo el descenso"
+msgstr "Los anillos se desvanecen a medio camino y los bordes del mundo siguen a oscuras el descenso entero"
 
 #: Core/Lineage/GeneCatalog.cs:187; catalog: genes
 msgid "Squint, lantern on the belt"
@@ -7311,11 +7311,11 @@ msgstr "Mano de Espejo"
 
 #: Core/Lineage/GeneCatalog.cs:193; catalog: genes
 msgid "Swipes and slash arrows are mirrored"
-msgstr "Deslizamientos y flechas de tajo, en espejo"
+msgstr "Los deslizamientos y las flechas de tajo van en espejo"
 
 #: Core/Lineage/GeneCatalog.cs:193; catalog: genes
 msgid "Gear on the other side"
-msgstr "El equipo, en el otro lado"
+msgstr "Equipo en el lado contrario"
 
 #: Core/Lineage/GeneCatalog.cs:195; catalog: genes
 msgid "the Colorblind"
@@ -7323,7 +7323,7 @@ msgstr "Sin Color"
 
 #: Core/Lineage/GeneCatalog.cs:196; catalog: genes
 msgid "Everything is grey the whole descent; shapes still tell attacks apart (spiked ring = heavy, striped bar = charge)"
-msgstr "Todo es gris durante todo el descenso; las formas siguen distinguiendo los ataques (anillo con púas = pesado, barra a rayas = carga)"
+msgstr "Todo se ve gris el descenso entero; las formas siguen distinguiendo los ataques (anillo con púas = mazazo, barra a rayas = carga)"
 
 #: Core/Lineage/GeneCatalog.cs:198; catalog: genes
 msgid "the Nearsighted"
@@ -7331,7 +7331,7 @@ msgstr "Ojos de Topo"
 
 #: Core/Lineage/GeneCatalog.cs:199; catalog: genes
 msgid "Rare. Everything is blurred the whole descent, and rings, arrows and markers appear only in the last 60% of a windup"
-msgstr "Raro. Todo se ve borroso durante todo el descenso, y anillos, flechas y marcas solo aparecen en el último 60 % de la preparación"
+msgstr "Raro. Todo se ve borroso el descenso entero, y anillos, flechas y marcas solo aparecen en el último 60 % de la preparación"
 
 #: Core/Lineage/GeneCatalog.cs:199; catalog: genes
 msgid "Thick round glasses"
@@ -7347,7 +7347,7 @@ msgstr "Vaso Medio Lleno"
 
 #: Core/Lineage/GeneCatalog.cs:202; catalog: genes
 msgid "Your HP bar always looks full; only the heart beats faster when you are low"
-msgstr "Tu barra de PV siempre parece llena; solo el corazón late más rápido cuando vas justo"
+msgstr "Tu barra de PV siempre parece llena; solo el corazón late más rápido cuando vas mal de vida"
 
 #: Core/Lineage/GeneCatalog.cs:202; catalog: genes
 msgid "Big grin"
@@ -7359,7 +7359,7 @@ msgstr "Aprensivo"
 
 #: Core/Lineage/GeneCatalog.cs:204; catalog: genes
 msgid "the Squeamish"
-msgstr "de Estómago Delicado"
+msgstr "Estómago Delicado"
 
 #: Core/Lineage/GeneCatalog.cs:205; catalog: genes
 msgid "No damage numbers and no enemy HP bar"
@@ -7391,7 +7391,7 @@ msgstr "Soñador"
 
 #: Core/Lineage/GeneCatalog.cs:210; catalog: genes
 msgid "the Daydreamer"
-msgstr "en las Nubes"
+msgstr "Cabeza en las Nubes"
 
 #: Core/Lineage/GeneCatalog.cs:211; catalog: genes
 msgid "No pattern labels (TAP, SWIPE…): read the tell"
@@ -7439,11 +7439,11 @@ msgstr "Piel Fina"
 
 #: Core/Lineage/GeneCatalog.cs:220; catalog: genes
 msgid "Chip damage, thorns and heavy slams hurt 1.5x as much"
-msgstr "El daño de roce, las espinas y los golpes pesados duelen 1,5 veces más"
+msgstr "El daño de roce, las espinas y los mazazos duelen 1,5 veces más"
 
 #: Core/Lineage/GeneCatalog.cs:220; catalog: genes
 msgid "Pink, sunburnt look"
-msgstr "Aspecto rosado, de quemadura solar"
+msgstr "Rosado, como quemado por el sol"
 
 #: catalog: genes
 msgid "Shaky Hands"
@@ -7467,7 +7467,7 @@ msgstr "Inquieto"
 
 #: Core/Lineage/GeneCatalog.cs:225; catalog: genes
 msgid "the Restless"
-msgstr "Pies Inquietos"
+msgstr "Sin Sosiego"
 
 #: Core/Lineage/GeneCatalog.cs:226; catalog: genes
 msgid "Everything is 5% faster"
@@ -7475,7 +7475,7 @@ msgstr "Todo va un 5 % más rápido"
 
 #: Core/Lineage/GeneCatalog.cs:226; catalog: genes
 msgid "Fidgeting idle"
-msgstr "No para quieto en reposo"
+msgstr "No se está quieto"
 
 #: Core/Lineage/GeneCatalog.cs:230; catalog: genes
 msgid "Giant"
@@ -7503,7 +7503,7 @@ msgstr "Palmo y Medio"
 
 #: Core/Lineage/GeneCatalog.cs:235; catalog: genes
 msgid "Max HP -15%; 25% of failed answers whiff past you"
-msgstr "PV máx. −15 %; el 25 % de las respuestas fallidas te pasan por encima"
+msgstr "PV máx. −15 %; el 25 % de las respuestas fallidas pasan de largo"
 
 #: Core/Lineage/GeneCatalog.cs:235; catalog: genes
 msgid "Scale 0.65 from the feet, big head"
@@ -7579,7 +7579,7 @@ msgstr "Paso pesado"
 
 #: Core/Lineage/GeneCatalog.cs:250; catalog: genes
 msgid "the Heavy-Footed"
-msgstr "Pies de Plomo"
+msgstr "Paso de Plomo"
 
 #: Core/Lineage/GeneCatalog.cs:251; catalog: genes
 msgid "Dodge window -25%; every parry gives one extra Focus"
@@ -7595,7 +7595,7 @@ msgstr "Furibundo"
 
 #: Core/Lineage/GeneCatalog.cs:253; catalog: genes
 msgid "the Berserker"
-msgstr "Sin Freno"
+msgstr "Furia Ciega"
 
 #: Core/Lineage/GeneCatalog.cs:254; catalog: genes
 msgid "Under 50% HP, damage +50%; potions heal 20% less"
@@ -7631,7 +7631,7 @@ msgstr "Solo Agua"
 
 #: Core/Lineage/GeneCatalog.cs:265; catalog: genes
 msgid "Never drinks rage; each rage potion found becomes 12 x floor gold"
-msgstr "Nunca bebe furia; cada poción de furia encontrada se vuelve 12 × el oro del piso"
+msgstr "Nunca bebe furia; cada poción de furia encontrada se convierte en 12 veces el oro del piso"
 
 #: Core/Lineage/GeneCatalog.cs:265; catalog: genes
 msgid "Water flask"
@@ -7691,7 +7691,7 @@ msgstr "Roce espectral"
 
 #: Core/Lineage/GeneCatalog.cs:276; catalog: genes
 msgid "the Ghost-Touched"
-msgstr "del Roce Espectral"
+msgstr "Roce Espectral"
 
 #: Core/Lineage/GeneCatalog.cs:277; catalog: genes
 msgid "Rings never fade: Shadow strikes stay visible; potions heal 15% less"
@@ -7707,7 +7707,7 @@ msgstr "Coleccionista"
 
 #: Core/Lineage/GeneCatalog.cs:279; catalog: genes
 msgid "the Collector"
-msgstr "Coleccionista"
+msgstr "Mil Bolsillos"
 
 #: Core/Lineage/GeneCatalog.cs:280; catalog: genes
 msgid "Event rooms twice as common; kill gold -10%"
@@ -7739,7 +7739,7 @@ msgstr "Madrugador"
 
 #: Core/Lineage/GeneCatalog.cs:285; catalog: genes
 msgid "the Early Riser"
-msgstr "Primer Gallo"
+msgstr "Canto del Gallo"
 
 #: Core/Lineage/GeneCatalog.cs:286; catalog: genes
 msgid "Damage +15% on floors 1-6, -15% from floor 7"
@@ -7771,7 +7771,7 @@ msgstr "Fanfarrón"
 
 #: Core/Lineage/GeneCatalog.cs:291; catalog: genes
 msgid "the Showboat"
-msgstr "Mucho Teatro"
+msgstr "Pavo Real"
 
 #: Core/Lineage/GeneCatalog.cs:292; catalog: genes
 msgid "Perfect answers give double Focus, Good answers give none"
@@ -7859,7 +7859,7 @@ msgstr "Gorro de dormir, ojos cerrados"
 
 #: Core/Lineage/GeneCatalog.cs:314; catalog: genes
 msgid "the Pacifist"
-msgstr "Pacifista"
+msgstr "Rama de Olivo"
 
 #: Core/Lineage/GeneCatalog.cs:315; catalog: genes
 msgid "Slashes deal no damage on your first turn of a fight; every fight starts with 2 Focus"
@@ -7883,7 +7883,7 @@ msgstr "Ojos muy abiertos y ojerosos, pluma de búho"
 
 #: Core/Lineage/GeneCatalog.cs:320; catalog: genes
 msgid "the Fanged"
-msgstr "de los Colmillos"
+msgstr "Colmillos"
 
 #: Core/Lineage/GeneCatalog.cs:321; catalog: genes
 msgid "Every kill heals 8% of max HP; potions heal 30% less"
@@ -7895,11 +7895,11 @@ msgstr "Pálido, colmillos pequeños"
 
 #: Core/Lineage/GeneCatalog.cs:323; catalog: genes
 msgid "the Gambler"
-msgstr "Tahúr"
+msgstr "Doble o Nada"
 
 #: Core/Lineage/GeneCatalog.cs:324; catalog: genes
 msgid "Every kill pays double or a quarter, even odds"
-msgstr "Cada baja paga el doble o una cuarta parte, al cincuenta por ciento"
+msgstr "Cada baja paga el doble o una cuarta parte, a cara o cruz"
 
 #: Core/Lineage/GeneCatalog.cs:324; catalog: genes
 msgid "Dice on the belt"
@@ -7919,7 +7919,7 @@ msgstr "Cuerno al cinto"
 
 #: Core/Lineage/GeneCatalog.cs:331; catalog: genes
 msgid "the Word-Blind"
-msgstr "Sin Letras"
+msgstr "Letras Revueltas"
 
 #: Core/Lineage/GeneCatalog.cs:332; catalog: genes
 msgid "Rare. Words turn to gibberish the whole descent, most of all where you choose. Numbers stay"
@@ -7955,7 +7955,7 @@ msgstr "Hilo maldito"
 
 #: Core/Meta/Heirlooms.cs:56; catalog: heirlooms
 msgid "Feints flash purple as they start; Sigils and Chants get 25% more time"
-msgstr "Las fintas destellan en morado al empezar; Sellos y Cánticos dan un 25 % más de tiempo"
+msgstr "Las fintas destellan en morado al empezar; +25 % de tiempo en Sellos y Cánticos"
 
 #: catalog: heirlooms
 msgid "Colossus Marrow"
@@ -7999,7 +7999,7 @@ msgstr "Las flechas se deslizan hasta la línea de golpe: desliza hacia donde ap
 
 #: Core/Meta/Lessons.cs:227; catalog: lessons
 msgid "A PERFECT beat deals double damage."
-msgstr "Un compás PERFECTO hace el doble de daño."
+msgstr "Un tajo PERFECTO hace el doble de daño."
 
 #: Core/Meta/Lessons.cs:228; catalog: lessons
 msgid "Stagger and Finisher"
@@ -8031,7 +8031,7 @@ msgstr "FOCO"
 
 #: Core/Meta/Lessons.cs:233; catalog: lessons
 msgid "PERFECT parries fill the Focus bar under your health."
-msgstr "Los desvíos PERFECTOS llenan la barra de Foco, bajo tu vida."
+msgstr "Los desvíos PERFECTOS llenan la barra de Foco, bajo tu barra de vida."
 
 #: Core/Meta/Lessons.cs:234; catalog: lessons
 msgid "When it is full, the ability button at the right lights up."
@@ -8099,7 +8099,7 @@ msgstr "A dos tercios y a un tercio de su vida cambia y gana un movimiento nuevo
 
 #: Core/Meta/Lessons.cs:247; catalog: lessons
 msgid "The banner names the new move: watch for it."
-msgstr "El estandarte anuncia el movimiento nuevo: estate atento."
+msgstr "El estandarte anuncia el movimiento nuevo: no le quites ojo."
 
 #: Game/UI/Hall/CodexShelves.cs:493; catalog: lessons
 msgid "Elites"
@@ -8111,7 +8111,7 @@ msgstr "ÉLITE"
 
 #: Core/Meta/Lessons.cs:249; catalog: lessons
 msgid "A gold outline marks an elite: one extra trait and half again the health."
-msgstr "Un contorno dorado delata a una élite: un rasgo extra y la mitad más de vida."
+msgstr "Un contorno dorado delata a una élite: un rasgo extra y un 50 % más de vida."
 
 #: Core/Meta/Lessons.cs:250; catalog: lessons
 msgid "It adds one more attack to every combo."
@@ -8119,7 +8119,7 @@ msgstr "Añade un ataque más a cada combo."
 
 #: Core/Meta/Lessons.cs:251; catalog: lessons
 msgid "Beat it for triple gold and a sure potion."
-msgstr "Derrótala y gana el triple de oro y una poción segura."
+msgstr "Derrótala y ganarás el triple de oro y una poción asegurada."
 
 #: Core/Meta/Lessons.cs:252; catalog: lessons
 msgid "Continuing a Descent"
@@ -8155,7 +8155,7 @@ msgstr "El juego completo: tu heredero baja piso a piso, por biomas, salas de ev
 
 #: Core/Meta/Lessons.cs:260; catalog: lessons
 msgid "Escape at a gate to bank the gold you carry. Fall and it is lost, and a child carries the name on."
-msgstr "Escapa por un portón para asegurar el oro que llevas. Si caes, se pierde, y un hijo hereda el apellido."
+msgstr "Escapa por un portón para asegurar el oro que llevas. Si caes, se pierde, y un hijo toma el relevo."
 
 #: Core/Meta/Lessons.cs:261; catalog: lessons
 msgid "Gold builds the manor, bosses leave heirlooms, and every child inherits genes."
@@ -8179,7 +8179,7 @@ msgstr "Tu puntuación es el oro que aseguras al escapar; se guarda el mejor des
 
 #: Core/Meta/Lessons.cs:265; catalog: lessons
 msgid "Nine rival houses run the same den. Tap BOARD to see where you stand."
-msgstr "Nueve casas rivales recorren la misma guarida. Toca CLASIFICACIÓN para ver cómo vas."
+msgstr "Nueve casas rivales recorren la misma guarida. Toca TABLA para ver cómo vas."
 
 #: catalog: lessons
 msgid "Boss Rush"
@@ -8199,7 +8199,7 @@ msgstr "Cada jefe derrotado vale 1.000 puntos, y el oro que llevas también cuen
 
 #: catalog: lessons
 msgid "Beat all four in under 10 minutes for a bonus on every second left."
-msgstr "Derrota a los cuatro en menos de 10 minutos y gana un extra por cada segundo sobrante."
+msgstr "Derrota a los cuatro en menos de 10 minutos y gana una bonificación por cada segundo que sobre."
 
 #: Game/UI/Hall/CodexShelves.cs:504; catalog: lessons
 msgid "Gauntlet"
@@ -8211,7 +8211,7 @@ msgstr "AGUANTAR"
 
 #: Core/Meta/Lessons.cs:271; catalog: lessons
 msgid "One endless floor with enemies from every biome, and no way out."
-msgstr "Un piso sin fin con enemigos de todos los biomas, y ninguna salida."
+msgstr "Un piso sin fin con enemigos de todos los biomas, y sin salida."
 
 #: Core/Meta/Lessons.cs:272; catalog: lessons
 msgid "It gets harder every 5 kills, and a potion arrives every 10."
@@ -8271,7 +8271,7 @@ msgstr "BOTÍN"
 
 #: Core/Meta/Lessons.cs:284; catalog: lessons
 msgid "The first foe you kill each descent drops gear. After that commons sometimes, elites often, bosses always."
-msgstr "El primer enemigo que matas en cada descenso suelta equipo. Después, los comunes a veces, las élites a menudo y los jefes siempre."
+msgstr "El primer enemigo que matas en cada descenso suelta equipo. Después, los enemigos normales a veces, las élites a menudo y los jefes siempre."
 
 #: Core/Meta/Lessons.cs:285; catalog: lessons
 msgid "Your first find goes home whatever happens."
@@ -8315,11 +8315,11 @@ msgstr "Paga oro por una tirada en el santuario para ganar una pieza de equipo."
 
 #: Core/Meta/Lessons.cs:293; catalog: lessons
 msgid "A ten-pull is cheaper and holds a Rare or better."
-msgstr "Una tirada de diez sale más barata y trae un Raro o algo mejor."
+msgstr "Una tirada de diez sale más barata y garantiza un objeto Raro o mejor."
 
 #: Core/Meta/Lessons.cs:294; catalog: lessons
 msgid "A copy you already own turns into shards that level your gear."
-msgstr "Una copia de algo que ya tienes se convierte en esquirlas que suben de nivel tu equipo."
+msgstr "Un duplicado se convierte en esquirlas que suben de nivel tu equipo."
 
 #: catalog: lessons
 msgid "Packs"
@@ -8335,7 +8335,7 @@ msgstr "Derrota a un jefe para desbloquear su lote en el santuario."
 
 #: Core/Meta/Lessons.cs:297; catalog: lessons
 msgid "A pack costs gold and always holds an item of a set rarity or better."
-msgstr "Un lote cuesta oro y siempre trae un objeto de cierta rareza o mejor."
+msgstr "Un lote cuesta oro y siempre trae un objeto de una rareza mínima garantizada."
 
 #: Core/Meta/Lessons.cs:298; catalog: lessons
 msgid "Its odds are listed on the card."
@@ -8359,7 +8359,7 @@ msgstr "Un objeto roto no da nada hasta que lo reparas con oro."
 
 #: Core/Meta/Lessons.cs:302; catalog: lessons
 msgid "Better and higher-level gear lasts longer and costs more to mend."
-msgstr "El equipo mejor y de más nivel dura más y cuesta más arreglarlo."
+msgstr "El equipo mejor y de más nivel dura más y cuesta más repararlo."
 
 #: Core/Meta/Lessons.cs:303; catalog: lessons
 msgid "Left on the Body"
@@ -8371,7 +8371,7 @@ msgstr "CUERPO"
 
 #: Core/Meta/Lessons.cs:304; catalog: lessons
 msgid "When you fall, the loot you carried (all but your first find) and some of what you wore stay on your body."
-msgstr "Cuando caes, el botín que llevabas (salvo tu primer hallazgo) y parte de lo que vestías se quedan en tu cuerpo."
+msgstr "Cuando caes, el botín que cargabas (salvo tu primer hallazgo) y parte de lo que llevabas puesto se quedan en tu cuerpo."
 
 #: Core/Meta/Lessons.cs:305; catalog: lessons
 msgid "Your only item in a slot is never lost."
@@ -8411,7 +8411,7 @@ msgstr "BRILLO"
 
 #: Core/Meta/Lessons.cs:312; catalog: lessons
 msgid "Now and then an item comes shiny. Any item, from any source, can."
-msgstr "De vez en cuando un objeto sale reluciente. Cualquier objeto, de cualquier origen."
+msgstr "De vez en cuando un objeto sale reluciente. Puede pasarle a cualquiera, venga de donde venga."
 
 #: Core/Meta/Lessons.cs:313; catalog: lessons
 msgid "A shiny item's stats are 15% higher, it wears more slowly and it sells for five times as much."
@@ -8431,11 +8431,11 @@ msgstr "HOY"
 
 #: Core/Meta/Lessons.cs:318; catalog: lessons
 msgid "The banner at the top of this page opens Today: the gift, the deeds and the boards."
-msgstr "El estandarte de arriba de esta página abre Hoy: el regalo, las hazañas y las clasificaciones."
+msgstr "El estandarte en lo alto de esta página abre Hoy: el regalo, las hazañas y las tablas."
 
 #: Core/Meta/Lessons.cs:319; catalog: lessons
 msgid "Everything there is free, and nothing you earn there is ever taken back."
-msgstr "Todo es gratis, y nada de lo que ganas ahí se te quita nunca."
+msgstr "Allí todo es gratis, y nada de lo que ganes se te quitará nunca."
 
 #: Core/Meta/Lessons.cs:320; catalog: lessons
 msgid "Play for fun; the den keeps count."
@@ -8455,11 +8455,11 @@ msgstr "Enciende el Hogar una vez al día para recibir un pequeño regalo. 28 re
 
 #: Core/Meta/Lessons.cs:323; catalog: lessons
 msgid "Come back the next day to grow your streak. One missed day a week is forgiven."
-msgstr "Vuelve al día siguiente para alargar tu racha. Se perdona un día perdido por semana."
+msgstr "Vuelve al día siguiente para alargar tu racha. Se perdona un día de ausencia por semana."
 
 #: Core/Meta/Lessons.cs:324; catalog: lessons
 msgid "Every 7th day of a streak adds Sigils."
-msgstr "Cada 7.º día de racha suma Sellos."
+msgstr "Cada séptimo día de racha suma Sellos."
 
 #: catalog: lessons
 msgid "Deeds"
@@ -8476,7 +8476,7 @@ msgstr "Tres hazañas al día y tres a la semana, iguales para todos."
 
 #: Core/Meta/Lessons.cs:327; catalog: lessons
 msgid "Play real runs to fill them, then tap CLAIM. The Training Yard does not count."
-msgstr "Juega descensos de verdad para completarlas y luego toca RECLAMAR. El Patio de armas no cuenta."
+msgstr "Juega descensos de verdad para completarlas y luego toca COBRAR. El Patio de armas no cuenta."
 
 #: Core/Meta/Lessons.cs:328; catalog: lessons
 msgid "Swap one deed a day for free if it does not suit you."
@@ -8520,27 +8520,27 @@ msgstr "Cada semana tiene además un tema: una clase o un jefe destacado que pun
 
 #: Core/Meta/Lessons.cs:336; catalog: lessons
 msgid "Both follow the date, so everyone plays the same day."
-msgstr "Ambos siguen la fecha, así que todos juegan el mismo día."
+msgstr "Ambos siguen el calendario, así que todo el mundo juega el mismo día."
 
 #: Core/Meta/Lessons.cs:337; catalog: lessons
 msgid "Fair and Open Boards"
-msgstr "Clasificaciones justas y abiertas"
+msgstr "Tablas justas y abiertas"
 
 #: Core/Meta/Lessons.cs:337; catalog: lessons
 msgid "BOARDS"
-msgstr "CLASIFICACIÓN"
+msgstr "TABLAS"
 
 #: Core/Meta/Lessons.cs:338; catalog: lessons
 msgid "FAIR boards use the same heir and the same den for everyone: only skill counts."
-msgstr "Las clasificaciones JUSTAS usan el mismo heredero y la misma guarida para todos: solo cuenta la habilidad."
+msgstr "Las tablas JUSTAS usan el mismo heredero y la misma guarida para todos: solo cuenta la habilidad."
 
 #: Core/Meta/Lessons.cs:339; catalog: lessons
 msgid "OPEN boards take your real Bloodline runs, with your manor and gear."
-msgstr "Las clasificaciones ABIERTAS recogen tus descensos reales de Linaje, con tu solar y tu equipo."
+msgstr "Las tablas ABIERTAS recogen tus descensos reales de Linaje, con tu solar y tu equipo."
 
 #: Core/Meta/Lessons.cs:340; catalog: lessons
 msgid "Rival houses fill the boards until real players arrive."
-msgstr "Las casas rivales llenan las clasificaciones hasta que llegan jugadores reales."
+msgstr "Las casas rivales llenan las tablas hasta que llegan jugadores reales."
 
 #: Core/Meta/Lessons.cs:341; catalog: lessons
 msgid "Sigils and the Wardrobe"
@@ -8588,7 +8588,7 @@ msgstr "PLAGA"
 
 #: Core/Meta/Lessons.cs:352; catalog: lessons
 msgid "This heir descends under the pact. The sigil at the top shows the Blight: tap it to read what you swore."
-msgstr "Este heredero desciende bajo el pacto. El sello de arriba muestra la Plaga: tócalo para leer lo que juraste."
+msgstr "Este heredero desciende bajo el pacto. El emblema de arriba muestra la Plaga: tócalo para leer lo que juraste."
 
 #: Core/Meta/Lessons.cs:353; catalog: lessons
 msgid "Every boss felled at a new Blight threshold pays a bounty, once."
@@ -8668,7 +8668,7 @@ msgstr "ESPERAR… TOCAR"
 
 #: Core/Meta/Lessons.cs:367; catalog: lessons
 msgid "The first ring breaks before it closes: it is a fake."
-msgstr "El primer anillo se rompe antes de cerrarse: es un engaño."
+msgstr "El primer anillo se rompe antes de cerrarse: es un amago."
 
 #: Core/Meta/Lessons.cs:368; catalog: lessons
 msgid "Keep your finger off it, then answer the quick ring that follows."
@@ -8676,7 +8676,7 @@ msgstr "No lo toques y responde al anillo rápido que viene después."
 
 #: Core/Meta/Lessons.cs:369; catalog: lessons
 msgid "Touching the fake counts as a miss."
-msgstr "Tocar el engaño cuenta como fallo."
+msgstr "Tocar el amago cuenta como fallo."
 
 #: catalog: lessons
 msgid "Shadow Strike"
@@ -8692,7 +8692,7 @@ msgstr "Tres tacs secos y luego un bum grave: toca en el bum. Fíate del sonido,
 
 #: Core/Meta/Lessons.cs:372; catalog: lessons
 msgid "Sound off? The beats show as ripples (or turn on Visual sound cues in Settings)."
-msgstr "¿Sin sonido? Los compases se ven como ondas (o activa Señales visuales de sonido en Ajustes)."
+msgstr "¿Sin sonido? Los golpes se ven como ondas (o activa Señales visuales de sonido en Ajustes)."
 
 #: catalog: lessons
 msgid "Twin Strike"
@@ -8712,7 +8712,7 @@ msgstr "Responde a cada uno cuando se cierre: toca y vuelve a tocar."
 
 #: Core/Meta/Lessons.cs:375; catalog: lessons
 msgid "Miss either and that blow lands."
-msgstr "Falla cualquiera y ese golpe entra."
+msgstr "Si fallas uno, ese golpe entra."
 
 #: catalog: lessons
 msgid "Charge"
@@ -8904,7 +8904,7 @@ msgstr "Los golpes BIEN rebotan en su armadura y apenas hacen nada."
 
 #: Core/Meta/Lessons.cs:407; catalog: lessons
 msgid "Land PERFECT beats on your turn to hurt it."
-msgstr "Clava compases PERFECTOS en tu turno para hacerle daño."
+msgstr "Clava tajos PERFECTOS en tu turno para hacerle daño."
 
 #: Core/World/Elites.cs:180; catalog: lessons
 msgid "Evasive"
@@ -8920,7 +8920,7 @@ msgstr "Esquiva algunos de tus golpes BIEN."
 
 #: Core/Meta/Lessons.cs:410; catalog: lessons
 msgid "PERFECT beats are the sure way through."
-msgstr "Los compases PERFECTOS son la vía segura."
+msgstr "Los tajos PERFECTOS son la vía segura."
 
 #: catalog: lessons
 msgid "Thorns"
@@ -8936,7 +8936,7 @@ msgstr "Sus púas te pinchan cuando tu golpe es solo BIEN."
 
 #: Core/Meta/Lessons.cs:413; catalog: lessons
 msgid "Aim every beat for PERFECT."
-msgstr "Busca el PERFECTO en cada compás."
+msgstr "Busca el PERFECTO en cada tajo."
 
 #: catalog: lessons
 msgid "Regeneration"
@@ -8952,7 +8952,7 @@ msgstr "Se cura un poco al empezar cada uno de sus turnos."
 
 #: Core/Meta/Lessons.cs:416; catalog: lessons
 msgid "Keep the pressure on and finish it fast."
-msgstr "No aflojes la presión y acaba rápido."
+msgstr "No aflojes y acaba rápido."
 
 #: Core/World/Elites.cs:182; catalog: lessons
 msgid "Life Drain"
@@ -8984,7 +8984,7 @@ msgstr "Una protección se traga el primer tajo de cada uno de tus turnos."
 
 #: Core/Meta/Lessons.cs:422; catalog: lessons
 msgid "Finishers and your ability go around it: parry the whole combo."
-msgstr "Los golpes de gracia y tu habilidad la esquivan: desvía el combo entero."
+msgstr "Los golpes de gracia y tu habilidad la sortean: desvía el combo entero."
 
 #: catalog: lessons
 msgid "Frenzied"
@@ -9036,11 +9036,11 @@ msgstr "Cofre del tesoro"
 
 #: Core/Minigames/MinigameCatalog.cs:50; catalog: lessons
 msgid "Tap as the pick crosses the gold mark to set each of the three pins."
-msgstr "Toca cuando la ganzúa cruce la marca dorada para fijar cada uno de los tres pernos."
+msgstr "Toca cuando la ganzúa cruce la marca dorada para fijar cada uno de los tres pines."
 
 #: Core/Minigames/MinigameCatalog.cs:51; catalog: lessons
 msgid "Perfect: 40 gold per floor and a potion. Good: 40 gold per floor. Fail: the chest bites for 10% of your health."
-msgstr "Perfecto: 40 de oro por piso y una poción. Bien: 40 de oro por piso. Fallo: el cofre te muerde el 10 % de la vida."
+msgstr "Perfecto: 40 de oro por piso y una poción. Bien: 40 de oro por piso. Fallo: el cofre te muerde y pierdes el 10 % de la vida."
 
 #: catalog: lessons
 msgid "Trap Corridor"
@@ -9052,7 +9052,7 @@ msgstr "ARRASTRAR"
 
 #: Core/Minigames/MinigameCatalog.cs:54; catalog: lessons
 msgid "Drag your hero between the lanes to grab the coins and miss the spikes."
-msgstr "Arrastra a tu héroe entre los carriles para coger las monedas y esquivar los pinchos."
+msgstr "Arrastra a tu héroe entre los carriles para recoger las monedas y esquivar los pinchos."
 
 #: Core/Minigames/MinigameCatalog.cs:55; catalog: lessons
 msgid "Perfect: the coins and 20 gold per floor for no hits. Good: the coins. Fail: each spike costs 8% of your health."
@@ -9092,11 +9092,11 @@ msgstr "ATRAPAR"
 
 #: Core/Minigames/MinigameCatalog.cs:66; catalog: lessons
 msgid "Tap the Gold Rat five times before it gets away."
-msgstr "Toca la rata dorada cinco veces antes de que se escape."
+msgstr "Toca la Rata de oro cinco veces antes de que se escape."
 
 #: Core/Minigames/MinigameCatalog.cs:67; catalog: lessons
 msgid "Perfect: 80 gold per floor. Good: 40 gold per floor for a full catch, less for fewer. Fail: nothing."
-msgstr "Perfecto: 80 de oro por piso. Bien: 40 de oro por piso si la atrapas del todo, menos si no. Fallo: nada."
+msgstr "Perfecto: 80 de oro por piso. Bien: 40 de oro por piso si la atrapas las cinco veces, menos si fallas alguna. Fallo: nada."
 
 #: catalog: lessons
 msgid "Forge Anvil"
@@ -9108,7 +9108,7 @@ msgstr "MARTILLAR"
 
 #: Core/Minigames/MinigameCatalog.cs:70; catalog: lessons
 msgid "Count in with the drum and the rings, then tap on each of the eight beats to hammer the blade."
-msgstr "Coge el compás con el tambor y los anillos, y toca en cada uno de los ocho golpes para forjar la hoja."
+msgstr "Entra a compás con el tambor y los anillos, y toca en cada uno de los ocho golpes para forjar la hoja."
 
 #: Core/Minigames/MinigameCatalog.cs:71; catalog: lessons
 msgid "Perfect: +6 attack for the run. Good: +3 attack for the run. Fail: nothing."
@@ -9124,11 +9124,11 @@ msgstr "SEGUIR"
 
 #: Core/Minigames/MinigameCatalog.cs:74; catalog: lessons
 msgid "Watch the coin go under a skull cup, follow it through the shuffle, then tap that cup."
-msgstr "Mira cómo la moneda entra bajo un cubilete de calavera, síguela mientras los barajan y toca ese cubilete."
+msgstr "Mira cómo la moneda entra bajo un cubilete de calavera, síguela mientras los mueven y toca ese cubilete."
 
 #: Core/Minigames/MinigameCatalog.cs:75; catalog: lessons
 msgid "Perfect: 80 gold per floor for all three rounds. Good: 40 gold per floor for two. Fail: nothing."
-msgstr "Perfecto: 80 de oro por piso por las tres rondas. Bien: 40 de oro por piso por dos. Fallo: nada."
+msgstr "Perfecto: 80 de oro por piso si aciertas las tres rondas. Bien: 40 de oro por piso si aciertas dos. Fallo: nada."
 
 #: Core/Minigames/MinigameCatalog.cs:77; catalog: lessons
 msgid "Dart Gallery"
@@ -9156,7 +9156,7 @@ msgstr "IZAR"
 
 #: Core/Minigames/MinigameCatalog.cs:82; catalog: lessons
 msgid "Hold to haul the chest up; as the winch ticks higher and the needle climbs, let go before the chain snaps."
-msgstr "Mantén pulsado para izar el cofre; mientras el torno sube y la aguja trepa, suelta antes de que se rompa la cadena."
+msgstr "Mantén pulsado para izar el cofre; el torno chasquea y la aguja sube: suelta antes de que se parta la cadena."
 
 #: Core/Minigames/MinigameCatalog.cs:83; catalog: lessons
 msgid "Perfect: +3 attack for the run and a health potion. Good: +1 attack for the run. Fail: the chest sinks."
@@ -9172,19 +9172,19 @@ msgstr "ELEGIR"
 
 #: Core/Meta/Lessons.cs:439; catalog: lessons
 msgid "Years pass with every descent: the family ages, weds, has children and dies of old age."
-msgstr "Con cada descenso pasan los años: la familia envejece, se casa, tiene hijos y muere de vieja."
+msgstr "Con cada descenso pasan los años: la familia envejece, se casa, tiene hijos y muere de vejez."
 
 #: Core/Meta/Lessons.cs:440; catalog: lessons
 msgid "Anyone of the blood who is 16 or older may go down, the heir who came home too."
-msgstr "Cualquiera de la sangre con 16 años o más puede bajar, también el heredero que volvió a casa."
+msgstr "Cualquiera de la sangre con 16 años o más puede bajar, incluido el heredero que volvió a casa."
 
 #: Core/Meta/Lessons.cs:441; catalog: lessons
 msgid "Who stays home lives on. Send whoever is strongest: the family tree marks who can go down."
-msgstr "Quien se queda en casa sigue viviendo. Manda a quien sea más fuerte: el árbol genealógico marca quién puede bajar."
+msgstr "Quien se queda en casa sigue con vida. Manda a quien sea más fuerte: el árbol genealógico marca quién puede bajar."
 
 #: catalog: lessons
 msgid "Married In"
-msgstr "Casados con la familia"
+msgstr "Por matrimonio"
 
 #: Core/Meta/Lessons.cs:442; catalog: lessons
 msgid "STAYS HOME"
@@ -9200,7 +9200,7 @@ msgstr "Nunca son de la sangre, así que jamás pueden bajar a Gabalio's Den."
 
 #: catalog: lessons
 msgid "Might"
-msgstr "Pujanza"
+msgstr "Poderío"
 
 #: Core/Meta/Lessons.cs:445; catalog: lessons
 msgid "GROWS"
@@ -9212,7 +9212,7 @@ msgstr "Cada temporada en la guarida curte a un veterano: +1 % de PV máx. y da�
 
 #: Core/Meta/Lessons.cs:447; catalog: lessons
 msgid "Children of proven parents are born with blood might, up to +5%. Together at most +8%."
-msgstr "Los hijos de padres probados nacen con pujanza de sangre, hasta +5 %. Juntas, como mucho +8 %."
+msgstr "Los hijos de padres curtidos nacen con poderío de sangre, hasta +5 %. En total, como mucho +8 %."
 
 #: catalog: lessons
 msgid "Matches"
@@ -9248,7 +9248,7 @@ msgstr "Tras cada descenso, la crónica cuenta lo que trajeron los años: bodas,
 
 #: Core/Meta/Lessons.cs:454; catalog: lessons
 msgid "If no one of the blood is of age, a cousin of a cadet branch answers the summons."
-msgstr "Si nadie de la sangre tiene edad, un primo de una rama menor acude a la llamada."
+msgstr "Si nadie de la sangre tiene edad, un pariente de una rama menor acude a la llamada."
 
 #: Game/UI/Hall/TodaySheet.Boards.cs:98; catalog: lessons
 msgid "Classes"
@@ -9281,11 +9281,11 @@ msgstr "SANGRE"
 
 #: Core/Meta/Lessons.cs:467; catalog: lessons
 msgid "Heirs inherit genes from both parents. Gifts help, Burdens hinder and pay more gold, Quirks do both."
-msgstr "Los herederos heredan genes de ambos progenitores. Los Dones ayudan, los Lastres estorban y pagan más oro, las Manías hacen las dos cosas."
+msgstr "Cada heredero recibe genes de sus dos progenitores. Los Dones ayudan; los Lastres estorban, pero pagan más oro; las Manías, ambas cosas."
 
 #: Core/Meta/Lessons.cs:468; catalog: lessons
 msgid "The child's card lists them; each shows on the heir too."
-msgstr "La ficha del hijo los enumera; cada uno se nota también en el heredero."
+msgstr "La ficha del hijo los enumera; cada uno se ve también en el heredero."
 
 #: Core/Meta/Lessons.cs:469; catalog: lessons
 msgid "Every gene has its page in the Codex once some heir shows it."
@@ -9450,7 +9450,7 @@ msgstr "Cuando te alcanza un golpe, tu siguiente tajo hace el doble."
 
 #: Core/Meta/DenLessons.cs:49; catalog: lessons
 msgid "Being hit is never wasted. Make the answer a PERFECT."
-msgstr "Recibir un golpe nunca es en vano. Que la respuesta sea PERFECTA."
+msgstr "Recibir un golpe nunca es en vano. Responde con un PERFECTO."
 
 #: catalog: lessons
 msgid "Hiccups"
@@ -9482,7 +9482,7 @@ msgstr "Ante un jefe o una élite te fallan los nervios: el margen de PERFECTO e
 
 #: Core/Meta/DenLessons.cs:56; catalog: lessons
 msgid "GOOD still works. Take what you can get."
-msgstr "BIEN sigue valiendo. Toma lo que puedas."
+msgstr "BIEN sigue valiendo. Algo es algo."
 
 #: Core/Meta/DenLessons.cs:57; catalog: lessons
 msgid "The family is paid 30% more gold for the trouble."
@@ -9498,7 +9498,7 @@ msgstr "MANÍA"
 
 #: Core/Meta/DenLessons.cs:59; catalog: lessons
 msgid "You start every fight asleep: its first attack is parried for you."
-msgstr "Empiezas cada combate dormido: su primer ataque se desvía solo."
+msgstr "Empiezas cada combate en sueños: su primer ataque se desvía solo."
 
 #: Core/Meta/DenLessons.cs:60; catalog: lessons
 msgid "But your first slash of the fight swings at nothing."
@@ -9526,7 +9526,7 @@ msgstr "Los pisos pares son tu noche: en ellos haces un 25 % más de daño."
 
 #: Core/Meta/DenLessons.cs:66; catalog: lessons
 msgid "On odd floors you are half asleep and deal 15% less."
-msgstr "En los impares vas medio dormido y haces un 15 % menos."
+msgstr "En los impares estás en duermevela y haces un 15 % menos."
 
 #: catalog: lessons
 msgid "Fanged"
@@ -9570,7 +9570,7 @@ msgstr "Sordo al tono"
 
 #: Core/Meta/DenLessons.cs:79; catalog: lessons
 msgid "This heir hears the world through wool: every sound is muffled, the whole descent."
-msgstr "Este heredero oye el mundo a través de lana: cada sonido llega amortiguado, todo el descenso."
+msgstr "Este heredero oye el mundo como a través de lana: cada sonido llega amortiguado, todo el descenso."
 
 #: Core/Meta/DenLessons.cs:80; catalog: lessons
 msgid "There is no beat and no chant to time by. Watch the rings instead."
@@ -9590,7 +9590,7 @@ msgstr "Para este heredero, los bordes del mundo siguen a oscuras todo el descen
 
 #: Core/Meta/DenLessons.cs:84; catalog: lessons
 msgid "In a fight every ring fades halfway in: count the rest of the way."
-msgstr "En combate, cada anillo se desvanece a medio camino: cuenta el resto."
+msgstr "En combate, cada anillo se desvanece a medio camino: cuenta el tiempo que le falta."
 
 #: Core/Meta/DenLessons.cs:85; catalog: lessons
 msgid "The family is paid 45% more gold for the trouble."
@@ -9606,7 +9606,7 @@ msgstr "Este heredero no ve colores, ni en el Salón ni en la guarida, en todo e
 
 #: Core/Meta/DenLessons.cs:88; catalog: lessons
 msgid "Shapes still tell attacks apart: a spiked ring is heavy, a striped bar is a charge."
-msgstr "Las formas siguen distinguiendo los ataques: un anillo con púas es pesado, una barra a rayas es una carga."
+msgstr "Las formas siguen distinguiendo los ataques: un anillo con púas es un mazazo; una barra a rayas, una carga."
 
 #: catalog: lessons
 msgid "Nearsighted"
@@ -9614,7 +9614,7 @@ msgstr "Miope"
 
 #: Core/Meta/DenLessons.cs:91; catalog: lessons
 msgid "A rare one. Everything is a blur for this heir, the whole descent."
-msgstr "Uno raro. Para este heredero todo es un borrón, todo el descenso."
+msgstr "Un gen raro. Para este heredero todo es un borrón, todo el descenso."
 
 #: Core/Meta/DenLessons.cs:92; catalog: lessons
 msgid "Rings, arrows and markers only show in the last part of a windup."
@@ -9642,11 +9642,11 @@ msgstr "Ciego a las letras"
 
 #: Core/Meta/DenLessons.cs:99; catalog: lessons
 msgid "A rare one. Words turn to gibberish for this heir, most of all where you choose."
-msgstr "Uno raro. Las palabras se vuelven galimatías para este heredero, sobre todo cuando eliges."
+msgstr "Un gen raro. Las palabras se vuelven galimatías para este heredero, sobre todo cuando eliges."
 
 #: Core/Meta/DenLessons.cs:100; catalog: lessons
 msgid "Numbers stay true, and so do Settings and the Codex. Read the odds, not the story."
-msgstr "Los números no mienten, ni los Ajustes ni el Códice. Lee las probabilidades, no la historia."
+msgstr "Los números se leen bien, igual que los Ajustes y el Códice. Lee las probabilidades, no la historia."
 
 #: Core/Lineage/GeneCatalog.cs:334; catalog: lessons
 msgid "Topsy-Turvy"
@@ -9654,7 +9654,7 @@ msgstr "Patas arriba"
 
 #: Core/Meta/DenLessons.cs:103; catalog: lessons
 msgid "A rare one. This heir sees the whole world upside down, the whole descent."
-msgstr "Uno raro. Este heredero ve el mundo entero del revés, todo el descenso."
+msgstr "Un gen raro. Este heredero ve el mundo entero del revés, todo el descenso."
 
 #: Core/Meta/DenLessons.cs:104; catalog: lessons
 msgid "Turn the phone around and it all comes right. Touches turn with the picture."
@@ -9786,7 +9786,7 @@ msgstr "Marea de ratas"
 
 #: Core/Live/Rotations.cs:92; catalog: mutators
 msgid "A Gold Rat waits on every floor."
-msgstr "Una rata dorada espera en cada piso."
+msgstr "Una Rata de oro espera en cada piso."
 
 #: catalog: mutators
 msgid "Glass Den"
@@ -9926,7 +9926,7 @@ msgstr "Heredero marchito"
 
 #: Core/Meta/Pact.cs:116; catalog: pact conditions
 msgid "The child is sworn thin before the first step."
-msgstr "Al niño lo consumen los juramentos antes del primer paso."
+msgstr "La criatura se consume en juramentos antes de dar el primer paso."
 
 #: Core/Meta/Pact.cs:117; catalog: pact conditions
 msgid "Max health 6% lower"
@@ -10010,7 +10010,7 @@ msgstr "Guarida velada"
 
 #: Core/Meta/Pact.cs:128; catalog: pact conditions
 msgid "The candles gutter when you look too hard."
-msgstr "Las velas titilan cuando miras demasiado."
+msgstr "Las velas titilan cuando fuerzas la vista."
 
 #: Core/Meta/Pact.cs:129; catalog: pact conditions
 msgid "Every ring fades halfway, and false rings appear"
@@ -10022,7 +10022,7 @@ msgstr "Óxido y podredumbre"
 
 #: Core/Meta/Pact.cs:130; catalog: pact conditions
 msgid "Iron forgets it was ever a blade."
-msgstr "El hierro olvida que una vez fue una hoja."
+msgstr "El hierro olvida que alguna vez fue espada."
 
 #: Core/Meta/Pact.cs:131; catalog: pact conditions
 msgid "Gear gives half its health and attack, and wears out twice as fast"
@@ -10038,11 +10038,11 @@ msgstr "Solo un golpe certero encuentra la carne debajo."
 
 #: Core/Meta/Pact.cs:135; catalog: pact conditions
 msgid "GOOD hits deal 65%"
-msgstr "Los golpes BIEN hacen el 65 %"
+msgstr "Los golpes BIEN hacen el 65 % del daño"
 
 #: Core/Meta/Pact.cs:135; catalog: pact conditions
 msgid "GOOD hits deal 45%"
-msgstr "Los golpes BIEN hacen el 45 %"
+msgstr "Los golpes BIEN hacen el 45 % del daño"
 
 #: catalog: pact conditions
 msgid "Gilded Host"
@@ -10066,7 +10066,7 @@ msgstr "Furia de sangre"
 
 #: Core/Meta/Pact.cs:138; catalog: pact conditions
 msgid "A wounded thing of the den does not run."
-msgstr "Lo que está herido en la guarida no huye."
+msgstr "En la guarida, lo que está herido no huye."
 
 #: Core/Meta/Pact.cs:139; catalog: pact conditions
 msgid "Under half health, foes rage: +1 attack, +25% damage"
@@ -10098,11 +10098,11 @@ msgstr "Las plegarias de la guarida no tienen amén."
 
 #: Core/Meta/Pact.cs:145; catalog: pact conditions
 msgid "Combos up to 1 attack longer"
-msgstr "Combos hasta 1 ataque más largos"
+msgstr "Combos de hasta 1 ataque más"
 
 #: Core/Meta/Pact.cs:145; catalog: pact conditions
 msgid "Combos up to 2 attacks longer"
-msgstr "Combos hasta 2 ataques más largos"
+msgstr "Combos de hasta 2 ataques más"
 
 #: Core/Meta/Pact.cs:146; catalog: pact conditions
 msgid "Wardens' Wrath"
@@ -10118,7 +10118,7 @@ msgstr "Los jefes cierran cada combo con un movimiento nuevo"
 
 #: Core/Meta/Pact.cs:147; catalog: pact conditions
 msgid "...and rise once more: a last phase, healed by a fifth"
-msgstr "…y se alzan una vez más: una última fase, curados en una quinta parte"
+msgstr "…y se alzan una vez más: una última fase, tras curarse una quinta parte"
 
 #: catalog: pact conditions
 msgid "Sealed Gate"
@@ -10138,7 +10138,7 @@ msgstr "Sangre corrupta"
 
 #: Core/Meta/Pact.cs:150; catalog: pact conditions
 msgid "Something old wakes in the child's veins."
-msgstr "Algo antiguo despierta en las venas del niño."
+msgstr "Algo antiguo despierta en las venas de la criatura."
 
 #: Core/Meta/Pact.cs:151; catalog: pact conditions
 msgid "The heir carries one more burden, with no gold for it"
@@ -10166,7 +10166,7 @@ msgstr "Hogar frío"
 
 #: Core/Meta/Pact.cs:156; catalog: pact conditions
 msgid "The manor's fires are banked while you are below."
-msgstr "Los fuegos del solar se apagan mientras estás abajo."
+msgstr "Los fuegos del solar quedan en rescoldo mientras estás abajo."
 
 #: Core/Meta/Pact.cs:157; catalog: pact conditions
 msgid "The Apothecary sleeps"
@@ -10222,7 +10222,7 @@ msgstr "No toques el primer anillo cuando se rompa; luego responde al rápido."
 
 #: Core/Combat/Patterns/PatternCatalog.cs:69; catalog: patterns
 msgid "The ring hides halfway: trust the drum, not your eyes, and tap on the deep dum (with the sound off, its beats ripple)."
-msgstr "El anillo se esconde a medio camino: fíate del tambor, no de tus ojos, y toca en el bum grave (sin sonido, sus compases forman ondas)."
+msgstr "El anillo se esconde a medio camino: fíate del tambor, no de tus ojos, y toca en el bum grave (sin sonido, sus golpes forman ondas)."
 
 #: Core/Combat/Patterns/PatternCatalog.cs:70; catalog: patterns
 msgid "Two rings come one after the other, so answer each one as it closes."
@@ -10246,7 +10246,7 @@ msgstr "Toca el lado izquierdo, luego el derecho, una y otra vez para liberarte.
 
 #: Core/Combat/Patterns/PatternCatalog.cs:76; catalog: patterns
 msgid "Listen to the drum (each beat flares too), then tap the same rhythm back."
-msgstr "Escucha el tambor (cada compás también destella) y luego toca el mismo ritmo."
+msgstr "Escucha el tambor (cada golpe también destella) y luego repite el mismo ritmo tocando."
 
 #: Core/Combat/Patterns/PatternCatalog.cs:77; catalog: patterns
 msgid "Drag your hero out of the glowing lanes before the bolts land."
@@ -10262,7 +10262,7 @@ msgstr "Semana del Caballero"
 
 #: Core/Live/Rotations.cs:205; catalog: weekly themes
 msgid "Knights score 15% more on the weekly board."
-msgstr "Los Caballeros puntúan un 15 % más en la clasificación semanal."
+msgstr "Los Caballeros puntúan un 15 % más en la tabla semanal."
 
 #: Core/Live/Rotations.cs:206; catalog: weekly themes
 msgid "Duelist's Week"
@@ -10270,7 +10270,7 @@ msgstr "Semana del Duelista"
 
 #: Core/Live/Rotations.cs:206; catalog: weekly themes
 msgid "Duelists score 15% more on the weekly board."
-msgstr "Los Duelistas puntúan un 15 % más en la clasificación semanal."
+msgstr "Los Duelistas puntúan un 15 % más en la tabla semanal."
 
 #: Core/Live/Rotations.cs:207; catalog: weekly themes
 msgid "Brute's Week"
@@ -10278,7 +10278,7 @@ msgstr "Semana del Bruto"
 
 #: Core/Live/Rotations.cs:207; catalog: weekly themes
 msgid "Brutes score 15% more on the weekly board."
-msgstr "Los Brutos puntúan un 15 % más en la clasificación semanal."
+msgstr "Los Brutos puntúan un 15 % más en la tabla semanal."
 
 #: Core/Live/Rotations.cs:208; catalog: weekly themes
 msgid "Alchemist's Week"
@@ -10286,7 +10286,7 @@ msgstr "Semana del Alquimista"
 
 #: Core/Live/Rotations.cs:208; catalog: weekly themes
 msgid "Alchemists score 15% more on the weekly board."
-msgstr "Los Alquimistas puntúan un 15 % más en la clasificación semanal."
+msgstr "Los Alquimistas puntúan un 15 % más en la tabla semanal."
 
 #: Core/Live/Rotations.cs:209; catalog: weekly themes
 msgid "Bard's Week"
@@ -10294,7 +10294,7 @@ msgstr "Semana del Bardo"
 
 #: Core/Live/Rotations.cs:209; catalog: weekly themes
 msgid "Bards score 15% more on the weekly board."
-msgstr "Los Bardos puntúan un 15 % más en la clasificación semanal."
+msgstr "Los Bardos puntúan un 15 % más en la tabla semanal."
 
 #: Core/Live/Rotations.cs:210; catalog: weekly themes
 msgid "Gabalio's Week"
@@ -10372,7 +10372,7 @@ msgstr "Frente a lo que llevas: {item}."
 #. {item}: gear item name; worn item is a shiny copy; gear sheet comparison line
 #: Core/Gear/GearCompare.cs:94; Core/Gear/GearItem.cs:91
 msgid "Against the Shiny {item}, worn now."
-msgstr "Frente a lo que llevas: {item} (Reluciente)."
+msgstr "Frente a lo que llevas: {item} (reluciente)."
 
 #. {item}: gear item name; Common: rarity; {0}: item level; gear sheet comparison line
 #: Core/Gear/GearCompare.cs:95; Core/Gear/GearCompare.cs:96; Core/Gear/GearItem.cs:91
@@ -10442,12 +10442,12 @@ msgstr "+{0} PV máx."
 #. {0}: percent (may have one decimal); gear stat line; keep short
 #: Core/Gear/GearTuning.cs:263
 msgid "{0}% less damage taken"
-msgstr "{0} % menos daño recibido"
+msgstr "{0} % menos de daño recibido"
 
 #. {0}: percent (may have one decimal); gear stat line; keep short
 #: Core/Gear/GearTuning.cs:264
 msgid "+{0}% gold found"
-msgstr "+{0} % de oro hallado"
+msgstr "+{0} % de oro encontrado"
 
 #. {0}: percent (may have one decimal); gear stat line; keep short
 #: Core/Gear/GearTuning.cs:265
@@ -10462,7 +10462,7 @@ msgstr "+{0} de Foco inicial"
 #. {0}: percent wider timing window for a PERFECT; gear stat line; keep short
 #: Core/Gear/GearTuning.cs:267
 msgid "+{0}% Perfect window"
-msgstr "+{0} % de margen de PERFECTO"
+msgstr "+{0} % de margen de Perfecto"
 
 #. {0}: years in this step (3 or more); {1}: the house's year count; family chronicle line
 #: Core/Lineage/Bloodline.Living.cs:273
@@ -10597,12 +10597,12 @@ msgstr "{heir} murió de vejez."
 #. {heir}: a child's name; {0}: the child's age; {1}: coming-of-age age (16); card under the picker button
 #: Core/Lineage/FamilyWords.cs:46
 msgid "{heir} is {0}. Children may go down once they are {1}."
-msgstr "Edad de {heir}: {0}. Los niños pueden bajar a partir de los {1} años."
+msgstr "Edad de {heir}: {0}. Se puede bajar a partir de los {1} años."
 
 #. {house}: birth house name; kin line on family card, between · separators
 #: Core/Lineage/FamilyWords.cs:58
 msgid "Married in from House {house}"
-msgstr "Viene por boda de la Casa {house}"
+msgstr "Por matrimonio, de la Casa {house}"
 
 #. {0}: age when the person fell in the den; age line on family card
 #: Core/Lineage/FamilyWords.cs:69
@@ -10812,7 +10812,7 @@ msgstr "Escapó del piso {0} con {1} de oro."
 #. {house}: birth house name; heir story
 #: Core/Lineage/Heir.cs:481
 msgid "Married in from House {house}."
-msgstr "Viene por boda de la Casa {house}."
+msgstr "Llegó por matrimonio desde la Casa {house}."
 
 #. {0}: minimum length; house name entry error
 #: Core/Lineage/HouseName.cs:107
@@ -10952,7 +10952,7 @@ msgstr "Casa {house} de la Temporada"
 #. {house}: house name; leaderboard row with the worn title
 #: Core/Live/HouseLive.cs:422; Core/Live/Leaderboards.cs:254
 msgid "House {house} the Undying"
-msgstr "Casa {house} la Imperecedera"
+msgstr "Casa {house} la Inmortal"
 
 #. {0}: gold amount; reward label, keep short
 #: Core/Live/Rewards.cs:93
@@ -10997,7 +10997,7 @@ msgstr "{enemy}: espíritu de la guarida."
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
 msgid "{enemy}, a caster of the den."
-msgstr "{enemy}: hechicero de la guarida."
+msgstr "{enemy}: conjurador de la guarida."
 
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
@@ -11017,7 +11017,7 @@ msgstr "{enemy}: ave de la guarida."
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
 msgid "{enemy}, a brute of the den."
-msgstr "{enemy}: bruto de la guarida."
+msgstr "{enemy}: bestia de la guarida."
 
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
@@ -11122,7 +11122,7 @@ msgstr "Cada jefe derrotado vale {0} puntos, y el oro que llevas también cuenta
 #. {0}: par time in minutes; Boss Rush mode lesson
 #: Core/Meta/Lessons.cs:269
 msgid "Beat all four in under {0} minutes for a bonus on every second left."
-msgstr "Derrota a los cuatro en menos de {0} minutos y cada segundo que sobre suma."
+msgstr "Derrota a los cuatro en menos de {0} minutos y gana una bonificación por cada segundo que sobre."
 
 #. {heir}: fallen relative's title ("Kaan the Giant"); name over the shade's HP bar, keep short
 #: Core/World/FallenKin.cs:99
@@ -11242,12 +11242,12 @@ msgstr "abre tus próximos {0} combates con un golpe que quita el {1} % de los P
 #. {0}: gold reward; den event trial stakes
 #: Core/Runs/DenEventRun.cs:585; Core/Runs/DenEventRun.cs:586
 msgid "win the next fight without taking a blow: +{0} gold and a rage potion"
-msgstr "ganar el próximo combate sin recibir un golpe: +{0} de oro y una poción de furia"
+msgstr "ganar el próximo combate sin recibir ni un golpe: +{0} de oro y una poción de furia"
 
 #. {0}: gold reward; den event trial stakes (Magpie, no potion)
 #: Core/Runs/DenEventRun.cs:585
 msgid "win the next fight without taking a blow: +{0} gold"
-msgstr "ganar el próximo combate sin recibir un golpe: +{0} de oro"
+msgstr "ganar el próximo combate sin recibir ni un golpe: +{0} de oro"
 
 #. {0}: PERFECT hits needed (3); {1}: gold reward; den event trial stakes; PERFECT is the timing grade shown in capitals
 #: Core/Runs/DenEventRun.cs:587
@@ -11267,7 +11267,7 @@ msgstr "-{0} PV"
 #. {0}: Focus points; den event result chip, keep short
 #: Core/Runs/DenEventRun.cs:651
 msgid "+{0} Focus next fight"
-msgstr "+{0} de Foco próximo combate"
+msgstr "+{0} de Foco en el próximo combate"
 
 #. {0}: percent; den event result chip, keep short
 #: Core/Runs/DenEventRun.cs:655
@@ -11362,12 +11362,12 @@ msgstr "Aún no hay {slot} en el baúl"
 #. {0}: number of gear slots (2 or more) that got a better item; toast after EQUIP BEST ("1 slot now wears your best" is its own text)
 #: Game/UI/Hall/ArmoryPage.cs:533
 msgid "{0} slots now wear your best"
-msgstr "{0} espacios llevan ya lo mejor"
+msgstr "Ya llevas lo mejor en {0} ranuras"
 
 #. {0}: gold spent repairing; {1}: gold still missing; toast after REPAIR ALL
 #: Game/UI/Hall/ArmoryPage.cs:544
 msgid "Mended for {0} gold. The rest needs {1} more."
-msgstr "Reparado por {0} de oro. Lo demás pide {1} más."
+msgstr "Reparado por {0} de oro. Para el resto faltan {1}."
 
 #. {0}: gold spent repairing; toast after REPAIR ALL
 #: Game/UI/Hall/ArmoryPage.cs:544
@@ -11377,22 +11377,22 @@ msgstr "Reparado por {0} de oro"
 #. {0}: shrine pulls left until an Epic is guaranteed; Shrine pity line
 #: Game/UI/Hall/ArmoryPage.cs:553
 msgid "An Epic or better within {0} pulls"
-msgstr "Un Épico o mejor en {0} tiradas"
+msgstr "Un Épico o mejor en {0} tiradas o menos"
 
 #. {0}: always 1 (singular form); Shrine pity line
 #: Game/UI/Hall/ArmoryPage.cs:553
 msgid "An Epic or better within {0} pull"
-msgstr "Un Épico o mejor en {0} tirada"
+msgstr "Un Épico o mejor en {0} tirada o menos"
 
 #. {0}: shrine pulls left until a Legendary is guaranteed; Shrine pity line
 #: Game/UI/Hall/ArmoryPage.cs:554
 msgid "A Legendary within {0} pulls"
-msgstr "Un Legendario en {0} tiradas"
+msgstr "Un Legendario en {0} tiradas o menos"
 
 #. {0}: always 1 (singular form); Shrine pity line
 #: Game/UI/Hall/ArmoryPage.cs:554
 msgid "A Legendary within {0} pull"
-msgstr "Un Legendario en {0} tirada"
+msgstr "Un Legendario en {0} tirada o menos"
 
 #. {0}: total shrine pulls ever made; Shrine caption
 #: Game/UI/Hall/ArmoryPage.cs:559
@@ -11467,7 +11467,7 @@ msgstr "Siempre trae un objeto {rarity} o mejor"
 #. {rarity}: Rare, tinted in its colour; Shrine note. Needs the code change in callsites.md (sentence is cut by colour tags today)
 #: Game/UI/Hall/ArmoryPage.cs:281; Game/UI/Hall/ArmoryPage.cs:283
 msgid "Ten pulls at once cost less and always hold a {rarity} or better. A copy of what you own breaks into shards."
-msgstr "Diez tiradas de golpe cuestan menos y siempre traen un objeto {rarity} o mejor. Una copia de algo que ya tienes se rompe en esquirlas."
+msgstr "Diez tiradas a la vez cuestan menos y siempre traen un objeto {rarity} o mejor. Un duplicado se convierte en esquirlas."
 
 #. {0}: year number of the family chronicle; Chronicle sheet header
 #: Game/UI/Hall/ChronicleSheet.cs:127
@@ -11502,7 +11502,7 @@ msgstr "{0} DE PLAGA"
 #. {rule}: the pact condition's rule at that rank (a sentence from the pact catalog); {0}: Blight points; Codex fact
 #: Game/UI/Hall/CodexBook.cs:1049
 msgid "{rule} ({0} Blight)"
-msgstr "{rule} ({0} de plaga)"
+msgstr "{rule} ({0} de Plaga)"
 
 #. Codex page title of a gene not seen yet (gene kind "Gift")
 #: Game/UI/Hall/CodexBook.cs:1077
@@ -11532,7 +11532,7 @@ msgstr "Nacerá en algún heredero, algún día. Un lastre: más difícil, paga 
 #. sealed Codex gene page
 #: Game/UI/Hall/CodexBook.cs:1078
 msgid "Born to some heir, some day. A quirk: a trade."
-msgstr "Nacerá en algún heredero, algún día. Una manía: un trueque."
+msgstr "Nacerá en algún heredero, algún día. Una manía: toma y daca."
 
 #. {first}, {second}: gene names; Codex combo page fact
 #: Game/UI/Hall/CodexBook.cs:1122
@@ -11752,7 +11752,7 @@ msgstr "{0} COBRADAS"
 #. {0}: pact bounties claimed; Codex fact
 #: Game/UI/Hall/CodexBook.cs:995
 msgid "Raise the Blight and every boss pays again. {0} claimed so far."
-msgstr "Sube la plaga y cada jefe vuelve a pagar. Cobradas hasta ahora: {0}."
+msgstr "Sube la Plaga y cada jefe vuelve a pagar. Cobradas hasta ahora: {0}."
 
 #. {0}: Codex pages known; {1}: all pages; Codex header count
 #: Game/UI/Hall/CodexPage.cs:444
@@ -11807,7 +11807,7 @@ msgstr "Abundan: {rooms}."
 #. {0}: the class's base health; Codex kicker, capitals
 #: Game/UI/Hall/CodexShelves.cs:301
 msgid "{0} HEALTH"
-msgstr "{0} DE SALUD"
+msgstr "{0} DE VIDA"
 
 #. {0}: gold cost to unlock the class; Codex class fact
 #: Game/UI/Hall/CodexShelves.cs:306
@@ -11822,7 +11822,7 @@ msgstr "HABILIDAD DEL {class}"
 #. {0}: Focus pips the ability needs; Codex ability fact (PERFECT is the parry grade shown in combat)
 #: Game/UI/Hall/CodexShelves.cs:320
 msgid "Fill the Focus bar ({0} pips) with PERFECT parries, then press the ability button on your turn."
-msgstr "Llena la barra de Foco ({0} marcas) con desvíos PERFECTOS y pulsa el botón de habilidad en tu turno."
+msgstr "Llena la barra de Foco ({0} puntos) con desvíos PERFECTOS y pulsa el botón de habilidad en tu turno."
 
 #. {0}, {1}: fewest and most years a descent takes; Codex family-event page
 #: Game/UI/Hall/CodexShelves.cs:337
@@ -11982,7 +11982,7 @@ msgstr "EMPEZAR {mode}"
 #. {0}: den curses sworn (code always says "curses", also for 1); {1}: extra gold percent; Descend chip, keep short
 #: Game/UI/Hall/DescendPage.cs:577
 msgid "{0} curses +{1}% gold"
-msgstr "{0} maldiciones +{1} % de oro"
+msgstr "{0} maldiciones: +{1} % de oro"
 
 #. {unlock}: the mode's unlock condition (a sentence from the mode catalog); denial toast
 #: Game/UI/Hall/DescendPage.cs:636
@@ -12027,7 +12027,7 @@ msgstr "Heredero: {heir}, {0}"
 #. {0}: family members ready to descend (2 or more; "1 can go down" is its own text); Family heir line
 #: Game/UI/Hall/FamilyPage.cs:279
 msgid "{0} can go down"
-msgstr "{0} pueden bajar"
+msgstr "Pueden bajar: {0}"
 
 #. {gen}: generation as a Roman numeral, keep as is; family tree row label and Hall header, capitals, keep short
 #: Game/UI/Hall/FamilyPage.cs:403; Game/UI/Hall/HallScreen.cs:372
@@ -12057,7 +12057,7 @@ msgstr "cayó a los {0}"
 #. {0}: age at death (the cross means "died"); family tree, keep short
 #: Game/UI/Hall/FamilyPage.cs:769
 msgid "married in, †{0}"
-msgstr "por boda, †{0}"
+msgstr "por matrimonio, †{0}"
 
 #. {0}: age; family tree, keep short
 #: Game/UI/Hall/FamilyPage.cs:769
@@ -12067,7 +12067,7 @@ msgstr "murió a los {0}"
 #. {0}: age; family tree, keep short
 #: Game/UI/Hall/FamilyPage.cs:770
 msgid "married in, {0}"
-msgstr "por boda, {0}"
+msgstr "por matrimonio, {0}"
 
 #. {0}: age; family tree, keep short
 #: Game/UI/Hall/FamilyPage.cs:771
@@ -12132,7 +12132,7 @@ msgstr "{building}: necesitas {0} de oro"
 #. {class}: hero class name; toast after unlocking a class in the Barracks
 #: Game/UI/Hall/ManorPage.cs:108
 msgid "The {class} joins the family's children"
-msgstr "Los niños de la familia ya pueden ser {class}"
+msgstr "Ya pueden nacer herederos de clase {class}"
 
 #. {0}: classes unlocked; {1}: all classes; small grey text after "Barracks" on the Manor card
 #: Game/UI/Hall/ManorPage.cs:196
@@ -12152,12 +12152,12 @@ msgstr "+{0} % de margen"
 #. {0}: children per generation; {1}: rerolls (1); what the Nursery gives now
 #: Game/UI/Hall/ManorPage.cs:236
 msgid "{0} children, {1} reroll"
-msgstr "{0} niños, {1} reintento"
+msgstr "{0} hijos, barajar ×{1}"
 
 #. {0}: children per generation; what the Nursery gives now
 #: Game/UI/Hall/ManorPage.cs:236
 msgid "{0} children"
-msgstr "{0} niños"
+msgstr "{0} hijos"
 
 #. {0}: percent of gold kept when an heir falls; what the Family Vault gives now
 #: Game/UI/Hall/ManorPage.cs:237
@@ -12192,12 +12192,12 @@ msgstr "AHORA +{0} % de margen"
 #. {0}: children per generation; {1}: rerolls (1); Manor card, shown in capitals
 #: Game/UI/Hall/ManorPage.cs:205; Game/UI/Hall/ManorPage.cs:236
 msgid "NOW {0} children, {1} reroll"
-msgstr "AHORA {0} niños, {1} reintento"
+msgstr "AHORA {0} hijos, barajar ×{1}"
 
 #. {0}: children per generation; Manor card, shown in capitals
 #: Game/UI/Hall/ManorPage.cs:205; Game/UI/Hall/ManorPage.cs:236
 msgid "NOW {0} children"
-msgstr "AHORA {0} niños"
+msgstr "AHORA {0} hijos"
 
 #. {0}: percent of gold kept; Manor card, shown in capitals
 #: Game/UI/Hall/ManorPage.cs:205; Game/UI/Hall/ManorPage.cs:237
@@ -12227,7 +12227,7 @@ msgstr "Quien fundó la casa ha dejado el té en la mesa."
 #. reset confirmation, second line
 #: Game/UI/Hall/ResetProgressSheet.cs:185
 msgid "Nothing comes back from this. Nothing at all."
-msgstr "De esto no se vuelve. De nada."
+msgstr "Esto no tiene vuelta atrás. Ninguna."
 
 #. {0}: always 1; Hearth streak on the Today banner, capitals
 #: Game/UI/Hall/TodayBanner.cs:96
@@ -12242,7 +12242,7 @@ msgstr "{0} DÍAS"
 #. {0}: deeds ready to claim (2 or more; "A deed to claim" is its own text); Today banner
 #: Game/UI/Hall/TodayBanner.cs:97
 msgid "{0} deeds to claim"
-msgstr "{0} hazañas por reclamar"
+msgstr "{0} hazañas por cobrar"
 
 #. {0}: daily deeds done; {1}: daily deeds; Today banner, after "  ·  "
 #: Game/UI/Hall/TodayBanner.cs:98
@@ -12262,12 +12262,12 @@ msgstr "Quedan {0} días"
 #. {0}: score multiplier for this week's theme class (e.g. 1.25); weekly board caption after "  ·  "
 #: Game/UI/Hall/TodaySheet.Boards.cs:141
 msgid "theme class x{0}"
-msgstr "clase de la semana x{0}"
+msgstr "clase de la semana ×{0}"
 
 #. {0}: hours until the daily board resets; board caption
 #: Game/UI/Hall/TodaySheet.Boards.cs:143
 msgid "New board in {0} h"
-msgstr "Nuevo tablero en {0} h"
+msgstr "Nueva tabla en {0} h"
 
 #. board footer after "  ·  " when the online board is unreachable; Gabalio's Den is the game's name
 #: Game/UI/Hall/TodaySheet.Boards.cs:206
@@ -12302,7 +12302,7 @@ msgstr "Blasón: {crest}"
 #. {device}: crest shape look name; wardrobe preview, one line
 #: Game/UI/Hall/TodaySheet.Boards.cs:294
 msgid "Device: {device}"
-msgstr "Emblema: {device}"
+msgstr "Divisa: {device}"
 
 #. {cloak}: cloak look name; wardrobe preview, one line
 #: Game/UI/Hall/TodaySheet.Boards.cs:294
@@ -12367,12 +12367,12 @@ msgstr "Regalo de hoy: {gift}"
 #. {gift}: tomorrow's Hearth gift (a reward text); Hearth card
 #: Game/UI/Hall/TodaySheet.cs:329
 msgid "Gift taken. Tomorrow: {gift}"
-msgstr "Regalo recogido. Mañana: {gift}"
+msgstr "Regalo cobrado. Mañana: {gift}"
 
 #. {0}: streak step in days (a fixed number, 7); {1}: Sigils added; {2}: days to the next bonus; Hearth card rule, two lines
 #: Game/UI/Hall/TodaySheet.cs:333
 msgid "Every {0}th day of a streak adds {1} Sigils ({2} to go). One missed day a week is forgiven."
-msgstr "Cada {0} días seguidos de racha suman {1} Sellos (faltan {2}). Se perdona un día perdido por semana."
+msgstr "Cada {0} días de racha ganas {1} Sellos (faltan {2}). Se perdona un día de ausencia por semana."
 
 #. {0}: hours until the next gift; locked-button reason
 #: Game/UI/Hall/TodaySheet.cs:349
@@ -12586,8 +12586,8 @@ msgstr "+{0} POCIONES DE VIDA"
 
 #. {0}: rage potions gained (the code uses this form for any count); floating reward word, keep short
 #: Game/Flow/CombatPresenter.cs:1419
-msgid "+{0} RAGE POTION"
-msgstr "+{0} POCIÓN DE FURIA"
+msgid "+{n, plural, one {# RAGE POTION} other {# RAGE POTIONS}}"
+msgstr "+{n, plural, one {# POCIÓN DE FURIA} other {# POCIONES DE FURIA}}"
 
 #. {0}: attack bonus gained; floating reward word, keep short
 #: Game/Flow/CombatPresenter.cs:1425
@@ -12612,12 +12612,12 @@ msgstr "PISO {0} SUPERADO"
 #. {0}: Blight level the run was sworn at; boss banner line
 #: Game/Flow/CombatPresenter.cs:1545
 msgid "Sworn at Blight {0}"
-msgstr "Jurado con plaga {0}"
+msgstr "Jurado con Plaga {0}"
 
 #. {0}: Blight level; {move}: the extra attack the boss learned (Grapple, Bomb, Charge, Feint, Flurry); boss banner line
 #: Game/Flow/CombatPresenter.cs:1546
 msgid "Sworn at Blight {0}: it learned {move}"
-msgstr "Jurado con plaga {0}: aprendió {move}"
+msgstr "Jurado con Plaga {0}: aprendió {move}"
 
 #. {0}: gold cost; button label, keep short
 #: Game/Flow/GameDirector.cs:427
@@ -12662,22 +12662,22 @@ msgstr "Poder {0}"
 #. {0}, {1}: shrine pulls left until an Epic / a Legendary is guaranteed (both 1 here); gear shrine summary
 #: Game/UI/Gear/GearReveal.cs:254; Game/UI/Gear/GearReveal.cs:280
 msgid "An Epic within {0} pull, a Legendary within {1} pull"
-msgstr "Un Épico en {0} tirada, un Legendario en {1} tirada"
+msgstr "Épico en {0} tirada o menos; Legendario en {1} tirada o menos"
 
 #. {0}: pulls until an Epic is guaranteed (1); {1}: pulls until a Legendary is guaranteed; gear shrine summary
 #: Game/UI/Gear/GearReveal.cs:254; Game/UI/Gear/GearReveal.cs:280
 msgid "An Epic within {0} pull, a Legendary within {1} pulls"
-msgstr "Un Épico en {0} tirada, un Legendario en {1} tiradas"
+msgstr "Épico en {0} tirada o menos; Legendario en {1} tiradas o menos"
 
 #. {0}: pulls until an Epic is guaranteed; {1}: pulls until a Legendary is guaranteed (1); gear shrine summary
 #: Game/UI/Gear/GearReveal.cs:254; Game/UI/Gear/GearReveal.cs:280
 msgid "An Epic within {0} pulls, a Legendary within {1} pull"
-msgstr "Un Épico en {0} tiradas, un Legendario en {1} tirada"
+msgstr "Épico en {0} tiradas o menos; Legendario en {1} tirada o menos"
 
 #. {0}: pulls until an Epic is guaranteed; {1}: pulls until a Legendary is guaranteed; gear shrine summary
 #: Game/UI/Gear/GearReveal.cs:254; Game/UI/Gear/GearReveal.cs:280
 msgid "An Epic within {0} pulls, a Legendary within {1} pulls"
-msgstr "Un Épico en {0} tiradas, un Legendario en {1} tiradas"
+msgstr "Épico en {0} tiradas o menos; Legendario en {1} tiradas o menos"
 
 #. {0}: number of shrine pulls at once; reveal title, capitals
 #: Game/UI/Gear/GearReveal.cs:255
@@ -13012,7 +13012,7 @@ msgstr "Los hijos de {heir}"
 #. {0}: family members old enough to descend (2 or more); heir picker subtitle
 #: Game/UI/HeirPickerView.cs:240
 msgid "{0} of the blood are of age"
-msgstr "{0} de la sangre tienen edad"
+msgstr "Con edad para bajar: {0}"
 
 #. {heir}: a person's name in capitals; button, keep short; case-sensitive key
 #: Game/UI/HeirPickerView.cs:474
@@ -13127,7 +13127,7 @@ msgstr "puntuación ×{0}"
 #. {0}: highest Blight the player may swear now; pact sheet line
 #: Game/UI/Pact/PactSheet.cs:212
 msgid "Swear conditions to raise the Blight (up to {0} now)"
-msgstr "Jura condiciones para subir la plaga (hasta {0} por ahora)"
+msgstr "Jura condiciones para subir la Plaga (hasta {0} por ahora)"
 
 #. {0}: pact milestones earned; pact sheet rank line part, capitals
 #: Game/UI/Pact/PactSheet.cs:215
@@ -13137,17 +13137,17 @@ msgstr "{0} TROFEOS"
 #. Loc.Format template (k3.callsites.md #9); {1}: Blight threshold; {2}: gold on offer; {bosses}: boss name; {ink}: colour code, keep the tags
 #: Game/UI/Pact/PactSheet.cs:235
 msgid "<color=#{ink}>1 bounty open at Blight {1}</color> ({2} gold): {bosses}"
-msgstr "<color=#{ink}>1 recompensa abierta con plaga {1}</color> ({2} de oro): {bosses}"
+msgstr "<color=#{ink}>1 recompensa abierta con Plaga {1}</color> ({2} de oro): {bosses}"
 
 #. Loc.Format template (k3.callsites.md #9); {0}: open bounties; {1}: Blight threshold; {2}: gold on offer; {bosses}: boss names, comma separated; {ink}: colour code, keep the tags
 #: Game/UI/Pact/PactSheet.cs:235
 msgid "<color=#{ink}>{0} bounties open at Blight {1}</color> ({2} gold): {bosses}"
-msgstr "<color=#{ink}>{0} recompensas abiertas con plaga {1}</color> ({2} de oro): {bosses}"
+msgstr "<color=#{ink}>{0} recompensas abiertas con Plaga {1}</color> ({2} de oro): {bosses}"
 
 #. {0}: Blight threshold; pact sheet line
 #: Game/UI/Pact/PactSheet.cs:236
 msgid "Every bounty at Blight {0} is claimed. Raise the Blight for new ones."
-msgstr "Ya cobraste todas las recompensas con plaga {0}. Sube la plaga para que haya más."
+msgstr "Ya cobraste todas las recompensas con Plaga {0}. Sube la Plaga para desbloquear más."
 
 #. {0}: Blight points at full rank; {1}: number of ranks; pact row, capitals
 #: Game/UI/Pact/PactSheet.cs:318
@@ -13187,12 +13187,12 @@ msgstr "¡SUBE {0}!"
 #. {deed}: a daily deed's text; run summary ("Today" is the daily tab's name)
 #: Game/UI/RunSummaryView.cs:264
 msgid "Deed done: {deed}. Claim it in Today."
-msgstr "Hazaña cumplida: {deed}. Reclámala en Hoy."
+msgstr "Hazaña cumplida: {deed}. Cóbrala en Hoy."
 
 #. {0}: deeds completed (2 or more); run summary ("Today" is the daily tab's name)
 #: Game/UI/RunSummaryView.cs:264
 msgid "{0} deeds done. Claim them in Today."
-msgstr "{0} hazañas cumplidas. Reclámalas en Hoy."
+msgstr "{0} hazañas cumplidas. Cóbralas en Hoy."
 
 #. {0}: deeds that progressed (2 or more); run summary
 #: Game/UI/RunSummaryView.cs:265
@@ -13312,7 +13312,7 @@ msgstr "{0} condiciones de pacto nuevas desbloqueadas"
 #. {0}: Blight level; {1}: score multiplier (e.g. 1.4); run summary line
 #: Game/UI/RunSummaryView.cs:382
 msgid "Sworn at Blight {0}: score ×{1}"
-msgstr "Jurado con plaga {0}: puntuación ×{1}"
+msgstr "Jurado con Plaga {0}: puntuación ×{1}"
 
 #. {bosses}: boss name(s), comma separated; {0}: gold; {1}: shards; run summary line
 #: Game/UI/RunSummaryView.cs:394
@@ -13332,12 +13332,12 @@ msgstr "El peaje del portón se quedó {0} de oro"
 #. {title}: a pact title's name; {0}: Blight level; run summary line
 #: Game/UI/RunSummaryView.cs:406
 msgid "Title earned: {title} (Blight {0})"
-msgstr "Título ganado: {title} (plaga {0})"
+msgstr "Título ganado: {title} (Plaga {0})"
 
 #. {boss}: a boss's name; {0}: Blight level; run summary line
 #: Game/UI/RunSummaryView.cs:407
 msgid "Record: {boss} felled at Blight {0}"
-msgstr "Récord: cae {boss} con plaga {0}"
+msgstr "Récord: cae {boss} con Plaga {0}"
 
 #. heading of a run summary row, followed by coloured gear names
 #: Game/UI/RunSummaryView.cs:424
@@ -13352,12 +13352,12 @@ msgstr "Equipo guardado:"
 #. {0}: shards; one duplicate item was broken down; run summary line
 #: Game/UI/RunSummaryView.cs:429
 msgid "+{0} shards from a copy of gear you own"
-msgstr "+{0} esquirlas de una copia de equipo que ya tienes"
+msgstr "+{0} esquirlas por un duplicado"
 
 #. {0}: shards; {1}: duplicates broken down; run summary line
 #: Game/UI/RunSummaryView.cs:429
 msgid "+{0} shards from {1} copies of gear you own"
-msgstr "+{0} esquirlas de {1} copias de equipo que ya tienes"
+msgstr "+{0} esquirlas por {1} duplicados"
 
 #. Loc.Format template (k3.callsites.md #5); {heir}: a fallen heir's name; {items}: coloured gear names; run summary line
 #: Game/UI/RunSummaryView.cs:435
@@ -13432,7 +13432,7 @@ msgstr "{0} eventos de la guarida, sin ganar ni perder oro"
 #. {0}: the player's place; {1}: houses on the Daily Den board; run summary line
 #: Game/UI/RunSummaryView.cs:482
 msgid "Place {0} of {1} on today's board"
-msgstr "Puesto {0} de {1} en el tablero de hoy"
+msgstr "Puesto {0} de {1} en la tabla de hoy"
 
 #. gate screen warning line (red)
 #: Game/UI/Screens.cs:101
@@ -13547,7 +13547,7 @@ msgstr "el Tuétano del Coloso"
 #. heirloom with its article, an item in "Brought home {heirlooms}." (heir story)
 #: Core/Lineage/Heir.cs:362; Core/Meta/Heirlooms.cs
 msgid "the Shade Cloak"
-msgstr "la Capa de Sombra"
+msgstr "la Capa Sombría"
 
 #. heirloom with its article, an item in "Brought home {heirlooms}." (heir story)
 #: Core/Lineage/Heir.cs:362; Core/Meta/Heirlooms.cs
@@ -13562,7 +13562,7 @@ msgstr "{heir} Ojo de Águila"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Iron-Gutted"
-msgstr "{heir} Tripas de Hierro"
+msgstr "{heir} Estómago de Hierro"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13577,7 +13577,7 @@ msgstr "{heir} Piel de Piedra"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Silver-Tongued"
-msgstr "{heir} Lengua de Plata"
+msgstr "{heir} Pico de Oro"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13602,7 +13602,7 @@ msgstr "{heir} de las Bestias"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Ember-Blooded"
-msgstr "{heir} Sangre de Ascua"
+msgstr "{heir} Sangre de Brasa"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13647,12 +13647,12 @@ msgstr "{heir} Mano de Espejo"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Colorblind"
-msgstr "{heir} Ojo sin Color"
+msgstr "{heir} Sin Color"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Nearsighted"
-msgstr "{heir} Vista Corta"
+msgstr "{heir} Ojos de Topo"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13667,7 +13667,7 @@ msgstr "{heir} Estómago Delicado"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Clumsy"
-msgstr "{heir} Tropiezos"
+msgstr "{heir} Manazas"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13682,7 +13682,7 @@ msgstr "{heir} Mal de Mar"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Cursed"
-msgstr "{heir} Mala Estrella"
+msgstr "{heir} de Sangre Maldita"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13692,7 +13692,7 @@ msgstr "{heir} Piel Fina"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Shaky"
-msgstr "{heir} Pulso Flojo"
+msgstr "{heir} Pulso de Flan"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13717,7 +13717,7 @@ msgstr "{heir} Mecha Corta"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Sleepy"
-msgstr "{heir} Bostezos"
+msgstr "{heir} Lirón"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13737,12 +13737,12 @@ msgstr "{heir} Buen Diente"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Sober"
-msgstr "{heir} Sin Vino"
+msgstr "{heir} Solo Agua"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Worrier"
-msgstr "{heir} Ceño Fruncido"
+msgstr "{heir} Mil Achaques"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13752,7 +13752,7 @@ msgstr "{heir} Urraca"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Paranoid"
-msgstr "{heir} Espalda a la Pared"
+msgstr "{heir} Ojo Avizor"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13777,7 +13777,7 @@ msgstr "{heir} Canto del Gallo"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Hoarder"
-msgstr "{heir} Arcón Lleno"
+msgstr "{heir} Hormiga"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13787,7 +13787,7 @@ msgstr "{heir} Pavo Real"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Gentle"
-msgstr "{heir} Corazón Blando"
+msgstr "{heir} Buen Corazón"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13797,7 +13797,7 @@ msgstr "{heir} Cráneo Duro"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Grudge-Bearer"
-msgstr "{heir} Rencor Eterno"
+msgstr "{heir} Ojo por Ojo"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13807,12 +13807,12 @@ msgstr "{heir} del Hipo"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Stage-Struck"
-msgstr "{heir} Candilejas"
+msgstr "{heir} Nervios de Estreno"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Sleepwalker"
-msgstr "{heir} Pasos Dormidos"
+msgstr "{heir} Ojos Cerrados"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13867,7 +13867,7 @@ msgstr "jurado: {vow}"
 #. {0}: always 1; {1}: extra gold percent; Descend chip, keep short
 #: Game/UI/Hall/DescendPage.cs:577
 msgid "{0} curse +{1}% gold"
-msgstr "{0} maldición +{1} % de oro"
+msgstr "{0} maldición: +{1} % de oro"
 
 #. {0}: always 1; Today sheet board caption
 #: Game/UI/Hall/TodaySheet.Boards.cs:147
@@ -13904,4 +13904,8 @@ msgstr "Hogar"
 #: Game/UI/Hall/TodaySheet.cs:99
 msgid "Close"
 msgstr "Cerrar"
+
+msgctxt "board"
+msgid "OPEN"
+msgstr "ABIERTA"
 

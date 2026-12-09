@@ -91,7 +91,7 @@ Yeni bir terim çıkarsa önce buraya yazılır, sonra kullanılır.
 | MISS | ISKA | |
 | Whiff | boşa | "boşa vuruş" |
 | CRIT! | KRİTİK! | |
-| combo | kombo | |
+| combo | kombo | dövüş kombosu; gen kombosu = gen ikilisi |
 | Focus | Odak | |
 | Rage | Öfke | |
 | HP | CAN | "+20 can" |
@@ -176,3 +176,74 @@ Yeni bir terim çıkarsa önce buraya yazılır, sonra kullanılır.
 | Bone Colossus | Kemik Dev |
 | The Hexmother | Cadı Ana |
 | Shade Knight | Gölge Şövalye |
+
+## Kararlaştırılan terimler
+
+Çeviri ve düzeltme turlarında ortaya çıkan, tabloda her yerde böyle geçen terimler.
+
+| English | Türkçe | Not |
+|---|---|---|
+| Strike / Twin Strike | Vuruş / İkiz Vuruş | düşman saldırı kalıpları |
+| Heavy Slam / Shadow Strike | Ağır Darbe / Gölge Vuruşu | |
+| Charge | Hücum | "Yüklenme" değil |
+| Sweep | Savuruş | yalnız bu kalıp için; düşmanın genel "swing"i = saldırı |
+| Feint | Çalım | "fakes swings" = çalım atar |
+| Flurry | Sağanak | |
+| Grapple | Kıskaç | |
+| Sigil (saldırı) | Mühür | |
+| Chant | İlahi | |
+| Volley / Bomb / Weak Spot | Yaylım / Bomba / Zayıf Nokta | |
+| TAP / SWIPE / HOLD | DOKUN / KAYDIR / BASILI TUT | kalıp düğme ipuçları |
+| MASH / WIGGLE / TRACE | HIZLI DOKUN / ÇIRPIN / ÇİZ | |
+| REPEAT / DODGE / FLICK | TEKRARLA / SIYRIL / FIRLAT | |
+| HIT THE SPOT / WAIT… TAP | NOKTAYA VUR / BEKLE… DOKUN | |
+| Against its X: … It says: | X'ine karşı: … Der ki: | iyelikli: Vuruşuna, Ağır Darbesine, Hücumuna, Kıskacına…; şablonda "{move} gelince:" |
+| tek / dum (davul) | “tek” / “düm” | ek tırnaktan sonra kesmesiz: “düm”ü |
+| guard (Sağanak çubuğu) | savunma | "Savunmanı doldur"; GUARD = SAVUN |
+| timing window | aralık | Kusursuz aralığı, sıyrılış aralığı; "pay" değil |
+| turn (dövüşte sıra) | sıra | "sıran gelince", "her sırasının başında"; "tur" değil |
+| elite | seçkin | ELITE = SEÇKİN |
+| Armored / Evasive / Thorns | Zırhlı / Çevik / Dikenli | düşman özellikleri |
+| Regeneration / Life Drain | Yenilenme / Can Emici | |
+| quick (düşman tanımı) | hızlı | "çevik" Evasive özelliğine ayrıldı |
+| undead / humanoid / spirit | ölümsüz / insansı / ruh | "inin ölümsüzlerinden" |
+| caster / brute / bird / rat | efsuncu / hoyrat / kuş / sıçan | |
+| rat | sıçan | Gold Rat = Altın Sıçan; deyim olan Rat Hole = Fare Deliği |
+| Wisp | Alaz | |
+| Con-man | Üçkâğıtçı | |
+| Raging Warrior | Öfkeli Savaşçı | FRENZY = KUDURMUŞ |
+| Ember Bats | Kor Yarasaları | |
+| Royal Executioner | Saray Celladı | |
+| Coffin Mimic | Sahte Tabut | |
+| Craving Giant Rat | Obur Dev Sıçan | |
+| Crossbow Guard / Rust Sentinel | Arbaletçi / Paslı Nöbetçi | |
+| Librarian Lich | Kütüphaneci Lich | |
+| One-Hit Monk | Tek Yumruk Keşişi | ONE PUNCH = TEK YUMRUK |
+| Yourself but Better | Senin Daha İyin | |
+| The First Keeper | İlk Bekçi | |
+| Ultimate Gabalio | Asıl Gabalio | çip: ULTIMATE = MUTLAK |
+| Hex (eşya adlarında) | Lanet | Hex Thread = Lanet İpliği |
+| Keeper's (eşya adlarında) | Bekçi | Keeper's Lantern = Bekçi Feneri |
+| gene combo | gen ikilisi | COMBOS = GEN İKİLİLERİ, COMBO (Defter) = İKİLİ; dövüş kombosu = kombo |
+| gene epithet | genin sözcüğü | "{heir} the X" = "X {heir}", "the X" ile aynı sözcük |
+| vow | yemin | VOW = YEMİN |
+| shrine pull | çekiliş | ten-pull = onlu çekiliş |
+| promise (sunak) | söz | |
+| score | puan | |
+| board | sıralama | BOARD / BOARDS = SIRALAMA |
+| Might | Kudret | blood might = kan kudreti |
+| bank gold | altın kurtarmak | Gold banked = Kurtarılan altın |
+| kill gold / kills (puan) | leş altını / leş | düz metinde: öldürdüğün düşman |
+| biome | bölge | |
+| perk | ayrıcalık | |
+| ended the saga | destanı noktaladı | |
+| The Ledger | Kütük | olayın adı Açık Kütük; "Defter" Codex'e ayrıldı |
+| trophy (ahit) | kupa | loot = ganimet |
+| match sheet / a match | görücü / kısmet | MATCH = GÖRÜCÜ |
+| Married in | evlilikle gelen | |
+| of the blood | soydan | |
+| stays home | konakta kalır | "evde kalmak" bekâr kalmak demek |
+| first-time card | tanıtım kartı | |
+| Device (arma biçimi) | Amblem | |
+| gate's toll | kapı haracı | |
+| daily gift | hediye | |

@@ -118,7 +118,9 @@ namespace GaliosDen.Game.UI
             // Fair or open, said plainly.
             bool fair = board.Family == BoardFamily.Fair;
             var family = Card(ref y, 150f, "Family");
-            _ui.Chrome.Chip(family, "Chip", fair ? "FAIR" : "OPEN", fair ? IconId.Daily : IconId.Bloodline, fair ? UiColors.Gold : UiColors.Magic, new Vector2(0, 0.5f), new Vector2(110, 0), 64f);
+            var chip = _ui.Chrome.Chip(family, "Chip", fair ? "FAIR" : "OPEN", fair ? IconId.Daily : IconId.Bloodline, fair ? UiColors.Gold : UiColors.Magic, new Vector2(0, 0.5f), new Vector2(110, 0), 64f);
+            foreach (var word in chip.GetComponentsInChildren<TMPro.TMP_Text>(true))
+                TextPipe.On(word).Context = "board";  // OPEN here is the kind of board, not the verb on a pack
             var what = _ui.Type.Text(family, "What", fair
                     ? "The same heir, den and rule for everyone. No manor, gear or perks: only skill counts."
                     : "Real Bloodline runs, with your manor, gear and heirlooms. Score: floors, depth, bosses and banked gold.",

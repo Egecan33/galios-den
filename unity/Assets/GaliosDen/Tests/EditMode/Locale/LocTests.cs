@@ -246,5 +246,13 @@ msgstr """"
             Assert.That(Translator.Normalize("x1.5 in 0.8.1", out var v), Is.EqualTo("x{0} in 0.8.1"));
             Assert.That(v, Is.EqualTo(new[] { "1.5" }));
         }
+
+        [Test]
+        public void German_nouns_keep_their_capital_mid_sentence()
+        {
+            Assert.That(LangRules.Uncapitalize("Waffe", "de"), Is.EqualTo("Waffe"));
+            Assert.That(LangRules.Uncapitalize("Die Hexenmutter", "de"), Is.EqualTo("die Hexenmutter"));
+            Assert.That(LangRules.Uncapitalize("La Capa Sombría", "es"), Is.EqualTo("la Capa Sombría"));
+        }
     }
 }

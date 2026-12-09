@@ -36,7 +36,7 @@ msgstr "Çember"
 
 #: Core/Gear/GearCompare.cs:93
 msgid "Nothing is worn in this slot."
-msgstr "Bu yuvada kuşanılmış bir şey yok."
+msgstr "Bu yuvada kuşandığın bir şey yok."
 
 #: Core/Gear/GearTypes.cs:122
 msgid "Common"
@@ -92,7 +92,7 @@ msgstr "1 çocuk."
 
 #: Core/Lineage/FamilyWords.cs:167
 msgid "Married in: matches are for the blood"
-msgstr "Evlilikle gelen: eşleşmeler soydan olanlar için"
+msgstr "Evlilikle gelen: görücüye yalnız soydan olan çıkar"
 
 #: Core/Lineage/FamilyWords.cs:170
 msgid "Already wed"
@@ -168,11 +168,11 @@ msgstr "1 yaşında"
 
 #: Core/Lineage/FamilyWords.cs:75
 msgid "Might +"
-msgstr "Güç +"
+msgstr "Kudret +"
 
 #: Core/Lineage/FamilyWords.cs:84
 msgid "no change to max HP or damage"
-msgstr "en yüksek can ve hasarda değişiklik yok"
+msgstr "azami can ve hasar değişmez"
 
 #: Core/Lineage/FamilyWords.cs:94
 msgid "TRUE-BRED"
@@ -184,7 +184,7 @@ msgstr "ÖBÜR EBEVEYNDEN"
 
 #: Core/Lineage/Heir.cs:477
 msgid "Stayed home."
-msgstr "Evde kaldı."
+msgstr "Konakta kaldı."
 
 #: Core/Lineage/Heir.cs:479
 msgid "Came home from the den."
@@ -312,7 +312,7 @@ msgstr "İnden iki kez kaç"
 
 #: Core/Live/Deeds.cs:173
 msgid "Bank 600 gold in all"
-msgstr "Toplam 600 altın biriktir"
+msgstr "Toplam 600 altın kurtar"
 
 #: Core/Live/Deeds.cs:174
 msgid "Lay a fallen relative's shade to rest"
@@ -332,7 +332,7 @@ msgstr "Günlük İn'i oyna"
 
 #: Core/Live/Deeds.cs:184
 msgid "Bank gold in the Daily Den"
-msgstr "Günlük İn'den altın getir"
+msgstr "Günlük İn'den altın kurtar"
 
 #: Core/Live/Deeds.cs:185
 msgid "Play a Boss Rush"
@@ -384,7 +384,7 @@ msgstr "İnden 8 kez kaç"
 
 #: Core/Live/Deeds.cs:200
 msgid "Bank 3,000 gold in all"
-msgstr "Toplam 3.000 altın biriktir"
+msgstr "Toplam 3.000 altın kurtar"
 
 #: Core/Live/Deeds.cs:201
 msgid "Play the Daily Den on 4 days"
@@ -560,7 +560,7 @@ msgstr "Darbelerinden başka hilesi yok."
 
 #: Core/Meta/CodexKnowledge.cs:135
 msgid "Its blows are plain strikes."
-msgstr "Darbeleri düz vuruşlar."
+msgstr "Darbeleri düz vuruştan ibaret."
 
 #: Core/Meta/CodexKnowledge.cs:140
 msgid "Parry on the ring and slash on your turn."
@@ -600,7 +600,7 @@ msgstr "En derin kat"
 
 #: Core/Meta/Credits.cs:240
 msgid "Gold banked"
-msgstr "Biriken altın"
+msgstr "Kurtarılan altın"
 
 #: Core/Meta/HeroProfileBuilder.cs:59
 msgid "Hero"
@@ -608,19 +608,19 @@ msgstr "Kahraman"
 
 #: Core/Meta/Lessons.cs:458
 msgid "The First Keeper fell, and Gabalio woke again with red eyes."
-msgstr "İlk Bekçi düştü ve Gabalio yeniden uyandı, gözleri kıpkırmızı."
+msgstr "İlk Bekçi düştü; Gabalio gözleri kıpkırmızı, yeniden uyandı."
 
 #: Core/Meta/Lessons.cs:459
 msgid "He is armored and slams sooner, and he changes three times, gaining moves each time."
-msgstr "Zırhlıdır, daha erken çarpar; üç kez değişir, her seferinde yeni hamleler kazanır."
+msgstr "Zırhlı, daha erken çarpar. Üç kez değişir, her değişişte yeni hamleler öğrenir."
 
 #: Core/Meta/Lessons.cs:460
 msgid "He wakes once in a run. Beat him, and the last gate stands open."
-msgstr "Bir inişte yalnız bir kez uyanır. Onu yen, son kapı ardına kadar açılsın."
+msgstr "Bir inişte yalnız bir kez uyanır. Onu yenersen son kapı ardına kadar açılır."
 
 #: Core/Meta/Progression.cs:471
 msgid "Worn in the den. It comes off when the descent ends."
-msgstr "İnde kuşanılır. İniş bitince çıkar."
+msgstr "İnde kuşanırsın; iniş bitince çıkar."
 
 #: Core/Modes/DailyBoard.cs:123
 msgid "Your house"
@@ -648,7 +648,7 @@ msgstr "hiç görmediğin bir şey"
 
 #: Core/Runs/DenEventRun.cs:485
 msgid "Some delver never came back for it."
-msgstr "Sahibi onu almaya hiç dönmedi."
+msgstr "Sahibi onu almaya bir daha gelmedi."
 
 #: Core/Runs/DenEventRun.cs:493
 msgid "Not enough gold"
@@ -684,7 +684,7 @@ msgstr "bir öfke iksiri"
 
 #: Core/Runs/DenEventRun.cs:571
 msgid "kills pay double on this floor"
-msgstr "bu katta her leş iki kat altın getirir"
+msgstr "bu katta öldürdüklerin iki kat altın getirir"
 
 #: Core/Runs/DenEventRun.cs:574
 msgid "no ESCAPE at this floor's gate"
@@ -704,7 +704,7 @@ msgstr "kapı kapalı"
 
 #: Core/World/Elites.cs:181
 msgid "Mending"
-msgstr "Yenilenen"
+msgstr "Yenilenme"
 
 #: Core/World/Elites.cs:192
 msgid "Good hits glance off"
@@ -720,11 +720,11 @@ msgstr "İyi vuruşlar sana da batar"
 
 #: Core/World/Elites.cs:195
 msgid "Heals every turn"
-msgstr "Her tur iyileşir"
+msgstr "Her sırasında iyileşir"
 
 #: Core/World/Elites.cs:197
 msgid "Eats your first slash each turn"
-msgstr "Her tur ilk kesiğini yutar"
+msgstr "Her sıranda ilk kesiğini yutar"
 
 #: Core/World/Elites.cs:198
 msgid "Hits harder under half HP"
@@ -732,7 +732,7 @@ msgstr "Canı yarıya inince daha sert vurur"
 
 #: Core/World/Elites.cs:199
 msgid "Its blows steal gold. Kill it to get it back"
-msgstr "Darbeleri altın çalar. Geri almak için öldür"
+msgstr "Darbeleri altın çalar. Öldür, altının geri gelsin"
 
 #: Core/World/Elites.cs:200
 msgid "Gets up once"
@@ -836,7 +836,7 @@ msgstr "SIRA SENDE"
 
 #: Game/Challenges/Views/BrewView.cs:61
 msgid "SWIFT BREW"
-msgstr "ÇABUCAK HAZIR"
+msgstr "ŞIPŞAK İKSİR"
 
 #: Game/Challenges/Views/BrewView.cs:61
 msgid "BREWED"
@@ -1020,7 +1020,7 @@ msgstr "ŞİŞLENDİN"
 
 #: Game/Challenges/Views/SpikeRunView.cs:62
 msgid "UNTOUCHED"
-msgstr "HİÇ DEĞMEDİ"
+msgstr "SAPASAĞLAM"
 
 #: Game/Challenges/Views/StaggerView.cs:62
 msgid "FINISHER"
@@ -1104,7 +1104,7 @@ msgstr "GABALIO"
 
 #: Game/Flow/CombatPresenter.cs:1093
 msgid "THE COLOSSUS"
-msgstr "DEV"
+msgstr "KEMİK DEV"
 
 #: Game/Flow/CombatPresenter.cs:1101
 msgid "The way is open"
@@ -1168,7 +1168,7 @@ msgstr "İKSİR YOK"
 
 #: Game/Flow/CombatPresenter.cs:1315
 msgid "ON YOUR TURN"
-msgstr "SIRA SENDEYKEN"
+msgstr "SIRAN GELİNCE"
 
 #: Game/Flow/CombatPresenter.cs:1443
 msgid "NOTHING"
@@ -1184,7 +1184,7 @@ msgstr "Sıra sende: her okun yönünde kes"
 
 #: Game/Flow/CombatPresenter.cs:379
 msgid "<color=#FFD23F>Sparring partner</color>  No damage, no gold"
-msgstr "<color=#FFD23F>İdman eşi</color>  Hasar yok, altın yok"
+msgstr "<color=#FFD23F>İdman rakibi</color>  Hasar yok, altın yok"
 
 #: Game/Flow/CombatPresenter.cs:386
 msgid "TRAINING YARD"
@@ -1196,15 +1196,15 @@ msgstr "İnin sana gösterdiklerini çalış"
 
 #: Game/Flow/CombatPresenter.cs:487
 msgid "ONE-HIT MONK"
-msgstr "TEK DARBELİK KEŞİŞ"
+msgstr "TEK YUMRUK KEŞİŞİ"
 
 #: Game/Flow/CombatPresenter.cs:500
 msgid "Tap to parry, swipe to dodge, then slash on your turn"
-msgstr "Savuşturmak için dokun, sıyrılmak için kaydır, sıran gelince kes"
+msgstr "Dokun, savuştur; kaydır, sıyrıl; sıran gelince kes"
 
 #: Game/Flow/CombatPresenter.cs:545
 msgid "Take back what my body holds."
-msgstr "Bedenimde kalanı geri al."
+msgstr "Cesedimde kalanı geri al."
 
 #: Game/Flow/CombatPresenter.cs:612
 msgid "WHIFFED PAST"
@@ -1216,7 +1216,7 @@ msgstr "SİPER"
 
 #: Game/Flow/CombatPresenter.cs:622
 msgid "SHADE CLOAK"
-msgstr "GÖLGE PELERİN"
+msgstr "GÖLGE PELERİNİ"
 
 #: Game/Flow/CombatPresenter.cs:642
 msgid "EVADED!"
@@ -1248,7 +1248,7 @@ msgstr "SAKİN TUR"
 
 #: Game/Flow/CombatPresenter.cs:880
 msgid "TOSS LOST"
-msgstr "YAZI TURA: KAYBETTİN"
+msgstr "YAZI TURA TUTMADI"
 
 #: Game/Flow/CombatPresenter.cs:890
 msgid "VOW KEPT"
@@ -1264,7 +1264,7 @@ msgstr "Heykeller alacak bir şey bulamadı"
 
 #: Game/Flow/CombatPresenter.cs:897
 msgid "THE LEDGER PAYS"
-msgstr "HESAP DEFTERİ ÖDÜYOR"
+msgstr "KÜTÜK ÖDEDİ"
 
 #: Game/Flow/CombatPresenter.cs:900
 msgid "LINE NOT MET"
@@ -1272,7 +1272,7 @@ msgstr "HEDEF TUTMADI"
 
 #: Game/Flow/CombatPresenter.cs:900
 msgid "The Ledger pays nothing"
-msgstr "Hesap Defteri bir şey ödemiyor"
+msgstr "Kütük tek kuruş ödemedi"
 
 #: Game/Flow/GameDirector.cs:1277
 msgid "ESCAPED!"
@@ -1288,7 +1288,7 @@ msgstr "TALİM BİTTİ"
 
 #: Game/Flow/GameDirector.cs:1464
 msgid "The den will not be so patient"
-msgstr "İn bu kadar sabırlı olmayacak"
+msgstr "İn bu kadar sabırlı olmaz"
 
 #: Game/Flow/GameDirector.cs:431
 msgid "GATEKEY"
@@ -1308,7 +1308,7 @@ msgstr "Hane unutuldu. Yenisi başlıyor."
 
 #: Game/UI/CreditsView.cs:188
 msgid "Hold to hurry  ·  tap twice to leave"
-msgstr "Hızlandırmak için basılı tut  ·  çıkmak için iki kez dokun"
+msgstr "Basılı tut: hızlan  ·  iki kez dokun: çık"
 
 #: Game/UI/EventCardView.cs:322
 msgid "IT WORKED"
@@ -1396,7 +1396,7 @@ msgstr "Kırık: onarılana dek hiçbir şey vermez"
 
 #: Game/UI/Gear/GearSheet.cs:302
 msgid "You are wearing this."
-msgstr "Bunu kuşanmışsın."
+msgstr "Zaten üstünde."
 
 #: Game/UI/Gear/GearSheet.cs:312
 msgid "TAKE OFF"
@@ -1420,7 +1420,7 @@ msgstr "SAĞLAM"
 
 #: Game/UI/Gear/GearSheet.cs:324
 msgid "It needs no mending"
-msgstr "Onarıma ihtiyacı yok"
+msgstr "Onarım istemiyor"
 
 #: Game/UI/Gear/GearSheet.cs:336
 msgid "WEARS WITH EACH FIGHT"
@@ -1436,7 +1436,7 @@ msgstr "HER KATTA YIPRANIR"
 
 #: Game/UI/Gear/GearSheet.cs:401
 msgid "A shiny is rare. It is gone for good."
-msgstr "Parıltılılar nadir bulunur. Giden geri gelmez."
+msgstr "Parıltılı az bulunur. Giden geri gelmez."
 
 #: Game/UI/Gear/GearSheet.cs:401
 msgid "It is gone for good."
@@ -1533,7 +1533,7 @@ msgstr "ÇEKİLİŞ OLASILIKLARI"
 
 #: Game/UI/Hall/ArmoryPage.cs:272
 msgid "THE SHRINE'S PROMISES"
-msgstr "SUNAĞIN VAATLERİ"
+msgstr "SUNAĞIN SÖZLERİ"
 
 #: Game/UI/Hall/ArmoryPage.cs:287
 msgid "PULL ONCE"
@@ -1613,7 +1613,7 @@ msgstr "Yeni bir şey yok"
 
 #: Game/UI/Hall/ChronicleSheet.cs:134
 msgid "The house was quiet. Nothing to tell yet."
-msgstr "Hanede ses seda yoktu. Anlatacak bir şey yok henüz."
+msgstr "Hanede çıt çıkmadı. Henüz anlatacak bir şey yok."
 
 #: Game/UI/Hall/CodexBook.cs:1000
 msgid "Opens with the pact: beat the Bone Colossus to open it."
@@ -1621,11 +1621,11 @@ msgstr "Ahitle açılır: açmak için Kemik Dev'i yen."
 
 #: Game/UI/Hall/CodexBook.cs:1005
 msgid "Trophies"
-msgstr "Ganimetler"
+msgstr "Kupalar"
 
 #: Game/UI/Hall/CodexBook.cs:1007
 msgid "TROPHIES"
-msgstr "GANİMETLER"
+msgstr "KUPALAR"
 
 #: Game/UI/Hall/CodexBook.cs:1011
 msgid "Titles"
@@ -1633,7 +1633,7 @@ msgstr "Unvanlar"
 
 #: Game/UI/Hall/CodexBook.cs:1011
 msgid "Fell a boss at a Blight to earn its title."
-msgstr "Bir muhafızı bir Musibet seviyesinde devir, o unvan senin olsun."
+msgstr "Bir muhafızı Musibet altında devir, unvanı senin olsun."
 
 #: Game/UI/Hall/CodexBook.cs:1015
 msgid "Sealed."
@@ -1653,15 +1653,15 @@ msgstr "Etkisi"
 
 #: Game/UI/Hall/CodexBook.cs:1091
 msgid "Never with"
-msgstr "Birlikte olmaz"
+msgstr "Bağdaşmaz"
 
 #: Game/UI/Hall/CodexBook.cs:1113
 msgid "Sealed combo"
-msgstr "Mühürlü birleşim"
+msgstr "Mühürlü ikili"
 
 #: Game/UI/Hall/CodexBook.cs:1114
 msgid "Two genes in one heir make something new."
-msgstr "Bir varisteki iki gen yeni bir şey doğurur."
+msgstr "Aynı variste buluşan iki gen yeni bir şey doğurur."
 
 #: Game/UI/Hall/CodexBook.cs:1140
 msgid "HEIRLOOM"
@@ -1677,7 +1677,7 @@ msgstr "Kazanan"
 
 #: Game/UI/Hall/CodexBook.cs:1155
 msgid "First seen"
-msgstr "İlk görülüş"
+msgstr "İlk karşılaşma"
 
 #: Game/UI/Hall/CodexBook.cs:331
 msgid "BASICS"
@@ -1725,7 +1725,7 @@ msgstr "İnin kuralları"
 
 #: Game/UI/Hall/CodexBook.cs:341
 msgid "Ways to Play"
-msgstr "Oyun yolları"
+msgstr "Oyun modları"
 
 #: Game/UI/Hall/CodexBook.cs:436
 msgid "Unmet boss"
@@ -1749,11 +1749,11 @@ msgstr "Mühürlü"
 
 #: Game/UI/Hall/CodexBook.cs:440
 msgid "It guards a floor somewhere below. Reach it to open this page."
-msgstr "Aşağıda bir yerde bir katı bekliyor. Bu sayfayı açmak için ona ulaş."
+msgstr "Aşağıda bir katı bekliyor. Ona ulaş, bu sayfa açılsın."
 
 #: Game/UI/Hall/CodexBook.cs:440
 msgid "Somewhere below. Meet it in the den to open this page."
-msgstr "Aşağıda bir yerde. Bu sayfayı açmak için inde onunla karşılaş."
+msgstr "Aşağıda bir yerde. İnde onunla karşılaş, bu sayfa açılsın."
 
 #: Game/UI/Hall/CodexBook.cs:451
 msgid "CREATURE"
@@ -1793,7 +1793,7 @@ msgstr "Bulunan"
 
 #: Game/UI/Hall/CodexBook.cs:558
 msgid "1 shiny item held so far."
-msgstr "Şimdiye dek 1 parıltılı eşya elde edildi."
+msgstr "Şimdiye dek 1 parıltılı eşyan oldu."
 
 #: Game/UI/Hall/CodexBook.cs:565
 msgid "Perfected"
@@ -1801,11 +1801,11 @@ msgstr "Kusursuz"
 
 #: Game/UI/Hall/CodexBook.cs:565
 msgid "Answered without a single mistake."
-msgstr "Tek hata yapmadan yanıtlandı."
+msgstr "Tek hata yapmadan yanıtladın."
 
 #: Game/UI/Hall/CodexBook.cs:585
 msgid "Cleared without a single mistake."
-msgstr "Tek hata yapmadan geçildi."
+msgstr "Tek hata yapmadan geçtin."
 
 #: Game/UI/Hall/CodexBook.cs:758
 msgid "Sealed event"
@@ -1818,7 +1818,7 @@ msgstr "İN OLAYI"
 
 #: Game/UI/Hall/CodexBook.cs:759
 msgid "Somewhere below, the den offers a choice."
-msgstr "Aşağıda bir yerde in sana bir seçim sunar."
+msgstr "İn aşağıda bir yerde sana bir seçim sunar."
 
 #: Game/UI/Hall/CodexBook.cs:769
 msgid "someone you knew"
@@ -1858,7 +1858,7 @@ msgstr "Adil"
 
 #: Game/UI/Hall/CodexBook.cs:911
 msgid "Perks never apply in the Daily Den, so its board stays fair."
-msgstr "Ayrıcalıklar Günlük İn'de işlemez; sıralaması adil kalır."
+msgstr "Ayrıcalıklar Günlük İn'de işlemez, bu yüzden sıralama adil kalır."
 
 #: Game/UI/Hall/CodexBook.cs:915
 msgid "Rules of the Day"
@@ -1882,7 +1882,7 @@ msgstr "Mühürler"
 
 #: Game/UI/Hall/CodexBook.cs:938
 msgid "They come from deeds, the Hearth and House Rank, never from a shop."
-msgstr "Görevlerden, Ocak'tan ve Hane Rütbesi'nden gelir; dükkândan asla."
+msgstr "Görevlerden, Ocak'tan ve Hane Rütbesi'nden gelir; dükkânda satılmaz."
 
 #: Game/UI/Hall/CodexBook.cs:939
 msgid "Looks"
@@ -1898,7 +1898,7 @@ msgstr "Açık"
 
 #: Game/UI/Hall/CodexBook.cs:944
 msgid "Class, week and season boards, from real Bloodline runs with everything the family has built."
-msgstr "Sınıf, hafta ve mevsim sıralamaları; ailenin kurduğu her şeyle oynanan gerçek Soy inişlerinden."
+msgstr "Sınıf, hafta ve mevsim sıralamaları. Ailenin kurduğu her şeyle oynanan gerçek Soy inişleri sayılır."
 
 #: Game/UI/Hall/CodexBook.cs:948
 msgid "Gifts"
@@ -1930,7 +1930,7 @@ msgstr "AÇMAK İÇİN KEMİK DEV'İ YEN"
 
 #: Game/UI/Hall/CodexBook.cs:975
 msgid "Every condition sworn adds its points to the run's Blight."
-msgstr "Ant içilen her şart, puanını inişin Musibet'ine ekler."
+msgstr "Ant içtiğin her şart, puanını inişin Musibet'ine ekler."
 
 #: Game/UI/Hall/CodexBook.cs:976
 msgid "Pays"
@@ -1938,7 +1938,7 @@ msgstr "Getirisi"
 
 #: Game/UI/Hall/CodexBook.cs:976
 msgid "Higher Blight pays up to +35% gold, rarer loot and a higher score; past your skill, it costs more than it pays."
-msgstr "Yüksek Musibet +%35'e kadar altın, daha nadir ganimet ve daha yüksek puan getirir; gücünü aşarsa verdiğinden fazlasını alır."
+msgstr "Yüksek Musibet +%35'e kadar altın, daha nadir ganimet ve daha yüksek puan getirir; elin yetmezse verdiğinden fazlasını alır."
 
 #: Game/UI/Hall/CodexBook.cs:977
 msgid "Highest"
@@ -1954,11 +1954,11 @@ msgstr "ÖDÜLLER"
 
 #: Game/UI/Hall/CodexBook.cs:994
 msgid "Fell a boss in a Bloodline run at Blight 2, 4, 6 and on: it pays gold and shards once for each threshold."
-msgstr "Soy inişinde Musibet 2, 4, 6 ve sonrasında bir muhafız devir: her eşik için bir kez altın ve parça öder."
+msgstr "Soy inişinde Musibet 2, 4, 6 ve üstünde bir muhafız devir: her eşik bir kez altın ve parça öder."
 
 #: Game/UI/Hall/CodexBook.cs:995
 msgid "Again"
-msgstr "Yine"
+msgstr "Tekrar"
 
 #: Game/UI/Hall/CodexSheet.cs:396
 msgid "SEE ALSO"
@@ -1966,7 +1966,7 @@ msgstr "AYRICA BAK"
 
 #: Game/UI/Hall/CodexShelves.cs:268
 msgid "Unseen biome"
-msgstr "Görülmemiş diyar"
+msgstr "Görülmemiş bölge"
 
 #. Codex page kicker, capitals (followed by "  ·  " and the floors)
 #: Game/UI/Hall/CodexShelves.cs:274
@@ -1983,7 +1983,7 @@ msgstr "Burada yaşar"
 
 #: Game/UI/Hall/CodexShelves.cs:278
 msgid "Nobody met yet."
-msgstr "Henüz kimse görülmedi."
+msgstr "Henüz kimseyle karşılaşmadın."
 
 #: Game/UI/Hall/CodexShelves.cs:281
 msgid "Guarded by"
@@ -2015,7 +2015,7 @@ msgstr "Baştan beri açık."
 
 #: Game/UI/Hall/CodexShelves.cs:306
 msgid "Open in the Barracks."
-msgstr "Kışla'da açık."
+msgstr "Kışla'da açılır."
 
 #: Game/UI/Hall/CodexShelves.cs:320
 msgid "Use"
@@ -2051,7 +2051,7 @@ msgstr "Yaşlılık"
 
 #: Game/UI/Hall/CodexShelves.cs:341
 msgid "The old die at home. Whoever stays home long enough reaches it."
-msgstr "Yaşlılar evde ölür. Evde yeterince uzun kalan, oraya varır."
+msgstr "Yaşlılar evde ölür. Evde yeterince oturan sonunda yaşlanır."
 
 #: Game/UI/Hall/CodexShelves.cs:342
 msgid "A Cousin's Summons"
@@ -2067,7 +2067,7 @@ msgstr "AİLE OLAYI"
 
 #: Game/UI/Hall/CodexShelves.cs:370
 msgid "NOT BUILT YET"
-msgstr "HENÜZ YAPILMADI"
+msgstr "HENÜZ KURULMADI"
 
 #: Game/UI/Hall/CodexShelves.cs:375
 msgid "Next"
@@ -2075,7 +2075,7 @@ msgstr "Sonraki"
 
 #: Game/UI/Hall/CodexShelves.cs:375
 msgid "Fully built."
-msgstr "Tamamen yapıldı."
+msgstr "Tamamlandı."
 
 #: Game/UI/Hall/CodexShelves.cs:375
 msgid "Built in the Manor tab."
@@ -2136,7 +2136,7 @@ msgstr "Hane bunu başardı."
 
 #: Game/UI/Hall/CodexShelves.cs:456
 msgid "Still to do. The Feats tab shows how far you are."
-msgstr "Daha yapılacak. Ne kadar yol aldığını Başarılar sekmesi gösterir."
+msgstr "Henüz yapılmadı. Ne kadar yol aldığını Başarılar sekmesinde gör."
 
 #: Game/UI/Hall/CodexShelves.cs:477
 msgid "Hard"
@@ -2200,7 +2200,7 @@ msgstr "Günlük Altın"
 
 #: Game/UI/Hall/CodexShelves.cs:506
 msgid "Daily Days"
-msgstr "Günlük Günler"
+msgstr "Müdavim"
 
 #: Game/UI/Hall/CodexShelves.cs:507
 msgid "Training"
@@ -2232,11 +2232,11 @@ msgstr "Bugünkü Günlük İn bu kuralla oynanır."
 
 #: Game/UI/Hall/CodexShelves.cs:525
 msgid "Its day comes round with the calendar, the same for everyone."
-msgstr "Günü takvimle döner gelir, herkes için aynı."
+msgstr "Sırası takvimle gelir, herkes için aynı gün."
 
 #: Game/UI/Hall/CursesPage.cs:28
 msgid "Curses apply to Bloodline runs. More danger, more gold."
-msgstr "Lanetler Soy inişlerinde geçer. Daha çok tehlike, daha çok altın."
+msgstr "Lanetler Soy inişlerinde işler. Daha çok tehlike, daha çok altın."
 
 #: Game/UI/Hall/CursesPage.cs:55
 msgid "Not now"
@@ -2252,7 +2252,7 @@ msgstr "Rakip haneler hâlâ inde…"
 
 #: Game/UI/Hall/DailyBoardView.cs:126
 msgid "Escape today's den with gold to take a place. Tap to close."
-msgstr "Sıraya girmek için bugünün ininden altınla kaç. Kapatmak için dokun."
+msgstr "Sıralamaya girmek için bugünün ininden altınla kaç. Kapatmak için dokun."
 
 #: Game/UI/Hall/DailyBoardView.cs:71
 msgid "THE SAME DEN FOR EVERYONE"
@@ -2312,7 +2312,7 @@ msgstr "Aile bekliyor"
 
 #: Game/UI/Hall/DescendPage.cs:428
 msgid "Choose who goes down next"
-msgstr "Sırada kim inecek, seç"
+msgstr "Kimin ineceğini seç"
 
 #: Game/UI/Hall/DescendPage.cs:447
 msgid "WHO GOES DOWN?"
@@ -2376,7 +2376,7 @@ msgstr "Bütün hane görünüyor."
 
 #: Game/UI/Hall/FamilyPage.cs:773
 msgid "ended the saga"
-msgstr "destanı bitirdi"
+msgstr "destanı noktaladı"
 
 #: Game/UI/Hall/FamilyPage.cs:782
 msgid "Heir"
@@ -2400,7 +2400,7 @@ msgstr "Öldü"
 
 #: Game/UI/Hall/FamilyPage.cs:788
 msgid "Ended the saga"
-msgstr "Destanı bitirdi"
+msgstr "Destanı noktaladı"
 
 #: Game/UI/Hall/HallScreen.cs:103
 msgid "Descend"
@@ -2484,7 +2484,7 @@ msgstr "Evde, inmeye hazır"
 
 #: Game/UI/Hall/HeirCard.cs:123
 msgid "Beat the First Keeper and ended the family's saga."
-msgstr "İlk Bekçi'yi yendi ve ailenin destanını bitirdi."
+msgstr "İlk Bekçi'yi yendi, ailenin destanını noktaladı."
 
 #: Game/UI/Hall/HeirCard.cs:146
 msgid "STORY"
@@ -2496,11 +2496,11 @@ msgstr "GEN YOK"
 
 #: Game/UI/Hall/HeirCard.cs:213
 msgid "A clean slate: nothing helps, nothing hinders."
-msgstr "Tertemiz bir sayfa: ne yardım eden var ne köstek olan."
+msgstr "Tertemiz bir sayfa: ne el uzatan var ne çelme takan."
 
 #: Game/UI/Hall/HeirCard.cs:239
 msgid "COMBOS"
-msgstr "KOMBOLAR"
+msgstr "GEN İKİLİLERİ"
 
 #: Game/UI/Hall/HeirCard.cs:98
 msgid "MARRIED IN  ·  CANNOT GO DOWN"
@@ -2565,7 +2565,7 @@ msgstr "KURULDU"
 
 #: Game/UI/Hall/ManorPage.cs:213
 msgid "Fully built"
-msgstr "Tamamen yapıldı"
+msgstr "Tamamlandı"
 
 #: Game/UI/Hall/ManorPage.cs:241
 msgid "start at floor 1"
@@ -2573,7 +2573,7 @@ msgstr "1. kattan başla"
 
 #: Game/UI/Hall/ManorPage.cs:309
 msgid "STARTER"
-msgstr "BAŞLANGIÇ"
+msgstr "BAŞTAN AÇIK"
 
 #: Game/UI/Hall/MusicSheet.cs:324
 msgid "Hall"
@@ -2585,7 +2585,7 @@ msgstr "SALON"
 
 #: Game/UI/Hall/MusicSheet.cs:334
 msgid "Not placed in the den yet"
-msgstr "Henüz ine konmadı"
+msgstr "Henüz inde çalmıyor"
 
 #: Game/UI/Hall/MusicSheet.cs:349
 msgid "Could not load this track."
@@ -2640,8 +2640,8 @@ msgid "RESET ALL PROGRESS?"
 msgstr "TÜM İLERLEME SİLİNSİN Mİ?"
 
 #: Game/UI/Hall/ResetProgressSheet.cs:181
-msgid "Every heir, every coin, the manor, the gear and the whole Codex will be gone.\\nYour ancestors look up from their portraits."
-msgstr "Her varis, her sikke, konak, teçhizat ve bütün Defter gidecek.\\nAtaların portrelerinden başını kaldırıp bakıyor."
+msgid "Every heir, every coin, the manor, the gear and the whole Codex will be gone.\nYour ancestors look up from their portraits."
+msgstr "Her varis, her sikke, konak, teçhizat ve bütün Defter gidecek.\nAtaların portrelerinden başlarını kaldırmış, bakıyor."
 
 #: Game/UI/Hall/ResetProgressSheet.cs:184
 msgid "ARE YOU QUITE SURE?"
@@ -2652,8 +2652,8 @@ msgid "LAST CHANCE"
 msgstr "SON ŞANS"
 
 #: Game/UI/Hall/ResetProgressSheet.cs:189
-msgid "The whole family has gathered to glare at you.\\nHold the seal, and Gabalio's Den forgets them."
-msgstr "Bütün aile toplanmış, sana ters ters bakıyor.\\nMührü basılı tut, Gabalio's Den onları unutsun."
+msgid "The whole family has gathered to glare at you.\nHold the seal, and Gabalio's Den forgets them."
+msgstr "Bütün aile toplanmış, sana ters ters bakıyor.\nMührü basılı tut, Gabalio's Den onları unutsun."
 
 #: Game/UI/Hall/ResetProgressSheet.cs:202
 msgid "YES, ALL OF IT"
@@ -2701,7 +2701,7 @@ msgstr "Titreşim"
 
 #: Game/UI/Hall/SettingsSheet.cs:137
 msgid "A tap on a Perfect, a thump on a hit"
-msgstr "Kusursuz'da hafif bir tık, darbede tok bir vuruş"
+msgstr "Kusursuz'da hafif bir tık, darbe yiyince tok bir güm"
 
 #: Game/UI/Hall/SettingsSheet.cs:144
 msgid "Strike: tap, click, SPACE or J  ·  Potions: H and R  ·  Pause: P or ESC"
@@ -2713,7 +2713,7 @@ msgstr "İpuçları"
 
 #: Game/UI/Hall/SettingsSheet.cs:150
 msgid "First-time cards that explain things"
-msgstr "Yeni şeyleri ilk kez anlatan kartlar"
+msgstr "Yeni şeyleri anlatan tanıtım kartları"
 
 #: Game/UI/Hall/SettingsSheet.cs:155
 msgid "Music"
@@ -2729,7 +2729,7 @@ msgstr "Emeği geçenler"
 
 #: Game/UI/Hall/SettingsSheet.cs:156
 msgid "The makers, and your family"
-msgstr "Yapanlar ve senin ailen"
+msgstr "Oyunu yapanlar ve senin ailen"
 
 #: Game/UI/Hall/SettingsSheet.cs:185
 msgid "Reset all progress"
@@ -2772,12 +2772,12 @@ msgid "KEEP THEM"
 msgstr "KALSINLAR"
 
 #: Game/UI/Hall/SettingsSheet.cs:256
-msgid "Every first-time card and the opening hints will show again, as if you were seeing them for the first time.\\n\\nYour family, gold, gear and Codex are not touched."
-msgstr "Bütün ilk kez kartları ve açılış ipuçları, onları ilk kez görüyormuşsun gibi yeniden çıkacak.\\n\\nAilene, altınına, teçhizatına ve Defter'e dokunulmaz."
+msgid "Every first-time card and the opening hints will show again, as if you were seeing them for the first time.\n\nYour family, gold, gear and Codex are not touched."
+msgstr "Bütün tanıtım kartları ve açılış ipuçları, ilk kez görüyormuşsun gibi yeniden çıkacak.\n\nAilene, altınına, teçhizatına ve Defter'e dokunulmaz."
 
 #: Game/UI/Hall/SettingsSheet.cs:259
-msgid "Every first-time card and the opening hints will count as unseen again.\\n\\nTips are switched off, so none of them will show until you turn them on."
-msgstr "Bütün ilk kez kartları ve açılış ipuçları yeniden görülmemiş sayılacak.\\n\\nİpuçları kapalı; sen açana kadar hiçbiri çıkmaz."
+msgid "Every first-time card and the opening hints will count as unseen again.\n\nTips are switched off, so none of them will show until you turn them on."
+msgstr "Bütün tanıtım kartları ve açılış ipuçları yeniden görülmemiş sayılacak.\n\nİpuçları kapalı; sen açana dek hiçbiri çıkmaz."
 
 #: Game/UI/Hall/SettingsSheet.cs:267
 msgid "RESET AND TURN ON"
@@ -2793,7 +2793,7 @@ msgstr "Tamam. Her ipucu yeniden çıkacak."
 
 #: Game/UI/Hall/SettingsSheet.cs:65
 msgid "Show every first-time card again"
-msgstr "Bütün ilk kez kartlarını yeniden göster"
+msgstr "Bütün tanıtım kartlarını yeniden göster"
 
 #: Game/UI/Hall/TodayBanner.cs:57
 msgid "TODAY IN GABALIO'S DEN"
@@ -2849,7 +2849,7 @@ msgstr "UNVAN"
 
 #: Game/UI/Hall/TodaySheet.Boards.cs:209
 msgid "Escape today's Daily Den with gold to take a place"
-msgstr "Sıraya girmek için bugünkü Günlük İn'den altınla kaç"
+msgstr "Sıralamaya girmek için bugünkü Günlük İn'den altınla kaç"
 
 #: Game/UI/Hall/TodaySheet.Boards.cs:209
 msgid "A Bloodline run puts your house on this board"
@@ -2861,7 +2861,7 @@ msgstr "Önizleme"
 
 #: Game/UI/Hall/TodaySheet.Boards.cs:304
 msgid "Earned in play, never sold. Looks only: nothing here makes a run easier."
-msgstr "Oynayarak kazanılır, asla satılmaz. Yalnız görünüş: buradaki hiçbir şey inişi kolaylaştırmaz."
+msgstr "Oynayarak kazanılır, satılmaz. Yalnızca süs: hiçbiri inişi kolaylaştırmaz."
 
 #: Game/UI/Hall/TodaySheet.Boards.cs:353
 msgid "OWNED"
@@ -2869,7 +2869,7 @@ msgstr "SENDE"
 
 #: Game/UI/Hall/TodaySheet.Boards.cs:391
 msgid "Already worn"
-msgstr "Zaten giyili"
+msgstr "Zaten üstünde"
 
 #: Game/UI/Hall/TodaySheet.Boards.cs:84
 msgid "Kinds"
@@ -2893,7 +2893,7 @@ msgstr "Ocak"
 
 #: Game/UI/Hall/TodaySheet.cs:315
 msgid "Light it today to start a streak"
-msgstr "Seri başlatmak için bugün yak"
+msgstr "Bugün yak, seri başlasın"
 
 #: Game/UI/Hall/TodaySheet.cs:347
 msgid "CLAIM"
@@ -3069,7 +3069,7 @@ msgstr "azami can"
 
 #: Game/UI/HeirPickerView.cs:594
 msgid "Focus at start"
-msgstr "başta Odak"
+msgstr "başlangıç Odağı"
 
 #: Game/UI/HeirPickerView.cs:595
 msgid "damage dealt"
@@ -3089,7 +3089,7 @@ msgstr "düşman hızı"
 
 #: Game/UI/HeirPickerView.cs:600
 msgid "potion healing"
-msgstr "iksir iyileştirmesi"
+msgstr "iksirle iyileşme"
 
 #: Game/UI/HeirPickerView.cs:601
 msgid "ability cost"
@@ -3117,7 +3117,7 @@ msgstr "Tertemiz bir sayfa"
 
 #: Game/UI/HeirPickerView.cs:627
 msgid "Changes how the run looks and feels"
-msgstr "İnişin görünüşünü ve hissini değiştirir"
+msgstr "İnişin havasını ve görüntüsünü değiştirir"
 
 #: Game/UI/HudView.cs:157
 msgid "FLOOR 1"
@@ -3254,7 +3254,7 @@ msgstr "Tuhaflık"
 
 #: Game/UI/Lexicon.cs:66
 msgid "pure upside"
-msgstr "katıksız kazanç"
+msgstr "saf kâr"
 
 #: Game/UI/Lexicon.cs:67
 msgid "harder, pays more gold"
@@ -3290,7 +3290,7 @@ msgstr "Gabalio"
 
 #: Game/UI/Pact/PactArt.cs:77
 msgid "No pact sworn."
-msgstr "Ant içilmiş ahit yok."
+msgstr "Ant içtiğin bir ahit yok."
 
 #: Game/UI/Pact/PactSheet.cs:100
 msgid "CLEAR ALL"
@@ -3310,11 +3310,11 @@ msgstr "Temizlenecek ahit yok."
 
 #: Game/UI/Pact/PactSheet.cs:329
 msgid "Sworn to the full."
-msgstr "Sonuna kadar ant içildi."
+msgstr "Sonuna kadar ant içtin."
 
 #: Game/UI/Pact/PactSheet.cs:338
 msgid "Not sworn."
-msgstr "Ant içilmedi."
+msgstr "Ant içmedin."
 
 #: Game/UI/Pact/PactSheet.cs:339
 msgid "Locked."
@@ -3395,11 +3395,11 @@ msgstr "Rakip haneler sayılıyor…"
 
 #: Game/UI/RunSummaryView.cs:312
 msgid ", a new place"
-msgstr ", yeni giriş"
+msgstr ", ilk kez listede"
 
 #: Game/UI/RunSummaryView.cs:348
 msgid "The First Keeper falls. The saga is ended."
-msgstr "İlk Bekçi düştü. Destan bitti."
+msgstr "İlk Bekçi düştü. Destan noktalandı."
 
 #: Game/UI/RunSummaryView.cs:351
 msgid "Best run of today's den"
@@ -3431,11 +3431,11 @@ msgstr "1 in olayı"
 
 #: Game/UI/RunSummaryView.cs:482
 msgid "First on today's board: no rival house banked more"
-msgstr "Bugünün sıralamasında birinci: hiçbir rakip hane daha çok altın kurtaramadı"
+msgstr "Bugün birincisin: hiçbir rakip hane senden çok altın kurtaramadı"
 
 #: Game/UI/Screens.cs:100
 msgid "Sealed Gate: clear one more floor before you can escape."
-msgstr "Mühürlü Kapı: kaçmadan önce bir kat daha temizle."
+msgstr "Mühürlü Kapı: kaçmadan önce bir kat daha geç."
 
 #: Game/UI/Screens.cs:131
 msgid "Fall, and the gold and the gear you found are lost."
@@ -3458,12 +3458,12 @@ msgid "PAUSED"
 msgstr "DURAKLATILDI"
 
 #: Game/UI/Screens.cs:164
-msgid "Tap, swipe and hold as each cue asks\\nPotions and the ability are on the buttons\\nThe run waits here until you resume"
-msgstr "Her işaret ne isterse onu yap: dokun, kaydır, basılı tut\\nİksirler ve yetenek düğmelerde\\nSen dönene kadar iniş burada bekler"
+msgid "Tap, swipe and hold as each cue asks\nPotions and the ability are on the buttons\nThe run waits here until you resume"
+msgstr "Her işaret ne isterse onu yap: dokun, kaydır, basılı tut\nİksirler ve yetenek düğmelerde\nSen dönene kadar iniş burada bekler"
 
 #: Game/UI/Screens.cs:165
-msgid "Strike: tap, click, SPACE or J\\nHealth potion: H  ·  Rage potion: R\\nPause: P or ESC"
-msgstr "Vuruş: dokun, tıkla, BOŞLUK ya da J\\nCan iksiri: H  ·  Öfke iksiri: R\\nDuraklat: P ya da ESC"
+msgid "Strike: tap, click, SPACE or J\nHealth potion: H  ·  Rage potion: R\nPause: P or ESC"
+msgstr "Vuruş: dokun, tıkla, BOŞLUK ya da J\nCan iksiri: H  ·  Öfke iksiri: R\nDuraklat: P ya da ESC"
 
 #: Game/UI/Screens.cs:169
 msgid "RESUME"
@@ -3499,7 +3499,7 @@ msgstr "SONRAKİ DÖVÜŞ: HİÇ DARBE ALMA"
 
 #: Game/UI/StandingNotes.cs:67
 msgid "VOW"
-msgstr "ADAK"
+msgstr "YEMİN"
 
 #: Game/UI/TipChip.cs:84
 msgid "NEW TIP  ·  TAP TO READ"
@@ -3527,7 +3527,7 @@ msgstr "Lanetli Kütüphane"
 
 #: Core/World/BiomeCatalog.cs:181; catalog: biomes
 msgid "Teal and gold, floating books and green fire. Every page bites back."
-msgstr "Camgöbeği ve altın, uçuşan kitaplar, yeşil ateş. Her sayfa ısırır."
+msgstr "Camgöbeği ve altın, uçuşan kitaplar, yeşil ateş. Her sayfanın dişi var."
 
 #: Core/World/BiomeCatalog.cs:200; catalog: biomes
 msgid "The Ossuary Forge"
@@ -3551,7 +3551,7 @@ msgstr "Derinlik"
 
 #: Core/World/BiomeCatalog.cs:240; catalog: biomes
 msgid "Every biome's colours, darker each floor. Nothing down here was meant to be beaten."
-msgstr "Bütün diyarların renkleri, her katta biraz daha koyu. Aşağıda hiçbir şey yenilsin diye yapılmadı."
+msgstr "Bütün bölgelerin renkleri, her katta biraz daha koyu. Buradaki hiçbir şey yenilsin diye yapılmadı."
 
 #: catalog: buildings
 msgid "Barracks"
@@ -3583,7 +3583,7 @@ msgstr "Aktar"
 
 #: Core/Meta/Manor.cs:97; catalog: buildings
 msgid "+1 starting health potion per level"
-msgstr "Seviye başına başta +1 can iksiri"
+msgstr "Seviye başına başlangıçta +1 can iksiri"
 
 #: Core/Meta/Manor.cs:98; catalog: buildings
 msgid "Timing windows +6% per level"
@@ -3611,7 +3611,7 @@ msgstr "Harita Odası"
 
 #: Core/Meta/Manor.cs:101; catalog: buildings
 msgid "Start Bloodline runs on floor 4, 7 or 10, once the boss before each has fallen"
-msgstr "Soy inişlerine 4., 7. ya da 10. kattan başla; önce oradan önceki muhafız düşmeli"
+msgstr "Soy inişlerine 4., 7. ya da 10. kattan başla; yeter ki o kattan önceki muhafız düşmüş olsun"
 
 #: catalog: classes
 msgid "Knight"
@@ -3627,7 +3627,7 @@ msgstr "Siper"
 
 #: Core/Lineage/HeroClassCatalog.cs:93; catalog: classes
 msgid "Once per fight: the next 2 failed challenges deal half damage"
-msgstr "Dövüşte bir kez: sonraki 2 başarısız sınama yarım hasar verir"
+msgstr "Dövüşte bir kez: sonraki 2 hatanda yarım hasar alırsın"
 
 #: catalog: classes
 msgid "Duelist"
@@ -3643,7 +3643,7 @@ msgstr "Karşı Hamle"
 
 #: Core/Lineage/HeroClassCatalog.cs:98; catalog: classes
 msgid "Your next turn's chain, or the next counter, deals 4x"
-msgstr "Sonraki turundaki zincir ya da sonraki karşı darbe 4 kat vurur"
+msgstr "Sonraki sırandaki zincir ya da sonraki karşı darbe 4 kat vurur"
 
 #: catalog: classes
 msgid "Brute"
@@ -3667,7 +3667,7 @@ msgstr "Simyacı"
 
 #: Core/Lineage/HeroClassCatalog.cs:106; catalog: classes
 msgid "Potions heal +50%, +1 starting health potion, Good window +15%"
-msgstr "İksirler +%50 iyileştirir, başta +1 can iksiri, İyi aralığı +%15"
+msgstr "İksirler +%50 iyileştirir, başlangıçta +1 can iksiri, İyi aralığı +%15"
 
 #: Core/Lineage/HeroClassCatalog.cs:108; catalog: classes
 msgid "Transmute"
@@ -3683,7 +3683,7 @@ msgstr "Ozan"
 
 #: Core/Lineage/HeroClassCatalog.cs:111; catalog: classes
 msgid "Run gold +20%. The beat is always shown as pips: Good window +15%"
-msgstr "İniş altını +%20. Ritim hep nokta olarak görünür: İyi aralığı +%15"
+msgstr "İniş altını +%20. Ritim hep nokta nokta görünür. İyi aralığı +%15"
 
 #: Core/Lineage/HeroClassCatalog.cs:113; catalog: classes
 msgid "Lullaby"
@@ -3707,7 +3707,7 @@ msgstr "Özellikler"
 
 #: catalog: codex facts
 msgid "BONE SPIKES: GOOD hits prick you back. Thorns: Its spikes prick you back when your hit is only GOOD."
-msgstr "KEMİK DİKENLER: İYİ vuruşlar sana geri batar. Dikenler: Vuruşun yalnız İYİ olursa dikenleri sana batar."
+msgstr "KEMİK DİKENLER: İYİ vuruşlarda diken sana batar. Dikenli: Vuruşun yalnızca İYİ olursa dikenleri sana batar."
 
 #: catalog: codex facts
 msgid "Moves"
@@ -3731,7 +3731,7 @@ msgstr "Bebek Zombi, inin ölümsüzlerinden."
 
 #: catalog: codex facts
 msgid "TINY: Small and quick."
-msgstr "MİNİK: Ufak ve çevik."
+msgstr "MİNİK: Ufak ve hızlı."
 
 #: catalog: codex facts
 msgid "Strike (TAP)"
@@ -3747,7 +3747,7 @@ msgstr "Zombi, inin ölümsüzlerinden."
 
 #: catalog: codex facts
 msgid "SHAMBLING: Slow, but hits hard."
-msgstr "AKSAK: Yavaş ama sert vurur."
+msgstr "SENDELEYEN: Yavaş ama sert vurur."
 
 #: catalog: codex facts
 msgid "Heavy Slam (SWIPE), Strike (TAP)"
@@ -3755,7 +3755,7 @@ msgstr "Ağır Darbe (KAYDIR), Vuruş (DOKUN)"
 
 #: catalog: codex facts
 msgid "Against its Heavy Slam: Swipe out of the way as the ring closes. It says: “Brains... eventually.”"
-msgstr "Ağır Darbesine karşı: Halka kapanırken kaydırıp yolundan çekil. Der ki: “Beyin… er geç.”"
+msgstr "Ağır Darbesine karşı: Halka kapanırken kaydırıp yoldan çekil. Der ki: “Beyin… er geç.”"
 
 #: catalog: codex facts
 msgid "Ghoul, an undead of the den."
@@ -3763,15 +3763,15 @@ msgstr "Gulyabani, inin ölümsüzlerinden."
 
 #: catalog: codex facts
 msgid "MENDING: Heals before every swing. Regeneration: It heals a little at the start of each of its turns."
-msgstr "İYİLEŞEN: Her savuruştan önce iyileşir. Yenilenme: Her turunun başında biraz iyileşir."
+msgstr "İYİLEŞEN: Her saldırıdan önce iyileşir. Yenilenme: Her sırasının başında biraz iyileşir."
 
 #: catalog: codex facts
 msgid "Strike (TAP), Grapple (WIGGLE)"
-msgstr "Vuruş (DOKUN), Kapma (SALLA)"
+msgstr "Vuruş (DOKUN), Kıskaç (ÇIRPIN)"
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “I mend between meals.”"
-msgstr "Vuruşuna karşı: Halka kapandığı an dokun, savuştur. Kaydırırsan sıyrılırsın. Der ki: “Öğün aralarında iyileşirim.”"
+msgstr "Vuruşuna karşı: Halka kapandığı an dokun, savuştur. Kaydırırsan sıyrılırsın. Der ki: “Öğün aralarında toparlanırım.”"
 
 #: catalog: codex facts
 msgid "Vampire, an undead of the den."
@@ -3779,7 +3779,7 @@ msgstr "Vampir, inin ölümsüzlerinden."
 
 #: catalog: codex facts
 msgid "VAMPIRIC: Drinks the HP it takes. Life Drain: It drinks the health it takes from you."
-msgstr "KAN EMİCİ: Aldığı canı içer. Can Emme: Senden aldığı canı içer."
+msgstr "KAN EMİCİ: Aldığı canı içer. Can Emici: Senden aldığı canı içer."
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “Just a sip. Then another.”"
@@ -3787,7 +3787,7 @@ msgstr "Vuruşuna karşı: Halka kapandığı an dokun, savuştur. Kaydırırsan
 
 #: catalog: codex facts
 msgid "Raging Warrior, a humanoid of the den."
-msgstr "Kudurmuş Savaşçı, inin insansılarından."
+msgstr "Öfkeli Savaşçı, inin insansılarından."
 
 #: catalog: codex facts
 msgid "BERSERK: Red ring = heavy slam."
@@ -3795,11 +3795,11 @@ msgstr "GÖZÜ DÖNMÜŞ: Kırmızı halka = ağır darbe."
 
 #: catalog: codex facts
 msgid "Heavy Slam (SWIPE), Flurry (MASH)"
-msgstr "Ağır Darbe (KAYDIR), Darbe Yağmuru (HIZLI DOKUN)"
+msgstr "Ağır Darbe (KAYDIR), Sağanak (HIZLI DOKUN)"
 
 #: catalog: codex facts
 msgid "Against its Heavy Slam: Swipe out of the way as the ring closes. It says: “RAAAH! That is the whole plan.”"
-msgstr "Ağır Darbesine karşı: Halka kapanırken kaydırıp yolundan çekil. Der ki: “RAAAH! Bütün plan bu.”"
+msgstr "Ağır Darbesine karşı: Halka kapanırken kaydırıp yoldan çekil. Der ki: “RAAAH! Bütün plan bu.”"
 
 #: catalog: codex facts
 msgid "Faceless Assassin, a humanoid of the den."
@@ -3815,7 +3815,7 @@ msgstr "Gölge Vuruşu (DOKUN), İkiz Vuruş (DOKUN DOKUN)"
 
 #: catalog: codex facts
 msgid "Against its Shadow Strike: Three sharp teks, then a deep dum: tap on the dum. Trust the sound, not your eyes. It says: “You won't see this coming. Literally.”"
-msgstr "Gölge Vuruşuna karşı: Üç kuru tık, ardından derin bir güm: gümde dokun. Gözüne değil, sesine güven. Der ki: “Gelişini görmeyeceksin. Harfiyen.”"
+msgstr "Gölge Vuruşuna karşı: Üç keskin “tek”, ardından derin bir “düm”: düm gelince dokun. Gözüne değil, kulağına güven. Der ki: “Geldiğimi göremezsin. Mecaz değil.”"
 
 #: catalog: codex facts
 msgid "Slasher, a humanoid of the den."
@@ -3823,7 +3823,7 @@ msgstr "Doğrayıcı, inin insansılarından."
 
 #: catalog: codex facts
 msgid "FRENZY: Strikes twice in a row."
-msgstr "KUDURMUŞ: Art arda iki kez vurur."
+msgstr "KUDURMUŞ: Üst üste iki kez vurur."
 
 #: catalog: codex facts
 msgid "Twin Strike (TAP TAP), Flurry (MASH)"
@@ -3831,7 +3831,7 @@ msgstr "İkiz Vuruş (DOKUN DOKUN), Sağanak (HIZLI DOKUN)"
 
 #: catalog: codex facts
 msgid "Against its Twin Strike: Answer each one as it closes: tap, then tap again. It says: “One cut is never enough.”"
-msgstr "İkiz Vuruşa karşı: Her halkayı kapanırken yanıtla: dokun, sonra yine dokun. Der ki: “Tek kesik asla yetmez.”"
+msgstr "İkiz Vuruşuna karşı: Her halkaya kapanırken karşılık ver: dokun, sonra yine dokun. Der ki: “Tek kesik asla yetmez.”"
 
 #: catalog: codex facts
 msgid "Warden, a humanoid of the den."
@@ -3839,23 +3839,23 @@ msgstr "Gardiyan, inin insansılarından."
 
 #: catalog: codex facts
 msgid "ARMORED: GOOD hits do half damage. Armored: GOOD hits glance off its armor and do little."
-msgstr "ZIRHLI: İYİ vuruşlar yarım hasar verir. Zırhlı: İYİ vuruşların zırhından seker, pek işlemez."
+msgstr "ZIRHLI: İYİ vuruşlar yarım hasar verir. Zırhlı: İYİ vuruşlar zırhından seker, pek işlemez."
 
 #: catalog: codex facts
 msgid "Charge (HOLD), Strike (TAP)"
-msgstr "Yüklenme (BASILI TUT), Vuruş (DOKUN)"
+msgstr "Hücum (BASILI TUT), Vuruş (DOKUN)"
 
 #: catalog: codex facts
 msgid "Against its Charge: Hold your finger down: a gold bar fills. It says: “Nobody leaves my block.”"
-msgstr "Yüklenmeye karşı: Parmağını basılı tut: altın bir çubuk dolar. Der ki: “Benim koğuşumdan kimse çıkmaz.”"
+msgstr "Hücumuna karşı: Parmağını basılı tut, altın bir çubuk dolsun. Der ki: “Koğuşumdan kimse çıkamaz.”"
 
 #: catalog: codex facts
 msgid "Con-man, a humanoid of the den."
-msgstr "Dolandırıcı, inin insansılarından."
+msgstr "Üçkâğıtçı, inin insansılarından."
 
 #: catalog: codex facts
 msgid "TRICKSTER: Fakes some swings."
-msgstr "HİLEBAZ: Kimi saldırıları sahtedir."
+msgstr "HİLEBAZ: Arada çalım atar."
 
 #: catalog: codex facts
 msgid "Feint (WAIT… TAP), Bomb (FLICK)"
@@ -3863,7 +3863,7 @@ msgstr "Çalım (BEKLE… DOKUN), Bomba (FIRLAT)"
 
 #: catalog: codex facts
 msgid "Against its Feint: Keep your finger off it, then answer the quick ring that follows. It says: “Trust me. Wait. No, don't.”"
-msgstr "Çalıma karşı: İlk halkaya dokunma, ardından gelen hızlı halkayı yanıtla. Der ki: “Güven bana. Bekle. Yok, yapma.”"
+msgstr "Çalımına karşı: İlk halkaya dokunma, ardından gelen hızlı halkayı yanıtla. Der ki: “Güven bana. Bekle. Yok, yapma.”"
 
 #: catalog: codex facts
 msgid "Wanderer, a humanoid of the den."
@@ -3879,15 +3879,15 @@ msgstr "Vuruş (DOKUN), Savuruş (KAYDIR)"
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “Just passing through. Sadly, through you.”"
-msgstr "Vuruşa karşı: Halka kapandığı an dokun ve savuştur. Kaydırırsan sıyrılırsın. Der ki: “Yoldan geçiyordum. Ne yazık ki senin içinden.”"
+msgstr "Vuruşuna karşı: Halka kapandığı an dokun, savuştur. Kaydırırsan sıyrılırsın. Der ki: “Yoldan geçiyordum. Ne yazık ki yol sensin.”"
 
 #: catalog: codex facts
 msgid "Yourself but Better, a humanoid of the den."
-msgstr "Senin Daha İyisi, inin insansılarından."
+msgstr "Senin Daha İyin, inin insansılarından."
 
 #: catalog: codex facts
 msgid "MIRROR: Dodges some GOOD hits. Evasive: It dodges some of your GOOD hits."
-msgstr "AYNA: Kimi İYİ vuruşlardan sıyrılır. Çevik: İYİ vuruşlarının bir kısmından sıyrılır."
+msgstr "AYNA: Bazı İYİ vuruşlardan sıyrılır. Çevik: İYİ vuruşlarının bir kısmından sıyrılır."
 
 #: catalog: codex facts
 msgid "Sweep (SWIPE), Feint (WAIT… TAP), Chant (REPEAT)"
@@ -3895,11 +3895,11 @@ msgstr "Savuruş (KAYDIR), Çalım (BEKLE… DOKUN), İlahi (TEKRARLA)"
 
 #: catalog: codex facts
 msgid "Against its Sweep: Swipe the way it points just as the blow lands. It says: “Everything you do, but on time.”"
-msgstr "Savuruşa karşı: Darbe inerken okun gösterdiği yöne kaydır. Der ki: “Senin yaptığın her şey, ama zamanında.”"
+msgstr "Savuruşuna karşı: Darbe inerken okun gösterdiği yöne kaydır. Der ki: “Yaptığın her şeyi yaparım, ama zamanında.”"
 
 #: catalog: codex facts
 msgid "Wisp, a spirit of the den."
-msgstr "Cin Işığı, inin ruhlarından."
+msgstr "Alaz, inin ruhlarından."
 
 #: catalog: codex facts
 msgid "FLICKER: The ring flickers out."
@@ -3911,7 +3911,7 @@ msgstr "Gölge Vuruşu (DOKUN), Vuruş (DOKUN)"
 
 #: catalog: codex facts
 msgid "Against its Shadow Strike: Three sharp teks, then a deep dum: tap on the dum. Trust the sound, not your eyes. It says: “Blink and you'll miss me. Please blink.”"
-msgstr "Gölge Vuruşuna karşı: Üç keskin tek, ardından derin bir düm: dümde dokun. Gözüne değil, kulağına güven. Der ki: “Gözünü kırparsan kaçırırsın. Lütfen kırp.”"
+msgstr "Gölge Vuruşuna karşı: Üç keskin “tek”, ardından derin bir “düm”: düm gelince dokun. Gözüne değil, kulağına güven. Der ki: “Gözünü kırparsan kaçırırsın. Lütfen kırp.”"
 
 #: catalog: codex facts
 msgid "Phantom, a spirit of the den."
@@ -3927,7 +3927,7 @@ msgstr "Çalım (BEKLE… DOKUN), Gölge Vuruşu (DOKUN)"
 
 #: catalog: codex facts
 msgid "Against its Feint: Keep your finger off it, then answer the quick ring that follows. It says: “Boo. Also: ha, missed.”"
-msgstr "Çalıma karşı: İlk halkaya dokunma, ardından gelen hızlı halkayı yanıtla. Der ki: “Böö. Bir de şu var: ıskaladın.”"
+msgstr "Çalımına karşı: İlk halkaya dokunma, ardından gelen hızlı halkayı yanıtla. Der ki: “Böö! Bir de: hah, ıskaladın.”"
 
 #: catalog: codex facts
 msgid "Dancing Demons, a spirit of the den."
@@ -3943,7 +3943,7 @@ msgstr "İlahi (TEKRARLA), İkiz Vuruş (DOKUN DOKUN)"
 
 #: catalog: codex facts
 msgid "Against its Chant: Listen for the deep dum and the sharp teks, or watch each drum flare; then tap the rhythm back. It says: “Dance with us! On our tempo.”"
-msgstr "İlahiye karşı: Derin dümü ve keskin tekleri dinle ya da her davulun parlayışını izle; sonra aynı ritmi dokunarak tekrarla. Der ki: “Dans et bizimle! Bizim tempomuzda.”"
+msgstr "İlahisine karşı: Derin “düm”ü, keskin “tek”i dinle ya da her davulun parlayışını izle; sonra aynı ritmi sen dokun. Der ki: “Dans et bizimle! Bizim tempomuzda.”"
 
 #: catalog: codex facts
 msgid "Shock Wizard, a caster of the den."
@@ -3959,7 +3959,7 @@ msgstr "Vuruş (DOKUN), Mühür (ÇİZ)"
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “Zap first, ask never.”"
-msgstr "Vuruşa karşı: Halka kapandığı an dokun ve savuştur. Kaydırırsan sıyrılırsın. Der ki: “Önce çarparım. Soru sormam.”"
+msgstr "Vuruşuna karşı: Halka kapandığı an dokun, savuştur. Kaydırırsan sıyrılırsın. Der ki: “Önce çarparım. Soru sormam.”"
 
 #: catalog: codex facts
 msgid "Earth Wizard, a caster of the den."
@@ -3967,7 +3967,7 @@ msgstr "Toprak Büyücüsü, inin efsuncularından."
 
 #: catalog: codex facts
 msgid "BEDROCK: Slow, tough as stone."
-msgstr "ANAKAYA: Yavaş, taş gibi sağlam."
+msgstr "ANA KAYA: Yavaş, taş gibi sağlam."
 
 #: catalog: codex facts
 msgid "Heavy Slam (SWIPE), Sigil (TRACE), Weak Spot (HIT THE SPOT)"
@@ -3975,7 +3975,7 @@ msgstr "Ağır Darbe (KAYDIR), Mühür (ÇİZ), Zayıf Nokta (NOKTAYA VUR)"
 
 #: catalog: codex facts
 msgid "Against its Heavy Slam: Swipe out of the way as the ring closes. It says: “I was here before the floor.”"
-msgstr "Ağır Darbeye karşı: Halka kapanırken kaydırıp yolundan çekil. Der ki: “Bu kat yokken de ben buradaydım.”"
+msgstr "Ağır Darbesine karşı: Halka kapanırken kaydırıp yoldan çekil. Der ki: “Bu kat yokken de ben buradaydım.”"
 
 #: catalog: codex facts
 msgid "Fire Wizard, a caster of the den."
@@ -3991,7 +3991,7 @@ msgstr "Mühür (ÇİZ), Bomba (FIRLAT)"
 
 #: catalog: codex facts
 msgid "Against its Sigil: Draw through the dots in order without lifting your finger. It says: “Everything burns if you believe.”"
-msgstr "Mühre karşı: Parmağını kaldırmadan noktaları sırayla birleştir. Der ki: “İnanırsan her şey yanar.”"
+msgstr "Mührüne karşı: Parmağını kaldırmadan noktaları sırayla birleştir. Der ki: “İnanırsan her şey yanar.”"
 
 #: catalog: codex facts
 msgid "Windcaster Wizard, a caster of the den."
@@ -3999,7 +3999,7 @@ msgstr "Rüzgâr Büyücüsü, inin efsuncularından."
 
 #: catalog: codex facts
 msgid "GUSTY: Erratic, fakes swings."
-msgstr "FIRTINALI: Ne yapacağı belli olmaz, sahte saldırır."
+msgstr "BORA: Düzensiz, çalım atar."
 
 #: catalog: codex facts
 msgid "Sweep (SWIPE), Feint (WAIT… TAP)"
@@ -4007,7 +4007,7 @@ msgstr "Savuruş (KAYDIR), Çalım (BEKLE… DOKUN)"
 
 #: catalog: codex facts
 msgid "Against its Sweep: Swipe the way it points just as the blow lands. It says: “Which way is the wind? Yes.”"
-msgstr "Savuruşa karşı: Darbe inerken okun gösterdiği yöne kaydır. Der ki: “Rüzgâr hangi yönden mi? Evet.”"
+msgstr "Savuruşuna karşı: Darbe inerken okun gösterdiği yöne kaydır. Der ki: “Rüzgâr ne yönden? Evet.”"
 
 #: catalog: codex facts
 msgid "Craving Giant Rat, a rat of the den."
@@ -4019,7 +4019,7 @@ msgstr "KEMİRGEN: İki kez ısırır."
 
 #: catalog: codex facts
 msgid "Against its Twin Strike: Answer each one as it closes: tap, then tap again. It says: “Is that cheese? Is that you?”"
-msgstr "İkiz Vuruşa karşı: Her halkayı kapanırken yanıtla: dokun, sonra yine dokun. Der ki: “Bu peynir mi? Yoksa sen mi?”"
+msgstr "İkiz Vuruşuna karşı: Her halkaya kapanırken karşılık ver: dokun, sonra yine dokun. Der ki: “Peynir mi o? Sen misin o?”"
 
 #: catalog: codex facts
 msgid "Silver Rat, a rat of the den."
@@ -4027,11 +4027,11 @@ msgstr "Gümüş Sıçan, inin sıçanlarından."
 
 #: catalog: codex facts
 msgid "SLIPPERY: Quick, dodges some GOOD hits. Evasive: It dodges some of your GOOD hits."
-msgstr "KAYGAN: Hızlı, kimi İYİ vuruşlardan sıyrılır. Çevik: İYİ vuruşlarının bir kısmından sıyrılır."
+msgstr "KAYGAN: Hızlı, bazı İYİ vuruşlardan sıyrılır. Çevik: İYİ vuruşlarının bir kısmından sıyrılır."
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “Silver tail, gone tail.”"
-msgstr "Vuruşa karşı: Halka kapandığı an dokun ve savuştur. Kaydırırsan sıyrılırsın. Der ki: “Gümüş kuyruk, kayıp kuyruk.”"
+msgstr "Vuruşuna karşı: Halka kapandığı an dokun, savuştur. Kaydırırsan sıyrılırsın. Der ki: “Gümüş kuyruk, kayıp kuyruk.”"
 
 #: catalog: codex facts
 msgid "Gold Rat, a rat of the den."
@@ -4043,7 +4043,7 @@ msgstr "AÇGÖZLÜ: Üç kat altın, tez ayak."
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “Finders keepers.”"
-msgstr "Vuruşa karşı: Halka kapandığı an dokun ve savuştur. Kaydırırsan sıyrılırsın. Der ki: “Bulan alır.”"
+msgstr "Vuruşuna karşı: Halka kapandığı an dokun, savuştur. Kaydırırsan sıyrılırsın. Der ki: “Bulduğum benimdir.”"
 
 #: catalog: codex facts
 msgid "Oversized Spider, a spider of the den."
@@ -4051,7 +4051,7 @@ msgstr "Azman Örümcek, inin örümceklerinden."
 
 #: catalog: codex facts
 msgid "AMBUSH: Hides its ring, fakes swings."
-msgstr "PUSU: Halkasını gizler, sahte saldırır."
+msgstr "PUSU: Halkasını gizler, çalım atar."
 
 #: catalog: codex facts
 msgid "Volley (DODGE), Weak Spot (HIT THE SPOT), Shadow Strike (TAP)"
@@ -4059,7 +4059,7 @@ msgstr "Yaylım (SIYRIL), Zayıf Nokta (NOKTAYA VUR), Gölge Vuruşu (DOKUN)"
 
 #: catalog: codex facts
 msgid "Against its Volley: Drag your hero out of the glowing lanes before they fall. It says: “Eight eyes, zero patience.”"
-msgstr "Yaylıma karşı: Oklar düşmeden kahramanını parlayan şeritlerden sürükleyip çek. Der ki: “Sekiz göz, sıfır sabır.”"
+msgstr "Yaylımına karşı: Oklar düşmeden kahramanını parlayan şeritlerden çek. Der ki: “Sekiz göz, sıfır sabır.”"
 
 #: catalog: codex facts
 msgid "Ninja Flamingo, a bird of the den."
@@ -4075,7 +4075,7 @@ msgstr "Yaylım (SIYRIL), Savuruş (KAYDIR)"
 
 #: catalog: codex facts
 msgid "Against its Volley: Drag your hero out of the glowing lanes before they fall. It says: “Pink is the color of stealth.”"
-msgstr "Yaylıma karşı: Oklar düşmeden kahramanını parlayan şeritlerden sürükleyip çek. Der ki: “Pembe, gizliliğin rengidir.”"
+msgstr "Yaylımına karşı: Oklar düşmeden kahramanını parlayan şeritlerden çek. Der ki: “Pembe, gizliliğin rengidir.”"
 
 #: catalog: codex facts
 msgid "Giant Penguin, a bird of the den."
@@ -4083,7 +4083,7 @@ msgstr "Dev Penguen, inin kuşlarından."
 
 #: catalog: codex facts
 msgid "BELLY SLIDE: Slow, heavy slides."
-msgstr "KARNI ÜSTÜ: Yavaş, ağır kayar."
+msgstr "GÖBEK KIZAĞI: Yavaş, ağır kayar."
 
 #: catalog: codex facts
 msgid "Sweep (SWIPE), Heavy Slam (SWIPE)"
@@ -4091,7 +4091,7 @@ msgstr "Savuruş (KAYDIR), Ağır Darbe (KAYDIR)"
 
 #: catalog: codex facts
 msgid "Against its Sweep: Swipe the way it points just as the blow lands. It says: “I came from the cold to be cold to you.”"
-msgstr "Savuruşa karşı: Darbe inerken okun gösterdiği yöne kaydır. Der ki: “Buzullardan geldim, sana soğuk davranmaya.”"
+msgstr "Savuruşuna karşı: Darbe inerken okun gösterdiği yöne kaydır. Der ki: “Soğuktan geldim, sana da soğuk davranırım.”"
 
 #: catalog: codex facts
 msgid "Hungry Cyclops, a brute of the den."
@@ -4099,7 +4099,7 @@ msgstr "Aç Tepegöz, inin hoyratlarından."
 
 #: catalog: codex facts
 msgid "SMASH: Big red slams."
-msgstr "EZİCİ: Kocaman, kızıl darbeler."
+msgstr "EZİCİ: Koca kırmızı darbeler."
 
 #: catalog: codex facts
 msgid "Heavy Slam (SWIPE), Grapple (WIGGLE)"
@@ -4107,7 +4107,7 @@ msgstr "Ağır Darbe (KAYDIR), Kıskaç (ÇIRPIN)"
 
 #: catalog: codex facts
 msgid "Against its Heavy Slam: Swipe out of the way as the ring closes. It says: “Lunch has a sword today.”"
-msgstr "Ağır Darbeye karşı: Halka kapanırken kaydırıp yolundan çekil. Der ki: “Bugün öğle yemeğinin kılıcı var.”"
+msgstr "Ağır Darbesine karşı: Halka kapanırken kaydırıp yoldan çekil. Der ki: “Bugün öğle yemeğinin kılıcı var.”"
 
 #: catalog: codex facts
 msgid "Grump, a brute of the den."
@@ -4115,15 +4115,15 @@ msgstr "Huysuz, inin hoyratlarından."
 
 #: catalog: codex facts
 msgid "SULKING: Slow, heals while sulking. Regeneration: It heals a little at the start of each of its turns."
-msgstr "SURATSIZ: Yavaş, surat asarken iyileşir. Yenilenme: Her sırasının başında biraz iyileşir."
+msgstr "KÜS: Yavaş, küsken iyileşir. Yenilenme: Her sırasının başında biraz iyileşir."
 
 #: catalog: codex facts
 msgid "Charge (HOLD), Heavy Slam (SWIPE)"
-msgstr "Yüklenme (BASILI TUT), Ağır Darbe (KAYDIR)"
+msgstr "Hücum (BASILI TUT), Ağır Darbe (KAYDIR)"
 
 #: catalog: codex facts
 msgid "Against its Charge: Hold your finger down: a gold bar fills. It says: “Go away. I'm busy being mad.”"
-msgstr "Yüklenmeye karşı: Parmağını basılı tut: altın bir çubuk dolar. Der ki: “Git başımdan. Kızmakla meşgulüm.”"
+msgstr "Hücumuna karşı: Parmağını basılı tut, altın bir çubuk dolsun. Der ki: “Git başımdan. Kızmakla meşgulüm.”"
 
 #: catalog: codex facts
 msgid "Mutant, a brute of the den."
@@ -4131,7 +4131,7 @@ msgstr "Ucube, inin hoyratlarından."
 
 #: catalog: codex facts
 msgid "UNSTABLE: Wobbly tempo, spiky hide. Thorns: Its spikes prick you back when your hit is only GOOD."
-msgstr "DENGESİZ: Aksak tempo, dikenli post. Dikenler: Vuruşun yalnızca İYİ ise dikenleri sana geri batar."
+msgstr "DENGESİZ: Aksak tempo, dikenli deri. Dikenli: Vuruşun yalnızca İYİ olursa dikenleri sana batar."
 
 #: catalog: codex facts
 msgid "Flurry (MASH), Bomb (FLICK)"
@@ -4139,7 +4139,7 @@ msgstr "Sağanak (HIZLI DOKUN), Bomba (FIRLAT)"
 
 #: catalog: codex facts
 msgid "Against its Flurry: Tap as fast as you can to fill your guard. It says: “Third arm says hello.”"
-msgstr "Sağanağa karşı: Gardını doldurmak için olabildiğince hızlı dokun. Der ki: “Üçüncü kolum selam söylüyor.”"
+msgstr "Sağanağına karşı: Savunmanı doldurmak için olabildiğince hızlı dokun. Der ki: “Üçüncü kolum selam söylüyor.”"
 
 #: catalog: codex facts
 msgid "Gravedigger, a humanoid of the den."
@@ -4155,7 +4155,7 @@ msgstr "Ağır Darbe (KAYDIR), Savuruş (KAYDIR)"
 
 #: catalog: codex facts
 msgid "Against its Heavy Slam: Swipe out of the way as the ring closes. It says: “Dig two. Just in case.”"
-msgstr "Ağır Darbeye karşı: Halka kapanırken kaydırıp yolundan çekil. Der ki: “İki tane kaz. Ne olur ne olmaz.”"
+msgstr "Ağır Darbesine karşı: Halka kapanırken kaydırıp yoldan çekil. Der ki: “İki mezar kazarım. Ne olur ne olmaz.”"
 
 #: catalog: codex facts
 msgid "Coffin Mimic, a brute of the den."
@@ -4163,7 +4163,7 @@ msgstr "Sahte Tabut, inin hoyratlarından."
 
 #: catalog: codex facts
 msgid "LIDDED: GOOD hits glance off the lid. Armored: GOOD hits glance off its armor and do little."
-msgstr "KAPAKLI: İYİ vuruşlar kapaktan seker. Zırhlı: İYİ vuruşların zırhından seker, pek işlemez."
+msgstr "KAPAKLI: İYİ vuruşlar kapaktan seker. Zırhlı: İYİ vuruşlar zırhından seker, pek işlemez."
 
 #: catalog: codex facts
 msgid "Grapple (WIGGLE), Heavy Slam (SWIPE)"
@@ -4171,7 +4171,7 @@ msgstr "Kıskaç (ÇIRPIN), Ağır Darbe (KAYDIR)"
 
 #: catalog: codex facts
 msgid "Against its Grapple: Tap the left side, then the right side, again and again. It says: “Open me. I dare you.”"
-msgstr "Kıskaca karşı: Önce sol yana, sonra sağ yana dokun; durmadan. Der ki: “Aç beni. Cesaretin varsa.”"
+msgstr "Kıskacına karşı: Ekranın bir soluna bir sağına dokun, durmadan. Der ki: “Aç beni. Cesaretin varsa.”"
 
 #: catalog: codex facts
 msgid "Candle Wraith, a spirit of the den."
@@ -4179,11 +4179,11 @@ msgstr "Mum Hortlağı, inin ruhlarından."
 
 #: catalog: codex facts
 msgid "FLICKERING: Swings on a wobbly tempo."
-msgstr "TİTREŞEN: Yalpalayan bir tempoyla saldırır."
+msgstr "TİTREYEN: Yalpalayan bir tempoyla saldırır."
 
 #: catalog: codex facts
 msgid "Against its Twin Strike: Answer each one as it closes: tap, then tap again. It says: “Mind the drip.”"
-msgstr "İkiz Vuruşa karşı: Her halkayı kapanırken yanıtla: dokun, sonra yine dokun. Der ki: “Damlalara dikkat.”"
+msgstr "İkiz Vuruşuna karşı: Her halkaya kapanırken karşılık ver: dokun, sonra yine dokun. Der ki: “Damlaya dikkat.”"
 
 #: catalog: codex facts
 msgid "Bone Hound, a rat of the den."
@@ -4191,7 +4191,7 @@ msgstr "Kemik Tazı, inin sıçanlarından."
 
 #: catalog: codex facts
 msgid "HOUND: Quick bites."
-msgstr "TAZI: Hızlı ısırıklar."
+msgstr "TAZI: Seri ısırıklar."
 
 #: catalog: codex facts
 msgid "Twin Strike (TAP TAP), Strike (TAP)"
@@ -4199,7 +4199,7 @@ msgstr "İkiz Vuruş (DOKUN DOKUN), Vuruş (DOKUN)"
 
 #: catalog: codex facts
 msgid "Against its Twin Strike: Answer each one as it closes: tap, then tap again. It says: “Fetch. Your bones.”"
-msgstr "İkiz Vuruşa karşı: Her halkayı kapanırken yanıtla: dokun, sonra yine dokun. Der ki: “Getir. Kemiklerini.”"
+msgstr "İkiz Vuruşuna karşı: Her halkaya kapanırken karşılık ver: dokun, sonra yine dokun. Der ki: “Getir. Kemiklerini.”"
 
 #: catalog: codex facts
 msgid "Ink Imp, a spirit of the den."
@@ -4207,11 +4207,11 @@ msgstr "Mürekkep Cini, inin ruhlarından."
 
 #: catalog: codex facts
 msgid "INKY: Dodges some GOOD hits. Evasive: It dodges some of your GOOD hits."
-msgstr "MÜREKKEPLİ: Kimi İYİ vuruşlardan sıyrılır. Çevik: İYİ vuruşlarının bir kısmından sıyrılır."
+msgstr "MÜREKKEPLİ: Bazı İYİ vuruşlardan sıyrılır. Çevik: İYİ vuruşlarının bir kısmından sıyrılır."
 
 #: catalog: codex facts
 msgid "Against its Feint: Keep your finger off it, then answer the quick ring that follows. It says: “Splat! Missed me.”"
-msgstr "Çalıma karşı: İlk halkaya dokunma, ardından gelen hızlı halkayı yanıtla. Der ki: “Şlap! Iskaladın.”"
+msgstr "Çalımına karşı: İlk halkaya dokunma, ardından gelen hızlı halkayı yanıtla. Der ki: “Şlap! Iskaladın.”"
 
 #: catalog: codex facts
 msgid "Librarian Lich, a caster of the den."
@@ -4227,7 +4227,7 @@ msgstr "Mühür (ÇİZ), İlahi (TEKRARLA)"
 
 #: catalog: codex facts
 msgid "Against its Sigil: Draw through the dots in order without lifting your finger. It says: “Shh. This will be quiet.”"
-msgstr "Mühre karşı: Parmağını kaldırmadan noktaları sırayla birleştir. Der ki: “Şşş. Sessiz olacak.”"
+msgstr "Mührüne karşı: Parmağını kaldırmadan noktaları sırayla birleştir. Der ki: “Şşt. Sessizce halledeceğiz.”"
 
 #: catalog: codex facts
 msgid "Living Tome, a caster of the den."
@@ -4235,7 +4235,7 @@ msgstr "Canlı Kitap, inin efsuncularından."
 
 #: catalog: codex facts
 msgid "PAPER TEETH: GOOD hits prick you back. Thorns: Its spikes prick you back when your hit is only GOOD."
-msgstr "KÂĞIT DİŞLER: İYİ vuruşlarda sana batar. Dikenler: Vuruşun yalnızca İYİ ise dikenleri sana geri batar."
+msgstr "KÂĞIT DİŞLER: İYİ vuruşlarda diken sana batar. Dikenli: Vuruşun yalnızca İYİ olursa dikenleri sana batar."
 
 #: catalog: codex facts
 msgid "Flurry (MASH), Sigil (TRACE)"
@@ -4243,7 +4243,7 @@ msgstr "Sağanak (HIZLI DOKUN), Mühür (ÇİZ)"
 
 #: catalog: codex facts
 msgid "Against its Flurry: Tap as fast as you can to fill your guard. It says: “Read me. Ow? Ow.”"
-msgstr "Sağanağa karşı: Gardını doldurmak için olabildiğince hızlı dokun. Der ki: “Oku beni. Ay? Ay.”"
+msgstr "Sağanağına karşı: Savunmanı doldurmak için olabildiğince hızlı dokun. Der ki: “Oku beni. Ay? Ay.”"
 
 #: catalog: codex facts
 msgid "Crystal Golem, a brute of the den."
@@ -4251,15 +4251,15 @@ msgstr "Kristal Golem, inin hoyratlarından."
 
 #: catalog: codex facts
 msgid "CRYSTAL: GOOD hits do half damage. Armored: GOOD hits glance off its armor and do little."
-msgstr "KRİSTAL: İYİ vuruşlar yarım hasar verir. Zırhlı: İYİ vuruşların zırhından seker, pek işlemez."
+msgstr "KRİSTAL: İYİ vuruşlar yarım hasar verir. Zırhlı: İYİ vuruşlar zırhından seker, pek işlemez."
 
 #: catalog: codex facts
 msgid "Heavy Slam (SWIPE), Charge (HOLD), Weak Spot (HIT THE SPOT)"
-msgstr "Ağır Darbe (KAYDIR), Yüklenme (BASILI TUT), Zayıf Nokta (NOKTAYA VUR)"
+msgstr "Ağır Darbe (KAYDIR), Hücum (BASILI TUT), Zayıf Nokta (NOKTAYA VUR)"
 
 #: catalog: codex facts
 msgid "Against its Heavy Slam: Swipe out of the way as the ring closes. It says: “Hit the glow. If you can.”"
-msgstr "Ağır Darbeye karşı: Halka kapanırken kaydırıp yolundan çekil. Der ki: “Parlayana vur. Becerebilirsen.”"
+msgstr "Ağır Darbesine karşı: Halka kapanırken kaydırıp yoldan çekil. Der ki: “Parıltıya vur. Becerebilirsen.”"
 
 #: catalog: codex facts
 msgid "Forge Golem, a brute of the den."
@@ -4267,11 +4267,11 @@ msgstr "Demirhane Golemi, inin hoyratlarından."
 
 #: catalog: codex facts
 msgid "FURNACE: Armored and tough. Armored: GOOD hits glance off its armor and do little."
-msgstr "FIRIN: Zırhlı ve dayanıklı. Zırhlı: İYİ vuruşların zırhından seker, pek işlemez."
+msgstr "FIRIN: Zırhlı ve dayanıklı. Zırhlı: İYİ vuruşlar zırhından seker, pek işlemez."
 
 #: catalog: codex facts
 msgid "Against its Charge: Hold your finger down: a gold bar fills. It says: “Stoke. Smelt. Stomp.”"
-msgstr "Yüklenmeye karşı: Parmağını basılı tut: altın bir çubuk dolar. Der ki: “Körükle. Kavur. Ez.”"
+msgstr "Hücumuna karşı: Parmağını basılı tut, altın bir çubuk dolsun. Der ki: “Körükle. Erit. Ez.”"
 
 #: catalog: codex facts
 msgid "Ember Bats, a bird of the den."
@@ -4287,7 +4287,7 @@ msgstr "Yaylım (SIYRIL), Sağanak (HIZLI DOKUN)"
 
 #: catalog: codex facts
 msgid "Against its Volley: Drag your hero out of the glowing lanes before they fall. It says: “Screee! Times three.”"
-msgstr "Yaylıma karşı: Oklar düşmeden kahramanını parlayan şeritlerden sürükleyip çek. Der ki: “Ciyaak! Üç kere.”"
+msgstr "Yaylımına karşı: Oklar düşmeden kahramanını parlayan şeritlerden çek. Der ki: “Ciyaak! Üç kere.”"
 
 #: catalog: codex facts
 msgid "Chain Jailer, a humanoid of the den."
@@ -4295,7 +4295,7 @@ msgstr "Zincirli Zindancı, inin insansılarından."
 
 #: catalog: codex facts
 msgid "JAILER: Grabs, then sweeps."
-msgstr "ZİNDANCI: Önce yakalar, sonra savurur."
+msgstr "ZİNDANCI: Yakalar, sonra savurur."
 
 #: catalog: codex facts
 msgid "Grapple (WIGGLE), Sweep (SWIPE)"
@@ -4303,7 +4303,7 @@ msgstr "Kıskaç (ÇIRPIN), Savuruş (KAYDIR)"
 
 #: catalog: codex facts
 msgid "Against its Grapple: Tap the left side, then the right side, again and again. It says: “Your cell is ready.”"
-msgstr "Kıskaca karşı: Önce sol yana, sonra sağ yana dokun; durmadan. Der ki: “Hücren hazır.”"
+msgstr "Kıskacına karşı: Ekranın bir soluna bir sağına dokun, durmadan. Der ki: “Hücren hazır.”"
 
 #: catalog: codex facts
 msgid "Slag Slime, a spirit of the den."
@@ -4319,7 +4319,7 @@ msgstr "Bomba (FIRLAT), Kıskaç (ÇIRPIN)"
 
 #: catalog: codex facts
 msgid "Against its Bomb: Press on the bomb and swipe up to throw it back. It says: “Blorp. Re-blorp.”"
-msgstr "Bombaya karşı: Bombaya bas ve yukarı kaydırarak geri fırlat. Der ki: “Blörp. Yine blörp.”"
+msgstr "Bombasına karşı: Bombaya bas, yukarı kaydırıp geri fırlat. Der ki: “Vıcık. Yine vıcık.”"
 
 #: catalog: codex facts
 msgid "Masked Courtier, a humanoid of the den."
@@ -4327,7 +4327,7 @@ msgstr "Maskeli Saraylı, inin insansılarından."
 
 #: catalog: codex facts
 msgid "MASKED: Dodges some GOOD hits. Evasive: It dodges some of your GOOD hits."
-msgstr "MASKELİ: Kimi İYİ vuruşlardan sıyrılır. Çevik: İYİ vuruşlarının bir kısmından sıyrılır."
+msgstr "MASKELİ: Bazı İYİ vuruşlardan sıyrılır. Çevik: İYİ vuruşlarının bir kısmından sıyrılır."
 
 #: catalog: codex facts
 msgid "Feint (WAIT… TAP), Chant (REPEAT)"
@@ -4335,11 +4335,11 @@ msgstr "Çalım (BEKLE… DOKUN), İlahi (TEKRARLA)"
 
 #: catalog: codex facts
 msgid "Against its Feint: Keep your finger off it, then answer the quick ring that follows. It says: “Darling, you missed.”"
-msgstr "Çalıma karşı: İlk halkaya dokunma, ardından gelen hızlı halkayı yanıtla. Der ki: “Şekerim, ıskaladın.”"
+msgstr "Çalımına karşı: İlk halkaya dokunma, ardından gelen hızlı halkayı yanıtla. Der ki: “Şekerim, ıskaladın.”"
 
 #: catalog: codex facts
 msgid "Royal Executioner, a brute of the den."
-msgstr "Kraliyet Celladı, inin hoyratlarından."
+msgstr "Saray Celladı, inin hoyratlarından."
 
 #: catalog: codex facts
 msgid "HEADSMAN: Hits very hard."
@@ -4347,11 +4347,11 @@ msgstr "CELLAT: Çok sert vurur."
 
 #: catalog: codex facts
 msgid "Heavy Slam (SWIPE), Charge (HOLD)"
-msgstr "Ağır Darbe (KAYDIR), Yüklenme (BASILI TUT)"
+msgstr "Ağır Darbe (KAYDIR), Hücum (BASILI TUT)"
 
 #: catalog: codex facts
 msgid "Against its Heavy Slam: Swipe out of the way as the ring closes. It says: “By royal order: hold still.”"
-msgstr "Ağır Darbeye karşı: Halka kapanırken kaydırıp yolundan çekil. Der ki: “Kraliyet emriyle: kıpırdama.”"
+msgstr "Ağır Darbesine karşı: Halka kapanırken kaydırıp yoldan çekil. Der ki: “Ferman var: kıpırdama.”"
 
 #: catalog: codex facts
 msgid "Twin Shadows, a spirit of the den."
@@ -4359,7 +4359,7 @@ msgstr "İkiz Gölgeler, inin ruhlarından."
 
 #: catalog: codex facts
 msgid "MIRRORED: Swings on a wobbly tempo."
-msgstr "ÇİFT: Yalpalayan bir tempoyla saldırır."
+msgstr "ÇİFTE: Yalpalayan bir tempoyla saldırır."
 
 #: catalog: codex facts
 msgid "Twin Strike (TAP TAP), Sweep (SWIPE), Shadow Strike (TAP)"
@@ -4367,7 +4367,7 @@ msgstr "İkiz Vuruş (DOKUN DOKUN), Savuruş (KAYDIR), Gölge Vuruşu (DOKUN)"
 
 #: catalog: codex facts
 msgid "Against its Twin Strike: Answer each one as it closes: tap, then tap again. It says: “Which of us? Both.”"
-msgstr "İkiz Vuruşa karşı: Her halkayı kapanırken yanıtla: dokun, sonra yine dokun. Der ki: “Hangimiz mi? İkimiz de.”"
+msgstr "İkiz Vuruşuna karşı: Her halkaya kapanırken karşılık ver: dokun, sonra yine dokun. Der ki: “Hangimiz mi? İkimiz de.”"
 
 #: catalog: codex facts
 msgid "Crossbow Guard, a humanoid of the den."
@@ -4375,7 +4375,7 @@ msgstr "Arbaletçi, inin insansılarından."
 
 #: catalog: codex facts
 msgid "SHIELDED: GOOD hits glance off. Armored: GOOD hits glance off its armor and do little."
-msgstr "KALKANLI: İYİ vuruşlar seker. Zırhlı: İYİ vuruşların zırhından seker, pek işlemez."
+msgstr "KALKANLI: İYİ vuruşlar seker. Zırhlı: İYİ vuruşlar zırhından seker, pek işlemez."
 
 #: catalog: codex facts
 msgid "Volley (DODGE), Strike (TAP)"
@@ -4383,7 +4383,7 @@ msgstr "Yaylım (SIYRIL), Vuruş (DOKUN)"
 
 #: catalog: codex facts
 msgid "Against its Volley: Drag your hero out of the glowing lanes before they fall. It says: “Halt. Then halt again.”"
-msgstr "Yaylıma karşı: Oklar düşmeden kahramanını parlayan şeritlerden sürükleyip çek. Der ki: “Dur. Sonra bir daha dur.”"
+msgstr "Yaylımına karşı: Oklar düşmeden kahramanını parlayan şeritlerden çek. Der ki: “Dur. Sonra bir daha dur.”"
 
 #: catalog: codex facts
 msgid "Abyss Eye, a spirit of the den."
@@ -4399,7 +4399,7 @@ msgstr "Gölge Vuruşu (DOKUN), Yaylım (SIYRIL), Zayıf Nokta (NOKTAYA VUR)"
 
 #: catalog: codex facts
 msgid "Against its Shadow Strike: Three sharp teks, then a deep dum: tap on the dum. Trust the sound, not your eyes. It says: “I see you. All of you.”"
-msgstr "Gölge Vuruşuna karşı: Üç keskin tek, ardından derin bir düm: dümde dokun. Gözüne değil, kulağına güven. Der ki: “Seni görüyorum. Her yerini.”"
+msgstr "Gölge Vuruşuna karşı: Üç keskin “tek”, ardından derin bir “düm”: düm gelince dokun. Gözüne değil, kulağına güven. Der ki: “Seni görüyorum. Her yerini.”"
 
 #: catalog: codex facts
 msgid "Rust Sentinel, a humanoid of the den."
@@ -4407,15 +4407,15 @@ msgstr "Paslı Nöbetçi, inin insansılarından."
 
 #: catalog: codex facts
 msgid "RUSTED PLATE: GOOD hits do half damage. Armored: GOOD hits glance off its armor and do little."
-msgstr "PASLI ZIRH: İYİ vuruşlar yarım hasar verir. Zırhlı: İYİ vuruşların zırhından seker, pek işlemez."
+msgstr "PASLI ZIRH: İYİ vuruşlar yarım hasar verir. Zırhlı: İYİ vuruşlar zırhından seker, pek işlemez."
 
 #: catalog: codex facts
 msgid "Charge (HOLD), Heavy Slam (SWIPE), Sweep (SWIPE)"
-msgstr "Yüklenme (BASILI TUT), Ağır Darbe (KAYDIR), Savuruş (KAYDIR)"
+msgstr "Hücum (BASILI TUT), Ağır Darbe (KAYDIR), Savuruş (KAYDIR)"
 
 #: catalog: codex facts
 msgid "Against its Charge: Hold your finger down: a gold bar fills. It says: “Still on duty. Forever.”"
-msgstr "Yüklenmeye karşı: Parmağını basılı tut: altın bir çubuk dolar. Der ki: “Hâlâ nöbetteyim. Sonsuza dek.”"
+msgstr "Hücumuna karşı: Parmağını basılı tut, altın bir çubuk dolsun. Der ki: “Hâlâ nöbetteyim. Sonsuza dek.”"
 
 #: catalog: codex facts
 msgid "Den Leech, a rat of the den."
@@ -4423,7 +4423,7 @@ msgstr "İn Sülüğü, inin sıçanlarından."
 
 #: catalog: codex facts
 msgid "LEECH: Drinks the HP it takes. Life Drain: It drinks the health it takes from you."
-msgstr "SÜLÜK: Aldığı canı içer. Can Emme: Senden aldığı canı içer."
+msgstr "SÜLÜK: Aldığı canı içer. Can Emici: Senden aldığı canı içer."
 
 #: catalog: codex facts
 msgid "Grapple (WIGGLE), Flurry (MASH)"
@@ -4431,7 +4431,7 @@ msgstr "Kıskaç (ÇIRPIN), Sağanak (HIZLI DOKUN)"
 
 #: catalog: codex facts
 msgid "Against its Grapple: Tap the left side, then the right side, again and again. It says: “Mm. Family blood.”"
-msgstr "Kıskaca karşı: Önce sol yana, sonra sağ yana dokun; durmadan. Der ki: “Mmm. Aile kanı.”"
+msgstr "Kıskacına karşı: Ekranın bir soluna bir sağına dokun, durmadan. Der ki: “Mmm. Aile kanı.”"
 
 #: catalog: codex facts
 msgid "Mirror Shade, a spirit of the den."
@@ -4439,7 +4439,7 @@ msgstr "Ayna Gölgesi, inin ruhlarından."
 
 #: catalog: codex facts
 msgid "REFLECTION: Dodges some GOOD hits. Evasive: It dodges some of your GOOD hits."
-msgstr "YANSIMA: Kimi İYİ vuruşlardan sıyrılır. Çevik: İYİ vuruşlarının bir kısmından sıyrılır."
+msgstr "YANSIMA: Bazı İYİ vuruşlardan sıyrılır. Çevik: İYİ vuruşlarının bir kısmından sıyrılır."
 
 #: catalog: codex facts
 msgid "Feint (WAIT… TAP), Chant (REPEAT), Sweep (SWIPE)"
@@ -4447,7 +4447,7 @@ msgstr "Çalım (BEKLE… DOKUN), İlahi (TEKRARLA), Savuruş (KAYDIR)"
 
 #: catalog: codex facts
 msgid "Against its Feint: Keep your finger off it, then answer the quick ring that follows. It says: “I am what you were.”"
-msgstr "Çalıma karşı: İlk halkaya dokunma, ardından gelen hızlı halkayı yanıtla. Der ki: “Ben senin dününüm.”"
+msgstr "Çalımına karşı: İlk halkaya dokunma, ardından gelen hızlı halkayı yanıtla. Der ki: “Ben senin dününüm.”"
 
 #: catalog: codex facts
 msgid "Servant of Gabalio, a cultist of the den."
@@ -4459,7 +4459,7 @@ msgstr "SADIK: Sıradaki muhafıza +75 can verir."
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “For the gate! For the snacks!”"
-msgstr "Vuruşa karşı: Halka kapandığı an dokun ve savuştur. Kaydırırsan sıyrılırsın. Der ki: “Kapı için! Atıştırmalıklar için!”"
+msgstr "Vuruşuna karşı: Halka kapandığı an dokun, savuştur. Kaydırırsan sıyrılırsın. Der ki: “Kapı için! Çerez için!”"
 
 #: catalog: codex facts
 msgid "One-Hit Monk, a monk of the den."
@@ -4475,7 +4475,7 @@ msgstr "Vuruş (DOKUN), Zayıf Nokta (NOKTAYA VUR)"
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “One punch. Make yours count.”"
-msgstr "Vuruşa karşı: Halka kapandığı an dokun ve savuştur. Kaydırırsan sıyrılırsın. Der ki: “Tek yumruk. Seninki boşa gitmesin.”"
+msgstr "Vuruşuna karşı: Halka kapandığı an dokun, savuştur. Kaydırırsan sıyrılırsın. Der ki: “Tek yumruk. Seninki boşa gitmesin.”"
 
 #: catalog: codex facts
 msgid "Gatekeeper Gabalio, a gatekeeper of the den."
@@ -4487,11 +4487,11 @@ msgstr "KAPI BEKÇİSİ: Kırmızı halka = ağır darbe."
 
 #: catalog: codex facts
 msgid "Strike (TAP), Heavy Slam (SWIPE), Charge (HOLD), Sweep (SWIPE)"
-msgstr "Vuruş (DOKUN), Ağır Darbe (KAYDIR), Yüklenme (BASILI TUT), Savuruş (KAYDIR)"
+msgstr "Vuruş (DOKUN), Ağır Darbe (KAYDIR), Hücum (BASILI TUT), Savuruş (KAYDIR)"
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “None shall pass. Some shall pay.”"
-msgstr "Vuruşa karşı: Halka kapandığı an dokun ve savuştur. Kaydırırsan sıyrılırsın. Der ki: “Geçen olmaz. Ödeyen olur.”"
+msgstr "Vuruşuna karşı: Halka kapandığı an dokun, savuştur. Kaydırırsan sıyrılırsın. Der ki: “Geçen olmaz. Ödeyen olur.”"
 
 #: catalog: codex facts
 msgid "The Hexmother, a caster of the den."
@@ -4499,7 +4499,7 @@ msgstr "Cadı Ana, inin efsuncularından."
 
 #: catalog: codex facts
 msgid "HEXER: Fakes swings, then strikes fast."
-msgstr "LANETÇİ: Sahte saldırır, sonra hızla vurur."
+msgstr "LANETÇİ: Çalım atar, sonra hızla vurur."
 
 #: catalog: codex facts
 msgid "Feint (WAIT… TAP), Sigil (TRACE), Chant (REPEAT), Shadow Strike (TAP)"
@@ -4507,7 +4507,7 @@ msgstr "Çalım (BEKLE… DOKUN), Mühür (ÇİZ), İlahi (TEKRARLA), Gölge Vur
 
 #: catalog: codex facts
 msgid "Against its Feint: Keep your finger off it, then answer the quick ring that follows. It says: “Hee hee. Was that a swing? Was THIS?”"
-msgstr "Çalıma karşı: İlk halkaya dokunma, ardından gelen hızlı halkayı yanıtla. Der ki: “Hi hi. Saldırı bu muydu? Ya BU?”"
+msgstr "Çalımına karşı: İlk halkaya dokunma, ardından gelen hızlı halkayı yanıtla. Der ki: “Hi hi. Bu bir saldırı mıydı? Ya BU?”"
 
 #: catalog: codex facts
 msgid "Bone Colossus, an undead of the den."
@@ -4515,7 +4515,7 @@ msgstr "Kemik Dev, inin ölümsüzlerinden."
 
 #: catalog: codex facts
 msgid "COLOSSAL: GOOD hits glance off. Go for PERFECT. Armored: GOOD hits glance off its armor and do little."
-msgstr "DEVASA: İYİ vuruşlar seker. KUSURSUZ vurmaya bak. Zırhlı: İYİ vuruşların zırhından seker, pek işlemez."
+msgstr "DEVASA: İYİ vuruşlar seker. KUSURSUZ vurmaya bak. Zırhlı: İYİ vuruşlar zırhından seker, pek işlemez."
 
 #: catalog: codex facts
 msgid "Heavy Slam (SWIPE), Weak Spot (HIT THE SPOT), Volley (DODGE), Grapple (WIGGLE)"
@@ -4523,7 +4523,7 @@ msgstr "Ağır Darbe (KAYDIR), Zayıf Nokta (NOKTAYA VUR), Yaylım (SIYRIL), Kı
 
 #: catalog: codex facts
 msgid "Against its Heavy Slam: Swipe out of the way as the ring closes. It says: “I am made of everyone who tried.”"
-msgstr "Ağır Darbeye karşı: Halka kapanırken kaydırıp yolundan çekil. Der ki: “Ben, deneyen herkesten yapıldım.”"
+msgstr "Ağır Darbesine karşı: Halka kapanırken kaydırıp yoldan çekil. Der ki: “Deneyen herkesten yapıldım.”"
 
 #: catalog: codex facts
 msgid "The Shade Knight, a humanoid of the den."
@@ -4539,7 +4539,7 @@ msgstr "Gölge Vuruşu (DOKUN), İkiz Vuruş (DOKUN DOKUN), Savuruş (KAYDIR), �
 
 #: catalog: codex facts
 msgid "Against its Shadow Strike: Three sharp teks, then a deep dum: tap on the dum. Trust the sound, not your eyes. It says: “I am the knight you left behind.”"
-msgstr "Gölge Vuruşuna karşı: Üç keskin tek, ardından derin bir düm: dümde dokun. Gözüne değil, kulağına güven. Der ki: “Ben, geride bıraktığın şövalyeyim.”"
+msgstr "Gölge Vuruşuna karşı: Üç keskin “tek”, ardından derin bir “düm”: düm gelince dokun. Gözüne değil, kulağına güven. Der ki: “Ben, geride bıraktığın şövalyeyim.”"
 
 #: catalog: codex facts
 msgid "The First Keeper, a gatekeeper of the den."
@@ -4547,15 +4547,15 @@ msgstr "İlk Bekçi, inin kapı bekçilerinden."
 
 #: catalog: codex facts
 msgid "FIRST KEEPER: Armored. Every boss's moves, phase by phase. Armored: GOOD hits glance off its armor and do little."
-msgstr "İLK BEKÇİ: Zırhlı. Her muhafızın hamleleri, evre evre. Zırhlı: İYİ vuruşların zırhından seker, pek işlemez."
+msgstr "İLK BEKÇİ: Zırhlı. Evre evre bütün muhafızların hamleleri. Zırhlı: İYİ vuruşlar zırhından seker, pek işlemez."
 
 #: catalog: codex facts
 msgid "Strike (TAP), Heavy Slam (SWIPE), Charge (HOLD), Sweep (SWIPE), Feint (WAIT… TAP), Sigil (TRACE), Chant (REPEAT), Shadow Strike (TAP), Weak Spot (HIT THE SPOT), Volley (DODGE), Grapple (WIGGLE), Twin Strike (TAP TAP)"
-msgstr "Vuruş (DOKUN), Ağır Darbe (KAYDIR), Yüklenme (BASILI TUT), Savuruş (KAYDIR), Çalım (BEKLE… DOKUN), Mühür (ÇİZ), İlahi (TEKRARLA), Gölge Vuruşu (DOKUN), Zayıf Nokta (NOKTAYA VUR), Yaylım (SIYRIL), Kıskaç (ÇIRPIN), İkiz Vuruş (DOKUN DOKUN)"
+msgstr "Vuruş (DOKUN), Ağır Darbe (KAYDIR), Hücum (BASILI TUT), Savuruş (KAYDIR), Çalım (BEKLE… DOKUN), Mühür (ÇİZ), İlahi (TEKRARLA), Gölge Vuruşu (DOKUN), Zayıf Nokta (NOKTAYA VUR), Yaylım (SIYRIL), Kıskaç (ÇIRPIN), İkiz Vuruş (DOKUN DOKUN)"
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “I built this den. Then I built your family.”"
-msgstr "Vuruşa karşı: Halka kapandığı an dokun ve savuştur. Kaydırırsan sıyrılırsın. Der ki: “Bu ini ben kurdum. Sonra da aileni.”"
+msgstr "Vuruşuna karşı: Halka kapandığı an dokun, savuştur. Kaydırırsan sıyrılırsın. Der ki: “Bu ini ben kurdum. Sonra da aileni.”"
 
 #: catalog: codex facts
 msgid "Ultimate Gabalio, woken by the First Keeper's fall."
@@ -4563,15 +4563,15 @@ msgstr "Asıl Gabalio, İlk Bekçi düşünce uyandı."
 
 #: catalog: codex facts
 msgid "ULTIMATE: Armored. Faster slams, new moves every phase. Armored: GOOD hits glance off its armor and do little."
-msgstr "ASIL: Zırhlı. Daha hızlı darbeler, her evrede yeni hamleler. Zırhlı: İYİ vuruşların zırhından seker, pek işlemez."
+msgstr "MUTLAK: Zırhlı. Daha hızlı darbeler, her evrede yeni hamleler. Zırhlı: İYİ vuruşlar zırhından seker, pek işlemez."
 
 #: catalog: codex facts
 msgid "Strike (TAP), Heavy Slam (SWIPE), Charge (HOLD), Sweep (SWIPE), Feint (WAIT… TAP), Twin Strike (TAP TAP), Flurry (MASH), Shadow Strike (TAP)"
-msgstr "Vuruş (DOKUN), Ağır Darbe (KAYDIR), Yüklenme (BASILI TUT), Savuruş (KAYDIR), Çalım (BEKLE… DOKUN), İkiz Vuruş (DOKUN DOKUN), Sağanak (HIZLI DOKUN), Gölge Vuruşu (DOKUN)"
+msgstr "Vuruş (DOKUN), Ağır Darbe (KAYDIR), Hücum (BASILI TUT), Savuruş (KAYDIR), Çalım (BEKLE… DOKUN), İkiz Vuruş (DOKUN DOKUN), Sağanak (HIZLI DOKUN), Gölge Vuruşu (DOKUN)"
 
 #: catalog: codex facts
 msgid "Against its Strike: Tap the moment it closes to parry. A swipe dodges instead. It says: “None shall pass. None shall leave.”"
-msgstr "Vuruşa karşı: Halka kapandığı an dokun ve savuştur. Kaydırırsan sıyrılırsın. Der ki: “Geçen olmaz. Çıkan olmaz.”"
+msgstr "Vuruşuna karşı: Halka kapandığı an dokun, savuştur. Kaydırırsan sıyrılırsın. Der ki: “Geçen olmaz. Çıkan da olmaz.”"
 
 #: Core/Live/Cosmetics.cs:138; catalog: cosmetics
 msgid "Blood Colour"
@@ -4579,7 +4579,7 @@ msgstr "Kan Rengi"
 
 #: Core/Live/Cosmetics.cs:138; catalog: cosmetics
 msgid "Each heir's own colour, as born."
-msgstr "Her varisin kendi rengi, doğduğu gibi."
+msgstr "Her varisin doğuştan rengi."
 
 #: Core/Live/Cosmetics.cs:139; catalog: cosmetics
 msgid "Ivory"
@@ -4595,7 +4595,7 @@ msgstr "Yosun"
 
 #: Core/Live/Cosmetics.cs:140; catalog: cosmetics
 msgid "The green of the den's mouth."
-msgstr "İnin ağzındaki yeşil."
+msgstr "İn ağzının yeşili."
 
 #: Core/Live/Cosmetics.cs:141; catalog: cosmetics
 msgid "Tide"
@@ -4807,7 +4807,7 @@ msgstr "Ganimet Askısı"
 
 #: Core/Live/Cosmetics.cs:175; catalog: cosmetics
 msgid "Spoils of the den by the tent."
-msgstr "Çadırın yanında inden ganimetler."
+msgstr "Çadırın yanında inin ganimetleri."
 
 #: Core/Live/Cosmetics.cs:176; catalog: cosmetics
 msgid "House Standards"
@@ -4843,7 +4843,7 @@ msgstr "I. kademe. Hane Rütbesi 5."
 
 #: Core/Live/Cosmetics.cs:182; catalog: cosmetics
 msgid "the Steadfast"
-msgstr "Sebatkâr"
+msgstr "Sarsılmaz"
 
 #: Core/Live/Cosmetics.cs:182; catalog: cosmetics
 msgid "Tier I. A week by the Hearth."
@@ -4867,7 +4867,7 @@ msgstr "II. kademe."
 
 #: Core/Live/Cosmetics.cs:185; catalog: cosmetics
 msgid "the Deep Delver"
-msgstr "Derinlerin Kâşifi"
+msgstr "Dibe İnen"
 
 #: Core/Live/Cosmetics.cs:185; catalog: cosmetics
 msgid "Tier III. House Rank 35."
@@ -4915,7 +4915,7 @@ msgstr "Çizim ve Animasyon"
 
 #: Core/Meta/Credits.cs:155; catalog: credits
 msgid "Music, composed by"
-msgstr "Müzik ve beste"
+msgstr "Müziği besteleyen"
 
 #: Core/Meta/Credits.cs:157; catalog: credits
 msgid "Sound"
@@ -4955,7 +4955,7 @@ msgstr "1. kuşak, Şövalye, hâlâ hayatta"
 
 #: Core/Meta/Credits.cs:132; catalog: credits
 msgid "The den goes deeper."
-msgstr "İn daha da derine iniyor."
+msgstr "İn daha da derinleşiyor."
 
 #: Core/Meta/Credits.cs:133; catalog: credits
 msgid "The descent goes on."
@@ -5091,7 +5091,7 @@ msgstr "Gözlerini sök"
 
 #: Core/World/DenEvents.cs:285; catalog: den events
 msgid "The gems come loose. The floor does not forgive it."
-msgstr "Taşlar yerinden çıkıyor. Kat bunu affetmiyor."
+msgstr "Mücevherler yerinden çıkıyor. Kat bunu affetmiyor."
 
 #: Core/World/DenEvents.cs:287; catalog: den events
 msgid "Bow and pass"
@@ -5107,11 +5107,11 @@ msgstr "Açık Kütük"
 
 #: Core/World/DenEvents.cs:291; catalog: den events
 msgid "A ledger lies open at your family's name."
-msgstr "Bir kütük, ailenin adının yazılı olduğu sayfada açık duruyor."
+msgstr "Bir kütük açık duruyor: tam da ailenin sayfasında."
 
 #: Core/World/DenEvents.cs:291; catalog: den events
 msgid "Today's line is blank, and the pen is already wet."
-msgstr "Bugünün satırı boş, kalem mürekkebe batırılmış bile."
+msgstr "Bugünün satırı boş, kalemin ucu çoktan ıslak."
 
 #: Core/World/DenEvents.cs:294; catalog: den events
 msgid "Sign the hard line"
@@ -5155,7 +5155,7 @@ msgstr "Kanla bağla"
 
 #: Core/World/DenEvents.cs:307; catalog: den events
 msgid "It drinks, and falls in behind you."
-msgstr "İçiyor ve ardına takılıyor."
+msgstr "İçiyor ve peşine takılıyor."
 
 #: Core/World/DenEvents.cs:309; catalog: den events
 msgid "Bind it with gold"
@@ -5163,7 +5163,7 @@ msgstr "Altınla bağla"
 
 #: Core/World/DenEvents.cs:309; catalog: den events
 msgid "It counts the coins twice, and falls in behind you."
-msgstr "Sikkeleri iki kez sayıyor ve ardına takılıyor."
+msgstr "Sikkeleri iki kez sayıyor ve peşine takılıyor."
 
 #: Core/World/DenEvents.cs:311; catalog: den events
 msgid "Lay it to rest"
@@ -5231,7 +5231,7 @@ msgstr "Şişeyi al"
 
 #: Core/World/DenEvents.cs:331; catalog: den events
 msgid "Still sealed. Still good."
-msgstr "Ağzı hâlâ kapalı. Hâlâ sağlam."
+msgstr "Ağzı hâlâ kapalı. Bozulmamış."
 
 #: Core/World/DenEvents.cs:333; catalog: den events
 msgid "Take the purse"
@@ -5315,7 +5315,7 @@ msgstr "Altını saymadan cebine indiriyor."
 
 #: Core/World/DenEvents.cs:358; catalog: den events
 msgid "Rob it"
-msgstr "Kapkaç"
+msgstr "Çalıp kaç"
 
 #: Core/World/DenEvents.cs:358; catalog: den events
 msgid "You are gone before the hood turns."
@@ -5427,11 +5427,11 @@ msgstr "Bebek Zombi"
 
 #: Core/Model/EnemyCatalog.cs:74; catalog: enemies
 msgid "TINY"
-msgstr "UFAK"
+msgstr "MİNİK"
 
 #: Core/Model/EnemyCatalog.cs:74; catalog: enemies
 msgid "Small and quick"
-msgstr "Ufak ve çevik"
+msgstr "Ufak ve hızlı"
 
 #: Core/Model/EnemyCatalog.cs:74; catalog: enemies
 msgid "Mama said bite the knees."
@@ -5463,7 +5463,7 @@ msgstr "İYİLEŞEN"
 
 #: Core/Model/EnemyCatalog.cs:78; catalog: enemies
 msgid "Heals before every swing"
-msgstr "Her savuruştan önce iyileşir"
+msgstr "Her saldırıdan önce iyileşir"
 
 #: Core/Model/EnemyCatalog.cs:78; catalog: enemies
 msgid "I mend between meals."
@@ -5483,7 +5483,7 @@ msgstr "Aldığı canı içer"
 
 #: Core/Model/EnemyCatalog.cs:80; catalog: enemies
 msgid "Just a sip. Then another."
-msgstr "Bir yudum. Sonra bir yudum daha."
+msgstr "Bir yudumcuk. Sonra bir daha."
 
 #: Core/Model/EnemyCatalog.cs:81; catalog: enemies
 msgid "Raging Warrior"
@@ -5499,7 +5499,7 @@ msgstr "Kırmızı halka = ağır darbe"
 
 #: Core/Model/EnemyCatalog.cs:82; catalog: enemies
 msgid "RAAAH! That is the whole plan."
-msgstr "HAAAAA! Bütün plan bu."
+msgstr "RAAAH! Bütün plan bu."
 
 #: Core/Model/EnemyCatalog.cs:83; catalog: enemies
 msgid "Faceless Assassin"
@@ -5515,7 +5515,7 @@ msgstr "Halka kaybolabilir"
 
 #: Core/Model/EnemyCatalog.cs:84; catalog: enemies
 msgid "You won't see this coming. Literally."
-msgstr "Geldiğimi görmeyeceksin. Harfiyen."
+msgstr "Geldiğimi göremezsin. Mecaz değil."
 
 #: Core/Model/EnemyCatalog.cs:85; catalog: enemies
 msgid "Slasher"
@@ -5531,7 +5531,7 @@ msgstr "Üst üste iki kez vurur"
 
 #: Core/Model/EnemyCatalog.cs:86; catalog: enemies
 msgid "One cut is never enough."
-msgstr "Bir kesik asla yetmez."
+msgstr "Tek kesik asla yetmez."
 
 #: Core/Model/EnemyCatalog.cs:87; catalog: enemies
 msgid "Warden"
@@ -5547,7 +5547,7 @@ msgstr "İYİ vuruşlar yarım hasar verir"
 
 #: Core/Model/EnemyCatalog.cs:88; catalog: enemies
 msgid "Nobody leaves my block."
-msgstr "Benim koğuştan kimse çıkmaz."
+msgstr "Koğuşumdan kimse çıkamaz."
 
 #: Core/Model/EnemyCatalog.cs:89; catalog: enemies
 msgid "Con-man"
@@ -5559,11 +5559,11 @@ msgstr "HİLEBAZ"
 
 #: Core/Model/EnemyCatalog.cs:90; catalog: enemies
 msgid "Fakes some swings"
-msgstr "Bazı savuruşları sahte"
+msgstr "Arada çalım atar"
 
 #: Core/Model/EnemyCatalog.cs:90; catalog: enemies
 msgid "Trust me. Wait. No, don't."
-msgstr "Güven bana. Dur. Yok, güvenme."
+msgstr "Güven bana. Bekle. Yok, yapma."
 
 #: Core/Model/EnemyCatalog.cs:91; catalog: enemies
 msgid "Wanderer"
@@ -5575,7 +5575,7 @@ msgstr "BİTKİN"
 
 #: Core/Model/EnemyCatalog.cs:92; catalog: enemies
 msgid "Slow and worn out"
-msgstr "Yavaş ve yorgun"
+msgstr "Yavaş, yorgun argın"
 
 #: Core/Model/EnemyCatalog.cs:92; catalog: enemies
 msgid "Just passing through. Sadly, through you."
@@ -5595,7 +5595,7 @@ msgstr "Bazı İYİ vuruşlardan sıyrılır"
 
 #: Core/Model/EnemyCatalog.cs:94; catalog: enemies
 msgid "Everything you do, but on time."
-msgstr "Senin yaptığın her şey, ama zamanında."
+msgstr "Yaptığın her şeyi yaparım, ama zamanında."
 
 #: Core/Model/EnemyCatalog.cs:95; catalog: enemies
 msgid "Wisp"
@@ -5619,7 +5619,7 @@ msgstr "Hayalet"
 
 #: Core/Model/EnemyCatalog.cs:98; catalog: enemies
 msgid "INTANGIBLE"
-msgstr "ELE GELMEZ"
+msgstr "CİSİMSİZ"
 
 #: Core/Model/EnemyCatalog.cs:98; catalog: enemies
 msgid "GOOD hits may pass through"
@@ -5639,7 +5639,7 @@ msgstr "AKSAK"
 
 #: Core/Model/EnemyCatalog.cs:100; catalog: enemies
 msgid "Swings on a wobbly tempo"
-msgstr "Aksak tempoyla savurur"
+msgstr "Yalpalayan bir tempoyla saldırır"
 
 #: Core/Model/EnemyCatalog.cs:100; catalog: enemies
 msgid "Dance with us! On our tempo."
@@ -5651,15 +5651,15 @@ msgstr "Şimşek Büyücüsü"
 
 #: Core/Model/EnemyCatalog.cs:102; catalog: enemies
 msgid "STATIC"
-msgstr "STATİK"
+msgstr "ELEKTRİKLİ"
 
 #: Core/Model/EnemyCatalog.cs:102; catalog: enemies
 msgid "Very fast swings"
-msgstr "Çok hızlı savurur"
+msgstr "Çok hızlı saldırır"
 
 #: Core/Model/EnemyCatalog.cs:102; catalog: enemies
 msgid "Zap first, ask never."
-msgstr "Önce çarp, sonra da sorma."
+msgstr "Önce çarparım. Soru sormam."
 
 #: Core/Model/EnemyCatalog.cs:103; catalog: enemies
 msgid "Earth Wizard"
@@ -5675,7 +5675,7 @@ msgstr "Yavaş, taş gibi sağlam"
 
 #: Core/Model/EnemyCatalog.cs:104; catalog: enemies
 msgid "I was here before the floor."
-msgstr "Ben bu kattan önce de buradaydım."
+msgstr "Bu kat yokken de ben buradaydım."
 
 #: Core/Model/EnemyCatalog.cs:105; catalog: enemies
 msgid "Fire Wizard"
@@ -5703,7 +5703,7 @@ msgstr "BORA"
 
 #: Core/Model/EnemyCatalog.cs:108; catalog: enemies
 msgid "Erratic, fakes swings"
-msgstr "Düzensiz, sahte savurur"
+msgstr "Düzensiz, çalım atar"
 
 #: Core/Model/EnemyCatalog.cs:108; catalog: enemies
 msgid "Which way is the wind? Yes."
@@ -5711,7 +5711,7 @@ msgstr "Rüzgâr ne yönden? Evet."
 
 #: Core/Model/EnemyCatalog.cs:109; catalog: enemies
 msgid "Craving Giant Rat"
-msgstr "Aç Dev Sıçan"
+msgstr "Obur Dev Sıçan"
 
 #: Core/Model/EnemyCatalog.cs:110; catalog: enemies
 msgid "GNAWING"
@@ -5735,7 +5735,7 @@ msgstr "KAYGAN"
 
 #: Core/Model/EnemyCatalog.cs:112; catalog: enemies
 msgid "Quick, dodges some GOOD hits"
-msgstr "Çevik, bazı İYİ vuruşlardan sıyrılır"
+msgstr "Hızlı, bazı İYİ vuruşlardan sıyrılır"
 
 #: Core/Model/EnemyCatalog.cs:112; catalog: enemies
 msgid "Silver tail, gone tail."
@@ -5751,15 +5751,15 @@ msgstr "AÇGÖZLÜ"
 
 #: Core/Model/EnemyCatalog.cs:114; catalog: enemies
 msgid "Triple gold, quick feet"
-msgstr "Üç kat altın, çevik ayak"
+msgstr "Üç kat altın, tez ayak"
 
 #: Core/Model/EnemyCatalog.cs:114; catalog: enemies
 msgid "Finders keepers."
-msgstr "Bulan alır."
+msgstr "Bulduğum benimdir."
 
 #: Core/Model/EnemyCatalog.cs:115; catalog: enemies
 msgid "Oversized Spider"
-msgstr "Koca Örümcek"
+msgstr "Azman Örümcek"
 
 #: Core/Model/EnemyCatalog.cs:116; catalog: enemies
 msgid "AMBUSH"
@@ -5767,7 +5767,7 @@ msgstr "PUSU"
 
 #: Core/Model/EnemyCatalog.cs:116; catalog: enemies
 msgid "Hides its ring, fakes swings"
-msgstr "Halkasını gizler, sahte savurur"
+msgstr "Halkasını gizler, çalım atar"
 
 #: Core/Model/EnemyCatalog.cs:116; catalog: enemies
 msgid "Eight eyes, zero patience."
@@ -5783,7 +5783,7 @@ msgstr "NİNJA"
 
 #: Core/Model/EnemyCatalog.cs:118; catalog: enemies
 msgid "Lightning fast"
-msgstr "Şimşek gibi"
+msgstr "Şimşek gibi hızlı"
 
 #: Core/Model/EnemyCatalog.cs:118; catalog: enemies
 msgid "Pink is the color of stealth."
@@ -5799,11 +5799,11 @@ msgstr "GÖBEK KIZAĞI"
 
 #: Core/Model/EnemyCatalog.cs:120; catalog: enemies
 msgid "Slow, heavy slides"
-msgstr "Yavaş, ağır kaymalar"
+msgstr "Yavaş, ağır kayar"
 
 #: Core/Model/EnemyCatalog.cs:120; catalog: enemies
 msgid "I came from the cold to be cold to you."
-msgstr "Soğuktan geldim; sana soğuk davranacağım."
+msgstr "Soğuktan geldim, sana da soğuk davranırım."
 
 #: Core/Model/EnemyCatalog.cs:121; catalog: enemies
 msgid "Hungry Cyclops"
@@ -5839,7 +5839,7 @@ msgstr "Git başımdan. Kızmakla meşgulüm."
 
 #: Core/Model/EnemyCatalog.cs:125; catalog: enemies
 msgid "Mutant"
-msgstr "Mutant"
+msgstr "Ucube"
 
 #: Core/Model/EnemyCatalog.cs:126; catalog: enemies
 msgid "UNSTABLE"
@@ -5871,7 +5871,7 @@ msgstr "İki mezar kazarım. Ne olur ne olmaz."
 
 #: Core/World/DenRoster.cs:30; catalog: enemies
 msgid "Coffin Mimic"
-msgstr "Taklitçi Tabut"
+msgstr "Sahte Tabut"
 
 #: Core/World/DenRoster.cs:31; catalog: enemies
 msgid "LIDDED"
@@ -5927,7 +5927,7 @@ msgstr "Şlap! Iskaladın."
 
 #: Core/World/DenRoster.cs:40; catalog: enemies
 msgid "Librarian Lich"
-msgstr "Kütüphaneci Liç"
+msgstr "Kütüphaneci Lich"
 
 #: Core/World/DenRoster.cs:41; catalog: enemies
 msgid "STUDIOUS"
@@ -5947,7 +5947,7 @@ msgstr "KÂĞIT DİŞLER"
 
 #: Core/World/DenRoster.cs:43; catalog: enemies
 msgid "Read me. Ow? Ow."
-msgstr "Oku beni. Ah? Ah."
+msgstr "Oku beni. Ay? Ay."
 
 #: Core/World/DenRoster.cs:44; catalog: enemies
 msgid "Crystal Golem"
@@ -5979,7 +5979,7 @@ msgstr "Körükle. Erit. Ez."
 
 #: Core/World/DenRoster.cs:50; catalog: enemies
 msgid "Ember Bats"
-msgstr "Kor Yarasalar"
+msgstr "Kor Yarasaları"
 
 #: Core/World/DenRoster.cs:51; catalog: enemies
 msgid "SWARM"
@@ -5987,11 +5987,11 @@ msgstr "SÜRÜ"
 
 #: Core/World/DenRoster.cs:51; catalog: enemies
 msgid "Quick wings"
-msgstr "Çevik kanatlar"
+msgstr "Hızlı kanatlar"
 
 #: Core/World/DenRoster.cs:51; catalog: enemies
 msgid "Screee! Times three."
-msgstr "Çiiik! Üç kere."
+msgstr "Ciyaak! Üç kere."
 
 #: Core/World/DenRoster.cs:52; catalog: enemies
 msgid "Chain Jailer"
@@ -6059,11 +6059,11 @@ msgstr "ÇİFTE"
 
 #: Core/World/DenRoster.cs:63; catalog: enemies
 msgid "Which of us? Both."
-msgstr "Hangimiz mi? İkimiz."
+msgstr "Hangimiz mi? İkimiz de."
 
 #: Core/World/DenRoster.cs:64; catalog: enemies
 msgid "Crossbow Guard"
-msgstr "Arbaletli Nöbetçi"
+msgstr "Arbaletçi"
 
 #: Core/World/DenRoster.cs:65; catalog: enemies
 msgid "SHIELDED"
@@ -6079,11 +6079,11 @@ msgstr "Dur. Sonra bir daha dur."
 
 #: Core/World/DenRoster.cs:68; catalog: enemies
 msgid "Abyss Eye"
-msgstr "Uçurum Gözü"
+msgstr "Dipsiz Göz"
 
 #: Core/World/DenRoster.cs:69; catalog: enemies
 msgid "WATCHING"
-msgstr "GÖZETLEYEN"
+msgstr "GÖZCÜ"
 
 #: Core/World/DenRoster.cs:69; catalog: enemies
 msgid "Look for the weak spot"
@@ -6095,7 +6095,7 @@ msgstr "Seni görüyorum. Her yerini."
 
 #: Core/World/DenRoster.cs:70; catalog: enemies
 msgid "Rust Sentinel"
-msgstr "Paslı Gözcü"
+msgstr "Paslı Nöbetçi"
 
 #: Core/World/DenRoster.cs:71; catalog: enemies
 msgid "RUSTED PLATE"
@@ -6103,7 +6103,7 @@ msgstr "PASLI ZIRH"
 
 #: Core/World/DenRoster.cs:71; catalog: enemies
 msgid "Still on duty. Forever."
-msgstr "Hâlâ görevdeyim. Ebediyen."
+msgstr "Hâlâ nöbetteyim. Sonsuza dek."
 
 #: Core/World/DenRoster.cs:72; catalog: enemies
 msgid "Den Leech"
@@ -6127,7 +6127,7 @@ msgstr "YANSIMA"
 
 #: Core/World/DenRoster.cs:75; catalog: enemies
 msgid "I am what you were."
-msgstr "Bir zamanlar ne idiysen, oyum."
+msgstr "Ben senin dününüm."
 
 #: Core/Meta/Renames.cs:16; catalog: enemies
 msgid "Servant of Gabalio"
@@ -6139,15 +6139,15 @@ msgstr "SADIK"
 
 #: Core/Model/EnemyCatalog.cs:17; catalog: enemies
 msgid "Feeds the next boss +75 HP"
-msgstr "Sonraki muhafıza +75 can verir"
+msgstr "Sıradaki muhafıza +75 can verir"
 
 #: Core/Model/EnemyCatalog.cs:17; catalog: enemies
 msgid "For the gate! For the snacks!"
-msgstr "Kapı için! Atıştırmalıklar için!"
+msgstr "Kapı için! Çerez için!"
 
 #: Core/Model/EnemyCatalog.cs:20; catalog: enemies
 msgid "One-Hit Monk"
-msgstr "Tek Darbe Keşişi"
+msgstr "Tek Yumruk Keşişi"
 
 #: Core/Model/EnemyCatalog.cs:21; catalog: enemies
 msgid "ONE PUNCH"
@@ -6155,7 +6155,7 @@ msgstr "TEK YUMRUK"
 
 #: Core/Model/EnemyCatalog.cs:21; catalog: enemies
 msgid "Only a PERFECT lands"
-msgstr "Yalnız KUSURSUZ isabet eder"
+msgstr "Yalnızca KUSURSUZ vuruş işler"
 
 #: Core/Model/EnemyCatalog.cs:21; catalog: enemies
 msgid "One punch. Make yours count."
@@ -6171,7 +6171,7 @@ msgstr "KAPI BEKÇİSİ"
 
 #: Core/Model/EnemyCatalog.cs:25; catalog: enemies
 msgid "None shall pass. Some shall pay."
-msgstr "Kimse geçemez. Bazıları öder."
+msgstr "Geçen olmaz. Ödeyen olur."
 
 #: Core/Model/EnemyCatalog.cs:29; catalog: enemies
 msgid "The Hexmother"
@@ -6183,11 +6183,11 @@ msgstr "LANETÇİ"
 
 #: Core/Model/EnemyCatalog.cs:30; catalog: enemies
 msgid "Fakes swings, then strikes fast"
-msgstr "Sahte savurur, sonra hızla vurur"
+msgstr "Çalım atar, sonra hızla vurur"
 
 #: Core/Model/EnemyCatalog.cs:30; catalog: enemies
 msgid "Hee hee. Was that a swing? Was THIS?"
-msgstr "Hi hi. Bu bir savuruş muydu? Ya BU?"
+msgstr "Hi hi. Bu bir saldırı mıydı? Ya BU?"
 
 #: Core/Model/EnemyCatalog.cs:34; catalog: enemies
 msgid "Bone Colossus"
@@ -6215,7 +6215,7 @@ msgstr "GÖLGE"
 
 #: Core/Model/EnemyCatalog.cs:40; catalog: enemies
 msgid "No ring, twin strikes. Trust the beat"
-msgstr "Halka yok, çifte vuruş. Ritme güven"
+msgstr "Halka yok, ikiz vuruşlar. Ritme güven"
 
 #: Core/Model/EnemyCatalog.cs:40; catalog: enemies
 msgid "I am the knight you left behind."
@@ -6231,7 +6231,7 @@ msgstr "İLK BEKÇİ"
 
 #: Core/Model/EnemyCatalog.cs:49; catalog: enemies
 msgid "Armored. Every boss's moves, phase by phase"
-msgstr "Zırhlı. Evre evre, her muhafızın hamleleri"
+msgstr "Zırhlı. Evre evre bütün muhafızların hamleleri"
 
 #: Core/Model/EnemyCatalog.cs:49; catalog: enemies
 msgid "I built this den. Then I built your family."
@@ -6239,7 +6239,7 @@ msgstr "Bu ini ben kurdum. Sonra da aileni."
 
 #: Core/Meta/Renames.cs:17; catalog: enemies
 msgid "Ultimate Gabalio"
-msgstr "Mutlak Gabalio"
+msgstr "Asıl Gabalio"
 
 #: Core/Model/EnemyCatalog.cs:62; catalog: enemies
 msgid "ULTIMATE"
@@ -6251,7 +6251,7 @@ msgstr "Zırhlı. Daha hızlı darbeler, her evrede yeni hamleler"
 
 #: Core/Model/EnemyCatalog.cs:62; catalog: enemies
 msgid "None shall pass. None shall leave."
-msgstr "Kimse geçemez. Kimse çıkamaz."
+msgstr "Geçen olmaz. Çıkan da olmaz."
 
 #: catalog: feats
 msgid "Matchmaker"
@@ -6411,7 +6411,7 @@ msgstr "Bir Yumruk Eksik"
 
 #: Core/Meta/Feats.cs:108; catalog: feats
 msgid "Defeat the One-Hit Monk"
-msgstr "Tek Darbe Keşişi'ni yen"
+msgstr "Tek Yumruk Keşişi'ni yen"
 
 #: catalog: feats
 msgid "Daily Bread"
@@ -6419,7 +6419,7 @@ msgstr "Ekmek Parası"
 
 #: Core/Meta/Feats.cs:109; catalog: feats
 msgid "Escape from a Daily Den"
-msgstr "Bir Günlük inden sağ çık"
+msgstr "Bir Günlük İn'den sağ çık"
 
 #: catalog: feats
 msgid "Gauntlet Runner"
@@ -6479,7 +6479,7 @@ msgstr "Mezarcının Hakkı"
 
 #: Core/Gear/GearCatalog.cs:208; catalog: gear
 msgid "Gold from kills +6%"
-msgstr "Öldürmelerden +%6 altın"
+msgstr "Leş altını +%6"
 
 #: Core/Gear/GearCatalog.cs:90; catalog: gear
 msgid "Tallow Dagger"
@@ -6531,7 +6531,7 @@ msgstr "İlk katlarda +%8 hasar"
 
 #: Core/Gear/GearCatalog.cs:94; catalog: gear
 msgid "Crypt-Iron Sabre"
-msgstr "Mahzen Demiri Pala"
+msgstr "Mahzen Demirinden Pala"
 
 #: Core/Gear/GearCatalog.cs:94; catalog: gear
 msgid "Oath of the Crypt"
@@ -6763,7 +6763,7 @@ msgstr "Paslı Miğfer"
 
 #: Core/Gear/GearCatalog.cs:129; catalog: gear
 msgid "Dented, Not Beaten"
-msgstr "Ezildi, Yenilmedi"
+msgstr "Ezik, Yenik Değil"
 
 #: Core/Gear/GearCatalog.cs:130; catalog: gear
 msgid "Hex Cowl"
@@ -6951,7 +6951,7 @@ msgstr "Serçe"
 
 #: Core/Lineage/GeneCatalog.cs:460; catalog: gene combos
 msgid "Dodge window +20% more, and failed answers whiff past 30% of the time"
-msgstr "Sıyrılma aralığı +%20; kaçırdığın hamlelerde saldırı %30 ihtimalle boşa gider"
+msgstr "Sıyrılış aralığı +%20; kaçırdığın saldırıların %30'u seni ıskalar"
 
 #: catalog: gene combos
 msgid "Virtuoso"
@@ -6983,7 +6983,7 @@ msgstr "Yangın"
 
 #: Core/Lineage/GeneCatalog.cs:472; catalog: gene combos
 msgid "Rage potions give 2 more charges"
-msgstr "Öfke iksirleri 2 kullanım fazla verir"
+msgstr "Öfke iksirleri 2 hak fazla verir"
 
 #: catalog: gene combos
 msgid "Elder"
@@ -7055,7 +7055,7 @@ msgstr "Büyük Bahis"
 
 #: Core/Lineage/GeneCatalog.cs:492; catalog: gene combos
 msgid "The toss lands on double 65% of the time"
-msgstr "Yazı tura %65 ihtimalle çifte gelir"
+msgstr "Yazı tura %65 ihtimalle iki kat çıkar"
 
 #: catalog: gene combos
 msgid "Saint"
@@ -7067,7 +7067,7 @@ msgstr "Dövüşe dolu Odak çubuğuyla başlarsın"
 
 #: catalog: genes
 msgid "Eagle Eye"
-msgstr "Kartal Göz"
+msgstr "Kartal Gözü"
 
 #: Core/Lineage/GeneCatalog.cs:136; catalog: genes
 msgid "the Eagle-Eyed"
@@ -7163,15 +7163,15 @@ msgstr "Ebeveyninin küçük hayaleti"
 
 #: catalog: genes
 msgid "Lightfoot"
-msgstr "Hafif Ayak"
+msgstr "Hafif Adım"
 
 #: Core/Lineage/GeneCatalog.cs:155; catalog: genes
 msgid "the Lightfoot"
-msgstr "Hafifayak"
+msgstr "Hafif Adımlı"
 
 #: Core/Lineage/GeneCatalog.cs:156; catalog: genes
 msgid "Dodge window +40%"
-msgstr "Sıyrılış payı +%40"
+msgstr "Sıyrılış aralığı +%40"
 
 #: Core/Lineage/GeneCatalog.cs:156; catalog: genes
 msgid "Soft boots, light step"
@@ -7187,7 +7187,7 @@ msgstr "Kitap Kurdu"
 
 #: Core/Lineage/GeneCatalog.cs:159; catalog: genes
 msgid "Sigil, Chant and Rune Door get 25% more time"
-msgstr "Mühür, Afsun ve Rün Kapısı için %25 fazla süre"
+msgstr "Mühür, İlahi ve Rün Kapısı için %25 fazla süre"
 
 #: Core/Lineage/GeneCatalog.cs:159; catalog: genes
 msgid "Book on the belt, ink-stained fingers"
@@ -7203,7 +7203,7 @@ msgstr "Mutlak Kulaklı"
 
 #: Core/Lineage/GeneCatalog.cs:162; catalog: genes
 msgid "Beat pips always shown; slash-chain Perfect window +25%"
-msgstr "Ritim noktaları hep görünür; kesik zincirinde Kusursuz payı +%25"
+msgstr "Ritim noktaları hep görünür; kesik zincirinde Kusursuz aralığı +%25"
 
 #: Core/Lineage/GeneCatalog.cs:162; catalog: genes
 msgid "Tiny bell earring"
@@ -7219,11 +7219,11 @@ msgstr "Hayvan Dostu"
 
 #: Core/Lineage/GeneCatalog.cs:165; catalog: genes
 msgid "Rats and Birds only ever throw one attack per combo; Gold Rats drop double"
-msgstr "Fareler ve Kuşlar her komboda tek saldırı yapar; Altın Fareler iki kat düşürür"
+msgstr "Sıçanlar ve kuşlar her komboda yalnızca tek saldırı yapar; Altın Sıçanlar iki kat düşürür"
 
 #: Core/Lineage/GeneCatalog.cs:165; catalog: genes
 msgid "A pet rat on the shoulder"
-msgstr "Omzunda evcil bir fare"
+msgstr "Omzunda evcil bir sıçan"
 
 #: catalog: genes
 msgid "Ember Blood"
@@ -7235,7 +7235,7 @@ msgstr "Kor Kanlı"
 
 #: Core/Lineage/GeneCatalog.cs:168; catalog: genes
 msgid "Every Perfect parry scorches the attacker for half an attack roll"
-msgstr "Her Kusursuz savuşturma saldıranı, saldırı gücünün yarısı kadar dağlar"
+msgstr "Her Kusursuz savuşturma, saldıranı saldırı gücünün yarısı kadar dağlar"
 
 #: Core/Lineage/GeneCatalog.cs:168; catalog: genes
 msgid "Glowing veins, ember eyes"
@@ -7267,7 +7267,7 @@ msgstr "Yankı Kılıcı"
 
 #: Core/Lineage/GeneCatalog.cs:174; catalog: genes
 msgid "Every Perfect slash repeats as an echo for half damage"
-msgstr "Her Kusursuz kesik, yarım hasarla bir yankı olarak yinelenir"
+msgstr "Her Kusursuz kesik yarım hasarla yankılanır"
 
 #: Core/Lineage/GeneCatalog.cs:174; catalog: genes
 msgid "Blade leaves an afterimage"
@@ -7311,7 +7311,7 @@ msgstr "Kulaksız"
 
 #: Core/Lineage/GeneCatalog.cs:185; catalog: genes
 msgid "Everything sounds muffled the whole descent, and there are no beat or chant sounds"
-msgstr "İniş boyunca her ses boğuk gelir; ritim ve afsun sesleri hiç yoktur"
+msgstr "İniş boyunca her ses boğuk gelir; ritim ve ilahi sesleri hiç duyulmaz"
 
 #: Core/Lineage/GeneCatalog.cs:185; catalog: genes
 msgid "Earmuffs"
@@ -7391,7 +7391,7 @@ msgstr "İyimser"
 
 #: Core/Lineage/GeneCatalog.cs:202; catalog: genes
 msgid "Your HP bar always looks full; only the heart beats faster when you are low"
-msgstr "Can barın hep dolu görünür; canın azaldığını yalnızca hızlanan kalp ele verir"
+msgstr "Can çubuğun hep dolu görünür; canın azaldığını yalnızca hızlanan kalp ele verir"
 
 #: Core/Lineage/GeneCatalog.cs:202; catalog: genes
 msgid "Big grin"
@@ -7407,7 +7407,7 @@ msgstr "Kan Tutan"
 
 #: Core/Lineage/GeneCatalog.cs:205; catalog: genes
 msgid "No damage numbers and no enemy HP bar"
-msgstr "Ne hasar sayıları var ne de düşmanın can barı"
+msgstr "Hasar sayıları ve düşmanın can çubuğu görünmez"
 
 #: Core/Lineage/GeneCatalog.cs:205; catalog: genes
 msgid "Pale, hand over the mouth when hit"
@@ -7443,7 +7443,7 @@ msgstr "Hamle yazıları yok (DOKUN, KAYDIR…): işareti oku"
 
 #: Core/Lineage/GeneCatalog.cs:211; catalog: genes
 msgid "Head in the clouds: tiny cloud puff"
-msgstr "Aklı havada: başında minik bir bulut"
+msgstr "Aklı bir karış havada: başında minik bir bulut"
 
 #: Core/Lineage/GeneCatalog.cs:213; catalog: genes
 msgid "the Seasick"
@@ -7495,7 +7495,7 @@ msgstr "Titrek El"
 
 #: Core/Lineage/GeneCatalog.cs:222; catalog: genes
 msgid "the Shaky"
-msgstr "Titrek"
+msgstr "Titrek Elli"
 
 #: Core/Lineage/GeneCatalog.cs:223; catalog: genes
 msgid "Trace and weak-spot radii -20%"
@@ -7515,7 +7515,7 @@ msgstr "Kıpır Kıpır"
 
 #: Core/Lineage/GeneCatalog.cs:226; catalog: genes
 msgid "Everything is 5% faster"
-msgstr "Her şey %5 hızlı"
+msgstr "Her şey %5 daha hızlı"
 
 #: Core/Lineage/GeneCatalog.cs:226; catalog: genes
 msgid "Fidgeting idle"
@@ -7531,7 +7531,7 @@ msgstr "Dev"
 
 #: Core/Lineage/GeneCatalog.cs:231; catalog: genes
 msgid "Max HP +15%, Good and dodge windows -20%"
-msgstr "Azami can +%15; İyi ve sıyrılış payı -%20"
+msgstr "Azami can +%15; İyi ve sıyrılış aralıkları -%20"
 
 #: Core/Lineage/GeneCatalog.cs:231; catalog: genes
 msgid "Scale 1.35 from the feet, heavier build"
@@ -7547,7 +7547,7 @@ msgstr "Minik"
 
 #: Core/Lineage/GeneCatalog.cs:235; catalog: genes
 msgid "Max HP -15%; 25% of failed answers whiff past you"
-msgstr "Azami can -%15; kaçırdığın hamlelerin %25'i seni ıskalar"
+msgstr "Azami can -%15; kaçırdığın saldırıların %25'i seni ıskalar"
 
 #: Core/Lineage/GeneCatalog.cs:235; catalog: genes
 msgid "Scale 0.65 from the feet, big head"
@@ -7579,7 +7579,7 @@ msgstr "Yaşlı Ruh"
 
 #: Core/Lineage/GeneCatalog.cs:242; catalog: genes
 msgid "Max HP -8%, Perfect window +25%, Good window +15%"
-msgstr "Azami can -%8, Kusursuz payı +%25, İyi payı +%15"
+msgstr "Azami can -%8, Kusursuz aralığı +%25, İyi aralığı +%15"
 
 #: Core/Lineage/GeneCatalog.cs:242; catalog: genes
 msgid "Grey hair, long beard, slight hunch"
@@ -7611,7 +7611,7 @@ msgstr "Uykucu"
 
 #: Core/Lineage/GeneCatalog.cs:248; catalog: genes
 msgid "Everything is 3% slower; run gold -15%"
-msgstr "Her şey %3 yavaş; iniş altını -%15"
+msgstr "Her şey %3 daha yavaş; iniş altını -%15"
 
 #: Core/Lineage/GeneCatalog.cs:248; catalog: genes
 msgid "Tilted head, drooping plume, drifting Zs; yawns in idle"
@@ -7627,7 +7627,7 @@ msgstr "Ağır Adımlı"
 
 #: Core/Lineage/GeneCatalog.cs:251; catalog: genes
 msgid "Dodge window -25%; every parry gives one extra Focus"
-msgstr "Sıyrılış payı -%25; her savuşturma bir Odak fazla verir"
+msgstr "Sıyrılış aralığı -%25; her savuşturma bir Odak fazla verir"
 
 #: Core/Lineage/GeneCatalog.cs:251; catalog: genes
 msgid "Big iron boots"
@@ -7671,11 +7671,11 @@ msgstr "Yeşilaycı"
 
 #: Core/Lineage/GeneCatalog.cs:264; catalog: genes
 msgid "the Sober"
-msgstr "Ayık"
+msgstr "Yeşilaycı"
 
 #: Core/Lineage/GeneCatalog.cs:265; catalog: genes
 msgid "Never drinks rage; each rage potion found becomes 12 x floor gold"
-msgstr "Öfke iksiri asla içmez; bulduğu her öfke iksiri kat × 12 altına döner"
+msgstr "Öfke iksiri asla içmez; bulduğu her öfke iksiri, kat başına 12 altına döner"
 
 #: Core/Lineage/GeneCatalog.cs:265; catalog: genes
 msgid "Water flask"
@@ -7707,7 +7707,7 @@ msgstr "Saksağan"
 
 #: Core/Lineage/GeneCatalog.cs:271; catalog: genes
 msgid "Kill gold +15%; event rooms never give potions"
-msgstr "Öldürme altını +%15; olay odaları asla iksir vermez"
+msgstr "Leş altını +%15; olay odaları asla iksir vermez"
 
 #: Core/Lineage/GeneCatalog.cs:271; catalog: genes
 msgid "Shiny trinkets"
@@ -7755,7 +7755,7 @@ msgstr "Koleksiyoncu"
 
 #: Core/Lineage/GeneCatalog.cs:280; catalog: genes
 msgid "Event rooms twice as common; kill gold -10%"
-msgstr "Olay odaları iki kat sık; öldürme altını -%10"
+msgstr "Olay odaları iki kat sık; leş altını -%10"
 
 #: Core/Lineage/GeneCatalog.cs:280; catalog: genes
 msgid "Satchel of curios"
@@ -7771,7 +7771,7 @@ msgstr "Geç Açan"
 
 #: Core/Lineage/GeneCatalog.cs:283; catalog: genes
 msgid "Damage -10% on floors 1-6, +30% from floor 7"
-msgstr "Hasar 1-6. katlarda -%10, 7. kattan sonra +%30"
+msgstr "Hasar 1-6. katlarda -%10, 7. kattan itibaren +%30"
 
 #: Core/Lineage/GeneCatalog.cs:283; catalog: genes
 msgid "Sprout pin"
@@ -7787,7 +7787,7 @@ msgstr "Erkenci"
 
 #: Core/Lineage/GeneCatalog.cs:286; catalog: genes
 msgid "Damage +15% on floors 1-6, -15% from floor 7"
-msgstr "Hasar 1-6. katlarda +%15, 7. kattan sonra -%15"
+msgstr "Hasar 1-6. katlarda +%15, 7. kattan itibaren -%15"
 
 #: Core/Lineage/GeneCatalog.cs:286; catalog: genes
 msgid "Rooster feather"
@@ -7835,7 +7835,7 @@ msgstr "Yufka Yürekli"
 
 #: Core/Lineage/GeneCatalog.cs:295; catalog: genes
 msgid "You never crit (Perfect deals Good damage), enemies hit 25% softer"
-msgstr "Asla kritik vuramazsın (Kusursuz, İyi hasarı verir); düşmanlar %25 hafif vurur"
+msgstr "Asla kritik vuramazsın (Kusursuz, İyi hasarı verir); düşmanlar %25 daha hafif vurur"
 
 #: Core/Lineage/GeneCatalog.cs:295; catalog: genes
 msgid "Flower behind the ear"
@@ -7855,7 +7855,7 @@ msgstr "Göçük tencere miğfer"
 
 #: Core/Lineage/GeneCatalog.cs:302; catalog: genes
 msgid "the Grudge-Bearer"
-msgstr "Kinci"
+msgstr "Kindar"
 
 #: Core/Lineage/GeneCatalog.cs:303; catalog: genes
 msgid "After a blow lands on you, your next slash deals double"
@@ -7883,7 +7883,7 @@ msgstr "Sahne Korkulu"
 
 #: Core/Lineage/GeneCatalog.cs:309; catalog: genes
 msgid "Against bosses and elites the Perfect window is 30% smaller"
-msgstr "Muhafızlara ve seçkinlere karşı Kusursuz payı %30 dar"
+msgstr "Muhafızlara ve seçkinlere karşı Kusursuz aralığı %30 daralır"
 
 #: Core/Lineage/GeneCatalog.cs:309; catalog: genes
 msgid "Pale, sweat drops"
@@ -7895,7 +7895,7 @@ msgstr "Uyurgezer"
 
 #: Core/Lineage/GeneCatalog.cs:312; catalog: genes
 msgid "The first attack of every fight is parried for you; your first slash of every fight misses"
-msgstr "Her dövüşün ilk saldırısı kendiliğinden savuşturulur; her dövüşteki ilk kesiğin ise ıskalar"
+msgstr "Her dövüşte ilk saldırı kendiliğinden savuşturulur, ilk kesiğin ise boşa gider"
 
 #: Core/Lineage/GeneCatalog.cs:312; catalog: genes
 msgid "Nightcap, shut eyes"
@@ -7907,7 +7907,7 @@ msgstr "Barışçıl"
 
 #: Core/Lineage/GeneCatalog.cs:315; catalog: genes
 msgid "Slashes deal no damage on your first turn of a fight; every fight starts with 2 Focus"
-msgstr "Dövüşteki ilk sıranda kesiklerin hasar vermez; her dövüş 2 Odakla başlar"
+msgstr "Dövüşteki ilk sıranda kesiklerin hasar vermez; her dövüşe 2 Odakla başlarsın"
 
 #: Core/Lineage/GeneCatalog.cs:315; catalog: genes
 msgid "White feather, open hands"
@@ -7967,7 +7967,7 @@ msgstr "Harf Körü"
 
 #: Core/Lineage/GeneCatalog.cs:332; catalog: genes
 msgid "Rare. Words turn to gibberish the whole descent, most of all where you choose. Numbers stay"
-msgstr "Nadir. İniş boyunca, en çok da seçim yaparken yazılar anlamsızlaşır. Rakamlar yerinde kalır"
+msgstr "Nadir. İniş boyunca yazılar anlamsızlaşır, en çok da seçim yaparken. Rakamlar yerinde kalır"
 
 #: Core/Lineage/GeneCatalog.cs:332; catalog: genes
 msgid "Book held upside down"
@@ -7991,15 +7991,15 @@ msgstr "Kapı Anahtarı"
 
 #: Core/Meta/Heirlooms.cs:54; catalog: heirlooms
 msgid "Once per run, walk past a non-boss enemy"
-msgstr "İniş başına bir kez, muhafız olmayan bir düşmanın yanından geçip gidersin"
+msgstr "İniş başına bir kez, muhafız olmayan bir düşmanı es geçersin"
 
 #: catalog: heirlooms
 msgid "Hex Thread"
-msgstr "Cadı İpliği"
+msgstr "Lanet İpliği"
 
 #: Core/Meta/Heirlooms.cs:56; catalog: heirlooms
 msgid "Feints flash purple as they start; Sigils and Chants get 25% more time"
-msgstr "Aldatmalar başlarken mor parlar; Mühür ve Afsun için %25 fazla süre"
+msgstr "Çalımlar başlarken mor parlar; Mühür ve İlahi için %25 fazla süre"
 
 #: catalog: heirlooms
 msgid "Colossus Marrow"
@@ -8019,11 +8019,11 @@ msgstr "İniş başına bir kez, öldürücü darbe seni 1 canla bırakır"
 
 #: Core/Meta/Heirlooms.cs:61; catalog: heirlooms
 msgid "Keeper's Lantern"
-msgstr "Bekçinin Feneri"
+msgstr "Bekçi Feneri"
 
 #: Core/Meta/Heirlooms.cs:62; catalog: heirlooms
 msgid "Every heir starts with one extra Focus pip filled, and run gold +10%"
-msgstr "Her varis bir Odak çentiği dolu başlar; iniş altını +%10"
+msgstr "Her varis fazladan bir Odak çentiği dolu başlar; iniş altını +%10"
 
 #: catalog: lessons
 msgid "Your Turn"
@@ -8075,11 +8075,11 @@ msgstr "ODAK"
 
 #: Core/Meta/Lessons.cs:233; catalog: lessons
 msgid "PERFECT parries fill the Focus bar under your health."
-msgstr "KUSURSUZ savuşturmalar, canının altındaki Odak barını doldurur."
+msgstr "KUSURSUZ savuşturmalar, canının altındaki Odak çubuğunu doldurur."
 
 #: Core/Meta/Lessons.cs:234; catalog: lessons
 msgid "When it is full, the ability button at the right lights up."
-msgstr "Bar dolunca sağdaki yetenek düğmesi yanar."
+msgstr "Çubuk dolunca sağdaki yetenek düğmesi yanar."
 
 #: Core/Meta/Lessons.cs:235; catalog: lessons
 msgid "Press it on your turn to use your class ability."
@@ -8119,7 +8119,7 @@ msgstr "Temizlediğin her kat bir kapıda biter."
 
 #: Core/Meta/Lessons.cs:242; catalog: lessons
 msgid "Descend for more gold and harder foes, or escape to bank what you carry."
-msgstr "Daha çok altın ve daha zorlu düşmanlar için in ya da taşıdığını eve götürmek için kaç."
+msgstr "Daha çok altın ve daha zorlu düşmanlar için in; taşıdıklarını eve götürmek için kaç."
 
 #: Core/Meta/Lessons.cs:243; catalog: lessons
 msgid "Fall in the den and the gold you carry is lost."
@@ -8195,11 +8195,11 @@ msgstr "İN"
 
 #: Core/Meta/Lessons.cs:259; catalog: lessons
 msgid "The full game: your heir goes down floor by floor, through biomes, event rooms and bosses."
-msgstr "Oyunun tamamı: varisin bölge bölge, olay odaları ve muhafızlar arasından kat kat iner."
+msgstr "Oyunun tamamı: varisin kat kat iner; bölgeler, olay odaları ve muhafızlar onu bekler."
 
 #: Core/Meta/Lessons.cs:260; catalog: lessons
 msgid "Escape at a gate to bank the gold you carry. Fall and it is lost, and a child carries the name on."
-msgstr "Taşıdığın altını eve götürmek için bir kapıdan kaç. Düşersen altın gider, adı bir çocuk yaşatır."
+msgstr "Bir kapıdan kaçarsan taşıdığın altın eve gider. Düşersen altın da gider; adı bir çocuk yaşatır."
 
 #: Core/Meta/Lessons.cs:261; catalog: lessons
 msgid "Gold builds the manor, bosses leave heirlooms, and every child inherits genes."
@@ -8235,7 +8235,7 @@ msgstr "AKIN"
 
 #: Core/Meta/Lessons.cs:267; catalog: lessons
 msgid "The four bosses back to back with your heir, one potion between them. There is no escape."
-msgstr "Dört muhafız art arda; yanında varisin ve paylaşacağın tek bir iksir. Kaçış yok."
+msgstr "Varisinle dört muhafız art arda, aralarında tek bir iksir. Kaçış yok."
 
 #: catalog: lessons
 msgid "Each boss beaten is worth 1000 points, and the gold you carry counts too."
@@ -8263,7 +8263,7 @@ msgstr "Her 5 öldürmede zorlaşır, her 10'da bir iksir gelir."
 
 #: Core/Meta/Lessons.cs:273; catalog: lessons
 msgid "Your score is your kills. Fight until you fall."
-msgstr "Puanın, kaç düşman indirdiğindir. Düşene dek dövüş."
+msgstr "Puanın, devirdiğin düşman sayısıdır. Düşene dek dövüş."
 
 #: catalog: lessons
 msgid "Classic"
@@ -8303,7 +8303,7 @@ msgstr "Burada kaybın yok: hasar yok, bedel yok, her denemeden sonra geri bildi
 
 #: Core/Meta/Lessons.cs:281; catalog: lessons
 msgid "Learn a timing here before it costs an heir."
-msgstr "Bir zamanlamayı sana bir varise mal olmadan burada öğren."
+msgstr "Zamanlamayı burada öğren; inde öğrenmek bir varise mal olur."
 
 #: catalog: lessons
 msgid "Loot"
@@ -8335,11 +8335,11 @@ msgstr "KUŞAN"
 
 #: Core/Meta/Lessons.cs:288; catalog: lessons
 msgid "Each slot holds one item: weapon, armor, charm, helm, boots and ring."
-msgstr "Her yuvaya tek eşya: silah, zırh, muska, miğfer, çizme ve yüzük."
+msgstr "Her yuvaya tek eşya: silah, zırh, tılsım, miğfer, çizme ve yüzük."
 
 #: Core/Meta/Lessons.cs:289; catalog: lessons
 msgid "Pick one in the gear screen to wear it. Rarer items add more stats."
-msgstr "Kuşanmak için teçhizat ekranında birini seç. Nadir eşyalar daha çok özellik katar."
+msgstr "Kuşanmak için teçhizat ekranında birini seç. Daha nadir eşyalar daha çok özellik katar."
 
 #: Core/Meta/Lessons.cs:290; catalog: lessons
 msgid "The whole family shares the same gear."
@@ -8363,7 +8363,7 @@ msgstr "Onlu çekiliş daha ucuzdur ve içinden Nadir ya da daha iyisi çıkar."
 
 #: Core/Meta/Lessons.cs:294; catalog: lessons
 msgid "A copy you already own turns into shards that level your gear."
-msgstr "Zaten sahip olduğun bir kopya, teçhizatını yükselten parçalara dönüşür."
+msgstr "Zaten sende olan bir eşya yeniden çıkarsa teçhizatını yükselten parçalara dönüşür."
 
 #: catalog: lessons
 msgid "Packs"
@@ -8439,7 +8439,7 @@ msgstr "Düşmüş bir akrabanın gölgesini huzura erdirirsen cesedini bulursun
 
 #: Core/Meta/Lessons.cs:309; catalog: lessons
 msgid "The best item always comes back, the others only sometimes. The rest is gone for good."
-msgstr "En iyi eşya hep geri gelir, diğerleri ancak bazen. Gerisi sonsuza dek gider."
+msgstr "En iyi eşya hep geri gelir, diğerleri ancak bazen. Gerisi gitti gider."
 
 #: Core/Meta/Lessons.cs:310; catalog: lessons
 msgid "What you recover is carried: escape to keep it."
@@ -8495,11 +8495,11 @@ msgstr "HEDİYE"
 
 #: Core/Meta/Lessons.cs:322; catalog: lessons
 msgid "Light the Hearth once a day for a small gift. 28 gifts make a round."
-msgstr "Küçük bir hediye için Ocak'ı günde bir kez yak. 28 hediye bir tur eder."
+msgstr "Küçük bir hediye için Ocak'ı günde bir kez yak. 28 hediye bir devir eder."
 
 #: Core/Meta/Lessons.cs:323; catalog: lessons
 msgid "Come back the next day to grow your streak. One missed day a week is forgiven."
-msgstr "Serini büyütmek için ertesi gün yine gel. Haftada bir kaçırılan gün affedilir."
+msgstr "Serini büyütmek için ertesi gün yine gel. Haftada bir gün kaçırmak affedilir."
 
 #: Core/Meta/Lessons.cs:324; catalog: lessons
 msgid "Every 7th day of a streak adds Sigils."
@@ -8544,7 +8544,7 @@ msgstr "Her rütbe bir ödül verir: Mühür, parça, sandık, arma ve unvan."
 
 #: Core/Meta/Lessons.cs:332; catalog: lessons
 msgid "A few ranks add a small perk, in open modes only."
-msgstr "Birkaç rütbe, yalnızca açık modlarda, küçük bir avantaj da ekler."
+msgstr "Birkaç rütbe, yalnızca açık modlarda, küçük bir ayrıcalık da ekler."
 
 #: Core/Meta/Lessons.cs:333; catalog: lessons
 msgid "Rule of the Day"
@@ -8592,7 +8592,7 @@ msgstr "Mühürler ve gardırop"
 
 #: Core/Meta/Lessons.cs:342; catalog: lessons
 msgid "Sigils are earned in play, never bought. Spend them on crests, cloaks and trails."
-msgstr "Mühürler oynayarak kazanılır, asla satın alınmaz. Onları arma, pelerin ve izlere harca."
+msgstr "Mühürler oynayarak kazanılır, asla satın alınmaz. Arma, pelerin ve izlere harca."
 
 #: Core/Meta/Lessons.cs:343; catalog: lessons
 msgid "Tap an item to see it on your heir before you buy it."
@@ -8676,7 +8676,7 @@ msgstr "Düşmanın darbesinin çevresinde altın bir halka daralır."
 
 #: Core/Meta/Lessons.cs:362; catalog: lessons
 msgid "Tap the moment it closes to parry. A swipe dodges instead."
-msgstr "Savuşturmak için halka kapandığı an dokun. Kaydırırsan sıyrılırsın."
+msgstr "Halka kapandığı an dokun, savuştur. Kaydırırsan sıyrılırsın."
 
 #: Core/Meta/Lessons.cs:363; catalog: lessons
 msgid "In the bright band it is PERFECT, near it GOOD. A miss lands the hit."
@@ -8704,7 +8704,7 @@ msgstr "Dokunmak onu durdurmaz."
 
 #: catalog: lessons
 msgid "Feint"
-msgstr "Aldatma"
+msgstr "Çalım"
 
 #: Core/Combat/Patterns/PatternCatalog.cs:68; catalog: lessons
 msgid "WAIT… TAP"
@@ -8716,7 +8716,7 @@ msgstr "İlk halka kapanmadan kırılır: sahtedir."
 
 #: Core/Meta/Lessons.cs:368; catalog: lessons
 msgid "Keep your finger off it, then answer the quick ring that follows."
-msgstr "Parmağını ondan uzak tut, sonra ardından gelen hızlı halkaya karşılık ver."
+msgstr "Ona dokunma, ardından gelen hızlı halkayı yanıtla."
 
 #: Core/Meta/Lessons.cs:369; catalog: lessons
 msgid "Touching the fake counts as a miss."
@@ -8736,7 +8736,7 @@ msgstr "Üç keskin “tek”, ardından derin bir “düm”: düm gelince doku
 
 #: Core/Meta/Lessons.cs:372; catalog: lessons
 msgid "Sound off? The beats show as ripples (or turn on Visual sound cues in Settings)."
-msgstr "Ses kapalı mı? Vuruşlar dalga dalga görünür (ya da Ayarlar'dan Görsel ses ipuçları'nı aç)."
+msgstr "Ses kapalı mı? Vuruşlar dalga dalga görünür (ya da Ayarlar'da şunu aç: Görsel ses işaretleri)."
 
 #: catalog: lessons
 msgid "Twin Strike"
@@ -8752,7 +8752,7 @@ msgstr "İki halka art arda gelir."
 
 #: Core/Meta/Lessons.cs:374; catalog: lessons
 msgid "Answer each one as it closes: tap, then tap again."
-msgstr "Her birine kapanırken karşılık ver: dokun, sonra yine dokun."
+msgstr "Her halkaya kapanırken karşılık ver: dokun, sonra yine dokun."
 
 #: Core/Meta/Lessons.cs:375; catalog: lessons
 msgid "Miss either and that blow lands."
@@ -8772,7 +8772,7 @@ msgstr "Düşman uzun bir darbeye hazırlanır."
 
 #: Core/Meta/Lessons.cs:377; catalog: lessons
 msgid "Hold your finger down: a gold bar fills."
-msgstr "Parmağını basılı tut: altın bir çubuk dolar."
+msgstr "Parmağını basılı tut, altın bir çubuk dolsun."
 
 #: Core/Meta/Lessons.cs:378; catalog: lessons
 msgid "Let go when the bar reaches the line. This one cannot be dodged."
@@ -8780,7 +8780,7 @@ msgstr "Çubuk çizgiye varınca bırak. Bundan sıyrılamazsın."
 
 #: catalog: lessons
 msgid "Sweep"
-msgstr "Savurma"
+msgstr "Savuruş"
 
 #: Core/Meta/Lessons.cs:379; catalog: lessons
 msgid "An arrow shows the way the blow sweeps."
@@ -8808,7 +8808,7 @@ msgstr "Peş peşe hızlı dürtmeler."
 
 #: Core/Meta/Lessons.cs:383; catalog: lessons
 msgid "Tap as fast as you can to fill your guard."
-msgstr "Gardını doldurmak için olabildiğince hızlı dokun."
+msgstr "Savunmanı doldurmak için olabildiğince hızlı dokun."
 
 #: Core/Meta/Lessons.cs:384; catalog: lessons
 msgid "Fill it before the jabs stop."
@@ -8816,7 +8816,7 @@ msgstr "Dürtmeler bitmeden doldur."
 
 #: catalog: lessons
 msgid "Grapple"
-msgstr "Boğuşma"
+msgstr "Kıskaç"
 
 #: Core/Combat/Patterns/PatternCatalog.cs:74; catalog: lessons
 msgid "WIGGLE"
@@ -8828,11 +8828,11 @@ msgstr "Düşman seni yakalar."
 
 #: Core/Meta/Lessons.cs:386; catalog: lessons
 msgid "Tap the left side, then the right side, again and again."
-msgstr "Önce sola, sonra sağa dokun; tekrar tekrar."
+msgstr "Ekranın bir soluna bir sağına dokun, durmadan."
 
 #: Core/Meta/Lessons.cs:387; catalog: lessons
 msgid "Break free before it squeezes."
-msgstr "Seni sıkmadan kurtul."
+msgstr "Seni ezmeden kurtul."
 
 #: catalog: lessons
 msgid "Sigil"
@@ -8852,11 +8852,11 @@ msgstr "Parmağını kaldırmadan noktaları sırayla birleştir."
 
 #: Core/Meta/Lessons.cs:390; catalog: lessons
 msgid "Lift too soon and the spell lands."
-msgstr "Parmağını erken kaldırırsan büyü sana çarpar."
+msgstr "Parmağını erken kaldırırsan büyü yerini bulur."
 
 #: catalog: lessons
 msgid "Chant"
-msgstr "Ezgi"
+msgstr "İlahi"
 
 #: Core/Combat/Patterns/PatternCatalog.cs:76; catalog: lessons
 msgid "REPEAT"
@@ -8868,7 +8868,7 @@ msgstr "Davul kısa bir ritim çalar."
 
 #: Core/Meta/Lessons.cs:392; catalog: lessons
 msgid "Listen for the deep dum and the sharp teks, or watch each drum flare; then tap the rhythm back."
-msgstr "Kalın düm'ü ve keskin tek'leri dinle ya da davulların parlayışını izle; sonra ritmi dokunarak geri çal."
+msgstr "Derin “düm”ü, keskin “tek”i dinle ya da her davulun parlayışını izle; sonra aynı ritmi sen dokun."
 
 #: Core/Meta/Lessons.cs:393; catalog: lessons
 msgid "Every beat out of time lets damage through."
@@ -8892,7 +8892,7 @@ msgstr "Oklar düşmeden kahramanını parlayan şeritlerden çek."
 
 #: Core/Meta/Lessons.cs:396; catalog: lessons
 msgid "Bolts cannot be parried, only dodged."
-msgstr "Okları savuşturamazsın, yalnızca sıyrılabilirsin."
+msgstr "Okları savuşturamazsın; ancak sıyrılırsın."
 
 #: catalog: lessons
 msgid "Bomb"
@@ -8912,7 +8912,7 @@ msgstr "Bombaya bas, yukarı kaydırıp geri fırlat."
 
 #: Core/Meta/Lessons.cs:399; catalog: lessons
 msgid "Thrown back, it hits the enemy. It cannot be dodged."
-msgstr "Geri fırlatılınca düşmana çarpar. Düşman ondan kaçamaz."
+msgstr "Geri fırlattığın bomba düşmanı bulur; kaçışı yok."
 
 #: catalog: lessons
 msgid "Weak Spot"
@@ -8924,7 +8924,7 @@ msgstr "NOKTAYA VUR"
 
 #: Core/Meta/Lessons.cs:400; catalog: lessons
 msgid "On your turn a spot on the enemy glows."
-msgstr "Senin sıranda düşmanın üstünde bir nokta parlar."
+msgstr "Sıra sendeyken düşmanın üstünde bir nokta parlar."
 
 #: Core/Meta/Lessons.cs:401; catalog: lessons
 msgid "Tap the glowing spot before it closes."
@@ -8932,7 +8932,7 @@ msgstr "Parlayan nokta kapanmadan ona dokun."
 
 #: Core/Meta/Lessons.cs:402; catalog: lessons
 msgid "A hit there is worth more than a slash."
-msgstr "Oraya isabet, bir kesikten daha değerlidir."
+msgstr "Oraya inen vuruş, bir kesikten çok daha fazla acıtır."
 
 #: Core/World/Elites.cs:179; catalog: lessons
 msgid "Armored"
@@ -8976,7 +8976,7 @@ msgstr "DİKEN"
 
 #: Core/Meta/Lessons.cs:412; catalog: lessons
 msgid "Its spikes prick you back when your hit is only GOOD."
-msgstr "Vuruşun yalnızca İYİ ise dikenleri sana batar."
+msgstr "Vuruşun yalnızca İYİ olursa dikenleri sana batar."
 
 #: Core/Meta/Lessons.cs:413; catalog: lessons
 msgid "Aim every beat for PERFECT."
@@ -9024,7 +9024,7 @@ msgstr "TILSIM"
 
 #: Core/Meta/Lessons.cs:421; catalog: lessons
 msgid "A ward eats the first slash of each of your turns."
-msgstr "Senin her sırandaki ilk kesiği bir tılsım yutar."
+msgstr "Her sıranda ilk kesiğini bir tılsım yutar."
 
 #: Core/Meta/Lessons.cs:422; catalog: lessons
 msgid "Finishers and your ability go around it: parry the whole combo."
@@ -9052,11 +9052,11 @@ msgstr "HIRSIZ"
 
 #: Core/Meta/Lessons.cs:427; catalog: lessons
 msgid "Every blow it lands takes some of the gold you carry."
-msgstr "Sana her isabetinde taşıdığın altından biraz çalar."
+msgstr "Sana indirdiği her darbede kesenden biraz altın çalar."
 
 #: Core/Meta/Lessons.cs:428; catalog: lessons
 msgid "Kill it and the gold comes back. Walk past it and it is gone."
-msgstr "Öldür, altının geri gelsin. Bırakıp geçersen gitti gider."
+msgstr "Öldürürsen altın geri gelir. Bırakıp geçersen gitti gider."
 
 #: catalog: lessons
 msgid "Deathless"
@@ -9100,7 +9100,7 @@ msgstr "Kahramanını şeritler arasında sürükle; altınları topla, dikenler
 
 #: Core/Minigames/MinigameCatalog.cs:55; catalog: lessons
 msgid "Perfect: the coins and 20 gold per floor for no hits. Good: the coins. Fail: each spike costs 8% of your health."
-msgstr "Kusursuz: altınlar, hiç isabet almazsan bir de kat başına 20 altın. İyi: altınlar. Başarısız: her diken canının %8'ini götürür."
+msgstr "Kusursuz: altınlar, hiç diken yemezsen üstüne kat başına 20 altın. İyi: altınlar. Başarısız: her diken canının %8'ini götürür."
 
 #: Core/Minigames/MinigameCatalog.cs:57; catalog: lessons
 msgid "Rune Door"
@@ -9136,7 +9136,7 @@ msgstr "YAKALA"
 
 #: Core/Minigames/MinigameCatalog.cs:66; catalog: lessons
 msgid "Tap the Gold Rat five times before it gets away."
-msgstr "Altın Fare kaçmadan ona beş kez dokun."
+msgstr "Altın Sıçan kaçmadan ona beş kez dokun."
 
 #: Core/Minigames/MinigameCatalog.cs:67; catalog: lessons
 msgid "Perfect: 80 gold per floor. Good: 40 gold per floor for a full catch, less for fewer. Fail: nothing."
@@ -9152,7 +9152,7 @@ msgstr "DÖV"
 
 #: Core/Minigames/MinigameCatalog.cs:70; catalog: lessons
 msgid "Count in with the drum and the rings, then tap on each of the eight beats to hammer the blade."
-msgstr "Davulla ve halkalarla tempoyu yakala, sonra kılıcı dövmek için sekiz vuruşun her birinde dokun."
+msgstr "Davulla ve halkalarla tempoyu tut, sonra sekiz vuruşun her birinde dokunarak kılıcı döv."
 
 #: Core/Minigames/MinigameCatalog.cs:71; catalog: lessons
 msgid "Perfect: +6 attack for the run. Good: +3 attack for the run. Fail: nothing."
@@ -9168,7 +9168,7 @@ msgstr "İZLE"
 
 #: Core/Minigames/MinigameCatalog.cs:74; catalog: lessons
 msgid "Watch the coin go under a skull cup, follow it through the shuffle, then tap that cup."
-msgstr "Paranın hangi kafatası kupasının altına girdiğine bak, karıştırılırken gözünü ayırma, sonra o kupaya dokun."
+msgstr "Paranın hangi kafatası kupasına girdiğine bak, kupalar dönerken gözünü ayırma, sonra o kupaya dokun."
 
 #: Core/Minigames/MinigameCatalog.cs:75; catalog: lessons
 msgid "Perfect: 80 gold per floor for all three rounds. Good: 40 gold per floor for two. Fail: nothing."
@@ -9184,7 +9184,7 @@ msgstr "ÇEL"
 
 #: Core/Minigames/MinigameCatalog.cs:78; catalog: lessons
 msgid "Swipe toward each dart as it flies in to knock it away."
-msgstr "Gelen her darta doğru kaydırıp onu çel."
+msgstr "Uçup gelen her darta doğru kaydır, çelip at."
 
 #: Core/Minigames/MinigameCatalog.cs:79; catalog: lessons
 msgid "Perfect: 50 gold per floor and a rage potion. Good: 50 gold per floor. Fail: each dart costs 4% of your health."
@@ -9200,7 +9200,7 @@ msgstr "ÇEK"
 
 #: Core/Minigames/MinigameCatalog.cs:82; catalog: lessons
 msgid "Hold to haul the chest up; as the winch ticks higher and the needle climbs, let go before the chain snaps."
-msgstr "Sandığı çekmek için basılı tut; çıkrık yükselip ibre tırmanırken zincir kopmadan bırak."
+msgstr "Sandığı çekmek için basılı tut; çıkrık tıkırdayıp ibre yükselirken zincir kopmadan bırak."
 
 #: Core/Minigames/MinigameCatalog.cs:83; catalog: lessons
 msgid "Perfect: +3 attack for the run and a health potion. Good: +1 attack for the run. Fail: the chest sinks."
@@ -9220,27 +9220,27 @@ msgstr "Her inişte yıllar geçer: aile yaşlanır, evlenir, çocuk yapar, yaş
 
 #: Core/Meta/Lessons.cs:440; catalog: lessons
 msgid "Anyone of the blood who is 16 or older may go down, the heir who came home too."
-msgstr "Kandan gelen, 16 yaşını dolduran herkes inebilir; sağ dönen varis de."
+msgstr "Soydan olup 16 yaşını dolduran herkes inebilir; sağ dönen varis de."
 
 #: Core/Meta/Lessons.cs:441; catalog: lessons
 msgid "Who stays home lives on. Send whoever is strongest: the family tree marks who can go down."
-msgstr "Evde kalan yaşamaya devam eder. En güçlü kimse onu gönder: soy ağacı kimin inebileceğini gösterir."
+msgstr "Konakta kalan sağ kalır. En güçlü kimse onu gönder: soy ağacı kimlerin inebileceğini gösterir."
 
 #: catalog: lessons
 msgid "Married In"
-msgstr "Dışarıdan Gelenler"
+msgstr "Evlilikle Gelenler"
 
 #: Core/Meta/Lessons.cs:442; catalog: lessons
 msgid "STAYS HOME"
-msgstr "EVDE KALIR"
+msgstr "KONAKTA KALIR"
 
 #: Core/Meta/Lessons.cs:443; catalog: lessons
 msgid "Spouses come from other houses and bring their genes to the children."
-msgstr "Eşler başka hanelerden gelir ve genlerini çocuklara taşır."
+msgstr "Eşler başka hanelerden gelir ve genlerini çocuklara aktarır."
 
 #: Core/Meta/Lessons.cs:444; catalog: lessons
 msgid "They are never of the blood, so they can never go down into Gabalio's Den."
-msgstr "Kandan olmadıkları için Gabalio's Den'e asla inemezler."
+msgstr "Soydan olmadıkları için Gabalio's Den'e asla inemezler."
 
 #: catalog: lessons
 msgid "Might"
@@ -9252,15 +9252,15 @@ msgstr "BÜYÜR"
 
 #: Core/Meta/Lessons.cs:446; catalog: lessons
 msgid "Each season in the den makes a veteran stronger: +1% max HP and damage, up to +4%. Great age takes it back."
-msgstr "İnde geçen her mevsim bir kıdemliye +%1 azami can ve hasar katar, en çok +%4. İleri yaş bunu geri alır."
+msgstr "İnde geçen her mevsim bir emektarı güçlendirir: +%1 azami can ve hasar, en çok +%4. İleri yaş bunu geri alır."
 
 #: Core/Meta/Lessons.cs:447; catalog: lessons
 msgid "Children of proven parents are born with blood might, up to +5%. Together at most +8%."
-msgstr "Kendini kanıtlamış ebeveynlerin çocukları +%5'e kadar kan kudretiyle doğar. İkisi birlikte en çok +%8."
+msgstr "Kendini kanıtlamış anne babanın çocukları %5'e varan kan kudretiyle doğar. İkisi bir arada en çok +%8."
 
 #: catalog: lessons
 msgid "Matches"
-msgstr "Kısmetler"
+msgstr "Görücü"
 
 #: Core/Meta/Lessons.cs:448; catalog: lessons
 msgid "WED"
@@ -9268,7 +9268,7 @@ msgstr "EVLEN"
 
 #: Core/Meta/Lessons.cs:449; catalog: lessons
 msgid "An unwed adult of the blood may wed one of three suitors from other houses."
-msgstr "Kandan gelen bekâr bir yetişkin, başka hanelerden gelen üç talipten biriyle evlenebilir."
+msgstr "Soydan bekâr bir yetişkin, başka hanelerden üç talipten biriyle evlenebilir."
 
 #: Core/Meta/Lessons.cs:450; catalog: lessons
 msgid "Each brings genes the children may inherit, renown and a dowry the house pays in gold."
@@ -9288,11 +9288,11 @@ msgstr "OKU"
 
 #: Core/Meta/Lessons.cs:453; catalog: lessons
 msgid "After each descent the chronicle tells what the years brought: weddings, births, deaths, children coming of age."
-msgstr "Her inişten sonra tarihçe, yılların getirdiklerini anlatır: düğünler, doğumlar, ölümler, yetişkin olan çocuklar."
+msgstr "Her inişin ardından tarihçe yılların getirdiğini anlatır: düğünler, doğumlar, ölümler, büyüyüp yetişkin olan çocuklar."
 
 #: Core/Meta/Lessons.cs:454; catalog: lessons
 msgid "If no one of the blood is of age, a cousin of a cadet branch answers the summons."
-msgstr "Kandan yetişkin kimse yoksa yan koldan bir kuzen çağrıya kulak verir."
+msgstr "Soydan yetişkin kimse yoksa yan koldan bir kuzen çağrıya uyar."
 
 #: Game/UI/Hall/TodaySheet.Boards.cs:98; catalog: lessons
 msgid "Classes"
@@ -9337,23 +9337,23 @@ msgstr "Bir gen herhangi bir variste ortaya çıkınca Defter'de kendi sayfasın
 
 #: catalog: lessons
 msgid "Gene Combos"
-msgstr "Gen Komboları"
+msgstr "Gen İkilileri"
 
 #: Core/Meta/Lessons.cs:470; catalog: lessons
 msgid "COMBO"
-msgstr "KOMBO"
+msgstr "İKİLİ"
 
 #: Core/Meta/Lessons.cs:471; catalog: lessons
 msgid "Two genes in one heir can make something new: a combo."
-msgstr "Bir varisteki iki gen yeni bir şey doğurabilir: bir kombo."
+msgstr "Aynı varisteki iki gen birleşip yeni bir şey doğurabilir: bir ikili."
 
 #: Core/Meta/Lessons.cs:472; catalog: lessons
 msgid "Its bonus comes on top of both genes."
-msgstr "Bonusu iki genin üstüne eklenir."
+msgstr "Getirisi iki genin kendi etkisine eklenir."
 
 #: Core/Meta/Lessons.cs:473; catalog: lessons
 msgid "There are 16. The Codex keeps the ones your family has seen."
-msgstr "Toplam 16 tane var. Defter, ailenin gördüklerini saklar."
+msgstr "Toplam 16 ikili var; Defter, ailenin gördüklerini kaydeder."
 
 #: catalog: lessons
 msgid "Heirlooms"
@@ -9385,15 +9385,15 @@ msgstr "KUR"
 
 #: Core/Meta/Lessons.cs:479; catalog: lessons
 msgid "Banked gold builds the manor, one building at a time."
-msgstr "Kasadaki altın konağı yükseltir, her seferinde bir bina."
+msgstr "Kurtardığın altın konağı bina bina yükseltir."
 
 #: Core/Meta/Lessons.cs:480; catalog: lessons
 msgid "Each building helps every heir: more classes, health, potions, gold kept after a fall."
-msgstr "Her bina her varise yardım eder: daha çok sınıf, can, iksir, düştükten sonra elde kalan altın."
+msgstr "Her bina bütün varislere yarar: daha çok sınıf, can, iksir, düşünce elde kalan altın."
 
 #: Core/Meta/Lessons.cs:481; catalog: lessons
 msgid "Tap a building to see what its next level does."
-msgstr "Bir binanın sonraki seviyesinde ne yaptığını görmek için ona dokun."
+msgstr "Sonraki seviyesinin ne getirdiğini görmek için bir binaya dokun."
 
 #: Game/UI/Hall/HallScreen.cs:204; catalog: lessons
 msgid "Den Curses"
@@ -9409,7 +9409,7 @@ msgstr "Lanetler ini bile bile zorlaştırır: daha hızlı düşmanlar, daha ka
 
 #: Core/Meta/Lessons.cs:484; catalog: lessons
 msgid "Turn them on before a descent. Each one adds to the gold the den pays."
-msgstr "Bir inişten önce aç. Her biri inin ödediği altını artırır."
+msgstr "İnişten önce aç; her biri inin ödediği altını artırır."
 
 #: Core/Meta/Lessons.cs:485; catalog: lessons
 msgid "Turn them off whenever you like."
@@ -9426,11 +9426,11 @@ msgstr "BAŞARI"
 
 #: Core/Meta/Lessons.cs:487; catalog: lessons
 msgid "Feats are the den's great deeds: bosses felled, deep floors, long PERFECT streaks."
-msgstr "Başarılar inin büyük işleridir: devrilen muhafızlar, derin katlar, uzun KUSURSUZ serileri."
+msgstr "Başarılar inde yapılan büyük işlerdir: devrilen muhafızlar, derin katlar, uzun KUSURSUZ serileri."
 
 #: Core/Meta/Lessons.cs:488; catalog: lessons
 msgid "Each pays gold once, the first time it is met."
-msgstr "Her biri ilk kez tamamlandığında bir kereliğine altın öder."
+msgstr "Her biri ilk tamamlandığında bir kez altın öder."
 
 #: Core/Meta/Lessons.cs:489; catalog: lessons
 msgid "The list shows how far you are on each."
@@ -9454,7 +9454,7 @@ msgstr "Aşağıdaki yaratıklar daha çok hamle bilir, daha sert vurur."
 
 #: Core/Meta/Lessons.cs:493; catalog: lessons
 msgid "The Codex lists each biome and who lives there."
-msgstr "Defter her bölgeyi ve orada kimlerin yaşadığını listeler."
+msgstr "Defter her bölgeyi ve orada kimin yaşadığını kaydeder."
 
 #: Core/Meta/DenLessons.cs:39; catalog: lessons
 msgid "Den Events"
@@ -9462,11 +9462,11 @@ msgstr "İn Olayları"
 
 #: Core/Meta/DenLessons.cs:40; catalog: lessons
 msgid "Between fights the den sometimes offers a choice."
-msgstr "Dövüşler arasında in bazen bir seçim sunar."
+msgstr "Dövüş aralarında in bazen önüne bir seçim koyar."
 
 #: Core/Meta/DenLessons.cs:41; catalog: lessons
 msgid "Every choice shows its price, its prize and its odds. Nothing is hidden."
-msgstr "Her seçim bedelini, ödülünü ve ihtimalini gösterir. Hiçbir şey gizli değil."
+msgstr "Her seçeneğin bedeli, ödülü ve ihtimali ortada. Gizli kapaklı bir şey yok."
 
 #: Core/Meta/DenLessons.cs:42; catalog: lessons
 msgid "There is always a way to walk on."
@@ -9482,7 +9482,7 @@ msgstr "Her dövüşte sana isabet eden ilk darbe yarım hasar verir."
 
 #: Core/Meta/DenLessons.cs:46; catalog: lessons
 msgid "It will not save you twice: answer the second one."
-msgstr "İkinci kez kurtarmaz: ikinciye karşılık ver."
+msgstr "Seni iki kez kurtarmaz: ikinciye karşılık ver."
 
 #: catalog: lessons
 msgid "Grudge"
@@ -9490,11 +9490,11 @@ msgstr "Kin"
 
 #: Core/Meta/DenLessons.cs:48; catalog: lessons
 msgid "When a blow lands on you, your next slash deals double."
-msgstr "Bir darbe sana isabet edince sonraki kesiğin iki kat vurur."
+msgstr "Bir darbe yiyince sonraki kesiğin iki kat vurur."
 
 #: Core/Meta/DenLessons.cs:49; catalog: lessons
 msgid "Being hit is never wasted. Make the answer a PERFECT."
-msgstr "Darbe yemek asla boşa gitmez. Cevabın KUSURSUZ olsun."
+msgstr "Yediğin darbe boşa gitmez. Cevabın KUSURSUZ olsun."
 
 #: catalog: lessons
 msgid "Hiccups"
@@ -9522,11 +9522,11 @@ msgstr "Sahne Korkusu"
 
 #: Core/Meta/DenLessons.cs:55; catalog: lessons
 msgid "In front of a boss or an elite your nerve goes: the PERFECT window is 30% smaller."
-msgstr "Bir muhafızın ya da elitin karşısında ödün kopar: KUSURSUZ aralığı %30 daralır."
+msgstr "Bir muhafızın ya da seçkinin karşısında ödün kopar: KUSURSUZ aralığı %30 daralır."
 
 #: Core/Meta/DenLessons.cs:56; catalog: lessons
 msgid "GOOD still works. Take what you can get."
-msgstr "İYİ hâlâ iş görür. Ne koparabilirsen."
+msgstr "İYİ de iş görür. Ne koparırsan kâr."
 
 #: Core/Meta/DenLessons.cs:57; catalog: lessons
 msgid "The family is paid 30% more gold for the trouble."
@@ -9542,15 +9542,15 @@ msgstr "TUHAFLIK"
 
 #: Core/Meta/DenLessons.cs:59; catalog: lessons
 msgid "You start every fight asleep: its first attack is parried for you."
-msgstr "Her dövüşe uykuda başlarsın: ilk saldırısı senin yerine savuşturulur."
+msgstr "Her dövüşe uykuda başlarsın: düşmanın ilk saldırısını uyurken savuşturursun."
 
 #: Core/Meta/DenLessons.cs:60; catalog: lessons
 msgid "But your first slash of the fight swings at nothing."
-msgstr "Ama dövüşteki ilk kesiğin boşluğa savrulur."
+msgstr "Ama dövüşteki ilk kesiğin havayı yarar."
 
 #: catalog: lessons
 msgid "Pacifist"
-msgstr "Barışsever"
+msgstr "Barışçıl"
 
 #: Core/Meta/DenLessons.cs:62; catalog: lessons
 msgid "On your first turn of a fight your slashes do no damage."
@@ -9566,7 +9566,7 @@ msgstr "Gece Kuşu"
 
 #: Core/Meta/DenLessons.cs:65; catalog: lessons
 msgid "Even floors are your night: you deal 25% more damage there."
-msgstr "Çift katlar senin gecen: oralarda %25 fazla hasar verirsin."
+msgstr "Çift katlar senin gecendir: orada %25 fazla hasar verirsin."
 
 #: Core/Meta/DenLessons.cs:66; catalog: lessons
 msgid "On odd floors you are half asleep and deal 15% less."
@@ -9578,7 +9578,7 @@ msgstr "Sivri Dişli"
 
 #: Core/Meta/DenLessons.cs:68; catalog: lessons
 msgid "Every kill heals you for 8% of your max HP."
-msgstr "Her leş seni azami canının %8'i kadar iyileştirir."
+msgstr "Öldürdüğün her düşman seni azami canının %8'i kadar iyileştirir."
 
 #: Core/Meta/DenLessons.cs:69; catalog: lessons
 msgid "Potions sit badly with you: they heal 30% less."
@@ -9590,23 +9590,23 @@ msgstr "Kumarbaz"
 
 #: Core/Meta/DenLessons.cs:71; catalog: lessons
 msgid "Every kill's gold is a toss: double or a quarter, at even odds."
-msgstr "Her leşin altını yazı tura: ya iki katı ya dörtte biri, şansı yarı yarıya."
+msgstr "Öldürdüğün her düşmanın altını yazı tura: ya iki katı ya dörtte biri, şans yarı yarıya."
 
 #: Core/Meta/DenLessons.cs:72; catalog: lessons
 msgid "Over a run it pays a little more. On one floor it may not."
-msgstr "Bir iniş boyunca biraz fazla kazandırır. Tek bir katta kazandırmayabilir."
+msgstr "İnişin sonunda biraz kârdasın. Tek bir katta öyle olmayabilir."
 
 #: catalog: lessons
 msgid "Loudmouth"
-msgstr "Boşboğaz"
+msgstr "Yaygaracı"
 
 #: Core/Meta/DenLessons.cs:74; catalog: lessons
 msgid "They hear you coming: an elite is twice as likely on a floor's fourth slot."
-msgstr "Geldiğini duyarlar: katın dördüncü sırasında elit çıkma ihtimali iki katı."
+msgstr "Geldiğini duyarlar: katın dördüncü dövüşünde seçkin çıkma ihtimali iki katına çıkar."
 
 #: Core/Meta/DenLessons.cs:75; catalog: lessons
 msgid "Elites hit harder, pay triple and always drop a potion."
-msgstr "Elitler daha sert vurur, üç kat öder ve her zaman iksir düşürür."
+msgstr "Seçkinler daha sert vurur, üç kat altın verir ve hep iksir düşürür."
 
 #: Core/Lineage/GeneCatalog.cs:184; catalog: lessons
 msgid "Tone-Deaf"
@@ -9614,11 +9614,11 @@ msgstr "Kulaksız"
 
 #: Core/Meta/DenLessons.cs:79; catalog: lessons
 msgid "This heir hears the world through wool: every sound is muffled, the whole descent."
-msgstr "Bu varis dünyayı yün arkasından duyar: bütün iniş boyunca her ses boğuk."
+msgstr "Bu varis dünyayı kulağına pamuk tıkamış gibi duyar: iniş boyunca her ses boğuk."
 
 #: Core/Meta/DenLessons.cs:80; catalog: lessons
 msgid "There is no beat and no chant to time by. Watch the rings instead."
-msgstr "Zamanlamaya yarayacak ne davul var ne ezgi. Onun yerine halkaları izle."
+msgstr "Tutunacak ne davul var ne ilahi. Halkalara bak."
 
 #: Core/Meta/DenLessons.cs:81; catalog: lessons
 msgid "The family is paid 25% more gold for the trouble."
@@ -9678,7 +9678,7 @@ msgstr "Bu varis için dünya bütün iniş boyunca sallanır, vuruş çizgisi d
 
 #: Core/Meta/DenLessons.cs:96; catalog: lessons
 msgid "Reduced motion in Settings calms it."
-msgstr "Ayarlar'daki az hareket seçeneği bunu yatıştırır."
+msgstr "Ayarlar'daki “Az hareket” seçeneği bunu yatıştırır."
 
 #: Core/Lineage/GeneCatalog.cs:331; catalog: lessons
 msgid "Word-Blind"
@@ -9722,7 +9722,7 @@ msgstr "Karışım"
 
 #: Core/Minigames/MinigameCatalog.cs:65; catalog: minigames
 msgid "Rat Chase"
-msgstr "Fare Kovalamaca"
+msgstr "Sıçan Kovalamacası"
 
 #: Core/Minigames/MinigameCatalog.cs:69; catalog: minigames
 msgid "Temper"
@@ -9770,7 +9770,7 @@ msgstr "İlk kurallar: yalnızca Vuruş ve Ağır Darbe, her üç katta bir Kap�
 
 #: Core/Modes/GameModes.cs:209; catalog: modes
 msgid "Practise any pattern or minigame you have met on a dummy. No damage, feedback after each try."
-msgstr "Karşılaştığın her saldırıyı ya da oyunu bir kukla üstünde çalış. Hasar yok, her denemeden sonra geri bildirim var."
+msgstr "Karşılaştığın her saldırıyı ya da oyunu kukla üstünde çalış. Hasar yok; her denemeden sonra değerlendirme."
 
 #: catalog: mutators
 msgid "Gilded Peril"
@@ -9786,7 +9786,7 @@ msgstr "Hiç iksir yok. Varisinin canı %40 fazla."
 
 #: Core/Live/Rotations.cs:74; catalog: mutators
 msgid "Foes have 35% more health and drop 30% more gold."
-msgstr "Düşmanların canı %35 fazla, %30 fazla altın düşürürler."
+msgstr "Düşmanların canı %35 fazla, düşürdükleri altın %30 fazla."
 
 #: Core/Live/Rotations.cs:79; catalog: mutators
 msgid "Quick Wind-ups"
@@ -9802,7 +9802,7 @@ msgstr "Açık Kapılar"
 
 #: Core/Live/Rotations.cs:80; catalog: mutators
 msgid "Event rooms come twice as often."
-msgstr "Olay odaları iki kat sık gelir."
+msgstr "Olay odaları iki kat sık çıkar."
 
 #: Core/Live/Rotations.cs:81; catalog: mutators
 msgid "No event rooms. One extra health potion."
@@ -9822,15 +9822,15 @@ msgstr "Uzun Kombolar"
 
 #: Core/Live/Rotations.cs:91; catalog: mutators
 msgid "Every combo has one more attack."
-msgstr "Her komboya bir saldırı eklenir."
+msgstr "Her komboda bir saldırı fazla."
 
 #: catalog: mutators
 msgid "Rat Tide"
-msgstr "Fare Seli"
+msgstr "Sıçan Seli"
 
 #: Core/Live/Rotations.cs:92; catalog: mutators
 msgid "A Gold Rat waits on every floor."
-msgstr "Her katta bir Altın Fare bekler."
+msgstr "Her katta bir Altın Sıçan bekler."
 
 #: catalog: mutators
 msgid "Glass Den"
@@ -9842,11 +9842,11 @@ msgstr "Herkesin canı %40 az: senin de, düşmanlarının da."
 
 #: catalog: mutators
 msgid "Elite Hunt"
-msgstr "Elit Avı"
+msgstr "Seçkin Avı"
 
 #: Core/Live/Rotations.cs:98; catalog: mutators
 msgid "Every floor's fourth fight is an elite."
-msgstr "Her katın dördüncü dövüşü bir elit."
+msgstr "Her katın dördüncü dövüşü bir seçkinle."
 
 #: catalog: mutators
 msgid "Brimming Focus"
@@ -9930,7 +9930,7 @@ msgstr "Şişkin Et"
 
 #: Core/Meta/Pact.cs:112; catalog: pact conditions
 msgid "Everything below has fed well on your kin."
-msgstr "Aşağıdaki her şey senin kanınla güzel beslendi."
+msgstr "Aşağıda ne varsa senin soyunla tıka basa beslendi."
 
 #: Core/Meta/Pact.cs:113; catalog: pact conditions
 msgid "Enemies have 8% more health"
@@ -9970,7 +9970,7 @@ msgstr "Cılız Varis"
 
 #: Core/Meta/Pact.cs:116; catalog: pact conditions
 msgid "The child is sworn thin before the first step."
-msgstr "Daha ilk adımda çocuğu ant eritmiş."
+msgstr "Ahit, çocuğu daha ilk adımda eritmiş."
 
 #: Core/Meta/Pact.cs:117; catalog: pact conditions
 msgid "Max health 6% lower"
@@ -9990,11 +9990,11 @@ msgstr "Kapı, inden çıkan her şeyden payını alır."
 
 #: Core/Meta/Pact.cs:119; catalog: pact conditions
 msgid "Escaping keeps 85% of the gold carried"
-msgstr "Kaçınca taşıdığın altının %85'i kalır"
+msgstr "Kaçınca taşıdığın altının %85'i sende kalır"
 
 #: Core/Meta/Pact.cs:119; catalog: pact conditions
 msgid "Escaping keeps 70% of the gold carried"
-msgstr "Kaçınca taşıdığın altının %70'i kalır"
+msgstr "Kaçınca taşıdığın altının %70'i sende kalır"
 
 #: catalog: pact conditions
 msgid "Quickened Pulse"
@@ -10042,11 +10042,11 @@ msgstr "Her darbenin altında bir yalan olabilir."
 
 #: Core/Meta/Pact.cs:127; catalog: pact conditions
 msgid "1 combo in 3 hides an extra feint"
-msgstr "Her 3 kombodan 1'inde fazladan bir aldatma saklı"
+msgstr "Her 3 kombodan 1'inde fazladan bir çalım saklı"
 
 #: Core/Meta/Pact.cs:127; catalog: pact conditions
 msgid "2 combos in 3 hide an extra feint"
-msgstr "Her 3 kombodan 2'sinde fazladan bir aldatma saklı"
+msgstr "Her 3 kombodan 2'sinde fazladan bir çalım saklı"
 
 #: catalog: pact conditions
 msgid "Veiled Den"
@@ -10070,7 +10070,7 @@ msgstr "Demir bir zamanlar kılıç olduğunu unutur."
 
 #: Core/Meta/Pact.cs:131; catalog: pact conditions
 msgid "Gear gives half its health and attack, and wears out twice as fast"
-msgstr "Teçhizat canın ve saldırının yalnızca yarısını verir, iki kat hızlı yıpranır"
+msgstr "Teçhizat cana ve saldırıya yarı katkı verir, iki kat hızlı yıpranır"
 
 #: catalog: pact conditions
 msgid "Stone Skin"
@@ -10078,7 +10078,7 @@ msgstr "Taş Deri"
 
 #: Core/Meta/Pact.cs:134; catalog: pact conditions
 msgid "Only a true blow finds the flesh beneath."
-msgstr "Altındaki ete ancak gerçek bir darbe ulaşır."
+msgstr "Taşın altındaki ete ancak sahici bir darbe ulaşır."
 
 #: Core/Meta/Pact.cs:135; catalog: pact conditions
 msgid "GOOD hits deal 65%"
@@ -10098,11 +10098,11 @@ msgstr "İn, uşaklarını senin altınınla giydirir."
 
 #: Core/Meta/Pact.cs:137; catalog: pact conditions
 msgid "Elites from floor 2, 75% of the time, with no extra loot"
-msgstr "2. kattan itibaren %75 ihtimalle elit, fazladan ganimet yok"
+msgstr "2. kattan başlayarak %75 ihtimalle seçkin; ganimet artmaz"
 
 #: Core/Meta/Pact.cs:137; catalog: pact conditions
 msgid "Two elites a floor, each with two extra traits"
-msgstr "Her katta iki elit, her birinde fazladan iki özellik"
+msgstr "Her katta iki seçkin, her birinde fazladan iki özellik"
 
 #: catalog: pact conditions
 msgid "Blood Fury"
@@ -10110,7 +10110,7 @@ msgstr "Kan Hiddeti"
 
 #: Core/Meta/Pact.cs:138; catalog: pact conditions
 msgid "A wounded thing of the den does not run."
-msgstr "İnin yaralı bir mahluku kaçmaz."
+msgstr "İnde yaralanan mahluk kaçmaz."
 
 #: Core/Meta/Pact.cs:139; catalog: pact conditions
 msgid "Under half health, foes rage: +1 attack, +25% damage"
@@ -10130,7 +10130,7 @@ msgstr "Yadigârlar şöminenin üstünde kalır, rüya görür."
 
 #: Core/Meta/Pact.cs:141; catalog: pact conditions
 msgid "Heirlooms do nothing"
-msgstr "Yadigârlar işe yaramaz"
+msgstr "Yadigârlar etkisiz"
 
 #: catalog: pact conditions
 msgid "Endless Litany"
@@ -10162,7 +10162,7 @@ msgstr "Muhafızlar her komboyu yeni bir hamleyle bitirir"
 
 #: Core/Meta/Pact.cs:147; catalog: pact conditions
 msgid "...and rise once more: a last phase, healed by a fifth"
-msgstr "…ve bir kez daha kalkarlar: canlarının beşte birini geri alıp son bir evreye girerler"
+msgstr "…ve bir kez daha ayağa kalkarlar: beşte bir canla son bir evre"
 
 #: catalog: pact conditions
 msgid "Sealed Gate"
@@ -10254,19 +10254,19 @@ msgstr "Affedilmeyen"
 
 #: Core/Combat/Patterns/PatternCatalog.cs:66; catalog: patterns
 msgid "Tap just as the ring closes, or swipe to jump out of the way."
-msgstr "Halka kapanırken dokun ya da yoldan çekilmek için kaydır."
+msgstr "Halka kapanırken dokun ya da kaydırıp sıyrıl."
 
 #: Core/Combat/Patterns/PatternCatalog.cs:67; catalog: patterns
 msgid "The red ring is too heavy to block, so swipe out of the way as it closes."
-msgstr "Kırmızı halka engellenemeyecek kadar ağır; kapanırken kaydırıp yoldan çekil."
+msgstr "Kırmızı halka savuşturulamayacak kadar ağır: kapanırken kaydırıp sıyrıl."
 
 #: Core/Combat/Patterns/PatternCatalog.cs:68; catalog: patterns
 msgid "Do not touch the first ring when it breaks, then answer the quick one."
-msgstr "İlk halka kırılınca dokunma, sonra hızlı olana karşılık ver."
+msgstr "İlk halka kırılınca dokunma; ardından gelen hızlısına karşılık ver."
 
 #: Core/Combat/Patterns/PatternCatalog.cs:69; catalog: patterns
 msgid "The ring hides halfway: trust the drum, not your eyes, and tap on the deep dum (with the sound off, its beats ripple)."
-msgstr "Halka yarı yolda gizlenir: gözüne değil davula güven, kalın düm'de dokun (ses kapalıyken vuruşlar dalgalanır)."
+msgstr "Halka yarı yolda gizlenir: gözüne değil davula güven, kalın “düm”de dokun (ses kapalıyken vuruşlar dalgalanır)."
 
 #: Core/Combat/Patterns/PatternCatalog.cs:70; catalog: patterns
 msgid "Two rings come one after the other, so answer each one as it closes."
@@ -10282,15 +10282,15 @@ msgstr "Darbe inerken okun gösterdiği yöne kaydır."
 
 #: Core/Combat/Patterns/PatternCatalog.cs:73; catalog: patterns
 msgid "Tap as fast as you can to fill your guard before the jabs stop."
-msgstr "Dürtmeler bitmeden savunmanı doldurmak için olabildiğince hızlı dokun."
+msgstr "Dürtmeler bitmeden savunmanı doldur: olabildiğince hızlı dokun."
 
 #: Core/Combat/Patterns/PatternCatalog.cs:74; catalog: patterns
 msgid "Tap the left side, then the right side, again and again to break free."
-msgstr "Kurtulmak için önce sola, sonra sağa, tekrar tekrar dokun."
+msgstr "Kurtulmak için ekranın bir soluna bir sağına dokun, durmadan."
 
 #: Core/Combat/Patterns/PatternCatalog.cs:76; catalog: patterns
 msgid "Listen to the drum (each beat flares too), then tap the same rhythm back."
-msgstr "Davulu dinle (her vuruş ayrıca parlar), sonra aynı ritmi dokunarak çal."
+msgstr "Davulu dinle (her vuruş bir de parlar), sonra aynı ritmi sen dokun."
 
 #: Core/Combat/Patterns/PatternCatalog.cs:77; catalog: patterns
 msgid "Drag your hero out of the glowing lanes before the bolts land."
@@ -10298,7 +10298,7 @@ msgstr "Oklar düşmeden kahramanını parlayan şeritlerden çek."
 
 #: Core/Combat/Patterns/PatternCatalog.cs:79; catalog: patterns
 msgid "On your turn, tap the glowing spot before it closes."
-msgstr "Senin sıranda, parlayan nokta kapanmadan ona dokun."
+msgstr "Sıra sendeyken parlayan nokta kapanmadan ona dokun."
 
 #: Core/Live/Rotations.cs:205; catalog: weekly themes
 msgid "Knight's Week"
@@ -10306,7 +10306,7 @@ msgstr "Şövalye Haftası"
 
 #: Core/Live/Rotations.cs:205; catalog: weekly themes
 msgid "Knights score 15% more on the weekly board."
-msgstr "Şövalyeler haftalık tabloda %15 fazla puan alır."
+msgstr "Şövalyeler haftalık sıralamada %15 fazla puan alır."
 
 #: Core/Live/Rotations.cs:206; catalog: weekly themes
 msgid "Duelist's Week"
@@ -10314,7 +10314,7 @@ msgstr "Düellocu Haftası"
 
 #: Core/Live/Rotations.cs:206; catalog: weekly themes
 msgid "Duelists score 15% more on the weekly board."
-msgstr "Düellocular haftalık tabloda %15 fazla puan alır."
+msgstr "Düellocular haftalık sıralamada %15 fazla puan alır."
 
 #: Core/Live/Rotations.cs:207; catalog: weekly themes
 msgid "Brute's Week"
@@ -10322,7 +10322,7 @@ msgstr "Kabadayı Haftası"
 
 #: Core/Live/Rotations.cs:207; catalog: weekly themes
 msgid "Brutes score 15% more on the weekly board."
-msgstr "Kabadayılar haftalık tabloda %15 fazla puan alır."
+msgstr "Kabadayılar haftalık sıralamada %15 fazla puan alır."
 
 #: Core/Live/Rotations.cs:208; catalog: weekly themes
 msgid "Alchemist's Week"
@@ -10330,7 +10330,7 @@ msgstr "Simyacı Haftası"
 
 #: Core/Live/Rotations.cs:208; catalog: weekly themes
 msgid "Alchemists score 15% more on the weekly board."
-msgstr "Simyacılar haftalık tabloda %15 fazla puan alır."
+msgstr "Simyacılar haftalık sıralamada %15 fazla puan alır."
 
 #: Core/Live/Rotations.cs:209; catalog: weekly themes
 msgid "Bard's Week"
@@ -10338,7 +10338,7 @@ msgstr "Ozan Haftası"
 
 #: Core/Live/Rotations.cs:209; catalog: weekly themes
 msgid "Bards score 15% more on the weekly board."
-msgstr "Ozanlar haftalık tabloda %15 fazla puan alır."
+msgstr "Ozanlar haftalık sıralamada %15 fazla puan alır."
 
 #: Core/Live/Rotations.cs:210; catalog: weekly themes
 msgid "Gabalio's Week"
@@ -10378,7 +10378,7 @@ msgstr "Kâşifler Haftası"
 
 #: Core/Live/Rotations.cs:214; catalog: weekly themes
 msgid "Every floor cleared past the fifth is worth double Renown."
-msgstr "Beşinci kattan sonra temizlenen her kat iki kat Ün getirir."
+msgstr "Beşinci kattan sonra temizlediğin her kat çifte Ün getirir."
 
 #: tracks.txt:2
 msgid "None Shall Pass"
@@ -10561,12 +10561,12 @@ msgstr "{house} Hanesi'nden {heir}"
 #. {0}: always 1 (one year); {1}: the house's year count; chronicle summary heading. See callsites.md: the counts after it need a code change
 #: Core/Lineage/Chronicle.cs:92
 msgid "{0} year passes at home: it is Year {1}."
-msgstr "Evde {0} yıl geçer: {1}. yıl."
+msgstr "Evde {0} yıl geçti: {1}. yıl."
 
 #. {0}: years passed; {1}: the house's year count; chronicle summary heading. See callsites.md
 #: Core/Lineage/Chronicle.cs:92
 msgid "{0} years pass at home: it is Year {1}."
-msgstr "Evde {0} yıl geçer: {1}. yıl."
+msgstr "Evde {0} yıl geçti: {1}. yıl."
 
 #. {0}: 1; chronicle summary count (needs the change in callsites.md)
 #: Core/Lineage/Chronicle.cs:87
@@ -10641,7 +10641,7 @@ msgstr "{heir} eceliyle öldü."
 #. {heir}: a child's name; {0}: the child's age; {1}: coming-of-age age (16); card under the picker button
 #: Core/Lineage/FamilyWords.cs:46
 msgid "{heir} is {0}. Children may go down once they are {1}."
-msgstr "{heir} {0} yaşında. Çocuklar ancak {1} yaşında inebilir."
+msgstr "{heir} {0} yaşında. Çocuklar {1} yaşına gelince inebilir."
 
 #. {house}: birth house name; kin line on family card, between · separators
 #: Core/Lineage/FamilyWords.cs:58
@@ -11026,57 +11026,57 @@ msgstr "{0} Ün"
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
 msgid "{enemy}, an undead of the den."
-msgstr "{enemy}, inin hortlaklarından biri."
+msgstr "{enemy}, inin ölümsüzlerinden."
 
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
 msgid "{enemy}, a humanoid of the den."
-msgstr "{enemy}, inin insansılarından biri."
+msgstr "{enemy}, inin insansılarından."
 
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
 msgid "{enemy}, a spirit of the den."
-msgstr "{enemy}, inin ruhlarından biri."
+msgstr "{enemy}, inin ruhlarından."
 
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
 msgid "{enemy}, a caster of the den."
-msgstr "{enemy}, inin büyücülerinden biri."
+msgstr "{enemy}, inin efsuncularından."
 
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
 msgid "{enemy}, a rat of the den."
-msgstr "{enemy}, inin sıçanlarından biri."
+msgstr "{enemy}, inin sıçanlarından."
 
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
 msgid "{enemy}, a spider of the den."
-msgstr "{enemy}, inin örümceklerinden biri."
+msgstr "{enemy}, inin örümceklerinden."
 
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
 msgid "{enemy}, a bird of the den."
-msgstr "{enemy}, inin kuşlarından biri."
+msgstr "{enemy}, inin kuşlarından."
 
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
 msgid "{enemy}, a brute of the den."
-msgstr "{enemy}, inin azmanlarından biri."
+msgstr "{enemy}, inin hoyratlarından."
 
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
 msgid "{enemy}, a cultist of the den."
-msgstr "{enemy}, inin tarikatçılarından biri."
+msgstr "{enemy}, inin tarikatçılarından."
 
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
 msgid "{enemy}, a monk of the den."
-msgstr "{enemy}, inin keşişlerinden biri."
+msgstr "{enemy}, inin keşişlerinden."
 
 #. {enemy}: enemy name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:109; Core/Meta/CodexKnowledge.cs:122
 msgid "{enemy}, a gatekeeper of the den."
-msgstr "{enemy}, inin kapı bekçilerinden biri."
+msgstr "{enemy}, inin kapı bekçilerinden."
 
 #. {enemy}: secret boss name; Codex "Seen" fact
 #: Core/Meta/CodexKnowledge.cs:124
@@ -11091,12 +11091,12 @@ msgstr "{move} gelince: {tip}"
 #. {move}: attack pattern name; {tip}: advice sentence; {quote}: the enemy's quote; Codex "Mastery" fact
 #: Core/Meta/CodexKnowledge.cs:139; Core/Meta/CodexKnowledge.cs:141
 msgid "Against its {move}: {tip} It says: “{quote}”"
-msgstr "{move} gelince: {tip} Şöyle der: “{quote}”"
+msgstr "{move} gelince: {tip} Der ki: “{quote}”"
 
 #. {quote}: the enemy's quote; Codex "Mastery" fact for an enemy with plain strikes
 #: Core/Meta/CodexKnowledge.cs:141
 msgid "Parry on the ring and slash on your turn. It says: “{quote}”"
-msgstr "Halkada savuştur, sıra sana gelince kes. Şöyle der: “{quote}”"
+msgstr "Halkada savuştur, sıran gelince kes. Der ki: “{quote}”"
 
 #. {house}: the family name; credits section heading
 #: Core/Meta/Credits.cs:166
@@ -11376,7 +11376,7 @@ msgstr "Kusursuz: +{0} saldırı ve bir iksir. İyi: +{1} saldırı. Başarısı
 #. {0}, {1}: gold (same amount); {2}: HP lost per dart; Dart Hall room stakes, HUD line
 #: Core/Runs/EventRooms.cs:195
 msgid "Perfect: {0} gold, rage potion. Good: {1} gold. Fail: -{2} HP a dart"
-msgstr "Kusursuz: {0} altın, öfke iksiri. İyi: {1} altın. Başarısız: her ok -{2} can"
+msgstr "Kusursuz: {0} altın, öfke iksiri. İyi: {1} altın. Başarısız: dart başına -{2} can"
 
 #. {0}: gold cost of mending everything worn; Armory button, keep short
 #: Game/UI/Hall/ArmoryPage.cs:410
@@ -11406,7 +11406,7 @@ msgstr "Sandıkta henüz {slot} yok"
 #. {0}: number of gear slots (2 or more) that got a better item; toast after EQUIP BEST ("1 slot now wears your best" is its own text)
 #: Game/UI/Hall/ArmoryPage.cs:533
 msgid "{0} slots now wear your best"
-msgstr "En iyileri kuşandın: {0} yuva"
+msgstr "{0} yuvada artık en iyisi takılı"
 
 #. {0}: gold spent repairing; {1}: gold still missing; toast after REPAIR ALL
 #: Game/UI/Hall/ArmoryPage.cs:544
@@ -11511,7 +11511,7 @@ msgstr "Her zaman {rarity} ya da üstü bir eşya çıkar"
 #. {rarity}: Rare, tinted in its colour; Shrine note. Needs the code change in callsites.md (sentence is cut by colour tags today)
 #: Game/UI/Hall/ArmoryPage.cs:281; Game/UI/Hall/ArmoryPage.cs:283
 msgid "Ten pulls at once cost less and always hold a {rarity} or better. A copy of what you own breaks into shards."
-msgstr "On çekiliş birden daha ucuzdur ve hep {rarity} ya da üstü bir eşya çıkarır. Elindekinin kopyası parçaya dönüşür."
+msgstr "On çekiliş bir arada daha ucuz ve içinden hep {rarity} ya da üstü çıkar. Zaten sende olanın kopyası parçalara ayrılır."
 
 #. {0}: year number of the family chronicle; Chronicle sheet header
 #: Game/UI/Hall/ChronicleSheet.cs:127
@@ -11521,7 +11521,7 @@ msgstr "Hanenin {0}. yılı"
 #. {0}: first year; {1}: last year; Chronicle sheet header
 #: Game/UI/Hall/ChronicleSheet.cs:127
 msgid "Years {0} to {1} of the house"
-msgstr "Hanenin {0}. yılından {1}. yılına"
+msgstr "Hanenin {0}–{1}. yılları"
 
 #. {0}: pact trophies won; {1}: all trophies; Codex page kicker, capitals
 #: Game/UI/Hall/CodexBook.cs:1007
@@ -11601,12 +11601,12 @@ msgstr "{boss}, ilk düşüşünde."
 #. {0}: times the family met this creature; Codex creature fact
 #: Game/UI/Hall/CodexBook.cs:454
 msgid "Fully known: met {0} times."
-msgstr "Tümüyle tanınıyor: {0} kez karşılaşıldı."
+msgstr "Tümüyle tanıyorsun: {0} kez karşılaştın."
 
 #. {0}: always 1 (singular form); Codex creature fact
 #: Game/UI/Hall/CodexBook.cs:454
 msgid "Fully known: met {0} time."
-msgstr "Tümüyle tanınıyor: {0} kez karşılaşıldı."
+msgstr "Tümüyle tanıyorsun: {0} kez karşılaştın."
 
 #. {0}: meetings so far; {1}: meetings needed; Codex creature fact
 #: Game/UI/Hall/CodexBook.cs:454
@@ -11616,17 +11616,17 @@ msgstr "Tümüyle tanımak için {1} karşılaşma gerek; şimdiye dek {0}."
 #. {0}: times met; same fact when the creature was also met as an elite
 #: Game/UI/Hall/CodexBook.cs:454; Game/UI/Hall/CodexBook.cs:455
 msgid "Fully known: met {0} times. Met as an elite too."
-msgstr "Tümüyle tanınıyor: {0} kez karşılaşıldı. Seçkin hâli de görüldü."
+msgstr "Tümüyle tanıyorsun: {0} kez karşılaştın. Seçkin hâlini de gördün."
 
 #. {0}: always 1; same fact when the creature was also met as an elite
 #: Game/UI/Hall/CodexBook.cs:454; Game/UI/Hall/CodexBook.cs:455
 msgid "Fully known: met {0} time. Met as an elite too."
-msgstr "Tümüyle tanınıyor: {0} kez karşılaşıldı. Seçkin hâli de görüldü."
+msgstr "Tümüyle tanıyorsun: {0} kez karşılaştın. Seçkin hâlini de gördün."
 
 #. {0}: meetings so far; {1}: meetings needed; same fact when also met as an elite
 #: Game/UI/Hall/CodexBook.cs:454; Game/UI/Hall/CodexBook.cs:455
 msgid "Met {0} of the {1} times it takes to know it fully. Met as an elite too."
-msgstr "Tümüyle tanımak için {1} karşılaşma gerek; şimdiye dek {0}. Seçkin hâli de görüldü."
+msgstr "Tümüyle tanımak için {1} karşılaşma gerek; şimdiye dek {0}. Seçkin hâlini de gördün."
 
 #. {0}: meetings still needed to learn this fact; sealed Codex fact
 #: Game/UI/Hall/CodexBook.cs:469
@@ -11646,7 +11646,7 @@ msgstr "İlk düşüşünde bir yadigâr bırakır: {heirloom}."
 #. {0}: number of shiny items found (2 or more; "1 shiny item held so far." is its own text); Codex fact
 #: Game/UI/Hall/CodexBook.cs:558
 msgid "{0} different shiny items held so far."
-msgstr "Şimdiye dek {0} farklı parıltılı eşya edinildi."
+msgstr "Şimdiye dek {0} farklı parıltılı eşya edindin."
 
 #. {0}: always 1; Codex den-event kicker, capitals
 #: Game/UI/Hall/CodexBook.cs:764
@@ -11786,7 +11786,7 @@ msgstr "EN YÜKSEK MUSİBET {0}"
 #. {0}: highest Blight reached; {1}: highest Blight the family may swear now; Codex fact
 #: Game/UI/Hall/CodexBook.cs:977
 msgid "Highest Blight so far: {0} of {1} open now."
-msgstr "Şimdiye dek en yüksek Musibet: {0}. Açık olan: {1}."
+msgstr "Şimdiye dek en yüksek Musibet: {0}. Açılan en yüksek: {1}."
 
 #. {0}: pact bounties claimed; Codex kicker, capitals
 #: Game/UI/Hall/CodexBook.cs:990
@@ -11796,7 +11796,7 @@ msgstr "{0} ALINDI"
 #. {0}: pact bounties claimed; Codex fact
 #: Game/UI/Hall/CodexBook.cs:995
 msgid "Raise the Blight and every boss pays again. {0} claimed so far."
-msgstr "Musibeti artır, her muhafız yeniden ödesin. Şimdiye dek {0} ödül alındı."
+msgstr "Musibeti artır, her muhafız yeniden ödesin. Şimdiye dek {0} ödül aldın."
 
 #. {0}: Codex pages known; {1}: all pages; Codex header count
 #: Game/UI/Hall/CodexPage.cs:444
@@ -11856,7 +11856,7 @@ msgstr "{0} CAN"
 #. {0}: gold cost to unlock the class; Codex class fact
 #: Game/UI/Hall/CodexShelves.cs:306
 msgid "Build it in the Barracks for {0} gold."
-msgstr "Kışla'da {0} altına kurulur."
+msgstr "Kışla'da {0} altına açarsın."
 
 #. {class}: hero class name in capitals; Codex kicker, capitals
 #: Game/UI/Hall/CodexShelves.cs:317
@@ -12001,7 +12001,7 @@ msgstr "Varis eve eli boş döner."
 #. abandon-run confirmation, second line
 #: Game/UI/Hall/DescendPage.cs:308
 msgid "The gold and gear found below are lost."
-msgstr "Aşağıda bulunan altın ve teçhizat kaybolur."
+msgstr "Aşağıda bulduğun altın ve teçhizat gider."
 
 #. {0}: best score in today's Daily Den; Descend kicker after "TODAY'S DEN  ·  ", capitals
 #: Game/UI/Hall/DescendPage.cs:413
@@ -12026,7 +12026,7 @@ msgstr "BAŞLA: {mode}"
 #. {0}: den curses sworn (code always says "curses", also for 1); {1}: extra gold percent; Descend chip, keep short
 #: Game/UI/Hall/DescendPage.cs:577
 msgid "{0} curses +{1}% gold"
-msgstr "{0} lanet +%{1} altın"
+msgstr "{0} lanet, +%{1} altın"
 
 #. {unlock}: the mode's unlock condition (a sentence from the mode catalog); denial toast
 #: Game/UI/Hall/DescendPage.cs:636
@@ -12176,7 +12176,7 @@ msgstr "{building} için {0} altın gerek"
 #. {class}: hero class name; toast after unlocking a class in the Barracks
 #: Game/UI/Hall/ManorPage.cs:108
 msgid "The {class} joins the family's children"
-msgstr "Ailenin çocukları arasına bir {class} katıldı"
+msgstr "Ailenin çocuklarına yeni bir sınıf katıldı: {class}"
 
 #. {0}: classes unlocked; {1}: all classes; small grey text after "Barracks" on the Manor card
 #: Game/UI/Hall/ManorPage.cs:196
@@ -12306,12 +12306,12 @@ msgstr "{0} gün kaldı"
 #. {0}: score multiplier for this week's theme class (e.g. 1.25); weekly board caption after "  ·  "
 #: Game/UI/Hall/TodaySheet.Boards.cs:141
 msgid "theme class x{0}"
-msgstr "tema sınıfı x{0}"
+msgstr "haftanın sınıfı x{0}"
 
 #. {0}: hours until the daily board resets; board caption
 #: Game/UI/Hall/TodaySheet.Boards.cs:143
 msgid "New board in {0} h"
-msgstr "Yeni tablo {0} sa sonra"
+msgstr "Yeni sıralama {0} sa sonra"
 
 #. board footer after "  ·  " when the online board is unreachable; Gabalio's Den is the game's name
 #: Game/UI/Hall/TodaySheet.Boards.cs:206
@@ -12346,7 +12346,7 @@ msgstr "Arma: {crest}"
 #. {device}: crest shape look name; wardrobe preview, one line
 #: Game/UI/Hall/TodaySheet.Boards.cs:294
 msgid "Device: {device}"
-msgstr "Simge: {device}"
+msgstr "Amblem: {device}"
 
 #. {cloak}: cloak look name; wardrobe preview, one line
 #: Game/UI/Hall/TodaySheet.Boards.cs:294
@@ -12406,22 +12406,22 @@ msgstr "en iyi {0}"
 #. {gift}: the Hearth gift (a reward text such as "50 gold" or a look); Hearth card
 #: Game/UI/Hall/TodaySheet.cs:329
 msgid "Today's gift: {gift}"
-msgstr "Bugünün armağanı: {gift}"
+msgstr "Bugünün hediyesi: {gift}"
 
 #. {gift}: tomorrow's Hearth gift (a reward text); Hearth card
 #: Game/UI/Hall/TodaySheet.cs:329
 msgid "Gift taken. Tomorrow: {gift}"
-msgstr "Armağan alındı. Yarın: {gift}"
+msgstr "Hediye alındı. Yarın: {gift}"
 
 #. {0}: streak step in days (a fixed number, 7); {1}: Sigils added; {2}: days to the next bonus; Hearth card rule, two lines
 #: Game/UI/Hall/TodaySheet.cs:333
 msgid "Every {0}th day of a streak adds {1} Sigils ({2} to go). One missed day a week is forgiven."
-msgstr "Serinin her {0}. günü +{1} Mühür getirir ({2} gün kaldı). Haftada bir eksik gün affedilir."
+msgstr "Serinin her {0}. günü +{1} Mühür getirir ({2} gün kaldı). Haftada bir gün kaçırmana göz yumulur."
 
 #. {0}: hours until the next gift; locked-button reason
 #: Game/UI/Hall/TodaySheet.cs:349
 msgid "Come back in {0} h for the next gift"
-msgstr "Sonraki armağan için {0} sa sonra gel"
+msgstr "Sonraki hediye için {0} sa sonra gel"
 
 #. {rule}: today's rule text (a sentence from the mutator catalog); Today sheet row
 #: Game/UI/Hall/TodaySheet.cs:353
@@ -12630,8 +12630,8 @@ msgstr "+{0} CAN İKSİRİ"
 
 #. {0}: rage potions gained (the code uses this form for any count); floating reward word, keep short
 #: Game/Flow/CombatPresenter.cs:1419
-msgid "+{0} RAGE POTION"
-msgstr "+{0} ÖFKE İKSİRİ"
+msgid "+{n, plural, one {# RAGE POTION} other {# RAGE POTIONS}}"
+msgstr "+{n, plural, one {# ÖFKE İKSİRİ} other {# ÖFKE İKSİRİ}}"
 
 #. {0}: attack bonus gained; floating reward word, keep short
 #: Game/Flow/CombatPresenter.cs:1425
@@ -12656,12 +12656,12 @@ msgstr "{0}. KAT TEMİZLENDİ"
 #. {0}: Blight level the run was sworn at; boss banner line
 #: Game/Flow/CombatPresenter.cs:1545
 msgid "Sworn at Blight {0}"
-msgstr "Musibet {0} ile ant içildi"
+msgstr "Ant: Musibet {0}"
 
 #. {0}: Blight level; {move}: the extra attack the boss learned (Grapple, Bomb, Charge, Feint, Flurry); boss banner line
 #: Game/Flow/CombatPresenter.cs:1546
 msgid "Sworn at Blight {0}: it learned {move}"
-msgstr "Musibet {0} andı: yeni hamlesi {move}"
+msgstr "Ant: Musibet {0}. Yeni hamlesi: {move}"
 
 #. {0}: gold cost; button label, keep short
 #: Game/Flow/GameDirector.cs:427
@@ -12671,7 +12671,7 @@ msgstr "ANLAŞ {0}"
 #. {0}: gold kept by escaping; banner subtitle under ESCAPED!
 #: Game/Flow/GameDirector.cs:1277
 msgid "{0} gold banked"
-msgstr "{0} altın kasada"
+msgstr "{0} altın kurtarıldı"
 
 #. {0}: gold the gate's toll took on escape; follows "{0} gold banked" after a separator, lower case
 #: Game/Flow/GameDirector.cs:1276
@@ -12706,27 +12706,27 @@ msgstr "Güç {0}"
 #. {0}, {1}: shrine pulls left until an Epic / a Legendary is guaranteed (both 1 here); gear shrine summary
 #: Game/UI/Gear/GearReveal.cs:254; Game/UI/Gear/GearReveal.cs:280
 msgid "An Epic within {0} pull, a Legendary within {1} pull"
-msgstr "En geç {0} çekişte Destansı, {1} çekişte Efsanevi"
+msgstr "En geç {0} çekilişte Destansı, {1} çekilişte Efsanevi"
 
 #. {0}: pulls until an Epic is guaranteed (1); {1}: pulls until a Legendary is guaranteed; gear shrine summary
 #: Game/UI/Gear/GearReveal.cs:254; Game/UI/Gear/GearReveal.cs:280
 msgid "An Epic within {0} pull, a Legendary within {1} pulls"
-msgstr "En geç {0} çekişte Destansı, {1} çekişte Efsanevi"
+msgstr "En geç {0} çekilişte Destansı, {1} çekilişte Efsanevi"
 
 #. {0}: pulls until an Epic is guaranteed; {1}: pulls until a Legendary is guaranteed (1); gear shrine summary
 #: Game/UI/Gear/GearReveal.cs:254; Game/UI/Gear/GearReveal.cs:280
 msgid "An Epic within {0} pulls, a Legendary within {1} pull"
-msgstr "En geç {0} çekişte Destansı, {1} çekişte Efsanevi"
+msgstr "En geç {0} çekilişte Destansı, {1} çekilişte Efsanevi"
 
 #. {0}: pulls until an Epic is guaranteed; {1}: pulls until a Legendary is guaranteed; gear shrine summary
 #: Game/UI/Gear/GearReveal.cs:254; Game/UI/Gear/GearReveal.cs:280
 msgid "An Epic within {0} pulls, a Legendary within {1} pulls"
-msgstr "En geç {0} çekişte Destansı, {1} çekişte Efsanevi"
+msgstr "En geç {0} çekilişte Destansı, {1} çekilişte Efsanevi"
 
 #. {0}: number of shrine pulls at once; reveal title, capitals
 #: Game/UI/Gear/GearReveal.cs:255
 msgid "THE SHRINE ANSWERS {0} TIMES"
-msgstr "SUNAK {0} KEZ CEVAP VERDİ"
+msgstr "SUNAK {0} KEZ YANIT VERDİ"
 
 #. a gear pack's guarantee line
 #: Game/UI/Gear/GearReveal.cs:269
@@ -12781,7 +12781,7 @@ msgstr "+{0} PARÇA"
 #. after a gear slot name on the reveal card: this item came from the ten-pull guarantee
 #: Game/UI/Gear/GearReveal.cs:509
 msgid "TEN-PULL PROMISE"
-msgstr "ONLU ÇEKİŞ SÖZÜ"
+msgstr "ONLU ÇEKİLİŞ SÖZÜ"
 
 #. after a gear slot name on the reveal card: the Epic pity guarantee paid out
 #: Game/UI/Gear/GearReveal.cs:510
@@ -13031,12 +13031,12 @@ msgstr "Geri alındı: {items}"
 #. {0}: items lost; {1}: items the body held (1 here); recovery card line
 #: Game/UI/Gear/RecoveryCard.cs:114
 msgid "{0} of {1} item stayed behind, lost for good."
-msgstr "{0}/{1} eşya geride kaldı, sonsuza dek kayıp."
+msgstr "{1} eşyadan {0} tanesi geride kaldı, gitti gider."
 
 #. {0}: items lost; {1}: items the body held; recovery card line
 #: Game/UI/Gear/RecoveryCard.cs:114
 msgid "{0} of {1} items stayed behind, lost for good."
-msgstr "{0}/{1} eşya geride kaldı, sonsuza dek kayıp."
+msgstr "{1} eşyadan {0} tanesi geride kaldı, gitti gider."
 
 #. {0}: 1; satchel sheet header, shown in capitals
 #: Game/UI/Gear/SatchelSheet.cs:103
@@ -13086,7 +13086,7 @@ msgstr "KUM {0}:{1}"
 #. {0}: age in years; family tree inscription
 #: Game/UI/Lexicon.cs:125
 msgid "Died of old age at {0}"
-msgstr "{0} yaşında, yaşlılıktan öldü"
+msgstr "{0} yaşında eceliyle öldü"
 
 #. {killer}: enemy name or "the den"; {0}: floor; family tree inscription
 #: Game/UI/Lexicon.cs:133
@@ -13131,7 +13131,7 @@ msgstr "YIL {0}"
 #. {heir}: a person's name; match sheet title
 #: Game/UI/MatchSheet.cs:127
 msgid "A match for {heir}"
-msgstr "{heir} için bir eş"
+msgstr "{heir} için bir kısmet"
 
 #. {0}: the family's gold; match sheet line
 #: Game/UI/MatchSheet.cs:129
@@ -13166,7 +13166,7 @@ msgstr "ganimet %{0} daha nadir"
 #. {0}: score multiplier (e.g. 1.4); pact payoff part, lower case
 #: Game/UI/Pact/PactSheet.cs:211
 msgid "score ×{0}"
-msgstr "skor ×{0}"
+msgstr "puan ×{0}"
 
 #. {0}: highest Blight the player may swear now; pact sheet line
 #: Game/UI/Pact/PactSheet.cs:212
@@ -13191,7 +13191,7 @@ msgstr "<color=#{ink}>Musibet {1} için {0} ödül açık</color> ({2} altın): 
 #. {0}: Blight threshold; pact sheet line
 #: Game/UI/Pact/PactSheet.cs:236
 msgid "Every bounty at Blight {0} is claimed. Raise the Blight for new ones."
-msgstr "Musibet {0} ödüllerinin hepsi alındı. Yenileri için Musibeti artır."
+msgstr "Musibet {0} ödüllerini topladın. Yenileri için Musibeti artır."
 
 #. {0}: Blight points at full rank; {1}: number of ranks; pact row, capitals
 #: Game/UI/Pact/PactSheet.cs:318
@@ -13226,7 +13226,7 @@ msgstr "HANE RÜTBESİ {0}"
 #. {0}: ranks gained; after HOUSE RANK and a separator, capitals
 #: Game/UI/RunSummaryView.cs:239
 msgid "UP {0}!"
-msgstr "{0} RÜTBE YUKARI!"
+msgstr "+{0} RÜTBE!"
 
 #. {deed}: a daily deed's text; run summary ("Today" is the daily tab's name)
 #: Game/UI/RunSummaryView.cs:264
@@ -13321,7 +13321,7 @@ msgstr "{0} altın inde kaldı, {1} altın yine de eve döndü"
 #. {0}: score; run summary line
 #: Game/UI/RunSummaryView.cs:349
 msgid "New best score: {0}"
-msgstr "Yeni en iyi skor: {0}"
+msgstr "Yeni rekor puan: {0}"
 
 #. {0}: floor; run summary line
 #: Game/UI/RunSummaryView.cs:350
@@ -13356,7 +13356,7 @@ msgstr "{0} yeni ahit şartı açıldı"
 #. {0}: Blight level; {1}: score multiplier (e.g. 1.4); run summary line
 #: Game/UI/RunSummaryView.cs:382
 msgid "Sworn at Blight {0}: score ×{1}"
-msgstr "Musibet {0} andı: skor ×{1}"
+msgstr "Ant: Musibet {0}. Puan ×{1}"
 
 #. {bosses}: boss name(s), comma separated; {0}: gold; {1}: shards; run summary line
 #: Game/UI/RunSummaryView.cs:394
@@ -13366,12 +13366,12 @@ msgstr "Ödül ödendi ({bosses}): +{0} altın, +{1} parça"
 #. {0}: gold the pact added; {1}: pact gold bonus in percent; run summary line
 #: Game/UI/RunSummaryView.cs:402
 msgid "The pact paid about {0} of the gold carried (+{1}%)"
-msgstr "Ahit, taşınan altına yaklaşık {0} ekledi (+%{1})"
+msgstr "Ahit, taşıdığın altına yaklaşık {0} ekledi (+%{1})"
 
 #. {0}: gold lost to the gate's toll; run summary line
 #: Game/UI/RunSummaryView.cs:405
 msgid "The gate's toll took {0} gold"
-msgstr "Kapı bedeli olarak {0} altın gitti"
+msgstr "Kapı haracı {0} altın aldı"
 
 #. {title}: a pact title's name; {0}: Blight level; run summary line
 #: Game/UI/RunSummaryView.cs:406
@@ -13381,7 +13381,7 @@ msgstr "Kazanılan unvan: {title} (Musibet {0})"
 #. {boss}: a boss's name; {0}: Blight level; run summary line
 #: Game/UI/RunSummaryView.cs:407
 msgid "Record: {boss} felled at Blight {0}"
-msgstr "Rekor: {boss}, Musibet {0} ile yere serildi"
+msgstr "Rekor: {boss}, Musibet {0|loc} devrildi"
 
 #. heading of a run summary row, followed by coloured gear names
 #: Game/UI/RunSummaryView.cs:424
@@ -13396,12 +13396,12 @@ msgstr "Sandığa giren teçhizat:"
 #. {0}: shards; one duplicate item was broken down; run summary line
 #: Game/UI/RunSummaryView.cs:429
 msgid "+{0} shards from a copy of gear you own"
-msgstr "Zaten sahip olduğun bir eşyanın kopyasından +{0} parça"
+msgstr "Elindeki bir eşyanın kopyasından +{0} parça"
 
 #. {0}: shards; {1}: duplicates broken down; run summary line
 #: Game/UI/RunSummaryView.cs:429
 msgid "+{0} shards from {1} copies of gear you own"
-msgstr "Zaten sahip olduğun eşyaların {1} kopyasından +{0} parça"
+msgstr "Elindeki eşyaların {1} kopyasından +{0} parça"
 
 #. Loc.Format template (k3.callsites.md #5); {heir}: a fallen heir's name; {items}: coloured gear names; run summary line
 #: Game/UI/RunSummaryView.cs:435
@@ -13426,7 +13426,7 @@ msgstr "Üstündekiler de gitti:"
 #. Loc.Format template (k3.callsites.md #6); {items}: coloured gear name(s); {place}: "{heir}'s body on floor {0}"; run summary line
 #: Game/UI/RunSummaryView.cs:448
 msgid "{items} left on {place}"
-msgstr "{place} üzerinde kaldı: {items}"
+msgstr "Geride kalan: {items} — {place}"
 
 #. Loc.Format template (k3.callsites.md #7); {items}: one coloured gear name; run summary line
 #: Game/UI/RunSummaryView.cs:455
@@ -13476,7 +13476,7 @@ msgstr "{0} in olayı, altın ne geldi ne gitti"
 #. {0}: the player's place; {1}: houses on the Daily Den board; run summary line
 #: Game/UI/RunSummaryView.cs:482
 msgid "Place {0} of {1} on today's board"
-msgstr "Bugünkü tabloda {1} hane arasında {0}. sıra"
+msgstr "Bugünkü sıralamada {1} hane arasında {0}. sıra"
 
 #. gate screen warning line (red)
 #: Game/UI/Screens.cs:101
@@ -13491,7 +13491,7 @@ msgstr "{0} ALTINLA KAÇ"
 #. {0}: gold the toll keeps; gate screen warning line
 #: Game/UI/Screens.cs:108
 msgid "The gate's toll: {0} gold stays here."
-msgstr "Kapı bedeli: {0} altın burada kalır."
+msgstr "Kapı haracı: {0} altın burada kalır."
 
 #. Loc.Format template (k3.callsites.md #10); {0}: gold; {1}: gear pieces found; {2}/{3}: hit points / max; {ink}..{ink3}: colour codes, keep the tags; gate screen
 #: Game/UI/Screens.cs:128
@@ -13546,17 +13546,17 @@ msgstr "GÖLGE x{0}"
 #. {0}: darts that hit the hero; dart challenge result subtitle, capitals
 #: Game/Challenges/Views/DartHallView.cs:66
 msgid "{0} DARTS HIT"
-msgstr "{0} DART İSABET ETTİ"
+msgstr "{0} DART SAPLANDI"
 
 #. {0}: always 1; {1}: the house's year count; {counts}: comma-separated counts ("2 births, 1 wedding"), each translated on its own; chronicle summary line on the run summary
 #: Core/Lineage/Chronicle.cs:94
 msgid "{0} year passes at home: it is Year {1}. {counts}."
-msgstr "Evde {0} yıl geçti, artık Yıl {1}. {counts}."
+msgstr "Evde {0} yıl geçti: {1}. yıl. {counts}."
 
 #. {0}: years passed; {1}: the house's year count; {counts}: comma-separated counts ("2 births, 1 wedding"), each translated on its own; chronicle summary line on the run summary
 #: Core/Lineage/Chronicle.cs:94
 msgid "{0} years pass at home: it is Year {1}. {counts}."
-msgstr "Evde {0} yıl geçti, artık Yıl {1}. {counts}."
+msgstr "Evde {0} yıl geçti: {1}. yıl. {counts}."
 
 #. {0}: always 1; {1}: the house's year count; family chronicle line
 #: Core/Lineage/Bloodline.Living.cs:273
@@ -13636,7 +13636,7 @@ msgstr "Kitap Kurdu {heir}"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Pitch-Perfect"
-msgstr "Altın Kulaklı {heir}"
+msgstr "Mutlak Kulaklı {heir}"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13656,7 +13656,7 @@ msgstr "Dâhi {heir}"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Echo Blade"
-msgstr "Yankı Kılıçlı {heir}"
+msgstr "Yankı Kılıcı {heir}"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13681,12 +13681,12 @@ msgstr "Gece Körü {heir}"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Butterfingered"
-msgstr "Kaygan Parmaklı {heir}"
+msgstr "Eli Kaygan {heir}"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Mirror-Handed"
-msgstr "Ters Elli {heir}"
+msgstr "Ayna Elli {heir}"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13716,7 +13716,7 @@ msgstr "Sakar {heir}"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Daydreamer"
-msgstr "Dalgın {heir}"
+msgstr "Hayalperest {heir}"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13741,7 +13741,7 @@ msgstr "Titrek Elli {heir}"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Restless"
-msgstr "Yerinde Durmaz {heir}"
+msgstr "Kıpır Kıpır {heir}"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13751,7 +13751,7 @@ msgstr "Cam Top {heir}"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Old Soul"
-msgstr "Kadim Ruhlu {heir}"
+msgstr "Yaşlı Ruh {heir}"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13786,7 +13786,7 @@ msgstr "Yeşilaycı {heir}"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Worrier"
-msgstr "Evhamlı {heir}"
+msgstr "Kuruntulu {heir}"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13796,12 +13796,12 @@ msgstr "Saksağan {heir}"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Paranoid"
-msgstr "Kuşkucu {heir}"
+msgstr "Paranoyak {heir}"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Ghost-Touched"
-msgstr "Hayalet Çarpmış {heir}"
+msgstr "Cin Çarpmış {heir}"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13831,7 +13831,7 @@ msgstr "Şovmen {heir}"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Gentle"
-msgstr "Uysal {heir}"
+msgstr "Yufka Yürekli {heir}"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13851,7 +13851,7 @@ msgstr "Hıçkırıklı {heir}"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Stage-Struck"
-msgstr "Tutuk {heir}"
+msgstr "Sahne Korkulu {heir}"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13921,7 +13921,7 @@ msgstr "{0} gün kaldı"
 #. {item}: the item's name (coloured); {0}: gold; gear sheet confirm question
 #: Game/UI/Gear/GearSheet.cs:404
 msgid "Sell {item} for {0} gold?"
-msgstr "{item} satılsın mı? Karşılığı {0} altın."
+msgstr "{item} satılsın mı? {0} altın eder."
 
 #. {item}: the item's name (coloured); {0}: shards; gear sheet confirm question
 #: Game/UI/Gear/GearSheet.cs:405
@@ -13932,4 +13932,8 @@ msgstr "{item} sökülsün mü? {0} parça çıkar."
 #: Game/UI/Gear/GearUi.cs:97; Game/UI/Gear/GearUi.cs:110
 msgid "{0} more"
 msgstr "{0} tane daha"
+
+msgctxt "board"
+msgid "OPEN"
+msgstr "AÇIK"
 

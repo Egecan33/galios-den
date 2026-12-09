@@ -89,8 +89,29 @@ namespace GaliosDen.Core.Locale
         /// <summary>The first letter (after any tags) in upper case.</summary>
         public static string Capitalize(string text, string language) => ChangeFirst(text, language, true);
 
-        /// <summary>The first letter (after any tags) in lower case.</summary>
-        public static string Uncapitalize(string text, string language) => ChangeFirst(text, language, false);
+        /// <summary>
+        /// The first letter (after any tags) in lower case. German keeps its
+        /// capital unless the text opens with an article: a noun is written
+        /// with a capital wherever it stands ("die Waffe", never "waffe").
+        /// </summary>
+        public static string Uncapitalize(string text, string language)
+        {
+            if (Languages.Normalize(language) == "de" && !OpensWithArticle(text)) return text;
+            return ChangeFirst(text, language, false);
+        }
+
+        private static readonly string[] GermanArticles = { "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "einer", "eines" };
+
+        private static bool OpensWithArticle(string text)
+        {
+            string plain = System.Text.RegularExpressions.Regex.Replace(text ?? string.Empty, "<[^>]*>", string.Empty).TrimStart();
+            int end = 0;
+            while (end < plain.Length && char.IsLetter(plain[end])) end++;
+            string first = plain.Substring(0, end);
+            foreach (string article in GermanArticles)
+                if (string.Equals(first, article, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
 
         private static string ChangeFirst(string text, string language, bool upper)
         {

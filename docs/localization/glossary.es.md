@@ -83,3 +83,36 @@ Criaturas, jefes, lugares, objetos, genes, edificios, títulos de música: se tr
 | wed / dowry / suitor | casarse / dote / pretendiente |
 | The Crypt / Hex Library / Ossuary Forge / Shadow Court / The Deep | La Cripta / La Biblioteca Maldita / La Forja del Osario / La Corte de las Sombras / Lo Profundo |
 | Bone Colossus / The Hexmother / Shade Knight | Coloso de Hueso / La Madre Bruja / Caballero Sombrío |
+
+## Términos fijados
+
+Términos acuñados durante la revisión; úsalos igual en toda la tabla. Una etiqueta citada en un texto lleva exactamente la palabra del botón.
+
+| English | Español |
+|---|---|
+| board (leaderboard) / BOARD / BOARDS | tabla / TABLA / TABLAS („TABLA DE HOY“, „tabla semanal“, „Toca TABLA“) |
+| CLAIM / TAKEN / claimed | COBRAR / COBRADO / cobrado („hazañas por cobrar“, „Regalo cobrado“) |
+| LEVEL UP (gear) | MEJORAR |
+| reward track (season) | recorrido de recompensas |
+| Strike / Twin Strike / Shadow Strike | Golpe / Golpe doble / Golpe sombrío |
+| Heavy Slam / Sweep / Charge / Feint / Flurry / Grapple / Bomb / Volley / Weak Spot / Chant / Sigil (pattern) | Mazazo / Barrido / Carga / Finta / Ráfaga / Agarre / Bomba / Andanada / Punto débil / Cántico / Sello |
+| TAP / TAP TAP / SWIPE / HOLD / MASH / WIGGLE / FLICK / HIT THE SPOT / WAIT… TAP / TRACE / REPEAT / DODGE | TOCAR / DOBLE TOQUE / DESLIZAR / MANTENER / MACHACAR / FORCEJEAR / DEVOLVER / AL PUNTO DÉBIL / ESPERAR… TOCAR / TRAZAR / REPETIR / ESQUIVAR |
+| house titles: the Wanderer / the Steadfast / the Dauntless / the Bold / the Deep Delver / of the Season / the Undying | la Errante / la Firme / la Intrépida / la Audaz / la Abisal / de la Temporada / la Inmortal („Casa {house} la Intrépida“) |
+| pack (shrine) / PACKS | lote / LOTES (cofre solo para cofres de verdad: „Cofre del tesoro“) |
+| Might / blood might | Poderío / poderío de sangre („Poderío +“) |
+| Power (gear) / BY POWER | Poder / POR PODER |
+| gear slot | ranura |
+| Gold Rat | Rata de oro |
+| Daily Den | Guarida diaria |
+| the Ledger (event) | el libro |
+| elite (noun) | élite (femenino: „una élite“) |
+| Married in | Por matrimonio |
+| reroll (Nursery) / REROLL | barajar / BARAJAR |
+| beat (slash chain) / beat (drum) | tajo / golpe |
+| SHAMBLING / MENDING / BERSERK | RENQUEANTE / REGENERANTE / ENLOQUECIDO |
+| Baby Zombie | Bebé zombi |
+| Shade Cloak | Capa sombría |
+| Thick Skull | Cráneo duro / CRÁNEO DURO |
+| ALL TIME | HISTÓRICO |
+| Device (cosmetic) / sigil (pact icon) | Divisa / emblema |
+| gene epithets („the X“, „{heir} the X“) | una sola forma sin género para catálogo y plantilla („Buena Estrella“, „Pico de Oro“, „Ojo por Ojo“) |
