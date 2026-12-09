@@ -121,11 +121,11 @@ namespace GaliosDen.Game.Tests
             }
 
             Assert.That(tabRects.Count, Is.EqualTo(System.Enum.GetValues(typeof(HallTab)).Length), "a tab for every page");
-            var corners = new Vector3[4];
+            var canvas = (RectTransform)bar.GetComponentInParent<Canvas>().rootCanvas.transform;
             foreach (var tabRect in tabRects)
             {
-                tabRect.GetWorldCorners(corners);
-                float tall = (corners[1].y - corners[0].y) * 1080f / Screen.width;
+                // Canvas units, then pixels on a screen 1080 wide.
+                float tall = tabRect.rect.height * tabRect.lossyScale.y / canvas.lossyScale.y * 1080f / canvas.rect.width;
                 if (tall < 96f) problems.Add($"tab {tabRect.name} is {tall:0} px tall at 1080 wide");
                 foreach (var text in tabRect.GetComponentsInChildren<TMPro.TMP_Text>(false))
                 {
