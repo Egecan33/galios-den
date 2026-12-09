@@ -455,13 +455,13 @@ namespace GaliosDen.Game.UI
             string met = tier >= CodexKnowledge.MaxTier ? "Fully known: met " + meetings + (meetings == 1 ? " time." : " times.") : "Met " + meetings + " of the " + needed + " times it takes to know it fully.";
             if (codex.HasMetElite(enemy.Id)) met += " Met as an elite too.";
             entry.Fact("Met", met);
-            if (home != null) entry.Fact("Lives", home + (bossId.HasValue && !secret ? ", where it guards the floor." : "."));
+            if (home != null) entry.Fact("Lives", bossId.HasValue && !secret ? Loc.Format("{home}, where it guards the floor.", ("home", home)) : home + ".");
             foreach (var fact in CodexKnowledge.Facts(enemy, meetings))
             {
                 if (fact.Known && fact.Tier == 1 && home != null && !secret)
                 {
                     // The first fact says where it lives, when the den knows.
-                    entry.Fact(fact.Label, TitleCase(enemy.Name) + ", " + CodexKnowledge.Kind(enemy.Archetype) + " of " + home + ".");
+                    entry.Fact(fact.Label, Loc.Format("{enemy}, " + CodexKnowledge.Kind(enemy.Archetype) + " of the den.", ("enemy", TitleCase(enemy.Name))));
                 }
                 else if (fact.Known) entry.Fact(fact.Label, fact.Text);
                 else

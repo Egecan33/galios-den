@@ -2384,7 +2384,7 @@ msgstr "Puede bajar"
 
 #: Game/UI/Hall/FamilyPage.cs:784
 msgid "Too young"
-msgstr "Demasiado joven"
+msgstr "Muy joven"
 
 #: Game/UI/Hall/FamilyPage.cs:786
 msgid "Fell"
@@ -13436,7 +13436,7 @@ msgstr "Peaje del portón: {0} de oro se quedan aquí."
 #. Loc.Format template (k3.callsites.md #10); {0}: gold; {1}: gear pieces found; {2}/{3}: hit points / max; {ink}..{ink3}: colour codes, keep the tags; gate screen
 #: Game/UI/Screens.cs:128
 msgid "You carry <color=#{ink}>{0} gold</color>, <color=#{ink2}>{1} gear</color> and <color=#{ink3}>{2}/{3} HP</color>"
-msgstr "Llevas <color=#{ink}>{0} de oro</color>, <color=#{ink2}>{1} piezas de equipo</color> y <color=#{ink3}>{2}/{3} PV</color>"
+msgstr "Llevas <color=#{ink}>{0} de oro</color>, <color=#{ink2}>{1} piezas</color> y <color=#{ink3}>{2}/{3} PV</color>"
 
 #. Loc.Format template (k3.callsites.md #10); {0}: gold; {1}/{2}: hit points / max; {ink}, {ink3}: colour codes, keep the tags; gate screen
 #: Game/UI/Screens.cs:129
@@ -14046,3 +14046,12 @@ msgstr "El Patio de armas"
 #: runtime (picker chips, Codex, music list)
 msgid "The credits"
 msgstr "Los créditos"
+
+#. {home}: a biome name; Codex "Lives" line of a boss
+#: Game/UI/Hall/CodexBook.cs:458
+msgid "{home}, where it guards the floor."
+msgstr "{home}, donde guarda el piso."
+
+#: Game/UI/Screens.cs (gate warning)
+msgid "The Bone Colossus"
+msgstr "El Coloso de Hueso"

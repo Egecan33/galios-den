@@ -14074,3 +14074,12 @@ msgstr "İdman Avlusu"
 #: runtime (picker chips, Codex, music list)
 msgid "The credits"
 msgstr "Emeği geçenler"
+
+#. {home}: a biome name; Codex "Lives" line of a boss
+#: Game/UI/Hall/CodexBook.cs:458
+msgid "{home}, where it guards the floor."
+msgstr "{home}; katı burada bekler."
+
+#: Game/UI/Screens.cs (gate warning)
+msgid "The Bone Colossus"
+msgstr "Kemik Dev"

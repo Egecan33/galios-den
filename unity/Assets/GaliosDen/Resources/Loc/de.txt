@@ -14034,3 +14034,12 @@ msgstr "Der Übungsplatz"
 #: runtime (picker chips, Codex, music list)
 msgid "The credits"
 msgstr "Der Abspann"
+
+#. {home}: a biome name; Codex "Lives" line of a boss
+#: Game/UI/Hall/CodexBook.cs:458
+msgid "{home}, where it guards the floor."
+msgstr "{home}, wo er die Ebene bewacht."
+
+#: Game/UI/Screens.cs (gate warning)
+msgid "The Bone Colossus"
+msgstr "Der Knochenkoloss"
