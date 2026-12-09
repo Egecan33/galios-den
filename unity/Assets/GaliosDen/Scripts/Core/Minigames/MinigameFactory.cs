@@ -4,7 +4,10 @@ using GaliosDen.Core.Randomness;
 
 namespace GaliosDen.Core.Minigames
 {
-    /// <summary>The six event-room minigames; see unity/DESIGN.md.</summary>
+    /// <summary>
+    /// The nine event-room minigames; see unity/DESIGN.md. Saves keep these
+    /// by name and the catalog lists them in this order, so new rooms go at the end.
+    /// </summary>
     public enum MinigameId
     {
         Lockpick,
@@ -13,6 +16,9 @@ namespace GaliosDen.Core.Minigames
         Brew,
         RatChase,
         Temper,
+        SkullCups,
+        DartHall,
+        ChainHaul,
     }
 
     public sealed class MinigameContext
@@ -50,6 +56,9 @@ namespace GaliosDen.Core.Minigames
                 case MinigameId.Brew: return new Brew(context, random);
                 case MinigameId.RatChase: return new RatChase(context, random);
                 case MinigameId.Temper: return new Temper(context);
+                case MinigameId.SkullCups: return new SkullCups(context, random);
+                case MinigameId.ChainHaul: return new ChainHaul(context, random);
+                case MinigameId.DartHall: return new DartHall(context, random);
                 default: throw new ArgumentOutOfRangeException(nameof(id), id, null);
             }
         }

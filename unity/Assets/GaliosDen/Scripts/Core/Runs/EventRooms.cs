@@ -40,12 +40,12 @@ namespace GaliosDen.Core.Runs
         /// <summary>Temper: attack added to both ends of the hero's roll for the rest of the run.</summary>
         public int AttackBonus { get; internal set; }
 
-        /// <summary>HP lost: the chest's bite, the spikes.</summary>
+        /// <summary>HP lost: the chest's bite, the spikes, the darts.</summary>
         public int Damage { get; internal set; }
     }
 
     /// <summary>
-    /// The prizes and penalties of the six rooms (unity/DESIGN.md, Minigames).
+    /// The prizes and penalties of the nine rooms (unity/DESIGN.md, Minigames).
     /// A verdict with <see cref="ChallengeVerdict.IncomingScale"/> 1 is a
     /// failed room: its penalty applies. Gold here is before the run's gold scales.
     /// </summary>
@@ -79,6 +79,22 @@ namespace GaliosDen.Core.Runs
         public const int TemperPerfectAttack = 6;
 
         public const int TemperGoodAttack = 3;
+
+        /// <summary>Gambler's Table: gold per floor for all three rounds found, and for two.</summary>
+        public const int SkullCupsPerfectGoldPerFloor = 80;
+
+        public const int SkullCupsGoodGoldPerFloor = 40;
+
+        /// <summary>Sunken Chest: a whetstone's worth of attack for the run; a clean haul also brings up a health potion.</summary>
+        public const int ChainHaulPerfectAttack = 3;
+
+        public const int ChainHaulGoodAttack = 1;
+        public const int ChainHaulPerfectPotions = 1;
+
+        /// <summary>Dart Gallery: gold per floor, Perfect adds a rage potion; a failed gallery charges 4% of max HP for every dart that landed.</summary>
+        public const int DartHallGoldPerFloor = 50;
+
+        public const double DartHitHpShare = 0.04;
 
         /// <summary>The room's prizes in raw numbers: gold before scales, potions before the hero's rules.</summary>
         public static RoomResult For(MinigameId room, ChallengeVerdict verdict, int floor, int maxHp)
@@ -120,6 +136,26 @@ namespace GaliosDen.Core.Runs
                 case MinigameId.Temper:
                     result.AttackBonus = perfect ? TemperPerfectAttack : failed ? 0 : TemperGoodAttack;
                     break;
+                case MinigameId.SkullCups:
+                    if (!failed) result.Gold = (perfect ? SkullCupsPerfectGoldPerFloor : SkullCupsGoodGoldPerFloor) * floor;
+                    break;
+                case MinigameId.ChainHaul:
+                    if (!failed)
+                    {
+                        result.AttackBonus = perfect ? ChainHaulPerfectAttack : ChainHaulGoodAttack;
+                        result.HealthPotions = perfect ? ChainHaulPerfectPotions : 0;
+                    }
+
+                    break;
+                case MinigameId.DartHall:
+                    if (failed) result.Damage = Math.Max(1, verdict.Hits) * Share(maxHp, DartHitHpShare);
+                    else
+                    {
+                        result.Gold = DartHallGoldPerFloor * floor;
+                        result.RagePotions = perfect ? 1 : 0;
+                    }
+
+                    break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(room), room, null);
             }
@@ -150,6 +186,13 @@ namespace GaliosDen.Core.Runs
                     return $"All five: {RatChaseGoldPerFloor * floor} gold. Fewer: a share. Fail: nothing";
                 case MinigameId.Temper:
                     return $"Perfect: +{TemperPerfectAttack} attack. Good: +{TemperGoodAttack} attack. Fail: nothing";
+                case MinigameId.SkullCups:
+                    return $"Perfect: {SkullCupsPerfectGoldPerFloor * floor} gold. Good: {SkullCupsGoodGoldPerFloor * floor} gold. Fail: nothing";
+                case MinigameId.ChainHaul:
+                    return $"Perfect: +{ChainHaulPerfectAttack} attack and a potion. Good: +{ChainHaulGoodAttack} attack. Fail: nothing";
+                case MinigameId.DartHall:
+                    int gallery = DartHallGoldPerFloor * floor;
+                    return $"Perfect: {gallery} gold, rage potion. Good: {gallery} gold. Fail: -{Share(maxHp, DartHitHpShare)} HP a dart";
                 default:
                     throw new ArgumentOutOfRangeException(nameof(room), room, null);
             }

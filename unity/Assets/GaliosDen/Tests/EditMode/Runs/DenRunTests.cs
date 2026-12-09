@@ -280,6 +280,21 @@ namespace GaliosDen.Core.Tests
             Assert.That(RoomRewards.For(MinigameId.RatChase, good, 2, 100).Gold, Is.EqualTo(80), "80 x floor x catch fraction");
             Assert.That(RoomRewards.For(MinigameId.Temper, perfect, 1, 100).AttackBonus, Is.EqualTo(6));
             Assert.That(RoomRewards.For(MinigameId.SpikeRun, failed, 1, 100).Damage, Is.EqualTo(16), "8% per hit");
+            Assert.That(RoomRewards.For(MinigameId.SkullCups, perfect, 2, 100).Gold, Is.EqualTo(160));
+            Assert.That(RoomRewards.For(MinigameId.SkullCups, good, 2, 100).Gold, Is.EqualTo(80), "two rounds pay half");
+            Assert.That(RoomRewards.For(MinigameId.SkullCups, failed, 2, 100).Gold, Is.Zero);
+            var haul = RoomRewards.For(MinigameId.ChainHaul, perfect, 1, 100);
+            Assert.That(haul.AttackBonus, Is.EqualTo(3));
+            Assert.That(haul.HealthPotions, Is.EqualTo(1));
+            Assert.That(RoomRewards.For(MinigameId.ChainHaul, good, 1, 100).AttackBonus, Is.EqualTo(1));
+            Assert.That(RoomRewards.For(MinigameId.ChainHaul, good, 1, 100).HealthPotions, Is.Zero, "a slipped chain brings up no potion");
+            Assert.That(RoomRewards.For(MinigameId.ChainHaul, failed, 1, 100).AttackBonus, Is.Zero);
+            var gallery = RoomRewards.For(MinigameId.DartHall, perfect, 3, 100);
+            Assert.That(gallery.Gold, Is.EqualTo(150));
+            Assert.That(gallery.RagePotions, Is.EqualTo(1));
+            Assert.That(RoomRewards.For(MinigameId.DartHall, good, 3, 100).RagePotions, Is.Zero);
+            Assert.That(RoomRewards.For(MinigameId.DartHall, good, 3, 100).Damage, Is.Zero, "a Good gallery shrugs its hits off");
+            Assert.That(RoomRewards.For(MinigameId.DartHall, failed, 3, 100).Damage, Is.EqualTo(8), "4% per dart");
         }
 
         [Test]
