@@ -217,11 +217,11 @@ Event rooms break up the fights. In Bloodline mode, the third slot of a floor wi
 
 ## Level design: biomes
 
-Floors are grouped into biomes of three floors. The third floor ends at the biome's boss. There are 56 characters, and each appears in its home biome:
+Floors are grouped into biomes of three floors. The third floor ends at the biome's boss. There are 57 characters, and each appears in its home biome:
 - 48 common enemies: the original 28, plus 4 new ones per biome and 4 natives of the Deep
 - the Servant and the Monk
 - the Fallen Kin
-- 5 bosses In a biome, each enemy uses only its **signature move** on the first floor, adds its second move on the second floor, and its full move set on the third. New patterns arrive a few at a time, and each is taught once.
+- 5 bosses and a secret sixth, Ultimate Gabalio In a biome, each enemy uses only its **signature move** on the first floor, adds its second move on the second floor, and its full move set on the third. New patterns arrive a few at a time, and each is taught once.
 
 | Floors | Biome | Look | Enemies (signature move first) | Boss |
 | --- | --- | --- | --- | --- |
@@ -229,7 +229,7 @@ Floors are grouped into biomes of three floors. The third floor ends at the biom
 | 4-6 | **The Hex Library** | Teal and gold, floating books, green fire | Shock Wizard (Strike, Sigil; fast), Earth Wizard (Heavy, Sigil, Weak Spot), Fire Wizard (Sigil, Bomb), Windcaster (Sweep, Feint; erratic), Wisp (Shadow, Strike), Phantom (Feint, Shadow; evasion), Dancing Demons (Chant, Twin; erratic) | **The Hexmother**: Feint, Sigil → Chant → Shadow |
 | 7-9 | **The Ossuary Forge** | Bone and ember, lava cracks, chains | Hungry Cyclops (Heavy, Grapple), Grump (Charge, Heavy; regen), Mutant (Flurry, Bomb; thorns, erratic), Giant Penguin (Sweep, Heavy), Raging Warrior (Heavy, Flurry), Warden (Charge, Strike; armor) | **Bone Colossus**: Heavy, Weak Spot → Volley → Grapple (armor) |
 | 10-12 | **The Shadow Court** | Black marble, red banners, moonlight | Faceless Assassin (Shadow, Twin), Slasher (Twin, Flurry), Wanderer (Strike, Sweep), Yourself but Better (Sweep, Feint, Chant; evasion), Ninja Flamingo (Volley, Sweep; fast), Con-man (Feint, Bomb), Oversized Spider (Volley, Weak Spot, Shadow) | **The Shade Knight**: Shadow, Twin → Sweep → Chant |
-| 13+ | **The Deep** | Every biome's palette, darker each floor | Everyone, full move sets | Floor 15: **The First Keeper**, the final boss. From floor 18 on, the five bosses repeat with a fourth phase: all their moves |
+| 13+ | **The Deep** | Every biome's palette, darker each floor | Everyone, full move sets | Floor 15: **The First Keeper**, the final boss. From floor 18 on, the five bosses repeat with a fourth phase: all their moves. A run that beat the First Keeper finds **Ultimate Gabalio** on floor 18 instead of Galio |
 
 **New enemies (20).** Each joins its biome's pool. Moves are listed signature first; the extra traits use the trait system. The id is in brackets.
 
@@ -272,6 +272,8 @@ Servants of Galio (signature Strike, feeds the next boss) and the One-Hit Monk c
 Weak Spot in a move list is not an attack. It means that on the hero's turn this enemy shows a weak spot instead of the attack chain, half of the time.
 
 **The First Keeper** is Galio's ancestor, who built the den. It is tall, stone and gold, and carries a lantern and a ring of keys. It has four phases at 75%, 50% and 25% HP: phase 1 is Galio's moves, phase 2 the Hexmother's, phase 3 the Colossus's, phase 4 the Shade Knight's. Its HP scale is 1.6 and its attack 1.2, and it is armored. Beating it ends the family's saga: a short ending, the founder's name and the heir who did it written at the top of the tree. Then the Deep goes on.
+
+**Ultimate Gabalio** is the secret sixth boss (`BossId.UltimateGalio`): the Gatekeeper again, woken by the First Keeper's fall, 12% taller, with red eyes, runes, core and lantern. A run that beat the First Keeper on floor 15 meets him on floor 18 in place of Galio, once. Only the den wakes him (Bloodline and the Daily Den). Classic, the Boss Rush and the Gauntlet never do. He has four phases of his own, and each adds moves: Strike, Heavy and Charge, then Sweep and Feint, then Twin and Flurry, then Shadow. His HP and attack are 1.1 times Galio's, he is armored (a Good counter deals 50%), and his windup is 1.0 against Galio's 1.15. The numbers are small on purpose. On floor 18 a human with a full manor already beats Galio only about one time in four (26%). The same heroes beat Ultimate Gabalio about one time in five (21%), and a perfect player always beats him. Nothing names him before he is met: the floor gate says "Something red-eyed guards floor 18", and the Codex has no row for him or for his lesson, sealed or not. Meeting him teaches his lesson, and from then on his bestiary entry and his lesson show his picture, a dark gatekeeper with burning eyes. Beating him gives the feat The Last Gate (3,000 gold) and no heirloom.
 
 **Elites.** From floor 4 on, the fourth slot of a floor is an elite 35% of the time: a common enemy of the biome with a gold outline and an extra trait (Armor, Evasion, Thorns, Regeneration or Life Drain). It has +60% HP and +1 at both ends of its combo length, and drops 3x gold and always a potion. Elites are the floor's mid-point test.
 
@@ -349,9 +351,9 @@ After the Shade Knight falls once, curses unlock. Each one is optional, makes ev
 | No Rest | No event rooms | +10% |
 | Restless Dead | Bosses start in their second phase | +30% |
 
-### Feats (24)
+### Feats (25)
 
-Feats are long-term goals with a one-time gold reward, listed in the Codex: discover six gene combos, each boss beaten (4), all four bosses in one run, 10 Perfects in a row, 25 Perfects in a row, escape with 1,000 and 5,000 gold, reach floors 7 and 13, beat the First Keeper, generation 10 and 25, an heir with two inherited genes, a run with every class, a Perfect on every pattern, every minigame cleared Perfect, a Bargain, the One-Hit Monk beaten, a Daily Den finished, 50 kills in the Gauntlet, the Boss Rush cleared, a run with three curses.
+Feats are long-term goals with a one-time gold reward, listed in the Codex: discover six gene combos, each boss beaten (4), all four bosses in one run, 10 Perfects in a row, 25 Perfects in a row, escape with 1,000 and 5,000 gold, reach floors 7 and 13, beat the First Keeper, generation 10 and 25, an heir with two inherited genes, a run with every class, a Perfect on every pattern, every minigame cleared Perfect, a Bargain, the One-Hit Monk beaten, a Daily Den finished, 50 kills in the Gauntlet, the Boss Rush cleared, a run with three curses, and The Last Gate for beating the secret boss (its text does not name him).
 
 ## Balance targets
 
@@ -364,6 +366,7 @@ Balance is checked by simulation, not by feel alone. `RunSimulator.Simulate` pla
 | Human | manor about half built (Forge 3, Infirmary 3, Apothecary 2, Training Yard 1) | pushes to floor 6 | beats the Hexmother: 40 to 60% |
 | Human | manor complete, three heirlooms, starting at floor 10 (Map Room) | pushes to floor 15 | beats the Shade Knight: 40 to 60%. Beats the First Keeper: 15 to 30% |
 | Perfect | new family, Knight | pushes to floor 15 | beats every boss: at least 95%. The game is always fair |
+| Human | manor complete, three heirlooms, on floor 18 after the First Keeper | pushes to floor 18 | beats Ultimate Gabalio in 20 to 45% of the fights, and less often than Galio on the same floor. A Perfect pilot beats him at least 95% |
 
 The **sensible** bot leaves at a gate when HP is under 45% after drinking up to 55%, or after a boss when it carries at least 200 gold. It drinks a health potion in a fight under 50% HP (5 points earlier for every potion past two). The **pushing** bot leaves only when hurt or at its target floor. The bands for later bosses push, because a sensible bot would leave before the boss it is measured on. Depth comparisons (classes, genes) use a bot that never leaves.
 
@@ -391,6 +394,7 @@ The levers are, in this order: the den's scaling (`DenBalance`), combo length, t
 | Boss HP, attack | 2.75x, 2.21x | a boss is few heavy blows: one or two misses decide the fight |
 | Per-boss attack | Galio 1.55, Hexmother 0.87, Shade Knight 1.38, First Keeper 0.51 (and 0.72 HP) | centres each boss band |
 | Bone Colossus HP | 0.55 | armor and a weak spot made it twice as long as the other bosses |
+| Ultimate Gabalio HP, attack | 1.1x, 1.1x Galio's, with armor 50 and windup 1.0 | Galio on floor 18 is already beaten only 26% of the time, so a little more takes it to 21% |
 | Per-enemy HP and attack | a table of 42 common enemies | brings every enemy within 30% of its biome |
 | Attack roll | the middle half of `Balance`'s range | one roll never decides a fight |
 | The Monk's strike | at most `20 + 10 * floor` | the first edition's `5 (floor + 1)^2` one-shots a hero by floor 4 |
