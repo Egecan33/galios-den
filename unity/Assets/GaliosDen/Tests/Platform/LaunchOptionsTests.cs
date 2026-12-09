@@ -17,6 +17,15 @@ namespace GaliosDen.Platform.Tests
             Assert.That(options.LabPick, Is.Null);
             Assert.That(options.LabDepth, Is.EqualTo(1));
             Assert.That(options.LabGenes, Is.Null);
+            Assert.That(options.Shiny, Is.Null);
+        }
+
+        [Test]
+        public void The_shiny_switch_names_a_rarity_and_zero_turns_it_off()
+        {
+            Assert.That(LaunchOptions.From(WebBridge.ParseQuery("?shiny=Legendary")).Shiny, Is.EqualTo("Legendary"));
+            Assert.That(LaunchOptions.From(WebBridge.ParseQuery("?shiny=1")).Shiny, Is.EqualTo("1"));
+            Assert.That(LaunchOptions.From(WebBridge.ParseQuery("?shiny=0")).Shiny, Is.Null);
         }
 
         [Test]

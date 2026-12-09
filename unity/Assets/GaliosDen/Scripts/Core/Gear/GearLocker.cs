@@ -148,21 +148,25 @@ namespace GaliosDen.Core.Gear
             foreach (var item in _stash)
             {
                 if (item.Slot != slot) continue;
-                if (best == null || item.Power > best.Power || (item.Power == best.Power && item.Rarity > best.Rarity)) best = item;
+                if (best == null || item.Power > best.Power || (item.Power == best.Power && Prefers(item, best))) best = item;
             }
 
             return best;
         }
 
+        /// <summary>At equal power: the rarer item, then the shiny one.</summary>
+        private static bool Prefers(GearItem item, GearItem best) =>
+            item.Rarity != best.Rarity ? item.Rarity > best.Rarity : item.IsShiny && !best.IsShiny;
+
         // Mutators: Progression calls them so every change is saved.
 
-        /// <summary>Puts an item in the stash; a second copy of the same base and rarity turns into shards.</summary>
+        /// <summary>Puts an item in the stash; a second copy of the same base, rarity and shine turns into shards.</summary>
         internal GearGrant Add(GearItem item)
         {
             var owned = Owned(item);
             if (owned != null)
             {
-                int shards = GearTuning.DuplicateShards(item.Rarity);
+                int shards = item.DuplicateShards;
                 Shards += shards;
                 return new GearGrant(owned, true, shards);
             }
@@ -246,6 +250,7 @@ namespace GaliosDen.Core.Gear
                     default: amount = floors; break;
                 }
 
+                if (item.IsShiny) amount = (int)Math.Round(amount * GearTuning.ShinyWearScale, MidpointRounding.AwayFromZero);
                 item.Durability = Math.Max(0, item.Durability - Math.Max(0, amount));
                 if (item.IsBroken) broke.Add(item);
             }

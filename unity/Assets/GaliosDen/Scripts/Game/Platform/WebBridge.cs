@@ -285,6 +285,12 @@ namespace GaliosDen.Game.Platform
         /// <summary>A den event dealt after the first fight of every floor (<c>?event=TitheBowl</c>): a playtest switch.</summary>
         public string Event { get; set; }
 
+        /// <summary>
+        /// A test switch (<c>?shiny=Rare</c>, any rarity; <c>?shiny=1</c> is Rare): on entering the Hall the
+        /// family receives a shiny weapon of that rarity and a plain copy of the same base, to see them side by side.
+        /// </summary>
+        public string Shiny { get; set; }
+
         /// <summary>Comma-separated gene names given to the heir of every run (<c>?genes=Gambler,Grudge</c>): a playtest switch.</summary>
         public string Genes { get; set; }
 
@@ -358,6 +364,7 @@ namespace GaliosDen.Game.Platform
             if (p.TryGetValue("blight", out var blight) && int.TryParse(blight, out var b)) options.Blight = Mathf.Clamp(b, 0, GaliosDen.Core.Meta.PactCatalog.MaxBlight);
             if (p.TryGetValue("pact", out var pact)) options.Pact = pact;
             if (p.TryGetValue("event", out var denEvent)) options.Event = denEvent;
+            if (p.TryGetValue("shiny", out var shiny) && shiny != "0" && shiny != "false") options.Shiny = shiny;
             if (p.TryGetValue("genes", out var genes)) options.Genes = genes;
             if (p.TryGetValue("hallgenes", out var hallGenes) && hallGenes != "0" && hallGenes != "false") options.HallGenes = true;
             if (p.TryGetValue("mode", out var mode)) options.Mode = mode;

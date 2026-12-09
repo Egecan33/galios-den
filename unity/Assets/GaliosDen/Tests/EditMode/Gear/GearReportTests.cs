@@ -76,7 +76,7 @@ namespace GaliosDen.Core.Tests
         {
             var fresh = GearReport.DropsOf(BalanceReport.HumanNewFamily(300));
             var late = GearReport.DropsOf(BalanceReport.HumanLateFamily(300));
-            Assert.That(fresh.FoundPerRun, Is.InRange(0.5, 2.0));
+            Assert.That(fresh.FoundPerRun, Is.InRange(1.0, 3.0), "the first kill always drops");
             Assert.That(late.FoundPerRun, Is.InRange(0.8, 3.5));
             Assert.That(late.EpicPlusPerRun, Is.GreaterThan(fresh.EpicPlusPerRun * 3), "deeper runs find better gear");
             Assert.That(fresh.BankedPerRun, Is.LessThan(fresh.FoundPerRun), "a fall loses what it found");

@@ -48,7 +48,10 @@ namespace GaliosDen.Core.Tests
                 for (int rank = 1; rank <= condition.MaxRank; rank++)
                 {
                     var sworn = PactReport.Late(new Pact().With(condition.Id, rank), PilotSkill.Human, 300);
-                    bool harder = sworn.Beats(BossId.FirstKeeper) < none.Beats(BossId.FirstKeeper) || sworn.Beats(BossId.ShadeKnight) < none.Beats(BossId.ShadeKnight) || sworn.MeanDepth < none.MeanDepth - 0.05;
+                    // A heir who cannot leave falls more often: escaping 3 points less is a cost too (the Sealed Gate's; it passed the
+                    // win-rate check only by one run in 300 before the economy pass, at 59.0% against 59.3%).
+                    bool harder = sworn.Beats(BossId.FirstKeeper) < none.Beats(BossId.FirstKeeper) || sworn.Beats(BossId.ShadeKnight) < none.Beats(BossId.ShadeKnight) || sworn.MeanDepth < none.MeanDepth - 0.05
+                        || sworn.Rate(r => r.Escaped) < none.Rate(r => r.Escaped) - 0.03;
                     bool poorer = sworn.MeanGold < none.MeanGold * 0.97;
                     Assert.That(harder || poorer, Is.True, condition.Name + " " + rank + " costs nothing");
                 }

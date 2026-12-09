@@ -152,6 +152,9 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>The first shade laid to rest that gives gear back.</summary>
         Recovery,
+
+        /// <summary>The first shiny item the family finds.</summary>
+        Shiny,
     }
 
     /// <summary>The rules of the duel and the den that are not an attack pattern.</summary>
@@ -278,9 +281,9 @@ namespace GaliosDen.Core.Meta
                 "Learn a timing here before it costs an heir."));
             // Gear.
             Add(Gear(GearLesson.FirstDrop, "Loot", "LOOT",
-                "Enemies can drop gear: commons rarely, elites often, bosses always.",
-                "You carry it like gold. Escape to keep it.",
-                "If you fall, it stays on your body."));
+                "The first foe you kill each descent drops gear. After that commons sometimes, elites often, bosses always.",
+                "Your first find goes home whatever happens.",
+                "The rest you carry like gold: escape to keep it, or it stays on your body."));
             Add(Gear(GearLesson.Equipping, "Wearing Gear", "WEAR",
                 "Each slot holds one item: weapon, armor, charm, helm, boots and ring.",
                 "Pick one in the gear screen to wear it. Rarer items add more stats.",
@@ -298,13 +301,17 @@ namespace GaliosDen.Core.Meta
                 "A broken item gives nothing until you repair it with gold.",
                 "Better and higher-level gear lasts longer and costs more to mend."));
             Add(Gear(GearLesson.Body, "Left on the Body", "BODY",
-                "When you fall, the loot you carried and some of what you wore stay on your body.",
+                "When you fall, the loot you carried (all but your first find) and some of what you wore stay on your body.",
                 "Your only item in a slot is never lost.",
                 "Another heir may find the body again."));
             Add(Gear(GearLesson.Recovery, "Finding the Body", "RECOVER",
                 "Laying a fallen relative's shade to rest finds their body.",
                 "The best item always comes back, the others only sometimes. The rest is gone for good.",
                 "What you recover is carried: escape to keep it."));
+            Add(Gear(GearLesson.Shiny, "Shiny Gear", "GLEAM",
+                "Now and then an item comes shiny. Any item, from any source, can.",
+                "A shiny item's stats are 15% higher, it wears more slowly and it sells for five times as much.",
+                "A Shiny Legendary is the rarest find in the den."));
 
             // The live side: the Today sheet.
             Add(Live(LiveLesson.Today, "Today in Gabalio's Den", "TODAY",
@@ -338,13 +345,13 @@ namespace GaliosDen.Core.Meta
 
             // The Pact of Damnation.
             Add(Pact(PactLesson.Opened, "The Pact of Damnation", "SWEAR",
-                "Gabalio has fallen: the Pact of Damnation is open, just above the DESCEND button.",
+                "The Bone Colossus has fallen: the Pact of Damnation is open, just above the DESCEND button.",
                 "Swear conditions that make the den crueler. Each rank adds to the run's Blight.",
                 "Higher Blight pays more gold, rarer loot and one-time boss bounties. Each boss you fell unlocks new conditions."));
             Add(Pact(PactLesson.Blight, "Blight", "BLIGHT",
                 "This heir descends under the pact. The sigil at the top shows the Blight: tap it to read what you swore.",
                 "Every boss felled at a new Blight threshold pays a bounty, once.",
-                "Swear beyond your skill and the den keeps everything: a fall banks nothing."));
+                "Swear beyond your skill and the den keeps what you carry: a fall sends home only a share."));
             Add(Pact(PactLesson.Bounty, "Bounties", "BOUNTY",
                 "A boss felled at a new Blight threshold paid its bounty: gold and shards, straight to the family.",
                 "Every boss has a bounty at every threshold: Blight 2, 4, 6 and on.",

@@ -77,6 +77,21 @@ namespace GaliosDen.Core.Meta
         /// <summary>Enemy attacks that got through.</summary>
         public int HitsTaken { get; set; }
 
+        /// <summary>The first item a kill dropped this run (<see cref="GearDrops.FirstKillDrops"/>): a fall still sends it home.</summary>
+        public GearItem FirstFind { get; set; }
+
+        /// <summary>Gold kills paid this run (potions turned to gold included), for the economy ledger.</summary>
+        public int KillGold { get; set; }
+
+        /// <summary>Gold event rooms paid this run.</summary>
+        public int RoomGold { get; set; }
+
+        /// <summary>Health and rage potions found this run (kills, rooms and events), kept in the satchel.</summary>
+        public int PotionsFound { get; set; }
+
+        /// <summary>Potions drunk this run.</summary>
+        public int PotionsDrunk { get; set; }
+
         /// <summary>Patterns met this run, for the codex.</summary>
         public List<PatternId> PatternsMet { get; } = new List<PatternId>();
 
@@ -248,6 +263,9 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>Gear that reached the stash (an escape); duplicates are in here too, flagged, already turned into shards.</summary>
         public IReadOnlyList<GearGrant> GearBanked { get; internal set; } = Array.Empty<GearGrant>();
+
+        /// <summary>On a fall, the run's first find, sent home anyway (also the one entry of <see cref="GearBanked"/>); null otherwise.</summary>
+        public GearGrant FirstFindKept { get; internal set; }
 
         /// <summary>Gear the run found and lost to a fall.</summary>
         public IReadOnlyList<GearItem> GearLost { get; internal set; } = Array.Empty<GearItem>();

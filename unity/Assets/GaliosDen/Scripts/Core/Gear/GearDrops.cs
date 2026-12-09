@@ -50,12 +50,34 @@ namespace GaliosDen.Core.Gear
             return pool[random.Range(0, pool.Count - 1)];
         }
 
-        /// <summary>A new item: the rarity first, then the base.</summary>
-        public static GearItem Roll(IReadOnlyList<int> weights, GearRarity floor, GearSlot? slot, IRandom random)
+        /// <summary>A new item: the rarity first, then the base, then whether it is shiny (at the base odds).</summary>
+        public static GearItem Roll(IReadOnlyList<int> weights, GearRarity floor, GearSlot? slot, IRandom random) =>
+            Roll(weights, floor, slot, random, GearShiny.Chance(0));
+
+        /// <summary>As above, with the shiny odds given (a pact's Blight leans them, see <see cref="GearShiny.Chance"/>).</summary>
+        public static GearItem Roll(IReadOnlyList<int> weights, GearRarity floor, GearSlot? slot, IRandom random, double shinyChance)
         {
             var rarity = RollRarity(weights, floor, random);
-            return new GearItem(PickBase(slot, random), rarity);
+            var info = PickBase(slot, random);
+            return new GearItem(info, rarity, 0, GearShiny.Roll(random, shinyChance));
         }
+    }
+
+    /// <summary>
+    /// The shiny roll: every item from every source (drops, the first find,
+    /// the shrine, packs) has the same small chance to be shiny, leaned a
+    /// little by the pact's Blight and capped. The numbers live in
+    /// <see cref="GearTuning"/>; docs/BALANCE.md ("Shiny items") shows when a
+    /// family meets its first.
+    /// </summary>
+    public static class GearShiny
+    {
+        /// <summary>The chance an item is shiny at this Blight: 1 in 40, up 2% of itself per point, at most 1.5 times.</summary>
+        public static double Chance(int blight) =>
+            GearTuning.ShinyChance * Math.Min(GearTuning.ShinyLeanCap, 1 + GearTuning.ShinyLeanPerBlight * Math.Max(0, blight));
+
+        /// <summary>One draw: true when the item is shiny.</summary>
+        public static bool Roll(IRandom random, double chance) => chance > 0 && random.NextDouble() >= 1 - chance;
     }
 
     /// <summary>
@@ -68,6 +90,14 @@ namespace GaliosDen.Core.Gear
     public static class GearDrops
     {
         public const int CommonPercent = 3;
+
+        /// <summary>
+        /// The first kill of every descent drops an item, and a fall still
+        /// sends that first find home (it is the run's keepsake): a new player
+        /// who dies on floor 1 still walks back into the Hall with something
+        /// to wear. Only the drop chance is skipped; the rarity rolls as usual.
+        /// </summary>
+        public const bool FirstKillDrops = true;
 
         public const int ElitePercent = 30;
 
@@ -100,8 +130,8 @@ namespace GaliosDen.Core.Gear
         // Weights per mille (Common, Uncommon, Rare, Epic, Legendary) by biome band.
         private static readonly int[][] Bands =
         {
-            new[] { 720, 220, 55, 5, 0 },     // floors 1 to 3
-            new[] { 580, 290, 105, 23, 2 },   // floors 4 to 6
+            new[] { 760, 205, 32, 3, 0 },     // floors 1 to 3
+            new[] { 600, 290, 95, 14, 1 },    // floors 4 to 6
             new[] { 440, 330, 170, 53, 7 },   // floors 7 to 9
             new[] { 320, 340, 230, 95, 15 },  // floors 10 to 12
             new[] { 220, 320, 280, 150, 30 }, // floors 13 and deeper
@@ -132,11 +162,21 @@ namespace GaliosDen.Core.Gear
         /// leaned rarer by a pact's loot shift (see <see cref="Meta.PactRules.ShiftWeights"/>);
         /// the chance to drop at all is unchanged.
         /// </summary>
-        public static GearItem Roll(DropSource source, int floor, IRandom random, double rarityShift)
+        public static GearItem Roll(DropSource source, int floor, IRandom random, double rarityShift) => Roll(source, floor, random, rarityShift, false);
+
+        /// <summary>
+        /// As above; with <paramref name="firstFind"/> the kill always drops
+        /// (the first kill of a descent: see <see cref="FirstKillDrops"/>).
+        /// </summary>
+        public static GearItem Roll(DropSource source, int floor, IRandom random, double rarityShift, bool firstFind) =>
+            Roll(source, floor, random, rarityShift, firstFind, 0);
+
+        /// <summary>As above; <paramref name="blight"/> leans the shiny odds (see <see cref="GearShiny.Chance"/>).</summary>
+        public static GearItem Roll(DropSource source, int floor, IRandom random, double rarityShift, bool firstFind, int blight)
         {
             if (random == null) throw new ArgumentNullException(nameof(random));
-            if (!random.Percent(Percent(source))) return null;
-            return GearRoller.Roll(Meta.PactRules.ShiftWeights(Weights(floor), rarityShift), Floor(source), null, random);
+            if (!firstFind && !random.Percent(Percent(source))) return null;
+            return GearRoller.Roll(Meta.PactRules.ShiftWeights(Weights(floor), rarityShift), Floor(source), null, random, GearShiny.Chance(blight));
         }
     }
 }

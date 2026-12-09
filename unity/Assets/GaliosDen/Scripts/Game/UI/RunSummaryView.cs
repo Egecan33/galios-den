@@ -184,7 +184,7 @@ namespace GaliosDen.Game.UI
             _numbers[1].Roll(0, end.GoldCarried, 0.65f);
             _numbers[2].Roll(0, banked, 0.8f);
             _numbers[3].Roll(0, end.Kills, 0.95f);
-            _labels[2].text = summary != null && summary.VaultKept > 0 ? "BANKED BY THE VAULT" : "GOLD BANKED";
+            _labels[2].text = summary != null && summary.VaultKept > 0 ? "SENT HOME" : "GOLD BANKED";
             for (int i = 0; i < 4; i++) Motion.Scale(_cells[i], 0.6f, 1f, 0.4f, Ease.OutBack, 0.45f + i * 0.12f);
 
             BuildExtras(end, summary, heir);
@@ -342,7 +342,7 @@ namespace GaliosDen.Game.UI
             {
                 // The years of the descent: the Hall's year jumps by this much, and the chronicle tells the rest.
                 YearsRow = summary.YearsLine != null ? Extra(ref y, ref n, IconId.Family, UiColors.Parchment, summary.YearsLine) : null;
-                if (summary.GoldLost > 0 && !end.Escaped) Extra(ref y, ref n, IconId.Coin, UiColors.Danger, $"{summary.GoldLost} gold lost in the den" + (summary.VaultKept > 0 ? $", the vault kept {summary.VaultKept}" : ""));
+                if (summary.GoldLost > 0 && !end.Escaped) Extra(ref y, ref n, IconId.Coin, UiColors.Danger, $"{summary.GoldLost} gold lost in the den" + (summary.VaultKept > 0 ? $", {summary.VaultKept} still came home" : ""));
                 PactExtras(ref y, ref n, end, summary);
                 GearLines(ref y, ref n, summary, heir);
                 if (summary.SagaEnded) Extra(ref y, ref n, IconId.Crown, UiColors.Gold, "The First Keeper falls. The saga is ended.");
@@ -370,7 +370,7 @@ namespace GaliosDen.Game.UI
         /// </summary>
         private void PactExtras(ref float y, ref int n, RunEnd end, RunSummary summary)
         {
-            if (summary.PactOpened) Extra(ref y, ref n, IconId.Blight, PactArt.Blight, "Gabalio falls: the Pact of Damnation is open");
+            if (summary.PactOpened) Extra(ref y, ref n, IconId.Blight, PactArt.Blight, "The Bone Colossus falls: the Pact of Damnation is open");
             else if (summary.ConditionsUnlocked.Count > 0)
             {
                 int count = summary.ConditionsUnlocked.Count;
@@ -421,7 +421,8 @@ namespace GaliosDen.Game.UI
                 if (grant.IsNew) kept.Add(grant.Item);
             }
 
-            if (kept.Count > 0) Extra(ref y, ref n, IconId.Satchel, UiColors.Gold, "Gear banked: " + GearUi.List(GearUi.Sorted(kept, false), 2));
+            string bankedLine = summary.FirstFindKept != null ? "First find, sent home: " : "Gear banked: ";
+            if (kept.Count > 0) Extra(ref y, ref n, IconId.Satchel, UiColors.Gold, bankedLine + GearUi.List(GearUi.Sorted(kept, false), 2));
             if (summary.GearShards > 0)
             {
                 int copies = summary.GearBanked.Count - kept.Count;

@@ -37,6 +37,10 @@ namespace GaliosDen.Game.UI
         private RectTransform _newMark;
         private Image _masteredMark;
         private Image _lockMark;
+        private Image _shinyMark;
+
+        /// <summary>True while the tile wears the gold star of a shiny find.</summary>
+        public bool ShowsShiny => _shinyMark != null && _shinyMark.gameObject.activeSelf;
         private CodexPhotos.Photo _waiting;
         private int _generation = -1;
         private float _picture;
@@ -128,6 +132,13 @@ namespace GaliosDen.Game.UI
                 && photos != null && _generation == photos.Generation;
             Entry = entry;
             SetMark(mark);
+            if (entry.Shiny && _shinyMark == null)
+            {
+                _shinyMark = _ui.Chrome.Icon(Rect, "Shiny", IconId.Star, new Vector2(0f, 1f), new Vector2(28f, -28f), 34f, GearUi.ShinyColour);
+                _shinyMark.raycastTarget = false;
+            }
+
+            if (_shinyMark != null) _shinyMark.gameObject.SetActive(entry.Shiny);
             if (same) return;
 
             bool known = entry.Known;

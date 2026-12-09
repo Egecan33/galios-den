@@ -77,11 +77,11 @@ namespace GaliosDen.Core.Tests
             int wallet = progression.Wallet;
 
             var summary = progression.Record(Run(RunOutcome.Fallen, 4, 1000));
-            Assert.That(summary.VaultKept, Is.EqualTo(200));
-            Assert.That(summary.GoldBanked, Is.EqualTo(200));
-            Assert.That(summary.GoldLost, Is.EqualTo(800));
-            Assert.That(progression.Wallet, Is.EqualTo(wallet + 200 + summary.FeatGold));
-            Assert.That(summary.Heir.GoldLost, Is.EqualTo(800));
+            Assert.That(summary.VaultKept, Is.EqualTo(400), "a fifth, and 20 points for Vault 2");
+            Assert.That(summary.GoldBanked, Is.EqualTo(400));
+            Assert.That(summary.GoldLost, Is.EqualTo(600));
+            Assert.That(progression.Wallet, Is.EqualTo(wallet + 400 + summary.FeatGold));
+            Assert.That(summary.Heir.GoldLost, Is.EqualTo(600), "what the den kept");
         }
 
         [Test]
@@ -154,8 +154,8 @@ namespace GaliosDen.Core.Tests
             var summary = progression.Record(report);
 
             Assert.That(summary.ShadesLaidToRest, Is.EqualTo(new[] { founder }));
-            Assert.That(summary.ShadeGold, Is.EqualTo(100), "25% of the 400 the founder lost");
-            Assert.That(progression.Wallet, Is.EqualTo(wallet + 100 + summary.FeatGold));
+            Assert.That(summary.ShadeGold, Is.EqualTo(80), "25% of the 320 the founder lost (a fifth of 400 went home)");
+            Assert.That(progression.Wallet, Is.EqualTo(wallet + 80 + summary.VaultKept + summary.FeatGold));
             Assert.That(founder.IsLaidToRest, Is.True);
             Assert.That(founder.LaidToRestBy, Is.EqualTo(heir.Title));
             Assert.That(founder.Story(), Does.EndWith("Laid to rest by " + heir.Title + "."));
@@ -378,9 +378,9 @@ namespace GaliosDen.Core.Tests
             progression.Changed += () => changes++;
 
             Assert.That(progression.TryBuild(BuildingId.Forge), Is.True);
-            Assert.That(progression.Wallet, Is.EqualTo(wallet - 80));
+            Assert.That(progression.Wallet, Is.EqualTo(wallet - 50));
             Assert.That(progression.TryUnlock(HeroClassId.Duelist), Is.True);
-            Assert.That(progression.Wallet, Is.EqualTo(wallet - 380));
+            Assert.That(progression.Wallet, Is.EqualTo(wallet - 350));
             Assert.That(progression.TryUnlock(HeroClassId.Duelist), Is.False);
             Assert.That(progression.CheckUnlock(HeroClassId.Duelist), Is.EqualTo(BuildCheck.AlreadyUnlocked));
             Assert.That(progression.CheckBuild(BuildingId.MapRoom), Is.EqualTo(BuildCheck.NeedsBoss));
@@ -430,7 +430,7 @@ namespace GaliosDen.Core.Tests
 
             Assert.That(progression.Record(new RunResult(RunOutcome.Fallen, 0, 300, 2, 2, 1, 0)), Is.False);
             Assert.That(progression.Stats.Falls, Is.EqualTo(1));
-            Assert.That(progression.Wallet, Is.EqualTo(450));
+            Assert.That(progression.Wallet, Is.EqualTo(510), "a fall sends a fifth of the purse home");
         }
 
         [Test]

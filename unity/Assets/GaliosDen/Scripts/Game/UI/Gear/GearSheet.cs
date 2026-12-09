@@ -13,7 +13,7 @@ namespace GaliosDen.Game.UI
     /// against the item worn in the same slot (green for a gain, red for a
     /// loss), and what can be done with it: wear it or take it off, level it
     /// with shards, mend it with gold, sell it or break it into shards. A
-    /// button that cannot be used says why. Selling or salvaging a Rare or
+    /// button that cannot be used says why. Selling or salvaging a shiny, or a Rare or
     /// better asks first. Every number is the core's.
     /// </summary>
     public sealed class GearSheet : MonoBehaviour
@@ -38,6 +38,7 @@ namespace GaliosDen.Game.UI
         private Image _plate;
         private Image _icon;
         private RectTransform _iconRt;
+        private ShinyGleam _gleam;
         private TextMeshProUGUI _name;
         private TextMeshProUGUI _kicker;
         private TextMeshProUGUI _power;
@@ -62,6 +63,9 @@ namespace GaliosDen.Game.UI
 
         /// <summary>True while the sheet asks before selling or salvaging.</summary>
         public bool Confirming => _confirm != null && _confirm.gameObject.activeSelf;
+
+        /// <summary>The shiny mark beside the medallion: on while the sheet shows a shiny item.</summary>
+        public ShinyGleam Gleam => _gleam;
 
         public CarvedButton EquipButton { get; private set; }
 
@@ -130,6 +134,7 @@ namespace GaliosDen.Game.UI
             chrome.Sprite(_card, "Rim", UiArt.MedallionRim, top, new Vector2(-340, -170), new Vector2(216, 216), UiColors.Gold.WithAlpha(0.7f));
             _icon = chrome.Icon(_card, "Icon", IconId.GearSword, top, new Vector2(-340, -170), 136, Color.white);
             _iconRt = _icon.rectTransform;
+            _gleam = ShinyGleam.Create(chrome, _card, new Vector2(-340, CardHeight * 0.5f - 170), new Vector2(230, 230), new Vector2(-436, CardHeight * 0.5f - 78), 44f);
 
             _name = type.Text(_card, "Name", string.Empty, TextStyle.Heading, top, new Vector2(64, -116), new Vector2(556, 124), TextAlignmentOptions.Left);
             _name.enableAutoSizing = true;
@@ -139,6 +144,9 @@ namespace GaliosDen.Game.UI
             _kicker = type.Text(_card, "Kicker", string.Empty, TextStyle.Label, top, new Vector2(96, -200), new Vector2(620, 34), TextAlignmentOptions.Left);
             _kicker.textWrappingMode = TextWrappingModes.NoWrap;
             _kicker.fontSize = 25;
+            _kicker.enableAutoSizing = true;
+            _kicker.fontSizeMax = 25;
+            _kicker.fontSizeMin = 17;
             _power = type.Text(_card, "Power", string.Empty, TextStyle.BodyStrong, top, new Vector2(96, -246), new Vector2(620, 44), TextAlignmentOptions.Left);
             _power.textWrappingMode = TextWrappingModes.NoWrap;
             _power.fontSize = 32;
@@ -260,7 +268,8 @@ namespace GaliosDen.Game.UI
             _icon.sprite = UiArt.Icon(GearUi.IconOf(item));
             _icon.color = item.IsBroken ? Color.Lerp(rarity, Color.black, 0.4f) : Color.Lerp(rarity, Color.white, 0.5f);
             _name.text = item.Name;
-            _kicker.text = (GearUi.RarityName(item.Rarity) + " " + GearUi.SlotName(item.Slot)).ToUpperInvariant() + "  ·  LEVEL " + item.Level + " OF " + GearTuning.MaxLevel;
+            _kicker.text = (GearUi.Rarity(item) + " " + GearUi.SlotName(item.Slot)).ToUpperInvariant() + "  ·  LEVEL " + item.Level + " OF " + GearTuning.MaxLevel;
+            _gleam.Show(item.IsShiny, item.Rarity == GearRarity.Legendary ? 1.5f : 1f);
             _kicker.color = Color.Lerp(rarity, Color.white, 0.2f);
 
             string power = "Power " + GearUi.Power(item);
@@ -366,11 +375,11 @@ namespace GaliosDen.Game.UI
             Refresh(false);
         }
 
-        /// <summary>Sells or salvages; a Rare or better asks first.</summary>
+        /// <summary>Sells or salvages; a Rare or better, or any shiny, asks first.</summary>
         private void Part(Pending what)
         {
             if (Item == null) return;
-            if (Item.Rarity >= GearRarity.Rare)
+            if (Item.Rarity >= GearRarity.Rare || Item.IsShiny)
             {
                 _ui.Play(UiCue.Click);
                 Ask(what);
@@ -389,7 +398,7 @@ namespace GaliosDen.Game.UI
             if (!asking) return;
             bool sell = what == Pending.Sell;
             _confirmText.text = (sell ? "Sell " : "Break ") + GearUi.Named(Item) + (sell ? " for " + Item.SellValue + " gold?" : " into " + Item.SalvageValue + " shards?")
-                + "\n<size=80%>" + GearUi.Tinted("It is gone for good.", UiColors.Parchment) + "</size>";
+                + "\n<size=80%>" + GearUi.Tinted(Item.IsShiny ? "A shiny is rare. It is gone for good." : "It is gone for good.", UiColors.Parchment) + "</size>";
             ConfirmButton.SetLabel(sell ? "SELL" : "SALVAGE");
             Motion.Scale(_confirm, 0.94f, 1f, 0.22f, Ease.OutBack);
         }

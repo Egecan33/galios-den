@@ -625,12 +625,13 @@ namespace GaliosDen.Core.Meta
         // The Pact of Damnation
 
         /// <summary>True once the Gatekeeper has fallen to the family: the pact can be sworn.</summary>
-        public bool PactOpen => PactRules.IsOpen(Stats.BossesBeaten);
+        public bool PactOpen => Pact.Opened;
 
-        public bool IsPactUnlocked(PactConditionId id) => PactRules.IsUnlocked(id, Stats.BossesBeaten);
+        /// <summary>A condition can be sworn: the pact is open and the boss of its chapter has fallen.</summary>
+        public bool IsPactUnlocked(PactConditionId id) => PactOpen && PactRules.IsUnlocked(id, Stats.BossesBeaten);
 
         /// <summary>The highest Blight the family's unlocked conditions reach.</summary>
-        public int MaxBlight => PactRules.MaxBlight(Stats.BossesBeaten);
+        public int MaxBlight => PactOpen ? PactRules.MaxBlight(Stats.BossesBeaten) : 0;
 
         /// <summary>The pact the next descent is sworn under: the remembered pact, unlocked conditions only.</summary>
         public Pact SwornPact => Pact.Sworn.Where(IsPactUnlocked);
@@ -942,6 +943,7 @@ namespace GaliosDen.Core.Meta
             var heir = familyRun ? Bloodline.Current : null;
             bool escaped = report.Outcome == RunOutcome.Escaped;
             var beatenBefore = new HashSet<BossId>(Stats.BossesBeaten);
+            bool pactWasOpen = PactOpen;
             summary.Pact = report.Pact ?? new Pact();
             summary.GateToll = report.GateToll;
 
@@ -978,8 +980,18 @@ namespace GaliosDen.Core.Meta
                 }
                 else
                 {
-                    summary.GearLost = new List<GearItem>(stats.GearFound);
-                    if (familyRun && heir != null) LeaveGearOnTheBody(report, heir, summary);
+                    // The first find goes home whatever happens; the rest stays on the body.
+                    var onBody = new List<GearItem>(stats.GearFound);
+                    if (stats.FirstFind != null && onBody.Remove(stats.FirstFind))
+                    {
+                        var kept = Grant(stats.FirstFind);
+                        summary.GearBanked = new List<GearGrant> { kept };
+                        summary.GearShards += kept.ShardsGained;
+                        summary.FirstFindKept = kept;
+                    }
+
+                    summary.GearLost = onBody;
+                    if (familyRun && heir != null) LeaveGearOnTheBody(report, heir, summary, onBody);
                 }
 
                 summary.GearRecovered = stats.GearRecoveries;
@@ -1023,6 +1035,12 @@ namespace GaliosDen.Core.Meta
             RecordDaily(report, summary);
 
             if (stats.BossesDefeated.Contains(BossId.ShadeKnight)) summary.CursesUnlocked = Curses.Unlock();
+            if (!pactWasOpen && PactRules.Opens(report.Mode, stats.BossesDefeated))
+            {
+                Pact.Opened = true;
+                summary.PactOpened = true;
+            }
+
             if (familyRun) RecordPact(report, heir, beatenBefore, summary);
 
             AwardFeats(report, rules, heir, summary);
@@ -1103,8 +1121,7 @@ namespace GaliosDen.Core.Meta
                 if (!beatenBefore.Contains(condition.UnlockedBy) && Stats.HasBeaten(condition.UnlockedBy)) unlocked.Add(condition.Id);
             }
 
-            summary.ConditionsUnlocked = unlocked;
-            summary.PactOpened = !PactRules.IsOpen(beatenBefore) && PactOpen;
+            summary.ConditionsUnlocked = PactOpen ? unlocked : new List<PactConditionId>();
 
             int blight = report.Blight;
             if (!PactRules.PaysBounties(report.Mode) || blight <= 0 || heir == null) return;
@@ -1172,12 +1189,12 @@ namespace GaliosDen.Core.Meta
         /// A fall leaves the loot carried this run and the worn items that
         /// roll a loss on the heir's body, on the floor where the heir fell.
         /// </summary>
-        private void LeaveGearOnTheBody(RunReport report, Heir heir, RunSummary summary)
+        private void LeaveGearOnTheBody(RunReport report, Heir heir, RunSummary summary, IReadOnlyList<GearItem> carried)
         {
             var random = new SeededRandom(unchecked((ulong)(heir.Id * 7919 + report.Floor * 104729 + Gear.Pity.TotalPulls * 15485863 + Stats.Runs * 32452843 + Gear.Stash.Count)));
             var lost = GearBodyRules.RollLosses(Gear, random);
             summary.GearLeftEquipped = lost;
-            summary.GearBody = Gear.LeaveBody(heir.Id, report.Floor, report.Stats.GearFound, lost);
+            summary.GearBody = Gear.LeaveBody(heir.Id, report.Floor, carried, lost);
         }
 
         /// <summary>What a fallen heir's body still holds, or null: for the shade's introduction and the family tree.</summary>

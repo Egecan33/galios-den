@@ -106,7 +106,7 @@ namespace GaliosDen.Core.Meta
     {
         private static readonly PactCondition[] Conditions =
         {
-            // Gabalio opens the pact.
+            // Gabalio's chapter: open as soon as the pact is (the Bone Colossus opens it).
             new PactCondition(PactConditionId.WhettedFangs, "Whetted Fangs", "The den sharpens what it keeps for your family.", BossId.Galio,
                 R(1, "Enemies hit 6% harder"), R(1, "Enemies hit 12% harder"), R(1, "Enemies hit 18% harder")),
             new PactCondition(PactConditionId.BloatedFlesh, "Bloated Flesh", "Everything below has fed well on your kin.", BossId.Galio,

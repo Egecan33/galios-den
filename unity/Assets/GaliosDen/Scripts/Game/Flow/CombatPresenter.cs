@@ -138,6 +138,13 @@ namespace GaliosDen.Game.Flow
                 yield return Teach(LessonCatalog.For(GearLesson.FirstDrop), SatchelSpot());
             }
 
+            if (_shinyToTeach)
+            {
+                _shinyToTeach = false;
+                yield return WaitForDrops();
+                yield return Teach(LessonCatalog.For(GearLesson.Shiny), SatchelSpot());
+            }
+
             if (_recoveryToTeach)
             {
                 _recoveryToTeach = false;
@@ -216,6 +223,7 @@ namespace GaliosDen.Game.Flow
             run.GearDropped += OnGear;
             run.GearRecovered += OnRecovered;
             _dropToTeach = false;
+            _shinyToTeach = false;
             _recoveryToTeach = false;
             _drops?.Clear();
             _recovery?.Hide();
@@ -1179,6 +1187,10 @@ namespace GaliosDen.Game.Flow
         private GearDropFx _drops;
         private RecoveryCard _recovery;
         private bool _dropToTeach;
+        private bool _shinyToTeach;
+
+        /// <summary>Shiny items that dropped in this presenter's runs (tests).</summary>
+        public int ShinyDrops { get; private set; }
         private bool _recoveryToTeach;
 
         /// <summary>The drop effect, once gear has dropped (tests read it).</summary>
@@ -1208,7 +1220,23 @@ namespace GaliosDen.Game.Flow
             _c.Hud.ShowSatchel();
             _c.Ui.Play(UiCue.GearDrop, rarity);
             _c.Fx.Sparkle(at + Vector3.up * 0.8f, colour, 0.7f, 10 + 4 * rarity);
-            string kind = (GearUi.RarityName(item.Rarity) + " " + GearUi.SlotName(item.Slot)).ToUpperInvariant();
+            if (item.IsShiny)
+            {
+                // A shiny: its own chime and a second shower in the gleam's gold; a Legendary shiny is the biggest moment a drop has.
+                bool legendary = item.Rarity == GearRarity.Legendary;
+                _c.Ui.Play(UiCue.Shiny, rarity);
+                _c.Fx.Sparkle(at + Vector3.up * 1.1f, ShinyGleam.Colour, legendary ? 1.4f : 0.9f, legendary ? 60 : 28);
+                if (legendary)
+                {
+                    _c.Fx.Sparkle(at + Vector3.up * 1.6f, colour, 1.2f, 40);
+                    _c.Camera.Shake(0.25f);
+                }
+
+                ShinyDrops++;
+                if (!_c.Progression.HasLearned(LessonCatalog.For(GearLesson.Shiny))) _shinyToTeach = true;
+            }
+
+            string kind = (GearUi.Rarity(item) + " " + GearUi.SlotName(item.Slot)).ToUpperInvariant();
             _c.Popups.Float("<size=60%>" + GearUi.Tinted(kind, colour) + "</size>\n" + item.Name, at + Vector3.up * 2.1f, Color.Lerp(colour, Color.white, 0.25f), 46, 40f, 1.7f);
             _drops.Drop(item, at, () =>
             {
@@ -1217,7 +1245,8 @@ namespace GaliosDen.Game.Flow
             });
 
             // The next enemy waits until the item has been seen leaving this one.
-            Hold((GearDropFx.PopSeconds + GearDropFx.HoverSeconds) * (Reduced ? GearDropFx.ReducedShare : 1f));
+            float shine = item.IsShiny ? (item.Rarity == GearRarity.Legendary ? 1.2f : 0.5f) : 0f;
+            Hold((GearDropFx.PopSeconds + GearDropFx.HoverSeconds + shine) * (Reduced ? GearDropFx.ReducedShare : 1f));
             if (!_c.Progression.HasLearned(LessonCatalog.For(GearLesson.FirstDrop))) _dropToTeach = true;
         }
 

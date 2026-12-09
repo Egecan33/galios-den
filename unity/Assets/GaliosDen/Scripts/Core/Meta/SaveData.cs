@@ -47,6 +47,9 @@ namespace GaliosDen.Core.Meta
         public List<string> milestones = new List<string>();
         public List<string> records = new List<string>();
         public int highestBlight;
+
+        /// <summary>1 closed, 2 open. Added when the pact began to wait for the third boss: 0 is an older save, opened by <see cref="PactRules.OpenForOldSave"/>.</summary>
+        public int opened;
     }
 
     [Serializable]
@@ -309,6 +312,9 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>Durability points lost; 0 (also in old saves) is a whole item.</summary>
         public int worn;
+
+        /// <summary>A shiny item. Added with shiny items: an older save reads false.</summary>
+        public bool shiny;
     }
 
     /// <summary>One entry of the daily-best map: a yyyymmdd date and the best score that day.</summary>

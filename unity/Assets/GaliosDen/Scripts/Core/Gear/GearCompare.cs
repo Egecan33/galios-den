@@ -91,11 +91,10 @@ namespace GaliosDen.Core.Gear
             {
                 if (IsWorn) return null;
                 if (Worn == null) return "Nothing is worn in this slot.";
-                if (Worn.Name != Item.Name) return "Against " + Worn.Name + ", worn now.";
+                if (Worn.Name != Item.Name) return "Against " + (Worn.IsShiny ? "the Shiny " + Worn.Name : Worn.Name) + ", worn now.";
                 string level = "level " + Worn.Level;
-                return Worn.Rarity != Item.Rarity
-                    ? "Against the " + GearRarities.NameOf(Worn.Rarity) + " " + Worn.Name + ", " + level + ", worn now."
-                    : "Against the " + Worn.Name + " at " + level + ", worn now.";
+                if (Worn.Rarity != Item.Rarity || Worn.IsShiny != Item.IsShiny) return "Against the " + Worn.FullName + ", " + level + ", worn now.";
+                return "Against the " + Worn.Name + " at " + level + ", worn now.";
             }
         }
 

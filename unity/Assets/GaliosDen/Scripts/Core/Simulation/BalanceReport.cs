@@ -270,7 +270,15 @@ namespace GaliosDen.Core.Simulation
             text.Append($"Baseline: {Number(baseline.Depth)} floors, {Number(baseline.Gold, "0")} gold.").AppendLine().AppendLine();
             text.Append(Table(new[] { "Kind", "Gene", "Depth", "Gold", "Target" }, geneRows));
 
-            text.AppendLine().AppendLine("### Economy (sensible human families from the founder, greedy manor building)").AppendLine();
+            text.AppendLine().Append(EconomyMarkdown(families));
+            return text.ToString();
+        }
+
+        /// <summary>The "Economy" table of the report: sensible human families from the founder, hour by hour.</summary>
+        public static string EconomyMarkdown(int families)
+        {
+            var text = new StringBuilder();
+            text.AppendLine("### Economy (sensible human families from the founder, greedy manor building)").AppendLine();
             var sims = Enumerable.Range(1, families).Select(f => FamilySimulator.Play((ulong)f, PilotSkill.Human, BotPolicy.Sensible(), 160, true)).ToList();
             var hourRows = new List<string[]>();
             for (int hour = 1; hour <= 10; hour++)

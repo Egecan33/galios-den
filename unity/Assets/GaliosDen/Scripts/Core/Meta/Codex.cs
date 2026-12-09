@@ -217,8 +217,40 @@ namespace GaliosDen.Core.Meta
 
         public bool HasFoundGear(string key) => _gear.Contains(key);
 
-        /// <summary>Lists an item as found; true the first time.</summary>
-        public bool FindGear(GearItem item) => item != null && _gear.Add(item.Key);
+        /// <summary>Lists an item as found; true the first time. A shiny also lists its plain rarity, so the page's rarities stay whole.</summary>
+        public bool FindGear(GearItem item)
+        {
+            if (item == null) return false;
+            bool plain = _gear.Add(GearItem.KeyOf(item.Base.Id, item.Rarity));
+            bool shiny = item.IsShiny && _gear.Add(item.Key);
+            return plain || shiny;
+        }
+
+        /// <summary>True when the family has held a shiny of this base (any rarity).</summary>
+        public bool HasFoundShiny(string baseId)
+        {
+            foreach (var key in _gear)
+            {
+                if (key.StartsWith(baseId + ":", StringComparison.Ordinal) && key.EndsWith(":Shiny", StringComparison.Ordinal)) return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>How many different shiny items (base and rarity) the family has held.</summary>
+        public int ShinyFound
+        {
+            get
+            {
+                int count = 0;
+                foreach (var key in _gear)
+                {
+                    if (key.EndsWith(":Shiny", StringComparison.Ordinal)) count++;
+                }
+
+                return count;
+            }
+        }
 
         internal bool FindGear(string key) => !string.IsNullOrEmpty(key) && _gear.Add(key);
 

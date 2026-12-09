@@ -163,6 +163,7 @@ namespace GaliosDen.Game.Flow
             HouseStyle.Changed += OnHouseStyle;
             // A playtest's pact (?blight=12 or ?pact=...): sworn on every run, never saved.
             family.PlaytestPact = context.Options.PlaytestPact;
+            GrantTestShiny(family, context.Options.Shiny);
             family.Changed += () =>
             {
                 if (!context.Options.Fresh) context.Saves.Save(family);
@@ -1856,6 +1857,7 @@ namespace GaliosDen.Game.Flow
                 case UiCue.GearDrop:
                 case UiCue.ShrineBuild:
                 case UiCue.ShrineReveal:
+                case UiCue.Shiny:
                     PlayCue(cue, 0);
                     break;
             }
@@ -1863,6 +1865,16 @@ namespace GaliosDen.Game.Flow
 
         /// <summary>Semitones above a sound's written pitch for each step of rarity: a climb through the Hicaz scale to the octave.</summary>
         private static readonly int[] RarityClimb = { 0, 4, 7, 10, 12 };
+
+        /// <summary>The ?shiny= test switch: a shiny weapon of the asked rarity (Rare by default) and a plain copy beside it.</summary>
+        private static void GrantTestShiny(Progression family, string rarityName)
+        {
+            if (string.IsNullOrEmpty(rarityName)) return;
+            if (int.TryParse(rarityName, out _) || !System.Enum.TryParse(rarityName, true, out GearRarity rarity)) rarity = GearRarity.Rare;
+            var info = GearCatalog.For(GearSlot.Weapon)[0];
+            family.Receive(new GearItem(info, rarity, 0, true));
+            family.Receive(new GearItem(info, rarity));
+        }
 
         /// <summary>The cues that climb: the drop chime and the shrine's light and answer play higher at each step of rarity.</summary>
         private void PlayCue(UiCue cue, int step)
@@ -1873,6 +1885,7 @@ namespace GaliosDen.Game.Flow
                 case UiCue.GearDrop: _c.Sound.Play(Sfx.GearDrop, 0.6f + 0.08f * step, pitch, 0f); break;
                 case UiCue.ShrineBuild: _c.Sound.Play(Sfx.ShrineBuild, 0.55f, pitch, 0f); break;
                 case UiCue.ShrineReveal: _c.Sound.Play(Sfx.ShrineReveal, 0.7f + 0.06f * step, pitch, 0f); break;
+                case UiCue.Shiny: _c.Sound.Play(Sfx.Shiny, 0.7f + 0.07f * step, pitch, 0f); break;
                 default: PlayCue(cue); break;
             }
         }

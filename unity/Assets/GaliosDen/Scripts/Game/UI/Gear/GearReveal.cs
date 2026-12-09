@@ -55,6 +55,7 @@ namespace GaliosDen.Game.UI
         private TextMeshProUGUI _cardSlot;
         private TextMeshProUGUI _cardLines;
         private TextMeshProUGUI _cardTag;
+        private ShinyGleam _cardGleam;
         private RectTransform _pack;
         private Image _packLid;
         private Image _packBody;
@@ -205,8 +206,15 @@ namespace GaliosDen.Game.UI
             _cardTag = type.Text(_card, "Tag", string.Empty, TextStyle.BodyStrong, new Vector2(0.5f, 0f), new Vector2(0, 58), new Vector2(540, 50));
             _cardTag.fontSize = 32;
             _cardTag.textWrappingMode = TextWrappingModes.NoWrap;
+            _cardGleam = ShinyGleam.Create(chrome, _card, size - new Vector2(16, 16), new Vector2(-250, 330), 52f);
             _card.gameObject.SetActive(false);
         }
+
+        /// <summary>How many shiny items the reveal has shown so far (tests).</summary>
+        public int ShinyShown { get; private set; }
+
+        /// <summary>True while the card on the stage wears the shiny mark.</summary>
+        public bool CardIsShiny => _cardGleam != null && _cardGleam.On;
 
         private void BuildSummary(Chrome chrome, TypeKit type, Vector2 centre)
         {
@@ -409,6 +417,26 @@ namespace GaliosDen.Game.UI
             if (!reduced && rarity >= (int)GearRarity.Epic) Motion.Shake(_stage, 6f + 6f * (rarity - 2), 0.3f);
             yield return Hold(quick ? 0.5f : 0.7f);
 
+            if (item.IsShiny && !_skip)
+            {
+                // A shiny: a second answer in the gleam's gold, the mark lighting on the card; a Legendary shiny rings twice.
+                bool legendary = item.Rarity == GearRarity.Legendary;
+                ShinyShown++;
+                _ui.Play(UiCue.Shiny, rarity);
+                Flash(ShinyGleam.Colour, legendary ? 0.8f : 0.5f);
+                Burst(ShinyGleam.Colour, reduced);
+                Motion.Punch(_card, legendary ? 0.14f : 0.08f, 0.3f);
+                Motion.Scale(_cardRarity.rectTransform, 1.4f, 1f, 0.3f, Ease.OutBack);
+                if (!reduced && legendary) Motion.Shake(_stage, 22f, 0.5f);
+                yield return Hold(legendary ? 0.6f : 0.4f);
+                if (legendary && !_skip)
+                {
+                    _ui.Play(UiCue.Shiny, rarity);
+                    Burst(Color.Lerp(colour, ShinyGleam.Colour, 0.5f), reduced);
+                    yield return Hold(0.6f);
+                }
+            }
+
             if (entry.Duplicate && !_skip)
             {
                 // A copy of something owned: the card breaks into shards where the player can see it.
@@ -454,8 +482,10 @@ namespace GaliosDen.Game.UI
             _cardPlate.color = Color.Lerp(colour, Color.black, 0.7f);
             _cardIcon.sprite = UiArt.Icon(GearUi.IconOf(item));
             _cardIcon.color = Color.Lerp(colour, Color.white, 0.5f);
-            _cardRarity.text = GearUi.RarityName(item.Rarity).ToUpperInvariant();
-            _cardRarity.color = Color.Lerp(colour, Color.white, 0.2f);
+            _cardRarity.text = GearUi.Rarity(item).ToUpperInvariant();
+            _cardRarity.color = item.IsShiny ? ShinyGleam.Colour : Color.Lerp(colour, Color.white, 0.2f);
+            _cardRarity.rectTransform.localScale = Vector3.one;
+            _cardGleam.Show(item.IsShiny, item.Rarity == GearRarity.Legendary ? 1.6f : 1.1f);
             _cardName.text = item.Name;
             _cardSlot.text = GearUi.SlotName(item.Slot).ToUpperInvariant() + GuaranteeNote(entry.Guarantee);
             var lines = new System.Text.StringBuilder();
@@ -607,8 +637,8 @@ namespace GaliosDen.Game.UI
                 _plate.color = Color.Lerp(colour, Color.black, 0.7f);
                 _icon.sprite = UiArt.Icon(GearUi.IconOf(item));
                 _icon.color = Color.Lerp(colour, Color.white, 0.45f);
-                Name.text = item.Name;
-                Name.color = Color.Lerp(colour, Color.white, 0.55f);
+                Name.text = item.IsShiny ? "Shiny " + item.Name : item.Name;
+                Name.color = item.IsShiny ? ShinyGleam.Colour : Color.Lerp(colour, Color.white, 0.55f);
                 Tag.text = entry.Duplicate ? "+" + entry.Shards + " SHARDS" : "NEW";
                 Tag.color = entry.Duplicate ? Color.Lerp(UiColors.Magic, Color.white, 0.3f) : UiColors.Gold;
             }
