@@ -177,7 +177,7 @@ namespace GaliosDen.Core.World
                 new[] { PatternId.Feint, PatternId.Sigil, PatternId.Chant, PatternId.Shadow },
                 new[] { PatternId.Heavy, PatternId.WeakSpot, PatternId.Volley, PatternId.Grapple },
                 new[] { PatternId.Shadow, PatternId.Twin, PatternId.Sweep, PatternId.Chant }),
-            new BossInfo(BossId.UltimateGalio, "ultimate-galio", "Ultimate Galio", BiomeId.Deep, false,
+            new BossInfo(BossId.UltimateGalio, "ultimate-galio", "Ultimate Gabalio", BiomeId.Deep, false,
                 UltimateHpScale, UltimateAttackScale, UltimateGoodDamagePercent,
                 new[] { PatternId.Strike, PatternId.Heavy, PatternId.Charge },
                 new[] { PatternId.Sweep, PatternId.Feint },

@@ -60,7 +60,7 @@ namespace GaliosDen.Core.Tests
         {
             var boss = BossCatalog.Get(BossId.UltimateGalio);
             Assert.That(boss.EnemyId, Is.EqualTo("ultimate-galio"));
-            Assert.That(boss.Name, Is.EqualTo("Ultimate Galio"));
+            Assert.That(boss.Name, Is.EqualTo("Ultimate Gabalio"));
             Assert.That(boss.Home, Is.EqualTo(BiomeId.Deep));
             Assert.That(boss.PhasesReplace, Is.False);
             Assert.That(boss.DefinedPhases, Is.EqualTo(4));
@@ -84,7 +84,7 @@ namespace GaliosDen.Core.Tests
         {
             var ultimate = EnemyCatalog.UltimateGalio;
             Assert.That(ultimate.Id, Is.EqualTo("ultimate-galio"));
-            Assert.That(ultimate.Name, Is.EqualTo("Ultimate Galio"));
+            Assert.That(ultimate.Name, Is.EqualTo("Ultimate Gabalio"));
             Assert.That(ultimate.Archetype, Is.EqualTo(Archetype.Gatekeeper));
             Assert.That(ultimate.Kind, Is.EqualTo(EnemyKind.Galio), "the fight code and the balance tables treat him as Galio");
             Assert.That(ultimate.Variant, Is.EqualTo("ultimate"), "the view builds the red-eyed Galio from the variant");
@@ -163,7 +163,7 @@ namespace GaliosDen.Core.Tests
             Assert.That(boss.Encounter.Floor, Is.EqualTo(18));
             Assert.That(boss.Encounter.PhaseCount, Is.EqualTo(4));
             Assert.That(boss.Kind, Is.EqualTo(EnemyKind.Galio));
-            Assert.That(boss.Encounter.Enemy.Name, Is.EqualTo("Ultimate Galio"));
+            Assert.That(boss.Encounter.Enemy.Name, Is.EqualTo("Ultimate Gabalio"));
             Assert.That(sim.Stats.EnemiesMet, Has.Member("ultimate-galio"));
             Assert.That(sim.Stats.EnemiesMet, Has.No.Member("galio"));
         }
@@ -257,6 +257,48 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
+        public void He_has_a_lesson_of_his_own_kept_off_the_list_of_lessons()
+        {
+            var lesson = LessonCatalog.For(BossId.UltimateGalio);
+            Assert.That(lesson, Is.Not.Null);
+            Assert.That(lesson.Kind, Is.EqualTo(LessonKind.Boss));
+            Assert.That(lesson.Boss, Is.EqualTo(BossId.UltimateGalio), "the game draws this boss beside the lesson");
+            Assert.That(lesson.Id, Is.EqualTo("boss:UltimateGalio"));
+            Assert.That(lesson.Title, Is.EqualTo("Ultimate Gabalio"));
+            Assert.That(string.IsNullOrEmpty(lesson.Verb), Is.False);
+            Assert.That(lesson.Lines.Count >= 2 && lesson.Lines.Count <= 3, Is.True);
+            foreach (string line in lesson.Lines) Assert.That(line.Length > 0 && line.Length <= 120, Is.True, line);
+
+            Assert.That(LessonCatalog.Get(lesson.Id), Is.SameAs(lesson));
+            Assert.That(LessonCatalog.Secrets.Contains(lesson), Is.True);
+            Assert.That(LessonCatalog.All.Contains(lesson), Is.False, "the list of lessons would give him away");
+            Assert.That(LessonCatalog.All.Any(l => l.Kind == LessonKind.Boss || l.Boss.HasValue), Is.False);
+            foreach (var other in new[] { BossId.Galio, BossId.Hexmother, BossId.Colossus, BossId.ShadeKnight, BossId.FirstKeeper })
+            {
+                Assert.That(LessonCatalog.For(other), Is.Null, other + " is taught by the Bosses lesson alone");
+            }
+        }
+
+        [Test]
+        public void The_Codex_lists_his_lesson_only_once_the_family_has_read_it()
+        {
+            var lesson = LessonCatalog.For(BossId.UltimateGalio);
+            var family = Progression.NewGame(new SeededRandom(3));
+            var before = CodexKnowledge.ListedLessons(family.Codex);
+            Assert.That(before.Count, Is.EqualTo(LessonCatalog.All.Count));
+            Assert.That(before.Contains(lesson), Is.False);
+
+            family.MarkLearned(lesson);
+            var after = CodexKnowledge.ListedLessons(family.Codex);
+            Assert.That(after.Count, Is.EqualTo(LessonCatalog.All.Count + 1));
+            Assert.That(after[after.Count - 1], Is.SameAs(lesson), "after every lesson that was always listed");
+
+            var loaded = new Progression(family.ToSaveData());
+            Assert.That(loaded.HasLearned(lesson), Is.True);
+            Assert.That(CodexKnowledge.ListedLessons(loaded.Codex).Contains(lesson), Is.True);
+        }
+
+        [Test]
         public void The_Codex_learns_him_like_a_boss_and_knows_all_four_phases()
         {
             Assert.That(CodexKnowledge.Needed(EnemyCatalog.UltimateGalio), Is.EqualTo(CodexKnowledge.BossMeetings));
@@ -301,7 +343,7 @@ namespace GaliosDen.Core.Tests
             Assert.That(first.NewHeirlooms, Is.EqualTo(new[] { HeirloomId.KeepersLantern }), "the Keeper's, nothing of his");
             Assert.That(first.NewFeats, Has.Member(FeatId.BeatUltimateGalio));
             Assert.That(first.FeatGold, Is.EqualTo(first.NewFeats.Sum(f => FeatCatalog.Get(f).RewardGold)));
-            Assert.That(first.Story.Contains("Ultimate Galio"), Is.True, first.Story);
+            Assert.That(first.Story.Contains("Ultimate Gabalio"), Is.True, first.Story);
             Assert.That(progression.Stats.HasBeaten(BossId.UltimateGalio), Is.True);
             Assert.That(progression.Stats.HasBeaten(BossId.Galio), Is.False);
 

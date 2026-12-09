@@ -58,7 +58,7 @@ namespace GaliosDen.Core.Model
         /// den's tables treat him as Galio; the variant tells the view to light him red.
         /// </summary>
         public static readonly EnemyDefinition UltimateGalio =
-            new EnemyDefinition("ultimate-galio", "Ultimate Galio", Archetype.Gatekeeper, EnemyKind.Galio, "ultimate",
+            new EnemyDefinition("ultimate-galio", "Ultimate Gabalio", Archetype.Gatekeeper, EnemyKind.Galio, "ultimate",
                 T("ULTIMATE", "Armored. Faster slams, new moves every phase", "None shall pass. None shall leave.")
                     .WithWindup(1.0).WithHeavySlams(45).WithArmor(World.BossCatalog.UltimateGoodDamagePercent)
                     .WithStats(World.BossCatalog.UltimateHpScale, World.BossCatalog.UltimateAttackScale));

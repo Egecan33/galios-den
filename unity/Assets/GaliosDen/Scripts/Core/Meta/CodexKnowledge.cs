@@ -62,6 +62,23 @@ namespace GaliosDen.Core.Meta
             return codex.HasMet(enemy.Id) || codex.Meetings(EnemyKey(enemy.Id)) > 0;
         }
 
+        /// <summary>
+        /// The lessons the Codex has a row for, in its order: every lesson of
+        /// <see cref="LessonCatalog.All"/>, sealed or read, then each of
+        /// <see cref="LessonCatalog.Secrets"/> the family has read.
+        /// </summary>
+        public static IReadOnlyList<Lesson> ListedLessons(Codex codex)
+        {
+            if (codex == null) throw new ArgumentNullException(nameof(codex));
+            var listed = new List<Lesson>(LessonCatalog.All);
+            foreach (var lesson in LessonCatalog.Secrets)
+            {
+                if (codex.HasLearned(lesson.Id)) listed.Add(lesson);
+            }
+
+            return listed;
+        }
+
         /// <summary>0 unmet, then 1 to 4; 4 is fully known.</summary>
         public static int Tier(int meetings, int needed)
         {
