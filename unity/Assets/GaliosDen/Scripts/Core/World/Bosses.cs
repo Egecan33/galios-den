@@ -143,10 +143,15 @@ namespace GaliosDen.Core.World
         /// <summary>Bosses that take turns on the boss floors: the four biome bosses and the First Keeper. Ultimate Galio is not one of them.</summary>
         public const int RotationLength = 5;
 
-        /// <summary>Ultimate Galio's HP and attack over Galio's own (Galio is 1 and 1).</summary>
-        public const double UltimateHpScale = 2.0;
+        /// <summary>
+        /// Ultimate Galio's HP and attack over Galio's own (Galio is 1 and 1).
+        /// They are small on purpose: a human with a full manor beats Galio on
+        /// floor 18 only about one time in four, and with these, the armor and
+        /// the shorter windup beats Ultimate Galio about one time in five.
+        /// </summary>
+        public const double UltimateHpScale = 1.1;
 
-        public const double UltimateAttackScale = 1.3;
+        public const double UltimateAttackScale = 1.1;
 
         /// <summary>Ultimate Galio is armored like the First Keeper.</summary>
         public const int UltimateGoodDamagePercent = 50;

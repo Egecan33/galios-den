@@ -101,17 +101,17 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
-        public void He_is_tougher_and_hits_harder_than_Galio_and_the_First_Keeper()
+        public void He_is_tougher_than_Galio_and_hits_harder_than_Galio_and_the_First_Keeper()
         {
             var ultimate = EnemyCatalog.UltimateGalio;
+            Assert.That(DenHp(ultimate), Is.GreaterThan(DenHp(EnemyCatalog.Galio)), "HP against Galio");
             foreach (var other in new[] { EnemyCatalog.Galio, EnemyCatalog.FirstKeeper })
             {
-                Assert.That(DenHp(ultimate), Is.GreaterThan(DenHp(other) * 1.2), "HP against " + other.Name);
                 Assert.That(DenAttack(ultimate), Is.GreaterThan(DenAttack(other)), "attack against " + other.Name);
+                Assert.That(ultimate.Traits.WindupScale, Is.LessThan(other.Traits.WindupScale), "faster than " + other.Name);
             }
 
             Assert.That(ultimate.Traits.GoodDamagePercent, Is.LessThanOrEqualTo(EnemyCatalog.FirstKeeper.Traits.GoodDamagePercent), "armored");
-            Assert.That(ultimate.Traits.WindupScale, Is.LessThan(EnemyCatalog.Galio.Traits.WindupScale), "faster than the Gatekeeper");
             Assert.That(ultimate.Traits.HeavyPercent, Is.GreaterThan(EnemyCatalog.Galio.Traits.HeavyPercent));
 
             var info = BossCatalog.Get(BossId.UltimateGalio);
