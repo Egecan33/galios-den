@@ -14098,8 +14098,8 @@ msgstr "Bau die Kaserne aus, um mehr zu öffnen. Ein Vetter der neuen Klasse kom
 
 #. {heir}: the cousin's name; {class}: class name (Knight, Duelist...); family chronicle line when a class is opened
 #: Core/Lineage/Bloodline.Living.cs
-msgid "{heir}, a {class} of a cadet branch, came home to the manor."
-msgstr "{heir}, {class} aus einer Nebenlinie, kam heim ins Anwesen."
+msgid "{heir} of a cadet branch came home to the manor to serve as {class}."
+msgstr "{heir} aus einer Nebenlinie kam heim ins Anwesen, um als {class} zu dienen."
 
 #. Codex, a class active's page: when it can be used (Bulwark)
 #: Game/UI/Hall/CodexShelves.cs
@@ -14138,7 +14138,7 @@ msgstr "Ist niemand vom Blut volljährig, folgt jemand aus einer Nebenlinie dem 
 
 #. {heir}: the cousin's name; {class}: class name; Barracks toast when a class is opened
 #: Game/UI/Hall/ManorPage.cs
-msgid "{heir}, a {class} cousin, comes home"
+msgid "{class} cousin {heir} comes home"
 msgstr "{heir} kommt heim, ein Vetter der Klasse {class}"
 
 #. the held ability button's panel: the ability can be used now (short, capitals)

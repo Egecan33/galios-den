@@ -366,7 +366,7 @@ namespace GaliosDen.Core.Lineage
             Keep(new[]
             {
                 new ChronicleEvent(ChronicleKind.CadetSummoned, Year, cousin.Id, -1,
-                    $"{cousin.Name}, a {className} of a cadet branch, came home to the manor."),
+                    $"{cousin.Name} of a cadet branch came home to the manor to serve as {className}."),
             });
             return cousin;
         }
