@@ -48,6 +48,20 @@ namespace GaliosDen.Core.Meta
             return BossCatalog.FromEnemyId(enemy.Id).HasValue ? BossMeetings : CommonMeetings;
         }
 
+        /// <summary>
+        /// Whether the bestiary has a row for the enemy. Every enemy has one,
+        /// sealed until it is met; a secret boss (<see cref="BossCatalog.IsSecret"/>)
+        /// has none, and is left out of the count, until the family has met it.
+        /// </summary>
+        public static bool IsListed(EnemyDefinition enemy, Codex codex)
+        {
+            if (enemy == null) throw new ArgumentNullException(nameof(enemy));
+            if (codex == null) throw new ArgumentNullException(nameof(codex));
+            var boss = BossCatalog.FromEnemyId(enemy.Id);
+            if (!boss.HasValue || !BossCatalog.IsSecret(boss.Value)) return true;
+            return codex.HasMet(enemy.Id) || codex.Meetings(EnemyKey(enemy.Id)) > 0;
+        }
+
         /// <summary>0 unmet, then 1 to 4; 4 is fully known.</summary>
         public static int Tier(int meetings, int needed)
         {
@@ -109,7 +123,7 @@ namespace GaliosDen.Core.Meta
             if (boss.HasValue)
             {
                 var all = new List<PatternId>();
-                for (int phase = 1; phase <= 3; phase++)
+                for (int phase = 1; phase <= BossCatalog.FullPhases; phase++)
                     foreach (var move in BossCatalog.Moves(boss.Value, phase))
                         if (!all.Contains(move)) all.Add(move);
                 return all;

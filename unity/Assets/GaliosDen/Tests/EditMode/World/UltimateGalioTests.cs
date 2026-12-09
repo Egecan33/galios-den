@@ -230,6 +230,41 @@ namespace GaliosDen.Core.Tests
             Assert.That(ModeCatalog.RulesFor(GameModeId.BossRush).BossRushSequence, Has.No.Member(BossId.UltimateGalio));
         }
 
+        // ---------- The Codex keeps the secret ----------
+
+        [Test]
+        public void The_bestiary_lists_him_only_once_he_has_been_met()
+        {
+            var codex = new Codex();
+            Assert.That(CodexKnowledge.IsListed(EnemyCatalog.UltimateGalio, codex), Is.False);
+            Assert.That(CodexKnowledge.IsListed(EnemyCatalog.Galio, codex), Is.True, "an unmet enemy keeps its sealed row");
+            Assert.That(CodexKnowledge.IsListed(EnemyCatalog.FirstKeeper, codex), Is.True);
+            Assert.That(EnemyCatalog.All().Count(e => !CodexKnowledge.IsListed(e, codex)), Is.EqualTo(1), "he is the only secret");
+
+            var sim = From(18, 7, BossId.FirstKeeper);
+            codex.Absorb(sim.Stats);
+            Assert.That(codex.HasMet("ultimate-galio"), Is.True);
+            Assert.That(codex.Meetings(CodexKnowledge.EnemyKey("ultimate-galio")), Is.EqualTo(1));
+            Assert.That(CodexKnowledge.IsListed(EnemyCatalog.UltimateGalio, codex), Is.True);
+        }
+
+        [Test]
+        public void A_save_from_before_the_Codex_kept_count_still_lists_him_once_met()
+        {
+            var codex = new Codex();
+            codex.Meet("ultimate-galio");
+            Assert.That(CodexKnowledge.IsListed(EnemyCatalog.UltimateGalio, codex), Is.True);
+        }
+
+        [Test]
+        public void The_Codex_learns_him_like_a_boss_and_knows_all_four_phases()
+        {
+            Assert.That(CodexKnowledge.Needed(EnemyCatalog.UltimateGalio), Is.EqualTo(CodexKnowledge.BossMeetings));
+            Assert.That(CodexKnowledge.Moves(EnemyCatalog.UltimateGalio), Is.EqualTo(BossCatalog.Get(BossId.UltimateGalio).AllMoves));
+            Assert.That(CodexKnowledge.Moves(EnemyCatalog.UltimateGalio), Has.Member(PatternId.Shadow), "the fourth phase's move");
+            Assert.That(CodexKnowledge.Moves(EnemyCatalog.Galio), Is.EqualTo(BossCatalog.Get(BossId.Galio).AllMoves));
+        }
+
         // ---------- The reward ----------
 
         private static RunReport Report(params BossId[] beaten)

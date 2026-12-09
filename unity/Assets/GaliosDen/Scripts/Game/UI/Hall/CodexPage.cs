@@ -178,6 +178,8 @@ namespace GaliosDen.Game.UI
 
         private float AddEnemy(float y, EnemyDefinition enemy, Codex codex, ref int met, ref int total)
         {
+            // The secret boss has no row, sealed or not, and no place in the count until he has been met.
+            if (!CodexKnowledge.IsListed(enemy, codex)) return y;
             total++;
             bool known = codex.HasMet(enemy.Id);
             if (known) met++;

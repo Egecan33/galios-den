@@ -809,6 +809,7 @@ namespace GaliosDen.Game.Flow
                 case BossId.Colossus: return "The forge goes cold";
                 case BossId.ShadeKnight: return "The court falls silent";
                 case BossId.FirstKeeper: return "The founder's lantern is yours";
+                case BossId.UltimateGalio: return "The last gate stands open";
                 default: return "The way is open";
             }
         }
