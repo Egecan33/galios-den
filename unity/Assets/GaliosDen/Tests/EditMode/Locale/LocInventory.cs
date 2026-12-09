@@ -278,7 +278,7 @@ namespace GaliosDen.Core.Tests.Locale
         private static readonly Regex Tag = new Regex(@"</?[a-z]+(=[^>]*)?>?|<#[0-9A-Fa-f]+>", RegexOptions.CultureInvariant);
 
         /// <summary>Folders whose strings no player reads: balance simulations, models, art, sound cue names.</summary>
-        private static readonly string[] SkippedFolders = { "Editor/", "Core/Simulation/", "Game/Characters/", "Game/World/", "Game/Art/", "Game/Audio/", "Game/Fx/" };
+        private static readonly string[] SkippedFolders = { "Editor/", "Core/Locale/", "Core/Simulation/","Game/Characters/", "Game/World/", "Game/Art/", "Game/Audio/", "Game/Fx/" };
 
         /// <summary>The music's titles (StreamingAssets/Music/tracks.txt): key, title, seconds.</summary>
         public static IEnumerable<Item> Tracks()

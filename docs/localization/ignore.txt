@@ -1,3 +1,61 @@
 # Texts the inventory finds in the code that no player reads: one per line, exactly as in the code (\n for a new line).
 # Old names kept only to rename saves.
 Ultimate Galio
+# Debug ToString and tooling signatures.
+{…} in x{…} out x{…}
+Swipe {…} ({…}, {…})
+{…} {…} #{…}/{…} ex{…}
+perfect -{…}/+{…}, good -{…}/+{…}
+Blight 
+w{…}j{…}f{…}h{…}s{…}a{…}t{…}d{…}c{…}r{…}v{…}hp{…}at{…}
++frenzy
++steal
++rise
+# Keys and test-only labels.
+:Shiny
+the duel: 
+attack 
+trait 
+room controls: 
+mode rules: 
+gear: 
+today: 
+the pact: 
+the family: 
+between fights: 
+sense 
+# Challenge Lab (dev panel).
+Ran all 
+ challenges.
+ verdicts)
+PILOT: 
+# Game object, material, texture and font asset names.
+Tap
+Track
+Fill
+Mark
+Judgement 
+Carried 
+ Shelf
+Worn 
+Filter 
+Text
+Bar
+Stash 
+Pack 
+Section_
+Grid_
+CodexPhotos
+Mode 
+Key 
+Tab 
+Section 
+Language 
+Item 
+ SDF
+Outline 
+# GearUi.Describe, never called.
+, level 
+ of 
+# Glyph pre-warm list.
+ !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~

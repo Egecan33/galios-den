@@ -565,7 +565,7 @@ namespace GaliosDen.Game.Flow
 
             if (body != null && body.Count > 0)
             {
-                tag += "\nIts body still holds " + GearUi.BestAndMore(body.Items);
+                tag += "\nIts body still holds " + GearUi.BestAndMore(body.Items, tinted: false);
             }
 
             if (enemy is Boss boss && boss.ServantsMet > 0)

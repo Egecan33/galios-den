@@ -138,11 +138,13 @@ namespace GaliosDen.Game.UI
             switch (board.Kind)
             {
                 case BoardKind.ClassAllTime: return "Best run ever";
-                case BoardKind.Weekly: return $"{LiveCalendar.FirstDayOfWeek(live.Week + 1) - live.Day} days left  ·  theme class x{WeeklyThemes.FeaturedClassBonus:0.00}";
-                case BoardKind.Season: return $"{live.Season.LastDay - live.Day + 1} days left";
+                case BoardKind.Weekly: return DaysLeft(LiveCalendar.FirstDayOfWeek(live.Week + 1) - live.Day) + $"  ·  theme class x{WeeklyThemes.FeaturedClassBonus:0.00}";
+                case BoardKind.Season: return DaysLeft(live.Season.LastDay - live.Day + 1);
                 default: return $"New board in {LiveCalendar.HoursToNextDay(_family.Clock.UtcNow)} h";
             }
         }
+
+        private static string DaysLeft(int days) => days == 1 ? "1 day left" : days + " days left";
 
         /// <summary>Places the pooled rows under the page's other cards.</summary>
         private void LayoutBoard(ref float y)

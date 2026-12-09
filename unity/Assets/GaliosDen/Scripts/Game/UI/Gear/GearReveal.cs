@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using GaliosDen.Core.Gear;
+using GaliosDen.Core.Locale;
 using GaliosDen.Game.Art;
 using TMPro;
 using UnityEngine;
@@ -288,9 +289,13 @@ namespace GaliosDen.Game.UI
             }
 
             int fresh = _entries.Count - copies;
-            string text = fresh + " new";
-            if (copies > 0) text += ", " + (copies == 1 ? "1 copy" : copies + " copies") + " broke into " + GearUi.Tinted(shards + " shards", UiColors.Magic);
-            return text + "  ·  " + GearUi.Tinted(gold + " gold", UiColors.Gold) + " spent";
+            string ink = UiColors.HexOf(UiColors.Gold), ink2 = UiColors.HexOf(UiColors.Magic);
+            if (copies == 0) return Loc.Format("{0} new  ·  <color=#{ink}>{1} gold</color> spent", ("0", fresh), ("1", gold), ("ink", ink));
+            if (copies == 1)
+                return Loc.Format("{0} new, 1 copy broke into <color=#{ink2}>{1} shards</color>  ·  <color=#{ink}>{2} gold</color> spent",
+                    ("0", fresh), ("1", shards), ("2", gold), ("ink", ink), ("ink2", ink2));
+            return Loc.Format("{0} new, {1} copies broke into <color=#{ink2}>{2} shards</color>  ·  <color=#{ink}>{3} gold</color> spent",
+                ("0", fresh), ("1", copies), ("2", shards), ("3", gold), ("ink", ink), ("ink2", ink2));
         }
 
         private void Begin(string title, bool pack, Action done)

@@ -215,7 +215,9 @@ namespace GaliosDen.Core.Locale
         {
             var list = new List<string>(parts ?? Array.Empty<string>());
             string english = string.Join(separator ?? string.Empty, list);
-            Remember(english, new Formatted(separator ?? string.Empty, list, false));
+
+            // One part is the part itself: remembering it would shadow (and loop on) what the part already is.
+            if (list.Count > 1) Remember(english, new Formatted(separator ?? string.Empty, list, false));
             return english;
         }
 
@@ -227,7 +229,7 @@ namespace GaliosDen.Core.Locale
         {
             var list = new List<string>(items ?? Array.Empty<string>());
             string english = ListIn(Languages.English, list);
-            Remember(english, new Formatted(null, list, true));
+            if (list.Count > 1) Remember(english, new Formatted(null, list, true));
             return english;
         }
 

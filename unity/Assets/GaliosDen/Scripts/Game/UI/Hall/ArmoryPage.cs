@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GaliosDen.Core.Gear;
+using GaliosDen.Core.Locale;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Randomness;
 using GaliosDen.Core.World;
@@ -278,9 +279,9 @@ namespace GaliosDen.Game.UI
             _pulls.fontSize = 22;
             _pulls.color = UiColors.Faint;
 
-            var ten = type.Text(root, "TenNote", "Ten pulls at once cost less and always hold a "
-                + GearUi.Tinted(GearUi.RarityName(ShrineTuning.TenPullFloor), Color.Lerp(GearUi.RarityColor(ShrineTuning.TenPullFloor), Color.white, 0.25f))
-                + " or better. A copy of what you own breaks into shards.", TextStyle.Caption, top, new Vector2(0, -826), new Vector2(920, 80));
+            var ten = type.Text(root, "TenNote", Loc.Format("Ten pulls at once cost less and always hold a {rarity} or better. A copy of what you own breaks into shards.",
+                ("rarity", GearUi.Tinted(GearUi.RarityName(ShrineTuning.TenPullFloor), Color.Lerp(GearUi.RarityColor(ShrineTuning.TenPullFloor), Color.white, 0.25f)))),
+                TextStyle.Caption, top, new Vector2(0, -826), new Vector2(920, 80));
             ten.fontSize = 26;
             ten.color = UiColors.Parchment;
 
@@ -696,7 +697,8 @@ namespace GaliosDen.Game.UI
                 _medallion.Set(IconId.Pack, Color.Lerp(GearUi.RarityColor(_pack.GuaranteeFloor), Color.black, locked ? 0.82f : 0.6f), locked ? UiColors.Faint : UiColors.Ivory);
                 LockLine.text = locked
                     ? GearUi.Tinted("Locked: beat " + boss + " to open it", Color.Lerp(UiColors.Danger, Color.white, 0.35f))
-                    : "Always holds " + GearUi.Tinted(Article(_pack.GuaranteeFloor) + " " + GearUi.RarityName(_pack.GuaranteeFloor), floor) + " or better";
+                    : Loc.Format(Article(_pack.GuaranteeFloor) == "an" ? "Always holds an {rarity} or better" : "Always holds a {rarity} or better",
+                        ("rarity", GearUi.Tinted(GearUi.RarityName(_pack.GuaranteeFloor), floor)));
                 Buy.SetLabel(locked ? "LOCKED" : "OPEN  " + _pack.Price);
                 Buy.SetIcon(locked ? IconId.Lock : IconId.Coin);
                 Buy.SetLocked(check == PackCheck.Ok ? null : locked ? "Beat " + boss + " to unlock the " + _pack.Name : "Needs " + _pack.Price + " gold");

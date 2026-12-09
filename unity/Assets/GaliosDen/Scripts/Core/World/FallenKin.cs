@@ -103,7 +103,7 @@ namespace GaliosDen.Core.World
         public static EnemyTraits TraitsFor(Heir fallen)
         {
             if (fallen == null) throw new ArgumentNullException(nameof(fallen));
-            return new EnemyTraits("FALLEN KIN", "Fights like a " + fallen.ClassInfo.Name, "You came back for me.")
+            return new EnemyTraits("FALLEN KIN", ("AEIOU".IndexOf(fallen.ClassInfo.Name[0]) >= 0 ? "Fights like an " : "Fights like a ") + fallen.ClassInfo.Name, "You came back for me.")
                 .WithStats(HpScale);
         }
     }

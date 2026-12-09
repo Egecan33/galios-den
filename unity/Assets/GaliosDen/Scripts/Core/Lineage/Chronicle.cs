@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GaliosDen.Core.Locale;
 
 namespace GaliosDen.Core.Lineage
 {
@@ -89,8 +90,9 @@ namespace GaliosDen.Core.Lineage
             Count(parts, ofAge, "came of age", "came of age");
             Count(parts, deaths, "death", "deaths");
             Count(parts, cadets, "cousin summoned", "cousins summoned");
-            string head = (years == 1 ? "1 year passes" : years + " years pass") + $" at home: it is Year {year}.";
-            return parts.Count == 0 ? head : head + " " + string.Join(", ", parts) + ".";
+            if (parts.Count == 0) return (years == 1 ? "1 year passes" : years + " years pass") + $" at home: it is Year {year}.";
+            return Loc.Format(years == 1 ? "{0} year passes at home: it is Year {1}. {counts}." : "{0} years pass at home: it is Year {1}. {counts}.",
+                ("0", years), ("1", year), ("counts", Loc.Join(", ", parts)));
         }
 
         private static void Count(List<string> parts, int n, string one, string many)

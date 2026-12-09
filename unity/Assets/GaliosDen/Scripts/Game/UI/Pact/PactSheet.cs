@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GaliosDen.Core.Locale;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.World;
 using GaliosDen.Game.Art;
@@ -231,8 +232,11 @@ namespace GaliosDen.Game.UI
                 }
 
                 string gold2 = UiColors.HexOf(UiColors.Gold);
-                _bounties.text = open.Count > 0
-                    ? $"<color=#{gold2}>{open.Count} bounties open at Blight {threshold}</color> ({openGold} gold): " + string.Join(", ", names)
+                string bosses = Loc.Join(", ", names);
+                _bounties.text = open.Count == 1
+                    ? Loc.Format("<color=#{ink}>1 bounty open at Blight {1}</color> ({2} gold): {bosses}", ("ink", gold2), ("1", threshold), ("2", openGold), ("bosses", bosses))
+                    : open.Count > 0
+                    ? Loc.Format("<color=#{ink}>{0} bounties open at Blight {1}</color> ({2} gold): {bosses}", ("ink", gold2), ("0", open.Count), ("1", threshold), ("2", openGold), ("bosses", bosses))
                     : $"Every bounty at Blight {threshold} is claimed. Raise the Blight for new ones.";
             }
 

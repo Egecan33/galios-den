@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Locale;
 using GaliosDen.Game.Characters;
 using UnityEngine;
 
@@ -90,24 +91,23 @@ namespace GaliosDen.Game.UI
         public static string List(IReadOnlyList<GearItem> items, int most = 2)
         {
             if (items == null || items.Count == 0) return "nothing";
-            var text = new System.Text.StringBuilder();
+            var names = new List<string>();
             int shown = Mathf.Min(most, items.Count);
-            for (int i = 0; i < shown; i++)
-            {
-                if (i > 0) text.Append(i == items.Count - 1 ? " and " : ", ");
-                text.Append(Named(items[i]));
-            }
-
-            if (items.Count > shown) text.Append(" and ").Append(items.Count - shown).Append(" more");
-            return text.ToString();
+            for (int i = 0; i < shown; i++) names.Add(Named(items[i]));
+            if (items.Count > shown) names.Add(items.Count - shown + " more");
+            return Loc.List(names);
         }
 
-        /// <summary>What a body holds, in a line: its best item (the one a shade is sure to give back) by name, and how many more.</summary>
-        public static string BestAndMore(IReadOnlyList<GearItem> items)
+        /// <summary>
+        /// What a body holds, in a line: its best item (the one a shade is sure to give back) by name, and how many more.
+        /// Untinted for a line that sits among other coloured parts, so the sink still sees it whole.
+        /// </summary>
+        public static string BestAndMore(IReadOnlyList<GearItem> items, bool tinted = true)
         {
             if (items == null || items.Count == 0) return "nothing";
             var best = GearBodyRules.Best(items);
-            return items.Count == 1 ? Named(best) : Named(best) + " and " + (items.Count - 1) + " more";
+            string name = tinted ? Named(best) : (best.IsShiny ? "Shiny " : string.Empty) + best.Name;
+            return items.Count == 1 ? name : Loc.List(new[] { name, items.Count - 1 + " more" });
         }
 
         /// <summary>"3 items" or "1 item".</summary>

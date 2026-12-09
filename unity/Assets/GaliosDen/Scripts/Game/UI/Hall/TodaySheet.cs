@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Live;
+using GaliosDen.Core.Locale;
 using GaliosDen.Core.Meta;
 using GaliosDen.Game.Art;
 using TMPro;
@@ -287,7 +288,7 @@ namespace GaliosDen.Game.UI
         {
             _ui.Play(cue);
             string text = LiveBoards.Describe(results);
-            _ui.Toast(string.IsNullOrEmpty(text) ? what : what + ": " + text, UiColors.Gold, true);
+            _ui.Toast(string.IsNullOrEmpty(text) ? what : Loc.Join(": ", new[] { what, text }), UiColors.Gold, true);
             int rank = _family.Live.Rank;
             if (rank > rankBefore)
             {
