@@ -72,6 +72,24 @@ mergeInto(LibraryManager.library, {
     return buffer;
   },
 
+  // The tab is hidden or the page is going away (a phone may never give it
+  // back): the game writes what it holds, then the saves go to IndexedDB
+  // before the browser can drop them.
+  GaliosDen_WatchPage: function (callback) {
+    var flush = function () {
+      try {
+        {{{ makeDynCall('v', 'callback') }}}();
+      } catch (e) {}
+      try {
+        if (typeof FS !== "undefined" && FS.syncfs) FS.syncfs(false, function () {});
+      } catch (e) {}
+    };
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") flush();
+    });
+    window.addEventListener("pagehide", flush);
+  },
+
   GaliosDen_Publish: function (json) {
     try {
       window.galiosDen = JSON.parse(UTF8ToString(json));

@@ -17,5 +17,7 @@ The credits track is the one that does not loop. It starts with the credits and 
 over the Hall and its menus; the den's own music takes over, with the usual cross-fade, when a descent or the Training Yard begins.
 Mute silences it without ending it. A game with no credits.mp3 shows the credits in silence.
 
-tracks.txt lists the files; the editor rewrites it on load and before every build.
+tracks.txt lists the files, each with its length in seconds; the editor rewrites it on load and before every build.
+The game needs the length before the browser can tell it (a phone may not know it until the track has started), so the
+credits song ends when its own length has passed, not when the browser has not yet said how long it is.
 Instrumental, loopable tracks of 1.5 to 3 minutes at about -15 LUFS sit level with the others.

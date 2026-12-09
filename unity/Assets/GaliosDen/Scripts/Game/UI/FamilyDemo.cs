@@ -22,6 +22,9 @@ namespace GaliosDen.Game.UI
             Might,
             Match,
             Chronicle,
+
+            /// <summary>Not a family lesson: the heir kept on the stairs while the game is closed (<see cref="LessonCatalog.ResumePicture"/>).</summary>
+            Resume,
         }
 
         private const float Unit = 110f;
@@ -50,6 +53,7 @@ namespace GaliosDen.Game.UI
                 case LessonCatalog.MightPicture: return Kind.Might;
                 case LessonCatalog.MatchPicture: return Kind.Match;
                 case LessonCatalog.ChroniclePicture: return Kind.Chronicle;
+                case LessonCatalog.ResumePicture: return Kind.Resume;
                 default: return null;
             }
         }
@@ -104,6 +108,7 @@ namespace GaliosDen.Game.UI
                 case Kind.MarriedIn: MarriedIn(time); break;
                 case Kind.Might: Might(time % 3.0f / 3.0f); break;
                 case Kind.Match: Match(time); break;
+                case Kind.Resume: Resume(time % 3.6f / 3.6f); break;
                 default: Chronicle(time % 2.8f / 2.8f); break;
             }
         }
@@ -221,6 +226,47 @@ namespace GaliosDen.Game.UI
         }
 
         /// <summary>A quill writes three lines, one after the other.</summary>
+        /// <summary>
+        /// The heir walks down the stairs and stops; the dark falls over
+        /// everything (the game closed) and lifts; the heir is still on the
+        /// same step, ringed in gold, the descent icon lit beside them.
+        /// </summary>
+        private void Resume(float t)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                var step = _bits[i].rectTransform;
+                step.pivot = new Vector2(0.5f, 0.5f);
+                step.localRotation = Quaternion.identity;
+                step.anchoredPosition = new Vector2(-30 + i * 20, 14 - i * 16);
+                step.sizeDelta = new Vector2(24f, 6f);
+                _bits[i].color = UiColors.Parchment.WithAlpha(0.8f);
+            }
+
+            float walk = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 0.38f)) * 2f;
+            var heir = new Vector2(-30 + walk * 20, 14 - walk * 16 + 13);
+            Set(_people[0], heir, 18f, UiColors.Ivory, 1f);
+
+            // The dark: up from nothing over the picture and away again, the heir untouched beneath it.
+            float shut = t < 0.45f ? 0f : t < 0.55f ? (t - 0.45f) / 0.1f : t < 0.66f ? 1f : t < 0.76f ? 1f - (t - 0.66f) / 0.1f : 0f;
+            var dark = _bar.rectTransform;
+            dark.localRotation = Quaternion.identity;
+            dark.anchoredPosition = Vector2.zero;
+            dark.sizeDelta = new Vector2(104f, 104f * shut);
+            _bar.color = new Color(0.02f, 0.01f, 0.03f, 0.92f * (shut > 0f ? 1f : 0f));
+            _bar.transform.SetAsLastSibling();
+
+            float kept = Pop(t, 0.78f);
+            if (kept > 0f)
+            {
+                Set(_halo, heir, 30f + 6f * Mathf.Sin(t * 30f) * (1f - kept), UiColors.Gold, kept);
+                _icon.sprite = UiArt.Icon(IconId.Descend);
+                _icon.rectTransform.localScale = Vector3.one;
+                _icon.rectTransform.anchoredPosition = new Vector2(30, 30);
+                _icon.color = UiColors.Gold.WithAlpha(kept);
+            }
+        }
+
         private void Chronicle(float t)
         {
             _icon.sprite = UiArt.Icon(IconId.Quill);

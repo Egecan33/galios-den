@@ -45,7 +45,7 @@ namespace GaliosDen.Game.Platform
         public BotPolicy Policy { get; }
 
         /// <summary>The pilot's dice for the challenges, one stream per session so a seed replays.</summary>
-        public IRandom ChallengeRandom { get; }
+        public IRandom ChallengeRandom { get; private set; }
 
         /// <summary>
         /// "perfect" plays every challenge Perfect and pushes to floor 4;
@@ -70,6 +70,22 @@ namespace GaliosDen.Game.Platform
 
         /// <summary>Forgets the once-per-run choices for a new run.</summary>
         public void NewRun() => _gatekeyUsed = false;
+
+        /// <summary>Writes the pilot's hand into a run's snapshot, so a continued playtest plays on with the same dice.</summary>
+        public void Save(GaliosDen.Core.Runs.RunSnapshot snapshot)
+        {
+            if (snapshot == null) return;
+            snapshot.pilot = ChallengeRandom is SeededRandom seeded ? seeded.State.ToString("X16", System.Globalization.CultureInfo.InvariantCulture) : string.Empty;
+            snapshot.pilotGatekeyUsed = _gatekeyUsed;
+        }
+
+        /// <summary>Takes the pilot's hand back from a snapshot (a player's snapshot has none: the dice stay as they are).</summary>
+        public void Restore(string pilot, bool gatekeyUsed)
+        {
+            _gatekeyUsed = gatekeyUsed;
+            if (!string.IsNullOrEmpty(pilot) && ulong.TryParse(pilot, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out ulong state))
+                ChallengeRandom = new SeededRandom(state);
+        }
 
         /// <summary>The bot's choice before the next challenge of a fight, in RunSimulator's order.</summary>
         public AutopilotMove Decide(Run run, Duel duel)

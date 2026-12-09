@@ -107,7 +107,16 @@ namespace GaliosDen.Game.UI
             float y = 6f;
             float width = Width - 60f - 20f;
             y = Section(_ui, _content, "FATE", y);
-            var fate = Line(_ui, _content, Lexicon.FateLine(heir, current), TextStyle.LoreItalic, Lexicon.FateColor(heir), y, width);
+            string fateText = Lexicon.FateLine(heir, current);
+            if (!current && heir.IsBlood && heir.IsAlive && heir.Fate == HeirFate.Alive && bloodline != null)
+            {
+                // "Waits to be chosen" said nothing a child could do.
+                var send = bloodline.CheckSend(heir);
+                if (send == SendCheck.TooYoung) fateText = "Growing up at the manor";
+                else if (send == SendCheck.Ok) fateText = "At home, ready to go down";
+            }
+
+            var fate = Line(_ui, _content, fateText, TextStyle.LoreItalic, Lexicon.FateColor(heir), y, width);
             y += fate + 18f;
             if (bloodline != null && bloodline.SagaEndedById == heir.Id)
             {
@@ -120,7 +129,8 @@ namespace GaliosDen.Game.UI
                 y += Line(_ui, _content, FamilyWords.Who(bloodline, heir), TextStyle.Caption, TypeKit.Parchment, y, width) + 10f;
                 string relations = FamilyWords.Relations(bloodline, heir);
                 if (relations != null) y += Line(_ui, _content, relations, TextStyle.Body, TypeKit.Ivory, y, width) + 10f;
-                if (heir.IsBlood) y += Line(_ui, _content, FamilyWords.MightParts(bloodline, heir), TextStyle.Caption, UiColors.Gold, y, width) + 10f;
+                // Might is what the living take down; the dead keep their story instead.
+                if (heir.IsBlood && heir.IsAlive) y += Line(_ui, _content, FamilyWords.MightParts(bloodline, heir), TextStyle.Caption, UiColors.Gold, y, width) + 10f;
                 string reason = heir.IsAlive ? FamilyWords.SendReason(bloodline, heir) : null;
                 if (reason != null) y += Line(_ui, _content, reason, TextStyle.BodyStrong, UiColors.Burden, y, width) + 10f;
                 y += 8f;

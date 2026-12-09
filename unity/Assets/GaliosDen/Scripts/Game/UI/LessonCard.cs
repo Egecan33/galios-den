@@ -62,6 +62,12 @@ namespace GaliosDen.Game.UI
 
         public int Shown { get; private set; }
 
+        /// <summary>Whether first-time cards may show (the Tips switch); the director sets it. Null: always.</summary>
+        public static System.Func<bool> TipsOn { get; set; }
+
+        /// <summary>Cards this one would have shown with the tips on (tests).</summary>
+        public int Skipped { get; private set; }
+
         /// <summary>The moving picture on the last card, when its kind has one (the pact's cards do).</summary>
         public PactVisual Visual => _visual;
 
@@ -138,9 +144,18 @@ namespace GaliosDen.Game.UI
         public IEnumerator Show(Lesson lesson, Rect? spot, string extra = null)
         {
             if (lesson == null) yield break;
+            // The one gate for every first-time card: with the Tips switch off nothing dims, spotlights or
+            // pauses; the caller goes on at once (Progression.MarkLearned has noted the lesson as skipped).
+            if (TipsOn != null && !TipsOn())
+            {
+                Skipped++;
+                yield break;
+            }
+
             // A sheet that must be answered first (the house naming at first launch) is never covered by a
             // lesson: the card waits until it closes, so neither hides the other and no reading time is lost.
             while (SheetOrder.Covered(_root, SheetOrder.Layer.Lesson)) yield return null;
+
             Showing = true;
             Shown++;
             LastTitle = lesson.Title;

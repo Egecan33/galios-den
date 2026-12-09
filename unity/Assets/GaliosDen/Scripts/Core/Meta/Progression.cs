@@ -29,7 +29,8 @@ namespace GaliosDen.Core.Meta
     /// </summary>
     public sealed class Progression
     {
-        private readonly ProgressionState _state;
+        // Replaced whole only by StartOver (reset all progress); everything else changes it in place.
+        private ProgressionState _state;
 
         // A language for this session only (the lang= launch option); never saved.
         private string _sessionLanguage;
@@ -225,7 +226,7 @@ namespace GaliosDen.Core.Meta
         public string SuggestHouseName(IRandom random, string not = null) => Names.PickFamily(random, not);
 
         /// <summary>The live side: House Rank, Sigils, the wardrobe, deeds, the Hearth, rotations and the family's board entries.</summary>
-        public HouseLive Live { get; }
+        public HouseLive Live { get; private set; }
 
         /// <summary>The clock the live side reads; the device's UTC clock unless a test sets one.</summary>
         public ILiveClock Clock { get; set; } = SystemClock.Instance;
@@ -446,9 +447,25 @@ namespace GaliosDen.Core.Meta
             return grant;
         }
 
+        /// <summary>
+        /// True while a descent is under way or waits to be continued: the heir
+        /// is in the den wearing the gear, so what is worn cannot be taken off,
+        /// swapped, sold or salvaged until the run ends (unity/DESIGN.md,
+        /// "Continuing a descent"). Not saved: the game sets it from the
+        /// descent it is playing or holding.
+        /// </summary>
+        public bool InTheDen { get; set; }
+
+        /// <summary>The words the Armory shows for a worn item it will not touch while the heir is below.</summary>
+        public const string InTheDenLine = "Worn in the den. It comes off when the descent ends.";
+
+        /// <summary>True when <paramref name="item"/> is worn by the heir who is below (<see cref="InTheDen"/>).</summary>
+        public bool WornBelow(GearItem item) => InTheDen && item != null && Gear.IsEquipped(Gear.Owned(item) ?? item);
+
         /// <summary>Sells an owned item for gold (less when it is worn out). Returns the gold, or -1 when it is not owned.</summary>
         public int Sell(GearItem item)
         {
+            if (WornBelow(item)) return -1;
             int gold = Gear.Sell(item);
             if (gold < 0) return -1;
             _state.Wallet += gold;
@@ -524,14 +541,14 @@ namespace GaliosDen.Core.Meta
         /// <summary>Wears an owned item in its slot, replacing what was there. False when it is not owned.</summary>
         public bool Equip(GearItem item)
         {
-            if (!Gear.Equip(item)) return false;
+            if (InTheDen || !Gear.Equip(item)) return false;
             Changed?.Invoke();
             return true;
         }
 
         public bool Unequip(GearSlot slot)
         {
-            if (!Gear.Unequip(slot)) return false;
+            if (InTheDen || !Gear.Unequip(slot)) return false;
             Changed?.Invoke();
             return true;
         }
@@ -539,6 +556,7 @@ namespace GaliosDen.Core.Meta
         /// <summary>Wears the strongest owned item of every slot. Returns how many slots changed.</summary>
         public int EquipBest()
         {
+            if (InTheDen) return 0;
             int changed = 0;
             foreach (GearSlot slot in Enum.GetValues(typeof(GearSlot)))
             {
@@ -560,6 +578,7 @@ namespace GaliosDen.Core.Meta
         /// </summary>
         public int FillEmptySlots()
         {
+            if (InTheDen) return 0;
             int filled = 0;
             foreach (GearSlot slot in Enum.GetValues(typeof(GearSlot)))
             {
@@ -576,6 +595,7 @@ namespace GaliosDen.Core.Meta
         /// <summary>Breaks an owned item into shards (a share of its levels comes back). Returns the shards, or -1 when it is not owned.</summary>
         public int Salvage(GearItem item)
         {
+            if (WornBelow(item)) return -1;
             int shards = Gear.Salvage(item);
             if (shards >= 0) Changed?.Invoke();
             return shards;
@@ -685,10 +705,92 @@ namespace GaliosDen.Core.Meta
         public void MarkLearned(Lesson lesson)
         {
             if (lesson == null) throw new ArgumentNullException(nameof(lesson));
+            if (!Tips)
+            {
+                // The Tips switch is off: the card is not shown (LessonCard.Show), so the lesson stays
+                // unread; it is only noted, and shows at its next natural moment once the tips are on.
+                if (_state.SkippedLessons.Add(lesson.Id)) Changed?.Invoke();
+                return;
+            }
+
+            _state.SkippedLessons.Remove(lesson.Id);
             if (Codex.Learn(lesson.Id)) Changed?.Invoke();
         }
 
-        public bool HasLearned(Lesson lesson) => lesson != null && Codex.HasLearned(lesson.Id);
+        /// <summary>
+        /// The one question every first-time card asks before it shows: has
+        /// the family read it? With the Tips switch off an unread lesson
+        /// answers yes for the asker (no card, no dim, no pause) and is noted
+        /// in <see cref="SkippedLessons"/>; the Codex's own record
+        /// (<see cref="Codex.HasLearned"/>) keeps it unread, so once the tips
+        /// are on again it shows at its next natural moment.
+        /// </summary>
+        public bool HasLearned(Lesson lesson)
+        {
+            if (lesson == null) return false;
+            if (Codex.HasLearned(lesson.Id)) return true;
+            if (!Tips)
+            {
+                // Saved with the next change; no Changed here, this is asked while screens refresh.
+                _state.SkippedLessons.Add(lesson.Id);
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// The Tips switch: off, no first-time card interrupts play or the
+        /// Hall. A device preference, kept by <see cref="StartOver"/>.
+        /// </summary>
+        public bool Tips
+        {
+            get => !_state.TipsOff;
+            set => Set(ref _state.TipsOff, !value);
+        }
+
+        /// <summary>Lessons that would have been shown while the tips were off.</summary>
+        public IReadOnlyCollection<string> SkippedLessons => _state.SkippedLessons;
+
+        /// <summary>The Hall's music: empty for its own track, <c>"shuffle"</c>, or a track key. A device preference.</summary>
+        public string HallMusic
+        {
+            get => _state.HallMusic ?? string.Empty;
+            set
+            {
+                string v = value ?? string.Empty;
+                if (v == HallMusic) return;
+                _state.HallMusic = v;
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>
+        /// Reset all progress: the family, its history, gold, shards, manor,
+        /// gear, heirlooms, the Codex, feats, curses, the pact, lessons, daily
+        /// and board records all go, and a new family is founded from
+        /// <paramref name="random"/> as on a first launch (its house awaits a
+        /// name). The device's preferences stay: sound, reduced motion,
+        /// haptics, language, the Tips switch and the Hall's music. In place,
+        /// so everything bound to this object sees the new family.
+        /// </summary>
+        public void StartOver(IRandom random)
+        {
+            if (random == null) throw new ArgumentNullException(nameof(random));
+            var old = _state;
+            var fresh = ProgressionState.NewGame(random, old.Language);
+            fresh.ReducedMotion = old.ReducedMotion;
+            fresh.Muted = old.Muted;
+            fresh.HapticsOff = old.HapticsOff;
+            fresh.TipsOff = old.TipsOff;
+            fresh.HallMusic = old.HallMusic;
+            _state = fresh;
+            InTheDen = false;
+            Live = new HouseLive(this);
+            LiveMapper.Load(null, Live, () => random);
+            RefreshUnlocks();
+            Changed?.Invoke();
+        }
 
         /// <summary>
         /// Reset tips: every first-time card and the opening hints show again, as
@@ -725,6 +827,84 @@ namespace GaliosDen.Core.Meta
                 .WithPact(PlaytestPact ?? SwornPact)
                 .ForMode(mode)
                 .Build();
+        }
+
+        /// <summary>
+        /// Everything <see cref="BuildProfile(Heir, GameModeId)"/> reads, written down:
+        /// a saved descent rebuilds its hero from this (<see cref="BuildProfile(ProfileSourceRecord)"/>)
+        /// and never from the Hall as it stands later, so gear changed or a building bought
+        /// while the heir waits below does not change the hero in the den.
+        /// </summary>
+        public ProfileSourceRecord ProfileSource(Heir heir, GameModeId mode)
+        {
+            if (heir == null) throw new ArgumentNullException(nameof(heir));
+            string parentName = Bloodline.TryGet(heir.Id, out var member) && member == heir
+                ? Bloodline.GhostOf(heir)?.Name
+                : Bloodline.TryGet(heir.ParentId, out var parent) ? parent.Name : null;
+            int might = Bloodline.TryGet(heir.Id, out var known) && known == heir ? Bloodline.MightOf(heir) : 0;
+            var source = new ProfileSourceRecord
+            {
+                mode = mode.ToString(),
+                heir = SaveMapper.SaveHeir(heir),
+                parentName = parentName ?? string.Empty,
+                might = might,
+                manor = SaveMapper.SaveManor(Manor),
+                rank = Live.Rank,
+                pact = (PlaytestPact ?? SwornPact).Entries(),
+            };
+            foreach (var heirloom in Heirlooms.Owned()) source.heirlooms.Add(heirloom.ToString());
+            foreach (var item in Gear.Loadout) source.gear.Add(SaveMapper.SaveItem(item));
+            foreach (var curse in Curses.Active) source.curses.Add(curse.ToString());
+            return source;
+        }
+
+        /// <summary>
+        /// The hero a <see cref="ProfileSourceRecord"/> describes, built the way
+        /// <see cref="BuildProfile(Heir, GameModeId)"/> builds it, with the Daily
+        /// Den's mutators for its date. Throws on a record it cannot read.
+        /// </summary>
+        public static HeroProfile BuildProfile(ProfileSourceRecord source)
+        {
+            if (source == null || source.heir == null) throw new ArgumentException("The profile's source is missing.");
+            if (!Enum.TryParse(source.mode, out GameModeId mode) || !Enum.IsDefined(typeof(GameModeId), mode)) throw new ArgumentException($"Unknown mode '{source.mode}'.");
+            var heir = SaveMapper.LoadHeir(source.heir);
+            var heirlooms = new List<HeirloomId>();
+            foreach (var name in source.heirlooms ?? new List<string>())
+            {
+                if (Enum.TryParse(name, out HeirloomId id) && Enum.IsDefined(typeof(HeirloomId), id)) heirlooms.Add(id);
+                else throw new ArgumentException($"Unknown heirloom '{name}'.");
+            }
+
+            var curses = new List<CurseId>();
+            foreach (var name in source.curses ?? new List<string>())
+            {
+                if (Enum.TryParse(name, out CurseId id) && Enum.IsDefined(typeof(CurseId), id)) curses.Add(id);
+                else throw new ArgumentException($"Unknown curse '{name}'.");
+            }
+
+            var gear = new List<GearItem>();
+            foreach (var record in source.gear ?? new List<GearItemRecord>())
+            {
+                gear.Add(SaveMapper.LoadItem(record) ?? throw new ArgumentException($"Unknown gear '{record?.baseId}'."));
+            }
+
+            var profile = HeroProfileBuilder.For(heir, string.IsNullOrEmpty(source.parentName) ? null : source.parentName)
+                .WithMight(source.might)
+                .WithManor(SaveMapper.LoadManor(source.manor))
+                .WithHeirlooms(heirlooms)
+                .WithGear(gear)
+                .WithCurses(curses)
+                .WithRankPerks(source.rank)
+                .WithPact(GaliosDen.Core.Meta.Pact.FromEntries(source.pact ?? new List<string>()))
+                .ForMode(mode)
+                .Build();
+            if (source.dailyDate > 0)
+            {
+                int date = source.dailyDate;
+                GaliosDen.Core.Live.Mutators.Apply(GaliosDen.Core.Live.Mutators.ForDate(date / 10000, date / 100 % 100, date % 100), profile);
+            }
+
+            return profile;
         }
 
         // The end of a run

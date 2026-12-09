@@ -276,6 +276,23 @@ namespace GaliosDen.Core.Model
         /// <summary>Gives back a rage charge taken for a turn that never happened.</summary>
         internal void RefundRage() => RageCharges++;
 
+        /// <summary>A saved descent continues: the hero as it was at the safe point (see <see cref="Runs.RunSnapshot"/>).</summary>
+        internal void Restore(int hp, int healthPotions, int ragePotions, int rageCharges, int attackBonus, int focus,
+            bool bulwarkRaised, int bulwarkBlocks, bool riposteReady, int lullabyAttacks, bool shadeCloakUsed)
+        {
+            Hp = Math.Max(1, Math.Min(MaxHp, hp));
+            HealthPotions = Math.Max(0, healthPotions);
+            RagePotions = Math.Max(0, ragePotions);
+            RageCharges = Math.Max(0, rageCharges);
+            AttackBonus = attackBonus;
+            Focus = Math.Max(0, Math.Min(FocusNeeded, focus));
+            BulwarkRaised = bulwarkRaised;
+            BulwarkBlocks = Math.Max(0, bulwarkBlocks);
+            RiposteReady = riposteReady;
+            LullabyAttacks = Math.Max(0, lullabyAttacks);
+            ShadeCloakUsed = shadeCloakUsed;
+        }
+
         internal bool UseBulwark()
         {
             if (BulwarkBlocks <= 0) return false;

@@ -190,12 +190,12 @@ namespace GaliosDen.Game.UI
         // ---------- Showing ----------
 
         /// <summary>Builds this family's credits and starts them. Does nothing while they are already up.</summary>
-        public void Show(Progression family, CreditsKind kind)
+        public void Show(Progression family, CreditsKind kind, string songTitle = null)
         {
             if (Open || family == null) return;
             Kind = kind;
             Paged = family.ReducedMotion;
-            var sections = Credits.Build(family, kind);
+            var sections = Credits.Build(family, kind, songTitle);
             // Active first: text only measures itself once it is awake.
             _group.alpha = 0f;
             _root.gameObject.SetActive(true);

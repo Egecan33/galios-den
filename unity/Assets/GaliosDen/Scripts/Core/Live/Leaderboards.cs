@@ -195,8 +195,10 @@ namespace GaliosDen.Core.Live
     /// </summary>
     public sealed class LeaderboardEntry
     {
-        public LeaderboardEntry(string playerId, string house, string title, HeroClassId? heroClass, int score, int floor, int blight, BoardId board, bool escaped, bool isRival = false, string style = null)
+        public LeaderboardEntry(string playerId, string house, string title, HeroClassId? heroClass, int score, int floor, int blight, BoardId board, bool escaped, bool isRival = false, string style = null,
+            int resumes = 0)
         {
+            Resumes = Math.Max(0, resumes);
             PlayerId = playerId ?? throw new ArgumentNullException(nameof(playerId));
             House = string.IsNullOrEmpty(house) ? "A nameless house" : house;
             Title = title ?? string.Empty;
@@ -240,6 +242,13 @@ namespace GaliosDen.Core.Live
 
         /// <summary>A rival's way of playing ("careful", "reckless"); empty for players.</summary>
         public string Style { get; }
+
+        /// <summary>
+        /// Times the run behind this score was continued after the game was
+        /// closed. A continued run counts in full; the number is kept beside
+        /// the score so a board can show it (unity/DESIGN.md, "Continuing a descent").
+        /// </summary>
+        public int Resumes { get; }
 
         /// <summary>The house with its title: "House Vey the Bold".</summary>
         public string Display => string.IsNullOrEmpty(Title) ? House : House + " " + Title;

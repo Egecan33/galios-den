@@ -71,6 +71,13 @@ namespace GaliosDen.Core.World
         /// <summary>Chance an unforced floor holds an event room in this run.</summary>
         public int Percent { get; }
 
+        /// <summary>Whether the last floor that could hold a room did (a saved descent keeps the chain).</summary>
+        internal bool PreviousHadEvent
+        {
+            get => _previousHadEvent;
+            set => _previousHadEvent = value;
+        }
+
         public FloorPlan Plan(int floor, IRandom random)
         {
             if (random == null) throw new ArgumentNullException(nameof(random));

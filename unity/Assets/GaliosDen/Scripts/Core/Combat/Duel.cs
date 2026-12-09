@@ -80,7 +80,6 @@ namespace GaliosDen.Core.Combat
         // The later genes and elite traits: what is left of each for this fight.
         private int _sleepParries;
         private int _sleepMisses;
-        private int _slashes;
         private int _heroTurnsDone;
         private bool _blowTaken;
         private bool _grudge;
@@ -476,7 +475,7 @@ namespace GaliosDen.Core.Combat
                 return true;
             }
 
-            if (Profile.HiccupEverySlashes > 0 && ++_slashes % Profile.HiccupEverySlashes == 0)
+            if (Profile.HiccupEverySlashes > 0 && ++_run.Slashes % Profile.HiccupEverySlashes == 0)
             {
                 Emit(new DuelEvent(DuelEventKind.Noted, note: DuelNote.Hiccup));
                 return true;

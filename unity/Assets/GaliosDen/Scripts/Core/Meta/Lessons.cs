@@ -164,6 +164,9 @@ namespace GaliosDen.Core.Meta
         FloorGate,
         Boss,
         Elite,
+
+        /// <summary>The Hall's card for a descent saved when the game was closed (unity/DESIGN.md, "Continuing a descent").</summary>
+        Continue,
     }
 
     /// <summary>
@@ -243,6 +246,10 @@ namespace GaliosDen.Core.Meta
                 "A gold outline marks an elite: one extra trait and half again the health.",
                 "It adds one more attack to every combo.",
                 "Beat it for triple gold and a sure potion."));
+            Add(new Lesson(BasicId(BasicLesson.Continue), LessonKind.Basics, "Continuing a Descent", "CONTINUE",
+                "Close the game in the den and your place is kept.",
+                "Continue from the last room you cleared. A fight cut short starts again.",
+                "Abandon ends the descent: nothing found below is kept.") { Picture = ResumePicture });
 
             // The ways to play, explained the first time each is chosen.
             Add(Mode(GameModeId.Bloodline, "DESCEND",
@@ -424,7 +431,7 @@ namespace GaliosDen.Core.Meta
             Add(Family(FamilyLesson.WhoGoesDown, "The Living Family", "CHOOSE", FamilyTreePicture,
                 "Years pass with every descent: the family ages, weds, has children and dies of old age.",
                 "Anyone of the blood who is 16 or older may go down, the heir who came home too.",
-                "Who stays home lives on. Send whoever is strongest."));
+                "Who stays home lives on. Send whoever is strongest: the family tree marks who can go down."));
             Add(Family(FamilyLesson.MarriedIn, "Married In", "STAYS HOME", MarriedInPicture,
                 "Spouses come from other houses and bring their genes to the children.",
                 "They are never of the blood, so they can never go down into Gabalio's Den."));
@@ -527,6 +534,9 @@ namespace GaliosDen.Core.Meta
         public const string MatchPicture = "match";
 
         public const string ChroniclePicture = "chronicle";
+
+        /// <summary>The picture of a descent kept when the game closed: the heir on the stairs, the dark, the heir still there.</summary>
+        public const string ResumePicture = "resume";
 
         private static Lesson Family(FamilyLesson family, string title, string verb, string picture, params string[] lines) =>
             new Lesson(FamilyId(family), LessonKind.Family, title, verb, lines) { Picture = picture };

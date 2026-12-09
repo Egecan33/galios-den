@@ -74,6 +74,15 @@ namespace GaliosDen.Game.Flow
         private string _lastOutcome = string.Empty;
         private GameModeId _mode = GameModeId.Bloodline;
         private Heir _runHeir;
+
+        /// <summary>A descent saved when the game closed, waiting in the Hall to be continued or abandoned.</summary>
+        private RunSnapshot _waiting;
+
+        /// <summary>What the last snapshot written for the run in play will do first when continued.</summary>
+        private RunPending _savedPending;
+
+        /// <summary>Snapshots written this session (the playtest bridge shows it).</summary>
+        private int _snapshots;
         private IRandom _nursery;
         private IRandom _houseNames;
         private bool _founding;
@@ -106,6 +115,15 @@ namespace GaliosDen.Game.Flow
 
         /// <summary>The heir of the run being played (the day's heir in the Daily Den).</summary>
         public Heir RunHeir => _runHeir;
+
+        /// <summary>The descent that waits in the Hall to be continued, or null.</summary>
+        public RunSnapshot WaitingRun => _waiting;
+
+        /// <summary>The last snapshot written for the run in play (tests read it); null before the first.</summary>
+        public RunSnapshot LastSnapshot { get; private set; }
+
+        /// <summary>The run in play, or null.</summary>
+        public Run CurrentRun => _run;
 
         /// <summary>The last run's report, as recorded on the family.</summary>
         public RunReport LastReport { get; private set; }
@@ -170,9 +188,30 @@ namespace GaliosDen.Game.Flow
             context.Hall.ArmoryPage.LessonsOn = _autopilot == null;
             context.Hall.ArmoryPage.Dice = new SeededRandom((context.Options.Seed ?? Autopilot.SeedFromClock()) ^ 0x5A7C4E11D1CEul);
             context.Hall.Descend += mode => Begin(StartRun(mode));
+            context.Hall.DescendPage.ContinueRun += ContinueWaiting;
+            context.Hall.DescendPage.AbandonRun += AbandonWaiting;
+            // The page hidden or closed: the family and the descent go to disk (IndexedDB on the web) at once.
+            WebBridge.PageHidden += FlushSaves;
+            WebBridge.WatchPage();
             context.Hall.ChooseHeir += () => Begin(ToPicker());
             context.Hall.GrowthContinue += () => Begin(ToPicker());
-            context.Hall.OpenSettings += () => context.Settings.Show(!family.Muted, family.ReducedMotion, family.Haptics);
+            context.Hall.OpenSettings += () => context.Settings.Show(!family.Muted, family.ReducedMotion, family.Haptics, family.Tips);
+            context.Settings.TipsChanged += on => family.Tips = on;
+            LessonCard.TipsOn = () => family.Tips;
+            // Reset all progress: from the Hall only, never while a descent is on screen.
+            context.Settings.ResetAllowed = () => _screen == Screen.Hall && _flow == null && _run == null;
+            context.Settings.FounderName = () => family.Bloodline.Founder.Name;
+            context.Settings.ProgressReset += ResetProgress;
+            context.Settings.MusicRequested += () => context.Settings.Music.Show(context.Sound.Music, family.HallMusic);
+            context.Settings.Music.ChoiceChanged += ChooseHallMusic;
+            if (context.Sound.Music != null)
+            {
+                // Shuffle needs the track list, which arrives after the first Hall has asked for its music.
+                context.Sound.Music.IndexRead += () =>
+                {
+                    if (family.HallMusic == MusicKeys.Shuffle && _screen == Screen.Hall && _flow == null) context.Sound.Music.Play(HallTrackKeys(reshuffle: true));
+                };
+            }
             context.Hall.DescendPage.HeirTapped += heir => context.Hall.FamilyPage.OpenCard(heir);
             // The house line in the header renames the house: the same sheet as the founding, in its other wording.
             context.Hall.RenameHouse += () =>
@@ -226,6 +265,8 @@ namespace GaliosDen.Game.Flow
             context.Pause.Abandon += () =>
             {
                 Resume();
+                // Abandoned: nothing is recorded and nothing waits to be continued.
+                DropRun();
                 Begin(ToHall());
             };
             context.Hud.PausePressed += PauseGame;
@@ -238,6 +279,7 @@ namespace GaliosDen.Game.Flow
             ApplySettings();
             context.Hud.gameObject.SetActive(false);
             context.Fader.SetBlack(1);
+            LoadWaiting();
             EnterHall(instant: true);
             ShowHall(HallTab.Descend);
             // A house that was never named asks the player first; the founding banner then plays with the
@@ -291,6 +333,11 @@ namespace GaliosDen.Game.Flow
                         if (_c.HouseName.Open)
                         {
                             if (_input.Confirm) _c.HouseName.KeyConfirm();
+                        }
+                        else if (_flow == null && _waiting != null && !_c.Hall.Teaching)
+                        {
+                            // A descent waits: the card stays up a while for the playtest's camera, then it is continued.
+                            if (_input.Confirm || AutopilotWaited(4f)) _c.Hall.DescendPage.PressContinue();
                         }
                         else if (_flow == null && !_c.Hall.Teaching && (_input.Confirm || AutopilotWaited(1.5f)))
                         {
@@ -412,7 +459,7 @@ namespace GaliosDen.Game.Flow
         {
             var hall = _c.Dungeon.Hall;
             hall.Show(instant);
-            _c.Sound.Music?.Play(GaliosDen.Game.Audio.MusicKeys.Hall);
+            _c.Sound.Music?.Play(HallTrackKeys(reshuffle: true));
             var bloodline = Family.Bloodline;
             hall.SetCrestColor(HeroLooks.Crest(bloodline.Current.Look));
             hall.SetDecor(HouseStyle.Decor);
@@ -527,6 +574,13 @@ namespace GaliosDen.Game.Flow
 
         private IEnumerator StartRun(GameModeId mode)
         {
+            // While a descent waits below, no other run starts (DESCEND is locked; this is the guard behind it).
+            if (_waiting != null)
+            {
+                ShowHall(HallTab.Descend);
+                yield break;
+            }
+
             if (!Family.IsModeUnlocked(mode)) mode = GameModeId.Bloodline;
             var rules = ModeCatalog.RulesFor(mode);
             if (mode != GameModeId.DailyDen && rules.HeirSource == HeirSource.CurrentHeir && Family.NeedsHeir)
@@ -536,12 +590,7 @@ namespace GaliosDen.Game.Flow
             }
 
             _mode = mode;
-            SetScreen(Screen.Playing);
-            _c.Hall.Hide();
-            _c.Summary.Hide();
-            _c.Gate.Hide();
-            _c.Events.Close();
-            yield return _c.Fader.FadeOut(0.3f);
+            yield return LeaveHall();
 
             ulong seed = NextRunSeed ?? (_c.Options.Seed ?? Autopilot.SeedFromClock()) + (ulong)_runIndex;
             _runIndex++;
@@ -558,13 +607,9 @@ namespace GaliosDen.Game.Flow
             {
                 // Empty slots take the best the family owns; chosen items stay on.
                 if (FillEmptySlots) Family.FillEmptySlots();
-                setup = RunSetup.ForFamily(Family, mode, seed, PickStartFloor(rules));
-                var forced = WithForcedGenes(_runHeir);
-                if (!ReferenceEquals(forced, _runHeir))
-                {
-                    _runHeir = forced;
-                    setup = new RunSetup(Family.BuildProfile(forced, mode), seed, mode) { StartFloor = setup.StartFloor, ShadesOn = setup.ShadesOn };
-                }
+                // A playtest's forced genes (?genes=) ride on this run's heir only; the snapshot keeps them.
+                _runHeir = WithForcedGenes(_runHeir);
+                setup = RunSetup.ForFamily(Family, mode, seed, PickStartFloor(rules), _runHeir);
             }
 
             PrepareWorld();
@@ -577,6 +622,213 @@ namespace GaliosDen.Game.Flow
 
             _run = new Run(setup);
             ForceEvent(_run);
+            _autopilot?.NewRun();
+            yield return PlayRun(RunPending.Start);
+        }
+
+        /// <summary>The Hall folds away for a run.</summary>
+        private IEnumerator LeaveHall()
+        {
+            SetScreen(Screen.Playing);
+            _c.Hall.Hide();
+            _c.Summary.Hide();
+            _c.Gate.Hide();
+            _c.Events.Close();
+            yield return _c.Fader.FadeOut(0.3f);
+        }
+
+        // ---------- Continuing a descent (unity/DESIGN.md, "Continuing a descent") ----------
+
+        /// <summary>
+        /// At launch: the descent saved when the game last closed, if this
+        /// family can take it back. One that cannot be read, from another
+        /// version, or stale (the family has recorded a run since) is dropped.
+        /// </summary>
+        private void LoadWaiting()
+        {
+            _waiting = null;
+            if (!_c.Options.Fresh)
+            {
+                var snapshot = _c.Saves.LoadRun();
+                if (snapshot != null)
+                {
+                    try
+                    {
+                        RunSetup.Resume(Family, snapshot);
+                        _waiting = snapshot;
+                    }
+                    catch (ArgumentException exception)
+                    {
+                        Debug.Log("Galio's Den: a saved descent was dropped. " + exception.Message);
+                        _c.Saves.ClearRun();
+                    }
+                }
+            }
+
+            ShowWaiting();
+        }
+
+        private void ShowWaiting()
+        {
+            Family.InTheDen = _waiting != null || (_run != null && !_run.IsOver);
+            _c.Hall.DescendPage.SetWaiting(_waiting, _waiting != null ? RunSetup.HeirOf(Family, _waiting) : null);
+        }
+
+        /// <summary>The Hall's CONTINUE.</summary>
+        private void ContinueWaiting()
+        {
+            if (_waiting == null || _flow != null || _screen != Screen.Hall) return;
+            Begin(ResumeRun());
+        }
+
+        /// <summary>The Hall's ABANDON, confirmed: the pause menu's rule, nothing recorded and nothing kept.</summary>
+        private void AbandonWaiting()
+        {
+            if (_waiting == null) return;
+            DropRun();
+            _c.Ui.Toast("The descent is abandoned", UiColors.Parchment);
+            if (_c.Hall.Visible) _c.Hall.Refresh();
+        }
+
+        /// <summary>Takes the waiting descent up where it was saved.</summary>
+        private IEnumerator ResumeRun()
+        {
+            var snapshot = _waiting;
+            if (snapshot == null) yield break;
+            RunSetup setup;
+            Run run;
+            try
+            {
+                setup = RunSetup.Resume(Family, snapshot);
+                run = Run.Resume(setup, snapshot);
+            }
+            catch (ArgumentException exception)
+            {
+                Debug.Log("Galio's Den: the saved descent could not be continued. " + exception.Message);
+                DropRun();
+                _c.Ui.Toast("The descent could not be continued", UiColors.Danger);
+                yield break;
+            }
+
+            _mode = setup.Mode;
+            _runHeir = RunSetup.HeirOf(Family, snapshot) ?? Family.Bloodline.Current;
+            _waiting = null;
+            _c.Hall.DescendPage.SetWaiting(null, null);
+            yield return LeaveHall();
+            PrepareWorld();
+            _run = run;
+            _autopilot?.Restore(snapshot.pilot, snapshot.pilotGatekeyUsed);
+            yield return PlayRun(snapshot.PendingAction());
+        }
+
+        /// <summary>
+        /// Writes the run in play at a safe point (before it starts, between
+        /// rooms, at the gate, with the stairs chosen). Nothing is written in
+        /// a fight, a room or on a den event's card, nor in a fresh playtest.
+        /// </summary>
+        private void SaveRun(RunPending pending)
+        {
+            if (_run == null || _run.IsOver || !_run.CanSnapshot || !_run.AtSafePoint) return;
+            if (pending == RunPending.None && _savedPending == RunPending.Descend && _run.Phase == RunPhase.FloorCleared) return;
+            var snapshot = _run.Snapshot(pending);
+            _autopilot?.Save(snapshot);
+            LastSnapshot = snapshot;
+            _savedPending = pending;
+            _snapshots++;
+            if (!_c.Options.Fresh) _c.Saves.SaveRun(snapshot);
+        }
+
+        /// <summary>Nothing waits any more: the run was recorded, abandoned, or could not be read.</summary>
+        /// <summary>
+        /// Settings' "Reset all progress", after its three questions: the save,
+        /// its backup and any waiting descent are erased, a new family is
+        /// founded in place (the device's preferences stay), it goes to disk at
+        /// once, and the Hall opens as on a first launch: the house asks for
+        /// its name and the first lessons wait for their moments.
+        /// </summary>
+        private string _shuffled;
+        private readonly System.Random _shuffle = new System.Random();
+
+        /// <summary>
+        /// The tracks the Hall asks for, best first, by the Hall's music choice
+        /// (Settings, Music): its own track by default, the chosen one (with
+        /// its own as the fallback), or with Shuffle a track other than the
+        /// last, drawn again each time the Hall opens (<paramref name="reshuffle"/>).
+        /// Shuffle never draws the credits song.
+        /// </summary>
+        public string[] HallTrackKeys(bool reshuffle)
+        {
+            string hall = MusicKeys.Hall;
+            string choice = Family.HallMusic;
+            if (choice == MusicKeys.Shuffle)
+            {
+                if (reshuffle || _shuffled == null)
+                {
+                    var known = _c.Sound.Music != null ? _c.Sound.Music.Known : (IReadOnlyCollection<string>)System.Array.Empty<string>();
+                    var pool = new List<string>();
+                    foreach (var key in known)
+                    {
+                        if (key != MusicKeys.Credits && key != _shuffled) pool.Add(key);
+                    }
+
+                    if (pool.Count > 0) _shuffled = pool[_shuffle.Next(pool.Count)];
+                }
+
+                return _shuffled != null ? new[] { _shuffled, hall } : new[] { hall };
+            }
+
+            return string.IsNullOrEmpty(choice) || choice == hall ? new[] { hall } : new[] { choice, hall };
+        }
+
+        /// <summary>The Hall's music was chosen in the music list: saved, and in the Hall it plays at once (after a credits song still sounding).</summary>
+        private void ChooseHallMusic(string choice)
+        {
+            Family.HallMusic = choice;
+            if (_screen == Screen.Hall && _flow == null) _c.Sound.Music?.Play(HallTrackKeys(reshuffle: true));
+        }
+
+        private void ResetProgress()
+        {
+            if (_screen != Screen.Hall || _flow != null || _run != null) return;
+            _waiting = null;
+            _savedPending = RunPending.None;
+            LastSnapshot = null;
+            LastReport = null;
+            LastSummary = null;
+            if (!_c.Options.Fresh) _c.Saves.EraseAll();
+            Family.StartOver(new SeededRandom(Autopilot.SeedFromClock() ^ 0x0E5E7A11ul));
+            FlushSaves();
+            HouseStyle.Use(Family.Live.Wardrobe);
+            _c.Hall.DescendPage.SetWaiting(null, null);
+            EnterHall(instant: true);
+            ShowHall(HallTab.Descend);
+            _c.Hall.Refresh();
+            bool naming = Family.AwaitsHouseName && _c.Options.NameHouse && _autopilot == null;
+            if (naming) _c.HouseName.Show(Family, _houseNames, founding: true);
+            _c.Ui.Toast("The house is forgotten. A new one begins.", UiColors.Gold);
+            ProgressWasReset?.Invoke();
+        }
+
+        /// <summary>Raised after "Reset all progress" has founded the new family (tests wait for it).</summary>
+        public event Action ProgressWasReset;
+
+        private void DropRun()
+        {
+            _waiting = null;
+            if (!_c.Options.Fresh) _c.Saves.ClearRun();
+            Family.InTheDen = false;
+            _c.Hall.DescendPage.SetWaiting(null, null);
+        }
+
+        /// <summary>
+        /// Plays the run in <see cref="_run"/> to its end: a new one from its
+        /// start, a continued one from where its snapshot stood.
+        /// </summary>
+        private IEnumerator PlayRun(RunPending pending)
+        {
+            _savedPending = RunPending.None;
+            LastSnapshot = null;
+            Family.InTheDen = true;
             _run.FloorStarted += plan => _presenter.EnterFloor(plan.Floor);
             _presenter.Tutorial = !Family.TutorialDone;
             _presenter.LessonsOn = _autopilot == null;
@@ -584,7 +836,6 @@ namespace GaliosDen.Game.Flow
             _presenter.BindRun(_run, _runHeir);
             _duel = new Duel(_run);
             _presenter.BindDuel(_duel);
-            _autopilot?.NewRun();
             _c.Hud.gameObject.SetActive(true);
             _c.Hud.SetHeir(_runHeir);
             _c.Hud.SetTrick(null, false);
@@ -593,9 +844,24 @@ namespace GaliosDen.Game.Flow
             _trickShown = null;
             _presenter.RefreshHero();
 
-            _run.Start();
+            switch (pending)
+            {
+                case RunPending.Start:
+                    SaveRun(RunPending.Start);
+                    _run.Start();
+                    break;
+                case RunPending.Descend:
+                    // The stairs were already chosen: the next floor starts (and themes itself) as the dark lifts.
+                    _run.Descend();
+                    break;
+                default:
+                    // Between rooms or at the gate: the floor is dressed as it was.
+                    _presenter.EnterFloor(_run.Floor);
+                    break;
+            }
+
             yield return _c.Fader.FadeIn(0.35f);
-            yield return TeachGenes();
+            if (pending == RunPending.Start) yield return TeachGenes();
 
             while (!_run.IsOver)
             {
@@ -619,6 +885,7 @@ namespace GaliosDen.Game.Flow
                         break;
                     case RunPhase.EnemyDefeated:
                     case RunPhase.RoomCleared:
+                        SaveRun(RunPending.None);
                         yield return WaitHold();
                         yield return _presenter.TeachGear();
                         yield return new WaitForSeconds(0.35f);
@@ -628,6 +895,7 @@ namespace GaliosDen.Game.Flow
                         _run.NextEncounter();
                         break;
                     case RunPhase.FloorCleared:
+                        SaveRun(RunPending.None);
                         yield return WaitHold();
                         yield return _presenter.TeachGear();
                         yield return FloorGate();
@@ -977,6 +1245,7 @@ namespace GaliosDen.Game.Flow
         /// <summary>Down the stairs: the next floor's theme is set as it starts (<see cref="Run.FloorStarted"/>).</summary>
         private IEnumerator Down()
         {
+            SaveRun(RunPending.Descend);
             yield return _c.Fader.FadeOut(0.35f);
             _run.Descend();
             yield return _c.Fader.FadeIn(0.35f);
@@ -1007,10 +1276,14 @@ namespace GaliosDen.Game.Flow
             bool fell = report.Outcome == RunOutcome.Fallen;
             if (_challenges.IsPlaying) _challenges.Stop();
             _step = null;
+            // Recorded as soon as the run ends, then the snapshot goes: a game closed during the fall
+            // finds the death already written and nothing to continue (the stamp drops a stale snapshot too).
+            Family.InTheDen = false;
+            var summary = Record(report);
+            DropRun();
             yield return new WaitForSeconds(fell ? 1.5f : 1.0f);
             yield return WaitHold();
 
-            var summary = Record(report);
             _lastOutcome = fell ? "fallen" : "escaped";
             _c.Events.Close();
             _presenter.Clear();
@@ -1027,6 +1300,7 @@ namespace GaliosDen.Game.Flow
                 Mode = _mode,
                 Events = _run.EventsMet,
                 EventGold = _run.EventGold,
+                Resumes = report.Resumes,
             };
             _c.Summary.Show(end, summary, _runHeir);
             if (summary != null && summary.Bounties.Count > 0) StartCoroutine(TeachBounty());
@@ -1243,7 +1517,8 @@ namespace GaliosDen.Game.Flow
             _c.Camera.Showcase = false;
             _c.Camera.SnapTo(CreditsPose(0f));
             _c.Sound.Music?.PlayOnce(MusicKeys.Credits);
-            _c.Credits.Show(Family, kind);
+            var music = _c.Sound.Music;
+            _c.Credits.Show(Family, kind, music != null && music.HasTrack(MusicKeys.Credits) ? music.TitleOf(MusicKeys.Credits) : null);
             if (fromBlack) yield return _c.Fader.FadeIn(0.8f);
             while (_c.Credits.Open) yield return null;
             if (fromBlack)
@@ -1422,6 +1697,7 @@ namespace GaliosDen.Game.Flow
             if (_run == null || _paused) return;
             var result = _run.DrinkHealthPotion();
             if (!result.Accepted) _presenter.Refused(result.Refusal);
+            else SaveRun(RunPending.None);
         }
 
         private void DrinkRage()
@@ -1429,6 +1705,7 @@ namespace GaliosDen.Game.Flow
             if (_run == null || _paused) return;
             var result = _run.DrinkRagePotion();
             if (!result.Accepted) _presenter.Refused(result.Refusal);
+            else SaveRun(RunPending.None);
         }
 
         /// <summary>The ability button: used now on the hero's turn, or held for it.</summary>
@@ -1617,6 +1894,7 @@ namespace GaliosDen.Game.Flow
         {
             HouseStyle.Changed -= OnHouseStyle;
             if (_c != null && _c.Hall != null && _c.Hall.CodexPage != null) _c.Hall.CodexPage.SaveWanted -= SaveNow;
+            WebBridge.PageHidden -= FlushSaves;
             if (Current == this) Current = null;
             Haptics.Enabled = false;
             Phone.KeepAwake(false);
@@ -1652,6 +1930,18 @@ namespace GaliosDen.Game.Flow
         private void SaveNow()
         {
             if (!_c.Options.Fresh) _c.Saves.Save(Family);
+        }
+
+        /// <summary>
+        /// The page is hidden or going away: the family is written again and
+        /// PlayerPrefs flushed; the page then syncs IndexedDB. The descent's
+        /// snapshot was already written at its last safe point and stays as it is.
+        /// </summary>
+        public void FlushSaves()
+        {
+            if (_c == null || _c.Options.Fresh) return;
+            SaveNow();
+            PlayerPrefs.Save();
         }
 
         /// <summary>Back with nothing left to close: save, then hand the screen to the home screen. The app is not killed.</summary>
@@ -1711,6 +2001,10 @@ namespace GaliosDen.Game.Flow
             public int eventsMet;
             public bool gateSealed;
             public string elite;
+            public bool runWaiting;
+            public string runWhere;
+            public int resumes;
+            public int snapshots;
         }
 
         private readonly State _state = new State();
@@ -1764,6 +2058,10 @@ namespace GaliosDen.Game.Flow
             state.eventResult = _c.Events.Visible && _c.Events.ShowingResult;
             state.eventsMet = 0;
             state.gateSealed = false;
+            state.runWaiting = _waiting != null;
+            state.runWhere = _waiting != null ? DescendPage.WhereOf(_waiting) : string.Empty;
+            state.resumes = _run != null ? _run.Resumes : LastReport?.Resumes ?? 0;
+            state.snapshots = _snapshots;
             if (_run != null)
             {
                 state.eventsMet = _run.EventsMet;

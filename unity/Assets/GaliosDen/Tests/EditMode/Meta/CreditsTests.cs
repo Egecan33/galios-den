@@ -56,6 +56,18 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
+        public void The_music_line_names_the_credits_song_when_it_is_known()
+        {
+            var roles = Of(Credits.Build(ThreeHeirs(), CreditsKind.Ending, "The House Remembers"), CreditsSectionKind.Roles);
+            var music = roles.Lines.Select(l => l.Caption).ToList().IndexOf("Music, composed by");
+            Assert.That(roles.Lines[music + 1].Caption, Is.EqualTo("The credits song"));
+            Assert.That(roles.Lines[music + 1].Text, Is.EqualTo("The House Remembers"));
+            Assert.That(roles.Lines.Count(l => l.Text == "Egecan Aktan" && l.Caption.StartsWith("Music")), Is.EqualTo(1), "the composer is named once");
+            var none = Of(Credits.Build(ThreeHeirs(), CreditsKind.Ending, "  "), CreditsSectionKind.Roles);
+            Assert.That(none.Lines.Select(l => l.Caption), Has.No.Member("The credits song"));
+        }
+
+        [Test]
         public void The_personal_page_names_this_familys_heirs_and_how_each_ended()
         {
             var family = ThreeHeirs();

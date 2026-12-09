@@ -304,7 +304,7 @@ namespace GaliosDen.Core.Tests
         }
 
         /// <summary>What UnityEngine.JsonUtility can write: serializable types, public fields, List&lt;T&gt;, no dictionaries or properties.</summary>
-        private static class JsonUtilityRules
+        internal static class JsonUtilityRules
         {
             public static void Check(Type type, List<string> problems, HashSet<Type> seen)
             {

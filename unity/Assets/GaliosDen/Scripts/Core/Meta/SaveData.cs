@@ -63,6 +63,15 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>The game language as a code ("tr"); empty until one is chosen or read from the device.</summary>
         public string language = string.Empty;
+
+        /// <summary>The Tips switch turned off: no first-time card interrupts play. Stored as "off" so older saves read as on.</summary>
+        public bool tipsOff;
+
+        /// <summary>The Hall's music: empty for its own track, "shuffle", or a track key. A device preference.</summary>
+        public string hallMusic = string.Empty;
+
+        /// <summary>Lessons that would have been shown while the tips were off (still unread in the Codex).</summary>
+        public List<string> skippedLessons = new List<string>();
     }
 
     [Serializable]

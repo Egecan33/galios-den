@@ -113,6 +113,9 @@ namespace GaliosDen.Game.UI
         Satchel,
         Shrine,
         Pack,
+
+        /// <summary>Two beamed notes: the music list (Settings).</summary>
+        Music,
     }
 
     /// <summary>The icon shapes. Each is a signed distance function in [-1, 1].</summary>
@@ -208,6 +211,7 @@ namespace GaliosDen.Game.UI
                 case IconId.Satchel: return SatchelShape(p);
                 case IconId.Shrine: return ShrineShape(p);
                 case IconId.Pack: return PackShape(p);
+                case IconId.Music: return MusicShape(p);
                 default: return Circle(p, 0.5f);
             }
         }
@@ -810,6 +814,25 @@ namespace GaliosDen.Game.UI
             flame = Union(flame, Triangle(p, new Vector2(-0.14f, 0.5f), new Vector2(0.14f, 0.5f), new Vector2(0, 0.92f)));
             float dish = RoundBox(p, new Vector2(0, -0.8f), new Vector2(0.5f, 0.07f), 0.03f);
             return Union(Union(body, drip, flame), dish);
+        }
+
+        /// <summary>Two notes on one slanted beam: tilted note heads, upright stems.</summary>
+        private static float MusicShape(Vector2 p)
+        {
+            float left = Ellipse(p - new Vector2(-0.46f, -0.56f), 0.27f, 0.2f, -0.35f);
+            float right = Ellipse(p - new Vector2(0.4f, -0.42f), 0.27f, 0.2f, -0.35f);
+            float stems = Union(Segment(p, new Vector2(-0.22f, -0.52f), new Vector2(-0.22f, 0.6f), 0.07f), Segment(p, new Vector2(0.64f, -0.38f), new Vector2(0.64f, 0.78f), 0.07f));
+            float beam = Segment(p, new Vector2(-0.22f, 0.6f), new Vector2(0.64f, 0.78f), 0.13f);
+            return Union(Union(left, right), Union(stems, beam));
+        }
+
+        /// <summary>An ellipse of radii <paramref name="a"/> and <paramref name="b"/> turned by <paramref name="turn"/> radians (an estimate that is good enough for drawing).</summary>
+        private static float Ellipse(Vector2 q, float a, float b, float turn)
+        {
+            float c = Mathf.Cos(turn), s = Mathf.Sin(turn);
+            var r = new Vector2(c * q.x + s * q.y, -s * q.x + c * q.y);
+            float k = new Vector2(r.x / a, r.y / b).magnitude;
+            return (k - 1f) * Mathf.Min(a, b);
         }
 
         // ---------- The live side ----------

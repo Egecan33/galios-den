@@ -95,9 +95,9 @@ namespace GaliosDen.Core.Runs
         /// <summary>Gear has its own dice (seeded from the den's seed), so finding it never shifts the fights of a seed.</summary>
         private const ulong GearSeedMix = 0x6EA2D12057A9F3C5UL;
 
-        private readonly IRandom _random;
-        private readonly IRandom _gearRandom;
-        private readonly IRandom _pactRandom;
+        private IRandom _random;
+        private IRandom _gearRandom;
+        private IRandom _pactRandom;
         private readonly bool _legacy;
         private readonly EventSchedule _schedule;
         private readonly Func<int, IReadOnlyList<Heir>> _shadesOn;

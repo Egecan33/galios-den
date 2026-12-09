@@ -336,6 +336,12 @@ namespace GaliosDen.Game.UI
         {
             if (Item == null) return;
             bool worn = _family.Gear.IsEquipped(Item);
+            if (_family.InTheDen)
+            {
+                _ui.Deny(Progression.InTheDenLine);
+                return;
+            }
+
             bool done = worn ? _family.Unequip(Item.Slot) : _family.Equip(Item);
             if (!done) return;
             _ui.Play(UiCue.Equip);
@@ -393,6 +399,12 @@ namespace GaliosDen.Game.UI
             if (Item == null || what == Pending.None) return;
             var item = Item;
             bool sell = what == Pending.Sell;
+            if (_family.WornBelow(item))
+            {
+                _ui.Deny(Progression.InTheDenLine);
+                return;
+            }
+
             int got = sell ? _family.Sell(item) : _family.Salvage(item);
             if (got < 0) return;
             _ui.Play(sell ? UiCue.Coin : UiCue.Shards);
