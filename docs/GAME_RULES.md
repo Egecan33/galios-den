@@ -1,6 +1,10 @@
-# Galio's Den: shared game rules
+# Gabalio's Den: base game rules
 
-Both editions implement these rules: the Java console game (`java/`) and the Unity hypercasual game (`unity/`). The domain vocabulary (Run, Floor, Encounter, Hero, Enemy, Loot, Potion, Gold) is the same in both, so a class in one edition has a counterpart in the other. Only the combat input differs: the console asks for a numbered action each turn, the Unity game judges the timing of a tap.
+*Formerly "Galio's Den". Code names such as `GaliosDen`, `Balance` and `EnemyKind.Galio` keep the old spelling.*
+
+These are the base rules of the first edition. The Java console game (`java/`) implements them as written. The Unity game's core (`unity/Assets/GaliosDen/Scripts/Core`) still holds the same formulas in `Balance` and the same enemy roster in `EnemyCatalog`, and builds the larger game on top of them. The domain vocabulary (Run, Floor, Encounter, Hero, Enemy, Loot, Potion, Gold) is the same in both, so a class in one edition has a counterpart in the other.
+
+The Unity game's own rules (the turn-based timing duel, the family, classes, genes, gear and the rest) are in [`unity/DESIGN.md`](../unity/DESIGN.md). Where the two disagree, `DESIGN.md` is the rule for the Unity game, and this file is the rule for the Java game. [What the Unity game changes](#what-the-unity-game-changes) lists the differences.
 
 All randomness goes through one seedable random source, so a seed and an input sequence always replay the same run.
 
@@ -8,7 +12,7 @@ All randomness goes through one seedable random source, so a seed and an input s
 
 - A run starts on floor 1, encounter 1, with a full-health hero.
 - `depth` is the number of encounters started in this run, counting from 1. It drives scaling and replaces the original `gameCount`.
-- A floor has 5 encounters. On every third floor (3, 6, 9, ...) the fifth encounter is a boss. In the console edition it is always Gatekeeper Galio; the Unity edition rotates four bosses (see [Bosses](#bosses-unity-edition)).
+- A floor has 5 encounters. On every third floor (3, 6, 9, ...) the fifth encounter is a boss. In the console edition it is always Gatekeeper Galio. The first Unity edition rotated four bosses (see [Bosses](#bosses-first-unity-edition)); the Unity game now has its own boss table.
 - After the last encounter of a floor the player chooses:
   - **Descend**: go on to the next floor.
   - **Escape**: leave the den. The run's gold is banked and the run ends as `Escaped`.
@@ -78,7 +82,9 @@ Each turn the player picks one action:
 4. **Run**: skip the encounter with no gold and no loot. It still counts toward floor progress. You cannot run from Gatekeeper Galio.
 5. **Beg forgiveness** (Galio only): 50% mercy (escape and bank the run's gold), 50% death.
 
-## Combat: Unity edition (one-tap timing)
+## Combat: first Unity edition (one-tap timing)
+
+The first Unity edition judged one tap per attack. The Unity game no longer plays this way: it plays the turn loop in `DESIGN.md`. The timing code is still in Core (`Balance`, `TimingJudge`, the clock-driven `Duel`) because the first edition's tests keep using it, and the numbers below are the ones in that code.
 
 The enemy winds up an attack. A ring shrinks onto it and closes at the impact moment.
 
@@ -97,9 +103,9 @@ The enemy winds up an attack. A ring shrinks onto it and closes at the impact mo
 - Health and rage potions are one-tap buttons and never cost a turn.
 - A darbuka keeps time during a windup: *dum* as it starts, *tek* at one third and two thirds, the strike on the fourth beat. A player who loses the ring can play by ear.
 
-### Character traits (Unity edition)
+### Character traits (first Unity edition)
 
-Every enemy has a trait. The console edition keeps the original rules and ignores traits. Traits change how a swing is planned or how a hit is resolved:
+Every enemy has a trait. The console edition keeps the original rules and ignores traits. Traits change how a swing is planned or how a hit is resolved. The Unity game still uses the same trait data for these 28 enemies and the Servant and Monk, and adds move sets on top (see `DESIGN.md`).
 
 | Trait | Effect |
 | --- | --- |
@@ -149,9 +155,9 @@ Every enemy has a trait. The console edition keeps the original rules and ignore
 | Servant of Galio | DEVOTED | feeds the next boss +75 HP |
 | One-Hit Monk | ONE PUNCH | dodge 100%: only a Perfect lands |
 
-### Bosses (Unity edition)
+### Bosses (first Unity edition)
 
-Boss floors cycle through four bosses: floor 3 Gatekeeper Galio, floor 6 the Hexmother, floor 9 the Bone Colossus, floor 12 the Shade Knight, then Galio again on floor 15. Boss HP is `round((185 + 5 * depth) * hpScale) + 75 * servantsMet`. Servants met since the last boss of any kind feed the next boss. Every boss pays `150 * floor` gold.
+In the first edition, boss floors cycle through four bosses: floor 3 Gatekeeper Galio, floor 6 the Hexmother, floor 9 the Bone Colossus, floor 12 the Shade Knight, then Galio again on floor 15. Boss HP is `round((185 + 5 * depth) * hpScale) + 75 * servantsMet`. Servants met since the last boss of any kind feed the next boss. Every boss pays `150 * floor` gold.
 
 | Boss | Trait | Tuning | How to beat it |
 | --- | --- | --- | --- |
@@ -160,9 +166,9 @@ Boss floors cycle through four bosses: floor 3 Gatekeeper Galio, floor 6 the Hex
 | Bone Colossus | COLOSSAL | windup 1.3, armor 50%, heavy 20%, HP 1.25, attack 1.1 | Slow, so aim for Perfects |
 | The Shade Knight | SHADOW | ring always hidden, combo, attack 1.1 | Count the darbuka |
 
-### Meta progression (Unity only)
+### Meta progression (first Unity edition)
 
-Banked gold is spent between runs:
+In the first edition, banked gold was spent between runs on three upgrades. The Unity game replaced them with the Manor (`DESIGN.md`): Sword became the Forge, Heart the Infirmary and Flask the Apothecary, with new costs, and a save from before the change is mapped across.
 
 | Upgrade | Effect per level | Max level |
 | --- | --- | --- |
@@ -170,4 +176,20 @@ Banked gold is spent between runs:
 | Heart | +15 max HP | 5 |
 | Flask | +1 starting health potion | 3 |
 
-Cost of the next level: `60, 150, 300, 600, 1000`.
+Cost of the next level in the first edition: `60, 150, 300, 600, 1000`.
+
+## What the Unity game changes
+
+The Unity game keeps the base formulas as its starting table and scales them for its turn loop. Verified against `Balance.cs`, `DenBalance.cs` and `DESIGN.md`:
+
+| Rule | Base (this file) | Unity game |
+| --- | --- | --- |
+| Combat | One exchange per encounter in the console; one timed tap per attack in the first Unity edition | The enemy throws a combo of 1 to 4 attacks. Each is answered by a parry (tap) or a dodge (swipe) according to its pattern. A fully parried combo staggers the enemy. On the hero's turn a chain of beat-timed swipes hits back. 14 attack patterns in all |
+| Hero | One hero, 100 HP, 3 health potions | One heir at a time with a class (HP 100, 100, 125, 125, 125), 0 to 3 genes, the Manor, heirlooms and gear |
+| Enemy HP and attack | `Balance` | `DenBalance` multiplies them: common HP 2.67x (+1.6% per floor), common attack 1.27x, boss HP 2.75x, boss attack 2.21x, then a per-boss and per-enemy factor |
+| Gold and potions | `Balance` | Kill and room gold 0.14x, potion drops 0.3x, potion heal 0.6x |
+| Bosses | Galio only (console) | Gatekeeper Galio (floor 3), the Hexmother (6), the Bone Colossus (9), the Shade Knight (12), the First Keeper (15) and a secret sixth boss |
+| Roster | 28 common enemies, Servant, Monk | 48 common enemies in five biomes, the Servant, the Monk, the Fallen Kin and elites |
+| Between runs | Sword, Heart, Flask | The Manor, heirlooms, Den Curses, the Pact of Damnation, gear and the family |
+
+Classic mode in the Unity game uses the first edition's roster, with Strike and Heavy attacks only, Gatekeeper Galio on every third floor, and the Monk and the Servant from floor 2, on the turn loop and the den's scaling.

@@ -42,13 +42,13 @@ public interface ILeaderboards
 | Field | Meaning |
 | --- | --- |
 | `PlayerId` | The anonymous player id: 16 hex characters made on the first load and saved with the family (`LiveRecord.playerId`). Rivals use `rival:...`. |
-| `House` | `"House " + family name`. Family names come from the game's own name list, so they are never typed by a player. |
+| `House` | `"House " + family name`. A new family's name is suggested from the language's name list, and the player may type their own (2 to 16 letters, with single spaces, hyphens and apostrophes; `HouseName.Clean`). |
 | `Title` | The worn title ("the Bold"), or empty. Titles come from a fixed list. |
 | `Class` | The heir's class, or null on the Daily Den. |
 | `Score`, `Floor`, `Blight`, `Escaped` | As above. `Floor` is the floor the run ended on. |
 | `Board` / `BoardKey`, `Period` | Which board and which day, week or season. |
 
-House names and titles are chosen from fixed lists, so the boards show no free text. If free-text names are ever added, they must go through a filter on the server (the `name_ok` function below).
+Titles are chosen from a fixed list. House names can be typed by the player, so the boards do show free text, limited by the client to 2 to 16 letters (`HouseName.Clean` refuses digits, symbols and rich-text brackets). Online, the server must check a name again before it shows it: a name filter is not written yet, and the `house` column below only checks its length.
 
 ## Tables (Postgres, Supabase)
 
@@ -147,7 +147,7 @@ These checks keep out the obvious faking (a wrong period, an impossible score, f
 
 - The id is made from the family's own random stream the first time a save loads (`LiveMapper.NewPlayerId`), and it is saved in `LiveRecord.playerId`. Old saves get one on load.
 - One family is one player. A second device with a copy of the save would share the id; `claim_player` lets the first binding win, so the copy reads the boards but cannot submit.
-- No e-mail, name or device identifier is ever sent. The house name is generated, not typed.
+- No e-mail, personal name or device identifier is ever sent. The house name is sent, and the player may have typed it (see above), so it should be treated as public text.
 
 ## The client (to write when the project exists)
 
