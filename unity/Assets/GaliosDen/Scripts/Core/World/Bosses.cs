@@ -7,9 +7,10 @@ using GaliosDen.Core.Rules;
 namespace GaliosDen.Core.World
 {
     /// <summary>
-    /// The five bosses. The four biome bosses keep the names of their
-    /// <see cref="EnemyKind"/> so saved names stay valid; the First Keeper
-    /// has no <see cref="EnemyKind"/> until the fight code adds one.
+    /// The five bosses of the floor rotation, then the secret sixth. The four
+    /// biome bosses keep the names of their <see cref="EnemyKind"/> so saved
+    /// names stay valid; the First Keeper has no <see cref="EnemyKind"/>
+    /// until the fight code adds one. Saved by name: new bosses go at the end.
     /// </summary>
     public enum BossId
     {
@@ -18,6 +19,9 @@ namespace GaliosDen.Core.World
         Colossus,
         ShadeKnight,
         FirstKeeper,
+
+        /// <summary>The secret final boss: Galio again, woken by the First Keeper's fall (<see cref="BossCatalog.WakesUltimate"/>).</summary>
+        UltimateGalio,
     }
 
     /// <summary>A boss: who it is, where it rules and its moves by phase.</summary>
@@ -72,7 +76,7 @@ namespace GaliosDen.Core.World
         /// <summary>Share of a Good hit's damage that lands: 100 unarmored, 50 for the armored First Keeper.</summary>
         public int GoodDamagePercent { get; }
 
-        /// <summary>Phases with moves of their own: three for a biome boss, four for the First Keeper.</summary>
+        /// <summary>Phases with moves of their own: three for a biome boss, four for the First Keeper and Ultimate Galio.</summary>
         public int DefinedPhases => _phases.Length;
 
         /// <summary>The moves listed for a phase; a phase past the last lists nothing.</summary>
@@ -109,6 +113,10 @@ namespace GaliosDen.Core.World
     /// Knight's.</item>
     /// <item>From floor 18 the five repeat in that order, every one with four
     /// phases; a biome boss's fourth phase uses all its moves.</item>
+    /// <item>The secret: on Galio's floors from 18 on, a hero who beat the
+    /// First Keeper in the same run meets Ultimate Galio instead, once
+    /// (<see cref="WakesUltimate"/>). He is the sixth boss of the table and
+    /// never part of the rotation.</item>
     /// </list>
     /// </summary>
     public static class BossCatalog
@@ -132,6 +140,17 @@ namespace GaliosDen.Core.World
         /// <summary>The First Keeper is armored: a Good hit deals half.</summary>
         public const int KeeperGoodDamagePercent = 50;
 
+        /// <summary>Bosses that take turns on the boss floors: the four biome bosses and the First Keeper. Ultimate Galio is not one of them.</summary>
+        public const int RotationLength = 5;
+
+        /// <summary>Ultimate Galio's HP and attack over Galio's own (Galio is 1 and 1).</summary>
+        public const double UltimateHpScale = 2.0;
+
+        public const double UltimateAttackScale = 1.3;
+
+        /// <summary>Ultimate Galio is armored like the First Keeper.</summary>
+        public const int UltimateGoodDamagePercent = 50;
+
         private static readonly PatternId[] GalioMoves1 = { PatternId.Strike, PatternId.Heavy };
         private static readonly PatternId[] HexMoves1 = { PatternId.Feint, PatternId.Sigil };
         private static readonly PatternId[] ColossusMoves1 = { PatternId.Heavy, PatternId.WeakSpot };
@@ -153,9 +172,15 @@ namespace GaliosDen.Core.World
                 new[] { PatternId.Feint, PatternId.Sigil, PatternId.Chant, PatternId.Shadow },
                 new[] { PatternId.Heavy, PatternId.WeakSpot, PatternId.Volley, PatternId.Grapple },
                 new[] { PatternId.Shadow, PatternId.Twin, PatternId.Sweep, PatternId.Chant }),
+            new BossInfo(BossId.UltimateGalio, "ultimate-galio", "Ultimate Galio", BiomeId.Deep, false,
+                UltimateHpScale, UltimateAttackScale, UltimateGoodDamagePercent,
+                new[] { PatternId.Strike, PatternId.Heavy, PatternId.Charge },
+                new[] { PatternId.Sweep, PatternId.Feint },
+                new[] { PatternId.Twin, PatternId.Flurry },
+                new[] { PatternId.Shadow }),
         };
 
-        /// <summary>The order bosses come in: the four biome bosses, then the First Keeper.</summary>
+        /// <summary>The order bosses come in: the four biome bosses, the First Keeper, then the secret Ultimate Galio.</summary>
         public static IReadOnlyList<BossInfo> All => Bosses;
 
         public static BossInfo Get(BossId id)
@@ -178,12 +203,13 @@ namespace GaliosDen.Core.World
             }
         }
 
-        /// <summary>The fight code's kind for a boss; null for the First Keeper until it gets one.</summary>
+        /// <summary>The fight code's kind for a boss; null for the First Keeper until it gets one. Ultimate Galio fights as Galio.</summary>
         public static EnemyKind? KindOf(BossId id)
         {
             switch (id)
             {
-                case BossId.Galio: return EnemyKind.Galio;
+                case BossId.Galio:
+                case BossId.UltimateGalio: return EnemyKind.Galio;
                 case BossId.Hexmother: return EnemyKind.Hexmother;
                 case BossId.Colossus: return EnemyKind.Colossus;
                 case BossId.ShadeKnight: return EnemyKind.ShadeKnight;
@@ -204,13 +230,28 @@ namespace GaliosDen.Core.World
 
         public static bool IsBossFloor(int floor) => Balance.IsBossFloor(floor);
 
-        /// <summary>The boss guarding <paramref name="floor"/>; throws for a floor without one.</summary>
+        /// <summary>The rotation's boss for <paramref name="floor"/>; throws for a floor without one. Never the secret boss.</summary>
         public static BossId BossFor(int floor)
         {
             if (!IsBossFloor(floor)) throw new ArgumentOutOfRangeException(nameof(floor), floor, "Not a boss floor.");
             int index = floor / Balance.BossFloorInterval - 1;
-            return (BossId)(index % Bosses.Length);
+            return (BossId)(index % RotationLength);
         }
+
+        /// <summary>A boss the game does not name before it has been met: Ultimate Galio.</summary>
+        public static bool IsSecret(BossId id) => id == BossId.UltimateGalio;
+
+        /// <summary>
+        /// The secret. Past the First Keeper's floor, when the rotation comes
+        /// back to Galio (floors 18, 33, ...), a hero who has beaten the First
+        /// Keeper in this same run meets Ultimate Galio instead. He wakes once
+        /// per run: after he falls, later Galio floors are the Gatekeeper's again.
+        /// <paramref name="beatenThisRun"/> is the run's own list, not the family's.
+        /// </summary>
+        public static bool WakesUltimate(int floor, ICollection<BossId> beatenThisRun) =>
+            floor > FinalBossFloor && IsBossFloor(floor) && BossFor(floor) == BossId.Galio
+            && beatenThisRun != null
+            && beatenThisRun.Contains(BossId.FirstKeeper) && !beatenThisRun.Contains(BossId.UltimateGalio);
 
         /// <summary>Phases of the boss on <paramref name="floor"/>: 3, or 4 for the First Keeper and from floor 18.</summary>
         public static int PhaseCount(int floor)
@@ -234,7 +275,8 @@ namespace GaliosDen.Core.World
         /// <summary>
         /// The moves a boss uses in <paramref name="phase"/> (1 to 4). A biome
         /// boss adds its phase's moves to the last, and its fourth phase uses
-        /// all of them. The First Keeper uses the N-th boss's whole set.
+        /// all of them; so does Ultimate Galio, who has four phases of his own.
+        /// The First Keeper uses the N-th boss's whole set.
         /// </summary>
         public static IReadOnlyList<PatternId> Moves(BossId id, int phase)
         {

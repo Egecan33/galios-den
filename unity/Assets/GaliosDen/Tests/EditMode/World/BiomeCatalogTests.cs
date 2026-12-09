@@ -64,19 +64,22 @@ namespace GaliosDen.Core.Tests
         public void Every_enemy_old_and_new_has_exactly_one_home_biome()
         {
             var all = EnemyCatalog.All().ToList();
-            Assert.That(all.Count, Is.EqualTo(55), "28 + 20 commons, the Servant, the Monk, four bosses and the First Keeper");
+            Assert.That(all.Count, Is.EqualTo(56), "28 + 20 commons, the Servant, the Monk, four bosses, the First Keeper and the secret Ultimate Galio");
 
             foreach (var enemy in all)
             {
+                // A boss lives in the biome the boss table gives it; the secret one is no biome's own boss.
                 int homes = BiomeCatalog.All.Count(b =>
                     b.Residents.Any(r => r.EnemyId == enemy.Id) ||
                     b.Wanderers.Any(w => w.EnemyId == enemy.Id) ||
-                    BossCatalog.Get(b.Boss).EnemyId == enemy.Id);
+                    BossCatalog.All.Any(boss => boss.EnemyId == enemy.Id && boss.Home == b.Id));
                 Assert.That(homes, Is.EqualTo(1), enemy.Id);
                 Assert.DoesNotThrow(() => BiomeCatalog.HomeOf(enemy.Id), enemy.Id);
             }
 
             Assert.That(BiomeCatalog.HomeOf("first-keeper"), Is.EqualTo(BiomeId.Deep));
+            Assert.That(BiomeCatalog.HomeOf("ultimate-galio"), Is.EqualTo(BiomeId.Deep));
+            Assert.That(BiomeCatalog.All.Count(b => BossCatalog.Get(b.Boss).EnemyId == "ultimate-galio"), Is.Zero, "no biome names him");
         }
 
         [Test]

@@ -1,0 +1,232 @@
+using System.Collections.Generic;
+using System.Linq;
+using GaliosDen.Core.Combat;
+using GaliosDen.Core.Combat.Patterns;
+using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Model;
+using GaliosDen.Core.Modes;
+using GaliosDen.Core.Randomness;
+using GaliosDen.Core.Rules;
+using GaliosDen.Core.Runs;
+using GaliosDen.Core.Simulation;
+using GaliosDen.Core.World;
+using NUnit.Framework;
+
+namespace GaliosDen.Core.Tests
+{
+    /// <summary>
+    /// Ultimate Galio, the secret sixth boss: the Gatekeeper again, harder,
+    /// waiting on floor 18 for a hero who beat the First Keeper in the same run.
+    /// </summary>
+    public sealed class UltimateGalioTests
+    {
+        private static readonly BossId[] Keeper = { BossId.FirstKeeper };
+
+        private static HeroProfile Late => BalanceReport.LateKnight;
+
+        /// <summary>A den run from <paramref name="floor"/> to its boss, with <paramref name="beaten"/> already fallen in it.</summary>
+        private static SimulatedRun From(int floor, ulong seed, params BossId[] beaten) =>
+            RunSimulator.Simulate(new RunSetup(Late, seed) { StartFloor = floor }, PilotSkill.Perfect, BotPolicy.Pushing(floor), seed, true,
+                (run, duel) => run.Stats.BossesDefeated.AddRange(beaten));
+
+        private static EncounterLog BossOf(SimulatedRun sim)
+        {
+            var bosses = sim.Encounters.Where(e => e.IsBoss).ToList();
+            Assert.That(bosses.Count, Is.EqualTo(1), "the run reached its floor's boss");
+            return bosses[0];
+        }
+
+        // ---------- The catalog ----------
+
+        [Test]
+        public void He_is_the_sixth_boss_and_stays_out_of_the_floor_rotation()
+        {
+            Assert.That((int)BossId.UltimateGalio, Is.EqualTo(5), "appended: the first five keep their order");
+            Assert.That(BossCatalog.All.Count, Is.EqualTo(6));
+            Assert.That(BossCatalog.All[5].Id, Is.EqualTo(BossId.UltimateGalio));
+            Assert.That(BossCatalog.RotationLength, Is.EqualTo(5));
+            for (int floor = 3; floor <= 150; floor += 3)
+            {
+                Assert.That(BossCatalog.BossFor(floor), Is.Not.EqualTo(BossId.UltimateGalio), "floor " + floor);
+            }
+
+            Assert.That(BossCatalog.IsSecret(BossId.UltimateGalio), Is.True);
+            Assert.That(BossCatalog.All.Count(b => BossCatalog.IsSecret(b.Id)), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void He_fights_with_Galios_kit_and_four_meaner_phases()
+        {
+            var boss = BossCatalog.Get(BossId.UltimateGalio);
+            Assert.That(boss.EnemyId, Is.EqualTo("ultimate-galio"));
+            Assert.That(boss.Name, Is.EqualTo("Ultimate Galio"));
+            Assert.That(boss.Home, Is.EqualTo(BiomeId.Deep));
+            Assert.That(boss.PhasesReplace, Is.False);
+            Assert.That(boss.DefinedPhases, Is.EqualTo(4));
+
+            Assert.That(BossCatalog.Moves(BossId.UltimateGalio, 1), Is.EqualTo(new[] { PatternId.Strike, PatternId.Heavy, PatternId.Charge }));
+            Assert.That(BossCatalog.Moves(BossId.UltimateGalio, 2), Is.EqualTo(new[] { PatternId.Strike, PatternId.Heavy, PatternId.Charge, PatternId.Sweep, PatternId.Feint }));
+            Assert.That(BossCatalog.Moves(BossId.UltimateGalio, 3).Count, Is.EqualTo(7));
+            Assert.That(BossCatalog.Moves(BossId.UltimateGalio, 4).Last(), Is.EqualTo(PatternId.Shadow));
+            for (int phase = 1; phase <= BossCatalog.FullPhases; phase++)
+            {
+                Assert.That(BossCatalog.ShowsWeakSpot(BossId.UltimateGalio, phase), Is.False, "phase " + phase);
+                foreach (var move in BossCatalog.Moves(BossId.Galio, phase))
+                {
+                    Assert.That(BossCatalog.Moves(BossId.UltimateGalio, phase), Has.Member(move), $"Galio's {move} in phase {phase}");
+                }
+            }
+        }
+
+        [Test]
+        public void The_enemy_catalog_knows_him_by_id_and_he_fights_as_Galio()
+        {
+            var ultimate = EnemyCatalog.UltimateGalio;
+            Assert.That(ultimate.Id, Is.EqualTo("ultimate-galio"));
+            Assert.That(ultimate.Name, Is.EqualTo("Ultimate Galio"));
+            Assert.That(ultimate.Archetype, Is.EqualTo(Archetype.Gatekeeper));
+            Assert.That(ultimate.Kind, Is.EqualTo(EnemyKind.Galio), "the fight code and the balance tables treat him as Galio");
+            Assert.That(ultimate.Variant, Is.EqualTo("ultimate"), "the view builds the red-eyed Galio from the variant");
+
+            Assert.That(EnemyCatalog.Find("ultimate-galio"), Is.SameAs(ultimate));
+            Assert.That(EnemyCatalog.BossDefinition(BossId.UltimateGalio), Is.SameAs(ultimate));
+            Assert.That(EnemyCatalog.BossDefinition(EnemyKind.Galio), Is.SameAs(EnemyCatalog.Galio), "the kind still finds the Gatekeeper");
+            Assert.That(EnemyCatalog.Bosses.Contains(ultimate), Is.False, "the first edition's rotation is still four");
+
+            Assert.That(BossCatalog.FromEnemyId("ultimate-galio"), Is.EqualTo(BossId.UltimateGalio));
+            Assert.That(BossCatalog.FromKind(EnemyKind.Galio), Is.EqualTo(BossId.Galio));
+            Assert.That(BossCatalog.KindOf(BossId.UltimateGalio), Is.EqualTo(EnemyKind.Galio));
+            Assert.That(BiomeCatalog.HomeOf("ultimate-galio"), Is.EqualTo(BiomeId.Deep));
+        }
+
+        [Test]
+        public void He_is_tougher_and_hits_harder_than_Galio_and_the_First_Keeper()
+        {
+            var ultimate = EnemyCatalog.UltimateGalio;
+            foreach (var other in new[] { EnemyCatalog.Galio, EnemyCatalog.FirstKeeper })
+            {
+                Assert.That(DenHp(ultimate), Is.GreaterThan(DenHp(other) * 1.2), "HP against " + other.Name);
+                Assert.That(DenAttack(ultimate), Is.GreaterThan(DenAttack(other)), "attack against " + other.Name);
+            }
+
+            Assert.That(ultimate.Traits.GoodDamagePercent, Is.LessThanOrEqualTo(EnemyCatalog.FirstKeeper.Traits.GoodDamagePercent), "armored");
+            Assert.That(ultimate.Traits.WindupScale, Is.LessThan(EnemyCatalog.Galio.Traits.WindupScale), "faster than the Gatekeeper");
+            Assert.That(ultimate.Traits.HeavyPercent, Is.GreaterThan(EnemyCatalog.Galio.Traits.HeavyPercent));
+
+            var info = BossCatalog.Get(BossId.UltimateGalio);
+            Assert.That(info.HpScale, Is.EqualTo(ultimate.Traits.HpScale));
+            Assert.That(info.AttackScale, Is.EqualTo(ultimate.Traits.AttackScale));
+            Assert.That(info.GoodDamagePercent, Is.EqualTo(ultimate.Traits.GoodDamagePercent));
+        }
+
+        /// <summary>The boss's share of the boss HP line in the den, as the run scales it.</summary>
+        private static double DenHp(EnemyDefinition boss) => boss.Traits.HpScale * DenBalance.HpScale(boss.Id, boss.Kind, 18);
+
+        private static double DenAttack(EnemyDefinition boss) => boss.Traits.AttackScale * DenBalance.AttackScale(boss.Id, boss.Kind);
+
+        // ---------- The secret ----------
+
+        [Test]
+        public void He_wakes_on_Galios_floors_past_the_First_Keeper_once_the_Keeper_has_fallen()
+        {
+            Assert.That(BossCatalog.WakesUltimate(18, Keeper), Is.True);
+            Assert.That(BossCatalog.WakesUltimate(33, Keeper), Is.True, "the next time the rotation comes back to Galio");
+
+            Assert.That(BossCatalog.WakesUltimate(18, new BossId[0]), Is.False, "the Keeper still stands");
+            Assert.That(BossCatalog.WakesUltimate(18, new[] { BossId.Galio, BossId.Hexmother, BossId.Colossus, BossId.ShadeKnight }), Is.False);
+            Assert.That(BossCatalog.WakesUltimate(18, null), Is.False);
+            Assert.That(BossCatalog.WakesUltimate(3, Keeper), Is.False, "the first Galio is the Gatekeeper");
+            Assert.That(BossCatalog.WakesUltimate(15, Keeper), Is.False);
+            Assert.That(BossCatalog.WakesUltimate(21, Keeper), Is.False, "the Hexmother's floor");
+            Assert.That(BossCatalog.WakesUltimate(30, Keeper), Is.False, "the Keeper's own floor");
+            Assert.That(BossCatalog.WakesUltimate(17, Keeper), Is.False, "no boss on this floor");
+        }
+
+        [Test]
+        public void He_wakes_once_per_run()
+        {
+            var both = new[] { BossId.FirstKeeper, BossId.UltimateGalio };
+            Assert.That(BossCatalog.WakesUltimate(18, both), Is.False);
+            Assert.That(BossCatalog.WakesUltimate(33, both), Is.False);
+            Assert.That(BossCatalog.WakesUltimate(33, new HashSet<BossId>(Keeper)), Is.True, "walked past on floor 18, he waits on 33");
+        }
+
+        [Test]
+        public void A_den_run_meets_him_on_floor_18_after_the_First_Keeper()
+        {
+            var sim = From(18, 7, BossId.FirstKeeper);
+            var boss = BossOf(sim);
+
+            Assert.That(boss.EnemyId, Is.EqualTo("ultimate-galio"));
+            Assert.That(boss.Encounter.Boss, Is.EqualTo(BossId.UltimateGalio));
+            Assert.That(boss.Encounter.Floor, Is.EqualTo(18));
+            Assert.That(boss.Encounter.PhaseCount, Is.EqualTo(4));
+            Assert.That(boss.Kind, Is.EqualTo(EnemyKind.Galio));
+            Assert.That(boss.Encounter.Enemy.Name, Is.EqualTo("Ultimate Galio"));
+            Assert.That(sim.Stats.EnemiesMet, Has.Member("ultimate-galio"));
+            Assert.That(sim.Stats.EnemiesMet, Has.No.Member("galio"));
+        }
+
+        [Test]
+        public void Beating_him_is_credited_to_him_and_not_to_Galio()
+        {
+            var sim = From(18, 7, BossId.FirstKeeper);
+            Assert.That(BossOf(sim).Won, Is.True, "a perfect pilot beats him");
+            Assert.That(sim.Stats.BossesDefeated, Is.EqualTo(new[] { BossId.FirstKeeper, BossId.UltimateGalio }));
+            Assert.That(sim.Beat(BossId.Galio), Is.False);
+        }
+
+        [Test]
+        public void Without_the_First_Keeper_floor_18_is_the_Gatekeeper_again()
+        {
+            var sim = From(18, 7);
+            var boss = BossOf(sim);
+            Assert.That(boss.EnemyId, Is.EqualTo("galio"));
+            Assert.That(boss.Encounter.Boss, Is.EqualTo(BossId.Galio));
+            Assert.That(sim.Stats.EnemiesMet, Has.No.Member("ultimate-galio"));
+        }
+
+        [Test]
+        public void After_he_falls_the_later_Galio_floors_are_the_Gatekeepers()
+        {
+            var boss = BossOf(From(33, 9, BossId.FirstKeeper, BossId.UltimateGalio));
+            Assert.That(boss.EnemyId, Is.EqualTo("galio"));
+            Assert.That(boss.Encounter.Boss, Is.EqualTo(BossId.Galio));
+        }
+
+        [Test]
+        public void A_run_that_beats_the_First_Keeper_on_15_finds_him_on_18()
+        {
+            var sim = RunSimulator.Simulate(new RunSetup(Late, 3) { StartFloor = 13 }, PilotSkill.Perfect, BotPolicy.Pushing(18), 3, true);
+            var bosses = sim.Encounters.Where(e => e.IsBoss).ToList();
+            Assert.That(bosses.Select(e => e.Encounter.Floor).ToArray(), Is.EqualTo(new[] { 15, 18 }));
+            Assert.That(bosses.Select(e => e.EnemyId).ToArray(), Is.EqualTo(new[] { "first-keeper", "ultimate-galio" }));
+        }
+
+        [Test]
+        public void Only_the_den_hides_him()
+        {
+            var den = new Run(new RunSetup(Late, 1));
+            var daily = new Run(new RunSetup(Late, 1, GameModeId.DailyDen));
+            var classic = new Run(new RunSetup(Late, 1, GameModeId.Classic));
+            var rush = new Run(new RunSetup(Late, 1, GameModeId.BossRush));
+            var gauntlet = new Run(new RunSetup(Late, 1, GameModeId.Gauntlet));
+            var firstEdition = new Run(HeroLoadout.Default, new SeededRandom(1));
+            foreach (var run in new[] { den, daily, classic, rush, gauntlet, firstEdition })
+            {
+                Assert.That(run.WakesUltimate(18), Is.False, run.Mode + ": the Keeper still stands");
+                run.Stats.BossesDefeated.Add(BossId.FirstKeeper);
+            }
+
+            Assert.That(den.WakesUltimate(18), Is.True);
+            Assert.That(den.WakesUltimate(17), Is.False);
+            Assert.That(den.WakesUltimate(21), Is.False);
+            Assert.That(daily.WakesUltimate(18), Is.True, "the Daily Den is the den");
+            Assert.That(classic.WakesUltimate(18), Is.False, "Classic keeps the original rules");
+            Assert.That(rush.WakesUltimate(18), Is.False);
+            Assert.That(gauntlet.WakesUltimate(18), Is.False);
+            Assert.That(firstEdition.WakesUltimate(18), Is.False);
+            Assert.That(ModeCatalog.RulesFor(GameModeId.BossRush).BossRushSequence, Has.No.Member(BossId.UltimateGalio));
+        }
+    }
+}

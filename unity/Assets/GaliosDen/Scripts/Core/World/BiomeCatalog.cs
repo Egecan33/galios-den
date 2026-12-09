@@ -312,13 +312,17 @@ namespace GaliosDen.Core.World
         /// <summary>Every common with a move set, biome by biome: 48.</summary>
         public static IReadOnlyList<EnemyMoveSet> AllResidents => Pool(BiomeId.Deep);
 
-        /// <summary>The one biome an enemy calls home: where it lives, roams from or rules (the First Keeper: the Deep).</summary>
+        /// <summary>The one biome an enemy calls home: where it lives, roams from or rules (the First Keeper and Ultimate Galio: the Deep).</summary>
         public static BiomeId HomeOf(string enemyId)
         {
             foreach (var biome in Biomes)
             {
                 if (Lives(biome, enemyId)) return biome.Id;
             }
+
+            // A boss no biome names as its own (the secret one) lives where the boss table says.
+            var boss = BossCatalog.FromEnemyId(enemyId);
+            if (boss.HasValue) return BossCatalog.Get(boss.Value).Home;
 
             throw new ArgumentException($"Enemy '{enemyId}' has no home biome.", nameof(enemyId));
         }

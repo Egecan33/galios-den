@@ -221,6 +221,16 @@ namespace GaliosDen.Core.Runs
 
         public bool IsBossRush => !_legacy && Rules.BossRushSequence.Count > 0;
 
+        /// <summary>
+        /// True when the boss of <paramref name="floor"/> would be Ultimate
+        /// Galio for this run as it stands (<see cref="BossCatalog.WakesUltimate"/>):
+        /// the First Keeper has fallen in it and he has not. Only the den's
+        /// own floors hide him: never Classic, the Boss Rush or the Gauntlet.
+        /// </summary>
+        public bool WakesUltimate(int floor) =>
+            !_legacy && Rules.UsesBiomes && !IsBossRush && !Rules.Endless
+            && BossCatalog.WakesUltimate(floor, Stats.BossesDefeated);
+
         /// <summary>The den's tempo at this depth (before the hero's speed scales).</summary>
         public double Tempo => TempoAt(Depth);
 
@@ -570,7 +580,10 @@ namespace GaliosDen.Core.Runs
 
         private Encounter BiomeEnemy()
         {
-            if (Balance.IsBossSlot(Floor, Slot)) return BossEncounter(BossCatalog.BossFor(Floor), Floor);
+            if (Balance.IsBossSlot(Floor, Slot))
+            {
+                return BossEncounter(WakesUltimate(Floor) ? BossId.UltimateGalio : BossCatalog.BossFor(Floor), Floor);
+            }
 
             if (Slot == FourthSlot.Slot)
             {

@@ -50,6 +50,19 @@ namespace GaliosDen.Core.Model
                     .WithWindup(1.1).WithArmor(World.BossCatalog.KeeperGoodDamagePercent)
                     .WithStats(World.BossCatalog.KeeperHpScale, World.BossCatalog.KeeperAttackScale));
 
+        /// <summary>
+        /// The secret sixth boss: Galio woken by the First Keeper's fall
+        /// (<see cref="World.BossCatalog.WakesUltimate"/>). The same stone with
+        /// red eyes: faster, armored, twice Galio's HP and a harder hand. His
+        /// kind stays <see cref="EnemyKind.Galio"/>, so the fight code and the
+        /// den's tables treat him as Galio; the variant tells the view to light him red.
+        /// </summary>
+        public static readonly EnemyDefinition UltimateGalio =
+            new EnemyDefinition("ultimate-galio", "Ultimate Galio", Archetype.Gatekeeper, EnemyKind.Galio, "ultimate",
+                T("ULTIMATE", "Armored. Faster slams, new moves every phase", "None shall pass. None shall leave.")
+                    .WithWindup(1.0).WithHeavySlams(45).WithArmor(World.BossCatalog.UltimateGoodDamagePercent)
+                    .WithStats(World.BossCatalog.UltimateHpScale, World.BossCatalog.UltimateAttackScale));
+
         /// <summary>The four biome bosses in floor order (the first edition's rotation; see <see cref="Rules.Balance.BossFor"/>).</summary>
         public static IReadOnlyList<EnemyDefinition> Bosses { get; } = new[] { Galio, Hexmother, Colossus, ShadeKnight };
 
@@ -131,8 +144,9 @@ namespace GaliosDen.Core.Model
 
         /// <summary>
         /// Every fixed character: the 48 commons, the Servant, the Monk, the
-        /// four biome bosses and the First Keeper. The Fallen Kin are built per
-        /// heir (<see cref="FallenKin"/>), so they are not listed. Ids never change.
+        /// four biome bosses, the First Keeper and the secret Ultimate Galio.
+        /// The Fallen Kin are built per heir (<see cref="FallenKin"/>), so they
+        /// are not listed. Ids never change.
         /// </summary>
         public static IEnumerable<EnemyDefinition> All()
         {
@@ -141,6 +155,7 @@ namespace GaliosDen.Core.Model
             yield return Monk;
             foreach (var boss in Bosses) yield return boss;
             yield return FirstKeeper;
+            yield return UltimateGalio;
         }
 
         /// <summary>The character with this id, or null. Shades share the id "fallen-kin" and are not found here.</summary>
@@ -167,6 +182,7 @@ namespace GaliosDen.Core.Model
                 case World.BossId.Colossus: return Colossus;
                 case World.BossId.ShadeKnight: return ShadeKnight;
                 case World.BossId.FirstKeeper: return FirstKeeper;
+                case World.BossId.UltimateGalio: return UltimateGalio;
                 default: throw new System.ArgumentOutOfRangeException(nameof(id), id, null);
             }
         }
