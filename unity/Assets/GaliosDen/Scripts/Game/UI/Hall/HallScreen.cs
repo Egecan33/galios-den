@@ -130,6 +130,7 @@ namespace GaliosDen.Game.UI
         public FamilyPage FamilyPage => (FamilyPage)_pages[(int)HallTab.Family];
         public ManorPage ManorPage => (ManorPage)_pages[(int)HallTab.Manor];
         public CursesPage CursesPage => (CursesPage)_pages[(int)HallTab.Curses];
+        public CodexPage CodexPage => (CodexPage)_pages[(int)HallTab.Codex];
         public GameModeId SelectedMode => DescendPage.Selected;
 
         public static HallScreen Create(UiContext ui, Transform parent)
@@ -329,7 +330,11 @@ namespace GaliosDen.Game.UI
             _tabs[(int)HallTab.Manor].SetBadge(AnyAffordable());
 
             foreach (var page in _pages) page.Refresh();
+            RefreshCodexBadge();
         }
+
+        /// <summary>The Codex tab wears a dot while some known entry's page has not been opened.</summary>
+        public void RefreshCodexBadge() => _tabs[(int)HallTab.Codex].SetBadge(CodexPage.NewCount > 0);
 
         private bool AnyAffordable()
         {

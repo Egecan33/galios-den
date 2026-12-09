@@ -1,0 +1,651 @@
+using System;
+using System.Collections.Generic;
+using GaliosDen.Core.Combat.Patterns;
+using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Meta;
+using GaliosDen.Core.Minigames;
+using GaliosDen.Core.Model;
+using GaliosDen.Core.Modes;
+using GaliosDen.Core.World;
+using GaliosDen.Game.Art;
+using UnityEngine;
+
+namespace GaliosDen.Game.UI
+{
+    /// <summary>The small mark in a tile's corner.</summary>
+    public enum CodexMark
+    {
+        None,
+
+        /// <summary>Known, and its page has not been opened yet.</summary>
+        New,
+
+        /// <summary>Fully known: a creature met often enough, an attack or room perfected.</summary>
+        Mastered,
+
+        /// <summary>Not met yet: the tile is dark and says how it is found.</summary>
+        Sealed,
+    }
+
+    /// <summary>What a Codex picture is drawn from.</summary>
+    public enum CodexPictureKind
+    {
+        /// <summary>An icon in a medallion.</summary>
+        Icon,
+
+        /// <summary>The gesture an attack, trait or room asks for, drawn as the lesson card draws it.</summary>
+        Gesture,
+
+        /// <summary>The enemy's real model, rendered (<see cref="CodexPhotos"/>).</summary>
+        Enemy,
+
+        /// <summary>An heir with the given genes, rendered (<see cref="CodexPhotos"/>).</summary>
+        Heir,
+
+        /// <summary>The secret boss's portrait (<see cref="WrathPortrait"/>).</summary>
+        Wrath,
+    }
+
+    /// <summary>A picture for a Codex entry. Every entry has one.</summary>
+    public readonly struct CodexPicture
+    {
+        private CodexPicture(CodexPictureKind kind, IconId icon, Color face, Color ink, GestureDemo.Kind gesture, EnemyDefinition enemy, GeneId[] genes, IconId? badge)
+        {
+            Kind = kind;
+            Icon = icon;
+            Face = face;
+            Ink = ink;
+            Gesture = gesture;
+            Enemy = enemy;
+            Genes = genes;
+            Badge = badge;
+        }
+
+        public CodexPictureKind Kind { get; }
+
+        /// <summary>The medallion's icon (<see cref="CodexPictureKind.Icon"/>), or the stand-in shown while a photo is taken.</summary>
+        public IconId Icon { get; }
+
+        public Color Face { get; }
+
+        public Color Ink { get; }
+
+        public GestureDemo.Kind Gesture { get; }
+
+        public EnemyDefinition Enemy { get; }
+
+        public IReadOnlyList<GeneId> Genes { get; }
+
+        /// <summary>A small icon in the picture's corner: the kind of lesson, the kind of gene.</summary>
+        public IconId? Badge { get; }
+
+        /// <summary>True for the pictures <see cref="CodexPhotos"/> renders from a model.</summary>
+        public bool IsPhoto => Kind == CodexPictureKind.Enemy || Kind == CodexPictureKind.Heir;
+
+        /// <summary>The photo cache key: one photo per enemy, one per set of genes.</summary>
+        public string PhotoKey =>
+            Kind == CodexPictureKind.Enemy ? "enemy:" + Enemy.Id
+            : Kind == CodexPictureKind.Heir ? "heir:" + string.Join("+", Genes)
+            : null;
+
+        public static CodexPicture Medallion(IconId icon, Color face, Color ink) =>
+            new CodexPicture(CodexPictureKind.Icon, icon, face, ink, GestureDemo.Kind.Pulse, null, null, null);
+
+        public static CodexPicture Of(GestureDemo.Kind gesture, Color ink, IconId badge) =>
+            new CodexPicture(CodexPictureKind.Gesture, badge, UiColors.ObsidianRow, ink, gesture, null, null, badge);
+
+        public static CodexPicture Of(EnemyDefinition enemy, Color ink) =>
+            new CodexPicture(CodexPictureKind.Enemy, IconId.Skull, UiColors.ObsidianRow, ink, GestureDemo.Kind.Pulse, enemy ?? throw new ArgumentNullException(nameof(enemy)), null, null);
+
+        public static CodexPicture Heir(IReadOnlyList<GeneId> genes, IconId badge, Color ink)
+        {
+            var copy = new GeneId[genes.Count];
+            for (int i = 0; i < copy.Length; i++) copy[i] = genes[i];
+            return new CodexPicture(CodexPictureKind.Heir, badge, UiColors.ObsidianRow, ink, GestureDemo.Kind.Pulse, null, copy, badge);
+        }
+
+        public static CodexPicture Wrath() =>
+            new CodexPicture(CodexPictureKind.Wrath, IconId.Gatekeeper, UiColors.ObsidianRow, UiColors.Danger, GestureDemo.Kind.Pulse, null, null, null);
+    }
+
+    /// <summary>One line of a detail sheet: a short gold label and its text, or a sealed line saying how it opens.</summary>
+    public readonly struct CodexFact
+    {
+        public CodexFact(string label, string text, bool sealedFact = false)
+        {
+            Label = label;
+            Text = text;
+            Sealed = sealedFact;
+        }
+
+        public string Label { get; }
+
+        public string Text { get; }
+
+        public bool Sealed { get; }
+    }
+
+    /// <summary>
+    /// One tile of the Codex and the sheet it opens. <see cref="Name"/> is short
+    /// (the tile shows it); everything long goes in <see cref="Facts"/>, which the
+    /// sheet scrolls.
+    /// </summary>
+    public sealed class CodexEntry
+    {
+        public CodexEntry(string key, string name, bool known, CodexPicture picture)
+        {
+            Key = key;
+            Name = name;
+            Known = known;
+            Picture = picture;
+        }
+
+        /// <summary>Stable key: "enemy:gravedigger", "gene:Lucky", "lesson:attack:Strike". Also the read-page key (<see cref="Codex.ReadPages"/>).</summary>
+        public string Key { get; }
+
+        public string Name { get; }
+
+        public bool Known { get; }
+
+        public CodexPicture Picture { get; }
+
+        /// <summary>Fully known: shows the mastered mark instead of nothing.</summary>
+        public bool Mastered { get; set; }
+
+        /// <summary>The small capitals over the sheet's title ("CREATURE OF THE CRYPT").</summary>
+        public string Kicker { get; set; } = string.Empty;
+
+        /// <summary>The gesture, for lessons ("TAP", "SWIPE"); shown in a plate under the title.</summary>
+        public string Verb { get; set; }
+
+        public List<CodexFact> Facts { get; } = new List<CodexFact>();
+
+        /// <summary>Keys of related entries; the sheet shows them as chips that open their pages.</summary>
+        public List<string> Links { get; } = new List<string>();
+
+        /// <summary>The mark the tile wears for a family that has read <paramref name="codex"/>'s pages.</summary>
+        public CodexMark MarkFor(Codex codex)
+        {
+            if (!Known) return CodexMark.Sealed;
+            if (codex != null && !codex.HasRead(Key)) return CodexMark.New;
+            return Mastered ? CodexMark.Mastered : CodexMark.None;
+        }
+
+        public CodexEntry Fact(string label, string text, bool sealedFact = false)
+        {
+            Facts.Add(new CodexFact(label, text, sealedFact));
+            return this;
+        }
+
+        public CodexEntry Link(string key)
+        {
+            if (!string.IsNullOrEmpty(key) && key != Key && !Links.Contains(key)) Links.Add(key);
+            return this;
+        }
+    }
+
+    /// <summary>A shelf of the Codex: a collapsible header and a grid of tiles.</summary>
+    public sealed class CodexSection
+    {
+        public CodexSection(string id, string title, IconId icon, Color tint, Func<Progression, IEnumerable<CodexEntry>> entries)
+        {
+            Id = id ?? throw new ArgumentNullException(nameof(id));
+            Title = title;
+            Icon = icon;
+            Tint = tint;
+            Entries = entries ?? throw new ArgumentNullException(nameof(entries));
+        }
+
+        public string Id { get; }
+
+        public string Title { get; }
+
+        public IconId Icon { get; }
+
+        public Color Tint { get; }
+
+        /// <summary>The section's entries for a family, in order, listed ones only (a secret has no entry until met).</summary>
+        public Func<Progression, IEnumerable<CodexEntry>> Entries { get; }
+    }
+
+    /// <summary>
+    /// The sections the Codex shows, in order, and the entries each holds.
+    /// See the comment at the top of <see cref="CodexPage"/> for how another
+    /// feature adds its own section.
+    /// </summary>
+    public static class CodexBook
+    {
+        public const string Creatures = "creatures";
+        public const string Bosses = "bosses";
+        public const string Attacks = "attacks";
+        public const string Traits = "traits";
+        public const string Rooms = "rooms";
+        public const string Rules = "rules";
+        public const string Modes = "modes";
+        public const string GearRules = "gear";
+        public const string Genes = "genes";
+        public const string Combos = "combos";
+        public const string Heirlooms = "heirlooms";
+
+        /// <summary>Small capitals for each <see cref="LessonKind"/>, in its order.</summary>
+        public static readonly string[] KindNames = { "BASICS", "ATTACK", "ELITE TRAIT", "ROOM", "MODE", "GEAR", "BOSS" };
+
+        private static readonly List<CodexSection> All = new List<CodexSection>
+        {
+            new CodexSection(Creatures, "Creatures", IconId.Skull, UiColors.Danger, CreatureEntries),
+            new CodexSection(Bosses, "Bosses", IconId.Crown, UiColors.Gold, BossEntries),
+            new CodexSection(Attacks, "Attacks", IconId.Classic, UiColors.Gold, f => LessonEntries(f, LessonKind.Attack)),
+            new CodexSection(Traits, "Elite Traits", IconId.Star, UiColors.Gift, f => LessonEntries(f, LessonKind.Trait)),
+            new CodexSection(Rooms, "Rooms", IconId.Candle, UiColors.Magic, f => LessonEntries(f, LessonKind.Room)),
+            new CodexSection(Rules, "Rules of the Den", IconId.Book, UiColors.Ivory, f => LessonEntries(f, LessonKind.Basics, LessonKind.Boss)),
+            new CodexSection(Modes, "Ways to Play", IconId.Bloodline, UiColors.Gold, f => LessonEntries(f, LessonKind.Mode)),
+            new CodexSection(GearRules, "Gear", IconId.Forge, UiColors.Gold, f => LessonEntries(f, LessonKind.Gear)),
+            new CodexSection(Genes, "Genes", IconId.Gift, UiColors.Gift, GeneEntries),
+            new CodexSection(Combos, "Gene Combos", IconId.Combo, UiColors.Magic, ComboEntries),
+            new CodexSection(Heirlooms, "Heirlooms", IconId.Heirloom, UiColors.Gold, HeirloomEntries),
+        };
+
+        public static IReadOnlyList<CodexSection> Sections => All;
+
+        /// <summary>
+        /// Adds a section, after the section <paramref name="after"/> (or at the end).
+        /// A section with the same id is replaced in place.
+        /// </summary>
+        public static void Register(CodexSection section, string after = null)
+        {
+            if (section == null) throw new ArgumentNullException(nameof(section));
+            int existing = All.FindIndex(s => s.Id == section.Id);
+            if (existing >= 0)
+            {
+                All[existing] = section;
+                return;
+            }
+
+            int at = after == null ? -1 : All.FindIndex(s => s.Id == after);
+            if (at < 0) All.Add(section);
+            else All.Insert(at + 1, section);
+        }
+
+        public static CodexSection Get(string id) => All.Find(s => s.Id == id);
+
+        // ---------- Keys ----------
+
+        public static string EnemyKey(string enemyId) => "enemy:" + enemyId;
+
+        public static string LessonKey(Lesson lesson) => "lesson:" + lesson.Id;
+
+        public static string GeneKey(GeneId gene) => "gene:" + gene;
+
+        public static string ComboKey(GeneComboId combo) => "combo:" + combo;
+
+        public static string HeirloomKey(HeirloomId heirloom) => "heirloom:" + heirloom;
+
+        // ---------- Creatures and bosses ----------
+
+        /// <summary>Every enemy the bestiary lists, once each, in catalogue order.</summary>
+        public static IEnumerable<EnemyDefinition> Bestiary()
+        {
+            var seen = new HashSet<string>();
+            foreach (var enemy in EnemyCatalog.All())
+                if (seen.Add(enemy.Id)) yield return enemy;
+            foreach (var enemy in DenRoster.NewEnemies)
+                if (seen.Add(enemy.Id)) yield return enemy;
+        }
+
+        private static IEnumerable<CodexEntry> CreatureEntries(Progression family)
+        {
+            foreach (var enemy in Bestiary())
+            {
+                if (BossCatalog.FromEnemyId(enemy.Id).HasValue) continue;
+                if (!CodexKnowledge.IsListed(enemy, family.Codex)) continue;
+                yield return EnemyEntry(family, enemy, false);
+            }
+        }
+
+        private static IEnumerable<CodexEntry> BossEntries(Progression family)
+        {
+            foreach (var enemy in Bestiary())
+            {
+                if (!BossCatalog.FromEnemyId(enemy.Id).HasValue) continue;
+                if (!CodexKnowledge.IsListed(enemy, family.Codex)) continue;
+                yield return EnemyEntry(family, enemy, true);
+            }
+        }
+
+        private static CodexEntry EnemyEntry(Progression family, EnemyDefinition enemy, bool boss)
+        {
+            var codex = family.Codex;
+            bool known = codex.HasMet(enemy.Id);
+            var bossId = BossCatalog.FromEnemyId(enemy.Id);
+            bool secret = bossId.HasValue && BossCatalog.IsSecret(bossId.Value);
+            var picture = secret ? CodexPicture.Wrath() : CodexPicture.Of(enemy, boss ? UiColors.Gold : UiColors.Danger);
+            string home = HomeName(enemy.Id);
+            if (!known)
+            {
+                var sealedEntry = new CodexEntry(EnemyKey(enemy.Id), boss ? "Unmet boss" : "Unmet", false, picture)
+                {
+                    Kicker = boss ? "A BOSS OF THE DEN" : "A CREATURE OF THE DEN",
+                };
+                sealedEntry.Fact("Sealed", boss ? "It guards a floor somewhere below. Reach it to open this page." : "Somewhere below. Meet it in the den to open this page.", true);
+                return sealedEntry;
+            }
+
+            // Every meeting teaches more: a family that met it before the Codex kept count still knows its face.
+            int needed = CodexKnowledge.Needed(enemy);
+            int meetings = Math.Max(1, codex.Meetings(CodexKnowledge.EnemyKey(enemy.Id)));
+            int tier = CodexKnowledge.Tier(meetings, needed);
+            var entry = new CodexEntry(EnemyKey(enemy.Id), TitleCase(enemy.Name), true, picture)
+            {
+                Mastered = tier >= CodexKnowledge.MaxTier,
+                Kicker = (boss ? "BOSS" : "CREATURE") + (home != null ? " OF " + home.ToUpperInvariant() : string.Empty),
+            };
+
+            string met = tier >= CodexKnowledge.MaxTier ? "Fully known: met " + meetings + (meetings == 1 ? " time." : " times.") : "Met " + meetings + " of the " + needed + " times it takes to know it fully.";
+            if (codex.HasMetElite(enemy.Id)) met += " Met as an elite too.";
+            entry.Fact("Met", met);
+            if (home != null) entry.Fact("Lives", home + (bossId.HasValue && !secret ? ", where it guards the floor." : "."));
+            foreach (var fact in CodexKnowledge.Facts(enemy, meetings))
+            {
+                if (fact.Known && fact.Tier == 1 && fact.Text.IndexOf(' ') < 0)
+                {
+                    // A creature whose variant is only its id: say what it is instead.
+                    entry.Fact(fact.Label, TitleCase(enemy.Name) + ", a " + enemy.Archetype.ToString().ToLowerInvariant() + (home != null ? " of " + home + "." : " of the den."));
+                }
+                else if (fact.Known) entry.Fact(fact.Label, fact.Text);
+                else
+                {
+                    int more = CodexKnowledge.MeetingsFor(fact.Tier, needed) - meetings;
+                    entry.Fact(fact.Label, "Sealed: meet it " + more + (more == 1 ? " more time." : " more times."), true);
+                }
+            }
+
+            if (bossId.HasValue)
+            {
+                var heirloom = HeirloomCatalog.ForBoss(bossId.Value);
+                if (heirloom.HasValue)
+                {
+                    entry.Fact("Leaves", HeirloomCatalog.Get(heirloom.Value).Name + ", an heirloom, the first time it falls.");
+                    if (family.Heirlooms.Has(heirloom.Value)) entry.Link(HeirloomKey(heirloom.Value));
+                }
+
+                var lesson = LessonCatalog.For(bossId.Value);
+                if (lesson != null && family.HasLearned(lesson)) entry.Link(LessonKey(lesson));
+            }
+
+            // Its moves and traits are pages of their own: the sheet links to the ones it has revealed.
+            if (tier >= 3)
+            {
+                foreach (var move in CodexKnowledge.Moves(enemy)) LinkLesson(family, entry, LessonCatalog.Get(LessonCatalog.AttackId(move)));
+            }
+
+            if (tier >= 2 && enemy.Traits != null)
+            {
+                foreach (var lesson in LessonCatalog.TraitsOf(enemy.Traits)) LinkLesson(family, entry, lesson);
+            }
+
+            return entry;
+        }
+
+        private static void LinkLesson(Progression family, CodexEntry entry, Lesson lesson)
+        {
+            if (lesson != null && family.HasLearned(lesson)) entry.Link(LessonKey(lesson));
+        }
+
+        private static string HomeName(string enemyId)
+        {
+            try
+            {
+                return BiomeCatalog.Get(BiomeCatalog.HomeOf(enemyId)).Name;
+            }
+            catch (ArgumentException)
+            {
+                return null;
+            }
+        }
+
+        // ---------- Lessons ----------
+
+        private static IEnumerable<CodexEntry> LessonEntries(Progression family, params LessonKind[] kinds)
+        {
+            foreach (var lesson in CodexKnowledge.ListedLessons(family.Codex))
+            {
+                if (Array.IndexOf(kinds, lesson.Kind) < 0) continue;
+                yield return LessonEntry(family, lesson);
+            }
+        }
+
+        private static CodexEntry LessonEntry(Progression family, Lesson lesson)
+        {
+            bool known = family.HasLearned(lesson);
+            string kind = KindNames[(int)lesson.Kind];
+            var picture = LessonPicture(lesson);
+            if (!known)
+            {
+                var sealedEntry = new CodexEntry(LessonKey(lesson), "Sealed", false, picture) { Kicker = kind };
+                sealedEntry.Fact("Sealed", "Meet it in the den and it is explained here.", true);
+                return sealedEntry;
+            }
+
+            var entry = new CodexEntry(LessonKey(lesson), lesson.Title, true, picture) { Kicker = kind, Verb = lesson.Verb };
+            for (int i = 0; i < lesson.Lines.Count; i++) entry.Fact(null, lesson.Lines[i]);
+
+            var codex = family.Codex;
+            if (lesson.Kind == LessonKind.Attack && TryParseAfter(lesson.Id, out PatternId pattern))
+            {
+                entry.Mastered = codex.HasPerfected(pattern);
+                if (entry.Mastered) entry.Fact("Perfected", "Answered without a single mistake.");
+
+                // Who uses it: the creatures the family has met that know this move.
+                foreach (var enemy in Bestiary())
+                {
+                    if (entry.Links.Count >= 8) break;
+                    if (!codex.HasMet(enemy.Id) || !CodexKnowledge.IsListed(enemy, codex)) continue;
+                    int meetings = Math.Max(1, codex.Meetings(CodexKnowledge.EnemyKey(enemy.Id)));
+                    if (CodexKnowledge.Tier(meetings, CodexKnowledge.Needed(enemy)) < 3) continue;
+                    foreach (var move in CodexKnowledge.Moves(enemy))
+                    {
+                        if (move != pattern) continue;
+                        entry.Link(EnemyKey(enemy.Id));
+                        break;
+                    }
+                }
+            }
+            else if (lesson.Kind == LessonKind.Room && TryParseAfter(lesson.Id, out MinigameId room))
+            {
+                entry.Mastered = codex.HasPerfected(room);
+                if (entry.Mastered) entry.Fact("Perfected", "Cleared without a single mistake.");
+            }
+            else if (lesson.Kind == LessonKind.Boss && lesson.Boss.HasValue)
+            {
+                var enemyId = BossCatalog.Get(lesson.Boss.Value).EnemyId;
+                if (codex.HasMet(enemyId)) entry.Link(EnemyKey(enemyId));
+            }
+
+            return entry;
+        }
+
+        private static bool TryParseAfter<T>(string id, out T value) where T : struct
+        {
+            int colon = id.IndexOf(':');
+            return Enum.TryParse(colon >= 0 ? id.Substring(colon + 1) : id, out value);
+        }
+
+        /// <summary>A lesson's picture: the gesture it teaches with its kind as a badge, a mode's or rule's own icon, the secret boss's face.</summary>
+        public static CodexPicture LessonPicture(Lesson lesson)
+        {
+            switch (lesson.Kind)
+            {
+                case LessonKind.Boss:
+                    if (lesson.Boss.HasValue && BossCatalog.IsSecret(lesson.Boss.Value)) return CodexPicture.Wrath();
+                    var boss = EnemyCatalog.Find(BossCatalog.Get(lesson.Boss ?? BossId.Galio).EnemyId);
+                    return boss != null ? CodexPicture.Of(boss, UiColors.Gold) : CodexPicture.Medallion(IconId.Crown, Palette.Hex(0x4A3A22), UiColors.Gold);
+                case LessonKind.Mode:
+                    TryParseAfter(lesson.Id, out GameModeId mode);
+                    return CodexPicture.Medallion(Lexicon.ModeIcon(mode), Palette.Hex(0x2A2240), UiColors.Gold);
+                case LessonKind.Basics:
+                    TryParseAfter(lesson.Id, out BasicLesson basic);
+                    return CodexPicture.Medallion(BasicIcon(basic), Palette.Hex(0x2A2240), UiColors.Gold);
+                case LessonKind.Gear:
+                    TryParseAfter(lesson.Id, out GearLesson gear);
+                    return CodexPicture.Medallion(GearIcon(gear), Palette.Hex(0x4A3A22), UiColors.Gold);
+                case LessonKind.Trait:
+                    return CodexPicture.Of(GestureDemo.For(lesson.Verb), UiColors.Gift, IconId.Star);
+                case LessonKind.Room:
+                    return CodexPicture.Of(GestureDemo.For(lesson.Verb), UiColors.Magic, IconId.Candle);
+                default:
+                    return CodexPicture.Of(GestureDemo.For(lesson.Verb), UiColors.Gold, IconId.Classic);
+            }
+        }
+
+        private static IconId BasicIcon(BasicLesson basic)
+        {
+            switch (basic)
+            {
+                case BasicLesson.YourTurn: return IconId.Classic;
+                case BasicLesson.Stagger: return IconId.Star;
+                case BasicLesson.Focus: return IconId.Focus;
+                case BasicLesson.Potions: return IconId.Flask;
+                case BasicLesson.FloorGate: return IconId.Escape;
+                case BasicLesson.Boss: return IconId.Crown;
+                case BasicLesson.Elite: return IconId.Skull;
+                default: return IconId.Book;
+            }
+        }
+
+        private static IconId GearIcon(GearLesson gear)
+        {
+            switch (gear)
+            {
+                case GearLesson.Shrine: return IconId.Candle;
+                case GearLesson.Packs: return IconId.Vault;
+                case GearLesson.Durability: return IconId.Forge;
+                case GearLesson.Body: return IconId.Skull;
+                case GearLesson.Recovery: return IconId.Heirloom;
+                case GearLesson.Equipping: return IconId.Knight;
+                default: return IconId.Barracks;
+            }
+        }
+
+        // ---------- Genes, combos, heirlooms ----------
+
+        private static IEnumerable<CodexEntry> GeneEntries(Progression family)
+        {
+            var codex = family.Codex;
+            foreach (var gene in KnownFirst(GeneCatalog.All, g => codex.HasSeen(g.Id)))
+            {
+                bool known = codex.HasSeen(gene.Id);
+                var color = Lexicon.KindColor(gene.Kind);
+                string kind = Lexicon.KindName(gene.Kind);
+                var picture = CodexPicture.Heir(new[] { gene.Id }, Lexicon.KindIcon(gene.Kind), color);
+                if (!known)
+                {
+                    var sealedEntry = new CodexEntry(GeneKey(gene.Id), "Unknown " + kind.ToLowerInvariant(), false, picture) { Kicker = kind.ToUpperInvariant() };
+                    sealedEntry.Fact("Sealed", "Born to some heir, some day. A " + kind.ToLowerInvariant() + ": " + Lexicon.KindHint(gene.Kind) + ".", true);
+                    yield return sealedEntry;
+                    continue;
+                }
+
+                var entry = new CodexEntry(GeneKey(gene.Id), gene.Name, true, picture) { Kicker = string.IsNullOrEmpty(gene.Epithet) ? kind.ToUpperInvariant() : kind.ToUpperInvariant() + "  \u00B7  " + gene.Epithet.ToUpperInvariant() };
+                entry.Fact("Does", gene.EffectText);
+                if (!string.IsNullOrEmpty(gene.LookText)) entry.Fact("Looks", gene.LookText);
+                var excluded = gene.Excludes;
+                if (excluded.Count > 0)
+                {
+                    var names = new List<string>();
+                    foreach (var other in excluded) names.Add(GeneCatalog.Get(other).Name);
+                    entry.Fact("Never with", string.Join(", ", names) + ".");
+                }
+
+                AddFirstSeen(family, entry, codex.FirstSeenBy(gene.Id));
+                foreach (var combo in GeneComboCatalog.All)
+                {
+                    if (combo.Genes.Has(gene.Id) && codex.HasSeen(combo.Id)) entry.Link(ComboKey(combo.Id));
+                }
+
+                yield return entry;
+            }
+        }
+
+        private static IEnumerable<CodexEntry> ComboEntries(Progression family)
+        {
+            var codex = family.Codex;
+            foreach (var combo in KnownFirst(GeneComboCatalog.All, c => codex.HasSeen(c.Id)))
+            {
+                bool known = codex.HasSeen(combo.Id);
+                var picture = CodexPicture.Heir(new[] { combo.Genes.First, combo.Genes.Second }, IconId.Combo, UiColors.Magic);
+                if (!known)
+                {
+                    var sealedEntry = new CodexEntry(ComboKey(combo.Id), "Sealed combo", false, picture) { Kicker = "COMBO" };
+                    sealedEntry.Fact("Sealed", "Two genes in one heir make something new.", true);
+                    yield return sealedEntry;
+                    continue;
+                }
+
+                var first = GeneCatalog.Get(combo.Genes.First);
+                var second = GeneCatalog.Get(combo.Genes.Second);
+                var entry = new CodexEntry(ComboKey(combo.Id), combo.Name, true, picture) { Kicker = "COMBO" };
+                entry.Fact("Genes", first.Name + " and " + second.Name + " in one heir.");
+                entry.Fact("Does", combo.BonusText);
+                AddFirstSeen(family, entry, codex.FirstSeenBy(combo.Id));
+                entry.Link(GeneKey(first.Id));
+                entry.Link(GeneKey(second.Id));
+                yield return entry;
+            }
+        }
+
+        private static IEnumerable<CodexEntry> HeirloomEntries(Progression family)
+        {
+            foreach (var heirloom in HeirloomCatalog.All)
+            {
+                bool known = family.Heirlooms.Has(heirloom.Id);
+                var boss = BossCatalog.Get(heirloom.Source);
+                var picture = CodexPicture.Medallion(IconId.Heirloom, known ? Palette.Hex(0x4A3A22) : UiColors.ObsidianRow, known ? UiColors.Gold : UiColors.Faint);
+                if (!known)
+                {
+                    var sealedEntry = new CodexEntry(HeirloomKey(heirloom.Id), "Sealed", false, picture) { Kicker = "HEIRLOOM" };
+                    sealedEntry.Fact("Sealed", "Beat " + boss.Name + " to claim it.", true);
+                    yield return sealedEntry;
+                    continue;
+                }
+
+                var entry = new CodexEntry(HeirloomKey(heirloom.Id), heirloom.Name, true, picture) { Kicker = "HEIRLOOM FROM " + boss.Name.ToUpperInvariant() };
+                entry.Fact("Does", heirloom.EffectText);
+                entry.Fact("From", boss.Name + ", the first time it falls.");
+                AddFirstSeen(family, entry, family.Heirlooms.FoundBy(heirloom.Id), "Won by");
+                if (family.Codex.HasMet(boss.EnemyId)) entry.Link(EnemyKey(boss.EnemyId));
+                yield return entry;
+            }
+        }
+
+        private static void AddFirstSeen(Progression family, CodexEntry entry, int? heirId, string label = "First seen")
+        {
+            if (!heirId.HasValue || heirId.Value == Codex.NoHeir) return;
+            if (family.Bloodline.TryGet(heirId.Value, out var heir)) entry.Fact(label, heir.Title + ".");
+        }
+
+        private static List<T> KnownFirst<T>(IReadOnlyList<T> all, Func<T, bool> known)
+        {
+            var list = new List<T>(all.Count);
+            foreach (var item in all)
+                if (known(item)) list.Add(item);
+            foreach (var item in all)
+                if (!known(item)) list.Add(item);
+            return list;
+        }
+
+        /// <summary>"THE BONE COLOSSUS" as "The Bone Colossus".</summary>
+        public static string TitleCase(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return name;
+            var chars = name.ToLowerInvariant().ToCharArray();
+            bool start = true;
+            for (int i = 0; i < chars.Length; i++)
+            {
+                if (start && char.IsLetter(chars[i])) chars[i] = char.ToUpperInvariant(chars[i]);
+                start = chars[i] == ' ' || chars[i] == '-';
+            }
+
+            return new string(chars);
+        }
+    }
+}
