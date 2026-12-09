@@ -39,6 +39,14 @@ namespace GaliosDen.Game.UI
 
         public GameModeId Selected => _selected;
 
+        /// <summary>Explain each mode the first time it is chosen (off for the autopilot).</summary>
+        public bool LessonsOn { get; set; } = true;
+
+        private LessonCard _lessonCard;
+
+        /// <summary>The card that explains a mode, once one has been shown.</summary>
+        public LessonCard LessonCard => _lessonCard;
+
         public CarvedButton DescendButton => _descend;
 
         /// <summary>Today's board, once it has been opened.</summary>
@@ -309,6 +317,22 @@ namespace GaliosDen.Game.UI
             _selected = mode;
             Refresh();
             Motion.Punch(_card, 0.02f, 0.2f);
+            var lesson = LessonCatalog.For(mode);
+            if (NeedsLesson(lesson)) StartCoroutine(Teach(lesson, mode, null));
+        }
+
+        private bool NeedsLesson(Lesson lesson) =>
+            LessonsOn && Family != null && lesson != null && !Family.HasLearned(lesson) && (_lessonCard == null || !_lessonCard.Showing);
+
+        /// <summary>Shows a mode's lesson with its card in the spotlight, then runs <paramref name="then"/>.</summary>
+        private System.Collections.IEnumerator Teach(Lesson lesson, GameModeId mode, Action then)
+        {
+            if (_lessonCard == null) _lessonCard = LessonCard.Create(Ui);
+            Family.MarkLearned(lesson);
+            var modeCard = _modes.Find(m => m.Id == mode);
+            var spot = modeCard != null ? LessonCard.AroundUi((RectTransform)modeCard.transform, 14f) : (Rect?)null;
+            yield return _lessonCard.Show(lesson, spot);
+            then?.Invoke();
         }
 
         /// <summary>Selects a mode from code (tests, the autopilot).</summary>
@@ -329,6 +353,15 @@ namespace GaliosDen.Game.UI
             }
 
             Ui.Play(UiCue.Click);
+            var lesson = LessonCatalog.For(_selected);
+            var mode = _selected;
+            if (NeedsLesson(lesson))
+            {
+                StartCoroutine(Teach(lesson, mode, () => Hall.RaiseDescend(mode)));
+                return;
+            }
+
+            if (_lessonCard != null && _lessonCard.Showing) return;
             Hall.RaiseDescend(_selected);
         }
 

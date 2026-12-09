@@ -1,6 +1,7 @@
 using System.Collections;
 using GaliosDen.Core.Meta;
 using GaliosDen.Game.Art;
+using GaliosDen.Game.Fx;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -30,6 +31,9 @@ namespace GaliosDen.Game.UI
         private bool _tapped;
         private CanvasGroup _group;
 
+        // TimeFx owns Time.timeScale and rewrites it every frame, so the card pauses through it.
+        private TimeFx _clock;
+
         /// <summary>True while a card is up (tests and the playtest bridge read it).</summary>
         public bool Showing { get; private set; }
 
@@ -45,6 +49,7 @@ namespace GaliosDen.Game.UI
             card._ui = ui;
             card._root = root;
             card._group = root.gameObject.AddComponent<CanvasGroup>();
+            card._clock = FindObjectOfType<TimeFx>();
             card.Build();
             root.gameObject.SetActive(false);
             return card;
@@ -125,6 +130,8 @@ namespace GaliosDen.Game.UI
             Layout(spot, cardHeight);
 
             float previousScale = Time.timeScale;
+            bool wasPaused = _clock != null && _clock.Paused;
+            if (_clock != null) _clock.Paused = true;
             Time.timeScale = 0f;
             _tapped = false;
             _next.alpha = 0f;
@@ -155,7 +162,8 @@ namespace GaliosDen.Game.UI
             }
 
             _root.gameObject.SetActive(false);
-            Time.timeScale = previousScale;
+            if (_clock != null) _clock.Paused = wasPaused;
+            else Time.timeScale = previousScale;
             Showing = false;
             // A beat before the game moves, so the closing tap is not read as a parry.
             yield return new WaitForSecondsRealtime(0.25f);
@@ -168,6 +176,7 @@ namespace GaliosDen.Game.UI
                 case LessonKind.Attack: return "NEW ATTACK";
                 case LessonKind.Trait: return "NEW TRAIT";
                 case LessonKind.Room: return "NEW ROOM";
+                case LessonKind.Mode: return "NEW MODE";
                 default: return "HOW IT WORKS";
             }
         }

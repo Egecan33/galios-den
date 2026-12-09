@@ -5,6 +5,7 @@ using GaliosDen.Core.Meta;
 using GaliosDen.Core.Minigames;
 using GaliosDen.Core.Randomness;
 using GaliosDen.Core.World;
+using GaliosDen.Core.Modes;
 using NUnit.Framework;
 
 namespace GaliosDen.Core.Tests
@@ -13,13 +14,15 @@ namespace GaliosDen.Core.Tests
     public class LessonTests
     {
         [Test]
-        public void Every_attack_rule_trait_and_room_has_a_lesson()
+        public void Every_attack_rule_trait_room_and_mode_has_a_lesson()
         {
             foreach (PatternId pattern in Enum.GetValues(typeof(PatternId))) Assert.That(LessonCatalog.For(pattern).Kind, Is.EqualTo(LessonKind.Attack), pattern.ToString());
             foreach (BasicLesson basic in Enum.GetValues(typeof(BasicLesson))) Assert.That(LessonCatalog.For(basic).Kind, Is.EqualTo(LessonKind.Basics), basic.ToString());
             foreach (EliteTrait trait in Enum.GetValues(typeof(EliteTrait))) Assert.That(LessonCatalog.For(trait).Kind, Is.EqualTo(LessonKind.Trait), trait.ToString());
             foreach (MinigameId room in Enum.GetValues(typeof(MinigameId))) Assert.That(LessonCatalog.For(room).Kind, Is.EqualTo(LessonKind.Room), room.ToString());
-            int expected = Enum.GetValues(typeof(PatternId)).Length + Enum.GetValues(typeof(BasicLesson)).Length + Enum.GetValues(typeof(EliteTrait)).Length + Enum.GetValues(typeof(MinigameId)).Length;
+            foreach (GameModeId mode in Enum.GetValues(typeof(GameModeId))) Assert.That(LessonCatalog.For(mode).Kind, Is.EqualTo(LessonKind.Mode), mode.ToString());
+            int expected = Enum.GetValues(typeof(PatternId)).Length + Enum.GetValues(typeof(BasicLesson)).Length + Enum.GetValues(typeof(EliteTrait)).Length + Enum.GetValues(typeof(MinigameId)).Length
+                + Enum.GetValues(typeof(GameModeId)).Length;
             Assert.That(LessonCatalog.All.Count, Is.EqualTo(expected));
             Assert.That(LessonCatalog.All.Select(l => l.Id).Distinct().Count(), Is.EqualTo(expected));
         }

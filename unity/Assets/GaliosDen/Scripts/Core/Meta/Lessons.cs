@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using GaliosDen.Core.Combat.Patterns;
 using GaliosDen.Core.Minigames;
+using GaliosDen.Core.Modes;
 using GaliosDen.Core.Model;
 using GaliosDen.Core.World;
 
@@ -14,6 +15,7 @@ namespace GaliosDen.Core.Meta
         Attack,
         Trait,
         Room,
+        Mode,
     }
 
     /// <summary>The rules of the duel and the den that are not an attack pattern.</summary>
@@ -95,6 +97,32 @@ namespace GaliosDen.Core.Meta
                 "It adds one more attack to every combo.",
                 "Beat it for triple gold and a sure potion."));
 
+            // The ways to play, explained the first time each is chosen.
+            Add(Mode(GameModeId.Bloodline, "DESCEND",
+                "The full game: your heir goes down floor by floor, through biomes, event rooms and bosses.",
+                "Escape at a gate to bank the gold you carry. Fall and it is lost, and a child carries the name on.",
+                "Gold builds the manor, bosses leave heirlooms, and every child inherits genes."));
+            Add(Mode(GameModeId.DailyDen, "DAILY",
+                "One den and one heir a day, the same for every player. Your manor stays home.",
+                "Your score is the gold you bank by escaping; the best run of the day is kept.",
+                "Nine rival houses run the same den. Tap BOARD to see where you stand."));
+            Add(Mode(GameModeId.BossRush, "RUSH",
+                "The four bosses back to back with your heir, one potion between them. There is no escape.",
+                $"Each boss beaten is worth {ModeCatalog.BossRushPointsPerBoss} points, and the gold you carry counts too.",
+                $"Beat all four in under {ModeCatalog.BossRushParSeconds / 60} minutes for a bonus on every second left."));
+            Add(Mode(GameModeId.Gauntlet, "ENDURE",
+                "One endless floor with enemies from every biome, and no way out.",
+                "It gets harder every 5 kills, and a potion arrives every 10.",
+                "Your score is your kills. Fight until you fall."));
+            Add(Mode(GameModeId.Classic, "CLASSIC",
+                "The original rules: only Strike and Heavy attacks, no classes, genes or event rooms.",
+                "Gatekeeper Galio guards every third floor.",
+                "Your manor and heirlooms still help, and escaping banks your gold."));
+            Add(Mode(GameModeId.TrainingYard, "PRACTISE",
+                "Practise any attack or room you have met, on a training dummy.",
+                "Nothing is lost here: no damage, no cost, and feedback after every try.",
+                "Learn a timing here before it costs an heir."));
+
             // The enemies' attacks.
             Add(Attack(PatternId.Strike, "A gold ring closes around the enemy's blow.",
                 "Tap the moment it closes to parry. A swipe dodges instead.",
@@ -173,6 +201,8 @@ namespace GaliosDen.Core.Meta
 
         public static Lesson For(MinigameId room) => ById[RoomId(room)];
 
+        public static Lesson For(GameModeId mode) => ById[ModeId(mode)];
+
         /// <summary>The trait lessons an enemy with <paramref name="traits"/> teaches.</summary>
         public static IEnumerable<Lesson> TraitsOf(EnemyTraits traits)
         {
@@ -188,6 +218,11 @@ namespace GaliosDen.Core.Meta
         public static string TraitId(EliteTrait trait) => "trait:" + trait;
 
         public static string RoomId(MinigameId room) => "room:" + room;
+
+        public static string ModeId(GameModeId mode) => "mode:" + mode;
+
+        private static Lesson Mode(GameModeId mode, string verb, params string[] lines) =>
+            new Lesson(ModeId(mode), LessonKind.Mode, ModeCatalog.Get(mode).Name, verb, lines);
 
         private static Lesson Basic(BasicLesson basic, string title, string verb, params string[] lines) =>
             new Lesson(BasicId(basic), LessonKind.Basics, title, verb, lines);

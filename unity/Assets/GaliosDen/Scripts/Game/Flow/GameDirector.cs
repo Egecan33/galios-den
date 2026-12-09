@@ -138,6 +138,7 @@ namespace GaliosDen.Game.Flow
 
             context.Ui.Cue += PlayCue;
             context.Hall.Bind(family);
+            context.Hall.DescendPage.LessonsOn = _autopilot == null;
             context.Hall.Descend += mode => Begin(StartRun(mode));
             context.Hall.ChooseHeir += () => Begin(ToPicker());
             context.Hall.GrowthContinue += () => Begin(ToPicker());
