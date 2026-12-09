@@ -22,6 +22,8 @@ namespace GaliosDen.Game.Characters
 
             /// <summary>RGB colour; alpha is emission / 3, which is how the baked toon shader reads it.</summary>
             public Color Color;
+
+            public int Layer;
         }
 
         private sealed class Bucket
@@ -30,6 +32,23 @@ namespace GaliosDen.Game.Characters
             public readonly List<Vector3> Normals = new List<Vector3>();
             public readonly List<Color> Colors = new List<Color>();
             public readonly List<int> Triangles = new List<int>();
+
+            /// <summary>The hideable layers in this mesh, lowest first, and the triangle index each starts at.</summary>
+            public List<int> Layers;
+            public List<int> Starts;
+
+            public void Mark(int layer)
+            {
+                if (Layers == null)
+                {
+                    Layers = new List<int>();
+                    Starts = new List<int>();
+                }
+
+                if (Layers.Count > 0 && Layers[Layers.Count - 1] == layer) return;
+                Layers.Add(layer);
+                Starts.Add(Triangles.Count);
+            }
         }
 
         /// <summary>Shapes smaller than this use a coarse sphere: nobody counts the facets on a button.</summary>
@@ -49,6 +68,14 @@ namespace GaliosDen.Game.Characters
         /// restyle a whole class outfit without touching it.
         /// </summary>
         public System.Func<Color, Color> Filter;
+
+        /// <summary>
+        /// Shapes added while this is above zero can be hidden after the bake
+        /// (see <see cref="BakedMesh.Hide"/>): the class weapon, the class
+        /// boots, the hat and the hair a worn helm would clip through. See
+        /// <see cref="HideLayer"/>.
+        /// </summary>
+        public int Layer;
 
         public Transform Pivot(Transform parent, string name, Vector3 position, Vector3 euler = default)
         {
@@ -101,7 +128,7 @@ namespace GaliosDen.Game.Characters
                     new Vector3(along.magnitude * 1.12f, thickness.x, thickness.y));
                 var tinted = Filter != null ? Filter(color) : color;
                 tinted.a = 0f;
-                _parts.Add(new Part { Pivot = pivot, Mesh = MeshFactory.Primitive(PrimitiveType.Cube), Local = local, Color = tinted });
+                _parts.Add(new Part { Pivot = pivot, Mesh = MeshFactory.Primitive(PrimitiveType.Cube), Local = local, Color = tinted, Layer = Layer });
             }
         }
 
@@ -136,23 +163,7 @@ namespace GaliosDen.Game.Characters
         /// </summary>
         public List<Renderer> Bake(Transform root, HashSet<Transform> groups, Material material, bool mirrored)
         {
-            var buckets = new Dictionary<Transform, Bucket>();
-            foreach (var part in _parts)
-            {
-                var group = part.Pivot;
-                while (group != root && !groups.Contains(group)) group = group.parent;
-                if (!buckets.TryGetValue(group, out var bucket))
-                {
-                    bucket = new Bucket();
-                    buckets[group] = bucket;
-                }
-
-                var local = mirrored ? MirrorX * part.Local * MirrorX : part.Local;
-                var matrix = group.worldToLocalMatrix * part.Pivot.localToWorldMatrix * local;
-                Append(bucket, part.Mesh, matrix, part.Color);
-            }
-
-            _parts.Clear();
+            var buckets = Fill(root, groups, mirrored);
             var renderers = new List<Renderer>();
             foreach (var pair in buckets)
             {
@@ -160,6 +171,74 @@ namespace GaliosDen.Game.Characters
             }
 
             return renderers;
+        }
+
+        /// <summary>
+        /// Adds the recorded shapes to a hero that is already baked: each
+        /// group's shapes join what its baked mesh shows now, so worn gear
+        /// costs no draw call of its own. A group without a baked mesh gets
+        /// one. Returns the meshes it dressed; <see cref="BakedMesh.Undress"/>
+        /// takes the shapes off again.
+        /// </summary>
+        public List<BakedMesh> BakeOnto(Transform root, HashSet<Transform> groups, Material material, bool mirrored)
+        {
+            var buckets = Fill(root, groups, mirrored);
+            var dressed = new List<BakedMesh>();
+            foreach (var pair in buckets)
+            {
+                var baked = BakedMesh.Of(pair.Key);
+                if (baked == null)
+                {
+                    baked = Emit(pair.Key, pair.Value, material, null).GetComponent<BakedMesh>();
+                    baked.Loose = true;
+                }
+                else
+                {
+                    baked.Dress(pair.Value.Vertices, pair.Value.Normals, pair.Value.Colors, pair.Value.Triangles);
+                }
+
+                dressed.Add(baked);
+            }
+
+            return dressed;
+        }
+
+        /// <summary>
+        /// Sorts the recorded shapes into one bucket per group. Layered shapes
+        /// go last in each mesh, lowest layer first, so a layer and the ones
+        /// after it can be cut off the end of the index list.
+        /// </summary>
+        private Dictionary<Transform, Bucket> Fill(Transform root, HashSet<Transform> groups, bool mirrored)
+        {
+            var buckets = new Dictionary<Transform, Bucket>();
+            int layer = 0;
+            while (true)
+            {
+                int next = int.MaxValue;
+                foreach (var part in _parts)
+                {
+                    if (part.Layer > layer && part.Layer < next) next = part.Layer;
+                    if (part.Layer != layer) continue;
+                    var group = part.Pivot;
+                    while (group != root && !groups.Contains(group)) group = group.parent;
+                    if (!buckets.TryGetValue(group, out var bucket))
+                    {
+                        bucket = new Bucket();
+                        buckets[group] = bucket;
+                    }
+
+                    if (layer > 0) bucket.Mark(layer);
+                    var local = mirrored ? MirrorX * part.Local * MirrorX : part.Local;
+                    var matrix = group.worldToLocalMatrix * part.Pivot.localToWorldMatrix * local;
+                    Append(bucket, part.Mesh, matrix, part.Color);
+                }
+
+                if (next == int.MaxValue) break;
+                layer = next;
+            }
+
+            _parts.Clear();
+            return buckets;
         }
 
         /// <summary>
@@ -207,14 +286,22 @@ namespace GaliosDen.Game.Characters
                 Mesh = mesh,
                 Local = Matrix4x4.TRS(position, Quaternion.Euler(euler), scale),
                 Color = color,
+                Layer = Layer,
             });
         }
+
+        /// <summary>
+        /// Any other mesh (see <see cref="ShapeMeshes"/>). A mirrored hero
+        /// reflects it across X, so it must be the same on both sides of its YZ plane.
+        /// </summary>
+        public void Custom(Transform pivot, Mesh mesh, Vector3 position, Vector3 scale, Color color, Vector3 euler = default, float emission = 0) =>
+            Add(pivot, mesh, position, scale, euler, color, emission);
 
         /// <summary>For see-through shapes: colour alpha is opacity, not emission.</summary>
         public void Shape(Transform pivot, PrimitiveType type, Vector3 position, Vector3 scale, Color color, Vector3 euler = default)
         {
             var mesh = type == PrimitiveType.Sphere && Max(scale) < SmallShape ? SmallBall : MeshFactory.Primitive(type);
-            _parts.Add(new Part { Pivot = pivot, Mesh = mesh, Local = Matrix4x4.TRS(position, Quaternion.Euler(euler), scale), Color = color });
+            _parts.Add(new Part { Pivot = pivot, Mesh = mesh, Local = Matrix4x4.TRS(position, Quaternion.Euler(euler), scale), Color = color, Layer = Layer });
         }
 
         private static void Append(Bucket bucket, Mesh mesh, Matrix4x4 matrix, Color color)
@@ -249,7 +336,9 @@ namespace GaliosDen.Game.Characters
             var go = new GameObject("Baked");
             go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            go.AddComponent<BakedMesh>().Mesh = mesh;
+            var baked = go.AddComponent<BakedMesh>();
+            baked.Mesh = mesh;
+            baked.SetLayers(bucket.Layers, bucket.Starts, bucket.Triangles.Count);
             var renderer = go.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
@@ -314,18 +403,161 @@ namespace GaliosDen.Game.Characters
     }
 
     /// <summary>
+    /// What a baked hero keeps hideable, as <see cref="HeroKit.Layer"/>
+    /// values. A mesh only ever holds the layers of one line, so hiding one
+    /// layer never takes another line's shapes with it.
+    /// </summary>
+    public static class HideLayer
+    {
+        /// <summary>The class weapon, hidden while a gear weapon is in the hand.</summary>
+        public const int Weapon = 1;
+
+        /// <summary>The class boots, hidden under worn boots.</summary>
+        public const int Boots = 2;
+
+        /// <summary>Hair, a topknot or goggles on top of the skull: hidden under a helm that covers the head.</summary>
+        public const int HairTop = 3;
+
+        /// <summary>The knight's own helmet: hidden under a covering helm, kept under a crown.</summary>
+        public const int HelmShell = 4;
+
+        /// <summary>Hats and plumes: hidden under any worn helm.</summary>
+        public const int Topper = 5;
+
+        /// <summary>The class's own shoulder pieces (the knight's pauldrons, the brute's fur): worn armor brings its own.</summary>
+        public const int Shoulders = 6;
+
+        public static int Bit(int layer) => 1 << layer;
+    }
+
+    /// <summary>
     /// Frees a baked hero mesh together with the object that draws it: on a
-    /// rebuild, or once a shattered piece has finished flying.
+    /// rebuild, or once a shattered piece has finished flying. It can also
+    /// hide the layered shapes at the end of its mesh, and show worn gear
+    /// merged into the mesh in its place.
     /// </summary>
     public sealed class BakedMesh : MonoBehaviour
     {
+        private static readonly List<Vector3> Vertices = new List<Vector3>();
+        private static readonly List<Vector3> Normals = new List<Vector3>();
+        private static readonly List<Color> Colors = new List<Color>();
+        private static readonly List<int> Triangles = new List<int>();
+
         public Mesh Mesh;
+
+        /// <summary>Set on a mesh that holds nothing but gear: it goes when the gear comes off.</summary>
+        [System.NonSerialized] public bool Loose;
+
+        private int[] _layers;
+        private int[] _starts;
+        private int _indices;
+        private int _shown = -1;
+        private Bounds _bounds;
+        private Mesh _worn;
+
+        /// <summary>The baked mesh drawn directly under <paramref name="group"/>, or null.</summary>
+        public static BakedMesh Of(Transform group)
+        {
+            for (int i = 0; i < group.childCount; i++)
+            {
+                var child = group.GetChild(i);
+                if (child.name != "Baked") continue;
+                var baked = child.GetComponent<BakedMesh>();
+                if (baked != null) return baked;
+            }
+
+            return null;
+        }
+
+        /// <summary>True when part of this mesh can be hidden.</summary>
+        public bool Layered => _layers != null;
+
+        /// <summary>True while gear is merged into what this object draws.</summary>
+        public bool Dressed => _worn != null;
+
+        internal void SetLayers(List<int> layers, List<int> starts, int indices)
+        {
+            _indices = indices;
+            if (layers == null || Mesh == null) return;
+            _layers = layers.ToArray();
+            _starts = starts.ToArray();
+            _bounds = Mesh.bounds;
+        }
+
+        /// <summary>
+        /// Hides the first layer named in <paramref name="mask"/> (bits from
+        /// <see cref="HideLayer.Bit"/>) and every layer baked after it; zero
+        /// shows the whole mesh again.
+        /// </summary>
+        public void Hide(int mask)
+        {
+            if (_layers == null || Mesh == null) return;
+            int count = _indices;
+            for (int i = 0; i < _layers.Length; i++)
+            {
+                if ((mask & HideLayer.Bit(_layers[i])) == 0) continue;
+                count = _starts[i];
+                break;
+            }
+
+            if (_shown < 0 && count == _indices) return;
+            if (count == _shown) return;
+            _shown = count;
+            Mesh.SetSubMesh(0, new SubMeshDescriptor(0, count));
+            // The bounds stay those of the whole mesh: a hidden hat must not change when the head is culled.
+            Mesh.bounds = _bounds;
+        }
+
+        /// <summary>
+        /// Draws the given shapes together with whatever of the baked mesh is
+        /// not hidden, as one mesh. Call <see cref="Hide"/> first.
+        /// </summary>
+        internal void Dress(List<Vector3> vertices, List<Vector3> normals, List<Color> colors, List<int> triangles)
+        {
+            Undress();
+            if (Mesh == null) return;
+            Mesh.GetVertices(Vertices);
+            Mesh.GetNormals(Normals);
+            Mesh.GetColors(Colors);
+            Mesh.GetIndices(Triangles, 0);
+            int offset = Vertices.Count;
+            Vertices.AddRange(vertices);
+            Normals.AddRange(normals);
+            Colors.AddRange(colors);
+            for (int i = 0; i < triangles.Count; i++) Triangles.Add(offset + triangles[i]);
+
+            var worn = new Mesh { name = Mesh.name + " geared" };
+            if (Vertices.Count > 65000) worn.indexFormat = IndexFormat.UInt32;
+            worn.SetVertices(Vertices);
+            worn.SetNormals(Normals);
+            worn.SetColors(Colors);
+            worn.SetTriangles(Triangles, 0);
+            worn.RecalculateBounds();
+            worn.UploadMeshData(false);
+            _worn = worn;
+            GetComponent<MeshFilter>().sharedMesh = worn;
+        }
+
+        /// <summary>Takes the gear off: the baked mesh is drawn again as it was.</summary>
+        internal void Undress()
+        {
+            if (_worn == null) return;
+            var filter = GetComponent<MeshFilter>();
+            if (filter != null) filter.sharedMesh = Mesh;
+            Free(_worn);
+            _worn = null;
+        }
 
         private void OnDestroy()
         {
-            if (Mesh == null) return;
-            if (Application.isPlaying) Destroy(Mesh);
-            else DestroyImmediate(Mesh);
+            if (_worn != null) Free(_worn);
+            if (Mesh != null) Free(Mesh);
+        }
+
+        private static void Free(Mesh mesh)
+        {
+            if (Application.isPlaying) Destroy(mesh);
+            else DestroyImmediate(mesh);
         }
     }
 }

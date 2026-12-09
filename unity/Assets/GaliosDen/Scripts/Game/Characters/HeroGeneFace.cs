@@ -316,6 +316,9 @@ namespace GaliosDen.Game.Characters
             var style = f.Style;
             bool helmet = f.Gear == Headgear.Helmet;
             bool hat = f.Gear == Headgear.Hat;
+            // Hair on top of the skull goes under a worn helm; what the knight's helmet leaves showing fits under any helm.
+            int top = helmet ? 0 : HideLayer.HairTop;
+            k.Layer = top;
 
             if (!helmet)
             {
@@ -406,7 +409,8 @@ namespace GaliosDen.Game.Characters
                 }
             }
 
-            // Hanging styles sway; they hang lower when a helmet pushes them down.
+            // Hanging styles sway; they hang lower when a helmet pushes them down. They show under a worn helm too.
+            k.Layer = 0;
             float hang = helmet ? -0.04f : 0f;
             switch (style)
             {
@@ -423,10 +427,13 @@ namespace GaliosDen.Game.Characters
                     Sway(f, back, 2.5f, 0.35f, 0.25f);
                     if (!helmet)
                     {
+                        k.Layer = top;
                         for (int s = -1; s <= 1; s += 2)
                         {
                             k.Pill(h, new Vector3(0.215f * s, 0.0f, 0.075f), new Vector3(0.09f, 0.15f, 0.1f), hair, new Vector3(0, 0, -6f * s));
                         }
+
+                        k.Layer = 0;
                     }
 
                     break;
@@ -463,9 +470,11 @@ namespace GaliosDen.Game.Characters
                 }
             }
 
+            k.Layer = top;
             Cut(f);
             Streak(f);
             Tips(f);
+            k.Layer = 0;
         }
 
         /// <summary>
