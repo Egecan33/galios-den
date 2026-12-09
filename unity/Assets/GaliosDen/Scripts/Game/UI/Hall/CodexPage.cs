@@ -96,7 +96,9 @@ namespace GaliosDen.Game.UI
                             known ? lesson.Title : "Sealed " + kind.ToLowerInvariant(),
                             known ? kind + "  ·  " + lesson.Verb : kind,
                             known ? string.Join(" ", lesson.Lines) : "Meet it in the den and it is explained here.", known, known ? 132f : 0f);
-                        if (known) GestureDemo.Create(Ui, row.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), GestureDemo.For(lesson.Verb), UiColors.Gold);
+                        // A room with a picture of its own game shows that; every other lesson shows its gesture.
+                        if (known && RoomDemo.Create(Ui, row.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), 110f, lesson) == null)
+                            GestureDemo.Create(Ui, row.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), GestureDemo.For(lesson.Verb), UiColors.Gold);
                     }
 
                     _count.text = $"{read} of {LessonCatalog.All.Count} lessons learned in the den";

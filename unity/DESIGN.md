@@ -220,6 +220,8 @@ Event rooms break up the fights. In Bloodline mode, the third slot of a floor wi
 
 The last three use verbs the first six do not: watching and then picking, swiping toward a threat from any of four sides, and holding with a release that is the player's to time.
 
+Each of the three has a picture of its own game on its lesson card and its Codex entry (`RoomDemo`): a small loop, drawn from the room's sprites, of the cups trading places and the tap that finds the coin, a dart knocked back by a swipe, and a chest hauled up on a held chain. The other rooms keep the gesture sketch (`GestureDemo`) in the Codex.
+
 **Skull Cups** (Gambler's Table). Three cups in a row. Each round the coin's cup lifts for 0.6 s, the cups come down and swap places two at a time, then one tap picks a cup; the cups lift to show the coin for 0.5 s and the next round starts.
 - Rounds: 3, 4 and 5 swaps, each swap 0.42 s, 0.36 s and 0.30 s long. Every six floors add one swap per round (at most two more). Swap time shrinks with tempo but never under 0.22 s. The first swap always moves the coin's cup and no swap undoes the one before it.
 - Picking: 2.5 s at any depth; taps before the cups stop, or between cups, do nothing. A round nobody picks in is lost.

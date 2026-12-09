@@ -123,8 +123,10 @@ namespace GaliosDen.Game.UI
             _body.text = body.ToString();
             float bodyHeight = Mathf.Max(160f, _body.GetPreferredValues(_body.text, 880f, 0f).y);
             _body.rectTransform.sizeDelta = new Vector2(880f, bodyHeight);
-            _body.rectTransform.anchoredPosition = new Vector2(0, -246f - bodyHeight * 0.5f);
-            float cardHeight = 246f + bodyHeight + 110f;
+            // A room with a picture of its game shows it between the verb and the words.
+            float picture = RoomDemo.OnCard(_ui, _card, lesson, 246f);
+            _body.rectTransform.anchoredPosition = new Vector2(0, -246f - picture - bodyHeight * 0.5f);
+            float cardHeight = 246f + picture + bodyHeight + 110f;
             _card.sizeDelta = new Vector2(960f, cardHeight);
 
             Layout(spot, cardHeight);
