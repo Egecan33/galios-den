@@ -59,6 +59,7 @@ namespace GaliosDen.Game.Tests
             yield return Of("den events", DenEventCatalog.All.Select(e => CodexBook.EventKey(e.Id)));
             yield return Of("family events", Enum.GetValues(typeof(ChronicleKind)).Cast<ChronicleKind>().Select(CodexShelves.FamilyEventKey));
             yield return Of("manor buildings", ManorCatalog.All.Select(b => CodexShelves.BuildingKey(b.Id)));
+            yield return Of("the legacy", LegacyCatalog.All.Select(b => CodexLegacyShelf.BoonKey(b.Id)).Concat(new[] { CodexLegacyShelf.SpoilsKey }));
             yield return Of("curses", CurseCatalog.All.Select(c => CodexShelves.CurseKey(c.Id)));
             yield return Of("feats", FeatCatalog.All.Select(f => CodexShelves.FeatKey(f.Id)));
             yield return Of("pact conditions", PactCatalog.All.Select(c => CodexBook.PactKey(c.Id)));

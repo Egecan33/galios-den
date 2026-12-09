@@ -14,7 +14,7 @@ namespace GaliosDen.Game.UI
     /// what it does in one line, what it gives the family right now, and one
     /// button with the price. The Barracks row holds the five classes.
     /// </summary>
-    public sealed class ManorPage : HallPage
+    public sealed partial class ManorPage : HallPage
     {
         private const float RowHeight = 212f;
         private const float BarracksHeight = 372f;
@@ -38,6 +38,7 @@ namespace GaliosDen.Game.UI
                 y += height + Gap;
             }
 
+            y = BuildLegacy(y);
             _content.sizeDelta = new Vector2(0, y + 10f);
         }
 
@@ -57,12 +58,20 @@ namespace GaliosDen.Game.UI
             if (Family == null) return;
             foreach (var row in _rows) row.Refresh(Family);
             foreach (var slot in _classes) slot.Refresh(Family);
+            RefreshLegacy();
         }
+
+        /// <summary>Pips of a row: 30 apart up to five, closer and smaller past that, so the "now" line still fits.</summary>
+        internal static float PipStep(int count) => count > 5 ? 22f : 30f;
+
+        internal static float PipSize(int count) => count > 5 ? 17f : 22f;
 
         public override void Shown()
         {
             _content.anchoredPosition = Vector2.zero;
             for (int i = 0; i < _rows.Count; i++) _rows[i].Enter(0.03f + i * 0.04f);
+            for (int i = 0; i < _legacy.Count; i++) _legacy[i].Enter(0.03f + (_rows.Count + i) * 0.04f);
+            if (Family != null && Family.HasLearned(LessonCatalog.For(DiscoveryLesson.Manor)) && Family.LegacyPoints > 0) TeachOnce(DiscoveryLesson.Legacy, _legacyHead);
             TeachOnce(DiscoveryLesson.Manor, _rows.Count > 0 ? _rows[0].transform as RectTransform : null);
         }
 
@@ -162,7 +171,7 @@ namespace GaliosDen.Game.UI
                 int pips = barracks ? 0 : _info.MaxLevel;
                 for (int i = 0; i < pips; i++)
                 {
-                    var pip = ui.Chrome.Sprite(_rt, "Pip", UiArt.Diamond, left, new Vector2(170 + i * 30, -96), new Vector2(22, 22), UiColors.Gold);
+                    var pip = ui.Chrome.Sprite(_rt, "Pip", UiArt.Diamond, left, new Vector2(170 + i * PipStep(pips), -96), Vector2.one * PipSize(pips), UiColors.Gold);
                     _pips.Add(pip);
                 }
 
@@ -200,7 +209,7 @@ namespace GaliosDen.Game.UI
                 var manor = family.Manor;
                 int level = manor.Level(_info.Id);
                 for (int i = 0; i < _pips.Count; i++) _pips[i].color = i < level ? UiColors.Gold : UiColors.Gold.WithAlpha(0.18f);
-                float pipsEnd = 170 + _pips.Count * 30 + 6;
+                float pipsEnd = 170 + _pips.Count * PipStep(_pips.Count) + 6;
                 _now.rectTransform.anchoredPosition = new Vector2(pipsEnd, -96);
                 _now.text = level > 0 ? "NOW " + EffectNow(family).ToUpperInvariant() : string.Empty;
 

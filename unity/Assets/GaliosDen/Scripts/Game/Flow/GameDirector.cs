@@ -1250,6 +1250,8 @@ namespace GaliosDen.Game.Flow
             yield return _presenter.Teach(LessonCatalog.For(BasicLesson.FloorGate), null);
             // Between floors, never in a fight: the first time the next floor lies in another biome.
             if (BiomeCatalog.BiomeFor(_run.Floor + 1) != BiomeCatalog.BiomeFor(_run.Floor)) yield return _presenter.Teach(LessonCatalog.For(DiscoveryLesson.Biomes), null);
+            if (_run.SpoilsCount > 0) yield return _presenter.Teach(LessonCatalog.For(DiscoveryLesson.BossSpoils), null);
+            if (_run.Hero.SecondWindUsed) yield return _presenter.Teach(LessonCatalog.For(DiscoveryLesson.SecondWind), null);
             var hero = _run.Hero;
             _gateChoice = null;
             SetScreen(Screen.Gate);
