@@ -1,5 +1,6 @@
 using GaliosDen.Core.Combat;
 using GaliosDen.Game.Audio;
+using GaliosDen.Game.Platform;
 using UnityEngine;
 
 namespace GaliosDen.Game.Challenges
@@ -80,6 +81,7 @@ namespace GaliosDen.Game.Challenges
             // Each Perfect in a row climbs the Hicaz scale, an octave up.
             Sound?.Note(Mathf.Min(_perfectStreak, 7), 0.75f, 1);
             Sound?.Play(Sfx.Crit, 0.55f);
+            Haptics.Light();
             _perfectStreak++;
         }
 
@@ -98,6 +100,7 @@ namespace GaliosDen.Game.Challenges
             _s.Overlay.Flash(_sense.Theme.Danger, hurts ? (heavy ? 1f : 0.75f) : 0.45f, 0.35f);
             if (!_sense.ReducedMotion && turn != ChallengeTurn.Minigame) _context.Camera?.Shake(hurts ? (heavy ? 0.5f : 0.32f) : 0.15f);
             Sound?.Play(verdict.Judgement == StrikeJudgement.Whiff ? Sfx.Whiff : hurts ? Sfx.Hurt : Sfx.Click, 0.7f, hurts && heavy ? 0.8f : 1f);
+            if (hurts) Haptics.Heavy();
         }
 
         // ---------- Sounds the views ask for ----------

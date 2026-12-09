@@ -142,7 +142,7 @@ namespace GaliosDen.Game.Flow
             context.Hall.Descend += mode => Begin(StartRun(mode));
             context.Hall.ChooseHeir += () => Begin(ToPicker());
             context.Hall.GrowthContinue += () => Begin(ToPicker());
-            context.Hall.OpenSettings += () => context.Settings.Show(!family.Muted, family.ReducedMotion);
+            context.Hall.OpenSettings += () => context.Settings.Show(!family.Muted, family.ReducedMotion, family.Haptics);
             context.Hall.DescendPage.HeirTapped += heir => context.Hall.FamilyPage.OpenCard(heir);
             context.Settings.SoundChanged += on =>
             {
@@ -153,6 +153,12 @@ namespace GaliosDen.Game.Flow
             {
                 family.ReducedMotion = on;
                 ApplySettings();
+            };
+            context.Settings.HapticsChanged += on =>
+            {
+                family.Haptics = on;
+                ApplySettings();
+                Haptics.Light(); // the switch answers with the tap it turns on
             };
 
             context.Picker.Selected += index => context.Dungeon.Hall.LightChild(SpotFor(index, family.Bloodline.PendingOffer.Count));
@@ -201,6 +207,12 @@ namespace GaliosDen.Game.Flow
             {
                 if (_paused) Resume();
                 else PauseGame();
+            }
+            else if (_input.Back && Phone.IsAndroid)
+            {
+                // Android's back outside a run (in one it is the pause key, above): close what is open, or go home.
+                if (Phone.Back(false, SheetOpen()) == BackAction.CloseSheet) CloseSheet();
+                else LeaveApp();
             }
 
             if (!_paused)
@@ -298,7 +310,11 @@ namespace GaliosDen.Game.Flow
         {
             _screen = screen;
             _screenSince = Time.unscaledTime;
+            KeepAwake();
         }
+
+        /// <summary>The phone's screen stays on through a run, and may sleep in the menus and on the pause sheet.</summary>
+        private void KeepAwake() => Phone.KeepAwake(!_paused && (_screen == Screen.Playing || _screen == Screen.Gate));
 
         /// <summary>The Hall in 3D: the heir by the fire, the crest on the banners, the camera on its pose.</summary>
         private void EnterHall(bool instant)
@@ -993,6 +1009,7 @@ namespace GaliosDen.Game.Flow
             _challenges.Gestures.Listening = false;
             _c.Pause.Show();
             Click();
+            KeepAwake();
         }
 
         private void Resume()
@@ -1004,6 +1021,7 @@ namespace GaliosDen.Game.Flow
             _challenges.Gestures.Listening = _challenges.IsPlaying && !_challenges.Autopiloting;
             _c.Pause.Hide();
             Click();
+            KeepAwake();
         }
 
         private void Click() => _c.Sound.Play(Sfx.Click, 0.5f);
@@ -1033,16 +1051,63 @@ namespace GaliosDen.Game.Flow
             Motion.Reduced = reduced;
             MagicText.Reduced = reduced;
             _c.Sound.SetMuted(Family.Muted);
+            Haptics.Enabled = Family.Haptics && _autopilot == null;
         }
 
         private void OnDestroy()
         {
             if (Current == this) Current = null;
+            Haptics.Enabled = false;
+            Phone.KeepAwake(false);
         }
+
+        // ---------- The app's life on a phone ----------
 
         private void OnApplicationFocus(bool focused)
         {
-            if (!focused && _autopilot == null) PauseGame();
+            Phone.OnFocus(focused);
+            if (!focused) Background();
+        }
+
+        /// <summary>iOS and Android pause the app for a call, the home gesture or the app switcher, and may never give it back.</summary>
+        private void OnApplicationPause(bool paused)
+        {
+            Phone.OnPause(paused);
+            if (paused) Background();
+        }
+
+        /// <summary>
+        /// Leaving the foreground: the run's clock stops on the pause sheet,
+        /// and on a phone the family goes to disk, because the system may end
+        /// a backgrounded app without another word.
+        /// </summary>
+        private void Background()
+        {
+            if (_c == null) return;
+            if (_autopilot == null) PauseGame();
+            if (Phone.IsHandheld) SaveNow();
+        }
+
+        private void SaveNow()
+        {
+            if (!_c.Options.Fresh) _c.Saves.Save(Family);
+        }
+
+        private bool SheetOpen() =>
+            _c.Settings.Open || _c.Hall.FamilyPage.CardOpen || (_c.Hall.DescendPage.Board != null && _c.Hall.DescendPage.Board.Visible);
+
+        private void CloseSheet()
+        {
+            if (_c.Settings.Open) _c.Settings.Close();
+            else if (_c.Hall.FamilyPage.CardOpen) _c.Hall.FamilyPage.CloseCard();
+            else _c.Hall.DescendPage.Board.Hide();
+        }
+
+        /// <summary>Back with nothing left to close: save, then hand the screen to the home screen. The app is not killed.</summary>
+        private void LeaveApp()
+        {
+            SaveNow();
+            Phone.LeaveApp();
         }
 
         // ---------- Playtest bridge ----------
