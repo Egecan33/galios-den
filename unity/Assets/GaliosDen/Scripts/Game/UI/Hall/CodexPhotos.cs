@@ -38,6 +38,9 @@ namespace GaliosDen.Game.UI
 
         private const int PerPage = Columns * Rows;
         private const float TurnDegreesPerSecond = 16f;
+
+        /// <summary>How much of the frame's half-width the model may reach from the middle: the rest is margin on every side.</summary>
+        private const float FrameFill = 0.9f;
         private static readonly Vector3 StagePosition = new Vector3(0f, -400f, 0f);
         private static readonly Vector3 LivePosition = new Vector3(60f, -400f, 0f);
 
@@ -59,6 +62,9 @@ namespace GaliosDen.Game.UI
             /// <summary>True when the model could not be built: the tile keeps its drawn stand-in.</summary>
             public bool Failed { get; internal set; }
 
+            /// <summary>Where the model's bounds landed in the shot, 0 to 1 from the bottom left (tests check the margins).</summary>
+            public Rect Framed { get; internal set; }
+
             internal int Page;
             internal int Index;
         }
@@ -67,6 +73,7 @@ namespace GaliosDen.Game.UI
         private readonly List<RenderTexture> _pages = new List<RenderTexture>();
         private readonly Queue<Photo> _queue = new Queue<Photo>();
         private readonly List<Light> _lights = new List<Light>();
+        private readonly List<Vector3> _framePoints = new List<Vector3>();
         private int _used;
         private Camera _camera;
         private Light _key;
@@ -242,7 +249,9 @@ namespace GaliosDen.Game.UI
 
             if (_live != null) _live.gameObject.SetActive(false);
             Settle(model, 0.5f);
-            Frame(Measure(model), photo.Picture.Kind == CodexPictureKind.Heir ? HeirView : EnemyView);
+            var bounds = Measure(model);
+            Frame(bounds, photo.Picture.Kind == CodexPictureKind.Heir ? HeirView : EnemyView);
+            photo.Framed = Landed(bounds);
 
             var page = (RenderTexture)photo.Texture;
             int x = (photo.Index % Columns) * Cell;
@@ -321,11 +330,25 @@ namespace GaliosDen.Game.UI
         {
             if (!Motion.Reduced) _liveYaw = Mathf.Repeat(_liveYaw + TurnDegreesPerSecond * Time.unscaledDeltaTime, 360f);
             _live.localRotation = Quaternion.Euler(0f, _liveYaw, 0f);
-            // Framed on the bounds measured once, wide enough for any turn, so the model does not breathe in and out of frame.
+            // Framed once on the bounds measured unturned, as the upright cylinder the model sweeps as it turns
+            // about its own root, so it never breathes in and out of frame nor leaves it.
             var b = _liveBounds;
-            float reach = Mathf.Max(b.extents.x, b.extents.z);
-            var steady = new Bounds(b.center, new Vector3(reach * 1.5f, b.size.y, reach * 1.5f));
-            Frame(steady, _livePicture.Kind == CodexPictureKind.Heir ? HeirView : EnemyView, 0.4f);
+            var axis = _live.position;
+            float radius = 0f;
+            foreach (var x in new[] { b.min.x, b.max.x })
+                foreach (var z in new[] { b.min.z, b.max.z })
+                    radius = Mathf.Max(radius, new Vector2(x - axis.x, z - axis.z).magnitude);
+            var aim = new Vector3(axis.x, b.center.y, axis.z);
+            _framePoints.Clear();
+            for (int i = 0; i < 16; i++)
+            {
+                float a = i * Mathf.PI / 8f;
+                var round = new Vector3(Mathf.Cos(a) * radius, 0f, Mathf.Sin(a) * radius);
+                _framePoints.Add(round + Vector3.up * b.extents.y);
+                _framePoints.Add(round - Vector3.up * b.extents.y);
+            }
+
+            Frame(aim, _framePoints, _livePicture.Kind == CodexPictureKind.Heir ? HeirView : EnemyView);
             Render(_liveTexture, new Rect(0f, 0f, 1f, 1f));
         }
 
@@ -430,13 +453,56 @@ namespace GaliosDen.Game.UI
             return bounds;
         }
 
-        private void Frame(Bounds b, Vector3 view, float depth = 1f)
+        /// <summary>Frames a box: every corner inside the shot with <see cref="FrameFill"/>'s margin.</summary>
+        private void Frame(Bounds b, Vector3 view)
         {
-            float half = Mathf.Max(b.extents.y, Mathf.Max(b.extents.x, b.extents.z)) * 1.08f + 0.04f;
-            float distance = half / Mathf.Tan(_camera.fieldOfView * 0.5f * Mathf.Deg2Rad) + Mathf.Max(b.extents.x, b.extents.z) * depth;
-            _camera.transform.position = b.center + view.normalized * distance;
-            _camera.transform.LookAt(b.center);
+            _framePoints.Clear();
+            var e = b.extents;
+            for (int i = 0; i < 8; i++)
+                _framePoints.Add(new Vector3((i & 1) == 0 ? -e.x : e.x, (i & 2) == 0 ? -e.y : e.y, (i & 4) == 0 ? -e.z : e.z));
+            Frame(b.center, _framePoints, view);
+        }
+
+        /// <summary>
+        /// Puts the camera on <paramref name="view"/>'s line through <paramref name="aim"/>, just far enough
+        /// that every point (offsets from <paramref name="aim"/>) lands inside the shot. Measured in
+        /// perspective, point by point: a camera above a deep group sees its back row higher up the
+        /// frame, which a fit on the box's size alone misses (the skeletons touched the top).
+        /// </summary>
+        private void Frame(Vector3 aim, List<Vector3> points, Vector3 view)
+        {
+            var forward = -view.normalized;
+            var right = Vector3.Cross(Vector3.up, forward).normalized;
+            var up = Vector3.Cross(forward, right);
+            float tan = Mathf.Tan(_camera.fieldOfView * 0.5f * Mathf.Deg2Rad) * FrameFill;
+            float distance = _camera.nearClipPlane * 2f;
+            foreach (var o in points)
+            {
+                float depth = Vector3.Dot(o, forward);
+                distance = Mathf.Max(distance, Mathf.Abs(Vector3.Dot(o, right)) / tan - depth, Mathf.Abs(Vector3.Dot(o, up)) / tan - depth, _camera.nearClipPlane * 2f - depth);
+            }
+
+            _camera.transform.position = aim - forward * distance;
+            _camera.transform.rotation = Quaternion.LookRotation(forward, up);
             _key.transform.rotation = _camera.transform.rotation * Quaternion.Euler(28f, 32f, 0f);
+        }
+
+        /// <summary>Where a box's corners land in the shot just framed, 0 to 1 from the bottom left.</summary>
+        private Rect Landed(Bounds b)
+        {
+            _camera.aspect = 1f;
+            float xMin = 1f, yMin = 1f, xMax = 0f, yMax = 0f;
+            for (int i = 0; i < 8; i++)
+            {
+                var corner = new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z);
+                var v = _camera.WorldToViewportPoint(corner);
+                xMin = Mathf.Min(xMin, v.x);
+                xMax = Mathf.Max(xMax, v.x);
+                yMin = Mathf.Min(yMin, v.y);
+                yMax = Mathf.Max(yMax, v.y);
+            }
+
+            return Rect.MinMaxRect(xMin, yMin, xMax, yMax);
         }
 
         private void Render(RenderTexture target, Rect viewport)

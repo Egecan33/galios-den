@@ -86,7 +86,17 @@ namespace GaliosDen.Game.Tests
                     Assert.That(tile.Entry.Key, Is.EqualTo(entries[i].Key), id + " tile " + i + " shows the wrong entry");
                     Assert.That(tile.HasPicture, Is.True, tile.Entry.Key + " has no picture");
                     if (entries[i].Picture.Kind == CodexPictureKind.Demo) Assert.That(tile.Demo, Is.Not.Null, tile.Entry.Key + " has no picture of its own");
-                    if (entries[i].Picture.IsPhoto) Assert.That(tile.PhotoReady, Is.True, tile.Entry.Key + " has no photo");
+                    if (entries[i].Picture.IsPhoto)
+                    {
+                        Assert.That(tile.PhotoReady, Is.True, tile.Entry.Key + " has no photo");
+                        // The whole model is in the shot with a margin all round: no head or bow touching the frame.
+                        var framed = codexPage.Photos.Request(entries[i].Picture).Framed;
+                        if (framed.xMin < 0.02f || framed.yMin < 0.02f || framed.xMax > 0.98f || framed.yMax > 0.98f)
+                            problems.Add(tile.Entry.Key + "'s photo touches its frame (" + framed + ")");
+                        if (Mathf.Max(framed.width, framed.height) < 0.55f)
+                            problems.Add(tile.Entry.Key + "'s photo is too small in its frame (" + framed + ")");
+                    }
+
                     foreach (var text in tile.GetComponentsInChildren<TMP_Text>(false)) Check(text, tile.Rect, true, problems);
                 }
             }
