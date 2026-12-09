@@ -9,7 +9,8 @@ namespace GaliosDen.Game.Platform
     /// The page around the WebGL build: reads the query string and
     /// prefers-reduced-motion, and publishes a small state object as
     /// <c>window.galiosDen</c> so automated playtests can read the game.
-    /// Outside WebGL it falls back to command-line arguments.
+    /// Outside WebGL it falls back to command-line arguments, and a phone
+    /// build made for the stores takes no switches at all.
     /// </summary>
     public static class WebBridge
     {
@@ -42,12 +43,24 @@ namespace GaliosDen.Game.Platform
 #endif
         }
 
-        /// <summary>Query parameters (<c>?seed=7&amp;autopilot=human</c>), or <c>-key value</c> arguments off the web.</summary>
+        /// <summary>Query parameters (<c>?seed=7&amp;autopilot=human</c>), or <c>-gd-key value</c> arguments off the web.</summary>
         public static Dictionary<string, string> Parameters()
         {
-            var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 #if UNITY_WEBGL && !UNITY_EDITOR
-            string query = GaliosDen_Query() ?? string.Empty;
+            return ParseQuery(GaliosDen_Query());
+#elif (UNITY_IOS || UNITY_ANDROID) && !UNITY_EDITOR
+            // A store build has no URL and listens to no switches; a development build still takes them (adb, an Xcode scheme).
+            return ParseArguments(Debug.isDebugBuild ? Environment.GetCommandLineArgs() : null);
+#else
+            return ParseArguments(Environment.GetCommandLineArgs());
+#endif
+        }
+
+        /// <summary>A URL's query string (with or without the leading '?') as key and value pairs; null or empty gives none.</summary>
+        public static Dictionary<string, string> ParseQuery(string query)
+        {
+            var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            if (string.IsNullOrEmpty(query)) return result;
             foreach (var pair in query.TrimStart('?').Split('&'))
             {
                 if (pair.Length == 0) continue;
@@ -56,15 +69,22 @@ namespace GaliosDen.Game.Platform
                 string value = eq < 0 ? "1" : Uri.UnescapeDataString(pair.Substring(eq + 1));
                 result[key] = value;
             }
-#else
-            var args = Environment.GetCommandLineArgs();
+
+            return result;
+        }
+
+        /// <summary>Command-line switches of the form <c>-gd-key value</c> (a bare switch reads as "1"); null gives none.</summary>
+        public static Dictionary<string, string> ParseArguments(string[] args)
+        {
+            var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            if (args == null) return result;
             for (int i = 0; i < args.Length; i++)
             {
-                if (!args[i].StartsWith("-gd-", StringComparison.Ordinal)) continue;
+                if (args[i] == null || !args[i].StartsWith("-gd-", StringComparison.Ordinal)) continue;
                 string key = args[i].Substring(4);
-                result[key] = i + 1 < args.Length && !args[i + 1].StartsWith("-", StringComparison.Ordinal) ? args[i + 1] : "1";
+                result[key] = i + 1 < args.Length && args[i + 1] != null && !args[i + 1].StartsWith("-", StringComparison.Ordinal) ? args[i + 1] : "1";
             }
-#endif
+
             return result;
         }
     }
@@ -104,12 +124,14 @@ namespace GaliosDen.Game.Platform
         public static LaunchOptions Create(string autopilot, float speed = 1f, ulong? seed = null, bool fresh = true) =>
             new LaunchOptions { Autopilot = autopilot, Speed = speed, Seed = seed, Fresh = fresh };
 
-        public static LaunchOptions Read()
-        {
-            if (Override != null) return Override;
+        public static LaunchOptions Read() => Override ?? From(WebBridge.Parameters());
 
-            var p = WebBridge.Parameters();
+        /// <summary>Options from key and value pairs; none (no URL, no arguments) gives the plain game.</summary>
+        public static LaunchOptions From(IDictionary<string, string> parameters)
+        {
             var options = new LaunchOptions();
+            if (parameters == null || parameters.Count == 0) return options;
+            var p = parameters;
             if (p.TryGetValue("seed", out var seed) && ulong.TryParse(seed, out var s)) options.Seed = s;
             if (p.TryGetValue("autopilot", out var pilot)) options.Autopilot = pilot.ToLowerInvariant();
             if (p.TryGetValue("speed", out var speed) && float.TryParse(speed, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var f))
