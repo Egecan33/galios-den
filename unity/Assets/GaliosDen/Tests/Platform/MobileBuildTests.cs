@@ -68,7 +68,7 @@ namespace GaliosDen.Platform.Tests
         }
 
         [Test]
-        public void Both_stores_get_the_same_identifier_and_version()
+        public void Each_store_gets_its_identifier_and_both_the_same_version()
         {
             Assert.That(PlayerSettings.productName, Is.EqualTo("Galio's Den"));
             Assert.That(PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.iOS), Is.EqualTo(MobileBuild.BundleId));
