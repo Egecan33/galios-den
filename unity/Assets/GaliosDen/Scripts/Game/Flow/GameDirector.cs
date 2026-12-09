@@ -477,7 +477,7 @@ namespace GaliosDen.Game.Flow
         {
             var parent = Family.Bloodline.TryGet(heir.ParentId, out var p) ? p : null;
             // ?hallgenes=1 dresses the heir at home in the ?genes= list too (display only).
-            var genes = _screen == Screen.Hall && _c.Options.HallGenes ? WithForcedGenes(heir).Genes : heir.Genes;
+            var genes = _screen == Screen.Hall ? ShownInHall(heir).Genes : heir.Genes;
             _c.Hero.Rebuild(heir.Class, genes, heir.Look, parent?.Look);
             DressHero(gear);
         }
@@ -660,6 +660,27 @@ namespace GaliosDen.Game.Flow
             }
 
             return genes.Count == 0 ? heir : new Heir(heir.Id, heir.ParentId, heir.Generation, heir.Name, heir.Class, genes, null, heir.Look);
+        }
+
+        private Heir _hallShown;
+        private Heir _hallShownFor;
+
+        /// <summary>
+        /// The heir by the fire as the Hall shows them: under the playtest
+        /// switch <c>?genes=…&amp;hallgenes=1</c> with those genes, looks and
+        /// senses both (the same object each frame, so the senses do not
+        /// restart their ease); otherwise <paramref name="heir"/> itself.
+        /// </summary>
+        public Heir ShownInHall(Heir heir)
+        {
+            if (heir == null || _c == null || !_c.Options.HallGenes || string.IsNullOrEmpty(_c.Options.Genes)) return heir;
+            if (!ReferenceEquals(heir, _hallShownFor))
+            {
+                _hallShownFor = heir;
+                _hallShown = WithForcedGenes(heir);
+            }
+
+            return _hallShown;
         }
 
         /// <summary>The playtest switch <c>?event=</c>: every floor of this run deals that den event after its first fight.</summary>

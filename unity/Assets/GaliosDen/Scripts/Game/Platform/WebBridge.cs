@@ -240,7 +240,7 @@ namespace GaliosDen.Game.Platform
         /// <summary>Comma-separated gene names given to the heir of every run (<c>?genes=Gambler,Grudge</c>): a playtest switch.</summary>
         public string Genes { get; set; }
 
-        /// <summary>With <see cref="Genes"/>, the heir by the Hall's fire wears them too (<c>?hallgenes=1</c>): a playtest switch for looking at a gene at home.</summary>
+        /// <summary>With <see cref="Genes"/>, the heir by the Hall's fire and the child highlighted in the picker wear them too (<c>?hallgenes=1</c>): a playtest switch for looking at a gene at home.</summary>
         public bool HallGenes { get; set; }
 
         /// <summary>
@@ -305,6 +305,8 @@ namespace GaliosDen.Game.Platform
             if (p.TryGetValue("genes", out var genes)) options.Genes = genes;
             if (p.TryGetValue("hallgenes", out var hallGenes) && hallGenes != "0" && hallGenes != "false") options.HallGenes = true;
             if (p.TryGetValue("mode", out var mode)) options.Mode = mode;
+            // ?menusenses=fight: the menus keep a fight's full blur, to compare (a playtest switch).
+            if (p.TryGetValue("menusenses", out var menuSenses) && menuSenses == "fight") GaliosDen.Game.Challenges.HeirSenses.MenuBlurShare = 1f;
             if (p.TryGetValue("stock", out var stock) && stock != "0" && stock != "false") options.Stock = true;
             if (p.TryGetValue("lab", out var lab) && lab != "0" && lab != "false")
             {

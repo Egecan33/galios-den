@@ -85,6 +85,32 @@ namespace GaliosDen.Game.Tests
             senses.Snap();
             Assert.That(sway.Amount, Is.EqualTo(HeirSenses.ReducedSway * HeirSenses.StandingSway).Within(0.001f));
 
+            // In a menu a Nearsighted heir's backdrop keeps the whole blur and the interface only a faint share;
+            // a fight (or a challenge, even one opened from a menu) keeps it all.
+            Assert.That(HeirSenses.MenuBlur, Is.LessThan(0.25f), "the menu blur stays far below a fight's");
+            senses.Set(new[] { GeneId.Nearsighted }, false);
+            senses.Snap();
+            Assert.That(senses.ScreenBlur, Is.EqualTo(1f), "a fight blurs the whole screen");
+            Assert.That(senses.WorldBlur, Is.EqualTo(0f));
+            senses.InMenu = true;
+            Assert.That(senses.MenuSplit, Is.True);
+            if (screen.Available)
+            {
+                Assert.That(senses.ScreenBlur, Is.EqualTo(HeirSenses.MenuBlurShare).Within(0.0001f));
+                Assert.That(senses.ScreenBlur, Is.LessThan(senses.Blur), "the menu's type is blurred less than a fight's");
+                Assert.That(senses.WorldBlur, Is.EqualTo(1f), "the backdrop keeps the whole blur");
+                Assert.That(screen.Blur, Is.EqualTo(senses.ScreenBlur).Within(0.0001f), "the screen pass draws the menu share");
+            }
+
+            senses.Hold(senses.Standing);
+            senses.Snap();
+            Assert.That(senses.MenuSplit, Is.False, "a challenge is a fight wherever it opens");
+            Assert.That(senses.ScreenBlur, Is.EqualTo(1f));
+            senses.Release();
+            senses.InMenu = false;
+            senses.Snap();
+            Assert.That(senses.ScreenBlur, Is.EqualTo(1f));
+
             // Hearing costs no pass.
             senses.Set(new[] { GeneId.ToneDeaf }, false);
             senses.Snap();
@@ -189,6 +215,14 @@ namespace GaliosDen.Game.Tests
             Assert.That(senses.Grey > 0f, Is.EqualTo(grey), "the Hall is grey for a Colorblind heir");
             Assert.That(senses.Blur > 0f, Is.EqualTo(blurred), "the Hall is blurred for a Nearsighted heir");
             AssertOnePass(screen, fx, true);
+            Assert.That(senses.InMenu, Is.True, "the Hall is a menu");
+            if (blurred && screen.Available)
+            {
+                Assert.That(senses.ScreenBlur, Is.LessThan(senses.Blur), "the Hall's type is blurred less than a fight's");
+                Assert.That(senses.ScreenBlur, Is.LessThanOrEqualTo(HeirSenses.MenuBlurShare + 0.0001f));
+                Assert.That(senses.WorldBlur, Is.GreaterThan(0f), "the camp behind the Hall is still blurred");
+            }
+
             Assert.That(c.Sound.Muffle, Is.EqualTo(Has(heir, GeneId.ToneDeaf) ? 1f : 0f));
 
             // The walk in, the first challenge, and the moment it ends.
@@ -198,6 +232,7 @@ namespace GaliosDen.Game.Tests
             Assert.That(seen.Walked, Is.GreaterThan(0));
             Assert.That(seen.Fought, Is.GreaterThan(0));
             Assert.That(seen.Lapses, Is.EqualTo(0), "the heir saw clearly for some frames of the run");
+            Assert.That(seen.SoftFights, Is.EqualTo(0), "a fight keeps the whole blur, interface included");
             Assert.That(director.RunHeir, Is.SameAs(heir));
             Assert.That(senses.InChallenge, Is.False);
             Assert.That(senses.Grey > 0f, Is.EqualTo(grey), "still grey after the challenge");
@@ -303,6 +338,9 @@ namespace GaliosDen.Game.Tests
             /// <summary>Frames of the first challenge.</summary>
             public int Fought;
 
+            /// <summary>Frames of the first challenge on which the interface's blur was a menu's share, not a fight's.</summary>
+            public int SoftFights;
+
             /// <summary>Frames of the run on which the heir saw clearly, with no legible screen open to explain it.</summary>
             public int Lapses;
 
@@ -350,7 +388,11 @@ namespace GaliosDen.Game.Tests
                 yield return null;
                 DismissLesson(director);
                 if (director.Run == null) continue;
-                if (director.Challenges.IsPlaying) seen.Fought++;
+                if (director.Challenges.IsPlaying)
+                {
+                    seen.Fought++;
+                    if (senses.Blur > 0f && senses.ScreenBlur < senses.Blur) seen.SoftFights++;
+                }
                 else if (seen.Fought == 0) seen.Walked++;
                 else seen.Ended = true;
                 if (!watch.Plain && !senses.Suspended && senses.Grey + senses.Blur + senses.Dark <= 0f) seen.Lapses++;
@@ -366,7 +408,13 @@ namespace GaliosDen.Game.Tests
         private static void AssertOnePass(SenseScreenPass screen, PerceptionImageFx fx, bool sight)
         {
             Assert.That(screen.enabled, Is.EqualTo(sight && screen.Available), "the screen pass");
-            Assert.That(fx.enabled, Is.EqualTo(sight && !screen.Available && fx.Available), "the camera pass only stands in");
+            if (screen.Available && fx.enabled && fx.Desaturate == 0f && fx.Vignette == 0f && fx.Blur > 0f)
+            {
+                // A Nearsighted heir in a menu: the camera's pass blurs the backdrop alone, nothing else.
+                var senses = screen.GetComponent<HeirSenses>();
+                Assert.That(senses != null && senses.MenuSplit, Is.True, "the camera pass blurs the backdrop only in a menu");
+            }
+            else Assert.That(fx.enabled, Is.EqualTo(sight && !screen.Available && fx.Available), "the camera pass only stands in");
             if (!sight) Assert.That(screen.HoldsTexture, Is.False, "no sense, no texture held");
         }
 

@@ -32,7 +32,8 @@ URL options, useful for demos and testing:
 | `?lab=1&pick=Sigil&depth=7` | Challenge Lab: plays one attack pattern or minigame on its own |
 | `?event=TitheBowl` | Deals that den event after the first fight of every floor |
 | `?genes=Colorblind,Gambler` | The run's heir carries these genes instead of its own (not on the Daily Den) |
-| `?genes=Seasick&hallgenes=1` | The heir by the Hall's fire wears the `genes` list too (display only) |
+| `?genes=Seasick&hallgenes=1` | The heir by the Hall's fire (and the child highlighted in the picker) wears the `genes` list too, looks and senses (display only) |
+| `?menusenses=fight` | A Nearsighted heir's menus keep a fight's full blur, to compare with the readable menu blur |
 | `?fresh&stock=1` | A fresh family that has been down a while: every boss but the secret one beaten, curses and the pact open, part of the manor built, gear in the satchel |
 | `?fresh&stock=1&autopilot=perfect&mode=BossRush` | The autopilot descends in that mode (BossRush, Gauntlet, DailyDen, Classic) when the family has it |
 

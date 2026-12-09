@@ -43,6 +43,20 @@ namespace GaliosDen.Game.Challenges
         /// <summary>The sway left under Reduced Motion, as in a challenge.</summary>
         public const float ReducedSway = 0.35f;
 
+        /// <summary>
+        /// The share of a Nearsighted heir's blur the screen pass keeps in the
+        /// menus (the Hall and its sheets, the picker, the gate, the summary).
+        /// Nearsightedness is about far things: there the 3D backdrop alone is
+        /// blurred at full strength, on the world camera's image
+        /// (<see cref="PerceptionImageFx"/>), and the interface over it keeps
+        /// only this faint softness, so the smallest type stays readable on a
+        /// phone. In a fight the whole screen keeps the full blur.
+        /// </summary>
+        public const float MenuBlur = 0.08f;
+
+        /// <summary>The menu share in use: <see cref="MenuBlur"/>, or 1 under the <c>?menusenses=fight</c> playtest switch (to compare).</summary>
+        public static float MenuBlurShare = MenuBlur;
+
         private static readonly PerceptionState None = new PerceptionState();
 
         private SenseScreenPass _screen;
@@ -56,6 +70,32 @@ namespace GaliosDen.Game.Challenges
         private float _greyTo, _blurTo, _darkTo, _turnTo, _rockTo, _muffleTo;
         private bool _settled = true;
         private bool _onScreen;
+        private bool _inMenu;
+
+        /// <summary>
+        /// True while a menu is on screen rather than a fight: sight is then
+        /// split so the backdrop carries the blur and the interface stays
+        /// legible (<see cref="MenuBlur"/>). A challenge always counts as a fight.
+        /// </summary>
+        public bool InMenu
+        {
+            get => _inMenu;
+            set
+            {
+                if (value == _inMenu) return;
+                _inMenu = value;
+                Push();
+            }
+        }
+
+        /// <summary>True while the menu split is in effect (a menu, and no challenge holds the senses).</summary>
+        public bool MenuSplit => _inMenu && _held == null;
+
+        /// <summary>The Nearsighted blur the screen pass (interface included) draws now, 0 to 1.</summary>
+        public float ScreenBlur => MenuSplit ? _blur * MenuBlurShare : _blur;
+
+        /// <summary>The Nearsighted blur on the world camera's image alone (the backdrop), 0 to 1; only in the menus.</summary>
+        public float WorldBlur => MenuSplit && _onScreen ? _blur : 0f;
 
         /// <summary>What holds outside a challenge; never null (no senses when nobody is on screen).</summary>
         public PerceptionState Standing => _standing;
@@ -275,8 +315,10 @@ namespace GaliosDen.Game.Challenges
             _onScreen = _screen.Available;
             if (_onScreen)
             {
-                _imageFx.Configure(0f, 0f, 0f);
-                _screen.Configure(_grey, _blur, _dark, _turn);
+                // In a menu the far blur goes on the world camera's image only, and the interface keeps a faint share of it.
+                bool split = MenuSplit;
+                _imageFx.Configure(0f, split ? _blur : 0f, 0f);
+                _screen.Configure(_grey, split ? _blur * MenuBlurShare : _blur, _dark, _turn);
             }
             else
             {

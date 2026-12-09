@@ -95,6 +95,8 @@ namespace GaliosDen.Game.Flow
 
             _plain = PlainScreenOpen();
             senses.Suspended = _plain;
+            // Menus keep their type readable for a Nearsighted heir; the fight keeps the whole blur.
+            senses.InMenu = _director.ScreenName != "Playing";
 
             if (_c.Sound != null) _c.Sound.Muffle = senses.Muffle;
             Read(senses, challenges);
@@ -112,7 +114,7 @@ namespace GaliosDen.Game.Flow
             {
                 var offer = bloodline.PendingOffer;
                 int index = _c.Picker.SelectedIndex;
-                return index >= 0 && index < offer.Count ? offer[index] : null;
+                return index >= 0 && index < offer.Count ? _director.ShownInHall(offer[index]) : null;
             }
 
             // The run is kept until the summary is closed; the Training Yard has no run, only its HUD.
@@ -120,7 +122,7 @@ namespace GaliosDen.Game.Flow
             if (inDen) return _director.RunHeir;
 
             var heir = bloodline.Current;
-            return heir != null && heir.Fate == HeirFate.Alive ? heir : null;
+            return heir != null && heir.Fate == HeirFate.Alive ? _director.ShownInHall(heir) : null;
         }
 
         private bool PlainScreenOpen()
