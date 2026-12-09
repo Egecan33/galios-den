@@ -276,5 +276,14 @@ msgstr """"
             Assert.That(t.Translate("Mastery."), Is.EqualTo("Meisterschaft."));
             Assert.That(t.Translate("Mastery:"), Is.EqualTo("Meisterschaft:"));
         }
+
+        [Test]
+        public void A_slot_does_not_reach_across_a_separator()
+        {
+            var table = new LocTable("tr");
+            table.Add(new LocEntry("GENERATION {gen}", "{gen}. KUŞAK"));
+            var t = new Translator(table);
+            Assert.That(t.Translate("GENERATION I  \u00B7  BAYRAK"), Is.EqualTo("I. KUŞAK  \u00B7  BAYRAK"));
+        }
     }
 }
