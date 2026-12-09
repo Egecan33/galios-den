@@ -137,6 +137,9 @@ namespace GaliosDen.Core.Runs
         public int lullabyAttacks;
         public bool shadeCloakUsed;
 
+        /// <summary>Second Wind spent. Added with the family's legacy: older snapshots read false.</summary>
+        public bool secondWindUsed;
+
         // ---------- The report and its counts ----------
 
         public int gateToll;

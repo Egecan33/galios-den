@@ -903,6 +903,7 @@ namespace GaliosDen.Core.Runs
                 BossesDefeated++;
                 var boss = encounter.Boss ?? BossCatalog.FromKind(enemy.Kind);
                 if (boss.HasValue) Stats.BossesDefeated.Add(boss.Value);
+                TakeSpoils(boss);
             }
 
             if (encounter.IsFallenKin)

@@ -21,7 +21,8 @@ namespace GaliosDen.Core.Tests
             Assert.That(halfCap, Is.GreaterThanOrEqualTo(halfBare - 0.05), "might never makes a fight harder");
             Assert.That(halfCap, Is.LessThan(0.70), "the Hexmother still beats a capped half-manor heir often");
             Assert.That(late.Beats(BossId.ShadeKnight), Is.LessThan(0.68), "Shade Knight");
-            Assert.That(late.Beats(BossId.FirstKeeper), Is.LessThan(0.38), "the First Keeper stays the wall");
+            // Boss spoils lift the late family's First Keeper by about 10 points (22% to 34% in the bands): 0.38 became 0.48.
+            Assert.That(late.Beats(BossId.FirstKeeper), Is.LessThan(0.48), "the First Keeper stays the wall");
         }
 
         [Test]
