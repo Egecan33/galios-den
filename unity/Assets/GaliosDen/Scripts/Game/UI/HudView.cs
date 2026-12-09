@@ -68,6 +68,10 @@ namespace GaliosDen.Game.UI
         private TextMeshProUGUI _abilityName;
         private bool _abilityReady;
         private string _abilityShown;
+        private RectTransform _abilityHelp;
+        private TextMeshProUGUI _abilityHelpName;
+        private TextMeshProUGUI _abilityHelpText;
+        private bool _abilityRead;
 
         private TextMeshProUGUI _hint;
         private CanvasGroup _hintGroup;
@@ -266,6 +270,13 @@ namespace GaliosDen.Game.UI
             abilityButton.targetGraphic = abilityHit;
             abilityButton.onClick.AddListener(() =>
             {
+                // The press was a hold to read the ability: it does not use it too.
+                if (_abilityRead)
+                {
+                    _abilityRead = false;
+                    return;
+                }
+
                 if (!_abilityReady)
                 {
                     Motion.Shake((RectTransform)_abilityMedallion.transform, 8f, 0.25f);
@@ -286,6 +297,7 @@ namespace GaliosDen.Game.UI
             _abilityName.fontSizeMax = 28;
             _abilityName.textWrappingMode = TextWrappingModes.NoWrap;
             type.Shaded(_abilityName);
+            BuildAbilityHelp(chrome, type);
             _ability.gameObject.SetActive(false);
 
             // The Gatekey or a boss's bargain, when one applies: left side, opposite the ability.
@@ -643,17 +655,61 @@ namespace GaliosDen.Game.UI
         }
 
         /// <summary>
-        /// The class ability button: hidden when <paramref name="name"/> is null.
-        /// <paramref name="charge"/> fills the ring (1 = ready).
+        /// Holding the ability button reads it: a small panel beside the button with its name and what it does,
+        /// gone when the finger lifts (and that press does not use the ability).
         /// </summary>
-        public void SetAbility(HeroClassId? heroClass, string name, float charge)
+        private void BuildAbilityHelp(Chrome chrome, TypeKit type)
+        {
+            _abilityHelp = chrome.Panel(_ability, "Help", new Vector2(0f, 1f), new Vector2(-250f, -60f), new Vector2(460f, 236f), PanelStyle.Glass);
+            _abilityHelpName = type.Text(_abilityHelp, "Name", "", TextStyle.Label, new Vector2(0.5f, 1f), new Vector2(0, -34f), new Vector2(420f, 34f));
+            _abilityHelpName.color = UiColors.Gold;
+            _abilityHelpText = type.Text(_abilityHelp, "Text", "", TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0, -136f), new Vector2(416f, 160f));
+            _abilityHelpText.enableAutoSizing = true;
+            _abilityHelpText.fontSizeMin = 20;
+            _abilityHelpText.fontSizeMax = 26;
+            _abilityHelp.gameObject.SetActive(false);
+
+            var hold = _ability.gameObject.AddComponent<ResetProgressSheet.HoldSensor>();
+            hold.Seconds = 0.35f;
+            hold.Progressed += progress =>
+            {
+                if (progress <= 0f) _abilityHelp.gameObject.SetActive(false); // let go
+                else if (!_abilityHelp.gameObject.activeSelf) _abilityRead = false; // a new press
+            };
+            hold.Completed += () =>
+            {
+                if (string.IsNullOrEmpty(_abilityHelpText.text)) return;
+                _abilityRead = true;
+                _abilityHelp.gameObject.SetActive(true);
+                Motion.Punch(_abilityHelp, 0.06f, 0.18f);
+            };
+        }
+
+        /// <summary>True while the held ability button shows what the ability does (tests read it).</summary>
+        public bool AbilityHelpShown => _abilityHelp != null && _abilityHelp.gameObject.activeInHierarchy;
+
+        /// <summary>
+        /// The class ability button: hidden when <paramref name="name"/> is null.
+        /// <paramref name="charge"/> fills the ring (1 = ready). <paramref name="ability"/> picks its mark
+        /// and <paramref name="help"/> is what holding the button reads.
+        /// </summary>
+        public void SetAbility(HeroClassId? heroClass, string name, float charge, AbilityId ability = AbilityId.None, string help = null)
         {
             bool show = heroClass.HasValue && !string.IsNullOrEmpty(name);
             if (_ability.gameObject.activeSelf != show) _ability.gameObject.SetActive(show);
-            if (!show) return;
+            if (!show)
+            {
+                _abilityHelp.gameObject.SetActive(false);
+                return;
+            }
+
             charge = Mathf.Clamp01(charge);
             bool ready = charge >= 0.999f;
-            _abilityMedallion.Set(Lexicon.ClassIcon(heroClass.Value), ready ? Lexicon.ClassColor(heroClass.Value) : Palette.Hex(0x2C2337), ready ? UiColors.Ivory : UiColors.Ivory.WithAlpha(0.5f));
+            // (TextMeshPro skips a text that has not changed.)
+            _abilityHelpText.text = help ?? string.Empty;
+            _abilityHelpName.text = name.ToUpperInvariant() + (ready ? "  ·  READY" : "  ·  NEEDS FOCUS");
+            var mark = ability != AbilityId.None ? CodexShelves.AbilityIcon(ability) : Lexicon.ClassIcon(heroClass.Value);
+            _abilityMedallion.Set(mark, ready ? Lexicon.ClassColor(heroClass.Value) : Palette.Hex(0x2C2337), ready ? UiColors.Ivory : UiColors.Ivory.WithAlpha(0.5f));
             _abilityMedallion.SetGlow(UiColors.Magic, ready ? 0.45f : 0f);
             _abilityCharge.fillAmount = charge;
             // Ready reads from the label too: gold when the ability can be used, soft ivory while it charges.

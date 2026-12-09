@@ -1363,7 +1363,10 @@ namespace GaliosDen.Game.Flow
 
             string name = _heir != null ? _heir.ClassInfo.AbilityName : profile.Ability.ToString();
             float charge = hero.AbilityReady ? 1f : Mathf.Min(0.99f, hero.Focus / (float)hero.FocusNeeded);
-            _c.Hud.SetAbility(profile.Class, name, charge);
+            // Holding the button reads the same words as the ability's first-use tip.
+            var tip = LessonCatalog.For(profile.Ability);
+            string help = tip != null ? string.Join(" ", tip.Lines) : _heir?.ClassInfo.AbilityText;
+            _c.Hud.SetAbility(profile.Class, name, charge, profile.Ability, help);
         }
 
         // ---------- Event rooms ----------
