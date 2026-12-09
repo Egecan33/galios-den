@@ -102,6 +102,13 @@ namespace GaliosDen.Core.Meta
             }
         }
 
+        /// <summary>The kind of creature with its article, for the Seen line: "an undead", "a humanoid".</summary>
+        public static string Kind(Archetype archetype)
+        {
+            string kind = archetype.ToString().ToLowerInvariant();
+            return ("aeiou".IndexOf(kind[0]) >= 0 ? "an " : "a ") + kind;
+        }
+
         /// <summary>Everything the Codex shows for an enemy met <paramref name="meetings"/> times, sealed facts included.</summary>
         public static IReadOnlyList<KnowledgeFact> Facts(EnemyDefinition enemy, int meetings)
         {
@@ -112,7 +119,7 @@ namespace GaliosDen.Core.Meta
             var facts = new List<KnowledgeFact>();
 
             // The variant is the model's key ("gravedigger", "hex"), never words for the page: say what was seen.
-            string seen = enemy.Name + ", a " + enemy.Archetype.ToString().ToLowerInvariant() + " of the den.";
+            string seen = enemy.Name + ", " + Kind(enemy.Archetype) + " of the den.";
             var secret = BossCatalog.FromEnemyId(enemy.Id);
             if (secret.HasValue && BossCatalog.IsSecret(secret.Value)) seen = enemy.Name + ", woken by the First Keeper's fall.";
             facts.Add(Fact(1, "Seen", seen, tier));

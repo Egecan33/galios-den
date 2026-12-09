@@ -55,6 +55,7 @@ namespace GaliosDen.Core.Tests
             }
 
             Assert.That(CodexKnowledge.Facts(EnemyCatalog.Find("gravedigger"), 1)[0].Text, Is.EqualTo("Gravedigger, a humanoid of the den."));
+            Assert.That(CodexKnowledge.Kind(Archetype.Undead), Is.EqualTo("an undead"));
         }
 
         [Test]

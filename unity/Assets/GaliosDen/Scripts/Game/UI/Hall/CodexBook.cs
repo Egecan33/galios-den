@@ -409,7 +409,7 @@ namespace GaliosDen.Game.UI
                 if (fact.Known && fact.Tier == 1 && home != null && !secret)
                 {
                     // The first fact says where it lives, when the den knows.
-                    entry.Fact(fact.Label, TitleCase(enemy.Name) + ", a " + enemy.Archetype.ToString().ToLowerInvariant() + " of " + home + ".");
+                    entry.Fact(fact.Label, TitleCase(enemy.Name) + ", " + CodexKnowledge.Kind(enemy.Archetype) + " of " + home + ".");
                 }
                 else if (fact.Known) entry.Fact(fact.Label, fact.Text);
                 else
