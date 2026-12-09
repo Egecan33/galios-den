@@ -110,7 +110,8 @@ namespace GaliosDen.Game.UI
             reveal._group = root.gameObject.AddComponent<CanvasGroup>();
             reveal.Build();
             root.gameObject.SetActive(false);
-            BackStack.Register(root, () => reveal.Showing, () => reveal.Skip());
+            // Back skips to the summary; on the summary it is DONE (it used to do nothing there, so the reveal could not be left by key).
+            BackStack.Register(root, () => reveal.Showing, () => { if (reveal.InSummary) reveal.Finish(); else reveal.Skip(); });
             return reveal;
         }
 
