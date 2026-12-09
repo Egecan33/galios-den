@@ -93,6 +93,9 @@ namespace GaliosDen.Game.Challenges
         /// <summary>True when the screen could not be read back here and the pass has stood down for good.</summary>
         public static bool ScreenUnreadable => _screenUnreadable;
 
+        /// <summary>Raised at the end of each frame once the pass has drawn the screen, for what must stay on top of it (the <c>?gfx=info</c> line).</summary>
+        public static event System.Action Drawn;
+
         /// <summary>The pass that draws this frame, or null when no sense needs one.</summary>
         public static SenseScreenPass Drawing => Live.Count > 0 ? Live[0] : null;
 
@@ -101,7 +104,7 @@ namespace GaliosDen.Game.Challenges
         /// turned out not to be readable here; the camera pass stands in then,
         /// for the world only.
         /// </summary>
-        public bool Available => !_screenUnreadable && Material != null;
+        public bool Available => !_screenUnreadable && !GaliosDen.Game.Platform.GfxSwitches.On(GaliosDen.Game.Platform.GfxSwitch.NoPost) && Material != null;
 
         /// <summary>Colorblind, 0 to 1: how much of the colour is taken out.</summary>
         public float Grey => _grey;
@@ -257,7 +260,11 @@ namespace GaliosDen.Game.Challenges
                 yield return endOfFrame;
 
                 // One pass a frame, whoever asks: a second camera with senses of its own does not draw twice.
-                if (Drawing == this) DrawScreen();
+                if (Drawing == this)
+                {
+                    DrawScreen();
+                    Drawn?.Invoke();
+                }
             }
         }
 

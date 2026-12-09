@@ -34,6 +34,7 @@ URL options, useful for demos and testing:
 | `?genes=Colorblind,Gambler` | The run's heir carries these genes instead of its own (not on the Daily Den) |
 | `?genes=Seasick&hallgenes=1` | The heir by the Hall's fire (and the child highlighted in the picker) wears the `genes` list too, looks and senses (display only) |
 | `?menusenses=fight` | A Nearsighted heir's menus keep a fight's full blur, to compare with the readable menu blur |
+| `?gfx=nopost,noadd,noinst,noaa,nofog,dpr1,info` | Graphics diagnostics for one device's glitch, each word switching one suspect off for the session: full-screen passes, per-pixel added lights, GPU instancing, MSAA, fog, the canvas's high pixel ratio (`safe` = all of them); `info` draws a line of graphics facts (build, GPU, screen, pixel ratio, MSAA, shader precision) on top. Works with the saved game; never saved |
 | `?fresh&stock=1` | A fresh family that has been down a while: every boss but the secret one beaten, curses and the pact open, part of the manor built, gear in the satchel |
 | `?fresh&stock=1&autopilot=perfect&mode=BossRush` | The autopilot descends in that mode (BossRush, Gauntlet, DailyDen, Classic) when the family has it |
 

@@ -83,5 +83,30 @@ namespace GaliosDen.Platform.Tests
             Assert.That(LaunchOptions.From(WebBridge.ParseQuery("speed=900")).Speed, Is.EqualTo(8f));
             Assert.That(LaunchOptions.From(WebBridge.ParseQuery("speed=0")).Speed, Is.EqualTo(0.25f));
         }
+
+        [Test]
+        public void Graphics_switches_are_off_unless_the_url_asks_and_each_word_switches_one_suspect()
+        {
+            Assert.That(LaunchOptions.From(null).Gfx, Is.EqualTo(GfxSwitch.None));
+            Assert.That(LaunchOptions.From(WebBridge.ParseQuery("?seed=7&fresh")).Gfx, Is.EqualTo(GfxSwitch.None));
+            Assert.That(LaunchOptions.From(WebBridge.ParseQuery("?gfx=")).Gfx, Is.EqualTo(GfxSwitch.None));
+
+            Assert.That(GfxSwitches.Parse("nopost"), Is.EqualTo(GfxSwitch.NoPost));
+            Assert.That(GfxSwitches.Parse("noadd"), Is.EqualTo(GfxSwitch.NoAdd));
+            Assert.That(GfxSwitches.Parse("noinst"), Is.EqualTo(GfxSwitch.NoInstancing));
+            Assert.That(GfxSwitches.Parse("noaa"), Is.EqualTo(GfxSwitch.NoAntiAliasing));
+            Assert.That(GfxSwitches.Parse("nofog"), Is.EqualTo(GfxSwitch.NoFog));
+            Assert.That(GfxSwitches.Parse("dpr1"), Is.EqualTo(GfxSwitch.Dpr1));
+            Assert.That(GfxSwitches.Parse("info"), Is.EqualTo(GfxSwitch.Info));
+            Assert.That(GfxSwitches.Parse("safe"), Is.EqualTo(GfxSwitch.NoPost | GfxSwitch.NoAdd | GfxSwitch.NoInstancing | GfxSwitch.NoAntiAliasing | GfxSwitch.NoFog | GfxSwitch.Dpr1));
+            Assert.That(GfxSwitches.Parse("safe") & GfxSwitch.Info, Is.EqualTo(GfxSwitch.None), "safe switches suspects off; it shows nothing");
+
+            // Combined, in any case and spacing, with unknown words skipped; and alongside a normal saved game.
+            var options = LaunchOptions.From(WebBridge.ParseQuery("?gfx=SAFE,%20info,sparkle"));
+            Assert.That(options.Gfx, Is.EqualTo(GfxSwitches.Safe | GfxSwitch.Info));
+            Assert.That(options.Fresh, Is.False, "the switches leave the saved game alone");
+            Assert.That(LaunchOptions.From(WebBridge.ParseQuery("gfx=nofog,noadd")).Gfx, Is.EqualTo(GfxSwitch.NoFog | GfxSwitch.NoAdd));
+            Assert.That(GfxSwitches.Describe(GfxSwitch.NoFog | GfxSwitch.Info), Is.EqualTo("nofog,info"));
+        }
     }
 }

@@ -136,7 +136,7 @@ namespace GaliosDen.Game.World
         {
             var a = _shown;
             float dip = Mathf.Clamp01(Dip);
-            RenderSettings.fog = true;
+            RenderSettings.fog = !GaliosDen.Game.Platform.GfxSwitches.On(GaliosDen.Game.Platform.GfxSwitch.NoFog);
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = a.Fog;
             RenderSettings.fogStartDistance = Mathf.Lerp(a.FogStart, 0f, dip);

@@ -159,7 +159,19 @@ namespace GaliosDen.Game.Platform
         }
     }
 
-    /// <summary>Launch switches for playtests and the attract mode.</summary>
+    /// <summary>
+    /// Launch switches for playtests and the attract mode. URL options:
+    /// <c>seed</c>, <c>autopilot</c>, <c>speed</c>, <c>fresh</c>, <c>lang</c>,
+    /// <c>naming</c>, <c>blight</c>, <c>pact</c>, <c>event</c>, <c>genes</c>,
+    /// <c>hallgenes</c>, <c>mode</c>, <c>menusenses</c>, <c>stock</c>,
+    /// <c>lab</c> (with <c>pick</c> and <c>depth</c>), and
+    /// <c>gfx</c>: comma-separated graphics diagnostics, each switching one
+    /// suspect off for the session (<c>nopost</c> no full-screen passes,
+    /// <c>noadd</c> no per-pixel added lights, <c>noinst</c> no GPU instancing,
+    /// <c>noaa</c> no MSAA, <c>nofog</c> no fog, <c>dpr1</c> canvas at device
+    /// pixel ratio 1, <c>safe</c> all of these) and <c>info</c>, a line of
+    /// graphics facts on top; it works with the saved game and is never saved.
+    /// </summary>
     public sealed class LaunchOptions
     {
         public ulong? Seed { get; private set; }
@@ -254,6 +266,14 @@ namespace GaliosDen.Game.Platform
         /// <summary>The mode the autopilot descends in (<c>?mode=BossRush</c>), if the family has it: a playtest switch.</summary>
         public string Mode { get; set; }
 
+        /// <summary>
+        /// Graphics suspects switched off for this session, to hunt a glitch on
+        /// one device (<c>?gfx=nopost,noadd,noinst,noaa,nofog,dpr1</c>, <c>safe</c>
+        /// for all of them, <c>info</c> for a line of graphics facts on top; see
+        /// <see cref="GfxSwitches"/>). Works with a normal saved game and is never saved.
+        /// </summary>
+        public GfxSwitch Gfx { get; set; }
+
         /// <summary>Set by tests before the scene loads; wins over the URL.</summary>
         public static LaunchOptions Override { get; set; }
 
@@ -305,6 +325,7 @@ namespace GaliosDen.Game.Platform
             if (p.TryGetValue("genes", out var genes)) options.Genes = genes;
             if (p.TryGetValue("hallgenes", out var hallGenes) && hallGenes != "0" && hallGenes != "false") options.HallGenes = true;
             if (p.TryGetValue("mode", out var mode)) options.Mode = mode;
+            if (p.TryGetValue("gfx", out var gfx)) options.Gfx = GfxSwitches.Parse(gfx);
             // ?menusenses=fight: the menus keep a fight's full blur, to compare (a playtest switch).
             if (p.TryGetValue("menusenses", out var menuSenses) && menuSenses == "fight") GaliosDen.Game.Challenges.HeirSenses.MenuBlurShare = 1f;
             if (p.TryGetValue("stock", out var stock) && stock != "0" && stock != "false") options.Stock = true;

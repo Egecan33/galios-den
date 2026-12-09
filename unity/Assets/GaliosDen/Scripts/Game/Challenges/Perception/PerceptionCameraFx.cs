@@ -24,7 +24,7 @@ namespace GaliosDen.Game.Challenges
         private float _weight = 1f;
 
         /// <summary>False when the shader is missing (it lives in Resources); the UI overlays stand in then.</summary>
-        public bool Available => Material != null;
+        public bool Available => !GaliosDen.Game.Platform.GfxSwitches.On(GaliosDen.Game.Platform.GfxSwitch.NoPost) && Material != null;
 
         private Material Material
         {

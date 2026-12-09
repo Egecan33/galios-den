@@ -39,6 +39,39 @@ mergeInto(LibraryManager.library, {
     return buffer;
   },
 
+  // Facts about the page's WebGL context for the ?gfx=info line, as "key=value;..." text:
+  // the fragment shader's float precision bits, the pixel ratios, the context's antialias and samples.
+  GaliosDen_GfxInfo: function () {
+    var parts = [];
+    try {
+      var gl = typeof GLctx !== "undefined" ? GLctx : null;
+      var canvas = Module.canvas;
+      parts.push("dpr=" + (window.devicePixelRatio || 1).toFixed(2));
+      if (canvas && canvas.clientWidth > 0) parts.push("backing=" + (canvas.width / canvas.clientWidth).toFixed(2));
+      if (gl) {
+        var bits = function (kind) {
+          var f = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, kind);
+          return f ? String(f.precision) : "?";
+        };
+        parts.push("low=" + bits(gl.LOW_FLOAT));
+        parts.push("med=" + bits(gl.MEDIUM_FLOAT));
+        parts.push("high=" + bits(gl.HIGH_FLOAT));
+        var attributes = gl.getContextAttributes();
+        parts.push("aa=" + (attributes && attributes.antialias ? "on" : "off"));
+        parts.push("samples=" + gl.getParameter(gl.SAMPLES));
+        var debug = gl.getExtension("WEBGL_debug_renderer_info");
+        if (debug) parts.push("renderer=" + String(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)).replace(/[;=]/g, " "));
+      }
+    } catch (e) {
+      parts.push("error=" + String(e).replace(/[;=]/g, " "));
+    }
+    var text = parts.join(";");
+    var size = lengthBytesUTF8(text) + 1;
+    var buffer = _malloc(size);
+    stringToUTF8(text, buffer, size);
+    return buffer;
+  },
+
   GaliosDen_Publish: function (json) {
     try {
       window.galiosDen = JSON.parse(UTF8ToString(json));

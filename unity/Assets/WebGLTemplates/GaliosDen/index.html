@@ -259,6 +259,18 @@
 
     document.getElementById("retry").addEventListener("click", function () { window.location.reload(); });
 
+    // ?gfx= graphics diagnostics (see LaunchOptions): two of them act before the game starts.
+    var gfx = (new URLSearchParams(window.location.search).get("gfx") || "").toLowerCase().split(",").map(function (w) { return w.trim(); });
+    var gfxSafe = gfx.indexOf("safe") >= 0;
+    if (gfxSafe || gfx.indexOf("noaa") >= 0) {
+      // No MSAA on the screen: the WebGL context is made without antialias.
+      var getContext = canvas.getContext.bind(canvas);
+      canvas.getContext = function (type, attributes) {
+        if (attributes && /webgl/.test(type)) attributes = Object.assign({}, attributes, { antialias: false });
+        return getContext(type, attributes);
+      };
+    }
+
     var buildUrl = "Build";
     var config = {
       dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
@@ -276,7 +288,7 @@
       companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
       productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
       productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
-      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      devicePixelRatio: gfxSafe || gfx.indexOf("dpr1") >= 0 ? 1 : Math.min(window.devicePixelRatio || 1, 2),
       showBanner: function (message, type) {
         if (type === "error") {
           fail(String(message));

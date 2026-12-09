@@ -85,6 +85,8 @@ namespace GaliosDen.Game.Flow
             }
 
             var options = LaunchOptions.Read();
+            // ?gfx= switches graphics suspects off for this session only (a diagnostic for one phone's glitch).
+            GfxDiagnostics.Apply(options.Gfx);
             var context = new GameContext { Art = art, Options = options, Saves = new SaveService(options.SaveSlot) };
             var saved = context.Options.Fresh ? null : context.Saves.Load();
             bool founding = saved == null;

@@ -1,0 +1,291 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+using GaliosDen.Game.Challenges;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace GaliosDen.Game.Platform
+{
+    /// <summary>
+    /// Puts the <c>?gfx=</c> switches into force (see <see cref="GfxSwitches"/>):
+    /// settings once at start, then a sweep twice a second for what the game
+    /// makes later (lights, materials, the fog its atmosphere sets). With
+    /// <c>info</c> it draws a plain line of graphics facts over the top of the
+    /// screen after everything else, the senses' screen pass included, so no
+    /// sense ever blurs or turns it. Nothing here touches the save.
+    /// </summary>
+    public sealed class GfxDiagnostics : MonoBehaviour
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [DllImport("__Internal")] private static extern string GaliosDen_GfxInfo();
+#endif
+
+        private const float SweepSeconds = 0.5f;
+
+        private static GfxDiagnostics _live;
+
+        private float _nextSweep;
+        private string _stamp;
+        private string _page = string.Empty;
+        private float _nextPage;
+        private Font _font;
+        private Material _textMaterial;
+        private Material _boxMaterial;
+        private readonly List<string> _lines = new List<string>();
+
+        /// <summary>
+        /// Applies <paramref name="switches"/> for this session; none resets
+        /// to the plain game (tests start every scene from here).
+        /// </summary>
+        public static void Apply(GfxSwitch switches)
+        {
+            GfxSwitches.Current = switches;
+            if (_live != null) Destroy(_live.gameObject);
+            _live = null;
+            if (switches == GfxSwitch.None) return;
+
+            if (GfxSwitches.On(GfxSwitch.NoAntiAliasing)) QualitySettings.antiAliasing = 0;
+            if (GfxSwitches.On(GfxSwitch.NoAdd)) QualitySettings.pixelLightCount = 0;
+            if (GfxSwitches.On(GfxSwitch.NoFog)) RenderSettings.fog = false;
+            Debug.Log("Galio's Den: graphics switches " + GfxSwitches.Describe(switches));
+
+            var go = new GameObject("GfxDiagnostics");
+            DontDestroyOnLoad(go);
+            _live = go.AddComponent<GfxDiagnostics>();
+        }
+
+        private void OnEnable()
+        {
+            SceneManager.sceneLoaded += OnSceneLoaded;
+            SenseScreenPass.Drawn += DrawInfo;
+            StartCoroutine(EndOfFrame());
+        }
+
+        private void OnDisable()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            SenseScreenPass.Drawn -= DrawInfo;
+        }
+
+        private void OnDestroy()
+        {
+            if (_textMaterial != null) Destroy(_textMaterial);
+            if (_boxMaterial != null) Destroy(_boxMaterial);
+        }
+
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => _nextSweep = 0f;
+
+        private void LateUpdate()
+        {
+            if (Time.unscaledTime < _nextSweep) return;
+            _nextSweep = Time.unscaledTime + SweepSeconds;
+            Sweep();
+        }
+
+        /// <summary>Switches the suspects off again on whatever was made since the last sweep.</summary>
+        private void Sweep()
+        {
+            if (GfxSwitches.On(GfxSwitch.NoFog)) RenderSettings.fog = false;
+            if (GfxSwitches.On(GfxSwitch.NoAntiAliasing) && QualitySettings.antiAliasing != 0) QualitySettings.antiAliasing = 0;
+
+            if (GfxSwitches.On(GfxSwitch.NoAdd))
+            {
+                QualitySettings.pixelLightCount = 0;
+                var lights = FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+                Light main = RenderSettings.sun;
+                if (main == null)
+                {
+                    foreach (var light in lights)
+                    {
+                        if (light.type == LightType.Directional && light.isActiveAndEnabled && (main == null || light.intensity > main.intensity)) main = light;
+                    }
+                }
+
+                // The main directional light is drawn in the base pass; every other light goes per vertex, never through ForwardAdd.
+                foreach (var light in lights)
+                {
+                    if (light != main && light.renderMode != LightRenderMode.ForceVertex) light.renderMode = LightRenderMode.ForceVertex;
+                }
+            }
+
+            if (GfxSwitches.On(GfxSwitch.NoInstancing))
+            {
+                foreach (var renderer in FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    foreach (var material in renderer.sharedMaterials)
+                    {
+                        if (material != null && material.enableInstancing) material.enableInstancing = false;
+                    }
+                }
+            }
+        }
+
+        private IEnumerator EndOfFrame()
+        {
+            var wait = new WaitForEndOfFrame();
+            while (true)
+            {
+                yield return wait;
+                DrawInfo();
+            }
+        }
+
+        // ---------- The info line ----------
+
+        /// <summary>The page's facts about its WebGL context, as "key=value;..." text; empty off the web.</summary>
+        private static string PageInfo()
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return GaliosDen_GfxInfo() ?? string.Empty;
+#else
+            return string.Empty;
+#endif
+        }
+
+        /// <summary>The build's commit and date, written by the build; "editor" when run from the project.</summary>
+        private static string Stamp()
+        {
+            var text = Resources.Load<TextAsset>("BuildStamp");
+            return text != null ? text.text.Trim() : "editor " + Application.version;
+        }
+
+        private static string Value(string page, string key)
+        {
+            foreach (var part in page.Split(';'))
+            {
+                int eq = part.IndexOf('=');
+                if (eq > 0 && part.Substring(0, eq) == key) return part.Substring(eq + 1);
+            }
+
+            return "?";
+        }
+
+        /// <summary>The lines of facts, wrapped later to the screen's width.</summary>
+        private string Text()
+        {
+            if (_stamp == null) _stamp = Stamp();
+            if (Time.unscaledTime >= _nextPage)
+            {
+                _nextPage = Time.unscaledTime + 1f;
+                _page = PageInfo();
+            }
+
+            return _stamp + " | " + SystemInfo.graphicsDeviceName
+                + "\n" + SystemInfo.graphicsDeviceVersion + " | " + Value(_page, "renderer")
+                + "\n" + Screen.width + "x" + Screen.height + "px | dpr " + Value(_page, "dpr") + " backing " + Value(_page, "backing")
+                + " | MSAA q" + QualitySettings.antiAliasing + " ctx " + Value(_page, "aa") + " samples " + Value(_page, "samples")
+                + "\nfrag precision low " + Value(_page, "low") + " med " + Value(_page, "med") + " high " + Value(_page, "high")
+                + " | gfx " + GfxSwitches.Describe(GfxSwitches.Current);
+        }
+
+        private bool Ready()
+        {
+            if (_font == null) _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (_font == null) return false;
+            if (_textMaterial == null)
+            {
+                // The interface's own shader: alpha from the font texture, colour from the vertices.
+                var ui = UnityEngine.UI.Graphic.defaultGraphicMaterial;
+                if (ui == null) return false;
+                _textMaterial = new Material(ui) { hideFlags = HideFlags.HideAndDontSave };
+                _textMaterial.SetVector("_TextureSampleAdd", new Vector4(1f, 1f, 1f, 0f));
+                _boxMaterial = new Material(ui) { hideFlags = HideFlags.HideAndDontSave, mainTexture = Texture2D.whiteTexture };
+                _boxMaterial.SetVector("_TextureSampleAdd", Vector4.zero);
+            }
+
+            return _font.material != null;
+        }
+
+        /// <summary>Draws the info line straight to the screen; called after the senses' pass, and at the end of every frame.</summary>
+        private void DrawInfo()
+        {
+            if (!GfxSwitches.On(GfxSwitch.Info) || this == null) return;
+            int width = Screen.width, height = Screen.height;
+            if (width < 16 || height < 16) return;
+            int size = Mathf.Clamp(Mathf.RoundToInt(width / 30f), 12, 40);
+            string text = Text();
+            if (!Ready()) return;
+            _font.RequestCharactersInTexture(text, size);
+            _textMaterial.mainTexture = _font.material.mainTexture;
+            if (_textMaterial.mainTexture == null) return;
+
+            Wrap(text, size, width - size);
+            float lineHeight = size * 1.25f;
+            float top = height - Mathf.Max(0f, height - Screen.safeArea.yMax);
+            float boxHeight = lineHeight * _lines.Count + size * 0.5f;
+
+            RenderTexture.active = null;
+            GL.PushMatrix();
+            GL.LoadPixelMatrix(0f, width, 0f, height);
+            _boxMaterial.SetPass(0);
+            GL.Begin(GL.QUADS);
+            GL.Color(new Color(0f, 0f, 0f, 0.8f));
+            GL.Vertex3(0f, top - boxHeight, 0f);
+            GL.Vertex3(0f, top, 0f);
+            GL.Vertex3(width, top, 0f);
+            GL.Vertex3(width, top - boxHeight, 0f);
+            GL.End();
+
+            _textMaterial.SetPass(0);
+            GL.Begin(GL.QUADS);
+            GL.Color(Color.white);
+            float baseline = top - size;
+            foreach (var line in _lines)
+            {
+                float x = size * 0.5f;
+                foreach (char c in line)
+                {
+                    if (!_font.GetCharacterInfo(c, out var ch, size)) continue;
+                    GL.TexCoord(ch.uvBottomLeft);
+                    GL.Vertex3(x + ch.minX, baseline + ch.minY, 0f);
+                    GL.TexCoord(ch.uvTopLeft);
+                    GL.Vertex3(x + ch.minX, baseline + ch.maxY, 0f);
+                    GL.TexCoord(ch.uvTopRight);
+                    GL.Vertex3(x + ch.maxX, baseline + ch.maxY, 0f);
+                    GL.TexCoord(ch.uvBottomRight);
+                    GL.Vertex3(x + ch.maxX, baseline + ch.minY, 0f);
+                    x += ch.advance;
+                }
+
+                baseline -= lineHeight;
+            }
+
+            GL.End();
+            GL.PopMatrix();
+        }
+
+        /// <summary>Breaks <paramref name="text"/> into lines no wider than <paramref name="room"/> pixels, at spaces where it can.</summary>
+        private void Wrap(string text, int size, float room)
+        {
+            _lines.Clear();
+            foreach (var paragraph in text.Split('\n'))
+            {
+                string line = string.Empty;
+                foreach (var word in paragraph.Split(' '))
+                {
+                    string next = line.Length == 0 ? word : line + " " + word;
+                    if (line.Length > 0 && Width(next, size) > room)
+                    {
+                        _lines.Add(line);
+                        line = word;
+                    }
+                    else line = next;
+                }
+
+                _lines.Add(line);
+            }
+        }
+
+        private float Width(string text, int size)
+        {
+            float w = 0f;
+            foreach (char c in text)
+            {
+                if (_font.GetCharacterInfo(c, out var ch, size)) w += ch.advance;
+            }
+
+            return w;
+        }
+    }
+}
