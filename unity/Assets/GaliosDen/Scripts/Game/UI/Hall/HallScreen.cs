@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Modes;
@@ -19,6 +20,9 @@ namespace GaliosDen.Game.UI
         Codex,
         Feats,
         Curses,
+
+        /// <summary>Gear: worn slots, the stash, the shrine and the packs. Added last so the numbers of the older tabs hold; on screen it stands third.</summary>
+        Armory,
     }
 
     /// <summary>A page of the Hall: built once, refreshed from the family whenever it changes.</summary>
@@ -58,17 +62,21 @@ namespace GaliosDen.Game.UI
     /// <summary>
     /// The Hall: the main menu over the den's mouth at dusk. The heir stands by
     /// the fire in 3D behind it. Title and the family's name at the top,
-    /// wallet and generation under them, six tabs at the bottom (Descend,
-    /// Family, Manor, Codex, Feats, Curses) and a cog for settings.
+    /// wallet and generation under them, seven tabs at the bottom (Descend,
+    /// Family, Armory, Manor, Codex, Feats, Curses) and a cog for settings.
     /// </summary>
     public sealed class HallScreen : MonoBehaviour
     {
         private const float HeaderHeight = 300f;
         private const float TabBarHeight = 196f;
-        private const float TabWidth = 172f;
+        private const float TabWidth = 152f;
+        private const int TabCount = 7;
 
-        private static readonly string[] TabNames = { "Descend", "Family", "Manor", "Codex", "Feats", "Curses" };
-        private static readonly IconId[] TabIcons = { IconId.Descend, IconId.Family, IconId.Manor, IconId.Codex, IconId.Feats, IconId.Curses };
+        private static readonly string[] TabNames = { "Descend", "Family", "Manor", "Codex", "Feats", "Curses", "Armory" };
+        private static readonly IconId[] TabIcons = { IconId.Descend, IconId.Family, IconId.Manor, IconId.Codex, IconId.Feats, IconId.Curses, IconId.Armory };
+
+        /// <summary>The tabs from left to right.</summary>
+        private static readonly HallTab[] TabOrder = { HallTab.Descend, HallTab.Family, HallTab.Armory, HallTab.Manor, HallTab.Codex, HallTab.Feats, HallTab.Curses };
 
         private UiContext _ui;
         private RectTransform _root;
@@ -88,12 +96,12 @@ namespace GaliosDen.Game.UI
 
         // Tabs
         private RectTransform _tabBar;
-        private readonly TabButton[] _tabs = new TabButton[6];
+        private readonly TabButton[] _tabs = new TabButton[TabCount];
         private RectTransform _underline;
         private Spring _underlineX;
-        private readonly HallPage[] _pages = new HallPage[6];
-        private readonly RectTransform[] _sheets = new RectTransform[6];
-        private readonly Vector2[] _rest = new Vector2[6];
+        private readonly HallPage[] _pages = new HallPage[TabCount];
+        private readonly RectTransform[] _sheets = new RectTransform[TabCount];
+        private readonly Vector2[] _rest = new Vector2[TabCount];
         private Image _scrim;
 
         // Lineage moment
@@ -113,6 +121,10 @@ namespace GaliosDen.Game.UI
         public FamilyPage FamilyPage => (FamilyPage)_pages[(int)HallTab.Family];
         public ManorPage ManorPage => (ManorPage)_pages[(int)HallTab.Manor];
         public CursesPage CursesPage => (CursesPage)_pages[(int)HallTab.Curses];
+        public ArmoryPage ArmoryPage => (ArmoryPage)_pages[(int)HallTab.Armory];
+
+        /// <summary>The Armory's tab button, for the lessons that point at it.</summary>
+        public RectTransform ArmoryTab => (RectTransform)_tabs[(int)HallTab.Armory].transform;
         public GameModeId SelectedMode => DescendPage.Selected;
 
         public static HallScreen Create(UiContext ui, Transform parent)
@@ -146,6 +158,7 @@ namespace GaliosDen.Game.UI
             BuildPage<CodexPage>(content, HallTab.Codex, "The Codex");
             BuildPage<FeatsPage>(content, HallTab.Feats, "Feats");
             BuildPage<CursesPage>(content, HallTab.Curses, "Den Curses");
+            BuildPage<ArmoryPage>(content, HallTab.Armory, "The Armory");
 
             BuildHeader();
             BuildTabBar();
@@ -244,11 +257,12 @@ namespace GaliosDen.Game.UI
             plate.offsetMax = new Vector2(40, 0);
             _ui.Chrome.Dress(plate, PanelStyle.Glass);
 
-            var row = UiKit.Rect(_tabBar, "Tabs", new Vector2(0.5f, 0.5f), new Vector2(0, -6), new Vector2(TabWidth * 6, TabBarHeight));
-            for (int i = 0; i < _tabs.Length; i++)
+            var row = UiKit.Rect(_tabBar, "Tabs", new Vector2(0.5f, 0.5f), new Vector2(0, -6), new Vector2(TabWidth * TabCount, TabBarHeight));
+            for (int i = 0; i < TabOrder.Length; i++)
             {
-                var tab = (HallTab)i;
-                _tabs[i] = TabButton.Create(_ui, row, TabNames[i], TabIcons[i], new Vector2((i - 2.5f) * TabWidth, 0), new Vector2(TabWidth, TabBarHeight - 20), () => Select(tab));
+                var tab = TabOrder[i];
+                int index = (int)tab;
+                _tabs[index] = TabButton.Create(_ui, row, TabNames[index], TabIcons[index], new Vector2(TabX(tab), 0), new Vector2(TabWidth, TabBarHeight - 20), () => Select(tab));
             }
 
             _underline = _ui.Chrome.Sprite(row, "Underline", UiArt.Pill, new Vector2(0.5f, 1f), new Vector2(0, -8), new Vector2(92, 8), UiColors.Gold, true).rectTransform;
@@ -256,7 +270,7 @@ namespace GaliosDen.Game.UI
             _underlineX = new Spring(TabX(HallTab.Descend));
         }
 
-        private static float TabX(HallTab tab) => ((int)tab - 2.5f) * TabWidth;
+        private static float TabX(HallTab tab) => (Array.IndexOf(TabOrder, tab) - (TabCount - 1) * 0.5f) * TabWidth;
 
         // ---------- Public ----------
 
@@ -280,6 +294,7 @@ namespace GaliosDen.Game.UI
             bool cursesOpen = _family.Curses.Unlocked;
             _tabs[(int)HallTab.Curses].SetLocked(!cursesOpen);
             _tabs[(int)HallTab.Manor].SetBadge(AnyAffordable());
+            _tabs[(int)HallTab.Armory].SetBadge(GearWaits());
 
             foreach (var page in _pages) page.Refresh();
         }
@@ -294,6 +309,21 @@ namespace GaliosDen.Game.UI
             foreach (var info in HeroClassCatalog.All)
             {
                 if (_family.CheckUnlock(info.Id) == BuildCheck.Ok) return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>True when the stash holds something better than what is worn, or something worn is broken.</summary>
+        private bool GearWaits()
+        {
+            var locker = _family.Gear;
+            foreach (var slot in GearSlots.All)
+            {
+                var worn = locker.Equipped(slot);
+                if (worn != null && worn.IsBroken) return true;
+                var best = locker.BestFor(slot);
+                if (best != null && !ReferenceEquals(best, worn)) return true;
             }
 
             return false;
