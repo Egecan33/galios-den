@@ -285,5 +285,16 @@ msgstr """"
             var t = new Translator(table);
             Assert.That(t.Translate("GENERATION I  \u00B7  BAYRAK"), Is.EqualTo("I. KUŞAK  \u00B7  BAYRAK"));
         }
+
+        [Test]
+        public void A_name_and_a_rule_with_its_own_colon_cut_once()
+        {
+            var table = new LocTable("tr");
+            table.Add(new LocEntry("Bulwark", "Siper"));
+            table.Add(new LocEntry("Once per fight: the next {0} failed challenges deal half damage", "Dövüş başına bir kez: sonraki {0} başarısız sınama yarı hasar verir"));
+            var t = new Translator(table);
+            Assert.That(t.Translate("Bulwark: Once per fight: the next 2 failed challenges deal half damage"),
+                Is.EqualTo("Siper: Dövüş başına bir kez: sonraki 2 başarısız sınama yarı hasar verir"));
+        }
     }
 }

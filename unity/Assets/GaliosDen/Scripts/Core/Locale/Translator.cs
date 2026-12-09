@@ -206,7 +206,8 @@ namespace GaliosDen.Core.Locale
             foreach (string separator in Separators)
             {
                 if (text.IndexOf(separator, StringComparison.Ordinal) < 0) continue;
-                string[] pieces = text.Split(new[] { separator }, StringSplitOptions.None);
+                // "Bulwark: Once per fight: the next..." is a name and one rule: cut at the first colon only.
+                string[] pieces = separator == ": " ? text.Split(new[] { separator }, 2, StringSplitOptions.None) : text.Split(new[] { separator }, StringSplitOptions.None);
                 var sb = new StringBuilder(text.Length + 16);
                 bool any = false, all = true;
                 for (int p = 0; p < pieces.Length; p++)

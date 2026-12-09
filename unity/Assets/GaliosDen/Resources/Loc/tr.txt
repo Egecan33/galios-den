@@ -2452,7 +2452,7 @@ msgstr "… Hanesi"
 
 #: Game/UI/Hall/HallScreen.cs:517
 msgid "Beat the Shade Knight once to unlock Den Curses"
-msgstr "İn Lanetlerini açmak için Gölge Şövalye'yi bir kez yen"
+msgstr "Lanetler, Gölge Şövalye'yi bir kez yenince açılır"
 
 #: Game/UI/Hall/HallScreen.cs:601
 msgid "A NEW BLOODLINE"
@@ -2705,7 +2705,7 @@ msgstr "Kusursuz'da tık, darbede güm"
 
 #: Game/UI/Hall/SettingsSheet.cs:144
 msgid "Strike: tap, click, SPACE or J  ·  Potions: H and R  ·  Pause: P or ESC"
-msgstr "Vuruş: dokun, tıkla, BOŞLUK ya da J  ·  İksirler: H ve R  ·  Duraklat: P ya da ESC"
+msgstr "Vuruş: dokun, tıkla, BOŞLUK, J  ·  İksir: H, R  ·  Duraklat: P, ESC"
 
 #: Game/UI/Hall/SettingsSheet.cs:150
 msgid "Tips"
@@ -2757,7 +2757,7 @@ msgstr "Sıfırlamayı onayla"
 
 #: Game/UI/Hall/SettingsSheet.cs:239
 msgid "RESET ALL TIPS?"
-msgstr "TÜM İPUÇLARI SIFIRLANSIN MI?"
+msgstr "İPUÇLARI SIFIRLANSIN MI?"
 
 #: Game/UI/Hall/SettingsSheet.cs:249
 msgid "RESET TIPS"
