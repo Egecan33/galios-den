@@ -127,7 +127,9 @@ namespace GaliosDen.Game.Platform
             while (true)
             {
                 yield return wait;
-                DrawInfo();
+
+                // When a sense pass draws this frame it raises Drawn afterwards; drawing here too would leave a turned or blurred copy under it.
+                if (SenseScreenPass.Drawing == null) DrawInfo();
             }
         }
 
@@ -172,11 +174,18 @@ namespace GaliosDen.Game.Platform
             }
 
             return _stamp + " | " + SystemInfo.graphicsDeviceName
-                + "\n" + SystemInfo.graphicsDeviceVersion + " | " + Value(_page, "renderer")
+                + "\n" + SystemInfo.graphicsDeviceVersion + Renderer()
                 + "\n" + Screen.width + "x" + Screen.height + "px | dpr " + Value(_page, "dpr") + " backing " + Value(_page, "backing")
                 + " | MSAA q" + QualitySettings.antiAliasing + " ctx " + Value(_page, "aa") + " samples " + Value(_page, "samples")
                 + "\nfrag precision low " + Value(_page, "low") + " med " + Value(_page, "med") + " high " + Value(_page, "high")
                 + " | gfx " + GfxSwitches.Describe(GfxSwitches.Current);
+        }
+
+        /// <summary>The GPU as the browser names it, when that says more than Unity's device name.</summary>
+        private string Renderer()
+        {
+            string renderer = Value(_page, "renderer");
+            return renderer == "?" || renderer == SystemInfo.graphicsDeviceName ? string.Empty : " | " + renderer;
         }
 
         private bool Ready()
@@ -197,7 +206,7 @@ namespace GaliosDen.Game.Platform
             return _font.material != null;
         }
 
-        /// <summary>Draws the info line straight to the screen; called after the senses' pass, and at the end of every frame.</summary>
+        /// <summary>Draws the info line straight to the screen: after the senses' pass when one draws, else at the end of the frame.</summary>
         private void DrawInfo()
         {
             if (!GfxSwitches.On(GfxSwitch.Info) || this == null) return;
