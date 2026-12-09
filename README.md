@@ -33,6 +33,10 @@ docs/GAME_RULES.md   shared rules, formulas and rosters
 docs/GALLERY.md      renders of the Bloodline expansion
 docs/BALANCE.md      balance report from simulated runs
 docs/play/           Unity WebGL build
+docs/MOBILE.md       iOS and Android: what is ready, what is left, build commands, store forms
+docs/privacy.html    privacy policy (English and Turkish)
+docs/store/          store listing drafts, icons and the feature graphic
+tools/               build-ios.sh and build-android.sh
 java/                console edition (Gradle, JUnit 5, JaCoCo)
 unity/               Unity 2022.3 project; Core rules are engine-free C#
 unity/CoreTests/     .NET project that runs the Unity rules tests in CI
