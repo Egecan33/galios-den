@@ -35,6 +35,8 @@ namespace GaliosDen.Game.Challenges
             Colorblind = Has(genes, GeneId.Colorblind);
             Nearsighted = Has(genes, GeneId.Nearsighted);
             NightBlind = Has(genes, GeneId.NightBlind);
+            WordBlind = Has(genes, GeneId.WordBlind);
+            Upturned = Has(genes, GeneId.TopsyTurvy);
             EagleEye = Has(genes, GeneId.EagleEye);
             ToneDeaf = Has(genes, GeneId.ToneDeaf) || timing.Silent;
             PerfectPitch = Has(genes, GeneId.PerfectPitch);
@@ -63,11 +65,17 @@ namespace GaliosDen.Game.Challenges
         /// <summary>Cue colours become greys; the den is desaturated.</summary>
         public bool Colorblind { get; }
 
-        /// <summary>Cues appear late; the far hall is blurred.</summary>
+        /// <summary>Cues appear late; the whole picture is blurred, interface and all.</summary>
         public bool Nearsighted { get; }
 
         /// <summary>The screen's edges are dark (the rings' fade is a rule, in the profile).</summary>
         public bool NightBlind { get; }
+
+        /// <summary>Some words on screen are gibberish in Greek letters; numbers stay.</summary>
+        public bool WordBlind { get; }
+
+        /// <summary>Topsy-Turvy: the finished picture is shown upside down, and touches turn with it.</summary>
+        public bool Upturned { get; }
 
         /// <summary>Perfect windows are drawn bright, with a preview tick just before the moment.</summary>
         public bool EagleEye { get; }

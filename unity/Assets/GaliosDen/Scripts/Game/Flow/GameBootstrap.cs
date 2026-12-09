@@ -40,6 +40,7 @@ namespace GaliosDen.Game.Flow
         public RunSummaryView Summary;
         public SettingsSheet Settings;
         public GateView Gate;
+        public EventCardView Events;
         public PauseView Pause;
         public Fader Fader;
     }
@@ -186,6 +187,7 @@ namespace GaliosDen.Game.Flow
             context.Hud = HudView.Create(context.Ui, root);
             context.Hall = HallScreen.Create(context.Ui, root);
             context.Gate = GateView.Create(context.Ui, root);
+            context.Events = EventCardView.Create(context.Ui, root);
             context.Picker = HeirPickerView.Create(context.Ui, root);
             context.Summary = RunSummaryView.Create(context.Ui, root);
             context.Pause = PauseView.Create(context.Ui, root);

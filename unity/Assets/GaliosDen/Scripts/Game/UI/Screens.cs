@@ -51,6 +51,12 @@ namespace GaliosDen.Game.UI
         public event Action Descend;
         public event Action Escape;
 
+        /// <summary>True while ESCAPE is shown shut: a den event sealed this floor's gate.</summary>
+        public bool EscapeShut => _escape.Locked;
+
+        /// <summary>Presses ESCAPE the way a tap does (a shut gate refuses and says why).</summary>
+        public void PressEscape() => _escape.Press();
+
         public static GateView Create(UiContext ui, Transform parent)
         {
             var root = UiKit.Stretch(parent, "Gate");
@@ -77,10 +83,12 @@ namespace GaliosDen.Game.UI
             _warning.color = TypeKit.Parchment;
             _descend = Ui.Chrome.Button(_panel, "Descend", "DESCEND", new Vector2(0.5f, 0), new Vector2(0, 300), new Vector2(820, 140), ButtonKind.Primary, () => Descend?.Invoke(), IconId.Descend);
             _escape = Ui.Chrome.Button(_panel, "Escape", "ESCAPE", new Vector2(0.5f, 0), new Vector2(0, 130), new Vector2(820, 120), ButtonKind.Secondary, () => Escape?.Invoke(), IconId.Escape);
+            _escape.LockedTap += reason => Ui.Deny(reason);
         }
 
         /// <param name="nextBoss">The boss waiting on the next floor, or null.</param>
-        public void Show(int floor, int gold, int hp, int maxHp, string nextBoss, int servants)
+        /// <param name="gateShut">A den event shut this floor's gate: ESCAPE is shown locked and cannot be taken.</param>
+        public void Show(int floor, int gold, int hp, int maxHp, string nextBoss, int servants, bool gateShut = false)
         {
             _title.text = $"FLOOR {floor} CLEARED";
             string goldHex = UiColors.HexOf(UiColors.Gold);
@@ -90,8 +98,11 @@ namespace GaliosDen.Game.UI
             _warning.text = nextBoss != null
                 ? $"<color=#{danger}>{nextBoss} guards floor {floor + 1}.</color>" + (servants > 0 ? $" {servants} servant{(servants > 1 ? "s" : "")} fed it." : "") + "\nFall, and the gold is lost."
                 : $"Floor {floor + 1} waits below.\nFall, and the gold is lost.";
+            if (gateShut) _warning.text = _warning.text.Replace("Fall, and the gold is lost.", $"<color=#{danger}>The gate is shut: the only way is down.</color>");
             _descend.SetLabel($"DESCEND TO FLOOR {floor + 1}");
-            _escape.SetLabel($"ESCAPE WITH {gold}");
+            _escape.SetLabel(gateShut ? "THE GATE IS SHUT" : $"ESCAPE WITH {gold}");
+            _escape.SetIcon(gateShut ? IconId.Lock : IconId.Escape);
+            _escape.SetLocked(gateShut ? "The gate is shut on this floor" : null);
             Show();
             Motion.Move(_panel, new Vector2(0, 460), new Vector2(0, 560), 0.4f, Ease.OutBackSoft);
             MagicText.On(_title).SpellIn(0.035f, true);

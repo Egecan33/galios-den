@@ -94,6 +94,12 @@ namespace GaliosDen.Game.Platform
         /// <summary>Comma-separated gene names for the lab's heir (<c>?genes=Colorblind,Seasick</c>).</summary>
         public string LabGenes { get; private set; }
 
+        /// <summary>A den event dealt after the first fight of every floor (<c>?event=TitheBowl</c>): a playtest switch.</summary>
+        public string Event { get; set; }
+
+        /// <summary>Comma-separated gene names given to the heir of every run (<c>?genes=Gambler,Grudge</c>): a playtest switch.</summary>
+        public string Genes { get; set; }
+
         /// <summary>Set by tests before the scene loads; wins over the URL.</summary>
         public static LaunchOptions Override { get; set; }
 
@@ -118,13 +124,15 @@ namespace GaliosDen.Game.Platform
             }
 
             options.Fresh = p.ContainsKey("fresh");
+            if (p.TryGetValue("event", out var denEvent)) options.Event = denEvent;
+            if (p.TryGetValue("genes", out var genes)) options.Genes = genes;
             if (p.TryGetValue("lab", out var lab) && lab != "0" && lab != "false")
             {
                 options.Lab = true;
                 options.Fresh = true;
                 if (p.TryGetValue("pick", out var pick)) options.LabPick = pick;
                 if (p.TryGetValue("depth", out var depth) && int.TryParse(depth, out var d)) options.LabDepth = Mathf.Clamp(d, 1, 30);
-                if (p.TryGetValue("genes", out var genes)) options.LabGenes = genes;
+                options.LabGenes = options.Genes;
             }
 
             return options;

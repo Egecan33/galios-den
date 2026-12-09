@@ -6,23 +6,30 @@ namespace GaliosDen.Game.Challenges
 {
     /// <summary>
     /// The heir's senses for as long as that heir is the one on screen, not
-    /// only while a blow is coming. It sits on the world camera beside the
-    /// perception pass and the sway and owns both: the flow sets the standing
-    /// state (the run's heir, the heir by the fire, the child highlighted in
-    /// the picker), a challenge borrows them with <see cref="Hold"/> and
-    /// <see cref="Release"/> gives them back to the standing state instead of
-    /// switching them off.
+    /// only while a blow is coming. It sits on the world camera and owns the
+    /// screen pass, the sway and the camera's stand-in pass: the flow sets
+    /// the standing state (the run's heir, the heir by the fire, the child
+    /// highlighted in the picker), a challenge borrows them with
+    /// <see cref="Hold"/> and <see cref="Release"/> gives them back to the
+    /// standing state instead of switching them off.
     /// <para>
-    /// What "always on" means for each sense: a Colorblind heir's den is grey,
-    /// a Nearsighted heir's far hall is blurred and a Night-Blind heir's edges
-    /// are dark from the first step to the summary; a Seasick heir's den
-    /// sways, a little less between challenges; a Tone-Deaf heir hears
-    /// everything dulled (<see cref="Muffle"/>, which the sound bank takes).
-    /// The interface is drawn after the camera, so text and buttons stay
-    /// sharp and bright whatever the heir sees.
+    /// What "always on" means for each sense. Sight goes through
+    /// <see cref="SenseScreenPass"/>, so it covers the interface as well as
+    /// the den: a Colorblind heir's whole screen is grey, a Nearsighted
+    /// heir's is blurred, a Night-Blind heir's edges are dark and a
+    /// Topsy-Turvy heir's picture is upside down, with touches turned to
+    /// match (<see cref="ScreenTurn"/>). A Seasick heir's den sways, a little
+    /// less between challenges. A Tone-Deaf heir hears everything dulled
+    /// (<see cref="Muffle"/>, which the sound bank takes) and a Word-Blind
+    /// heir reads gibberish (<see cref="Words"/>, which the interface takes).
     /// </para>
-    /// Changes ease over <see cref="EaseSeconds"/> on unscaled time. With no
-    /// sense set the pass is disabled and nothing here costs a frame.
+    /// <para>
+    /// <see cref="Suspended"/> puts sight and words right while a screen that
+    /// must stay legible is open. Changes ease over
+    /// <see cref="EaseSeconds"/> on unscaled time; under Reduced Motion the
+    /// picture does not spin over, it is simply the other way up. With no
+    /// sense set every pass is disabled and nothing here costs a frame.
+    /// </para>
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public sealed class HeirSenses : MonoBehaviour
@@ -38,13 +45,17 @@ namespace GaliosDen.Game.Challenges
 
         private static readonly PerceptionState None = new PerceptionState();
 
+        private SenseScreenPass _screen;
         private PerceptionImageFx _imageFx;
         private PerceptionSway _sway;
         private PerceptionState _standing = None;
         private PerceptionState _held;
-        private float _grey, _blur, _dark, _rock, _muffle;
-        private float _greyTo, _blurTo, _darkTo, _rockTo, _muffleTo;
+        private bool _suspended;
+        private bool _reducedMotion;
+        private float _grey, _blur, _dark, _turn, _rock, _muffle;
+        private float _greyTo, _blurTo, _darkTo, _turnTo, _rockTo, _muffleTo;
         private bool _settled = true;
+        private bool _onScreen;
 
         /// <summary>What holds outside a challenge; never null (no senses when nobody is on screen).</summary>
         public PerceptionState Standing => _standing;
@@ -55,13 +66,15 @@ namespace GaliosDen.Game.Challenges
         /// <summary>True while a challenge has borrowed the senses.</summary>
         public bool InChallenge => _held != null;
 
-        /// <summary>True when the standing state has any of the five senses.</summary>
-        public bool Any => _standing.Colorblind || _standing.Nearsighted || _standing.NightBlind || _standing.Seasick || _standing.ToneDeaf;
+        /// <summary>True when the standing state has any of the seven senses.</summary>
+        public bool Any =>
+            _standing.Colorblind || _standing.Nearsighted || _standing.NightBlind || _standing.Seasick || _standing.ToneDeaf ||
+            _standing.WordBlind || _standing.Upturned;
 
         /// <summary>True once every sense has finished easing.</summary>
         public bool Settled => _settled;
 
-        /// <summary>Colorblind, 0 to 1 as it eases. The interface's grey film follows it.</summary>
+        /// <summary>Colorblind, 0 to 1 as it eases.</summary>
         public float Grey => _grey;
 
         /// <summary>Nearsighted, 0 to 1.</summary>
@@ -70,15 +83,66 @@ namespace GaliosDen.Game.Challenges
         /// <summary>Night-Blind, 0 to 1.</summary>
         public float Dark => _dark;
 
+        /// <summary>Topsy-Turvy, 0 to 1: how far round the picture is.</summary>
+        public float Turn => _turn;
+
         /// <summary>Seasick: the sway on the camera, 0 to 1.</summary>
         public float Sway => _rock;
 
         /// <summary>Tone-Deaf, 0 to 1: how dulled the heir hears the den. The sound bank (and a music player) take it.</summary>
         public float Muffle => _muffle;
 
-        /// <summary>The genes that change what the heir sees or hears for the whole run.</summary>
+        /// <summary>Word-Blind: true while words on screen should be gibberish. The interface takes it.</summary>
+        public bool Words => !_suspended && Active.WordBlind;
+
+        /// <summary>
+        /// True while a screen that must stay legible is open (Settings, the
+        /// pause panel, a lesson card, the Codex): sight is put right, the
+        /// picture is the right way up and words are plain. Hearing and the
+        /// sway carry on.
+        /// </summary>
+        public bool Suspended
+        {
+            get => _suspended;
+            set
+            {
+                if (value == _suspended) return;
+                _suspended = value;
+                Retarget();
+            }
+        }
+
+        /// <summary>Reduced Motion: the picture turns over at once instead of spinning.</summary>
+        public bool ReducedMotion
+        {
+            get => _reducedMotion;
+            set => _reducedMotion = value;
+        }
+
+        /// <summary>The pass over the finished picture, interface included.</summary>
+        public SenseScreenPass ScreenPass
+        {
+            get
+            {
+                EnsureParts();
+                return _screen;
+            }
+        }
+
+        /// <summary>True when one of the two passes can draw sight; a challenge uses its stand-in overlays when neither can.</summary>
+        public bool DrawsSight
+        {
+            get
+            {
+                EnsureParts();
+                return _screen.Available || _imageFx.Available;
+            }
+        }
+
+        /// <summary>The genes that change what the heir sees, hears or reads for the whole run.</summary>
         public static bool IsSense(GeneId gene) =>
-            gene == GeneId.Colorblind || gene == GeneId.Nearsighted || gene == GeneId.NightBlind || gene == GeneId.Seasick || gene == GeneId.ToneDeaf;
+            gene == GeneId.Colorblind || gene == GeneId.Nearsighted || gene == GeneId.NightBlind || gene == GeneId.Seasick || gene == GeneId.ToneDeaf ||
+            gene == GeneId.WordBlind || gene == GeneId.TopsyTurvy;
 
         /// <summary>The senses on <paramref name="worldCamera"/>, added when it has none.</summary>
         public static HeirSenses On(Camera worldCamera)
@@ -97,8 +161,11 @@ namespace GaliosDen.Game.Challenges
         }
 
         /// <summary>The standing state of an heir with <paramref name="genes"/>.</summary>
-        public void Set(IReadOnlyList<GeneId> genes, bool reducedMotion) =>
+        public void Set(IReadOnlyList<GeneId> genes, bool reducedMotion)
+        {
+            _reducedMotion = reducedMotion;
             Set(new PerceptionState(genes, null, reducedMotion, false));
+        }
 
         /// <summary>Nobody is on screen: every sense eases off.</summary>
         public void Clear() => Set(None);
@@ -115,6 +182,7 @@ namespace GaliosDen.Game.Challenges
             _grey = _greyTo;
             _blur = _blurTo;
             _dark = _darkTo;
+            _turn = _turnTo;
             Push();
         }
 
@@ -132,6 +200,7 @@ namespace GaliosDen.Game.Challenges
             _grey = _greyTo;
             _blur = _blurTo;
             _dark = _darkTo;
+            _turn = _turnTo;
             _rock = _rockTo;
             _muffle = _muffleTo;
             Push();
@@ -146,6 +215,8 @@ namespace GaliosDen.Game.Challenges
 
         private void EnsureParts()
         {
+            if (_screen == null) _screen = GetComponent<SenseScreenPass>();
+            if (_screen == null) _screen = gameObject.AddComponent<SenseScreenPass>();
             if (_imageFx == null) _imageFx = GetComponent<PerceptionImageFx>();
             if (_imageFx == null) _imageFx = gameObject.AddComponent<PerceptionImageFx>();
             if (_sway == null) _sway = GetComponent<PerceptionSway>();
@@ -155,9 +226,11 @@ namespace GaliosDen.Game.Challenges
         private void Retarget()
         {
             var state = Active;
-            _greyTo = state.Colorblind ? 1f : 0f;
-            _blurTo = state.Nearsighted ? 1f : 0f;
-            _darkTo = state.NightBlind ? 1f : 0f;
+            bool sight = !_suspended;
+            _greyTo = sight && state.Colorblind ? 1f : 0f;
+            _blurTo = sight && state.Nearsighted ? 1f : 0f;
+            _darkTo = sight && state.NightBlind ? 1f : 0f;
+            _turnTo = sight && state.Upturned ? 1f : 0f;
             float motion = state.ReducedMotion ? ReducedSway : 1f;
             _rockTo = state.Seasick ? motion * (_held != null ? 1f : StandingSway) : 0f;
 
@@ -169,21 +242,48 @@ namespace GaliosDen.Game.Challenges
 
         private void Update()
         {
-            if (_settled) return;
+            if (_settled)
+            {
+                // The screen pass can stand down after its first frames (a platform whose screen cannot be read back);
+                // hand sight to the camera's pass when it does.
+                if (_onScreen && !_screen.Available) Push();
+                return;
+            }
+
             float step = Time.unscaledDeltaTime / EaseSeconds;
             _grey = Mathf.MoveTowards(_grey, _greyTo, step);
             _blur = Mathf.MoveTowards(_blur, _blurTo, step);
             _dark = Mathf.MoveTowards(_dark, _darkTo, step);
             _rock = Mathf.MoveTowards(_rock, _rockTo, step);
             _muffle = Mathf.MoveTowards(_muffle, _muffleTo, step);
+
+            // Being upside down is not motion; spinning there is.
+            bool still = _reducedMotion || Active.ReducedMotion;
+            _turn = still ? _turnTo : Mathf.MoveTowards(_turn, _turnTo, step);
             Push();
-            _settled = _grey == _greyTo && _blur == _blurTo && _dark == _darkTo && _rock == _rockTo && _muffle == _muffleTo;
+            _settled = _grey == _greyTo && _blur == _blurTo && _dark == _darkTo && _turn == _turnTo && _rock == _rockTo && _muffle == _muffleTo;
         }
 
+        /// <summary>
+        /// Sight goes to the screen pass, which covers the interface too. Only
+        /// when its shader is missing does the camera pass draw instead, for
+        /// the world alone and without the turn; never both.
+        /// </summary>
         private void Push()
         {
             EnsureParts();
-            _imageFx.Configure(_grey, _blur, _dark);
+            _onScreen = _screen.Available;
+            if (_onScreen)
+            {
+                _imageFx.Configure(0f, 0f, 0f);
+                _screen.Configure(_grey, _blur, _dark, _turn);
+            }
+            else
+            {
+                _screen.Configure(0f, 0f, 0f, 0f);
+                _imageFx.Configure(_grey, _blur, _dark);
+            }
+
             _sway.Amount = _rock;
         }
     }

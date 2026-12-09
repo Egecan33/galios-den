@@ -215,7 +215,7 @@ namespace GaliosDen.Game.Challenges
 
         private void ApplyPerception()
         {
-            bool shader = _imageFx != null && _imageFx.Available;
+            bool shader = _standing != null ? _standing.DrawsSight : _imageFx != null && _imageFx.Available;
             if (_standing != null) _standing.Hold(_sense);
             var haze = _s.Stage.WorldCamera != null ? _s.Stage.WorldCamera.backgroundColor : new Color(0.14f, 0.1f, 0.2f);
             _s.Overlay.SetFallback(_sense.NightBlind && !shader, _sense.Nearsighted && !shader, haze);

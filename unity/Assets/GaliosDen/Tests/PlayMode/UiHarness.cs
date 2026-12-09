@@ -109,6 +109,9 @@ namespace GaliosDen.Game.Tests
             Canvas.ForceUpdateCanvases();
             WorldCamera.Render();
             UiCamera.Render();
+
+            // The heir's senses are drawn over the finished screen at the end of a real frame; a capture gets the same pass here.
+            GaliosDen.Game.Challenges.SenseScreenPass.Stamp(Target);
             var previous = RenderTexture.active;
             RenderTexture.active = Target;
             var texture = new Texture2D(Target.width, Target.height, TextureFormat.RGB24, false);

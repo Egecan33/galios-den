@@ -62,6 +62,8 @@ namespace GaliosDen.Game.Flow
         private Screen _screen;
         private bool _paused;
         private bool? _gateChoice;
+        private int _eventChoice = -1;
+        private bool _eventContinue;
         private Coroutine _flow;
         private int _segment = int.MinValue;
         private float _publishIn;
@@ -116,6 +118,9 @@ namespace GaliosDen.Game.Flow
         /// <summary>Event rooms played this session.</summary>
         public int RoomsPlayed { get; private set; }
 
+        /// <summary>Den events resolved this session.</summary>
+        public int EventsPlayed { get; private set; }
+
         public string ScreenName => _screen.ToString();
 
         public void Initialise(GameContext context, bool founding)
@@ -163,6 +168,8 @@ namespace GaliosDen.Game.Flow
 
             context.Gate.Descend += () => _gateChoice = true;
             context.Gate.Escape += () => _gateChoice = false;
+            context.Events.Chosen += choice => _eventChoice = choice;
+            context.Events.Continued += () => _eventContinue = true;
             context.Pause.Resume += Resume;
             context.Pause.Abandon += () =>
             {
@@ -376,6 +383,7 @@ namespace GaliosDen.Game.Flow
             _c.Hall.Hide();
             _c.Summary.Hide();
             _c.Gate.Hide();
+            _c.Events.Close();
             yield return _c.Fader.FadeOut(0.3f);
 
             ulong seed = NextRunSeed ?? (_c.Options.Seed ?? Autopilot.SeedFromClock()) + (ulong)_runIndex;
@@ -392,6 +400,12 @@ namespace GaliosDen.Game.Flow
             else if (!rules.IsPractice)
             {
                 setup = RunSetup.ForFamily(Family, mode, seed, PickStartFloor(rules));
+                var forced = WithForcedGenes(_runHeir);
+                if (!ReferenceEquals(forced, _runHeir))
+                {
+                    _runHeir = forced;
+                    setup = new RunSetup(Family.BuildProfile(forced, mode), seed, mode) { StartFloor = setup.StartFloor, ShadesOn = setup.ShadesOn };
+                }
             }
 
             PrepareWorld();
@@ -403,6 +417,7 @@ namespace GaliosDen.Game.Flow
             }
 
             _run = new Run(setup);
+            ForceEvent(_run);
             _run.FloorStarted += plan => _presenter.EnterFloor(plan.Floor);
             _presenter.Tutorial = !Family.TutorialDone;
             _presenter.LessonsOn = _autopilot == null;
@@ -419,6 +434,7 @@ namespace GaliosDen.Game.Flow
 
             _run.Start();
             yield return _c.Fader.FadeIn(0.35f);
+            yield return TeachGenes();
 
             while (!_run.IsOver)
             {
@@ -435,6 +451,10 @@ namespace GaliosDen.Game.Flow
                         break;
                     case RunPhase.EventRoom:
                         yield return PlayRoom();
+                        break;
+                    case RunPhase.Crossroads:
+                        yield return WaitHold();
+                        yield return PlayEvent();
                         break;
                     case RunPhase.EnemyDefeated:
                     case RunPhase.RoomCleared:
@@ -456,6 +476,54 @@ namespace GaliosDen.Game.Flow
             }
 
             yield return Finish();
+        }
+
+        /// <summary>
+        /// The playtest switch <c>?genes=</c>: this run's heir carrying those
+        /// genes instead of its own (the ones that can sit together, up to
+        /// the limit). The family's heir is not changed.
+        /// </summary>
+        private Heir WithForcedGenes(Heir heir)
+        {
+            string csv = _c.Options.Genes;
+            if (string.IsNullOrEmpty(csv) || heir == null) return heir;
+            var genes = new List<GeneId>();
+            foreach (var part in csv.Split(',', ' ', ';'))
+            {
+                if (genes.Count >= LineageTuning.MaxGenes) break;
+                if (part.Length == 0 || !Enum.TryParse(part, true, out GeneId gene) || !Enum.IsDefined(typeof(GeneId), gene)) continue;
+                if (genes.Contains(gene) || !GeneCatalog.CanJoin(gene, genes, heir.HasParent)) continue;
+                genes.Add(gene);
+            }
+
+            return genes.Count == 0 ? heir : new Heir(heir.Id, heir.ParentId, heir.Generation, heir.Name, heir.Class, genes, null, heir.Look);
+        }
+
+        /// <summary>The playtest switch <c>?event=</c>: every floor of this run deals that den event after its first fight.</summary>
+        private void ForceEvent(Run run)
+        {
+            string name = _c.Options.Event;
+            if (string.IsNullOrEmpty(name) || !Enum.TryParse(name, true, out DenEventId id) || !Enum.IsDefined(typeof(DenEventId), id)) return;
+            try
+            {
+                run.ForceEvent(id);
+            }
+            catch (InvalidOperationException)
+            {
+                // Classic plays the first edition, which has no den events.
+            }
+        }
+
+        /// <summary>The later genes and the senses each get their card once, the first time an heir carries one into the den.</summary>
+        private IEnumerator TeachGenes()
+        {
+            if (_runHeir == null || !_presenter.LessonsOn) yield break;
+            foreach (var lesson in DenLessons.GenesOf(_runHeir.Genes))
+            {
+                if (Family.HasLearned(lesson)) continue;
+                yield return WaitHold();
+                yield return _presenter.Teach(lesson, LessonCard.AroundWorld(Camera.main, _c.Hero.Focus, UnityEngine.Screen.height * 0.16f));
+            }
         }
 
         /// <summary>The world for a run or the yard: the Hall folds away, the heir stands in the corridor.</summary>
@@ -604,6 +672,68 @@ namespace GaliosDen.Game.Flow
             yield return new WaitForSeconds(0.3f);
         }
 
+        /// <summary>
+        /// A den event: the card comes up, a choice is taken (by the player,
+        /// or by the bot once the card has been up long enough to read), the
+        /// card shows what the choice did, and CONTINUE lets the run go on.
+        /// The waits are in real seconds, like the gate's, so a fast-forwarded
+        /// playtest still leaves each card up long enough to be seen.
+        /// </summary>
+        /// <summary>How long the autopilot leaves a den event's card up before it picks, and its result before it goes on.</summary>
+        public const float EventReadSeconds = 1.5f;
+
+        public const float EventResultSeconds = 1f;
+
+        private IEnumerator PlayEvent()
+        {
+            var card = _run.CurrentEvent;
+            if (card == null)
+            {
+                yield return null;
+                yield break;
+            }
+
+            _eventChoice = -1;
+            _eventContinue = false;
+            _c.Hud.Hint(null);
+            _c.Events.Show(card);
+            yield return _presenter.Teach(DenLessons.Events, null);
+
+            float shown = 0f;
+            while (_eventChoice < 0)
+            {
+                if (!_paused)
+                {
+                    shown += Time.unscaledDeltaTime;
+                    if (_autopilot != null && shown >= EventReadSeconds) _eventChoice = _autopilot.ChooseEvent(_run);
+                }
+
+                yield return null;
+                // A tap on a choice that has since become unavailable (it never should) is not a choice.
+                if (_eventChoice >= card.Options.Count || (_eventChoice >= 0 && !card.Options[_eventChoice].Available)) _eventChoice = -1;
+            }
+
+            var result = _run.Choose(_eventChoice);
+            EventsPlayed++;
+            _presenter.EventResolved(result);
+            _c.Events.ShowResult(card, result);
+
+            shown = 0f;
+            _eventContinue = false;
+            while (!_eventContinue)
+            {
+                if (!_paused)
+                {
+                    shown += Time.unscaledDeltaTime;
+                    if (_autopilot != null ? shown >= EventResultSeconds : shown >= 0.4f && _input.Confirm) _eventContinue = true;
+                }
+
+                yield return null;
+            }
+
+            _c.Events.Close();
+        }
+
         private IEnumerator FloorGate()
         {
             yield return new WaitForSeconds(0.7f);
@@ -629,10 +759,13 @@ namespace GaliosDen.Game.Flow
             var hero = _run.Hero;
             _gateChoice = null;
             SetScreen(Screen.Gate);
-            _c.Gate.Show(_run.Floor, _run.Gold, hero.Hp, hero.MaxHp, NextBossName(), _run.ServantsMet);
+            bool shut = _run.GateSealed;
+            _c.Gate.Show(_run.Floor, _run.Gold, hero.Hp, hero.MaxHp, NextBossName(), _run.ServantsMet, shut);
             while (_gateChoice == null)
             {
                 if (_autopilot != null && !_paused && Time.unscaledTime - _screenSince > 1.2f) _gateChoice = !_autopilot.ShouldEscape(_run);
+                // A shut gate offers no way up, whatever was pressed.
+                if (_gateChoice == false && (shut || !_run.CanEscape)) _gateChoice = null;
                 yield return null;
             }
 
@@ -679,6 +812,7 @@ namespace GaliosDen.Game.Flow
 
             var summary = Record(report);
             _lastOutcome = fell ? "fallen" : "escaped";
+            _c.Events.Close();
             _presenter.Clear();
             _c.Time.Clear();
             _c.Hud.gameObject.SetActive(false);
@@ -691,6 +825,8 @@ namespace GaliosDen.Game.Flow
                 Kills = _run.Kills,
                 Killer = fell ? report.KillerName : null,
                 Mode = _mode,
+                Events = _run.EventsMet,
+                EventGold = _run.EventGold,
             };
             _c.Summary.Show(end, summary, _runHeir);
             if (!fell) _c.Sound.Play(Sfx.Coin, 0.8f, 1.2f);
@@ -827,6 +963,7 @@ namespace GaliosDen.Game.Flow
             Click();
             _c.Summary.Hide();
             _c.Gate.Hide();
+            _c.Events.Close();
             _c.Picker.Hide();
             yield return _c.Fader.FadeOut(0.25f);
             _challenges.Stop();
@@ -1087,6 +1224,12 @@ namespace GaliosDen.Game.Flow
             public string mode;
             public string tab;
             public int children;
+            public bool eventUp;
+            public string eventId;
+            public int eventChoices;
+            public bool eventResult;
+            public int eventsMet;
+            public bool gateSealed;
         }
 
         private readonly State _state = new State();
@@ -1131,8 +1274,16 @@ namespace GaliosDen.Game.Flow
             state.focus = 0;
             state.focusNeeded = 0;
             state.abilityReady = false;
+            state.eventUp = _c.Events.Visible;
+            state.eventId = _c.Events.Visible && _c.Events.EventId.HasValue ? _c.Events.EventId.Value.ToString() : string.Empty;
+            state.eventChoices = _c.Events.Visible ? _c.Events.ChoiceCount : 0;
+            state.eventResult = _c.Events.Visible && _c.Events.ShowingResult;
+            state.eventsMet = 0;
+            state.gateSealed = false;
             if (_run != null)
             {
+                state.eventsMet = _run.EventsMet;
+                state.gateSealed = _run.GateSealed;
                 state.floor = _run.Floor;
                 state.slot = _run.Slot;
                 state.gold = _run.Gold;

@@ -20,7 +20,9 @@ namespace GaliosDen.Game.Tests
     /// The heir's senses hold for as long as that heir is on screen: in the
     /// Hall, on the walk between fights, after a challenge ends and for the
     /// child highlighted in the picker. An heir with none of them costs no
-    /// full-screen pass.
+    /// full-screen pass. Sight is drawn by the screen pass, over the interface
+    /// too; the camera's own pass only stands in where that shader is missing,
+    /// so the two never run together.
     /// </summary>
     public sealed class StandingSenseTests
     {
@@ -45,30 +47,33 @@ namespace GaliosDen.Game.Tests
             var camera = _camera.AddComponent<Camera>();
             camera.enabled = false;
             var senses = HeirSenses.On(camera);
+            var screen = _camera.GetComponent<SenseScreenPass>();
             var fx = _camera.GetComponent<PerceptionImageFx>();
             var sway = _camera.GetComponent<PerceptionSway>();
-            Assert.That(fx, Is.Not.Null, "the senses bring the perception pass");
+            Assert.That(screen, Is.Not.Null, "the senses bring the screen pass");
+            Assert.That(fx, Is.Not.Null, "the senses bring the camera's stand-in pass");
             Assert.That(sway, Is.Not.Null, "the senses bring the sway");
-            Assert.That(fx.enabled, Is.False, "nothing is set, so there is no pass");
+            Assert.That(screen.enabled || fx.enabled, Is.False, "nothing is set, so there is no pass");
 
             senses.Set(new[] { GeneId.Colorblind, GeneId.Seasick }, false);
             senses.Snap();
             Assert.That(senses.Any, Is.True);
-            Assert.That(fx.Desaturate, Is.GreaterThan(0.5f), "a Colorblind heir's den is grey outside a challenge");
-            Assert.That(fx.enabled, Is.EqualTo(fx.Available), "the pass runs whenever its shader can");
+            Assert.That(senses.Grey, Is.EqualTo(1f), "a Colorblind heir's den is grey outside a challenge");
+            AssertOnePass(screen, fx, true);
             Assert.That(sway.Amount, Is.EqualTo(HeirSenses.StandingSway).Within(0.001f), "between challenges the den sways a little less");
 
             // A challenge with other senses (the lab's heir) takes over at once.
             senses.Hold(new PerceptionState(new[] { GeneId.Nearsighted }, null, false, false));
             Assert.That(senses.InChallenge, Is.True);
-            Assert.That(fx.Blur, Is.GreaterThan(0f));
-            Assert.That(fx.Desaturate, Is.EqualTo(0f));
+            Assert.That(senses.Blur, Is.EqualTo(1f));
+            Assert.That(senses.Grey, Is.EqualTo(0f));
+            AssertOnePass(screen, fx, true);
 
             senses.Release();
             Assert.That(senses.InChallenge, Is.False);
             yield return Settle(senses);
-            Assert.That(fx.Desaturate, Is.GreaterThan(0.5f), "after a challenge the standing sense is back, not clear sight");
-            Assert.That(fx.Blur, Is.EqualTo(0f));
+            Assert.That(senses.Grey, Is.EqualTo(1f), "after a challenge the standing sense is back, not clear sight");
+            Assert.That(senses.Blur, Is.EqualTo(0f));
             Assert.That(sway.Amount, Is.EqualTo(HeirSenses.StandingSway).Within(0.001f));
 
             // During a challenge the sway is the full one; Reduced Motion keeps about a third of either.
@@ -84,14 +89,14 @@ namespace GaliosDen.Game.Tests
             senses.Set(new[] { GeneId.ToneDeaf }, false);
             senses.Snap();
             Assert.That(senses.Muffle, Is.EqualTo(1f));
-            Assert.That(fx.enabled, Is.False);
+            AssertOnePass(screen, fx, false);
             Assert.That(sway.Amount, Is.EqualTo(0f));
 
             senses.Clear();
             yield return Settle(senses);
             Assert.That(senses.Any, Is.False);
             Assert.That(senses.Muffle, Is.EqualTo(0f));
-            Assert.That(fx.enabled, Is.False, "nobody on screen: the pass is off");
+            AssertOnePass(screen, fx, false);
         }
 
         [Test]
@@ -127,6 +132,7 @@ namespace GaliosDen.Game.Tests
             var director = GameDirector.Current;
             var c = UiHarness.Context;
             var senses = director.Challenges.Senses;
+            var screen = senses.ScreenPass;
             var fx = c.Camera.Camera.GetComponent<PerceptionImageFx>();
             var sway = c.Camera.Camera.GetComponent<PerceptionSway>();
             var watch = director.GetComponent<SenseWatch>();
@@ -136,13 +142,14 @@ namespace GaliosDen.Game.Tests
             Assert.That(c.Progression.Bloodline.Current.Genes.Count, Is.EqualTo(0), "the founder has no genes");
             Assert.That(watch.Subject, Is.SameAs(c.Progression.Bloodline.Current), "the Hall is seen through the heir by the fire");
             Assert.That(senses.Any, Is.False);
-            Assert.That(fx.enabled, Is.False, "no pass in the Hall");
+            AssertOnePass(screen, fx, false);
             Assert.That(sway.Amount, Is.EqualTo(0f));
             Assert.That(c.Sound.Muffle, Is.EqualTo(0f));
-            Assert.That(watch.Film.Showing, Is.False, "no film over the interface");
+            Assert.That(watch.Words.On, Is.False, "nobody reads gibberish");
+            Assert.That(ScreenTurn.On, Is.False, "and the picture is the right way up");
 
             var seen = new Descent();
-            yield return Descend(director, fx, seen);
+            yield return Descend(director, watch, seen);
             Assert.That(seen.Ended, Is.True, "the first challenge never ended");
             Assert.That(seen.Walked, Is.GreaterThan(0));
             Assert.That(seen.Fought, Is.GreaterThan(0));
@@ -170,6 +177,7 @@ namespace GaliosDen.Game.Tests
             Assert.That(grey || blurred, Is.True, "the seed search and the game disagree about the heir: " + heir.Title);
 
             var senses = director.Challenges.Senses;
+            var screen = senses.ScreenPass;
             var fx = c.Camera.Camera.GetComponent<PerceptionImageFx>();
             var watch = director.GetComponent<SenseWatch>();
             yield return Settle(senses);
@@ -178,24 +186,23 @@ namespace GaliosDen.Game.Tests
             Assert.That(watch.Subject, Is.SameAs(heir));
             Assert.That(senses.Standing.Colorblind, Is.EqualTo(grey));
             Assert.That(senses.Standing.Nearsighted, Is.EqualTo(blurred));
-            Assert.That(fx.Desaturate > 0f, Is.EqualTo(grey), "the Hall is grey for a Colorblind heir");
-            Assert.That(fx.Blur > 0f, Is.EqualTo(blurred), "the Hall's far side is blurred for a Nearsighted heir");
-            Assert.That(fx.enabled, Is.EqualTo(fx.Available));
-            Assert.That(watch.Film.Showing, Is.EqualTo(grey), "the interface's grey film is for the Colorblind only");
+            Assert.That(senses.Grey > 0f, Is.EqualTo(grey), "the Hall is grey for a Colorblind heir");
+            Assert.That(senses.Blur > 0f, Is.EqualTo(blurred), "the Hall is blurred for a Nearsighted heir");
+            AssertOnePass(screen, fx, true);
             Assert.That(c.Sound.Muffle, Is.EqualTo(Has(heir, GeneId.ToneDeaf) ? 1f : 0f));
 
             // The walk in, the first challenge, and the moment it ends.
             var seen = new Descent();
-            yield return Descend(director, fx, seen);
+            yield return Descend(director, watch, seen);
             Assert.That(seen.Ended, Is.True, "the first challenge never ended");
             Assert.That(seen.Walked, Is.GreaterThan(0));
             Assert.That(seen.Fought, Is.GreaterThan(0));
             Assert.That(seen.Lapses, Is.EqualTo(0), "the heir saw clearly for some frames of the run");
             Assert.That(director.RunHeir, Is.SameAs(heir));
             Assert.That(senses.InChallenge, Is.False);
-            Assert.That(fx.Desaturate > 0f, Is.EqualTo(grey), "still grey after the challenge");
-            Assert.That(fx.Blur > 0f, Is.EqualTo(blurred), "still blurred after the challenge");
-            Assert.That(fx.enabled, Is.EqualTo(fx.Available));
+            Assert.That(senses.Grey > 0f, Is.EqualTo(grey), "still grey after the challenge");
+            Assert.That(senses.Blur > 0f, Is.EqualTo(blurred), "still blurred after the challenge");
+            AssertOnePass(screen, fx, true);
         }
 
         [UnityTest]
@@ -214,12 +221,13 @@ namespace GaliosDen.Game.Tests
             var director = GameDirector.Current;
             var c = UiHarness.Context;
             var senses = director.Challenges.Senses;
+            var screen = senses.ScreenPass;
             var fx = c.Camera.Camera.GetComponent<PerceptionImageFx>();
             var watch = director.GetComponent<SenseWatch>();
             yield return Settle(senses);
             Assert.That(c.Progression.NeedsHeir, Is.True);
             Assert.That(watch.Subject, Is.Null, "with no living heir the senses belong to nobody");
-            Assert.That(fx.enabled, Is.False);
+            AssertOnePass(screen, fx, false);
 
             c.Hall.PressDescend();
             float until = Time.realtimeSinceStartup + 20f;
@@ -236,15 +244,16 @@ namespace GaliosDen.Game.Tests
             c.Picker.Select(sighted, false);
             yield return Settle(senses);
             Assert.That(watch.Subject, Is.SameAs(child));
-            Assert.That(fx.Desaturate > 0f, Is.EqualTo(grey));
-            Assert.That(fx.Blur > 0f, Is.EqualTo(blurred));
-            Assert.That(fx.enabled, Is.EqualTo(fx.Available));
+            Assert.That(senses.Grey > 0f, Is.EqualTo(grey));
+            Assert.That(senses.Blur > 0f, Is.EqualTo(blurred));
+            AssertOnePass(screen, fx, true);
 
             c.Picker.Select(plain, false);
             yield return Settle(senses);
             Assert.That(watch.Subject, Is.SameAs(offer[plain]));
-            Assert.That(fx.Desaturate + fx.Blur + fx.Vignette, Is.EqualTo(0f), "a clear-sighted child shows the Hall as it is");
-            Assert.That(fx.enabled, Is.False, "and costs no pass");
+            Assert.That(senses.Grey + senses.Blur + senses.Dark, Is.EqualTo(0f), "a clear-sighted child shows the Hall as it is");
+            Assert.That(screen.Upturned, Is.False);
+            AssertOnePass(screen, fx, false);
 
             // Chosen, the child is the heir by the fire and nothing changes on the way there.
             c.Picker.Select(sighted, false);
@@ -254,8 +263,8 @@ namespace GaliosDen.Game.Tests
             Assert.That(c.Progression.Bloodline.Current, Is.SameAs(child));
             yield return Settle(senses);
             Assert.That(watch.Subject, Is.SameAs(child));
-            Assert.That(fx.Desaturate > 0f, Is.EqualTo(grey));
-            Assert.That(fx.Blur > 0f, Is.EqualTo(blurred));
+            Assert.That(senses.Grey > 0f, Is.EqualTo(grey));
+            Assert.That(senses.Blur > 0f, Is.EqualTo(blurred));
         }
 
         [UnityTest]
@@ -267,10 +276,11 @@ namespace GaliosDen.Game.Tests
             Assert.That(SensePreview.Build(ui, ui.Overlay, GeneId.Giant, Vector2.zero, size), Is.Null, "Giant is not a sense");
             Assert.That(SensePreview.Build(ui, ui.Overlay, GeneId.EagleEye, Vector2.zero, size), Is.Null, "Eagle Eye has no picture");
 
-            var senses = new[] { GeneId.Colorblind, GeneId.Nearsighted, GeneId.NightBlind, GeneId.Seasick, GeneId.ToneDeaf };
-            foreach (var gene in senses)
+            Assert.That(DenLessons.Senses.Count, Is.EqualTo(7));
+            foreach (var gene in DenLessons.Senses)
             {
                 Assert.That(HeirSenses.IsSense(gene), Is.True, gene + " should hold for the whole run");
+                Assert.That(SensePreview.Shows(gene), Is.True, gene + " should have a picture");
                 var picture = SensePreview.Build(ui, ui.Overlay, gene, Vector2.zero, size);
                 Assert.That(picture, Is.Not.Null, gene + " has no picture");
                 Assert.That(picture.sizeDelta, Is.EqualTo(size));
@@ -293,10 +303,10 @@ namespace GaliosDen.Game.Tests
             /// <summary>Frames of the first challenge.</summary>
             public int Fought;
 
-            /// <summary>Frames of the run on which the camera pass did nothing at all.</summary>
+            /// <summary>Frames of the run on which the heir saw clearly, with no legible screen open to explain it.</summary>
             public int Lapses;
 
-            /// <summary>Frames of the run on which the camera pass was switched on.</summary>
+            /// <summary>Frames of the run on which a pass was switched on.</summary>
             public int Passes;
 
             public bool Ended;
@@ -315,7 +325,7 @@ namespace GaliosDen.Game.Tests
         /// <summary>
         /// Waits for the watch to notice a change and for the ease that follows.
         /// The watch works in LateUpdate and a test wakes before that, so one
-        /// more frame lets the last value reach the sound and the film.
+        /// more frame lets the last value reach the sound and the labels.
         /// </summary>
         private static IEnumerator Settle(HeirSenses senses)
         {
@@ -328,8 +338,11 @@ namespace GaliosDen.Game.Tests
         }
 
         /// <summary>Presses Descend and watches the run, nobody playing, until its first challenge is over.</summary>
-        private static IEnumerator Descend(GameDirector director, PerceptionImageFx fx, Descent seen)
+        private static IEnumerator Descend(GameDirector director, SenseWatch watch, Descent seen)
         {
+            var senses = director.Challenges.Senses;
+            var screen = senses.ScreenPass;
+            var fx = UiHarness.Context.Camera.Camera.GetComponent<PerceptionImageFx>();
             UiHarness.Context.Hall.PressDescend();
             float until = Time.realtimeSinceStartup + 90f;
             while (Time.realtimeSinceStartup < until && !seen.Ended)
@@ -340,9 +353,21 @@ namespace GaliosDen.Game.Tests
                 if (director.Challenges.IsPlaying) seen.Fought++;
                 else if (seen.Fought == 0) seen.Walked++;
                 else seen.Ended = true;
-                if (fx.Desaturate + fx.Blur + fx.Vignette <= 0f) seen.Lapses++;
-                if (fx.enabled) seen.Passes++;
+                if (!watch.Plain && !senses.Suspended && senses.Grey + senses.Blur + senses.Dark <= 0f) seen.Lapses++;
+                if (screen.enabled || fx.enabled) seen.Passes++;
             }
+        }
+
+        /// <summary>
+        /// Sight is drawn once or not at all: by the screen pass where its
+        /// shader is, by the camera's pass where it is not, and by neither
+        /// (holding no texture) when the heir has nothing to see differently.
+        /// </summary>
+        private static void AssertOnePass(SenseScreenPass screen, PerceptionImageFx fx, bool sight)
+        {
+            Assert.That(screen.enabled, Is.EqualTo(sight && screen.Available), "the screen pass");
+            Assert.That(fx.enabled, Is.EqualTo(sight && !screen.Available && fx.Available), "the camera pass only stands in");
+            if (!sight) Assert.That(screen.HoldsTexture, Is.False, "no sense, no texture held");
         }
 
         /// <summary>A lesson card stops the game for a tap; give it one, so a card added later cannot stall these tests.</summary>
@@ -358,8 +383,9 @@ namespace GaliosDen.Game.Tests
 
         private static bool Has(Heir heir, GeneId gene) => PerceptionState.Has(heir.Genes, gene);
 
+        /// <summary>True for an heir whose picture needs no pass: nothing grey, blurred, dark or upside down.</summary>
         private static bool ClearSighted(Heir heir) =>
-            !Has(heir, GeneId.Colorblind) && !Has(heir, GeneId.Nearsighted) && !Has(heir, GeneId.NightBlind);
+            !Has(heir, GeneId.Colorblind) && !Has(heir, GeneId.Nearsighted) && !Has(heir, GeneId.NightBlind) && !Has(heir, GeneId.TopsyTurvy);
 
         /// <summary>The founder falls and the children come out of nursery seed <paramref name="nursery"/>.</summary>
         private static IReadOnlyList<Heir> Offer(Progression family, ulong nursery)

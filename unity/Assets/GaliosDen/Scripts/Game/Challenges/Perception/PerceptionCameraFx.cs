@@ -3,10 +3,13 @@ using UnityEngine;
 namespace GaliosDen.Game.Challenges
 {
     /// <summary>
-    /// The heir's eyes on the 3D den, added to the world camera: a full-screen
-    /// pass that greys (Colorblind), blurs the far hall (Nearsighted) and
-    /// darkens the edges (Night-Blind). The interface draws after it, so cues
-    /// stay crisp. Disabled when nothing is set, so it costs nothing then.
+    /// The heir's eyes on the 3D den only, added to the world camera: a pass
+    /// that greys (Colorblind), blurs the far hall (Nearsighted) and darkens
+    /// the edges (Night-Blind). The interface draws after it and is not
+    /// touched, which is why <see cref="SenseScreenPass"/> does the job now,
+    /// over the whole picture. This one is the stand-in for a device where
+    /// that pass cannot run; <see cref="HeirSenses"/> never runs both.
+    /// Disabled when nothing is set, so it costs nothing then.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public sealed class PerceptionImageFx : MonoBehaviour

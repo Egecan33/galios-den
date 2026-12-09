@@ -386,6 +386,80 @@ namespace GaliosDen.Game.Characters
                 .Material(Fx.Petals)
                 .Idle(sway: 1.5f, swayRate: 0.25f);
 
+            // ---------- The later genes (props in HeroGeneLaterProps.cs) ----------
+
+            Gene(t, GeneId.ThickSkull)
+                .Prop(Slot.Crown, Slot.BeltBack, 5, 0x8A93A6, PotHelm, replacesHat: true)
+                .Body(head: 1.06f)
+                .Posture(headPitch: 3f)
+                .Face(brows: Brows.Bushy, marks: Marks.Bump)
+                .Idle(bob: 0.9f, gesture: HeroGesture.HeadShake);
+
+            Gene(t, GeneId.Grudge)
+                .Prop(Slot.None, Slot.None, 0, 0xC8303A, null)
+                .Posture(lean: 4f, headPitch: 4f, shrug: 0.015f)
+                .Face(brows: Brows.Furrowed, lids: Lids.Squint, mouth: MouthShape.Clenched, marks: Marks.WarPaint)
+                .Idle(huff: 0.5f, gesture: HeroGesture.Stomp);
+
+            Gene(t, GeneId.Hiccups)
+                .Prop(Slot.Above, Slot.HeadSide, 3, 0xD8F4FF, HicBubble)
+                .Face(brows: Brows.Raised, mouth: MouthShape.Puffed, marks: Marks.Rosy)
+                .Idle(bounce: 0.012f, gesture: HeroGesture.Hitch);
+
+            Gene(t, GeneId.StageFright)
+                .Prop(Slot.None, Slot.None, 0, 0xCFE0FF, null)
+                .Posture(headPitch: 5f, shrug: 0.03f)
+                .Face(brows: Brows.Worried, lids: Lids.Wide, mouth: MouthShape.Wavy, marks: Marks.Sweat)
+                .Outfit(Dye.Pale)
+                .Material(Fx.Sweat, tint: 0xE6E9F2)
+                .Idle(tremor: 0.5f, gesture: HeroGesture.Flinch);
+
+            Gene(t, GeneId.Sleepwalker)
+                .Prop(Slot.Crown, Slot.HeadSide, 5, 0x6F8FD8, Nightcap, replacesHat: true)
+                .Posture(lean: 3f, headPitch: 8f, headRoll: 6f, droop: 1f)
+                .Face(brows: Brows.Calm, lids: Lids.Droopy)
+                .Idle(bob: 0.7f, sway: 3f, swayRate: 0.18f, nod: 0.6f, gesture: HeroGesture.Stumble);
+
+            Gene(t, GeneId.Pacifist)
+                .Prop(Slot.HeadSide, Slot.Chest, 3, 0xF2F0EA, WhiteFeather)
+                .Posture(lean: -2f)
+                .Face(brows: Brows.Soft, lids: Lids.Calm, mouth: MouthShape.Smile)
+                .Idle(sway: 1.2f, swayRate: 0.22f);
+
+            Gene(t, GeneId.NightOwl)
+                .Prop(Slot.HeadSide, Slot.Crown, 3, 0x7A5636, OwlFeather)
+                .Body(eyes: 1.2f)
+                .Face(brows: Brows.Raised, lids: Lids.Wide, marks: Marks.EyeBags)
+                .Outfit(Dye.Dark)
+                .Idle(look: 1.4f, dart: 0.4f, gesture: HeroGesture.Peer);
+
+            Gene(t, GeneId.Fanged)
+                .Prop(Slot.Face, Slot.None, 4, 0xF1E9D2, Fangs)
+                .Face(brows: Brows.Keen, mouth: MouthShape.Grin)
+                .Outfit(Dye.Pale)
+                .Material(tint: 0xE8E0EA);
+
+            Gene(t, GeneId.Gambler)
+                .Prop(Slot.BeltRight, Slot.BeltLeft, 3, 0xF1E9D2, BeltDice)
+                .Face(brows: Brows.Smug, mouth: MouthShape.Smirk)
+                .Idle(shift: 1.2f, gesture: HeroGesture.Fumble);
+
+            Gene(t, GeneId.Loudmouth)
+                .Prop(Slot.BeltLeft, Slot.BeltRight, 4, 0xD9A441, BeltHorn)
+                .Posture(lean: -3f, headPitch: -4f)
+                .Face(brows: Brows.Raised, mouth: MouthShape.Open)
+                .Idle(huff: 0.4f, gesture: HeroGesture.Crow);
+
+            Gene(t, GeneId.WordBlind)
+                .Prop(Slot.BeltRight, Slot.BeltLeft, 3, 0x8E3424, UpsideDownBook)
+                .Face(brows: Brows.Worried, lids: Lids.Squint)
+                .Idle(gesture: HeroGesture.LookDown);
+
+            Gene(t, GeneId.TopsyTurvy)
+                .Prop(Slot.Crown, Slot.HeadSide, 3, 0xA98BFF, HairOnEnd, replacesHat: true)
+                .Face(HairCut.Upswept, Brows.Raised, Lids.Wide)
+                .Idle(bounce: 0.008f, gesture: HeroGesture.Stumble);
+
             return t;
         }
 
@@ -469,6 +543,30 @@ namespace GaliosDen.Game.Characters
                 .Prop2(Slot.Above, Slot.None, FloatingBook)
                 .Outfit(Dye.Ink)
                 .Signature(0xE8E0C8, null);
+
+            Combo(t, GeneComboId.Dreamwalker)
+                .Prop(Slot.BeltLeft, Slot.BeltRight, ComboPriority, 0xBFD0FF, NightLantern)
+                .Outfit(Dye.Moon)
+                .Material(Fx.Mist)
+                .Signature(0x9AB8FF, null);
+
+            Combo(t, GeneComboId.BloodFeud)
+                .Prop(Slot.Arm, Slot.BeltLeft, ComboPriority, 0xC8303A, FeudBand)
+                .Outfit(Dye.Ruby)
+                .Material(Fx.Embers)
+                .Signature(0xFF3B3B, null);
+
+            Combo(t, GeneComboId.HighRoller)
+                .Prop(Slot.Above, Slot.HeadSide, ComboPriority, 0xFFD23F, LuckyDie)
+                .Outfit(Dye.Gilded)
+                .Material(Fx.Coins)
+                .Signature(0xFFD23F, null);
+
+            Combo(t, GeneComboId.Saint)
+                .Prop(Slot.Above, Slot.None, ComboPriority, 0xFFF2B0, SaintRing)
+                .Outfit(Dye.Pale)
+                .Material(Fx.Sparkle)
+                .Signature(0xFFF2B0, null);
 
             return t;
         }
