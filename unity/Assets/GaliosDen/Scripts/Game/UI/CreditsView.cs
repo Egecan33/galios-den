@@ -91,11 +91,19 @@ namespace GaliosDen.Game.UI
         private readonly float[] _emberSpeed = new float[Embers];
         private readonly float[] _emberPhase = new float[Embers];
 
+        /// <summary>Seconds between a title starting to write in and its section's lines appearing.</summary>
+        private const float LinesAfterTitle = 0.35f;
+
         private struct Heading
         {
             public TextMeshProUGUI Label;
             public float Y;
             public bool Written;
+
+            /// <summary>The section's lines under the title: hidden until it is written, so "A GAME BY" never shows before the game's name.</summary>
+            public List<TMP_Text> Lines;
+            public float WrittenAt;
+            public bool LinesShown;
         }
 
         /// <summary>Raised each frame the roll moves, with how far through it is (0 to 1): the director drifts the camera by it.</summary>
@@ -129,6 +137,7 @@ namespace GaliosDen.Game.UI
             view._root = root;
             view.Build();
             root.gameObject.SetActive(false);
+            BackStack.Register(root, () => view.Open, () => view.Close());
             return view;
         }
 
@@ -271,6 +280,7 @@ namespace GaliosDen.Game.UI
         private float Lay(RectTransform parent, CreditsSection section, int from, int to, float y, bool withTitle)
         {
             var kind = section.Kind;
+            int heading = -1;
             if (withTitle && section.Title.Length > 0)
             {
                 bool banner = kind == CreditsSectionKind.Opening;
@@ -285,7 +295,10 @@ namespace GaliosDen.Game.UI
                 var rule = _ui.Chrome.Divider(parent, new Vector2(0.5f, 1f), new Vector2(0, -(y + 15f)), 560f, 0.55f);
                 rule.name = "Rule";
                 y += 70f;
+                heading = _headings.Count - 1;
             }
+
+            int firstLine = parent.childCount;
 
             for (int i = from; i < to; i++)
             {
@@ -327,6 +340,16 @@ namespace GaliosDen.Game.UI
                         y += kind == CreditsSectionKind.Roles || kind == CreditsSectionKind.Deeds ? 58f : 40f;
                         break;
                 }
+            }
+
+            if (heading >= 0)
+            {
+                var lines = new List<TMP_Text>();
+                for (int i = firstLine; i < parent.childCount; i++) lines.AddRange(parent.GetChild(i).GetComponentsInChildren<TMP_Text>(true));
+                foreach (var label in lines) label.enabled = false;
+                var entry = _headings[heading];
+                entry.Lines = lines;
+                _headings[heading] = entry;
             }
 
             return y;
@@ -439,8 +462,6 @@ namespace GaliosDen.Game.UI
             bool held = _down && Time.unscaledTime - _downAt > HoldAfter;
             _boost = Mathf.MoveTowards(_boost, held ? HoldSpeed : 1f, dt * 9f);
 
-            if (UnityEngine.Input.GetKeyDown(KeyCode.Escape)) Close();
-
             if (_closing)
             {
                 _closeClock += dt;
@@ -535,10 +556,20 @@ namespace GaliosDen.Game.UI
             for (int i = 0; i < _headings.Count; i++)
             {
                 var heading = _headings[i];
-                if (heading.Written) continue;
+                if (heading.Written)
+                {
+                    // The lines follow their title a beat after it starts writing in.
+                    if (heading.LinesShown || Time.unscaledTime - heading.WrittenAt < LinesAfterTitle) continue;
+                    heading.LinesShown = true;
+                    _headings[i] = heading;
+                    if (heading.Lines != null) foreach (var label in heading.Lines) label.enabled = true;
+                    continue;
+                }
+
                 // Written when it has risen above the bottom fifth of the screen.
                 if (y - heading.Y < -view * 0.8f) continue;
                 heading.Written = true;
+                heading.WrittenAt = Time.unscaledTime;
                 _headings[i] = heading;
                 heading.Label.enabled = true;
                 MagicText.On(heading.Label).SpellIn(0.05f, true, 8f, 0.34f);
