@@ -322,6 +322,8 @@ namespace GaliosDen.Game.UI
             _underline = _ui.Chrome.Sprite(row, "Underline", UiArt.Pill, new Vector2(0.5f, 1f), new Vector2(0, -8), new Vector2(92, 8), UiColors.Gold, true).rectTransform;
             _underline.GetComponent<Image>().pixelsPerUnitMultiplier = 8f;
             _underlineX = new Spring(TabX(HallTab.Descend));
+            // A spring born at its target never steps, so the pill is put under DESCEND now, not left in the middle (Manor).
+            _underline.anchoredPosition = new Vector2(_underlineX.Value, -8f);
         }
 
         private static float TabX(HallTab tab) => (Array.IndexOf(TabOrder, tab) - (TabCount - 1) * 0.5f) * TabWidth;

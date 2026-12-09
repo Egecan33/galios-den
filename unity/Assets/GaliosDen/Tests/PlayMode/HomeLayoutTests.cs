@@ -121,6 +121,11 @@ namespace GaliosDen.Game.Tests
             }
 
             Assert.That(tabRects.Count, Is.EqualTo(System.Enum.GetValues(typeof(HallTab)).Length), "a tab for every page");
+
+            // The gold pill marks the open tab from the first frame: DESCEND, not the middle tab.
+            var underline = (RectTransform)bar.Find("Underline");
+            var open = tabRects.OrderBy(r => Mathf.Abs(r.anchoredPosition.x - underline.anchoredPosition.x)).First();
+            Assert.That(Mathf.Abs(open.anchoredPosition.x - tabRects.Min(r => r.anchoredPosition.x)), Is.LessThan(1f), "the tab pill sits under " + open.name + ", not DESCEND");
             var canvas = (RectTransform)bar.GetComponentInParent<Canvas>().rootCanvas.transform;
             foreach (var tabRect in tabRects)
             {
