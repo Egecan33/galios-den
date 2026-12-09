@@ -259,7 +259,7 @@ namespace GaliosDen.Game.UI
             var label = _ui.Type.Text(parent, "Line", text, style, anchor, at, new Vector2(width, size * 1.5f), align);
             label.fontSize = size;
             label.color = color;
-            label.enableWordWrapping = false;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
             label.overflowMode = TextOverflowModes.Ellipsis;
             return label;
         }
@@ -468,7 +468,7 @@ namespace GaliosDen.Game.UI
             var left = new Vector2(0, 1);
             _ui.Chrome.Medallion(card, "Laurel", left, new Vector2(100, -110), 150, IconId.Laurel, Palette.Hex(0x4A3A22), UiColors.Gold);
             var number = Line(card, rank.ToString(), left, new Vector2(100, -210), 150, 34, UiColors.Gold, TextStyle.Number, TextAlignmentOptions.Center);
-            number.enableWordWrapping = false;
+            number.textWrappingMode = TextWrappingModes.NoWrap;
             Line(card, "House Rank " + rank, left, new Vector2(200 + 300, -56), 600, 40, TypeKit.Ivory, TextStyle.BodyStrong);
             bool top = rank >= RankCurve.MaxRank;
             Bar(card, left, new Vector2(200 + 300, -112), 600, top ? 1f : into / (float)Math.Max(1, need), UiColors.Gold);

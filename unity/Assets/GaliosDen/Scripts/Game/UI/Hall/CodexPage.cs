@@ -224,7 +224,7 @@ namespace GaliosDen.Game.UI
             _count = Ui.Type.Text(Root, "Count", string.Empty, TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0, -CountHeight * 0.5f + 4f), new Vector2(900, 36));
             _count.fontSize = 25;
             _count.color = TypeKit.Parchment;
-            _count.enableWordWrapping = false;
+            _count.textWrappingMode = TextWrappingModes.NoWrap;
             _count.enableAutoSizing = true;
             _count.fontSizeMin = 18;
             _count.fontSizeMax = 25;
@@ -310,7 +310,7 @@ namespace GaliosDen.Game.UI
             shelf.Icon = Ui.Chrome.Medallion(header, "Icon", left, new Vector2(62f, 0f), 80f, section.Icon, Color.Lerp(section.Tint, Color.black, 0.7f), section.Tint);
             shelf.Title = Ui.Type.Text(header, "Title", section.Title, TextStyle.Subheading, left, new Vector2(120f, 6f), new Vector2(520f, 56f), TextAlignmentOptions.Left);
             shelf.Title.rectTransform.pivot = new Vector2(0f, 0.5f);
-            shelf.Title.enableWordWrapping = false;
+            shelf.Title.textWrappingMode = TextWrappingModes.NoWrap;
             shelf.Title.enableAutoSizing = true;
             shelf.Title.fontSizeMin = 28f;
             shelf.Title.fontSizeMax = 40f;
@@ -327,7 +327,7 @@ namespace GaliosDen.Game.UI
             shelf.Progress = Ui.Type.Text(header, "Progress", string.Empty, TextStyle.Number, right, new Vector2(-96f, 0f), new Vector2(190f, 48f), TextAlignmentOptions.Right);
             shelf.Progress.rectTransform.pivot = new Vector2(1f, 0.5f);
             shelf.Progress.fontSize = 32f;
-            shelf.Progress.enableWordWrapping = false;
+            shelf.Progress.textWrappingMode = TextWrappingModes.NoWrap;
             shelf.Progress.enableAutoSizing = true;
             shelf.Progress.fontSizeMin = 22f;
             shelf.Progress.fontSizeMax = 32f;
@@ -337,7 +337,7 @@ namespace GaliosDen.Game.UI
             shelf.NewMark = Ui.Chrome.Sprite(header, "New", UiArt.Pill, right, new Vector2(-340f, 0f), new Vector2(104f, 38f), UiColors.Gold, true).rectTransform;
             shelf.NewLabel = Ui.Type.Text(shelf.NewMark, "Label", string.Empty, TextStyle.Label, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(96f, 32f));
             shelf.NewLabel.fontSize = 19f;
-            shelf.NewLabel.enableWordWrapping = false;
+            shelf.NewLabel.textWrappingMode = TextWrappingModes.NoWrap;
             shelf.NewLabel.enableAutoSizing = true;
             shelf.NewLabel.fontSizeMin = 14f;
             shelf.NewLabel.fontSizeMax = 19f;

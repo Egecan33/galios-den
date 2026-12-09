@@ -63,7 +63,7 @@ namespace GaliosDen.Game.Challenges
             Vector2 position, Vector2 box, float outline = 0.2f)
         {
             var label = ui.Label(parent, name, text, size, color, new Vector2(0.5f, 0.5f), position, box, outline: outline);
-            label.enableWordWrapping = false;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
             label.overflowMode = TextOverflowModes.Overflow;
             return label;
         }

@@ -51,14 +51,14 @@ namespace GaliosDen.Game.UI
             row.Title = ui.Type.Text(rt, "Title", title, TextStyle.BodyStrong, left, new Vector2(textX, -22), new Vector2(textWidth, 44), TextAlignmentOptions.Left);
             row.Title.rectTransform.pivot = new Vector2(0, 1);
             row.Title.fontSize = 32;
-            row.Title.enableWordWrapping = false;
+            row.Title.textWrappingMode = TextWrappingModes.NoWrap;
             row.Title.overflowMode = TextOverflowModes.Ellipsis;
 
             row.Kicker = ui.Type.Text(rt, "Kicker", kicker ?? string.Empty, TextStyle.Label, new Vector2(1, 1), new Vector2(-28 - rightInset, -30), new Vector2(360, 30), TextAlignmentOptions.Right);
             row.Kicker.rectTransform.pivot = new Vector2(1, 1);
             row.Kicker.fontSize = 21;
             row.Kicker.color = UiColors.Gold;
-            row.Kicker.enableWordWrapping = false;
+            row.Kicker.textWrappingMode = TextWrappingModes.NoWrap;
 
             row.Body = ui.Type.Text(rt, "Body", body ?? string.Empty, TextStyle.Caption, left, new Vector2(textX, -72), new Vector2(textWidth, 40), TextAlignmentOptions.TopLeft);
             row.Body.rectTransform.pivot = new Vector2(0, 1);

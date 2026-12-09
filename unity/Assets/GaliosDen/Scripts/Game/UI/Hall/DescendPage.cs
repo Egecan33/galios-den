@@ -109,13 +109,13 @@ namespace GaliosDen.Game.UI
             _kicker.color = UiColors.Gold;
             _name = Ui.Type.Text(_card, "Name", "", TextStyle.Heading, topLeft, new Vector2(255 + 340, -118), new Vector2(680, 70), TextAlignmentOptions.Left);
             _name.fontSize = 54;
-            _name.enableWordWrapping = false;
+            _name.textWrappingMode = TextWrappingModes.NoWrap;
             _name.enableAutoSizing = true;
             _name.fontSizeMin = 36;
             _name.fontSizeMax = 54;
             _line = Ui.Type.Text(_card, "ClassLine", "", TextStyle.Body, topLeft, new Vector2(255 + 340, -172), new Vector2(680, 44), TextAlignmentOptions.Left);
             _line.fontSize = 32;
-            _line.enableWordWrapping = false;
+            _line.textWrappingMode = TextWrappingModes.NoWrap;
             _line.overflowMode = TextOverflowModes.Ellipsis;
             _chips = UiKit.Rect(_card, "Chips", topLeft, new Vector2(255, -232), new Vector2(700, 50), new Vector2(0, 0.5f));
 
@@ -509,10 +509,10 @@ namespace GaliosDen.Game.UI
                 card._medallion = ui.Chrome.Medallion(rt, "Icon", new Vector2(0.5f, 1f), new Vector2(0, -50), 76, Lexicon.ModeIcon(info.Id), Palette.Hex(0x2C2337), UiColors.Gold);
                 card._name = ui.Type.Text(rt, "Name", info.Name, TextStyle.BodyStrong, new Vector2(0.5f, 0f), new Vector2(0, 44), new Vector2(size.x - 20, 36));
                 card._name.fontSize = 28;
-                card._name.enableWordWrapping = false;
+                card._name.textWrappingMode = TextWrappingModes.NoWrap;
                 card._hint = ui.Type.Text(rt, "Hint", info.UnlockText, TextStyle.Caption, new Vector2(0.5f, 0f), new Vector2(0, 16), new Vector2(size.x - 16, 28));
                 card._hint.fontSize = 20;
-                card._hint.enableWordWrapping = false;
+                card._hint.textWrappingMode = TextWrappingModes.NoWrap;
                 card._hint.overflowMode = TextOverflowModes.Ellipsis;
                 card._lock = ui.Chrome.Icon(rt, "Lock", IconId.Lock, new Vector2(1, 1), new Vector2(-30, -30), 30, TypeKit.Parchment);
                 return card;

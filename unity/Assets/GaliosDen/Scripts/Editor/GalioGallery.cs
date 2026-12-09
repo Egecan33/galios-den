@@ -515,9 +515,9 @@ namespace GaliosDen.Editor
         {
             const float sample = 3.7f;
             WorldAtmosphere.Current.Snap();
-            foreach (var motion in Object.FindObjectsOfType<WorldMotion>()) motion.Sample(sample);
-            foreach (var ps in Object.FindObjectsOfType<ParticleSystem>()) ps.Simulate(sample, false, true, true);
-            foreach (var galio in Object.FindObjectsOfType<GalioModel>())
+            foreach (var motion in Object.FindObjectsByType<WorldMotion>(FindObjectsSortMode.InstanceID)) motion.Sample(sample);
+            foreach (var ps in Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.InstanceID)) ps.Simulate(sample, false, true, true);
+            foreach (var galio in Object.FindObjectsByType<GalioModel>(FindObjectsSortMode.InstanceID))
             {
                 galio.Viewer = _camera;
                 galio.Tick(Step);
@@ -526,7 +526,7 @@ namespace GaliosDen.Editor
             _camera.transform.SetPositionAndRotation(pose.Position, pose.Rotation);
             _camera.fieldOfView = pose.Fov;
             _camera.aspect = width / (float)height;
-            foreach (var galio in Object.FindObjectsOfType<GalioModel>()) galio.Tick(Step);
+            foreach (var galio in Object.FindObjectsByType<GalioModel>(FindObjectsSortMode.InstanceID)) galio.Tick(Step);
             var msaa = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
             var resolved = new RenderTexture(width, height, 0, RenderTextureFormat.ARGB32);
             _camera.targetTexture = msaa;

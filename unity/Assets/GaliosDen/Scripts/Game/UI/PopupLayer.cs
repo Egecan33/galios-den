@@ -84,7 +84,7 @@ namespace GaliosDen.Game.UI
                 f.Label = _type.Text(_root, "Float", "", TextStyle.Number, Vector2.zero, Vector2.zero, new Vector2(700, 160));
                 // Numbers and judgement words stay under the banners (a boss phase must not be hidden by CRIT or FINISHER).
                 f.Label.transform.SetAsFirstSibling();
-                f.Label.enableWordWrapping = false;
+                f.Label.textWrappingMode = TextWrappingModes.NoWrap;
                 _type.Outlined(f.Label);
             }
 
@@ -136,7 +136,7 @@ namespace GaliosDen.Game.UI
             var strip = UiKit.Image(UiKit.Rect(group, "Strip", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1500, 420)), UiArt.Glow, new Color(0.03f, 0.02f, 0.06f, 0.88f));
             strip.preserveAspect = false;
             var head = _type.Text(group, "Title", title, TextStyle.Banner, new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(1040, 130));
-            head.enableWordWrapping = false;
+            head.textWrappingMode = TextWrappingModes.NoWrap;
             head.enableAutoSizing = true;
             head.fontSizeMin = 48;
             head.fontSizeMax = 96;

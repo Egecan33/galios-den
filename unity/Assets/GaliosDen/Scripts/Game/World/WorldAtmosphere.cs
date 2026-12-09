@@ -83,7 +83,7 @@ namespace GaliosDen.Game.World
             get
             {
                 if (_current != null) return _current;
-                _current = FindObjectOfType<WorldAtmosphere>();
+                _current = FindFirstObjectByType<WorldAtmosphere>();
                 if (_current == null) _current = new GameObject("Atmosphere").AddComponent<WorldAtmosphere>();
                 return _current;
             }
@@ -149,7 +149,7 @@ namespace GaliosDen.Game.World
 
             if (_key == null && !_searchedKey)
             {
-                // Searched once per snap, never every frame: FindObjectsOfType allocates.
+                // Searched once per snap, never every frame: FindObjectsByType allocates.
                 _key = FindKeyLight();
                 _searchedKey = true;
             }
@@ -166,7 +166,7 @@ namespace GaliosDen.Game.World
         private static Light FindKeyLight()
         {
             if (RenderSettings.sun != null) return RenderSettings.sun;
-            foreach (var light in FindObjectsOfType<Light>())
+            foreach (var light in FindObjectsByType<Light>(FindObjectsSortMode.InstanceID))
             {
                 if (light.type == LightType.Directional) return light;
             }

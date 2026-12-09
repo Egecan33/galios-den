@@ -77,7 +77,7 @@ namespace GaliosDen.Game.Challenges
             pill._mirror = Draw.Image(root, "Mirror", ChallengeSprites.Icon(InputKind.Wiggle), Color.white, Vector2.zero, new Vector2(44, 44));
             pill._rulePlate = Draw.Sliced(root, "RulePlate", new Color(0.05f, 0.03f, 0.08f, 0.62f), new Vector2(0, -Height * 0.5f - 36f), new Vector2(980, 56));
             pill._rule = Draw.Text(ui, root, "Rule", "", 30, new Color(0.95f, 0.92f, 0.86f), new Vector2(0, -Height * 0.5f - 36f), new Vector2(980, 50));
-            pill._rule.enableWordWrapping = true;
+            pill._rule.textWrappingMode = TextWrappingModes.Normal;
             pill._rule.fontStyle = FontStyles.Normal;
             root.gameObject.SetActive(false);
             return pill;

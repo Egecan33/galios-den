@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -28,7 +29,7 @@ namespace GaliosDen.Editor
         public const string BundleId = "com.egecanaktan.galiosden";
         public const string Version = "1.0.0";
         public const int BuildNumber = 1;
-        public const string MinimumIos = "13.0";
+        public const string MinimumIos = "15.0"; // the lowest Unity 6.3 builds for
 
         /// <summary>Overrides for one build, so a new upload does not need a commit: the marketing version and the build number.</summary>
         public const string VersionVariable = "GALIOSDEN_VERSION";
@@ -92,8 +93,8 @@ namespace GaliosDen.Editor
 
             PlayerSettings.productName = "Galio's Den";
             PlayerSettings.bundleVersion = string.IsNullOrEmpty(version) ? Version : version;
-            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.iOS, BundleId);
-            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, BundleId);
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, BundleId);
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, BundleId);
 
             // Portrait only: the layout is 1080 x 1920 and nothing turns it.
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
@@ -104,14 +105,14 @@ namespace GaliosDen.Editor
             PlayerSettings.statusBarHidden = true;
             PlayerSettings.muteOtherAudioSources = false; // a podcast keeps playing under the game
 
-            // The splash (shown by Unity Personal, skipped by a paid licence) and the launch screen share the den's dusk.
+            // The splash is off (ProjectSetup; Unity 6 Personal may skip it too); if it is ever shown, it and the launch screen share the den's dusk.
             PlayerSettings.SplashScreen.backgroundColor = AppIcons.Backdrop;
             PlayerSettings.SplashScreen.unityLogoStyle = PlayerSettings.SplashScreen.UnityLogoStyle.LightOnDark;
 
             // iOS: IL2CPP (the only backend there), 64-bit, iPhone and iPad, full screen.
-            PlayerSettings.SetScriptingBackend(BuildTargetGroup.iOS, ScriptingImplementation.IL2CPP);
-            PlayerSettings.SetManagedStrippingLevel(BuildTargetGroup.iOS, ManagedStrippingLevel.Low); // as the web build, which is IL2CPP too
-            PlayerSettings.SetArchitecture(BuildTargetGroup.iOS, 1); // ARM64
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.iOS, ScriptingImplementation.IL2CPP);
+            PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.iOS, ManagedStrippingLevel.Low); // as the web build, which is IL2CPP too
+            PlayerSettings.SetArchitecture(NamedBuildTarget.iOS, 1); // ARM64
             PlayerSettings.iOS.buildNumber = buildNumber.ToString();
             PlayerSettings.iOS.targetOSVersionString = MinimumIos;
             PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneAndiPad;
@@ -128,18 +129,18 @@ namespace GaliosDen.Editor
                 PlayerSettings.iOS.appleEnableAutomaticSigning = true;
             }
 
-            // Android: IL2CPP, 64-bit plus ARMv7 for older phones, Android 7.0 and up, the newest installed SDK as the target.
-            PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
-            PlayerSettings.SetManagedStrippingLevel(BuildTargetGroup.Android, ManagedStrippingLevel.Low);
+            // Android: IL2CPP, 64-bit plus ARMv7 for older phones, Android 7.1 (API 25, the lowest Unity 6.3 builds for) and up, the newest installed SDK as the target.
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Android, ManagedStrippingLevel.Low);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7;
-            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel25;
             PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
             PlayerSettings.Android.bundleVersionCode = buildNumber;
             PlayerSettings.Android.forceInternetPermission = false; // the game never goes online
             PlayerSettings.Android.forceSDCardPermission = false;
             PlayerSettings.Android.startInFullscreen = true;
             PlayerSettings.Android.renderOutsideSafeArea = true; // the world draws under a cutout; SafeAreaFitter keeps the interface out of it
-            PlayerSettings.Android.androidIsGame = true;
+            PlayerSettings.Android.appCategory = "game"; // what androidIsGame = true meant
             PlayerSettings.Android.androidTVCompatibility = false;
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 }); // what the web build is tuned on
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.iOS, true); // Metal
@@ -180,14 +181,14 @@ namespace GaliosDen.Editor
                 return;
             }
 
-            PlayerSettings.SetIconsForTargetGroup(BuildTargetGroup.Unknown, new[] { master });
-            FillIconSlots(BuildTargetGroup.iOS, master);
-            FillIconSlots(BuildTargetGroup.Android, master);
+            PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { master }, IconKind.Any);
+            FillIconSlots(NamedBuildTarget.iOS, master);
+            FillIconSlots(NamedBuildTarget.Android, master);
         }
 
-        private static void FillIconSlots(BuildTargetGroup group, Texture2D master)
+        private static void FillIconSlots(NamedBuildTarget group, Texture2D master)
         {
-            foreach (var kind in PlayerSettings.GetSupportedIconKindsForPlatform(group))
+            foreach (var kind in PlayerSettings.GetSupportedIconKinds(group))
             {
                 var icons = PlayerSettings.GetPlatformIcons(group, kind);
                 bool round = kind.ToString().IndexOf("Round", StringComparison.OrdinalIgnoreCase) >= 0;
@@ -201,7 +202,7 @@ namespace GaliosDen.Editor
                         if (back != null) icon.SetTexture(back, 0);
                         if (front != null) icon.SetTexture(front, 1);
                     }
-                    else if (group == BuildTargetGroup.Android)
+                    else if (group == NamedBuildTarget.Android)
                     {
                         icon.SetTexture(round
                             ? Sized(AppIcons.RoundPath(icon.width), AppIcons.RoundPath(AppIcons.AndroidSizes[0]))

@@ -376,7 +376,7 @@ namespace GaliosDen.Game.UI
         private static TextMeshProUGUI Word(UiContext ui, RectTransform window, string name, Vector2 at, Vector2 size, Color color)
         {
             var label = ui.Type.Text(window, name, string.Empty, TextStyle.BodyStrong, Mid, at, size);
-            label.enableWordWrapping = false;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
             label.enableAutoSizing = true;
             label.fontSizeMin = 10f;
             label.fontSizeMax = 44f;

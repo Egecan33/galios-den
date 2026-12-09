@@ -154,7 +154,7 @@ namespace GaliosDen.Game.UI
                 _name = ui.Type.Text(_rt, "Name", _info.Name, TextStyle.Subheading, left, new Vector2(160, -26), new Vector2(480, 50), TextAlignmentOptions.Left);
                 _name.rectTransform.pivot = new Vector2(0, 1);
                 _name.fontSize = 38;
-                _name.enableWordWrapping = false;
+                _name.textWrappingMode = TextWrappingModes.NoWrap;
                 ui.Type.Gold(_name, glow: false);
 
                 bool barracks = _info.Id == BuildingId.Barracks;
@@ -176,7 +176,7 @@ namespace GaliosDen.Game.UI
                 _now.rectTransform.pivot = new Vector2(0, 0.5f);
                 _now.fontSize = 21;
                 _now.color = UiColors.Heal;
-                _now.enableWordWrapping = false;
+                _now.textWrappingMode = TextWrappingModes.NoWrap;
                 _now.gameObject.SetActive(!barracks);
 
                 if (!barracks)
@@ -288,7 +288,7 @@ namespace GaliosDen.Game.UI
                 slot._lock = ui.Chrome.Icon(rt, "Lock", IconId.Lock, new Vector2(0.5f, 1f), new Vector2(38, -92), 34, UiColors.Ivory);
                 slot._name = ui.Type.Text(rt, "Name", info.Name, TextStyle.BodyStrong, new Vector2(0.5f, 0f), new Vector2(0, 74), new Vector2(170, 36));
                 slot._name.fontSize = 27;
-                slot._name.enableWordWrapping = false;
+                slot._name.textWrappingMode = TextWrappingModes.NoWrap;
                 slot._cost = ui.Type.Text(rt, "Cost", "", TextStyle.Label, new Vector2(0.5f, 0f), new Vector2(0, 40), new Vector2(170, 30));
                 slot._cost.fontSize = 21;
                 return slot;

@@ -136,14 +136,14 @@ namespace GaliosDen.Game.UI
             _name.fontSizeMin = 34;
             _name.lineSpacing = -18f;
             _kicker = type.Text(_card, "Kicker", string.Empty, TextStyle.Label, top, new Vector2(96, -200), new Vector2(620, 34), TextAlignmentOptions.Left);
-            _kicker.enableWordWrapping = false;
+            _kicker.textWrappingMode = TextWrappingModes.NoWrap;
             _kicker.fontSize = 25;
             _power = type.Text(_card, "Power", string.Empty, TextStyle.BodyStrong, top, new Vector2(96, -246), new Vector2(620, 44), TextAlignmentOptions.Left);
-            _power.enableWordWrapping = false;
+            _power.textWrappingMode = TextWrappingModes.NoWrap;
             _power.fontSize = 32;
 
             _durability = type.Text(_card, "DurabilityText", string.Empty, TextStyle.Label, top, new Vector2(0, -322), new Vector2(880, 32), TextAlignmentOptions.Left);
-            _durability.enableWordWrapping = false;
+            _durability.textWrappingMode = TextWrappingModes.NoWrap;
             _durability.fontSize = 22;
             _durability.color = UiColors.Parchment;
             _bar = FillBar.Create(chrome, _card, "Durability", top, new Vector2(0, -360), new Vector2(880, 20), UiColors.Heal);
@@ -153,15 +153,15 @@ namespace GaliosDen.Game.UI
             {
                 float y = -452f - i * 60f;
                 _lineText[i] = type.Text(_card, "Line" + i, string.Empty, TextStyle.Body, top, new Vector2(-110, y), new Vector2(660, 52), TextAlignmentOptions.Left);
-                _lineText[i].enableWordWrapping = false;
+                _lineText[i].textWrappingMode = TextWrappingModes.NoWrap;
                 _lineText[i].fontSize = 33;
                 _lineDelta[i] = type.Text(_card, "Change" + i, string.Empty, TextStyle.BodyStrong, top, new Vector2(330, y), new Vector2(220, 52), TextAlignmentOptions.Right);
-                _lineDelta[i].enableWordWrapping = false;
+                _lineDelta[i].textWrappingMode = TextWrappingModes.NoWrap;
                 _lineDelta[i].fontSize = 33;
             }
 
             _compare = type.Text(_card, "Compare", string.Empty, TextStyle.Caption, top, new Vector2(0, -826), new Vector2(880, 40), TextAlignmentOptions.Left);
-            _compare.enableWordWrapping = false;
+            _compare.textWrappingMode = TextWrappingModes.NoWrap;
             _compare.fontSize = 26;
             _compare.color = UiColors.Faint;
             _compare.overflowMode = TextOverflowModes.Ellipsis;
@@ -170,7 +170,7 @@ namespace GaliosDen.Game.UI
             chrome.Icon(_perk, "Icon", IconId.Star, new Vector2(0, 0.5f), new Vector2(62, 0), 60, GearUi.RarityColor(GearRarity.Legendary));
             _perkName = type.Text(_perk, "Name", string.Empty, TextStyle.BodyStrong, new Vector2(0.5f, 1f), new Vector2(52, -34), new Vector2(760, 40), TextAlignmentOptions.Left);
             _perkName.fontSize = 30;
-            _perkName.enableWordWrapping = false;
+            _perkName.textWrappingMode = TextWrappingModes.NoWrap;
             _perkName.color = Color.Lerp(GearUi.RarityColor(GearRarity.Legendary), Color.white, 0.3f);
             _perkText = type.Text(_perk, "Text", string.Empty, TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(52, -80), new Vector2(760, 40), TextAlignmentOptions.Left);
             _perkText.fontSize = 26;
@@ -185,7 +185,7 @@ namespace GaliosDen.Game.UI
             var centre = new Vector2(0.5f, 0.5f);
             _shards = type.Text(_actions, "Shards", string.Empty, TextStyle.Label, centre, new Vector2(0, 176), new Vector2(880, 30));
             _shards.fontSize = 22;
-            _shards.enableWordWrapping = false;
+            _shards.textWrappingMode = TextWrappingModes.NoWrap;
             _shards.color = UiColors.Parchment;
             EquipButton = chrome.Button(_actions, "Equip", "EQUIP", centre, new Vector2(0, 92), new Vector2(900, 116), ButtonKind.Primary, ToggleWorn, IconId.Armory);
             LevelButton = chrome.Button(_actions, "LevelUp", "LEVEL UP", centre, new Vector2(-228, -32), new Vector2(444, 104), ButtonKind.Secondary, LevelUp, IconId.Shard);

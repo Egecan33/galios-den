@@ -75,7 +75,7 @@ namespace GaliosDen.Game.UI
             _title = type.Text(_root, "Title", string.Empty, TextStyle.Label, left, new Vector2(510, 78), new Vector2(580, 40), TextAlignmentOptions.Left);
             _title.color = UiColors.Gold;
             _title.fontSize = 30;
-            _title.enableWordWrapping = false;
+            _title.textWrappingMode = TextWrappingModes.NoWrap;
             _title.enableAutoSizing = true;
             _title.fontSizeMin = 22;
             _title.fontSizeMax = 30;
@@ -86,7 +86,7 @@ namespace GaliosDen.Game.UI
             _items.fontSizeMax = 34;
             _left = type.Text(_root, "Left", string.Empty, TextStyle.Caption, left, new Vector2(510, -78), new Vector2(580, 40), TextAlignmentOptions.Left);
             _left.fontSize = 26;
-            _left.enableWordWrapping = false;
+            _left.textWrappingMode = TextWrappingModes.NoWrap;
             _left.enableAutoSizing = true;
             _left.fontSizeMin = 20;
             _left.fontSizeMax = 26;

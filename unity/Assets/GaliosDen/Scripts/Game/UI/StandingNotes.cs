@@ -72,7 +72,7 @@ namespace GaliosDen.Game.UI
                 float y = -44f - i * OrderHeight - OrderHeight * 0.5f;
                 _marks[i] = chrome.Icon(_vow, "Mark" + i, IconId.Check, new Vector2(0, 1), new Vector2(28f, y), 22f, UiColors.Heal);
                 _orders[i] = type.Text(_vow, "Order" + i, "", TextStyle.Label, new Vector2(0, 1), new Vector2(48f + (VowWidth - 64f) * 0.5f, y), new Vector2(VowWidth - 64f, OrderHeight), TextAlignmentOptions.Left);
-                _orders[i].enableWordWrapping = false;
+                _orders[i].textWrappingMode = TextWrappingModes.NoWrap;
                 _orders[i].enableAutoSizing = true;
                 _orders[i].fontSizeMin = 16f;
                 _orders[i].fontSizeMax = 23f;

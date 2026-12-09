@@ -255,7 +255,7 @@ namespace GaliosDen.Game.UI
             Icon(rt, "Icon", icon, new Vector2(0, 0.5f), new Vector2(height * 0.55f, 0), height * 0.56f, Color.white);
 
             var label = Type.Fill(rt, "Text", text, TextStyle.Label, new Vector4(height * 0.92f, 0, 14f, 0), TextAlignmentOptions.Left);
-            label.enableWordWrapping = false;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
             label.fontSize = height * 0.46f;
             label.characterSpacing = 3f;
 
@@ -506,7 +506,7 @@ namespace GaliosDen.Game.UI
                 var style = kind == ButtonKind.Primary ? TextStyle.Subheading : TextStyle.Button;
                 Label = chrome.Type.Text(_face, "Label", label, style, new Vector2(0.5f, 0.5f), new Vector2(textOffset, 2), new Vector2(size.x - 48 - textOffset * 2, size.y - 16));
                 Label.color = ink;
-                Label.enableWordWrapping = false;
+                Label.textWrappingMode = TextWrappingModes.NoWrap;
                 Label.enableAutoSizing = true;
                 Label.fontSizeMax = kind == ButtonKind.Primary ? Mathf.Min(56f, size.y * 0.4f) : Mathf.Min(40f, size.y * 0.38f);
                 Label.fontSizeMin = 22f;

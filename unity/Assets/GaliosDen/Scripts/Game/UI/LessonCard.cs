@@ -83,7 +83,7 @@ namespace GaliosDen.Game.UI
             card._ui = ui;
             card._root = root;
             card._group = root.gameObject.AddComponent<CanvasGroup>();
-            card._clock = FindObjectOfType<TimeFx>();
+            card._clock = FindFirstObjectByType<TimeFx>();
             card.Build();
             root.gameObject.SetActive(false);
             return card;
@@ -111,7 +111,7 @@ namespace GaliosDen.Game.UI
             _kicker = _ui.Type.Text(_card, "Kicker", "NEW", TextStyle.Caption, top, new Vector2(0, -56), new Vector2(880, 40));
             _kicker.color = UiColors.Gold;
             _title = _ui.Type.Text(_card, "Title", "", TextStyle.Heading, top, new Vector2(0, -122), new Vector2(900, 80));
-            _title.enableWordWrapping = false;
+            _title.textWrappingMode = TextWrappingModes.NoWrap;
             _title.enableAutoSizing = true;
             _title.fontSizeMin = 40;
             _title.fontSizeMax = 64;
@@ -119,7 +119,7 @@ namespace GaliosDen.Game.UI
             _verb = _ui.Type.Text(_verbPlate, "Verb", "", TextStyle.Label, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(520, 56));
             _verb.color = UiColors.Gold;
             _verb.fontSize = 34;
-            _verb.enableWordWrapping = false;
+            _verb.textWrappingMode = TextWrappingModes.NoWrap;
             _livePicture = UiKit.Rect(_card, "Picture", top, new Vector2(0, -330), new Vector2(150, 150));
             _body = _ui.Type.Text(_card, "Body", "", TextStyle.BodyStrong, top, new Vector2(0, -372), new Vector2(880, 280));
             _body.fontSize = 36;

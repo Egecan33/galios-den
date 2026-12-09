@@ -67,7 +67,7 @@ namespace GaliosDen.Game.Tests
         /// <summary>Draws the UI (and the world) into a <paramref name="width"/>x<paramref name="height"/> texture.</summary>
         public static IEnumerator Resolution(int width, int height)
         {
-            var canvas = Object.FindObjectsOfType<Canvas>(true).First(c => c.isRootCanvas && c.name == "Canvas");
+            var canvas = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID).First(c => c.isRootCanvas && c.name == "Canvas");
             if (Target != null)
             {
                 if (WorldCamera != null) WorldCamera.targetTexture = null;
@@ -136,7 +136,7 @@ namespace GaliosDen.Game.Tests
         {
             var parts = path.Split('/');
             string rest = string.Join("/", parts.Skip(1));
-            var match = Object.FindObjectsOfType<Transform>(true)
+            var match = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID)
                 .Where(t => t.name == parts[0])
                 .Select(t => rest.Length == 0 ? t : t.Find(rest))
                 .FirstOrDefault(t => t != null);

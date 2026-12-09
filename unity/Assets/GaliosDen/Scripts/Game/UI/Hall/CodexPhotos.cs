@@ -459,7 +459,7 @@ namespace GaliosDen.Game.UI
             _checkedAt = Time.unscaledTime;
             int mask = ~(1 << Layer);
             _lights.Clear();
-            _lights.AddRange(FindObjectsOfType<Light>());
+            _lights.AddRange(FindObjectsByType<Light>(FindObjectsSortMode.InstanceID));
             foreach (var light in _lights)
             {
                 if (light != _key) light.cullingMask &= mask;

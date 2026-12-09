@@ -165,8 +165,8 @@ namespace GaliosDen.Editor
             float usualNear = camera.nearClipPlane;
             if (near > 0f) camera.nearClipPlane = near;
             WorldAtmosphere.Current.Snap();
-            foreach (var motion in Object.FindObjectsOfType<WorldMotion>()) motion.Sample(SampleTime);
-            foreach (var ps in Object.FindObjectsOfType<ParticleSystem>()) ps.Simulate(SampleTime, false, true, true);
+            foreach (var motion in Object.FindObjectsByType<WorldMotion>(FindObjectsSortMode.InstanceID)) motion.Sample(SampleTime);
+            foreach (var ps in Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.InstanceID)) ps.Simulate(SampleTime, false, true, true);
 
             camera.transform.SetPositionAndRotation(pose.Position, pose.Rotation);
             camera.fieldOfView = fov > 0f ? fov : pose.Fov;

@@ -116,7 +116,7 @@ namespace GaliosDen.Game.UI
             _resetHint = _ui.Type.Text(row, "Hint", ResetHint, TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(140 + 210, -26), new Vector2(420, 36), TextAlignmentOptions.Left);
             _resetHint.fontSize = 24;
             _resetHint.color = TypeKit.Parchment;
-            _resetHint.enableWordWrapping = false;
+            _resetHint.textWrappingMode = TextWrappingModes.NoWrap;
             _resetHint.overflowMode = TextOverflowModes.Ellipsis;
             _ui.Chrome.Button(row, "Reset", "RESET", new Vector2(1, 0.5f), new Vector2(-136, 0), new Vector2(232, 100), ButtonKind.Secondary, AskResetTips);
         }
@@ -182,7 +182,7 @@ namespace GaliosDen.Game.UI
             var sub = _ui.Type.Text(row, "Hint", hint, TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(140 + 230, -26), new Vector2(460, 36), TextAlignmentOptions.Left);
             sub.fontSize = 24;
             sub.color = TypeKit.Parchment;
-            sub.enableWordWrapping = false;
+            sub.textWrappingMode = TextWrappingModes.NoWrap;
             sub.overflowMode = TextOverflowModes.Ellipsis;
             return SwitchView.Create(row, "Switch", new Vector2(1, 0.5f), new Vector2(-90, 0), on =>
             {
@@ -211,7 +211,7 @@ namespace GaliosDen.Game.UI
             var sub = _ui.Type.Text(row, "Hint", "The makers, and your family", TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(140 + 230, -26), new Vector2(460, 36), TextAlignmentOptions.Left);
             sub.fontSize = 24;
             sub.color = TypeKit.Parchment;
-            sub.enableWordWrapping = false;
+            sub.textWrappingMode = TextWrappingModes.NoWrap;
             sub.overflowMode = TextOverflowModes.Ellipsis;
             _ui.Chrome.Icon(row, "Chevron", IconId.ChevronRight, new Vector2(1, 0.5f), new Vector2(-90, 0), 56, UiColors.Gold);
         }
