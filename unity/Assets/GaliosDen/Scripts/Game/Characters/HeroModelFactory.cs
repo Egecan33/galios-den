@@ -126,6 +126,7 @@ namespace GaliosDen.Game.Characters
 
             rig.Initialise();
             model.Initialise(rig, spec, mirrored, shapes);
+            model.SetGear(new HeroGear(model, Fit(f, mirrored), _kit.Art));
             // One short step puts every pivot in its rest pose before the first frame is drawn.
             rig.Tick(1f / 120f);
             return model;
@@ -403,6 +404,8 @@ namespace GaliosDen.Game.Characters
             var k = f.Kit;
             float floor = -f.Hip;
             float w = f.LegT;
+            // Worn boots take the place of these.
+            k.Layer = HideLayer.Boots;
             if (f.T.Gait == Gait.Tiptoe || f.T.Gait == Gait.Float)
             {
                 // On tiptoe (or adrift): heels up, toes pointed down.
@@ -416,6 +419,7 @@ namespace GaliosDen.Game.Characters
             }
             if (shaft > 0f) k.Can(leg, new Vector3(0, floor + 0.08f + shaft * 0.5f, 0), new Vector3(w * 1.22f, shaft * 0.5f, w * 1.22f), boot);
             if (cuff.HasValue) k.Can(leg, new Vector3(0, floor + 0.1f + shaft, 0), new Vector3(w * 1.42f, 0.04f, w * 1.42f), cuff.Value);
+            k.Layer = 0;
         }
 
         /// <summary>The upper arm and elbow in one colour; sleeves and pads are the outfit's.</summary>

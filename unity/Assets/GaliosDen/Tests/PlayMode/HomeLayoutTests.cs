@@ -109,11 +109,11 @@ namespace GaliosDen.Game.Tests
             {
                 "Content/Descend/HeirCard/Pact", "Content/Descend/HeirCard/Descend", "Content/Descend/HeirCard/Portrait", "Content/Descend/HeirCard/Chips",
             }));
-            var tabs = Enumerable.Range(0, 6).Select(i => "TabBar/Tabs/" + UiHarness.Find("Hall/TabBar/Tabs").transform.GetChild(i).name).ToList();
+            var tabs = Enumerable.Range(0, 7).Select(i => "TabBar/Tabs/" + UiHarness.Find("Hall/TabBar/Tabs").transform.GetChild(i).name).ToList();
             problems.AddRange(UiHarness.Problems("Hall", tabs));
 
             var hall = UiHarness.Context.Hall;
-            foreach (var tab in new[] { HallTab.Family, HallTab.Manor, HallTab.Codex, HallTab.Feats, HallTab.Curses })
+            foreach (var tab in new[] { HallTab.Family, HallTab.Armory, HallTab.Manor, HallTab.Codex, HallTab.Feats, HallTab.Curses })
             {
                 hall.Select(tab, true);
                 yield return UiHarness.Wait(0.4f);

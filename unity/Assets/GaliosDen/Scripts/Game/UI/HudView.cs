@@ -85,6 +85,9 @@ namespace GaliosDen.Game.UI
         private CanvasGroup _pactListGroup;
         private TextMeshProUGUI _pactListBody;
         private int _sandShown = -2;
+        private RectTransform _satchel;
+        private Medallion _satchelMedallion;
+        private TextMeshProUGUI _satchelCount;
 
         public event Action PausePressed;
 
@@ -108,6 +111,17 @@ namespace GaliosDen.Game.UI
 
         /// <summary>The class ability button was tapped (only shown when the heir's class has one).</summary>
         public event Action AbilityPressed;
+
+        /// <summary>The satchel of carried gear was tapped (only shown while the heir carries some).</summary>
+        public event Action SatchelPressed;
+
+        /// <summary>Where a dropped item flies to.</summary>
+        public RectTransform SatchelTarget => _satchel;
+
+        /// <summary>How many items the satchel says the heir carries.</summary>
+        public int SatchelCount { get; private set; }
+
+        public bool SatchelShown => _satchel.gameObject.activeSelf;
 
         public RectTransform GoldTarget => _goldIcon;
         public RectTransform HealthTarget => (RectTransform)_health.transform;
@@ -162,6 +176,27 @@ namespace GaliosDen.Game.UI
             _gold = type.Text(goldBox, "Amount", "0", TextStyle.Number, new Vector2(1, 0.5f), new Vector2(-92, 1), new Vector2(150, 70), TextAlignmentOptions.Right);
             _gold.color = UiColors.Gold;
             _gold.enableWordWrapping = false;
+
+            // Carried gear: a satchel under the gold, there once the heir carries something.
+            _satchel = UiKit.Rect(_root, "Satchel", new Vector2(1, 1), new Vector2(-90, -204), new Vector2(116, 116));
+            var satchelHit = _satchel.gameObject.AddComponent<Image>();
+            satchelHit.color = new Color(0, 0, 0, 0);
+            var satchelButton = _satchel.gameObject.AddComponent<Button>();
+            satchelButton.transition = Selectable.Transition.None;
+            satchelButton.targetGraphic = satchelHit;
+            satchelButton.onClick.AddListener(() =>
+            {
+                Motion.Punch((RectTransform)_satchelMedallion.transform, 0.18f, 0.22f);
+                SatchelPressed?.Invoke();
+            });
+            _satchelMedallion = chrome.Medallion(_satchel, "Icon", new Vector2(0.5f, 0.5f), Vector2.zero, 100, IconId.Satchel, Palette.Hex(0x2C2337), UiColors.Gold);
+            chrome.Sprite(_satchel, "Badge", UiArt.Disc, new Vector2(1, 0), new Vector2(-22, 24), new Vector2(48, 48), Palette.Hex(0x1A1422));
+            chrome.Sprite(_satchel, "BadgeRim", UiArt.Ring, new Vector2(1, 0), new Vector2(-22, 24), new Vector2(50, 50), UiColors.Gold.WithAlpha(0.8f));
+            _satchelCount = type.Text(_satchel, "Count", "0", TextStyle.Number, new Vector2(1, 0), new Vector2(-22, 25), new Vector2(60, 44));
+            _satchelCount.fontSize = 30;
+            _satchelCount.color = UiColors.Ivory;
+            _satchelCount.enableWordWrapping = false;
+            _satchel.gameObject.SetActive(false);
 
             // Enemy.
             _enemyPanel = UiKit.Rect(_root, "Enemy", top, new Vector2(0, -282), new Vector2(760, 170));
@@ -354,6 +389,36 @@ namespace GaliosDen.Game.UI
             _goldTo = gold;
             _goldT = 0f;
         }
+
+        /// <summary>
+        /// How many pieces of gear the heir carries. The satchel hides while
+        /// there are none; <paramref name="tint"/> lights it for a moment in
+        /// the colour of what just went in.
+        /// </summary>
+        public void SetSatchel(int count, bool bump, Color? tint = null)
+        {
+            SatchelCount = count;
+            ShowSatchel(count > 0);
+            _satchelCount.SetText("{0}", count);
+            if (!bump || count <= 0) return;
+            Motion.Punch(_satchel, 0.22f, 0.28f);
+            if (tint.HasValue)
+            {
+                _satchelMedallion.SetGlow(tint.Value, 0.9f);
+                Motion.TintTo(_satchelMedallion.Glow, tint.Value.WithAlpha(0f), 0.9f, Ease.OutCubic, 0.25f);
+            }
+        }
+
+        /// <summary>Brings the satchel in before its count changes, so a dropped item has somewhere to fly to.</summary>
+        public void ShowSatchel(bool show = true)
+        {
+            if (_satchel.gameObject.activeSelf == show) return;
+            _satchel.gameObject.SetActive(show);
+            if (show) Motion.Scale(_satchel, 0.6f, 1f, 0.3f, Ease.OutBack);
+        }
+
+        /// <summary>The line under the enemy's bar: its trait and tell, and what a shade's body holds (rich text).</summary>
+        public string EnemyNote => _enemyNote.text;
 
         public void ShowEnemy(Enemy enemy, string note)
         {

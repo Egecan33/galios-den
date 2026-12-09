@@ -26,7 +26,7 @@ namespace GaliosDen.Editor
     /// times the per-frame animation cost and checks it allocates nothing.
     /// Run: <c>Unity -batchmode -quit -projectPath unity -executeMethod GaliosDen.Editor.HeroGallery.Run</c>
     /// </summary>
-    public static class HeroGallery
+    public static partial class HeroGallery
     {
         private const string ArtPath = "Assets/GaliosDen/Resources/GameArt.asset";
         private const int Supersample = 2;

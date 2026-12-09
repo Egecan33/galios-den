@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using GaliosDen.Core.Combat.Patterns;
+using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Minigames;
@@ -326,6 +327,8 @@ namespace GaliosDen.Game.Tests
             Assert.That(page.Entries(CodexBook.Genes).Count, Is.EqualTo(GeneCatalog.All.Count));
             Assert.That(page.Entries(CodexBook.Combos).Count, Is.EqualTo(GeneComboCatalog.All.Count));
             Assert.That(page.Entries(CodexBook.Heirlooms).Count, Is.EqualTo(HeirloomCatalog.All.Count));
+            Assert.That(page.Entries(CodexBook.GearFound).Count, Is.EqualTo(GearCatalog.All.Count), "a gear base is missing from Gear Found");
+            Assert.That(page.Entries(CodexBook.GearFound).All(e => !e.Known), Is.True, "a new family has held gear");
             int pactLessons = page.Entries(CodexBook.PactPages).Count(e => e.Key.StartsWith("lesson:", StringComparison.Ordinal));
             int lessons = page.Entries(CodexBook.Attacks).Count + page.Entries(CodexBook.Traits).Count + page.Entries(CodexBook.Rooms).Count
                 + page.Entries(CodexBook.Rules).Count + page.Entries(CodexBook.Modes).Count + page.Entries(CodexBook.GearRules).Count
@@ -350,7 +353,7 @@ namespace GaliosDen.Game.Tests
                 Assert.That(entry.Picture.Kind, Is.EqualTo(CodexPictureKind.Demo), room + " shows a gesture, not its game");
             }
 
-            foreach (var id in new[] { CodexBook.FamilyRules, CodexBook.House, CodexBook.Today, CodexBook.PactPages, CodexBook.PactConditions })
+            foreach (var id in new[] { CodexBook.GearRules, CodexBook.FamilyRules, CodexBook.House, CodexBook.Today, CodexBook.PactPages, CodexBook.PactConditions })
             {
                 foreach (var entry in page.Entries(id)) Assert.That(entry.Picture.Kind, Is.EqualTo(CodexPictureKind.Demo), entry.Key + " has no picture of its own");
             }
@@ -382,6 +385,10 @@ namespace GaliosDen.Game.Tests
             foreach (var heirloom in HeirloomCatalog.All) family.Heirlooms.Grant(heirloom.Id, heir);
             foreach (PatternId pattern in Enum.GetValues(typeof(PatternId))) codex.Perfect(pattern);
             foreach (MinigameId room in Enum.GetValues(typeof(MinigameId))) codex.Perfect(room);
+            foreach (var info in GearCatalog.All)
+            {
+                for (int r = 0; r < GearRarities.Count; r++) codex.FindGear(GearItem.KeyOf(info.Id, (GearRarity)r));
+            }
         }
 
         /// <summary>Checks a label: no overflow, its glyphs inside its own box and inside <paramref name="panel"/> (sideways only for a scrolled label).</summary>

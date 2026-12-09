@@ -49,6 +49,29 @@ namespace GaliosDen.Game.Audio
 
         /// <summary>The chronicle opens: a page turned and a tek.</summary>
         Page,
+        /// <summary>Gear falls from an enemy: a chime, played higher the rarer the item.</summary>
+        GearDrop,
+
+        /// <summary>A buckle closing: gear put on or taken off.</summary>
+        Equip,
+
+        /// <summary>Two taps of a hammer on an anvil.</summary>
+        Repair,
+
+        /// <summary>Three rising oud notes under a cymbal: an item gains a level.</summary>
+        LevelUp,
+
+        /// <summary>One step of the shrine's light climbing, played higher at each rarity it passes.</summary>
+        ShrineBuild,
+
+        /// <summary>The shrine's answer: cymbals over a drum, played higher the rarer the item.</summary>
+        ShrineReveal,
+
+        /// <summary>A pack's seal torn open.</summary>
+        PackTear,
+
+        /// <summary>A copy breaking into shards: glass grains under a thin ring.</summary>
+        Shards,
     }
 
     /// <summary>
@@ -82,6 +105,8 @@ namespace GaliosDen.Game.Audio
             [Sfx.DeedDone] = 0.45f, [Sfx.GiftClaimed] = 0.45f, [Sfx.RankUp] = 0.6f, [Sfx.Overtaken] = 0.45f,
             [Sfx.Swear] = 0.5f, [Sfx.Bounty] = 0.55f,
             [Sfx.Wedding] = 0.55f, [Sfx.Birth] = 0.35f, [Sfx.Toll] = 0.5f, [Sfx.Page] = 0.3f,
+            [Sfx.GearDrop] = 0.5f, [Sfx.Equip] = 0.5f, [Sfx.Repair] = 0.5f, [Sfx.LevelUp] = 0.55f,
+            [Sfx.ShrineBuild] = 0.45f, [Sfx.ShrineReveal] = 0.6f, [Sfx.PackTear] = 0.5f, [Sfx.Shards] = 0.4f,
         };
 
         private readonly System.Random _noise;
@@ -144,6 +169,15 @@ namespace GaliosDen.Game.Audio
                 [Sfx.Birth] = Mix(Ney(new[] { (7, 0.14f), (9, 0.4f) }, 12), Delay(Render(0.8f, t => Zil(t, 2475f) * 0.3f), 0.35f)),
                 [Sfx.Toll] = Mix(Render(1.8f, t => Dum(t, 58f) + Zil(t, 440f) * 0.25f), Delay(Ney(new[] { (4, 0.3f), (2, 0.3f), (0, 0.8f) }, -12), 0.4f)),
                 [Sfx.Page] = Mix(Swish(0.24f, 700f, 1800f), Delay(Scale(Tek(), 0.4f), 0.16f)),
+                // Gear. The drop and the shrine's two sounds are written low: the game plays them higher for rarer items.
+                [Sfx.GearDrop] = Mix(Render(1.0f, t => Zil(t, 1320f) + Zil(t, 1980f) * 0.45f), Scale(Repitch(oud, NoteRatio(4)), 0.5f)),
+                [Sfx.Equip] = Mix(Render(0.3f, t => Blade(t, 620f, 26f) + Dum(t, 140f) * 0.5f), Delay(Scale(Tek(), 0.6f), 0.05f)),
+                [Sfx.Repair] = Mix(Render(0.5f, t => Blade(t, 1320f, 20f) + Dum(t, 180f) * 0.35f), Delay(Render(0.5f, t => Blade(t, 1480f, 16f) + Dum(t, 180f) * 0.3f), 0.17f)),
+                [Sfx.LevelUp] = Mix(Phrase(oud, new[] { 0, 4, 7 }, 0.08f), Delay(Render(1.0f, t => Zil(t, 2200f) * 0.4f), 0.2f)),
+                [Sfx.ShrineBuild] = Mix(Render(0.5f, t => Dum(t, 98f) * 0.7f + Zil(t, 990f) * 0.25f), Scale(Jingles(0.45f), 0.3f)),
+                [Sfx.ShrineReveal] = Mix(Mix(Render(1.4f, t => Zil(t, 1320f) + Zil(t, 1653f) * 0.6f + Dum(t, 70f) * 0.8f), Scale(Jingles(0.8f), 0.25f)), Scale(Phrase(oud, new[] { 0, 7 }, 0.06f), 0.6f)),
+                [Sfx.PackTear] = Mix(Swish(0.32f, 1500f, 320f), Delay(Scale(Grains(0.3f, 16), 0.7f), 0.04f)),
+                [Sfx.Shards] = Mix(Grains(0.35f, 20), Delay(Render(0.5f, t => Zil(t, 2900f) * Mathf.Exp(-t * 9f) * 0.6f), 0.08f)),
             };
 
             foreach (var key in new List<Sfx>(fx.Keys)) fx[key] = Normalise(fx[key], Peaks[key]);

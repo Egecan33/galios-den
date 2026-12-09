@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using GaliosDen.Core.Combat;
+using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Model;
 using GaliosDen.Game.Art;
@@ -113,6 +114,7 @@ namespace GaliosDen.Game.Characters
     {
         private readonly CastBuilder _cast;
         private HeroSpec _spec = HeroSpec.Default;
+        private GearItem[] _loadout;
 
         public HeroView(CastBuilder cast, FxFactory fx) : base("Hero", fx)
         {
@@ -132,6 +134,7 @@ namespace GaliosDen.Game.Characters
             if (Rig != null) Object.Destroy(Rig.gameObject);
             Model = _cast.Heroes.Build(Mover, _spec);
             Rig = Model.Rig;
+            if (_loadout != null) Model.Wear(_loadout);
             // A Mirror Shade met from now on reflects this heir.
             _cast.MirrorSubject = _spec;
         }
@@ -145,6 +148,26 @@ namespace GaliosDen.Game.Characters
         {
             _spec = new HeroSpec(heroClass, genes, look, parentLook);
             Rebuild();
+        }
+
+        /// <summary>
+        /// Dresses the heir in <paramref name="loadout"/> (null or empty for
+        /// none) and remembers it, so the heir still wears it after every
+        /// <see cref="Rebuild()"/>.
+        /// </summary>
+        public void Wear(IReadOnlyList<GearItem> loadout)
+        {
+            if (loadout == null || loadout.Count == 0)
+            {
+                _loadout = null;
+            }
+            else
+            {
+                _loadout = new GearItem[loadout.Count];
+                for (int i = 0; i < _loadout.Length; i++) _loadout[i] = loadout[i];
+            }
+
+            if (Model != null) Model.Wear(_loadout);
         }
 
         private HeroActions Clips => Alive && Model != null ? Model.Actions : null;

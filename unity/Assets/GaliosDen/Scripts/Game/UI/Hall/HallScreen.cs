@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Modes;
@@ -19,6 +21,9 @@ namespace GaliosDen.Game.UI
         Codex,
         Feats,
         Curses,
+
+        /// <summary>Gear: worn slots, the stash, the shrine and the packs. Added last so the numbers of the older tabs hold; on screen it stands third.</summary>
+        Armory,
     }
 
     /// <summary>A page of the Hall: built once, refreshed from the family whenever it changes.</summary>
@@ -58,8 +63,8 @@ namespace GaliosDen.Game.UI
     /// <summary>
     /// The Hall: the main menu over the den's mouth at dusk. The heir stands by
     /// the fire in 3D behind it. Title and the family's name at the top,
-    /// wallet and generation under them, six tabs at the bottom (Descend,
-    /// Family, Manor, Codex, Feats, Curses) and a cog for settings.
+    /// wallet and generation under them, seven tabs at the bottom (Descend,
+    /// Family, Armory, Manor, Codex, Feats, Curses) and a cog for settings.
     /// </summary>
     public sealed class HallScreen : MonoBehaviour
     {
@@ -71,10 +76,14 @@ namespace GaliosDen.Game.UI
 
         /// <summary>Room the quill takes to the right of the house name.</summary>
         private const float QuillSpace = 48f;
-        private const float TabWidth = 172f;
+        private const float TabWidth = 152f;
+        private const int TabCount = 7;
 
-        private static readonly string[] TabNames = { "Descend", "Family", "Manor", "Codex", "Feats", "Curses" };
-        private static readonly IconId[] TabIcons = { IconId.Descend, IconId.Family, IconId.Manor, IconId.Codex, IconId.Feats, IconId.Curses };
+        private static readonly string[] TabNames = { "Descend", "Family", "Manor", "Codex", "Feats", "Curses", "Armory" };
+        private static readonly IconId[] TabIcons = { IconId.Descend, IconId.Family, IconId.Manor, IconId.Codex, IconId.Feats, IconId.Curses, IconId.Armory };
+
+        /// <summary>The tabs from left to right.</summary>
+        private static readonly HallTab[] TabOrder = { HallTab.Descend, HallTab.Family, HallTab.Armory, HallTab.Manor, HallTab.Codex, HallTab.Feats, HallTab.Curses };
 
         private UiContext _ui;
         private RectTransform _root;
@@ -96,12 +105,12 @@ namespace GaliosDen.Game.UI
 
         // Tabs
         private RectTransform _tabBar;
-        private readonly TabButton[] _tabs = new TabButton[6];
+        private readonly TabButton[] _tabs = new TabButton[TabCount];
         private RectTransform _underline;
         private Spring _underlineX;
-        private readonly HallPage[] _pages = new HallPage[6];
-        private readonly RectTransform[] _sheets = new RectTransform[6];
-        private readonly Vector2[] _rest = new Vector2[6];
+        private readonly HallPage[] _pages = new HallPage[TabCount];
+        private readonly RectTransform[] _sheets = new RectTransform[TabCount];
+        private readonly Vector2[] _rest = new Vector2[TabCount];
         private Image _scrim;
 
         // Lineage moment
@@ -130,7 +139,11 @@ namespace GaliosDen.Game.UI
         public FamilyPage FamilyPage => (FamilyPage)_pages[(int)HallTab.Family];
         public ManorPage ManorPage => (ManorPage)_pages[(int)HallTab.Manor];
         public CursesPage CursesPage => (CursesPage)_pages[(int)HallTab.Curses];
+        public ArmoryPage ArmoryPage => (ArmoryPage)_pages[(int)HallTab.Armory];
         public CodexPage CodexPage => (CodexPage)_pages[(int)HallTab.Codex];
+
+        /// <summary>The Armory's tab button, for the lessons that point at it.</summary>
+        public RectTransform ArmoryTab => (RectTransform)_tabs[(int)HallTab.Armory].transform;
         public GameModeId SelectedMode => DescendPage.Selected;
 
         public static HallScreen Create(UiContext ui, Transform parent)
@@ -168,6 +181,7 @@ namespace GaliosDen.Game.UI
             BuildPage<CodexPage>(content, HallTab.Codex, "The Codex");
             BuildPage<FeatsPage>(content, HallTab.Feats, "Feats");
             BuildPage<CursesPage>(content, HallTab.Curses, "Den Curses");
+            BuildPage<ArmoryPage>(content, HallTab.Armory, "The Armory");
 
             BuildHeader();
             BuildTabBar();
@@ -297,11 +311,12 @@ namespace GaliosDen.Game.UI
             plate.offsetMax = new Vector2(40, 0);
             _ui.Chrome.Dress(plate, PanelStyle.Glass);
 
-            var row = UiKit.Rect(_tabBar, "Tabs", new Vector2(0.5f, 0.5f), new Vector2(0, -6), new Vector2(TabWidth * 6, TabBarHeight));
-            for (int i = 0; i < _tabs.Length; i++)
+            var row = UiKit.Rect(_tabBar, "Tabs", new Vector2(0.5f, 0.5f), new Vector2(0, -6), new Vector2(TabWidth * TabCount, TabBarHeight));
+            for (int i = 0; i < TabOrder.Length; i++)
             {
-                var tab = (HallTab)i;
-                _tabs[i] = TabButton.Create(_ui, row, TabNames[i], TabIcons[i], new Vector2((i - 2.5f) * TabWidth, 0), new Vector2(TabWidth, TabBarHeight - 20), () => Select(tab));
+                var tab = TabOrder[i];
+                int index = (int)tab;
+                _tabs[index] = TabButton.Create(_ui, row, TabNames[index], TabIcons[index], new Vector2(TabX(tab), 0), new Vector2(TabWidth, TabBarHeight - 20), () => Select(tab));
             }
 
             _underline = _ui.Chrome.Sprite(row, "Underline", UiArt.Pill, new Vector2(0.5f, 1f), new Vector2(0, -8), new Vector2(92, 8), UiColors.Gold, true).rectTransform;
@@ -309,7 +324,7 @@ namespace GaliosDen.Game.UI
             _underlineX = new Spring(TabX(HallTab.Descend));
         }
 
-        private static float TabX(HallTab tab) => ((int)tab - 2.5f) * TabWidth;
+        private static float TabX(HallTab tab) => (Array.IndexOf(TabOrder, tab) - (TabCount - 1) * 0.5f) * TabWidth;
 
         // ---------- Public ----------
 
@@ -340,6 +355,7 @@ namespace GaliosDen.Game.UI
             bool cursesOpen = _family.Curses.Unlocked;
             _tabs[(int)HallTab.Curses].SetLocked(!cursesOpen);
             _tabs[(int)HallTab.Manor].SetBadge(AnyAffordable());
+            _tabs[(int)HallTab.Armory].SetBadge(GearWaits());
 
             foreach (var page in _pages) page.Refresh();
             RefreshCodexBadge();
@@ -363,6 +379,21 @@ namespace GaliosDen.Game.UI
             return false;
         }
 
+        /// <summary>True when the stash holds something better than what is worn, or something worn is broken.</summary>
+        private bool GearWaits()
+        {
+            var locker = _family.Gear;
+            foreach (var slot in GearSlots.All)
+            {
+                var worn = locker.Equipped(slot);
+                if (worn != null && worn.IsBroken) return true;
+                var best = locker.BestFor(slot);
+                if (best != null && !ReferenceEquals(best, worn)) return true;
+            }
+
+            return false;
+        }
+
         public void Show(HallTab tab = HallTab.Descend)
         {
             _root.gameObject.SetActive(true);
@@ -374,6 +405,74 @@ namespace GaliosDen.Game.UI
             Motion.Move(_header, new Vector2(0, -HeaderHeight * 0.5f + 40), new Vector2(0, -HeaderHeight * 0.5f), 0.38f, Ease.OutBackSoft);
             Motion.Move(_tabBar, new Vector2(0, TabBarHeight * 0.5f - 60), new Vector2(0, TabBarHeight * 0.5f), 0.38f, Ease.OutBackSoft, 0.05f);
             Select(tab, true);
+            TeachGear();
+        }
+
+        // ---------- Gear lessons ----------
+
+        /// <summary>First-meeting lesson cards of the Hall itself (off while the autopilot plays).</summary>
+        public bool LessonsOn { get; set; } = true;
+
+        private LessonCard _lessonCard;
+        private Coroutine _teaching;
+
+        /// <summary>The Hall's lesson card, once one has been shown (tests read it).</summary>
+        public LessonCard LessonCard => _lessonCard;
+
+        /// <summary>True while a lesson card of the Hall or one of its pages is up: nothing else should start under it.</summary>
+        public bool Teaching => Up(_lessonCard) || Up(DescendPage.LessonCard) || Up(ArmoryPage.LessonCard);
+
+        private static bool Up(LessonCard card) => card != null && card.Showing;
+
+        /// <summary>
+        /// Coming home is when gear is first talked about: something to wear
+        /// came back from the den, what was worn came back worn down, a boss
+        /// opened a pack. Each is taught once, with the Armory's tab in the light.
+        /// </summary>
+        private void TeachGear()
+        {
+            if (_teaching != null) StopCoroutine(_teaching);
+            _teaching = null;
+            if (!LessonsOn || _family == null || NextGearLesson() == null) return;
+            _teaching = StartCoroutine(TeachGearRoutine());
+        }
+
+        private Lesson NextGearLesson()
+        {
+            if (_growth || _tab == HallTab.Armory) return null;
+            if (_family.Gear.Stash.Count > 0 && Unread(GearLesson.Equipping, out var equipping)) return equipping;
+            if (_family.RepairAllCost > 0 && Unread(GearLesson.Durability, out var durability)) return durability;
+            if (_family.UnlockedPacks.Count > 0 && Unread(GearLesson.Packs, out var packs)) return packs;
+            return null;
+        }
+
+        private bool Unread(GearLesson which, out Lesson lesson)
+        {
+            lesson = LessonCatalog.For(which);
+            return lesson != null && !_family.HasLearned(lesson);
+        }
+
+        private IEnumerator TeachGearRoutine()
+        {
+            // The Hall settles first (its header and tabs slide in), and another page's card goes first.
+            yield return new WaitForSecondsRealtime(0.7f);
+            while (LessonsOn && _root.gameObject.activeInHierarchy)
+            {
+                var descend = DescendPage.LessonCard;
+                if (descend != null && descend.Showing)
+                {
+                    yield return null;
+                    continue;
+                }
+
+                var lesson = NextGearLesson();
+                if (lesson == null) break;
+                if (_lessonCard == null) _lessonCard = LessonCard.Create(_ui);
+                _family.MarkLearned(lesson);
+                yield return _lessonCard.Show(lesson, LessonCard.AroundUi(ArmoryTab, 6f));
+            }
+
+            _teaching = null;
         }
 
         public void Hide()

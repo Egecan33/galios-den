@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using GaliosDen.Core.Combat;
 using GaliosDen.Core.Combat.Patterns;
+using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Model;
@@ -111,6 +112,37 @@ namespace GaliosDen.Game.Flow
             yield return _lessonCard.Show(lesson, spot, extra);
         }
 
+        /// <summary>
+        /// The gear lessons a kill brought: the first drop, pointing at the
+        /// satchel it flew into, and the first recovery from a body. The flow
+        /// calls this once the kill has played out, so a card never stops a blow.
+        /// </summary>
+        public IEnumerator TeachGear()
+        {
+            if (_dropToTeach)
+            {
+                _dropToTeach = false;
+                yield return WaitForDrops();
+                yield return Teach(LessonCatalog.For(GearLesson.FirstDrop), SatchelSpot());
+            }
+
+            if (_recoveryToTeach)
+            {
+                _recoveryToTeach = false;
+                yield return WaitForDrops();
+                yield return Teach(LessonCatalog.For(GearLesson.Recovery), SatchelSpot());
+            }
+        }
+
+        /// <summary>A lesson that points at the satchel waits until the item has landed in it.</summary>
+        private IEnumerator WaitForDrops()
+        {
+            float until = Time.unscaledTime + 3f;
+            while (_drops != null && _drops.Playing > 0 && Time.unscaledTime < until) yield return null;
+        }
+
+        private Rect? SatchelSpot() => _c.Hud.SatchelShown ? LessonCard.AroundUi(_c.Hud.SatchelTarget, 22f) : (Rect?)null;
+
         /// <summary>Every lesson a duel step brings the first time: the boss or elite, the enemy's traits, the turn, the attack.</summary>
         public IEnumerator TeachStep(DuelStep step)
         {
@@ -166,6 +198,14 @@ namespace GaliosDen.Game.Flow
             LastBanner = null;
             run.EncounterStarted += OnEncounter;
             run.LootDropped += OnLoot;
+            run.GearDropped += OnGear;
+            run.GearRecovered += OnRecovered;
+            _dropToTeach = false;
+            _recoveryToTeach = false;
+            _drops?.Clear();
+            _recovery?.Hide();
+            _c.Hud.SetSatchel(0, false);
+            LastQuote = null;
             run.HealthPotionDrunk += r => OnPotion(true, r);
             run.RagePotionDrunk += r => OnPotion(false, r);
             _shownGold = 0;
@@ -193,6 +233,8 @@ namespace GaliosDen.Game.Flow
             _c.Camera.Fight(false);
             var rooms = _c.Dungeon.Rooms;
             if (rooms != null && rooms.Showing) rooms.Hide();
+            _drops?.Clear();
+            _recovery?.Hide();
         }
 
         /// <summary>Holds the flow for <paramref name="seconds"/> of game time (longer holds win).</summary>
@@ -381,7 +423,8 @@ namespace GaliosDen.Game.Flow
             _holdUntil = Time.time + WalkSeconds + 0.15f;
 
             _c.Hud.SetFloor(encounter.Floor, encounter.Slot, IsBossFloor(encounter.Floor), _c.Dungeon.Theme.Name);
-            _c.Hud.ShowEnemy(enemy, NoteFor(encounter));
+            var body = encounter.IsFallenKin ? _c.Progression.BodyOf(encounter.Shade.Id) : null;
+            _c.Hud.ShowEnemy(enemy, NoteFor(encounter, body));
             _c.Hud.SetEnemyHp(enemy.Hp, enemy.MaxHp);
             _c.Camera.Frame(FrameFor(Enemy));
             _c.Camera.Fight(true);
@@ -414,8 +457,11 @@ namespace GaliosDen.Game.Flow
             // so the line never sits under the verb pill (a boss's entrance holds longer anyway).
             float quoteAt = enemy.IsBoss ? BossQuoteAt : QuoteAt;
             float quoteLife = enemy.IsBoss ? BossQuoteLife : QuoteLife;
-            _host.StartCoroutine(Say(enemy.Traits.Quote, quoteAt, quoteLife));
-            if (!enemy.IsBoss && !string.IsNullOrEmpty(enemy.Traits.Quote)) Hold(quoteAt + quoteLife);
+            // A shade whose body still holds gear says so: that is what this fight is for.
+            string quote = body != null && body.Count > 0 ? ShadeGearQuote : enemy.Traits.Quote;
+            LastQuote = quote;
+            _host.StartCoroutine(Say(quote, quoteAt, quoteLife));
+            if (!enemy.IsBoss && !string.IsNullOrEmpty(quote)) Hold(quoteAt + quoteLife);
 
             _c.Hud.Hint(Tutorial ? "Tap to parry, swipe to dodge, then slash on your turn" : null);
         }
@@ -461,10 +507,21 @@ namespace GaliosDen.Game.Flow
         private bool IsBossFloor(int floor) =>
             _run != null && (_run.IsBossRush || (!_run.Rules.Endless && Balance.IsBossFloor(floor)));
 
-        private static string NoteFor(Encounter encounter)
+        /// <summary>What a shade says on the way in when its body still holds gear.</summary>
+        public const string ShadeGearQuote = "Take back what my body holds.";
+
+        /// <summary>The line the enemy said, or will say, on the way in (tests read it).</summary>
+        public string LastQuote { get; private set; }
+
+        private static string NoteFor(Encounter encounter, GearBody body)
         {
             var enemy = encounter.Enemy;
             string tag = $"<color=#FFD23F>{enemy.Traits.Trait}</color>  {enemy.Traits.Tell}";
+            if (body != null && body.Count > 0)
+            {
+                tag += "\nIts body still holds " + GearUi.BestAndMore(body.Items);
+            }
+
             if (enemy is Boss boss && boss.ServantsMet > 0)
             {
                 tag += $"\n<color=#FF5D73>+{boss.ServantsMet * Balance.GalioServantBonusHp} HP from servants</color>";
@@ -920,6 +977,79 @@ namespace GaliosDen.Game.Flow
                 _c.Popups.Float("+1 RAGE POTION", at + Vector3.up * 2.3f, Palette.Rage, 48, 140f, 1.2f);
             }
         }
+
+        // ---------- Gear ----------
+
+        private GearDropFx _drops;
+        private RecoveryCard _recovery;
+        private bool _dropToTeach;
+        private bool _recoveryToTeach;
+
+        /// <summary>The drop effect, once gear has dropped (tests read it).</summary>
+        public GearDropFx Drops => _drops;
+
+        /// <summary>The recovery card, once a body has been searched (tests read it).</summary>
+        public RecoveryCard Recovery => _recovery;
+
+        /// <summary>
+        /// Gear leaves the enemy: its model turns in a beam of its rarity's
+        /// colour, its name floats up in that colour, and it flies into the
+        /// satchel, which then counts one more. The chime is higher the rarer
+        /// the item.
+        /// </summary>
+        private void OnGear(GearItem item)
+        {
+            var at = Enemy != null ? Enemy.Focus : _c.Hero.Focus + Vector3.forward * 2f;
+            var colour = GearUi.RarityColor(item.Rarity);
+            int rarity = (int)item.Rarity;
+            int carried = _run.Stats.GearFound.Count;
+            if (_drops == null)
+            {
+                _drops = GearDropFx.Create(_c.Ui, _c.Popups, _c.Hud.SatchelTarget, _c.Dungeon.transform.parent, (parent, gear) => _c.Cast.Heroes.BuildGearProp(parent, gear));
+                _drops.Paused = () => _c.Time.Paused;
+            }
+
+            _c.Hud.ShowSatchel();
+            _c.Ui.Play(UiCue.GearDrop, rarity);
+            _c.Fx.Sparkle(at + Vector3.up * 0.8f, colour, 0.7f, 10 + 4 * rarity);
+            string kind = (GearUi.RarityName(item.Rarity) + " " + GearUi.SlotName(item.Slot)).ToUpperInvariant();
+            _c.Popups.Float("<size=60%>" + GearUi.Tinted(kind, colour) + "</size>\n" + item.Name, at + Vector3.up * 2.1f, Color.Lerp(colour, Color.white, 0.25f), 46, 40f, 1.7f);
+            _drops.Drop(item, at, () =>
+            {
+                _c.Hud.SetSatchel(carried, true, colour);
+                _c.Sound.Play(Sfx.Tink, 0.5f, 1.1f);
+            });
+
+            // The next enemy waits until the item has been seen leaving this one.
+            Hold((GearDropFx.PopSeconds + GearDropFx.HoverSeconds) * (Reduced ? GearDropFx.ReducedShare : 1f));
+            if (!_c.Progression.HasLearned(LessonCatalog.For(GearLesson.FirstDrop))) _dropToTeach = true;
+        }
+
+        /// <summary>
+        /// A shade's body gave gear back: after the LAID TO REST banner a
+        /// card says whose body it was, what came back and what stayed
+        /// behind, and the satchel counts the recovered items.
+        /// </summary>
+        private void OnRecovered(GearRecovery recovery)
+        {
+            if (_recovery == null) _recovery = RecoveryCard.Create(_c.Ui, _c.Hud.transform);
+            int carried = _run.Stats.GearFound.Count;
+            var best = GearBodyRules.Best(recovery.Items);
+            var colour = best != null ? GearUi.RarityColor(best.Rarity) : UiColors.Gold;
+            int rarity = best != null ? (int)best.Rarity : 0;
+            _c.Hud.ShowSatchel();
+            _host.StartCoroutine(LaterRealtime(RecoveryDelay, () =>
+            {
+                _recovery.Show(recovery);
+                _c.Ui.Play(UiCue.GearDrop, rarity);
+                _c.Hud.SetSatchel(Mathf.Max(carried, _c.Hud.SatchelCount), true, colour);
+            }));
+            Hold(RecoveryDelay + RecoveryCard.Life * 0.75f);
+            if (!_c.Progression.HasLearned(LessonCatalog.For(GearLesson.Recovery))) _recoveryToTeach = true;
+        }
+
+        /// <summary>Real seconds the recovery card waits for the LAID TO REST banner.</summary>
+        public const float RecoveryDelay = 1.1f;
 
         private void OnPotion(bool health, PotionResult result)
         {

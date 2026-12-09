@@ -39,6 +39,16 @@ namespace GaliosDen.Game.UI
         private CanvasGroup _group;
         private WrathPortrait _picture;
         private FamilyDemo _familyPicture;
+        private GearDemo _demo;
+
+        /// <summary>Height a lesson's picture adds to the card, between the verb and the lines.</summary>
+        private const float PictureBlock = 268f;
+
+        /// <summary>True when the card up now (or the last one) carried a moving picture of what it teaches.</summary>
+        public bool Pictured { get; private set; }
+
+        /// <summary>The picture on the card: a small looping demo (gear lessons have one each); null before the first.</summary>
+        public GearDemo GearPicture => _demo;
 
         // TimeFx owns Time.timeScale and rewrites it every frame, so the card pauses through it.
         private TimeFx _clock;
@@ -160,13 +170,27 @@ namespace GaliosDen.Game.UI
 
             _livePicture.anchoredPosition = new Vector2(0, -330f - head);
             _livePicture.gameObject.SetActive(live.HasValue);
-            float bodyHeight = Mathf.Max(160f, _body.GetPreferredValues(_body.text, 880f, 0f).y);
             pictureHeight += PactPicture(lesson);
-            _body.rectTransform.sizeDelta = new Vector2(880f, bodyHeight);
             // A room with a picture of its game shows it between the verb and the words.
             pictureHeight += RoomDemo.OnCard(_ui, _card, lesson, 246f + head);
-            _body.rectTransform.anchoredPosition = new Vector2(0, -246f - head - pictureHeight - bodyHeight * 0.5f);
-            float cardHeight = 246f + head + pictureHeight + bodyHeight + 110f;
+
+            // A gear lesson shows what it is about: the drop in its beam, a bar wearing down, a pack tearing open.
+            float bodyTop = 246f + head + pictureHeight;
+            Pictured = GearDemo.TryFor(lesson, out var picture);
+            var demoAt = new Vector2(0, -bodyTop - PictureBlock * 0.5f + 8f);
+            if (Pictured)
+            {
+                if (_demo == null) _demo = GearDemo.Create(_ui, _card, new Vector2(0.5f, 1f), demoAt, 240f, picture);
+                else _demo.Set(picture);
+                ((RectTransform)_demo.transform).anchoredPosition = demoAt;
+                bodyTop += PictureBlock;
+            }
+
+            if (_demo != null) _demo.gameObject.SetActive(Pictured);
+            float bodyHeight = Mathf.Max(Pictured ? 110f : 160f, _body.GetPreferredValues(_body.text, 880f, 0f).y);
+            _body.rectTransform.sizeDelta = new Vector2(880f, bodyHeight);
+            _body.rectTransform.anchoredPosition = new Vector2(0, -bodyTop - bodyHeight * 0.5f);
+            float cardHeight = bodyTop + bodyHeight + 110f;
             _card.sizeDelta = new Vector2(960f, cardHeight);
 
             Layout(spot, cardHeight);

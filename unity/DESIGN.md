@@ -444,6 +444,10 @@ Six slots, one item worn in each: **Weapon**, **Armor** and **Charm** (the major
 
 An item has a level from +0 to +5. Each level adds 8% to its stats. Shards pay for levels: 10, 20, 35, 55 and 80 shards for a Common, times 1, 1, 1.5, 2 and 3 for the rarity. Gear is capped like everything else: total attack +12, max HP +60, damage reduction 12%, gold find 25%, potion healing 30%, one Focus pip, Perfect window 12%. A full Legendary +5 loadout in all six slots is worth about 85% of the full Manor at best (the best bases, the best luck) and 73% on average: gear stays a lesser power than the Manor.
 
+### Equipping
+
+The player chooses what the heir wears in the Armory (the seventh Hall tab, third from the left): tap an item to put it on or take it off, or EQUIP BEST. At the start of every descent each **empty** slot is filled with the strongest owned item for it (`Progression.FillEmptySlots`, called by `GameDirector.StartRun`); a slot that already wears something keeps it, so an item the player chose is never swapped out. A slot emptied in the Armory is filled again at the next descent. The Daily Den and practice runs wear nothing. The autopilot also runs `EquipBest()` and `RepairWorn()` before it descends, as a careful player would.
+
 ### Durability and repair
 
 Every item has durability: weapons 40, armor 36, helm 30, boots 36, charm and ring 40 at Common +0, times 1.0, 1.25, 1.5, 1.8 and 2.2 for the rarity, plus 10% per level. Worn items lose it as the run is recorded: a weapon a point for every enemy defeated, armor and helms a point for every hit taken, charms, boots and rings a point for every floor cleared. At 0 an item is **broken**: it stays worn and gives nothing until repaired. Repair costs gold per missing point: 0.2, 0.35, 0.6, 1.0 and 1.6 by rarity, plus 25% per level (at least 1). A sensible player repairs after every run: about 15 to 40 gold, a tenth of a run's income.

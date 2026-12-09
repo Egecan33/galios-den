@@ -132,6 +132,33 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
+        public void A_descent_fills_empty_slots_and_keeps_chosen_items()
+        {
+            var family = Family();
+            var common = GearItem.Create("tallow-dagger", GearRarity.Common);
+            var legend = GearItem.Create("tallow-dagger", GearRarity.Legendary);
+            var mail = GearItem.Create("gravemoss-mail", GearRarity.Rare);
+            family.Receive(common);
+            family.Receive(legend);
+            family.Receive(mail);
+
+            // The player chose the weaker dagger: it stays; the empty armour slot takes the best owned.
+            family.Equip(common);
+            Assert.That(family.FillEmptySlots(), Is.EqualTo(1));
+            Assert.That(family.Gear.Weapon.Rarity, Is.EqualTo(GearRarity.Common), "a chosen item was swapped out");
+            Assert.That(family.Gear.Armor.Rarity, Is.EqualTo(GearRarity.Rare));
+
+            // Nothing is empty that the family can fill: nothing changes.
+            Assert.That(family.FillEmptySlots(), Is.EqualTo(0));
+            Assert.That(family.Gear.Weapon.Rarity, Is.EqualTo(GearRarity.Common));
+
+            // An emptied slot is filled again with the strongest owned.
+            family.Unequip(GearSlot.Weapon);
+            Assert.That(family.FillEmptySlots(), Is.EqualTo(1));
+            Assert.That(family.Gear.Weapon.Rarity, Is.EqualTo(GearRarity.Legendary));
+        }
+
+        [Test]
         public void Gear_does_not_apply_in_the_daily_den_or_classic_but_does_in_bloodline_boss_rush_and_gauntlet()
         {
             var gear = new[] { GearItem.Create("bone-handled-axe", GearRarity.Legendary, 5) };

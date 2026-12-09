@@ -40,6 +40,7 @@ namespace GaliosDen.Game.Characters
             // Gorget and two-tier pauldrons: the knight's shoulders are its back silhouette.
             k.Can(b, new Vector3(0, f.NeckY - 0.12f, 0), new Vector3(0.32f, 0.05f, 0.3f), SteelDark);
             float sy = f.ShoulderY;
+            k.Layer = HideLayer.Shoulders;
             for (int s = -1; s <= 1; s += 2)
             {
                 if (f.NoPauldrons)
@@ -54,6 +55,7 @@ namespace GaliosDen.Game.Characters
                 k.Ball(b, new Vector3((f.ShoulderX + 0.02f) * s, sy + 0.16f, 0), new Vector3(0.09f, 0.06f, 0.09f), Gold, emission: 0.2f);
             }
 
+            k.Layer = 0;
             KnightCape(f);
             Helmet(f);
 
@@ -61,6 +63,7 @@ namespace GaliosDen.Game.Characters
             KnightArm(f, f.WeaponArm);
             Hand(f, f.WeaponHand, SteelDark);
             var sword = f.Kit.Pivot(f.WeaponHand, "Sword", new Vector3(0, -0.01f, 0));
+            k.Layer = HideLayer.Weapon;
             k.Can(sword, new Vector3(0, 0, -0.02f), new Vector3(0.05f, 0.08f, 0.05f), Leather, new Vector3(90, 0, 0));
             k.Ball(sword, new Vector3(0, 0, -0.12f), Vector3.one * 0.085f, Gold, emission: 0.2f);
             k.Box(sword, new Vector3(0, 0, 0.09f), new Vector3(0.34f, 0.055f, 0.06f), Gold, emission: 0.2f);
@@ -68,6 +71,7 @@ namespace GaliosDen.Game.Characters
             k.Box(sword, new Vector3(0, 0, 0.56f), new Vector3(0.11f, 0.035f, 0.88f), Blade, emission: 0.18f);
             k.Box(sword, new Vector3(0, 0, 0.52f), new Vector3(0.026f, 0.042f, 0.72f), BladeDark);
             k.Cone(sword, new Vector3(0, 0, 1.06f), new Vector3(0.11f, 0.14f, 0.035f), Blade, new Vector3(90, 0, 0), 0.18f);
+            k.Layer = 0;
             f.SparkPivot = k.Pivot(sword, "Spark", new Vector3(0, 0, 0.55f));
             f.TipPivot = k.Pivot(sword, "Tip", new Vector3(0, 0, 1.1f));
 
@@ -170,6 +174,8 @@ namespace GaliosDen.Game.Characters
         {
             var k = f.Kit;
             var h = f.Head;
+            // A worn helm replaces the helmet; a worn crown sits on it and replaces only the plume.
+            k.Layer = HideLayer.HelmShell;
             k.Ball(h, new Vector3(0, 0.27f, -0.05f), new Vector3(0.58f, 0.5f, 0.6f), Steel);
             k.Ring(h, new Vector3(0, 0.25f, -0.03f), new Vector3(0.6f, 0.8f, 0.62f), SteelDark, new Vector3(-8, 0, 0));
             k.Ball(h, new Vector3(-0.08f, 0.41f, -0.02f), new Vector3(0.2f, 0.1f, 0.22f), SteelLight);
@@ -181,6 +187,7 @@ namespace GaliosDen.Game.Characters
             }
 
             // A gold cup for the plume on the crown.
+            k.Layer = HideLayer.Topper;
             k.Can(h, new Vector3(0, 0.5f, -0.05f), new Vector3(0.1f, 0.03f, 0.1f), Gold, emission: 0.15f);
             if (!f.PlumeOff)
             {
@@ -194,6 +201,7 @@ namespace GaliosDen.Game.Characters
                 Sway(f, plume, 3.5f, 0.55f, 0.6f);
             }
 
+            k.Layer = 0;
             f.HeadTop = 0.52f;
             f.BrimY = 0.25f;
             f.FeatherAt = new Vector3(-0.28f, 0.34f, -0.08f);
@@ -350,6 +358,7 @@ namespace GaliosDen.Game.Characters
 
             // Rapier: a gold cup and ring guard, a long and very narrow blade.
             var rapier = k.Pivot(f.WeaponHand, "Rapier", new Vector3(0, -0.01f, 0), new Vector3(60, 0, 0));
+            k.Layer = HideLayer.Weapon;
             k.Can(rapier, new Vector3(0, 0, -0.02f), new Vector3(0.035f, 0.07f, 0.035f), LeatherDark, new Vector3(90, 0, 0));
             k.Ball(rapier, new Vector3(0, 0, -0.11f), Vector3.one * 0.055f, Gold, emission: 0.3f);
             k.Ring(rapier, new Vector3(0.03f, 0, 0.03f), new Vector3(0.15f, 0.5f, 0.19f), Gold, new Vector3(0, 0, 90), 0.25f);
@@ -357,6 +366,7 @@ namespace GaliosDen.Game.Characters
             k.Box(rapier, new Vector3(0, 0, 0.08f), new Vector3(0.22f, 0.022f, 0.022f), Gold, emission: 0.25f);
             k.Box(rapier, new Vector3(0, 0, 0.6f), new Vector3(0.022f, 0.018f, 1.02f), Blade, emission: 0.22f);
             k.Cone(rapier, new Vector3(0, 0, 1.13f), new Vector3(0.022f, 0.05f, 0.018f), Blade, new Vector3(90, 0, 0), 0.22f);
+            k.Layer = 0;
             f.SparkPivot = k.Pivot(rapier, "Spark", new Vector3(0, 0, 0.5f));
             f.TipPivot = k.Pivot(rapier, "Tip", new Vector3(0, 0, 1.14f));
 
@@ -383,6 +393,7 @@ namespace GaliosDen.Game.Characters
             var h = f.Head;
             var felt = Palette.Hex(0x23273A);
             var hat = k.Pivot(h, "Hat", new Vector3(0, 0.34f, -0.02f), new Vector3(8, 0, 7 + f.T.HatTilt));
+            k.Layer = HideLayer.Topper;
             k.Can(hat, Vector3.zero, new Vector3(0.8f, 0.02f, 0.74f), felt);
             k.Ball(hat, new Vector3(0, 0.09f, -0.01f), new Vector3(0.42f, 0.3f, 0.42f), felt);
             k.Can(hat, new Vector3(0, 0.035f, -0.01f), new Vector3(0.43f, 0.03f, 0.43f), Gold, emission: 0.2f);
@@ -396,6 +407,7 @@ namespace GaliosDen.Game.Characters
             k.Ball(feather, new Vector3(0.01f, 0.2f, -0.3f) * big, new Vector3(0.08f, 0.26f, 0.05f) * big, fa, new Vector3(-70, 0, 10), glow);
             k.Ball(feather, new Vector3(0.02f, 0.16f, -0.47f) * big, new Vector3(0.06f, 0.2f, 0.04f) * big, glow > 0f ? fb : Color.Lerp(f.Crest, Color.white, 0.35f), new Vector3(-110, 0, 8), glow);
             Sway(f, feather, 4f, 0.6f, 0.7f);
+            k.Layer = 0;
 
             f.HeadTop = 0.54f;
             f.BrimY = 0.34f;
@@ -442,6 +454,7 @@ namespace GaliosDen.Game.Characters
             }
 
             // Fur heaped on the shoulders only: the chest shows in front, the hide plate behind.
+            k.Layer = HideLayer.Shoulders;
             for (int i = 0; i < 10; i++)
             {
                 int s = i < 5 ? -1 : 1;
@@ -451,16 +464,19 @@ namespace GaliosDen.Game.Characters
                 k.Ball(b, at, new Vector3(size, size * 0.82f, size), j % 2 == 0 ? furLight : fur);
             }
 
+            k.Layer = 0;
             BruteHidePlate(f);
             GrandCollar(f, b, new Vector3(0, f.NeckY - 0.02f, -d * 0.3f));
 
             // Topknot on every brute, whatever else the hair does.
             var h = f.Head;
             var knot = k.Pivot(h, "Topknot", new Vector3(0, 0.42f, -0.05f));
+            k.Layer = HideLayer.HairTop;
             k.Ball(knot, new Vector3(0, 0.04f, 0), new Vector3(0.17f, 0.17f, 0.17f), f.Hair);
             k.Can(knot, new Vector3(0, -0.04f, 0), new Vector3(0.11f, 0.025f, 0.11f), f.Crest);
             k.Pill(knot, new Vector3(0, 0.08f, -0.13f), new Vector3(0.08f, 0.1f, 0.08f), f.Hair, new Vector3(-70, 0, 0));
             Sway(f, knot, 3f, 0.5f, 0.5f);
+            k.Layer = 0;
             // Heavy brow ridge and face paint: two claw stripes down each cheek.
             k.Box(h, new Vector3(0, 0.2f, 0.2f), new Vector3(0.34f, 0.05f, 0.08f), f.SkinShade);
             for (int s = -1; s <= 1; s += 2)
@@ -496,6 +512,7 @@ namespace GaliosDen.Game.Characters
 
             // Two-handed axe: the haft continues the arm, so a raised arm lifts it high and a chop brings it down.
             var axe = k.Pivot(f.WeaponHand, "Axe", new Vector3(0.02f, 0, 0), new Vector3(90, 0, 0));
+            k.Layer = HideLayer.Weapon;
             k.Can(axe, new Vector3(0, 0, 0.46f), new Vector3(0.075f, 0.52f, 0.075f), Wood, new Vector3(90, 0, 0));
             k.Ball(axe, new Vector3(0, 0, -0.04f), Vector3.one * 0.1f, LeatherDark);
             for (int i = 0; i < 3; i++) k.Ring(axe, new Vector3(0, 0, 0.08f + i * 0.06f), new Vector3(0.1f, 0.4f, 0.1f), LeatherDark, new Vector3(90, 0, 0));
@@ -508,6 +525,7 @@ namespace GaliosDen.Game.Characters
             }
 
             k.Cone(axe, new Vector3(0, 0, 1.08f), new Vector3(0.08f, 0.14f, 0.08f), BladeDark, new Vector3(90, 0, 0));
+            k.Layer = 0;
             f.SparkPivot = k.Pivot(axe, "Spark", new Vector3(0, 0, 0.6f));
             f.TipPivot = k.Pivot(axe, "Tip", new Vector3(0, 0.36f, 0.92f));
 
@@ -625,6 +643,7 @@ namespace GaliosDen.Game.Characters
 
             // Goggles pushed up on the forehead, over the hair.
             var h = f.Head;
+            k.Layer = HideLayer.HairTop;
             k.Ring(h, new Vector3(0, 0.27f, -0.02f), new Vector3(0.56f, 0.35f, 0.56f), LeatherDark, new Vector3(-14, 0, 0));
             for (int s = -1; s <= 1; s += 2)
             {
@@ -632,6 +651,7 @@ namespace GaliosDen.Game.Characters
                 k.Can(h, new Vector3(0.085f * s, 0.333f, 0.245f), new Vector3(0.1f, 0.01f, 0.1f), Palette.Hex(0x9FF0FF), new Vector3(68, 0, 0), 0.8f);
             }
 
+            k.Layer = 0;
             f.HeadTop = 0.44f;
             f.FeatherAt = new Vector3(-0.22f, 0.33f, -0.05f);
 
@@ -649,6 +669,7 @@ namespace GaliosDen.Game.Characters
 
             // A short staff with a glowing teal vial in a brass claw.
             var staff = k.Pivot(f.WeaponHand, "Staff", new Vector3(0.03f, 0, 0.02f), new Vector3(90, 0, 0));
+            k.Layer = HideLayer.Weapon;
             k.Can(staff, new Vector3(0, 0, 0.4f), new Vector3(0.055f, 0.46f, 0.055f), Wood, new Vector3(90, 0, 0));
             k.Ring(staff, new Vector3(0, 0, 0.84f), new Vector3(0.12f, 0.5f, 0.12f), brass, new Vector3(90, 0, 0));
             for (int i = 0; i < 3; i++)
@@ -659,6 +680,7 @@ namespace GaliosDen.Game.Characters
 
             k.Ball(staff, new Vector3(0, 0, 0.98f), new Vector3(0.13f, 0.13f, 0.15f), Teal, emission: 1.2f);
             k.Can(staff, new Vector3(0, 0, -0.05f), new Vector3(0.07f, 0.03f, 0.07f), brass, new Vector3(90, 0, 0));
+            k.Layer = 0;
             f.SparkPivot = k.Pivot(staff, "Spark", new Vector3(0, 0, 0.5f));
             f.TipPivot = k.Pivot(staff, "Tip", new Vector3(0, 0, 0.98f));
 
@@ -778,11 +800,13 @@ namespace GaliosDen.Game.Characters
             Hand(f, f.OffHand, f.Skin);
 
             var sword = k.Pivot(f.WeaponHand, "ShortSword", new Vector3(0, -0.01f, 0));
+            k.Layer = HideLayer.Weapon;
             k.Can(sword, new Vector3(0, 0, -0.02f), new Vector3(0.045f, 0.07f, 0.045f), Leather, new Vector3(90, 0, 0));
             k.Ball(sword, new Vector3(0, 0, -0.11f), Vector3.one * 0.07f, Gold, emission: 0.25f);
             k.Box(sword, new Vector3(0, 0, 0.08f), new Vector3(0.22f, 0.04f, 0.05f), Gold, emission: 0.2f);
             k.Box(sword, new Vector3(0, 0, 0.39f), new Vector3(0.085f, 0.03f, 0.58f), Blade, emission: 0.18f);
             k.Cone(sword, new Vector3(0, 0, 0.73f), new Vector3(0.085f, 0.1f, 0.03f), Blade, new Vector3(90, 0, 0), 0.18f);
+            k.Layer = 0;
             f.SparkPivot = k.Pivot(sword, "Spark", new Vector3(0, 0, 0.4f));
             f.TipPivot = k.Pivot(sword, "Tip", new Vector3(0, 0, 0.76f));
 
@@ -858,6 +882,7 @@ namespace GaliosDen.Game.Characters
             var k = f.Kit;
             var felt = Palette.Hex(0x6A4530);
             var hat = k.Pivot(f.Head, "Hat", new Vector3(0, 0.37f, -0.04f), new Vector3(-8, 0, -6 - f.T.HatTilt));
+            k.Layer = HideLayer.Topper;
             k.Can(hat, Vector3.zero, new Vector3(0.96f, 0.022f, 0.9f), felt);
             k.Ring(hat, new Vector3(0, 0.005f, 0), new Vector3(0.95f, 0.18f, 0.89f), Color.Lerp(felt, Palette.Night, 0.3f));
             k.Ball(hat, new Vector3(0, 0.11f, 0), new Vector3(0.44f, 0.34f, 0.44f), felt);
@@ -873,6 +898,7 @@ namespace GaliosDen.Game.Characters
             k.Ball(plume, new Vector3(-0.14f, 0.24f, -0.46f) * big, new Vector3(0.08f, 0.26f, 0.05f) * big, glow > 0f ? pb : Color.Lerp(f.Crest, Color.white, 0.35f), new Vector3(-100, 0, 24), glow);
             k.Ball(plume, new Vector3(0.04f, 0.1f, -0.1f), new Vector3(0.07f, 0.26f, 0.05f), Ivory, new Vector3(-40, 0, -10));
             Sway(f, plume, 4.5f, 0.55f, 0.75f);
+            k.Layer = 0;
 
             f.HeadTop = 0.6f;
             f.BrimY = 0.37f;

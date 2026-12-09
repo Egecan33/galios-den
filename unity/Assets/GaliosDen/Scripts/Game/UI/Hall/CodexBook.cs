@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GaliosDen.Core.Combat.Patterns;
+using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Minigames;
@@ -247,6 +248,7 @@ namespace GaliosDen.Game.UI
         public const string Rules = "rules";
         public const string Modes = "modes";
         public const string GearRules = "gear";
+        public const string GearFound = "gear-found";
         public const string Genes = "genes";
         public const string Combos = "combos";
         public const string Heirlooms = "heirlooms";
@@ -269,6 +271,7 @@ namespace GaliosDen.Game.UI
             new CodexSection(Rules, "Rules of the Den", IconId.Book, UiColors.Ivory, f => LessonEntries(f, LessonKind.Basics, LessonKind.Boss)),
             new CodexSection(Modes, "Ways to Play", IconId.Bloodline, UiColors.Gold, f => LessonEntries(f, LessonKind.Mode)),
             new CodexSection(GearRules, "Gear", IconId.Forge, UiColors.Gold, f => LessonEntries(f, LessonKind.Gear)),
+            new CodexSection(GearFound, "Gear Found", IconId.Armory, UiColors.Gold, GearEntries),
             new CodexSection(Genes, "Genes", IconId.Gift, UiColors.Gift, GeneEntries),
             new CodexSection(Combos, "Gene Combos", IconId.Combo, UiColors.Magic, ComboEntries),
             new CodexSection(Heirlooms, "Heirlooms", IconId.Heirloom, UiColors.Gold, HeirloomEntries),
@@ -521,6 +524,9 @@ namespace GaliosDen.Game.UI
                     return CodexPicture.Medallion(BasicIcon(basic), Palette.Hex(0x2A2240), UiColors.Gold);
                 case LessonKind.Gear:
                     TryParseAfter(lesson.Id, out GearLesson gear);
+                    // A gear lesson's page shows the same looping picture its card showed.
+                    if (GearDemo.TryFor(lesson, out var demo))
+                        return CodexPicture.Demo("gear:" + demo, GearIcon(gear), UiColors.Gold, (ui, parent, size) => GearDemo.Create(ui, parent, Centre, Vector2.zero, size, demo));
                     return CodexPicture.Medallion(GearIcon(gear), Palette.Hex(0x4A3A22), UiColors.Gold);
                 case LessonKind.Trait:
                     return CodexPicture.Of(GestureDemo.For(lesson.Verb), UiColors.Gift, IconId.Star);
@@ -585,6 +591,79 @@ namespace GaliosDen.Game.UI
                 case GearLesson.Equipping: return IconId.Knight;
                 default: return IconId.Barracks;
             }
+        }
+
+        // ---------- Gear found ----------
+
+        public static string GearKey(string baseId) => "gear:" + baseId;
+
+        /// <summary>What a page says of gear the family has never held.</summary>
+        public const string UnfoundGear = "Never held. The den drops it, the shrine gives it, a pack may hold it.";
+
+        /// <summary>
+        /// Every base item, slot by slot: its picture in the colour of the best
+        /// rarity the family has held, and its five rarities, each in its own
+        /// colour once held and dim until then. A base never held is a dark
+        /// silhouette of its shape with no name.
+        /// </summary>
+        private static IEnumerable<CodexEntry> GearEntries(Progression family)
+        {
+            var codex = family.Codex;
+            foreach (var slot in GearSlots.All)
+            {
+                foreach (var info in GearCatalog.For(slot)) yield return GearEntry(family, info);
+            }
+        }
+
+        /// <summary>How many rarities of <paramref name="info"/> the family has held, and the best of them (-1 for none).</summary>
+        public static int GearHeld(Codex codex, GearBaseInfo info, out int best)
+        {
+            int held = 0;
+            best = -1;
+            for (int r = 0; r < GearRarities.Count; r++)
+            {
+                if (!codex.HasFoundGear(GearItem.KeyOf(info.Id, (GearRarity)r))) continue;
+                held++;
+                best = r;
+            }
+
+            return held;
+        }
+
+        private static CodexEntry GearEntry(Progression family, GearBaseInfo info)
+        {
+            var codex = family.Codex;
+            int held = GearHeld(codex, info, out int best);
+            string slot = GearUi.SlotName(info.Slot);
+            var icon = GearUi.IconOf(info);
+            if (held == 0)
+            {
+                var sealedEntry = new CodexEntry(GearKey(info.Id), "Unfound " + slot.ToLowerInvariant(), false,
+                    CodexPicture.Medallion(icon, Palette.Hex(0x15101C), Palette.Hex(0x3B3348))) { Kicker = slot.ToUpperInvariant() };
+                sealedEntry.Fact("Sealed", UnfoundGear, true);
+                return sealedEntry;
+            }
+
+            var colour = GearUi.RarityColor((GearRarity)best);
+            var rarities = new System.Text.StringBuilder();
+            for (int r = 0; r < GearRarities.Count; r++)
+            {
+                var rarity = (GearRarity)r;
+                if (r > 0) rarities.Append("  \u00B7  ");
+                bool has = codex.HasFoundGear(GearItem.KeyOf(info.Id, rarity));
+                rarities.Append(has ? GearUi.Tinted(GearUi.RarityName(rarity), Color.Lerp(GearUi.RarityColor(rarity), Color.white, 0.2f)) : "<color=#5A5068>" + GearUi.RarityName(rarity) + "</color>");
+            }
+
+            var entry = new CodexEntry(GearKey(info.Id), info.Name, true,
+                CodexPicture.Medallion(icon, Color.Lerp(colour, Color.black, 0.72f), Color.Lerp(colour, Color.white, 0.35f)))
+            {
+                Kicker = slot.ToUpperInvariant() + "  \u00B7  " + held + " OF " + GearRarities.Count,
+            };
+            entry.Fact("Held", rarities.ToString());
+            if (!string.IsNullOrEmpty(info.PerkName)) entry.Fact(info.PerkName, info.PerkText);
+            entry.Mastered = held == GearRarities.Count;
+            LinkLesson(family, entry, LessonCatalog.For(GearLesson.Equipping));
+            return entry;
         }
 
         // ---------- The house and the pact ----------

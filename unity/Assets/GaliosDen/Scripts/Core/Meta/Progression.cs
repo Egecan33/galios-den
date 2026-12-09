@@ -549,6 +549,27 @@ namespace GaliosDen.Core.Meta
             return changed;
         }
 
+        /// <summary>
+        /// The rule at the start of every descent: each EMPTY slot gets the
+        /// strongest owned item for it; a slot that already wears something
+        /// keeps it, so an item the player chose is never swapped out.
+        /// Returns how many slots were filled.
+        /// </summary>
+        public int FillEmptySlots()
+        {
+            int filled = 0;
+            foreach (GearSlot slot in Enum.GetValues(typeof(GearSlot)))
+            {
+                if (Gear.Equipped(slot) != null) continue;
+                var best = Gear.BestFor(slot);
+                if (best == null || !Gear.Equip(best)) continue;
+                filled++;
+            }
+
+            if (filled > 0) Changed?.Invoke();
+            return filled;
+        }
+
         /// <summary>Breaks an owned item into shards (a share of its levels comes back). Returns the shards, or -1 when it is not owned.</summary>
         public int Salvage(GearItem item)
         {

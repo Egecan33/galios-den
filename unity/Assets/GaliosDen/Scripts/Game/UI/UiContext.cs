@@ -31,6 +31,30 @@ namespace GaliosDen.Game.UI
         Birth,
         Toll,
         Page,
+        // Gear
+        /// <summary>An item goes on or comes off.</summary>
+        Equip,
+
+        /// <summary>An item is mended.</summary>
+        Repair,
+
+        /// <summary>An item gains a level.</summary>
+        LevelUp,
+
+        /// <summary>Shards land: a duplicate broke, an item was salvaged.</summary>
+        Shards,
+
+        /// <summary>An item drops or lands; played with the rarity as its step, it chimes higher the rarer it is.</summary>
+        GearDrop,
+
+        /// <summary>The shrine gathers before a reveal.</summary>
+        ShrineBuild,
+
+        /// <summary>The shrine's burst; played with the rarity as its step.</summary>
+        ShrineReveal,
+
+        /// <summary>A pack is torn open.</summary>
+        PackTear,
     }
 
     /// <summary>What every menu needs: the kit, the top layer for toasts and modals, and a way to make a sound.</summary>
@@ -51,7 +75,17 @@ namespace GaliosDen.Game.UI
 
         public event Action<UiCue> Cue;
 
+        /// <summary>A cue with a step, for sounds that climb (the drop chime and the shrine's reveal rise with the rarity).</summary>
+        public event Action<UiCue, int> CueAt;
+
         public void Play(UiCue cue) => Cue?.Invoke(cue);
+
+        /// <summary>Plays <paramref name="cue"/> at <paramref name="step"/> (0 is its lowest note).</summary>
+        public void Play(UiCue cue, int step)
+        {
+            if (CueAt != null) CueAt.Invoke(cue, step);
+            else Cue?.Invoke(cue);
+        }
 
         public void Toast(string text, Color? tint = null, bool high = false) => Chrome.Toast(Overlay, text, tint, high);
 

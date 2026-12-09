@@ -126,6 +126,10 @@ namespace GaliosDen.Core.Gear
             }
         }
 
+        /// <summary>Shards salvaging the item gives: its rarity's worth and a share of the shards its levels cost.</summary>
+        public int SalvageValue =>
+            GearTuning.SalvageShards(Rarity) + (int)Math.Floor(GearTuning.ShardsSpent(Rarity, Level) * GearTuning.SalvageRefund);
+
         /// <summary>Shards the next level costs; null at +5.</summary>
         public int? NextLevelCost => GearTuning.LevelCost(Rarity, Level);
 
