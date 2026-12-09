@@ -1,8 +1,10 @@
-# Galio's Den on iOS and Android
+# Gabalio's Den on iOS and Android
+
+*Formerly "Galio's Den". The repository, the web address, the bundle identifier and the code keep the old spelling.*
 
 The game is prepared for both stores: the code runs on a phone, the player settings, icons and privacy manifest are in the project, and each build is one command. What is left needs things only Egecan can do: install the Unity modules and Xcode, open the two store accounts, create the signing keys and fill in the store forms.
 
-Nothing here has been compiled for iOS or Android yet, because the machine this was prepared on had neither module. [What is not verified](#what-is-not-verified) lists exactly what that leaves open.
+Nothing here has been compiled for iOS or Android yet, because the machine this was prepared on had neither module. The repository holds no record of a device build. [What is not verified](#what-is-not-verified) lists exactly what that leaves open.
 
 - [What you must do yourself](#what-you-must-do-yourself)
 - [What is already done](#what-is-already-done)
@@ -16,9 +18,9 @@ Nothing here has been compiled for iOS or Android yet, because the machine this 
 
 In this order. Steps 1 to 3 cost nothing and can be done today; steps 4 and 5 cost money and take days to be approved, so start them early.
 
-### 1. Decide the name first
+### 1. Finish the rename first
 
-Read [the name risk](#1-the-name-galio) before anything else. The bundle identifier `com.egecanaktan.galiosden` and the store name cannot be changed quietly after the first release, so a rename is cheap now and expensive later.
+The game's title is now **Gabalio's Den** (the Hall's title says so). The web page title already says it. Three places still say "Galio's Den" and need changing before a store build: `PlayerSettings.productName` (in `unity/ProjectSettings/ProjectSettings.asset`, `ProjectSetup.cs` and `MobileBuild.cs`), the store listings in `docs/store/`, and the editor menu names. Read [the name risk](#1-the-name) too. The bundle identifier `com.egecanaktan.galiosden` and the store name cannot be changed quietly after the first release, so it is cheap to settle now and expensive later. The identifier is already neutral.
 
 ### 2. Install a Unity editor that the stores accept, with both modules
 
@@ -47,7 +49,7 @@ Free, from the Mac App Store; a large download, so leave time for it. Apple requ
 Then, in App Store Connect (<https://appstoreconnect.apple.com>):
 
 1. Under Certificates, Identifiers & Profiles, register the App ID `com.egecanaktan.galiosden` (Xcode can do this for you with automatic signing).
-2. My Apps, the plus button, New App: platform iOS, name `Galio's Den`, primary language English, bundle ID as above, SKU `galiosden`.
+2. My Apps, the plus button, New App: platform iOS, name `Gabalio's Den`, primary language English, bundle ID as above, SKU `galiosden`.
 
 ### 5. Open a Google Play Console account (25 USD, once)
 
@@ -75,7 +77,7 @@ keytool -genkeypair -v -keystore ~/keys/galios-den-upload.keystore -alias upload
 
 ### 7. Publish the privacy policy
 
-`docs/privacy.html` goes live at <https://egecan33.github.io/galios-den/privacy.html> as soon as this branch is merged to `main` and pushed, because GitHub Pages already serves the `docs` folder. Both stores ask for this address.
+`docs/privacy.html` is served at <https://egecan33.github.io/galios-den/privacy.html>, because GitHub Pages serves the `docs` folder of `main`. Both stores ask for this address.
 
 ### 8. Build, and play it on a real phone
 
@@ -93,7 +95,7 @@ See [Build commands](#build-commands). Before any upload, play a full run on at 
 ### 10. Android: internal test, closed test, production
 
 1. Build the signed AAB (see [Build commands](#build-commands)).
-2. Play Console, Create app: name `Galio's Den`, language English, Game, Free.
+2. Play Console, Create app: name `Gabalio's Den`, language English, Game, Free.
 3. Testing > Internal testing > Create new release, upload `build/android/galios-den.aab`. Add your own Google account as a tester and install from the link. Internal testing has no review and no waiting.
 4. Fill in App content ([answers below](#google-play-console)) and the store listing.
 5. Testing > Closed testing: add 12 or more testers, publish the release, wait the 14 days, then Apply for production.
@@ -132,7 +134,7 @@ The web build behaves as before: every phone-only behaviour above is switched on
 
 | Setting | Value |
 | --- | --- |
-| Product name | Galio's Den |
+| Product name | `Galio's Den` in `ProjectSettings.asset`, `ProjectSetup.cs` and `MobileBuild.cs`. Still to be changed to the new name |
 | Bundle identifier (iOS and Android) | `com.egecanaktan.galiosden` |
 | Version / build | 1.0.0 / 1 (iOS build number and Android version code) |
 | Orientation | Portrait only; status bar hidden |
@@ -146,7 +148,7 @@ The web build behaves as before: every phone-only behaviour above is switched on
 
 ### Icons
 
-Rendered from the game itself (Gatekeeper Galio's face over the den's entrance), not drawn by hand: `Galio's Den > Mobile > Render App Icons` in the editor remakes them whenever the den's look changes.
+Rendered from the game itself (Gatekeeper Galio's face over the den's entrance), not drawn by hand: the editor menu item `Galio's Den > Mobile > Render App Icons` remakes them whenever the den's look changes.
 
 - `unity/Assets/GaliosDen/Art/AppIcon/icon-1024.png`: the master, no transparency, set as the project's default icon.
 - `ios/`: 180, 167, 152, 120, 87, 80, 76, 60, 58, 40, 29, 20.
@@ -181,7 +183,7 @@ Unity ships its own manifest for the engine and merges this one with it when it 
 
 ### Tests
 
-`unity/Assets/GaliosDen/Tests/Platform` (EditMode, 47 tests): the file save (round trip, replace, cut-short write, `.bak` fallback, migration), launch options with no URL, safe-area maths and the fitter on a simulated iPhone 15 Pro (1179 x 2556, 59 pt top, 34 pt bottom) and other screens, back-button decisions, silence in the background, haptics gating, the committed player settings, the icon set and the privacy manifest.
+`unity/Assets/GaliosDen/Tests/Platform` (EditMode, 47 tests; they are part of the 1395 EditMode tests): the file save (round trip, replace, cut-short write, `.bak` fallback, migration), launch options with no URL, safe-area maths and the fitter on a simulated iPhone 15 Pro (1179 x 2556, 59 pt top, 34 pt bottom) and other screens, back-button decisions, silence in the background, haptics gating, the committed player settings, the icon set and the privacy manifest.
 
 ## Build commands
 
@@ -238,13 +240,13 @@ Close the Unity editor first: two Unity processes cannot share one project. The 
 
 The facts every answer rests on:
 
-- The game makes no network calls. The project contains no ads, analytics, crash-reporting or networking package, and every Unity service is off.
+- The game sends nothing anywhere. The project contains no ads, analytics, crash-reporting or networking package, and every Unity service is off. The one use of Unity's request API is the music player, which reads the game's own music files (from the address that served the game on the web, from the app's own files on a phone).
 - It has no accounts, no chat, no user content and no links out of the app.
 - Nothing can be bought with real money. Gold is earned by playing.
-- The Shrine and the item packs (the gear update, branch `feat/gear`) are paid for with that in-game gold only. Their drop rates are shown in the game: on the shrine and on each pack's card.
+- The Shrine and the item packs (gear, now on `main`) are paid for with that in-game gold only. Sigils, the other currency, come only from play and buy cosmetic looks. Their drop rates are shown in the game: on the shrine and on each pack's card.
 - The save is a file on the device.
 
-One check turns the first fact from "the code says so" into something you have seen: after the first Android build, open the bundle in Play Console (App bundle explorer > Permissions) and confirm `android.permission.INTERNET` is **not** listed. Without it the app cannot reach the network at all. `VIBRATE` is the only permission expected.
+One check turns the first fact from "the code says so" into something you have seen: after the first Android build, open the bundle in Play Console (App bundle explorer > Permissions) and look for `android.permission.INTERNET`. The build does not force it (`forceInternetPermission` is off), but Unity can add it by itself when the code uses its request API, and the music player does. If it is listed, the answers below still hold, because nothing is sent, but the "no network" statement needs rewording. `VIBRATE` is the other permission expected.
 
 Store questionnaires change wording often. The answers below follow from the facts above; read each question as it is worded on the day.
 
@@ -318,7 +320,7 @@ Google's own rule on random items (odds must be disclosed) is about items bought
 
 ## Screenshots
 
-None are made yet. Take them from the real builds, or from the Unity editor's Game view set to the exact size. Do not add text that promises anything the game does not do. The interface is in English, so one set serves both languages.
+No store-size screenshots are made. `docs/media` and `docs/gallery` hold frames from the web build, 540 pixels wide: they are for the README and are too small for the stores. Take the store ones from the real builds, or from the Unity editor's Game view set to the exact size. Do not add text that promises anything the game does not do. The interface is in English, so one set serves both languages.
 
 | Store | Device | Size in pixels (portrait) | How many |
 | --- | --- | --- | --- |
@@ -333,30 +335,17 @@ App Store screenshots must be JPEG or PNG with no transparency. Smaller iPhone a
 
 If you would rather not make iPad screenshots, change `iOSTargetDevice.iPhoneAndiPad` to `iPhoneOnly` in `MobileBuild.Configure`; the game still runs on an iPad, in a phone-sized window.
 
-A good set of five: a parry about to land (the ring closing), a staggered boss with the finisher arrows, the heir picker with three children and their genes, the family tree, the Hall at dusk with the den's face.
+A good set of five: a parry about to land (the ring closing), a stagger with the finisher arrows, the "Who goes down?" picker with its card, the family tree, the Hall at dusk with the den's face.
 
 ## Risks
 
-### 1. The name "Galio"
+### 1. The name
 
-Galio is also the name of a champion in League of Legends, owned by Riot Games, and that champion is a winged stone colossus. The Gatekeeper here is an original design and no art, text or sound comes from Riot's game, but the name is the same and the idea (a winged guardian of living stone) is close. Riot could file a trademark complaint with Apple or Google, and both stores usually act on such a complaint by removing the app first and discussing later. A free hobby game is a small target, but the cost if it happens is the store page, its ratings and its link.
+The game's title is now Gabalio's Den. The Gatekeeper is still called Galio in the game, and so are the repository, the web address and the code. Galio is also the name of a champion in League of Legends, owned by Riot Games, and that champion is a winged stone colossus. The Gatekeeper here is an original design and no art, text or sound comes from Riot's game, but the boss's name is the same and the idea (a winged guardian of living stone) is close. Riot could file a trademark complaint with Apple or Google, and both stores usually act on such a complaint by removing the app first and discussing later. A free hobby game is a small target, but the cost if it happens is the store page, its ratings and its link.
 
-This is not legal advice. The cheap moment to act is now, before the first upload:
+The title change already moves the game away from the champion's name. This is not legal advice, and no store or trademark search (TMview, USPTO) was done for the new name. The cheap moment to decide about the boss's name is before the first upload.
 
-- **Rename before release.** Options that keep the meaning (a guardian's den) and the look:
-
-  | Name | Note |
-  | --- | --- |
-  | Gargan's Den | From "gargoyle"; closest in sound, so the logo and the feel carry over |
-  | The Keeper's Den | Uses the game's own word: Gatekeeper, the First Keeper |
-  | Graven Den | "Graven" means carved in stone |
-  | Stonewarden's Den | Says what he is |
-  | Bloodline: The Den | Leads with the expansion's name and drops the character from the title |
-
-  Search both stores and a trademark database (TMview, USPTO) for whichever you like before settling.
-- **Or keep the name** and accept the risk, with a renamed build ready to go.
-
-What a rename touches: the product name and bundle identifier (`MobileBuild.cs`, `ProjectSetup.cs`), the title lettering in the Hall, the boss's name in the catalog and texts, the web page title, the repository and Pages address, the store listings and the privacy page. The bundle identifier matters most, because it can never change after the first upload: if a rename is at all likely, at least pick a neutral identifier now.
+What a further rename touches: the product name (`MobileBuild.cs`, `ProjectSetup.cs`), the boss's name in the catalog and texts, the repository and Pages address, the store listings and the privacy page. The bundle identifier matters most, because it can never change after the first upload; `com.egecanaktan.galiosden` is neutral, so it does not need to change.
 
 ### 2. The Unity version is too old for the stores
 

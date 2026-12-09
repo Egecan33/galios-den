@@ -1,54 +1,178 @@
-# Galio's Den
+# Gabalio's Den
+
+*Formerly "Galio's Den". The repository, the web addresses and the code still use the old spelling (`galios-den`, `GaliosDen`).*
 
 [![Java edition](https://github.com/Egecan33/galios-den/actions/workflows/java.yml/badge.svg)](https://github.com/Egecan33/galios-den/actions/workflows/java.yml)
 [![Unity core](https://github.com/Egecan33/galios-den/actions/workflows/unity-core.yml/badge.svg)](https://github.com/Egecan33/galios-den/actions/workflows/unity-core.yml)
 
-A dungeon game by Egecan Aktan, in two editions that share one set of rules: descend floor by floor, fight what you meet, and decide when to leave with your gold. Every third floor ends at a boss. Fall, and the gold is lost: no loot for whom does not exist.
+**Play it in the browser: <https://egecan33.github.io/galios-den/play/>** (portrait, built for a phone; a desktop window works with the mouse).
 
-<img src="docs/media/fight.jpg" alt="The Unity edition: a Raging Warrior winds up while the ring closes" width="320"> <img src="docs/gallery/galio-fight-phase1.jpg" alt="Bloodline: the heir faces Gatekeeper Galio" width="320">
+<img src="docs/media/hall.jpg" alt="The Hall: the den's mouth, the heir by the fire, the Today banner, the DESCEND card and the tab bar" width="180"> <img src="docs/media/fight-swing.jpg" alt="A stagger in the Crypt: the finisher arrows over a Vampire" width="180"> <img src="docs/media/boss.jpg" alt="Gatekeeper Galio on floor 3, phase 2" width="180"> <img src="docs/media/den-event.jpg" alt="A den event card: the Tithe Bowl and its three choices" width="180"> <img src="docs/media/sense-colorblind.jpg" alt="The Colorblind gene: the whole den drawn in grey" width="180"> <img src="docs/media/sense-upside-down.jpg" alt="The Topsy-Turvy gene: the whole game drawn upside down" width="180">
 
-Renders of the Bloodline expansion (Galio, heirs and genes, enemies, biomes, the Hall) are in the [gallery](docs/GALLERY.md).
+The Hall, a stagger, a boss, a den event, and two genes that change how the screen looks (Colorblind, Topsy-Turvy). More frames are in the [gallery](docs/GALLERY.md).
 
-| Edition | What it is | Start here |
+## What it is
+
+Gabalio's Den is a roguelite timing duel made in Unity (C#) for the web and phones. You go down a den floor by floor. Each fight is a short exchange of turns: the enemy throws a combo, you answer every attack by tapping or swiping on time, and then you hit back. You play one heir at a time. When an heir falls or escapes, the next one comes from the family, and every person in that family has a class and genes that change both the rules and the way the character looks.
+
+It grew out of a Java console game that Egecan Aktan wrote while learning the language. The Java version is still in the repository (see [Origin](#origin-the-java-console-game)).
+
+## How it plays
+
+- **Enemy turn.** The enemy throws a combo of one to four attacks. Each attack shows its verb over the enemy as it starts (TAP, HOLD, SWIPE, MASH, WIGGLE, TRACE, REPEAT, DODGE, FLICK). You **parry** (a tap with tight timing) or **dodge** (a swipe with a wider window). What works depends on the attack. There are 14 attack patterns, and the same patterns drive the bosses.
+- **Stagger.** Parry a whole combo and the enemy reels. You get free slashes and a three-arrow finisher.
+- **Your turn.** A chain of beat markers slides toward a strike line to a drum. You swipe the arrow's direction as each one arrives. A Perfect is a crit. Perfects also fill Focus. When Focus is full, the class ability replaces the chain.
+- **Floors.** Floors come in biomes of three. The third floor of a biome ends at its boss. Between fights there are mini-game rooms and den events.
+- **Know when to leave.** Gold you carry is banked only if you escape at a floor gate. If you fall, you lose it, except the share the Family Vault keeps.
+
+The full rules and every number are in [`unity/DESIGN.md`](unity/DESIGN.md).
+
+## What is in it
+
+**The family**
+- **Heirs.** Each heir has one of five classes (Knight, Duelist, Brute, Alchemist, Bard), each with its own ability, and up to three genes.
+- **Genes.** 62 genes in three kinds: gifts (upsides), burdens (they make a run harder and pay extra gold) and quirks (a trade). 16 named combos appear when two genes meet in one heir. Genes show on the character's body.
+- **Senses.** Seven genes are senses that stay on for the whole descent and change what the player sees or hears: Tone-Deaf, Night-Blind, Colorblind, Nearsighted, Seasick, Word-Blind (words turn to gibberish) and Topsy-Turvy (the whole game is drawn upside down, and touch is turned to match). The effect covers the Hall, the fights and the menus. Settings, lesson cards, the Codex and the credits are left alone so that nobody gets stuck.
+- **The living family.** The house keeps a calendar ("Year 37"). People age, marry, have children and die of old age. The player arranges matches and pays dowries, and picks who goes down from everyone of the blood who is old enough. People who married in can never be sent down. The family tree shows the whole house, and a chronicle lists what the years brought.
+
+**In the den**
+- **Enemies.** 48 common enemies across five biomes (the Crypt, the Hex Library, the Ossuary Forge, the Shadow Court and the Deep), the Servant, the One-Hit Monk, and elites with nine extra traits. The Fallen Kin are shades of the family's own dead heirs, drawn from their class and genes.
+- **Bosses.** Gatekeeper Galio, the Hexmother, the Bone Colossus, the Shade Knight and the First Keeper, plus a secret sixth boss. Bosses change phase and add moves.
+- **Rooms and events.** 9 mini-game rooms (Lockpick, Spike Run, Rune Door, Brew, Rat Chase, Temper, Skull Cups, Dart Gallery, Chain Haul), each played with the same inputs as the fights. 10 den events are choice cards where each choice states its cost and its prize.
+- **Gear.** Six slots, 54 base items in five rarities, durability and repair, a shrine and four item packs, all paid for in gold. Gear carried by an heir who falls stays on the body, and a later heir can find it. The Armory tab manages it.
+
+**Between runs**
+- **The Manor.** Eight buildings bought with gold, five boss heirlooms, eight optional Den Curses, and 25 feats.
+- **Pact of Damnation.** After the first boss falls, the family can swear 20 optional conditions that make the den crueler, each worth Blight points, for better gold, loot and score.
+- **Today.** A daily gift, three deeds drawn from the date, a rule of the day, a 50-rank House Rank, 28-day seasons and a wardrobe of looks. All of it follows the UTC date. Nothing is sold and nothing is lost by skipping days.
+- **Modes.** Bloodline, Daily Den (the same heir and den for everyone, no manor), Boss Rush, Gauntlet, Classic (the original rules) and a Training Yard.
+- **Local leaderboards.** Five boards, ranked against simulated rival houses. Online boards are planned and written up in [`docs/LEADERBOARDS.md`](docs/LEADERBOARDS.md), but the game contacts no server.
+
+**Teaching and polish**
+- **Lessons.** A rule is taught once, the first time it appears, on a short card with a small moving picture.
+- **Codex.** A picture book with 18 collapsible sections. Creatures, bosses, genes and gear appear as photos of their 3D models, and an entry stays a dark silhouette until the family has met it.
+- **Also.** A loading screen, a credits roll of about three and a half minutes over the 3D Hall, a Reduced Motion setting, haptics on phones, and setup for seven languages (see [limits](#limits)).
+
+## Engineering
+
+### Two assemblies
+
+The rules and the presentation are separate assemblies.
+
+| Assembly | Folder | What it holds | Size |
+| --- | --- | --- | --- |
+| `GaliosDen.Core` | `unity/Assets/GaliosDen/Scripts/Core` | Every rule: combat, the 14 attack patterns, the mini-games, heirs and genes, the family, gear, the Manor, the pact, the daily side, the run, the simulator. Plain C# with `noEngineReferences` set, so it cannot touch `UnityEngine`. | 140 files, about 32,000 lines |
+| `GaliosDen.Game` | `unity/Assets/GaliosDen/Scripts/Game` | Presentation: the scene, characters, world, UI, sound, input, platform services. It reads the core's events and draws them. | 206 files, about 70,000 lines |
+
+Some consequences:
+- A `Challenge` (one attack, one mini-game) runs on its own clock. It takes `PlayerAction`s and returns verdicts, and knows nothing about screens. `Duel` advances only when `Tick(dt)` is called. The same code runs in the game, in tests at any speed, and in the simulator.
+- All rules draw from one seeded random source, so a seed and a sequence of inputs replay the same run. Presentation effects, den events and the pact use their own streams, so adding one of them does not change an old seed's fights.
+- Every challenge can plan its own solution at a given skill level (`PlanSolution`). The autopilot, the simulator and the balance tests use that plan, so every pattern and mini-game is played by a bot in the tests.
+- An enemy is data: a name, an archetype for its model and a chain of traits (`EnemyCatalog`). There is no subclass per enemy.
+
+### Tests
+
+| Suite | Count | Where |
 | --- | --- | --- |
-| [Unity](unity) | **Bloodline**: a portrait roguelite duel for WebGL and phones. You parry and dodge enemy combos, stagger and slash on the beat, and play one heir at a time through a family tree with 50 genes. The den holds 56 characters, 5 biomes, 5 bosses and the First Keeper, and every model and sound is made in code. **[Play it in the browser](https://egecan33.github.io/galios-den/play/)** | [`unity/README.md`](unity/README.md) |
-| [Java](java) | The original console game rebuilt as a layered, tested Gradle project. Turn-based menus, seeded replays and a bot balance simulator. | [`java/README.md`](java/README.md) |
+| EditMode (NUnit) | 1395 passed | `unity/Assets/GaliosDen/Tests/EditMode` and `Tests/Platform` |
+| PlayMode | 193 passed | `unity/Assets/GaliosDen/Tests/PlayMode` |
+| Core rules on plain .NET 8 | 1348 passed | the EditMode suite without the platform tests, compiled against the core by [`unity/CoreTests`](unity/CoreTests) |
 
-Both editions implement [`docs/GAME_RULES.md`](docs/GAME_RULES.md) and use the same domain vocabulary (Run, Floor, Encounter, Hero, Enemy, Loot, Balance). A class in one edition has a counterpart in the other. Every random roll goes through one seeded source, so a seed and an input sequence replay the same game in either edition.
+These are the counts from the latest full run on `main`. The EditMode suite covers rules, formulas, every attack pattern and mini-game, the family and its save migration, gear, the pact, the daily side and balance. The PlayMode suite loads the real scene: the Codex layout (every label checked for overflow at two screen sizes), the Hall and its tabs, the fight views, and an autopilot run. The platform tests cover the phone save file, the safe area on simulated notched screens and the back button.
 
-## Quick start
+The core suite needs no Unity licence. CI runs it on every push that touches the core or its tests ([`unity-core.yml`](.github/workflows/unity-core.yml)). To run it yourself:
 
 ```bash
-# Unity edition: play online at https://egecan33.github.io/galios-den/play/ or serve the prebuilt web build
-python3 -m http.server 8140 --bind 127.0.0.1 --directory docs/play   # then open http://localhost:8140
-
-# Java edition (JDK 21+)
-cd java && ./gradlew -q run
+dotnet test unity/CoreTests/GaliosDen.Core.Tests.csproj
+# or without a local .NET SDK:
+docker run --rm -v "$PWD":/src -w /src mcr.microsoft.com/dotnet/sdk:8.0 dotnet test unity/CoreTests/GaliosDen.Core.Tests.csproj
 ```
 
-## Repository
+### Balance is measured
+
+Balance is checked by simulation. `RunSimulator` plays seeded runs with three pilots (Novice, Human, Perfect) that answer every challenge through its own plan, and a bot that decides when to drink, use the ability and leave. `BalanceReport` prints the tables in [`docs/BALANCE.md`](docs/BALANCE.md), and band tests keep the main targets in CI. Examples of targets:
+
+- A human with a new family beats the first boss 45 to 65% of the time (measured 54%).
+- A perfect player beats every boss at least 95% of the time (measured 100%).
+- Every class goes about as deep as the Knight, within 12%.
+- Every gene and combo is run alone against a gene-free heir.
+- A daily player's live-side income stays under a cap, checked over 28 simulated days.
+
+The balance report also lists what misses its target. Some gift genes were tuned before gear existed and are still outside their band (see "Known misses" in the report).
+
+### Art and sound made in code
+
+- **Characters and world.** Heroes, enemies, props and rooms are built at runtime from shaped primitives (`CastBuilder`, `HeroModelFactory`, `WorldMeshBuilder`) and animated by spring rigs. Genes, gear and looks are extra shapes on the same model. UI panels, buttons, icons and ornaments are drawn by `UiKit` and `SpriteFactory`.
+- **Codex photos.** A hidden camera photographs each 3D model at runtime into an atlas, so the Codex needs no stored images.
+- **Sound.** Effects are synthesised at startup by `SoundSynth`, built on the Hicaz makam: a plucked-string oud, a darbuka that counts every windup, zils, a ney, and voices made from formant syllables.
+- **What is imported.** Three open-licence fonts (Cinzel, Inter, IM Fell English) and seven music tracks, composed by Egecan Aktan and fetched the first time their place is entered. The app icons are rendered from the game itself.
+
+### The web build
+
+`GaliosDen.Editor.BuildScript.BuildWebGL` builds the player into `docs/play` with gzip compression and a custom page template that holds the loading screen. GitHub Pages serves the `docs` folder of `main` directly, with no workflow, so the build committed on `main` is the one that is live. Music is not part of the first download.
+
+### Limits
+
+- Nothing has been built or run on a real iOS or Android device. The code paths exist (file save, safe area, back button, haptics, app icons, privacy manifest) and are covered by tests; [`docs/MOBILE.md`](docs/MOBILE.md) lists what is still unverified.
+- The interface text is English only. The seven languages (English, Turkish, German, French, Spanish, Italian, Portuguese) apply to names, letters and capitalisation rules, not to the game's text.
+- The balance of the gift genes was not redone after gear was added.
+
+## Origin: the Java console game
+
+The project began in March 2023 as a single Java game file of about 390 lines (tag `v1.0-console`), written while learning the language. The `java/` folder holds the rebuilt version: the rules split from the console, tests, seeds, a bot balance simulator, and four bugs from the first version fixed (listed in [`java/README.md`](java/README.md#from-v1-to-v2)). The Unity game took over its rules and its vocabulary (Run, Floor, Encounter, Hero, Enemy, Loot). The shared rules are in [`docs/GAME_RULES.md`](docs/GAME_RULES.md). The Unity edition's combat, family, gear and everything after the base rules go beyond what the Java edition does.
+
+```bash
+cd java && ./gradlew -q run     # needs JDK 21 or newer
+```
+
+## Repository layout
 
 ```text
-docs/GAME_RULES.md   shared rules, formulas and rosters
-docs/GALLERY.md      renders of the Bloodline expansion
-docs/BALANCE.md      balance report from simulated runs
-docs/play/           Unity WebGL build
-docs/MOBILE.md       iOS and Android: what is ready, what is left, build commands, store forms
-docs/privacy.html    privacy policy (English and Turkish)
-docs/store/          store listing drafts, icons and the feature graphic
-tools/               build-ios.sh and build-android.sh
-java/                console edition (Gradle, JUnit 5, JaCoCo)
-unity/               Unity 2022.3 project; Core rules are engine-free C#
-unity/CoreTests/     .NET project that runs the Unity rules tests in CI
+unity/                          Unity 2022.3.27f1 project
+  DESIGN.md                     the design document: rules, tables, decisions
+  Assets/GaliosDen/Scripts/Core    engine-free rules and the simulator
+  Assets/GaliosDen/Scripts/Game    scene, characters, world, UI, audio, platform
+  Assets/GaliosDen/Scripts/Editor  project setup, WebGL and mobile builds, art galleries
+  Assets/GaliosDen/Tests           EditMode, PlayMode and Platform tests
+  CoreTests/                    .NET project that runs the core and its EditMode tests
+java/                           the original console game, rebuilt (Gradle, JUnit 5, JaCoCo)
+docs/play/                      the WebGL build that GitHub Pages serves
+docs/GAME_RULES.md              the shared base rules
+docs/BALANCE.md                 balance report from simulated runs
+docs/MOBILE.md                  iOS and Android: what is ready, what is not, store forms
+docs/LEADERBOARDS.md            the plan for online boards
+docs/GALLERY.md                 screenshots, renders and concept art
+docs/media, docs/gallery        images used by the README and the gallery
+docs/privacy.html               privacy policy (English and Turkish)
+docs/store/                     store listing drafts, icons and the feature graphic
+tools/                          build-ios.sh and build-android.sh
+.github/workflows/              CI for the Java edition and the core tests
 ```
 
-## History
+## Open it in Unity
 
-- **v1** (tag `v1.0-console`): one 390-line Java `main` with labelled loops, written while learning the language.
-- **v2, Java**: the same game split into rules, console I/O and bots, with tests, seeds and four bugs fixed. See [From v1 to v2](java/README.md#from-v1-to-v2).
-- **v2, Unity**: the rules ported to engine-free C#, and the menu turned into a timing duel built for one thumb.
+1. Install Unity **2022.3.27f1** with Unity Hub.
+2. Open the `unity/` folder as a project.
+3. Open `Assets/GaliosDen/Scenes/Main.unity` and press Play. The scene is nearly empty: `GameBootstrap` builds the world and the interface in code when it starts. To build the web version from the command line (this also re-runs `ProjectSetup`, which regenerates the materials, the art asset and the player settings):
 
-The original roster included a few third-party characters and one slur. They were removed or renamed; One Punch Man became the One-Hit Monk.
+```bash
+Unity -batchmode -nographics -quit -projectPath unity -executeMethod GaliosDen.Editor.BuildScript.BuildWebGL
+```
+
+To serve the committed build locally:
+
+```bash
+python3 -m http.server 8140 --bind 127.0.0.1 --directory docs/play    # then open http://localhost:8140
+```
+
+Run the Unity tests (editor closed):
+
+```bash
+Unity -batchmode -projectPath unity -runTests -testPlatform EditMode -testResults edit.xml
+Unity -batchmode -projectPath unity -runTests -testPlatform PlayMode -testResults play.xml
+```
+
+Useful URL options on the web build: `?fresh` (ignore saved progress), `&naming=0` (skip the house-naming sheet), `&seed=7`, `&autopilot=perfect|human|novice`, `&speed=2`, `&lab=1&pick=Sigil` (play one attack pattern or mini-game alone), `&genes=Colorblind`, `&event=TitheBowl`. The full list is in [`unity/README.md`](unity/README.md) and `WebBridge.cs`.
 
 ## License
 

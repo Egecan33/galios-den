@@ -1,10 +1,38 @@
-# Gallery: Galio's Den, Bloodline
+# Gallery: Gabalio's Den
 
-Concept art and renders from the Unity edition's Bloodline expansion. Every model, room and icon is built in code for this game: there is no imported or stock art. The design is in [`unity/DESIGN.md`](../unity/DESIGN.md).
+*Formerly "Galio's Den". The repository and the web address keep the old spelling.*
+
+Screenshots, renders and concept art from the Unity edition. The design is in [`unity/DESIGN.md`](../unity/DESIGN.md). Every character, room and icon is built in code, and the interface art is drawn in code too. The only imported assets are three fonts and the music.
+
+## The current build
+
+Taken from the web build at 390 by 844 pixels, with a fresh save, so the gear, the Codex and the family tree are empty or small. The Codex shows its progress counts, and the dark tiles are entries the family has not met.
+
+| | | |
+| --- | --- | --- |
+| <img src="media/hall.jpg" alt="The Hall" width="240"> | <img src="media/fight-swing.jpg" alt="A stagger in the Crypt" width="240"> | <img src="media/boss.jpg" alt="Gatekeeper Galio" width="240"> |
+| The Hall: the den's mouth, the heir by the fire, the Today banner, the Descend card and the seven-tab bar. | A stagger in the Crypt: the combo was parried, the Vampire reels and a finisher of swipe arrows waits. | Gatekeeper Galio on floor 3, with the banner for his second phase. |
+| <img src="media/den-event.jpg" alt="The Tithe Bowl den event" width="240"> | <img src="gallery/minigame-room.jpg" alt="Skull Cups" width="240"> | <img src="gallery/heir-picker-living-family.jpg" alt="Who goes down?" width="240"> |
+| The Tithe Bowl, a den event: three choices with their costs. The first is locked because the heir cannot pay. | Skull Cups at the Gambler's Table: watch the coin go under a cup, follow the shuffle, then tap the cup. | "Who goes down?" in Year 4: the living house, a spouse who married in (locked), and the chosen heir's card. |
+| <img src="media/family-tree.jpg" alt="The family tree" width="240"> | <img src="media/armory.jpg" alt="The Armory" width="240"> | <img src="media/codex.jpg" alt="The Codex" width="240"> |
+| The family tree of a new house: the founder, a spouse who married in, and two children. | The Armory of a new family: six worn slots, the stash, and the Shrine and Packs tabs. | The Codex: sections with progress counts. Genes is open, with two known photos and sealed tiles. |
+| <img src="gallery/manor-tab.jpg" alt="The Manor" width="240"> | <img src="gallery/feats-or-curses.jpg" alt="Feats" width="240"> | <img src="gallery/today-sheet.jpg" alt="The Today sheet" width="240"> |
+| The Manor: class unlocks in the Barracks, then the buildings with their gold costs. | Feats: 25 listed, none earned yet. | The Today sheet: the Hearth's daily gift, the rule of the day, the weekly theme and the season. |
+| <img src="gallery/run-summary.jpg" alt="The run summary after an escape" width="240"> | | |
+| The summary after an escape: floor, gold banked, kills, den events, gear banked, feats and House Rank. | | |
+
+### Genes that change the screen
+
+Seven genes change what the player sees or hears for as long as that heir lives. Three of them:
+
+| | | |
+| --- | --- | --- |
+| <img src="media/sense-colorblind.jpg" alt="Colorblind" width="240"> | <img src="media/sense-nearsighted.jpg" alt="Nearsighted" width="240"> | <img src="media/sense-upside-down.jpg" alt="Topsy-Turvy" width="240"> |
+| Colorblind: the den and the interface are grey. Shapes still tell the attacks apart. | Nearsighted: the world and the interface are blurred. | Topsy-Turvy: the whole game is drawn upside down, and touches are turned to match. |
 
 ## Concept art
 
-The art direction sheets for the next visual pass. They define the target palette (violet masonry, plum family colours, warm lanterns, teal sigils) and the shapes each model is being upgraded toward. The renders below show the game as it is now.
+Art direction sheets. They set the palette (violet masonry, plum family colours, warm lanterns, teal sigils) and the shapes of the models. They are drawings, not screenshots.
 
 <p>
 <img src="concept-art/01-hall-key-art.jpg" alt="Concept: the heir camps beneath the carved den entrance at dusk" width="270">
@@ -42,6 +70,8 @@ The art direction sheets for the next visual pass. They define the target palett
 
 ## Renders
 
+Contact sheets and frames made by the editor gallery scripts. Some were made before later additions, so the gene sheets show the first 50 genes and the first 12 combos.
+
 ### In a fight
 
 <p>
@@ -74,15 +104,15 @@ He is the den's flagship, a violet stone gatehouse that walks. He has teal eye s
 
 ### Heirs and genes
 
-Every run is a new heir. The class sets the outfit and weapon. Each of the 50 genes changes the body, face, props or idle, and each of the 12 gene combos changes the model.
+Every run is a new heir. The class sets the outfit and weapon. Each gene changes the body, face, props or idle, and a gene combo changes the model. The game now has 62 genes and 16 combos.
 
 <img src="gallery/hero-classes.jpg" alt="The five classes: Knight, Duelist, Brute, Alchemist, Bard" width="820">
 
 <img src="gallery/heirs-front.jpg" alt="A litter of heirs with different genes" width="820">
 
-<img src="gallery/genes-knight.jpg" alt="Every gene on the Knight" width="820">
+<img src="gallery/genes-knight.jpg" alt="The first 50 genes on the Knight" width="820">
 
-<img src="gallery/gene-combos.jpg" alt="The 12 gene combo looks" width="820">
+<img src="gallery/gene-combos.jpg" alt="The first 12 gene combo looks" width="820">
 
 <img src="gallery/family.jpg" alt="Parents and children: children resemble their parents" width="820">
 
@@ -90,7 +120,7 @@ Every run is a new heir. The class sets the outfit and weapon. Each of the 50 ge
 
 ### Enemies and bosses
 
-The roster has 48 common enemies across five biomes. Alongside them are the Servant, the Monk, the Fallen Kin (ghosts of the family's dead heirs), the elites with their gold outline, five bosses and the First Keeper.
+The roster has 48 common enemies across five biomes. Alongside them are the Servant, the Monk, the Fallen Kin (shades of the family's dead heirs), elites with a gold outline, and five bosses, the last of them the First Keeper. A secret sixth boss is not shown here.
 
 <img src="gallery/enemies-overview.jpg" alt="The enemy roster" width="820">
 
@@ -123,16 +153,6 @@ The Crypt, the Hex Library, the Ossuary Forge, the Shadow Court and the Deep.
 <img src="gallery/room-brew.jpg" alt="Brew: pick the right flasks" width="270">
 </p>
 
-### The Hall and the HUD
+### The fight HUD
 
-<p>
-<img src="gallery/hall-descend.jpg" alt="The Hall: Descend and modes" width="200">
-<img src="gallery/hall-family-tree.jpg" alt="The family tree" width="200">
-<img src="gallery/hall-manor.jpg" alt="The Manor" width="200">
-<img src="gallery/heir-picker.jpg" alt="Choosing the next heir" width="200">
-</p>
-
-<p>
-<img src="gallery/hud.jpg" alt="The fight HUD" width="200">
-<img src="gallery/run-summary.jpg" alt="The run summary after a fall" width="200">
-</p>
+<img src="gallery/hud.jpg" alt="The fight HUD: floor and biome, the enemy's name and health, potions, health and Focus, the class ability" width="200">
