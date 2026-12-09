@@ -107,16 +107,40 @@ namespace GaliosDen.Game.UI
         /// <summary>True when the real families loaded (the TypeArt asset exists); false falls back to TMP's default font.</summary>
         public bool HasFamilies => _art != null && _art.display != null;
 
-        /// <summary>Renders the charset into every atlas. Call once, behind the opening fade.</summary>
-        public void Prewarm()
+        /// <summary>
+        /// Renders the charset into every atlas. Call once, behind the opening
+        /// fade. <paramref name="extra"/> adds the letters of the game's
+        /// language (<c>GameLanguage.Letters</c>), which names and translated
+        /// text are written with.
+        /// </summary>
+        public void Prewarm(string extra = null)
         {
-            Warm(Display);
-            Warm(Ui);
-            Warm(UiSemi);
-            Warm(UiBold);
-            Warm(Lore);
-            Warm(LoreItalic);
+            string characters = string.IsNullOrEmpty(extra) ? Charset : Charset + extra;
+            foreach (var font in Families()) Warm(font, characters);
         }
+
+        /// <summary>
+        /// Null when every family draws every character of <paramref name="text"/>
+        /// with its own glyphs (no fallback font, so no letter changes style
+        /// mid-word and no missing-glyph box); otherwise the first failure, as
+        /// "font: 'x'". The atlases are dynamic, so asking adds the glyph.
+        /// </summary>
+        public string Missing(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return null;
+            foreach (var font in Families())
+            {
+                if (font == null || font == Fallback) continue;
+                foreach (char c in text)
+                {
+                    if (!font.HasCharacter(c, false, true)) return font.name + ": '" + c + "'";
+                }
+            }
+
+            return null;
+        }
+
+        private TMP_FontAsset[] Families() => new[] { Display, Ui, UiSemi, UiBold, Lore, LoreItalic };
 
         // ---------- Factory ----------
 
@@ -335,10 +359,10 @@ namespace GaliosDen.Game.UI
             }
         }
 
-        private void Warm(TMP_FontAsset font)
+        private void Warm(TMP_FontAsset font, string characters)
         {
             if (font == null || font == Fallback || font.atlasPopulationMode != AtlasPopulationMode.Dynamic) return;
-            font.TryAddCharacters(Charset, out string _);
+            font.TryAddCharacters(characters, out string _);
         }
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using GaliosDen.Core.Locale;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Randomness;
 using GaliosDen.Game.Art;
@@ -80,13 +81,29 @@ namespace GaliosDen.Game.Flow
                 return;
             }
 
-            var context = new GameContext { Art = art, Options = LaunchOptions.Read(), Saves = new SaveService() };
+            var options = LaunchOptions.Read();
+            var context = new GameContext { Art = art, Options = options, Saves = new SaveService(options.SaveSlot) };
             var saved = context.Options.Fresh ? null : context.Saves.Load();
             bool founding = saved == null;
+            // The language: the launch option for this session, else the saved one, else (once) the device's.
+            // A new family is founded in it, so its founder and house suggestion come from that name pack.
+            string forced = context.Options.Language;
+            string device = context.Options.UseDeviceLanguage ? DeviceLanguage.Code : null;
             context.Progression = saved
-                ?? (context.Options.Seed.HasValue ? Progression.NewGame(new SeededRandom(context.Options.Seed.Value)) : new Progression());
+                ?? Progression.NewGame(context.Options.Seed.HasValue ? new SeededRandom(context.Options.Seed.Value) : SeededRandom.FromTime(), forced ?? device);
+            bool resolved = false;
+            if (forced != null)
+            {
+                context.Progression.UseLanguageForSession(forced);
+            }
+            else if (device != null && context.Progression.NeedsLanguage)
+            {
+                context.Progression.Language = device;
+                resolved = true;
+            }
+
             if (founding && WebBridge.PrefersReducedMotion) context.Progression.ReducedMotion = true;
-            if (founding && !context.Options.Fresh) context.Saves.Save(context.Progression);
+            if ((founding || resolved) && !context.Options.Fresh) context.Saves.Save(context.Progression);
             PrepareFamily?.Invoke(context.Progression);
             Current = context;
 
@@ -172,7 +189,8 @@ namespace GaliosDen.Game.Flow
 
             var ui = new UiKit(context.Art.font, context.Art.fontOutline);
             var type = new TypeKit(Resources.Load<TypeArt>("TypeArt"), context.Art.font);
-            type.Prewarm();
+            // With the letters of the language, so names in their true spelling never hitch a first frame.
+            type.Prewarm(Languages.Get(context.Progression.Language).Letters);
             // The challenges' carved lettering (verb pills, judgements, the stagger) in the display face.
             if (type.HasFamilies) Draw.DisplayFont = type.Display;
             UiArt.Build();

@@ -17,6 +17,21 @@ namespace GaliosDen.Game.Platform
         public const string Key = "galiosden.save";
         public const string BackupKey = "galiosden.save.backup";
 
+        private readonly string _key;
+        private readonly string _backupKey;
+
+        /// <summary>
+        /// The family's save. A <paramref name="slot"/> names a second,
+        /// separate save under its own keys: tests that must see a save
+        /// written use one, so they never touch the player's.
+        /// </summary>
+        public SaveService(string slot = null)
+        {
+            string suffix = string.IsNullOrEmpty(slot) ? string.Empty : "." + slot;
+            _key = Key + suffix;
+            _backupKey = BackupKey + suffix;
+        }
+
         [Serializable]
         private sealed class VersionProbe
         {
@@ -37,7 +52,7 @@ namespace GaliosDen.Game.Platform
         /// <summary>The saved family, migrated if needed; null when there is none (or it cannot be read).</summary>
         public Progression Load()
         {
-            string json = PlayerPrefs.GetString(Key, string.Empty);
+            string json = PlayerPrefs.GetString(_key, string.Empty);
             if (string.IsNullOrEmpty(json))
             {
                 LastLoad = LoadResult.Empty;
@@ -60,7 +75,7 @@ namespace GaliosDen.Game.Platform
                 {
                     var legacy = JsonUtility.FromJson<ProgressionSnapshot>(json);
                     var family = new Progression(legacy);
-                    PlayerPrefs.SetString(BackupKey, json);
+                    PlayerPrefs.SetString(_backupKey, json);
                     Save(family);
                     LastLoad = LoadResult.Migrated;
                     Debug.Log("Galio's Den: the v1 save was migrated to v2.");
@@ -72,7 +87,7 @@ namespace GaliosDen.Game.Platform
                 Debug.LogWarning("Galio's Den: the save could not be read and was set aside. " + exception.Message);
             }
 
-            PlayerPrefs.SetString(BackupKey, json);
+            PlayerPrefs.SetString(_backupKey, json);
             PlayerPrefs.Save();
             LastLoad = LoadResult.Unreadable;
             return null;
@@ -81,13 +96,13 @@ namespace GaliosDen.Game.Platform
         public void Save(Progression family)
         {
             if (family == null) throw new ArgumentNullException(nameof(family));
-            PlayerPrefs.SetString(Key, JsonUtility.ToJson(family.ToSaveData()));
+            PlayerPrefs.SetString(_key, JsonUtility.ToJson(family.ToSaveData()));
             PlayerPrefs.Save();
         }
 
         public void Clear()
         {
-            PlayerPrefs.DeleteKey(Key);
+            PlayerPrefs.DeleteKey(_key);
             PlayerPrefs.Save();
         }
     }
