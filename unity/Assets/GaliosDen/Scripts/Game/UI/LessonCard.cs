@@ -161,7 +161,7 @@ namespace GaliosDen.Game.UI
 
         private float _previousScale = 1f;
         private bool _wasPaused;
-        private float _tick;
+        private int _tick;
 
         /// <summary>
         /// The card runs on its caller's coroutine. If the caller goes away while the card is up (the heir picker
@@ -169,7 +169,8 @@ namespace GaliosDen.Game.UI
         /// </summary>
         private void Update()
         {
-            if (!Showing || Time.unscaledTime - _tick < 0.5f) return;
+            // Frames, not seconds: a long frame (a hitch, a screenshot, the app coming back) must not count as the caller gone.
+            if (!Showing || Time.frameCount - _tick <= 3) return;
             _root.gameObject.SetActive(false);
             if (_clock != null) _clock.Paused = _wasPaused;
             else Time.timeScale = _previousScale;
@@ -376,7 +377,7 @@ namespace GaliosDen.Game.UI
             bool wasPaused = _clock != null && _clock.Paused;
             _previousScale = previousScale;
             _wasPaused = wasPaused;
-            _tick = Time.unscaledTime;
+            _tick = Time.frameCount;
             if (_clock != null) _clock.Paused = true;
             Time.timeScale = 0f;
             _tapped = false;
@@ -387,28 +388,31 @@ namespace GaliosDen.Game.UI
             for (float t = 0f; t < 0.2f; t += Time.unscaledDeltaTime)
             {
                 group.alpha = t / 0.2f;
+                _tick = Time.frameCount;
                 yield return null;
             }
 
             group.alpha = 1f;
             float age = 0.2f;
-            while (age < MinRead || !_tapped)
+            while ((age < MinRead || !_tapped) && Showing)
             {
                 if (age < MinRead) _tapped = false;
                 age += Time.unscaledDeltaTime;
                 if (AutoRead > 0f && age >= Mathf.Max(MinRead, AutoRead)) _tapped = true;
-                _tick = Time.unscaledTime;
+                _tick = Time.frameCount;
                 _next.alpha = age < MinRead ? 0f : 0.55f + 0.3f * Mathf.Sin(age * 4f);
                 float pulse = 1f + 0.04f * Mathf.Sin(age * 5f);
                 _frame.rectTransform.localScale = new Vector3(pulse, pulse, 1f);
                 yield return null;
             }
 
+            // Let go by Update (a caller that stopped running it and came back is not expected, but never wait on a hidden card).
+            if (!Showing) yield break;
             _ui.Play(UiCue.Tab);
             for (float t = 0f; t < 0.15f; t += Time.unscaledDeltaTime)
             {
                 group.alpha = 1f - t / 0.15f;
-                _tick = Time.unscaledTime;
+                _tick = Time.frameCount;
                 yield return null;
             }
 

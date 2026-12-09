@@ -44,6 +44,30 @@ namespace GaliosDen.Game.Tests
             else Assert.That(Time.timeScale, Is.GreaterThan(0f), "the game stayed frozen");
         }
 
+        [UnityTest]
+        public IEnumerator A_long_frame_does_not_take_a_card_down()
+        {
+            // On the Android emulator a screenshot stalled one frame and the card vanished while the fight still waited on it.
+            UiHarness.Lessons = true;
+            yield return UiHarness.Load(family => family.TutorialDone = true);
+            var c = UiHarness.Context;
+            var host = new GameObject("CardHost").AddComponent<Host>();
+            var card = LessonCard.Create(c.Ui);
+            host.StartCoroutine(card.Read(LessonCatalog.For(FamilyLesson.WhoGoesDown), null));
+            yield return null;
+            yield return null;
+            Assert.That(card.Showing, Is.True, "the card did not open");
+            System.Threading.Thread.Sleep(900);
+            for (int i = 0; i < 10; i++) yield return null;
+            Assert.That(card.Showing && card.gameObject.activeSelf, Is.True, "a slow frame took the card down");
+            card.Continue();
+            yield return new WaitForSecondsRealtime(LessonCard.MinRead + 0.5f);
+            card.Continue();
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.That(card.Showing, Is.False, "the card did not close on a tap");
+            Object.Destroy(host.gameObject);
+        }
+
         private sealed class Host : MonoBehaviour
         {
         }
