@@ -7,9 +7,13 @@
 
 **Play it in the browser: <https://egecan33.github.io/galios-den/play/>** (portrait, built for a phone; a desktop window works with the mouse).
 
+Downloads (web build and a Mac app) are on the [0.8 release page](https://github.com/Egecan33/galios-den/releases/tag/v0.8.0).
+
 <img src="docs/media/hall.jpg" alt="The Hall: the den's mouth, the heir by the fire, the Today banner, the DESCEND card and the tab bar" width="180"> <img src="docs/media/fight-swing.jpg" alt="A stagger in the Crypt: the finisher arrows over a Vampire" width="180"> <img src="docs/media/boss.jpg" alt="Gatekeeper Galio on floor 3, phase 2" width="180"> <img src="docs/media/den-event.jpg" alt="A den event card: the Tithe Bowl and its three choices" width="180"> <img src="docs/media/sense-colorblind.jpg" alt="The Colorblind gene: the whole den drawn in grey" width="180"> <img src="docs/media/sense-upside-down.jpg" alt="The Topsy-Turvy gene: the whole game drawn upside down" width="180">
 
-The Hall, a stagger, a boss, a den event, and two genes that change how the screen looks (Colorblind, Topsy-Turvy). More frames are in the [gallery](docs/GALLERY.md).
+<img src="docs/media/family-tree.jpg" alt="The family tree: two generations, the heir marked, the legend and the zoom buttons" width="180"> <img src="docs/media/armory-shiny.jpg" alt="The Armory: worn gear, the stash and a Shiny Epic cleaver beside its plain copy" width="180"> <img src="docs/media/settings.jpg" alt="Settings: sound, visual sound cues, reduced motion, tips, music and credits" width="180">
+
+The Hall, a stagger, a boss, a den event, two genes that change how the screen looks (Colorblind, Topsy-Turvy), the family tree, a shiny item in the Armory and Settings. More frames are in the [gallery](docs/GALLERY.md).
 
 ## What it is
 
@@ -76,9 +80,9 @@ Some consequences:
 
 | Suite | Count | Where |
 | --- | --- | --- |
-| EditMode (NUnit) | 1395 passed | `unity/Assets/GaliosDen/Tests/EditMode` and `Tests/Platform` |
-| PlayMode | 193 passed | `unity/Assets/GaliosDen/Tests/PlayMode` |
-| Core rules on plain .NET 8 | 1348 passed | the EditMode suite without the platform tests, compiled against the core by [`unity/CoreTests`](unity/CoreTests) |
+| EditMode (NUnit) | 1488 passed | `unity/Assets/GaliosDen/Tests/EditMode` and `Tests/Platform` |
+| PlayMode | 277 passed | `unity/Assets/GaliosDen/Tests/PlayMode` |
+| Core rules on plain .NET 8 | 1392 passed | the EditMode suite without the platform tests, compiled against the core by [`unity/CoreTests`](unity/CoreTests) |
 
 These are the counts from the latest full run on `main`. The EditMode suite covers rules, formulas, every attack pattern and mini-game, the family and its save migration, gear, the pact, the daily side and balance. The PlayMode suite loads the real scene: the Codex layout (every label checked for overflow at two screen sizes), the Hall and its tabs, the fight views, and an autopilot run. The platform tests cover the phone save file, the safe area on simulated notched screens and the back button.
 
