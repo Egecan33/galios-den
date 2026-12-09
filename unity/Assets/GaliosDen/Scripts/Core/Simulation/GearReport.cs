@@ -336,10 +336,11 @@ namespace GaliosDen.Core.Simulation
                     BalanceReport.Number(rows.Average(r => r.StashSize), "0"), BalanceReport.Number(rows.Average(r => r.Shards), "0"),
                     BalanceReport.Number(rows.Average(r => r.GearFound), "0.0"),
                     BalanceReport.Number(rows.Average(r => r.RepairGold), "0"), BalanceReport.Number(rows.Average(r => r.SellGold), "0"), BalanceReport.Number(rows.Average(r => r.SalvagedShards), "0"),
+                    BalanceReport.Number(rows.Average(r => r.LeftOnBody), "0.00"), BalanceReport.Number(rows.Average(r => r.Recovered), "0.00"),
                 });
             }
 
-            text.Append(BalanceReport.Table(new[] { "Run", "Worn gear PP", "Share of the Manor", "Mean rarity (0 Common to 4 Legendary)", "Mean item level", "Items owned", "Shards held", "Gear found that run", "Repair gold", "Sold for gold", "Salvaged shards" }, steps));
+            text.Append(BalanceReport.Table(new[] { "Run", "Worn gear PP", "Share of the Manor", "Mean rarity (0 Common to 4 Legendary)", "Mean item level", "Items owned", "Shards held", "Gear found that run", "Repair gold", "Sold for gold", "Salvaged shards", "Left on a body", "Recovered from a body" }, steps));
             return text.ToString();
         }
 

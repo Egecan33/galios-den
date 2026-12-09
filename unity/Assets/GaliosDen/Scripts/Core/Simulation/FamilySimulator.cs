@@ -52,6 +52,12 @@ namespace GaliosDen.Core.Simulation
         /// <summary>Shards from salvaging spare gear after this run.</summary>
         public int SalvagedShards { get; internal set; }
 
+        /// <summary>Items a fall left on the heir's body (carried loot and worn items).</summary>
+        public int LeftOnBody { get; internal set; }
+
+        /// <summary>Items a shade laid to rest gave back on this run.</summary>
+        public int Recovered { get; internal set; }
+
         /// <summary>Worn items that broke on this run.</summary>
         public int Broken { get; internal set; }
 
@@ -171,6 +177,8 @@ namespace GaliosDen.Core.Simulation
                     SellGold = care.Sold,
                     SalvagedShards = care.Salvaged,
                     Broken = summary.GearBroke.Count,
+                    LeftOnBody = summary.GearBody == null ? 0 : summary.GearBody.Count,
+                    Recovered = summary.GearRecovered.Sum(r => r.Items.Count),
                     GearFound = run.Report.GearFound.Count,
                     GearBanked = summary.GearBanked.Count,
                     GearPower = progression.BuildProfile().Gear.Power,
