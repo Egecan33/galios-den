@@ -20,6 +20,9 @@ namespace GaliosDen.Game.UI
 
         public float Height => Rect.sizeDelta.y;
 
+        /// <summary>The title's text (tests read it without TextMesh Pro).</summary>
+        public string TitleText => Title.text;
+
         /// <summary>Builds a row at <paramref name="y"/> below the top of <paramref name="content"/>; read its height after.</summary>
         public static EntryRow Create(UiContext ui, RectTransform content, float y, IconId icon, Color face, Color ink,
             string title, string kicker, string body, float rightInset = 0f)

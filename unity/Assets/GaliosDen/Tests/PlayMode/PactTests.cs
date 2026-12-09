@@ -103,7 +103,7 @@ namespace GaliosDen.Game.Tests
             sheet.Nudge(PactConditionId.BitterDraughts, +1);
             sheet.DoneButton.Press();
             Assert.That(sheet.Open, Is.False);
-            Assert.That(page.PactButton.Label.text, Does.Contain("BLIGHT 1"));
+            Assert.That(page.PactButton.LabelText, Does.Contain("BLIGHT 1"));
 
             var loaded = new Progression(family.ToSaveData());
             Assert.That(loaded.SwornPact.Rank(PactConditionId.BitterDraughts), Is.EqualTo(1), "the pact is not remembered");
@@ -207,7 +207,7 @@ namespace GaliosDen.Game.Tests
             // The sigil, the bounty and the trophy, plus one picture per unlocked condition.
             Assert.That(visuals.Length, Is.EqualTo(3 + unlocked));
             var rows = codex.GetComponentsInChildren<EntryRow>(true);
-            Assert.That(rows.Count(r => r.Title.text == "Sealed condition"), Is.EqualTo(PactCatalog.Count - unlocked));
+            Assert.That(rows.Count(r => r.TitleText == "Sealed condition"), Is.EqualTo(PactCatalog.Count - unlocked));
         }
     }
 }
