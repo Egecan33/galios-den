@@ -341,6 +341,9 @@ namespace GaliosDen.Core.Combat
         private PatternContext HeroContext() =>
             new PatternContext(Balance.WindupSeconds(Depth), Run.TempoAt(Depth) * Profile.PatternSpeedScale, Timing(), Depth);
 
+        /// <summary>The hero's timing windows in the fight being fought.</summary>
+        public TimingProfile HeroTiming => _encounter == null ? Profile.Timing : Timing();
+
         /// <summary>The hero's windows for this fight: Stage Fright narrows the Perfect window in front of a boss or an elite.</summary>
         private TimingProfile Timing()
         {
@@ -367,11 +370,11 @@ namespace GaliosDen.Core.Combat
 
         private void ApplyDefense(PatternId pattern, ChallengeVerdict verdict)
         {
-            // Sleepwalker: the first attack of the fight is parried whatever the hero did.
+            // Sleepwalker: the first attack of the fight cannot land. Answered badly or not at all, it is parried anyway.
             if (_sleepParries > 0)
             {
                 _sleepParries--;
-                if (verdict.Defense != DefenseKind.Parry)
+                if (verdict.Defense == DefenseKind.None || verdict.IncomingScale > 0)
                 {
                     verdict = ChallengeVerdict.Parried(StrikeJudgement.Good);
                     Emit(new DuelEvent(DuelEventKind.Noted, note: DuelNote.Sleepwalk));
