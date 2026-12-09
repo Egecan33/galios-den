@@ -27,6 +27,10 @@ namespace GaliosDen.Game.Challenges.Views
 
         private Image _plate;
         private GlyphDrawer _glyph;
+
+        /// <summary>The glyph on show (layout tests read its marks).</summary>
+        public GlyphDrawer Glyph => _glyph;
+
         private readonly ArcGraphic[] _slotRings = new ArcGraphic[Slots];
         private readonly Image[] _slotFills = new Image[Slots];
         private readonly Image[] _slotIcons = new Image[Slots];
