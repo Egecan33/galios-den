@@ -176,7 +176,7 @@ namespace GaliosDen.Core.Live
             Daily("levelup-1", "Level up a piece of gear", DeedMetric.LevelUps, 1, DeedNeed.Gear);
             foreach (var info in HeroClassCatalog.All)
             {
-                var deed = Daily("class-" + info.Id.ToString().ToLowerInvariant(), $"Clear 3 floors with a {info.Id}", DeedMetric.ClassFloors, 3, DeedNeed.Class);
+                var deed = Daily("class-" + info.Id.ToString().ToLowerInvariant(), $"Clear 3 floors with {("AEIOU".IndexOf(info.Id.ToString()[0]) >= 0 ? "an" : "a")} {info.Id}", DeedMetric.ClassFloors, 3, DeedNeed.Class);
                 deed.Class = info.Id;
             }
 

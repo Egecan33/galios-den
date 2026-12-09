@@ -211,6 +211,9 @@ namespace GaliosDen.Game.Flow
             // Reset all progress: from the Hall only, never while a descent is on screen.
             context.Settings.ResetAllowed = () => _screen == Screen.Hall && _flow == null && _run == null;
             context.Settings.FounderName = () => family.Bloodline.Founder.Name;
+            // One language for names and text, saved with the house; the text changes on screen at once.
+            context.Settings.CurrentLanguage = () => family.Language;
+            context.Settings.LanguageChosen += code => family.Language = code;
             context.Settings.ProgressReset += ResetProgress;
             context.Settings.MusicRequested += () => context.Settings.Music.Show(context.Sound.Music, family.HallMusic);
             context.Settings.Music.ChoiceChanged += ChooseHallMusic;

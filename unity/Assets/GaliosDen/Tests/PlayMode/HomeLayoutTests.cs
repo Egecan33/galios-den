@@ -80,6 +80,36 @@ namespace GaliosDen.Game.Tests
         [UnityTest]
         public IEnumerator Hud_stays_at_the_edges_at_360x640() => HudAt(720, 1280);
 
+        // ---------- The same screens in every translated language ----------
+
+        private static readonly string[] Translated = { "tr", "de", "es" };
+
+        private static readonly int[][] PhoneSizes = { new[] { 780, 1688 }, new[] { 780, 1328 }, new[] { 720, 1280 }, new[] { 1080, 1920 } };
+
+        /// <summary>Sizes: 0 = 390x844, 1 = 390x664, 2 = 360x640, 3 = 1080x1920.</summary>
+        [UnityTest]
+        public IEnumerator Hall_fits_in_every_language([ValueSource(nameof(Translated))] string language, [Values(0, 1, 2, 3)] int size)
+        {
+            UiHarness.Language = language;
+            yield return HallAt(PhoneSizes[size][0], PhoneSizes[size][1]);
+        }
+
+        /// <summary>Sizes: 0 = 390x844, 1 = 390x664, 2 = 360x640, 3 = 1080x1920.</summary>
+        [UnityTest]
+        public IEnumerator Picker_fits_in_every_language([ValueSource(nameof(Translated))] string language, [Values(0, 1, 2, 3)] int size)
+        {
+            UiHarness.Language = language;
+            yield return PickerAt(PhoneSizes[size][0], PhoneSizes[size][1]);
+        }
+
+        /// <summary>Sizes: 0 = 390x844, 1 = 390x664, 2 = 360x640, 3 = 1080x1920.</summary>
+        [UnityTest]
+        public IEnumerator Hud_fits_in_every_language([ValueSource(nameof(Translated))] string language, [Values(0, 1, 2, 3)] int size)
+        {
+            UiHarness.Language = language;
+            yield return HudAt(PhoneSizes[size][0], PhoneSizes[size][1]);
+        }
+
         private static readonly string[] HudControls =
         {
             "Pause", "Floor", "Biome", "Pips", "Gold", "Enemy",

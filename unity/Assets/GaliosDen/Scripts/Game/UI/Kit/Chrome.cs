@@ -273,7 +273,7 @@ namespace GaliosDen.Game.UI
             var label = chip.GetChild(3).GetComponent<TextMeshProUGUI>();
             label.text = text;
             label.color = Color.Lerp(tint, Color.white, 0.55f);
-            float textWidth = width > 0f ? width - height - 18f : label.GetPreferredValues(text, 2000f, height).x;
+            float textWidth = width > 0f ? width - height - 18f : TextPipe.Preferred(label, text, 2000f, height).x;
             chip.sizeDelta = new Vector2(textWidth + height + 22f, height);
             bg.color = Color.Lerp(tint, Color.black, 0.72f).WithAlpha(0.92f);
             edge.color = tint.WithAlpha(0.6f);
@@ -300,7 +300,7 @@ namespace GaliosDen.Game.UI
             _toastRoot.gameObject.SetActive(true);
             _toastText.text = text;
             _toastText.color = tint ?? UiColors.Ivory;
-            float width = Mathf.Clamp(_toastText.GetPreferredValues(text, 1400f, 80f).x + 90f, 360f, 980f);
+            float width = Mathf.Clamp(TextPipe.Preferred(_toastText, text, 1400f, 80f).x + 90f, 360f, 980f);
             _toastRoot.sizeDelta = new Vector2(width, 110f);
             float y = high ? ToastHighY : 360f;
             Motion.Move(_toastRoot, new Vector2(0, y - 40f), new Vector2(0, y), 0.24f, Ease.OutBack);
@@ -526,6 +526,26 @@ namespace GaliosDen.Game.UI
         public void LayoutIcon()
         {
             if (_icon == null || Label == null) return;
+
+            // A translated label too long to sit beside its icon even at its smallest size takes the
+            // whole button and the icon steps aside, rather than the words running out of the face.
+            if (_roomBeside < 0f) _roomBeside = Label.rectTransform.sizeDelta.x;
+            float roomAlone = ((RectTransform)Label.rectTransform.parent).rect.width - 48f;
+            if (Label.enableAutoSizing && roomAlone > _roomBeside && !string.IsNullOrEmpty(Label.text) && _icon.rectTransform.sizeDelta.x < roomAlone * 0.5f)
+            {
+                float atMax = TextPipe.Preferred(Label, Label.text).x;
+                float atMin = atMax * Label.fontSizeMin / Mathf.Max(1f, Label.fontSizeMax);
+                bool alone = atMin > _roomBeside + 1f;
+                _icon.enabled = !alone;
+                Label.rectTransform.sizeDelta = new Vector2(alone ? roomAlone : _roomBeside, Label.rectTransform.sizeDelta.y);
+                if (alone)
+                {
+                    Label.rectTransform.anchoredPosition = new Vector2(0f, 2f);
+                    _layoutPending = false;
+                    return;
+                }
+            }
+
             float room = Label.rectTransform.rect.width;
             float textWidth = 0f;
             if (Label.gameObject.activeInHierarchy)
@@ -553,6 +573,7 @@ namespace GaliosDen.Game.UI
         }
 
         private bool _layoutPending;
+        private float _roomBeside = -1f;
 
         private void OnEnable()
         {

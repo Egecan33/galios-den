@@ -368,7 +368,7 @@ namespace GaliosDen.Game.UI
 
         public void SetFloor(int floor, int slot, bool bossFloor, string themeName)
         {
-            _floor.SetText("FLOOR {0}", floor);
+            _floor.text = "FLOOR " + floor;
             _biome.text = themeName ?? string.Empty;
             for (int i = 0; i < _pips.Length; i++)
             {

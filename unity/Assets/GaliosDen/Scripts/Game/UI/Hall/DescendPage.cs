@@ -574,7 +574,7 @@ namespace GaliosDen.Game.UI
             if (_selected != GameModeId.DailyDen && Family.Curses.Active.Count > 0)
             {
                 int bonus = Family.Curses.TotalGoldBonusPercent;
-                var chip = Ui.Chrome.Chip(_chips, "Curses", $"{Family.Curses.Active.Count} curses {Lexicon.Signed(bonus)} gold", IconId.Curses, UiColors.Danger, new Vector2(0, 0.5f), Vector2.zero, height);
+                var chip = Ui.Chrome.Chip(_chips, "Curses", $"{Family.Curses.Active.Count} {(Family.Curses.Active.Count == 1 ? "curse" : "curses")} {Lexicon.Signed(bonus)} gold", IconId.Curses, UiColors.Danger, new Vector2(0, 0.5f), Vector2.zero, height);
                 Place(chip, ref x, limit);
             }
 

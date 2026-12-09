@@ -1,4 +1,5 @@
 using GaliosDen.Core.Gear;
+using GaliosDen.Core.Locale;
 using GaliosDen.Game.Art;
 using TMPro;
 using UnityEngine;
@@ -107,7 +108,7 @@ namespace GaliosDen.Game.UI
             _icon.color = Color.Lerp(colour, Color.white, 0.5f);
 
             _title.text = "FROM " + recovery.Fallen.Name.ToUpperInvariant() + "'S BODY";
-            _items.text = "Recovered " + GearUi.List(recovery.Items, 3);
+            _items.text = Loc.Format("Recovered {items}", ("items", GearUi.List(recovery.Items, 3)));
             int lost = recovery.LeftBehind;
             _left.text = lost <= 0
                 ? "Nothing was left behind."

@@ -1,0 +1,249 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Locale;
+using GaliosDen.Game.Challenges;
+using GaliosDen.Game.Flow;
+using GaliosDen.Game.UI;
+using NUnit.Framework;
+using TMPro;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace GaliosDen.Game.Tests
+{
+    /// <summary>
+    /// The languages on the real screens: every letter of every table drawn
+    /// by the game's own faces, a switch that redraws the Hall, an open sheet
+    /// and a fight at once, Word-Blind over translated words, and a family
+    /// saved in one language read in another.
+    /// </summary>
+    public sealed class LocScreenTests
+    {
+        private static readonly string[] Translated = { Languages.Turkish, Languages.German, Languages.Spanish };
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (Loc.Pinned == null) Loc.Use(Languages.English);
+            UiHarness.Teardown();
+        }
+
+        [UnityTest]
+        public IEnumerator The_game_fonts_draw_every_letter_of_every_table()
+        {
+            yield return Boot();
+            var type = UiHarness.Context.Ui.Type;
+            Assert.That(type.HasFamilies, Is.True, "the type families did not load");
+            var problems = new List<string>();
+            foreach (string code in Translated)
+            {
+                var asset = Resources.Load<TextAsset>("Loc/" + code);
+                Assert.That(asset, Is.Not.Null, "no table for " + code);
+                var table = LocTable.Parse(code, asset.text);
+                var letters = new HashSet<char>();
+                foreach (var entry in table.Entries)
+                {
+                    foreach (char ch in entry.Text + LangRules.Upper(entry.Text, code))
+                    {
+                        // A soft hyphen is a place to break, drawn only when the line breaks there.
+                        if (ch == '­' || char.IsControl(ch) || char.IsWhiteSpace(ch)) continue;
+                        letters.Add(ch);
+                    }
+                }
+
+                foreach (char ch in letters.OrderBy(ch => ch))
+                {
+                    string missing = type.Missing(ch.ToString());
+                    if (missing != null) problems.Add(code + ": " + missing + " (U+" + ((int)ch).ToString("X4") + ")");
+                }
+            }
+
+            Assert.That(problems, Is.Empty, string.Join("\n", problems));
+        }
+
+        [UnityTest]
+        public IEnumerator Choosing_a_language_redraws_the_hall_and_the_open_sheets_at_once()
+        {
+            if (Loc.Pinned != null) Assert.Ignore("the run is pinned to " + Loc.Pinned);
+            yield return Boot();
+            var c = UiHarness.Context;
+            var hall = UiHarness.Find("Hall").transform;
+            Assert.That(Translated.Count(code => Loc.HasTable(code)), Is.EqualTo(3), "every offered language has its table");
+
+            // English first: each Hall label shows what it holds.
+            Assert.That(Mismatches(hall), Is.Empty);
+
+            c.Settings.Show(true, false);
+            yield return null;
+            c.Settings.OpenLanguages();
+            yield return null;
+            Assert.That(c.Settings.Languages.Open, Is.True);
+            foreach (string code in Translated.Concat(new[] { Languages.English }))
+            {
+                c.Settings.Languages.Choose(code);
+                yield return null;
+                yield return null;
+                Assert.That(c.Progression.Language, Is.EqualTo(code), "the choice is the family's saved language");
+                Assert.That(Loc.Language, Is.EqualTo(code));
+                var root = c.Settings.transform.root;
+                Assert.That(Mismatches(root), Is.Empty, code + ": every label redrawn in the new language");
+                if (code != Languages.English)
+                {
+                    Assert.That(Translations(hall), Is.GreaterThan(5), code + ": the Hall reads in the new language");
+                    Assert.That(Translations(c.Settings.transform), Is.GreaterThan(3), code + ": the open Settings sheet reads in the new language");
+                }
+
+                if (!c.Settings.Languages.Open) c.Settings.OpenLanguages();
+            }
+
+            c.Settings.Languages.Close();
+            c.Settings.Close();
+        }
+
+        [UnityTest]
+        public IEnumerator Switching_in_a_fight_redraws_the_hud_and_its_prompts()
+        {
+            if (Loc.Pinned != null) Assert.Ignore("the run is pinned to " + Loc.Pinned);
+            yield return Boot();
+            var c = UiHarness.Context;
+            c.Hall.PressDescend();
+            float until = Time.realtimeSinceStartup + 30f;
+            while (Time.realtimeSinceStartup < until && GameDirector.Current.ScreenName != "Playing") yield return null;
+            Assert.That(GameDirector.Current.ScreenName, Is.EqualTo("Playing"));
+            yield return UiHarness.Wait(1.5f);
+
+            c.Progression.Language = Languages.Turkish;
+            yield return null;
+            yield return null;
+            var hud = c.Hud.transform;
+            Assert.That(Mismatches(hud), Is.Empty);
+            var floor = hud.GetComponentsInChildren<TMP_Text>(true).FirstOrDefault(t => t.text.StartsWith("FLOOR "));
+            Assert.That(floor, Is.Not.Null, "the floor line");
+            Assert.That(WordScramble.Shown(floor), Does.Contain("KAT"), "the floor line reads in Turkish");
+
+            c.Progression.Language = Languages.Spanish;
+            yield return null;
+            yield return null;
+            Assert.That(Mismatches(hud), Is.Empty);
+            Assert.That(WordScramble.Shown(floor), Is.Not.EqualTo(floor.text));
+        }
+
+        [UnityTest]
+        public IEnumerator A_word_blind_heir_reads_translated_words_as_gibberish_and_numbers_stay()
+        {
+            if (Loc.Pinned != null && Loc.Pinned != Languages.Turkish) Assert.Ignore("the run is pinned to " + Loc.Pinned);
+            yield return Boot();
+            var director = GameDirector.Current;
+            var c = UiHarness.Context;
+            var senses = director.Challenges.Senses;
+            c.Progression.Language = Languages.Turkish;
+            const string choice = "Clear 15 floors with the week's class";
+            var label = c.Ui.Type.Text(c.Hall.transform, "Probe", choice, TextStyle.Body, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900f, 200f));
+            yield return null;
+            string turkish = WordScramble.Shown(label);
+            Assert.That(turkish, Is.Not.EqualTo(choice), "the sentence is translated");
+            Assert.That(turkish, Is.EqualTo(TextPipe.On(label).Shown(choice)));
+
+            senses.Set(new[] { GeneId.WordBlind }, false);
+            float until = Time.realtimeSinceStartup + 5f;
+            while (Time.realtimeSinceStartup < until && !senses.Settled) yield return null;
+            yield return null;
+            yield return null;
+            string shown = WordScramble.Shown(label);
+            Assert.That(label.text, Is.EqualTo(choice), "what the label holds is untouched");
+            Assert.That(shown, Is.Not.EqualTo(turkish), "the heir cannot read the Turkish either");
+            Assert.That(shown.Length, Is.EqualTo(turkish.Length), "letters are swapped, not added");
+            Assert.That(shown, Does.Contain("15"), "numbers stay true");
+            for (int i = 0; i < turkish.Length; i++)
+            {
+                bool known = shown[i] == turkish[i] || WordScramble.Letters.IndexOf(shown[i]) >= 0;
+                Assert.That(known, Is.True, "unexpected character at " + i + " of \"" + shown + "\"");
+            }
+            senses.Clear();
+        }
+
+        [UnityTest]
+        public IEnumerator A_family_saved_in_one_language_reads_in_another()
+        {
+            if (Loc.Pinned != null) Assert.Ignore("the run is pinned to " + Loc.Pinned);
+            yield return UiHarness.Load(family =>
+            {
+                family.TutorialDone = true;
+                family.Language = Languages.Turkish;
+                UiHarness.SeedHistory(family, 4, false);
+            });
+            yield return UiHarness.Wait(0.6f);
+            var c = UiHarness.Context;
+            Assert.That(Loc.Language, Is.EqualTo(Languages.Turkish), "the saved language is used at start");
+
+            // What the save keeps is the English source, which the Turkish table reads as English.
+            var lines = c.Progression.Bloodline.Chronicle.Concat(c.Progression.Bloodline.History).Select(e => e.Text).ToList();
+            Assert.That(lines, Is.Not.Empty);
+            var turkish = Loc.TranslatorFor(Languages.Turkish);
+            foreach (string line in lines) Assert.That(turkish.Translate(line), Is.Not.EqualTo(line), "saved in English: " + line);
+
+            // Read in German, the same lines come out German, and none falls back to English whole.
+            c.Progression.Language = Languages.German;
+            var english = new List<string>();
+            foreach (string line in lines)
+            {
+                string german = Loc.Translate(line);
+                if (german == line) english.Add(line);
+            }
+
+            Assert.That(english, Is.Empty, "lines left in English: " + string.Join(" | ", english));
+            c.Progression.Language = Languages.English;
+        }
+
+        // ---------- Helpers ----------
+
+        private static IEnumerator Boot()
+        {
+            yield return UiHarness.Load(family => family.TutorialDone = true);
+            float until = Time.realtimeSinceStartup + 60f;
+            while (Time.realtimeSinceStartup < until && (GameDirector.Current == null || GameDirector.Current.ScreenName != "Hall")) yield return null;
+            Assert.That(GameDirector.Current?.ScreenName, Is.EqualTo("Hall"));
+        }
+
+        /// <summary>Visible labels whose mesh does not show what their pipe would show now (a label not redrawn).</summary>
+        private static List<string> Mismatches(Transform root)
+        {
+            var wrong = new List<string>();
+            foreach (var text in root.GetComponentsInChildren<TMP_Text>(false))
+            {
+                if (!text.isActiveAndEnabled || string.IsNullOrWhiteSpace(text.text)) continue;
+                if (!(text.textPreprocessor is TextPipe pipe) || pipe.Scramble != null) continue;
+                string want = Plain(pipe.Shown(text.text)).ToUpperInvariant();
+                string have = Plain(WordScramble.Shown(text)).ToUpperInvariant();
+                if (want != have) wrong.Add(text.name + ": \"" + have + "\" for \"" + want + "\"");
+            }
+
+            return wrong;
+        }
+
+        /// <summary>How many visible labels show something other than their English text.</summary>
+        private static int Translations(Transform root) =>
+            root.GetComponentsInChildren<TMP_Text>(false).Count(t => t.isActiveAndEnabled && !string.IsNullOrWhiteSpace(t.text)
+                && Plain(WordScramble.Shown(t)) != Plain(t.text) && Plain(WordScramble.Shown(t)).ToUpperInvariant() != Plain(t.text).ToUpperInvariant());
+
+        private static string Plain(string text)
+        {
+            var sb = new StringBuilder();
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (text[i] == '<')
+                {
+                    int close = text.IndexOf('>', i);
+                    if (close > i) { i = close; continue; }
+                }
+
+                if (!char.IsWhiteSpace(text[i]) && text[i] != '­') sb.Append(text[i]);
+            }
+
+            return sb.ToString();
+        }
+    }
+}

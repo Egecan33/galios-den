@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using GaliosDen.Core.Locale;
 using GaliosDen.Game.Art;
 using GaliosDen.Game.Platform;
 using TMPro;
@@ -125,8 +126,9 @@ namespace GaliosDen.Game.UI
             string heal = UiColors.HexOf(UiColors.Heal);
             string magic = UiColors.HexOf(UiColors.Magic);
             _carry.text = gear > 0
-                ? $"You carry <color=#{goldHex}>{gold} gold</color>, <color=#{magic}>{gear} gear</color> and <color=#{heal}>{hp}/{maxHp} HP</color>"
-                : $"You carry <color=#{goldHex}>{gold} gold</color> and <color=#{heal}>{hp}/{maxHp} HP</color>";
+                ? Loc.Format("You carry <color=#{ink}>{0} gold</color>, <color=#{ink2}>{1} gear</color> and <color=#{ink3}>{2}/{3} HP</color>",
+                    ("ink", goldHex), ("ink2", magic), ("ink3", heal), ("0", gold), ("1", gear), ("2", hp), ("3", maxHp))
+                : Loc.Format("You carry <color=#{ink}>{0} gold</color> and <color=#{ink3}>{1}/{2} HP</color>", ("ink", goldHex), ("ink3", heal), ("0", gold), ("1", hp), ("2", maxHp));
             string danger = UiColors.HexOf(UiColors.Danger);
             string stake = gear > 0 ? "Fall, and the gold and the gear you found are lost." : "Fall, and the gold is lost.";
             _warning.text = nextBoss != null

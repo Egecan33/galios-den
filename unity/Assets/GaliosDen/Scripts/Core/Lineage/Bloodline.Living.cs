@@ -270,7 +270,7 @@ namespace GaliosDen.Core.Lineage
             SuitorCallsUsed = 0;
             if (below != null) below.MarkFallen(Year);
             _chronicle.Add(new ChronicleEvent(ChronicleKind.YearsPassed, Year, -1, -1,
-                $"{step} years passed. It is Year {Year} of the House."));
+                step == 1 ? $"1 year passed. It is Year {Year} of the House." : $"{step} years passed. It is Year {Year} of the House."));
 
             var people = new List<Heir>(_heirs);
 

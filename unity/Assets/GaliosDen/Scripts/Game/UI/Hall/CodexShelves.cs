@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Live;
+using GaliosDen.Core.Locale;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Minigames;
 using GaliosDen.Core.Model;
@@ -281,7 +282,7 @@ namespace GaliosDen.Game.UI
                 entry.Fact("Guarded by", codex.HasMet(boss.EnemyId) ? boss.Name + "." : "A boss not met yet.", !codex.HasMet(boss.EnemyId));
                 if (codex.HasMet(boss.EnemyId)) entry.Link(CodexBook.EnemyKey(boss.EnemyId));
                 if (biome.SignatureRooms.Count > 0)
-                    entry.Fact("Rooms", "Favours " + string.Join(", ", biome.SignatureRooms.Select(r => MinigameCatalog.Info(r).RoomName)) + ".");
+                    entry.Fact("Rooms", Loc.Format("Favours {rooms}.", ("rooms", Loc.Join(", ", biome.SignatureRooms.Select(r => MinigameCatalog.Info(r).RoomName)))));
                 entry.Mastered = met.Count == biome.Residents.Count && codex.HasMet(boss.EnemyId);
                 Teach(family, entry, DiscoveryLesson.Biomes);
                 yield return entry;

@@ -400,13 +400,13 @@ namespace GaliosDen.Game.UI
         {
             label.textWrappingMode = TextWrappingModes.NoWrap;
             // Preferred width runs a little under the drawn ink of a spaced title: keep 3% in hand.
-            float wide = label.GetPreferredValues(label.text).x;
+            float wide = TextPipe.Preferred(label, label.text).x;
             float room = width * 0.97f;
             if (wide > room) label.fontSize = Mathf.Max(18f, label.fontSize * room / wide);
         }
 
         private static float Height(TextMeshProUGUI label, float width) =>
-            Mathf.Ceil(label.GetPreferredValues(label.text, width, 0f).y) + 4f;
+            Mathf.Ceil(TextPipe.Preferred(label, label.text, width, 0f).y) + 4f;
 
         // ---------- Building the pages (Reduced Motion) ----------
 

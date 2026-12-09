@@ -222,6 +222,20 @@ namespace GaliosDen.Game.Challenges
             /// <summary>Slides the word sideways so its widest line stays within <paramref name="half"/> of the centre.</summary>
             public void KeepInside(float half)
             {
+                // A word wider than the stage (ATURDIDO, PERFEKT at slam size) shrinks until it fits.
+                if (_halfWidth > half && _halfWidth > 0f)
+                {
+                    float k = half / _halfWidth;
+                    _main.fontSize *= k;
+                    _ghostA.fontSize = _main.fontSize;
+                    _ghostB.fontSize = _main.fontSize;
+                    _sub.fontSize *= k;
+                    _sub.rectTransform.anchoredPosition *= k;
+                    _halfWidth = half;
+                    Above *= k;
+                    Below *= k;
+                }
+
                 float room = Mathf.Max(0f, half - _halfWidth);
                 float x = Mathf.Clamp(_start.x, -room, room);
                 if (x == _start.x) return;
@@ -270,12 +284,14 @@ namespace GaliosDen.Game.Challenges
                 _main.fontSize = size;
                 _ghostA.fontSize = size;
                 _ghostB.fontSize = size;
+                _sub.fontSize = 40f;
                 _sub.rectTransform.anchoredPosition = new Vector2(0, -size * 0.72f);
                 _cut = -1f;
                 Rise = style == JudgementStyle.Slam ? 20f : 70f;
                 float overshoot = 1.08f * scale;
-                float width = _main.GetPreferredValues(main).x;
-                if (!string.IsNullOrEmpty(sub)) width = Mathf.Max(width, _sub.GetPreferredValues(sub).x);
+                // Measured as shown: the translated word, not the English key.
+                float width = TextPipe.Preferred(_main, main).x;
+                if (!string.IsNullOrEmpty(sub)) width = Mathf.Max(width, TextPipe.Preferred(_sub, sub).x);
                 _halfWidth = width * 0.5f * overshoot;
                 Above = size * 0.42f * overshoot;
                 Below = (string.IsNullOrEmpty(sub) ? size * 0.42f : size * 0.72f + 24f) * overshoot;
