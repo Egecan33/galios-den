@@ -14055,3 +14055,15 @@ msgstr "{home}, donde guarda el piso."
 #: Game/UI/Screens.cs (gate warning)
 msgid "The Bone Colossus"
 msgstr "El Coloso de Hueso"
+
+#: Game/UI/StandingNotes.cs:156
+msgid "GATE SHUT"
+msgstr "PORTÓN CERRADO"
+
+#: Game/UI/Hall/TodaySheet.cs:439
+msgid "CLAIMED"
+msgstr "RECOGIDO"
+
+#: Core/Meta/Lessons.cs:457
+msgid "WRATH"
+msgstr "IRA"

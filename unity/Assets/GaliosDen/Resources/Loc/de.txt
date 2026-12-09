@@ -14043,3 +14043,15 @@ msgstr "{home}, wo er die Ebene bewacht."
 #: Game/UI/Screens.cs (gate warning)
 msgid "The Bone Colossus"
 msgstr "Der Knochenkoloss"
+
+#: Game/UI/StandingNotes.cs:156
+msgid "GATE SHUT"
+msgstr "TOR ZU"
+
+#: Game/UI/Hall/TodaySheet.cs:439
+msgid "CLAIMED"
+msgstr "ABGEHOLT"
+
+#: Core/Meta/Lessons.cs:457
+msgid "WRATH"
+msgstr "ZORN"

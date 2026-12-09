@@ -219,3 +219,5 @@ chronicle
 AEIOU
 GALIOSDEN_LANG
 {kin}
+# A game object name in capitals.
+HUD

@@ -519,7 +519,8 @@ namespace GaliosDen.Core.Tests.Locale
             if (Unshown.IsMatch(before)) return null;
 
             // A game object's name: one word (or two) right after the parent in a factory call.
-            if (!holes && Identifier.IsMatch(literal) && GameObjectName.IsMatch(before)) return null;
+            // Capitals only ("GATE SHUT", "CLAIMED") are words on screen, never a name.
+            if (!holes && Identifier.IsMatch(literal) && GameObjectName.IsMatch(before) && literal != literal.ToUpperInvariant()) return null;
 
             // Colours.
             if (!holes && Regex.IsMatch(literal, @"^#[0-9A-Fa-f]{6,8}$")) return null;

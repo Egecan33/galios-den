@@ -14083,3 +14083,15 @@ msgstr "{home}; katı burada bekler."
 #: Game/UI/Screens.cs (gate warning)
 msgid "The Bone Colossus"
 msgstr "Kemik Dev"
+
+#: Game/UI/StandingNotes.cs:156
+msgid "GATE SHUT"
+msgstr "KAPI KAPALI"
+
+#: Game/UI/Hall/TodaySheet.cs:439
+msgid "CLAIMED"
+msgstr "ALINDI"
+
+#: Core/Meta/Lessons.cs:457
+msgid "WRATH"
+msgstr "GAZAP"
