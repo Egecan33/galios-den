@@ -18,7 +18,7 @@ namespace GaliosDen.Game.UI
     {
         private const float Width = 1000f;
         private const float Height = 1400f;
-        private const float RowHeight = 124f;
+        private const float RowHeight = 132f;
 
         private UiContext _ui;
         private RectTransform _root;
@@ -90,7 +90,7 @@ namespace GaliosDen.Game.UI
             _title.fontSizeMin = 34;
             _title.fontSizeMax = 52;
             _ui.Type.Gold(_title, glow: false);
-            _ui.Chrome.Button(_card, "Close", null, new Vector2(1, 1), new Vector2(-76, -70), new Vector2(110, 110), ButtonKind.Quiet, Close, IconId.Close);
+            _ui.Chrome.Button(_card, "Close", null, new Vector2(1, 1), new Vector2(-80, -72), new Vector2(124, 124), ButtonKind.Quiet, Close, IconId.Close);
             _ui.Chrome.Divider(_card, top, new Vector2(0, -136), 820f, 0.5f);
             var list = UiKit.Stretch(_card, "List");
             list.offsetMin = new Vector2(24, 28);

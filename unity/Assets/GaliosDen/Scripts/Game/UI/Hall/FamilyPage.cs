@@ -98,8 +98,14 @@ namespace GaliosDen.Game.UI
         /// <summary>Old generations shown one by one in the strip; older ones share one line.</summary>
         private const int StripRows = 4;
 
-        /// <summary>Height of the view chips row under the legend.</summary>
-        private const float ChipsTop = 176f;
+        /// <summary>Where the view chips' row sits under the legend (its middle).</summary>
+        private const float ChipsTop = 192f;
+
+        /// <summary>The view chips' height: 44 pt on a 390-wide phone.</summary>
+        private const float ChipHeight = 122f;
+
+        /// <summary>The strip is one tap target, never shorter than 44 pt.</summary>
+        private const float StripMin = 124f;
 
         private ScrollRect _scroll;
         private RectTransform _content;
@@ -249,7 +255,7 @@ namespace GaliosDen.Game.UI
             BuildLegend();
             BuildChips();
 
-            _scroll = UiKit.Scroll(Root, "Tree", new Vector4(0, 150, 0, ChipsTop + 56f), out _content);
+            _scroll = UiKit.Scroll(Root, "Tree", new Vector4(0, 150, 0, ChipsTop + ChipHeight * 0.5f + 6f), out _content);
             _scroll.horizontal = true;
             _scroll.vertical = true;
             _viewport = (RectTransform)_scroll.transform;
@@ -298,14 +304,14 @@ namespace GaliosDen.Game.UI
             for (int i = 0; i < views.Length; i++)
             {
                 var view = views[i];
-                _viewChips[i] = Ui.Chrome.Button(Root, "View" + view, ViewWord(view), top, new Vector2(-405 + i * 222, -ChipsTop), new Vector2(212, 92), ButtonKind.Secondary, () =>
+                _viewChips[i] = Ui.Chrome.Button(Root, "View" + view, ViewWord(view), top, new Vector2(-405 + i * 222, -ChipsTop), new Vector2(212, ChipHeight), ButtonKind.Secondary, () =>
                 {
                     Ui.Play(UiCue.Tab);
                     SetView(view);
                 });
             }
 
-            _findLiving = Ui.Chrome.Button(Root, "FindLiving", "FIND", top, new Vector2(405, -ChipsTop), new Vector2(212, 92), ButtonKind.Secondary, () =>
+            _findLiving = Ui.Chrome.Button(Root, "FindLiving", "FIND", top, new Vector2(405, -ChipsTop), new Vector2(212, ChipHeight), ButtonKind.Secondary, () =>
             {
                 Ui.Play(UiCue.Click);
                 OpenFind();
@@ -402,7 +408,7 @@ namespace GaliosDen.Game.UI
             }
 
             int lines = Mathf.Min(_layout.FoldedRows.Count, StripRows + 1);
-            _stripHeight = lines == 0 ? 0f : lines * StripLine + 30f;
+            _stripHeight = lines == 0 ? 0f : Mathf.Max(lines * StripLine + 20f, StripMin) + 10f;
             float treeWidth = TreeWidth();
             float roomWidth = view.x / _scale;
             _originX = PadX + Mathf.Max(0f, (roomWidth - treeWidth) * 0.5f);
@@ -648,7 +654,7 @@ namespace GaliosDen.Game.UI
                     back.raycastTarget = false;
                     var text = Ui.Type.Text(rt, "Text", "", TextStyle.Label, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300, 36));
                     text.color = UiColors.Gold.WithAlpha(0.85f);
-                    text.fontSize = 22;
+                    text.fontSize = 26;
                     text.characterSpacing = 3f;
                     text.textWrappingMode = TextWrappingModes.NoWrap;
                     text.raycastTarget = false;
@@ -769,7 +775,7 @@ namespace GaliosDen.Game.UI
                 line.Count.text = "+" + people;
             }
 
-            _strip.sizeDelta = new Vector2(width, lines.Count * StripLine + 20f);
+            _strip.sizeDelta = new Vector2(width, Mathf.Max(lines.Count * StripLine + 20f, StripMin));
         }
 
         private StripLineView MakeStripLine(int index)

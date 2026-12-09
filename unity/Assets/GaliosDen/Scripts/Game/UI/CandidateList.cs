@@ -19,7 +19,8 @@ namespace GaliosDen.Game.UI
     /// </summary>
     public sealed class CandidateList : MonoBehaviour
     {
-        public const float RowHeight = 120f;
+        /// <summary>One row; its tap area (8 less) is over 44 pt on a 390-wide phone.</summary>
+        public const float RowHeight = 132f;
 
         private UiContext _ui;
         private RectTransform _root;
@@ -97,11 +98,11 @@ namespace GaliosDen.Game.UI
             _title.characterSpacing = 4f;
             _title.textWrappingMode = TextWrappingModes.NoWrap;
             _title.overflowMode = TextOverflowModes.Ellipsis;
-            _ui.Chrome.Button(_panel, "Close", null, new Vector2(1, 1), new Vector2(-74, -62), new Vector2(104, 104), ButtonKind.Quiet, Close, IconId.Close);
+            _ui.Chrome.Button(_panel, "Close", null, new Vector2(1, 1), new Vector2(-78, -70), new Vector2(124, 124), ButtonKind.Quiet, Close, IconId.Close);
             for (int i = 0; i < _sorts.Length; i++)
             {
                 var sort = (CandidateSort)i;
-                _sorts[i] = _ui.Chrome.Button(_panel, "Sort" + sort, HeirChoice.SortWord(sort), top, new Vector2(-320 + i * 320, -158), new Vector2(300, 92), ButtonKind.Secondary, () =>
+                _sorts[i] = _ui.Chrome.Button(_panel, "Sort" + sort, HeirChoice.SortWord(sort), top, new Vector2(-320 + i * 320, -196), new Vector2(300, 124), ButtonKind.Secondary, () =>
                 {
                     _ui.Play(UiCue.Tab);
                     Sort(sort);
@@ -110,7 +111,7 @@ namespace GaliosDen.Game.UI
 
             var list = UiKit.Stretch(_panel, "List");
             list.offsetMin = new Vector2(24, 24);
-            list.offsetMax = new Vector2(-24, -214);
+            list.offsetMax = new Vector2(-24, -270);
             _scroll = UiKit.Scroll(list, "People", Vector4.zero, out _content);
         }
 
