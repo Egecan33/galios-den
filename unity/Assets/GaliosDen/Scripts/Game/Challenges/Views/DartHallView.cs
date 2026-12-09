@@ -94,10 +94,7 @@ namespace GaliosDen.Game.Challenges.Views
         protected override void OnBind()
         {
             _hall = (DartHall)Challenge;
-            var room = Room;
-            _center = RoomPoint(room != null ? room.Anchor("Guard") : null, new Vector2(0f, -60f));
-            _backRoot.anchoredPosition = _center;
-            _cueRoot.anchoredPosition = _center;
+            Place();
             _shake = -1f;
             _parryAge = -1f;
             _bursts.Clear();
@@ -130,11 +127,21 @@ namespace GaliosDen.Game.Challenges.Views
             return 0;
         }
 
+        /// <summary>Keeps the guard on the room's niche: the camera may still be settling, or shaking, while the darts fly.</summary>
+        private void Place()
+        {
+            var room = Room;
+            _center = RoomPoint(room != null ? room.Anchor("Guard") : null, new Vector2(0f, -60f));
+            _backRoot.anchoredPosition = _center;
+            _cueRoot.anchoredPosition = _center;
+        }
+
         protected override void OnTick(float dt)
         {
             _bursts.Tick(dt);
             _pips.Tick(dt);
             if (_hall == null || Challenge == null) return;
+            Place();
             double now = _hall.Elapsed;
             int nearest = -1;
             for (int i = 0; i < _hall.Darts.Count; i++)

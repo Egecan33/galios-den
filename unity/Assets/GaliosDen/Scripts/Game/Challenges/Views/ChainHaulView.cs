@@ -145,10 +145,7 @@ namespace GaliosDen.Game.Challenges.Views
         {
             _haul = (ChainHaul)Challenge;
             var room = Room;
-            _dialAt = RoomPoint(room != null ? room.Anchor("Winch") : null, new Vector2(0f, 330f));
-            _bottom = RoomPoint(room != null ? room.Anchor("Water") : null, new Vector2(0f, -430f));
-            _top = new Vector2(_dialAt.x, _dialAt.y - DialRadius - ChestSize * 0.5f);
-            _dial.anchoredPosition = _dialAt;
+            Place();
             _shown = (float)_haul.Progress;
             _slipsSeen = _haul.Slips;
             _tugsSeen = _haul.TugsPassed;
@@ -167,7 +164,6 @@ namespace GaliosDen.Game.Challenges.Views
             _lock.color = Theme.Gold;
             // The room has water of its own; with no room a pale line stands for the surface.
             Draw.Show(_surface, room == null);
-            _surface.rectTransform.anchoredPosition = _bottom + new Vector2(0f, ChestSize * 0.2f);
             _surface.color = ChallengeTheme.Fade(Deep, 0.55f);
             for (int i = 0; i < _slips.Length; i++) _slips[i].color = Theme.Ivory;
             for (int i = 0; i < Bubbles; i++) Draw.Show(_bubbles[i], false);
@@ -177,10 +173,22 @@ namespace GaliosDen.Game.Challenges.Views
             Pose(0f);
         }
 
+        /// <summary>Keeps the dial on the room's winch and the chest's start on its water: the camera may still be settling, or shaking, during the haul.</summary>
+        private void Place()
+        {
+            var room = Room;
+            _dialAt = RoomPoint(room != null ? room.Anchor("Winch") : null, new Vector2(0f, 330f));
+            _bottom = RoomPoint(room != null ? room.Anchor("Water") : null, new Vector2(0f, -430f));
+            _top = new Vector2(_dialAt.x, _dialAt.y - DialRadius - ChestSize * 0.5f);
+            _dial.anchoredPosition = _dialAt;
+            _surface.rectTransform.anchoredPosition = _bottom + new Vector2(0f, ChestSize * 0.2f);
+        }
+
         protected override void OnTick(float dt)
         {
             _bursts.Tick(dt);
             if (_haul == null || Challenge == null) return;
+            Place();
             if (_haul.IsHolding) _everHeld = true;
             if (_haul.TugsPassed != _tugsSeen)
             {

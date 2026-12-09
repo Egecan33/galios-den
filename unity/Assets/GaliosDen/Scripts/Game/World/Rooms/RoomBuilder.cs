@@ -679,9 +679,10 @@ namespace GaliosDen.Game.World
 
             return new Result
             {
+                // A wider lens than the other rooms: on a narrow phone the whole felt still fits across the screen.
                 CameraPosition = new Vector3(0, 3.9f, z - 2.3f),
                 CameraFocus = new Vector3(0, top, z + 0.1f),
-                CameraFov = 50f,
+                CameraFov = 56f,
                 Focus = dealer,
                 // The house tips its hat to a winner, and throws its head back at a loser.
                 Resolve = (ok, e) => head.localRotation = Quaternion.Euler(Mathf.Sin(e * Mathf.PI) * (ok ? -28f : 22f), 0, ok ? 0f : Mathf.Sin(e * Mathf.PI * 6f) * 6f),
