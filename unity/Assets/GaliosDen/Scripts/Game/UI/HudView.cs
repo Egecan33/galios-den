@@ -347,6 +347,11 @@ namespace GaliosDen.Game.UI
             _enemyBar.FillColor = enemy.IsBoss ? Palette.GalioGlow : Palette.Miss;
             _enemyBar.Set(1, instant: true);
             _enemyNote.text = note ?? string.Empty;
+
+            // A second line (an elite's extra trait, a boss's servants) grows downwards, clear of the health bar.
+            int extraLines = 0;
+            if (note != null) foreach (char c in note) if (c == '\n') extraLines++;
+            _enemyNote.rectTransform.anchoredPosition = new Vector2(0, -130 - 17 * extraLines);
             Motion.Fade(_enemyGroup, 0f, 1f, 0.2f);
             Motion.Scale(_enemyPanel, 0.7f, 1f, 0.32f, Ease.OutBack);
         }

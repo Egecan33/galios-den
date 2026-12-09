@@ -21,6 +21,7 @@ namespace GaliosDen.Game.UI
         private const float VowWidth = 268f;
         private const float OrderHeight = 34f;
         private const float ChipHeight = 42f;
+        private const float Scale = 1.35f;
 
         private UiContext _ui;
         private RectTransform _root;
@@ -46,6 +47,7 @@ namespace GaliosDen.Game.UI
         public static StandingNotes Create(UiContext ui, RectTransform hud)
         {
             var root = UiKit.Rect(hud, "Standing", new Vector2(0, 1), new Vector2(Left, TopY), new Vector2(VowWidth, 10), new Vector2(0, 1));
+            root.localScale = new Vector3(Scale, Scale, 1f); // drawn a third larger than laid out: these are read at a glance in a fight
             var group = root.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
             group.interactable = false;

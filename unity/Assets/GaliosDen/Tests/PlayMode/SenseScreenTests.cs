@@ -460,6 +460,8 @@ namespace GaliosDen.Game.Tests
             Assert.That(WordScramble.Shown(label), Is.EqualTo(Choice), "plain while a lesson card is open");
             foreach (var text in card.GetComponentsInChildren<TMP_Text>(false))
             {
+                // The card's picture shows a word beside its gibberish: that one label is gibberish on purpose.
+                if (text.name == "Garbled") continue;
                 Assert.That(WordScramble.HasGibberish(WordScramble.Shown(text)), Is.False, "a lesson card must read plainly: " + text.name);
             }
 
