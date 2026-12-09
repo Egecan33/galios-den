@@ -229,6 +229,7 @@ namespace GaliosDen.Game.UI
             _title.enableAutoSizing = true;
             _title.fontSizeMax = 98;
             _title.fontSizeMin = 56;
+            _title.margin = new Vector4(10, 0, 10, 0); // glyphs overhang their advance a little
             _title.enableWordWrapping = false;
             MagicText.On(_title).Shimmer(true, 4.2f, 1.2f);
 
