@@ -95,6 +95,14 @@ namespace GaliosDen.Game.UI
             return text.ToString();
         }
 
+        /// <summary>What a body holds, in a line: its best item (the one a shade is sure to give back) by name, and how many more.</summary>
+        public static string BestAndMore(IReadOnlyList<GearItem> items)
+        {
+            if (items == null || items.Count == 0) return "nothing";
+            var best = GearBodyRules.Best(items);
+            return items.Count == 1 ? Named(best) : Named(best) + " and " + (items.Count - 1) + " more";
+        }
+
         /// <summary>"3 items" or "1 item".</summary>
         public static string Count(int items) => items == 1 ? "1 item" : items + " items";
 
