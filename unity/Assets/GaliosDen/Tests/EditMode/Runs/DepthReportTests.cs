@@ -55,7 +55,7 @@ namespace GaliosDen.Core.Tests
         {
             foreach (int blight in new[] { 0, 10, 20, 30, 40, 50 })
             {
-                var maxed = DepthReport.Descents(DepthReport.Maxed(GaliosDen.Core.Meta.PactRules.Standard(blight)), GaliosDen.Core.Combat.PilotSkill.Human, 150, false, BotPolicy.Pushing(15));
+                var maxed = DepthReport.Descents(DepthReport.Maxed(GaliosDen.Core.Meta.PactRules.Standard(blight)), GaliosDen.Core.Combat.PilotSkill.Human, 150, false);
                 var late = GaliosDen.Core.Simulation.PactReport.Late(blight, GaliosDen.Core.Combat.PilotSkill.Human, 150);
                 TestContext.WriteLine($"blight {blight}: maxed good keeper {maxed.Rate(r => r.Stats.BeatFirstKeeper):P0}; late family {late.Rate(r => r.Stats.BeatFirstKeeper):P0}");
             }

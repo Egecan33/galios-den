@@ -70,9 +70,10 @@ namespace GaliosDen.Core.Tests
         public void The_Pact_and_the_curses_still_beat_a_maxed_house()
         {
             double plain = Beats(Descend(DepthReport.Maxed(), PilotSkill.Human, 200), BossId.FirstKeeper);
-            // Leaving after floor 15: the same descents as the Pact's own bands.
-            double pact20 = Beats(DepthReport.Descents(DepthReport.Maxed(PactRules.Standard(20)), PilotSkill.Human, 200, false, BotPolicy.Pushing(15)), BossId.FirstKeeper);
-            double pact30 = Beats(DepthReport.Descents(DepthReport.Maxed(PactRules.Standard(30)), PilotSkill.Human, 200, false, BotPolicy.Pushing(15)), BossId.FirstKeeper);
+            // Whole descents that never leave, on past Ultimate Gabalio on floor 18 (Blight 30 swears Wardens' Wrath).
+            // Measured December 2026: First Keeper 100%, Blight 20 60%, Blight 30 0%, every curse 64%.
+            double pact20 = Beats(Descend(DepthReport.Maxed(PactRules.Standard(20)), PilotSkill.Human, 200), BossId.FirstKeeper);
+            double pact30 = Beats(Descend(DepthReport.Maxed(PactRules.Standard(30)), PilotSkill.Human, 200), BossId.FirstKeeper);
             double cursed = Beats(Descend(DepthReport.Maxed(allCurses: true), PilotSkill.Human, 200), BossId.FirstKeeper);
             TestContext.WriteLine($"maxed, good player: First Keeper {plain:P0}, Blight 20 {pact20:P0}, Blight 30 {pact30:P0}, every curse {cursed:P0}");
             Assert.That(pact20, Is.LessThan(plain * 0.75), "Blight 20 costs the maxed house a third of its wins");

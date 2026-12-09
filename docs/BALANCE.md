@@ -580,7 +580,7 @@ Against the targets: a fresh house falls on floors 2 to 4 (median 2 and 3; Galio
 
 ### The Pact still bites
 
-The maxed house beats the First Keeper every time with the good player, so the Pact has to stay its challenge. Spoils fade with Blight (a tenth per Blight, none from 10), and with that the good player's First Keeper rate (pushing to floor 15) is 100% at Blight 0, 99% at 10, 54% at 20 and 1% at 30. Every curse at once costs at least a fifth of it. `DepthTargetTests.The_Pact_and_the_curses_still_beat_a_maxed_house` keeps these.
+The maxed house beats the First Keeper every time with the good player, so the Pact has to stay its challenge. Spoils fade with Blight (a tenth per Blight, none from 10), and with that the good player's First Keeper rate in whole descents is 100% at Blight 0, 60% at Blight 20 and 0% at Blight 30; every curse at once leaves 64%. These descents play on past floor 18: Wardens' Wrath used to crash on Ultimate Gabalio (`PactRules.WardenMove` had no case for him), fixed with his learned move, Sigil (`PactBossCoverageTests`). `DepthTargetTests.The_Pact_and_the_curses_still_beat_a_maxed_house` keeps these.
 
 ### Descents to max everything
 
