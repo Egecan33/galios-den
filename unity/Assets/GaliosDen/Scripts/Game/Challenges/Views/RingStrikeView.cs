@@ -14,7 +14,9 @@ namespace GaliosDen.Game.Challenges.Views
     /// ivory for a Good one, teal for the wider dodge. A Heavy Slam is red and
     /// spiked with no parry band (it cannot be blocked). A Feint's first ring
     /// shatters at 55% and a quick real one follows. A Shadow ring fades
-    /// halfway and the darbuka keeps the beat. Twin rings are drawn doubled,
+    /// halfway and the darbuka keeps the beat (tek, tek, tek, dum on the
+    /// impact), each stroke rippling out of the target too, while the music
+    /// steps back. Twin rings are drawn doubled,
     /// with two marks that fill as each is answered. A Paranoid heir's decoy
     /// closes too fast and pops on the target.
     /// </summary>
@@ -62,6 +64,11 @@ namespace GaliosDen.Game.Challenges.Views
 
         public override bool HeavyHit(ChallengeVerdict verdict) => _ring != null && _ring.Heavy;
 
+        /// <summary>A Shadow's hidden ring is kept by the drum (and its ripples).</summary>
+        public override bool SoundCues => _ring != null && _ring.HidesAfter.HasValue;
+
+        public override bool Listening => SoundCues && !_ring.IsDone;
+
         protected override void OnBuild()
         {
             _backRoot = Draw.Group(Back, "Ring");
@@ -83,7 +90,7 @@ namespace GaliosDen.Game.Challenges.Views
             _closing = Draw.Arc(_cueRoot, "Closing", BaseRadius, RingThickness, Color.white);
             _double = Draw.Arc(_cueRoot, "Double", BaseRadius, 5f, Color.white);
             _shatter = Draw.Arc(_cueRoot, "Shatter", BaseRadius, RingThickness, Color.white);
-            _bursts = new RingBursts(_cueRoot, "Burst", 4);
+            _bursts = new RingBursts(_cueRoot, "Burst", 7);
         }
 
         protected override void OnBind()
@@ -278,7 +285,14 @@ namespace GaliosDen.Game.Challenges.Views
             while (_beat < beat)
             {
                 _beat++;
-                if (_ring.HidesAfter.HasValue) S.Feedback.Drum(_beat == 4, _beat == 4 ? 0.75f : 0.5f);
+                if (!_ring.HidesAfter.HasValue) continue;
+                // Each stroke and its twin: a ripple out of the target, ivory on the teks and gold on the
+                // impact's dum, so a Shadow reads with the sound off (or under a Tone-Deaf heir's silence).
+                bool dum = _beat == 4;
+                S.Feedback.Drum(dum, dum ? CueLevels.ShadowDum : CueLevels.ShadowTek);
+                _bursts.Fire(Vector2.zero, _r0 * 0.55f, _r0 * (dum ? 1.1f : 0.95f), ChallengeTheme.Fade(dum ? Theme.Gold : Theme.Ivory, 0.9f),
+                    dum ? 0.3f : 0.24f, dum ? 9f : 6f);
+                Pulse(dum ? 1 : 0);
             }
 
             if (!Sense.BeatPips) return;

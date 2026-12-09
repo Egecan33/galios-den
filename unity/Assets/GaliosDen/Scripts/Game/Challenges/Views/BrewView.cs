@@ -22,7 +22,7 @@ namespace GaliosDen.Game.Challenges.Views
         private const float ButtonSize = 186f;
 
         /// <summary>Each flask's note on the Hicaz scale.</summary>
-        private static readonly int[] Degrees = { 0, 2, 4, 6 };
+        private static readonly int[] Degrees = CueLevels.FlaskDegrees;
 
         private readonly Image[] _glows = new Image[Flasks];
         private readonly Image[] _discs = new Image[Flasks];
@@ -49,6 +49,12 @@ namespace GaliosDen.Game.Challenges.Views
         protected override MinigameId Id => MinigameId.Brew;
 
         public override Vector2 JudgeAnchor => new Vector2(0f, 430f);
+
+        /// <summary>Each flask sings its own note as it flares.</summary>
+        public override bool SoundCues => true;
+
+        /// <summary>While the recipe plays.</summary>
+        public override bool Listening => _brew != null && _brew.IsShowing && !_brew.IsDone;
 
         protected override string Subtitle(ChallengeVerdict verdict)
         {
@@ -172,8 +178,9 @@ namespace GaliosDen.Game.Challenges.Views
             {
                 int flask = _brew.Sequence[_flashesSeen];
                 _flare[flask] = 0f;
-                S.Feedback.BeatNote(Degrees[flask], 0.6f);
+                S.Feedback.BeatNote(Degrees[flask], CueLevels.FlaskNote);
                 Light(_world[flask], _colors[flask], 1.1f);
+                Pulse(flask);
                 _flashesSeen++;
                 if (_brew.IsShowing) _pips.Set(_flashesSeen, ChallengeTheme.Fade(Theme.Ivory, 0.8f), ChallengeTheme.Fade(Theme.Ivory, 0.3f));
             }

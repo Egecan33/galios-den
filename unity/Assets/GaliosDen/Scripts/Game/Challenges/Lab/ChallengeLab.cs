@@ -108,6 +108,9 @@ namespace GaliosDen.Game.Challenges.Lab
             _c.Hud.gameObject.SetActive(false);
             _c.Fader.SetBlack(0f);
             _c.Dungeon.SetBiome(FloorThemeBiome(_depth), _depth, true);
+            // The floor's music, as a descent plays it, so the lab hears its cues over the same bed.
+            var biome = FloorThemeBiome(_depth);
+            _c.Sound?.Music?.PlayDescent(Audio.MusicKeys.For(biome), Audio.MusicKeys.Borrowed(biome), Audio.MusicKeys.For(Core.World.BiomeId.Crypt));
             if (!_c.Hero.Alive) _c.Hero.Rebuild();
             _c.Hero.Place(0f);
             _c.Dungeon.Follow(0f);

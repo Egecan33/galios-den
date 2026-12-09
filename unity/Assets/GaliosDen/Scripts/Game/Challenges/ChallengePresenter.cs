@@ -57,6 +57,9 @@ namespace GaliosDen.Game.Challenges
 
         public ChallengeView CurrentView => _view;
 
+        /// <summary>The "sound is off" line a sound game shows when it starts muted.</summary>
+        public SoundNotice SoundNotice => _s.SoundNotice;
+
         public bool IsPlaying => Current != null && !_ended;
 
         /// <summary>The perception the current (or last) challenge is drawn with.</summary>
@@ -100,6 +103,7 @@ namespace GaliosDen.Game.Challenges
             s.Popups = JudgementPopups.Create(ui, stage.Popups);
             s.Popups.KeepClearOf = s.Pill;
             s.Feedback = new ChallengeFeedback(s);
+            s.SoundNotice = SoundNotice.Create(ui, stage.Popups);
             presenter._s = s;
             presenter.AttachCamera(worldCamera);
             return presenter;
@@ -188,6 +192,14 @@ namespace GaliosDen.Game.Challenges
             {
                 _s.Pill.HideNow();
             }
+
+            // A game that speaks by sound, started with the game muted: say so once and offer to turn it on.
+            // Its cues also show on screen, so it stays playable either way. A Tone-Deaf heir hears no beats anyway.
+            var sound = _context.Sound;
+            if (_view.SoundCues && sound != null && sound.Muted && !_sense.ToneDeaf && !_context.Autopilot.HasValue)
+                _s.SoundNotice.Show(sound.RequestUnmute);
+            else
+                _s.SoundNotice.HideNow();
 
             challenge.Judged += OnJudged;
             Started?.Invoke(challenge);
@@ -303,6 +315,7 @@ namespace GaliosDen.Game.Challenges
             _s.Stage.Stage.anchoredPosition = offset;
             _s.Stage.Stage.localEulerAngles = new Vector3(0f, 0f, degrees);
             _view.Tick(dt);
+            _s.Feedback.Listen(_view.Listening);
             _s.Pill.Follow(PillPosition());
         }
 
@@ -412,6 +425,8 @@ namespace GaliosDen.Game.Challenges
             _autopilot.Stop();
             Gestures.Listening = false;
             Gestures.ResetPointers();
+            _s.Feedback.Listen(false);
+            _s.SoundNotice.HideNow();
             _s.Pill.Hide();
             _framing.Release(FightFraming.HoldSeconds);
             if (_view != null)
@@ -452,6 +467,7 @@ namespace GaliosDen.Game.Challenges
         {
             if (Gestures != null) Gestures.Emitted -= OnGesture;
             if (Current != null) Current.Judged -= OnJudged;
+            _s?.Feedback.Listen(false);
             _framing.Reset();
         }
     }

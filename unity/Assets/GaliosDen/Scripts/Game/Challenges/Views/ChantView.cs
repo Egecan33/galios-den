@@ -1,5 +1,6 @@
 using GaliosDen.Core.Combat;
 using GaliosDen.Core.Combat.Patterns;
+using GaliosDen.Game.Audio;
 using GaliosDen.Game.Gestures;
 using TMPro;
 using UnityEngine;
@@ -13,6 +14,9 @@ namespace GaliosDen.Game.Challenges.Views
     /// hear: a Tone-Deaf heir hears nothing and still sees every beat. The
     /// first tap anchors the answer; each later tap lands as a dot next to
     /// the ring where it belonged, gold when it is within the Perfect error.
+    /// Each drum stroke flares its drum with a ring (gold for the opening dum),
+    /// so the rhythm plays as well with the sound off; the music steps back
+    /// while the chant lasts.
     /// </summary>
     public sealed class ChantView : ChallengeView
     {
@@ -47,6 +51,11 @@ namespace GaliosDen.Game.Challenges.Views
 
         public override InputKind Input => InputKind.Rhythm;
 
+        public override bool SoundCues => true;
+
+        /// <summary>The whole chant: the drum to learn, then the answer kept in time by ear.</summary>
+        public override bool Listening => _chant != null && !_chant.IsDone;
+
         public override Vector2 JudgeAnchor => new Vector2(0f, (_demoY + _responseY) * 0.5f + 10f);
 
         protected override void OnBuild()
@@ -71,7 +80,7 @@ namespace GaliosDen.Game.Challenges.Views
                 _taps[i] = Draw.Image(Cues, "Tap" + i, ChallengeSprites.Dot, Color.white, Vector2.zero, new Vector2(40f, 40f));
             }
 
-            _bursts = new RingBursts(Cues, "Burst", 4);
+            _bursts = new RingBursts(Cues, "Burst", MaxBeats + 2);
         }
 
         protected override void OnBind()
@@ -143,8 +152,15 @@ namespace GaliosDen.Game.Challenges.Views
             var times = _chant.DemoBeatTimes;
             while (_demoBeat < _count && now >= times[_demoBeat])
             {
+                // The drum and its twin: the drum on the row flares and rings out, gold and wide for the
+                // dum that opens the rhythm, ivory and tight for each tek. Enough to play by with no sound.
+                bool dum = _demoBeat == 0;
                 _demoPop[_demoBeat] = 0f;
-                S.Feedback.Drum(_demoBeat == 0, _demoBeat == 0 ? 0.75f : 0.6f);
+                S.Feedback.Drum(dum, dum ? CueLevels.ChantDum : CueLevels.ChantTek);
+                var at = _demo[_demoBeat].rectTransform.anchoredPosition;
+                if (dum) _bursts.Fire(at, 34f, 120f, ChallengeTheme.Fade(Theme.Gold, 0.95f), 0.4f, 10f);
+                else _bursts.Fire(at, 30f, 84f, ChallengeTheme.Fade(Theme.Ivory, 0.9f), 0.28f, 7f);
+                Pulse(dum ? 1 : 0);
                 _enemyPose = 0.55f;
                 _demoBeat++;
             }
