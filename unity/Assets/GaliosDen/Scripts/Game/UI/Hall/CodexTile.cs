@@ -124,14 +124,14 @@ namespace GaliosDen.Game.UI
         /// <summary>Shows <paramref name="entry"/>. Cheap when nothing changed; photos come from <paramref name="photos"/>.</summary>
         public void Bind(CodexEntry entry, CodexMark mark, Color tint, CodexPhotos photos)
         {
-            bool same = Entry != null && entry != null && Entry.Key == entry.Key && Entry.Known == entry.Known && Entry.Name == entry.Name
+            bool same = Entry != null && entry != null && Entry.Key == entry.Key && Entry.Known == entry.Known && Entry.TileLabel == entry.TileLabel
                 && photos != null && _generation == photos.Generation;
             Entry = entry;
             SetMark(mark);
             if (same) return;
 
             bool known = entry.Known;
-            Label.text = entry.Name;
+            Label.text = entry.TileLabel;
             Label.color = known ? TypeKit.Ivory : TypeKit.Faint;
             Label.fontStyle = known ? FontStyles.Normal : FontStyles.Italic;
             _plate.color = known ? Color.Lerp(tint, Color.black, 0.82f) : SealedPlate;

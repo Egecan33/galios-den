@@ -97,6 +97,13 @@ namespace GaliosDen.Game.Tests
                             problems.Add(tile.Entry.Key + "'s photo is too small in its frame (" + framed + ")");
                     }
 
+                    // A known tile's name reads at a real size, not squeezed to the smallest the label allows.
+                    var tileName = tile.Label;
+                    tileName.ForceMeshUpdate(true);
+                    if (tile.Entry.Known && tileName.enableAutoSizing && tileName.fontSize <= tileName.fontSizeMin + 0.5f)
+                        problems.Add(tile.Entry.Key + "'s tile name \"" + tileName.text + "\" is squeezed to " + tileName.fontSize);
+                    if (tile.Entry.Key == CodexBook.LessonKey(LessonCatalog.For(PactLesson.Opened)) && tileName.fontSize < tileName.fontSizeMax - 0.5f)
+                        problems.Add("the pact's tile name \"" + tileName.text + "\" shrinks to " + tileName.fontSize);
                     foreach (var text in tile.GetComponentsInChildren<TMP_Text>(false)) Check(text, tile.Rect, true, problems);
                 }
             }

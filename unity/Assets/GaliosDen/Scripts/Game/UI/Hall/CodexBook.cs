@@ -188,6 +188,16 @@ namespace GaliosDen.Game.UI
         /// <summary>Fully known: shows the mastered mark instead of nothing.</summary>
         public bool Mastered { get; set; }
 
+        /// <summary>
+        /// A shorter name for the tile when the page's own would have to shrink to fit under the
+        /// picture ("The Pact" for "The Pact of Damnation"); null shows <see cref="Name"/>. The sheet
+        /// always shows the full name.
+        /// </summary>
+        public string TileName { get; set; }
+
+        /// <summary>The name under the tile's picture.</summary>
+        public string TileLabel => TileName ?? Name;
+
         /// <summary>The small capitals over the sheet's title ("CREATURE OF THE CRYPT").</summary>
         public string Kicker { get; set; } = string.Empty;
 
@@ -477,6 +487,7 @@ namespace GaliosDen.Game.UI
             }
 
             var entry = new CodexEntry(LessonKey(lesson), lesson.Title, true, picture) { Kicker = kind, Verb = lesson.Verb };
+            if (lesson == LessonCatalog.For(PactLesson.Opened)) entry.TileName = "The Pact";
             for (int i = 0; i < lesson.Lines.Count; i++) entry.Fact(null, lesson.Lines[i]);
 
             var codex = family.Codex;
