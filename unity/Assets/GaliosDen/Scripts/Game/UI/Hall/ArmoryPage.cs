@@ -503,6 +503,12 @@ namespace GaliosDen.Game.UI
 
         private void EquipBest()
         {
+            if (Family.InTheDen)
+            {
+                Ui.Deny(Progression.InTheDenLine);
+                return;
+            }
+
             int changed = Family.EquipBest();
             if (changed <= 0) return;
             Ui.Play(UiCue.Equip);

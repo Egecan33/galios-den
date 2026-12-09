@@ -158,6 +158,43 @@ namespace GaliosDen.Core.Runs
             return setup;
         }
 
+        /// <summary>
+        /// The heir who went down in <paramref name="snapshot"/>, for the Hall's
+        /// card and the run: the family's own heir when the record is theirs
+        /// unchanged, otherwise the heir as recorded (the day's heir in the
+        /// Daily Den, a playtest's heir with forced genes). Null when the
+        /// snapshot has none.
+        /// </summary>
+        public static Heir HeirOf(Progression progression, RunSnapshot snapshot)
+        {
+            var record = snapshot?.profile?.heir;
+            if (record == null) return null;
+            Heir saved;
+            try
+            {
+                saved = SaveMapper.LoadHeir(record);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+
+            var current = progression?.Bloodline.Current;
+            if (current != null && saved != null && current.Id == saved.Id && SameGenes(current, saved)) return current;
+            return saved;
+        }
+
+        private static bool SameGenes(Heir a, Heir b)
+        {
+            if (a.Genes.Count != b.Genes.Count) return false;
+            for (int i = 0; i < a.Genes.Count; i++)
+            {
+                if (a.Genes[i] != b.Genes[i]) return false;
+            }
+
+            return true;
+        }
+
         internal static string Hex(ulong value) => value.ToString("X16", System.Globalization.CultureInfo.InvariantCulture);
 
         internal static ulong Hex(string text)

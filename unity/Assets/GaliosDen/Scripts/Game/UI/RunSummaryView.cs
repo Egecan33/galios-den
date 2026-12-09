@@ -28,6 +28,9 @@ namespace GaliosDen.Game.UI
 
         /// <summary>The gold those events gave (or, below zero, took).</summary>
         public int EventGold;
+
+        /// <summary>Times the descent was continued after the game closed (unity/DESIGN.md, "Continuing a descent").</summary>
+        public int Resumes;
     }
 
     /// <summary>
@@ -331,6 +334,7 @@ namespace GaliosDen.Game.UI
             if (!end.Escaped && !string.IsNullOrEmpty(end.Killer)) Extra(ref y, ref n, IconId.Skull, UiColors.Danger, "Felled by " + end.Killer);
             EventsLine = EventsText(end);
             if (EventsLine != null) Extra(ref y, ref n, IconId.Book, end.EventGold < 0 ? UiColors.Danger : UiColors.Gold, EventsLine);
+            if (end.Resumes > 0) Extra(ref y, ref n, IconId.Descend, UiColors.Parchment, ResumedText(end.Resumes));
             if (summary != null)
             {
                 if (summary.GoldLost > 0 && !end.Escaped) Extra(ref y, ref n, IconId.Coin, UiColors.Danger, $"{summary.GoldLost} gold lost in the den" + (summary.VaultKept > 0 ? $", the vault kept {summary.VaultKept}" : ""));
@@ -450,6 +454,9 @@ namespace GaliosDen.Game.UI
         public string EventsLine { get; private set; }
 
         /// <summary>"3 den events: +45 gold", "1 den event: 20 gold lost", or null for a run that met none.</summary>
+        /// <summary>The summary's line for a continued descent: "Resumed once", "Resumed 3 times".</summary>
+        public static string ResumedText(int resumes) => resumes == 1 ? "Resumed once" : $"Resumed {resumes} times";
+
         public static string EventsText(RunEnd end)
         {
             if (end.Events <= 0) return null;
