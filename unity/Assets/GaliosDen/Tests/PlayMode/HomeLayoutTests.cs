@@ -95,6 +95,14 @@ namespace GaliosDen.Game.Tests
             yield return UiHarness.Wait(0.6f);
 
             var problems = UiHarness.Problems("Hall", HallControls);
+
+            // The seeded family has felled Gabalio: the pact bar sits in the heir card above DESCEND,
+            // and the taller card must still clear the mode strip and the Today banner (checked above).
+            Assert.That(UiHarness.Context.Hall.DescendPage.PactShown, Is.True, "the seeded family should have the pact open");
+            problems.AddRange(UiHarness.Problems("Hall", new[]
+            {
+                "Content/Descend/HeirCard/Pact", "Content/Descend/HeirCard/Descend", "Content/Descend/HeirCard/Portrait", "Content/Descend/HeirCard/Chips",
+            }));
             var tabs = Enumerable.Range(0, 6).Select(i => "TabBar/Tabs/" + UiHarness.Find("Hall/TabBar/Tabs").transform.GetChild(i).name).ToList();
             problems.AddRange(UiHarness.Problems("Hall", tabs));
 
