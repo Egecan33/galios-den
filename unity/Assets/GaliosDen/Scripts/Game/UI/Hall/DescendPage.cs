@@ -33,6 +33,8 @@ namespace GaliosDen.Game.UI
         private CarvedButton _descend;
         private CarvedButton _boardButton;
         private DailyBoardView _board;
+        private TodayBanner _today;
+        private TodaySheet _sheet;
         private readonly List<ModeCard> _modes = new List<ModeCard>();
         private RectTransform _modeContent;
         private GameModeId _selected = GameModeId.Bloodline;
@@ -54,6 +56,12 @@ namespace GaliosDen.Game.UI
 
         /// <summary>The heir's name as the card shows it.</summary>
         public string HeirLine => _name.text;
+
+        /// <summary>The Today banner at the top of the page.</summary>
+        public TodayBanner TodayBanner => _today;
+
+        /// <summary>The Today sheet, once it has been opened.</summary>
+        public TodaySheet TodaySheet => _sheet;
 
         /// <summary>Today's board, once it has been opened.</summary>
         public DailyBoardView Board => _board;
@@ -102,6 +110,19 @@ namespace GaliosDen.Game.UI
             _boardButton.gameObject.SetActive(false);
 
             BuildModes();
+
+            // The live side's door: a banner at the very top, under the header, far from DESCEND.
+            _today = TodayBanner.Create(Ui, Root);
+            _today.Tapped += () => OpenToday();
+        }
+
+        /// <summary>Opens the Today sheet over the Hall.</summary>
+        public void OpenToday(TodaySheet.Page page = TodaySheet.Page.Today)
+        {
+            if (Family == null) return;
+            if (_sheet == null) _sheet = TodaySheet.Create(Ui);
+            _sheet.LessonsOn = LessonsOn;
+            _sheet.Show(Family, page);
         }
 
         private void BuildModes()
@@ -134,6 +155,8 @@ namespace GaliosDen.Game.UI
         public override void Refresh()
         {
             if (Family == null) return;
+            _today.Refresh(Family);
+            if (_sheet != null && _sheet.Showing) _sheet.Refresh();
             if (!Family.IsModeUnlocked(_selected)) _selected = GameModeId.Bloodline;
             foreach (var mode in _modes) mode.Refresh(Family.IsModeUnlocked(mode.Id), mode.Id == _selected);
 
@@ -351,6 +374,7 @@ namespace GaliosDen.Game.UI
         private void Press()
         {
             if (Family == null) return;
+            if (_sheet != null && _sheet.Showing) _sheet.Hide();
             if (Family.NeedsHeir && _selected != GameModeId.DailyDen)
             {
                 Ui.Play(UiCue.Click);

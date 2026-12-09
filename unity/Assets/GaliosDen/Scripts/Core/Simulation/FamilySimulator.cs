@@ -82,6 +82,9 @@ namespace GaliosDen.Core.Simulation
 
         /// <summary>Items owned after this run.</summary>
         public int StashSize { get; internal set; }
+
+        /// <summary>Shards from the duplicates this run banked.</summary>
+        public int GearShards { get; internal set; }
     }
 
     /// <summary>A family played from its founder: every run, and when the manor was finished.</summary>
@@ -122,13 +125,16 @@ namespace GaliosDen.Core.Simulation
     /// </summary>
     public static class FamilySimulator
     {
-        public static FamilySimulation Play(ulong seed, PilotSkill skill, BotPolicy policy, int maxRuns, bool stopWhenManorDone = false, double shrineShare = 0)
+        /// <param name="afterRecord">Called after each run is recorded, before the family spends: the live economy uses it to claim deeds and gifts.</param>
+        public static FamilySimulation Play(ulong seed, PilotSkill skill, BotPolicy policy, int maxRuns, bool stopWhenManorDone = false, double shrineShare = 0,
+            Action<Progression, int, RunSummary> afterRecord = null, Action<Progression> founded = null)
         {
             if (policy == null) throw new ArgumentNullException(nameof(policy));
             if (maxRuns < 1) throw new ArgumentOutOfRangeException(nameof(maxRuns));
 
             var family = new SeededRandom(seed);
             var progression = Progression.NewGame(family);
+            founded?.Invoke(progression);
             var runs = new List<FamilyRunLog>();
             int spent = 0;
             double budget = 0;
@@ -150,6 +156,7 @@ namespace GaliosDen.Core.Simulation
                 int before = progression.Wallet;
                 var summary = progression.Record(run.Report);
                 int gained = progression.Wallet - before;
+                afterRecord?.Invoke(progression, i, summary);
                 budget += shrineShare * gained;
                 int shrineGold = 0;
                 while (budget >= ShrineTuning.TenPullCost && progression.PullShrine(ShrineTuning.TenPulls, shrineRandom) != null)
@@ -187,6 +194,7 @@ namespace GaliosDen.Core.Simulation
                     GearRarity = Mean(progression.Gear.Loadout, item => (int)item.Rarity),
                     Shards = progression.Gear.Shards,
                     StashSize = progression.Gear.Stash.Count,
+                    GearShards = summary.GearShards,
                 });
 
                 if (!finished.HasValue && IsManorDone(progression.Manor))

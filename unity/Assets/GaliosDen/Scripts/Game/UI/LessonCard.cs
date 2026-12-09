@@ -33,6 +33,7 @@ namespace GaliosDen.Game.UI
         private RectTransform _card;
         private TextMeshProUGUI _kicker, _title, _verb, _body, _next;
         private RectTransform _verbPlate;
+        private RectTransform _livePicture;
         private bool _tapped;
         private CanvasGroup _group;
         private WrathPortrait _picture;
@@ -92,6 +93,7 @@ namespace GaliosDen.Game.UI
             _verb.color = UiColors.Gold;
             _verb.fontSize = 34;
             _verb.enableWordWrapping = false;
+            _livePicture = UiKit.Rect(_card, "Picture", top, new Vector2(0, -330), new Vector2(150, 150));
             _body = _ui.Type.Text(_card, "Body", "", TextStyle.BodyStrong, top, new Vector2(0, -372), new Vector2(880, 280));
             _body.fontSize = 36;
             _body.color = UiColors.Ivory;
@@ -136,10 +138,22 @@ namespace GaliosDen.Game.UI
 
             if (!string.IsNullOrEmpty(extra)) body.Append('\n').Append("<color=#E8C46A>").Append(extra).Append("</color>");
             _body.text = body.ToString();
+            // Live lessons carry a small moving picture between the verb and the text.
+            for (int i = _livePicture.childCount - 1; i >= 0; i--) Destroy(_livePicture.GetChild(i).gameObject);
+            var live = LivePicture.KindOf(lesson);
+            float pictureHeight = 0f;
+            if (live.HasValue)
+            {
+                LivePicture.Create(_ui, _livePicture, new Vector2(0.5f, 0.5f), Vector2.zero, live.Value, 150f);
+                pictureHeight = 170f;
+            }
+
+            _livePicture.anchoredPosition = new Vector2(0, -330f - head);
+            _livePicture.gameObject.SetActive(live.HasValue);
             float bodyHeight = Mathf.Max(160f, _body.GetPreferredValues(_body.text, 880f, 0f).y);
             _body.rectTransform.sizeDelta = new Vector2(880f, bodyHeight);
-            _body.rectTransform.anchoredPosition = new Vector2(0, -246f - head - bodyHeight * 0.5f);
-            float cardHeight = 246f + head + bodyHeight + 110f;
+            _body.rectTransform.anchoredPosition = new Vector2(0, -246f - head - pictureHeight - bodyHeight * 0.5f);
+            float cardHeight = 246f + head + pictureHeight + bodyHeight + 110f;
             _card.sizeDelta = new Vector2(960f, cardHeight);
 
             Layout(spot, cardHeight);
@@ -184,7 +198,10 @@ namespace GaliosDen.Game.UI
             yield return new WaitForSecondsRealtime(0.25f);
         }
 
-        private static string KickerFor(LessonKind kind)
+        /// <summary>The picture slot of the card (tests).</summary>
+        public RectTransform Picture => _livePicture;
+
+        public static string KickerFor(LessonKind kind)
         {
             switch (kind)
             {
@@ -194,6 +211,7 @@ namespace GaliosDen.Game.UI
                 case LessonKind.Mode: return "NEW MODE";
                 case LessonKind.Gear: return "GEAR";
                 case LessonKind.Boss: return "NEW BOSS";
+                case LessonKind.Live: return "GABALIO'S DEN TODAY";
                 default: return "HOW IT WORKS";
             }
         }

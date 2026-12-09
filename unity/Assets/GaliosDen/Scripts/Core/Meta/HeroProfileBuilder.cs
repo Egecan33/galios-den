@@ -51,6 +51,7 @@ namespace GaliosDen.Core.Meta
         private Look _look;
         private Manor _manor;
         private ModeRules _mode = ModeCatalog.RulesFor(GameModeId.Bloodline);
+        private int _rank;
 
         /// <summary>Starts from an heir: class, genes, name and look.</summary>
         public static HeroProfileBuilder For(Heir heir, string parentName = null)
@@ -129,6 +130,13 @@ namespace GaliosDen.Core.Meta
             return this;
         }
 
+        /// <summary>The family's House Rank: its perks apply in open modes only (<see cref="ModeRules.RankPerksApply"/>).</summary>
+        public HeroProfileBuilder WithRankPerks(int rank)
+        {
+            _rank = Math.Max(0, rank);
+            return this;
+        }
+
         public HeroProfileBuilder ForMode(GameModeId mode)
         {
             _mode = ModeCatalog.RulesFor(mode);
@@ -145,12 +153,14 @@ namespace GaliosDen.Core.Meta
             var heirlooms = _mode.HeirloomsApply ? _heirlooms : new HashSet<HeirloomId>();
             var curses = _mode.CursesApply ? _curses.ToArray() : Array.Empty<CurseId>();
             var gear = _mode.GearApplies ? GearBonus.Of(_gear) : GearBonus.None;
+            var perks = _mode.RankPerksApply ? new Live.RankPerks(_rank) : Live.RankPerks.None;
 
             // 2. Flat HP.
             double flatHp = heroClass.BaseHp
                 + (manor?.BonusMaxHp ?? 0)
                 + (heirlooms.Contains(HeirloomId.ColossusMarrow) ? HeirloomCatalog.ColossusMarrowHp : 0)
-                + gear.MaxHp;
+                + gear.MaxHp
+                + perks.BonusMaxHp;
 
             // 3. Class passive, genes, combos, curses.
             var parts = new List<HeroModifier> { heroClass.Passive };
@@ -201,10 +211,10 @@ namespace GaliosDen.Core.Meta
                 Perception = sum.Perception,
 
                 MaxHp = Math.Max(1, (int)Math.Round(flatHp * sum.MaxHpScale, MidpointRounding.AwayFromZero)),
-                StartingHealthPotions = Balance.StartingHealthPotions + (manor?.BonusHealthPotions ?? 0) + sum.BonusHealthPotions,
-                StartingRagePotions = sum.StartingRagePotions,
+                StartingHealthPotions = Balance.StartingHealthPotions + (manor?.BonusHealthPotions ?? 0) + sum.BonusHealthPotions + perks.BonusHealthPotions,
+                StartingRagePotions = sum.StartingRagePotions + perks.BonusRagePotions,
                 AttackBonus = (manor?.AttackBonus ?? 0) + gear.Attack,
-                StartingFocus = (lantern ? HeirloomCatalog.LanternStartingFocus : 0) + gear.StartingFocus,
+                StartingFocus = (lantern ? HeirloomCatalog.LanternStartingFocus : 0) + gear.StartingFocus + perks.BonusFocus,
 
                 OutgoingScale = sum.OutgoingScale,
                 EarlyFloorsOutgoingScale = sum.EarlyFloorsOutgoingScale,
@@ -242,7 +252,7 @@ namespace GaliosDen.Core.Meta
                 ComboLengthBonus = sum.ComboLengthBonus,
                 BeastsThrowOneAttack = sum.BeastsThrowOneAttack,
 
-                PotionHealScale = sum.PotionHealScale * (1 + gear.PotionHealPercent / 100.0),
+                PotionHealScale = sum.PotionHealScale * (1 + gear.PotionHealPercent / 100.0) * perks.PotionHealScale,
                 PotionSlipPercent = sum.PotionSlipPercent,
                 PotionDropScale = sum.PotionDropScale,
                 PotionCap = sum.PotionCap,

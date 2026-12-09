@@ -14,6 +14,12 @@ namespace GaliosDen.Game.UI
         Coin,
         Unlock,
         Toggle,
+
+        // The live side's stings.
+        Deed,
+        Gift,
+        RankUp,
+        Overtaken,
     }
 
     /// <summary>What every menu needs: the kit, the top layer for toasts and modals, and a way to make a sound.</summary>

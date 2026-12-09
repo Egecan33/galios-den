@@ -133,14 +133,18 @@ namespace GaliosDen.Game.Flow
             _houseNames = new SeededRandom((context.Options.Seed ?? Autopilot.SeedFromClock()) ^ 0x40B5EFA3E5ul);
 
             var family = context.Progression;
+            HouseStyle.Use(family.Live.Wardrobe);
+            HouseStyle.Changed += OnHouseStyle;
             family.Changed += () =>
             {
                 if (!context.Options.Fresh) context.Saves.Save(family);
+                HouseStyle.Apply();
                 if (context.Hall.Visible) context.Hall.Refresh();
             };
 
             context.Ui.Cue += PlayCue;
             context.Hall.Bind(family);
+            context.Summary.Bind(family);
             context.Hall.DescendPage.LessonsOn = _autopilot == null;
             context.Hall.Descend += mode => Begin(StartRun(mode));
             context.Hall.ChooseHeir += () => Begin(ToPicker());
@@ -275,6 +279,7 @@ namespace GaliosDen.Game.Flow
                 }
             }
 
+            LiveBoards.Tick(Time.unscaledTimeAsDouble);
             _publishIn -= Time.unscaledDeltaTime;
             if (_publishIn <= 0)
             {
@@ -359,6 +364,7 @@ namespace GaliosDen.Game.Flow
             _c.Sound.Music?.Play(GaliosDen.Game.Audio.MusicKeys.Hall);
             var bloodline = Family.Bloodline;
             hall.SetCrestColor(HeroLooks.Crest(bloodline.Current.Look));
+            hall.SetDecor(HouseStyle.Decor);
             hall.LightChild(-1);
             ClearChildren();
 
@@ -397,6 +403,23 @@ namespace GaliosDen.Game.Flow
         {
             var pose = _c.Dungeon.Hall.PickerPose;
             return new CameraPose(pose.Position + new Vector3(0f, -0.4f, -0.6f), pose.Focus + new Vector3(0f, -0.95f, 0f), 54f);
+        }
+
+        /// <summary>The wardrobe changed what is drawn (or a preview did): recolour the Hall and dress the heir again.</summary>
+        private void OnHouseStyle()
+        {
+            if (_c == null || _screen != Screen.Hall) return;
+            var hall = _c.Dungeon.Hall;
+            var heir = Family.Bloodline.Current;
+            hall.SetCrestColor(HeroLooks.Crest(heir.Look));
+            hall.SetDecor(HouseStyle.Decor);
+            if (_c.Hero.Mover.gameObject.activeSelf && heir.Fate == HeirFate.Alive)
+            {
+                RebuildHero(heir);
+                _c.Hero.Mover.SetPositionAndRotation(hall.HeirSpot.position, hall.HeirSpot.rotation);
+            }
+
+            if (_c.Hall.Visible) _c.Hall.Refresh();
         }
 
         private void RebuildHero(Heir heir)
@@ -786,6 +809,7 @@ namespace GaliosDen.Game.Flow
             try
             {
                 LastSummary = Family.Record(report);
+                SubmitBoards(LastSummary);
             }
             catch (InvalidOperationException exception)
             {
@@ -796,6 +820,22 @@ namespace GaliosDen.Game.Flow
             return LastSummary;
         }
         // ===== end of the integration point =====
+
+        /// <summary>
+        /// Sends the run's new bests to the online boards when there are any
+        /// (the local boards already kept them in the family's save). Offline,
+        /// the entries wait in the family's outbox for the next try.
+        /// </summary>
+        private void SubmitBoards(RunSummary summary)
+        {
+            if (summary == null || LiveBoards.Remote == null) return;
+            var boards = LiveBoards.For(Family);
+            boards.Flush();
+            foreach (var move in summary.Live.Boards)
+            {
+                if (move.NewBest) boards.Submit(move.Entry, null);
+            }
+        }
 
         // ---------- The Training Yard ----------
 
@@ -1183,6 +1223,10 @@ namespace GaliosDen.Game.Flow
                 case UiCue.Coin: _c.Sound.Play(Sfx.Coin, 0.7f, 1.1f); break;
                 case UiCue.Unlock: _c.Sound.Play(Sfx.FloorClear, 0.6f); break;
                 case UiCue.Toggle: _c.Sound.Play(Sfx.Tek, 0.45f); break;
+                case UiCue.Deed: _c.Sound.Play(Sfx.DeedDone, 0.7f, 1f, 0f); break;
+                case UiCue.Gift: _c.Sound.Play(Sfx.GiftClaimed, 0.7f, 1f, 0f); break;
+                case UiCue.RankUp: _c.Sound.Play(Sfx.RankUp, 0.8f, 1f, 0f); break;
+                case UiCue.Overtaken: _c.Sound.Play(Sfx.Overtaken, 0.6f, 1f, 0f); break;
             }
         }
 
@@ -1201,6 +1245,7 @@ namespace GaliosDen.Game.Flow
 
         private void OnDestroy()
         {
+            HouseStyle.Changed -= OnHouseStyle;
             if (Current == this) Current = null;
             Haptics.Enabled = false;
             Phone.KeepAwake(false);

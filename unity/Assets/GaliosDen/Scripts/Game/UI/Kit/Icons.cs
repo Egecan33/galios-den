@@ -75,6 +75,17 @@ namespace GaliosDen.Game.UI
 
         /// <summary>A quill pen: "this can be rewritten" (the house name).</summary>
         Quill,
+
+        // The live side (Today)
+        Flame,
+        Scroll,
+        Laurel,
+        Sigil,
+        Cloak,
+        Trail,
+        Shield,
+        Twist,
+        Podium,
     }
 
     /// <summary>The icon shapes. Each is a signed distance function in [-1, 1].</summary>
@@ -139,6 +150,15 @@ namespace GaliosDen.Game.UI
                 case IconId.Gatekeeper: return GatekeeperShape(p);
 
                 case IconId.Quill: return QuillShape(p);
+                case IconId.Flame: return FlameShape(p);
+                case IconId.Scroll: return ScrollShape(p);
+                case IconId.Laurel: return LaurelShape(p);
+                case IconId.Sigil: return SigilShape(p);
+                case IconId.Cloak: return CloakShape(p);
+                case IconId.Trail: return TrailShape(p);
+                case IconId.Shield: return ShieldShape(p, false);
+                case IconId.Twist: return TwistShape(p);
+                case IconId.Podium: return PodiumShape(p);
                 default: return Circle(p, 0.5f);
             }
         }
@@ -550,6 +570,87 @@ namespace GaliosDen.Game.UI
             flame = Union(flame, Triangle(p, new Vector2(-0.14f, 0.5f), new Vector2(0.14f, 0.5f), new Vector2(0, 0.92f)));
             float dish = RoundBox(p, new Vector2(0, -0.8f), new Vector2(0.5f, 0.07f), 0.03f);
             return Union(Union(body, drip, flame), dish);
+        }
+
+        // ---------- The live side ----------
+
+        /// <summary>The Hearth's flame: a teardrop with a cut-out inner tongue.</summary>
+        private static float FlameShape(Vector2 p)
+        {
+            float body = Union(Circle(p, new Vector2(0, -0.3f), 0.52f), Triangle(p, new Vector2(-0.5f, -0.12f), new Vector2(0.5f, -0.12f), new Vector2(0.08f, 0.94f)));
+            float tongue = Union(Circle(p, new Vector2(0, -0.42f), 0.24f), Triangle(p, new Vector2(-0.22f, -0.36f), new Vector2(0.22f, -0.36f), new Vector2(-0.04f, 0.16f)));
+            return Subtract(body, tongue);
+        }
+
+        /// <summary>A deed: an unrolled scroll with two lines of writing.</summary>
+        private static float ScrollShape(Vector2 p)
+        {
+            float sheet = RoundBox(p, Vector2.zero, new Vector2(0.5f, 0.62f), 0.06f);
+            float rolls = Union(RoundBox(p, new Vector2(0, 0.66f), new Vector2(0.66f, 0.12f), 0.12f), RoundBox(p, new Vector2(0, -0.66f), new Vector2(0.66f, 0.12f), 0.12f));
+            float lines = Union(Box(p, new Vector2(0, 0.18f), new Vector2(0.32f, 0.05f)), Box(p, new Vector2(-0.06f, -0.08f), new Vector2(0.26f, 0.05f)), Box(p, new Vector2(0.04f, -0.32f), new Vector2(0.28f, 0.05f)));
+            return Union(Subtract(sheet, lines), rolls);
+        }
+
+        /// <summary>House Rank: two laurel branches around a star.</summary>
+        private static float LaurelShape(Vector2 p)
+        {
+            var q = new Vector2(Mathf.Abs(p.x), p.y);
+            float stem = Intersect(Ring(q, new Vector2(-0.1f, 0.05f), 0.76f, 0.05f), -q.y + 0.6f);
+            float leaves = 1f;
+            for (int i = 0; i < 4; i++)
+            {
+                float a = (-70f + i * 38f) * Mathf.Deg2Rad;
+                var c = new Vector2(-0.1f, 0.05f) + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * 0.76f;
+                leaves = Union(leaves, Circle(q, c + new Vector2(0.08f, 0.02f), 0.13f));
+            }
+
+            float branch = Intersect(Union(stem, leaves), 0.2f - q.x);
+            return Union(branch, Star(p, new Vector2(0, 0.02f), 0.34f, 5, 0.45f));
+        }
+
+        /// <summary>A Sigil: a round seal with a pointed star stamped in it.</summary>
+        private static float SigilShape(Vector2 p)
+        {
+            float seal = Circle(p, 0.86f);
+            float rim = Stroke(Circle(p, 0.7f), 0.045f);
+            float mark = Star(p, Vector2.zero, 0.52f, 4, 0.3f, 45f);
+            return Subtract(seal, Union(rim, mark));
+        }
+
+        /// <summary>A cloak on its shoulders: a flared bell with a collar.</summary>
+        private static float CloakShape(Vector2 p)
+        {
+            float bell = Intersect(Triangle(p, new Vector2(-0.82f, -0.86f), new Vector2(0.82f, -0.86f), new Vector2(0, 0.86f)), p.y - 0.52f);
+            float shoulders = Circle(p, new Vector2(0, 0.38f), 0.42f);
+            float body = Union(bell, shoulders);
+            float collar = Circle(p, new Vector2(0, 0.62f), 0.17f);
+            float split = Box(p, new Vector2(0, -0.5f), new Vector2(0.045f, 0.4f));
+            return Subtract(body, Union(collar, split));
+        }
+
+        /// <summary>A dash trail: three streaks of falling length.</summary>
+        private static float TrailShape(Vector2 p)
+        {
+            return Union(Segment(p, new Vector2(-0.7f, 0.42f), new Vector2(0.62f, 0.42f), 0.11f),
+                Segment(p, new Vector2(-0.4f, 0f), new Vector2(0.62f, 0f), 0.11f),
+                Segment(p, new Vector2(-0.1f, -0.42f), new Vector2(0.62f, -0.42f), 0.11f));
+        }
+
+        /// <summary>The rule of the day: two curved arrows chasing each other.</summary>
+        private static float TwistShape(Vector2 p)
+        {
+            float arcs = Union(Intersect(Ring(p, Vector2.zero, 0.6f, 0.11f), p.y - 0.1f), Intersect(Ring(p, Vector2.zero, 0.6f, 0.11f), -p.y - 0.1f));
+            arcs = Intersect(arcs, Mathf.Max(-p.x - 0.62f, p.x - 0.72f));
+            float heads = Union(Triangle(p, new Vector2(0.38f, 0.08f), new Vector2(0.86f, 0.08f), new Vector2(0.62f, -0.3f)), Triangle(p, new Vector2(-0.38f, -0.08f), new Vector2(-0.86f, -0.08f), new Vector2(-0.62f, 0.3f)));
+            return Union(Subtract(arcs, Box(p, new Vector2(0.62f, 0.05f), new Vector2(0.2f, 0.12f))), heads);
+        }
+
+        /// <summary>A board: a three-step podium.</summary>
+        private static float PodiumShape(Vector2 p)
+        {
+            float steps = Union(Box(p, new Vector2(0, -0.2f), new Vector2(0.26f, 0.56f)), Box(p, new Vector2(-0.56f, -0.42f), new Vector2(0.28f, 0.34f)), Box(p, new Vector2(0.56f, -0.52f), new Vector2(0.28f, 0.24f)));
+            float star = Star(p, new Vector2(0, 0.06f), 0.18f, 5, 0.45f);
+            return Subtract(steps, star);
         }
     }
 }

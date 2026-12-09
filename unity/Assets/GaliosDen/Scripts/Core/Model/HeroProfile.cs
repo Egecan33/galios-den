@@ -277,6 +277,9 @@ namespace GaliosDen.Core.Model
 
         public double EnemyDamageScale { get; internal set; } = 1;
 
+        /// <summary>The Elite Hunt mutator: every floor's fourth fight is an elite.</summary>
+        public bool EliteEveryFloor { get; internal set; }
+
         /// <summary>No Rest: no event rooms this run.</summary>
         public bool NoEvents { get; internal set; }
 

@@ -321,7 +321,7 @@ namespace GaliosDen.Game.UI
             _generation.text = "GENERATION " + Lexicon.Roman(bloodline.Generation);
             _wallet.Set(_family.Wallet, Visible);
             var crest = HeroLooks.Crest(bloodline.Current.Look);
-            _crest.Set(IconId.Bloodline, Color.Lerp(crest, Color.black, 0.25f), UiColors.Ivory);
+            _crest.Set(HouseStyle.Device, Color.Lerp(crest, Color.black, 0.25f), UiColors.Ivory);
             _ui.Chrome.SetCrest(crest);
 
             bool cursesOpen = _family.Curses.Unlocked;

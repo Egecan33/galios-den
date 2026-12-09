@@ -29,26 +29,27 @@ namespace GaliosDen.Game.UI
             Combos,
             Heirlooms,
             Bestiary,
+            House,
         }
 
-        private static readonly string[] ShelfNames = { "Guide", "Genes", "Combos", "Heirlooms", "Bestiary" };
-        private static readonly string[] KindNames = { "BASICS", "ATTACK", "ELITE TRAIT", "ROOM", "MODE", "GEAR", "BOSS" };
+        private static readonly string[] ShelfNames = { "Guide", "Genes", "Combos", "Heirlooms", "Bestiary", "House" };
+        private static readonly string[] KindNames = { "BASICS", "ATTACK", "ELITE TRAIT", "ROOM", "MODE", "GEAR", "BOSS", "TODAY" };
 
         private RectTransform _content;
         private ScrollRect _scroll;
         private TextMeshProUGUI _count;
-        private readonly CarvedButton[] _shelves = new CarvedButton[5];
+        private readonly CarvedButton[] _shelves = new CarvedButton[6];
         private readonly List<EntryRow> _rows = new List<EntryRow>();
         private Shelf _shelf = Shelf.Guide;
         private int _signature = -1;
 
         protected override void Build()
         {
-            float width = 196f;
+            float width = 160f;
             for (int i = 0; i < _shelves.Length; i++)
             {
                 var shelf = (Shelf)i;
-                _shelves[i] = Ui.Chrome.Button(Root, ShelfNames[i], ShelfNames[i].ToUpperInvariant(), new Vector2(0.5f, 1f), new Vector2((i - 2f) * (width + 8f), -40), new Vector2(width, 76),
+                _shelves[i] = Ui.Chrome.Button(Root, ShelfNames[i], ShelfNames[i].ToUpperInvariant(), new Vector2(0.5f, 1f), new Vector2((i - 2.5f) * (width + 6f), -40), new Vector2(width, 96),
                     ButtonKind.Secondary, () => Pick(shelf));
             }
 
@@ -76,7 +77,8 @@ namespace GaliosDen.Game.UI
             var codex = Family.Codex;
             int meetings = 0;
             foreach (var pair in codex.AllMeetings) meetings += pair.Value;
-            int signature = (int)_shelf * 100000 + codex.Genes.Count * 1000 + codex.Combos.Count * 100 + codex.Heirlooms.Count * 10 + codex.Enemies.Count
+            var house = Family.Live;
+            int signature = (int)_shelf * 100000 + (_shelf == Shelf.House ? house.Renown * 31 + house.Sigils * 17 + house.Day * 7 + house.Wardrobe.Owned.Count * 3 : 0) + codex.Genes.Count * 1000 + codex.Combos.Count * 100 + codex.Heirlooms.Count * 10 + codex.Enemies.Count
                 + codex.Lessons.Count * 7919 + meetings * 104729;
             if (signature == _signature) return;
             _signature = signature;
@@ -100,8 +102,10 @@ namespace GaliosDen.Game.UI
                             known ? kind + "  ·  " + lesson.Verb : kind,
                             known ? string.Join(" ", lesson.Lines) : "Meet it in the den and it is explained here.", known, known ? 132f : 0f);
                         if (!known) continue;
-                        // A lesson shows its gesture; the secret boss's shows him.
+                        // A lesson shows its gesture; the secret boss's shows him; a live lesson its own picture.
+                        var live = LivePicture.KindOf(lesson);
                         if (IsSecret(lesson.Boss)) WrathPortrait.Create(Ui, row.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), 112f);
+                        else if (live.HasValue) LivePicture.Create(Ui, row.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), live.Value, 110f);
                         else GestureDemo.Create(Ui, row.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), GestureDemo.For(lesson.Verb), UiColors.Gold);
                     }
 
@@ -161,6 +165,10 @@ namespace GaliosDen.Game.UI
                     break;
                 }
 
+                case Shelf.House:
+                    y = HouseShelf(y);
+                    break;
+
                 default:
                 {
                     int met = 0, total = 0;
@@ -172,6 +180,70 @@ namespace GaliosDen.Game.UI
             }
 
             _content.sizeDelta = new Vector2(0, y + 16f);
+        }
+
+        /// <summary>
+        /// The house's side of the Codex: House Rank and its perks, the rule
+        /// of the day and every rule there is, this week's theme, the season,
+        /// Sigils and the wardrobe, and the two kinds of board. Each row has
+        /// the moving picture its lesson uses.
+        /// </summary>
+        private float HouseShelf(float y)
+        {
+            var live = Family.Live;
+            int rank = live.Rank;
+            var (into, need) = live.RankProgress;
+            var perks = new System.Text.StringBuilder();
+            foreach (int r in new[] { Core.Live.RankPerks.FirstHeartRank, Core.Live.RankPerks.FocusRank, Core.Live.RankPerks.SecondHeartRank, Core.Live.RankPerks.FlaskRank })
+            {
+                bool has = rank >= r;
+                perks.Append(has ? "<color=#E8C467>" : "<color=#6E6280>").Append("Rank ").Append(r).Append(": ").Append(Core.Live.RankPerks.PerkAt(r)).Append(has ? "" : " (sealed)").Append("</color>\n");
+            }
+
+            perks.Append("Perks never apply in the Daily Den, so its board stays fair.");
+            y = HouseRow(y, IconId.Laurel, Core.Meta.LiveLesson.Rank, "House Rank " + rank, rank >= Core.Live.RankCurve.MaxRank ? "TOP RANK" : $"{into} / {need} RENOWN", perks.ToString());
+
+            var rule = live.Mutator;
+            var rules = new System.Text.StringBuilder();
+            rules.Append("<b>Today: ").Append(rule.Name).Append(".</b> ").Append(rule.Rule).Append('\n');
+            foreach (var m in Core.Live.Mutators.All)
+            {
+                if (m.Id == rule.Id) continue;
+                rules.Append("<color=#B8AE9C>").Append(m.Name).Append(": ").Append(m.Rule).Append("</color>\n");
+            }
+
+            y = HouseRow(y, IconId.Twist, Core.Meta.LiveLesson.Mutator, "Rules of the Day", Core.Live.Mutators.All.Count + " RULES", rules.ToString().TrimEnd());
+
+            var theme = live.Theme;
+            var season = live.Season;
+            y = HouseRow(y, IconId.Daily, Core.Meta.LiveLesson.Today, theme.Name, "THIS WEEK",
+                theme.Line + $"\n{season.Name}: {season.LastDay - live.Day + 1} days left.");
+
+            int owned = 0;
+            foreach (var id in live.Wardrobe.Owned) if (Core.Live.CosmeticCatalog.Get(id)?.Source != Core.Live.CosmeticSource.Starter) owned++;
+            y = HouseRow(y, IconId.Sigil, Core.Meta.LiveLesson.Wardrobe, live.Sigils + " Sigils", $"{owned} OF {Core.Live.CosmeticCatalog.All.Count - StarterCount()} LOOKS",
+                "Sigils come from deeds, the Hearth and House Rank, never from a shop. They buy crests, cloaks, trails, titles and Hall ornaments: looks only.");
+
+            y = HouseRow(y, IconId.Podium, Core.Meta.LiveLesson.Boards, "Fair and Open Boards", "BOARDS",
+                "<b>Fair:</b> the Daily Den. The same heir, den and rule for everyone; no manor, gear or perks.\n<b>Open:</b> class, week and season boards, from real Bloodline runs with everything the family has built.");
+            y = HouseRow(y, IconId.Flame, Core.Meta.LiveLesson.Hearth, "The Hearth", $"STREAK {live.Hearth.ShownStreak(live.Day)}",
+                $"A gift a day, 28 in a round. Best streak: {live.Hearth.BestStreak} days. One missed day a week is forgiven; a longer gap halves the streak, never resets it.");
+            _count.text = "Your house: rank, rules, looks and boards";
+            return y;
+        }
+
+        private static int StarterCount()
+        {
+            int n = 0;
+            foreach (var row in Core.Live.CosmeticCatalog.All) if (row.Source == Core.Live.CosmeticSource.Starter) n++;
+            return n;
+        }
+
+        private float HouseRow(float y, IconId icon, Core.Meta.LiveLesson picture, string title, string kicker, string body)
+        {
+            var row = Add(ref y, icon, Palette.Hex(0x4A3A22), UiColors.Gold, title, kicker, body, true, 132f);
+            LivePicture.Create(Ui, row.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), picture, 110f);
+            return y;
         }
 
         private static List<T> KnownFirst<T>(IReadOnlyList<T> all, System.Func<T, bool> known)

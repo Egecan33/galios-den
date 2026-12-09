@@ -30,6 +30,9 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>The family's gear. Added after v2 shipped: a save without it loads with an empty locker.</summary>
         public GearRecord gear = new GearRecord();
+
+        /// <summary>The live side (House Rank, Sigils, deeds, the Hearth, boards). Missing in older saves: they load with a fresh one.</summary>
+        public Live.LiveRecord live = new Live.LiveRecord();
     }
 
     [Serializable]

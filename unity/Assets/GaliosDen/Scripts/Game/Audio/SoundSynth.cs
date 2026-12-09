@@ -26,6 +26,12 @@ namespace GaliosDen.Game.Audio
         Slam,
         Feint,
         Heal,
+
+        // The live side's stings (Today)
+        DeedDone,
+        GiftClaimed,
+        RankUp,
+        Overtaken,
     }
 
     /// <summary>
@@ -56,6 +62,7 @@ namespace GaliosDen.Game.Audio
             [Sfx.Coin] = 0.45f, [Sfx.Tink] = 0.3f, [Sfx.Potion] = 0.5f, [Sfx.Rage] = 0.6f, [Sfx.Shatter] = 0.6f,
             [Sfx.Roar] = 0.75f, [Sfx.Click] = 0.35f, [Sfx.FloorClear] = 0.6f, [Sfx.Fall] = 0.65f, [Sfx.Escape] = 0.6f,
             [Sfx.Dum] = 0.6f, [Sfx.Tek] = 0.4f, [Sfx.Slam] = 0.8f, [Sfx.Feint] = 0.45f, [Sfx.Heal] = 0.35f,
+            [Sfx.DeedDone] = 0.45f, [Sfx.GiftClaimed] = 0.45f, [Sfx.RankUp] = 0.6f, [Sfx.Overtaken] = 0.45f,
         };
 
         private readonly System.Random _noise;
@@ -103,6 +110,15 @@ namespace GaliosDen.Game.Audio
                 [Sfx.Fall] = Mix(Ney(new[] { (4, 0.3f), (3, 0.3f), (2, 0.3f), (1, 0.45f), (0, 1.1f) }, 0), Delay(Render(1.0f, t => Dum(t, 50f)), 2.0f)),
                 [Sfx.Feint] = Mix(Swish(0.16f, 900f, 400f), Delay(Mix(Scale(Tek(), 0.5f), Delay(Scale(Tek(), 0.35f), 0.07f)), 0.08f)),
                 [Sfx.Heal] = Ney(new[] { (4, 0.12f), (7, 0.3f) }, 12),
+
+                // A deed done: two oud notes rising a fifth and a zil.
+                [Sfx.DeedDone] = Mix(Phrase(oud, new[] { 4, 7 }, 0.09f), Delay(Render(0.8f, t => Zil(t, 1980f) * 0.4f), 0.12f)),
+                // The Hearth's gift: a warm low pluck, a soft dum and a shimmer of two zils.
+                [Sfx.GiftClaimed] = Mix(Mix(Phrase(oud, new[] { 0, 2, 4 }, 0.08f), Scale(Render(0.5f, t => Dum(t, 98f)), 0.6f)), Delay(Render(1.2f, t => Zil(t, 1650f) * 0.3f + Zil(t, 2200f) * 0.2f), 0.2f)),
+                // House Rank up: the ney climbs to the octave over a run of the oud and a bendir hit.
+                [Sfx.RankUp] = Mix(Mix(Phrase(oud, new[] { 0, 2, 4, 5, 7 }, 0.07f), Delay(Ney(new[] { (4, 0.14f), (7, 0.55f) }, 0, glide: 0.006f), 0.3f)), Render(0.7f, t => Dum(t, 76f) * 0.7f)),
+                // Overtaking a rival: a quick tek-tek and a bright two-note lift.
+                [Sfx.Overtaken] = Mix(Mix(Scale(Tek(), 0.6f), Delay(Scale(Tek(), 0.5f), 0.08f)), Delay(Phrase(oud, new[] { 7, 9 }, 0.07f), 0.12f)),
             };
 
             foreach (var key in new List<Sfx>(fx.Keys)) fx[key] = Normalise(fx[key], Peaks[key]);

@@ -94,6 +94,12 @@ namespace GaliosDen.Core.Meta
         /// </summary>
         public List<GearItem> GearFound { get; } = new List<GearItem>();
 
+        /// <summary>Elites defeated this run (the deeds and the House Rank read it).</summary>
+        public int ElitesDefeated { get; set; }
+
+        /// <summary>Event rooms cleared without a miss this run.</summary>
+        public int RoomsWon { get; set; }
+
         /// <summary>Silver Tongue bargains struck.</summary>
         public int Bargains { get; set; }
 
@@ -228,5 +234,8 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>Shards from the duplicates among <see cref="GearBanked"/>.</summary>
         public int GearShards { get; internal set; }
+
+        /// <summary>What the live side made of the run: Renown, ranks, deeds, board entries.</summary>
+        public GaliosDen.Core.Live.LiveRunResult Live { get; internal set; } = GaliosDen.Core.Live.LiveRunResult.Empty;
     }
 }
