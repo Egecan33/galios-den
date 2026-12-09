@@ -61,12 +61,28 @@ namespace GaliosDen.Game.Characters
         private const float LowerTilt = -0.22f;
         private const float ShellStagger = 0.09f;
 
-        private static readonly Color Glow = Palette.GalioGlow;
-        private static readonly Color Hot = Palette.GalioGlowHot;
-        private static readonly Color Deep = Palette.GalioGlowDeep;
-        private static readonly Color CoreLight = Palette.GalioCore;
-        private static readonly Color Teal = Palette.GalioSigil;
-        private static readonly Color EyeLight = Color.Lerp(Palette.GalioSigil, Color.white, 0.35f);
+        private static readonly Color BaseGlow = Palette.GalioGlow;
+        private static readonly Color BaseHot = Palette.GalioGlowHot;
+        private static readonly Color BaseDeep = Palette.GalioGlowDeep;
+        private static readonly Color BaseCoreLight = Palette.GalioCore;
+        private static readonly Color BaseTeal = Palette.GalioSigil;
+        private static readonly Color BaseEyeLight = Color.Lerp(Palette.GalioSigil, Color.white, 0.35f);
+
+        // Ultimate Galio, the secret sixth boss: the same stone, but every light in him burns red.
+        private static readonly Color WrathRed = Palette.Hex(0xFF2A1F);
+        private static readonly Color WrathHot = Palette.Hex(0xFF6A3A);
+        private static readonly Color WrathDeep = Palette.Hex(0xA8141A);
+        private static readonly Color WrathEye = Palette.Hex(0xFF3B2E);
+
+        /// <summary>Ultimate Galio: red glowing eyes, red runes, a red core and lantern.</summary>
+        public bool Wrath { get; set; }
+
+        private Color Glow => Wrath ? WrathRed : BaseGlow;
+        private Color Hot => Wrath ? WrathHot : BaseHot;
+        private Color Deep => Wrath ? WrathDeep : BaseDeep;
+        private Color CoreLight => Wrath ? WrathHot : BaseCoreLight;
+        private Color Teal => Wrath ? WrathRed : BaseTeal;
+        private Color EyeLight => Wrath ? WrathEye : BaseEyeLight;
 
         // Where each arch section goes when the shell breaks: ring height, angle (degrees; -90 is in front of him), radius, speed.
         // Sections in build order: outer right, outer left, inner right, inner left, door right, door left.
@@ -917,9 +933,10 @@ namespace GaliosDen.Game.Characters
                 var eye = s == 0 ? eyeLeft : eyeRight;
                 var at = transform.InverseTransformPoint(eye.position);
                 float open = eye.localScale.y;
-                float a = Mathf.Clamp01(eyes * 0.5f) * 0.55f;
-                sprites.Set(s == 0 ? EyeLeftSlot : EyeRightSlot, at, 0.15f * (0.85f + 0.15f * eyes), 0.05f * open, EyeLight.WithAlpha(a));
-                sprites.Set(s == 0 ? EyeHaloLeftSlot : EyeHaloRightSlot, at, 0.26f * (0.8f + 0.2f * open), Teal.WithAlpha(0.35f * a));
+                float a = Mathf.Clamp01(eyes * 0.5f) * (Wrath ? 0.95f : 0.55f);
+                float wide = Wrath ? 1.25f : 1f;
+                sprites.Set(s == 0 ? EyeLeftSlot : EyeRightSlot, at, 0.15f * wide * (0.85f + 0.15f * eyes), 0.05f * wide * open, EyeLight.WithAlpha(a));
+                sprites.Set(s == 0 ? EyeHaloLeftSlot : EyeHaloRightSlot, at, 0.26f * (Wrath ? 1.6f : 1f) * (0.8f + 0.2f * open), Teal.WithAlpha((Wrath ? 0.6f : 0.35f) * a));
             }
 
             // The lantern in his mouth breathes with him and roars with him; it fades as he falls.

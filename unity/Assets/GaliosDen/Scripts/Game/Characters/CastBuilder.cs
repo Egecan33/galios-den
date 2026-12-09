@@ -161,7 +161,19 @@ namespace GaliosDen.Game.Characters
                 case Archetype.Brute: return Brute(parent, definition.Variant);
                 case Archetype.Cultist: return Cultist(parent);
                 case Archetype.Monk: return Monk(parent);
-                case Archetype.Gatekeeper: return Galio(parent);
+                case Archetype.Gatekeeper:
+                {
+                    var rig = Galio(parent);
+                    if (definition.Variant == "ultimate")
+                    {
+                        // Ultimate Galio, the secret sixth boss: the Gatekeeper again, taller, every light in him red.
+                        var model = GalioModel.Of(rig);
+                        if (model != null) model.Wrath = true;
+                        rig.transform.localScale *= 1.12f;
+                    }
+
+                    return rig;
+                }
                 default: return Humanoid(parent, "wanderer");
             }
         }
