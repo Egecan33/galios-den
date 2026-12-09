@@ -171,9 +171,16 @@ namespace GaliosDen.Game.UI
             BuildHeader();
             BuildTabBar();
 
-            _growthButton = _ui.Chrome.Button(_root, "MeetChildren", "MEET THE CHILDREN", new Vector2(0.5f, 0f), new Vector2(0, 104), new Vector2(900, 140),
-                ButtonKind.Primary, () => GrowthContinue?.Invoke(), IconId.Nursery);
+            _growthButton = _ui.Chrome.Button(_root, "MeetChildren", "WHO GOES DOWN?", new Vector2(0.5f, 0f), new Vector2(0, 104), new Vector2(900, 140),
+                ButtonKind.Primary, () =>
+                {
+                    Chronicle.Dismiss();
+                    GrowthContinue?.Invoke();
+                }, IconId.Descend);
             _growthButton.gameObject.SetActive(false);
+
+            Chronicle = ChronicleSheet.Create(_ui);
+            FamilyPage.ChronicleRequested += () => Chronicle.Show(_family?.Chronicle, "CLOSE");
         }
 
         private void BuildPage<T>(RectTransform content, HallTab tab, string title) where T : HallPage
@@ -318,7 +325,7 @@ namespace GaliosDen.Game.UI
             if (!(nameWidth > 0f) || nameWidth > 760f) nameWidth = Mathf.Min(760f, _house.preferredWidth);
             _house.rectTransform.anchoredPosition = new Vector2(-QuillSpace * 0.5f, -164f);
             _quill.rectTransform.anchoredPosition = new Vector2(nameWidth * 0.5f + QuillSpace * 0.5f - 6f, -160f);
-            _generation.text = "GENERATION " + Lexicon.Roman(bloodline.Generation);
+            _generation.text = "YEAR " + bloodline.Year + "  \u00B7  GEN " + Lexicon.Roman(bloodline.Generation);
             _wallet.Set(_family.Wallet, Visible);
             var crest = HeroLooks.Crest(bloodline.Current.Look);
             _crest.Set(IconId.Bloodline, Color.Lerp(crest, Color.black, 0.25f), UiColors.Ivory);
@@ -361,6 +368,7 @@ namespace GaliosDen.Game.UI
 
         public void Hide()
         {
+            Chronicle?.Dismiss();
             if (!_root.gameObject.activeSelf) return;
             _root.gameObject.SetActive(false);
         }
@@ -418,15 +426,26 @@ namespace GaliosDen.Game.UI
         /// generation, the fallen heir's fate writes itself, the children who
         /// wait pop in, and one button leads to them.
         /// </summary>
-        public void ShowGrowth()
+        public void ShowGrowth() => ShowGrowth(null);
+
+        /// <summary>
+        /// The lineage moment with what the years brought: the tree opens on
+        /// the heir, the newcomers pop in, and "Meanwhile at the manor" lists
+        /// the step's weddings, births, deaths and comings of age over it.
+        /// </summary>
+        public void ShowGrowth(IReadOnlyList<ChronicleEvent> chronicle)
         {
             Show(HallTab.Family);
             _growth = true;
             _tabBar.gameObject.SetActive(false);
             _growthButton.gameObject.SetActive(true);
             Motion.Scale(_growthButton.Rect, 0.6f, 1f, 0.4f, Ease.OutBack, 0.9f);
-            FamilyPage.Celebrate();
+            FamilyPage.Celebrate(chronicle);
+            if (chronicle != null && chronicle.Count > 0) Chronicle.Show(chronicle);
         }
+
+        /// <summary>"Meanwhile at the manor": the chronicle sheet.</summary>
+        public ChronicleSheet Chronicle { get; private set; }
 
         public bool InGrowth => _growth;
 

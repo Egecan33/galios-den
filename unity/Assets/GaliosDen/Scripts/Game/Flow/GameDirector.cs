@@ -9,6 +9,7 @@ using GaliosDen.Core.Model;
 using GaliosDen.Core.Modes;
 using GaliosDen.Core.Randomness;
 using GaliosDen.Core.Rules;
+using GaliosDen.Core.Simulation;
 using GaliosDen.Core.Runs;
 using GaliosDen.Core.World;
 using GaliosDen.Game.Art;
@@ -183,7 +184,7 @@ namespace GaliosDen.Game.Flow
                 if (!family.ReducedMotion) context.Camera.SnapTo(CreditsPose(progress));
             };
 
-            context.Picker.Selected += index => context.Dungeon.Hall.LightChild(SpotFor(index, family.Bloodline.PendingOffer.Count));
+            context.Picker.Selected += index => context.Dungeon.Hall.LightChild(index < _children.Count ? SpotFor(index, _children.Count) : -1);
             context.Picker.Chosen += index => Begin(Choose(index));
             context.Picker.Reroll += Reroll;
             context.Summary.Continue += () => ContinueAfter(LastSummary);
@@ -878,7 +879,7 @@ namespace GaliosDen.Game.Flow
             if (Family.NeedsHeir)
             {
                 SetScreen(Screen.Growth);
-                _c.Hall.ShowGrowth();
+                _c.Hall.ShowGrowth(summary?.Chronicle);
                 yield return _c.Fader.FadeIn(0.4f);
             }
             else
@@ -1003,14 +1004,29 @@ namespace GaliosDen.Game.Flow
                 yield break;
             }
 
-            var offer = Family.OfferChildren(_nursery);
             SetScreen(Screen.Picker);
             _c.Hall.Hide();
             _c.Ui.Play(UiCue.Reveal);
             _c.Hero.Mover.gameObject.SetActive(false);
-            BuildChildren(offer);
             _c.Camera.GoTo(PickerFraming(), Family.ReducedMotion ? 0.01f : 1.1f);
-            _c.Picker.Show(Family, offer, false);
+            if (Family.Bloodline.PendingOffer.Count > 0)
+            {
+                // An old save stopped mid-choice among offered children: finish it the old way.
+                var offer = Family.Bloodline.PendingOffer;
+                BuildChildren(offer);
+                _c.Picker.Show(Family, offer, false);
+            }
+            else
+            {
+                // Who goes down? The living family; those who may go stand in the Hall.
+                var people = FamilyWords.Roster(Family.Bloodline);
+                int ready = Family.Candidates.Count;
+                var standing = new List<Heir>(ready);
+                for (int i = 0; i < ready && i < people.Count; i++) standing.Add(people[i]);
+                BuildChildren(standing);
+                _c.Picker.ShowLiving(Family, people, FamilyBot.Strongest(Family));
+            }
+
             yield return null;
         }
 
@@ -1018,11 +1034,12 @@ namespace GaliosDen.Game.Flow
         {
             ClearChildren();
             var hall = _c.Dungeon.Hall;
-            var parent = Family.Bloodline.Current;
-            for (int i = 0; i < offer.Count && i < hall.ChildSpots.Length; i++)
+            int count = Mathf.Min(offer.Count, hall.ChildSpots.Length);
+            for (int i = 0; i < count; i++)
             {
-                var spot = hall.ChildSpots[SpotFor(i, offer.Count)];
+                var spot = hall.ChildSpots[SpotFor(i, count)];
                 var child = offer[i];
+                var parent = Family.Bloodline.ParentOf(child) ?? child;
                 var model = _c.Cast.Heroes.Build(spot, child.Class, child.Genes, child.Look, parent.Look);
                 model.transform.localPosition = Vector3.zero;
                 model.transform.localRotation = Quaternion.identity;
@@ -1059,13 +1076,16 @@ namespace GaliosDen.Game.Flow
 
         private IEnumerator Choose(int index)
         {
-            var heir = Family.ChooseHeir(index);
+            var person = _c.Picker.People != null && index >= 0 && index < _c.Picker.People.Count ? _c.Picker.People[index] : null;
+            bool legacy = Family.Bloodline.PendingOffer.Count > 0;
+            if (!legacy && (person == null || Family.CheckSend(person) != SendCheck.Ok)) yield break;
+            var heir = legacy ? Family.ChooseHeir(index) : Family.SendDown(person);
             _c.Dungeon.Hall.LightChild(-1);
             _c.Sound.Play(Sfx.FloorClear, 0.7f);
             _c.Picker.Hide();
             EnterHall(instant: false);
             ShowHall(HallTab.Descend);
-            _c.Ui.Toast(heir.Title + " leads the family", UiColors.Gold, high: true);
+            _c.Ui.Toast(legacy ? heir.Title + " leads the family" : heir.Title + " goes down next", UiColors.Gold, high: true);
             yield return null;
         }
 
