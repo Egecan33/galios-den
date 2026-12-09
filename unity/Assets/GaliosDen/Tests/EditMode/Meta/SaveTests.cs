@@ -87,6 +87,7 @@ namespace GaliosDen.Core.Tests
             Assert.That(loaded.DailyBest(20261208), Is.EqualTo(300));
             Assert.That(loaded.UnlockedModes, Is.EquivalentTo(original.UnlockedModes));
             Assert.That(loaded.TutorialDone && loaded.Muted && !loaded.ReducedMotion, Is.True);
+            Assert.That(loaded.CreditsSeen, Is.False);
             Assert.That(loaded.BuildProfile(loaded.Bloodline.Current, GameModeId.Bloodline).MaxHp,
                 Is.EqualTo(original.BuildProfile(original.Bloodline.Current, GameModeId.Bloodline).MaxHp));
         }
@@ -171,6 +172,26 @@ namespace GaliosDen.Core.Tests
             Assert.That(progression.IsModeUnlocked(GameModeId.DailyDen), Is.True);
             Assert.That(progression.IsModeUnlocked(GameModeId.Gauntlet), Is.True);
             Assert.That(progression.TutorialDone && progression.ReducedMotion && !progression.Muted, Is.True);
+        }
+
+        [Test]
+        public void That_the_credits_were_shown_survives_a_save_and_an_older_save_reads_false()
+        {
+            var progression = new Progression();
+            Assert.That(progression.CreditsSeen, Is.False);
+            int changes = 0;
+            progression.Changed += () => changes++;
+            progression.CreditsSeen = true;
+            progression.CreditsSeen = true;
+            Assert.That(changes, Is.EqualTo(1), "setting the same value saves nothing");
+
+            var saved = progression.ToSaveData();
+            Assert.That(saved.settings.creditsSeen, Is.True);
+            Assert.That(new Progression(saved).CreditsSeen, Is.True);
+
+            saved.settings.creditsSeen = false;
+            Assert.That(new Progression(saved).CreditsSeen, Is.False, "a save from before the credits reads as not shown");
+            Assert.That(new Progression(V1()).CreditsSeen, Is.False);
         }
 
         [Test]

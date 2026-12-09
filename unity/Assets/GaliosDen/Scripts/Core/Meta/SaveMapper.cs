@@ -16,6 +16,7 @@ namespace GaliosDen.Core.Meta
     {
         public int Wallet;
         public bool TutorialDone;
+        public bool CreditsSeen;
         public bool ReducedMotion;
         public bool Muted;
         public Manor Manor;
@@ -66,6 +67,7 @@ namespace GaliosDen.Core.Meta
 
             var settings = data.settings ?? new SettingsRecord();
             state.TutorialDone = settings.tutorialDone;
+            state.CreditsSeen = settings.creditsSeen;
             state.ReducedMotion = settings.reducedMotion;
             state.Muted = settings.muted;
 
@@ -111,7 +113,7 @@ namespace GaliosDen.Core.Meta
             var data = new SaveData
             {
                 wallet = state.Wallet,
-                settings = new SettingsRecord { tutorialDone = state.TutorialDone, reducedMotion = state.ReducedMotion, muted = state.Muted },
+                settings = new SettingsRecord { tutorialDone = state.TutorialDone, creditsSeen = state.CreditsSeen, reducedMotion = state.ReducedMotion, muted = state.Muted },
                 stats = SaveStats(state.Stats),
                 manor = SaveManor(state.Manor),
                 bloodline = SaveBloodline(state.Bloodline),
