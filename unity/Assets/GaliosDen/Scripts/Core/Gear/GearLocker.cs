@@ -193,8 +193,7 @@ namespace GaliosDen.Core.Gear
             if (owned == null) return -1;
             if (IsEquipped(owned)) _worn[(int)owned.Slot] = null;
             _stash.Remove(owned);
-            int shards = GearTuning.SalvageShards(owned.Rarity)
-                + (int)Math.Floor(GearTuning.ShardsSpent(owned.Rarity, owned.Level) * GearTuning.SalvageRefund);
+            int shards = owned.SalvageValue;
             Shards += shards;
             return shards;
         }

@@ -15,6 +15,9 @@ namespace GaliosDen.Core.Gear
 
         public const int TenPulls = 10;
 
+        /// <summary>A ten-pull holds at least one item of this rarity or better.</summary>
+        public const GearRarity TenPullFloor = GearRarity.Rare;
+
         /// <summary>Rates in percent: Common 50, Uncommon 30, Rare 14, Epic 5, Legendary 1.</summary>
         public static readonly IReadOnlyList<int> RatePercent = new[] { 50, 30, 14, 5, 1 };
 
@@ -159,13 +162,13 @@ namespace GaliosDen.Core.Gear
                 }
                 else if (pulls == ShrineTuning.TenPulls && i == pulls - 1 && !rarePlus)
                 {
-                    floor = GearRarity.Rare;
+                    floor = ShrineTuning.TenPullFloor;
                     guarantee = PullGuarantee.TenPull;
                 }
 
                 var item = GearRoller.Roll(ShrineTuning.RateWeights, floor, null, random);
                 locker.CountPull(item.Rarity);
-                if (item.Rarity >= GearRarity.Rare) rarePlus = true;
+                if (item.Rarity >= ShrineTuning.TenPullFloor) rarePlus = true;
                 var grant = locker.Add(item);
                 made.Add(new ShrinePull(grant, item.Rarity, guarantee));
             }
