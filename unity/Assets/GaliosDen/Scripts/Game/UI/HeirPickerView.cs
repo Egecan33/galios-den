@@ -337,6 +337,7 @@ namespace GaliosDen.Game.UI
 
             Finish(index);
             Teach(LessonCatalog.For(FamilyLesson.WhoGoesDown), _faceScroll.transform as RectTransform);
+            if (_crowded) Teach(LessonCatalog.For(FamilyLesson.TreeViews), _faceScroll.transform as RectTransform);
             if (family.Heirlooms.Found.Count > 0) Teach(LessonCatalog.For(DiscoveryLesson.Heirlooms), null);
         }
 
