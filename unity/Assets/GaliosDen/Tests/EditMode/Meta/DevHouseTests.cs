@@ -155,6 +155,16 @@ namespace GaliosDen.Core.Tests.Meta
         }
 
         [Test]
+        public void Loading_it_brings_no_stray_cousins()
+        {
+            // The catch-up for saves from before open classes came home must find every class already in the blood here.
+            var loaded = new Progression(House.ToSaveData());
+            Assert.That(loaded.Bloodline.All.Count, Is.EqualTo(House.Bloodline.All.Count));
+            var again = new Progression(loaded.ToSaveData());
+            Assert.That(again.Bloodline.All.Count, Is.EqualTo(House.Bloodline.All.Count));
+        }
+
+        [Test]
         public void The_same_seed_builds_the_same_house()
         {
             var a = DevHouse.Build(77);
