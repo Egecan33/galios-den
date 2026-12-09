@@ -92,6 +92,8 @@ namespace GaliosDen.Game.UI
         Blight,
         Hourglass,
         Fang,
+        /// <summary>Two linked rings: a wedding (the chronicle, the match sheet).</summary>
+        Rings,
     }
 
     /// <summary>The icon shapes. Each is a signed distance function in [-1, 1].</summary>
@@ -168,6 +170,7 @@ namespace GaliosDen.Game.UI
                 case IconId.Blight: return BlightShape(p);
                 case IconId.Hourglass: return HourglassShape(p);
                 case IconId.Fang: return FangShape(p);
+                case IconId.Rings: return Union(Ring(p, new Vector2(-0.26f, -0.12f), 0.4f, 0.09f), Ring(p, new Vector2(0.26f, -0.02f), 0.4f, 0.09f), Diamond(p, new Vector2(0.26f, 0.52f), 0.16f));
                 default: return Circle(p, 0.5f);
             }
         }

@@ -26,6 +26,9 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>The Pact of Damnation.</summary>
         Pact,
+
+        /// <summary>The living family: who goes down, spouses, might, matches, the chronicle.</summary>
+        Family,
     }
 
     /// <summary>The live side of the game (the Today sheet), each explained the first time it is opened.</summary>
@@ -64,6 +67,25 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>The first bounty paid.</summary>
         Bounty,
+    }
+
+    /// <summary>The living family's rules, each explained the first time the family meets it.</summary>
+    public enum FamilyLesson
+    {
+        /// <summary>The "who goes down?" picker opens: everyone of the blood and of age may go.</summary>
+        WhoGoesDown,
+
+        /// <summary>Someone who married in is selected: shown, never playable.</summary>
+        MarriedIn,
+
+        /// <summary>Someone with might is selected: veteran and blood might.</summary>
+        Might,
+
+        /// <summary>The match sheet opens: suitors, genes, renown and dowries.</summary>
+        Matches,
+
+        /// <summary>The chronicle opens after a run: what the years brought.</summary>
+        Chronicle,
     }
 
     /// <summary>The gear rules, each explained the first time the family meets it.</summary>
@@ -133,6 +155,13 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>The boss a <see cref="LessonKind.Boss"/> lesson is about, whose picture the game draws beside it; null for every other lesson.</summary>
         public BossId? Boss { get; internal set; }
+
+        /// <summary>
+        /// The picture drawn on the card and beside the Codex entry instead of
+        /// a gesture (one of the <c>LessonCatalog.*Picture</c> keys); null for a
+        /// lesson that shows its gesture.
+        /// </summary>
+        public string Picture { get; internal set; }
     }
 
     /// <summary>Every lesson in the game, in the order the Codex shows them.</summary>
@@ -338,6 +367,25 @@ namespace GaliosDen.Core.Meta
             foreach (var info in MinigameCatalog.All)
                 Add(new Lesson(RoomId(info.Id), LessonKind.Room, info.RoomName, info.Verb, info.RuleLine, info.RewardText));
 
+            // The living family, taught on the screens where each rule first shows.
+            Add(Family(FamilyLesson.WhoGoesDown, "The Living Family", "CHOOSE", FamilyTreePicture,
+                "Years pass with every descent: the family ages, weds, has children and dies of old age.",
+                "Anyone of the blood who is 16 or older may go down, the heir who came home too.",
+                "Who stays home lives on. Send whoever is strongest."));
+            Add(Family(FamilyLesson.MarriedIn, "Married In", "STAYS HOME", MarriedInPicture,
+                "Spouses come from other houses and bring their genes to the children.",
+                "They are never of the blood, so they can never go down into Gabalio's Den."));
+            Add(Family(FamilyLesson.Might, "Might", "GROWS", MightPicture,
+                "Each season in the den makes a veteran stronger: +1% max HP and damage, up to +4%. Great age takes it back.",
+                "Children of proven parents are born with blood might, up to +5%. Together at most +8%."));
+            Add(Family(FamilyLesson.Matches, "Matches", "WED", MatchPicture,
+                "An unwed adult of the blood may wed one of three suitors from other houses.",
+                "Each brings genes the children may inherit, renown and a dowry the house pays in gold.",
+                "Left unwed, adults sometimes find someone on their own as the years pass."));
+            Add(Family(FamilyLesson.Chronicle, "Meanwhile at the Manor", "READ", ChroniclePicture,
+                "After each descent the chronicle tells what the years brought: weddings, births, deaths, children coming of age.",
+                "If no one of the blood is of age, a cousin of a cadet branch answers the summons."));
+
             // The secret boss, taught when he is first met and listed nowhere before that.
             AddSecret(BossId.UltimateGalio, "WRATH",
                 "The First Keeper fell, and Gabalio woke again with red eyes.",
@@ -368,6 +416,24 @@ namespace GaliosDen.Core.Meta
         public static Lesson For(GameModeId mode) => ById[ModeId(mode)];
 
         public static Lesson For(GearLesson gear) => ById[GearId(gear)];
+
+        public static Lesson For(FamilyLesson family) => ById[FamilyId(family)];
+
+        public static string FamilyId(FamilyLesson family) => "family:" + family;
+
+        /// <summary>Picture keys for the living family's lessons (the game draws each).</summary>
+        public const string FamilyTreePicture = "family-tree";
+
+        public const string MarriedInPicture = "married-in";
+
+        public const string MightPicture = "might";
+
+        public const string MatchPicture = "match";
+
+        public const string ChroniclePicture = "chronicle";
+
+        private static Lesson Family(FamilyLesson family, string title, string verb, string picture, params string[] lines) =>
+            new Lesson(FamilyId(family), LessonKind.Family, title, verb, lines) { Picture = picture };
 
         public static string GearId(GearLesson gear) => "gear:" + gear;
 

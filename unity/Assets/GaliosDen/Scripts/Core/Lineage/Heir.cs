@@ -18,8 +18,25 @@ namespace GaliosDen.Core.Lineage
         /// <summary>A sibling who was not chosen.</summary>
         StayedHome,
 
-        /// <summary>The next heir was chosen while this one still lived.</summary>
+        /// <summary>
+        /// Alive at home. Once "the next heir was chosen while this one still
+        /// lived"; in the living family it is anyone who came back or stepped
+        /// aside and may be sent down again.
+        /// </summary>
         Retired,
+    }
+
+    /// <summary>How a person belongs to the house.</summary>
+    public enum Kin
+    {
+        /// <summary>Born of the house: playable while alive and of age.</summary>
+        Blood,
+
+        /// <summary>Married in from another house: shown in the tree, never playable.</summary>
+        MarriedIn,
+
+        /// <summary>A distant cousin of a cadet branch who answered the summons: of the blood, but with no parents in the tree.</summary>
+        Cadet,
     }
 
     /// <summary>What the end of a run writes into the heir who ran it.</summary>
@@ -80,6 +97,8 @@ namespace GaliosDen.Core.Lineage
 
         private readonly GeneId[] _genes;
         private readonly GeneId[] _inherited;
+        private readonly GeneId[] _fromOther;
+        private readonly GeneId[] _trueBred;
         private List<BossId> _bosses = new List<BossId>();
         private List<HeirloomId> _heirlooms = new List<HeirloomId>();
 
@@ -92,27 +111,70 @@ namespace GaliosDen.Core.Lineage
             IEnumerable<GeneId> genes,
             IEnumerable<GeneId> inheritedGenes,
             Look look)
+            : this(id, parentId, generation, name, heroClass, genes, inheritedGenes, look, Kin.Blood)
+        {
+        }
+
+        /// <summary>
+        /// A person of the living family. <paramref name="kin"/> says how they
+        /// belong; a married-in spouse or a cadet cousin has no parent in the
+        /// tree at any generation. <paramref name="otherParentId"/> is the
+        /// parent who married in, <paramref name="fromOtherParent"/> the genes
+        /// taken from that side, <paramref name="trueBred"/> genes both parents
+        /// carried, and <paramref name="house"/> the house a spouse came from.
+        /// </summary>
+        public Heir(
+            int id,
+            int parentId,
+            int generation,
+            string name,
+            HeroClassId heroClass,
+            IEnumerable<GeneId> genes,
+            IEnumerable<GeneId> inheritedGenes,
+            Look look,
+            Kin kin,
+            int otherParentId = NoParent,
+            IEnumerable<GeneId> fromOtherParent = null,
+            IEnumerable<GeneId> trueBred = null,
+            string house = null)
         {
             if (id < 0) throw new ArgumentOutOfRangeException(nameof(id));
             if (generation < LineageTuning.FirstGeneration) throw new ArgumentOutOfRangeException(nameof(generation));
             if (parentId < NoParent) throw new ArgumentOutOfRangeException(nameof(parentId));
-            if ((parentId == NoParent) != (generation == LineageTuning.FirstGeneration))
+            if (otherParentId < NoParent) throw new ArgumentOutOfRangeException(nameof(otherParentId));
+            if (kin == Kin.Blood && (parentId == NoParent) != (generation == LineageTuning.FirstGeneration))
             {
                 throw new ArgumentException("Only a first-generation heir has no parent.", nameof(parentId));
             }
 
+            if (kin != Kin.Blood && parentId != NoParent) throw new ArgumentException($"A {kin} person has no parent in the tree.", nameof(parentId));
+            if (otherParentId != NoParent && parentId == NoParent) throw new ArgumentException("Only a child of the house has a second parent.", nameof(otherParentId));
             if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("An heir needs a name.", nameof(name));
 
             _genes = new List<GeneId>(genes ?? Array.Empty<GeneId>()).ToArray();
             _inherited = new List<GeneId>(inheritedGenes ?? Array.Empty<GeneId>()).ToArray();
             ValidateGenes(_genes, _inherited, parentId != NoParent);
+            _fromOther = new List<GeneId>(fromOtherParent ?? Array.Empty<GeneId>()).ToArray();
+            _trueBred = new List<GeneId>(trueBred ?? Array.Empty<GeneId>()).ToArray();
+            foreach (var gene in _fromOther)
+            {
+                if (Array.IndexOf(_genes, gene) < 0) throw new ArgumentException($"Gene {gene} from the other parent is not carried.", nameof(fromOtherParent));
+            }
+
+            foreach (var gene in _trueBred)
+            {
+                if (Array.IndexOf(_genes, gene) < 0) throw new ArgumentException($"True-bred gene {gene} is not carried.", nameof(trueBred));
+            }
 
             Id = id;
             ParentId = parentId;
+            OtherParentId = otherParentId;
             Generation = generation;
             Name = name;
             Class = heroClass;
             Look = look;
+            Kin = kin;
+            House = kin == Kin.MarriedIn && !string.IsNullOrWhiteSpace(house) ? house : null;
         }
 
         public int Id { get; }
@@ -176,6 +238,102 @@ namespace GaliosDen.Core.Lineage
 
         public bool IsInherited(GeneId gene) => Array.IndexOf(_inherited, gene) >= 0;
 
+        // The living family
+
+        /// <summary>Blood, married in, or a cadet cousin.</summary>
+        public Kin Kin { get; }
+
+        /// <summary>Of the family's blood: only these may ever go down. Married-in spouses never can.</summary>
+        public bool IsBlood => Kin != Kin.MarriedIn;
+
+        /// <summary>The parent who married into the house, or <see cref="NoParent"/>.</summary>
+        public int OtherParentId { get; internal set; }
+
+        /// <summary>The house a married-in spouse came from ("Merrow"); null for the blood.</summary>
+        public string House { get; private set; }
+
+        /// <summary>Genes taken from the parent who married in, shown as "from Elif of House Merrow".</summary>
+        public IReadOnlyList<GeneId> FromOtherParent => _fromOther;
+
+        /// <summary>Genes both parents carried: they run true in this child and add to its blood.</summary>
+        public IReadOnlyList<GeneId> TrueBred => _trueBred;
+
+        public bool IsFromOtherParent(GeneId gene) => Array.IndexOf(_fromOther, gene) >= 0;
+
+        public bool IsTrueBred(GeneId gene) => Array.IndexOf(_trueBred, gene) >= 0;
+
+        /// <summary>Year of the house this person was born in (negative before the founding).</summary>
+        public int BirthYear { get; internal set; }
+
+        /// <summary>The age this person dies of old age at, rolled at birth.</summary>
+        public int Lifespan { get; internal set; } = FamilyTuning.LifespanMin;
+
+        /// <summary>The year this person died, below or of old age; null while they live.</summary>
+        public int? DeathYear { get; private set; }
+
+        /// <summary>The spouse's id, or <see cref="NoParent"/> while unwed.</summary>
+        public int SpouseId { get; internal set; } = NoParent;
+
+        public bool IsWed => SpouseId != NoParent;
+
+        /// <summary>Alive: not fallen in the den and not dead of old age.</summary>
+        public bool IsAlive => Fate != HeirFate.Fell && !DeathYear.HasValue;
+
+        /// <summary>Died at home of old age.</summary>
+        public bool DiedOfAge => DeathYear.HasValue && Fate != HeirFate.Fell;
+
+        /// <summary>Times this person went down into the den.</summary>
+        public int Descents { get; private set; }
+
+        /// <summary>Seasons of experience: a descent that reached floor 3 counts one, and every boss felled one more.</summary>
+        public int Seasons { get; private set; }
+
+        /// <summary>Deepest floor this person ever reached.</summary>
+        public int DeepestFloor { get; private set; }
+
+        /// <summary>Might from the blood, in percent, fixed at birth: the deeds of both parents' lines (capped).</summary>
+        public int BloodMight { get; internal set; }
+
+        /// <summary>A married-in spouse's renown (0 to 2): the deeds of their own house, passed to their children's blood.</summary>
+        public int Renown { get; internal set; }
+
+        /// <summary>Gold paid as dowry when this spouse was matched; 0 when they married on their own.</summary>
+        public int Dowry { get; internal set; }
+
+        /// <summary>Age in <paramref name="year"/>, or at death.</summary>
+        public int AgeIn(int year) => (DeathYear.HasValue && DeathYear.Value < year ? DeathYear.Value : year) - BirthYear;
+
+        /// <summary>Proven: has at least one season of experience, so their children's blood runs stronger.</summary>
+        public bool IsProven => Seasons > 0 || _bosses.Count > 0;
+
+        /// <summary>Writes the death of old age, once.</summary>
+        internal void DieOfAge(int year)
+        {
+            if (!IsAlive) throw new InvalidOperationException($"{Title} is already dead.");
+            DeathYear = year;
+        }
+
+        /// <summary>Restores the life fields from a save.</summary>
+        internal void RestoreLife(int birthYear, int lifespan, int? deathYear, int spouseId, int descents, int seasons, int deepest, int blood, int renown, int dowry)
+        {
+            BirthYear = birthYear;
+            Lifespan = Math.Max(1, lifespan);
+            DeathYear = deathYear;
+            SpouseId = spouseId;
+            Descents = Math.Max(0, descents);
+            Seasons = Math.Max(0, seasons);
+            DeepestFloor = Math.Max(0, deepest);
+            BloodMight = blood;
+            Renown = Math.Max(0, renown);
+            Dowry = Math.Max(0, dowry);
+        }
+
+        /// <summary>The year a fall was written into the tree (the descent's last year).</summary>
+        internal void MarkFallen(int year)
+        {
+            if (Fate == HeirFate.Fell && !DeathYear.HasValue) DeathYear = year;
+        }
+
         /// <summary>
         /// The heir's story card in one plain paragraph, e.g. "Defne the
         /// Eagle-Eyed, Duelist, generation 4. Beat Gatekeeper Galio. Fell to the
@@ -202,6 +360,7 @@ namespace GaliosDen.Core.Lineage
             }
 
             text.Append(' ').Append(FateSentence());
+            if (DiedOfAge) text.Append(" Died of old age at ").Append(AgeIn(DeathYear.Value)).Append('.');
             if (IsLaidToRest) text.Append(" Laid to rest by ").Append(LaidToRestBy).Append('.');
             return text.ToString();
         }
@@ -210,14 +369,32 @@ namespace GaliosDen.Core.Lineage
 
         internal void End(HeirEnding ending)
         {
-            RequireAlive();
+            if (!IsAlive) throw new InvalidOperationException($"{Title}'s story already ended: {Fate}.");
+            if (!IsBlood) throw new InvalidOperationException($"{Title} married into the house and never goes down.");
             Fate = ending.Fate;
             FateFloor = ending.Floor;
             Killer = ending.Killer;
             GoldCarried = ending.GoldCarried;
             GoldBanked = ending.GoldBanked;
-            _bosses = new List<BossId>(ending.BossesDefeated);
-            _heirlooms = new List<HeirloomId>(ending.HeirloomsFound);
+            _bosses.AddRange(ending.BossesDefeated);
+            _heirlooms.AddRange(ending.HeirloomsFound);
+            Descents++;
+            DeepestFloor = Math.Max(DeepestFloor, ending.Floor);
+            Seasons += SeasonsOf(ending);
+        }
+
+        /// <summary>A descent to floor 3 or deeper is a season of experience; every boss felled is one more.</summary>
+        public static int SeasonsOf(HeirEnding ending)
+        {
+            if (ending == null) throw new ArgumentNullException(nameof(ending));
+            int seasons = ending.Floor >= FamilyTuning.SeasonFloor ? 1 : 0;
+            var seen = new HashSet<BossId>();
+            foreach (var boss in ending.BossesDefeated)
+            {
+                if (seen.Add(boss)) seasons++;
+            }
+
+            return seasons;
         }
 
         internal void StayHome()
@@ -242,6 +419,12 @@ namespace GaliosDen.Core.Lineage
             Name = name;
         }
 
+        /// <summary>A married-in spouse's house in another language, while the founding household is renamed.</summary>
+        internal void TakeHouse(string house)
+        {
+            if (Kin == Kin.MarriedIn && !string.IsNullOrWhiteSpace(house)) House = house;
+        }
+
         internal void LayToRest(string byTitle)
         {
             if (Fate != HeirFate.Fell) throw new InvalidOperationException($"Only a fallen heir walks the den as a shade; {Title} {Fate}.");
@@ -264,6 +447,22 @@ namespace GaliosDen.Core.Lineage
             _heirlooms = new List<HeirloomId>(heirlooms ?? Array.Empty<HeirloomId>());
         }
 
+        /// <summary>
+        /// Deeds read from an old save, where every heir went down at most
+        /// once: one descent if the heir fell or escaped, seasons counted the
+        /// same way a live run counts them.
+        /// </summary>
+        internal void InferDeeds()
+        {
+            if (Fate != HeirFate.Fell && Fate != HeirFate.Escaped && !(Fate == HeirFate.Retired && FateFloor > 0)) return;
+            Descents = Math.Max(Descents, 1);
+            DeepestFloor = Math.Max(DeepestFloor, FateFloor);
+            if (Seasons == 0 && FateFloor >= 1)
+            {
+                Seasons = SeasonsOf(new HeirEnding(HeirFate.Escaped, FateFloor, null, 0, 0, _bosses));
+            }
+        }
+
         private string FateSentence()
         {
             switch (Fate)
@@ -277,15 +476,23 @@ namespace GaliosDen.Core.Lineage
                 case HeirFate.StayedHome:
                     return "Stayed home.";
                 case HeirFate.Retired:
-                    return "Retired from the den.";
+                    return Descents > 0 ? "Came home from the den." : "Stayed home.";
                 default:
-                    return "Has not yet descended.";
+                    if (!IsBlood) return House != null ? $"Married in from House {House}." : "Married into the house.";
+                    return Descents > 0 ? "Came home from the den." : "Has not yet descended.";
             }
         }
 
         private void RequireAlive()
         {
             if (Fate != HeirFate.Alive) throw new InvalidOperationException($"{Title}'s story already ended: {Fate}.");
+        }
+
+        /// <summary>Lets a person who came home be sent down again: their fate reads "Alive" until the run ends.</summary>
+        internal void GoDownAgain()
+        {
+            if (!IsAlive) throw new InvalidOperationException($"{Title} is dead.");
+            Fate = HeirFate.Alive;
         }
 
         private static IEnumerable<BossId> Distinct(IEnumerable<BossId> kinds)

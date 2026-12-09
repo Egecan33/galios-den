@@ -329,13 +329,14 @@ namespace GaliosDen.Game.Tests
             int pactLessons = page.Entries(CodexBook.PactPages).Count(e => e.Key.StartsWith("lesson:", StringComparison.Ordinal));
             int lessons = page.Entries(CodexBook.Attacks).Count + page.Entries(CodexBook.Traits).Count + page.Entries(CodexBook.Rooms).Count
                 + page.Entries(CodexBook.Rules).Count + page.Entries(CodexBook.Modes).Count + page.Entries(CodexBook.GearRules).Count
-                + page.Entries(CodexBook.Today).Count + pactLessons;
+                + page.Entries(CodexBook.Today).Count + pactLessons + page.Entries(CodexBook.FamilyRules).Count;
             Assert.That(lessons, Is.EqualTo(LessonCatalog.All.Count), "a lesson is missing from the Codex");
 
             // The house's pages, the pact's lessons and pages, every pact condition (sealed for a new family).
             Assert.That(page.Entries(CodexBook.House).Count, Is.EqualTo(6));
             Assert.That(page.Entries(CodexBook.Today).Count, Is.EqualTo(Enum.GetValues(typeof(LiveLesson)).Length));
             Assert.That(pactLessons, Is.EqualTo(Enum.GetValues(typeof(PactLesson)).Length));
+            Assert.That(page.Entries(CodexBook.FamilyRules).Count, Is.EqualTo(Enum.GetValues(typeof(FamilyLesson)).Length));
             Assert.That(page.Entries(CodexBook.PactPages).Count, Is.EqualTo(pactLessons + 3), "the sigil, the bounties or the trophies are missing");
             Assert.That(page.Entries(CodexBook.PactConditions).Count, Is.EqualTo(PactCatalog.Count));
             Assert.That(page.Entries(CodexBook.PactConditions).All(e => !e.Known), Is.True, "a new family knows a pact condition");
@@ -349,7 +350,7 @@ namespace GaliosDen.Game.Tests
                 Assert.That(entry.Picture.Kind, Is.EqualTo(CodexPictureKind.Demo), room + " shows a gesture, not its game");
             }
 
-            foreach (var id in new[] { CodexBook.House, CodexBook.Today, CodexBook.PactPages, CodexBook.PactConditions })
+            foreach (var id in new[] { CodexBook.FamilyRules, CodexBook.House, CodexBook.Today, CodexBook.PactPages, CodexBook.PactConditions })
             {
                 foreach (var entry in page.Entries(id)) Assert.That(entry.Picture.Kind, Is.EqualTo(CodexPictureKind.Demo), entry.Key + " has no picture of its own");
             }

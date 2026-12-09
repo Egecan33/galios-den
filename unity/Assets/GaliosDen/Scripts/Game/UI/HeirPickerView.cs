@@ -12,15 +12,18 @@ using UnityEngine.UI;
 namespace GaliosDen.Game.UI
 {
     /// <summary>
-    /// Choosing the next heir. The children stand in the Hall in 3D; a row
-    /// of faces picks one; the card below says who they are: class, every
-    /// gene with its effect, combos, and in plain words what changes for the
-    /// run. REROLL when the Nursery allows it, then CHOOSE.
+    /// Who goes down? The living family stands in a row of faces that
+    /// scrolls sideways: everyone of the blood who has come of age first,
+    /// then those who married in and the children. The first few stand in
+    /// the Hall in 3D. The card below says who they are: age, kin, might,
+    /// parents and spouse, class, every gene with where it came from, and in
+    /// plain words what changes for the run. People who cannot go down are
+    /// shown dimmed with a lock; their button says why and refuses.
     /// </summary>
     public sealed class HeirPickerView : MonoBehaviour
     {
         private const float CardHeight = 1010f;
-        private const int MaxChildren = 5;
+        private const float FaceStep = 190f;
         private const int MaxDeltas = 6;
 
         private UiContext _ui;
@@ -30,9 +33,15 @@ namespace GaliosDen.Game.UI
         private TextMeshProUGUI _kicker;
         private TextMeshProUGUI _title;
         private TextMeshProUGUI _subtitle;
-        private readonly Portrait[] _faces = new Portrait[MaxChildren];
-        private readonly TextMeshProUGUI[] _faceNames = new TextMeshProUGUI[MaxChildren];
-        private readonly RectTransform[] _faceSlots = new RectTransform[MaxChildren];
+        private ScrollRect _faceScroll;
+        private RectTransform _faceContent;
+        private readonly List<Portrait> _faces = new List<Portrait>();
+        private readonly List<TextMeshProUGUI> _faceNames = new List<TextMeshProUGUI>();
+        private readonly List<TextMeshProUGUI> _faceAges = new List<TextMeshProUGUI>();
+        private readonly List<Image> _faceLocks = new List<Image>();
+        private readonly List<RectTransform> _faceSlots = new List<RectTransform>();
+        private TextMeshProUGUI _who;
+        private TextMeshProUGUI _reason;
 
         private RectTransform _card;
         private CanvasGroup _cardBody;
@@ -46,15 +55,19 @@ namespace GaliosDen.Game.UI
         private ScrollRect _scroll;
         private CarvedButton _reroll;
         private CarvedButton _choose;
+        private CarvedButton _match;
+        private MatchSheet _matchSheet;
+        private LessonCard _lessonCard;
 
         private Progression _family;
         private IReadOnlyList<Heir> _offer;
         private int _selected = -1;
+        private bool _living;
 
-        /// <summary>A child was selected (the director lights their place in the Hall).</summary>
+        /// <summary>A person was selected (the director lights their place in the Hall).</summary>
         public event Action<int> Selected;
 
-        /// <summary>CHOOSE was pressed for the selected child.</summary>
+        /// <summary>The button was pressed for the selected person, who may go down.</summary>
         public event Action<int> Chosen;
 
         public event Action Reroll;
@@ -62,6 +75,27 @@ namespace GaliosDen.Game.UI
         public bool Visible => _root.gameObject.activeSelf;
         public int SelectedIndex => _selected;
         public CarvedButton ChooseButton => _choose;
+
+        /// <summary>Everyone shown in the row of faces, in order.</summary>
+        public IReadOnlyList<Heir> People => _offer;
+
+        /// <summary>The selected person, or null.</summary>
+        public Heir SelectedPerson => _offer != null && _selected >= 0 && _selected < _offer.Count ? _offer[_selected] : null;
+
+        /// <summary>The lock on the button: why the selected person cannot go down, or null.</summary>
+        public string LockReason { get; private set; }
+
+        /// <summary>The faces' strip (tests scroll it).</summary>
+        public ScrollRect FaceScroll => _faceScroll;
+
+        /// <summary>MATCH: arranges a match for the selected person when they may wed.</summary>
+        public CarvedButton MatchButton => _match;
+
+        /// <summary>The match sheet, made the first time it opens (tests read it).</summary>
+        public MatchSheet Match => _matchSheet;
+
+        /// <summary>Whether the living family's lessons are taught here (off for the autopilot).</summary>
+        public bool LessonsOn { get; set; } = true;
 
         public static HeirPickerView Create(UiContext ui, Transform parent)
         {
@@ -102,23 +136,14 @@ namespace GaliosDen.Game.UI
             _subtitle.color = TypeKit.Parchment;
             _subtitle.fontSize = 34;
 
-            for (int i = 0; i < MaxChildren; i++)
-            {
-                var slot = UiKit.Rect(_root, "Face" + i, top, new Vector2(0, -342), new Vector2(170, 190));
-                var hit = slot.gameObject.AddComponent<Image>();
-                hit.color = new Color(0, 0, 0, 0);
-                var button = slot.gameObject.AddComponent<Button>();
-                button.transition = Selectable.Transition.None;
-                button.targetGraphic = hit;
-                int index = i;
-                button.onClick.AddListener(() => Select(index, true));
-                _faces[i] = chrome.Portrait(slot, "Portrait", new Vector2(0.5f, 1f), new Vector2(0, -66), 124);
-                _faceNames[i] = type.Text(slot, "Name", "", TextStyle.BodyStrong, new Vector2(0.5f, 0f), new Vector2(0, 26), new Vector2(180, 36));
-                _faceNames[i].fontSize = 26;
-                _faceNames[i].enableWordWrapping = false;
-                type.Shaded(_faceNames[i]);
-                _faceSlots[i] = slot;
-            }
+            var strip = UiKit.Rect(_root, "Faces", top, new Vector2(0, -346), new Vector2(1080, 232));
+            _faceScroll = UiKit.Scroll(strip, "Strip", Vector4.zero, out _faceContent);
+            _faceScroll.horizontal = true;
+            _faceScroll.vertical = false;
+            _faceContent.anchorMin = new Vector2(0, 0);
+            _faceContent.anchorMax = new Vector2(0, 1);
+            _faceContent.pivot = new Vector2(0, 0.5f);
+            _faceContent.sizeDelta = new Vector2(1080, 0);
 
             _card = chrome.Panel(_root, "Card", new Vector2(0.5f, 0f), new Vector2(0, 16 + CardHeight * 0.5f), new Vector2(1032, CardHeight));
             var block = _card.gameObject.AddComponent<Image>();
@@ -145,6 +170,13 @@ namespace GaliosDen.Game.UI
                 _deltas[i].pivot = new Vector2(0, 1);
             }
 
+            _who = type.Text(body, "Who", "", TextStyle.Caption, top, new Vector2(0, -164), new Vector2(960, 36));
+            _who.fontSize = 26;
+            _who.color = TypeKit.Faint;
+            _who.enableWordWrapping = false;
+            _who.overflowMode = TextOverflowModes.Ellipsis;
+            _who.gameObject.SetActive(false);
+
             _divider = chrome.Divider(body, top, new Vector2(0, -318), 800f, 0.5f).rectTransform;
             var listArea = UiKit.Stretch(body, "List");
             _listArea = listArea;
@@ -159,44 +191,135 @@ namespace GaliosDen.Game.UI
             }, IconId.Reroll);
             _reroll.LockedTap += _ui.Deny;
             _choose = chrome.Button(_card, "Choose", "CHOOSE", new Vector2(0.5f, 0f), new Vector2(166, 100), new Vector2(620, 136), ButtonKind.Primary, Choose, IconId.Crown);
+            _choose.LockedTap += _ui.Deny;
+            _match = chrome.Button(_card, "Match", "MATCH", new Vector2(0.5f, 0f), new Vector2(-318, 100), new Vector2(316, 124), ButtonKind.Secondary, OpenMatch, IconId.Rings);
+            _match.LockedTap += _ui.Deny;
+            _match.gameObject.SetActive(false);
             _ = left;
         }
 
         // ---------- Public ----------
 
+        /// <summary>
+        /// The legacy choice among offered children (old saves mid-choice):
+        /// everyone shown may be chosen, REROLL when the Nursery allows.
+        /// </summary>
         public void Show(Progression family, IReadOnlyList<Heir> offer, bool founding)
         {
-            _family = family;
-            _offer = offer;
-            _root.gameObject.SetActive(true);
-            _root.SetAsLastSibling();
+            _living = false;
+            Open(family, offer);
             var bloodline = family.Bloodline;
             var parent = bloodline.Current;
             int generation = offer.Count > 0 ? offer[0].Generation : parent.Generation + 1;
             _kicker.text = "GENERATION " + Lexicon.Roman(generation) + "  ·  THE HOUSE OF " + Names.Upper(bloodline.FamilyName, family.Language);
+            _title.text = "Choose the next heir";
             _subtitle.text = founding ? "The family begins with one of them" : $"The children of {parent.Title}";
-            _ui.Type.Gold(_title);
-
-            int count = Mathf.Min(MaxChildren, offer.Count);
-            float step = count >= 5 ? 196f : 220f;
-            for (int i = 0; i < MaxChildren; i++)
-            {
-                bool on = i < count;
-                _faceSlots[i].gameObject.SetActive(on);
-                if (!on) continue;
-                _faceSlots[i].anchoredPosition = new Vector2((i - (count - 1) * 0.5f) * step, -342);
-                Lexicon.Paint(_faces[i], offer[i]);
-                _faceNames[i].text = offer[i].Name;
-                Motion.Scale(_faceSlots[i], 0f, 1f, 0.42f, Ease.OutBack, 0.15f + i * 0.07f);
-            }
 
             bool reroll = family.CanReroll;
             _reroll.gameObject.SetActive(true);
+            _match.gameObject.SetActive(false);
             _reroll.SetLocked(reroll ? null : family.Manor.Level(BuildingId.Nursery) >= 2 ? "The reroll is spent for this generation" : "Nursery II gives one reroll per generation");
             _choose.Rect.anchoredPosition = new Vector2(166, 100);
+            Finish(Mathf.Min(Mathf.Max(0, offer.Count / 2), offer.Count - 1));
+        }
 
+        /// <summary>
+        /// Who goes down? <paramref name="people"/> is the living family in
+        /// the order of <see cref="FamilyWords.Roster"/>; <paramref name="pick"/>
+        /// is selected first (the strongest who may go down).
+        /// </summary>
+        public void ShowLiving(Progression family, IReadOnlyList<Heir> people, Heir pick)
+        {
+            _living = true;
+            Open(family, people);
+            var bloodline = family.Bloodline;
+            _kicker.text = "YEAR " + bloodline.Year + "  ·  THE HOUSE OF " + Names.Upper(bloodline.FamilyName, family.Language);
+            _title.text = "Who goes down?";
+            int ready = family.Candidates.Count;
+            _subtitle.text = ready == 1 ? "One of the blood is of age" : $"{ready} of the blood are of age";
+            _reroll.gameObject.SetActive(false);
+            _match.gameObject.SetActive(true);
+            _choose.Rect.anchoredPosition = new Vector2(166, 100);
+            int index = 0;
+            for (int i = 0; i < people.Count; i++)
+            {
+                if (people[i] == pick) index = i;
+            }
+
+            Finish(index);
+            Teach(LessonCatalog.For(FamilyLesson.WhoGoesDown), _faceScroll.transform as RectTransform);
+        }
+
+        private void Open(Progression family, IReadOnlyList<Heir> people)
+        {
+            _family = family;
+            _offer = people;
+            _root.gameObject.SetActive(true);
+            _root.SetAsLastSibling();
+            _ui.Type.Gold(_title);
+            _who.gameObject.SetActive(_living);
+            int count = people.Count;
+            while (_faceSlots.Count < count) AddFace();
+            float width = count * FaceStep;
+            float strip = ((RectTransform)_faceScroll.transform).rect.width;
+            if (strip <= 0f) strip = 1080f;
+            float left = Mathf.Max(0f, (strip - width) * 0.5f);
+            _faceContent.sizeDelta = new Vector2(Mathf.Max(width, strip), 0);
+            _faceContent.anchoredPosition = Vector2.zero;
+            for (int i = 0; i < _faceSlots.Count; i++)
+            {
+                bool on = i < count;
+                var slot = _faceSlots[i];
+                slot.gameObject.SetActive(on);
+                if (!on) continue;
+                var person = people[i];
+                slot.anchoredPosition = new Vector2(left + (i + 0.5f) * FaceStep, 0);
+                Lexicon.Paint(_faces[i], person);
+                _faceNames[i].text = person.Name;
+                bool free = !_living || family.CheckSend(person) == SendCheck.Ok;
+                _faceLocks[i].gameObject.SetActive(!free);
+                _faceAges[i].text = _living ? (person.IsBlood ? family.Bloodline.AgeOf(person).ToString() : "married in") : string.Empty;
+                Motion.Scale(slot, 0f, 1f, 0.42f, Ease.OutBack, 0.15f + Mathf.Min(i, 8) * 0.06f);
+            }
+        }
+
+        private void AddFace()
+        {
+            int index = _faceSlots.Count;
+            var chrome = _ui.Chrome;
+            var type = _ui.Type;
+            var slot = UiKit.Rect(_faceContent, "Face" + index, new Vector2(0, 0.5f), Vector2.zero, new Vector2(176, 224));
+            var hit = slot.gameObject.AddComponent<Image>();
+            hit.color = new Color(0, 0, 0, 0);
+            var button = slot.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            button.targetGraphic = hit;
+            button.onClick.AddListener(() => Select(index, true));
+            var face = chrome.Portrait(slot, "Portrait", new Vector2(0.5f, 1f), new Vector2(0, -72), 124);
+            var name = type.Text(slot, "Name", "", TextStyle.BodyStrong, new Vector2(0.5f, 0f), new Vector2(0, 50), new Vector2(184, 36));
+            name.fontSize = 26;
+            name.enableWordWrapping = false;
+            name.enableAutoSizing = true;
+            name.fontSizeMin = 18;
+            name.fontSizeMax = 26;
+            type.Shaded(name);
+            var age = type.Text(slot, "Age", "", TextStyle.Caption, new Vector2(0.5f, 0f), new Vector2(0, 18), new Vector2(184, 30));
+            age.fontSize = 22;
+            age.color = TypeKit.Faint;
+            age.enableWordWrapping = false;
+            var lockIcon = chrome.Sprite(slot, "Lock", UiArt.Icon(IconId.Lock), new Vector2(0.5f, 1f), new Vector2(46, -116), new Vector2(40, 40), TypeKit.Parchment);
+            _faceSlots.Add(slot);
+            _faces.Add(face);
+            _faceNames.Add(name);
+            _faceAges.Add(age);
+            _faceLocks.Add(lockIcon);
+        }
+
+        private void Finish(int first)
+        {
             _selected = -1;
-            Select(Mathf.Min(Mathf.Max(0, count / 2), count - 1), false);
+            Select(first, false);
+            ScrollToFace(first);
 
             Motion.Fade(_group, 0f, 1f, 0.3f);
             Motion.Move(_card, new Vector2(0, 16 + CardHeight * 0.5f - 140f), new Vector2(0, 16 + CardHeight * 0.5f), 0.5f, Ease.OutBackSoft, 0.1f);
@@ -217,13 +340,14 @@ namespace GaliosDen.Game.UI
             _selected = index;
             if (sound && changed) _ui.Play(UiCue.Click);
 
-            for (int i = 0; i < _offer.Count && i < MaxChildren; i++)
+            for (int i = 0; i < _offer.Count && i < _faceSlots.Count; i++)
             {
                 bool on = i == index;
-                _faces[i].SetGlow(UiColors.Gold, on ? 0.6f : 0f);
-                _faces[i].SetDim(on ? 1f : 0.62f);
-                Motion.ScaleTo(_faceSlots[i], on ? 1.14f : 0.94f, 0.25f, Ease.OutBack);
-                _faceNames[i].color = on ? UiColors.Gold : TypeKit.Parchment;
+                bool free = !_living || _family.CheckSend(_offer[i]) == SendCheck.Ok;
+                _faces[i].SetGlow(free ? UiColors.Gold : TypeKit.Parchment, on ? 0.6f : 0f);
+                _faces[i].SetDim(on ? 1f : free ? 0.62f : 0.38f);
+                Motion.ScaleTo(_faceSlots[i], on ? 1.1f : 0.92f, 0.25f, Ease.OutBack);
+                _faceNames[i].color = on ? (free ? UiColors.Gold : TypeKit.Ivory) : TypeKit.Parchment;
             }
 
             Fill(_offer[index]);
@@ -235,11 +359,59 @@ namespace GaliosDen.Game.UI
             }
         }
 
+        /// <summary>The button: sends the selected person down, or says why not.</summary>
         public void Choose()
         {
             if (_offer == null || _selected < 0) return;
+            if (LockReason != null)
+            {
+                _ui.Deny(LockReason);
+                return;
+            }
+
             _ui.Play(UiCue.Reveal);
             Chosen?.Invoke(_selected);
+        }
+
+        /// <summary>MATCH: opens the suitors for the selected person, or says why not.</summary>
+        public void OpenMatch()
+        {
+            var person = SelectedPerson;
+            if (person == null || _family == null) return;
+            if (_matchSheet == null)
+            {
+                _matchSheet = MatchSheet.Create(_ui);
+                _matchSheet.Wed += (wed, spouse) =>
+                {
+                    // The spouse joins the roster; the same person stays selected.
+                    ShowLiving(_family, FamilyWords.Roster(_family.Bloodline), wed);
+                };
+            }
+
+            _matchSheet.Show(_family, person);
+            Teach(LessonCatalog.For(FamilyLesson.Matches), null);
+        }
+
+        /// <summary>Shows a family lesson once, the first time its rule shows, unless a card is already up.</summary>
+        private void Teach(Lesson lesson, RectTransform spot)
+        {
+            if (!LessonsOn || _family == null || lesson == null || _family.HasLearned(lesson)) return;
+            if (_lessonCard == null) _lessonCard = LessonCard.Create(_ui);
+            if (_lessonCard.Showing || !isActiveAndEnabled) return;
+            _family.MarkLearned(lesson);
+            StartCoroutine(_lessonCard.Show(lesson, spot != null ? LessonCard.AroundUi(spot, 12f) : (Rect?)null));
+        }
+
+        /// <summary>Scrolls the strip so the face at <paramref name="index"/> is in view.</summary>
+        public void ScrollToFace(int index)
+        {
+            if (index < 0 || index >= _faceSlots.Count) return;
+            float strip = ((RectTransform)_faceScroll.transform).rect.width;
+            if (strip <= 0f) strip = 1080f;
+            float max = Mathf.Max(0f, _faceContent.sizeDelta.x - strip);
+            float x = Mathf.Clamp(_faceSlots[index].anchoredPosition.x - strip * 0.5f, 0f, max);
+            _faceScroll.velocity = Vector2.zero;
+            _faceContent.anchoredPosition = new Vector2(-x, 0);
         }
 
         // ---------- Card ----------
@@ -250,15 +422,45 @@ namespace GaliosDen.Game.UI
             _ui.Type.Gold(_name, glow: false);
             var cls = child.ClassInfo;
             _class.text = $"{cls.Name}  ·  {cls.AbilityName}: {cls.AbilityText}";
-            _choose.SetLabel("CHOOSE " + Names.Upper(child.Name, _family.Language));
+            var bloodline = _family.Bloodline;
+            if (_living)
+            {
+                LockReason = FamilyWords.SendLock(bloodline, child);
+                _choose.SetLabel(LockReason == null ? "SEND " + Names.Upper(child.Name, _family.Language) + " DOWN" : LockReason.ToUpperInvariant());
+                _choose.SetLocked(LockReason);
+                _choose.SetIcon(LockReason == null ? IconId.Crown : IconId.Lock);
+                _who.text = FamilyWords.Who(bloodline, child);
+                _match.SetLocked(FamilyWords.MatchLock(bloodline.CheckMatch(child)));
+                if (!child.IsBlood) Teach(LessonCatalog.For(FamilyLesson.MarriedIn), _choose.Rect);
+                else if (_family.Might(child) != 0) Teach(LessonCatalog.For(FamilyLesson.Might), _who.rectTransform);
+            }
+            else
+            {
+                LockReason = null;
+                _choose.SetLocked(null);
+                _choose.SetIcon(IconId.Crown);
+                _choose.SetLabel("CHOOSE " + Names.Upper(child.Name, _family.Language));
+            }
 
             int lines = LayoutDeltas(child);
-            float top = lines > 1 ? 340f : 282f;
+            float extra = _living ? 40f : 0f;
+            _deltaRow.anchoredPosition = new Vector2(0, -196 - extra);
+            float top = (lines > 1 ? 340f : 282f) + extra;
             _divider.anchoredPosition = new Vector2(0, -(top - 22f));
             _listArea.offsetMax = new Vector2(-40, -top);
 
             HeirCard.Clear(_content);
-            float y = HeirCard.GeneList(_ui, _content, child, _family.Bloodline, 4f, 920f, _family.Codex);
+            float y = 4f;
+            if (_living)
+            {
+                string reason = FamilyWords.SendReason(bloodline, child);
+                if (reason != null) y += HeirCard.Line(_ui, _content, reason, TextStyle.BodyStrong, UiColors.Burden, y, 908f, 12f) + 20f;
+                string family = FamilyWords.Relations(bloodline, child);
+                if (family != null) y += HeirCard.Line(_ui, _content, family, TextStyle.Caption, TypeKit.Parchment, y, 908f, 12f) + 16f;
+                if (child.IsBlood) y += HeirCard.Line(_ui, _content, FamilyWords.MightParts(bloodline, child), TextStyle.Caption, UiColors.Gold, y, 908f, 12f) + 18f;
+            }
+
+            y = HeirCard.GeneList(_ui, _content, child, bloodline, y, 920f, _family.Codex);
             y = HeirCard.Section(_ui, _content, "CLASS", y + 4f);
             y += HeirCard.Line(_ui, _content, cls.PassiveText, TextStyle.Body, TypeKit.Ivory, y, 908f, 12f) + 16f;
             _content.sizeDelta = new Vector2(0, y + 10f);

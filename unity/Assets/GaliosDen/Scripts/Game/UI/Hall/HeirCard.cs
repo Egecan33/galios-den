@@ -77,7 +77,13 @@ namespace GaliosDen.Game.UI
             _ui.Chrome.Button(_card, "Close", "CLOSE", new Vector2(0.5f, 0f), new Vector2(0, 90), new Vector2(560, 112), ButtonKind.Secondary, Close, IconId.Close);
         }
 
-        public void Show(Heir heir, Bloodline bloodline)
+        public void Show(Heir heir, Bloodline bloodline) => Show(heir, bloodline, null);
+
+        /// <summary>
+        /// The card with the living family's lines: age, kin, might, parents,
+        /// spouse and children, and for someone who cannot go down, why.
+        /// </summary>
+        public void Show(Heir heir, Bloodline bloodline, Progression family)
         {
             _root.gameObject.SetActive(true);
             _root.SetAsLastSibling();
@@ -88,7 +94,9 @@ namespace GaliosDen.Game.UI
             _portrait.SetGlow(HeroLooks.Crest(heir.Look), current ? 0.5f : 0.2f);
             _portrait.SetDim(heir.Fate == HeirFate.StayedHome ? 0.75f : 1f);
 
-            string role = heir.HasParent ? (heir.Fate == HeirFate.StayedHome ? "STAYED HOME" : "HEIR") : "FOUNDER";
+            string role = !heir.IsBlood ? (heir.IsAlive ? "MARRIED IN  \u00B7  CANNOT GO DOWN" : "MARRIED IN")
+                : heir.Kin == Kin.Cadet && !heir.HasParent ? "CADET BRANCH"
+                : heir.HasParent ? (heir.Fate == HeirFate.StayedHome ? "STAYED HOME" : heir.Descents > 0 || heir.Fate != HeirFate.Alive ? "HEIR" : "OF THE BLOOD") : "FOUNDER";
             _kicker.text = "GENERATION " + Lexicon.Roman(heir.Generation) + "  ·  " + role;
             _name.text = heir.Title;
             _ui.Type.Gold(_name, glow: false);
@@ -105,6 +113,18 @@ namespace GaliosDen.Game.UI
                 y += Line(_ui, _content, "Beat the First Keeper and ended the family's saga.", TextStyle.BodyStrong, UiColors.Gold, y, width) + 18f;
             }
 
+            if (bloodline != null && bloodline.TryGet(heir.Id, out var member) && member == heir)
+            {
+                y = Section(_ui, _content, "FAMILY", y + 6f);
+                y += Line(_ui, _content, FamilyWords.Who(bloodline, heir), TextStyle.Caption, TypeKit.Parchment, y, width) + 10f;
+                string relations = FamilyWords.Relations(bloodline, heir);
+                if (relations != null) y += Line(_ui, _content, relations, TextStyle.Body, TypeKit.Ivory, y, width) + 10f;
+                if (heir.IsBlood) y += Line(_ui, _content, FamilyWords.MightParts(bloodline, heir), TextStyle.Caption, UiColors.Gold, y, width) + 10f;
+                string reason = heir.IsAlive ? FamilyWords.SendReason(bloodline, heir) : null;
+                if (reason != null) y += Line(_ui, _content, reason, TextStyle.BodyStrong, UiColors.Burden, y, width) + 10f;
+                y += 8f;
+            }
+
             y = GeneList(_ui, _content, heir, bloodline, y, width, null);
 
             var cls = heir.ClassInfo;
@@ -115,7 +135,7 @@ namespace GaliosDen.Game.UI
             y = Section(_ui, _content, "STORY", y + 6f);
             y += Line(_ui, _content, heir.Story(), TextStyle.Lore, TypeKit.Parchment, y, width) + 12f;
             var parent = bloodline?.ParentOf(heir);
-            if (parent != null) y += Line(_ui, _content, "Child of " + parent.Title, TextStyle.Caption, TypeKit.Faint, y, width) + 12f;
+            if (parent != null && family == null) y += Line(_ui, _content, "Child of " + parent.Title, TextStyle.Caption, TypeKit.Faint, y, width) + 12f;
 
             _content.sizeDelta = new Vector2(0, y + 20f);
             _content.anchoredPosition = Vector2.zero;
@@ -191,7 +211,8 @@ namespace GaliosDen.Game.UI
                 chip.anchoredPosition = new Vector2(0, -y);
                 float x = chip.sizeDelta.x + 14f;
                 string tag = Lexicon.KindName(gene.Kind).ToUpperInvariant();
-                if (heir.IsInherited(genes[i])) tag += "  ·  INHERITED";
+                string from = FamilyWords.Provenance(bloodline, heir, genes[i]);
+                if (from != null) tag += "  ·  " + from;
                 if (fresh != null && fresh.FirstSeenBy(genes[i]) == heir.Id) tag += "  ·  NEW TO THE FAMILY";
                 var kind = ui.Type.Text(content, "Kind", tag, TextStyle.Label, new Vector2(0, 1), new Vector2(x, -y - 8f), new Vector2(width - x, 34), TextAlignmentOptions.Left);
                 kind.rectTransform.pivot = new Vector2(0, 1);

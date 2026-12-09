@@ -211,15 +211,16 @@ namespace GaliosDen.Game.UI
             {
                 _name.text = "The family waits";
                 Ui.Type.Solid(_name, TypeKit.Ivory);
-                _line.text = "Choose the next heir to carry the name";
+                _line.text = "Choose who goes down next";
             }
             else
             {
                 _name.text = heir.Title;
                 Ui.Type.Gold(_name, glow: false);
                 var cls = heir.ClassInfo;
+                string might = daily || !Family.Bloodline.TryGet(heir.Id, out var member) || member != heir ? null : FamilyWords.Might(Family.Might(heir));
                 _line.text = _selected == GameModeId.Bloodline || daily
-                    ? $"{cls.Name}  ·  Ability: {cls.AbilityName}"
+                    ? $"{cls.Name}  ·  Ability: {cls.AbilityName}" + (might != null ? "  ·  " + might : string.Empty)
                     : info.Description;
             }
 
@@ -229,7 +230,7 @@ namespace GaliosDen.Game.UI
             IconId icon;
             if (waiting)
             {
-                label = "CHOOSE AN HEIR";
+                label = "WHO GOES DOWN?";
                 icon = IconId.Nursery;
             }
             else if (daily)

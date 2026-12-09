@@ -65,7 +65,7 @@ namespace GaliosDen.Core.Tests
             Assert.That(house.Lines[0].Text, Is.EqualTo(family.Bloodline.Founder.Title));
 
             var heirs = Of(sections, CreditsSectionKind.Heirs);
-            var tree = family.Bloodline.All.Where(h => h.Fate != HeirFate.StayedHome).ToList();
+            var tree = family.Bloodline.All.Where(h => Credits.Descended(h, family.Bloodline)).ToList();
             Assert.That(heirs.Lines.Select(l => l.Text), Is.EqualTo(tree.Select(h => h.Title)));
             Assert.That(heirs.Lines.Count, Is.EqualTo(3), "the siblings who stayed home are not listed");
             Assert.That(heirs.Lines[0].Caption, Does.Contain("Generation 1").And.Contain("escaped from floor 6 with 1,234 gold"));

@@ -10,57 +10,114 @@ using UnityEngine.UI;
 namespace GaliosDen.Game.UI
 {
     /// <summary>
-    /// The family tree: one row per generation, the founder at the top and
-    /// the newest at the bottom. The chosen line runs down a gold spine;
-    /// siblings who stayed home sit beside it as small faces. Rows are pooled
-    /// so a hundred generations scroll as smoothly as three.
+    /// The whole family tree: generations as rows, each person of the blood
+    /// beside their spouse, children under the couple, cadet branches to the
+    /// right. It scrolls both ways and zooms out to see the whole house. The
+    /// layout comes from <see cref="FamilyTreeLayout"/>; only the people and
+    /// lines inside the view are built (a small pool), so a tree of hundreds
+    /// scrolls as smoothly as one of five. Tap anyone for their story card.
     /// </summary>
     public sealed class FamilyPage : HallPage
     {
-        private const float RowHeight = 292f;
-        private const float TopPad = 64f;
-        private const float SpineX = 168f;
+        /// <summary>Width of one slot of the layout, in canvas units.</summary>
+        public const float SlotWidth = 178f;
 
-        private struct RowData
-        {
-            public Heir Heir;
-            public List<Heir> Siblings;
-            public bool Awaiting;
-            public int Waiting;
-        }
+        /// <summary>Height of one generation row.</summary>
+        public const float RowHeight = 300f;
+
+        private const float Pad = 70f;
+        private const float FaceSize = 112f;
+        private const float FaceY = 92f;
+        private const float Line = 6f;
+        private const float FarZoom = 0.42f;
 
         private ScrollRect _scroll;
         private RectTransform _content;
         private RectTransform _viewport;
-        private Image _spine;
-        private Image _spineTail;
         private TextMeshProUGUI _summary;
-        private readonly List<TreeRow> _pool = new List<TreeRow>();
-        private readonly List<RowData> _rows = new List<RowData>();
-        private readonly List<List<Heir>> _siblingLists = new List<List<Heir>>();
+        private CarvedButton _zoom;
+        private CarvedButton _find;
+        private CarvedButton _chronicleButton;
         private HeirCard _card;
-        private int _first = -1;
         private bool _built;
+        private FamilyTreeLayout _layout;
+        private float _scale = 1f;
 
-        public int RowCount => _rows.Count;
+        private readonly List<TreeNodeView> _freeNodes = new List<TreeNodeView>();
+        private readonly Dictionary<int, TreeNodeView> _shownNodes = new Dictionary<int, TreeNodeView>();
+        private readonly List<Image> _freeLines = new List<Image>();
+        private readonly Dictionary<int, Image> _shownLines = new Dictionary<int, Image>();
+        private readonly List<Segment> _segments = new List<Segment>();
+        private readonly HashSet<int> _visible = new HashSet<int>();
+        private readonly List<int> _drop = new List<int>();
+        private readonly HashSet<int> _fresh = new HashSet<int>();
+        private readonly List<Image> _rowMarks = new List<Image>();
+        private readonly List<TextMeshProUGUI> _rowLabels = new List<TextMeshProUGUI>();
+
+        private struct Segment
+        {
+            public Rect Box;
+            public bool Alive;
+        }
+
+        /// <summary>Generation rows in the tree.</summary>
+        public int RowCount => _layout?.Rows ?? 0;
+
+        /// <summary>Everyone in the tree.</summary>
+        public int NodeCount => _layout?.Nodes.Count ?? 0;
+
+        /// <summary>How many people are built right now (only those in view).</summary>
+        public int BuiltNodes => _shownNodes.Count;
+
+        /// <summary>How many node objects exist, shown or pooled.</summary>
+        public int PooledNodes => _shownNodes.Count + _freeNodes.Count;
+
+        /// <summary>Whether the whole-tree zoom is on.</summary>
+        public bool ZoomedOut => _scale < 1f;
+
+        /// <summary>The tree's scroll view (tests move it).</summary>
+        public ScrollRect Scroll => _scroll;
+
+        /// <summary>The layout behind the screen (tests read it).</summary>
+        public FamilyTreeLayout Layout => _layout;
+
+        /// <summary>The chronicle button in the corner opens the sheet.</summary>
+        public event Action ChronicleRequested;
 
         protected override void Build()
         {
-            _summary = Ui.Type.Text(Root, "Summary", "", TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0, -6), new Vector2(940, 40));
+            _summary = Ui.Type.Text(Root, "Summary", "", TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0, -24), new Vector2(940, 40));
             _summary.color = TypeKit.Parchment;
             _summary.fontSize = 27;
             _summary.enableWordWrapping = false;
+            _summary.enableAutoSizing = true;
+            _summary.fontSizeMin = 18;
+            _summary.fontSizeMax = 27;
 
-            _scroll = UiKit.Scroll(Root, "Tree", new Vector4(0, 0, 0, 50), out _content);
+            _scroll = UiKit.Scroll(Root, "Tree", new Vector4(0, 150, 0, 50), out _content);
+            _scroll.horizontal = true;
+            _scroll.vertical = true;
             _viewport = (RectTransform)_scroll.transform;
-            _scroll.onValueChanged.AddListener(OnScrolled);
+            _content.anchorMin = _content.anchorMax = new Vector2(0, 1);
+            _content.pivot = new Vector2(0, 1);
+            _scroll.onValueChanged.AddListener(_ => Cull());
 
-            _spine = Ui.Chrome.Sprite(_content, "Spine", UiArt.Pill, new Vector2(0, 1), new Vector2(SpineX, 0), new Vector2(6, 10), UiColors.Gold.WithAlpha(0.55f), true);
-            _spine.rectTransform.pivot = new Vector2(0.5f, 1f);
-            _spine.pixelsPerUnitMultiplier = 10f;
-            _spineTail = Ui.Chrome.Sprite(_content, "SpineTail", UiArt.Pill, new Vector2(0, 1), new Vector2(SpineX, 0), new Vector2(4, 10), UiColors.Gold.WithAlpha(0.22f), true);
-            _spineTail.rectTransform.pivot = new Vector2(0.5f, 1f);
-            _spineTail.pixelsPerUnitMultiplier = 10f;
+            var bottom = new Vector2(1f, 0f);
+            _find = Ui.Chrome.Button(Root, "FindHeir", "HEIR", bottom, new Vector2(-150, 82), new Vector2(240, 104), ButtonKind.Secondary, () =>
+            {
+                Ui.Play(UiCue.Click);
+                FocusOn(Family?.Bloodline.Current, true);
+            }, IconId.Crown);
+            _zoom = Ui.Chrome.Button(Root, "Zoom", "WHOLE TREE", bottom, new Vector2(-430, 82), new Vector2(300, 104), ButtonKind.Secondary, () =>
+            {
+                Ui.Play(UiCue.Click);
+                SetZoom(!ZoomedOut);
+            }, IconId.Bloodline);
+            _chronicleButton = Ui.Chrome.Button(Root, "Chronicle", "CHRONICLE", new Vector2(0f, 0f), new Vector2(170, 82), new Vector2(300, 104), ButtonKind.Secondary, () =>
+            {
+                Ui.Play(UiCue.Click);
+                ChronicleRequested?.Invoke();
+            }, IconId.Quill);
 
             _card = HeirCard.Create(Ui);
             _built = true;
@@ -69,455 +126,395 @@ namespace GaliosDen.Game.UI
         public override void Refresh()
         {
             if (Family == null || !_built) return;
-            Collect();
             var bloodline = Family.Bloodline;
-            int fell = 0, escaped = 0;
-            foreach (var heir in bloodline.All)
+            _layout = FamilyTreeLayout.Of(bloodline);
+            int fell = 0, living = 0;
+            foreach (var person in bloodline.All)
             {
-                if (heir.Fate == HeirFate.Fell) fell++;
-                else if (heir.Fate == HeirFate.Escaped) escaped++;
+                if (person.Fate == HeirFate.Fell) fell++;
+                if (person.IsAlive) living++;
             }
 
-            _summary.text = $"{bloodline.All.Count} heirs over {bloodline.Generation} generations  ·  {fell} fell  ·  {escaped} escaped";
+            _summary.text = $"{bloodline.All.Count} people over {_layout.Rows} generations  ·  {living} living  ·  {fell} fell  ·  Year {bloodline.Year}";
 
-            float height = TopPad + _rows.Count * RowHeight + 40f;
-            _content.sizeDelta = new Vector2(0, height);
-            int line = _rows.Count - (_rows.Count > 0 && _rows[_rows.Count - 1].Awaiting ? 1 : 0);
-            float spineTop = TopPad + RowHeight * 0.5f;
-            float spineLength = Mathf.Max(0, (line - 1) * RowHeight);
-            _spine.rectTransform.anchoredPosition = new Vector2(SpineX, -spineTop);
-            _spine.rectTransform.sizeDelta = new Vector2(6, Mathf.Max(1, spineLength));
-            _spine.enabled = spineLength > 0;
-            bool awaiting = line < _rows.Count;
-            _spineTail.enabled = awaiting;
-            _spineTail.rectTransform.anchoredPosition = new Vector2(SpineX, -(spineTop + spineLength));
-            _spineTail.rectTransform.sizeDelta = new Vector2(4, RowHeight);
-
-            EnsurePool();
-            _first = -1;
-            for (int i = 0; i < _pool.Count; i++) _pool[i].Index = -1;
-            Layout(true);
+            float width = Pad * 2f + (float)_layout.Width * SlotWidth;
+            float height = Pad + _layout.Rows * RowHeight + 40f;
+            _content.sizeDelta = new Vector2(Mathf.Max(width, 1080f), height);
+            BuildSegments();
+            BuildRowMarks();
+            ReleaseAll();
+            Cull();
         }
 
-        private void Collect()
+        // ---------- Geometry ----------
+
+        /// <summary>A node's centre in content units (y down is negative).</summary>
+        public static Vector2 NodePosition(double x, int row) => new Vector2(Pad + (float)x * SlotWidth, -(Pad + row * RowHeight + FaceY));
+
+        private void BuildSegments()
         {
-            _rows.Clear();
-            var bloodline = Family.Bloodline;
-            var line = bloodline.MainLine();
-            for (int i = 0; i < line.Count; i++)
+            _segments.Clear();
+            foreach (var link in _layout.Links)
             {
-                if (_siblingLists.Count <= i) _siblingLists.Add(new List<Heir>(4));
-                var siblings = _siblingLists[i];
-                siblings.Clear();
-                var heir = line[i];
-                if (heir.HasParent)
+                var from = NodePosition(link.FromX, link.FromRow);
+                var to = NodePosition(link.ToX, link.ToRow);
+                if (link.Kind == TreeLinkKind.Couple)
                 {
-                    foreach (var child in bloodline.Children(heir.ParentId))
-                    {
-                        if (child != heir) siblings.Add(child);
-                    }
-                }
-
-                _rows.Add(new RowData { Heir = heir, Siblings = siblings });
-            }
-
-            if (Family.NeedsHeir)
-            {
-                int waiting = bloodline.PendingOffer.Count > 0 ? bloodline.PendingOffer.Count : Family.Manor.ChildrenPerGeneration;
-                _rows.Add(new RowData { Heir = bloodline.Current, Awaiting = true, Waiting = waiting });
-            }
-        }
-
-        private void EnsurePool()
-        {
-            float viewport = Mathf.Max(800f, _viewport.rect.height);
-            int needed = Mathf.CeilToInt(viewport / RowHeight) + 2;
-            while (_pool.Count < needed)
-            {
-                var row = TreeRow.Create(Ui, _content, RowHeight, SpineX, OpenCard);
-                _pool.Add(row);
-            }
-        }
-
-        private void OnScrolled(Vector2 _) => Layout(false);
-
-        private void Layout(bool force)
-        {
-            if (_pool.Count == 0) return;
-            float top = _content.anchoredPosition.y - TopPad;
-            int first = Mathf.Clamp(Mathf.FloorToInt(top / RowHeight), 0, Mathf.Max(0, _rows.Count - 1));
-            if (!force && first == _first) return;
-            _first = first;
-            int count = _pool.Count;
-            for (int index = first; index < first + count; index++)
-            {
-                var row = _pool[index % count];
-                if (index >= _rows.Count)
-                {
-                    row.Hide();
+                    AddSegment(from.x, from.y, to.x, to.y, link.Alive);
                     continue;
                 }
 
-                if (row.Index == index && !force) continue;
-                var data = _rows[index];
-                bool newest = index == _rows.Count - 1 || (index == _rows.Count - 2 && _rows[_rows.Count - 1].Awaiting);
-                float y = -(TopPad + index * RowHeight);
-                if (data.Awaiting) row.BindAwaiting(index, y, data.Heir, data.Waiting);
-                else row.Bind(index, y, data.Heir, data.Siblings, newest, Family.Bloodline);
+                float bus = from.y - RowHeight * 0.62f;
+                float stemTop = link.FromCouple ? from.y : from.y - FaceSize * 0.5f;
+                AddSegment(from.x, stemTop, from.x, bus, link.Alive);
+                AddSegment(from.x, bus, to.x, bus, link.Alive);
+                AddSegment(to.x, bus, to.x, to.y + FaceSize * 0.5f, link.Alive);
             }
         }
+
+        private void AddSegment(float x0, float y0, float x1, float y1, bool alive)
+        {
+            float xMin = Mathf.Min(x0, x1) - Line * 0.5f;
+            float yMin = Mathf.Min(y0, y1) - Line * 0.5f;
+            float w = Mathf.Abs(x1 - x0) + Line;
+            float h = Mathf.Abs(y1 - y0) + Line;
+            if (w <= Line && h <= Line) return;
+            _segments.Add(new Segment { Box = new Rect(xMin, yMin, w, h), Alive = alive });
+        }
+
+        private void BuildRowMarks()
+        {
+            for (int row = 0; row < Mathf.Max(_layout.Rows, _rowLabels.Count); row++)
+            {
+                if (row >= _rowLabels.Count)
+                {
+                    var label = Ui.Type.Text(_content, "Gen", "", TextStyle.Subheading, new Vector2(0, 1), Vector2.zero, new Vector2(90, 50));
+                    label.color = UiColors.Gold.WithAlpha(0.6f);
+                    label.fontSize = 30;
+                    label.enableWordWrapping = false;
+                    label.raycastTarget = false;
+                    _rowLabels.Add(label);
+                    var mark = Ui.Chrome.Sprite(_content, "RowLine", UiArt.Pill, new Vector2(0, 1), Vector2.zero, new Vector2(10, 2), UiColors.Gold.WithAlpha(0.12f), true);
+                    mark.raycastTarget = false;
+                    _rowMarks.Add(mark);
+                }
+
+                bool on = row < _layout.Rows;
+                _rowLabels[row].gameObject.SetActive(on);
+                _rowMarks[row].gameObject.SetActive(on);
+                if (!on) continue;
+                float y = -(Pad + row * RowHeight) + 18f;
+                _rowLabels[row].text = Lexicon.Roman(row + 1);
+                _rowLabels[row].rectTransform.anchoredPosition = new Vector2(40, y - 6f);
+                _rowMarks[row].rectTransform.pivot = new Vector2(0, 0.5f);
+                _rowMarks[row].rectTransform.anchoredPosition = new Vector2(84, y - 6f);
+                _rowMarks[row].rectTransform.sizeDelta = new Vector2(_content.sizeDelta.x - 100f, 2f);
+            }
+        }
+
+        // ---------- Culling ----------
+
+        private Rect ViewRect()
+        {
+            float scale = Mathf.Max(0.01f, _scale);
+            var size = _viewport.rect.size;
+            if (size.x <= 0f || size.y <= 0f) size = new Vector2(1080f, 1600f);
+            float left = -_content.anchoredPosition.x / scale;
+            float top = _content.anchoredPosition.y / scale;
+            float margin = SlotWidth;
+            // Content y runs downward from 0; the rect is in content units with y negative.
+            return new Rect(left - margin, -(top + size.y / scale) - margin, size.x / scale + margin * 2f, size.y / scale + margin * 2f);
+        }
+
+        private void Cull()
+        {
+            if (_layout == null) return;
+            var view = ViewRect();
+
+            _visible.Clear();
+            var nodes = _layout.Nodes;
+            for (int i = 0; i < nodes.Count; i++)
+            {
+                var p = NodePosition(nodes[i].X, nodes[i].Row);
+                if (p.x + SlotWidth < view.xMin || p.x - SlotWidth > view.xMax || p.y + RowHeight < view.yMin || p.y - RowHeight > view.yMax) continue;
+                _visible.Add(nodes[i].Person.Id);
+            }
+
+            _drop.Clear();
+            foreach (var pair in _shownNodes)
+            {
+                if (!_visible.Contains(pair.Key)) _drop.Add(pair.Key);
+            }
+
+            foreach (int id in _drop)
+            {
+                var view0 = _shownNodes[id];
+                _shownNodes.Remove(id);
+                view0.Hide();
+                _freeNodes.Add(view0);
+            }
+
+            var bloodline = Family.Bloodline;
+            foreach (int id in _visible)
+            {
+                if (_shownNodes.ContainsKey(id)) continue;
+                var node = _layout.NodeOf(id);
+                var nodeView = TakeNode();
+                nodeView.Bind(node, NodePosition(node.X, node.Row), bloodline, Family.Might(node.Person));
+                if (_fresh.Remove(id)) nodeView.Pop(0.5f);
+                _shownNodes[id] = nodeView;
+            }
+
+            _visible.Clear();
+            for (int i = 0; i < _segments.Count; i++)
+            {
+                if (_segments[i].Box.Overlaps(view)) _visible.Add(i);
+            }
+
+            _drop.Clear();
+            foreach (var pair in _shownLines)
+            {
+                if (!_visible.Contains(pair.Key)) _drop.Add(pair.Key);
+            }
+
+            foreach (int index in _drop)
+            {
+                var line = _shownLines[index];
+                _shownLines.Remove(index);
+                line.gameObject.SetActive(false);
+                _freeLines.Add(line);
+            }
+
+            foreach (int index in _visible)
+            {
+                if (_shownLines.ContainsKey(index)) continue;
+                var line = TakeLine();
+                var box = _segments[index].Box;
+                line.rectTransform.anchoredPosition = new Vector2(box.xMin, box.yMax);
+                line.rectTransform.sizeDelta = box.size;
+                line.color = _segments[index].Alive ? Palette.Hex(0x8C6A32) : Palette.Hex(0x4A3B2C);
+                line.gameObject.SetActive(true);
+                line.transform.SetAsFirstSibling();
+                _shownLines[index] = line;
+            }
+        }
+
+        private TreeNodeView TakeNode()
+        {
+            if (_freeNodes.Count > 0)
+            {
+                var node = _freeNodes[_freeNodes.Count - 1];
+                _freeNodes.RemoveAt(_freeNodes.Count - 1);
+                return node;
+            }
+
+            return TreeNodeView.Create(Ui, _content, OpenCard);
+        }
+
+        private Image TakeLine()
+        {
+            if (_freeLines.Count > 0)
+            {
+                var line = _freeLines[_freeLines.Count - 1];
+                _freeLines.RemoveAt(_freeLines.Count - 1);
+                return line;
+            }
+
+            var rt = UiKit.Rect(_content, "Link", new Vector2(0, 1), Vector2.zero, new Vector2(Line, Line), new Vector2(0, 1));
+            var image = UiKit.Image(rt, null, Color.white);
+            return image;
+        }
+
+        private void ReleaseAll()
+        {
+            foreach (var pair in _shownNodes)
+            {
+                pair.Value.Hide();
+                _freeNodes.Add(pair.Value);
+            }
+
+            _shownNodes.Clear();
+            foreach (var pair in _shownLines)
+            {
+                pair.Value.gameObject.SetActive(false);
+                _freeLines.Add(pair.Value);
+            }
+
+            _shownLines.Clear();
+        }
+
+        // ---------- Moving around ----------
 
         public override void Shown()
         {
-            ScrollToNewest(false);
-            int count = _pool.Count;
-            for (int i = 0; i < count; i++)
-            {
-                var row = _pool[i];
-                if (row.Index < 0) continue;
-                int order = row.Index - _first;
-                row.Enter(0.04f + order * 0.05f);
-            }
+            FocusOn(Family?.Bloodline.Current, false);
         }
 
-        private void ScrollToNewest(bool animate)
+        /// <summary>Centres the view on a person (the heir by default).</summary>
+        public void FocusOn(Heir person, bool animate)
         {
-            float max = Mathf.Max(0f, _content.sizeDelta.y - _viewport.rect.height);
+            if (_layout == null || person == null) return;
+            var node = _layout.NodeOf(person.Id);
+            if (node == null) return;
+            var p = NodePosition(node.X, node.Row) * _scale;
+            var size = _viewport.rect.size;
+            if (size.x <= 0f || size.y <= 0f) size = new Vector2(1080f, 1600f);
+            var extent = _content.sizeDelta * _scale;
+            float x = Mathf.Clamp(p.x - size.x * 0.5f, 0f, Mathf.Max(0f, extent.x - size.x));
+            float y = Mathf.Clamp(-p.y - size.y * 0.5f, 0f, Mathf.Max(0f, extent.y - size.y));
+            var target = new Vector2(-x, y);
             _scroll.velocity = Vector2.zero;
-            if (animate)
-            {
-                Motion.Move(_content, _content.anchoredPosition, new Vector2(0, max), 0.6f, Ease.OutCubic);
-            }
-            else
-            {
-                _content.anchoredPosition = new Vector2(0, max);
-            }
-
-            Layout(true);
+            if (animate) Motion.Move(_content, _content.anchoredPosition, target, 0.5f, Ease.OutCubic);
+            else _content.anchoredPosition = target;
+            Cull();
         }
 
-        /// <summary>The lineage moment: the newest fate writes itself and the waiting children pop in.</summary>
-        public void Celebrate()
+        /// <summary>Zooms out to see the whole house, or back in.</summary>
+        public void SetZoom(bool whole)
         {
-            ScrollToNewest(false);
-            int last = _rows.Count - 1;
-            foreach (var row in _pool)
-            {
-                if (row.Index == last && _rows[last].Awaiting) row.PopWaiting(0.9f);
-                else if (row.Index == last || (row.Index == last - 1 && _rows[last].Awaiting)) row.WriteFate(0.25f);
-            }
+            var focus = Family?.Bloodline.Current;
+            _scale = whole ? FarZoom : 1f;
+            _content.localScale = new Vector3(_scale, _scale, 1f);
+            _zoom.SetLabel(whole ? "CLOSE UP" : "WHOLE TREE");
+            FocusOn(focus, false);
         }
 
-        /// <summary>Opens the story card of the heir in a given row (tests and the Descend card).</summary>
+        /// <summary>
+        /// The lineage moment after a run: the tree opens on the heir who just
+        /// came back (or fell), and everyone the years brought pops in.
+        /// </summary>
+        public void Celebrate(IReadOnlyList<ChronicleEvent> events = null)
+        {
+            _fresh.Clear();
+            if (events != null)
+            {
+                foreach (var e in events)
+                {
+                    if (e.Kind == ChronicleKind.Birth || e.Kind == ChronicleKind.Wedding || e.Kind == ChronicleKind.CadetSummoned) _fresh.Add(e.Kind == ChronicleKind.Wedding ? e.OtherId : e.PersonId);
+                }
+            }
+
+            ReleaseAll();
+            FocusOn(Family?.Bloodline.Current, false);
+            if (_shownNodes.TryGetValue(Family.Bloodline.Current.Id, out var heir)) heir.Pop(0.25f);
+        }
+
+        /// <summary>Opens the story card of a person (tests and the Descend card).</summary>
         public void OpenCard(Heir heir)
         {
             if (heir == null || Family == null) return;
-            _card.Show(heir, Family.Bloodline);
+            _card.Show(heir, Family.Bloodline, Family);
         }
 
         public bool CardOpen => _card != null && _card.Open;
 
         public void CloseCard() => _card.Close();
 
-        // ---------- A pooled generation row ----------
+        /// <summary>The person shown in a built node, by id (tests tap it).</summary>
+        public bool IsBuilt(int personId) => _shownNodes.ContainsKey(personId);
 
-        private sealed class TreeRow : MonoBehaviour
+        // ---------- One person in the tree ----------
+
+        private sealed class TreeNodeView : MonoBehaviour
         {
-            private const int MaxChips = 3;
-            private const int MaxSiblings = 4;
-
             private UiContext _ui;
             private RectTransform _rt;
-            private CanvasGroup _group;
-            private RectTransform _plate;
-            private TextMeshProUGUI _gen;
             private Portrait _portrait;
-            private Medallion _fateMark;
-            private Medallion _waiting;
+            private Medallion _mark;
             private TextMeshProUGUI _name;
-            private TextMeshProUGUI _class;
-            private TextMeshProUGUI _fate;
-            private TextMeshProUGUI _siblingLabel;
-            private readonly RectTransform[] _chips = new RectTransform[MaxChips];
-            private readonly Portrait[] _siblings = new Portrait[MaxSiblings];
-            private readonly Button[] _siblingButtons = new Button[MaxSiblings];
-            private readonly Heir[] _siblingHeirs = new Heir[MaxSiblings];
-            private readonly Medallion[] _children = new Medallion[5];
-            private Heir _heir;
+            private TextMeshProUGUI _line;
+            private Heir _person;
             private Action<Heir> _open;
-            private float _textX;
-            private float _textWidth;
 
-            public int Index { get; set; } = -1;
-
-            public static TreeRow Create(UiContext ui, RectTransform content, float height, float spineX, Action<Heir> open)
+            public static TreeNodeView Create(UiContext ui, RectTransform content, Action<Heir> open)
             {
-                var rt = UiKit.Rect(content, "Row", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0, height), new Vector2(0.5f, 1f));
-                rt.anchorMin = new Vector2(0, 1);
-                rt.anchorMax = new Vector2(1, 1);
-                rt.sizeDelta = new Vector2(0, height);
-                var row = rt.gameObject.AddComponent<TreeRow>();
-                row._ui = ui;
-                row._rt = rt;
-                row._open = open;
-                row.Build(height, spineX);
-                rt.gameObject.SetActive(false);
-                return row;
+                var rt = UiKit.Rect(content, "Person", new Vector2(0, 1), Vector2.zero, new Vector2(SlotWidth - 8f, 250f), new Vector2(0.5f, 0.5f));
+                var view = rt.gameObject.AddComponent<TreeNodeView>();
+                view._ui = ui;
+                view._rt = rt;
+                view._open = open;
+                view.Build();
+                return view;
             }
 
-            private void Build(float height, float spineX)
+            private void Build()
             {
-                _group = gameObject.AddComponent<CanvasGroup>();
-                var hit = gameObject.AddComponent<Image>();
-                hit.color = new Color(0, 0, 0, 0);
-                var tap = gameObject.AddComponent<Button>();
-                tap.transition = Selectable.Transition.None;
-                tap.targetGraphic = hit;
-                tap.onClick.AddListener(() =>
+                var hit = UiKit.Image(_rt, null, new Color(0, 0, 0, 0), raycast: true);
+                var button = gameObject.AddComponent<Button>();
+                button.transition = Selectable.Transition.None;
+                button.targetGraphic = hit;
+                button.onClick.AddListener(() =>
                 {
-                    if (_heir == null || _waiting.gameObject.activeSelf) return;
+                    if (_person == null) return;
                     _ui.Play(UiCue.Click);
                     Motion.Punch((RectTransform)_portrait.transform, 0.08f, 0.2f);
-                    _open?.Invoke(_heir);
+                    _open?.Invoke(_person);
                 });
 
-                _plate = _ui.Chrome.Panel(_rt, "Plate", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, PanelStyle.Row);
-                _plate.anchorMin = Vector2.zero;
-                _plate.anchorMax = Vector2.one;
-                _plate.offsetMin = new Vector2(4, 10);
-                _plate.offsetMax = new Vector2(-4, -10);
-
-                var left = new Vector2(0, 1);
-                _gen = _ui.Type.Text(_rt, "Gen", "I", TextStyle.Subheading, left, new Vector2(48, -height * 0.5f), new Vector2(90, 60));
-                _gen.fontSize = 36;
-                _gen.color = UiColors.Gold.WithAlpha(0.8f);
-                _gen.enableWordWrapping = false;
-                _gen.enableAutoSizing = true;
-                _gen.fontSizeMin = 20;
-                _gen.fontSizeMax = 36;
-
-                _portrait = _ui.Chrome.Portrait(_rt, "Portrait", left, new Vector2(spineX, -height * 0.5f), 150);
-                _waiting = _ui.Chrome.Medallion(_rt, "Waiting", left, new Vector2(spineX, -height * 0.5f), 130, IconId.Nursery, Palette.Hex(0x2C2337), UiColors.Gold);
-                _fateMark = _ui.Chrome.Medallion(_rt, "Fate", left, new Vector2(spineX - 52, -height * 0.5f - 52), 56, IconId.Skull, Palette.Hex(0x1A1422), UiColors.Danger);
-
-                _textX = spineX + 100f;
-                _textWidth = 960f - _textX;
-                _name = _ui.Type.Text(_rt, "Name", "", TextStyle.Subheading, left, new Vector2(_textX, -30), new Vector2(_textWidth, 52), TextAlignmentOptions.Left);
-                _name.rectTransform.pivot = new Vector2(0, 1);
-                _name.fontSize = 40;
+                var top = new Vector2(0.5f, 1f);
+                _portrait = _ui.Chrome.Portrait(_rt, "Portrait", top, new Vector2(0, -FaceSize * 0.5f - 12f), FaceSize);
+                _mark = _ui.Chrome.Medallion(_rt, "Mark", top, new Vector2(42, -FaceSize - 4f), 44, IconId.Skull, Palette.Hex(0x1A1422), UiColors.Danger);
+                _name = _ui.Type.Text(_rt, "Name", "", TextStyle.BodyStrong, top, new Vector2(0, -FaceSize - 36f), new Vector2(SlotWidth - 6f, 34));
+                _name.fontSize = 25;
                 _name.enableWordWrapping = false;
                 _name.enableAutoSizing = true;
-                _name.fontSizeMin = 28;
-                _name.fontSizeMax = 40;
+                _name.fontSizeMin = 16;
+                _name.fontSizeMax = 25;
+                _name.raycastTarget = false;
+                _ui.Type.Shaded(_name);
+                _line = _ui.Type.Text(_rt, "Line", "", TextStyle.Caption, top, new Vector2(0, -FaceSize - 68f), new Vector2(SlotWidth - 6f, 30));
+                _line.fontSize = 20;
+                _line.enableWordWrapping = false;
+                _line.enableAutoSizing = true;
+                _line.fontSizeMin = 14;
+                _line.fontSizeMax = 20;
+                _line.raycastTarget = false;
+            }
 
-                _class = _ui.Type.Text(_rt, "Class", "", TextStyle.Caption, left, new Vector2(_textX, -84), new Vector2(_textWidth, 34), TextAlignmentOptions.Left);
-                _class.rectTransform.pivot = new Vector2(0, 1);
-                _class.fontSize = 26;
-                _class.color = TypeKit.Parchment;
-                _class.enableWordWrapping = false;
-                _class.overflowMode = TextOverflowModes.Ellipsis;
+            public void Bind(TreeNode node, Vector2 centre, Bloodline bloodline, int might)
+            {
+                var person = node.Person;
+                _person = person;
+                gameObject.SetActive(true);
+                // The portrait's centre sits on the layout point; the name and the line hang below it.
+                _rt.anchoredPosition = centre - new Vector2(0, 125f - 12f - FaceSize * 0.5f);
+                _rt.localScale = Vector3.one;
+                Lexicon.Paint(_portrait, person);
+                bool current = person == bloodline.Current && person.IsAlive;
+                _portrait.SetGlow(current ? UiColors.Gold : HeroLooks.Crest(person.Look), current ? 0.7f : person.IsAlive ? 0.18f : 0f);
+                _portrait.SetDim(person.IsAlive ? (node.MarriedIn ? 0.8f : 1f) : 0.45f);
+                _portrait.SetBadge(person.IsBlood && person.IsAlive);
 
-                for (int i = 0; i < MaxChips; i++)
+                bool marked = !person.IsAlive || person.Fate == HeirFate.Escaped || bloodline.SagaEndedById == person.Id;
+                _mark.gameObject.SetActive(marked);
+                if (marked)
                 {
-                    _chips[i] = _ui.Chrome.Chip(_rt, "Chip", "Gene", IconId.Gift, UiColors.Gift, left, new Vector2(_textX, -146), 42f);
-                    _chips[i].pivot = new Vector2(0, 0.5f);
+                    if (bloodline.SagaEndedById == person.Id) _mark.Set(IconId.Crown, Palette.Hex(0x1A1422), UiColors.Gold);
+                    else if (person.DiedOfAge) _mark.Set(IconId.Candle, Palette.Hex(0x1A1422), UiColors.Parchment);
+                    else _mark.Set(Lexicon.FateIcon(person), Palette.Hex(0x1A1422), Lexicon.FateColor(person));
                 }
 
-                _fate = _ui.Type.Text(_rt, "Fate", "", TextStyle.LoreItalic, left, new Vector2(_textX, -176), new Vector2(_textWidth, 70), TextAlignmentOptions.TopLeft);
-                _fate.rectTransform.pivot = new Vector2(0, 1);
-                _fate.fontSize = 30;
-                _fate.lineSpacing = -8f;
+                _name.text = person.Name;
+                if (current) _ui.Type.Gold(_name, glow: false);
+                else _ui.Type.Solid(_name, node.MarriedIn ? TypeKit.Parchment : TypeKit.Ivory);
 
-                _siblingLabel = _ui.Type.Text(_rt, "Siblings", "STAYED HOME", TextStyle.Label, left, new Vector2(_textX, -252), new Vector2(220, 30), TextAlignmentOptions.Left);
-                _siblingLabel.rectTransform.pivot = new Vector2(0, 0.5f);
-                _siblingLabel.fontSize = 20;
-                _siblingLabel.color = TypeKit.Faint;
-                for (int i = 0; i < MaxSiblings; i++)
-                {
-                    _siblings[i] = _ui.Chrome.Portrait(_rt, "Sibling", left, new Vector2(_textX + 230 + i * 66, -252), 58);
-                    _siblings[i].SetBadge(false);
-                    var srt = (RectTransform)_siblings[i].transform;
-                    var shit = srt.gameObject.AddComponent<Image>();
-                    shit.color = new Color(0, 0, 0, 0);
-                    _siblingButtons[i] = srt.gameObject.AddComponent<Button>();
-                    _siblingButtons[i].transition = Selectable.Transition.None;
-                    _siblingButtons[i].targetGraphic = shit;
-                    int slot = i;
-                    _siblingButtons[i].onClick.AddListener(() =>
-                    {
-                        if (_siblingHeirs[slot] == null) return;
-                        _ui.Play(UiCue.Click);
-                        _open?.Invoke(_siblingHeirs[slot]);
-                    });
-                }
+                string line;
+                if (node.MarriedIn) line = person.IsAlive ? "married in" : "married in  †" + bloodline.AgeOf(person);
+                else if (!person.IsAlive) line = (person.Fate == HeirFate.Fell ? "fell at " : "†") + bloodline.AgeOf(person);
+                else line = bloodline.AgeOf(person) + (might != 0 ? "  ·  " + (might > 0 ? "+" : "") + might + "%" : string.Empty);
+                _line.text = line;
+                _line.color = person.IsAlive ? (node.MarriedIn ? TypeKit.Faint : TypeKit.Parchment) : TypeKit.Faint;
+            }
 
-                for (int i = 0; i < _children.Length; i++)
-                {
-                    _children[i] = _ui.Chrome.Medallion(_rt, "Child", left, new Vector2(_textX + 40 + i * 92, -196), 78, IconId.Plus, Palette.Hex(0x2C2337), UiColors.Gold);
-                }
+            public void Pop(float delay)
+            {
+                Motion.Scale(_rt, 0.2f, 1f, 0.45f, Ease.OutBack, delay);
             }
 
             public void Hide()
             {
-                Index = -1;
-                if (gameObject.activeSelf) gameObject.SetActive(false);
-            }
-
-            public void Bind(int index, float y, Heir heir, List<Heir> siblings, bool newest, Bloodline bloodline)
-            {
-                Index = index;
-                _heir = heir;
-                gameObject.SetActive(true);
-                _rt.anchoredPosition = new Vector2(0, y);
-                _group.alpha = 1f;
-                _rt.localScale = Vector3.one;
-
-                bool current = heir == bloodline.Current;
-                bool alive = heir.Fate == HeirFate.Alive;
-                _plate.gameObject.SetActive(newest);
-                _gen.text = Lexicon.Roman(heir.Generation);
-
-                _waiting.gameObject.SetActive(false);
-                _portrait.gameObject.SetActive(true);
-                Lexicon.Paint(_portrait, heir);
-                _portrait.SetGlow(HeroLooks.Crest(heir.Look), current && alive ? 0.55f : newest ? 0.3f : 0f);
-                _portrait.SetDim(heir.Fate == HeirFate.Fell && heir.IsLaidToRest ? 0.8f : 1f);
-
-                bool marked = heir.Fate != HeirFate.Alive || bloodline.SagaEndedById == heir.Id;
-                _fateMark.gameObject.SetActive(marked);
-                if (marked)
-                {
-                    var icon = bloodline.SagaEndedById == heir.Id ? IconId.Crown : Lexicon.FateIcon(heir);
-                    _fateMark.Set(icon, Palette.Hex(0x1A1422), bloodline.SagaEndedById == heir.Id ? UiColors.Gold : Lexicon.FateColor(heir));
-                }
-
-                _name.text = heir.Title;
-                if (current && alive) _ui.Type.Gold(_name, glow: false);
-                else _ui.Type.Solid(_name, TypeKit.Ivory);
-
-                string role = heir.HasParent ? heir.ClassInfo.Name : heir.ClassInfo.Name + "  ·  Founder";
-                if (bloodline.SagaEndedById == heir.Id) role += "  ·  Ended the saga";
-                else if (current && alive) role += "  ·  " + heir.ClassInfo.AbilityName;
-                _class.text = role;
-
-                float x = _textX;
-                var genes = heir.Genes;
-                int shown = 0;
-                for (int i = 0; i < MaxChips; i++)
-                {
-                    var chip = _chips[i];
-                    if (i >= genes.Count)
-                    {
-                        chip.gameObject.SetActive(false);
-                        continue;
-                    }
-
-                    var gene = GeneCatalog.Get(genes[i]);
-                    _ui.Chrome.SetChip(chip, gene.Name, Lexicon.KindIcon(gene.Kind), Lexicon.KindColor(gene.Kind));
-                    if (x + chip.sizeDelta.x > 960f && shown > 0)
-                    {
-                        chip.gameObject.SetActive(false);
-                        continue;
-                    }
-
-                    chip.gameObject.SetActive(true);
-                    chip.anchoredPosition = new Vector2(x, -146);
-                    x += chip.sizeDelta.x + 10f;
-                    shown++;
-                }
-
-                if (genes.Count == 0)
-                {
-                    var chip = _chips[0];
-                    _ui.Chrome.SetChip(chip, "No genes", IconId.Star, TypeKit.Parchment);
-                    chip.gameObject.SetActive(true);
-                    chip.anchoredPosition = new Vector2(_textX, -146);
-                }
-
-                _fate.text = Lexicon.FateLine(heir, current);
-                _fate.rectTransform.anchoredPosition = new Vector2(_textX, -176);
-                _fate.color = heir.Fate == HeirFate.Alive ? TypeKit.Parchment : Lexicon.FateColor(heir);
-
-                int count = Mathf.Min(MaxSiblings, siblings.Count);
-                _siblingLabel.gameObject.SetActive(count > 0);
-                for (int i = 0; i < MaxSiblings; i++)
-                {
-                    bool on = i < count;
-                    _siblings[i].gameObject.SetActive(on);
-                    _siblingHeirs[i] = on ? siblings[i] : null;
-                    if (!on) continue;
-                    Lexicon.Paint(_siblings[i], siblings[i]);
-                    _siblings[i].SetBadge(false);
-                    _siblings[i].SetDim(0.85f);
-                }
-
-                for (int i = 0; i < _children.Length; i++) _children[i].gameObject.SetActive(false);
-            }
-
-            public void BindAwaiting(int index, float y, Heir parent, int waiting)
-            {
-                Index = index;
-                _heir = parent;
-                gameObject.SetActive(true);
-                _rt.anchoredPosition = new Vector2(0, y);
-                _group.alpha = 1f;
-                _rt.localScale = Vector3.one;
-                _plate.gameObject.SetActive(true);
-                _gen.text = Lexicon.Roman(parent.Generation + 1);
-                _portrait.gameObject.SetActive(false);
-                _fateMark.gameObject.SetActive(false);
-                _waiting.gameObject.SetActive(true);
-                _waiting.SetGlow(UiColors.Gold, 0.3f);
-                _name.text = waiting == 1 ? "A child waits" : $"{waiting} children wait";
-                _ui.Type.Gold(_name, glow: false);
-                _class.text = "Children of " + parent.Name;
-                foreach (var chip in _chips) chip.gameObject.SetActive(false);
-                _fate.text = string.Empty;
-                _siblingLabel.gameObject.SetActive(false);
-                for (int i = 0; i < MaxSiblings; i++)
-                {
-                    _siblings[i].gameObject.SetActive(false);
-                    _siblingHeirs[i] = null;
-                }
-
-                for (int i = 0; i < _children.Length; i++)
-                {
-                    bool on = i < waiting;
-                    _children[i].gameObject.SetActive(on);
-                    if (on) _children[i].Set(IconId.Plus, Palette.Hex(0x2C2337), UiColors.Gold);
-                }
-
-                _fate.text = "Choose who carries the name next";
-                _fate.color = TypeKit.Parchment;
-                _fate.rectTransform.anchoredPosition = new Vector2(_textX, -238);
-            }
-
-            public void Enter(float delay)
-            {
-                if (!gameObject.activeSelf) return;
-                _fate.rectTransform.anchoredPosition = new Vector2(_textX, _waiting.gameObject.activeSelf ? -238 : -176);
-                Motion.Fade(_group, 0f, 1f, 0.22f, Ease.OutCubic, delay);
-                Motion.Move(_rt, _rt.anchoredPosition + new Vector2(0, -24), _rt.anchoredPosition, 0.32f, Ease.OutBackSoft, delay);
-            }
-
-            public void WriteFate(float delay)
-            {
-                if (!gameObject.activeSelf) return;
-                MagicText.On(_fate).SpellIn(0.022f, true, 4f, 0.24f);
-                Motion.Scale((RectTransform)_portrait.transform, 1.2f, 1f, 0.5f, Ease.OutBack, delay);
-                if (_fateMark.gameObject.activeSelf) Motion.Scale((RectTransform)_fateMark.transform, 0f, 1f, 0.4f, Ease.OutBack, delay + 0.3f);
-            }
-
-            public void PopWaiting(float delay)
-            {
-                if (!gameObject.activeSelf) return;
-                Motion.Fade(_group, 0f, 1f, 0.25f, Ease.OutCubic, delay);
-                Motion.Scale((RectTransform)_waiting.transform, 0.3f, 1f, 0.45f, Ease.OutBack, delay);
-                for (int i = 0; i < _children.Length; i++)
-                {
-                    if (!_children[i].gameObject.activeSelf) continue;
-                    Motion.Scale((RectTransform)_children[i].transform, 0f, 1f, 0.4f, Ease.OutBack, delay + 0.25f + i * 0.09f);
-                }
+                _person = null;
+                gameObject.SetActive(false);
             }
         }
     }

@@ -151,10 +151,12 @@ namespace GaliosDen.Core.Simulation
             IEnumerable<CurseId> curses = null,
             GameModeId mode = GameModeId.Bloodline,
             IEnumerable<GearItem> gear = null,
-            Pact pact = null)
+            Pact pact = null,
+            int might = 0)
         {
             var heir = HeirGenerator.Founder(1, new SeededRandom(1));
             return HeroProfileBuilder.For(heir, "Founder")
+                .WithMight(might)
                 .WithClass(heroClass)
                 .WithGenes(genes ?? Array.Empty<GeneId>())
                 .WithManor(manor ?? new Manor())

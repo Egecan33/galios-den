@@ -314,6 +314,67 @@ namespace GaliosDen.Core.Meta
             Changed?.Invoke();
         }
 
+        // The living family
+
+        /// <summary>The house's calendar.</summary>
+        public int Year => Bloodline.Year;
+
+        /// <summary>Who may go down: every living person of the blood who has come of age. Never a spouse.</summary>
+        public IReadOnlyList<Heir> Candidates => Bloodline.Candidates();
+
+        /// <summary>Whether <paramref name="person"/> may go down, and why not (a spouse is not of the blood).</summary>
+        public SendCheck CheckSend(Heir person) => Bloodline.CheckSend(person);
+
+        /// <summary>
+        /// Chooses who goes down next (see <see cref="Bloodline.Send"/>). Any
+        /// time between runs; a spouse, the dead and children are refused.
+        /// </summary>
+        public Heir SendDown(Heir person)
+        {
+            var heir = Bloodline.Send(person);
+            Changed?.Invoke();
+            return heir;
+        }
+
+        /// <summary>A person's might in percent: blood and veteran (see <see cref="Bloodline.MightOf"/>).</summary>
+        public int Might(Heir person) => Bloodline.MightOf(person);
+
+        /// <summary>What the last years brought: "Meanwhile at the manor".</summary>
+        public IReadOnlyList<ChronicleEvent> Chronicle => Bloodline.Chronicle;
+
+        /// <summary>Suitors for an unwed adult of the blood, stable until the years pass or new ones are called.</summary>
+        public IReadOnlyList<Heir> Suitors(Heir person) => Bloodline.SuitorsFor(person, Names);
+
+        /// <summary>Whether the suitor at <paramref name="index"/> can be wed to <paramref name="person"/>: the person's state, then the dowry against the wallet.</summary>
+        public MatchCheck CheckMatch(Heir person, int index)
+        {
+            var check = Bloodline.CheckMatch(person);
+            if (check != MatchCheck.Ok) return check;
+            var suitors = Suitors(person);
+            if (index < 0 || index >= suitors.Count) return MatchCheck.Unknown;
+            return suitors[index].Dowry > Wallet ? MatchCheck.NeedsGold : MatchCheck.Ok;
+        }
+
+        /// <summary>Arranges the match: pays the dowry, weds the pair and shows the spouse's genes in the codex. Null when refused.</summary>
+        public Heir ArrangeMatch(Heir person, int index)
+        {
+            if (CheckMatch(person, index) != MatchCheck.Ok) return null;
+            var spouse = Bloodline.Match(person, index, Names);
+            _state.Wallet -= spouse.Dowry;
+            Codex.SeeHeir(spouse);
+            Changed?.Invoke();
+            return spouse;
+        }
+
+        public bool CanCallNewSuitors => Bloodline.CanCallNewSuitors;
+
+        /// <summary>The Nursery's reroll: new suitors for everyone, once between two steps of years.</summary>
+        public void CallNewSuitors()
+        {
+            Bloodline.CallNewSuitors();
+            Changed?.Invoke();
+        }
+
         /// <summary>The shades walking <paramref name="floor"/>, for the run's fourth slot.</summary>
         public IReadOnlyList<Heir> ShadesOn(int floor) => FallenKinRules.Candidates(Bloodline, floor);
 
@@ -626,8 +687,12 @@ namespace GaliosDen.Core.Meta
         public HeroProfile BuildProfile(Heir heir, GameModeId mode)
         {
             if (heir == null) throw new ArgumentNullException(nameof(heir));
-            string parentName = Bloodline.TryGet(heir.ParentId, out var parent) ? parent.Name : null;
+            string parentName = Bloodline.TryGet(heir.Id, out var member) && member == heir
+                ? Bloodline.GhostOf(heir)?.Name
+                : Bloodline.TryGet(heir.ParentId, out var parent) ? parent.Name : null;
+            int might = Bloodline.TryGet(heir.Id, out var known) && known == heir ? Bloodline.MightOf(heir) : 0;
             return HeroProfileBuilder.For(heir, parentName)
+                .WithMight(might)
                 .WithManor(Manor)
                 .WithHeirlooms(Heirlooms.Owned())
                 .WithGear(Gear.Loadout)
@@ -737,6 +802,7 @@ namespace GaliosDen.Core.Meta
                         stats.BossesDefeated,
                         summary.NewHeirlooms));
                     summary.ChildrenAwait = true;
+                    summary.Chronicle = PassYears(heir);
                 }
 
                 summary.Heir = heir;
@@ -869,6 +935,24 @@ namespace GaliosDen.Core.Meta
             summary.Bounties = bounties;
             summary.NewRecords = records;
             summary.NewMilestones = milestones;
+        }
+
+        /// <summary>
+        /// The years of a descent pass at the manor, rolled from the family's
+        /// state so the same save always ages the same way. Everyone new (a
+        /// child, a spouse, a cadet) enters the codex.
+        /// </summary>
+        private IReadOnlyList<ChronicleEvent> PassYears(Heir below)
+        {
+            int before = Bloodline.NextId;
+            var random = new SeededRandom(unchecked((ulong)(Bloodline.Year * 2654435761L + below.Id * 40503L + Stats.Runs * 2246822519L + before * 3266489917L)));
+            var chronicle = Bloodline.PassYears(random, Names, below);
+            foreach (var person in Bloodline.All)
+            {
+                if (person.Id >= before) Codex.SeeHeir(person);
+            }
+
+            return new List<ChronicleEvent>(chronicle);
         }
 
         private void SeeOffer(IReadOnlyList<Heir> offer)

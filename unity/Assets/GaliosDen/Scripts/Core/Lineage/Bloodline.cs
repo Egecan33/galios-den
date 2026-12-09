@@ -26,7 +26,7 @@ namespace GaliosDen.Core.Lineage
     /// makes it current and the others stay home. Nothing is ever removed,
     /// so the tree is the whole family history.
     /// </summary>
-    public sealed class Bloodline
+    public sealed partial class Bloodline
     {
         private readonly INursery _nursery;
         private readonly List<Heir> _heirs = new List<Heir>();
@@ -82,10 +82,19 @@ namespace GaliosDen.Core.Lineage
         public bool RenameFounder(NamePack from, NamePack to)
         {
             if (from == null || to == null || from == to) return false;
-            if (!AwaitsName || _heirs.Count != 1 || _offer != null || Founder.Fate != HeirFate.Alive) return false;
+            if (!AwaitsName || _offer != null || Founder.Fate != HeirFate.Alive || Founder.Descents > 0 || Year != FamilyTuning.FoundingYear) return false;
             int place = from.IndexOfGiven(Founder.Name);
             if (place < 0 || place >= to.Given.Count) return false;
-            Founder.TakeName(to.Given[place]);
+
+            // The founding household (the founder's spouse and small children) takes its names in the same places.
+            foreach (var person in _heirs)
+            {
+                int given = from.IndexOfGiven(person.Name);
+                if (given >= 0 && given < to.Given.Count) person.TakeName(to.Given[given]);
+                int house = person.House == null ? -1 : from.IndexOfFamily(person.House);
+                if (house >= 0 && house < to.Families.Count) person.TakeHouse(to.Families[house]);
+            }
+
             return true;
         }
 
@@ -124,6 +133,7 @@ namespace GaliosDen.Core.Lineage
             bloodline.Add(founder);
             bloodline.Current = founder;
             bloodline.AwaitsName = true;
+            bloodline.FoundHousehold(founder, random, pack);
             return bloodline;
         }
 
@@ -152,7 +162,11 @@ namespace GaliosDen.Core.Lineage
                 if (bloodline._byId.ContainsKey(heir.Id)) throw new ArgumentException($"Heir id {heir.Id} appears twice.", nameof(heirs));
                 if (bloodline._heirs.Count == 0)
                 {
-                    if (heir.HasParent) throw new ArgumentException("The oldest heir must be the founder.", nameof(heirs));
+                    if (heir.HasParent || heir.Kin != Kin.Blood) throw new ArgumentException("The oldest heir must be the founder.", nameof(heirs));
+                }
+                else if (heir.Kin != Kin.Blood && !heir.HasParent)
+                {
+                    // A married-in spouse or a cadet cousin: no parent in the tree.
                 }
                 else
                 {
@@ -174,6 +188,7 @@ namespace GaliosDen.Core.Lineage
             }
 
             bloodline.Current = current;
+            bloodline.CheckCouples();
 
             var pending = offer == null ? new List<Heir>() : new List<Heir>(offer);
             if (pending.Count > 0)
@@ -270,6 +285,7 @@ namespace GaliosDen.Core.Lineage
         public void EndRun(HeirEnding ending)
         {
             if (ending == null) throw new ArgumentNullException(nameof(ending));
+            if (AwaitingChoice) throw new InvalidOperationException($"{Current.Title} is not below: choose who goes down first.");
             Current.End(ending);
         }
 
@@ -307,6 +323,7 @@ namespace GaliosDen.Core.Lineage
             foreach (var child in _offer)
             {
                 if (child != chosen) child.StayHome();
+                JoinAsOffered(child);
                 Add(child);
             }
 

@@ -250,13 +250,14 @@ namespace GaliosDen.Game.UI
         public const string Genes = "genes";
         public const string Combos = "combos";
         public const string Heirlooms = "heirlooms";
+        public const string FamilyRules = "family";
         public const string House = "house";
         public const string Today = "today";
         public const string PactPages = "pact";
         public const string PactConditions = "pact-conditions";
 
         /// <summary>Small capitals for each <see cref="LessonKind"/>, in its order.</summary>
-        public static readonly string[] KindNames = { "BASICS", "ATTACK", "ELITE TRAIT", "ROOM", "MODE", "GEAR", "BOSS", "TODAY", "PACT" };
+        public static readonly string[] KindNames = { "BASICS", "ATTACK", "ELITE TRAIT", "ROOM", "MODE", "GEAR", "BOSS", "TODAY", "PACT", "FAMILY" };
 
         private static readonly List<CodexSection> All = new List<CodexSection>
         {
@@ -271,6 +272,7 @@ namespace GaliosDen.Game.UI
             new CodexSection(Genes, "Genes", IconId.Gift, UiColors.Gift, GeneEntries),
             new CodexSection(Combos, "Gene Combos", IconId.Combo, UiColors.Magic, ComboEntries),
             new CodexSection(Heirlooms, "Heirlooms", IconId.Heirloom, UiColors.Gold, HeirloomEntries),
+            new CodexSection(FamilyRules, "The Living Family", IconId.Bloodline, UiColors.Gold, f => LessonEntries(f, LessonKind.Family)),
             new CodexSection(House, "Your House", IconId.Laurel, UiColors.Gold, HouseEntries),
             new CodexSection(Today, "Today", IconId.Daily, UiColors.Gold, f => LessonEntries(f, LessonKind.Live)),
             new CodexSection(PactPages, "The Pact", IconId.Blight, PactArt.Blight, PactEntries),
@@ -530,6 +532,10 @@ namespace GaliosDen.Game.UI
                     var live = LivePicture.KindOf(lesson);
                     if (live.HasValue) return LiveDemo(live.Value);
                     return CodexPicture.Medallion(IconId.Daily, Palette.Hex(0x4A3A22), UiColors.Gold);
+                case LessonKind.Family:
+                    if (FamilyDemo.For(lesson.Picture).HasValue)
+                        return CodexPicture.Demo("family:" + lesson.Picture, IconId.Bloodline, UiColors.Gold, (ui, parent, size) => FamilyDemo.Create(ui, parent, Centre, Vector2.zero, size, lesson));
+                    return CodexPicture.Of(GestureDemo.For(lesson.Verb), UiColors.Gold, IconId.Bloodline);
                 case LessonKind.Pact:
                     return PactDemo(lesson.Id == LessonCatalog.PactId(PactLesson.Bounty) ? PactVisual.Extra.Bounty : PactVisual.Extra.Sigil);
                 default:

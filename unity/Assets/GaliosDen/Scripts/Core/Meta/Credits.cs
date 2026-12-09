@@ -175,7 +175,7 @@ namespace GaliosDen.Core.Meta
             int more = 0;
             foreach (var heir in bloodline.All)
             {
-                if (heir.Fate == HeirFate.StayedHome) continue;
+                if (!Descended(heir, bloodline)) continue;
                 if (listed >= MaxHeirsListed)
                 {
                     more++;
@@ -188,6 +188,17 @@ namespace GaliosDen.Core.Meta
 
             if (more > 0) heirs.Add(string.Empty, more == 1 ? "and one more heir" : "and " + more + " more heirs");
             return heirs;
+        }
+
+        /// <summary>
+        /// Listed among the heirs: people of the blood who went down (or are
+        /// about to: the current heir). Those who stayed home all their lives
+        /// and the people who married in are not.
+        /// </summary>
+        public static bool Descended(Heir heir, Bloodline bloodline)
+        {
+            if (heir == null || !heir.IsBlood || heir.Fate == HeirFate.StayedHome) return false;
+            return heir.Descents > 0 || heir.Fate == HeirFate.Fell || heir.Fate == HeirFate.Escaped || (bloodline != null && heir == bloodline.Current);
         }
 
         /// <summary>"Generation 3, Duelist, fell on floor 7 to The Hexmother".</summary>

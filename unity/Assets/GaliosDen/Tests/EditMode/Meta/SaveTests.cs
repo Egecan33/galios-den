@@ -62,7 +62,7 @@ namespace GaliosDen.Core.Tests
             var saved = BusyFamily().ToSaveData();
             var loaded = new Progression(saved);
             string text = SaveText.Of(saved);
-            Assert.That(text, Does.Contain("\"gravedigger\"").And.Contain("\"Fog\"").And.Contain("laidToRestBy:\"" + saved.bloodline.heirs[1].name));
+            Assert.That(text, Does.Contain("\"gravedigger\"").And.Contain("\"Fog\"").And.Contain("laidToRestBy:\"" + saved.bloodline.heirs.First(h => h.fate == "Escaped").name));
             Assert.That(SaveText.Of(loaded.ToSaveData()), Is.EqualTo(text));
         }
 
@@ -141,6 +141,8 @@ namespace GaliosDen.Core.Tests
             save.curses.unlocked = true;
             save.curses.active.AddRange(new[] { "Plague", "Fog" });
             save.unlockedModes.Add("Arena");
+            save.codex.genes.Clear(); // the founding household's genes; this test is about unknown names
+            save.codex.combos.Clear();
             save.codex.genes.Add(new SightingRecord { id = "Wings", heirId = 1 });
             save.codex.genes.Add(new SightingRecord { id = "Giant", heirId = 1 });
             save.codex.patterns.Add("Uppercut");
@@ -252,7 +254,7 @@ namespace GaliosDen.Core.Tests
         }
 
         /// <summary>A canonical text of every public field, so two saves can be compared without a JSON library.</summary>
-        private static class SaveText
+        internal static class SaveText
         {
             public static string Of(object value)
             {

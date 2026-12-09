@@ -106,6 +106,9 @@ namespace GaliosDen.Core.Model
         /// <summary>Name of the parent whose ghost follows a Haunted heir; null otherwise.</summary>
         public string GhostName { get; internal set; }
 
+        /// <summary>The living family's might in percent (blood and veteran), already in max HP and damage dealt.</summary>
+        public int Might { get; internal set; }
+
         /// <summary>Every damage multiplier that applies on <paramref name="floor"/> at <paramref name="hpShare"/> of max HP.</summary>
         public double OutgoingScaleAt(int floor, double hpShare)
         {

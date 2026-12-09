@@ -132,7 +132,7 @@ namespace GaliosDen.Game.Tests
                     case 1:
                         if (screen == "Picker" && offerCount == 0)
                         {
-                            var offer = family.Bloodline.PendingOffer;
+                            var offer = c.Picker.People;
                             offerCount = offer.Count;
                             offerGenes = offer.Sum(h => h.Genes.Count);
                         }
@@ -235,8 +235,8 @@ namespace GaliosDen.Game.Tests
             Assert.That(family.Runs, Is.GreaterThanOrEqualTo(3), "the past run, run A and run B are on the record");
 
             // The picker (R7) and the Manor (R10).
-            Assert.That(offerCount, Is.GreaterThanOrEqualTo(2), "R7: the picker offers children");
-            Assert.That(offerGenes, Is.GreaterThan(0), "R7: the children carry genes");
+            Assert.That(offerCount, Is.GreaterThanOrEqualTo(2), "R7: the picker shows the living family");
+            Assert.That(offerGenes, Is.GreaterThan(0), "R7: the family carries genes");
             Assert.That(chosen, Is.Not.Null);
             Assert.That(w.BossRushHeir, Is.SameAs(chosen), "R7: the chosen child is the next run's heir");
             Assert.That(walletAfterForge, Is.EqualTo(walletBeforeForge - forgeCost), "R10: building spends the gold");

@@ -59,13 +59,14 @@ namespace GaliosDen.Core.Tests
         {
             var bloodline = Bloodline.Found(new TestNursery(), new SeededRandom(1));
             bloodline.EndRun(Fall());
+            int household = bloodline.All.Count;
 
             var first = bloodline.Offer(new SeededRandom(2));
             var again = bloodline.Offer(new SeededRandom(777));
 
             Assert.That(again, Is.EqualTo(first));
             Assert.That(bloodline.PendingOffer, Is.EqualTo(first));
-            Assert.That(bloodline.All.Count, Is.EqualTo(1), "children join the tree only when chosen");
+            Assert.That(bloodline.All.Count, Is.EqualTo(household), "children join the tree only when chosen");
         }
 
         [Test]
@@ -83,7 +84,8 @@ namespace GaliosDen.Core.Tests
             Assert.That(bloodline.Generation, Is.EqualTo(2));
             Assert.That(chosen.Fate, Is.EqualTo(HeirFate.Alive));
             Assert.That(offer.Where(c => c != chosen).All(c => c.Fate == HeirFate.StayedHome), Is.True);
-            Assert.That(bloodline.Children(founder.Id), Is.EquivalentTo(offer));
+            Assert.That(bloodline.Children(founder.Id).Where(c => offer.Contains(c)), Is.EquivalentTo(offer));
+            Assert.That(bloodline.Children(founder.Id).Count, Is.EqualTo(offer.Count + FamilyTuning.FoundingChildrenAges.Count), "the founding children are there too");
             Assert.That(bloodline.PendingOffer, Is.Empty);
             Assert.That(founder.Fate, Is.EqualTo(HeirFate.Fell));
         }
@@ -146,7 +148,7 @@ namespace GaliosDen.Core.Tests
             Assert.That(line.Select(h => h.Generation), Is.EqualTo(Enumerable.Range(1, 30)));
             Assert.That(line[0], Is.SameAs(bloodline.Founder));
             Assert.That(line[29], Is.SameAs(bloodline.Current));
-            Assert.That(bloodline.All.Count, Is.EqualTo(1 + offered));
+            Assert.That(bloodline.All.Count, Is.EqualTo(2 + FamilyTuning.FoundingChildrenAges.Count + offered), "the founding household and every child offered");
             Assert.That(bloodline.All.Select(h => h.Id).Distinct().Count(), Is.EqualTo(bloodline.All.Count));
 
             foreach (var heir in bloodline.All.Where(h => h.HasParent))
@@ -161,7 +163,7 @@ namespace GaliosDen.Core.Tests
             {
                 var children = bloodline.Children(line[i].Id);
                 Assert.That(children, Does.Contain(line[i + 1]));
-                Assert.That(children.Count(c => c.Fate != HeirFate.StayedHome), Is.EqualTo(1), "exactly one child per generation was chosen");
+                Assert.That(children.Count(c => c.Fate != HeirFate.StayedHome && (c.Generation > 2 || c.Descents > 0 || c == bloodline.Current || c.Fate != HeirFate.Alive)), Is.EqualTo(1), "exactly one child per generation was chosen (the founding children grow up at home)");
                 Assert.That(line[i].Fate, Is.EqualTo(HeirFate.Fell).Or.EqualTo(HeirFate.Escaped));
             }
 

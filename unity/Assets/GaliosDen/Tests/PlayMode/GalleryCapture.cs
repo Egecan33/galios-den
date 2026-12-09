@@ -70,8 +70,11 @@ namespace GaliosDen.Game.Tests
             yield return UiHarness.Capture("run-summary");
             c.Summary.Hide();
 
-            hall.ShowGrowth();
+            hall.ShowGrowth(summary.Chronicle);
             yield return UiHarness.Wait(2.4f);
+            yield return UiHarness.Capture("family-chronicle");
+            hall.Chronicle.Close();
+            yield return UiHarness.Wait(0.6f);
             yield return UiHarness.Capture("family-growth");
 
             UiHarness.Find("Hall/MeetChildren").GetComponent<CarvedButton>().Press();
