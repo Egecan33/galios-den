@@ -92,9 +92,9 @@ namespace GaliosDen.Core.Meta
         private static readonly BuildingInfo[] Buildings =
         {
             new BuildingInfo(BuildingId.Barracks, "Barracks", "Unlock the Duelist, Alchemist, Brute and Bard, in any order", BarracksCosts()),
-            new BuildingInfo(BuildingId.Forge, "Forge", "+3 attack per level", 50, 200, 400, 800, 1600),
-            new BuildingInfo(BuildingId.Infirmary, "Infirmary", "+15 max HP per level", 50, 200, 400, 800, 1600),
-            new BuildingInfo(BuildingId.Apothecary, "Apothecary", "+1 starting health potion per level", 100, 450, 1000),
+            new BuildingInfo(BuildingId.Forge, "Forge", "+3 attack per level", 50, 200, 400, 800, 1600, 1800, 2200, 2600),
+            new BuildingInfo(BuildingId.Infirmary, "Infirmary", "+15 max HP per level", 50, 200, 400, 800, 1600, 1800, 2200, 2600),
+            new BuildingInfo(BuildingId.Apothecary, "Apothecary", "+1 starting health potion per level", 100, 450, 1000, 2200),
             new BuildingInfo(BuildingId.TrainingYard, "Training Yard", "Timing windows +6% per level", 150, 700, 2000),
             new BuildingInfo(BuildingId.Nursery, "Nursery", "1: a fourth child. 2: one reroll of the children per generation. 3: a fifth child", 400, 900, 2600),
             new BuildingInfo(BuildingId.FamilyVault, "Family Vault", "A fall keeps 30% / 40% / 50% of carried gold (20% with no Vault)", 150, 800, 2400),
