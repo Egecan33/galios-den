@@ -60,8 +60,8 @@ namespace GaliosDen.Game.Challenges.Views
 
         protected override MinigameId Id => MinigameId.SkullCups;
 
-        /// <summary>The verdict lands on the felt the cups have left, so the dealer's nod above it shows.</summary>
-        public override Vector2 JudgeAnchor => new Vector2(0f, _baseY + 40f);
+        /// <summary>The verdict lands on the felt under the lifted cups and the coin, so they and the dealer's nod stay in view.</summary>
+        public override Vector2 JudgeAnchor => new Vector2(0f, _baseY - 230f);
 
         protected override string Subtitle(ChallengeVerdict verdict)
         {
