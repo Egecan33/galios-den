@@ -286,6 +286,25 @@ namespace GaliosDen.Core.Model
         /// <summary>Phase a boss starts in: 1, or 2 under Restless Dead.</summary>
         public int BossStartPhase { get; internal set; } = 1;
 
+        // The Pact of Damnation
+
+        /// <summary>
+        /// The pact sworn for this run (empty when none, or when the mode
+        /// takes no pact). Its hero-side rules are folded into this profile
+        /// already; the run and the duel read the den-side ones through
+        /// <see cref="Meta.PactRules"/>.
+        /// </summary>
+        public Pact Pact { get; internal set; } = new Pact();
+
+        /// <summary>The run's Blight level: the sworn pact's points.</summary>
+        public int Blight => Pact.Blight;
+
+        /// <summary>Tainted Blood's extra burden (its effects are folded in, its gold is not); null without one.</summary>
+        public GeneId? PactBurden { get; internal set; }
+
+        /// <summary>Stone Skin: share of a GOOD blow that lands, on top of the enemy's armor.</summary>
+        public double GoodBlowScale { get; internal set; } = 1;
+
         /// <summary>
         /// A plain hero for tests, the simulator and the old loadout path: a
         /// Knight's body with no ability, genes, relics or curses.

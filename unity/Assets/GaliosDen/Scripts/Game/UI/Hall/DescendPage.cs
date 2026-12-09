@@ -21,6 +21,10 @@ namespace GaliosDen.Game.UI
         private const float ModeHeight = 150f;
         private const float ModeWidth = 238f;
 
+        /// <summary>The pact's control: a full-width bar directly above DESCEND, tall enough for a thumb.</summary>
+        private const float PactHeight = 104f;
+        private const float PactGap = 14f;
+
         private RectTransform _card;
         private CanvasGroup _cardGroup;
         private Portrait _portrait;
@@ -38,6 +42,10 @@ namespace GaliosDen.Game.UI
         private readonly List<ModeCard> _modes = new List<ModeCard>();
         private RectTransform _modeContent;
         private GameModeId _selected = GameModeId.Bloodline;
+        private RectTransform _modeStrip;
+        private CarvedButton _pact;
+        private PactSheet _pactSheet;
+        private float _cardHeight = CardHeight;
 
         public GameModeId Selected => _selected;
 
@@ -62,6 +70,15 @@ namespace GaliosDen.Game.UI
 
         /// <summary>The Today sheet, once it has been opened.</summary>
         public TodaySheet TodaySheet => _sheet;
+
+        /// <summary>The "Pact of Damnation" bar above DESCEND (hidden where the pact does not apply).</summary>
+        public CarvedButton PactButton => _pact;
+
+        /// <summary>The pact's sheet, once it has been opened.</summary>
+        public PactSheet PactSheet => _pactSheet;
+
+        /// <summary>True when the selected mode takes the pact and the family has opened it.</summary>
+        public bool PactShown => _pact != null && _pact.gameObject.activeSelf;
 
         /// <summary>Today's board, once it has been opened.</summary>
         public DailyBoardView Board => _board;
@@ -105,6 +122,10 @@ namespace GaliosDen.Game.UI
             _descend = Ui.Chrome.Button(_card, "Descend", "DESCEND", new Vector2(0.5f, 0f), new Vector2(0, 96), new Vector2(920, 136), ButtonKind.Primary, Press, IconId.Descend);
             _descend.LockedTap += Ui.Deny;
 
+            _pact = Ui.Chrome.Button(_card, "Pact", "PACT OF DAMNATION", new Vector2(0.5f, 0f), new Vector2(0, 96 + 68 + PactGap + PactHeight * 0.5f), new Vector2(920, PactHeight),
+                ButtonKind.Secondary, OpenPact, IconId.Blight);
+            _pact.gameObject.SetActive(false);
+
             // Daily Den only: today's board against the rival houses.
             _boardButton = Ui.Chrome.Button(_card, "Board", "BOARD", new Vector2(1f, 1f), new Vector2(-136, -62), new Vector2(232, 76), ButtonKind.Secondary, OpenBoard, IconId.Feats);
             _boardButton.gameObject.SetActive(false);
@@ -128,6 +149,7 @@ namespace GaliosDen.Game.UI
         private void BuildModes()
         {
             var strip = UiKit.Rect(Root, "Modes", new Vector2(0.5f, 0f), new Vector2(0, 18 + CardHeight + 20 + ModeHeight * 0.5f), new Vector2(1080, ModeHeight + 24));
+            _modeStrip = strip;
             strip.gameObject.AddComponent<RectMask2D>().padding = new Vector4(0, -20, 0, -20);
             var hit = strip.gameObject.AddComponent<Image>();
             hit.color = new Color(0, 0, 0, 0);
@@ -229,6 +251,7 @@ namespace GaliosDen.Game.UI
             _descend.SetIcon(icon);
             _descend.SetLabel(label);
             _boardButton.gameObject.SetActive(daily);
+            RefreshPact(waiting);
             // The BOARD button takes the card's top-right corner, so the heading narrows beside it.
             float width = daily ? 480f : 680f;
             foreach (var text in new[] { _kicker, _name })
@@ -237,6 +260,57 @@ namespace GaliosDen.Game.UI
                 rt.sizeDelta = new Vector2(width, rt.sizeDelta.y);
                 rt.anchoredPosition = new Vector2(255f + width * 0.5f, rt.anchoredPosition.y);
             }
+        }
+
+        /// <summary>
+        /// Shows the pact's bar where the pact applies (Bloodline, Boss Rush,
+        /// the Gauntlet) once Gabalio has fallen, and grows the card to make
+        /// room for it so DESCEND stays at the bottom.
+        /// </summary>
+        private void RefreshPact(bool waiting)
+        {
+            bool show = Family.PactOpen && ModeCatalog.RulesFor(_selected).PactApplies && !waiting;
+            _pact.gameObject.SetActive(show);
+            float height = show ? CardHeight + PactHeight + PactGap : CardHeight;
+            if (!Mathf.Approximately(height, _cardHeight))
+            {
+                _cardHeight = height;
+                _card.sizeDelta = new Vector2(_card.sizeDelta.x, height);
+                _card.anchoredPosition = new Vector2(0, 18 + height * 0.5f);
+                _modeStrip.anchoredPosition = new Vector2(0, 18 + height + 20 + ModeHeight * 0.5f);
+            }
+
+            if (!show) return;
+            var pact = Family.SwornPact;
+            int blight = pact.Blight;
+            _pact.SetLabel(blight > 0 ? $"PACT OF DAMNATION  ·  {PactArt.BlightLabel(blight)}" : "PACT OF DAMNATION");
+            _pact.SetFace(blight > 0 ? Color.Lerp(PactArt.Face, PactArt.BlightColor(blight), 0.25f) : Palette.Hex(0x2C2337));
+            var lesson = LessonCatalog.For(PactLesson.Opened);
+            if (NeedsLesson(lesson) && isActiveAndEnabled) StartCoroutine(TeachPact(lesson));
+        }
+
+        /// <summary>Opens the pact's sheet over the Hall.</summary>
+        public void OpenPact()
+        {
+            if (Family == null || !Family.PactOpen) return;
+            Ui.Play(UiCue.Click);
+            if (_pactSheet == null)
+            {
+                _pactSheet = PactSheet.Create(Ui);
+                _pactSheet.Changed += Refresh;
+                _pactSheet.Closed += () => Motion.Punch(_pact.Rect, 0.04f, 0.22f);
+            }
+
+            _pactSheet.Show(Family);
+        }
+
+        private System.Collections.IEnumerator TeachPact(Lesson lesson)
+        {
+            if (_lessonCard == null) _lessonCard = LessonCard.Create(Ui);
+            Family.MarkLearned(lesson);
+            // A beat for the card's entrance, so the spotlight finds the bar where it settles.
+            yield return new WaitForSecondsRealtime(0.45f);
+            yield return _lessonCard.Show(lesson, LessonCard.AroundUi(_pact.Rect, 14f));
         }
 
         /// <summary>Opens today's board over the Hall.</summary>
@@ -287,6 +361,14 @@ namespace GaliosDen.Game.UI
                 var chip = Ui.Chrome.Chip(_chips, "Curses", $"{Family.Curses.Active.Count} curses {Lexicon.Signed(bonus)} gold", IconId.Curses, UiColors.Danger, new Vector2(0, 0.5f), Vector2.zero, height);
                 Place(chip, ref x, limit);
             }
+
+            // The family's pact title, a quiet trophy on the heir's card.
+            string title = Family.Pact.Title;
+            if (title != null && ModeCatalog.RulesFor(_selected).PactApplies)
+            {
+                var chip = Ui.Chrome.Chip(_chips, "PactTitle", title, IconId.Feats, PactArt.Blight, new Vector2(0, 0.5f), Vector2.zero, height);
+                Place(chip, ref x, limit);
+            }
         }
 
         private bool Place(RectTransform chip, ref float x, float limit)
@@ -307,7 +389,7 @@ namespace GaliosDen.Game.UI
 
         public override void Shown()
         {
-            Motion.Move(_card, new Vector2(0, 18 + CardHeight * 0.5f - 60f), new Vector2(0, 18 + CardHeight * 0.5f), 0.4f, Ease.OutBackSoft);
+            Motion.Move(_card, new Vector2(0, 18 + _cardHeight * 0.5f - 60f), new Vector2(0, 18 + _cardHeight * 0.5f), 0.4f, Ease.OutBackSoft);
             Motion.Fade(_cardGroup, 0f, 1f, 0.25f);
             for (int i = 0; i < _modes.Count; i++) _modes[i].Enter(0.06f + i * 0.035f);
             Motion.Scale(_portrait.GetComponent<RectTransform>(), 0.7f, 1f, 0.45f, Ease.OutBack, 0.12f);

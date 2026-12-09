@@ -32,6 +32,12 @@ namespace GaliosDen.Game.Audio
         GiftClaimed,
         RankUp,
         Overtaken,
+
+        /// <summary>A pact condition sworn: a low ney step down and a muffled dum.</summary>
+        Swear,
+
+        /// <summary>A pact bounty paid: zils over a rising oud figure.</summary>
+        Bounty,
     }
 
     /// <summary>
@@ -63,6 +69,7 @@ namespace GaliosDen.Game.Audio
             [Sfx.Roar] = 0.75f, [Sfx.Click] = 0.35f, [Sfx.FloorClear] = 0.6f, [Sfx.Fall] = 0.65f, [Sfx.Escape] = 0.6f,
             [Sfx.Dum] = 0.6f, [Sfx.Tek] = 0.4f, [Sfx.Slam] = 0.8f, [Sfx.Feint] = 0.45f, [Sfx.Heal] = 0.35f,
             [Sfx.DeedDone] = 0.45f, [Sfx.GiftClaimed] = 0.45f, [Sfx.RankUp] = 0.6f, [Sfx.Overtaken] = 0.45f,
+            [Sfx.Swear] = 0.5f, [Sfx.Bounty] = 0.55f,
         };
 
         private readonly System.Random _noise;
@@ -119,6 +126,8 @@ namespace GaliosDen.Game.Audio
                 [Sfx.RankUp] = Mix(Mix(Phrase(oud, new[] { 0, 2, 4, 5, 7 }, 0.07f), Delay(Ney(new[] { (4, 0.14f), (7, 0.55f) }, 0, glide: 0.006f), 0.3f)), Render(0.7f, t => Dum(t, 76f) * 0.7f)),
                 // Overtaking a rival: a quick tek-tek and a bright two-note lift.
                 [Sfx.Overtaken] = Mix(Mix(Scale(Tek(), 0.6f), Delay(Scale(Tek(), 0.5f), 0.08f)), Delay(Phrase(oud, new[] { 7, 9 }, 0.07f), 0.12f)),
+                [Sfx.Swear] = Mix(Ney(new[] { (1, 0.14f), (0, 0.42f) }, -12, glide: 0.006f), Delay(Render(0.6f, t => Dum(t, 58f) * 0.9f), 0.04f)),
+                [Sfx.Bounty] = Mix(Phrase(oud, new[] { 0, 4, 7, 11 }, 0.09f), Delay(Render(1.3f, t => Zil(t, 1650f) * 0.5f + Zil(t, 1653.5f) * 0.35f + Zil(t, 2475f) * 0.2f), 0.3f)),
             };
 
             foreach (var key in new List<Sfx>(fx.Keys)) fx[key] = Normalise(fx[key], Peaks[key]);

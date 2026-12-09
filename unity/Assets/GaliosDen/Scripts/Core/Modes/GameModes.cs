@@ -84,6 +84,9 @@ namespace GaliosDen.Core.Modes
         /// <summary>House Rank perks apply: open modes only, never the Daily Den, which stays the same for everyone.</summary>
         public bool RankPerksApply { get; internal set; }
 
+        /// <summary>A sworn Pact of Damnation applies: Bloodline, the Boss Rush and the Gauntlet. Never the Daily Den, Classic or the Training Yard.</summary>
+        public bool PactApplies { get; internal set; }
+
         public HeirSource HeirSource { get; internal set; }
 
         /// <summary>The run writes the heir's fate and story, and children are offered after it.</summary>
@@ -163,7 +166,7 @@ namespace GaliosDen.Core.Modes
                 {
                     UsesBiomes = true, HasEvents = true, EscapeAllowed = true,
                     ClassesApply = true, GenesApply = true, ManorApplies = true, HeirloomsApply = true, CursesApply = true,
-                    GearApplies = true, GearDrops = true, RankPerksApply = true,
+                    GearApplies = true, GearDrops = true, RankPerksApply = true, PactApplies = true,
                     HeirSource = HeirSource.CurrentHeir, EndsHeir = true, PaysWallet = true, UsesMapRoom = true, TracksDepth = true,
                 }),
             new ModeInfo(GameModeId.DailyDen, "Daily Den",
@@ -181,7 +184,7 @@ namespace GaliosDen.Core.Modes
                 new ModeRules
                 {
                     UsesBiomes = true, BossRushSequence = RushOrder, PotionsBetweenBosses = 1,
-                    ClassesApply = true, GenesApply = true, ManorApplies = true, HeirloomsApply = true, GearApplies = true, RankPerksApply = true,
+                    ClassesApply = true, GenesApply = true, ManorApplies = true, HeirloomsApply = true, GearApplies = true, RankPerksApply = true, PactApplies = true,
                     HeirSource = HeirSource.CurrentHeir, PaysWallet = true,
                 }),
             new ModeInfo(GameModeId.Gauntlet, "Gauntlet",
@@ -190,7 +193,7 @@ namespace GaliosDen.Core.Modes
                 new ModeRules
                 {
                     Endless = true, GauntletStepKills = 5, GauntletPotionKills = 10,
-                    ClassesApply = true, GenesApply = true, ManorApplies = true, HeirloomsApply = true, GearApplies = true, RankPerksApply = true,
+                    ClassesApply = true, GenesApply = true, ManorApplies = true, HeirloomsApply = true, GearApplies = true, RankPerksApply = true, PactApplies = true,
                     HeirSource = HeirSource.CurrentHeir,
                 }),
             new ModeInfo(GameModeId.Classic, "Classic",

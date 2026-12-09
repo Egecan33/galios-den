@@ -431,6 +431,9 @@ namespace GaliosDen.Game.UI
 
         public TextMeshProUGUI Label { get; private set; }
 
+        /// <summary>The label's text (tests read it without TextMesh Pro).</summary>
+        public string LabelText => Label != null ? Label.text : string.Empty;
+
         public Button Button { get; private set; }
 
         public RectTransform Rect => (RectTransform)transform;

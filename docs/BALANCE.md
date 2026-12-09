@@ -304,6 +304,108 @@ Gear adds a second progression beside the Manor. The tables below were printed b
 - Falls cost gear. A new family leaves about 2 items on its body per run, a mature one about half to one; recoveries run at about 0.2 to 1 item per run.
 - Repair costs 6 gold a run at run 5, about 40 at run 40: roughly one tenth of the income, a real sink that does not stall the Manor.
 
+## Pact of Damnation
+
+The pact's tables (DESIGN, "The Pact of Damnation") were printed by `PactReport.Markdown(300, 8, 160, 60)` and `PactReport.Conditions(300)` (explicit tests `PactBalanceTests.Print_the_pact_report` and `Print_each_condition`). `PactBalanceTests` holds the bands at 160 runs each, and `PactTests` holds the rules.
+
+**Method.** The *bands* use the family the pact is made for: it has felled the First Keeper (all five heirlooms), finished the manor and wears Legendary +5 gear in the three major slots (`PactReport.Endgame`). The Pushing bot plays from floor 10 to floor 15, under the standard pact for each Blight (`PactRules.Standard`, light conditions first). The *income* rows play eight sensible families from the founder (Human pilot), 160 runs each. Each family swears the standard pact for the row's Blight as soon as the pact opens, leaving out the two conditions that only tax gold (the Gate's Toll and the Sealed Gate), as a player farming income would. It equips its best gear, spends on the manor greedily, and the last 60 runs are measured. Gear found is valued at its sale price.
+
+### Blight bands
+
+| Blight | Human beats Shade Knight | Human beats First Keeper | Human mean floor | Perfect beats First Keeper |
+| --- | --- | --- | --- | --- |
+| 0 | 89% | 55% | 14.2 | 100% |
+| 4 | 86% | 51% | 14.4 | 100% |
+| 8 | 81% | 27% | 13.8 | 100% |
+| 10 | 69% | 18% | 13.2 | 100% |
+| 12 | 60% | 6% | 12.5 | 100% |
+| 16 | 32% | 0% | 11.6 | 100% |
+| 20 | 21% | 0% | 11.3 | 100% |
+| 30 | 0% | 0% | 10.7 | 100% |
+| 40 | 0% | 0% | 9.8 | 100% |
+| 50 | 0% | 0% | 9.0 | 33% |
+
+- The human's First Keeper rate falls smoothly: 55% at Blight 0, 27% at 8, 18% at 10 (a third of the baseline, a little below the brief's "about half"), 6% at 12 and 0% from 16. The Shade Knight rate falls more slowly and reaches the floor at 30.
+- A perfect pilot beats the First Keeper every time up to Blight 40 and 33% of the time at the full 50. The summit is open, but hard: with every condition sworn, Cold Hearth 2 (the whole manor asleep) and Sleeping Relics take the family's two largest supports.
+
+### Income by Blight
+
+| Blight | Run gold | Bounty gold | Gear value | Bounty shards | Escapes | Total | vs Blight 0 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 511 | 0.0 | 52.0 | 0.0 | 61% | 563 | 0% |
+| 1 | 504 | 0.0 | 49.5 | 0.0 | 55% | 554 | -2% |
+| 2 | 546 | 0.0 | 56.3 | 0.0 | 55% | 602 | +7% |
+| 3 | 588 | 0.0 | 53.7 | 0.0 | 54% | 641 | +14% |
+| 4 | 586 | 0.0 | 57.4 | 0.0 | 52% | 644 | +14% |
+| 5 | 569 | 0.0 | 45.4 | 0.0 | 49% | 615 | +9% |
+| 6 | 544 | 0.0 | 44.0 | 0.0 | 47% | 588 | +4% |
+| 8 | 509 | 0.0 | 40.8 | 0.0 | 41% | 550 | -2% |
+| 10 | 442 | 0.1 | 30.9 | 0.0 | 34% | 473 | -16% |
+| 12 | 336 | 0.9 | 17.5 | 0.1 | 23% | 354 | -37% |
+| 16 | 231 | 2.8 | 12.3 | 0.4 | 22% | 247 | -56% |
+| 20 | 127 | 2.4 | 7.5 | 0.3 | 16% | 137 | -76% |
+
+- Blight pays a premium that peaks at about +14% at Blight 3 to 4, inside the brief's "at most 25 to 35%". The gold bonus is capped at +35% and the loot shift at 30%, so even a flawless player earns at most about a third more.
+- Past the family's skill, income falls: -2% at 8, -16% at 10, -37% at 12, -76% at 20. A family that swears beyond its skill falls more and banks less.
+- Bounties are small in these rows because founder families seldom fell bosses at Blight. They are a one-time reward that the late family claims as it climbs (20 + 4 × threshold gold each, once per boss and threshold).
+
+### Each condition alone (late family, Human, floor 10 to 15)
+
+| Condition | Rank | Beats Shade Knight | Beats First Keeper | Mean floor | Gold banked | Seconds a floor |
+| --- | --- | --- | --- | --- | --- | --- |
+| none | 0 | 89% | 55% | 14.21 | 828 | 77 (p75 85) |
+| Whetted Fangs | 1 | 86% | 47% | 14.04 | 786 | 76 (p75 84) |
+| Whetted Fangs | 2 | 82% | 40% | 13.82 | 730 | 74 (p75 83) |
+| Whetted Fangs | 3 | 78% | 35% | 13.62 | 682 | 72 (p75 82) |
+| Bloated Flesh | 1 | 86% | 51% | 14.04 | 846 | 81 (p75 89) |
+| Bloated Flesh | 2 | 82% | 47% | 13.88 | 847 | 84 (p75 93) |
+| Bloated Flesh | 3 | 78% | 39% | 13.72 | 754 | 86 (p75 97) |
+| Bitter Draughts | 1 | 89% | 47% | 14.09 | 806 | 76 (p75 84) |
+| Bitter Draughts | 2 | 88% | 47% | 14.08 | 873 | 76 (p75 84) |
+| Bitter Draughts | 3 | 77% | 41% | 13.68 | 803 | 73 (p75 82) |
+| Withered Heir | 1 | 86% | 46% | 14.02 | 769 | 76 (p75 84) |
+| Withered Heir | 2 | 80% | 40% | 13.77 | 717 | 73 (p75 83) |
+| The Gate's Toll | 1 | 89% | 55% | 14.21 | 769 | 77 (p75 85) |
+| The Gate's Toll | 2 | 89% | 55% | 14.21 | 685 | 77 (p75 85) |
+| Quickened Pulse | 1 | 86% | 39% | 13.88 | 703 | 73 (p75 81) |
+| Quickened Pulse | 2 | 85% | 18% | 13.57 | 411 | 70 (p75 77) |
+| Narrow Path | 1 | 79% | 43% | 13.76 | 722 | 75 (p75 84) |
+| Narrow Path | 2 | 73% | 33% | 13.45 | 613 | 73 (p75 83) |
+| Narrow Path | 3 | 71% | 28% | 13.35 | 570 | 73 (p75 83) |
+| Forked Tongues | 1 | 83% | 37% | 13.80 | 643 | 81 (p75 90) |
+| Forked Tongues | 2 | 78% | 26% | 13.51 | 501 | 83 (p75 94) |
+| Veiled Den | 1 | 78% | 42% | 13.74 | 707 | 74 (p75 83) |
+| Rust and Rot | 1 | 79% | 38% | 13.68 | 697 | 77 (p75 88) |
+| Stone Skin | 1 | 82% | 48% | 13.91 | 779 | 78 (p75 87) |
+| Stone Skin | 2 | 78% | 42% | 13.72 | 749 | 80 (p75 88) |
+| Gilded Host | 1 | 85% | 34% | 13.79 | 600 | 80 (p75 90) |
+| Gilded Host | 2 | 88% | 26% | 13.68 | 553 | 88 (p75 98) |
+| Blood Fury | 1 | 87% | 43% | 13.99 | 708 | 83 (p75 90) |
+| Blood Fury | 2 | 87% | 39% | 13.92 | 727 | 82 (p75 89) |
+| Sleeping Relics | 1 | 51% | 17% | 12.67 | 295 | 69 (p75 79) |
+| Endless Litany | 1 | 82% | 35% | 13.72 | 642 | 86 (p75 95) |
+| Endless Litany | 2 | 70% | 16% | 13.12 | 388 | 91 (p75 102) |
+| Wardens' Wrath | 1 | 76% | 32% | 13.56 | 590 | 78 (p75 89) |
+| Wardens' Wrath | 2 | 68% | 18% | 13.18 | 394 | 79 (p75 90) |
+| Sealed Gate | 1 | 89% | 55% | 14.62 | 764 | 76 (p75 84) |
+| Tainted Blood | 1 | 85% | 42% | 13.82 | 858 | 72 (p75 80) |
+| Sands of the Floor | 1 | 88% | 45% | 14.07 | 749 | 76 (p75 84) |
+| Sands of the Floor | 2 | 86% | 41% | 13.95 | 736 | 75 (p75 83) |
+| Cold Hearth | 1 | 88% | 32% | 13.73 | 692 | 72 (p75 81) |
+| Cold Hearth | 2 | 31% | 1% | 11.63 | 127 | 73 (p75 80) |
+
+- Every rank costs win rate, depth or gold against the baseline (the test checks it). The Gate's Toll and the Sealed Gate cost only gold, which is how they are meant.
+- The two strongest single picks are Cold Hearth 2 (the manor asleep: 1%) and Sleeping Relics (17%). Both sit late in the standard order and are worth 2 Blight. Quickened Pulse 2, Endless Litany 2 and Wardens' Wrath 2 come next (16 to 18%).
+- Seconds per floor run 70 to 100 on this band, so Sands of the Floor's 90 s and 70 s limits bite in long fights rather than every floor.
+
+### Retunes during the pact's balance pass
+
+1. The first per-rank numbers (12% damage, 12% HP, 7% tempo, 8% windows) dropped the human from 22% to 1% by Blight 4. They were cut to 6%, 8%, 3% and 5%, with Quickened Pulse at 2 Blight a rank.
+2. Three conditions made fights easier and were redesigned. Forked Tongues swapped harder attacks for Feints; it now inserts an extra Feint. Wardens' Wrath's new move diluted the boss's harder moves; it now ends every combo. Rank 2 of Veiled Den added decoys the pilot ignores; Veiled Den is now one rank that both fades rings and adds false ones.
+3. Some conditions did nothing measurable and got real effects. Bitter Draughts rank 1 now takes a potion. Rust and Rot halves gear's flat health and attack (2 Blight). Gilded Host elites pay a common's gold and drop no sure potion, and rank 2 adds a second elite slot.
+4. Sands of the Floor first cost 4% a turn after 75 s (55 s at rank 2). That stopped even the perfect pilot at full Blight (0% at 50 with the sand, 100% without it), so it now costs 3% after 90 s and 70 s.
+5. The gold bonus went from 2% a point (cap 30%) through 6% and 8% to 10% (cap 35%), and the loot shift from 1.5% to 3% a point (cap 30%), until income peaked above Blight 0 and stayed under the cap.
+
 ## What was tuned
 
 The den's turn loop deals and takes far more per exchange than the first edition's single swing, so the first edition's table (`Balance`, shared with the Java edition) is left alone and scaled in `DenBalance`.
@@ -328,3 +430,5 @@ The den's turn loop deals and takes far more per exchange than the first edition
 - **Timing windows.** A Human pilot's failures come mostly from its mistake chance, not from its timing noise, so window genes (Eagle Eye, Lightfoot, Perfect Pitch, the windows of Giant and Old Soul) measure smaller than a person will feel them. Their numbers were left alone.
 - **Novice and Galio.** The novice never beats Galio (0%). That meets the target (at most 25%), but the novice's only route to Galio is the manor: about two hours of building.
 - **Hours.** 69 runs take 5.5 hours in the simulation (77 runs, 6.0 hours with the shrine), below DESIGN's first 8 to 10. Late runs are short (3.5 minutes), because the family starts from the Map Room and leaves after the biome's boss, and the simulation counts only 45 s between runs. DESIGN now asks for 60 to 80 runs and 6 to 8 hours. Gold per late run is about 250, not DESIGN's first 700, which would finish the cheaper manor in half the runs.
+- **The pact's Blight 10 band.** The human's First Keeper rate is a third of its baseline at Blight 10 (18% of 55%), against the brief's "about half"; half falls near Blight 8. The curve is smooth and reaches the floor by 16, so it was left there instead of weakening the light conditions until they stopped mattering.
+- **The pact's summit.** A perfect pilot clears Blight 40 every time but Blight 50 only a third of the time: the last two ranks (Cold Hearth 2 and Endless Litany 2) put the whole manor to sleep and lengthen every combo. The summit is meant to be a trophy, so this was kept.

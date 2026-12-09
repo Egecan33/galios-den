@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using GaliosDen.Core.Combat.Patterns;
 using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Meta;
 using GaliosDen.Core.Model;
 using GaliosDen.Core.Runs;
 using GaliosDen.Core.Rules;
@@ -234,6 +235,8 @@ namespace GaliosDen.Core.Combat
                 int length = Math.Max(1, _encounter.RollComboLength(_run.Random));
                 _combo = new List<PatternId>(length);
                 for (int i = 0; i < length; i++) _combo.Add(_encounter.PickAttack(_run.Random));
+                PactCombo();
+                length = _combo.Count;
                 _attackIndex = 0;
                 _comboAnswers = 0;
                 _comboBroken = false;
@@ -251,6 +254,21 @@ namespace GaliosDen.Core.Combat
             if (!_run.Stats.PatternsMet.Contains(pattern)) _run.Stats.PatternsMet.Add(pattern);
             return new DuelStep(DuelStepKind.Attack, DuelTurn.Enemy, challenge, pattern, _attackIndex, _combo.Count, Exchange,
                 first ? TurnLeadSeconds : ComboGapSeconds, Foe);
+        }
+
+        /// <summary>
+        /// The pact's additions to a combo, on the pact's own dice: Wardens'
+        /// Wrath ends a boss's combo with its learned move, and Forked Tongues
+        /// may hide one more attack, a Feint, anywhere in it.
+        /// </summary>
+        private void PactCombo()
+        {
+            if (_encounter.WardenMove.HasValue) _combo.Add(_encounter.WardenMove.Value);
+            double feint = PactRules.ExtraFeintChance(Profile.Pact);
+            if (feint > 0 && _run.PactRandom != null && _run.PactRandom.NextDouble() < feint)
+            {
+                _combo.Insert(_run.PactRandom.Range(0, _combo.Count), PatternId.Feint);
+            }
         }
 
         private DuelStep NewStagger()
@@ -440,6 +458,7 @@ namespace GaliosDen.Core.Combat
 
             double raw = Hero.RollAttack(_run.Random, Depth) * outgoing * Profile.OutgoingScaleAt(_encounter.Floor, Hero.HpShare);
             if (good && traits.GoodDamagePercent < 100) raw *= traits.GoodDamagePercent / 100.0;
+            if (good) raw *= Profile.GoodBlowScale;
             if (source == BlowSource.Chain || source == BlowSource.WeakSpot)
             {
                 raw *= _stepRage;
@@ -494,6 +513,7 @@ namespace GaliosDen.Core.Combat
             if (blocked) Emit(new DuelEvent(DuelEventKind.Blocked, pattern: pattern));
 
             double raw = roll * scale * Profile.EnemyDamageScale * Profile.IncomingScaleAt(Hero.HpShare) * (chipOrHeavy ? Profile.ChipThornHeavyScale : 1);
+            if (_encounter.Enraged) raw *= PactRules.FuryDamageScale(Profile.Pact);
             if (blocked) raw *= AbilityTuning.BulwarkDamageScale;
             int taken = HurtHero(Math.Max(1, Round(raw)), failed ? BlowSource.Attack : BlowSource.Chip, pattern);
             if (taken > 0 && !_run.IsOver && Foe.Traits.Vampiric)
@@ -548,8 +568,34 @@ namespace GaliosDen.Core.Combat
             if (_encounter.Boss.HasValue)
             {
                 int phase = _encounter.PhaseForHp(Foe.HpShare);
-                if (_encounter.EnterPhase(phase)) Emit(new DuelEvent(DuelEventKind.PhaseChanged, _encounter.Phase));
+                if (_encounter.EnterPhase(phase))
+                {
+                    Emit(new DuelEvent(DuelEventKind.PhaseChanged, _encounter.Phase));
+                    if (_encounter.HasPactPhase && _encounter.Phase == _encounter.PhaseCount)
+                    {
+                        int rallied = Foe.Rally(Math.Max(1, Round(Foe.MaxHp * PactTuning.WardenRallyShare)));
+                        if (rallied > 0) Emit(new DuelEvent(DuelEventKind.EnemyRegenerated, rallied));
+                    }
+                }
             }
+            else if (Foe.Kind != EnemyKind.Monk && Foe.HpShare < PactTuning.FuryBelowHp && PactRules.Fury(Profile.Pact)
+                && _encounter.Enrage(PactTuning.FuryComboBonus))
+            {
+                Emit(new DuelEvent(DuelEventKind.Enraged));
+            }
+        }
+
+        /// <summary>
+        /// Sands of the Floor (the pact): once the floor's sand has run out,
+        /// every new exchange costs a share of max health. Returns true when
+        /// that cost felled the hero.
+        /// </summary>
+        private bool SandBites()
+        {
+            if (!_run.SandRanOut) return false;
+            int cost = Math.Max(1, Round(Hero.MaxHp * PactTuning.SandHpShare));
+            HurtHero(cost, BlowSource.Sand, null);
+            return _run.IsOver;
         }
 
         private void MoveOn(DuelStep step)
@@ -592,6 +638,7 @@ namespace GaliosDen.Core.Combat
             Exchange++;
             _encounter.Exchanges = Exchange;
             _combo = null;
+            if (SandBites()) return;
             SetTurn(DuelTurn.Enemy);
         }
 

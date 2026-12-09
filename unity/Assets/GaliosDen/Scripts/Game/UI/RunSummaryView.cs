@@ -67,6 +67,14 @@ namespace GaliosDen.Game.UI
         public bool Visible => _root.gameObject.activeSelf;
         public CarvedButton ContinueButton => _continue;
 
+        /// <summary>The row listing the bounties this run paid, when it paid any (the bounty lesson spotlights it).</summary>
+        public RectTransform BountyRow { get; private set; }
+
+        /// <summary>Every extra line shown, in order (tests read them).</summary>
+        public IReadOnlyList<string> Lines => _lines;
+
+        private readonly List<string> _lines = new List<string>();
+
         public static RunSummaryView Create(UiContext ui, Transform parent)
         {
             var root = UiKit.Stretch(parent, "RunSummary");
@@ -298,12 +306,15 @@ namespace GaliosDen.Game.UI
         {
             foreach (var go in _extraRows) Destroy(go);
             _extraRows.Clear();
+            _lines.Clear();
+            BountyRow = null;
             float y = 0f;
             int n = 0;
             if (!end.Escaped && !string.IsNullOrEmpty(end.Killer)) Extra(ref y, ref n, IconId.Skull, UiColors.Danger, "Felled by " + end.Killer);
             if (summary != null)
             {
                 if (summary.GoldLost > 0 && !end.Escaped) Extra(ref y, ref n, IconId.Coin, UiColors.Danger, $"{summary.GoldLost} gold lost in the den" + (summary.VaultKept > 0 ? $", the vault kept {summary.VaultKept}" : ""));
+                PactExtras(ref y, ref n, end, summary);
                 if (summary.SagaEnded) Extra(ref y, ref n, IconId.Crown, UiColors.Gold, "The First Keeper falls. The saga is ended.");
                 if (summary.NewBestScore) Extra(ref y, ref n, IconId.Star, UiColors.Gold, $"New best score: {summary.Score}");
                 if (summary.NewDeepestFloor) Extra(ref y, ref n, IconId.Descend, UiColors.Gold, $"Deepest floor yet: {end.Floor}");
@@ -322,6 +333,50 @@ namespace GaliosDen.Game.UI
             }
         }
 
+        /// <summary>
+        /// The pact's part of the summary: the Blight and its score multiplier,
+        /// what the pact paid (bounties, its share of the gold) or cost (the
+        /// gate's toll), titles and records earned, and what opened.
+        /// </summary>
+        private void PactExtras(ref float y, ref int n, RunEnd end, RunSummary summary)
+        {
+            if (summary.PactOpened) Extra(ref y, ref n, IconId.Blight, PactArt.Blight, "Gabalio falls: the Pact of Damnation is open");
+            else if (summary.ConditionsUnlocked.Count > 0)
+            {
+                int count = summary.ConditionsUnlocked.Count;
+                Extra(ref y, ref n, IconId.Blight, PactArt.Blight, count == 1 ? "A new pact condition unlocked" : $"{count} new pact conditions unlocked");
+            }
+
+            if (summary.Blight <= 0) return;
+            var blightColor = PactArt.BlightColor(summary.Blight);
+            Extra(ref y, ref n, IconId.Blight, blightColor, $"Sworn at Blight {summary.Blight}: score ×{summary.ScoreMultiplier:0.0}");
+            if (summary.Bounties.Count > 0)
+            {
+                int gold = 0, shards = 0;
+                var names = new List<string>();
+                foreach (var bounty in summary.Bounties)
+                {
+                    gold += bounty.Gold;
+                    shards += bounty.Shards;
+                    names.Add(PactArt.BossName(bounty.Boss));
+                }
+
+                BountyRow = Extra(ref y, ref n, IconId.Vault, UiColors.Gold, $"Bounty paid for {string.Join(", ", names)}: +{gold} gold, +{shards} shards");
+                _ui.Play(UiCue.Bounty);
+            }
+
+            double bonus = PactRules.GoldBonus(summary.Blight);
+            if (end.Escaped && bonus > 0 && end.GoldCarried > 0)
+            {
+                int share = Mathf.RoundToInt((float)(end.GoldCarried * bonus / (1 + bonus)));
+                if (share > 0) Extra(ref y, ref n, IconId.Coin, PactArt.Blight, $"The pact paid about {share} of the gold carried (+{Mathf.RoundToInt((float)bonus * 100f)}%)");
+            }
+
+            if (summary.GateToll > 0) Extra(ref y, ref n, IconId.Coin, UiColors.Danger, $"The gate's toll took {summary.GateToll} gold");
+            foreach (var milestone in summary.NewMilestones) Extra(ref y, ref n, IconId.Feats, UiColors.Gold, $"Title earned: {milestone.Title} (Blight {milestone.Blight})");
+            foreach (var boss in summary.NewRecords) Extra(ref y, ref n, IconId.Crown, blightColor, $"Record: {PactArt.BossName(boss)} felled at Blight {summary.Blight}");
+        }
+
         /// <summary>Where this Daily Den run lands among today's rival houses.</summary>
         private void DailyPlace(ref float y, ref int n, int score)
         {
@@ -332,9 +387,10 @@ namespace GaliosDen.Game.UI
                 place == 1 ? "First on today's board: no rival house banked more" : $"Place {place} of {board.Count} on today's board");
         }
 
-        private void Extra(ref float y, ref int n, IconId icon, Color tint, string text)
+        private RectTransform Extra(ref float y, ref int n, IconId icon, Color tint, string text)
         {
-            if (n >= 6) return;
+            if (n >= 7) return null;
+            _lines.Add(text);
             var row = UiKit.Rect(_extras, "Extra", new Vector2(0.5f, 1f), new Vector2(0, -y - 36f), new Vector2(940, 68));
             var group = row.gameObject.AddComponent<CanvasGroup>();
             _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(34, 0), 60, icon, Color.Lerp(tint, Color.black, 0.65f), tint);
@@ -348,6 +404,7 @@ namespace GaliosDen.Game.UI
             _extraRows.Add(row.gameObject);
             y += 76f;
             n++;
+            return row;
         }
     }
 }
