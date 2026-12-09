@@ -115,5 +115,15 @@ namespace GaliosDen.Core.Tests
                 }
             }
         }
+
+        [Test]
+        public void The_first_shiny_comes_around_descent_ten_to_twenty()
+        {
+            foreach (var player in new[] { LedgerPlayer.Average, LedgerPlayer.Strong })
+            {
+                double median = Ledger(player).MedianFirstShiny(EconomyLedger.EarlyDescents);
+                Assert.That(median, Is.InRange(8, 22), player.Name);
+            }
+        }
     }
 }

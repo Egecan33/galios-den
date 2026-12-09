@@ -961,7 +961,7 @@ namespace GaliosDen.Core.Runs
             if (_gearRandom == null) return null;
             var source = encounter.IsBoss ? DropSource.Boss : encounter.IsElite ? DropSource.Elite : DropSource.Common;
             bool first = GearDrops.FirstKillDrops && Stats.FirstFind == null;
-            var item = GearDrops.Roll(source, encounter.Floor, _gearRandom, PactRules.LootShift(Profile.Blight), first);
+            var item = GearDrops.Roll(source, encounter.Floor, _gearRandom, PactRules.LootShift(Profile.Blight), first, Profile.Blight);
             if (first) Stats.FirstFind = item;
             return item;
         }

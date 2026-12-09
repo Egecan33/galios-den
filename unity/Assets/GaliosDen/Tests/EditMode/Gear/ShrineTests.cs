@@ -55,7 +55,9 @@ namespace GaliosDen.Core.Tests
             TestContext.WriteLine($"common {Share(GearRarity.Common):F1} uncommon {Share(GearRarity.Uncommon):F1} rare {Share(GearRarity.Rare):F1} epic {Share(GearRarity.Epic):F1} legendary {Share(GearRarity.Legendary):F1}");
             Assert.That(Share(GearRarity.Common), Is.InRange(44.0, 50.5));
             Assert.That(Share(GearRarity.Uncommon), Is.InRange(26.0, 30.5));
-            Assert.That(Share(GearRarity.Rare), Is.InRange(14.0, 17.5));
+            // Pity lifts only Epic and Legendary, so the Rare share sits on its plain 14%: the floor allows three
+            // standard errors (0.2 points at 30,000 pulls). It was 14.0 exactly until the shiny draw moved the stream (13.9).
+            Assert.That(Share(GearRarity.Rare), Is.InRange(13.4, 17.5));
             Assert.That(Share(GearRarity.Epic), Is.InRange(5.0, 8.0));
             Assert.That(Share(GearRarity.Legendary), Is.InRange(1.0, 3.5));
         }

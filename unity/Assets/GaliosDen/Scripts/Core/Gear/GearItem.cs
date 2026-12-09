@@ -36,8 +36,9 @@ namespace GaliosDen.Core.Gear
     {
         private GearStatLine[] _lines;
 
-        public GearItem(GearBaseInfo info, GearRarity rarity, int level = 0)
+        public GearItem(GearBaseInfo info, GearRarity rarity, int level = 0, bool shiny = false)
         {
+            IsShiny = shiny;
             Base = info ?? throw new ArgumentNullException(nameof(info));
             if (rarity < GearRarity.Common || rarity > GearRarity.Legendary) throw new ArgumentOutOfRangeException(nameof(rarity), rarity, null);
             if (level < 0 || level > GearTuning.MaxLevel) throw new ArgumentOutOfRangeException(nameof(level), level, null);
@@ -47,7 +48,16 @@ namespace GaliosDen.Core.Gear
         }
 
         /// <summary>An item by base id, for tests and saves.</summary>
-        public static GearItem Create(string baseId, GearRarity rarity, int level = 0) => new GearItem(GearCatalog.Get(baseId), rarity, level);
+        public static GearItem Create(string baseId, GearRarity rarity, int level = 0, bool shiny = false) => new GearItem(GearCatalog.Get(baseId), rarity, level, shiny);
+
+        /// <summary>
+        /// A shiny item: a rare gleam any item from any source can carry, on
+        /// top of its rarity (not a sixth rarity). Its lines are 15% stronger,
+        /// it wears 25% slower and it is worth five times as much; a shiny and a
+        /// plain copy of the same base and rarity are different items.
+        /// Numbers in <see cref="GearTuning"/> (Shiny...).
+        /// </summary>
+        public bool IsShiny { get; }
 
         public GearBaseInfo Base { get; }
 
@@ -72,17 +82,20 @@ namespace GaliosDen.Core.Gear
         /// <summary>Gold to repair the item fully; 0 when it is whole.</summary>
         public int RepairCost => GearTuning.RepairCost(Rarity, Level, MissingDurability);
 
-        /// <summary>Gold a shop pays for the item.</summary>
-        public int SellValue => GearTuning.SellValue(Rarity, Level, DurabilityShare);
+        /// <summary>Gold a shop pays for the item (five times as much for a shiny).</summary>
+        public int SellValue => GearTuning.SellValue(Rarity, Level, DurabilityShare) * (IsShiny ? GearTuning.ShinyValueScale : 1);
 
         public string Name => Base.Name;
 
+        /// <summary>"Shiny Rare Hexwire Whip" or "Rare Hexwire Whip": the item as a sentence names it.</summary>
+        public string FullName => (IsShiny ? "Shiny " : string.Empty) + GearRarities.NameOf(Rarity) + " " + Name;
+
         public GearSlot Slot => Base.Slot;
 
-        /// <summary>"base-id:Rarity", unique among items.</summary>
-        public string Key => KeyOf(Base.Id, Rarity);
+        /// <summary>"base-id:Rarity", and ":Shiny" for a shiny: unique among items.</summary>
+        public string Key => KeyOf(Base.Id, Rarity, IsShiny);
 
-        public static string KeyOf(string baseId, GearRarity rarity) => baseId + ":" + rarity;
+        public static string KeyOf(string baseId, GearRarity rarity, bool shiny = false) => baseId + ":" + rarity + (shiny ? ":Shiny" : string.Empty);
 
         public bool IsMaxLevel => Level >= GearTuning.MaxLevel;
 
@@ -128,24 +141,31 @@ namespace GaliosDen.Core.Gear
 
         /// <summary>Shards salvaging the item gives: its rarity's worth and a share of the shards its levels cost.</summary>
         public int SalvageValue =>
-            GearTuning.SalvageShards(Rarity) + (int)Math.Floor(GearTuning.ShardsSpent(Rarity, Level) * GearTuning.SalvageRefund);
+            GearTuning.SalvageShards(Rarity) * (IsShiny ? GearTuning.ShinyValueScale : 1) + (int)Math.Floor(GearTuning.ShardsSpent(Rarity, Level) * GearTuning.SalvageRefund);
+
+        /// <summary>Shards a second copy of this item turns into (five times as many for a shiny).</summary>
+        public int DuplicateShards => GearTuning.DuplicateShards(Rarity) * (IsShiny ? GearTuning.ShinyValueScale : 1);
 
         /// <summary>Shards the next level costs; null at +5.</summary>
         public int? NextLevelCost => GearTuning.LevelCost(Rarity, Level);
 
         /// <summary>The same item at <paramref name="level"/>, as a new object (for previews).</summary>
-        public GearItem AtLevel(int level) => new GearItem(Base, Rarity, level);
+        public GearItem AtLevel(int level) => new GearItem(Base, Rarity, level, IsShiny);
 
         /// <summary>Sets the durability, kept between 0 and the maximum (a save loading, a test).</summary>
         internal void SetDurability(int value) => Durability = Math.Max(0, Math.Min(MaxDurability, value));
 
-        public override string ToString() => Level > 0 ? $"{Name} ({Rarity} +{Level})" : $"{Name} ({Rarity})";
+        public override string ToString()
+        {
+            string rarity = (IsShiny ? "Shiny " : string.Empty) + Rarity;
+            return Level > 0 ? $"{Name} ({rarity} +{Level})" : $"{Name} ({rarity})";
+        }
 
         private GearStatLine[] BuildLines()
         {
             if (_lines != null && _lines.Length > 0 && _linesLevel == Level) return _lines;
             int r = (int)Rarity;
-            double scale = GearTuning.LevelScale(Level) * GearTuning.SlotScale(Base.Slot);
+            double scale = GearTuning.LevelScale(Level) * GearTuning.SlotScale(Base.Slot) * (IsShiny ? GearTuning.ShinyStatScale : 1);
             var lines = new List<GearStatLine> { Make(Base.Primary, GearTuning.PrimaryPower[r], scale, true) };
             int affixes = GearRarities.AffixCount(Rarity);
             if (affixes >= 1) lines.Add(Make(Base.Affix1, GearTuning.Affix1Power[r], scale, false));

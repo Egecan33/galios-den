@@ -136,6 +136,9 @@ namespace GaliosDen.Core.Simulation
         /// <summary>The Pact of Damnation is open after this run (the Bone Colossus has fallen in Bloodline).</summary>
         public bool PactOpen { get; internal set; }
 
+        /// <summary>Different shiny items the family has held by the end of this run (drops, the shrine, packs).</summary>
+        public int ShinyHeld { get; internal set; }
+
         /// <summary>Rarities of the items that reached the stash this run (duplicates included).</summary>
         public List<GearRarity> BankedRarities { get; } = new List<GearRarity>();
 
@@ -295,6 +298,7 @@ namespace GaliosDen.Core.Simulation
                     WalletAtReturn = walletAtReturn,
                     WalletAfter = progression.Wallet,
                     PactOpen = progression.PactOpen,
+                    ShinyHeld = progression.Codex.ShinyFound,
                     CheapestManorLeft = CheapestManorStep(progression),
                     Duplicates = summary.GearBanked.Count(g => g.IsDuplicate),
                     LevelsGained = care.Levels,

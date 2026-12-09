@@ -393,7 +393,7 @@ namespace GaliosDen.Core.Meta
 
         private static GearItem Load(GearItemRecord entry, GearBaseInfo info, GearRarity rarity)
         {
-            var item = new GearItem(info, rarity, Math.Max(0, Math.Min(GearTuning.MaxLevel, entry.level)));
+            var item = new GearItem(info, rarity, Math.Max(0, Math.Min(GearTuning.MaxLevel, entry.level)), entry.shiny);
             item.SetDurability(item.MaxDurability - Math.Max(0, entry.worn));
             return item;
         }
@@ -409,14 +409,14 @@ namespace GaliosDen.Core.Meta
             };
             foreach (var item in locker.Stash)
             {
-                record.stash.Add(new GearItemRecord { baseId = item.Base.Id, rarity = item.Rarity.ToString(), level = item.Level, worn = item.MissingDurability });
+                record.stash.Add(new GearItemRecord { baseId = item.Base.Id, rarity = item.Rarity.ToString(), level = item.Level, worn = item.MissingDurability, shiny = item.IsShiny });
             }
 
             foreach (var item in locker.Loadout) record.equipped.Add(item.Key);
             foreach (var body in locker.Bodies)
             {
                 var bodyRecord = new GearBodyRecord { heirId = body.HeirId, floor = body.Floor };
-                foreach (var item in body.Items) bodyRecord.items.Add(new GearItemRecord { baseId = item.Base.Id, rarity = item.Rarity.ToString(), level = item.Level, worn = item.MissingDurability });
+                foreach (var item in body.Items) bodyRecord.items.Add(new GearItemRecord { baseId = item.Base.Id, rarity = item.Rarity.ToString(), level = item.Level, worn = item.MissingDurability, shiny = item.IsShiny });
                 record.bodies.Add(bodyRecord);
             }
 

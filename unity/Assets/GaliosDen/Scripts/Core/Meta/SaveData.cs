@@ -303,6 +303,9 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>Durability points lost; 0 (also in old saves) is a whole item.</summary>
         public int worn;
+
+        /// <summary>A shiny item. Added with shiny items: an older save reads false.</summary>
+        public bool shiny;
     }
 
     /// <summary>One entry of the daily-best map: a yyyymmdd date and the best score that day.</summary>

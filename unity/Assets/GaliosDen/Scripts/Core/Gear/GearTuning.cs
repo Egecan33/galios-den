@@ -78,6 +78,24 @@ namespace GaliosDen.Core.Gear
             return Math.Max(1, (int)Math.Ceiling(missing * RepairPointGold[(int)rarity] * (1 + RepairPerLevel * level)));
         }
 
+        /// <summary>Shiny items: the odds and what the gleam is worth. See <see cref="GearShiny"/>.</summary>
+        public const double ShinyChance = 1.0 / 40;
+
+        /// <summary>Each point of Blight leans the shiny odds up by this share of themselves.</summary>
+        public const double ShinyLeanPerBlight = 0.02;
+
+        /// <summary>The most the lean can multiply the odds by.</summary>
+        public const double ShinyLeanCap = 1.5;
+
+        /// <summary>A shiny item's stat lines are this much stronger.</summary>
+        public const double ShinyStatScale = 1.15;
+
+        /// <summary>A shiny item wears at this share of the usual rate (25% slower).</summary>
+        public const double ShinyWearScale = 0.75;
+
+        /// <summary>A shiny item sells, salvages and turns into shards as a duplicate for this many times the plain price.</summary>
+        public const int ShinyValueScale = 5;
+
         /// <summary>Gold a shopkeeper pays for an item at +0, by rarity.</summary>
         public static readonly int[] SellGold = { 4, 10, 28, 75, 190 };
 

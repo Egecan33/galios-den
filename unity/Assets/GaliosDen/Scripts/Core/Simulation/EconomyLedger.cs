@@ -103,6 +103,12 @@ namespace GaliosDen.Core.Simulation
         /// <summary>The median descent after which the pact is open (limit + 1 for a family that never opened it).</summary>
         public double MedianPactOpen(int limit) => Median(Families.Select(f => (double)(f.Runs.Take(limit).FirstOrDefault(r => r.PactOpen)?.Index ?? limit + 1)));
 
+        /// <summary>The median descent of the family's first shiny item (limit + 1 for none).</summary>
+        public double MedianFirstShiny(int limit) => Median(Families.Select(f => (double)(f.Runs.Take(limit).FirstOrDefault(r => r.ShinyHeld > 0)?.Index ?? limit + 1)));
+
+        /// <summary>Share of families holding a shiny by <paramref name="descent"/>.</summary>
+        public double ShinyBy(int descent) => Families.Count == 0 ? 0 : Families.Count(f => f.Runs.Take(descent).Any(r => r.ShinyHeld > 0)) / (double)Families.Count;
+
         public double MedianFirst(GearRarity rarity, int limit) => Median(Families.Select(f => (double)(FirstOf(f, rarity, limit) ?? limit + 1)));
 
         /// <summary>Share of families that banked an item of at least this rarity within <paramref name="limit"/> descents.</summary>
@@ -228,6 +234,7 @@ namespace GaliosDen.Core.Simulation
             {
                 new[] { "First descents that bank an item", P(FirstDescentItemShare) },
                 new[] { "Families owning an item after descent 1 / 2 / 3", P(OwnsItemBy(1)) + " / " + P(OwnsItemBy(2)) + " / " + P(OwnsItemBy(3)) },
+                new[] { "Median descent of the first shiny; families with one by descent 10 / 20 / 30", (MedianFirstShiny(200) > 200 ? ">200" : N(MedianFirstShiny(200))) + "; " + string.Join(" / ", new[] { 10, 20, 30 }.Select(d => P(ShinyBy(d)))) },
                 new[] { "Median descent the pact opens (the Bone Colossus falls)", MedianPactOpen(200) > 200 ? ">200" : N(MedianPactOpen(200)) },
                 new[] { "Median descent of the first Uncommon / Rare / Epic / Legendary", string.Join(" / ", new[] { GearRarity.Uncommon, GearRarity.Rare, GearRarity.Epic, GearRarity.Legendary }.Select(r => MedianFirst(r, 200) > 200 ? ">200" : N(MedianFirst(r, 200)))) },
                 new[] { "Families with a Rare / Epic / Legendary by descent 30", P(ShareWith(GearRarity.Rare, 30)) + " / " + P(ShareWith(GearRarity.Epic, 30)) + " / " + P(ShareWith(GearRarity.Legendary, 30)) },
