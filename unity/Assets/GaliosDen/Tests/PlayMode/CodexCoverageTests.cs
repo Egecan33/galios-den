@@ -147,6 +147,28 @@ namespace GaliosDen.Game.Tests
         }
 
         [Test]
+        public void Every_ability_mark_reads_against_its_face_in_its_class_colour()
+        {
+            foreach (var info in HeroClassCatalog.All.Where(c => c.Ability != AbilityId.None))
+            {
+                var color = Lexicon.ClassColor(info.Id);
+                var ink = CodexShelves.AbilityInk(color);
+                float contrast = CodexShelves.Contrast(ink, CodexShelves.AbilityFace(color));
+                Assert.That(contrast, Is.GreaterThanOrEqualTo(CodexShelves.MarkContrast), info.AbilityName + " mark contrast");
+                // Lifted toward white, never recoloured: the class colour stays recognisable.
+                Color.RGBToHSV(color, out float hue, out float saturation, out _);
+                Color.RGBToHSV(ink, out float inkHue, out float inkSaturation, out _);
+                if (saturation > 0.15f)
+                {
+                    Assert.That(Mathf.Abs(Mathf.DeltaAngle(hue * 360f, inkHue * 360f)), Is.LessThan(6f), info.AbilityName + " hue");
+                    Assert.That(inkSaturation, Is.GreaterThan(0.2f), info.AbilityName + " keeps some colour");
+                }
+
+                Debug.Log($"[Ability mark] {info.AbilityName}: contrast {contrast:F2}, ink #{ColorUtility.ToHtmlStringRGB(ink)}");
+            }
+        }
+
+        [Test]
         public void Every_attack_has_its_own_sketch()
         {
             var kinds = Enum.GetValues(typeof(PatternId)).Cast<PatternId>().Select(GestureDemo.ForPattern).ToList();
