@@ -23,6 +23,9 @@ namespace GaliosDen.Game.Tests
             "Content/Descend/HeirCard", "Content/Descend/Modes", "Content/Descend/TodayBanner", "TabBar",
         };
 
+        /// <summary>The smallest tab label, in pixels on a screen 1080 wide (11 CSS px at 390).</summary>
+        private const float MinTabLabelPx = 30f;
+
         [TearDown]
         public void TearDown() => UiHarness.Teardown();
 
@@ -138,6 +141,12 @@ namespace GaliosDen.Game.Tests
                     if (string.IsNullOrEmpty(text.text)) continue;
                     if (text.isTextOverflowing || text.textBounds.size.x > text.rectTransform.rect.width + 1f)
                         problems.Add($"tab {tabRect.name}: \"{text.text}\" is {text.textBounds.size.x:0} wide in a {text.rectTransform.rect.width:0} box");
+
+                    // Readable on a 390-wide phone: at least 30 px on a 1080-wide screen (about 11 CSS px),
+                    // and strong enough against the dark bar (the locked Curses tab included).
+                    float size = text.fontSize * text.rectTransform.lossyScale.y / canvas.lossyScale.y * 1080f / canvas.rect.width;
+                    if (size < MinTabLabelPx) problems.Add($"tab {tabRect.name}: \"{text.text}\" is {size:0.#} px at 1080 wide, under {MinTabLabelPx}");
+                    if (text.color.a < 0.65f) problems.Add($"tab {tabRect.name}: \"{text.text}\" is drawn at alpha {text.color.a:0.##}");
                 }
             }
 

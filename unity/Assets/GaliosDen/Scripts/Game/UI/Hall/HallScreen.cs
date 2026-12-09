@@ -615,6 +615,9 @@ namespace GaliosDen.Game.UI
 
         private sealed class TabButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
         {
+            /// <summary>Label size in canvas units (the canvas is 1080 wide); HomeLayoutTests holds a floor under it.</summary>
+            private const float LabelSize = 33f;
+
             private Image _icon;
             private Image _glow;
             private Image _lock;
@@ -640,12 +643,17 @@ namespace GaliosDen.Game.UI
                 button.navigation = nav;
                 button.onClick.AddListener(() => tab._onClick?.Invoke());
                 tab._glow = ui.Chrome.Sprite(rt, "Glow", UiArt.Glow, new Vector2(0.5f, 0.5f), new Vector2(0, 24), new Vector2(170, 150), new Color(1f, 0.78f, 0.36f, 0f));
-                tab._icon = ui.Chrome.Icon(rt, "Icon", icon, new Vector2(0.5f, 0.5f), new Vector2(0, 24), 62, TypeKit.Parchment);
+                tab._icon = ui.Chrome.Icon(rt, "Icon", icon, new Vector2(0.5f, 0.5f), new Vector2(0, 28), 58, TypeKit.Parchment);
                 tab._iconRt = tab._icon.rectTransform;
-                tab._label = ui.Type.Text(rt, "Label", name, TextStyle.Caption, new Vector2(0.5f, 0.5f), new Vector2(0, -40), new Vector2(size.x, 36));
-                tab._label.fontSize = 25;
+                // Semi-bold and LabelSize units tall (12 px on a 390-wide phone): seven tabs side by side
+                // left the old 25-unit labels at 9 px, too small to read.
+                tab._label = ui.Type.Text(rt, "Label", name, TextStyle.BodyStrong, new Vector2(0.5f, 0.5f), new Vector2(0, -38), new Vector2(size.x - 4, 44));
+                tab._label.enableAutoSizing = true;
+                tab._label.fontSizeMax = LabelSize;
+                tab._label.fontSizeMin = LabelSize - 3;
+                tab._label.fontSize = LabelSize;
                 tab._label.textWrappingMode = TextWrappingModes.NoWrap;
-                tab._lock = ui.Chrome.Icon(rt, "Lock", IconId.Lock, new Vector2(0.5f, 0.5f), new Vector2(30, 50), 30, TypeKit.Parchment);
+                tab._lock = ui.Chrome.Icon(rt, "Lock", IconId.Lock, new Vector2(0.5f, 0.5f), new Vector2(30, 54), 30, TypeKit.Parchment);
                 tab._lock.enabled = false;
                 tab._badge = ui.Chrome.Sprite(rt, "Badge", UiArt.Disc, new Vector2(0.5f, 0.5f), new Vector2(34, 52), new Vector2(18, 18), UiColors.Gold);
                 tab._badge.enabled = false;
@@ -656,9 +664,10 @@ namespace GaliosDen.Game.UI
             public void SetActive(bool active)
             {
                 _active = active;
-                var ink = _active ? UiColors.Gold : TypeKit.Parchment.WithAlpha(_locked ? 0.35f : 0.75f);
+                // A locked tab is still plainly a tab: dimmer than the others, with its lock, but readable.
+                var ink = _active ? UiColors.Gold : TypeKit.Parchment.WithAlpha(_locked ? 0.6f : 0.9f);
                 Motion.TintTo(_icon, ink, 0.18f);
-                _label.color = _active ? TypeKit.Ivory : TypeKit.Parchment.WithAlpha(_locked ? 0.4f : 0.8f);
+                _label.color = _active ? UiColors.Gold : TypeKit.Ivory.WithAlpha(_locked ? 0.7f : 0.95f);
                 Motion.TintTo(_glow, new Color(1f, 0.78f, 0.36f, _active ? 0.28f : 0f), 0.22f);
                 if (_active) Motion.Scale(_iconRt, 0.82f, 1f, 0.3f, Ease.OutBack);
             }
