@@ -44,7 +44,50 @@ namespace GaliosDen.Core.Lineage
         /// <summary>Id of the founder in a new tree; later heirs count up from it.</summary>
         public const int FounderId = 1;
 
-        public string FamilyName { get; }
+        /// <summary>The house's name ("Bayrak" in "The House of Bayrak"). Changed only through <see cref="Rename"/>.</summary>
+        public string FamilyName { get; private set; }
+
+        /// <summary>
+        /// True while the house still carries the name rolled at its founding:
+        /// the player has not chosen or confirmed one. The game asks for it on
+        /// entry until <see cref="Rename"/> succeeds once. Saves from before
+        /// houses could be named load as false and keep their name.
+        /// </summary>
+        public bool AwaitsName { get; private set; }
+
+        /// <summary>
+        /// Gives the house the name the player typed, cleaned by
+        /// <see cref="HouseName.Clean"/>. An invalid name is refused: the
+        /// reason comes back and the house keeps the name it had. Free and
+        /// unlimited. <paramref name="language"/> only decides the first
+        /// capital in Turkish.
+        /// </summary>
+        public HouseNameCheck Rename(string typed, string language = null)
+        {
+            var check = HouseName.Clean(typed, out string name, language);
+            if (check != HouseNameCheck.Ok) return check;
+            FamilyName = name;
+            AwaitsName = false;
+            return HouseNameCheck.Ok;
+        }
+
+        /// <summary>
+        /// Until the house is named nothing has happened to the family yet, so
+        /// its founder may still take the name at the same place in another
+        /// pack (the player changed the names' language on the naming sheet).
+        /// False, and nothing changes, once the house has its name, the founder
+        /// has children or an ended story, or the name is not from
+        /// <paramref name="from"/>.
+        /// </summary>
+        public bool RenameFounder(NamePack from, NamePack to)
+        {
+            if (from == null || to == null || from == to) return false;
+            if (!AwaitsName || _heirs.Count != 1 || _offer != null || Founder.Fate != HeirFate.Alive) return false;
+            int place = from.IndexOfGiven(Founder.Name);
+            if (place < 0 || place >= to.Given.Count) return false;
+            Founder.TakeName(to.Given[place]);
+            return true;
+        }
 
         public Heir Founder => _heirs[0];
 
@@ -65,14 +108,22 @@ namespace GaliosDen.Core.Lineage
 
         public bool CanReroll => _offer != null && RerollsUsed < _nursery.RerollsPerGeneration;
 
-        /// <summary>Starts a family: a generation 1 Knight with no genes, a rolled look and a family name.</summary>
-        public static Bloodline Found(INursery nursery, IRandom random)
+        /// <summary>
+        /// Starts a family: a generation 1 Knight with no genes, a rolled look
+        /// and a family name. Both names come from <paramref name="names"/>
+        /// (the pack of the game's language; <see cref="Names.Classic"/> when
+        /// null). The family name is only a suggestion until the player
+        /// confirms or changes it: see <see cref="AwaitsName"/>.
+        /// </summary>
+        public static Bloodline Found(INursery nursery, IRandom random, NamePack names = null)
         {
             if (random == null) throw new ArgumentNullException(nameof(random));
-            var founder = HeirGenerator.Founder(FounderId, random);
-            var bloodline = new Bloodline(nursery, Names.PickFamily(random));
+            var pack = names ?? Names.Classic;
+            var founder = HeirGenerator.Founder(FounderId, random, pack);
+            var bloodline = new Bloodline(nursery, pack.PickFamily(random));
             bloodline.Add(founder);
             bloodline.Current = founder;
+            bloodline.AwaitsName = true;
             return bloodline;
         }
 
@@ -87,10 +138,11 @@ namespace GaliosDen.Core.Lineage
             int currentId,
             IEnumerable<Heir> offer = null,
             int rerollsUsed = 0,
-            int? sagaEndedById = null)
+            int? sagaEndedById = null,
+            bool awaitsName = false)
         {
             if (heirs == null) throw new ArgumentNullException(nameof(heirs));
-            var bloodline = new Bloodline(nursery, familyName);
+            var bloodline = new Bloodline(nursery, familyName) { AwaitsName = awaitsName };
             var sorted = new List<Heir>(heirs);
             sorted.Sort((a, b) => a.Id.CompareTo(b.Id));
             if (sorted.Count == 0) throw new ArgumentException("A family has at least its founder.", nameof(heirs));
@@ -227,21 +279,22 @@ namespace GaliosDen.Core.Lineage
         /// <summary>
         /// The children of the current heir. The first call rolls them; later
         /// calls return the same children until one is chosen, so leaving the
-        /// screen cannot reroll the offer for free.
+        /// screen cannot reroll the offer for free. New children are named from
+        /// <paramref name="names"/> (<see cref="Names.Classic"/> when null).
         /// </summary>
-        public IReadOnlyList<Heir> Offer(IRandom random)
+        public IReadOnlyList<Heir> Offer(IRandom random, NamePack names = null)
         {
             if (!AwaitingChoice) throw new InvalidOperationException($"{Current.Title} is still alive; nothing is offered yet.");
-            if (_offer == null) _offer = Breed(random);
+            if (_offer == null) _offer = Breed(random, names);
             return _offer;
         }
 
         /// <summary>Rolls the offer again. Needs Nursery 2 and is allowed once per generation.</summary>
-        public IReadOnlyList<Heir> Reroll(IRandom random)
+        public IReadOnlyList<Heir> Reroll(IRandom random, NamePack names = null)
         {
             if (!CanReroll) throw new InvalidOperationException("No reroll is available.");
             RerollsUsed++;
-            _offer = Breed(random);
+            _offer = Breed(random, names);
             return _offer;
         }
 
@@ -263,11 +316,11 @@ namespace GaliosDen.Core.Lineage
             return chosen;
         }
 
-        private List<Heir> Breed(IRandom random)
+        private List<Heir> Breed(IRandom random, NamePack names)
         {
             if (random == null) throw new ArgumentNullException(nameof(random));
             return new List<Heir>(HeirGenerator.Children(
-                Current, _nursery.ChildrenPerGeneration, NextId, _nursery.UnlockedClasses, random));
+                Current, _nursery.ChildrenPerGeneration, NextId, _nursery.UnlockedClasses, random, names));
         }
 
         private void Add(Heir heir)

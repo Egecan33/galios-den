@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using GaliosDen.Core.Combat.Patterns;
 using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Locale;
 using GaliosDen.Core.Minigames;
 using GaliosDen.Core.Modes;
 using GaliosDen.Core.Randomness;
@@ -17,6 +18,9 @@ namespace GaliosDen.Core.Meta
         public bool TutorialDone;
         public bool ReducedMotion;
         public bool Muted;
+
+        /// <summary>The saved language code; empty until one is chosen or read from the device.</summary>
+        public string Language = string.Empty;
         public Manor Manor;
         public Bloodline Bloodline;
         public readonly Heirlooms Heirlooms = new Heirlooms();
@@ -27,11 +31,20 @@ namespace GaliosDen.Core.Meta
         public readonly HashSet<GameModeId> UnlockedModes = new HashSet<GameModeId>();
         public readonly SortedDictionary<int, int> DailyBests = new SortedDictionary<int, int>();
 
-        /// <summary>A new family: an empty manor and a founder rolled from <paramref name="random"/>.</summary>
-        public static ProgressionState NewGame(IRandom random)
+        /// <summary>
+        /// A new family: an empty manor and a founder rolled from <paramref name="random"/>,
+        /// named from the pack of <paramref name="language"/> (the classic pack when it is empty).
+        /// </summary>
+        public static ProgressionState NewGame(IRandom random, string language = null)
         {
             var manor = new Manor();
-            return new ProgressionState { Manor = manor, Bloodline = Bloodline.Found(manor, random) };
+            string code = Languages.Normalize(language);
+            return new ProgressionState
+            {
+                Manor = manor,
+                Language = code,
+                Bloodline = Bloodline.Found(manor, random, Lineage.Names.For(code)),
+            };
         }
     }
 
@@ -55,14 +68,16 @@ namespace GaliosDen.Core.Meta
             }
 
             var manor = LoadManor(data.manor);
+            var settings = data.settings ?? new SettingsRecord();
+            string language = Languages.Normalize(settings.language);
             var state = new ProgressionState
             {
                 Wallet = Math.Max(0, data.wallet),
                 Manor = manor,
-                Bloodline = LoadBloodline(data.bloodline, manor),
+                Language = language,
+                Bloodline = LoadBloodline(data.bloodline, manor, language),
             };
 
-            var settings = data.settings ?? new SettingsRecord();
             state.TutorialDone = settings.tutorialDone;
             state.ReducedMotion = settings.reducedMotion;
             state.Muted = settings.muted;
@@ -107,7 +122,13 @@ namespace GaliosDen.Core.Meta
             var data = new SaveData
             {
                 wallet = state.Wallet,
-                settings = new SettingsRecord { tutorialDone = state.TutorialDone, reducedMotion = state.ReducedMotion, muted = state.Muted },
+                settings = new SettingsRecord
+                {
+                    tutorialDone = state.TutorialDone,
+                    reducedMotion = state.ReducedMotion,
+                    muted = state.Muted,
+                    language = state.Language ?? string.Empty,
+                },
                 stats = SaveStats(state.Stats),
                 manor = SaveManor(state.Manor),
                 bloodline = SaveBloodline(state.Bloodline),
@@ -188,20 +209,38 @@ namespace GaliosDen.Core.Meta
             return record;
         }
 
-        private static Bloodline LoadBloodline(BloodlineRecord record, Manor manor)
+        private static Bloodline LoadBloodline(BloodlineRecord record, Manor manor, string language)
         {
             if (record == null || record.heirs == null || record.heirs.Count == 0)
             {
-                return Bloodline.Found(manor, new SeededRandom(EmptyTreeSeed));
+                return Bloodline.Found(manor, new SeededRandom(EmptyTreeSeed), Lineage.Names.For(language));
             }
 
             var heirs = new List<Heir>();
             foreach (var heir in record.heirs) heirs.Add(LoadHeir(heir));
             var offer = new List<Heir>();
             foreach (var child in Items(record.offer)) offer.Add(LoadHeir(child));
-            string family = string.IsNullOrWhiteSpace(record.familyName) ? Lineage.Names.Families[0] : record.familyName;
+            string family = LoadFamilyName(record.familyName, out bool unnamed);
             int? sagaEndedBy = record.sagaEndedById >= 0 ? record.sagaEndedById : (int?)null;
-            return Bloodline.Restore(manor, family, heirs, record.currentId, offer, record.rerollsUsed, sagaEndedBy);
+            return Bloodline.Restore(manor, family, heirs, record.currentId, offer, record.rerollsUsed, sagaEndedBy,
+                record.namePending || unnamed);
+        }
+
+        /// <summary>
+        /// The saved house name. A name the rules accept loads as it is. One
+        /// they refuse (hand-edited, or from a later build with other rules)
+        /// is kept, only without rich-text brackets, because losing a chosen
+        /// name would be worse. A missing name becomes the first classic one
+        /// and the player is asked for a real one.
+        /// </summary>
+        private static string LoadFamilyName(string saved, out bool unnamed)
+        {
+            unnamed = false;
+            if (HouseName.Clean(saved, out string clean) == HouseNameCheck.Ok) return clean;
+            string kept = (saved ?? string.Empty).Replace("<", string.Empty).Replace(">", string.Empty).Trim();
+            if (kept.Length > 0) return kept;
+            unnamed = true;
+            return Lineage.Names.Families[0];
         }
 
         private static BloodlineRecord SaveBloodline(Bloodline bloodline)
@@ -209,6 +248,7 @@ namespace GaliosDen.Core.Meta
             var record = new BloodlineRecord
             {
                 familyName = bloodline.FamilyName,
+                namePending = bloodline.AwaitsName,
                 currentId = bloodline.Current.Id,
                 rerollsUsed = bloodline.RerollsUsed,
                 sagaEndedById = bloodline.SagaEndedById ?? -1,

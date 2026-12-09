@@ -14,15 +14,20 @@ namespace GaliosDen.Core.Lineage
     /// (50%, only when the child has a gene slot and the parent has a gene),
     /// fresh genes by rarity weight, look, then a name no sibling has.
     /// </para>
+    /// <para>
+    /// The name comes from a <see cref="NamePack"/>: the pack of the game's
+    /// language, or <see cref="Names.Classic"/> when none is given. A name is
+    /// always one roll, so the pack never changes anything but the name.
+    /// </para>
     /// </summary>
     public static class HeirGenerator
     {
         /// <summary>Generation 1: a Knight with no genes, a rolled look and the family's crest.</summary>
-        public static Heir Founder(int id, IRandom random)
+        public static Heir Founder(int id, IRandom random, NamePack names = null)
         {
             if (random == null) throw new ArgumentNullException(nameof(random));
             var look = RandomLook(random, random.Range(0, Look.CrestColors - 1));
-            string name = Names.PickGiven(random);
+            string name = (names ?? Names.Classic).PickGiven(random);
             return new Heir(id, Heir.NoParent, LineageTuning.FirstGeneration, name, HeroClassId.Knight,
                 Array.Empty<GeneId>(), Array.Empty<GeneId>(), look);
         }
@@ -31,7 +36,7 @@ namespace GaliosDen.Core.Lineage
         /// An heir from outside the family, as the Daily Den hands out: any
         /// class, exactly <paramref name="geneCount"/> genes, never Haunted.
         /// </summary>
-        public static Heir Stranger(int id, int geneCount, IRandom random)
+        public static Heir Stranger(int id, int geneCount, IRandom random, NamePack names = null)
         {
             if (random == null) throw new ArgumentNullException(nameof(random));
             if (geneCount < 0 || geneCount > LineageTuning.MaxGenes) throw new ArgumentOutOfRangeException(nameof(geneCount));
@@ -40,7 +45,7 @@ namespace GaliosDen.Core.Lineage
             var genes = new List<GeneId>(geneCount);
             FillGenes(genes, geneCount, false, random);
             var look = RandomLook(random, random.Range(0, Look.CrestColors - 1));
-            string name = Names.PickGiven(random);
+            string name = (names ?? Names.Classic).PickGiven(random);
             return new Heir(id, Heir.NoParent, LineageTuning.FirstGeneration, name, heroClass, genes, Array.Empty<GeneId>(), look);
         }
 
@@ -48,7 +53,7 @@ namespace GaliosDen.Core.Lineage
         /// The children offered when <paramref name="parent"/>'s story ends,
         /// with ids from <paramref name="firstId"/> up and unique names.
         /// </summary>
-        public static IReadOnlyList<Heir> Children(Heir parent, int count, int firstId, IReadOnlyList<HeroClassId> unlockedClasses, IRandom random)
+        public static IReadOnlyList<Heir> Children(Heir parent, int count, int firstId, IReadOnlyList<HeroClassId> unlockedClasses, IRandom random, NamePack names = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             if (count < 1) throw new ArgumentOutOfRangeException(nameof(count));
@@ -56,7 +61,7 @@ namespace GaliosDen.Core.Lineage
             var children = new List<Heir>(count);
             for (int i = 0; i < count; i++)
             {
-                var child = Child(parent, firstId + i, unlockedClasses, taken, random);
+                var child = Child(parent, firstId + i, unlockedClasses, taken, random, names);
                 taken.Add(child.Name);
                 children.Add(child);
             }
@@ -65,7 +70,7 @@ namespace GaliosDen.Core.Lineage
         }
 
         /// <summary>One child of <paramref name="parent"/>. Its name avoids <paramref name="takenNames"/>.</summary>
-        public static Heir Child(Heir parent, int id, IReadOnlyList<HeroClassId> unlockedClasses, ICollection<string> takenNames, IRandom random)
+        public static Heir Child(Heir parent, int id, IReadOnlyList<HeroClassId> unlockedClasses, ICollection<string> takenNames, IRandom random, NamePack names = null)
         {
             if (parent == null) throw new ArgumentNullException(nameof(parent));
             if (random == null) throw new ArgumentNullException(nameof(random));
@@ -88,7 +93,7 @@ namespace GaliosDen.Core.Lineage
             }
 
             var look = ChildLook(parent.Look, random);
-            string name = Names.PickGiven(random, takenNames);
+            string name = (names ?? Names.Classic).PickGiven(random, takenNames);
             return new Heir(id, parent.Id, parent.Generation + 1, name, heroClass, genes, inherited, look);
         }
 

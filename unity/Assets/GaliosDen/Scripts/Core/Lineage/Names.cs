@@ -1,51 +1,61 @@
-using System;
 using System.Collections.Generic;
+using GaliosDen.Core.Locale;
 using GaliosDen.Core.Randomness;
 
 namespace GaliosDen.Core.Lineage
 {
     /// <summary>
-    /// Anatolian given and family names, written in plain ASCII because the
-    /// game font has no Turkish-only letters (so "Ruzgar", not "Rüzgar").
+    /// Given and family names, one <see cref="NamePack"/> per game language
+    /// (the lists are in Names.Packs.cs). New heirs and new houses take their
+    /// names from the pack of the language the game is played in; heirs who
+    /// already live keep theirs.
+    /// <para>
+    /// With no language set the names come from <see cref="Classic"/>: the
+    /// first edition's Anatolian lists in plain ASCII ("Ruzgar"). Simulations
+    /// and tests use it, so their families never change. The Turkish pack is
+    /// the same lists with their true spelling ("Rüzgar"), now that the fonts
+    /// are known to draw every letter (see <see cref="NameLetters"/>).
+    /// </para>
     /// </summary>
-    public static class Names
+    public static partial class Names
     {
-        private static readonly string[] GivenNames =
+        /// <summary>The pack used when no language is set: Anatolian names in plain ASCII.</summary>
+        public static NamePack Classic => ClassicPack;
+
+        /// <summary>One pack per language, in the order of <see cref="Languages.All"/>.</summary>
+        public static IReadOnlyList<NamePack> Packs => PackTable;
+
+        /// <summary>The pack of a language code; <see cref="Classic"/> when the code is empty or unknown.</summary>
+        public static NamePack For(string language)
         {
-            "Aras", "Defne", "Kaan", "Selin", "Bora", "Ece", "Deniz", "Mert",
-            "Ada", "Emir", "Nehir", "Tuna", "Ozan", "Arda", "Elif", "Zeynep",
-            "Cem", "Derin", "Toprak", "Ilgaz", "Umay", "Batu", "Alp", "Ayla",
-            "Bilge", "Lale", "Mira", "Peri", "Yaz", "Doruk", "Eren", "Kuzey",
-            "Sarp", "Asya", "Ela", "Nil", "Inci", "Ruzgar", "Ekin", "Kerem",
-            "Duru", "Tolga",
-        };
-
-        private static readonly string[] FamilyNames =
-        {
-            "Demir", "Kaya", "Yildiz", "Aydin", "Arslan", "Kurt", "Tekin", "Erdem",
-            "Karaca", "Uzun", "Ates", "Tan", "Bayrak", "Akin", "Sezer", "Oral",
-        };
-
-        public static IReadOnlyList<string> Given => GivenNames;
-
-        public static IReadOnlyList<string> Families => FamilyNames;
-
-        /// <summary>A given name that is not in <paramref name="taken"/>, so siblings never share one.</summary>
-        public static string PickGiven(IRandom random, ICollection<string> taken = null) => Pick(GivenNames, random, taken);
-
-        public static string PickFamily(IRandom random) => Pick(FamilyNames, random, null);
-
-        private static string Pick(string[] pool, IRandom random, ICollection<string> taken)
-        {
-            if (random == null) throw new ArgumentNullException(nameof(random));
-            var free = new List<string>(pool.Length);
-            foreach (var name in pool)
+            string code = Languages.Normalize(language);
+            if (code.Length > 0)
             {
-                if (taken == null || !taken.Contains(name)) free.Add(name);
+                foreach (var pack in PackTable)
+                {
+                    if (pack.Language == code) return pack;
+                }
             }
 
-            if (free.Count == 0) throw new InvalidOperationException("Every name in the pool is taken.");
-            return free[random.Range(0, free.Count - 1)];
+            return ClassicPack;
         }
+
+        /// <summary>The classic pack's given names.</summary>
+        public static IReadOnlyList<string> Given => ClassicPack.Given;
+
+        /// <summary>The classic pack's family names.</summary>
+        public static IReadOnlyList<string> Families => ClassicPack.Families;
+
+        /// <summary>A classic given name that is not in <paramref name="taken"/>, so siblings never share one.</summary>
+        public static string PickGiven(IRandom random, ICollection<string> taken = null) => ClassicPack.PickGiven(random, taken);
+
+        public static string PickFamily(IRandom random) => ClassicPack.PickFamily(random);
+
+        /// <summary>
+        /// A name in capitals for banners and kickers, cased the way its
+        /// language does ("İnci" reads "İNCİ", "Weißdorn" "WEISSDORN"). Use it
+        /// instead of ToUpperInvariant wherever a name is shown in capitals.
+        /// </summary>
+        public static string Upper(string name, string language) => NameLetters.Upper(name, language);
     }
 }

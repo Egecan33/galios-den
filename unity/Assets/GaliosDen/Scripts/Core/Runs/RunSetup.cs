@@ -63,7 +63,7 @@ namespace GaliosDen.Core.Runs
         {
             if (progression == null) throw new ArgumentNullException(nameof(progression));
             ulong seed = DailyDen.SeedFor(year, month, day);
-            var heir = DailyDen.HeirFor(seed);
+            var heir = DailyDen.HeirFor(seed, progression.Names);
             return new RunSetup(progression.BuildProfile(heir, GameModeId.DailyDen), seed, GameModeId.DailyDen)
             {
                 DailyDate = DailyDen.DateKey(year, month, day),
