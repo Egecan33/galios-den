@@ -746,6 +746,10 @@ namespace GaliosDen.Game.UI
             {
                 float stripCounter = Mathf.Min(1f / scale, 1.6f);
                 _strip.localScale = new Vector3(stripCounter, stripCounter, 1f);
+                // On screen the strip is width × counter × zoom: keep that to the window less its margins.
+                float view = ((RectTransform)_scroll.transform).rect.width;
+                float onScreen = Mathf.Max(400f, (view > 0f ? view : 980f) - 24f);
+                _strip.sizeDelta = new Vector2(onScreen / Mathf.Max(0.01f, stripCounter * scale), _strip.sizeDelta.y);
                 _strip.anchoredPosition = new Vector2(left + 12f / scale, -PadTop);
                 _strip.SetAsLastSibling();
             }
@@ -800,7 +804,9 @@ namespace GaliosDen.Game.UI
             }
 
             while (_stripLines.Count < lines.Count) _stripLines.Add(MakeStripLine(_stripLines.Count));
-            float width = 1000f;
+            // As wide as the tree's window less its margins, so the "+N" on the right stays on screen.
+            float view = ((RectTransform)_scroll.transform).rect.width;
+            float width = Mathf.Max(600f, (view > 0f ? view : 980f) - 24f);
             for (int i = 0; i < _stripLines.Count; i++)
             {
                 var line = _stripLines[i];
@@ -820,8 +826,15 @@ namespace GaliosDen.Game.UI
         private StripLineView MakeStripLine(int index)
         {
             var left = new Vector2(0, 1);
+            // Each line spans the strip, whose width follows the tree's window (PinRowLabels).
             var rt = UiKit.Rect(_strip, "Line" + index, left, Vector2.zero, new Vector2(1000, StripLine - 8f), new Vector2(0, 1));
+            rt.anchorMin = new Vector2(0, 1);
+            rt.anchorMax = new Vector2(1, 1);
+            rt.sizeDelta = new Vector2(0, StripLine - 8f);
             var back = Ui.Chrome.Sprite(rt, "Back", UiArt.Pill, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000, StripLine - 8f), Palette.Hex(0x1A1422).WithAlpha(0.9f), true);
+            back.rectTransform.anchorMin = new Vector2(0, 0.5f);
+            back.rectTransform.anchorMax = new Vector2(1, 0.5f);
+            back.rectTransform.sizeDelta = new Vector2(0, StripLine - 8f);
             back.raycastTarget = false;
             var mid = new Vector2(0, 0.5f);
             var gen = Ui.Type.Text(rt, "Gen", "", TextStyle.Label, mid, new Vector2(20, 0), new Vector2(250, 44), TextAlignmentOptions.Left);
@@ -832,7 +845,7 @@ namespace GaliosDen.Game.UI
             gen.textWrappingMode = TextWrappingModes.NoWrap;
             gen.overflowMode = TextOverflowModes.Ellipsis;
             gen.raycastTarget = false;
-            var names = Ui.Type.Text(rt, "Names", "", TextStyle.BodyStrong, mid, new Vector2(280, 0), new Vector2(560, 44), TextAlignmentOptions.Left);
+            var names = Ui.Type.Text(rt, "Names", "", TextStyle.BodyStrong, mid, new Vector2(280, 0), new Vector2(500, 44), TextAlignmentOptions.Left);
             names.rectTransform.pivot = new Vector2(0, 0.5f);
             names.fontSize = 28;
             names.textWrappingMode = TextWrappingModes.NoWrap;
