@@ -179,6 +179,9 @@ namespace GaliosDen.Game.Flow
                 foreach (var trait in LessonCatalog.TraitsOf(Enemy.Enemy.Traits)) yield return Teach(trait, EnemySpot());
             var hero = _run.Hero;
             if (hero.HpShare < 0.6 && hero.HealthPotions > 0) yield return Teach(LessonCatalog.For(BasicLesson.Potions), LessonCard.AroundUi(_c.Hud.HealthTarget, 18f));
+            // The heir's class active, the first fight an heir who has it walks into (a good-to-know tip, never a card mid-fight).
+            var active = LessonCatalog.For(_run.Profile.Ability);
+            if (active != null) yield return Teach(active, LessonCard.AroundUi(_c.Hud.AbilityTarget, 18f));
             if (step.IsHeroTurn && hero.AbilityReady) yield return Teach(LessonCatalog.For(BasicLesson.Focus), LessonCard.AroundUi(_c.Hud.AbilityTarget, 18f));
             if (step.Kind == DuelStepKind.Stagger) yield return Teach(LessonCatalog.For(BasicLesson.Stagger), EnemySpot());
             if (step.Kind == DuelStepKind.Chain) yield return Teach(LessonCatalog.For(BasicLesson.YourTurn), LessonCard.AroundWorld(Camera.main, _c.Hero.Focus, Screen.height * 0.16f));
@@ -262,6 +265,7 @@ namespace GaliosDen.Game.Flow
             _c.Camera.Fight(false);
             var rooms = _c.Dungeon.Rooms;
             if (rooms != null && rooms.Showing) rooms.Hide();
+            _c.Hero.SetHidden(false);
             _drops?.Clear();
             _recovery?.Hide();
         }
@@ -1349,9 +1353,21 @@ namespace GaliosDen.Game.Flow
             }
 
             _c.Hud.SetFocus(hero.Focus, hero.FocusNeeded);
+            // The ability is a fight's: in an event room it cannot be used, so its button stays off the board.
+            // (The run has left EventRoom while the result still shows, so the room's own state counts too.)
+            var rooms = _c.Dungeon.Rooms;
+            if (_run.Phase == RunPhase.EventRoom || (rooms != null && rooms.Showing))
+            {
+                _c.Hud.SetAbility(null, null, 0f);
+                return;
+            }
+
             string name = _heir != null ? _heir.ClassInfo.AbilityName : profile.Ability.ToString();
             float charge = hero.AbilityReady ? 1f : Mathf.Min(0.99f, hero.Focus / (float)hero.FocusNeeded);
-            _c.Hud.SetAbility(profile.Class, name, charge);
+            // Holding the button reads the same words as the ability's first-use tip.
+            var tip = LessonCatalog.For(profile.Ability);
+            string help = tip != null ? Loc.Join(" ", tip.Lines) : _heir?.ClassInfo.AbilityText;
+            _c.Hud.SetAbility(profile.Class, name, charge, profile.Ability, help);
         }
 
         // ---------- Event rooms ----------
@@ -1368,6 +1384,7 @@ namespace GaliosDen.Game.Flow
 
             _encounter = null;
             _c.Hud.HideEnemy();
+            RefreshFocus();
             _c.Hud.SetFloor(room.Floor, room.Slot, IsBossFloor(room.Floor), _c.Dungeon.Theme.Name);
             _c.Camera.Frame(0);
             _c.Camera.Fight(false);
@@ -1377,7 +1394,13 @@ namespace GaliosDen.Game.Flow
             float stand = rooms.CameraPose.IsSet ? Mathf.Min(rooms.HeroSpot.z, rooms.CameraPose.Position.z - 0.6f) : rooms.HeroSpot.z;
             PlanExit(room.Slot, stand);
             yield return _c.Hero.Walk(stand, 1.1f);
-            if (rooms.CameraPose.IsSet) _c.Camera.GoTo(rooms.CameraPose, Reduced ? 0.01f : 0.6f);
+            if (rooms.CameraPose.IsSet)
+            {
+                // The room's camera takes the hero's place: the weapon, the head and the glows reach past 0.6 m and
+                // would fill a corner of the board, lit white by the lamps that close. The hero stays, unseen, until the room is left.
+                _c.Hero.SetHidden(true);
+                _c.Camera.GoTo(rooms.CameraPose, Reduced ? 0.01f : 0.6f);
+            }
             var info = room.Info;
             Banner(info.RoomName.ToUpperInvariant(), info.GameName, Palette.Gold, RoomBannerHold);
             _bannerUntil = Mathf.Max(_bannerUntil, Time.unscaledTime + RoomBannerHold + BannerFades);
@@ -1424,7 +1447,8 @@ namespace GaliosDen.Game.Flow
             if (result.AttackBonus > 0)
             {
                 _c.Popups.Float($"+{result.AttackBonus} ATTACK", at + Vector3.up * rise, Palette.Perfect, 60, 150f, 1.3f);
-                _c.Fx.Sparkle(hero.WeaponTip, Palette.Perfect, 0.6f, 16);
+                // The hero is out of sight in a room (its weapon tip sits a hand's width from the camera): the sparkle rises with the words.
+                _c.Fx.Sparkle(hero.Hidden ? at + Vector3.up * rise : hero.WeaponTip, Palette.Perfect, 0.6f, 16);
                 _c.Sound.Play(Sfx.Crit, 0.6f, 1.2f);
             }
 
@@ -1437,7 +1461,11 @@ namespace GaliosDen.Game.Flow
                 _c.Popups.Float("-" + result.Damage, hero.Focus + Vector3.left * 0.5f, Palette.Miss, 80, 180f, 1.0f);
                 _c.Fader.Hurt(0.7f);
                 _c.Sound.Play(Sfx.Hurt, 0.9f);
-                if (_run.IsOver) Fall();
+                if (_run.IsOver)
+                {
+                    hero.SetHidden(false);
+                    Fall();
+                }
             }
             else if (!result.Cleared && result.Gold <= 0)
             {
@@ -1454,6 +1482,8 @@ namespace GaliosDen.Game.Flow
             var rooms = _c.Dungeon.Rooms;
             if (rooms != null && rooms.Showing) rooms.Hide();
             _c.Hud.Hint(null);
+            RefreshFocus();
+            _c.Hero.SetHidden(false);
             _c.Camera.FollowTarget(Reduced ? 0.01f : 0.6f);
             _c.Dungeon.Follow(_c.Hero.Z);
         }

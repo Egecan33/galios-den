@@ -14067,3 +14067,98 @@ msgstr "RECOGIDO"
 #: Core/Meta/Lessons.cs:457
 msgid "WRATH"
 msgstr "IRA"
+
+#. Bulwark tip (Knight's class active), line 1
+#: Core/Meta/Lessons.cs
+msgid "Raise your shield: the next 2 challenges you fail deal half damage."
+msgstr "Alza el escudo: los 2 próximos desafíos que falles hacen la mitad de daño."
+
+#. Bulwark tip, line 2: cost and when
+#: Core/Meta/Lessons.cs
+msgid "Costs a full Focus bar, on your turn. Once per fight."
+msgstr "Cuesta una barra de Foco llena, en tu turno. Una vez por combate."
+
+#. Riposte tip (Duelist), line 1
+#: Core/Meta/Lessons.cs
+msgid "Your next slash chain, or your next counter, deals 4x damage."
+msgstr "Tu próxima cadena de tajos, o tu próximo contraataque, hace x4 de daño."
+
+#. Riposte, Quake, Transmute and Lullaby tips, line 2: cost and when
+#: Core/Meta/Lessons.cs
+msgid "Costs a full Focus bar, on your turn. PERFECT parries refill it."
+msgstr "Cuesta una barra de Foco llena, en tu turno. Los desvíos PERFECTOS la rellenan."
+
+#. Quake tip (Brute), line 1
+#: Core/Meta/Lessons.cs
+msgid "Hit the enemy for 40% of its max health at once (20% on a boss)."
+msgstr "Golpea al enemigo de una vez por el 40 % de sus PV máx. (20 % a un jefe)."
+
+#. Transmute tip (Alchemist), line 1
+#: Core/Meta/Lessons.cs
+msgid "Brew one health potion and one rage potion on the spot."
+msgstr "Prepara al momento una poción de vida y una de furia."
+
+#. Lullaby tip (Bard), line 1
+#: Core/Meta/Lessons.cs
+msgid "The enemy's attacks play at 70% speed until the fight ends."
+msgstr "Los ataques enemigos van al 70 % de velocidad hasta que acabe el combate."
+
+#. Classes lesson, line 3: a class opened in the Barracks brings a cadet cousin of that class
+#: Core/Meta/Lessons.cs
+msgid "Build the Barracks to open more. A cousin of the new class comes home at once, ready to go down."
+msgstr "Construye el Cuartel para abrir más. Un primo de la nueva clase llega enseguida a casa, listo para bajar."
+
+#. {heir}: the cousin's name; {class}: class name (Knight, Duelist...); family chronicle line when a class is opened
+#: Core/Lineage/Bloodline.Living.cs
+msgid "{heir}, a {class} of a cadet branch, came home to the manor."
+msgstr "{heir}, de clase {class} y de una rama menor, llegó al solar."
+
+#. Codex, a class active's page: when it can be used (Bulwark)
+#: Game/UI/Hall/CodexShelves.cs
+msgid "In a fight, on your turn. Once per fight."
+msgstr "En combate, en tu turno. Una vez por combate."
+
+#. Codex, a class active's page: when it can be used (the others)
+#: Game/UI/Hall/CodexShelves.cs
+msgid "In a fight, on your turn, as often as the Focus bar fills."
+msgstr "En combate, en tu turno, cada vez que se llene la barra de Foco."
+
+#. Codex fact label: what an ability costs
+#: Game/UI/Hall/CodexShelves.cs
+msgid "Cost"
+msgstr "Coste"
+
+#. {0}: Focus pips needed; {1}: pips from a PERFECT parry; {2}: pips from a PERFECT dodge; Codex, a class active's cost
+#: Game/UI/Hall/CodexShelves.cs
+msgid "A full Focus bar ({0} pips). A PERFECT parry gives {1}, a PERFECT dodge {2}. Each fight starts the bar over."
+msgstr "Una barra de Foco llena ({0} puntos). Un desvío PERFECTO da {1}; una esquiva PERFECTA, {2}. La barra se reinicia en cada combate."
+
+#. Codex fact label: where the ability button is
+#: Game/UI/Hall/CodexShelves.cs
+msgid "Button"
+msgstr "Botón"
+
+#. Codex, a class active's page: the HUD button, hold to read
+#: Game/UI/Hall/CodexShelves.cs
+msgid "Bottom right in a fight: gold when ready. Hold it to read this."
+msgstr "Abajo a la derecha en combate: dorado cuando está listo. Mantenlo pulsado para leer esto."
+
+#. Codex, the cadet branch page
+#: Game/UI/Hall/CodexShelves.cs
+msgid "When no one of the blood is of age, a cousin of a cadet branch answers, so the house never ends. A class opened in the Barracks brings a cousin of that class home too."
+msgstr "Si nadie de la sangre es mayor de edad, responde un primo de una rama menor, para que la casa nunca se extinga. Una clase abierta en el Cuartel también trae a casa a un primo de esa clase."
+
+#. {heir}: the cousin's name; {class}: class name; Barracks toast when a class is opened
+#: Game/UI/Hall/ManorPage.cs
+msgid "{heir}, a {class} cousin, comes home"
+msgstr "{heir}, primo de clase {class}, llega a casa"
+
+#. the held ability button's panel: the ability can be used now (short, capitals)
+#: Game/UI/HudView.cs
+msgid "READY"
+msgstr "LISTO"
+
+#. the held ability button's panel: the Focus bar is not full yet (short, capitals)
+#: Game/UI/HudView.cs
+msgid "NEEDS FOCUS"
+msgstr "FALTA FOCO"

@@ -124,11 +124,11 @@ namespace GaliosDen.Game.UI
         {
             switch (ability)
             {
-                case AbilityId.Bulwark: return IconId.Shield;
-                case AbilityId.Riposte: return IconId.Duelist;
-                case AbilityId.Quake: return IconId.Brute;
-                case AbilityId.Transmute: return IconId.Flask;
-                case AbilityId.Lullaby: return IconId.Bard;
+                case AbilityId.Bulwark: return IconId.AbilityBulwark;
+                case AbilityId.Riposte: return IconId.AbilityRiposte;
+                case AbilityId.Quake: return IconId.AbilityQuake;
+                case AbilityId.Transmute: return IconId.AbilityTransmute;
+                case AbilityId.Lullaby: return IconId.AbilityLullaby;
                 default: return IconId.Focus;
             }
         }
@@ -247,6 +247,57 @@ namespace GaliosDen.Game.UI
 
         private static CodexPicture Mark(IconId icon, Color ink) => CodexPicture.Medallion(icon, Color.Lerp(ink, Color.black, 0.72f), ink);
 
+        /// <summary>
+        /// A class active's mark: the class colour, lifted toward white just far enough that the shape reads
+        /// against its dark face (<see cref="MarkContrast"/>); a dark class colour (the Duelist's navy) is lifted most.
+        /// </summary>
+        private static CodexPicture AbilityMark(AbilityId ability, Color classColor)
+        {
+            var face = AbilityFace(classColor);
+            return CodexPicture.Medallion(AbilityIcon(ability), face, AbilityInk(classColor));
+        }
+
+        /// <summary>Contrast the main shape of an ability's mark keeps against its face (the WCAG ratio for text).</summary>
+        public const float MarkContrast = 4.5f;
+
+        public static Color AbilityFace(Color classColor) => Color.Lerp(classColor, Color.black, 0.72f);
+
+        /// <summary>
+        /// The ink of an ability's mark: the class colour made brighter first (same hue and saturation), and only
+        /// then paler, in small steps until it reaches <see cref="MarkContrast"/>, so a navy stays a clear blue.
+        /// </summary>
+        public static Color AbilityInk(Color classColor)
+        {
+            var face = AbilityFace(classColor);
+            Color.RGBToHSV(classColor, out float hue, out float saturation, out float value);
+            for (float v = value; v <= 1.001f; v += 0.04f)
+            {
+                var ink = Color.HSVToRGB(hue, saturation, Mathf.Min(1f, v));
+                if (Contrast(ink, face) >= MarkContrast + 0.1f) return ink;
+            }
+
+            for (float s = saturation; s >= 0f; s -= 0.04f)
+            {
+                var ink = Color.HSVToRGB(hue, s, 1f);
+                if (Contrast(ink, face) >= MarkContrast + 0.1f) return ink;
+            }
+
+            return Color.white;
+        }
+
+        /// <summary>The WCAG contrast ratio of two opaque colours.</summary>
+        public static float Contrast(Color a, Color b)
+        {
+            float la = Luminance(a), lb = Luminance(b);
+            return (Mathf.Max(la, lb) + 0.05f) / (Mathf.Min(la, lb) + 0.05f);
+        }
+
+        private static float Luminance(Color c)
+        {
+            float Channel(float v) => v <= 0.03928f ? v / 12.92f : Mathf.Pow((v + 0.055f) / 1.055f, 2.4f);
+            return 0.2126f * Channel(c.r) + 0.7152f * Channel(c.g) + 0.0722f * Channel(c.b);
+        }
+
         private static void Teach(Progression family, CodexEntry entry, DiscoveryLesson lesson)
         {
             var taught = LessonCatalog.For(lesson);
@@ -304,7 +355,7 @@ namespace GaliosDen.Game.UI
                 };
                 entry.Fact("Gift", info.PassiveText);
                 entry.Fact("Ability", info.AbilityName + ": " + info.AbilityText);
-                entry.Fact("Born", info.StartsUnlocked ? "From the start." : open ? "Open in the Barracks." : "Build it in the Barracks for " + info.UnlockCost + " gold.");
+                entry.Fact("Born", info.StartsUnlocked ? "From the start." : open ? "Open in the Barracks." :"Build it in the Barracks for " + info.UnlockCost +" gold.");
                 entry.Link(AbilityKey(info.Ability));
                 Teach(family, entry, DiscoveryLesson.Classes);
                 yield return entry;
@@ -313,13 +364,20 @@ namespace GaliosDen.Game.UI
             foreach (var info in HeroClassCatalog.All)
             {
                 if (info.Ability == AbilityId.None) continue;
-                var entry = new CodexEntry(AbilityKey(info.Ability), info.AbilityName, true, Mark(AbilityIcon(info.Ability), Lexicon.ClassColor(info.Id)))
+                var entry = new CodexEntry(AbilityKey(info.Ability), info.AbilityName, true, AbilityMark(info.Ability, Lexicon.ClassColor(info.Id)))
                 {
                     Kicker = "ABILITY OF THE " + info.Name.ToUpperInvariant(),
                 };
                 entry.Fact("Does", info.AbilityText);
-                entry.Fact("Use", "Fill the Focus bar (" + info.FocusNeeded + " pips) with PERFECT parries, then press the ability button on your turn.");
+                entry.Fact("When", info.Ability == AbilityId.Bulwark
+                    ? "In a fight, on your turn. Once per fight."
+                    : "In a fight, on your turn, as often as the Focus bar fills.");
+                entry.Fact("Cost", Loc.Format("A full Focus bar ({0} pips). A PERFECT parry gives {1}, a PERFECT dodge {2}. Each fight starts the bar over.",
+                    ("0", info.FocusNeeded), ("1", AbilityTuning.PerfectParryFocus), ("2", AbilityTuning.PerfectDodgeFocus)));
+                entry.Fact("Button", "Bottom right in a fight: gold when ready. Hold it to read this.");
                 entry.Link(ClassKey(info.Id));
+                var tip = LessonCatalog.For(info.Ability);
+                if (tip != null && family.HasLearned(tip)) entry.Link(CodexBook.LessonKey(tip));
                 var focus = LessonCatalog.For(BasicLesson.Focus);
                 if (family.HasLearned(focus)) entry.Link(CodexBook.LessonKey(focus));
                 yield return entry;
@@ -340,7 +398,7 @@ namespace GaliosDen.Game.UI
                     case ChronicleKind.Birth: name = "A Birth"; text = "A couple may have a child. The child inherits genes from both parents and is born to a class."; break;
                     case ChronicleKind.ComingOfAge: name = "Coming of Age"; text = "At " + FamilyTuning.ComingOfAge + " a child of the blood may go down into the den."; break;
                     case ChronicleKind.DeathOfAge: name = "Old Age"; text = "The old die at home. Whoever stays home long enough reaches it."; break;
-                    default: name = "A Cousin's Summons"; text = "When no one of the blood is of age, a cousin of a cadet branch answers, so the house never ends."; break;
+                    default: name = "A Cousin's Summons"; text = "When no one of the blood is of age, a cousin of a cadet branch answers, so the house never ends. A class opened in the Barracks brings a cousin of that class home too."; break;
                 }
 
                 int seen = 0;

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GaliosDen.Core.Combat.Patterns;
+using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Minigames;
 using GaliosDen.Core.Modes;
 using GaliosDen.Core.Model;
@@ -170,6 +171,13 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>The Hall's card for a descent saved when the game was closed (unity/DESIGN.md, "Continuing a descent").</summary>
         Continue,
+
+        // Each class active's tip, the first time an heir who has it enters a fight (LessonCatalog.For(AbilityId)).
+        Bulwark,
+        Riposte,
+        Quake,
+        Transmute,
+        Lullaby,
     }
 
     /// <summary>
@@ -253,6 +261,23 @@ namespace GaliosDen.Core.Meta
                 "Close the game in the den and your place is kept.",
                 "Continue from the last room you cleared. A fight cut short starts again.",
                 "Abandon ends the descent: nothing found below is kept.") { Picture = ResumePicture });
+
+            // The class actives: what the button does, when it works, what it costs. Short, read as a tip.
+            Add(Basic(BasicLesson.Bulwark, "Bulwark", "BULWARK",
+                "Raise your shield: the next 2 challenges you fail deal half damage.",
+                "Costs a full Focus bar, on your turn. Once per fight."));
+            Add(Basic(BasicLesson.Riposte, "Riposte", "RIPOSTE",
+                "Your next slash chain, or your next counter, deals 4x damage.",
+                "Costs a full Focus bar, on your turn. PERFECT parries refill it."));
+            Add(Basic(BasicLesson.Quake, "Quake", "QUAKE",
+                "Hit the enemy for 40% of its max health at once (20% on a boss).",
+                "Costs a full Focus bar, on your turn. PERFECT parries refill it."));
+            Add(Basic(BasicLesson.Transmute, "Transmute", "TRANSMUTE",
+                "Brew one health potion and one rage potion on the spot.",
+                "Costs a full Focus bar, on your turn. PERFECT parries refill it."));
+            Add(Basic(BasicLesson.Lullaby, "Lullaby", "LULLABY",
+                "The enemy's attacks play at 70% speed until the fight ends.",
+                "Costs a full Focus bar, on your turn. PERFECT parries refill it."));
 
             // The ways to play, explained the first time each is chosen.
             Add(Mode(GameModeId.Bloodline, "DESCEND",
@@ -462,7 +487,7 @@ namespace GaliosDen.Core.Meta
             Add(Discovery(DiscoveryLesson.Classes, "Classes", "CLASS",
                 "Every heir is born to a class: Knight, Duelist, Brute, Alchemist or Bard.",
                 "Each class has its own health, timing windows and one ability, used with a full Focus bar.",
-                "Build the Barracks to let more classes be born."));
+                "Build the Barracks to open more. A cousin of the new class comes home at once, ready to go down."));
             Add(Discovery(DiscoveryLesson.Genes, "Genes", "BLOOD",
                 "Heirs inherit genes from both parents. Gifts help, Burdens hinder and pay more gold, Quirks do both.",
                 "The child's card lists them; each shows on the heir too.",
@@ -509,6 +534,10 @@ namespace GaliosDen.Core.Meta
         public static Lesson Get(string id) => ById.TryGetValue(id, out var lesson) ? lesson : null;
 
         public static Lesson For(BasicLesson basic) => ById[BasicId(basic)];
+
+        /// <summary>The first-use tip of a class active; null for <see cref="AbilityId.None"/> or an active with no tip yet.</summary>
+        public static Lesson For(AbilityId ability) =>
+            ability != AbilityId.None && Enum.TryParse(ability.ToString(), out BasicLesson basic) && Enum.IsDefined(typeof(BasicLesson), basic) ? Get(BasicId(basic)) : null;
 
         public static Lesson For(PatternId pattern) => ById[AttackId(pattern)];
 

@@ -34,6 +34,25 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
+        public void Every_class_active_has_a_short_first_use_tip()
+        {
+            foreach (var info in HeroClassCatalog.All.Where(c => c.Ability != AbilityId.None))
+            {
+                var tip = LessonCatalog.For(info.Ability);
+                Assert.That(tip, Is.Not.Null, info.AbilityName + " has no first-use tip");
+                Assert.That(tip.Title, Is.EqualTo(info.AbilityName), tip.Id);
+                Assert.That(LessonCatalog.All, Does.Contain(tip), tip.Id + " is not in the Codex's list");
+                // A tip, never a card that stops a fight.
+                Assert.That(LessonNeeds.Of(tip), Is.EqualTo(LessonNeed.GoodToKnow), tip.Id);
+                Assert.That(tip.Lines.Count, Is.InRange(1, 2), tip.Id);
+                foreach (var line in tip.Lines) Assert.That(line.Length, Is.LessThanOrEqualTo(90), tip.Id + ": " + line);
+                Assert.That(string.Join(" ", tip.Lines), Does.Contain("Focus"), tip.Id + " does not say what it costs");
+            }
+
+            Assert.That(LessonCatalog.For(AbilityId.None), Is.Null);
+        }
+
+        [Test]
         public void Discovery_lessons_are_short_and_in_the_games_name()
         {
             foreach (DiscoveryLesson which in System.Enum.GetValues(typeof(DiscoveryLesson)))

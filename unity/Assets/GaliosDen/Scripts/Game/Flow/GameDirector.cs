@@ -963,7 +963,8 @@ namespace GaliosDen.Game.Flow
                 genes.Add(gene);
             }
 
-            return genes.Count == 0 ? heir : new Heir(heir.Id, heir.ParentId, heir.Generation, heir.Name, heir.Class, genes, null, heir.Look);
+            // Kin travels along: a cadet cousin or a spouse has no parent at any generation.
+            return genes.Count == 0 ? heir : new Heir(heir.Id, heir.ParentId, heir.Generation, heir.Name, heir.Class, genes, null, heir.Look, heir.Kin);
         }
 
         private Heir _hallShown;
