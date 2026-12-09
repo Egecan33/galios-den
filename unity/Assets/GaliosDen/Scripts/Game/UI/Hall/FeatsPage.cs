@@ -49,7 +49,7 @@ namespace GaliosDen.Game.UI
                 {
                     bool has = book.Has(feat.Id);
                     if (has != (pass == 0)) continue;
-                    var row = EntryRow.Create(Ui, _content, y, has ? IconId.Feats : IconId.Lock, has ? Palette.Hex(0x4A3A22) : Palette.Hex(0x1A1422),
+                    var row = EntryRow.Create(Ui, _content, y, has ? CodexShelves.FeatIcon(feat.Id) : IconId.Lock, has ? Palette.Hex(0x4A3A22) : Palette.Hex(0x1A1422),
                         has ? UiColors.Gold : TypeKit.Faint, feat.Name, (has ? "EARNED  ·  " : "") + "+" + feat.RewardGold + " GOLD", feat.Description);
                     row.Title.color = has ? TypeKit.Ivory : TypeKit.Parchment;
                     row.Kicker.color = has ? UiColors.Gold : TypeKit.Faint;

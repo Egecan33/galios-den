@@ -33,7 +33,7 @@ namespace GaliosDen.Game.UI
             float y = 4f;
             foreach (var curse in CurseCatalog.All)
             {
-                var row = EntryRow.Create(Ui, _content, y, IconId.Curses, Palette.Hex(0x3A1A1E), UiColors.Danger, curse.Name,
+                var row = EntryRow.Create(Ui, _content, y, CodexShelves.CurseIcon(curse.Id), Palette.Hex(0x3A1A1E), UiColors.Danger, curse.Name,
                     "+" + curse.GoldBonusPercent + "% GOLD", curse.EffectText, 150f);
                 var id = curse.Id;
                 var toggle = SwitchView.Create(row.Rect, "Switch", new Vector2(1, 0.5f), new Vector2(-84, 0), on => Toggle(id, on));
