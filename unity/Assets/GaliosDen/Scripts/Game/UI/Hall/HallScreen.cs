@@ -383,16 +383,24 @@ namespace GaliosDen.Game.UI
 
         public bool InGrowth => _growth;
 
+        /// <summary>How many founding banners have played, and the house name on the last one (tests read them).</summary>
+        public int Foundings { get; private set; }
+
+        public string LastFounding { get; private set; }
+
         /// <summary>The founding banner of a brand-new family: the house name writes itself over the Hall.</summary>
         public void Founding(string familyName, string founder)
         {
+            Foundings++;
+            LastFounding = familyName;
             var banner = UiKit.Rect(_ui.Overlay, "Founding", new Vector2(0.5f, 0.62f), Vector2.zero, new Vector2(1080, 360));
             var group = banner.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
             _ui.Chrome.Sprite(banner, "Glow", UiArt.Glow, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1300, 520), new Color(0.05f, 0.02f, 0.08f, 0.85f));
             var kicker = _ui.Type.Text(banner, "Kicker", "A NEW BLOODLINE", TextStyle.Label, new Vector2(0.5f, 0.5f), new Vector2(0, 120), new Vector2(900, 40));
             kicker.color = UiColors.Gold;
-            var title = _ui.Type.Text(banner, "Title", "THE HOUSE OF " + familyName.ToUpperInvariant(), TextStyle.Banner, new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(1040, 120));
+            string language = _family != null ? _family.Language : null;
+            var title = _ui.Type.Text(banner, "Title", "THE HOUSE OF " + Names.Upper(familyName, language), TextStyle.Banner, new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(1040, 120));
             title.fontSize = 76;
             title.enableWordWrapping = false;
             title.enableAutoSizing = true;

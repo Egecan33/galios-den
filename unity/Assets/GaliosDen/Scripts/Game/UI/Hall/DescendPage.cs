@@ -49,6 +49,12 @@ namespace GaliosDen.Game.UI
 
         public CarvedButton DescendButton => _descend;
 
+        /// <summary>The small line over the heir's name ("GENERATION I · BAYRAK" in the Bloodline mode).</summary>
+        public string KickerLine => _kicker.text;
+
+        /// <summary>The heir's name as the card shows it.</summary>
+        public string HeirLine => _name.text;
+
         /// <summary>Today's board, once it has been opened.</summary>
         public DailyBoardView Board => _board;
 
@@ -153,7 +159,7 @@ namespace GaliosDen.Game.UI
             }
             else
             {
-                _kicker.text = "GENERATION " + Lexicon.Roman(heir.Generation) + "  ·  " + bloodline.FamilyName.ToUpperInvariant();
+                _kicker.text = "GENERATION " + Lexicon.Roman(heir.Generation) + "  ·  " + Names.Upper(bloodline.FamilyName, Family.Language);
             }
 
             if (waiting)
@@ -289,7 +295,7 @@ namespace GaliosDen.Game.UI
             if (_selected == GameModeId.DailyDen)
             {
                 var now = DateTime.Now;
-                return DailyDen.HeirFor(DailyDen.SeedFor(now.Year, now.Month, now.Day));
+                return DailyDen.HeirFor(DailyDen.SeedFor(now.Year, now.Month, now.Day), Family.Names);
             }
 
             return Family.Bloodline.Current;

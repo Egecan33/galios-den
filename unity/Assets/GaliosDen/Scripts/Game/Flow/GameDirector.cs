@@ -387,7 +387,7 @@ namespace GaliosDen.Game.Flow
             {
                 var now = DateTime.Now;
                 setup = RunSetup.ForDaily(Family, now.Year, now.Month, now.Day);
-                _runHeir = DailyDen.HeirFor(setup.Seed);
+                _runHeir = DailyDen.HeirFor(setup.Seed, Family.Names);
             }
             else if (!rules.IsPractice)
             {

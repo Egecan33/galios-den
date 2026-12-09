@@ -395,7 +395,7 @@ namespace GaliosDen.Game.Flow
             }
             else if (encounter.IsFallenKin)
             {
-                Banner("SHADE OF " + encounter.Shade.Name.ToUpperInvariant(), encounter.Shade.Title + " walks the den again", Palette.MonkOnly, 1.1f);
+                Banner("SHADE OF " + Names.Upper(encounter.Shade.Name, _c.Progression.Language), encounter.Shade.Title + " walks the den again", Palette.MonkOnly, 1.1f);
             }
             else if (encounter.IsElite)
             {
