@@ -326,7 +326,11 @@ namespace GaliosDen.Game.UI
             string giftLine = canClaim ? "Today's gift: " + gift.Text : "Gift taken. Tomorrow: " + gift.Text;
             int toBonus = HearthCalendar.StreakStep - (streak % HearthCalendar.StreakStep);
             Line(card, giftLine, left, new Vector2(30 + 440, -214), 880, 30, canClaim ? UiColors.Gold : TypeKit.Parchment, TextStyle.BodyStrong);
-            Line(card, $"Every {HearthCalendar.StreakStep}th day of a streak adds {HearthCalendar.StreakSigils} Sigils ({toBonus} to go). One missed day a week is forgiven.", left, new Vector2(30 + 440, -256), 880, 24, TypeKit.Parchment);
+            // Two lines on purpose: on one line the rule was cut to "One missed day a week is..." at 390 wide.
+            var streakRule = Line(card, $"Every {HearthCalendar.StreakStep}th day of a streak adds {HearthCalendar.StreakSigils} Sigils ({toBonus} to go). One missed day a week is forgiven.", left, new Vector2(30 + 440, -262), 880, 24, TypeKit.Parchment);
+            streakRule.textWrappingMode = TextWrappingModes.Normal;
+            streakRule.overflowMode = TextOverflowModes.Overflow;
+            streakRule.rectTransform.sizeDelta = new Vector2(880, 64);
 
             // The round of 28 gifts.
             for (int i = 0; i < HearthCalendar.Days; i++)

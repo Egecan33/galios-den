@@ -267,7 +267,7 @@ namespace GaliosDen.Core.Meta
             // The live side: the Today sheet.
             Add(Live(LiveLesson.Today, "Today in Gabalio's Den", "TODAY",
                 "The banner at the top of this page opens Today: the gift, the deeds and the boards.",
-                "Everything there is free and none of it runs out: skip a day and nothing is lost.",
+                "Everything there is free, and nothing you earn there is ever taken back.",
                 "Play for fun; the den keeps count."));
             Add(Live(LiveLesson.Hearth, "The Hearth", "GIFT",
                 "Light the Hearth once a day for a small gift. 28 gifts make a round.",
