@@ -545,6 +545,9 @@ namespace GaliosDen.Game.UI
                     return CodexPicture.Medallion(Lexicon.ModeIcon(mode), Palette.Hex(0x2A2240), UiColors.Gold);
                 case LessonKind.Basics:
                     TryParseAfter(lesson.Id, out BasicLesson basic);
+                    // Continuing a descent shows the same moving picture its card showed.
+                    if (FamilyDemo.For(lesson.Picture).HasValue)
+                        return CodexPicture.Demo("basics:" + lesson.Picture, BasicIcon(basic), UiColors.Gold, (ui, parent, size) => FamilyDemo.Create(ui, parent, Centre, Vector2.zero, size, lesson));
                     return CodexPicture.Medallion(BasicIcon(basic), Palette.Hex(0x2A2240), UiColors.Gold);
                 case LessonKind.Gear:
                     TryParseAfter(lesson.Id, out GearLesson gear);
@@ -612,6 +615,7 @@ namespace GaliosDen.Game.UI
                 case BasicLesson.FloorGate: return IconId.Escape;
                 case BasicLesson.Boss: return IconId.Crown;
                 case BasicLesson.Elite: return IconId.Skull;
+                case BasicLesson.Continue: return IconId.Descend;
                 default: return IconId.Book;
             }
         }
