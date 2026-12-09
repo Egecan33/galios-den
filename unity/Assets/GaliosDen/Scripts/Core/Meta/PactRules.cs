@@ -167,8 +167,34 @@ namespace GaliosDen.Core.Meta
 
         // ---------- Unlocks ----------
 
-        /// <summary>The pact opens with the family's first fall of the Gatekeeper.</summary>
-        public static bool IsOpen(IReadOnlyCollection<BossId> bossesBeaten) => bossesBeaten != null && Contains(bossesBeaten, BossId.Galio);
+        /// <summary>
+        /// The boss whose first fall opens the pact: the third a descent meets,
+        /// the Bone Colossus on floor 9. Only a kill in a Bloodline run counts
+        /// (Boss Rush and the Daily Den are not the family's den).
+        /// </summary>
+        public const BossId OpeningBoss = BossId.Colossus;
+
+        /// <summary>True when a run of <paramref name="mode"/> that felled these bosses opens the pact.</summary>
+        public static bool Opens(GameModeId mode, IEnumerable<BossId> bossesDefeated)
+        {
+            if (mode != GameModeId.Bloodline || bossesDefeated == null) return false;
+            foreach (var boss in bossesDefeated)
+            {
+                if (boss == OpeningBoss) return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Whether a save written before the pact waited for the third boss
+        /// opens it: the family has felled that boss, or already owns pact
+        /// progress (a Blight record, a bounty, a title or a class record), so
+        /// nothing it earned is stranded.
+        /// </summary>
+        public static bool OpenForOldSave(IReadOnlyCollection<BossId> bossesBeaten, PactBook book) =>
+            (bossesBeaten != null && Contains(bossesBeaten, OpeningBoss))
+            || (book != null && (book.HighestBlight > 0 || book.ClaimedKeys.Count > 0 || book.MilestoneIds.Count > 0 || book.RecordEntries().Count > 0));
 
         public static bool IsUnlocked(PactConditionId id, IReadOnlyCollection<BossId> bossesBeaten) =>
             bossesBeaten != null && Contains(bossesBeaten, PactCatalog.Get(id).UnlockedBy);
@@ -491,6 +517,9 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>The highest Blight at which any boss fell to the family.</summary>
         public int HighestBlight { get; internal set; }
+
+        /// <summary>The pact is open for good: a Bloodline heir felled <see cref="PactRules.OpeningBoss"/> (or an old save already used it).</summary>
+        public bool Opened { get; internal set; }
 
         public bool HasClaimed(BossId boss, int threshold) => _bounties.Contains(PactRules.BountyKey(boss, threshold));
 

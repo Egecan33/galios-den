@@ -47,6 +47,9 @@ namespace GaliosDen.Core.Meta
         public List<string> milestones = new List<string>();
         public List<string> records = new List<string>();
         public int highestBlight;
+
+        /// <summary>1 closed, 2 open. Added when the pact began to wait for the third boss: 0 is an older save, opened by <see cref="PactRules.OpenForOldSave"/>.</summary>
+        public int opened;
     }
 
     [Serializable]

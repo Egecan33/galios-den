@@ -133,6 +133,9 @@ namespace GaliosDen.Core.Simulation
         /// <summary>The cheapest Manor step still open after this return's spending (building or class); 0 when the Manor is done.</summary>
         public int CheapestManorLeft { get; internal set; }
 
+        /// <summary>The Pact of Damnation is open after this run (the Bone Colossus has fallen in Bloodline).</summary>
+        public bool PactOpen { get; internal set; }
+
         /// <summary>Rarities of the items that reached the stash this run (duplicates included).</summary>
         public List<GearRarity> BankedRarities { get; } = new List<GearRarity>();
 
@@ -291,6 +294,7 @@ namespace GaliosDen.Core.Simulation
                     ShadeGold = summary.ShadeGold,
                     WalletAtReturn = walletAtReturn,
                     WalletAfter = progression.Wallet,
+                    PactOpen = progression.PactOpen,
                     CheapestManorLeft = CheapestManorStep(progression),
                     Duplicates = summary.GearBanked.Count(g => g.IsDuplicate),
                     LevelsGained = care.Levels,

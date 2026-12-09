@@ -331,7 +331,7 @@ namespace GaliosDen.Core.Meta
 
             // The Pact of Damnation.
             Add(Pact(PactLesson.Opened, "The Pact of Damnation", "SWEAR",
-                "Gabalio has fallen: the Pact of Damnation is open, just above the DESCEND button.",
+                "The Bone Colossus has fallen: the Pact of Damnation is open, just above the DESCEND button.",
                 "Swear conditions that make the den crueler. Each rank adds to the run's Blight.",
                 "Higher Blight pays more gold, rarer loot and one-time boss bounties. Each boss you fell unlocks new conditions."));
             Add(Pact(PactLesson.Blight, "Blight", "BLIGHT",

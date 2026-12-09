@@ -366,7 +366,7 @@ namespace GaliosDen.Game.UI
         /// </summary>
         private void PactExtras(ref float y, ref int n, RunEnd end, RunSummary summary)
         {
-            if (summary.PactOpened) Extra(ref y, ref n, IconId.Blight, PactArt.Blight, "Gabalio falls: the Pact of Damnation is open");
+            if (summary.PactOpened) Extra(ref y, ref n, IconId.Blight, PactArt.Blight, "The Bone Colossus falls: the Pact of Damnation is open");
             else if (summary.ConditionsUnlocked.Count > 0)
             {
                 int count = summary.ConditionsUnlocked.Count;

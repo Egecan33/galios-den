@@ -120,6 +120,8 @@ namespace GaliosDen.Core.Meta
             state.Gear.PruneBodies(id => state.Bloodline.TryGet(id, out var fallen) && fallen.Fate == HeirFate.Fell && !fallen.IsLaidToRest);
             LoadCodex(data.codex ?? new CodexRecord(), state.Codex);
             LoadStats(data.stats ?? new StatsRecord(), state.Stats);
+            var pactRecord = data.pact ?? new PactRecord();
+            state.Pact.Opened = pactRecord.opened == 0 ? PactRules.OpenForOldSave(state.Stats.BossesBeaten, state.Pact) : pactRecord.opened == 2;
 
             foreach (var name in Items(data.unlockedModes))
             {
@@ -180,7 +182,7 @@ namespace GaliosDen.Core.Meta
 
         private static PactRecord SavePact(PactBook book)
         {
-            var record = new PactRecord { sworn = book.Sworn.Entries(), records = book.RecordEntries(), highestBlight = book.HighestBlight };
+            var record = new PactRecord { sworn = book.Sworn.Entries(), records = book.RecordEntries(), highestBlight = book.HighestBlight, opened = book.Opened ? 2 : 1 };
             record.bounties.AddRange(book.ClaimedKeys);
             record.bounties.Sort(StringComparer.Ordinal);
             foreach (var milestone in PactRules.AllMilestones)

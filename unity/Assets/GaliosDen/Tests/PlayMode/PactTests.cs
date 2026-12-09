@@ -30,12 +30,13 @@ namespace GaliosDen.Game.Tests
             Time.timeScale = 1f;
         }
 
-        /// <summary>Gabalio felled once, an heir chosen: the pact is open.</summary>
+        /// <summary>Gabalio felled once, an heir chosen, the pact already open (as for a family that has felled the Bone Colossus).</summary>
         private static void Veteran(Progression family)
         {
             var past = new RunReport { Mode = GameModeId.Bloodline, Outcome = RunOutcome.Escaped, Floor = 3, GoldCarried = 300 };
             past.Stats.BossesDefeated.Add(BossId.Galio);
             family.Record(past);
+            family.Pact.Opened = true;
             family.OfferChildren(new SeededRandom(5));
             family.ChooseHeir(0);
             family.TutorialDone = true;
@@ -188,6 +189,49 @@ namespace GaliosDen.Game.Tests
             Assert.That(c.Summary.Lines.Any(l => l.Contains("Sworn at Blight 6")), Is.True, string.Join(" | ", c.Summary.Lines));
             if (director.LastReport.GateToll > 0) Assert.That(c.Summary.Lines.Any(l => l.Contains("gate's toll")), Is.True);
             Assert.That(c.Progression.HasLearned(LessonCatalog.For(PactLesson.Blight)), Is.False, "the autopilot was taught");
+        }
+
+        /// <summary>Gabalio and the Hexmother felled, the Bone Colossus not yet: the pact is closed.</summary>
+        private static void BeforeTheColossus(Progression family)
+        {
+            var past = new RunReport { Mode = GameModeId.Bloodline, Outcome = RunOutcome.Escaped, Floor = 6, GoldCarried = 300 };
+            past.Stats.BossesDefeated.Add(BossId.Galio);
+            past.Stats.BossesDefeated.Add(BossId.Hexmother);
+            family.Record(past);
+            family.OfferChildren(new SeededRandom(5));
+            family.ChooseHeir(0);
+            family.TutorialDone = true;
+            foreach (var lesson in LessonCatalog.All.Where(l => l.Kind != LessonKind.Pact)) family.MarkLearned(lesson);
+        }
+
+        [UnityTest]
+        public IEnumerator Before_the_third_boss_there_is_no_bar_no_lesson_and_the_codex_is_sealed()
+        {
+            UiHarness.Lessons = true;
+            yield return UiHarness.Load(BeforeTheColossus);
+            yield return UiHarness.Resolution(1080, 2337);
+            yield return Hall();
+            var c = UiHarness.Context;
+            Assert.That(c.Progression.PactOpen, Is.False);
+            var page = c.Hall.DescendPage;
+            yield return new WaitForSecondsRealtime(1.5f);
+            Assert.That(page.PactShown, Is.False, "the pact bar shows before the Bone Colossus falls");
+            Assert.That(page.LessonCard == null || !page.LessonCard.Showing, Is.True, "a lesson showed with the pact closed");
+            Assert.That(c.Progression.HasLearned(LessonCatalog.For(PactLesson.Opened)), Is.False);
+
+            c.Hall.Select(HallTab.Codex);
+            yield return null;
+            var codex = c.Hall.CodexPage;
+            var sigil = codex.Entries(CodexBook.PactPages).First(e => e.Key.StartsWith("pact:", System.StringComparison.Ordinal));
+            Assert.That(sigil.Known, Is.False);
+            Assert.That(sigil.Kicker, Is.EqualTo("BEAT THE BONE COLOSSUS TO OPEN"));
+            foreach (var entry in codex.Entries(CodexBook.PactConditions)) Assert.That(entry.Known, Is.False, entry.Key + " is open with the pact closed");
+
+            // The kill opens it for good, and the next Hall teaches it on the bar.
+            var kill = new RunReport { Mode = GameModeId.Bloodline, Outcome = RunOutcome.Escaped, Floor = 9 };
+            kill.Stats.BossesDefeated.Add(BossId.Colossus);
+            Assert.That(c.Progression.Record(kill).PactOpened, Is.True);
+            Assert.That(c.Progression.PactOpen, Is.True);
         }
 
         [UnityTest]

@@ -41,6 +41,7 @@ namespace GaliosDen.Core.Tests
         private static Progression Veteran(params BossId[] bosses)
         {
             var family = Progression.NewGame(new SeededRandom(5));
+            family.Pact.Opened = true;
             family.Record(Beat(null, bosses));
             NextHeir(family);
             return family;
@@ -73,8 +74,6 @@ namespace GaliosDen.Core.Tests
         {
             foreach (var boss in AllBosses) Assert.That(PactCatalog.UnlockedBy(boss).Count(), Is.GreaterThanOrEqualTo(2), boss.ToString());
             Assert.That(PactCatalog.All.Sum(c => c.MaxPoints), Is.EqualTo(PactCatalog.MaxBlight));
-            Assert.That(PactRules.IsOpen(new BossId[0]), Is.False);
-            Assert.That(PactRules.IsOpen(new[] { BossId.Galio }), Is.True);
             Assert.That(PactRules.MaxBlight(new BossId[0]), Is.Zero);
             int galio = PactRules.MaxBlight(new[] { BossId.Galio });
             int two = PactRules.MaxBlight(new[] { BossId.Galio, BossId.Hexmother });
@@ -339,14 +338,76 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
+        public void The_pact_opens_for_good_with_the_third_boss_in_a_Bloodline_run()
+        {
+            Assert.That(PactRules.OpeningBoss, Is.EqualTo(BossId.Colossus));
+            Assert.That(BossCatalog.All[2].Id, Is.EqualTo(PactRules.OpeningBoss), "the third boss in den order");
+            var family = Progression.NewGame(new SeededRandom(3));
+            family.Record(Beat(null, BossId.Galio, BossId.Hexmother));
+            Assert.That(family.PactOpen, Is.False, "two bosses are not enough");
+            Assert.That(family.MaxBlight, Is.Zero);
+            Assert.That(family.IsPactUnlocked(PactConditionId.WhettedFangs), Is.False);
+            NextHeir(family);
+
+            var rush = Beat(null, BossId.Colossus);
+            rush.Mode = GameModeId.BossRush;
+            Assert.That(family.Record(rush).PactOpened, Is.False, "only a Bloodline kill counts");
+            Assert.That(family.PactOpen, Is.False);
+
+            var summary = family.Record(Beat(null, BossId.Colossus));
+            Assert.That(summary.PactOpened, Is.True);
+            Assert.That(family.PactOpen && family.IsPactUnlocked(PactConditionId.WhettedFangs), Is.True);
+            NextHeir(family);
+            Assert.That(family.Record(Beat(null, BossId.Colossus)).PactOpened, Is.False, "it opens once");
+
+            var loaded = new Progression(family.ToSaveData());
+            Assert.That(loaded.PactOpen, Is.True, "the save remembers it");
+        }
+
+        [Test]
+        public void An_old_save_opens_the_pact_only_with_the_third_boss_or_pact_progress()
+        {
+            var galioOnly = Progression.NewGame(new SeededRandom(3));
+            galioOnly.Record(Beat(null, BossId.Galio));
+            var data = galioOnly.ToSaveData();
+            data.pact.opened = 0;
+            Assert.That(new Progression(data).PactOpen, Is.False, "an old save that only felled Gabalio is closed");
+
+            var colossus = Progression.NewGame(new SeededRandom(3));
+            colossus.Record(Beat(null, BossId.Galio, BossId.Hexmother, BossId.Colossus));
+            data = colossus.ToSaveData();
+            data.pact.opened = 0;
+            Assert.That(new Progression(data).PactOpen, Is.True, "an old save past the Colossus is open");
+
+            var sworn = Progression.NewGame(new SeededRandom(3));
+            sworn.Record(Beat(null, BossId.Galio));
+            data = sworn.ToSaveData();
+            data.pact.opened = 0;
+            data.pact.highestBlight = 2;
+            Assert.That(new Progression(data).PactOpen, Is.True, "a family with pact progress keeps it");
+
+            data.pact.highestBlight = 0;
+            data.pact.bounties.Add(PactRules.BountyKey(BossId.Galio, 2));
+            Assert.That(new Progression(data).PactOpen, Is.True, "a claimed bounty keeps it open");
+
+            data = sworn.ToSaveData();
+            data.pact = null;
+            Assert.That(new Progression(data).PactOpen, Is.False, "a save from before the pact is closed");
+        }
+
+        [Test]
         public void Records_milestones_and_unlocks_are_noted_on_the_summary()
         {
             var family = Progression.NewGame(new SeededRandom(8));
             Assert.That(family.PactOpen, Is.False);
-            Assert.That(family.Swear(PactRules.Standard(4)), Is.False, "no pact before the Gatekeeper falls");
-            var first = family.Record(Beat(null, BossId.Galio));
+            Assert.That(family.Swear(PactRules.Standard(4)), Is.False, "no pact before the Bone Colossus falls");
+            var gatekeeper = family.Record(Beat(null, BossId.Galio));
+            Assert.That(gatekeeper.PactOpened, Is.False, "Gabalio no longer opens the pact");
+            Assert.That(gatekeeper.ConditionsUnlocked, Is.Empty, "a closed pact unlocks nothing to show");
+            NextHeir(family);
+            var first = family.Record(Beat(null, BossId.Colossus));
             Assert.That(first.PactOpened, Is.True);
-            Assert.That(first.ConditionsUnlocked, Is.EquivalentTo(PactCatalog.UnlockedBy(BossId.Galio).Select(c => c.Id)));
+            Assert.That(family.PactOpen, Is.True);
             NextHeir(family);
 
             Assert.That(family.Swear(PactRules.Standard(50)), Is.True);

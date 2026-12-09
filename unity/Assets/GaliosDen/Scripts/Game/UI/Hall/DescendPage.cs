@@ -265,7 +265,7 @@ namespace GaliosDen.Game.UI
 
         /// <summary>
         /// Shows the pact's bar where the pact applies (Bloodline, Boss Rush,
-        /// the Gauntlet) once Gabalio has fallen, and grows the card to make
+        /// the Gauntlet) once the Bone Colossus has fallen in a Bloodline run, and grows the card to make
         /// room for it so DESCEND stays at the bottom.
         /// </summary>
         private void RefreshPact(bool waiting)

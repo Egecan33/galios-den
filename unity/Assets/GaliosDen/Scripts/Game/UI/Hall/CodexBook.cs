@@ -530,7 +530,8 @@ namespace GaliosDen.Game.UI
             if (!known)
             {
                 var sealedEntry = new CodexEntry(LessonKey(lesson), "Sealed", false, picture) { Kicker = kind };
-                sealedEntry.Fact("Sealed", "Meet it in the den and it is explained here.", true);
+                bool pactShut = lesson.Kind == LessonKind.Pact && !family.PactOpen;
+                sealedEntry.Fact("Sealed", pactShut ? "Beat the Bone Colossus to open the pact." : "Meet it in the den and it is explained here.", true);
                 return sealedEntry;
             }
 
@@ -919,7 +920,7 @@ namespace GaliosDen.Game.UI
             return entry;
         }
 
-        /// <summary>The pact's lessons, then the Blight sigil, the bounties and the trophies; sealed until Gabalio falls.</summary>
+        /// <summary>The pact's lessons, then the Blight sigil, the bounties and the trophies; sealed until the Bone Colossus falls.</summary>
         private static IEnumerable<CodexEntry> PactEntries(Progression family)
         {
             foreach (var entry in LessonEntries(family, LessonKind.Pact)) yield return entry;
@@ -928,7 +929,7 @@ namespace GaliosDen.Game.UI
             bool open = family.PactOpen;
             var sigil = new CodexEntry(PactKey("sigil"), open ? "The Blight Sigil" : "Sealed pact", open, PactDemo(PactVisual.Extra.Sigil))
             {
-                Kicker = open ? "HIGHEST BLIGHT " + book.HighestBlight : "FELL GABALIO TO OPEN IT",
+                Kicker = open ? "HIGHEST BLIGHT " + book.HighestBlight : "BEAT THE BONE COLOSSUS TO OPEN",
             };
             if (open)
             {
@@ -940,7 +941,7 @@ namespace GaliosDen.Game.UI
             }
             else
             {
-                sigil.Fact("Sealed", "When Gabalio falls, the Pact of Damnation opens above the DESCEND button.", true);
+                sigil.Fact("Sealed", "Beat the Bone Colossus (floor 9) to open the Pact of Damnation above the DESCEND button.", true);
             }
 
             yield return sigil;
@@ -957,7 +958,7 @@ namespace GaliosDen.Game.UI
             }
             else
             {
-                bounty.Fact("Sealed", "Opens with the pact, when Gabalio falls.", true);
+                bounty.Fact("Sealed", "Opens with the pact: beat the Bone Colossus to open it.", true);
             }
 
             yield return bounty;
@@ -977,7 +978,7 @@ namespace GaliosDen.Game.UI
             }
             else
             {
-                trophy.Fact("Sealed", "Opens with the pact, when Gabalio falls.", true);
+                trophy.Fact("Sealed", "Opens with the pact: beat the Bone Colossus to open it.", true);
             }
 
             yield return trophy;
@@ -994,7 +995,7 @@ namespace GaliosDen.Game.UI
                 if (!unlocked)
                 {
                     var sealedEntry = new CodexEntry(PactKey(condition.Id), "Sealed condition", false, picture) { Kicker = "PACT CONDITION" };
-                    sealedEntry.Fact("Sealed", "Fell " + boss + " to unlock it.", true);
+                    sealedEntry.Fact("Sealed", family.PactOpen ? "Fell " + boss + " to unlock it." : "Beat the Bone Colossus to open the pact.", true);
                     yield return sealedEntry;
                     continue;
                 }
