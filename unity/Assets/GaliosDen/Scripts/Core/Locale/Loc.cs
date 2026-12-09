@@ -59,9 +59,23 @@ namespace GaliosDen.Core.Locale
 
         public static LocTable TableFor(string code) => Tables.TryGetValue(code ?? string.Empty, out var t) ? t : null;
 
+        /// <summary>
+        /// Holds the text in one language whatever the game asks for (a test
+        /// run that reads every screen in Turkish, say); null lets go.
+        /// </summary>
+        public static string Pinned { get; private set; }
+
+        public static void Pin(string code)
+        {
+            Pinned = null;
+            if (code != null) Use(code);
+            Pinned = code == null ? null : _language;
+        }
+
         /// <summary>Switches the text to <paramref name="code"/> (English when it is not offered or has no table) and raises <see cref="Changed"/>.</summary>
         public static void Use(string code)
         {
+            if (Pinned != null) code = Pinned;
             string wanted = Languages.Normalize(code);
             if (!IsOffered(wanted) || (wanted != Languages.English && !Tables.ContainsKey(wanted))) wanted = Languages.English;
             if (wanted == _language && (wanted == Languages.English || _active != null)) return;
@@ -145,6 +159,7 @@ namespace GaliosDen.Core.Locale
         public static void Reset()
         {
             Tables.Clear();
+            Pinned = null;
             Translators.Clear();
             Recent.Clear();
             RecentOrder.Clear();

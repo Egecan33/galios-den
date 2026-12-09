@@ -166,6 +166,7 @@ namespace GaliosDen.Game.UI
         {
             if (_hooked) return;
             _hooked = true;
+            LocTables.Load();
             Loc.Changed += _ => RedrawAll();
         }
     }

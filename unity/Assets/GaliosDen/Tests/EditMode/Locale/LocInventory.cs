@@ -158,7 +158,7 @@ namespace GaliosDen.Core.Tests.Locale
                              || Loc.In(table.Language, item.Text) != item.Text;
                         break;
                     default:
-                        ok = all.Any(k => item.Pattern.IsMatch(k));
+                        ok = Pieces(item.Text).All(piece => all.Any(k => PieceFits(piece, k, item.Kind == Kind.Fragment)));
                         break;
                 }
 
@@ -166,6 +166,42 @@ namespace GaliosDen.Core.Tests.Locale
             }
 
             return missing;
+        }
+
+        private static readonly string[] Cuts = { "\n", "  ·  ", " · ", "  —  ", " — " };
+
+        /// <summary>
+        /// The parts of an assembled text the sink looks up one by one: cut at
+        /// tags, line breaks and separators, as the sink cuts, keeping only the
+        /// parts with words outside their holes.
+        /// </summary>
+        public static IEnumerable<string> Pieces(string text)
+        {
+            var parts = new List<string> { Tag.Replace(text, "\u0002") };
+            foreach (string cut in Cuts.Concat(new[] { "\u0002" }))
+                parts = parts.SelectMany(p => p.Split(new[] { cut }, StringSplitOptions.None)).ToList();
+            foreach (string part in parts)
+            {
+                string piece = part.Trim(' ', '·', '\u00B7', ',', ':', '(', ')', '+');
+                if (IsWords(piece.Replace("{…}", " "))) yield return piece;
+            }
+        }
+
+        /// <summary>A piece is covered by a key that is the piece with its holes filled by slots, or (for a glued fragment) that holds the piece.</summary>
+        private static bool PieceFits(string piece, string key, bool fragment)
+        {
+            if (key.IndexOf(piece.Replace("{…}", string.Empty).Trim(), StringComparison.OrdinalIgnoreCase) >= 0 && piece.IndexOf("{…}", StringComparison.Ordinal) < 0) return true;
+            var pattern = new StringBuilder("^");
+            string[] bits = piece.Split(new[] { "{…}" }, StringSplitOptions.None);
+            for (int i = 0; i < bits.Length; i++)
+            {
+                if (i > 0) pattern.Append(@"(\{[^}]+\}|.*?)");
+                pattern.Append(Regex.Escape(bits[i]));
+            }
+
+            pattern.Append('$');
+            string p = fragment ? pattern.ToString().Trim('^', '$') : pattern.ToString();
+            return Regex.IsMatch(key, p, RegexOptions.IgnoreCase | RegexOptions.Singleline);
         }
 
         // ---------- The catalogs ----------
@@ -263,7 +299,7 @@ namespace GaliosDen.Core.Tests.Locale
         private static readonly string[] SkippedFiles =
         {
             "GfxDiagnostics.cs", "GfxSwitches.cs", "FrameStats.cs", "Autopilot.cs", "PlaytestStock.cs", "SaveStore.cs", "SaveMapper.cs", "LiveMapper.cs",
-            "Names.Packs.cs", "Names.cs", "NameLetters.cs", "Languages.cs",
+            "Names.Packs.cs", "Names.cs", "NameLetters.cs", "Languages.cs", "AssemblyInfo.cs",
         };
 
         /// <summary>A call whose string arguments are never shown: a statement with one of these is skipped.</summary>
@@ -482,6 +518,9 @@ namespace GaliosDen.Core.Tests.Locale
 
             // A game object's name: one word (or two) right after the parent in a factory call.
             if (!holes && Identifier.IsMatch(literal) && GameObjectName.IsMatch(before)) return null;
+
+            // Colours.
+            if (!holes && Regex.IsMatch(literal, @"^#[0-9A-Fa-f]{6,8}$")) return null;
 
             // Ids and paths: no capitals, no spaces.
             if (!holes && Regex.IsMatch(literal, @"^[a-z0-9_\-./:#|]+$")) return null;

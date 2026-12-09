@@ -29,6 +29,10 @@ namespace GaliosDen.Game.UI
                 Loc.Register(LocTable.Parse(code, asset.text));
                 Resources.UnloadAsset(asset);
             }
+
+            // A test run can read every screen in one language: GALIOSDEN_LANG=tr.
+            string pinned = System.Environment.GetEnvironmentVariable("GALIOSDEN_LANG");
+            if (Loc.IsOffered(pinned)) Loc.Pin(pinned);
         }
 
         /// <summary>The language the text shows in for a saved choice: the choice when offered, else English.</summary>
