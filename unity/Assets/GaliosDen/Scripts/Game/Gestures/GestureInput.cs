@@ -261,9 +261,14 @@ namespace GaliosDen.Game.Gestures
 
         private static Vector2 LaneStage(int lane) => ActionSpace.ToStage(Lanes.CenterOf(lane), Lanes.HeroY);
 
-        private Vector2 ToStage(Vector2 screen)
+        /// <summary>
+        /// Where a pointer on the screen lies on the stage. A Topsy-Turvy heir's
+        /// picture is shown upside down, so the pointer is turned back first: a
+        /// swipe drawn to the left of the picture is that picture's left.
+        /// </summary>
+        public Vector2 ToStage(Vector2 screen)
         {
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(_stage, screen, _stageCamera, out var local);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(_stage, Challenges.ScreenTurn.Point(screen), _stageCamera, out var local);
             return local;
         }
 

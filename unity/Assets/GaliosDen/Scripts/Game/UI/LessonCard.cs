@@ -35,6 +35,7 @@ namespace GaliosDen.Game.UI
         private RectTransform _verbPlate;
         private RectTransform _livePicture;
         private PactVisual _visual;
+        private RectTransform _eventPicture;
         private bool _tapped;
         private CanvasGroup _group;
         private WrathPortrait _picture;
@@ -63,6 +64,17 @@ namespace GaliosDen.Game.UI
 
         /// <summary>The moving picture on the last card, when its kind has one (the pact's cards do).</summary>
         public PactVisual Visual => _visual;
+
+        /// <summary>The picture's size on the card, when a lesson has one.</summary>
+        public static readonly Vector2 EventPictureSize = new Vector2(320f, 160f);
+
+        /// <summary>
+        /// The picture on the card being shown (or shown last), or null. Den
+        /// events, genes and the later elite traits bring one
+        /// (<see cref="DenPicture.ForLesson"/>); the older lessons have none
+        /// and their cards are laid out as before.
+        /// </summary>
+        public RectTransform EventPicture => _eventPicture;
 
         public static LessonCard Create(UiContext ui)
         {
@@ -187,7 +199,26 @@ namespace GaliosDen.Game.UI
             }
 
             if (_demo != null) _demo.gameObject.SetActive(Pictured);
-            float bodyHeight = Mathf.Max(Pictured ? 110f : 160f, _body.GetPreferredValues(_body.text, 880f, 0f).y);
+
+            // A den event, a later gene or a later elite trait brings its picture between the verb and the words.
+            if (_eventPicture != null)
+            {
+                _eventPicture.gameObject.SetActive(false);
+                Destroy(_eventPicture.gameObject);
+                _eventPicture = null;
+            }
+
+            _eventPicture = DenPicture.ForLesson(_ui, _card, lesson, Vector2.zero, EventPictureSize);
+            bool eventPictured = _eventPicture != null;
+            if (eventPictured)
+            {
+                _eventPicture.anchorMin = _eventPicture.anchorMax = new Vector2(0.5f, 1f);
+                _eventPicture.pivot = new Vector2(0.5f, 0.5f);
+                _eventPicture.anchoredPosition = new Vector2(0f, -bodyTop - EventPictureSize.y * 0.5f);
+                bodyTop += EventPictureSize.y + 22f;
+            }
+
+            float bodyHeight = Mathf.Max(Pictured || eventPictured ? 110f : 160f, _body.GetPreferredValues(_body.text, 880f, 0f).y);
             _body.rectTransform.sizeDelta = new Vector2(880f, bodyHeight);
             _body.rectTransform.anchoredPosition = new Vector2(0, -bodyTop - bodyHeight * 0.5f);
             float cardHeight = bodyTop + bodyHeight + 110f;
@@ -249,6 +280,7 @@ namespace GaliosDen.Game.UI
             return 150f;
         }
 
+        /// <summary>The small line over a card's title, by the kind of lesson.</summary>
         public static string KickerFor(LessonKind kind)
         {
             switch (kind)
@@ -262,6 +294,8 @@ namespace GaliosDen.Game.UI
                 case LessonKind.Live: return "GABALIO'S DEN TODAY";
                 case LessonKind.Pact: return "THE PACT";
                 case LessonKind.Family: return "THE FAMILY";
+                case LessonKind.Event: return "NEW EVENT";
+                case LessonKind.Gene: return "NEW GENE";
                 default: return "HOW IT WORKS";
             }
         }

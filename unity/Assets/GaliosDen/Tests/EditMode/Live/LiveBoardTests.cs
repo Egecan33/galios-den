@@ -137,7 +137,7 @@ namespace GaliosDen.Core.Tests
 
             SubmitResult low = null;
             local.Submit(new LeaderboardEntry(family.Live.PlayerId, "House X", "", HeroClassId.Knight, 1, 1, 0, board, false), r => low = r);
-            Assert.That(low.RankAfter, Is.EqualTo(field.Count + 1));
+            Assert.That(low.RankAfter, Is.EqualTo(field.Count + 1), "field: " + string.Join(", ", field.Select(e => e.Score + " (floor " + e.Floor + ", " + e.Style + ")")));
             SubmitResult high = null;
             local.Submit(new LeaderboardEntry(family.Live.PlayerId, "House X", "", HeroClassId.Knight, median + 5, 6, 0, board, true), r => high = r);
             Assert.That(high.MovedUp, Is.True);

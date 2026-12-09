@@ -13,9 +13,9 @@ namespace GaliosDen.Core.Lineage
     }
 
     /// <summary>
-    /// The fifty genes an heir can carry, in the DESIGN order: gifts (1-15),
-    /// burdens (16-30), quirks (31-50). The values are saved, so new genes
-    /// go at the end.
+    /// The genes an heir can carry, in the DESIGN order: gifts (1-15),
+    /// burdens (16-30), quirks (31-50), then the later genes of any kind
+    /// (51-60). The values are saved, so new genes go at the end.
     /// </summary>
     public enum GeneId
     {
@@ -74,9 +74,25 @@ namespace GaliosDen.Core.Lineage
         Hoarder,
         Showboat,
         Gentle,
+
+        // Later genes (51-60), in the order they were added: two gifts, two burdens, six quirks.
+        ThickSkull,
+        Grudge,
+        Hiccups,
+        StageFright,
+        Sleepwalker,
+        Pacifist,
+        NightOwl,
+        Fanged,
+        Gambler,
+        Loudmouth,
+
+        // The rare senses (61-62): they change the whole picture for the whole descent.
+        WordBlind,
+        TopsyTurvy,
     }
 
-    /// <summary>The twelve named gene combos; see unity/DESIGN.md.</summary>
+    /// <summary>The named gene combos; see unity/DESIGN.md.</summary>
     public enum GeneComboId
     {
         Mountain,
@@ -91,6 +107,12 @@ namespace GaliosDen.Core.Lineage
         TreasureNose,
         Charmer,
         Scribe,
+
+        // Later combos.
+        Dreamwalker,
+        BloodFeud,
+        HighRoller,
+        Saint,
     }
 
     /// <summary>

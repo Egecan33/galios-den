@@ -144,7 +144,7 @@ Gold bonuses add up. Effects marked *(view)* change only presentation: the rules
 | 18 | Butterfingers | Potions slip 25% of the time; potion drops x1.6 | +10% | Bandaged hands |
 | 19 | Mirror-Handed | Swipes and slash arrows are mirrored | +20% | Gear on the other side |
 | 20 | Colorblind | The den is grey: red, gold and arrow colours are gone. Shapes still tell them apart (spiked ring = heavy, striped bar = charge) *(view)* | +20% | none |
-| 21 | Nearsighted | Rings, arrows and markers appear only in the last 60% of a windup; the far hall is blurred *(view)* | +25% | Thick round glasses |
+| 21 | Nearsighted | Rare. Everything is blurred the whole descent, interface included; rings, arrows and markers appear only in the last 60% of a windup *(view)* | +40% | Thick round glasses |
 | 22 | Optimist | Your HP bar always looks full; only the heart beats faster when you are low *(view)* | +25% | Big grin |
 | 23 | Squeamish | No damage numbers and no enemy HP bar *(view)* | +15% | Pale, hand over the mouth when hit |
 | 24 | Clumsy | 10% of slashes slip, whatever the timing | +15% | Bandage on the forehead |
@@ -202,6 +202,37 @@ Rules:
 | Charmer | Silver Tongue + Optimist | Bargains cost 25% instead of 40% |
 | Scribe | Bookworm + Steady Hands | A finished Sigil is always reflected |
 
+**Later genes (51-60).** Ten more, added after the first fifty, so their numbers follow on and their ids sit at the end of the saved list. Each one does something you can see happen in a fight, and each has its own first-meeting card.
+
+| # | Gene | Kind | Effect | Look |
+| --- | --- | --- | --- | --- |
+| 51 | Thick Skull | Gift | The first blow you take in every fight is halved | Dented pot helm |
+| 52 | Grudge | Gift | After a blow lands on you, your next slash deals double | Scowl, red war paint |
+| 53 | Hiccups | Burden, +20% gold | Every fourth slash is hiccuped away | Puffed cheeks, a hic bubble |
+| 54 | Stage Fright | Burden, +30% gold | Against bosses and elites the Perfect window is 30% smaller | Pale, sweat drops |
+| 55 | Sleepwalker | Quirk | The first attack of every fight is parried for you; your first slash of every fight misses | Nightcap, shut eyes |
+| 56 | Pacifist | Quirk | Slashes deal no damage on your first turn of a fight; every fight starts with 2 Focus | White feather, open hands |
+| 57 | Night Owl | Quirk | Damage +25% on even floors, -15% on odd floors | Wide ringed eyes, owl feather |
+| 58 | Fanged | Quirk | Every kill heals 8% of max HP; potions heal 30% less | Pale, small fangs |
+| 59 | Gambler | Quirk | Every kill pays double or a quarter, even odds | Dice on the belt |
+| 60 | Loudmouth | Quirk | Elites are twice as likely on the fourth slot | Horn on the belt |
+
+**Senses last the whole descent.** A gene that changes what the player sees or hears (Tone-Deaf, Night-Blind, Colorblind, Nearsighted, Seasick and the two below) is on for as long as that heir lives: in the Hall for the heir by the fire (every page: Today, the family tree and chronicle, the Armory, the Manor, the Feats, the Pact and its sheet, the match sheet), in the heir picker for the child being looked at (so the player sees what they are choosing), and in the den through fights, rooms, den events, the gate and the summary. The interface is changed with the world, by one full-screen pass drawn after the canvases; under Topsy-Turvy every tap and swipe is turned back with the picture, so it lands on the control the player sees. Word-Blind leaves numbers readable. Settings (with the Reset tips question), the pause panel, every lesson card, the whole Codex, the house naming sheet and the credits always stay as they are, so nobody gets stuck (`SenseWatch`). Anything that moves follows Reduced motion.
+
+The heavy senses are rare rolls: two tickets each in the draw, whatever their kind (about one fresh gene in 117, as rare as a Gift), and they pay well.
+
+| # | Gene | Kind | Effect | Look |
+| --- | --- | --- | --- | --- |
+| 61 | Word-Blind | Burden (rare, view), +45% gold | Words turn to gibberish with Greek letters, most of all where the player chooses (event choices, gene and item names, shop, heir cards). The same string always scrambles the same way; numbers stay readable | Book held upside down |
+| 62 | Topsy-Turvy | Burden (rare, view), +50% gold | The whole game is drawn upside down, and touches turn with the picture. Turning the phone makes it playable, which is the joke | Hair standing on end |
+
+| Combo | Genes | Bonus |
+| --- | --- | --- |
+| Dreamwalker | Sleepwalker + Sleepy | Two attacks of every fight are parried for you |
+| Blood Feud | Grudge + Hothead | The grudge slash deals triple |
+| High Roller | Gambler + Lucky | The toss lands on double 65% of the time |
+| Saint | Pacifist + Gentle | Fights start with a full Focus bar |
+
 ## Minigames (9)
 
 Event rooms break up the fights. In Bloodline mode, the third slot of a floor without a boss is an event room 45% of the time (never two floors in a row without one). Each minigame is a `Challenge` and uses the same input as the patterns, so learning one teaches the other.
@@ -240,6 +271,32 @@ Each of the three has a picture of its own game on its lesson card and its Codex
 - Favoured by the Ossuary Forge.
 
 A biome's favoured rooms weigh 3 in the room roll and every other room 1. The Crypt, the Ossuary Forge and the Shadow Court favour three rooms each, the Hex Library two, and the Deep rolls all nine evenly. The new rewards were chosen so the mix a run gets (gold, potions, attack, harm) stays what it was with six rooms.
+
+## Den events (10)
+
+A second kind of stop between fights: a choice card. No timing, no minigame. The heir finds something, the card says what each choice costs and pays (and the odds when there are any), and the rules resolve it. Nothing is hidden and nothing is a blind coin flip.
+
+- Where: in Bloodline and the Daily Den, from floor 2 on, after the first fight of a floor. 50% of floors have one, never two floors in a row without (Collector doubles the chance). Boss Rush, the Gauntlet and Classic have no events, and the No Rest curse removes these too.
+- The card does not use a slot, so a floor keeps its five slots and the depth count is unchanged.
+- Events roll on their own dice, seeded from the run's seed: the same seed gives the same events on the same floors (the Daily Den stays the same den for everyone), and the fights' own dice are not disturbed.
+- An event does not repeat within a run until all have been seen. In its home biome an event is three times as likely.
+- A prize of gold is written `n * floor` and pays `n * floor * 0.14` coins (`DenEventTuning.Gold`, the same scale as the event rooms' gold, `DenBalance.RoomGoldScale`), at least 1, through the heir's run-gold scale. Prices are written and paid in coins as they stand: the Hooded Trader asks `40 * floor`. HP costs are a share of max HP and never kill (they stop at 1 HP). Potions follow the heir's rules: Glutton's cap, Teetotaler's trade, and Magpie takes none. Silver Tongue haggles a quarter off anything bought.
+- The Codex has a Den Events section: an event is sealed until met, and each choice is written in once the family has taken it.
+
+| Event | Home | Choices (cost → result) |
+| --- | --- | --- |
+| **The Shut Gate** | any, not a boss floor | *Let it shut*: kills on the rest of the floor pay double, and this floor's gate has no ESCAPE, only the stairs down. *Hold it open*: nothing changes |
+| **The Carved Hall** | any | *Swear*: three carved orders, drawn from Parry, Perfect slash, Stagger and Kill, to be done in order before the floor ends. Kept: `45 * floor` gold and a health potion. Broken: 20% max HP. *Pry out the eyes*: `15 * floor` gold now, enemies of this floor hit 15% harder. *Bow and pass*: nothing |
+| **The Open Ledger** | Hex Library | Once per run. *The hard line*: win the next fight without taking a blow for `50 * floor` gold and a rage potion. *The easy line*: land 3 Perfects in the next fight for `20 * floor` gold. *Shut the book*: the ledger fines idle hands 10% of carried gold |
+| **The Lingering Shade** | Shadow Court | The shade of the strongest thing killed this run. *Bind it with blood* (12% max HP) or *with gold* (`25 * floor`): it opens each of the next 3 fights with a blow for 20% of the enemy's max HP (10% if it was only a common; halved against bosses). *Lay it to rest*: heal 10% max HP and start the next fight with 2 Focus |
+| **A Rank Deeper** | any | The floor is worse than its number. *Push through*: enemies of this floor +30% HP and +15% damage, gold +75%. *Go quiet*: 60% nothing changes, 40% the danger stays without the gold. *Throw them your purse*: pay 20% of carried gold (5 at least), nothing changes |
+| **The Buckled Pack** | Crypt | A fallen delver's pack (an ancestor's, when one fell on this floor). *The flask*: a health potion. *The purse*: `30 * floor` gold. *Empty it out*: 50% both and a rage potion, 50% a needle trap, 15% max HP |
+| **The Quenching Trough** | Ossuary Forge | *Quench the blade*: 15% max HP for +4 attack this run. *Drink*: 65% heal 30% max HP, 35% lose 10%. *Walk on*: nothing |
+| **The Hooded Trader** | any | *Buy the lot*: `40 * floor` gold for a health and a rage potion. *Rob it*: 50% both for free, 50% it bites, 20% max HP. *Walk on*: nothing |
+| **The Whispering Idol** | Hex Library | A sleeping curse. *Carry it*: for the rest of the run enemies hit 10% harder and kills pay 30% more. *Smash it*: 70% `40 * floor` gold, 30% lose 15% max HP. *Leave it*: nothing |
+| **The Tithe Bowl** | Crypt | *Tithe*: 15% of carried gold (5 at least; a thinner purse cannot tithe) to heal 35% max HP. *Take from the bowl*: `25 * floor` gold, lose 10% max HP. *Pass*: nothing |
+
+The bots choose by weighing each choice in floor-gold: HP is worth more the less of it is left, a trial is worth its prize times the pilot's chance, and a bot never takes a choice whose cost it cannot pay.
 
 ## Level design: biomes
 
@@ -302,6 +359,15 @@ Weak Spot in a move list is not an attack. It means that on the hero's turn this
 **Ultimate Gabalio** is the secret sixth boss (`BossId.UltimateGalio`): the Gatekeeper again, woken by the First Keeper's fall, 12% taller, with red eyes, runes, core and lantern. A run that beat the First Keeper on floor 15 meets him on floor 18 in place of Galio, once. Only the den wakes him (Bloodline and the Daily Den). Classic, the Boss Rush and the Gauntlet never do. He has four phases of his own, and each adds moves: Strike, Heavy and Charge, then Sweep and Feint, then Twin and Flurry, then Shadow. His HP and attack are 1.1 times Galio's, he is armored (a Good counter deals 50%), and his windup is 1.0 against Galio's 1.15. The numbers are small on purpose. On floor 18 a human with a full manor already beats Galio only about one time in four (26%). The same heroes beat Ultimate Gabalio about one time in five (21%), and a perfect player always beats him. Nothing names him before he is met: the floor gate says "Something red-eyed guards floor 18", and the Codex has no row for him or for his lesson, sealed or not. Meeting him teaches his lesson, and from then on his tile in the Codex's Bosses and his lesson's tile in its Rules show his picture, a dark gatekeeper with burning eyes. Beating him gives the feat The Last Gate (3,000 gold) and no heirloom.
 
 **Elites.** From floor 4 on, the fourth slot of a floor is an elite 35% of the time: a common enemy of the biome with a gold outline and an extra trait (Armor, Evasion, Thorns, Regeneration or Life Drain). It has +60% HP and +1 at both ends of its combo length, and drops 3x gold and always a potion. Elites are the floor's mid-point test.
+
+Four more elite traits were added later. Like the first five, each has a line under the elite's name and a first-meeting card.
+
+| Trait | Rule | How to beat it |
+| --- | --- | --- |
+| Warded | A ward eats the first slash of each of your turns | Stagger it: finishers and abilities go around the ward |
+| Frenzied | Under half HP it hits 40% harder | Save Focus and rage for the second half |
+| Thieving | Each blow it lands takes 8% of your carried gold | Kill it and the gold comes back; walk past it and it is gone |
+| Deathless | The first time it falls it gets up with 35% HP | Keep something for the second fall |
 
 A boss changes phase at 66% and 33% HP. Each phase adds a move (the arrows in the table), with a roar and a banner, so a boss fight builds up.
 
@@ -909,7 +975,7 @@ Icons sit in round medallions with a rim light. The HUD floats over a gentle vig
 
 All screens are built in code with `UiKit`, portrait, one-thumb.
 
-- **Hall** (home): the den's mouth at dusk, the current heir standing by a fire. Title and the family name at the top, wallet and generation under it. Bottom tab bar: **Descend**, **Family**, **Manor**, **Codex**, plus a cog for settings.
+- **Hall** (home): the den's mouth at dusk, the current heir standing by a fire. Title and the family name at the top, wallet and generation under it. Bottom tab bar, seven tabs of 152 px at 1080 wide (hit areas 176 px tall): **Descend**, **Family**, **Armory**, **Manor**, **Codex**, **Feats**, **Curses**, plus a cog for settings. `HallTab.Armory` was added last so the saved numbers of the older tabs hold; on screen it stands third.
   - **Descend**: a big Bloodline card (heir portrait, "Generation 7, Selin the Bard"), and smaller mode cards with lock hints. Curses toggle when unlocked.
   - **Family**: the tree. **Manor**: building cards with level pips, cost, and a lock reason. **Codex**: a picture book of collapsible sections (see **Codex** below).
 - **Choose an heir**: the children stand side by side in 3D, each lit in turn as you swipe. The card under the selected child shows name, class, genes with one-line effects, and the inherited marker. Then **Descend**.
@@ -924,11 +990,11 @@ All screens are built in code with `UiKit`, portrait, one-thumb.
   - **The track plays to its end** (`MusicPlayer.PlayOnce`): it does not loop, and leaving the credits does not cut it. While it sounds the Hall and its menus can ask for their music but wait; when it ends the player moves on to the last request. The one rule that cuts it short is a descent: starting a run or the Training Yard asks through `MusicPlayer.PlayDescent`, and the den's track cross-fades in over it. Mute silences it without ending it. The end is found on a real-time clock against the clip's length (not `AudioSource.time`), that runs while the voice sounds and, after a short grace, even when it does not, so a device with no sound cannot hold the Hall's music back for ever; a cut-off voice resumes where the clock says.
   - **Training Yard** has its own track (`yard`), falling back to the Hall's; leaving the yard goes back to the Hall track.
 - **Codex** (the Hall's Codex tab): a picture book. Decisions:
-  - **Sections.** A scroll of collapsible sections, each a header (icon, name, "known / listed" over a thin bar, a gold "N NEW" pill, a chevron) and a grid of tiles under it: Creatures (50), Bosses (5, and Ultimate Gabalio once met), Attacks (14), Elite Traits (5), Rooms (6), Rules of the Den (7 basics, and the secret boss's lesson once read), Ways to Play (6), Gear (the 7 gear lessons), Genes (50), Gene Combos (12), Heirlooms (5): 167 pages. A tap on a header opens or closes it with a short height animation (snapped under Reduced motion). The first section starts open; what the player opens or closes is remembered for the session. A section with no entry for the family is hidden, header and all.
+  - **Sections.** A scroll of collapsible sections, each a header (icon, name, "known / listed" over a thin bar, a gold "N NEW" pill, a chevron) and a grid of tiles under it: Creatures (50), Bosses (5, and Ultimate Gabalio once met), Attacks (14), Elite Traits (5), Rooms (6), Rules of the Den (7 basics, and the secret boss's lesson once read), Ways to Play (6), Gear (the 7 gear lessons), Genes (50), Gene Combos (12), Heirlooms (5): 167 pages. Later additions: Elite Traits grew to 9 (Warded, Frenzied, Thieving, Deathless), Gear Found (54, one per gear base), Genes grew to 79 (62 genes, then the 17 gene lessons: the ten later genes, the two rare senses and the five older senses), Gene Combos to 16, and Den Events (11: the events lesson, then the ten events). A tap on a header opens or closes it with a short height animation (snapped under Reduced motion). The first section starts open; what the player opens or closes is remembered for the session. A section with no entry for the family is hidden, header and all.
   - **Data-driven.** `CodexBook.Sections` is a list of `CodexSection` (id, title, icon, tint, family -> entries); a feature adds its own with `CodexBook.Register(section, after)`. A `CodexEntry` carries a key, a short name, known or sealed, a `CodexPicture`, then the sheet's kicker, verb, facts and links. The API is documented at the top of `CodexPage.cs`.
   - **Tiles.** Four a row on a phone (five on a wide screen): the picture on a plate tinted by the section, the short name under it (two lines, auto-sized from 28 down to 20, then an ellipsis), and a mark in the corner: NEW (known, its page never opened), a gold check (mastered: a creature fully known, an attack or room perfected) or a lock (sealed). Sealed tiles stay tappable and their page says how the entry is found without naming it. The secret boss has no tile and no place in any count until he is met (`CodexKnowledge.IsListed`).
-  - **Sections, in order** (entries for a full family): Creatures, Bosses, Attacks, Elite Traits, Rooms, Rules of the Den, Ways to Play, Gear, Genes, Gene Combos, Heirlooms, The Living Family (the five family lessons), Your House (rank, rules of the day, the week and season, Sigils and looks, the boards, the Hearth: six pages, always known), Today (the seven live lessons), The Pact (three pact lessons, then the sigil, bounties and trophies, sealed until Gabalio falls) and Pact Conditions (every condition, sealed until its boss falls).
-  - **Moving pictures.** Entries with a picture of their own (`CodexPicture.Demo`) show it held still on the tile and playing on the sheet: the three rooms with a game of their own (`RoomDemo`), the live lessons and the house's pages (`LivePicture`), the pact's lessons, sigil, bounties, trophies and conditions (`PactVisual`) and the family lessons (`FamilyDemo`). The order is the lesson card's: the secret boss's portrait, then the live, pact, room and family pictures, then the gesture.
+  - **Sections, in order** (entries for a full family): Creatures, Bosses, Attacks, Elite Traits, Rooms, Rules of the Den, Ways to Play, Gear, Gear Found (every gear base by slot: the rarities the family has held in their colours, a silhouette until one is found, mastered when every rarity has been held), Genes, Gene Combos, Heirlooms, Den Events (each event sealed until met, then its picture, how often it was met, its story and every choice, each written in once the family has taken it; mastered when every choice was tried), The Living Family (the five family lessons), Your House (rank, rules of the day, the week and season, Sigils and looks, the boards, the Hearth: six pages, always known), Today (the seven live lessons), The Pact (three pact lessons, then the sigil, bounties and trophies, sealed until Gabalio falls) and Pact Conditions (every condition, sealed until its boss falls).
+  - **Moving pictures.** Entries with a picture of their own (`CodexPicture.Demo`) show it held still on the tile and playing on the sheet: the three rooms with a game of their own (`RoomDemo`), the live lessons and the house's pages (`LivePicture`), the pact's lessons, sigil, bounties, trophies and conditions (`PactVisual`), the family lessons (`FamilyDemo`), the gear lessons (`GearDemo`), the den event lessons, the later elite traits and the gene lessons (`DenPicture`, `SensePreview`) and each den event (`DenPicture.Event`). New genes and combos are heir photos like the first fifty. The order is the lesson card's: the secret boss's portrait, then the live, pact, room and family pictures, then the gesture.
   - **Pictures for all.** Creatures and bosses are their real 3D models, and a gene or combo is the founder's knight wearing it (so only the genes differ), photographed at runtime by a hidden camera 400 m under the world on layer 30, which no other camera or light sees; it has its own key light, and fog is off for the shot. Each photo is shot at 352 px, halved to 176 px (a box filter, clean edges without MSAA) and copied into an atlas page of 8 x 4 cells (1408 x 704, about 4 MB). One model is built, settled into its idle, shot and destroyed per frame at most; photos are cached for the session and every page is freed when the Hall closes for a run. All 117 photos fill four pages (about 16 MB). A sealed entry shows the same photo tinted near black: its silhouette. Lessons show the gesture they teach (`GestureDemo`, frozen on a telling frame on the tile, playing on the sheet) with their kind as a badge; rules, ways to play and gear lessons, and heirlooms, show their icon in a medallion; the secret boss shows his wrath portrait. A photo still being shot shows a faint icon in its place.
   - **The sheet.** A tap opens the entry's page over the Hall: the big picture on top (a model turns slowly and breathes its idle, drawn live into a 512 px texture freed on close; it does not turn under Reduced motion), the position in the section ("3 / 50"), the kicker, the name and the gesture plate, then every fact in a scrolling body, so no text is ever cut: what it is, where it lives, how often it was met, its traits, moves and how to beat it (each sealed until enough meetings), what a gene does and how it looks, who showed it first, what an heirloom does and who won it. Related pages are chips under the facts (a creature's revealed moves and traits, the creatures that use an attack, a boss's heirloom and lesson, a gene's combos, a combo's genes) and a tap follows them. Previous and next walk the section and wrap; the close button, a tap on the dark around the card, Escape and Android's back close it. Opening a page marks it read (`Codex.ReadPages`, saved; a save from before reads everything it knew as read on the first open), and the Codex tab wears a dot while some known page is unread.
   - **Smooth on a phone.** Tiles are built only when their section first opens, twelve a frame, and pooled (a change in the family rebinds them); the page rebuilds nothing unless the family's Codex changed. A still tile does no work per frame. Layout is absolute (no layout groups), each grid is clipped by a `RectMask2D` while it opens.

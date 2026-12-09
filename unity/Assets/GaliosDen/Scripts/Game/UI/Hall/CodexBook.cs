@@ -249,6 +249,7 @@ namespace GaliosDen.Game.UI
         public const string Modes = "modes";
         public const string GearRules = "gear";
         public const string GearFound = "gear-found";
+        public const string Events = "events";
         public const string Genes = "genes";
         public const string Combos = "combos";
         public const string Heirlooms = "heirlooms";
@@ -259,7 +260,7 @@ namespace GaliosDen.Game.UI
         public const string PactConditions = "pact-conditions";
 
         /// <summary>Small capitals for each <see cref="LessonKind"/>, in its order.</summary>
-        public static readonly string[] KindNames = { "BASICS", "ATTACK", "ELITE TRAIT", "ROOM", "MODE", "GEAR", "BOSS", "TODAY", "PACT", "FAMILY" };
+        public static readonly string[] KindNames = { "BASICS", "ATTACK", "ELITE TRAIT", "ROOM", "MODE", "GEAR", "BOSS", "TODAY", "PACT", "FAMILY", "EVENT", "GENE" };
 
         private static readonly List<CodexSection> All = new List<CodexSection>
         {
@@ -272,9 +273,10 @@ namespace GaliosDen.Game.UI
             new CodexSection(Modes, "Ways to Play", IconId.Bloodline, UiColors.Gold, f => LessonEntries(f, LessonKind.Mode)),
             new CodexSection(GearRules, "Gear", IconId.Forge, UiColors.Gold, f => LessonEntries(f, LessonKind.Gear)),
             new CodexSection(GearFound, "Gear Found", IconId.Armory, UiColors.Gold, GearEntries),
-            new CodexSection(Genes, "Genes", IconId.Gift, UiColors.Gift, GeneEntries),
+            new CodexSection(Genes, "Genes", IconId.Gift, UiColors.Gift, f => Concat(GeneEntries(f), LessonEntries(f, LessonKind.Gene))),
             new CodexSection(Combos, "Gene Combos", IconId.Combo, UiColors.Magic, ComboEntries),
             new CodexSection(Heirlooms, "Heirlooms", IconId.Heirloom, UiColors.Gold, HeirloomEntries),
+            new CodexSection(Events, "Den Events", IconId.Book, UiColors.Gold, f => Concat(LessonEntries(f, LessonKind.Event), EventEntries(f))),
             new CodexSection(FamilyRules, "The Living Family", IconId.Bloodline, UiColors.Gold, f => LessonEntries(f, LessonKind.Family)),
             new CodexSection(House, "Your House", IconId.Laurel, UiColors.Gold, HouseEntries),
             new CodexSection(Today, "Today", IconId.Daily, UiColors.Gold, f => LessonEntries(f, LessonKind.Live)),
@@ -529,7 +531,20 @@ namespace GaliosDen.Game.UI
                         return CodexPicture.Demo("gear:" + demo, GearIcon(gear), UiColors.Gold, (ui, parent, size) => GearDemo.Create(ui, parent, Centre, Vector2.zero, size, demo));
                     return CodexPicture.Medallion(GearIcon(gear), Palette.Hex(0x4A3A22), UiColors.Gold);
                 case LessonKind.Trait:
+                    // The later elite traits show their mark in its aura colour; the older ones the gesture they ask for.
+                    if (DenPicture.Has(lesson) && TryParseAfter(lesson.Id, out EliteTrait trait))
+                        return LessonDemo(lesson, IconId.Star, DenArt.ColorOf(trait));
                     return CodexPicture.Of(GestureDemo.For(lesson.Verb), UiColors.Gift, IconId.Star);
+                case LessonKind.Event:
+                    return LessonDemo(lesson, IconId.Book, UiColors.Gold);
+                case LessonKind.Gene:
+                    if (DenPicture.Has(lesson) && TryParseAfter(lesson.Id, out GeneId taughtGene))
+                    {
+                        var kind = GeneCatalog.Get(taughtGene).Kind;
+                        return LessonDemo(lesson, Lexicon.KindIcon(kind), Lexicon.KindColor(kind));
+                    }
+
+                    return CodexPicture.Of(GestureDemo.For(lesson.Verb), UiColors.Gift, IconId.Gift);
                 case LessonKind.Room:
                     if (RoomDemo.Has(lesson))
                         return CodexPicture.Demo("room:" + lesson.Id, IconId.Candle, UiColors.Magic, (ui, parent, size) => RoomDemo.Create(ui, parent, Centre, Vector2.zero, size, lesson));
@@ -590,6 +605,88 @@ namespace GaliosDen.Game.UI
                 case GearLesson.Recovery: return IconId.Heirloom;
                 case GearLesson.Equipping: return IconId.Knight;
                 default: return IconId.Barracks;
+            }
+        }
+
+        /// <summary>
+        /// A den event's, a later gene's or a later elite trait's lesson: the
+        /// picture its card shows (<see cref="DenPicture.ForLesson"/>), still on
+        /// the tile and moving on the sheet.
+        /// </summary>
+        private static CodexPicture LessonDemo(Lesson lesson, IconId icon, Color ink) =>
+            CodexPicture.Demo(lesson.Id, icon, ink, (ui, parent, size) => MovingPart(DenPicture.ForLesson(ui, parent, lesson, Vector2.zero, new Vector2(size, size * 0.62f))));
+
+        /// <summary>The moving part of a den picture or a sense preview.</summary>
+        private static Behaviour MovingPart(RectTransform picture)
+        {
+            if (picture == null) return null;
+            var den = picture.GetComponent<DenPicture>();
+            if (den != null) return den;
+            return picture.GetComponent<SensePreview>();
+        }
+
+        private static IEnumerable<CodexEntry> Concat(IEnumerable<CodexEntry> first, IEnumerable<CodexEntry> second)
+        {
+            foreach (var entry in first) yield return entry;
+            foreach (var entry in second) yield return entry;
+        }
+
+        // ---------- Den events ----------
+
+        public static string EventKey(DenEventId id) => "event:" + id;
+
+        /// <summary>
+        /// The ten den events, the met ones first. A met event's page tells its
+        /// story, then its choices: a choice some heir has taken is written in
+        /// with what came of it (both ways for a gamble); the others stay
+        /// sealed until someone tries them.
+        /// </summary>
+        private static IEnumerable<CodexEntry> EventEntries(Progression family)
+        {
+            var codex = family.Codex;
+            foreach (var info in KnownFirst(DenEventCatalog.All, e => codex.Meetings(DenEventCatalog.Key(e.Id)) > 0))
+            {
+                int times = codex.Meetings(DenEventCatalog.Key(info.Id));
+                var id = info.Id;
+                var tint = DenArt.ColorOf(id);
+                var picture = CodexPicture.Demo("event:" + id, IconId.Book, tint,
+                    (ui, parent, size) => DenPicture.Event(ui, parent, id, Centre, Vector2.zero, new Vector2(size, size * 0.8f)));
+                if (times <= 0)
+                {
+                    var sealedEntry = new CodexEntry(EventKey(id), "Sealed event", false, picture) { Kicker = "DEN EVENT" };
+                    sealedEntry.Fact("Sealed", "Somewhere below, the den offers a choice.", true);
+                    yield return sealedEntry;
+                    continue;
+                }
+
+                var entry = new CodexEntry(EventKey(id), info.Title, true, picture) { Kicker = "MET " + times + (times == 1 ? " TIME" : " TIMES") };
+                var story = new System.Text.StringBuilder();
+                foreach (var line in info.Story)
+                {
+                    if (story.Length > 0) story.Append(' ');
+                    story.Append(line.Replace("{kin}", "Some delver never came back for it.").Replace("{shade}", "someone you knew"));
+                }
+
+                entry.Fact("Story", story.ToString());
+                int tried = 0;
+                for (int i = 0; i < info.Choices.Count; i++)
+                {
+                    var choice = info.Choices[i];
+                    if (codex.Meetings(DenEventCatalog.Key(id, i)) <= 0)
+                    {
+                        entry.Fact("Choice " + (i + 1), "Nobody has tried it yet.", true);
+                        continue;
+                    }
+
+                    tried++;
+                    string text = choice.WonText;
+                    if (choice.IsRisky && !string.IsNullOrEmpty(choice.LostText) && choice.LostText != choice.WonText) text += " Or: " + choice.LostText;
+                    entry.Fact(choice.Label, text);
+                }
+
+                entry.Mastered = tried == info.Choices.Count;
+                LinkLesson(family, entry, DenLessons.Events);
+                yield return entry;
             }
         }
 

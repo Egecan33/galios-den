@@ -13,6 +13,12 @@ namespace GaliosDen.Core.World
         Thorns,
         Regeneration,
         LifeDrain,
+
+        // Later traits.
+        Warded,
+        Frenzied,
+        Thieving,
+        Deathless,
     }
 
     /// <summary>
@@ -45,11 +51,25 @@ namespace GaliosDen.Core.World
 
         public const int RegenPercent = 5;
 
+        /// <summary>Frenzied: how much harder it hits, in percent, once under <see cref="FrenzyBelowHp"/> of its max HP.</summary>
+        public const int FrenzyPercent = 40;
+
+        public const double FrenzyBelowHp = 0.5;
+
+        /// <summary>Thieving: share of the hero's carried gold each blow takes, in percent.</summary>
+        public const int StealPercent = 8;
+
+        /// <summary>Deathless: share of max HP it gets up with, in percent.</summary>
+        public const int RisesAtPercent = 35;
+
         /// <summary>The Gold Rat is loot, not a test, so it never turns elite.</summary>
         public const string NeverElite = "gold-rat";
 
         private static readonly EliteTrait[] Traits =
-            { EliteTrait.Armor, EliteTrait.Evasion, EliteTrait.Thorns, EliteTrait.Regeneration, EliteTrait.LifeDrain };
+        {
+            EliteTrait.Armor, EliteTrait.Evasion, EliteTrait.Thorns, EliteTrait.Regeneration, EliteTrait.LifeDrain,
+            EliteTrait.Warded, EliteTrait.Frenzied, EliteTrait.Thieving, EliteTrait.Deathless,
+        };
 
         public static IReadOnlyList<EliteTrait> AllTraits => Traits;
 
@@ -57,11 +77,15 @@ namespace GaliosDen.Core.World
         public static bool CanAppear(int floor, int slot) => floor >= FirstFloor && slot == Slot;
 
         /// <summary>One roll: true when this slot holds an elite. Draws nothing when one cannot appear.</summary>
-        public static bool Rolls(int floor, int slot, IRandom random)
+        public static bool Rolls(int floor, int slot, IRandom random, double chanceScale = 1)
         {
             if (random == null) throw new ArgumentNullException(nameof(random));
-            return CanAppear(floor, slot) && random.Percent(Percent);
+            return CanAppear(floor, slot) && random.Percent(ChancePercent(chanceScale));
         }
+
+        /// <summary>The elite chance after Loudmouth's scale, in whole percent.</summary>
+        public static int ChancePercent(double chanceScale) =>
+            Math.Max(0, Math.Min(100, (int)Math.Round(Percent * chanceScale, MidpointRounding.AwayFromZero)));
 
         /// <summary>True for any enemy that may turn elite.</summary>
         public static bool CanBeElite(string enemyId) => enemyId != NeverElite;
@@ -77,6 +101,10 @@ namespace GaliosDen.Core.World
                 case EliteTrait.Thorns: return traits.Thorns;
                 case EliteTrait.Regeneration: return traits.RegenPercent > 0;
                 case EliteTrait.LifeDrain: return traits.Vampiric;
+                case EliteTrait.Warded: return traits.Warded;
+                case EliteTrait.Frenzied: return traits.FrenzyPercent > 0;
+                case EliteTrait.Thieving: return traits.StealPercent > 0;
+                case EliteTrait.Deathless: return traits.RisesAtPercent > 0;
                 default: throw new ArgumentOutOfRangeException(nameof(trait), trait, null);
             }
         }
@@ -124,11 +152,54 @@ namespace GaliosDen.Core.World
                 case EliteTrait.LifeDrain:
                     elite = traits.WithVampirism();
                     break;
+                case EliteTrait.Warded:
+                    elite = traits.WithWard();
+                    break;
+                case EliteTrait.Frenzied:
+                    elite = traits.WithFrenzy(Math.Max(traits.FrenzyPercent, FrenzyPercent));
+                    break;
+                case EliteTrait.Thieving:
+                    elite = traits.WithTheft(Math.Max(traits.StealPercent, StealPercent));
+                    break;
+                case EliteTrait.Deathless:
+                    elite = traits.WithSecondLife(Math.Max(traits.RisesAtPercent, RisesAtPercent));
+                    break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(extra), extra, null);
             }
 
             return elite;
+        }
+
+        /// <summary>The trait's name as the banner and the HUD write it.</summary>
+        public static string NameOf(EliteTrait trait)
+        {
+            switch (trait)
+            {
+                case EliteTrait.Armor: return "Armored";
+                case EliteTrait.Evasion: return "Evasive";
+                case EliteTrait.Regeneration: return "Mending";
+                case EliteTrait.LifeDrain: return "Life Drain";
+                default: return trait.ToString();
+            }
+        }
+
+        /// <summary>The trait's rule in a few words, for the line under an elite's name.</summary>
+        public static string TellOf(EliteTrait trait)
+        {
+            switch (trait)
+            {
+                case EliteTrait.Armor: return "Good hits glance off";
+                case EliteTrait.Evasion: return "Dodges some Good hits";
+                case EliteTrait.Thorns: return "Good hits prick you back";
+                case EliteTrait.Regeneration: return "Heals every turn";
+                case EliteTrait.LifeDrain: return "Drinks the HP it takes";
+                case EliteTrait.Warded: return "Eats your first slash each turn";
+                case EliteTrait.Frenzied: return "Hits harder under half HP";
+                case EliteTrait.Thieving: return "Its blows steal gold. Kill it to get it back";
+                case EliteTrait.Deathless: return "Gets up once";
+                default: throw new ArgumentOutOfRangeException(nameof(trait), trait, null);
+            }
         }
 
         /// <summary>The elite's combo: one attack longer at both ends.</summary>

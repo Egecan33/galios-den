@@ -107,6 +107,9 @@ namespace GaliosDen.Game.Platform
                 || (Policy.EscapeAfterBossWithGold > 0 && Balance.IsBossFloor(run.Floor) && run.Gold >= Policy.EscapeAfterBossWithGold));
         }
 
+        /// <summary>At a den event: the choice this pilot takes, by its own skill and policy.</summary>
+        public int ChooseEvent(Run run) => DenEventBot.Choose(run, Skill, Policy);
+
         /// <summary>A sensible player does not re-arm what is still armed.</summary>
         private static bool AbilityHelps(Hero hero)
         {

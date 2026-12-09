@@ -29,6 +29,12 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>The living family: who goes down, spouses, might, matches, the chronicle.</summary>
         Family,
+
+        /// <summary>A choice card between fights.</summary>
+        Event,
+
+        /// <summary>A gene whose effect shows up in the fight by itself.</summary>
+        Gene,
     }
 
     /// <summary>The live side of the game (the Today sheet), each explained the first time it is opened.</summary>
@@ -362,6 +368,18 @@ namespace GaliosDen.Core.Meta
             Add(Trait(EliteTrait.LifeDrain, "Life Drain", "DRAIN",
                 "It drinks the health it takes from you.",
                 "Every parry and dodge starves it."));
+            Add(Trait(EliteTrait.Warded, "Warded", "WARD",
+                "A ward eats the first slash of each of your turns.",
+                "Finishers and your ability go around it: parry the whole combo."));
+            Add(Trait(EliteTrait.Frenzied, "Frenzied", "FRENZY",
+                "Under half health it hits much harder.",
+                "Save your Focus and rage for the second half and end it fast."));
+            Add(Trait(EliteTrait.Thieving, "Thieving", "THIEF",
+                "Every blow it lands takes some of the gold you carry.",
+                "Kill it and the gold comes back. Walk past it and it is gone."));
+            Add(Trait(EliteTrait.Deathless, "Deathless", "RISES",
+                "The first time it falls, it gets up with a third of its health.",
+                "Keep a potion and some Focus for the second fall."));
 
             // The event rooms (the HUD adds this floor's numbers when the room opens).
             foreach (var info in MinigameCatalog.All)
@@ -391,6 +409,8 @@ namespace GaliosDen.Core.Meta
                 "The First Keeper fell, and Gabalio woke again with red eyes.",
                 "He is armored and slams sooner, and he changes three times, gaining moves each time.",
                 "He wakes once in a run. Beat him, and the last gate stands open.");
+            // Den events and the later genes (DenLessons.cs).
+            foreach (var lesson in DenLessons.Build()) Add(lesson);
         }
 
         /// <summary>Every lesson the Codex lists from the start, sealed or read. <see cref="Secrets"/> are not among them.</summary>

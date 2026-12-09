@@ -324,7 +324,13 @@ namespace GaliosDen.Game.Tests
             int creatures = CodexBook.Bestiary().Count(e => !BossCatalog.FromEnemyId(e.Id).HasValue);
             Assert.That(page.Entries(CodexBook.Creatures).Count, Is.EqualTo(creatures), "a creature is missing or listed twice");
             Assert.That(page.Entries(CodexBook.Bosses).Count, Is.EqualTo(BossCatalog.All.Count(b => !BossCatalog.IsSecret(b.Id))));
-            Assert.That(page.Entries(CodexBook.Genes).Count, Is.EqualTo(GeneCatalog.All.Count));
+            int geneLessons = LessonCatalog.All.Count(l => l.Kind == LessonKind.Gene);
+            Assert.That(geneLessons, Is.GreaterThanOrEqualTo(12), "the later genes and the senses lost their lessons");
+            Assert.That(page.Entries(CodexBook.Genes).Count, Is.EqualTo(GeneCatalog.All.Count + geneLessons), "a gene or a gene's lesson is missing");
+            Assert.That(page.Entries(CodexBook.Genes).Count(e => e.Key.StartsWith("gene:", StringComparison.Ordinal)), Is.EqualTo(GeneCatalog.All.Count));
+            Assert.That(page.Entries(CodexBook.Genes).Where(e => e.Key.StartsWith("gene:", StringComparison.Ordinal)).All(e => e.Picture.Kind == CodexPictureKind.Heir), Is.True, "a gene is not a photo of the heir wearing it");
+            Assert.That(page.Entries(CodexBook.Events).Count, Is.EqualTo(1 + DenEventCatalog.All.Count), "a den event or its lesson is missing");
+            Assert.That(page.Entries(CodexBook.Events).Where(e => e.Key.StartsWith("event:", StringComparison.Ordinal)).All(e => !e.Known), Is.True, "a new family knows a den event");
             Assert.That(page.Entries(CodexBook.Combos).Count, Is.EqualTo(GeneComboCatalog.All.Count));
             Assert.That(page.Entries(CodexBook.Heirlooms).Count, Is.EqualTo(HeirloomCatalog.All.Count));
             Assert.That(page.Entries(CodexBook.GearFound).Count, Is.EqualTo(GearCatalog.All.Count), "a gear base is missing from Gear Found");
@@ -332,7 +338,8 @@ namespace GaliosDen.Game.Tests
             int pactLessons = page.Entries(CodexBook.PactPages).Count(e => e.Key.StartsWith("lesson:", StringComparison.Ordinal));
             int lessons = page.Entries(CodexBook.Attacks).Count + page.Entries(CodexBook.Traits).Count + page.Entries(CodexBook.Rooms).Count
                 + page.Entries(CodexBook.Rules).Count + page.Entries(CodexBook.Modes).Count + page.Entries(CodexBook.GearRules).Count
-                + page.Entries(CodexBook.Today).Count + pactLessons + page.Entries(CodexBook.FamilyRules).Count;
+                + page.Entries(CodexBook.Today).Count + pactLessons + page.Entries(CodexBook.FamilyRules).Count
+                + geneLessons + 1;
             Assert.That(lessons, Is.EqualTo(LessonCatalog.All.Count), "a lesson is missing from the Codex");
 
             // The house's pages, the pact's lessons and pages, every pact condition (sealed for a new family).
@@ -353,9 +360,20 @@ namespace GaliosDen.Game.Tests
                 Assert.That(entry.Picture.Kind, Is.EqualTo(CodexPictureKind.Demo), room + " shows a gesture, not its game");
             }
 
-            foreach (var id in new[] { CodexBook.GearRules, CodexBook.FamilyRules, CodexBook.House, CodexBook.Today, CodexBook.PactPages, CodexBook.PactConditions })
+            foreach (var id in new[] { CodexBook.Events, CodexBook.GearRules, CodexBook.FamilyRules, CodexBook.House, CodexBook.Today, CodexBook.PactPages, CodexBook.PactConditions })
             {
                 foreach (var entry in page.Entries(id)) Assert.That(entry.Picture.Kind, Is.EqualTo(CodexPictureKind.Demo), entry.Key + " has no picture of its own");
+            }
+
+            // The genes' lessons and the later elite traits show the pictures their cards show (the marks, the senses' previews).
+            foreach (var entry in page.Entries(CodexBook.Genes).Where(e => e.Key.StartsWith("lesson:", StringComparison.Ordinal)))
+                Assert.That(entry.Picture.Kind, Is.EqualTo(CodexPictureKind.Demo), entry.Key + " has no picture of its own");
+            foreach (var trait in new[] { EliteTrait.Warded, EliteTrait.Frenzied, EliteTrait.Thieving, EliteTrait.Deathless })
+            {
+                var entry = page.EntryFor(CodexBook.LessonKey(LessonCatalog.For(trait)));
+                Assert.That(entry, Is.Not.Null, trait + " has no page in Elite Traits");
+                Assert.That(page.Entries(CodexBook.Traits).Contains(entry), Is.True, trait + " is filed elsewhere");
+                Assert.That(entry.Picture.Kind, Is.EqualTo(CodexPictureKind.Demo), trait + " shows no mark");
             }
         }
 
@@ -388,6 +406,13 @@ namespace GaliosDen.Game.Tests
             foreach (var info in GearCatalog.All)
             {
                 for (int r = 0; r < GearRarities.Count; r++) codex.FindGear(GearItem.KeyOf(info.Id, (GearRarity)r));
+            }
+
+            // Every den event met, every choice taken.
+            foreach (var info in DenEventCatalog.All)
+            {
+                codex.AddMeetings(DenEventCatalog.Key(info.Id), 2);
+                for (int i = 0; i < info.Choices.Count; i++) codex.AddMeetings(DenEventCatalog.Key(info.Id, i), 1);
             }
         }
 

@@ -34,6 +34,9 @@ namespace GaliosDen.Core.Runs
 
         /// <summary>The room is done; waiting for <see cref="Run.NextEncounter"/>.</summary>
         RoomCleared,
+
+        /// <summary>A den event's card is up; waiting for <see cref="Run.Choose"/>.</summary>
+        Crossroads,
     }
 
     public enum RunOutcome
@@ -82,7 +85,7 @@ namespace GaliosDen.Core.Runs
     /// one swing per exchange), kept for the tap-only <see cref="Duel"/> clock.
     /// </para>
     /// </summary>
-    public sealed class Run
+    public sealed partial class Run
     {
         /// <summary>The fastest the den's tempo gets: <c>speed = min(1.6, 1 + 0.02 * (depth - 1))</c>.</summary>
         public const double MaxTempo = 1.6;
@@ -388,11 +391,12 @@ namespace GaliosDen.Core.Runs
                 throw new InvalidOperationException($"{nameof(NextEncounter)} needs phase {RunPhase.EnemyDefeated} or {RunPhase.RoomCleared}, but the run is {Phase}.");
             }
 
+            if (OfferEvent()) return;
             StartSlot();
         }
 
         /// <summary>True at a floor gate when the mode lets the hero leave.</summary>
-        public bool CanEscape => Phase == RunPhase.FloorCleared && Rules.EscapeAllowed && !GateSealed;
+        public bool CanEscape => Phase == RunPhase.FloorCleared && Rules.EscapeAllowed && !GateSealed && !EventGateShut;
 
         public void Descend()
         {
@@ -417,6 +421,7 @@ namespace GaliosDen.Core.Runs
             Require(RunPhase.FloorCleared, nameof(Escape));
             if (!Rules.EscapeAllowed) throw new InvalidOperationException($"There is no escape in {Mode}.");
             if (GateSealed) throw new InvalidOperationException("The pact seals the gate after a boss: clear one more floor.");
+            if (EventGateShut) throw new InvalidOperationException("This floor's gate is shut: the only way on is down.");
             int toll = GateToll;
             if (toll > 0)
             {
@@ -613,6 +618,7 @@ namespace GaliosDen.Core.Runs
             {
                 _plan = Rules.UsesBiomes && !IsBossRush ? _schedule.Plan(Floor, _random) : new FloorPlan(Floor, null);
                 _floorStartSeconds = Stats.Seconds;
+                StartFloorEvents();
                 FloorStarted?.Invoke(_plan);
             }
 
@@ -659,7 +665,7 @@ namespace GaliosDen.Core.Runs
 
             if (Slot == FourthSlot.Slot)
             {
-                var plan = Profile.EliteEveryFloor ? new FourthSlotPlan(FourthSlotKind.Elite, null) : FourthSlot.Roll(Floor, ShadeCandidates(), _random);
+                var plan = Profile.EliteEveryFloor ? new FourthSlotPlan(FourthSlotKind.Elite, null) : FourthSlot.Roll(Floor, ShadeCandidates(), _random, Profile.EliteChanceScale);
                 if (plan.Kind == FourthSlotKind.Common && GildedHostCalls()) plan = new FourthSlotPlan(FourthSlotKind.Elite, null);
                 if (plan.Kind == FourthSlotKind.FallenKin)
                 {
@@ -860,8 +866,8 @@ namespace GaliosDen.Core.Runs
         /// <summary>The den's scaling for the floor (<see cref="DenBalance"/>) and Iron Hides' HP scale, folded into the definition.</summary>
         private EnemyDefinition Cursed(EnemyDefinition definition)
         {
-            double hp = DenBalance.HpScale(definition.Id, definition.Kind, Floor) * Profile.EnemyHpScale;
-            double attack = DenBalance.AttackScale(definition.Id, definition.Kind);
+            double hp = DenBalance.HpScale(definition.Id, definition.Kind, Floor) * Profile.EnemyHpScale * FloorHpScale;
+            double attack = DenBalance.AttackScale(definition.Id, definition.Kind) * FloorDamageScale;
             if (Math.Abs(hp - 1) < 1e-9 && Math.Abs(attack - 1) < 1e-9) return definition;
             var traits = definition.Traits.WithStats(definition.Traits.HpScale * hp, definition.Traits.AttackScale * attack);
             return new EnemyDefinition(definition.Id, definition.Name, definition.Archetype, definition.Kind, definition.Variant, traits);
@@ -907,6 +913,7 @@ namespace GaliosDen.Core.Runs
             if (gear != null) GearDropped?.Invoke(gear);
 
             if (!_legacy && Rules.Endless && Rules.GauntletPotionKills > 0 && Kills % Rules.GauntletPotionKills == 0) GivePotions(1, 0);
+            OnFightWon(encounter);
 
             if (IsBossRush && _rushIndex >= Rules.BossRushSequence.Count - 1)
             {
@@ -959,6 +966,7 @@ namespace GaliosDen.Core.Runs
         {
             if (Current.IsLastOnFloor)
             {
+                OnFloorEnd();
                 Phase = RunPhase.FloorCleared;
                 Stats.FloorsCleared++;
                 FloorCleared?.Invoke(Floor);
@@ -974,9 +982,9 @@ namespace GaliosDen.Core.Runs
         {
             var enemy = encounter.Enemy;
             bool bare = encounter.IsElite && PactRules.ElitesBare(Profile.Pact);
-            double scale = (bare ? 1 : encounter.GoldMultiplier) * DenBalance.KillGoldScale * Profile.KillGoldScale * Profile.RunGoldScale;
+            double scale = (bare ? 1 : encounter.GoldMultiplier) * DenBalance.KillGoldScale * Profile.KillGoldScale * Profile.RunGoldScale * KillGoldTwist();
             if (enemy.Kind == EnemyKind.GoldRat) scale *= Profile.GoldRatRewardScale;
-            int gold = Scaled(enemy.GoldReward, scale);
+            int gold = Scaled(enemy.GoldReward, scale) + ReturnStolen(encounter);
 
             double drops = DenBalance.PotionDropScale * Profile.PotionDropScale;
             bool health = (encounter.IsElite && !bare) || _random.Percent(Clamp(Balance.HealthPotionDropPercent(Depth) * drops));

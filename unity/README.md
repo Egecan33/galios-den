@@ -30,6 +30,8 @@ URL options, useful for demos and testing:
 | `?lang=tr` | Plays this session in a language (en, tr, de, fr, es, it, pt) without changing the saved one |
 | `?naming=0` | Skips the "Name your house" sheet of a new family and keeps the rolled name |
 | `?lab=1&pick=Sigil&depth=7` | Challenge Lab: plays one attack pattern or minigame on its own |
+| `?event=TitheBowl` | Deals that den event after the first fight of every floor |
+| `?genes=Colorblind,Gambler` | The run's heir carries these genes instead of its own (not on the Daily Den) |
 
 While it runs, the page exposes the game state as `window.galiosDen` (screen, floor, HP, enemy, duel state, FPS, frame time).
 

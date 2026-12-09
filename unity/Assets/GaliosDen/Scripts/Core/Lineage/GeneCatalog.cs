@@ -51,7 +51,8 @@ namespace GaliosDen.Core.Lineage
             HeroModifier effects,
             double modelScale = 1,
             bool viewOnly = false,
-            bool needsParent = false)
+            bool needsParent = false,
+            bool rare = false)
         {
             if (modelScale <= 0) throw new ArgumentOutOfRangeException(nameof(modelScale));
             Id = id;
@@ -64,6 +65,7 @@ namespace GaliosDen.Core.Lineage
             ModelScale = modelScale;
             IsViewOnly = viewOnly;
             NeedsParent = needsParent;
+            IsRare = rare;
         }
 
         public GeneId Id { get; }
@@ -87,7 +89,10 @@ namespace GaliosDen.Core.Lineage
         public int GoldBonusPercent => Effects.RunGoldPercent;
 
         /// <summary>Relative chance to be rolled, from the kind: Gift 1, Burden 2, Quirk 2.5.</summary>
-        public double RarityWeight => GeneCatalog.WeightOf(Kind);
+        public double RarityWeight => IsRare ? GeneTuning.RareTickets / (double)GeneTuning.TicketsPerWeight : GeneCatalog.WeightOf(Kind);
+
+        /// <summary>The heavy senses (a blur over everything, gibberish words, the world upside down) are rare rolls.</summary>
+        public bool IsRare { get; }
 
         /// <summary>The weight in whole tickets, which is what the generator draws.</summary>
         public int Tickets => (int)Math.Round(RarityWeight * GeneTuning.TicketsPerWeight);
@@ -109,7 +114,7 @@ namespace GaliosDen.Core.Lineage
     }
 
     /// <summary>
-    /// The fifty genes of unity/DESIGN.md, indexed by <see cref="GeneId"/>.
+    /// The genes of unity/DESIGN.md (the first fifty, then the later ten), indexed by <see cref="GeneId"/>.
     /// Effects are data (<see cref="HeroModifier"/>); a gene whose effect is a
     /// rule rather than a stat sets a field the fight reads, never an id check.
     /// </summary>
@@ -177,9 +182,9 @@ namespace GaliosDen.Core.Lineage
 
             // Burdens
             View(GeneId.ToneDeaf, "Tone-Deaf", "the Tone-Deaf",
-                "No beat or chant sounds", "Earmuffs", Perception.ToneDeaf, 25),
+                "Everything sounds muffled the whole descent, and there are no beat or chant sounds", "Earmuffs", Perception.ToneDeaf, 25),
             Burden(GeneId.NightBlind, "Night-Blind", "the Night-Blind",
-                "Every ring fades halfway", "Squint, lantern on the belt",
+                "Every ring fades halfway, and the edges of the world stay dark the whole descent", "Squint, lantern on the belt",
                 new HeroModifier { FadeRings = true, RunGoldPercent = 45 }),
             Burden(GeneId.Butterfingers, "Butterfingers", "the Butterfingered",
                 "Potions slip 25% of the time; potion drops x1.6", "Bandaged hands",
@@ -188,11 +193,11 @@ namespace GaliosDen.Core.Lineage
                 "Swipes and slash arrows are mirrored", "Gear on the other side",
                 new HeroModifier { MirrorSwipes = true, RunGoldPercent = 20 }),
             View(GeneId.Colorblind, "Colorblind", "the Colorblind",
-                "The den is grey; shapes still tell attacks apart (spiked ring = heavy, striped bar = charge)", "",
+                "Everything is grey the whole descent; shapes still tell attacks apart (spiked ring = heavy, striped bar = charge)", "",
                 Perception.Colorblind, 20),
             View(GeneId.Nearsighted, "Nearsighted", "the Nearsighted",
-                "Rings, arrows and markers appear only in the last 60% of a windup; the far hall is blurred", "Thick round glasses",
-                Perception.Nearsighted, 25),
+                "Rare. Everything is blurred the whole descent, and rings, arrows and markers appear only in the last 60% of a windup", "Thick round glasses",
+                Perception.Nearsighted, 40, rare: true),
             View(GeneId.Optimist, "Optimist", "the Optimist",
                 "Your HP bar always looks full; only the heart beats faster when you are low", "Big grin",
                 Perception.Optimist, 25),
@@ -206,7 +211,7 @@ namespace GaliosDen.Core.Lineage
                 "No pattern labels (TAP, SWIPE…): read the tell", "Head in the clouds: tiny cloud puff",
                 Perception.Daydreamer, 20),
             View(GeneId.Seasick, "Seasick", "the Seasick",
-                "The den sways gently and the strike line drifts", "Green-tinted face",
+                "The den sways gently the whole descent and the strike line drifts", "Green-tinted face",
                 Perception.Seasick, 20),
             Burden(GeneId.CursedBlood, "Cursed Blood", "the Cursed",
                 "Enemy combos can run one attack longer", "Dark veins",
@@ -289,6 +294,46 @@ namespace GaliosDen.Core.Lineage
             Quirk(GeneId.Gentle, "Gentle", "the Gentle",
                 "You never crit (Perfect deals Good damage), enemies hit 25% softer", "Flower behind the ear",
                 new HeroModifier { NeverCrits = true, IncomingScale = 0.75 }),
+
+            // Later genes (51-60)
+            Gift(GeneId.ThickSkull, "Thick Skull", "the Thick-Skulled",
+                "The first blow you take in every fight is halved", "Dented pot helm",
+                new HeroModifier { FirstBlowScale = GeneTuning.ThickSkullFirstBlowScale }),
+            Gift(GeneId.Grudge, "Grudge", "the Grudge-Bearer",
+                "After a blow lands on you, your next slash deals double", "Scowl, red war paint",
+                new HeroModifier { GrudgeSlashScale = GeneTuning.GrudgeSlashScale }),
+            Burden(GeneId.Hiccups, "Hiccups", "the Hiccuper",
+                "Every fourth slash is hiccuped away", "Puffed cheeks, a hic bubble",
+                new HeroModifier { HiccupEverySlashes = GeneTuning.HiccupEverySlashes, RunGoldPercent = 20 }),
+            Burden(GeneId.StageFright, "Stage Fright", "the Stage-Struck",
+                "Against bosses and elites the Perfect window is 30% smaller", "Pale, sweat drops",
+                new HeroModifier { BigFightPerfectScale = GeneTuning.StageFrightPerfectScale, RunGoldPercent = 30 }),
+            Quirk(GeneId.Sleepwalker, "Sleepwalker", "the Sleepwalker",
+                "The first attack of every fight is parried for you; your first slash of every fight misses", "Nightcap, shut eyes",
+                new HeroModifier { SleepwalkParries = GeneTuning.SleepwalkParries, SleepwalkMisses = GeneTuning.SleepwalkMisses }),
+            Quirk(GeneId.Pacifist, "Pacifist", "the Pacifist",
+                "Slashes deal no damage on your first turn of a fight; every fight starts with 2 Focus", "White feather, open hands",
+                new HeroModifier { QuietTurns = GeneTuning.PacifistQuietTurns, OpeningFocus = GeneTuning.PacifistOpeningFocus }),
+            Quirk(GeneId.NightOwl, "Night Owl", "the Night Owl",
+                "Damage +25% on even floors, -15% on odd floors", "Wide ringed eyes, owl feather",
+                new HeroModifier { EvenFloorsOutgoingScale = GeneTuning.NightOwlEvenFloorsScale, OddFloorsOutgoingScale = GeneTuning.NightOwlOddFloorsScale }),
+            Quirk(GeneId.Fanged, "Fanged", "the Fanged",
+                "Every kill heals 8% of max HP; potions heal 30% less", "Pale, small fangs",
+                new HeroModifier { KillHealFraction = GeneTuning.FangedKillHealFraction, PotionHealScale = 0.7 }),
+            Quirk(GeneId.Gambler, "Gambler", "the Gambler",
+                "Every kill pays double or a quarter, even odds", "Dice on the belt",
+                new HeroModifier { KillTossDoublePercent = GeneTuning.GamblerDoublePercent }),
+            Quirk(GeneId.Loudmouth, "Loudmouth", "the Loudmouth",
+                "Elites are twice as likely on the fourth slot", "Horn on the belt",
+                new HeroModifier { EliteChanceScale = GeneTuning.LoudmouthEliteScale }),
+
+            // The rare senses (61-62)
+            View(GeneId.WordBlind, "Word-Blind", "the Word-Blind",
+                "Rare. Words turn to gibberish the whole descent, most of all where you choose. Numbers stay", "Book held upside down",
+                Perception.WordBlind, 45, rare: true),
+            View(GeneId.TopsyTurvy, "Topsy-Turvy", "the Topsy-Turvy",
+                "Rare. The whole world is upside down, the whole descent. Turning the phone turns it back", "Hair standing on end",
+                Perception.Upturned, 50, rare: true),
         };
 
         public static IReadOnlyList<GeneInfo> All => Genes;
@@ -360,9 +405,9 @@ namespace GaliosDen.Core.Lineage
             new GeneInfo(id, GeneKind.Quirk, name, epithet, effect, look, effects);
 
         /// <summary>A Burden that changes only presentation and pays its gold.</summary>
-        private static GeneInfo View(GeneId id, string name, string epithet, string effect, string look, Perception perception, int gold) =>
+        private static GeneInfo View(GeneId id, string name, string epithet, string effect, string look, Perception perception, int gold, bool rare = false) =>
             new GeneInfo(id, GeneKind.Burden, name, epithet, effect, look,
-                new HeroModifier { Perception = perception, RunGoldPercent = gold }, viewOnly: true);
+                new HeroModifier { Perception = perception, RunGoldPercent = gold }, viewOnly: true, rare: rare);
     }
 
     /// <summary>A named combo: two genes in one heir and the bonus they give together.</summary>
@@ -402,7 +447,7 @@ namespace GaliosDen.Core.Lineage
     }
 
     /// <summary>
-    /// The twelve gene combos of unity/DESIGN.md. A combo is found, never
+    /// The gene combos of unity/DESIGN.md. A combo is found, never
     /// rolled: it forms whenever its two genes meet in one heir.
     /// </summary>
     public static class GeneComboCatalog
@@ -437,6 +482,16 @@ namespace GaliosDen.Core.Lineage
                 "Bargains cost 25% instead of 40%", new HeroModifier { BargainGoldShare = GeneTuning.CharmerBargainGoldShare }),
             new GeneComboInfo(GeneComboId.Scribe, "Scribe", new GenePair(GeneId.Bookworm, GeneId.SteadyHands),
                 "A finished Sigil is always reflected", new HeroModifier { SigilAlwaysReflects = true }),
+
+            // Later combos
+            new GeneComboInfo(GeneComboId.Dreamwalker, "Dreamwalker", new GenePair(GeneId.Sleepwalker, GeneId.Sleepy),
+                "Two attacks of every fight are parried for you", new HeroModifier { SleepwalkParries = GeneTuning.DreamwalkerParries }),
+            new GeneComboInfo(GeneComboId.BloodFeud, "Blood Feud", new GenePair(GeneId.Grudge, GeneId.Hothead),
+                "The grudge slash deals triple", new HeroModifier { GrudgeSlashScale = GeneTuning.BloodFeudSlashScale }),
+            new GeneComboInfo(GeneComboId.HighRoller, "High Roller", new GenePair(GeneId.Gambler, GeneId.Lucky),
+                "The toss lands on double 65% of the time", new HeroModifier { KillTossDoublePercent = GeneTuning.HighRollerDoublePercent }),
+            new GeneComboInfo(GeneComboId.Saint, "Saint", new GenePair(GeneId.Pacifist, GeneId.Gentle),
+                "Fights start with a full Focus bar", new HeroModifier { OpeningFocus = GeneTuning.SaintOpeningFocus }),
         };
 
         public static IReadOnlyList<GeneComboInfo> All => Combos;

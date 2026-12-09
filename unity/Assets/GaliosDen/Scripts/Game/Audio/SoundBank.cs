@@ -17,6 +17,13 @@ namespace GaliosDen.Game.Audio
         private AudioClip[] _syllables;
         private AudioSource _ambience;
         private int _next;
+        private float _muffle;
+
+        /// <summary>How loud everything is at full <see cref="Muffle"/>.</summary>
+        public const float MuffledVolume = 0.55f;
+
+        /// <summary>The pitch at full <see cref="Muffle"/>: three semitones down, which takes the brightness out.</summary>
+        public const float MuffledPitch = 0.84f;
 
         public bool Muted { get; private set; }
 
@@ -25,6 +32,33 @@ namespace GaliosDen.Game.Audio
 
         private const float AmbienceAlone = 0.6f;
         private const float AmbienceUnderMusic = 0.22f;
+
+        /// <summary>
+        /// 0 to 1: how dulled the den sounds. A Tone-Deaf heir hears the whole
+        /// run at 1. The browser has no low-pass filter, so it is a quieter mix
+        /// pitched a little down. The loudness goes through the listener, so it
+        /// reaches every source (a music player's too); the pitch is
+        /// <see cref="MufflePitch"/>, which the voices and the ambience take
+        /// here and a music source should multiply in as well.
+        /// </summary>
+        public float Muffle
+        {
+            get => _muffle;
+            set
+            {
+                value = Mathf.Clamp01(value);
+                if (value == _muffle) return;
+                _muffle = value;
+                if (!Muted) AudioListener.volume = MuffleVolume;
+                if (_ambience != null) _ambience.pitch = MufflePitch;
+            }
+        }
+
+        /// <summary>What <see cref="Muffle"/> does to loudness, 1 down to <see cref="MuffledVolume"/>. Already on the listener.</summary>
+        public float MuffleVolume => Mathf.Lerp(1f, MuffledVolume, _muffle);
+
+        /// <summary>What <see cref="Muffle"/> does to pitch, 1 down to <see cref="MuffledPitch"/>.</summary>
+        public float MufflePitch => Mathf.Lerp(1f, MuffledPitch, _muffle);
 
         public void Initialise(bool muted)
         {
@@ -55,7 +89,7 @@ namespace GaliosDen.Game.Audio
         public void SetMuted(bool muted)
         {
             Muted = muted;
-            AudioListener.volume = muted ? 0f : 1f;
+            AudioListener.volume = muted ? 0f : MuffleVolume;
             if (Music != null) Music.SetMuted(muted);
             if (_ambience != null && !_ambience.isPlaying) _ambience.Play();
         }
@@ -93,7 +127,7 @@ namespace GaliosDen.Game.Audio
             voice.Stop();
             voice.clip = clip;
             voice.volume = volume;
-            voice.pitch = pitch;
+            voice.pitch = pitch * MufflePitch;
             voice.Play();
         }
 

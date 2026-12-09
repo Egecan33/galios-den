@@ -77,6 +77,19 @@ namespace GaliosDen.Core.Combat
         private bool _stepRiposte;
         private bool _riposteLanded;
 
+        // The later genes and elite traits: what is left of each for this fight.
+        private int _sleepParries;
+        private int _sleepMisses;
+        private int _slashes;
+        private int _heroTurnsDone;
+        private bool _blowTaken;
+        private bool _grudge;
+        private bool _quietTold;
+        private bool _wardUp;
+        private bool _frenzyTold;
+        private bool _risen;
+        private TimingProfile _bigFightTiming;
+
         public Duel(Run run)
         {
             _run = run ?? throw new ArgumentNullException(nameof(run));
@@ -282,6 +295,8 @@ namespace GaliosDen.Core.Combat
             _stepRage = Hero.ConsumeRage();
             _stepRiposte = Hero.RiposteReady;
             _riposteLanded = false;
+            _wardUp = Foe.Traits.Warded;
+            _quietTold = false;
             bool weakSpot = _encounter.WeakSpotPercent > 0 && _run.Random.Percent(_encounter.WeakSpotPercent);
             DuelStep step;
             if (weakSpot)
@@ -326,7 +341,7 @@ namespace GaliosDen.Core.Combat
             double jitter = traits.WindupJitter > 0 ? 1 + (_run.Random.NextDouble() * 2 - 1) * traits.WindupJitter : 1;
             double windup = Math.Max(Balance.MinSwingSeconds, Balance.WindupSeconds(Depth) * traits.WindupScale * jitter / tempo);
             double speed = Run.TempoAt(Depth) * tempo / jitter;
-            return new PatternContext(windup, speed, slow ? Lulled(Profile.Timing) : Profile.Timing, Depth);
+            return new PatternContext(windup, speed, slow ? Lulled(Timing()) : Timing(), Depth);
         }
 
         /// <summary>Lullaby slows the whole attack, so its windows and time limits stretch with it.</summary>
@@ -342,7 +357,23 @@ namespace GaliosDen.Core.Combat
         }
 
         private PatternContext HeroContext() =>
-            new PatternContext(Balance.WindupSeconds(Depth), Run.TempoAt(Depth) * Profile.PatternSpeedScale, Profile.Timing, Depth);
+            new PatternContext(Balance.WindupSeconds(Depth), Run.TempoAt(Depth) * Profile.PatternSpeedScale, Timing(), Depth);
+
+        /// <summary>The hero's timing windows in the fight being fought.</summary>
+        public TimingProfile HeroTiming => _encounter == null ? Profile.Timing : Timing();
+
+        /// <summary>The hero's windows for this fight: Stage Fright narrows the Perfect window in front of a boss or an elite.</summary>
+        private TimingProfile Timing()
+        {
+            if (Profile.BigFightPerfectScale == 1 || !(_encounter.IsBoss || _encounter.IsElite)) return Profile.Timing;
+            if (_bigFightTiming == null)
+            {
+                _bigFightTiming = Profile.Timing.Clone();
+                _bigFightTiming.PerfectScale *= Profile.BigFightPerfectScale;
+            }
+
+            return _bigFightTiming;
+        }
 
         private void Apply(DuelStep step, ChallengeVerdict verdict)
         {
@@ -357,6 +388,17 @@ namespace GaliosDen.Core.Combat
 
         private void ApplyDefense(PatternId pattern, ChallengeVerdict verdict)
         {
+            // Sleepwalker: the first attack of the fight cannot land. Answered badly or not at all, it is parried anyway.
+            if (_sleepParries > 0)
+            {
+                _sleepParries--;
+                if (verdict.Defense == DefenseKind.None || verdict.IncomingScale > 0)
+                {
+                    verdict = ChallengeVerdict.Parried(StrikeJudgement.Good);
+                    Emit(new DuelEvent(DuelEventKind.Noted, note: DuelNote.Sleepwalk));
+                }
+            }
+
             var judgement = verdict.Judgement;
             bool perfect = judgement == StrikeJudgement.Perfect;
             var defense = verdict.Defense;
@@ -374,6 +416,7 @@ namespace GaliosDen.Core.Combat
                 if (perfect) _run.Stats.PerfectParries++;
                 else _comboAllPerfect = false;
                 Emit(new DuelEvent(DuelEventKind.Parried, judgement: judgement, pattern: pattern));
+                _run.NoteDeed(World.DenDeed.Parry);
                 GainFocus(Profile.FocusForParry(perfect));
                 if (perfect && Profile.EmberBurnFraction > 0) HeroBlow(Profile.EmberBurnFraction, judgement, BlowSource.Ember, false, false);
                 if (pattern == PatternId.Bomb) HeroBlow(verdict.OutgoingScale, judgement, BlowSource.Return, false, false);
@@ -403,6 +446,7 @@ namespace GaliosDen.Core.Combat
             var judgement = verdict.Judgement;
             _run.CountJudgement(judgement);
             if (!verdict.Landed || verdict.OutgoingScale <= 0) return;
+            if (LosesSlash()) return;
             double outgoing = verdict.OutgoingScale * ChainHitShare;
             bool perfect = judgement == StrikeJudgement.Perfect;
             if (perfect)
@@ -413,12 +457,32 @@ namespace GaliosDen.Core.Combat
             }
 
             int dealt = HeroBlow(outgoing, judgement, BlowSource.Chain, true, true);
+            if (perfect && dealt > 0) _run.NoteDeed(World.DenDeed.PerfectSlash);
             if (perfect && dealt > 0 && Profile.EchoSlashScale > 0 && InFight)
             {
                 int echo = Foe.TakeDamage(Math.Max(1, Round(dealt * Profile.EchoSlashScale)));
                 Emit(new DuelEvent(DuelEventKind.EnemyHit, echo, BlowSource.Echo));
                 AfterEnemyDamage();
             }
+        }
+
+        /// <summary>Sleepwalker loses the first slash of a fight, Hiccups every fourth slash of the run.</summary>
+        private bool LosesSlash()
+        {
+            if (_sleepMisses > 0)
+            {
+                _sleepMisses--;
+                Emit(new DuelEvent(DuelEventKind.Noted, note: DuelNote.SleepMiss));
+                return true;
+            }
+
+            if (Profile.HiccupEverySlashes > 0 && ++_slashes % Profile.HiccupEverySlashes == 0)
+            {
+                Emit(new DuelEvent(DuelEventKind.Noted, note: DuelNote.Hiccup));
+                return true;
+            }
+
+            return false;
         }
 
         private void ApplyWeakSpot(ChallengeVerdict verdict)
@@ -450,6 +514,22 @@ namespace GaliosDen.Core.Combat
             if (!InFight) return 0;
             var traits = Foe.Traits;
             bool good = judgement == StrikeJudgement.Good;
+            bool ownTurn = source == BlowSource.Chain || source == BlowSource.WeakSpot;
+            if (ownTurn && _heroTurnsDone < Profile.QuietTurns)
+            {
+                // Pacifist: the first turn's slashes touch nothing. Said once per turn.
+                if (!_quietTold) Emit(new DuelEvent(DuelEventKind.Noted, note: DuelNote.Quiet));
+                _quietTold = true;
+                return 0;
+            }
+
+            if (ownTurn && _wardUp)
+            {
+                _wardUp = false;
+                Emit(new DuelEvent(DuelEventKind.Noted, note: DuelNote.Warded));
+                return 0;
+            }
+
             if (evadable && good && traits.DodgePercent > 0 && _run.Random.Percent(traits.DodgePercent))
             {
                 Emit(new DuelEvent(DuelEventKind.Evaded, source: source));
@@ -459,8 +539,15 @@ namespace GaliosDen.Core.Combat
             double raw = Hero.RollAttack(_run.Random, Depth) * outgoing * Profile.OutgoingScaleAt(_encounter.Floor, Hero.HpShare);
             if (good && traits.GoodDamagePercent < 100) raw *= traits.GoodDamagePercent / 100.0;
             if (good) raw *= Profile.GoodBlowScale;
-            if (source == BlowSource.Chain || source == BlowSource.WeakSpot)
+            if (ownTurn)
             {
+                if (_grudge)
+                {
+                    _grudge = false;
+                    raw *= Profile.GrudgeSlashScale;
+                    Emit(new DuelEvent(DuelEventKind.Noted, note: DuelNote.Grudge));
+                }
+
                 raw *= _stepRage;
                 if (_stepRiposte)
                 {
@@ -515,7 +602,22 @@ namespace GaliosDen.Core.Combat
             double raw = roll * scale * Profile.EnemyDamageScale * Profile.IncomingScaleAt(Hero.HpShare) * (chipOrHeavy ? Profile.ChipThornHeavyScale : 1);
             if (_encounter.Enraged) raw *= PactRules.FuryDamageScale(Profile.Pact);
             if (blocked) raw *= AbilityTuning.BulwarkDamageScale;
+            if (Foe.Traits.FrenzyPercent > 0 && Foe.HpShare < World.EliteRules.FrenzyBelowHp) raw *= 1 + Foe.Traits.FrenzyPercent / 100.0;
+            if (!_blowTaken && Profile.FirstBlowScale < 1)
+            {
+                raw *= Profile.FirstBlowScale;
+                Emit(new DuelEvent(DuelEventKind.Noted, note: DuelNote.ThickSkull));
+            }
+
+            _blowTaken = true;
+            if (Profile.GrudgeSlashScale > 0) _grudge = true;
             int taken = HurtHero(Math.Max(1, Round(raw)), failed ? BlowSource.Attack : BlowSource.Chip, pattern);
+            if (taken > 0 && !_run.IsOver && Foe.Traits.StealPercent > 0)
+            {
+                int stolen = _run.Steal(_encounter, Foe.Traits.StealPercent);
+                if (stolen > 0) Emit(new DuelEvent(DuelEventKind.Noted, stolen, note: DuelNote.Stolen));
+            }
+
             if (taken > 0 && !_run.IsOver && Foe.Traits.Vampiric)
             {
                 int drained = Foe.Drain(taken);
@@ -558,11 +660,32 @@ namespace GaliosDen.Core.Combat
             if (!InFight) return;
             if (Foe.IsDead)
             {
+                if (Foe.Traits.RisesAtPercent > 0 && !_risen)
+                {
+                    // Deathless: the first fall is not the last.
+                    _risen = true;
+                    Emit(new DuelEvent(DuelEventKind.Noted, Foe.Rise(Foe.Traits.RisesAtPercent), note: DuelNote.Risen));
+                    return;
+                }
+
                 _encounter.Exchanges = Exchange;
                 Emit(new DuelEvent(DuelEventKind.EnemyDefeated));
+                if (Profile.KillHealFraction > 0)
+                {
+                    int before = Hero.Hp;
+                    Hero.Heal(Math.Max(1, Round(Hero.MaxHp * Profile.KillHealFraction)));
+                    if (Hero.Hp > before) Emit(new DuelEvent(DuelEventKind.Noted, Hero.Hp - before, note: DuelNote.Fed));
+                }
+
                 SetTurn(DuelTurn.None, false);
                 _run.OnEnemyDefeated();
                 return;
+            }
+
+            if (Foe.Traits.FrenzyPercent > 0 && !_frenzyTold && Foe.HpShare < World.EliteRules.FrenzyBelowHp)
+            {
+                _frenzyTold = true;
+                Emit(new DuelEvent(DuelEventKind.Noted, note: DuelNote.Frenzy));
             }
 
             if (_encounter.Boss.HasValue)
@@ -611,6 +734,7 @@ namespace GaliosDen.Core.Combat
                     if (stagger)
                     {
                         _run.Stats.Counters++;
+                        _run.NoteDeed(World.DenDeed.Stagger);
                         SetTurn(DuelTurn.Stagger);
                         Emit(new DuelEvent(DuelEventKind.StaggerStarted, critical: _staggerAllPerfect));
                     }
@@ -635,6 +759,7 @@ namespace GaliosDen.Core.Combat
             if (_riposteLanded) Hero.UseRiposte();
             _stepRiposte = false;
             _riposteLanded = false;
+            _heroTurnsDone++;
             Exchange++;
             _encounter.Exchanges = Exchange;
             _combo = null;
@@ -660,14 +785,37 @@ namespace GaliosDen.Core.Combat
             _riposteLanded = false;
             Current = null;
             Exchange = 1;
+            _sleepParries = Profile.SleepwalkParries;
+            _sleepMisses = Profile.SleepwalkMisses;
+            _heroTurnsDone = 0;
+            _blowTaken = false;
+            _grudge = false;
+            _quietTold = false;
+            _wardUp = false;
+            _frenzyTold = false;
+            _risen = false;
+            _bigFightTiming = null;
             if (encounter == null) return;
             encounter.Exchanges = 1;
             Turn = DuelTurn.Enemy;
 
             _opening.Clear();
             _buffer = _opening;
+            GainFocus(Profile.OpeningFocus + _run.TakeEventFocus());
             HauntStrikes();
+            ShadeStrike();
             _buffer = new List<DuelEvent>();
+        }
+
+        /// <summary>A shade bound at a den event opens the fight like the Haunted ghost: a share of the enemy's max HP, never the killing blow, and the Monk dodges it.</summary>
+        private void ShadeStrike()
+        {
+            if (Foe.Kind == EnemyKind.Monk || Foe.Hp <= 1) return;
+            double share = _run.TakeShadeStrike(_encounter);
+            if (share <= 0) return;
+            int damage = Math.Min(Foe.Hp - 1, Math.Max(1, Round(Foe.MaxHp * share)));
+            Emit(new DuelEvent(DuelEventKind.EnemyHit, Foe.TakeDamage(damage), BlowSource.Shade));
+            AfterEnemyDamage();
         }
 
         /// <summary>Haunted: the parent's ghost strikes as the fight starts, for a share of the enemy's max HP. It never lands the killing blow, and the Monk dodges it.</summary>

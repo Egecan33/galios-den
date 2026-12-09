@@ -81,6 +81,9 @@ namespace GaliosDen.Game.Flow
         private float _nextNumberAt;
         private float _lastNumberBorn = -10f;
         private int _numberSlot;
+        private EliteMark _mark;
+        private StandingNotes _standing;
+        private float _noteBannerFree;
 
         public CombatPresenter(GameContext context, MonoBehaviour host)
         {
@@ -99,6 +102,15 @@ namespace GaliosDen.Game.Flow
 
         /// <summary>The lesson card, once one has been shown (tests read it).</summary>
         public LessonCard LessonCard => _lessonCard;
+
+        /// <summary>The mark on the elite in front (Warded, Frenzied, Thieving, Deathless), or null.</summary>
+        public EliteMark Mark => _mark;
+
+        /// <summary>The HUD's standing reminders (an open vow, a signed trial, a bound shade, a shut gate), once a run has drawn them.</summary>
+        public StandingNotes Standing => _standing;
+
+        /// <summary>The last word a gene, an elite trait or the den's promises put on screen ("HIC!", "VOW 2/3").</summary>
+        public string LastNote { get; private set; }
 
         /// <summary>
         /// The first time the family meets <paramref name="lesson"/>: the game stops, dims around
@@ -196,6 +208,9 @@ namespace GaliosDen.Game.Flow
             _clipLock = 0f;
             PhaseBanners = 0;
             LastBanner = null;
+            LastNote = null;
+            _noteBannerFree = 0f;
+            run.Noted += OnRunNote;
             run.EncounterStarted += OnEncounter;
             run.LootDropped += OnLoot;
             run.GearDropped += OnGear;
@@ -226,6 +241,8 @@ namespace GaliosDen.Game.Flow
             Enemy = null;
             _encounter = null;
             _c.Dungeon.ClearExit();
+            _mark = null;
+            if (_standing != null) _standing.Refresh(null);
             _c.Ring.Hide();
             _c.Hud.HideEnemy();
             _c.Hud.Hint(null);
@@ -333,6 +350,8 @@ namespace GaliosDen.Game.Flow
             _heir = heir;
             _encounter = null;
             _holdUntil = 0f;
+            _mark = null;
+            if (_standing != null) _standing.Refresh(null);
             if (Enemy != null) Enemy.Destroy();
             Enemy = new EnemyView(_c.Cast, _c.Fx, enemy);
             Enemy.Mover.SetParent(_c.Dungeon.transform.parent, true);
@@ -413,6 +432,7 @@ namespace GaliosDen.Game.Flow
                 : new EnemyView(_c.Cast, _c.Fx, enemy);
             Enemy.Mover.SetParent(_c.Dungeon.transform.parent, true);
             if (encounter.IsElite) Enemy.MakeElite();
+            _mark = encounter.IsElite && encounter.EliteTrait.HasValue ? EliteMark.Attach(Enemy, encounter.EliteTrait.Value, _c.Art) : null;
 
             float heroTarget = _c.Hero.Z + Stride;
             float meet = heroTarget + Enemy.Gap;
@@ -444,8 +464,8 @@ namespace GaliosDen.Game.Flow
             }
             else if (encounter.IsElite)
             {
-                string trait = encounter.EliteTrait.HasValue ? Spaced(encounter.EliteTrait.Value.ToString()) : string.Empty;
-                if (encounter.SecondEliteTrait.HasValue) trait += " + " + Spaced(encounter.SecondEliteTrait.Value.ToString());
+                string trait = encounter.EliteTrait.HasValue ? EliteRules.NameOf(encounter.EliteTrait.Value) : string.Empty;
+                if (encounter.SecondEliteTrait.HasValue) trait += " + " + EliteRules.NameOf(encounter.SecondEliteTrait.Value);
                 Banner("ELITE " + enemy.Name.ToUpperInvariant(), trait, Palette.Gold, 0.9f);
             }
             else if (enemy.Kind == EnemyKind.Monk)
@@ -517,6 +537,18 @@ namespace GaliosDen.Game.Flow
         {
             var enemy = encounter.Enemy;
             string tag = $"<color=#FFD23F>{enemy.Traits.Trait}</color>  {enemy.Traits.Tell}";
+            if (encounter.IsElite && encounter.EliteTrait.HasValue)
+            {
+                // The elite's extra trait gets its own line, in the colour of its mark (a second one under the pact's Gilded Host too).
+                var extra = encounter.EliteTrait.Value;
+                tag += $"\n<color=#{UiColors.HexOf(EliteMark.ColorOf(extra))}>{EliteRules.NameOf(extra)}</color>  {EliteRules.TellOf(extra)}";
+                if (encounter.SecondEliteTrait.HasValue)
+                {
+                    var second = encounter.SecondEliteTrait.Value;
+                    tag += $"\n<color=#{UiColors.HexOf(EliteMark.ColorOf(second))}>{EliteRules.NameOf(second)}</color>  {EliteRules.TellOf(second)}";
+                }
+            }
+
             if (body != null && body.Count > 0)
             {
                 tag += "\nIts body still holds " + GearUi.BestAndMore(body.Items);
@@ -626,6 +658,9 @@ namespace GaliosDen.Game.Flow
                 case DuelEventKind.TurnChanged:
                     if (e.Turn == DuelTurn.Hero && _run.Hero.AbilityReady) _c.Hud.Bump(_c.Hud.AbilityTarget);
                     break;
+                case DuelEventKind.Noted:
+                    OnNote(e);
+                    break;
             }
 
             RefreshHero();
@@ -682,7 +717,7 @@ namespace GaliosDen.Game.Flow
             bool crit = e.Critical;
             string suffix = SourceLabel(e.Source);
             string number = e.Amount + (raged ? "  RAGE" : suffix);
-            var color = raged ? Palette.Rage : crit ? Palette.Perfect : e.Source == BlowSource.Haunt ? Palette.MonkOnly : Palette.Ink;
+            var color = raged ? Palette.Rage : crit ? Palette.Perfect : e.Source == BlowSource.Haunt || e.Source == BlowSource.Shade ? Palette.MonkOnly : Palette.Ink;
             ShowNumber(number, at + Vector3.right * 0.7f, color, crit ? 96 : 72);
             if (view.Alive)
             {
@@ -709,6 +744,7 @@ namespace GaliosDen.Game.Flow
                 case BlowSource.Haunt: return "  HAUNT";
                 case BlowSource.Quake: return "  QUAKE";
                 case BlowSource.Echo: return "  ECHO";
+                case BlowSource.Shade: return "  SHADE";
                 default: return string.Empty;
             }
         }
@@ -737,6 +773,166 @@ namespace GaliosDen.Game.Flow
             _c.Sound.Play(Sfx.Slam, 0.8f, 1.1f);
             _c.Camera.Shake(0.5f);
             _c.Time.SlowMotion(0.35f, 0.35f);
+        }
+
+        // ---------- Notes: genes, elite traits and the den's promises ----------
+
+        /// <summary>A gene or an elite trait did something no number shows: one word says so, where it happened.</summary>
+        private void OnNote(DuelEvent e)
+        {
+            var hero = _c.Hero;
+            var overHero = hero.Focus + Vector3.up * 0.9f;
+            var view = Enemy;
+            bool foe = view != null && view.Rig != null;
+            var overFoe = foe ? view.Focus + Vector3.up * 1.2f : overHero;
+            switch (e.Note)
+            {
+                case DuelNote.Sleepwalk:
+                    Word("SLEEPWALK", overHero, UiColors.Magic, 56);
+                    _c.Sound.Play(Sfx.Tink, 0.5f, 0.8f);
+                    break;
+                case DuelNote.SleepMiss:
+                    Word("DOZED OFF", overHero, Palette.InkSoft, 52);
+                    break;
+                case DuelNote.Hiccup:
+                    Word("HIC!", overHero, Palette.InkSoft, 64);
+                    _c.Sound.Play(Sfx.Tek, 0.6f, 1.6f);
+                    break;
+                case DuelNote.ThickSkull:
+                    Word("THICK SKULL", overHero, UiColors.Magic, 52);
+                    _c.Sound.Play(Sfx.Tink, 0.6f, 0.7f);
+                    break;
+                case DuelNote.Grudge:
+                    Word("GRUDGE x" + (_run != null ? _run.Profile.GrudgeSlashScale : 2).ToString("0.#"), overHero, Palette.Heavy, 60);
+                    _c.Sound.Play(Sfx.Crit, 0.5f, 0.8f);
+                    break;
+                case DuelNote.Quiet:
+                    Word("QUIET TURN", overHero, Palette.InkSoft, 52);
+                    break;
+                case DuelNote.Fed:
+                    Word("FED +" + e.Amount, overHero, Palette.Good, 60);
+                    _c.Fx.Sparkle(hero.Focus, Palette.Good, 0.6f, 12);
+                    _c.Sound.Play(Sfx.Heal, 0.6f, 1.1f);
+                    break;
+                case DuelNote.Warded:
+                    Word("WARD", overFoe, EliteMark.ColorOf(EliteTrait.Warded), 64);
+                    if (foe) _c.Fx.Sparks(view.Focus, EliteMark.ColorOf(EliteTrait.Warded), 12, 5f);
+                    _c.Sound.Play(Sfx.Tink, 0.7f, 1.3f);
+                    if (_mark != null) _mark.Pulse();
+                    break;
+                case DuelNote.Frenzy:
+                    Word("FRENZY", overFoe, EliteMark.ColorOf(EliteTrait.Frenzied), 72);
+                    if (foe)
+                    {
+                        view.SetAura(true, EliteMark.ColorOf(EliteTrait.Frenzied));
+                        _c.Sound.Play(Sfx.Roar, 0.7f, view.VoicePitch * 1.1f, 0f);
+                    }
+
+                    _c.Camera.Shake(0.25f);
+                    if (_mark != null) _mark.Flare();
+                    break;
+                case DuelNote.Stolen:
+                    Word("ROBBED " + e.Amount, hero.Focus + Vector3.right * 0.5f + Vector3.up * 0.3f, Palette.Gold, 56);
+                    _c.Sound.Play(Sfx.Coin, 0.7f, 0.7f);
+                    _c.Hud.Bump(_c.Hud.GoldTarget);
+                    if (_mark != null) _mark.Pulse();
+                    break;
+                case DuelNote.Risen:
+                    Word("RISES", overFoe, EliteMark.ColorOf(EliteTrait.Deathless), 72);
+                    if (foe)
+                    {
+                        _c.Fx.Shockwave(view.Mover.position + Vector3.up * 0.05f, EliteMark.ColorOf(EliteTrait.Deathless), 2.6f);
+                        _c.Sound.Play(Sfx.Roar, 0.6f, view.VoicePitch * 0.8f, 0f);
+                        _c.Hud.SetEnemyHp(view.Enemy.Hp, view.Enemy.MaxHp);
+                    }
+
+                    if (_mark != null) _mark.Spend();
+                    Hold(0.5f);
+                    break;
+            }
+        }
+
+        /// <summary>The run's own notes: the Gambler's toss, stolen gold coming home, the vow's orders and the Ledger's line.</summary>
+        private void OnRunNote(RunNote note)
+        {
+            var hero = _c.Hero;
+            var overHero = hero.Focus + Vector3.up * 1.3f;
+            switch (note.Kind)
+            {
+                case RunNoteKind.TossWon:
+                    Word("TOSS WON  x" + GeneTuning.GamblerWinScale.ToString("0.#"), overHero, Palette.Gold, 56);
+                    break;
+                case RunNoteKind.TossLost:
+                    Word("TOSS LOST", overHero, Palette.InkSoft, 52);
+                    break;
+                case RunNoteKind.GoldReturned:
+                    Word("+" + note.Amount + " BACK", overHero, Palette.Gold, 56);
+                    break;
+                case RunNoteKind.VowStep:
+                    Word("VOW " + note.Amount + "/" + DenEventTuning.VowDeeds, overHero, UiColors.Gold, 60);
+                    _c.Sound.Play(Sfx.Tink, 0.6f, 1f + 0.15f * note.Amount);
+                    break;
+                case RunNoteKind.VowKept:
+                    Announce("VOW KEPT", "+" + note.Amount + " gold", Palette.Gold, Sfx.FloorClear);
+                    break;
+                case RunNoteKind.VowBroken:
+                    Announce("VOW BROKEN", note.Amount > 0 ? "The statues take " + note.Amount + " HP" : "The statues find nothing to take", Palette.Miss, Sfx.Hurt);
+                    if (note.Amount > 0) _c.Fader.Hurt(0.5f);
+                    break;
+                case RunNoteKind.TrialWon:
+                    Announce("THE LEDGER PAYS", "+" + note.Amount + " gold", Palette.Gold, Sfx.Coin);
+                    break;
+                case RunNoteKind.TrialLost:
+                    Announce("LINE NOT MET", "The Ledger pays nothing", Palette.InkSoft, Sfx.Click);
+                    break;
+            }
+
+            RefreshHero();
+        }
+
+        private void Word(string text, Vector3 at, Color color, float size)
+        {
+            LastNote = text;
+            _c.Popups.Float(text, at, color, size, 130f, 1.0f);
+        }
+
+        /// <summary>A banner for the den's promises. It waits for one already up, so two never print over each other.</summary>
+        private void Announce(string title, string subtitle, Color color, Sfx sound)
+        {
+            const float hold = 0.9f;
+            LastNote = title;
+            var run = _run;
+            float now = Time.unscaledTime;
+            float wait = Mathf.Max(0f, _noteBannerFree - now);
+            _noteBannerFree = now + wait + hold + BannerFades;
+            _host.StartCoroutine(LaterRealtime(wait, () =>
+            {
+                if (_run != run || run == null) return;
+                Banner(title, subtitle, color, hold);
+                _c.Sound.Play(sound, 0.7f);
+            }));
+        }
+
+        /// <summary>
+        /// A den event was settled while its card covered the fight: the HUD
+        /// takes the new gold, HP and potions, and the heir flinches when the
+        /// choice cost blood. The card itself lists what changed.
+        /// </summary>
+        public void EventResolved(DenEventResult result)
+        {
+            if (_run == null) return;
+            if (result.Hp < 0)
+            {
+                _c.Hero.Hit(false);
+                _c.Fader.Hurt(0.45f);
+            }
+            else if (result.Hp > 0)
+            {
+                _c.Hero.Drink(Palette.Health);
+            }
+
+            if (result.Gold != 0) _c.Hud.Bump(_c.Hud.GoldTarget);
+            RefreshHero();
         }
 
         /// <summary>
@@ -1093,6 +1289,8 @@ namespace GaliosDen.Game.Flow
             _c.Hero.SetAura(h.IsRaging, Palette.Rage);
             RefreshFocus();
             if (_run.Gold != _shownGold) SetGold(_run.Gold);
+            if (_standing == null) _standing = StandingNotes.Create(_c.Ui, (RectTransform)_c.Hud.transform);
+            _standing.Refresh(_run);
         }
 
         private void SetGold(int gold)
@@ -1331,8 +1529,7 @@ namespace GaliosDen.Game.Flow
             if (seconds > 0f) yield return new WaitForSecondsRealtime(seconds);
             action();
         }
-
-        /// <summary>"LifeDrain" to "Life Drain".</summary>
+    
         private static string Spaced(string name)
         {
             var sb = new System.Text.StringBuilder(name.Length + 4);

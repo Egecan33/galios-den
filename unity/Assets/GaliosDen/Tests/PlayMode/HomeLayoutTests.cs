@@ -112,6 +112,25 @@ namespace GaliosDen.Game.Tests
             var tabs = Enumerable.Range(0, 7).Select(i => "TabBar/Tabs/" + UiHarness.Find("Hall/TabBar/Tabs").transform.GetChild(i).name).ToList();
             problems.AddRange(UiHarness.Problems("Hall", tabs));
 
+            // Seven tabs fit: every label whole inside its tab, and every tab a thumb's height (96 px or more on a 1080-wide screen).
+            var bar = UiHarness.Find("Hall/TabBar/Tabs").transform;
+            Assert.That(bar.childCount, Is.EqualTo(System.Enum.GetValues(typeof(HallTab)).Length), "a tab for every page");
+            var corners = new Vector3[4];
+            for (int i = 0; i < bar.childCount; i++)
+            {
+                var tabRect = (RectTransform)bar.GetChild(i);
+                tabRect.GetWorldCorners(corners);
+                float tall = (corners[1].y - corners[0].y) * 1080f / Screen.width;
+                if (tall < 96f) problems.Add($"tab {tabRect.name} is {tall:0} px tall at 1080 wide");
+                foreach (var text in tabRect.GetComponentsInChildren<TMPro.TMP_Text>(false))
+                {
+                    text.ForceMeshUpdate();
+                    if (string.IsNullOrEmpty(text.text)) continue;
+                    if (text.isTextOverflowing || text.textBounds.size.x > text.rectTransform.rect.width + 1f)
+                        problems.Add($"tab {tabRect.name}: \"{text.text}\" is {text.textBounds.size.x:0} wide in a {text.rectTransform.rect.width:0} box");
+                }
+            }
+
             var hall = UiHarness.Context.Hall;
             foreach (var tab in new[] { HallTab.Family, HallTab.Armory, HallTab.Manor, HallTab.Codex, HallTab.Feats, HallTab.Curses })
             {

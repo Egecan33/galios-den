@@ -34,7 +34,7 @@ namespace GaliosDen.Game.Challenges
         private ChallengeViewContext _context;
         private PerceptionState _sense = new PerceptionState();
         private PerceptionImageFx _imageFx;
-        private PerceptionSway _sway;
+        private HeirSenses _standing;
         private ChallengeView _view;
         private float _lead;
         private int _verdicts;
@@ -61,6 +61,13 @@ namespace GaliosDen.Game.Challenges
 
         /// <summary>The perception the current (or last) challenge is drawn with.</summary>
         public PerceptionState Perception => _sense;
+
+        /// <summary>
+        /// The heir's senses on the world camera: what holds between challenges
+        /// (set by the flow for the run, the Hall and the picker) and what is in
+        /// effect now. Null when no world camera is attached.
+        /// </summary>
+        public HeirSenses Senses => _standing;
 
         /// <summary>Freezes the challenge clock; the views keep drawing (the gallery's stills).</summary>
         public bool Paused { get; set; }
@@ -106,11 +113,19 @@ namespace GaliosDen.Game.Challenges
         public void AttachCamera(Camera worldCamera)
         {
             _s.Stage.WorldCamera = worldCamera;
+            if (_standing != null) _standing.Release();
             if (worldCamera == null) return;
-            _imageFx = worldCamera.GetComponent<PerceptionImageFx>() ?? worldCamera.gameObject.AddComponent<PerceptionImageFx>();
-            _sway = worldCamera.GetComponent<PerceptionSway>() ?? worldCamera.gameObject.AddComponent<PerceptionSway>();
-            _imageFx.enabled = false;
-            _sway.Amount = 0f;
+            _imageFx = worldCamera.GetComponent<PerceptionImageFx>();
+            if (_imageFx == null)
+            {
+                _imageFx = worldCamera.gameObject.AddComponent<PerceptionImageFx>();
+                _imageFx.enabled = false;
+            }
+
+            if (worldCamera.GetComponent<PerceptionSway>() == null) worldCamera.gameObject.AddComponent<PerceptionSway>();
+
+            // The heir's standing senses own the pass and the sway from here; a challenge only borrows them.
+            _standing = HeirSenses.On(worldCamera);
         }
 
         /// <summary>Plays <paramref name="challenge"/> to its end; yield on it from the turn loop.</summary>
@@ -201,17 +216,20 @@ namespace GaliosDen.Game.Challenges
 
         private void ApplyPerception()
         {
-            bool shader = _imageFx != null && _imageFx.Available;
-            if (_imageFx != null) _imageFx.Configure(_sense);
-            if (_sway != null) _sway.Amount = _sense.Seasick ? (_sense.ReducedMotion ? 0.35f : 1f) : 0f;
+            bool shader = _standing != null ? _standing.DrawsSight : _imageFx != null && _imageFx.Available;
+            if (_standing != null) _standing.Hold(_sense);
             var haze = _s.Stage.WorldCamera != null ? _s.Stage.WorldCamera.backgroundColor : new Color(0.14f, 0.1f, 0.2f);
             _s.Overlay.SetFallback(_sense.NightBlind && !shader, _sense.Nearsighted && !shader, haze);
         }
 
+        /// <summary>
+        /// The challenge is over: the pass and the sway go back to the heir's
+        /// standing senses (off only when there are none). The stand-in
+        /// overlays and the stage's own sway belong to the challenge and end with it.
+        /// </summary>
         private void ClearPerception()
         {
-            if (_imageFx != null) _imageFx.enabled = false;
-            if (_sway != null) _sway.Amount = 0f;
+            if (_standing != null) _standing.Release();
             _s.Overlay.SetFallback(false, false, Color.clear);
             _s.Stage.Stage.anchoredPosition = Vector2.zero;
             _s.Stage.Stage.localEulerAngles = Vector3.zero;

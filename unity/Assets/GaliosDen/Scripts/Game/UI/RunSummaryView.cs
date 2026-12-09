@@ -22,6 +22,12 @@ namespace GaliosDen.Game.UI
         public int Kills;
         public string Killer;
         public GameModeId Mode;
+
+        /// <summary>Den events the run met.</summary>
+        public int Events;
+
+        /// <summary>The gold those events gave (or, below zero, took).</summary>
+        public int EventGold;
     }
 
     /// <summary>
@@ -323,6 +329,8 @@ namespace GaliosDen.Game.UI
             float y = 0f;
             int n = 0;
             if (!end.Escaped && !string.IsNullOrEmpty(end.Killer)) Extra(ref y, ref n, IconId.Skull, UiColors.Danger, "Felled by " + end.Killer);
+            EventsLine = EventsText(end);
+            if (EventsLine != null) Extra(ref y, ref n, IconId.Book, end.EventGold < 0 ? UiColors.Danger : UiColors.Gold, EventsLine);
             if (summary != null)
             {
                 if (summary.GoldLost > 0 && !end.Escaped) Extra(ref y, ref n, IconId.Coin, UiColors.Danger, $"{summary.GoldLost} gold lost in the den" + (summary.VaultKept > 0 ? $", the vault kept {summary.VaultKept}" : ""));
@@ -436,6 +444,19 @@ namespace GaliosDen.Game.UI
                 BrokeRow = Extra(ref y, ref n, IconId.GearHammer, UiColors.Danger,
                     "Broke: " + GearUi.List(GearUi.Sorted(summary.GearBroke, false), broke > 2 ? 1 : 2) + ". Mend " + (broke == 1 ? "it" : "them") + " in the Armory");
             }
+        }
+
+        /// <summary>The den events line of the last summary shown, or null when the run met none.</summary>
+        public string EventsLine { get; private set; }
+
+        /// <summary>"3 den events: +45 gold", "1 den event: 20 gold lost", or null for a run that met none.</summary>
+        public static string EventsText(RunEnd end)
+        {
+            if (end.Events <= 0) return null;
+            string met = end.Events == 1 ? "1 den event" : end.Events + " den events";
+            if (end.EventGold > 0) return met + ": +" + end.EventGold + " gold";
+            if (end.EventGold < 0) return met + ": " + -end.EventGold + " gold lost";
+            return met + ", no gold either way";
         }
 
         /// <summary>Where this Daily Den run lands among today's rival houses.</summary>
