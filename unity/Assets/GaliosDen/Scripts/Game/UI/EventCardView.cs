@@ -149,7 +149,7 @@ namespace GaliosDen.Game.UI
                 _changes[i].gameObject.SetActive(false);
             }
 
-            _continue = chrome.Button(_panel, "Continue", "CONTINUE", Top, Vector2.zero, new Vector2(700, 130), ButtonKind.Primary, () => Continued?.Invoke(), IconId.Descend);
+            _continue = chrome.Button(_panel, "Continue", "CONTINUE", Top, Vector2.zero, new Vector2(700, 130), ButtonKind.Primary, TapContinue, IconId.Descend);
         }
 
         private ChoiceRow BuildRow(int index)
@@ -167,7 +167,7 @@ namespace GaliosDen.Game.UI
             var button = row.Rect.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
             button.targetGraphic = hit;
-            button.onClick.AddListener(() => Press(index));
+            button.onClick.AddListener(() => Tap(index));
             row.Rect.gameObject.AddComponent<PressFeedback>();
 
             var edge = chrome.Sprite(row.Rect, "Edge", UiArt.FillSmall, new Vector2(0, 0.5f), new Vector2(7, 0), new Vector2(8, 0), UiColors.Gold.WithAlpha(0.8f), true);
@@ -268,6 +268,33 @@ namespace GaliosDen.Game.UI
             Motion.Move(_panel, new Vector2(0, -70), new Vector2(0, 20), 0.4f, Ease.OutBackSoft);
             MagicText.On(_title).SpellIn(0.035f, true);
             Ui.Play(UiCue.Reveal);
+            // A finger is not faster than the eye: no choice takes a tap before the title is written in
+            // and every row has faded in, so a quick tap cannot pick an option nobody has read.
+            float rowsIn = 0.12f + Mathf.Max(0, ChoiceCount - 1) * 0.08f + 0.24f;
+            ChoicesReadyAt = Time.unscaledTime + Mathf.Max(rowsIn, (card.Title ?? string.Empty).Length * 0.035f) + 0.05f;
+        }
+
+        /// <summary>When the choices start taking taps (unscaled time); see <see cref="Show(DenEvent)"/>.</summary>
+        public float ChoicesReadyAt { get; private set; }
+
+        /// <summary>When CONTINUE starts taking taps: the result is up and has been seen for a moment.</summary>
+        public float ContinueReadyAt { get; private set; }
+
+        /// <summary>True once a tap on a choice counts.</summary>
+        public bool ChoicesReady => Visible && !ShowingResult && Time.unscaledTime >= ChoicesReadyAt;
+
+        /// <summary>A finger on a choice row: ignored while the card is still being written in.</summary>
+        public void Tap(int choice)
+        {
+            if (!ChoicesReady) return;
+            Press(choice);
+        }
+
+        /// <summary>A finger on CONTINUE: ignored for a moment after the result turns over, so the tap that chose does not skip it.</summary>
+        public void TapContinue()
+        {
+            if (!Visible || !ShowingResult || Time.unscaledTime < ContinueReadyAt) return;
+            Continued?.Invoke();
         }
 
         /// <summary>Turns the card over to what the choice did. CONTINUE takes it down.</summary>
@@ -331,6 +358,7 @@ namespace GaliosDen.Game.UI
             y += 130f;
 
             Resize(y + 40f);
+            ContinueReadyAt = Time.unscaledTime + 0.45f;
             if (!wasUp) Show();
             Motion.Punch(_panel, 0.04f, 0.24f);
             Ui.Play(result.Risky ? (result.Won ? UiCue.Unlock : UiCue.Deny) : result.Gold > 0 ? UiCue.Coin : UiCue.Tab);
@@ -364,7 +392,7 @@ namespace GaliosDen.Game.UI
         /// <summary>A tap on CONTINUE.</summary>
         public void PressContinue()
         {
-            if (Visible && ShowingResult) _continue.Press();
+            if (Visible && ShowingResult) Continued?.Invoke();
         }
 
         /// <summary>Art, kicker, title and divider; returns where the next thing goes, measured down from the card's top.</summary>
