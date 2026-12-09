@@ -55,7 +55,7 @@ namespace GaliosDen.Core.Tests
 
             Assert.That(adult, Is.Not.Null, "someone grows up unwed");
             var suitors = house.SuitorsFor(adult);
-            Assert.That(suitors.Count, Is.EqualTo(FamilyTuning.Suitors));
+            Assert.That(suitors.Count, Is.EqualTo(FamilyTuning.Suitors + FamilyTuning.HouseSuitors));
             foreach (var suitor in suitors)
             {
                 Assert.That(FamilyWords.SuitorLine(house, suitor), Does.StartWith(suitor.ClassInfo.Name).And.Contain("House " + suitor.House));

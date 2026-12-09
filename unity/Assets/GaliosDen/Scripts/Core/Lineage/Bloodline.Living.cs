@@ -150,6 +150,7 @@ namespace GaliosDen.Core.Lineage
             var check = CheckSend(person);
             if (check != SendCheck.Ok) throw new InvalidOperationException($"{person?.Title ?? "Nobody"} cannot go down: {check}.");
             if (Current != person && Current.Fate == HeirFate.Alive && Current.IsAlive) Current.Retire();
+            if (person.Training == TrainingState.Training) Keep(new[] { EndLessons(person, false) });
             person.GoDownAgain();
             Current = person;
             _offer = null;
@@ -230,7 +231,7 @@ namespace GaliosDen.Core.Lineage
         {
             if (person == null) throw new ArgumentNullException(nameof(person));
             int blood = Math.Min(FamilyTuning.BloodCap, Math.Max(0, person.BloodMight));
-            return Math.Max(FamilyTuning.MightFloor, Math.Min(FamilyTuning.MightCap, blood + VeteranMightOf(person)));
+            return Math.Max(FamilyTuning.MightFloor, Math.Min(FamilyTuning.MightCap, blood + VeteranMightOf(person) + ChoiceMightOf(person)));
         }
 
         // Time
@@ -257,6 +258,7 @@ namespace GaliosDen.Core.Lineage
             }
 
             if (Candidates().Count == 0) SummonCadet(random, names);
+            AdvanceLessons();
             Keep(_chronicle);
             return _chronicle;
         }
@@ -284,6 +286,14 @@ namespace GaliosDen.Core.Lineage
                 string widowed = spouse != null && spouse.IsAlive ? $" {spouse.Name} mourns." : string.Empty;
                 _chronicle.Add(new ChronicleEvent(ChronicleKind.DeathOfAge, died, person.Id, spouse?.Id ?? -1,
                     $"{Called(person)} died at home of old age, {person.AgeIn(died)} years old.{widowed}"));
+
+                // A teacher who lived to see the lessons through: nothing is lost, the chronicle remembers.
+                var taught = FinishedPupilOf(person);
+                if (taught != null && taught.IsAlive)
+                {
+                    _chronicle.Add(new ChronicleEvent(ChronicleKind.LessonsFinished, died, taught.Id, person.Id,
+                        Locale.Loc.Format("{pupil} carries on the lessons of {teacher}.", ("pupil", taught.Name), ("teacher", person.Name))));
+                }
             }
 
             // Children come of age.
@@ -307,7 +317,7 @@ namespace GaliosDen.Core.Lineage
                 if (person == below) chance /= 2;
                 if (!random.Percent(chance)) continue;
                 var spouse = FamilyBreeding.Outsider(NextId, person, Year, FamilyName, random, names, TakenNames());
-                Wed(person, spouse);
+                Wed(person, spouse, MatchKind.OnTheirOwn);
                 _chronicle.Add(new ChronicleEvent(ChronicleKind.Wedding, Year, person.Id, spouse.Id,
                     $"{person.Name} wed {spouse.Name} of House {spouse.House}."));
             }
@@ -370,11 +380,14 @@ namespace GaliosDen.Core.Lineage
             person.IsAlive && person.IsBlood && !person.IsWed
             && AgeOf(person) >= FamilyTuning.MarriageAge && AgeOf(person) <= FamilyTuning.LastMarriageAge;
 
-        private void Wed(Heir person, Heir spouse)
+        private void Wed(Heir person, Heir spouse, MatchKind kind = MatchKind.Unknown)
         {
             Add(spouse);
             person.SpouseId = spouse.Id;
             spouse.SpouseId = person.Id;
+            if (kind == MatchKind.Unknown) return;
+            person.Match = spouse.Match = kind;
+            person.WedYear = spouse.WedYear = Year;
         }
 
         private HashSet<string> TakenNames()
@@ -437,8 +450,19 @@ namespace GaliosDen.Core.Lineage
             {
                 var suitor = FamilyBreeding.Outsider(NextId + i, person, Year, FamilyName, random, names, taken);
                 suitor.Dowry = FamilyBreeding.DowryOf(suitor);
+                suitor.Match = MatchKind.Outsider;
                 taken.Add(suitor.Name);
                 suitors.Add(suitor);
+            }
+
+            // Then a suitor of the house, drawn after the outsiders so they stay as they were.
+            var pool = HouseGenes(person);
+            for (int i = 0; i < FamilyTuning.HouseSuitors; i++)
+            {
+                var cousin = FamilyBreeding.HouseCousin(NextId + suitors.Count, person, Year, FamilyName, pool, Founder.Look.crestColor, random, names, taken);
+                cousin.Dowry = FamilyBreeding.DowryOf(cousin);
+                taken.Add(cousin.Name);
+                suitors.Add(cousin);
             }
 
             return suitors;
@@ -474,7 +498,7 @@ namespace GaliosDen.Core.Lineage
                 Renown = chosen.Renown,
                 Dowry = chosen.Dowry,
             };
-            Wed(person, spouse);
+            Wed(person, spouse, chosen.Match == MatchKind.House ? MatchKind.House : MatchKind.Outsider);
             return spouse;
         }
 
@@ -503,7 +527,8 @@ namespace GaliosDen.Core.Lineage
             founder.BirthYear = FamilyTuning.FoundingYear - FamilyTuning.FounderAge;
             founder.Lifespan = FamilyBreeding.RollLifespan(founder.Genes, random);
             var spouse = FamilyBreeding.Outsider(NextId, founder, Year, FamilyName, random, names, TakenNames());
-            Wed(founder, spouse);
+            Wed(founder, spouse, MatchKind.Outsider);
+            founder.WedYear = spouse.WedYear = founder.BirthYear + FamilyTuning.MarriageAge + 2;
             foreach (int age in FamilyTuning.FoundingChildrenAges)
             {
                 var child = FamilyBreeding.Child(founder, spouse, NextId, Year - age, _nursery.UnlockedClasses, random, names, TakenNames());

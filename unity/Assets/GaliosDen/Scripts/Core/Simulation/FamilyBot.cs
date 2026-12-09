@@ -91,6 +91,8 @@ namespace GaliosDen.Core.Simulation
                 int best = -1;
                 for (int i = 0; i < suitors.Count; i++)
                 {
+                    // The bot keeps to outsiders, as before the house suitor came, so the balance probes measure the same house.
+                    if (suitors[i].Match == MatchKind.House) continue;
                     if (suitors[i].Dowry > (progression.Wallet - reserve) * DowryShare) continue;
                     if (best < 0 || Worth(suitors[i]) - suitors[i].Dowry / 100 > Worth(suitors[best]) - suitors[best].Dowry / 100) best = i;
                 }
