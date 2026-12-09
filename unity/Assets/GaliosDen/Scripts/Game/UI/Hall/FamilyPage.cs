@@ -770,7 +770,9 @@ namespace GaliosDen.Game.UI
             }
 
             while (_stripLines.Count < lines.Count) _stripLines.Add(MakeStripLine(_stripLines.Count));
-            float width = 1000f;
+            // As wide as the tree's window less its margins, so the "+N" on the right stays on screen.
+            float view = ((RectTransform)_scroll.transform).rect.width;
+            float width = Mathf.Max(600f, (view > 0f ? view : 980f) - 24f);
             for (int i = 0; i < _stripLines.Count; i++)
             {
                 var line = _stripLines[i];
@@ -802,7 +804,7 @@ namespace GaliosDen.Game.UI
             gen.textWrappingMode = TextWrappingModes.NoWrap;
             gen.overflowMode = TextOverflowModes.Ellipsis;
             gen.raycastTarget = false;
-            var names = Ui.Type.Text(rt, "Names", "", TextStyle.BodyStrong, mid, new Vector2(280, 0), new Vector2(560, 44), TextAlignmentOptions.Left);
+            var names = Ui.Type.Text(rt, "Names", "", TextStyle.BodyStrong, mid, new Vector2(280, 0), new Vector2(500, 44), TextAlignmentOptions.Left);
             names.rectTransform.pivot = new Vector2(0, 0.5f);
             names.fontSize = 28;
             names.textWrappingMode = TextWrappingModes.NoWrap;
