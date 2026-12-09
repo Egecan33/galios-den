@@ -1,5 +1,6 @@
 using System.Collections;
 using System.IO;
+using System.Linq;
 using GaliosDen.Core.World;
 using GaliosDen.Game.Audio;
 using NUnit.Framework;
@@ -270,6 +271,113 @@ namespace GaliosDen.Game.Tests
             {
                 Assert.That(pair.Value, Is.EqualTo(Mp3Length.Seconds(File.ReadAllBytes(Path.Combine(folder, pair.Key + MusicPlayer.Extension)))).Within(0.05f), pair.Key);
             }
+        }
+
+        [Test]
+        public void The_track_list_reads_titles_in_every_format_and_makes_one_when_it_is_missing()
+        {
+            var tracks = MusicPlayer.ParseTracks(
+                "# key<TAB>title<TAB>seconds\n"
+                + "hall\tEmbers at the Gate\t188.89\n"
+                + "crypt\t\t179.67\n"
+                + "deep\t188.84\n"
+                + "boss\n"
+                + "credits 215.8\n"
+                + "the_old-well\tThe Old Well, Again\n"
+                + "hall\tA duplicate\t1\n");
+            Assert.That(tracks.Select(t => t.Key), Is.EqualTo(new[] { "hall", "crypt", "deep", "boss", "credits", "the_old-well" }));
+            Assert.That(tracks[0].Title, Is.EqualTo("Embers at the Gate"));
+            Assert.That(tracks[0].Seconds, Is.EqualTo(188.89f).Within(0.01f));
+            Assert.That(tracks[1].Title, Is.EqualTo("Crypt"), "an empty title is made from the file's name");
+            Assert.That(tracks[1].Seconds, Is.EqualTo(179.67f).Within(0.01f));
+            Assert.That(tracks[2].Title, Is.EqualTo("Deep"), "key and length, the format before titles");
+            Assert.That(tracks[2].Seconds, Is.EqualTo(188.84f).Within(0.01f));
+            Assert.That(tracks[3].Title, Is.EqualTo("Boss"), "one column, the first format");
+            Assert.That(tracks[3].Seconds, Is.EqualTo(0f));
+            Assert.That(tracks[4].Seconds, Is.EqualTo(215.8f).Within(0.01f));
+            Assert.That(tracks[5].Title, Is.EqualTo("The Old Well, Again"));
+            Assert.That(MusicTrack.TitleFromKey("the_old-well"), Is.EqualTo("The Old Well"));
+        }
+
+        [Test]
+        public void Every_shipped_track_has_a_title_and_a_place()
+        {
+            string folder = Path.Combine(Application.streamingAssetsPath, MusicPlayer.Folder);
+            var text = File.ReadAllText(Path.Combine(folder, MusicPlayer.IndexFile));
+            var tracks = MusicPlayer.ParseTracks(text);
+            Assert.That(tracks.Count, Is.GreaterThanOrEqualTo(7));
+            foreach (var track in tracks)
+            {
+                Assert.That(track.Title, Is.Not.EqualTo(MusicTrack.TitleFromKey(track.Key)), track.Key + " has no title of its own in tracks.txt");
+                Assert.That(MusicKeys.PlaceOf(track.Key), Is.Not.Null, track.Key + " plays nowhere");
+            }
+
+            Assert.That(tracks.First(t => t.Key == MusicKeys.Credits).Title, Is.EqualTo("The House Remembers"));
+            Assert.That(tracks.First(t => t.Key == MusicKeys.Hall).Title, Is.EqualTo("Embers at the Gate"));
+        }
+
+        [UnityTest]
+        public IEnumerator A_preview_plays_over_the_hall_and_letting_it_go_brings_the_hall_back()
+        {
+            var go = new GameObject("Music");
+            var hall = Clip("hall", 5f);
+            var crypt = Clip("crypt", 5f);
+            var music = Player(go, hall, crypt);
+            yield return null;
+
+            music.Play(MusicKeys.Hall);
+            music.Preview("crypt");
+            Assert.That(music.Current, Is.EqualTo("crypt"));
+            Assert.That(music.Previewing, Is.EqualTo("crypt"));
+            music.Play("crypt", MusicKeys.Hall);
+            music.Play(MusicKeys.Hall);
+            Assert.That(music.Current, Is.EqualTo("crypt"), "a request does not cut a preview");
+            music.EndPreview();
+            Assert.That(music.Previewing, Is.Null);
+            Assert.That(music.Current, Is.EqualTo(MusicKeys.Hall), "the Hall's track came back");
+
+            music.Preview("ghost");
+            Assert.That(music.HasFailed("ghost"), Is.True, "a track that cannot be had is marked");
+            Assert.That(music.Current, Is.EqualTo(MusicKeys.Hall), "and the music is left alone");
+            Object.Destroy(go);
+            Object.Destroy(hall);
+            Object.Destroy(crypt);
+        }
+
+        [UnityTest]
+        public IEnumerator The_credits_song_keeps_its_hold_through_a_preview_and_a_new_hall_choice()
+        {
+            var go = new GameObject("Music");
+            var credits = Clip("credits", 60f);
+            var hall = Clip("hall", 5f);
+            var crypt = Clip("crypt", 5f);
+            var music = Player(go, credits, hall, crypt);
+            yield return null;
+
+            music.PlayOnce(MusicKeys.Credits);
+            music.Play(MusicKeys.Hall);
+            yield return Until(() => music.Playing);
+            yield return new WaitForSecondsRealtime(0.3f);
+
+            // The Hall's music is changed in the list: it waits.
+            music.Play("crypt", MusicKeys.Hall);
+            Assert.That(music.Current, Is.EqualTo(MusicKeys.Credits), "a new Hall choice cut the credits song");
+            Assert.That(music.PlayingOnce, Is.True);
+
+            music.Preview(MusicKeys.Hall);
+            Assert.That(music.Current, Is.EqualTo(MusicKeys.Hall));
+            Assert.That(music.PlayingOnce, Is.True, "a preview does not end the credits song");
+            yield return new WaitForSecondsRealtime(0.3f);
+            music.EndPreview();
+            Assert.That(music.Current, Is.EqualTo(MusicKeys.Credits), "the credits song comes back after the preview");
+            Assert.That(music.PlayingOnce, Is.True);
+            yield return Until(() => music.Playing);
+            var front = go.GetComponents<AudioSource>().First(s => s.clip == credits);
+            Assert.That(front.time, Is.GreaterThan(0.15f), "it goes on where it was, not from the top");
+            Object.Destroy(go);
+            Object.Destroy(credits);
+            Object.Destroy(hall);
+            Object.Destroy(crypt);
         }
 
         [UnityTest]

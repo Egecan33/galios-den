@@ -109,7 +109,7 @@ namespace GaliosDen.Core.Meta
         }
 
         /// <summary>The sections to roll, in order, for this family.</summary>
-        public static IReadOnlyList<CreditsSection> Build(Progression family, CreditsKind kind)
+        public static IReadOnlyList<CreditsSection> Build(Progression family, CreditsKind kind, string songTitle = null)
         {
             if (family == null) throw new ArgumentNullException(nameof(family));
             var sections = new List<CreditsSection>();
@@ -119,7 +119,7 @@ namespace GaliosDen.Core.Meta
             opening.Add("A game by", Author);
             sections.Add(opening);
 
-            if (whole) sections.Add(Roles());
+            if (whole) sections.Add(Roles(songTitle));
             sections.Add(House(family.Bloodline));
             var heirs = Heirs(family.Bloodline);
             if (heirs.Lines.Count > 0) sections.Add(heirs);
@@ -146,13 +146,14 @@ namespace GaliosDen.Core.Meta
             return sections;
         }
 
-        private static CreditsSection Roles()
+        private static CreditsSection Roles(string songTitle)
         {
             var roles = new CreditsSection(CreditsSectionKind.Roles, string.Empty);
             roles.Add("Game Design", Author);
             roles.Add("Programming", Author);
             roles.Add("Art and Animation", Author);
             roles.Add("Music, composed by", Author);
+            if (!string.IsNullOrWhiteSpace(songTitle)) roles.Add("The credits song", songTitle.Trim());
             roles.Add("Sound", Author);
             roles.Add("Writing", Author);
             roles.Add("Balance", Author);

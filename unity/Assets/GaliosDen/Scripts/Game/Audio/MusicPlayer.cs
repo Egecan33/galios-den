@@ -143,6 +143,56 @@ namespace GaliosDen.Game.Audio
             Resolve();
         }
 
+        // ---------- The music list ----------
+
+        private string _preview;
+        private readonly HashSet<string> _failed = new HashSet<string>();
+        private readonly List<MusicTrack> _tracks = new List<MusicTrack>();
+
+        /// <summary>A track's download failed (the list shows a plain line on its row).</summary>
+        public event System.Action<string> TrackFailed;
+
+        /// <summary>The tracks <c>tracks.txt</c> lists, with their titles, in its order (empty before it is read).</summary>
+        public IReadOnlyList<MusicTrack> Tracks => _tracks;
+
+        /// <summary>The track being tried from the music list, or null.</summary>
+        public string Previewing => _preview;
+
+        /// <summary>True while <paramref name="key"/> is being fetched for a preview (or anything else) and not yet sounding.</summary>
+        public bool IsLoading(string key) => key != null && (_loading == key || (_preview == key && Current != key));
+
+        /// <summary>True once a download of <paramref name="key"/> has failed.</summary>
+        public bool HasFailed(string key) => key != null && _failed.Contains(key);
+
+        /// <summary>
+        /// Tries <paramref name="key"/> from the music list: it plays, looping,
+        /// over whatever should be playing (a one-shot's clock waits) until
+        /// <see cref="EndPreview"/>. A track not downloaded yet is fetched first
+        /// and the old one plays on meanwhile; one that cannot be had changes nothing.
+        /// </summary>
+        public void Preview(string key)
+        {
+            if (string.IsNullOrEmpty(key) || key == _preview) return;
+            if (!Has(key))
+            {
+                if (Loader != null && _failed.Add(key)) TrackFailed?.Invoke(key);
+                return;
+            }
+
+            _preview = key;
+            Resolve();
+        }
+
+        /// <summary>The list lets the preview go: what should be playing comes back.</summary>
+        public void EndPreview()
+        {
+            if (_preview == null) return;
+            // The one-shot tried as a preview loops; given back, it must be set up again as itself.
+            if (Current == _preview && _onceHolding && _preview == _once) _stale = true;
+            _preview = null;
+            Resolve();
+        }
+
         /// <summary>How long a one-shot may sit without sound before its clock runs anyway: no audio device, or a browser that has not been touched.</summary>
         public float StartGrace { get; set; } = 4f;
 
@@ -151,7 +201,12 @@ namespace GaliosDen.Game.Audio
         {
             if (!_indexed) return;
             string key = null;
-            if (_onceHolding)
+            if (_preview != null && Has(_preview))
+            {
+                // A track tried from the music list plays over everything until the list lets it go; a one-shot's clock waits.
+                key = _preview;
+            }
+            else if (_onceHolding)
             {
                 // The one-shot is the wanted track until it is over; a request made meanwhile waits in _wanted.
                 // No file for it (or a download that failed): it is over before it began.
@@ -207,41 +262,111 @@ namespace GaliosDen.Game.Audio
             _backGain = _frontGain;
             _frontGain = 0f;
             _front.clip = clip;
-            _front.loop = !(_onceHolding && key == _once);
-            if (key == _once && _onceHolding)
+            _front.loop = !(_onceHolding && key == _once && key != _preview);
+            float resumeAt = -1f;
+            if (key == _once && _onceHolding && key != _preview)
             {
-                _onceStarted = false;
-                _onceElapsed = 0f;
-                _onceVoiceFor = 0f;
                 _onceSilentFor = 0f;
-                // Not read here: a clip that has only just downloaded may not know its length yet (see OnceLength).
-                _onceLength = 0f;
+                if (_onceStarted && _onceLength > 0f)
+                {
+                    // Back from a preview: the one-shot goes on where its clock stopped.
+                    resumeAt = Mathf.Clamp(_onceElapsed, 0f, Mathf.Max(0f, _onceLength - 0.1f));
+                }
+                else
+                {
+                    _onceStarted = false;
+                    _onceElapsed = 0f;
+                    _onceVoiceFor = 0f;
+                    // Not read here: a clip that has only just downloaded may not know its length yet (see OnceLength).
+                    _onceLength = 0f;
+                }
             }
 
-            if (clip != null) _front.Play();
-            else _front.Stop();
+            if (clip == null)
+            {
+                _front.Stop();
+                return;
+            }
+
+            _front.Play();
+            // Seeking before Play does not hold: Play starts from the top.
+            if (resumeAt > 0f) _front.time = resumeAt;
         }
 
-        /// <summary>
-        /// Reads <c>tracks.txt</c>: one track a line, its name and then, after a
-        /// tab or a space, its length in seconds. A line with only a name (the
-        /// old format) is a track whose length is not known (0).
-        /// </summary>
+        /// <summary>Each track's length in seconds as <c>tracks.txt</c> lists it (0 when it does not).</summary>
         public static Dictionary<string, float> ParseIndex(string text)
         {
             var lengths = new Dictionary<string, float>();
+            foreach (var track in ParseTracks(text)) lengths[track.Key] = track.Seconds;
+            return lengths;
+        }
+
+        /// <summary>
+        /// Reads <c>tracks.txt</c>, one track a line: its key (the file's name),
+        /// a tab, its title, a tab, its length in seconds. Older files still
+        /// read: a line with only a key, or a key and a length (after a tab or
+        /// a space). A missing title is made from the key
+        /// (<see cref="MusicTrack.TitleFromKey"/>); a missing length is 0.
+        /// Lines starting with # are notes.
+        /// </summary>
+        public static List<MusicTrack> ParseTracks(string text)
+        {
+            var tracks = new List<MusicTrack>();
+            var seen = new HashSet<string>();
             foreach (var raw in (text ?? string.Empty).Split('\n'))
             {
-                string line = raw.Trim();
-                if (line.Length == 0 || line.StartsWith("#")) continue;
-                var parts = line.Split(new[] { '\t', ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+                string line = raw.Trim('\r', ' ');
+                if (line.Trim().Length == 0 || line.TrimStart().StartsWith("#")) continue;
+                string[] parts = line.Split('\t');
+                if (parts.Length == 1) parts = line.Split(new[] { ' ' }, 2, System.StringSplitOptions.RemoveEmptyEntries);
+                string key = parts[0].Trim();
+                if (key.Length == 0 || !seen.Add(key)) continue;
+                string title = null;
                 float seconds = 0f;
-                if (parts.Length > 1 && float.TryParse(parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var s)
-                    && s > 0f && !float.IsInfinity(s)) seconds = s;
-                lengths[parts[0]] = seconds;
+                for (int i = 1; i < parts.Length; i++)
+                {
+                    string field = parts[i].Trim();
+                    if (field.Length == 0) continue;
+                    if (i == parts.Length - 1 && float.TryParse(field, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var s))
+                    {
+                        if (s > 0f && !float.IsInfinity(s)) seconds = s;
+                    }
+                    else if (title == null)
+                    {
+                        title = field;
+                    }
+                }
+
+                tracks.Add(new MusicTrack(key, title, seconds));
             }
 
-            return lengths;
+            return tracks;
+        }
+
+        /// <summary>Takes the track list from <paramref name="text"/> (the file's words; tests hand it over directly).</summary>
+        public void UseIndex(string text)
+        {
+            _tracks.Clear();
+            foreach (var track in ParseTracks(text))
+            {
+                _tracks.Add(track);
+                if (Loader == null) _known.Add(track.Key);
+                if (track.Seconds > 0f) _lengths[track.Key] = track.Seconds;
+            }
+        }
+
+        /// <summary>True when the list names a file for <paramref name="key"/> (and no download of it has failed).</summary>
+        public bool HasTrack(string key) => key != null && _known.Contains(key);
+
+        /// <summary>The title of <paramref name="key"/>: the list's, or one made from the key.</summary>
+        public string TitleOf(string key)
+        {
+            foreach (var track in _tracks)
+            {
+                if (track.Key == key) return track.Title;
+            }
+
+            return MusicTrack.TitleFromKey(key);
         }
 
         private IEnumerator ReadIndex()
@@ -249,19 +374,19 @@ namespace GaliosDen.Game.Audio
             using (var request = UnityWebRequest.Get(Url(IndexFile)))
             {
                 yield return request.SendWebRequest();
-                if (request.result == UnityWebRequest.Result.Success)
-                {
-                    foreach (var pair in ParseIndex(request.downloadHandler.text))
-                    {
-                        _known.Add(pair.Key);
-                        if (pair.Value > 0f) _lengths[pair.Key] = pair.Value;
-                    }
-                }
+                if (request.result == UnityWebRequest.Result.Success) UseIndex(request.downloadHandler.text);
             }
 
             _indexed = true;
             Resolve();
+            IndexRead?.Invoke();
         }
+
+        /// <summary>The track list has been read (the music sheet fills itself then).</summary>
+        public event System.Action IndexRead;
+
+        /// <summary>True once the track list has been read (or tests hand tracks over).</summary>
+        public bool Indexed => _indexed;
 
         private IEnumerator Fetch(string key)
         {
@@ -280,8 +405,11 @@ namespace GaliosDen.Game.Audio
                 }
                 else
                 {
-                    // Listed but not there: stop asking for it.
+                    // Listed but not there: stop asking for it. A preview of it is let go; what played plays on.
                     _known.Remove(key);
+                    _failed.Add(key);
+                    if (_preview == key) _preview = null;
+                    TrackFailed?.Invoke(key);
                 }
             }
 
@@ -328,8 +456,8 @@ namespace GaliosDen.Game.Audio
                 // With no length to measure the clock against, a stop is its end (TickOnce): never replay it from the top.
                 if (_onceLength <= 0f) return;
                 _retry = 0.5f;
-                _front.time = Mathf.Clamp(_onceElapsed, 0f, Mathf.Max(0f, _onceLength - 0.1f));
                 _front.Play();
+                _front.time = Mathf.Clamp(_onceElapsed, 0f, Mathf.Max(0f, _onceLength - 0.1f));
                 return;
             }
 
@@ -395,9 +523,58 @@ namespace GaliosDen.Game.Audio
         private static float Sane(float seconds) => float.IsNaN(seconds) || float.IsInfinity(seconds) || seconds < 0.05f || seconds > 7200f ? 0f : seconds;
     }
 
+    /// <summary>A track of <c>tracks.txt</c>: its key (the file's name), its title, its length in seconds (0: unknown).</summary>
+    public readonly struct MusicTrack
+    {
+        public MusicTrack(string key, string title, float seconds)
+        {
+            Key = key;
+            Title = string.IsNullOrWhiteSpace(title) ? TitleFromKey(key) : title.Trim();
+            Seconds = seconds;
+        }
+
+        public string Key { get; }
+
+        public string Title { get; }
+
+        public float Seconds { get; }
+
+        /// <summary>A tidy title from a file name: "the_old-well" becomes "The Old Well".</summary>
+        public static string TitleFromKey(string key)
+        {
+            if (string.IsNullOrWhiteSpace(key)) return string.Empty;
+            var words = key.Replace('_', ' ').Replace('-', ' ').Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+            for (int i = 0; i < words.Length; i++) words[i] = char.ToUpperInvariant(words[i][0]) + words[i].Substring(1);
+            return string.Join(" ", words);
+        }
+    }
+
     /// <summary>The track names the game asks for; an mp3 of that name in <c>StreamingAssets/Music</c> is that track.</summary>
     public static class MusicKeys
     {
+        /// <summary>The Hall's music choice that picks a different track each time the Hall opens.</summary>
+        public const string Shuffle = "shuffle";
+
+        /// <summary>Where a track plays, for the music list ("The Hall", "Any boss fight"...); null for a track the game does not place.</summary>
+        public static string PlaceOf(string key)
+        {
+            switch (key)
+            {
+                case Hall: return "The Hall";
+                case "crypt": return "The Crypt";
+                case "library": return "The Hex Library";
+                case "forge": return "The Ossuary Forge";
+                case "court": return "The Shadow Court";
+                case "deep": return "The Deep";
+                case Boss: return "Any boss fight";
+                case Keeper: return "The First Keeper";
+                case Ultimate: return "The secret boss";
+                case Yard: return "The Training Yard";
+                case Credits: return "The credits";
+                default: return null;
+            }
+        }
+
         public const string Hall = "hall";
         public const string Boss = "boss";
         public const string Keeper = "keeper";

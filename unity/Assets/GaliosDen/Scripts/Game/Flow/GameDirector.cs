@@ -202,6 +202,16 @@ namespace GaliosDen.Game.Flow
             context.Settings.ResetAllowed = () => _screen == Screen.Hall && _flow == null && _run == null;
             context.Settings.FounderName = () => family.Bloodline.Founder.Name;
             context.Settings.ProgressReset += ResetProgress;
+            context.Settings.MusicRequested += () => context.Settings.Music.Show(context.Sound.Music, family.HallMusic);
+            context.Settings.Music.ChoiceChanged += ChooseHallMusic;
+            if (context.Sound.Music != null)
+            {
+                // Shuffle needs the track list, which arrives after the first Hall has asked for its music.
+                context.Sound.Music.IndexRead += () =>
+                {
+                    if (family.HallMusic == MusicKeys.Shuffle && _screen == Screen.Hall && _flow == null) context.Sound.Music.Play(HallTrackKeys(reshuffle: true));
+                };
+            }
             context.Hall.DescendPage.HeirTapped += heir => context.Hall.FamilyPage.OpenCard(heir);
             // The house line in the header renames the house: the same sheet as the founding, in its other wording.
             context.Hall.RenameHouse += () =>
@@ -442,7 +452,7 @@ namespace GaliosDen.Game.Flow
         {
             var hall = _c.Dungeon.Hall;
             hall.Show(instant);
-            _c.Sound.Music?.Play(GaliosDen.Game.Audio.MusicKeys.Hall);
+            _c.Sound.Music?.Play(HallTrackKeys(reshuffle: true));
             var bloodline = Family.Bloodline;
             hall.SetCrestColor(HeroLooks.Crest(bloodline.Current.Look));
             hall.SetDecor(HouseStyle.Decor);
@@ -727,6 +737,47 @@ namespace GaliosDen.Game.Flow
         /// once, and the Hall opens as on a first launch: the house asks for
         /// its name and the first lessons wait for their moments.
         /// </summary>
+        private string _shuffled;
+        private readonly System.Random _shuffle = new System.Random();
+
+        /// <summary>
+        /// The tracks the Hall asks for, best first, by the Hall's music choice
+        /// (Settings, Music): its own track by default, the chosen one (with
+        /// its own as the fallback), or with Shuffle a track other than the
+        /// last, drawn again each time the Hall opens (<paramref name="reshuffle"/>).
+        /// Shuffle never draws the credits song.
+        /// </summary>
+        public string[] HallTrackKeys(bool reshuffle)
+        {
+            string hall = MusicKeys.Hall;
+            string choice = Family.HallMusic;
+            if (choice == MusicKeys.Shuffle)
+            {
+                if (reshuffle || _shuffled == null)
+                {
+                    var known = _c.Sound.Music != null ? _c.Sound.Music.Known : (IReadOnlyCollection<string>)System.Array.Empty<string>();
+                    var pool = new List<string>();
+                    foreach (var key in known)
+                    {
+                        if (key != MusicKeys.Credits && key != _shuffled) pool.Add(key);
+                    }
+
+                    if (pool.Count > 0) _shuffled = pool[_shuffle.Next(pool.Count)];
+                }
+
+                return _shuffled != null ? new[] { _shuffled, hall } : new[] { hall };
+            }
+
+            return string.IsNullOrEmpty(choice) || choice == hall ? new[] { hall } : new[] { choice, hall };
+        }
+
+        /// <summary>The Hall's music was chosen in the music list: saved, and in the Hall it plays at once (after a credits song still sounding).</summary>
+        private void ChooseHallMusic(string choice)
+        {
+            Family.HallMusic = choice;
+            if (_screen == Screen.Hall && _flow == null) _c.Sound.Music?.Play(HallTrackKeys(reshuffle: true));
+        }
+
         private void ResetProgress()
         {
             if (_screen != Screen.Hall || _flow != null || _run != null) return;
@@ -1434,7 +1485,8 @@ namespace GaliosDen.Game.Flow
             _c.Camera.Showcase = false;
             _c.Camera.SnapTo(CreditsPose(0f));
             _c.Sound.Music?.PlayOnce(MusicKeys.Credits);
-            _c.Credits.Show(Family, kind);
+            var music = _c.Sound.Music;
+            _c.Credits.Show(Family, kind, music != null && music.HasTrack(MusicKeys.Credits) ? music.TitleOf(MusicKeys.Credits) : null);
             if (fromBlack) yield return _c.Fader.FadeIn(0.8f);
             while (_c.Credits.Open) yield return null;
             if (fromBlack)

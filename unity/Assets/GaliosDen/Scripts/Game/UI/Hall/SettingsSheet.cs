@@ -146,6 +146,7 @@ namespace GaliosDen.Game.UI
             ResetAllRow(RowY(7) - 40f);
             _ui.Chrome.Button(_card, "Close", "DONE", new Vector2(0.5f, 0f), new Vector2(0, 92), new Vector2(520, 112), ButtonKind.Secondary, Close, IconId.Check);
             BuildConfirm();
+            Music = MusicSheet.Create(_ui, _root);
             _resetAll = ResetProgressSheet.Create(_ui, _root, () => FounderName?.Invoke());
             _resetAll.Confirmed += () =>
             {
@@ -356,9 +357,18 @@ namespace GaliosDen.Game.UI
                 return;
             }
 
+            if (Music.Open)
+            {
+                Music.Close();
+                return;
+            }
+
             _ui.Play(UiCue.Click);
             Motion.Fade(_group, 1f, 0f, 0.16f, Ease.InCubic, 0f, true);
         }
+
+        /// <summary>The music list, opened from the Music row over this sheet.</summary>
+        public MusicSheet Music { get; private set; }
 
         /// <summary>Closes at once, without the fade (the reset is about to rebuild the Hall behind it).</summary>
         private void CloseNow()
