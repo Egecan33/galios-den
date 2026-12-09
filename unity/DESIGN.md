@@ -447,20 +447,49 @@ Escape banks all carried gold. A fall sends a fifth of the purse home (the heir'
 
 ## Meta-progression: the Manor
 
-Gold buys buildings. The whole manor costs 25,350 gold: about 65 runs for a sensible human family with the shrine, 5 to 8 hours of play. The first level of every combat building is cheap, so a new player buys something within the first two or three descents; the last levels (Forge and Infirmary 5, Training Yard 3, Nursery 3, Family Vault 3, Map Room 3) are the long goals.
+Gold buys buildings. The whole manor costs 40,750 gold: about 89 runs for a sensible human family with the shrine (73 without it). The first level of every combat building is cheap, so a new player buys something within the first two or three descents; the last levels (Forge and Infirmary 8, Apothecary 4, Training Yard 3, Nursery 3, Family Vault 3, Map Room 3) are the long goals. The five-level Manor (25,350 gold) is still finished after about 65 runs; the raised levels (Forge and Infirmary 6 to 8, Apothecary 4: 15,400 gold, added with the deep-floor pass of December 2026) spend the 290 to 460 gold a descent a finished family used to bank with nothing to buy.
 
 | Building | Levels and effect | Costs |
 | --- | --- | --- |
 | **Barracks** | Unlock Duelist, Alchemist, Brute, Bard | 300, 500, 700, 1000 |
-| **Forge** | +3 attack per level (5) | 50, 200, 400, 800, 1600 |
-| **Infirmary** | +15 max HP per level (5) | 50, 200, 400, 800, 1600 |
-| **Apothecary** | +1 starting health potion per level (3) | 100, 450, 1000 |
+| **Forge** | +3 attack per level (8) | 50, 200, 400, 800, 1600, 1800, 2200, 2600 |
+| **Infirmary** | +15 max HP per level (8) | 50, 200, 400, 800, 1600, 1800, 2200, 2600 |
+| **Apothecary** | +1 starting health potion per level (4) | 100, 450, 1000, 2200 |
 | **Training Yard** | Timing windows +6% per level (3) | 150, 700, 2000 |
 | **Nursery** | 1: a fourth child; 2: one reroll of the children per generation; 3: a fifth child | 400, 900, 2600 |
 | **Family Vault** | A fall keeps 30% / 40% / 50% of carried gold (20% with no Vault) | 150, 800, 2400 |
 | **Map Room** | Start Bloodline runs on floor 4, 7 or 10, once the boss before each has fallen | 500, 1600, 3000 |
 
 A save from before this update maps Sword, Heart and Flask levels to Forge, Infirmary and Apothecary.
+
+### The family's legacy
+
+The Manor is bought with gold; the legacy is earned by deeds and never lost. Every deed of the house adds legacy points, worked out from the lifetime record (so an older save starts with what its family already did):
+
+| Deed | Points |
+| --- | --- |
+| Each floor of the family's deepest descent (up to floor 36) | 2 |
+| The first fall of each boss | 8 |
+| Each feat earned | 2 |
+| Each descent (any mode but practice) | 1 |
+
+The points buy **boons** in steps, below the Manor's buildings on the Manor page. Every heir after is born with them, in every mode where the Manor counts:
+
+| Boon | Each step | Steps and costs |
+| --- | --- | --- |
+| **Vigor** | +20 max HP (after gene percentages) | 6, 9, 12, 15, 18 |
+| **Edge** | +3 attack on both ends of the roll | 6, 9, 12, 15, 18 |
+| **Clear Mind** | PERFECT parries and dodges give 50% more Focus | 10, 20 |
+| **Brew** | Health potions heal 10% more | 6, 9, 12, 15 |
+| **Second Wind** | Once a descent, a killing blow leaves the heir at 50% HP | 30 |
+
+222 points in all. A family has every step after about 140 descents, average or good player alike; the whole Manor takes 81 (good) to 127 (average). The first steps come within the first three descents. The save keeps "Boon:steps" in `legacy` (missing in older saves: none bought). The developer house has every step.
+
+**Boss spoils.** A boss felled inside a descent leaves the heir +8 attack for the rest of that descent and heals half the heir's max HP, so the deep floors, which grow faster than a built heir, do not turn into pure attrition. Not in the Boss Rush or the first edition. A sworn pact takes a tenth of the spoils per Blight, all of them from Blight 10: the Pact stays the maxed house's challenge.
+
+**Gear** levels go to +8 (shards per level 10, 20, 35, 55, 80, 110, 150, 200, times the rarity's scale), and the loadout caps rise with them: attack 16, max HP 80, damage reduction 15%, potion heal 40%.
+
+Each new thing has a lesson (The Legacy on the Manor page once the family knows the Manor and has points; Boss Spoils and Second Wind at the gate after they first happen) and a Codex shelf, "The Legacy", with a page and a mark of its own for every boon and for the spoils.
 
 ### Heirlooms (boss relics)
 
@@ -639,6 +668,15 @@ Balance is checked by simulation, not by feel alone. `RunSimulator.Simulate` pla
 | Perfect | new family, Knight | pushes to floor 15 | beats every boss: at least 95%. The game is always fair |
 | Human | manor complete, three heirlooms, on floor 18 after the First Keeper | pushes to floor 18 | beats Ultimate Gabalio in 20 to 45% of the fights, and less often than Gabalio on the same floor. A Perfect pilot beats him at least 95% |
 
+The "manor complete" rows above are the five-level Manor (`SimFamilies.FiveLevelManor`), the stage a family reaches after about 65 descents; boss spoils lift their First Keeper to 22 to 44%. The deep-floor targets (`DepthTargetTests`, docs/BALANCE.md "Depth and the wall") measure whole descents from floor 1 that never leave, with three players: struggling (`Novice`), average (`DepthReport.Steady`, halfway between Novice and Human, calibrated on the owner's phone descent with the developer house: floor 8 before this pass) and good (`Human`):
+
+| House | Target |
+| --- | --- |
+| Fresh (Knight, nothing built) | falls on floors 2 to 4 (median) for the struggling and the average player |
+| Half-built (Forge and Infirmary 4, Apothecary 2, Training Yard 1, mid gear, three heirlooms, Vigor 3, Edge 3, Brew 2, Clear Mind 1) | the average player reaches floor 9 in more than 70% of descents and falls around floors 8 to 12; the First Keeper stays under 10% |
+| Maxed (the developer house) | beats the First Keeper in more than 60% of descents for the average player and more than 95% for the good one; under 20% for the struggling one |
+| Maxed, good player, under the Pact | Blight 20 costs at least a quarter of its First Keeper wins; Blight 30 leaves under 15%. Every curse at once costs at least a fifth |
+
 The **sensible** bot leaves at a gate when HP is under 45% after drinking up to 55%, or after a boss when it carries at least 200 gold. It drinks a health potion in a fight under 50% HP (5 points earlier for every potion past two). The **pushing** bot leaves only when hurt or at its target floor. The bands for later bosses push, because a sensible bot would leave before the boss it is measured on. Depth comparisons (classes, genes) use a bot that never leaves.
 
 - **Classes.** At the same manor level (new, half, full), every class's mean depth is within ±12% of the Knight's.
@@ -652,8 +690,8 @@ The **sensible** bot leaves at a gate when HP is under 45% after drinking up to 
 - **Economy.**
   - A human run lasts 4 to 8 minutes, estimated from challenge durations plus walking and banners.
   - A sensible human family banks about 150 to 200 gold per run in the first hour, plus feat gold (raised from 100 to 150 by the economy pass, so a new player can buy something at almost every return), and about 250 by hour five.
-  - The whole manor costs 25,350 gold, so it is complete after about 60 to 80 runs: 6 to 8 hours counting 45 s in the hall between runs.
-  - The economy ledger (`EconomyLedger`, `EconomyLedgerTests`; docs/BALANCE.md "Economy ledger") follows the first 30 descents of 20 families for a weak (Novice), an average (Human) and a strong player: at least 90% of first descents bring an item home; a weak player banks 0.8 to 1.6 items a descent, an average one 1.8 to 3.5; the average family's first Rare by descent 2 to 8 and first Epic by 8 to 20; at most 40% of families have a Legendary by descent 30; the average and strong players never go more than 3 returns (mean longest stretch) without buying a Manor step, a ten-pull or an item level, the weak player at most 10 (it was 18); shards buy 0.5 to 1.2 levels a descent; repairs take at most 12% of run gold (35% for the weak player); every den event's gold prize is at least 8% of what its floor pays.
+  - The whole manor costs 40,750 gold, so it is complete after about 70 to 100 runs (the five-level part, 25,350 gold, after 60 to 80): 6 to 8 hours for the five levels counting 45 s in the hall between runs.
+  - The economy ledger (`EconomyLedger`, `EconomyLedgerTests`; docs/BALANCE.md "Economy ledger") follows the first 30 descents of 20 families for a weak (Novice), an average (Human) and a strong player: at least 90% of first descents bring an item home; a weak player banks 0.8 to 1.6 items a descent, an average one 1.8 to 3.5; the average family's first Rare by descent 2 to 8 and first Epic by 5 to 20 (6 since the legacy's first steps take a new family deeper sooner); at most 40% of families have a Legendary by descent 30; the average and strong players never go more than 3 returns (mean longest stretch) without buying a Manor step, a ten-pull or an item level, the weak player at most 10 (it was 18); shards buy 0.5 to 1.2 levels a descent; repairs take at most 12% of run gold (35% for the weak player); every den event's gold prize is at least 8% of what its floor pays.
 - **Fights.** A common enemy takes 2 to 4 exchanges, a boss 6 to 10.
 - **Fair difficulty.** No pattern can be scheduled that the Perfect pilot cannot beat at depth 40.
 
