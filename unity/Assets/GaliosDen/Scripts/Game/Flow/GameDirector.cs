@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using GaliosDen.Core.Combat;
 using GaliosDen.Core.Combat.Patterns;
+using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Model;
@@ -133,12 +134,21 @@ namespace GaliosDen.Game.Flow
             family.Changed += () =>
             {
                 if (!context.Options.Fresh) context.Saves.Save(family);
-                if (context.Hall.Visible) context.Hall.Refresh();
+                if (context.Hall.Visible)
+                {
+                    context.Hall.Refresh();
+                    // Gear put on, taken off, mended or sold in the Armory shows on the heir by the fire at once.
+                    if (_screen == Screen.Hall) DressHero(true);
+                }
             };
 
             context.Ui.Cue += PlayCue;
+            context.Ui.CueAt += PlayCue;
             context.Hall.Bind(family);
             context.Hall.DescendPage.LessonsOn = _autopilot == null;
+            context.Hall.LessonsOn = _autopilot == null;
+            context.Hall.ArmoryPage.LessonsOn = _autopilot == null;
+            context.Hall.ArmoryPage.Dice = new SeededRandom((context.Options.Seed ?? Autopilot.SeedFromClock()) ^ 0x5A7C4E11D1CEul);
             context.Hall.Descend += mode => Begin(StartRun(mode));
             context.Hall.ChooseHeir += () => Begin(ToPicker());
             context.Hall.GrowthContinue += () => Begin(ToPicker());
@@ -173,6 +183,7 @@ namespace GaliosDen.Game.Flow
             context.Hud.RagePressed += DrinkRage;
             context.Hud.AbilityPressed += RequestAbility;
             context.Hud.TrickPressed += RequestTrick;
+            context.Hud.SatchelPressed += OpenSatchel;
 
             ApplySettings();
             context.Hud.gameObject.SetActive(false);
@@ -211,7 +222,12 @@ namespace GaliosDen.Game.Flow
                         PlayingFrame();
                         break;
                     case Screen.Hall:
-                        if (_flow == null && (_input.Confirm || AutopilotWaited(1.5f))) _c.Hall.PressDescend();
+                        if (_flow == null && !_c.Hall.Teaching && (_input.Confirm || AutopilotWaited(1.5f)))
+                        {
+                            if (_autopilot != null) AutopilotGear();
+                            _c.Hall.PressDescend();
+                        }
+
                         break;
                     case Screen.Gate:
                         if (_input.Confirm) _gateChoice = true;
@@ -279,6 +295,18 @@ namespace GaliosDen.Game.Flow
         }
 
         private bool AutopilotWaited(float seconds) => _autopilot != null && Time.unscaledTime - _screenSince > seconds;
+
+        /// <summary>
+        /// Between runs the autopilot looks after its gear as a careful player
+        /// would: it wears the strongest it owns and mends what it wears as
+        /// far as the wallet reaches. It leaves the shrine and the packs alone.
+        /// </summary>
+        private void AutopilotGear()
+        {
+            if (Family.Gear.Stash.Count == 0) return;
+            Family.EquipBest();
+            if (Family.RepairAllCost > 0) Family.RepairWorn();
+        }
 
         // ---------- Flow ----------
 
@@ -348,11 +376,40 @@ namespace GaliosDen.Game.Flow
             return new CameraPose(pose.Position + new Vector3(0f, -0.4f, -0.6f), pose.Focus + new Vector3(0f, -0.95f, 0f), 54f);
         }
 
-        private void RebuildHero(Heir heir)
+        private void RebuildHero(Heir heir, bool gear = true)
         {
             var parent = Family.Bloodline.TryGet(heir.ParentId, out var p) ? p : null;
             _c.Hero.Rebuild(heir.Class, heir.Genes, heir.Look, parent?.Look);
+            DressHero(gear);
         }
+
+        private int _wornLook = -1;
+
+        /// <summary>
+        /// The heir wears what the family has equipped (nothing where the
+        /// mode sets gear aside). The model is only dressed again when what
+        /// it shows has changed: an item, its rarity, or whether it is broken.
+        /// </summary>
+        private void DressHero(bool gear)
+        {
+            var loadout = gear ? Family.Gear.Loadout : null;
+            int look = 17;
+            if (loadout != null)
+            {
+                for (int i = 0; i < loadout.Count; i++)
+                {
+                    var item = loadout[i];
+                    look = look * 31 + item.Key.GetHashCode() * 2 + (item.IsBroken ? 1 : 0);
+                }
+            }
+
+            if (look == _wornLook && _c.Hero.Model != null && _wornModel == _c.Hero.Model) return;
+            _wornLook = look;
+            _c.Hero.Wear(loadout);
+            _wornModel = _c.Hero.Model;
+        }
+
+        private HeroModel _wornModel;
 
         private void ShowHall(HallTab tab)
         {
@@ -439,6 +496,7 @@ namespace GaliosDen.Game.Flow
                     case RunPhase.EnemyDefeated:
                     case RunPhase.RoomCleared:
                         yield return WaitHold();
+                        yield return _presenter.TeachGear();
                         yield return new WaitForSeconds(0.35f);
                         if (!Family.TutorialDone) Family.TutorialDone = true;
                         // The first kill teaches the verbs: the hint goes with it, not at the end of the run.
@@ -447,6 +505,7 @@ namespace GaliosDen.Game.Flow
                         break;
                     case RunPhase.FloorCleared:
                         yield return WaitHold();
+                        yield return _presenter.TeachGear();
                         yield return FloorGate();
                         break;
                     default:
@@ -464,7 +523,8 @@ namespace GaliosDen.Game.Flow
             _c.Dungeon.Hall.Hide(true);
             _c.Hero.Mover.gameObject.SetActive(true);
             _c.Hero.Mover.rotation = Quaternion.identity;
-            RebuildHero(_runHeir);
+            // Worn gear shows in the modes where it counts; the yard, the daily den and the like set it aside.
+            RebuildHero(_runHeir, ModeCatalog.RulesFor(_mode).GearApplies);
             _challenges.Stop();
             _step = null;
             _abilityQueued = false;
@@ -629,7 +689,7 @@ namespace GaliosDen.Game.Flow
             var hero = _run.Hero;
             _gateChoice = null;
             SetScreen(Screen.Gate);
-            _c.Gate.Show(_run.Floor, _run.Gold, hero.Hp, hero.MaxHp, NextBossName(), _run.ServantsMet);
+            _c.Gate.Show(_run.Floor, _run.Gold, hero.Hp, hero.MaxHp, NextBossName(), _run.ServantsMet, _run.Stats.GearFound.Count);
             while (_gateChoice == null)
             {
                 if (_autopilot != null && !_paused && Time.unscaledTime - _screenSince > 1.2f) _gateChoice = !_autopilot.ShouldEscape(_run);
@@ -694,6 +754,31 @@ namespace GaliosDen.Game.Flow
             };
             _c.Summary.Show(end, summary, _runHeir);
             if (!fell) _c.Sound.Play(Sfx.Coin, 0.8f, 1.2f);
+            yield return TeachSummary(summary);
+        }
+
+        /// <summary>
+        /// The gear lessons the end of a run brings the first time: gear left
+        /// on a body, and worn gear that broke. Each waits for its line to
+        /// arrive on the summary and points at it.
+        /// </summary>
+        public IEnumerator TeachSummary(RunSummary summary)
+        {
+            if (summary == null || !_presenter.LessonsOn) yield break;
+            var body = LessonCatalog.For(GearLesson.Body);
+            var durability = LessonCatalog.For(GearLesson.Durability);
+            bool teachBody = _c.Summary.BodyRow != null && !Family.HasLearned(body);
+            bool teachBroke = _c.Summary.BrokeRow != null && !Family.HasLearned(durability);
+            if (!teachBody && !teachBroke) yield break;
+            yield return new WaitForSecondsRealtime(2.2f);
+            if (!_c.Summary.Visible) yield break;
+            // The summary raises itself over everything when it shows; the card must be over the summary to be read and tapped.
+            var overlay = _c.Ui.Overlay;
+            int home = overlay.GetSiblingIndex();
+            overlay.SetAsLastSibling();
+            if (teachBody && _c.Summary.BodyRow != null) yield return _presenter.Teach(body, LessonCard.AroundUi(_c.Summary.BodyRow, 10f));
+            if (teachBroke && _c.Summary.Visible && _c.Summary.BrokeRow != null) yield return _presenter.Teach(durability, LessonCard.AroundUi(_c.Summary.BrokeRow, 10f));
+            overlay.SetSiblingIndex(home);
         }
 
         /// <summary>
@@ -996,8 +1081,49 @@ namespace GaliosDen.Game.Flow
             Click();
         }
 
+        private SatchelSheet _satchel;
+        private bool _satchelOpen;
+
+        /// <summary>The list of carried gear, once the satchel has been opened (tests read it).</summary>
+        public SatchelSheet Satchel => _satchel;
+
+        /// <summary>The satchel on the HUD was tapped: the fight waits while the carried gear is read.</summary>
+        private void OpenSatchel()
+        {
+            if (_run == null || _paused || _screen != Screen.Playing) return;
+            if (_satchel == null)
+            {
+                _satchel = SatchelSheet.Create(_c.Ui);
+                _satchel.Closed += CloseSatchel;
+            }
+
+            _paused = true;
+            _satchelOpen = true;
+            _c.Time.Paused = true;
+            // The stage draws over every canvas; hide it (and its input) under the list, as the pause sheet does.
+            _challenges.Stage.Canvas.enabled = false;
+            _challenges.Gestures.Listening = false;
+            _satchel.Open(_run.Stats.GearFound);
+        }
+
+        private void CloseSatchel()
+        {
+            if (!_satchelOpen) return;
+            _satchelOpen = false;
+            _paused = false;
+            _c.Time.Paused = false;
+            _challenges.Stage.Canvas.enabled = true;
+            _challenges.Gestures.Listening = _challenges.IsPlaying && !_challenges.Autopiloting;
+        }
+
         private void Resume()
         {
+            if (_satchelOpen)
+            {
+                _satchel.Close();
+                return;
+            }
+
             if (!_paused) return;
             _paused = false;
             _c.Time.Paused = false;
@@ -1021,6 +1147,32 @@ namespace GaliosDen.Game.Flow
                 case UiCue.Coin: _c.Sound.Play(Sfx.Coin, 0.7f, 1.1f); break;
                 case UiCue.Unlock: _c.Sound.Play(Sfx.FloorClear, 0.6f); break;
                 case UiCue.Toggle: _c.Sound.Play(Sfx.Tek, 0.45f); break;
+                case UiCue.Equip: _c.Sound.Play(Sfx.Equip, 0.8f); break;
+                case UiCue.Repair: _c.Sound.Play(Sfx.Repair, 0.8f); break;
+                case UiCue.LevelUp: _c.Sound.Play(Sfx.LevelUp, 0.85f); break;
+                case UiCue.Shards: _c.Sound.Play(Sfx.Shards, 0.7f); break;
+                case UiCue.PackTear: _c.Sound.Play(Sfx.PackTear, 0.85f); break;
+                case UiCue.GearDrop:
+                case UiCue.ShrineBuild:
+                case UiCue.ShrineReveal:
+                    PlayCue(cue, 0);
+                    break;
+            }
+        }
+
+        /// <summary>Semitones above a sound's written pitch for each step of rarity: a climb through the Hicaz scale to the octave.</summary>
+        private static readonly int[] RarityClimb = { 0, 4, 7, 10, 12 };
+
+        /// <summary>The cues that climb: the drop chime and the shrine's light and answer play higher at each step of rarity.</summary>
+        private void PlayCue(UiCue cue, int step)
+        {
+            float pitch = SoundSynth.Semitone(RarityClimb[Mathf.Clamp(step, 0, RarityClimb.Length - 1)]);
+            switch (cue)
+            {
+                case UiCue.GearDrop: _c.Sound.Play(Sfx.GearDrop, 0.6f + 0.08f * step, pitch, 0f); break;
+                case UiCue.ShrineBuild: _c.Sound.Play(Sfx.ShrineBuild, 0.55f, pitch, 0f); break;
+                case UiCue.ShrineReveal: _c.Sound.Play(Sfx.ShrineReveal, 0.7f + 0.06f * step, pitch, 0f); break;
+                default: PlayCue(cue); break;
             }
         }
 
