@@ -407,6 +407,69 @@ Gold is the main currency: the Manor is still the main sink (21,310 gold). Gear 
 
 Seven lessons (`LessonKind.Gear`, `GearLesson`) explain the first drop, wearing gear, the shrine, packs, durability and repair, a body holding gear, and finding a body. The Codex lists every item the family has held, even after it was sold or lost (`Codex.FoundGear`).
 
+## The Pact of Damnation
+
+Once a family has felled Gabalio (Galio in the code), it can swear a **pact** before a descent: conditions that make the den crueler, each worth Blight points. The run's **Blight** is their sum. Higher Blight pays a little more gold, rarer loot, a higher score and one-time boss bounties; past the player's skill it costs more than it pays. It is the endgame dial: a mastered family turns the den back up instead of farming it. The code is `Scripts/Core/Meta/Pact.cs` (the catalog and the `Pact` value) and `PactRules.cs` (`PactTuning`, the effects, bounties, milestones, the `PactBook` the save keeps); every number is in `PactTuning`, and `docs/BALANCE.md` ("Pact of Damnation") says how they were checked. The older Den Curses stay as they are, and a heir can carry both.
+
+### Conditions
+
+Twenty conditions, one to three ranks each, 50 Blight in all. Each boss unlocks a chapter the first time the family fells it; the conditions are original to this game.
+
+| Unlocked by | Condition | Ranks (Blight) | Rule |
+| --- | --- | --- | --- |
+| Gabalio | Whetted Fangs | 1 / 1 / 1 | Enemies hit 6% harder per rank |
+| | Bloated Flesh | 1 / 1 / 1 | Enemies have 8% more health per rank |
+| | Bitter Draughts | 1 / 1 / 1 | One health potion fewer to start; potions heal 30%, then 50%, less |
+| | Withered Heir | 1 / 1 | Max health 6% lower per rank |
+| | The Gate's Toll | 1 / 1 | Escaping keeps 85%, then 70%, of the gold carried |
+| | Quickened Pulse | 2 / 2 | Enemy attacks 3% faster per rank |
+| Hexmother | Narrow Path | 1 / 1 / 1 | Timing windows 5% narrower per rank |
+| | Forked Tongues | 1 / 1 | One combo in three (two in three) hides an extra Feint |
+| | Veiled Den | 1 | Every ring fades halfway, and false rings appear (25%) |
+| | Rust and Rot | 2 | Gear gives half its health and attack, and wears out twice as fast |
+| Bone Colossus | Stone Skin | 1 / 1 | GOOD hits deal 65%, then 45% |
+| | Gilded Host | 1 / 1 | Elites from floor 2 on 75% of fourth slots, paying a common's gold and no sure potion; rank 2: a second elite slot (50%) and two extra traits each |
+| | Blood Fury | 1 / 1 | Under half health a foe (not a boss or Monk) rages: +1 attack per combo, +25% (+50%) damage |
+| | Sleeping Relics | 2 | Heirlooms do nothing |
+| Shade Knight | Endless Litany | 2 / 2 | Combos up to one (two) attacks longer |
+| | Wardens' Wrath | 2 / 2 | Bosses end every combo with a learned move (Gabalio Grapple, Hexmother Bomb, Colossus Charge, Shade Knight Feint, First Keeper Flurry); rank 2: one more phase that throws everything and heals the boss by a fifth |
+| | Sealed Gate | 1 | No escape at the gate on a boss floor |
+| | Tainted Blood | 2 | The heir carries one more burden, chosen from the heir's id, with none of its gold |
+| First Keeper | Sands of the Floor | 1 / 1 | After 90 s (70 s) of challenges on a floor, every exchange costs 3% max health |
+| | Cold Hearth | 2 / 2 | The Apothecary sleeps; rank 2: the Forge, Infirmary and Training Yard too |
+
+Decisions. Every condition costs something measurable, either win rate or gold (`PactBalanceTests.No_condition_is_free_points`). The first edition of the table made some conditions easier: a Feint swapped in for a Strike, or a learned move that diluted a boss's harder moves. Forked Tongues now adds an attack and Wardens' Wrath ends each combo, so both only add. Weak first ranks got real teeth: Bitter Draughts starts by taking a potion, and Rust and Rot halves gear's flat stats. Points follow the measured cost. Quickened Pulse and Rust are 2 a rank because they are the steepest, and the Gate's Toll and the Sealed Gate are 1 because they tax gold, not survival. Pact dice come from their own stream (`Run.PactRandom`, seed ^ `PactTuning.SeedMix`), so a seed without a pact replays exactly as before.
+
+### Where the pact applies
+
+| Mode | Pact | Bounties, records, milestones |
+| --- | --- | --- |
+| Bloodline | yes | yes |
+| Boss Rush, Gauntlet | yes (their scores carry the multiplier) | no |
+| Daily Den | never: the same den for everyone | no |
+| Classic, Training Yard | never | no |
+
+### What Blight pays
+
+- **Gold.** +10% gold carried per Blight point, capped at +35% (reached at Blight 4). It is added to the run's gold percent like a gene's.
+- **Loot.** Gear drop rarity leans rarer by 3% per point, capped at 30% (Blight 10): Common weights lose that share, Uncommon half of it, Rare gains it, Epic and Legendary twice it (`PactRules.ShiftWeights`).
+- **Score.** Leaderboard scores multiply by 1 + 0.1 per Blight (`PactRules.ScoreMultiplier`; Blight 10 doubles a score).
+- **Bounties.** In Bloodline, a boss felled at Blight 2 or more pays a bounty once per boss and **threshold** (2, 4, ... 20, then 25, 30 ... 50; a run counts at the highest threshold its Blight reaches). It pays 20 + 4 × threshold gold and 3 + threshold / 2 shards, ×1.5 for the First Keeper. One method pays it, `PactRewards.Pay(Progression, PactBounty)`. Every bounty also carries a `Sigils` amount (1 + threshold / 5); the `SIGILS SEAM` comment in `Pay` is where a future Sigils wallet plugs in. There is no Sigils wallet yet.
+- **Prestige.** Felling a boss at Blight 4, 8, 12, 16, 20, 30, 40 and 50 earns a title and a trophy: Oathbound, Bitter-Sworn, Ashen Vow, Blightwalker, Den-Scourged, Gravebound, Damned of the Den, The Unforgiven. The latest title shows as a quiet chip on the heir's card. The sheet shows the title and the trophy count, and the Codex keeps the whole shelf. The family also keeps each class's highest Blight cleared against each boss (`PactBook.Record`), and the summary announces a new record.
+
+The caps are deliberate: the measured income peaks at about +10 to 15% for a human-skill family and falls below Blight 0 once the Blight is past its skill (see BALANCE). A perfect player earns at most the cap.
+
+### The game
+
+- **The bar.** "PACT OF DAMNATION · BLIGHT N" sits directly above DESCEND on the Hall's first tab, 104 units tall, only for modes that take the pact and only once the pact is open; the heir's card grows to make room so DESCEND stays at the bottom.
+- **The sheet** (`PactSheet`) is full screen. At the top: the Blight sigil (`PactVisual`), the running total (a rolling number tinted from green-gold to red as Blight rises), what it pays (gold, loot, score), the title and trophies, and the open bounties at this Blight. Below that, five chapters by boss. Each row has the condition's moving picture, its name, its rule at the sworn rank and the next rank, rank pips and 96-unit − and + steppers. Locked rows say which boss opens them. CLEAR ALL and DONE sit at the foot. The family keeps the sworn pact between descents (`PactRecord.sworn`). It opens with `Motion`, spells its title with `MagicText` and follows Reduced Motion.
+- **In a run.** The HUD shows the Blight sigil under the pause button; a tap lists the sworn conditions. With Sands of the Floor a timer counts down under it and turns red when the sand runs out. Each floor's banner and each boss intro name the Blight, and a boss under Wardens' Wrath names its learned move. The gate shows the toll, and the Sealed Gate locks ESCAPE with the reason. Blood Fury shouts ENRAGED, and the sand's cost floats as "-N SAND".
+- **The summary** lists the Blight and the score multiplier, the bounties paid (with the bounty sting), the pact's share of the gold, the gate's toll, titles earned, records set, and when the pact or new conditions opened.
+- **Sounds.** `Sfx.Swear` (a low ney step down over a muffled dum) when a rank is raised, `Sfx.Bounty` (a rising oud figure under zils) when a bounty pays. Both are synthesized like the rest of the palette.
+- **Lessons** (`LessonKind.Pact`, `PactLesson`): **Opened**, which spotlights the bar the first time it shows; **Blight**, on the first fight of the first pact run, which spotlights the HUD sigil; and **Bounty**, which spotlights the summary's bounty line. Each card carries a picture: the Blight sigil, or a coin dropping into the chest. The autopilot never sees them.
+- **The Codex** has a sixth shelf, **Pact**: the Blight sigil, the bounties and the trophies with their pictures, then every condition, sealed until its boss falls. Each unlocked condition has its icon, its flavor line, every rank with its points, and its moving picture: a fang biting, a health bar growing, a potion draining, the heir's bar shrinking, a coin slipping away, a faster beat, a timing ring shrinking past its old close, a feint ring breaking, a ring fading beside a false one, the anvil rusting, a glancing hit, an elite gaining a second mark, a foe flushing red, an heirloom going dark, a chain gaining a link, a crown gaining a point of light, a lock snapping shut, a dark drop, sand running, a candle guttering.
+- **Playtests.** `?blight=12` swears the standard pact for that Blight on every run, and `?pact=WhettedFangs:2,Hourglass:1` swears exact conditions (`LaunchOptions.Blight`, `Pact`). Both ignore unlocks and are never saved (`Progression.PlaytestPact`). The bots and the autopilot use `PactRules.Standard(blight)`, a fixed order that reaches every Blight from 0 to 50 exactly, light conditions first.
+
 ## Balance targets
 
 Balance is checked by simulation, not by feel alone. `RunSimulator.Simulate` plays seeded runs with the challenge pilots (`PilotSkill.Perfect`, `Human`, `Novice`), which play every challenge through its own `PlanSolution`, and a `BotPolicy` that drinks, rages, uses the ability and leaves. `BalanceReport` measures the bands below, the band tests (`DenBalanceBandTests`, 200 runs each) keep them in CI, and `docs/BALANCE.md` records the full report (2,000 runs per cell).
@@ -501,6 +564,8 @@ How the Bloodline core was put together, where it differs from the rest of this 
 | **Gauntlet** | One endless floor, enemies from every biome, harder every 5 kills, a potion every 10. Score: kills | reach floor 4 |
 | **Classic** | The original rules: Strike and Heavy only, Gatekeeper Galio every third floor, the whole roster everywhere, no classes or events | start |
 | **Training Yard** | Pick any pattern or minigame you have met and practise it on a dummy. No damage, feedback after each try | start |
+
+The Pact of Damnation applies in Bloodline, Boss Rush and the Gauntlet, and never in the Daily Den, Classic or the Training Yard (`ModeRules.PactApplies`; see "The Pact of Damnation").
 
 ## Feel and polish
 
