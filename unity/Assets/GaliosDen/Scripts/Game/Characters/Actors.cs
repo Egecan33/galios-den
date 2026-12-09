@@ -53,6 +53,12 @@ namespace GaliosDen.Game.Characters
             foreach (var renderer in Mover.GetComponentsInChildren<Renderer>(true)) renderer.forceRenderingOff = hidden;
         }
 
+        /// <summary>A walk stopped on the way: the legs stop too.</summary>
+        public void StopWalking()
+        {
+            if (Rig != null) Rig.walk = 0f;
+        }
+
         public IEnumerator Walk(float toZ, float seconds)
         {
             float from = Z;
