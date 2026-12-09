@@ -158,6 +158,8 @@ namespace GaliosDen.Game.Flow
             };
 
             context.Ui.Cue += PlayCue;
+            // Codex pages read go to disk when their sheet or the Codex closes (CodexPage.SaveWanted).
+            if (context.Hall.CodexPage != null) context.Hall.CodexPage.SaveWanted += SaveNow;
             context.Ui.CueAt += PlayCue;
             context.Hall.Bind(family);
             context.Summary.Bind(family);
@@ -1582,6 +1584,7 @@ namespace GaliosDen.Game.Flow
         private void OnDestroy()
         {
             HouseStyle.Changed -= OnHouseStyle;
+            if (_c != null && _c.Hall != null && _c.Hall.CodexPage != null) _c.Hall.CodexPage.SaveWanted -= SaveNow;
             if (Current == this) Current = null;
             Haptics.Enabled = false;
             Phone.KeepAwake(false);

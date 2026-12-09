@@ -236,6 +236,46 @@ namespace GaliosDen.Game.Tests
         }
 
         [UnityTest]
+        public IEnumerator Read_marks_are_saved_when_a_sheet_or_the_codex_closes_not_on_every_page()
+        {
+            yield return UiHarness.Load(family => family.TutorialDone = true);
+            yield return UiHarness.Resolution(1080, 1920);
+            yield return WaitForHall();
+            yield return OpenCodex();
+            var page = UiHarness.Context.Hall.CodexPage;
+            int saves = 0;
+            page.SaveWanted += () => saves++;
+            page.SetOpen(CodexBook.Rules, true);
+            yield return Settle(page);
+            var tiles = page.Tiles(CodexBook.Rules);
+            Assert.That(tiles[1].Mark, Is.EqualTo(CodexMark.New));
+            Assert.That(tiles[2].Mark, Is.EqualTo(CodexMark.New));
+            Assert.That(tiles[3].Mark, Is.EqualTo(CodexMark.New));
+
+            // Two new pages read in one sheet: nothing written while it is open, one save when it closes.
+            tiles[1].Press();
+            yield return null;
+            Press(page.Sheet, "Next");
+            Assert.That(UiHarness.Context.Progression.Codex.HasRead(tiles[2].Entry.Key), Is.True);
+            Assert.That(saves, Is.EqualTo(0), "a page turn saved");
+            page.CloseSheet();
+            Assert.That(saves, Is.EqualTo(1), "closing the sheet did not save its read marks");
+
+            // Pages read before: closing writes nothing new.
+            tiles[1].Press();
+            yield return null;
+            page.CloseSheet();
+            Assert.That(saves, Is.EqualTo(1), "a sheet with nothing new saved again");
+
+            // A new page, then the Codex is left with its sheet still open.
+            tiles[3].Press();
+            yield return null;
+            UiHarness.Context.Hall.Select(HallTab.Descend);
+            yield return UiHarness.Wait(0.3f);
+            Assert.That(saves, Is.EqualTo(2), "leaving the Codex did not save its read marks");
+        }
+
+        [UnityTest]
         public IEnumerator A_creature_page_links_to_its_moves()
         {
             var enemy = EnemyCatalog.All().First(e => !BossCatalog.FromEnemyId(e.Id).HasValue && CodexKnowledge.Moves(e).Count > 0);

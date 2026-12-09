@@ -617,6 +617,7 @@ namespace GaliosDen.Game.UI
                 var parent = Hall != null ? (RectTransform)Hall.transform : Root;
                 _sheet = CodexSheet.Create(Ui, parent, EnsurePhotos(), EntryFor);
                 _sheet.Showing += Read;
+                _sheet.Closed += SaveReadMarks;
                 _sheet.Follow += key => OpenEntry(key);
             }
 
@@ -627,6 +628,7 @@ namespace GaliosDen.Game.UI
         private void Read(CodexEntry entry)
         {
             if (Family == null || !entry.Known || !Family.Codex.Read(entry.Key)) return;
+            _unsavedReads = true;
             if (_shelfOfKey.TryGetValue(entry.Key, out var shelf))
             {
                 int index = shelf.Entries.IndexOf(entry);
@@ -650,9 +652,26 @@ namespace GaliosDen.Game.UI
             }
         }
 
+        /// <summary>
+        /// Pages read since the last save go to disk when their sheet closes or the Codex is left,
+        /// not with every page turned: a few writes a visit, and an app closed from the Codex keeps
+        /// its read marks.
+        /// </summary>
+        public event Action SaveWanted;
+
+        private bool _unsavedReads;
+
+        private void SaveReadMarks()
+        {
+            if (!_unsavedReads) return;
+            _unsavedReads = false;
+            SaveWanted?.Invoke();
+        }
+
         private void OnDisable()
         {
             if (_sheet != null && _sheet.Open) _sheet.Close(true);
+            SaveReadMarks();
             // Leaving the Hall for a run frees the photos; switching tabs keeps them.
             if (_photos != null && (Hall == null || !Hall.Visible))
             {
