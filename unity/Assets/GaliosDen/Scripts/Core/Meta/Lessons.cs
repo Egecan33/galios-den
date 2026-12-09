@@ -354,8 +354,8 @@ namespace GaliosDen.Core.Meta
                 "Keep your finger off it, then answer the quick ring that follows.",
                 "Touching the fake counts as a miss."));
             Add(Attack(PatternId.Shadow, "The ring fades out halfway.",
-                "Follow the drum and tap on the beat where it would close.",
-                "Trust the sound, not your eyes."));
+                "Three sharp teks, then a deep dum: tap on the dum, where the ring would close.",
+                "No sound? Every beat also ripples out of the target."));
             Add(Attack(PatternId.Twin, "Two rings come one after the other.",
                 "Answer each one as it closes: tap, then tap again.",
                 "Miss either and that blow lands."));
@@ -375,7 +375,7 @@ namespace GaliosDen.Core.Meta
                 "Draw through the dots in order without lifting your finger.",
                 "Lift too soon and the spell lands."));
             Add(Attack(PatternId.Chant, "The drum plays a short rhythm.",
-                "Listen, then tap the same rhythm back.",
+                "Listen for the deep dum and the sharp teks, or watch each drum flare; then tap the rhythm back.",
                 "Every beat out of time lets damage through."));
             Add(Attack(PatternId.Volley, "Lanes glow where the bolts will land.",
                 "Drag your hero out of the glowing lanes before they fall.",
