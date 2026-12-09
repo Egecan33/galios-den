@@ -46,7 +46,43 @@ namespace GaliosDen.Game.Platform
         [DllImport("__Internal")] private static extern void GaliosDen_Publish(string json);
         [DllImport("__Internal")] private static extern int GaliosDen_TouchFirst();
         [DllImport("__Internal")] private static extern string GaliosDen_Prompt(string title, string current);
+        [DllImport("__Internal")] private static extern void GaliosDen_WatchPage(Action callback);
 #endif
+
+        private static bool _watching;
+
+        /// <summary>
+        /// Raised when the page is hidden or goes away (visibilitychange to
+        /// hidden, pagehide): write the saves now. The page then flushes them
+        /// to IndexedDB. Never raised off the web.
+        /// </summary>
+        public static event Action PageHidden;
+
+        /// <summary>Starts listening for the page going away (once; nothing off the web).</summary>
+        public static void WatchPage()
+        {
+            if (_watching) return;
+            _watching = true;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            GaliosDen_WatchPage(OnPageHidden);
+#endif
+        }
+
+        [AOT.MonoPInvokeCallback(typeof(Action))]
+        private static void OnPageHidden()
+        {
+            try
+            {
+                PageHidden?.Invoke();
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("Galio's Den: saving as the page went away failed. " + exception.Message);
+            }
+        }
+
+        /// <summary>Test hook: what the page does when it is hidden.</summary>
+        public static void SimulatePageHidden() => OnPageHidden();
 
         /// <summary>
         /// Test hook: stands in for the page's text prompt. When set,

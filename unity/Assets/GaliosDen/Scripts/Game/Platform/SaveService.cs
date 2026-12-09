@@ -1,5 +1,6 @@
 using System;
 using GaliosDen.Core.Meta;
+using GaliosDen.Core.Runs;
 using UnityEngine;
 
 namespace GaliosDen.Game.Platform
@@ -19,8 +20,12 @@ namespace GaliosDen.Game.Platform
         public const string Key = "galiosden.save";
         public const string BackupKey = "galiosden.save.backup";
 
+        /// <summary>The descent under way, saved at its safe points beside the family (unity/DESIGN.md, "Continuing a descent").</summary>
+        public const string RunKey = "galiosden.run";
+
         private readonly string _key;
         private readonly string _backupKey;
+        private readonly string _runKey;
 
         /// <summary>
         /// The family's save. A <paramref name="slot"/> names a second,
@@ -56,6 +61,7 @@ namespace GaliosDen.Game.Platform
             string suffix = string.IsNullOrEmpty(slot) ? string.Empty : "." + slot;
             _key = Key + suffix;
             _backupKey = BackupKey + suffix;
+            _runKey = RunKey + suffix;
         }
 
         /// <summary>Files on phones; PlayerPrefs everywhere else, so the web build keeps the save it has.</summary>
@@ -122,6 +128,57 @@ namespace GaliosDen.Game.Platform
         public void Clear()
         {
             _store.Delete(_key);
+            _store.Delete(_runKey);
         }
+
+        // ---------- The descent under way ----------
+
+        /// <summary>
+        /// The saved descent, or null when there is none. One that cannot be
+        /// read, or was written by another version of the snapshot, is dropped
+        /// from the store: a run is never half-continued.
+        /// </summary>
+        public RunSnapshot LoadRun()
+        {
+            string json = _store.Read(_runKey);
+            if (string.IsNullOrEmpty(json)) return null;
+            try
+            {
+                var probe = JsonUtility.FromJson<VersionProbe>(json);
+                if (probe != null && probe.version == RunSnapshot.CurrentVersion)
+                {
+                    var snapshot = JsonUtility.FromJson<RunSnapshot>(json);
+                    if (snapshot != null) return snapshot;
+                }
+
+                Debug.Log("Galio's Den: a saved descent from another version was dropped.");
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("Galio's Den: a saved descent could not be read and was dropped. " + exception.Message);
+            }
+
+            ClearRun();
+            return null;
+        }
+
+        /// <summary>Writes the descent at a safe point (a few kilobytes, replaced whole).</summary>
+        public void SaveRun(RunSnapshot snapshot)
+        {
+            if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
+            _store.Write(_runKey, JsonUtility.ToJson(snapshot));
+        }
+
+        /// <summary>The descent is over (recorded, abandoned, or unreadable): nothing waits.</summary>
+        public void ClearRun()
+        {
+            _store.Delete(_runKey);
+        }
+
+        /// <summary>The raw text kept for the descent (tests and the playtest bridge).</summary>
+        public string RunText => _store.Read(_runKey);
+
+        /// <summary>Puts raw text where the descent is kept (tests spoil it on purpose).</summary>
+        public void WriteRunText(string text) => _store.Write(_runKey, text);
     }
 }
