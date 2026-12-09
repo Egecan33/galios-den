@@ -208,6 +208,8 @@ namespace GaliosDen.Game.Flow
             LessonCard.Moment = LessonMomentNow;
             family.Admit = LessonCard.Admit;
             _tipChip = TipChip.Create(context.Ui, family);
+            // Over a Hall page the chip takes the page's heading strip: the pages are cards and buttons to their edges.
+            _tipChip.Lane = () => context.Hall != null ? context.Hall.TipLane : null;
             // Reset all progress: from the Hall only, never while a descent is on screen.
             context.Settings.ResetAllowed = () => _screen == Screen.Hall && _flow == null && _run == null;
             context.Settings.FounderName = () => family.Bloodline.Founder.Name;
@@ -967,7 +969,8 @@ namespace GaliosDen.Game.Flow
                 genes.Add(gene);
             }
 
-            return genes.Count == 0 ? heir : new Heir(heir.Id, heir.ParentId, heir.Generation, heir.Name, heir.Class, genes, null, heir.Look);
+            // Kin travels along: a cadet cousin or a spouse has no parent at any generation.
+            return genes.Count == 0 ? heir : new Heir(heir.Id, heir.ParentId, heir.Generation, heir.Name, heir.Class, genes, null, heir.Look, heir.Kin);
         }
 
         private Heir _hallShown;
@@ -2065,6 +2068,8 @@ namespace GaliosDen.Game.Flow
             public string runWhere;
             public int resumes;
             public int snapshots;
+            public bool dev;
+            public int people;
         }
 
         private readonly State _state = new State();
@@ -2077,6 +2082,8 @@ namespace GaliosDen.Game.Flow
             state.paused = _paused;
             state.autopilot = _autopilot != null;
             state.wallet = Family.Wallet;
+            state.dev = _c.Options.Dev;
+            state.people = bloodline.All.Count;
             state.best = Family.BestScore;
             state.runs = Family.Runs;
             state.lastOutcome = _lastOutcome;

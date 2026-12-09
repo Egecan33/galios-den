@@ -18,7 +18,8 @@ namespace GaliosDen.Game.UI
     {
         private const float Width = 1000f;
         private const float Height = 1400f;
-        private const float RowHeight = 132f;
+        // 136 units of tap target per row: 45 pt even at 390x664, where the sheet shrinks to fit (a unit is about 0.333 pt).
+        private const float RowHeight = 144f;
 
         private UiContext _ui;
         private RectTransform _root;
@@ -187,7 +188,7 @@ namespace GaliosDen.Game.UI
             row.Name.raycastTarget = false;
             row.Line = _ui.Type.Text(inner, "Line", "", TextStyle.Caption, left, new Vector2(164, -22), new Vector2(620, 36), TextAlignmentOptions.Left);
             row.Line.rectTransform.pivot = new Vector2(0, 0.5f);
-            row.Line.fontSize = 27;
+            row.Line.fontSize = 28;
             row.Line.textWrappingMode = TextWrappingModes.NoWrap;
             row.Line.overflowMode = TextOverflowModes.Ellipsis;
             row.Line.raycastTarget = false;

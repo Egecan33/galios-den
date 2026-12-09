@@ -78,10 +78,13 @@ namespace GaliosDen.Game.UI
         /// <summary>A face of someone who married in: smaller than the blood's.</summary>
         public const float SpouseFace = 90f;
 
-        /// <summary>The smallest name and line drawn at life size, in canvas units (the game's reading floor is 26 on a 1080-wide screen).</summary>
-        public const float NameFloor = 27f;
+        /// <summary>
+        /// The smallest name and line drawn at life size, in canvas units. The game's reading floor is 26 on a
+        /// 1080-wide screen; a 390x664 phone draws the canvas about 0.96 of that, so 28 still reads as 26.8.
+        /// </summary>
+        public const float NameFloor = 28f;
 
-        public const float LineFloor = 26f;
+        public const float LineFloor = 28f;
 
         /// <summary>A face's centre below its row's top.</summary>
         private const float FaceY = 116f;
@@ -99,10 +102,13 @@ namespace GaliosDen.Game.UI
         private const int StripRows = 4;
 
         /// <summary>Where the view chips' row sits under the legend (its middle).</summary>
-        private const float ChipsTop = 192f;
+        private const float ChipsTop = 196f;
 
         /// <summary>The view chips' height: 44 pt on a 390-wide phone.</summary>
-        private const float ChipHeight = 122f;
+        // 130 units: 44 pt even at 390x664, where a unit is about 0.344 pt.
+        private const float ChipHeight = 130f;
+        private const float ChipWidth = 212f;
+        private const float ChipGap = 10f;
 
         /// <summary>The strip is one tap target, never shorter than 44 pt.</summary>
         private const float StripMin = 124f;
@@ -299,19 +305,22 @@ namespace GaliosDen.Game.UI
         /// <summary>LIVING · LINE · ALL on the left, FIND on the right, one row under the legend.</summary>
         private void BuildChips()
         {
+            // Four chips of ChipWidth with ChipGap between them, centred on the page (980 wide): 878 across.
             var top = new Vector2(0.5f, 1f);
             var views = new[] { TreeView.Living, TreeView.Line, TreeView.All };
+            float step = ChipWidth + ChipGap;
+            float first = -1.5f * step;
             for (int i = 0; i < views.Length; i++)
             {
                 var view = views[i];
-                _viewChips[i] = Ui.Chrome.Button(Root, "View" + view, ViewWord(view), top, new Vector2(-405 + i * 222, -ChipsTop), new Vector2(212, ChipHeight), ButtonKind.Secondary, () =>
+                _viewChips[i] = Ui.Chrome.Button(Root, "View" + view, ViewWord(view), top, new Vector2(first + i * step, -ChipsTop), new Vector2(ChipWidth, ChipHeight), ButtonKind.Secondary, () =>
                 {
                     Ui.Play(UiCue.Tab);
                     SetView(view);
                 });
             }
 
-            _findLiving = Ui.Chrome.Button(Root, "FindLiving", "FIND", top, new Vector2(405, -ChipsTop), new Vector2(212, ChipHeight), ButtonKind.Secondary, () =>
+            _findLiving = Ui.Chrome.Button(Root, "FindLiving", "FIND", top, new Vector2(first + 3 * step, -ChipsTop), new Vector2(ChipWidth, ChipHeight), ButtonKind.Secondary, () =>
             {
                 Ui.Play(UiCue.Click);
                 OpenFind();
@@ -652,9 +661,9 @@ namespace GaliosDen.Game.UI
                     var rt = UiKit.Rect(_content, "Gen", new Vector2(0, 1), Vector2.zero, new Vector2(300, 40), new Vector2(0, 1));
                     var back = Ui.Chrome.Sprite(rt, "Back", UiArt.Pill, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300, 40), Palette.Hex(0x1A1422).WithAlpha(0.88f), true);
                     back.raycastTarget = false;
-                    var text = Ui.Type.Text(rt, "Text", "", TextStyle.Label, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300, 36));
+                    var text = Ui.Type.Text(rt, "Text", "", TextStyle.Label, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(460, 36));
                     text.color = UiColors.Gold.WithAlpha(0.85f);
-                    text.fontSize = 26;
+                    text.fontSize = LineFloor;
                     text.characterSpacing = 3f;
                     text.textWrappingMode = TextWrappingModes.NoWrap;
                     text.raycastTarget = false;
@@ -787,7 +796,7 @@ namespace GaliosDen.Game.UI
             var mid = new Vector2(0, 0.5f);
             var gen = Ui.Type.Text(rt, "Gen", "", TextStyle.Label, mid, new Vector2(20, 0), new Vector2(250, 44), TextAlignmentOptions.Left);
             gen.rectTransform.pivot = new Vector2(0, 0.5f);
-            gen.fontSize = 26;
+            gen.fontSize = LineFloor;
             gen.characterSpacing = 2f;
             gen.color = UiColors.Gold.WithAlpha(0.85f);
             gen.textWrappingMode = TextWrappingModes.NoWrap;

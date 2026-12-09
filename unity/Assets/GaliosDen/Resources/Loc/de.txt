@@ -14141,3 +14141,98 @@ msgstr "LINIE zeigt nur die Linie des Erben, ALLE das ganze Haus. SUCHEN listet 
 #: Core/Meta/Lessons.cs:461
 msgid "With many of age, the picker suggests three and lists the rest under ALL."
 msgstr "Sind viele alt genug, schlägt die Auswahl drei vor und listet den Rest unter ALLE."
+
+#. Bulwark tip (Knight's class active), line 1
+#: Core/Meta/Lessons.cs
+msgid "Raise your shield: the next 2 challenges you fail deal half damage."
+msgstr "Heb den Schild: Die nächsten 2 vermasselten Prüfungen verursachen halben Schaden."
+
+#. Bulwark tip, line 2: cost and when
+#: Core/Meta/Lessons.cs
+msgid "Costs a full Focus bar, on your turn. Once per fight."
+msgstr "Kostet eine volle Fokusleiste, in deinem Zug. Einmal pro Kampf."
+
+#. Riposte tip (Duelist), line 1
+#: Core/Meta/Lessons.cs
+msgid "Your next slash chain, or your next counter, deals 4x damage."
+msgstr "Deine nächste Hiebkette oder dein nächster Konter macht 4× Schaden."
+
+#. Riposte, Quake, Transmute and Lullaby tips, line 2: cost and when
+#: Core/Meta/Lessons.cs
+msgid "Costs a full Focus bar, on your turn. PERFECT parries refill it."
+msgstr "Kostet eine volle Fokusleiste, in deinem Zug. PERFEKT-Paraden füllen sie wieder."
+
+#. Quake tip (Brute), line 1
+#: Core/Meta/Lessons.cs
+msgid "Hit the enemy for 40% of its max health at once (20% on a boss)."
+msgstr "Zieht dem Feind auf einen Schlag 40 % seiner max. LP ab (20 % bei einem Boss)."
+
+#. Transmute tip (Alchemist), line 1
+#: Core/Meta/Lessons.cs
+msgid "Brew one health potion and one rage potion on the spot."
+msgstr "Braue auf der Stelle je einen Heil- und einen Wuttrank."
+
+#. Lullaby tip (Bard), line 1
+#: Core/Meta/Lessons.cs
+msgid "The enemy's attacks play at 70% speed until the fight ends."
+msgstr "Die Angriffe des Feindes laufen bis zum Ende des Kampfes mit 70 % Tempo."
+
+#. Classes lesson, line 3: a class opened in the Barracks brings a cadet cousin of that class
+#: Core/Meta/Lessons.cs
+msgid "Build the Barracks to open more. A cousin of the new class comes home at once, ready to go down."
+msgstr "Bau die Kaserne aus, um mehr zu öffnen. Ein Vetter der neuen Klasse kommt sofort heim, bereit zum Abstieg."
+
+#. {heir}: the cousin's name; {class}: class name (Knight, Duelist...); family chronicle line when a class is opened
+#: Core/Lineage/Bloodline.Living.cs
+msgid "{heir} of a cadet branch came home to the manor to serve as {class}."
+msgstr "{heir} aus einer Nebenlinie kam heim ins Anwesen, um als {class} zu dienen."
+
+#. Codex, a class active's page: when it can be used (Bulwark)
+#: Game/UI/Hall/CodexShelves.cs
+msgid "In a fight, on your turn. Once per fight."
+msgstr "Im Kampf, in deinem Zug. Einmal pro Kampf."
+
+#. Codex, a class active's page: when it can be used (the others)
+#: Game/UI/Hall/CodexShelves.cs
+msgid "In a fight, on your turn, as often as the Focus bar fills."
+msgstr "Im Kampf, in deinem Zug, sooft die Fokusleiste voll ist."
+
+#. Codex fact label: what an ability costs
+#: Game/UI/Hall/CodexShelves.cs
+msgid "Cost"
+msgstr "Kosten"
+
+#. {0}: Focus pips needed; {1}: pips from a PERFECT parry; {2}: pips from a PERFECT dodge; Codex, a class active's cost
+#: Game/UI/Hall/CodexShelves.cs
+msgid "A full Focus bar ({0} pips). A PERFECT parry gives {1}, a PERFECT dodge {2}. Each fight starts the bar over."
+msgstr "Eine volle Fokusleiste ({0} Punkte). Eine PERFEKT-Parade gibt {1}, ein PERFEKT-Ausweichen {2}. Jeder Kampf setzt die Leiste zurück."
+
+#. Codex fact label: where the ability button is
+#: Game/UI/Hall/CodexShelves.cs
+msgid "Button"
+msgstr "Knopf"
+
+#. Codex, a class active's page: the HUD button, hold to read
+#: Game/UI/Hall/CodexShelves.cs
+msgid "Bottom right in a fight: gold when ready. Hold it to read this."
+msgstr "Im Kampf unten rechts: golden, wenn bereit. Halte ihn gedrückt, um dies zu lesen."
+
+#. Codex, the cadet branch page
+#: Game/UI/Hall/CodexShelves.cs
+msgid "When no one of the blood is of age, a cousin of a cadet branch answers, so the house never ends. A class opened in the Barracks brings a cousin of that class home too."
+msgstr "Ist niemand vom Blut volljährig, folgt jemand aus einer Nebenlinie dem Ruf, damit das Haus nie endet. Eine in der Kaserne geöffnete Klasse bringt auch einen Vetter dieser Klasse heim."
+
+#. {heir}: the cousin's name; {class}: class name; Barracks toast when a class is opened
+#: Game/UI/Hall/ManorPage.cs
+msgid "{class} cousin {heir} comes home"
+msgstr "{heir} kommt heim, ein Vetter der Klasse {class}"
+
+#. the held ability button's panel: the ability can be used now (short, capitals)
+#: Game/UI/HudView.cs
+msgid "READY"
+msgstr "BEREIT"
+
+#. the held ability button's panel: the Focus bar is not full yet (short, capitals)
+#: Game/UI/HudView.cs
+msgid "NEEDS FOCUS"
+msgstr "FOKUS NÖTIG"

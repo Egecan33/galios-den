@@ -22,6 +22,10 @@ namespace GaliosDen.Game.Challenges.Views
         private const float OutroSeconds = 0.45f;
 
         private GlyphDrawer _glyph;
+
+        /// <summary>The glyph on show (layout tests read its marks).</summary>
+        public GlyphDrawer Glyph => _glyph;
+
         private Image _barBack;
         private Image _barFill;
         private Image _perfectMark;

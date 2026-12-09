@@ -49,6 +49,9 @@ namespace GaliosDen.Game.Tests
             yield return Of("biomes", BiomeCatalog.All.Select(b => CodexShelves.BiomeKey(b.Id)));
             yield return Of("classes", HeroClassCatalog.All.Select(c => CodexShelves.ClassKey(c.Id)));
             yield return Of("abilities", HeroClassCatalog.All.Where(c => c.Ability != AbilityId.None).Select(c => CodexShelves.AbilityKey(c.Ability)));
+            // A class active without a first-use tip fails here: its key names no page.
+            yield return Of("ability tips", HeroClassCatalog.All.Where(c => c.Ability != AbilityId.None)
+                .Select(c => LessonCatalog.For(c.Ability) is Lesson tip ? CodexBook.LessonKey(tip) : "no tip for " + c.Ability));
             yield return Of("genes", GeneCatalog.All.Select(g => CodexBook.GeneKey(g.Id)));
             yield return Of("combos", GeneComboCatalog.All.Select(c => CodexBook.ComboKey(c.Id)));
             yield return Of("heirlooms", HeirloomCatalog.All.Select(h => CodexBook.HeirloomKey(h.Id)));
@@ -140,6 +143,28 @@ namespace GaliosDen.Game.Tests
             {
                 var slots = group.Select(g => g.Slot).Distinct().ToList();
                 Assert.That(slots.Count, Is.EqualTo(1), group.Key + " is worn in more than one slot");
+            }
+        }
+
+        [Test]
+        public void Every_ability_mark_reads_against_its_face_in_its_class_colour()
+        {
+            foreach (var info in HeroClassCatalog.All.Where(c => c.Ability != AbilityId.None))
+            {
+                var color = Lexicon.ClassColor(info.Id);
+                var ink = CodexShelves.AbilityInk(color);
+                float contrast = CodexShelves.Contrast(ink, CodexShelves.AbilityFace(color));
+                Assert.That(contrast, Is.GreaterThanOrEqualTo(CodexShelves.MarkContrast), info.AbilityName + " mark contrast");
+                // Lifted toward white, never recoloured: the class colour stays recognisable.
+                Color.RGBToHSV(color, out float hue, out float saturation, out _);
+                Color.RGBToHSV(ink, out float inkHue, out float inkSaturation, out _);
+                if (saturation > 0.15f)
+                {
+                    Assert.That(Mathf.Abs(Mathf.DeltaAngle(hue * 360f, inkHue * 360f)), Is.LessThan(6f), info.AbilityName + " hue");
+                    Assert.That(inkSaturation, Is.GreaterThan(0.2f), info.AbilityName + " keeps some colour");
+                }
+
+                Debug.Log($"[Ability mark] {info.AbilityName}: contrast {contrast:F2}, ink #{ColorUtility.ToHtmlStringRGB(ink)}");
             }
         }
 

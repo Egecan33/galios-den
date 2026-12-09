@@ -20,7 +20,8 @@ namespace GaliosDen.Game.UI
     public sealed class CandidateList : MonoBehaviour
     {
         /// <summary>One row; its tap area (8 less) is over 44 pt on a 390-wide phone.</summary>
-        public const float RowHeight = 132f;
+        // 130 units of tap target per row: 44 pt even at 390x664 (132 gave 43).
+        public const float RowHeight = 138f;
 
         private UiContext _ui;
         private RectTransform _root;
@@ -243,13 +244,13 @@ namespace GaliosDen.Game.UI
             row.Name.raycastTarget = false;
             row.Line = _ui.Type.Text(rt, "Line", "", TextStyle.Caption, left, new Vector2(140, -22), new Vector2(560, 36), TextAlignmentOptions.Left);
             row.Line.rectTransform.pivot = new Vector2(0, 0.5f);
-            row.Line.fontSize = 27;
+            row.Line.fontSize = 28;
             row.Line.textWrappingMode = TextWrappingModes.NoWrap;
             row.Line.overflowMode = TextOverflowModes.Ellipsis;
             row.Line.raycastTarget = false;
             row.Might = _ui.Type.Text(rt, "Might", "", TextStyle.Caption, new Vector2(1f, 0.5f), new Vector2(-30, 0), new Vector2(230, 40), TextAlignmentOptions.Right);
             row.Might.rectTransform.pivot = new Vector2(1, 0.5f);
-            row.Might.fontSize = 27;
+            row.Might.fontSize = 28;
             row.Might.color = UiColors.Gold;
             row.Might.textWrappingMode = TextWrappingModes.NoWrap;
             row.Might.raycastTarget = false;

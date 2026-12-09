@@ -300,7 +300,7 @@ namespace GaliosDen.Core.Tests.Locale
         /// <summary>Files whose strings no player reads: diagnostics, playtest drivers, editor tools.</summary>
         private static readonly string[] SkippedFiles =
         {
-            "GfxDiagnostics.cs", "GfxSwitches.cs", "FrameStats.cs", "Autopilot.cs", "PlaytestStock.cs", "SaveStore.cs", "SaveMapper.cs", "LiveMapper.cs",
+            "GfxDiagnostics.cs", "GfxSwitches.cs", "FrameStats.cs", "Autopilot.cs", "PlaytestStock.cs", "DevHouse.cs", "DevMark.cs", "SaveStore.cs", "SaveMapper.cs", "LiveMapper.cs",
             "Names.Packs.cs", "Names.cs", "NameLetters.cs", "Languages.cs", "AssemblyInfo.cs",
         };
 

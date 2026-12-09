@@ -482,15 +482,16 @@ namespace GaliosDen.Game.UI
             _ui.Type.Gold(count, glow: false);
             disc.gameObject.SetActive(false);
             var name = type.Text(slot, "Name", "", TextStyle.BodyStrong, new Vector2(0.5f, 0f), new Vector2(0, 50), new Vector2(184, 36));
-            name.fontSize = 27;
+            // On a phone the canvas is wider than 1080 (about 0.92 at 390x844): 29 still reads as 26 px.
+            name.fontSize = 30;
             name.textWrappingMode = TextWrappingModes.NoWrap;
             name.enableAutoSizing = true;
-            name.fontSizeMin = 26;
-            name.fontSizeMax = 27;
+            name.fontSizeMin = 29;
+            name.fontSizeMax = 30;
             name.overflowMode = TextOverflowModes.Ellipsis;
             type.Shaded(name);
             var age = type.Text(slot, "Age", "", TextStyle.Caption, new Vector2(0.5f, 0f), new Vector2(0, 16), new Vector2(184, 32));
-            age.fontSize = 26;
+            age.fontSize = 29;
             age.color = TypeKit.Faint;
             age.textWrappingMode = TextWrappingModes.NoWrap;
             age.overflowMode = TextOverflowModes.Ellipsis;

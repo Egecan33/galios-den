@@ -14181,3 +14181,98 @@ msgstr "SOY yalnızca varisin soyunu, TÜMÜ bütün haneyi gösterir. BUL yaşa
 #: Core/Meta/Lessons.cs:461
 msgid "With many of age, the picker suggests three and lists the rest under ALL."
 msgstr "Yaşı tutan çok kişi varsa seçim ekranı üçünü önerir, kalanları TÜMÜ altında listeler."
+
+#. Bulwark tip (Knight's class active), line 1
+#: Core/Meta/Lessons.cs
+msgid "Raise your shield: the next 2 challenges you fail deal half damage."
+msgstr "Kalkanını kaldır: sonraki 2 hatanda yarım hasar alırsın."
+
+#. Bulwark tip, line 2: cost and when
+#: Core/Meta/Lessons.cs
+msgid "Costs a full Focus bar, on your turn. Once per fight."
+msgstr "Bedeli dolu bir Odak çubuğu, sıra sendeyken. Dövüşte bir kez."
+
+#. Riposte tip (Duelist), line 1
+#: Core/Meta/Lessons.cs
+msgid "Your next slash chain, or your next counter, deals 4x damage."
+msgstr "Sonraki kesik zincirin ya da sonraki karşı darben 4 kat hasar verir."
+
+#. Riposte, Quake, Transmute and Lullaby tips, line 2: cost and when
+#: Core/Meta/Lessons.cs
+msgid "Costs a full Focus bar, on your turn. PERFECT parries refill it."
+msgstr "Bedeli dolu bir Odak çubuğu, sıra sendeyken. KUSURSUZ savuşturmalar onu yeniden doldurur."
+
+#. Quake tip (Brute), line 1
+#: Core/Meta/Lessons.cs
+msgid "Hit the enemy for 40% of its max health at once (20% on a boss)."
+msgstr "Düşmana bir anda azami canının %40'ı kadar vur (muhafızda %20)."
+
+#. Transmute tip (Alchemist), line 1
+#: Core/Meta/Lessons.cs
+msgid "Brew one health potion and one rage potion on the spot."
+msgstr "Oracıkta bir can iksiri, bir de öfke iksiri demle."
+
+#. Lullaby tip (Bard), line 1
+#: Core/Meta/Lessons.cs
+msgid "The enemy's attacks play at 70% speed until the fight ends."
+msgstr "Dövüş bitene dek düşmanın saldırıları %70 hızda akar."
+
+#. Classes lesson, line 3: a class opened in the Barracks brings a cadet cousin of that class
+#: Core/Meta/Lessons.cs
+msgid "Build the Barracks to open more. A cousin of the new class comes home at once, ready to go down."
+msgstr "Daha çok sınıf için Kışla'yı kur. Yeni sınıftan bir kuzen hemen eve gelir, inmeye hazır."
+
+#. {heir}: the cousin's name; {class}: class name (Knight, Duelist...); family chronicle line when a class is opened
+#: Core/Lineage/Bloodline.Living.cs
+msgid "{heir} of a cadet branch came home to the manor to serve as {class}."
+msgstr "Yan koldan {heir}, {class} olarak hizmet etmek üzere konağa geldi."
+
+#. Codex, a class active's page: when it can be used (Bulwark)
+#: Game/UI/Hall/CodexShelves.cs
+msgid "In a fight, on your turn. Once per fight."
+msgstr "Dövüşte, sıra sendeyken. Her dövüşte bir kez."
+
+#. Codex, a class active's page: when it can be used (the others)
+#: Game/UI/Hall/CodexShelves.cs
+msgid "In a fight, on your turn, as often as the Focus bar fills."
+msgstr "Dövüşte, sıra sendeyken; Odak çubuğu her dolduğunda."
+
+#. Codex fact label: what an ability costs
+#: Game/UI/Hall/CodexShelves.cs
+msgid "Cost"
+msgstr "Bedel"
+
+#. {0}: Focus pips needed; {1}: pips from a PERFECT parry; {2}: pips from a PERFECT dodge; Codex, a class active's cost
+#: Game/UI/Hall/CodexShelves.cs
+msgid "A full Focus bar ({0} pips). A PERFECT parry gives {1}, a PERFECT dodge {2}. Each fight starts the bar over."
+msgstr "Dolu bir Odak çubuğu ({0} çentik). KUSURSUZ savuşturma {1}, KUSURSUZ sıyrılış {2} çentik verir. Her dövüşün başında çubuk sıfırlanır."
+
+#. Codex fact label: where the ability button is
+#: Game/UI/Hall/CodexShelves.cs
+msgid "Button"
+msgstr "Düğme"
+
+#. Codex, a class active's page: the HUD button, hold to read
+#: Game/UI/Hall/CodexShelves.cs
+msgid "Bottom right in a fight: gold when ready. Hold it to read this."
+msgstr "Dövüşte sağ altta; hazırken altın rengindedir. Bunu okumak için basılı tut."
+
+#. Codex, the cadet branch page
+#: Game/UI/Hall/CodexShelves.cs
+msgid "When no one of the blood is of age, a cousin of a cadet branch answers, so the house never ends. A class opened in the Barracks brings a cousin of that class home too."
+msgstr "Soydan yetişkin kimse kalmayınca yan koldan bir kuzen çağrıya uyar; hane hiç sönmez. Kışla'da açılan bir sınıf da o sınıftan bir kuzeni eve getirir."
+
+#. {heir}: the cousin's name; {class}: class name; Barracks toast when a class is opened
+#: Game/UI/Hall/ManorPage.cs
+msgid "{class} cousin {heir} comes home"
+msgstr "{heir} eve geliyor: {class} bir kuzen"
+
+#. the held ability button's panel: the ability can be used now (short, capitals)
+#: Game/UI/HudView.cs
+msgid "READY"
+msgstr "HAZIR"
+
+#. the held ability button's panel: the Focus bar is not full yet (short, capitals)
+#: Game/UI/HudView.cs
+msgid "NEEDS FOCUS"
+msgstr "ODAK GEREK"
