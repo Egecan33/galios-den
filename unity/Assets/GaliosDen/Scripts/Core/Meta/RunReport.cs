@@ -199,6 +199,9 @@ namespace GaliosDen.Core.Meta
         /// <summary>The next heir must be chosen before the next run.</summary>
         public bool ChildrenAwait { get; internal set; }
 
+        /// <summary>"Meanwhile at the manor": what the years of this descent brought. Empty outside a Bloodline run.</summary>
+        public IReadOnlyList<ChronicleEvent> Chronicle { get; internal set; } = Array.Empty<ChronicleEvent>();
+
         /// <summary>Fallen Kin laid to rest by this run, oldest first.</summary>
         public IReadOnlyList<Heir> ShadesLaidToRest { get; internal set; } = Array.Empty<Heir>();
 

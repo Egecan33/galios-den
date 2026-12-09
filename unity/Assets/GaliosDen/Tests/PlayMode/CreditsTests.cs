@@ -164,7 +164,7 @@ namespace GaliosDen.Game.Tests
 
             Assert.That(texts.Count(t => t == "Egecan Aktan"), Is.GreaterThanOrEqualTo(9));
             Assert.That(texts, Has.Member("THE HOUSE OF " + family.Bloodline.FamilyName.ToUpperInvariant()));
-            foreach (var heir in family.Bloodline.All.Where(h => h.Fate != HeirFate.StayedHome))
+            foreach (var heir in family.Bloodline.All.Where(h => Credits.Descended(h, family.Bloodline)))
             {
                 Assert.That(texts, Has.Member(heir.Title), "the page should name " + heir.Title);
             }

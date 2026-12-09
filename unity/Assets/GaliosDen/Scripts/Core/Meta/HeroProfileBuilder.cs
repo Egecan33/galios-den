@@ -48,6 +48,7 @@ namespace GaliosDen.Core.Meta
         private HeroClassId _class = HeroClassId.Knight;
         private string _name = "Hero";
         private string _parentName;
+        private int _might;
         private Look _look;
         private Manor _manor;
         private ModeRules _mode = ModeCatalog.RulesFor(GameModeId.Bloodline);
@@ -84,6 +85,17 @@ namespace GaliosDen.Core.Meta
         }
 
         /// <summary>The parent's name, for a Haunted heir's ghost.</summary>
+        /// <summary>
+        /// The living family's might in percent (blood and veteran, see
+        /// <see cref="Bloodline.MightOf"/>): max HP and damage dealt are both
+        /// scaled by 1 + might / 100. Applies only where genes apply.
+        /// </summary>
+        public HeroProfileBuilder WithMight(int percent)
+        {
+            _might = Math.Max(FamilyTuning.MightFloor, Math.Min(FamilyTuning.MightCap, percent));
+            return this;
+        }
+
         public HeroProfileBuilder WithParentName(string parentName)
         {
             _parentName = parentName;
@@ -134,6 +146,9 @@ namespace GaliosDen.Core.Meta
             _mode = ModeCatalog.RulesFor(mode);
             return this;
         }
+
+        /// <summary>1 + might / 100 where genes apply (Bloodline and the modes that carry the family), else 1.</summary>
+        private double MightScale => _mode.GenesApply ? 1 + _might / 100.0 : 1;
 
         public HeroProfile Build()
         {
@@ -200,13 +215,14 @@ namespace GaliosDen.Core.Meta
                 ModelScale = modelScale,
                 Perception = sum.Perception,
 
-                MaxHp = Math.Max(1, (int)Math.Round(flatHp * sum.MaxHpScale, MidpointRounding.AwayFromZero)),
+                MaxHp = Math.Max(1, (int)Math.Round(flatHp * sum.MaxHpScale * MightScale, MidpointRounding.AwayFromZero)),
                 StartingHealthPotions = Balance.StartingHealthPotions + (manor?.BonusHealthPotions ?? 0) + sum.BonusHealthPotions,
                 StartingRagePotions = sum.StartingRagePotions,
                 AttackBonus = (manor?.AttackBonus ?? 0) + gear.Attack,
                 StartingFocus = (lantern ? HeirloomCatalog.LanternStartingFocus : 0) + gear.StartingFocus,
 
-                OutgoingScale = sum.OutgoingScale,
+                OutgoingScale = sum.OutgoingScale * MightScale,
+                Might = _mode.GenesApply ? _might : 0,
                 EarlyFloorsOutgoingScale = sum.EarlyFloorsOutgoingScale,
                 LateFloorsOutgoingScale = sum.LateFloorsOutgoingScale,
                 BerserkerOutgoingScale = sum.BerserkerOutgoingScale,

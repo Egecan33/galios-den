@@ -292,7 +292,7 @@ Fate: none (alive), Fell(floor, killer), Escaped(floor, gold), Retired (the next
 ```
 
 - The founder (generation 1) is a Knight with no genes.
-- When an heir's run ends, three children are offered (four with Nursery 1, five with Nursery 3).
+- *First edition, replaced by the living family below:* when an heir's run ends, three children are offered (four with Nursery 1, five with Nursery 3). The odds below still breed every child; only when and to whom they are born changed.
   - **Class**: the parent's class with 40% chance, otherwise a random unlocked class.
   - **Genes**: 15% none, 55% one, 30% two. Each child has a 50% chance to inherit one of the parent's genes. Inherited genes are marked in the UI: "from Kaan".
   - **Look**: skin tone from the parent, nudged a little. Hair colour from the parent 60% of the time. Hair style, beard and eyes are rolled.
@@ -302,6 +302,37 @@ Fate: none (alive), Fell(floor, killer), Escaped(floor, gold), Retired (the next
 ### Family tree
 
 A vertical tree, generation 1 at the top. Each heir node shows a portrait (class colour and icon), name, genes and fate. The chosen line is drawn bold, siblings are dimmed. Tap a node for the heir's story card: "Defne the Eagle-Eyed, Duelist, generation 4. Beat Gatekeeper Galio. Fell to the Hexmother on floor 6 with 410 gold." Heirlooms show the heir who found them.
+
+### The Living Family
+
+The owner's ask: the ones at home should be how the next generation happens, the family should grow stronger, the whole tree should show, anyone alive of the blood should be playable, children should not come three at a time, and people who married in must never be playable. The rules (numbers in `Core/Lineage/FamilyTuning.cs`):
+
+**Time.** The house keeps a calendar, "Year 37 of the House". A new house is founded in Year 1. Every descent takes 3 to 5 years (rolled). Everyone ages; the descent is the step's first year, the rest is home.
+
+**The founding household.** The founder is 26, a Knight with no genes as before, already married to someone of another house, with two small children (4 and 1). So there is someone to grow up while the founder is below, and a first fall is not the end: years roll forward until the eldest comes of age.
+
+**Ages.** Of age (playable) at 16. A match can be arranged from 18; unwed adults marry on their own from 20 (35% a step, +5% a year, at most 80%, never after 50). Lifespans are rolled at birth, 60 to 80, moved by genes (Iron Gut +6, Old Soul +8, Stonehide +4, Cursed Blood -8, Glass Cannon -6, Restless -4; never under 50 or over 90). Death of old age happens at home and is written into the tree. A fall in the den is death as before, dated to the descent, and the shade walks as before.
+
+**Who goes down.** Everyone alive and of the blood who has come of age: the heir who came home, siblings, aunts, uncles, cousins, a grandparent. The picker asks "who goes down?". A married-in spouse can never be chosen: `Bloodline.CheckSend` says `NotOfTheBlood` and `Send` refuses, and the card says why. Never a dead end: if no one of the blood is of age, more years roll until a child comes of age; if no one of the blood lives at all, a cousin of a cadet branch (20, any unlocked class, up to two genes, the house's crest, no parents in the tree, marked "of a cadet branch") answers the summons.
+
+**Marriage.** The next generation comes from couples, never from nowhere. A spouse is an outsider with a name and a house from the language's name pack, a class flavour, their own look and crest, 0 to 2 genes (40/45/15%, never Haunted) and a house renown of 0 to 2. They show in the tree and on cards marked "married in", and are never playable. The player arranges matches: any unwed adult of the blood (18+) gets three suitors whose genes, renown and dowry are visible. A suitor asks 120 gold per Gift they carry and 60 per point of renown (a gold sink, never a source); the others come free. The suitors stay the same until the years pass, so leaving the sheet does not reroll them. Adults the player ignores marry on their own, so the house never stalls. No one weds or has a child while below, so the heir who came home has half the chance of either in the years after.
+
+**Children.** Each couple may have a child in each step of years while both are 45 or younger: 75%, 12 points less for every child they already have, 15 less when the older is past 40, halved for the one who was below. No child is born while 14 of the blood already live in the manor. A child takes after both parents: the class leaning of either (then the usual 40% follow, else any unlocked class); a gene both parents carry runs true 70% of the time ("true-bred", marked with a star); then one gene from each parent at 50%; the rest of the rolled count (the usual 10/45/35/10%) is new. Provenance shows on the card: "from Kaan", "from Elif of House Merrow", "from both". Looks blend: skin from either parent nudged, hair from one parent 80% of the time, the house's crest. Over a lifetime a couple ends with zero to about four.
+
+**The Nursery, re-mapped.** Same prices, same levels, same value: level 1 "a fourth child" and level 3 "a fifth child" now raise how many children one couple may have (3, 4, 4, 5: the old offer sizes), and level 2 "one reroll" now calls new suitors once between two descents.
+
+**Stronger and stronger, bounded.** Might, in percent, multiplies max HP and damage dealt in the den (Bloodline and the modes that carry the family; never Classic or the Daily Den's guest). Two parts, both on the card:
+- *Blood*, fixed at birth: the blood parent's blood, +1 if that parent was proven (has a season), + the other parent's renown, +1 per true-bred gene; capped at 5.
+- *Veteran*: +1 per season of experience (a descent that reached floor 3, and one more for every boss felled), capped at 4. Great age takes one point back every 5 years past 50, down to -4. Experience dies with the person: a reason to send the young down too.
+- Together capped at 8 (floor -4). The first draft allowed 15; the bands below showed it made the Hexmother an 80% fight, so it was cut (see docs/BALANCE.md).
+
+**The chronicle.** After a family run, before the picker: "Meanwhile at the manor", a short skippable list of what the years brought (the years, weddings, births, comings of age, deaths of old age, a cadet's summons), each line with a small portrait. It replaces the old "three children are offered" moment. The run summary's button still reads "THE FAMILY GROWS".
+
+**The family tree.** Generations as rows, each couple side by side joined by a bar, their children under them, the living bright and the dead dimmed with their fate, married-in people marked with a ring, cadets marked, the person now below highlighted. It is built for 60+ people (a long family reaches about 200 by run 120): it scrolls both ways and builds only the rows on screen. Tap anyone for their card: story, age, parents, spouse, children, genes with provenance, might and deeds.
+
+**Old saves.** A tree saved before this loads into a living family (`FamilyMigration`): every heir and fate is kept and the current heir stays current; birth years come from the generation (25 years apart, siblings a year apart) and the calendar stands where the youngest of the last generation is 20, so the last generation or two are alive at home and playable and older ones died of old age at their rolled lifespan; children still on offer join the family alive and the picker asks who goes down; every parent gets an invented spouse so everyone shows two parents; deeds and blood are read from the old runs. `Retired` now means "alive at home". The same old save always migrates the same way.
+
+**What still hangs on heirs.** The Haunted gene's ghost is the nearest dead ancestor of the blood (the parent while they live). Shades, gear left on bodies (keyed by heir id), the Codex's "first seen by" (births, spouses and the founding household enter it), feats that count generations (the generation of the heir who ran), the Daily Den's guest (no family, no might) and the Hall's generation line work as before. The credits list the people who went down. The simulator's `FamilyBot` sends the strongest living adult (might, then the younger) and arranges the best affordable match (worth: Gifts and renown, less Burdens and the dowry in hundreds; dowry at most 5% of the gold not set aside); "strongest" counts a point of might for every 5% of gold a Burden pays.
 
 ### Fate of the gold
 

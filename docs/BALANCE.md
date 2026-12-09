@@ -304,6 +304,38 @@ Gear adds a second progression beside the Manor. The tables below were printed b
 - Falls cost gear. A new family leaves about 2 items on its body per run, a mature one about half to one; recoveries run at about 0.2 to 1 item per run.
 - Repair costs 6 gold a run at run 5, about 40 at run 40: roughly one tenth of the income, a real sink that does not stall the Manor.
 
+## The living family
+
+Measured with `FamilyReport.Markdown(400, 12, 120)` (`LivingFamilyBalanceTests.Print_the_living_family_tables`). Might scales max HP and damage dealt by 1 + might/100 (unity/DESIGN.md, "The Living Family").
+
+### Boss bands by might (human, 400 runs per cell; the band profiles of "Bands" with might added)
+
+| Might | New family: Gabalio | New family gold | Half manor: Hexmother | Half manor gold | Late: Shade Knight | Late: First Keeper | Late gold |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| +0% | 52% | 9 | 54% | 218 | 48% | 21% | 282 |
+| +2% | 55% | 10 | 62% | 248 | 53% | 28% | 372 |
+| +4% | 62% | 11 | 64% | 258 | 55% | 27% | 369 |
+| +6% | 64% | 16 | 65% | 263 | 60% | 34% | 464 |
+| +8% | 62% | 9 | 68% | 273 | 57% | 33% | 436 |
+
+Every point of might is worth one to two points of boss wins; the cap (8) moves the Hexmother from 54% to 68%, the Shade Knight from 48% to 57% and the First Keeper from 21% to 33%. The first draft capped might at 15 (blood 10, veteran 6): that made the Hexmother a 78% fight and the First Keeper 44%, and doubled late gold, which trivialises the mid game, so the caps were cut to blood 5, veteran 4, together 8. A typical heir carries 3 to 5 (below), so the bands of an average family move by about five points, and only a proven, blooded veteran at the cap reaches the table's last row.
+
+### Living families (12 human families from the founder, 120 runs each)
+
+| After run | Year | People in the tree | Living | Mean might of the heirs so far | Highest might | Gold per run so far | Dowries paid so far |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 10 | 58 | 15 | 6.3 | 2.5% | 5% | 124 | 0 |
+| 30 | 145 | 37 | 15.8 | 3.5% | 7% | 257 | 0 |
+| 60 | 264 | 89 | 24.1 | 4.4% | 8% | 337 | 135 |
+| 90 | 382 | 142 | 24.0 | 5.0% | 8% | 411 | 1420 |
+| 120 | 502 | 197 | 24.9 | 5.5% | 8% | 462 | 3200 |
+
+At run 120: 103 of the blood and 94 married in per family; 33 fell, 139 died of old age, 6.0 cadets summoned; manor finished after 62.5 runs (12 of 12 families).
+
+- **Economy.** Families finish the manor after 61.4 runs without the shrine (69 before the living family) and 75.5 with it (77 before), inside DESIGN's 60 to 80. The family is faster because the player now chooses who goes down: `FamilyBot` weighs a Burden's gold (a point of might per 5% of gold), where the old bot always took the first child offered. Sending by might alone measured 73.9 and 82.6 runs. Dowries are a sink only (the bot pays one only when it is at most 5% of its free gold); nothing in the family pays gold.
+- **Size.** The tree passes 60 people around run 45 and reaches about 200 by run 120; about 25 live at once (at most 14 of the blood, the rest married in). The family tree screen is built for that.
+- **Cadets.** A cadet is summoned when everyone of the blood is dead and no child is left, about once every 20 runs in these families: the bot always sends the strongest, often the same veteran, until they fall.
+
 ## What was tuned
 
 The den's turn loop deals and takes far more per exchange than the first edition's single swing, so the first edition's table (`Balance`, shared with the Java edition) is left alone and scaled in `DenBalance`.

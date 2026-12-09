@@ -44,6 +44,21 @@ namespace GaliosDen.Core.Simulation
         /// <summary>Gold spent at the shrine after this run (0 when the family does not use it).</summary>
         public int ShrineGold { get; internal set; }
 
+        /// <summary>Dowries paid for arranged matches so far.</summary>
+        public int Dowries { get; internal set; }
+
+        /// <summary>People alive after the run's years passed (blood and married in).</summary>
+        public int Living { get; internal set; }
+
+        /// <summary>Everyone in the tree after the run.</summary>
+        public int People { get; internal set; }
+
+        /// <summary>The house's calendar after the run.</summary>
+        public int Year { get; internal set; }
+
+        /// <summary>Might of the heir who ran, in percent, after the run (veteran seasons included).</summary>
+        public int Might { get; internal set; }
+
         /// <summary>Gold spent repairing worn gear after this run.</summary>
         public int RepairGold { get; internal set; }
 
@@ -108,7 +123,8 @@ namespace GaliosDen.Core.Simulation
     /// <summary>
     /// Plays a whole family through <see cref="Progression"/>: each heir runs
     /// the Bloodline den with a pilot and a <see cref="BotPolicy"/>, the report
-    /// is recorded, the first child offered is chosen, and the wallet is spent
+    /// is recorded, <see cref="FamilyBot"/> sends the strongest living adult
+    /// down and arranges matches, and the wallet is spent
     /// greedily on the cheapest building level or class it can afford. With
     /// the Map Room built, a run starts at the deepest opened floor the
     /// family has already walked up to.
@@ -135,13 +151,11 @@ namespace GaliosDen.Core.Simulation
             var shrineRandom = new SeededRandom(seed * 31UL + 5);
             int? finished = null;
             double clock = 0;
+            int dowries = 0;
             for (int i = 0; i < maxRuns; i++)
             {
-                if (progression.NeedsHeir)
-                {
-                    progression.OfferChildren(family);
-                    progression.ChooseHeir(0);
-                }
+                if (progression.NeedsHeir) FamilyBot.SendStrongest(progression);
+                dowries += FamilyBot.ArrangeMatches(progression, (int)Math.Ceiling(budget));
 
                 int start = StartFloor(progression);
                 var setup = RunSetup.ForFamily(progression, GameModeId.Bloodline, seed * 7919UL + (ulong)i, start);
@@ -174,6 +188,11 @@ namespace GaliosDen.Core.Simulation
                     TotalSeconds = clock,
                     ManorSpent = spent,
                     ShrineGold = shrineGold,
+                    Dowries = dowries,
+                    Living = progression.Bloodline.Living.Count,
+                    People = progression.Bloodline.All.Count,
+                    Year = progression.Year,
+                    Might = progression.Might(progression.Bloodline.Current),
                     RepairGold = care.Repair,
                     SellGold = care.Sold,
                     SalvagedShards = care.Salvaged,

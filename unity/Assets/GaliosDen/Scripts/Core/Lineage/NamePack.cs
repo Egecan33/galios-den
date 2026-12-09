@@ -44,6 +44,9 @@ namespace GaliosDen.Core.Lineage
         /// <summary>Where a given name stands in this pack, or -1.</summary>
         public int IndexOfGiven(string name) => Array.IndexOf(_given, name);
 
+        /// <summary>Where a house name stands in this pack, or -1.</summary>
+        public int IndexOfFamily(string name) => Array.IndexOf(_families, name);
+
         private static string Pick(string[] pool, IRandom random, ICollection<string> taken)
         {
             if (random == null) throw new ArgumentNullException(nameof(random));

@@ -150,10 +150,12 @@ namespace GaliosDen.Core.Simulation
             IEnumerable<HeirloomId> heirlooms = null,
             IEnumerable<CurseId> curses = null,
             GameModeId mode = GameModeId.Bloodline,
-            IEnumerable<GearItem> gear = null)
+            IEnumerable<GearItem> gear = null,
+            int might = 0)
         {
             var heir = HeirGenerator.Founder(1, new SeededRandom(1));
             return HeroProfileBuilder.For(heir, "Founder")
+                .WithMight(might)
                 .WithClass(heroClass)
                 .WithGenes(genes ?? Array.Empty<GeneId>())
                 .WithManor(manor ?? new Manor())

@@ -100,6 +100,18 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>Heir who beat the First Keeper; -1 while the saga goes on.</summary>
         public int sagaEndedById = -1;
+
+        /// <summary>
+        /// 1 once the tree is a living family (ages, spouses, the calendar).
+        /// 0 in older saves: they are migrated on load (<see cref="Lineage.FamilyMigration"/>).
+        /// </summary>
+        public int livingVersion;
+
+        /// <summary>The house's calendar: "Year 37 of the House".</summary>
+        public int year;
+
+        /// <summary>Times new suitors were called since the years last passed.</summary>
+        public int suitorCalls;
     }
 
     [Serializable]
@@ -123,6 +135,36 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>Title of the heir who laid this one's shade to rest; empty while it walks.</summary>
         public string laidToRestBy;
+
+        // The living family; absent (zero) in older saves.
+
+        /// <summary>"Blood", "MarriedIn" or "Cadet"; empty is Blood.</summary>
+        public string kin;
+
+        /// <summary>The parent who married in; 0 when none (ids start at 1).</summary>
+        public int otherParentId;
+
+        public List<string> fromOtherParent = new List<string>();
+        public List<string> trueBred = new List<string>();
+
+        /// <summary>A married-in spouse's house.</summary>
+        public string house;
+
+        public int birthYear;
+        public int lifespan;
+
+        /// <summary>True once the person died (below or of old age); <see cref="deathYear"/> says when.</summary>
+        public bool dead;
+        public int deathYear;
+
+        /// <summary>The spouse; 0 while unwed.</summary>
+        public int spouseId;
+        public int descents;
+        public int seasons;
+        public int deepestFloor;
+        public int bloodMight;
+        public int renown;
+        public int dowry;
     }
 
     [Serializable]

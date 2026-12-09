@@ -43,12 +43,16 @@ namespace GaliosDen.Core.Meta
         {
             var manor = new Manor();
             string code = Languages.Normalize(language);
-            return new ProgressionState
+            var state = new ProgressionState
             {
                 Manor = manor,
                 Language = code,
                 Bloodline = Bloodline.Found(manor, random, Lineage.Names.For(code)),
             };
+
+            // The founding household's genes are the family's first entries in the codex.
+            foreach (var person in state.Bloodline.All) state.Codex.SeeHeir(person);
+            return state;
         }
     }
 
@@ -177,6 +181,22 @@ namespace GaliosDen.Core.Meta
                 bossesDefeated = Names(heir.BossesDefeated),
                 heirloomsFound = Names(heir.HeirloomsFound),
                 laidToRestBy = heir.LaidToRestBy ?? string.Empty,
+                kin = heir.Kin.ToString(),
+                otherParentId = heir.OtherParentId == Heir.NoParent ? 0 : heir.OtherParentId,
+                fromOtherParent = Names(heir.FromOtherParent),
+                trueBred = Names(heir.TrueBred),
+                house = heir.House ?? string.Empty,
+                birthYear = heir.BirthYear,
+                lifespan = heir.Lifespan,
+                dead = heir.DeathYear.HasValue,
+                deathYear = heir.DeathYear ?? 0,
+                spouseId = heir.IsWed ? heir.SpouseId : 0,
+                descents = heir.Descents,
+                seasons = heir.Seasons,
+                deepestFloor = heir.DeepestFloor,
+                bloodMight = heir.BloodMight,
+                renown = heir.Renown,
+                dowry = heir.Dowry,
             };
 
         public static Heir LoadHeir(HeirRecord record)
@@ -187,11 +207,22 @@ namespace GaliosDen.Core.Meta
                 throw new ArgumentException($"Heir {record.id} has an unknown class '{record.heroClass}'.");
             }
 
+            var genes = Parse<GeneId>(record.genes);
+            if (!TryParse(record.kin, out Kin kin)) kin = Kin.Blood;
             var heir = new Heir(record.id, record.parentId, record.generation, record.name, heroClass,
-                Parse<GeneId>(record.genes), Parse<GeneId>(record.inheritedGenes), record.look);
+                genes, Parse<GeneId>(record.inheritedGenes), record.look, kin,
+                record.otherParentId > 0 ? record.otherParentId : Heir.NoParent,
+                Carried(Parse<GeneId>(record.fromOtherParent), genes), Carried(Parse<GeneId>(record.trueBred), genes), record.house);
             TryParse(record.fate, out HeirFate fate);
             heir.Restore(fate, record.fateFloor, record.killer, record.goldCarried, record.goldBanked,
                 Parse<BossId>(record.bossesDefeated), Parse<HeirloomId>(record.heirloomsFound), record.laidToRestBy);
+            if (record.lifespan > 0)
+            {
+                heir.RestoreLife(record.birthYear, record.lifespan, record.dead ? record.deathYear : (int?)null,
+                    record.spouseId > 0 ? record.spouseId : Heir.NoParent, record.descents, record.seasons, record.deepestFloor,
+                    record.bloodMight, record.renown, record.dowry);
+            }
+
             return heir;
         }
 
@@ -233,8 +264,21 @@ namespace GaliosDen.Core.Meta
             foreach (var child in Items(record.offer)) offer.Add(LoadHeir(child));
             string family = LoadFamilyName(record.familyName, out bool unnamed);
             int? sagaEndedBy = record.sagaEndedById >= 0 ? record.sagaEndedById : (int?)null;
-            return Bloodline.Restore(manor, family, heirs, record.currentId, offer, record.rerollsUsed, sagaEndedBy,
+            var bloodline = Bloodline.Restore(manor, family, heirs, record.currentId, offer, record.rerollsUsed, sagaEndedBy,
                 record.namePending || unnamed);
+            if (record.livingVersion >= LivingVersion) bloodline.ResumeTime(record.year, record.suitorCalls);
+            else FamilyMigration.Apply(bloodline, Lineage.Names.For(language));
+            return bloodline;
+        }
+
+        /// <summary>The living family's save format: ages, spouses, the calendar.</summary>
+        public const int LivingVersion = 1;
+
+        /// <summary>Only genes the person carries; a hand-edited list must not break the load.</summary>
+        private static List<GeneId> Carried(List<GeneId> genes, List<GeneId> carried)
+        {
+            genes.RemoveAll(gene => !carried.Contains(gene));
+            return genes;
         }
 
         /// <summary>
@@ -263,6 +307,9 @@ namespace GaliosDen.Core.Meta
                 currentId = bloodline.Current.Id,
                 rerollsUsed = bloodline.RerollsUsed,
                 sagaEndedById = bloodline.SagaEndedById ?? -1,
+                livingVersion = LivingVersion,
+                year = bloodline.Year,
+                suitorCalls = bloodline.SuitorCallsUsed,
             };
             foreach (var heir in bloodline.All) record.heirs.Add(SaveHeir(heir));
             foreach (var child in bloodline.PendingOffer) record.offer.Add(SaveHeir(child));
