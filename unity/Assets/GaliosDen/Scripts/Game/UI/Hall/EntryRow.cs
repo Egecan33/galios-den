@@ -18,6 +18,15 @@ namespace GaliosDen.Game.UI
         public TextMeshProUGUI Body { get; private set; }
         public float Y { get; private set; }
 
+        /// <summary>The title as written (for tests, which cannot see the text components).</summary>
+        public string TitleText => Title.text;
+
+        /// <summary>The kicker as written.</summary>
+        public string KickerText => Kicker.text;
+
+        /// <summary>The body as written, colour tags and all.</summary>
+        public string BodyText => Body.text;
+
         public float Height => Rect.sizeDelta.y;
 
         /// <summary>Builds a row at <paramref name="y"/> below the top of <paramref name="content"/>; read its height after.</summary>
