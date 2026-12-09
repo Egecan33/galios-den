@@ -439,19 +439,42 @@ namespace GaliosDen.Game.UI
                 if (r is ParticleSystemRenderer || !r.enabled) continue;
                 string n = r.name;
                 if (n == "BlobShadow" || n == "Halo" || n == EliteOutline.AuraName) continue;
+                var drawn = Drawn(r);
+                if (!drawn.HasValue) continue;
                 if (!any)
                 {
-                    bounds = r.bounds;
+                    bounds = drawn.Value;
                     any = true;
                 }
                 else
                 {
-                    bounds.Encapsulate(r.bounds);
+                    bounds.Encapsulate(drawn.Value);
                 }
             }
 
             return bounds;
         }
+
+        /// <summary>
+        /// The box a renderer really draws in. A mesh rewritten every frame (the Gatekeeper's chains,
+        /// light and falling pieces) carries a fixed culling box metres wider than the model, so its
+        /// vertices are measured instead; null when such a mesh has nothing in it yet.
+        /// </summary>
+        private static Bounds? Drawn(Renderer r)
+        {
+            if (!(r is MeshRenderer)) return r.bounds;
+            var filter = r.GetComponent<MeshFilter>();
+            var mesh = filter != null ? filter.sharedMesh : null;
+            if (mesh == null || !mesh.isReadable || mesh.vertexCount > 20000) return r.bounds;
+            mesh.GetVertices(_vertices);
+            if (_vertices.Count == 0) return null;
+            var toWorld = r.transform.localToWorldMatrix;
+            var drawn = new Bounds(toWorld.MultiplyPoint3x4(_vertices[0]), Vector3.zero);
+            for (int i = 1; i < _vertices.Count; i++) drawn.Encapsulate(toWorld.MultiplyPoint3x4(_vertices[i]));
+            return drawn;
+        }
+
+        private static readonly List<Vector3> _vertices = new List<Vector3>();
 
         /// <summary>Frames a box: every corner inside the shot with <see cref="FrameFill"/>'s margin.</summary>
         private void Frame(Bounds b, Vector3 view)
