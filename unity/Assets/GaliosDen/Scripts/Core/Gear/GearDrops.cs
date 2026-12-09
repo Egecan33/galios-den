@@ -125,11 +125,18 @@ namespace GaliosDen.Core.Gear
         }
 
         /// <summary>One kill's roll: null when nothing drops. Draws one number first, more only when something drops.</summary>
-        public static GearItem Roll(DropSource source, int floor, IRandom random)
+        public static GearItem Roll(DropSource source, int floor, IRandom random) => Roll(source, floor, random, 0);
+
+        /// <summary>
+        /// As <see cref="Roll(DropSource, int, IRandom)"/>, with the rarity odds
+        /// leaned rarer by a pact's loot shift (see <see cref="Meta.PactRules.ShiftWeights"/>);
+        /// the chance to drop at all is unchanged.
+        /// </summary>
+        public static GearItem Roll(DropSource source, int floor, IRandom random, double rarityShift)
         {
             if (random == null) throw new ArgumentNullException(nameof(random));
             if (!random.Percent(Percent(source))) return null;
-            return GearRoller.Roll(Weights(floor), Floor(source), null, random);
+            return GearRoller.Roll(Meta.PactRules.ShiftWeights(Weights(floor), rarityShift), Floor(source), null, random);
         }
     }
 }

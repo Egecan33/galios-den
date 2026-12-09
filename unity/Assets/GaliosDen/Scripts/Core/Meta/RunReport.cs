@@ -129,6 +129,15 @@ namespace GaliosDen.Core.Meta
 
         public RunStats Stats { get; } = new RunStats();
 
+        /// <summary>The pact the run was sworn under (empty for none). Leaderboards multiply scores by <see cref="PactRules.ScoreMultiplier"/> of its Blight.</summary>
+        public Pact Pact { get; set; } = new Pact();
+
+        /// <summary>The run's Blight level.</summary>
+        public int Blight => Pact?.Blight ?? 0;
+
+        /// <summary>The Gate's Toll: gold the gate kept on the way out (already taken from <see cref="GoldCarried"/>).</summary>
+        public int GateToll { get; set; }
+
         /// <summary>Gear found in the run (the same list as <see cref="RunStats.GearFound"/>).</summary>
         public IReadOnlyList<GearItem> GearFound => Stats.GearFound;
 
@@ -228,5 +237,34 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>Shards from the duplicates among <see cref="GearBanked"/>.</summary>
         public int GearShards { get; internal set; }
+
+        // The Pact of Damnation
+
+        /// <summary>The pact the run was sworn under (empty for none).</summary>
+        public Pact Pact { get; internal set; } = new Pact();
+
+        /// <summary>The run's Blight level.</summary>
+        public int Blight => Pact.Blight;
+
+        /// <summary>The leaderboard multiplier for this run's Blight (1 + 0.1 per point).</summary>
+        public double ScoreMultiplier => PactRules.ScoreMultiplier(Blight);
+
+        /// <summary>Gold the gate kept on the way out (The Gate's Toll).</summary>
+        public int GateToll { get; internal set; }
+
+        /// <summary>Bounties this run paid (gold and shards already in the family's hands).</summary>
+        public IReadOnlyList<PactBounty> Bounties { get; internal set; } = Array.Empty<PactBounty>();
+
+        /// <summary>Blight milestones reached by this run: titles and trophies.</summary>
+        public IReadOnlyList<PactMilestone> NewMilestones { get; internal set; } = Array.Empty<PactMilestone>();
+
+        /// <summary>Bosses this run felled at a new highest Blight for the heir's class.</summary>
+        public IReadOnlyList<BossId> NewRecords { get; internal set; } = Array.Empty<BossId>();
+
+        /// <summary>The pact opened with this run (the first fall of the Gatekeeper).</summary>
+        public bool PactOpened { get; internal set; }
+
+        /// <summary>Conditions this run's first boss kills unlocked (the pact's first ones included).</summary>
+        public IReadOnlyList<PactConditionId> ConditionsUnlocked { get; internal set; } = Array.Empty<PactConditionId>();
     }
 }

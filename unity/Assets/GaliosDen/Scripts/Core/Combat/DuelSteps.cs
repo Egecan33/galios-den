@@ -168,6 +168,9 @@ namespace GaliosDen.Core.Combat
 
         /// <summary>The turn moved on. Turn: whose turn it is now.</summary>
         TurnChanged,
+
+        /// <summary>Blood Fury (the pact): the foe fell under half health and rages.</summary>
+        Enraged,
     }
 
     /// <summary>Which blow an <see cref="DuelEventKind.EnemyHit"/> or <see cref="DuelEventKind.HeroHit"/> came from.</summary>
@@ -210,6 +213,9 @@ namespace GaliosDen.Core.Combat
 
         /// <summary>The Brute's Quake.</summary>
         Quake,
+
+        /// <summary>Sands of the Floor (the pact): the floor's sand ran out and an exchange cost health.</summary>
+        Sand,
     }
 
     public readonly struct DuelEvent

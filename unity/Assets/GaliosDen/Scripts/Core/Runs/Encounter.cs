@@ -76,6 +76,18 @@ namespace GaliosDen.Core.Runs
 
         public EliteTrait? EliteTrait { get; private set; }
 
+        /// <summary>Gilded Host at rank 2: the elite's second extra trait; null otherwise.</summary>
+        public EliteTrait? SecondEliteTrait { get; private set; }
+
+        /// <summary>Blood Fury: the foe fell under half health and rages (one more attack, harder blows).</summary>
+        public bool Enraged { get; private set; }
+
+        /// <summary>Wardens' Wrath: the move this boss learned for the pact, thrown at the end of every combo; null otherwise.</summary>
+        public PatternId? WardenMove { get; private set; }
+
+        /// <summary>Wardens' Wrath at rank 2: the boss's last phase is the pact's extra one; it heals as it starts.</summary>
+        public bool HasPactPhase { get; private set; }
+
         /// <summary>The fallen heir whose shade this is; null for everyone else.</summary>
         public Heir Shade { get; private set; }
 
@@ -167,7 +179,7 @@ namespace GaliosDen.Core.Runs
             Combo = BiomeCatalog.ComboRangeFor(floor, false);
         }
 
-        internal void UseBossMoves(BossId boss, int floor, int startPhase, bool classic)
+        internal void UseBossMoves(BossId boss, int floor, int startPhase, bool classic, int wardensRank = 0)
         {
             Boss = boss;
             if (classic)
@@ -179,6 +191,14 @@ namespace GaliosDen.Core.Runs
             }
 
             PhaseCount = BossCatalog.PhaseCount(floor);
+            _normalPhases = PhaseCount;
+            if (wardensRank >= 1) WardenMove = Meta.PactRules.WardenMove(boss);
+            if (wardensRank >= 2)
+            {
+                HasPactPhase = true;
+                PhaseCount++;
+            }
+
             PhaseThresholds = BossCatalog.PhaseThresholds(PhaseCount);
             Phase = Math.Max(1, Math.Min(PhaseCount, startPhase));
             ClassicHeavyPercent = -1;
@@ -186,11 +206,21 @@ namespace GaliosDen.Core.Runs
             LoadBossPhase();
         }
 
-        internal void MakeElite(EliteTrait trait)
+        internal void MakeElite(EliteTrait trait, EliteTrait? second = null)
         {
             IsElite = true;
             EliteTrait = trait;
+            SecondEliteTrait = second;
             Combo = EliteRules.Combo(Combo);
+        }
+
+        /// <summary>Blood Fury: rage once, one attack longer at both ends of the combo. Returns false if already raging.</summary>
+        internal bool Enrage(int comboBonus)
+        {
+            if (Enraged) return false;
+            Enraged = true;
+            Combo = new ComboRange(Combo.Min + comboBonus, Combo.Max + comboBonus);
+            return true;
         }
 
         /// <summary>Cursed Blood: every combo can run <paramref name="extra"/> attacks longer.</summary>
@@ -202,10 +232,38 @@ namespace GaliosDen.Core.Runs
         /// <summary>Beast Friend: Rats and Birds throw one attack per combo.</summary>
         internal void OneAttackPerCombo() => Combo = new ComboRange(1, 1);
 
+        private int _normalPhases;
+
+        /// <summary>
+        /// A boss phase's moves. The pact's extra last phase (Wardens' Wrath 2)
+        /// throws everything the boss knows.
+        /// </summary>
         private void LoadBossPhase()
         {
-            _moves = BossCatalog.AttackMoves(Boss.Value, Phase);
-            _weakSpotPercent = BossCatalog.WeakSpotPercent(Boss.Value, Phase);
+            var boss = Boss.Value;
+            bool pactPhase = HasPactPhase && Phase > _normalPhases;
+            var moves = new List<PatternId>();
+            int weakSpot = 0;
+            if (pactPhase)
+            {
+                for (int p = 1; p <= Math.Min(_normalPhases, BossCatalog.FullPhases); p++)
+                {
+                    foreach (var move in BossCatalog.AttackMoves(boss, p))
+                    {
+                        if (!moves.Contains(move)) moves.Add(move);
+                    }
+
+                    weakSpot = Math.Max(weakSpot, BossCatalog.WeakSpotPercent(boss, p));
+                }
+            }
+            else
+            {
+                moves.AddRange(BossCatalog.AttackMoves(boss, Phase));
+                weakSpot = BossCatalog.WeakSpotPercent(boss, Phase);
+            }
+
+            _moves = moves;
+            _weakSpotPercent = weakSpot;
         }
 
         private static IReadOnlyList<PatternId> WithoutWeakSpot(IReadOnlyList<PatternId> moves, out bool weakSpot)

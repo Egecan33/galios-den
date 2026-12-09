@@ -245,10 +245,13 @@ namespace GaliosDen.Core.Simulation
                 if (!run.DrinkHealthPotion().Accepted) break;
             }
 
+            // Under the Sealed Gate pact the gate after a boss stays shut, so the bot leaves at the next one.
+            bool afterBoss = Balance.IsBossFloor(run.Floor)
+                || (Meta.PactRules.GateSealedAfterBoss(run.Pact) && run.Floor > 1 && Balance.IsBossFloor(run.Floor - 1));
             bool leave = run.CanEscape && (
                 run.Floor >= policy.TargetFloor
                 || hero.HpShare < policy.EscapeBelowHp
-                || (policy.EscapeAfterBossWithGold > 0 && Balance.IsBossFloor(run.Floor) && run.Gold >= policy.EscapeAfterBossWithGold));
+                || (policy.EscapeAfterBossWithGold > 0 && afterBoss && run.Gold >= policy.EscapeAfterBossWithGold));
             if (leave) run.Escape();
             else run.Descend();
         }

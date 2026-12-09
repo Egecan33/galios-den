@@ -26,6 +26,7 @@ namespace GaliosDen.Core.Meta
         public readonly Codex Codex = new Codex();
         public readonly LifetimeStats Stats = new LifetimeStats();
         public readonly GearLocker Gear = new GearLocker();
+        public readonly PactBook Pact = new PactBook();
         public readonly HashSet<GameModeId> UnlockedModes = new HashSet<GameModeId>();
         public readonly SortedDictionary<int, int> DailyBests = new SortedDictionary<int, int>();
 
@@ -89,6 +90,7 @@ namespace GaliosDen.Core.Meta
             }
 
             LoadGear(data.gear ?? new GearRecord(), state.Gear);
+            LoadPact(data.pact ?? new PactRecord(), state.Pact);
             state.Gear.PruneBodies(id => state.Bloodline.TryGet(id, out var fallen) && fallen.Fate == HeirFate.Fell && !fallen.IsLaidToRest);
             LoadCodex(data.codex ?? new CodexRecord(), state.Codex);
             LoadStats(data.stats ?? new StatsRecord(), state.Stats);
@@ -120,6 +122,7 @@ namespace GaliosDen.Core.Meta
                 codex = SaveCodex(state.Codex),
                 unlockedModes = Names(Sorted(state.UnlockedModes)),
                 gear = SaveGear(state.Gear),
+                pact = SavePact(state.Pact),
             };
 
             foreach (var find in state.Heirlooms.Found)
@@ -129,6 +132,28 @@ namespace GaliosDen.Core.Meta
 
             foreach (var best in state.DailyBests) data.dailyBests.Add(new DailyBestRecord { date = best.Key, score = best.Value });
             return data;
+        }
+
+        private static void LoadPact(PactRecord record, PactBook book)
+        {
+            book.Sworn = Pact.FromEntries(Items(record.sworn));
+            foreach (var key in Items(record.bounties)) book.LoadBounty(key);
+            foreach (var id in Items(record.milestones)) book.LoadMilestone(id);
+            foreach (var entry in Items(record.records)) book.LoadRecord(entry);
+            book.HighestBlight = Math.Max(0, Math.Min(PactCatalog.MaxBlight, record.highestBlight));
+        }
+
+        private static PactRecord SavePact(PactBook book)
+        {
+            var record = new PactRecord { sworn = book.Sworn.Entries(), records = book.RecordEntries(), highestBlight = book.HighestBlight };
+            record.bounties.AddRange(book.ClaimedKeys);
+            record.bounties.Sort(StringComparer.Ordinal);
+            foreach (var milestone in PactRules.AllMilestones)
+            {
+                if (book.HasMilestone(milestone)) record.milestones.Add(milestone.Id);
+            }
+
+            return record;
         }
 
         public static HeirRecord SaveHeir(Heir heir) =>

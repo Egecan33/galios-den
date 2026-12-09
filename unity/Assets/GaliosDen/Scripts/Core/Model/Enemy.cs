@@ -124,6 +124,9 @@ namespace GaliosDen.Core.Model
             return dealt;
         }
 
+        /// <summary>Wardens' Wrath: a boss rising into the pact's last phase heals; returns HP restored.</summary>
+        internal int Rally(int amount) => IsDead ? 0 : Heal(amount);
+
         private int Heal(int amount)
         {
             int healed = Math.Min(amount, MaxHp - Hp);

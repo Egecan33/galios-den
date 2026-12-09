@@ -96,7 +96,14 @@ namespace GaliosDen.Core.World
         }
 
         /// <summary>The elite's traits: the base plus the extra trait, and +50% HP over the base's own scale.</summary>
-        public static EnemyTraits Apply(EnemyTraits traits, EliteTrait extra)
+        public static EnemyTraits Apply(EnemyTraits traits, EliteTrait extra) =>
+            AddTrait(traits, extra).WithStats((traits ?? throw new ArgumentNullException(nameof(traits))).HpScale * HpScale, traits.AttackScale);
+
+        /// <summary>
+        /// The traits with one more extra trait and nothing else (no HP): the
+        /// Gilded Host pact gives an elite a second one this way.
+        /// </summary>
+        public static EnemyTraits AddTrait(EnemyTraits traits, EliteTrait extra)
         {
             if (traits == null) throw new ArgumentNullException(nameof(traits));
             EnemyTraits elite;
@@ -121,7 +128,7 @@ namespace GaliosDen.Core.World
                     throw new ArgumentOutOfRangeException(nameof(extra), extra, null);
             }
 
-            return elite.WithStats(traits.HpScale * HpScale, traits.AttackScale);
+            return elite;
         }
 
         /// <summary>The elite's combo: one attack longer at both ends.</summary>

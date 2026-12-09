@@ -17,6 +17,20 @@ namespace GaliosDen.Core.Meta
         Room,
         Mode,
         Gear,
+        Pact,
+    }
+
+    /// <summary>The Pact of Damnation, explained as the family meets each part of it.</summary>
+    public enum PactLesson
+    {
+        /// <summary>The pact opens: the Gatekeeper fell for the first time.</summary>
+        Opened,
+
+        /// <summary>The first descent under a sworn pact.</summary>
+        Blight,
+
+        /// <summary>The first bounty paid.</summary>
+        Bounty,
     }
 
     /// <summary>The gear rules, each explained the first time the family meets it.</summary>
@@ -178,6 +192,20 @@ namespace GaliosDen.Core.Meta
                 "The best item always comes back, the others only sometimes. The rest is gone for good.",
                 "What you recover is carried: escape to keep it."));
 
+            // The Pact of Damnation.
+            Add(Pact(PactLesson.Opened, "The Pact of Damnation", "SWEAR",
+                "Gabalio has fallen: the Pact of Damnation is open, just above the DESCEND button.",
+                "Swear conditions that make the den crueler. Each rank adds to the run's Blight.",
+                "Higher Blight pays more gold, rarer loot and one-time boss bounties. Each boss you fell unlocks new conditions."));
+            Add(Pact(PactLesson.Blight, "Blight", "BLIGHT",
+                "This heir descends under the pact. The sigil at the top shows the Blight: tap it to read what you swore.",
+                "Every boss felled at a new Blight threshold pays a bounty, once.",
+                "Swear beyond your skill and the den keeps everything: a fall banks nothing."));
+            Add(Pact(PactLesson.Bounty, "Bounties", "BOUNTY",
+                "A boss felled at a new Blight threshold paid its bounty: gold and shards, straight to the family.",
+                "Every boss has a bounty at every threshold: Blight 2, 4, 6 and on.",
+                "Raise the Blight and every boss's prize is new again."));
+
             // The enemies' attacks.
             Add(Attack(PatternId.Strike, "A gold ring closes around the enemy's blow.",
                 "Tap the moment it closes to parry. A swipe dodges instead.",
@@ -261,6 +289,13 @@ namespace GaliosDen.Core.Meta
         public static Lesson For(GearLesson gear) => ById[GearId(gear)];
 
         public static string GearId(GearLesson gear) => "gear:" + gear;
+
+        public static Lesson For(PactLesson pact) => ById[PactId(pact)];
+
+        public static string PactId(PactLesson pact) => "pact:" + pact;
+
+        private static Lesson Pact(PactLesson pact, string title, string verb, params string[] lines) =>
+            new Lesson(PactId(pact), LessonKind.Pact, title, verb, lines);
 
         private static Lesson Gear(GearLesson gear, string title, string verb, params string[] lines) =>
             new Lesson(GearId(gear), LessonKind.Gear, title, verb, lines);

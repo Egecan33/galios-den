@@ -78,6 +78,9 @@ namespace GaliosDen.Core.Meta
 
         public Curses Curses => _state.Curses;
 
+        /// <summary>The Pact of Damnation's book: the pact last sworn, bounties claimed, milestones and records.</summary>
+        public PactBook Pact => _state.Pact;
+
         public FeatBook Feats => _state.Feats;
 
         public Codex Codex => _state.Codex;
@@ -372,6 +375,59 @@ namespace GaliosDen.Core.Meta
             return changed;
         }
 
+        // The Pact of Damnation
+
+        /// <summary>True once the Gatekeeper has fallen to the family: the pact can be sworn.</summary>
+        public bool PactOpen => PactRules.IsOpen(Stats.BossesBeaten);
+
+        public bool IsPactUnlocked(PactConditionId id) => PactRules.IsUnlocked(id, Stats.BossesBeaten);
+
+        /// <summary>The highest Blight the family's unlocked conditions reach.</summary>
+        public int MaxBlight => PactRules.MaxBlight(Stats.BossesBeaten);
+
+        /// <summary>The pact the next descent is sworn under: the remembered pact, unlocked conditions only.</summary>
+        public Pact SwornPact => Pact.Sworn.Where(IsPactUnlocked);
+
+        /// <summary>Swears a condition at a rank (0 lifts it). False, changing nothing, while it is locked.</summary>
+        public bool SetPactRank(PactConditionId id, int rank)
+        {
+            if (!IsPactUnlocked(id)) return false;
+            var next = Pact.Sworn.With(id, rank);
+            if (next.Rank(id) == Pact.Sworn.Rank(id)) return true;
+            Pact.Sworn = next;
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Swears a whole pact; locked conditions in it are dropped. False while the pact is closed.</summary>
+        public bool Swear(Pact pact)
+        {
+            if (!PactOpen) return false;
+            Pact.Sworn = (pact ?? new Pact()).Where(IsPactUnlocked);
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Lifts every condition: the next descent is at Blight 0.</summary>
+        public void ClearPact()
+        {
+            if (Pact.Sworn.IsEmpty) return;
+            Pact.Sworn = new Pact();
+            Changed?.Invoke();
+        }
+
+        /// <summary>A pact bounty's gold and shards; only <see cref="PactRewards.Pay"/> calls it.</summary>
+        internal void GrantBountyGoldAndShards(int gold, int shards)
+        {
+            if (gold > 0)
+            {
+                _state.Wallet += gold;
+                Stats.GoldBanked += gold;
+            }
+
+            Gear.AddShards(shards);
+        }
+
         public bool IsModeUnlocked(GameModeId mode) => _state.UnlockedModes.Contains(mode);
 
         public IReadOnlyCollection<GameModeId> UnlockedModes => _state.UnlockedModes;
@@ -416,6 +472,7 @@ namespace GaliosDen.Core.Meta
                 .WithHeirlooms(Heirlooms.Owned())
                 .WithGear(Gear.Loadout)
                 .WithCurses(Curses.Active)
+                .WithPact(SwornPact)
                 .ForMode(mode)
                 .Build();
         }
@@ -453,6 +510,9 @@ namespace GaliosDen.Core.Meta
 
             var heir = familyRun ? Bloodline.Current : null;
             bool escaped = report.Outcome == RunOutcome.Escaped;
+            var beatenBefore = new HashSet<BossId>(Stats.BossesBeaten);
+            summary.Pact = report.Pact ?? new Pact();
+            summary.GateToll = report.GateToll;
 
             // Gold.
             int carried = Math.Max(0, report.GoldCarried);
@@ -471,7 +531,8 @@ namespace GaliosDen.Core.Meta
             // Worn gear wears down on every run it was worn.
             if (familyRun && rules.GearApplies)
             {
-                summary.GearBroke = Gear.WearDown(stats.Kills, stats.HitsTaken, stats.FloorsCleared);
+                double wear = PactRules.WearScale(report.Pact);
+                summary.GearBroke = Gear.WearDown(Worn(stats.Kills, wear), Worn(stats.HitsTaken, wear), Worn(stats.FloorsCleared, wear));
             }
 
             // Gear: banked on an escape like gold, lost on a fall.
@@ -525,6 +586,7 @@ namespace GaliosDen.Core.Meta
             RecordDaily(report, summary);
 
             if (stats.BossesDefeated.Contains(BossId.ShadeKnight)) summary.CursesUnlocked = Curses.Unlock();
+            if (familyRun) RecordPact(report, heir, beatenBefore, summary);
 
             AwardFeats(report, rules, heir, summary);
             summary.ModesUnlocked = RefreshUnlocks();
@@ -586,6 +648,61 @@ namespace GaliosDen.Core.Meta
         }
 
         // Steps of Record
+
+        private static int Worn(int count, double scale) => (int)Math.Round(count * scale, MidpointRounding.AwayFromZero);
+
+        /// <summary>
+        /// The pact's part of a run: what the run's first boss kills unlocked;
+        /// then, in Bloodline only, one bounty per boss felled at this Blight's
+        /// threshold (once ever per boss and threshold), the class's highest
+        /// Blight per boss, and the milestones a boss kill at this Blight reaches.
+        /// </summary>
+        private void RecordPact(RunReport report, Heir heir, HashSet<BossId> beatenBefore, RunSummary summary)
+        {
+            var unlocked = new List<PactConditionId>();
+            foreach (var condition in PactCatalog.All)
+            {
+                if (!beatenBefore.Contains(condition.UnlockedBy) && Stats.HasBeaten(condition.UnlockedBy)) unlocked.Add(condition.Id);
+            }
+
+            summary.ConditionsUnlocked = unlocked;
+            summary.PactOpened = !PactRules.IsOpen(beatenBefore) && PactOpen;
+
+            int blight = report.Blight;
+            if (!PactRules.PaysBounties(report.Mode) || blight <= 0 || heir == null) return;
+            var felled = new List<BossId>();
+            foreach (var boss in report.Stats.BossesDefeated)
+            {
+                if (!felled.Contains(boss)) felled.Add(boss);
+            }
+
+            if (felled.Count == 0) return;
+            int threshold = PactRules.ThresholdFor(blight);
+            var bounties = new List<PactBounty>();
+            var records = new List<BossId>();
+            foreach (var boss in felled)
+            {
+                if (threshold > 0 && Pact.Claim(boss, threshold))
+                {
+                    var bounty = PactRules.Bounty(boss, threshold);
+                    PactRewards.Pay(this, bounty);
+                    bounties.Add(bounty);
+                }
+
+                if (Pact.SetRecord(heir.Class, boss, blight)) records.Add(boss);
+            }
+
+            Pact.HighestBlight = Math.Max(Pact.HighestBlight, blight);
+            var milestones = new List<PactMilestone>();
+            foreach (var milestone in PactRules.MilestonesUpTo(blight))
+            {
+                if (Pact.Reach(milestone)) milestones.Add(milestone);
+            }
+
+            summary.Bounties = bounties;
+            summary.NewRecords = records;
+            summary.NewMilestones = milestones;
+        }
 
         private void SeeOffer(IReadOnlyList<Heir> offer)
         {

@@ -123,6 +123,14 @@ namespace GaliosDen.Core.Simulation
     public static class FamilySimulator
     {
         public static FamilySimulation Play(ulong seed, PilotSkill skill, BotPolicy policy, int maxRuns, bool stopWhenManorDone = false, double shrineShare = 0)
+            => Play(seed, skill, policy, maxRuns, null, stopWhenManorDone, shrineShare);
+
+        /// <summary>
+        /// As above, and before every run the family swears the pact
+        /// <paramref name="pactFor"/> picks (null swears none), so the
+        /// economy tables can measure Blight.
+        /// </summary>
+        public static FamilySimulation Play(ulong seed, PilotSkill skill, BotPolicy policy, int maxRuns, Func<Progression, Pact> pactFor, bool stopWhenManorDone = false, double shrineShare = 0)
         {
             if (policy == null) throw new ArgumentNullException(nameof(policy));
             if (maxRuns < 1) throw new ArgumentOutOfRangeException(nameof(maxRuns));
@@ -143,6 +151,7 @@ namespace GaliosDen.Core.Simulation
                     progression.ChooseHeir(0);
                 }
 
+                if (pactFor != null) progression.Swear(pactFor(progression));
                 int start = StartFloor(progression);
                 var setup = RunSetup.ForFamily(progression, GameModeId.Bloodline, seed * 7919UL + (ulong)i, start);
                 var run = RunSimulator.Simulate(setup, skill, policy, seed * 104729UL + (ulong)i);

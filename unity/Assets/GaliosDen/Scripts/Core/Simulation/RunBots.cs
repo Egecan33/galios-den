@@ -150,7 +150,8 @@ namespace GaliosDen.Core.Simulation
             IEnumerable<HeirloomId> heirlooms = null,
             IEnumerable<CurseId> curses = null,
             GameModeId mode = GameModeId.Bloodline,
-            IEnumerable<GearItem> gear = null)
+            IEnumerable<GearItem> gear = null,
+            Pact pact = null)
         {
             var heir = HeirGenerator.Founder(1, new SeededRandom(1));
             return HeroProfileBuilder.For(heir, "Founder")
@@ -160,6 +161,7 @@ namespace GaliosDen.Core.Simulation
                 .WithHeirlooms(heirlooms ?? Array.Empty<HeirloomId>())
                 .WithCurses(curses ?? Array.Empty<CurseId>())
                 .WithGear(gear)
+                .WithPact(pact)
                 .ForMode(mode)
                 .Build();
         }

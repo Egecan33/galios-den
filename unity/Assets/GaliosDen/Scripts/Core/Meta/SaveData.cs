@@ -30,6 +30,20 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>The family's gear. Added after v2 shipped: a save without it loads with an empty locker.</summary>
         public GearRecord gear = new GearRecord();
+
+        /// <summary>The Pact of Damnation's book. Added after v2 shipped: a save without it loads with no pact sworn.</summary>
+        public PactRecord pact = new PactRecord();
+    }
+
+    /// <summary>The pact last sworn ("Id:rank"), bounties claimed ("Boss:threshold"), milestones ("blight-4") and records ("Class:Boss:Blight").</summary>
+    [Serializable]
+    public sealed class PactRecord
+    {
+        public List<string> sworn = new List<string>();
+        public List<string> bounties = new List<string>();
+        public List<string> milestones = new List<string>();
+        public List<string> records = new List<string>();
+        public int highestBlight;
     }
 
     [Serializable]

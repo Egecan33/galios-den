@@ -34,6 +34,14 @@ namespace GaliosDen.Core.Meta
     /// once. Every stat is capped (see <see cref="Gear.GearTuning.Cap"/>).</item>
     /// <item>Curses on the den: enemy HP, damage, tempo (times the genes'
     /// tempo), events, boss phase.</item>
+    /// <item>The Pact of Damnation (Bloodline, Boss Rush, Gauntlet): Cold
+    /// Hearth puts manor buildings to sleep and Sleeping Relics the heirlooms
+    /// before anything else is counted; Tainted Blood folds one more burden in
+    /// with the modifiers (without its gold); then enemy HP, damage and tempo,
+    /// max HP, the windows, fading and false rings, potion healing, combo
+    /// length and GOOD blows, and the Blight's gold bonus joins the run gold.
+    /// The den-side rules (elites, bosses, fury, feints, the gate, the sand,
+    /// wear and loot) are read from <see cref="HeroProfile.Pact"/>.</item>
     /// </list>
     /// Max HP rounds half away from zero and is never below 1; the ability
     /// never needs fewer than one pip; run gold is never below x0. Rings that
@@ -45,6 +53,8 @@ namespace GaliosDen.Core.Meta
         private readonly HashSet<HeirloomId> _heirlooms = new HashSet<HeirloomId>();
         private readonly List<CurseId> _curses = new List<CurseId>();
         private readonly List<GearItem> _gear = new List<GearItem>();
+        private Pact _pact = new Pact();
+        private int _heirId;
         private HeroClassId _class = HeroClassId.Knight;
         private string _name = "Hero";
         private string _parentName;
@@ -62,6 +72,7 @@ namespace GaliosDen.Core.Meta
                 _name = heir.Name,
                 _look = heir.Look,
                 _parentName = parentName,
+                _heirId = heir.Id,
             };
             builder._genes.AddRange(heir.Genes);
             return builder;
@@ -129,6 +140,13 @@ namespace GaliosDen.Core.Meta
             return this;
         }
 
+        /// <summary>The pact sworn for the run; ignored by modes that take no pact.</summary>
+        public HeroProfileBuilder WithPact(Pact pact)
+        {
+            _pact = pact ?? new Pact();
+            return this;
+        }
+
         public HeroProfileBuilder ForMode(GameModeId mode)
         {
             _mode = ModeCatalog.RulesFor(mode);
@@ -142,15 +160,21 @@ namespace GaliosDen.Core.Meta
             var genes = _mode.GenesApply ? _genes.ToArray() : Array.Empty<GeneId>();
             var combos = GeneComboCatalog.CombosFor(genes);
             var manor = _mode.ManorApplies ? _manor : null;
-            var heirlooms = _mode.HeirloomsApply ? _heirlooms : new HashSet<HeirloomId>();
+            var pact = _mode.PactApplies ? _pact : new Pact();
+            var heirlooms = _mode.HeirloomsApply && !PactRules.RelicsSleep(pact) ? _heirlooms : new HashSet<HeirloomId>();
+            bool manorSleeps = PactRules.ManorSleeps(pact);
+            int manorHp = manorSleeps ? 0 : manor?.BonusMaxHp ?? 0;
+            int manorAttack = manorSleeps ? 0 : manor?.AttackBonus ?? 0;
+            int manorPotions = PactRules.ApothecarySleeps(pact) ? 0 : manor?.BonusHealthPotions ?? 0;
+            double manorWindow = manorSleeps ? 1 : manor?.WindowScale ?? 1;
             var curses = _mode.CursesApply ? _curses.ToArray() : Array.Empty<CurseId>();
             var gear = _mode.GearApplies ? GearBonus.Of(_gear) : GearBonus.None;
 
             // 2. Flat HP.
             double flatHp = heroClass.BaseHp
-                + (manor?.BonusMaxHp ?? 0)
+                + manorHp
                 + (heirlooms.Contains(HeirloomId.ColossusMarrow) ? HeirloomCatalog.ColossusMarrowHp : 0)
-                + gear.MaxHp;
+                + PactRules.Rusted(pact, gear.MaxHp);
 
             // 3. Class passive, genes, combos, curses.
             var parts = new List<HeroModifier> { heroClass.Passive };
@@ -164,10 +188,18 @@ namespace GaliosDen.Core.Meta
 
             foreach (var combo in combos) parts.Add(GeneComboCatalog.Get(combo).Effects);
             foreach (var curse in curses) parts.Add(CurseCatalog.Get(curse).HeroEffects);
+            GeneId? burden = PactRules.TaintedBlood(pact) && _mode.GenesApply ? PactRules.BurdenFor(_heirId, genes) : null;
+            if (burden.HasValue)
+            {
+                var taint = GeneCatalog.Get(burden.Value).Effects.Clone();
+                taint.RunGoldPercent = 0;
+                parts.Add(taint);
+            }
+
             var sum = HeroModifier.Combine(parts);
 
             // 4. Training Yard.
-            double window = manor?.WindowScale ?? 1;
+            double window = manorWindow * PactRules.WindowScale(pact);
 
             // 5. Heirlooms.
             bool hexThread = heirlooms.Contains(HeirloomId.HexThread);
@@ -181,15 +213,16 @@ namespace GaliosDen.Core.Meta
                 TraceRadiusScale = sum.TargetRadiusScale,
                 ExtraTimeScale = sum.ExtraTimeScale * (hexThread ? HeirloomCatalog.HexThreadTimeScale : 1),
                 FeintTell = hexThread,
-                AlwaysFadeRings = sum.FadeRings && !sum.NeverFadeRings,
+                AlwaysFadeRings = (sum.FadeRings || PactRules.FadeRings(pact)) && !sum.NeverFadeRings,
                 NeverFadeRings = sum.NeverFadeRings,
                 MirrorSwipes = sum.MirrorSwipes,
                 Silent = (sum.Perception & Perception.ToneDeaf) != 0,
-                DecoyChance = sum.DecoyChance,
+                DecoyChance = Math.Max(sum.DecoyChance, PactRules.FalseRingChance(pact)),
                 SlipChance = sum.SlashSlipChance,
             };
 
-            double goldPercent = sum.RunGoldPercent + (lantern ? HeirloomCatalog.LanternRunGoldPercent : 0) + gear.GoldFindPercent;
+            double goldPercent = sum.RunGoldPercent + (lantern ? HeirloomCatalog.LanternRunGoldPercent : 0) + gear.GoldFindPercent
+                + 100 * PactRules.GoldBonus(pact.Blight);
             var profile = new HeroProfile
             {
                 Name = _name,
@@ -200,10 +233,10 @@ namespace GaliosDen.Core.Meta
                 ModelScale = modelScale,
                 Perception = sum.Perception,
 
-                MaxHp = Math.Max(1, (int)Math.Round(flatHp * sum.MaxHpScale, MidpointRounding.AwayFromZero)),
-                StartingHealthPotions = Balance.StartingHealthPotions + (manor?.BonusHealthPotions ?? 0) + sum.BonusHealthPotions,
+                MaxHp = Math.Max(1, (int)Math.Round(flatHp * sum.MaxHpScale * PactRules.MaxHpScale(pact), MidpointRounding.AwayFromZero)),
+                StartingHealthPotions = Math.Max(0, Balance.StartingHealthPotions + manorPotions + sum.BonusHealthPotions - PactRules.FewerPotions(pact)),
                 StartingRagePotions = sum.StartingRagePotions,
-                AttackBonus = (manor?.AttackBonus ?? 0) + gear.Attack,
+                AttackBonus = manorAttack + PactRules.Rusted(pact, gear.Attack),
                 StartingFocus = (lantern ? HeirloomCatalog.LanternStartingFocus : 0) + gear.StartingFocus,
 
                 OutgoingScale = sum.OutgoingScale,
@@ -239,10 +272,10 @@ namespace GaliosDen.Core.Meta
 
                 PatternSpeedScale = sum.WorldSpeedScale,
                 MinigameSpeedScale = sum.WorldSpeedScale,
-                ComboLengthBonus = sum.ComboLengthBonus,
+                ComboLengthBonus = sum.ComboLengthBonus + PactRules.ComboBonus(pact),
                 BeastsThrowOneAttack = sum.BeastsThrowOneAttack,
 
-                PotionHealScale = sum.PotionHealScale * (1 + gear.PotionHealPercent / 100.0),
+                PotionHealScale = sum.PotionHealScale * (1 + gear.PotionHealPercent / 100.0) * PactRules.PotionHealScale(pact),
                 PotionSlipPercent = sum.PotionSlipPercent,
                 PotionDropScale = sum.PotionDropScale,
                 PotionCap = sum.PotionCap,
@@ -265,6 +298,9 @@ namespace GaliosDen.Core.Meta
                 HasShadeCloak = heirlooms.Contains(HeirloomId.ShadeCloak),
                 Curses = curses,
                 Gear = gear,
+                Pact = pact,
+                PactBurden = burden,
+                GoodBlowScale = PactRules.GoodBlowScale(pact),
             };
 
             // 5b. Gear perks, each once.
@@ -280,6 +316,11 @@ namespace GaliosDen.Core.Meta
                 profile.NoEvents |= info.NoEvents;
                 profile.BossStartPhase = Math.Max(profile.BossStartPhase, info.BossStartPhase);
             }
+
+            // 7. The pact on the den.
+            profile.EnemyHpScale *= PactRules.EnemyHpScale(pact);
+            profile.EnemyDamageScale *= PactRules.EnemyDamageScale(pact);
+            profile.PatternSpeedScale *= PactRules.TempoScale(pact);
 
             return profile;
         }

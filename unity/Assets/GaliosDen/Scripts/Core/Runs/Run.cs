@@ -94,6 +94,7 @@ namespace GaliosDen.Core.Runs
 
         private readonly IRandom _random;
         private readonly IRandom _gearRandom;
+        private readonly IRandom _pactRandom;
         private readonly bool _legacy;
         private readonly EventSchedule _schedule;
         private readonly Func<int, IReadOnlyList<Heir>> _shadesOn;
@@ -105,6 +106,7 @@ namespace GaliosDen.Core.Runs
         private int _rushIndex;
         private bool _gatekeyUsed;
         private int _perfectStreak;
+        private double _floorStartSeconds;
 
         /// <summary>The first edition's run, as the tap-only clock plays it.</summary>
         public Run(HeroLoadout loadout, IRandom random)
@@ -129,12 +131,14 @@ namespace GaliosDen.Core.Runs
 
             _random = new SeededRandom(setup.Seed);
             if (Rules.GearDrops) _gearRandom = new SeededRandom(setup.Seed ^ GearSeedMix);
+            if (!Profile.Pact.IsEmpty) _pactRandom = new SeededRandom(setup.Seed ^ PactRules.SeedMix);
             _shadesOn = setup.ShadesOn;
             _bodyOf = setup.BodyOf;
             Hero = new Hero(Profile);
             _schedule = new EventSchedule(Rules.HasEvents && !Profile.NoEvents, Profile.EventRoomScale);
             _report.Mode = Mode;
             _report.DailyDate = setup.DailyDate;
+            _report.Pact = Profile.Pact;
 
             if (IsBossRush)
             {
@@ -250,6 +254,35 @@ namespace GaliosDen.Core.Runs
         /// <summary>The run's dice. The duel rolls damage and builds challenges from it, so a seed replays a run.</summary>
         internal IRandom Random => _random;
 
+        // ---------- The Pact of Damnation ----------
+
+        /// <summary>The pact sworn for this run (empty for none).</summary>
+        public Pact Pact => Profile.Pact;
+
+        /// <summary>The run's Blight level.</summary>
+        public int Blight => Profile.Blight;
+
+        /// <summary>The pact's own dice: only a sworn pact rolls them, so a pact-free seed plays as it always did. Null without a pact.</summary>
+        internal IRandom PactRandom => _pactRandom;
+
+        /// <summary>Seconds of fighting and rooms on this floor so far (the clock Sands of the Floor reads).</summary>
+        public double FloorSeconds => Math.Max(0, Stats.Seconds - _floorStartSeconds);
+
+        /// <summary>Sands of the Floor: seconds a floor allows before every exchange costs health; 0 for no limit.</summary>
+        public double SandSeconds => _legacy ? 0 : PactRules.SandSeconds(Profile.Pact);
+
+        /// <summary>Seconds of sand left on this floor; null without the Hourglass.</summary>
+        public double? SandLeft => SandSeconds > 0 ? Math.Max(0, SandSeconds - FloorSeconds) : (double?)null;
+
+        /// <summary>True once this floor's sand has run out.</summary>
+        public bool SandRanOut => SandSeconds > 0 && FloorSeconds >= SandSeconds;
+
+        /// <summary>Sealed Gate: the gate after a boss stays shut, so the heir must clear one more floor to leave.</summary>
+        public bool GateSealed => !_legacy && !IsBossRush && PactRules.GateSealedAfterBoss(Profile.Pact) && Balance.IsBossFloor(Floor);
+
+        /// <summary>The Gate's Toll: gold an escape now would leave at the gate.</summary>
+        public int GateToll => Gold - (int)Math.Round(Gold * PactRules.GateKeeps(Profile.Pact), MidpointRounding.AwayFromZero);
+
         public void Start()
         {
             Require(RunPhase.NotStarted, nameof(Start));
@@ -349,7 +382,7 @@ namespace GaliosDen.Core.Runs
         }
 
         /// <summary>True at a floor gate when the mode lets the hero leave.</summary>
-        public bool CanEscape => Phase == RunPhase.FloorCleared && Rules.EscapeAllowed;
+        public bool CanEscape => Phase == RunPhase.FloorCleared && Rules.EscapeAllowed && !GateSealed;
 
         public void Descend()
         {
@@ -373,6 +406,14 @@ namespace GaliosDen.Core.Runs
         {
             Require(RunPhase.FloorCleared, nameof(Escape));
             if (!Rules.EscapeAllowed) throw new InvalidOperationException($"There is no escape in {Mode}.");
+            if (GateSealed) throw new InvalidOperationException("The pact seals the gate after a boss: clear one more floor.");
+            int toll = GateToll;
+            if (toll > 0)
+            {
+                Gold -= toll;
+                _report.GateToll = toll;
+            }
+
             End(RunOutcome.Escaped, null);
             return Result;
         }
@@ -560,6 +601,7 @@ namespace GaliosDen.Core.Runs
             if (Slot == 1 || _plan == null || _plan.Floor != Floor)
             {
                 _plan = Rules.UsesBiomes && !IsBossRush ? _schedule.Plan(Floor, _random) : new FloorPlan(Floor, null);
+                _floorStartSeconds = Stats.Seconds;
                 FloorStarted?.Invoke(_plan);
             }
 
@@ -604,6 +646,7 @@ namespace GaliosDen.Core.Runs
             if (Slot == FourthSlot.Slot)
             {
                 var plan = FourthSlot.Roll(Floor, ShadeCandidates(), _random);
+                if (plan.Kind == FourthSlotKind.Common && GildedHostCalls()) plan = new FourthSlotPlan(FourthSlotKind.Elite, null);
                 if (plan.Kind == FourthSlotKind.FallenKin)
                 {
                     var shade = Fight(EnemyCatalog.FallenKin(plan.Shade));
@@ -611,15 +654,13 @@ namespace GaliosDen.Core.Runs
                     return Finish(shade);
                 }
 
-                if (plan.Kind == FourthSlotKind.Elite)
-                {
-                    var common = PickCommon(eliteOnly: true);
-                    var trait = EliteRules.PickTrait(common.Traits, _random);
-                    var elite = Fight(new EnemyDefinition(common.Id, common.Name, common.Archetype, common.Kind, common.Variant, EliteRules.Apply(common.Traits, trait)));
-                    elite.UseBiomeMoves(common.Id, Floor);
-                    elite.MakeElite(trait);
-                    return Finish(elite);
-                }
+                if (plan.Kind == FourthSlotKind.Elite) return Finish(GildedElite());
+            }
+
+            if (Slot == PactTuning.SecondEliteSlot && PactRules.GildedHostRank(Profile.Pact) >= 2 && Floor >= PactTuning.EliteFirstFloor
+                && !Profile.GoldRatEveryFloor && _pactRandom.Percent(PactTuning.SecondElitePercent))
+            {
+                return Finish(GildedElite());
             }
 
             if (Profile.GoldRatEveryFloor && Slot == GoldRatSlot)
@@ -682,7 +723,7 @@ namespace GaliosDen.Core.Runs
         {
             var enemy = new Boss(Cursed(EnemyCatalog.BossDefinition(boss)), Floor, Depth, ServantsMet);
             var encounter = new Encounter(Floor, Slot, Depth, enemy, LastSlot);
-            encounter.UseBossMoves(boss, floor, Profile.BossStartPhase, classic: false);
+            encounter.UseBossMoves(boss, floor, Profile.BossStartPhase, classic: false, wardensRank: PactRules.WardensRank(Profile.Pact));
             encounter.LengthenCombos(Profile.ComboLengthBonus);
             ServantsMet = 0;
             return encounter;
@@ -709,6 +750,39 @@ namespace GaliosDen.Core.Runs
             }
 
             return null;
+        }
+
+        /// <summary>An elite of the floor's biome; Gilded Host 2 gives it a second extra trait on the pact's dice.</summary>
+        private Encounter GildedElite()
+        {
+            var common = PickCommon(eliteOnly: true);
+            var trait = EliteRules.PickTrait(common.Traits, _random);
+            var traits = EliteRules.Apply(common.Traits, trait);
+            EliteTrait? second = null;
+            if (PactRules.GildedHostRank(Profile.Pact) >= 2)
+            {
+                second = EliteRules.PickTrait(traits, _pactRandom);
+                traits = EliteRules.AddTrait(traits, second.Value);
+            }
+
+            var elite = Fight(new EnemyDefinition(common.Id, common.Name, common.Archetype, common.Kind, common.Variant, traits));
+            elite.UseBiomeMoves(common.Id, Floor);
+            elite.MakeElite(trait, second);
+            return elite;
+        }
+
+        /// <summary>
+        /// Gilded Host: an ordinary fourth slot turns elite on the pact's own
+        /// dice: from floor 2, and so that 60% of fourth slots in all are elites.
+        /// </summary>
+        private bool GildedHostCalls()
+        {
+            if (PactRules.GildedHostRank(Profile.Pact) < 1 || Floor < PactTuning.EliteFirstFloor) return false;
+            bool baseCanRoll = Floor >= EliteRules.FirstFloor;
+            int percent = baseCanRoll
+                ? (int)Math.Round(100.0 * (PactTuning.ElitePercent - EliteRules.Percent) / (100 - EliteRules.Percent))
+                : PactTuning.ElitePercent;
+            return _pactRandom.Percent(percent);
         }
 
         private const string GoldRatId = "gold-rat";
@@ -850,7 +924,7 @@ namespace GaliosDen.Core.Runs
         {
             if (_gearRandom == null) return null;
             var source = encounter.IsBoss ? DropSource.Boss : encounter.IsElite ? DropSource.Elite : DropSource.Common;
-            return GearDrops.Roll(source, encounter.Floor, _gearRandom);
+            return GearDrops.Roll(source, encounter.Floor, _gearRandom, PactRules.LootShift(Profile.Blight));
         }
 
         /// <summary>The Gatekey and the Bargain: the slot passes with no kill and no loot.</summary>
@@ -884,12 +958,13 @@ namespace GaliosDen.Core.Runs
         private LootDrop RollLoot(Encounter encounter)
         {
             var enemy = encounter.Enemy;
-            double scale = encounter.GoldMultiplier * DenBalance.KillGoldScale * Profile.KillGoldScale * Profile.RunGoldScale;
+            bool bare = encounter.IsElite && PactRules.ElitesBare(Profile.Pact);
+            double scale = (bare ? 1 : encounter.GoldMultiplier) * DenBalance.KillGoldScale * Profile.KillGoldScale * Profile.RunGoldScale;
             if (enemy.Kind == EnemyKind.GoldRat) scale *= Profile.GoldRatRewardScale;
             int gold = Scaled(enemy.GoldReward, scale);
 
             double drops = DenBalance.PotionDropScale * Profile.PotionDropScale;
-            bool health = encounter.IsElite || _random.Percent(Clamp(Balance.HealthPotionDropPercent(Depth) * drops));
+            bool health = (encounter.IsElite && !bare) || _random.Percent(Clamp(Balance.HealthPotionDropPercent(Depth) * drops));
             bool rage = _random.Percent(Clamp(Balance.RagePotionDropPercent * drops));
             var gift = GivePotions(health ? 1 : 0, rage ? 1 : 0);
             return new LootDrop(gold + gift.Gold, gift.Health > 0, gift.Rage > 0);
