@@ -472,7 +472,9 @@ namespace GaliosDen.Game.Flow
         private void RebuildHero(Heir heir, bool gear = true)
         {
             var parent = Family.Bloodline.TryGet(heir.ParentId, out var p) ? p : null;
-            _c.Hero.Rebuild(heir.Class, heir.Genes, heir.Look, parent?.Look);
+            // ?hallgenes=1 dresses the heir at home in the ?genes= list too (display only).
+            var genes = _screen == Screen.Hall && _c.Options.HallGenes ? WithForcedGenes(heir).Genes : heir.Genes;
+            _c.Hero.Rebuild(heir.Class, genes, heir.Look, parent?.Look);
             DressHero(gear);
         }
 

@@ -240,6 +240,17 @@ namespace GaliosDen.Game.Platform
         /// <summary>Comma-separated gene names given to the heir of every run (<c>?genes=Gambler,Grudge</c>): a playtest switch.</summary>
         public string Genes { get; set; }
 
+        /// <summary>With <see cref="Genes"/>, the heir by the Hall's fire wears them too (<c>?hallgenes=1</c>): a playtest switch for looking at a gene at home.</summary>
+        public bool HallGenes { get; set; }
+
+        /// <summary>
+        /// A fresh family that has been down a while (<c>?fresh&amp;stock=1</c>):
+        /// every boss but the secret one beaten, curses and the pact open, part
+        /// of the manor built, gear in the satchel. A playtest switch for
+        /// reaching the late screens; it only ever acts on a fresh family.
+        /// </summary>
+        public bool Stock { get; set; }
+
         /// <summary>Set by tests before the scene loads; wins over the URL.</summary>
         public static LaunchOptions Override { get; set; }
 
@@ -289,6 +300,8 @@ namespace GaliosDen.Game.Platform
             if (p.TryGetValue("pact", out var pact)) options.Pact = pact;
             if (p.TryGetValue("event", out var denEvent)) options.Event = denEvent;
             if (p.TryGetValue("genes", out var genes)) options.Genes = genes;
+            if (p.TryGetValue("hallgenes", out var hallGenes) && hallGenes != "0" && hallGenes != "false") options.HallGenes = true;
+            if (p.TryGetValue("stock", out var stock) && stock != "0" && stock != "false") options.Stock = true;
             if (p.TryGetValue("lab", out var lab) && lab != "0" && lab != "false")
             {
                 options.Lab = true;
