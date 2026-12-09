@@ -553,7 +553,7 @@ namespace GaliosDen.Game.Tests
             // Today, the family tree and chronicle, the Manor, the Feats, the Pact and the Armory are the heir's to see; only the Codex is plain.
             foreach (HallTab tab in System.Enum.GetValues(typeof(HallTab)))
             {
-                c.Hall.Select(tab);
+                c.Hall.Select(tab, true); // forced: the seeded family has not unlocked the Curses page
                 yield return Settle(senses);
                 Assert.That(c.Hall.Tab, Is.EqualTo(tab));
                 if (tab == HallTab.Codex) AssertPlain(c, watch, senses, label, "the Codex");

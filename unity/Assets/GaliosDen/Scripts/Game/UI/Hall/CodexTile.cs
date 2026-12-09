@@ -150,7 +150,7 @@ namespace GaliosDen.Game.UI
             if (picture.IsPhoto && photos == null) kind = CodexPictureKind.Icon;
 
             // A sealed lesson or medallion is a sealed tile; a sealed photo is the model's silhouette.
-            if (!known && (kind == CodexPictureKind.Icon || kind == CodexPictureKind.Gesture || kind == CodexPictureKind.Demo))
+            if (!known && !picture.Silhouette && (kind == CodexPictureKind.Icon || kind == CodexPictureKind.Gesture || kind == CodexPictureKind.Demo))
             {
                 PictureKind = CodexPictureKind.Icon;
                 ShowMedallion(IconId.Lock, SealedPlate, TypeKit.Faint);

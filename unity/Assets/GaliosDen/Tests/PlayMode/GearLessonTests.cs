@@ -398,6 +398,7 @@ namespace GaliosDen.Game.Tests
                         Assert.That(entry.Name, Does.StartWith("Unfound"), "a base never held gives its name away");
                         Assert.That(entry.Facts[0].Text, Is.EqualTo(CodexBook.UnfoundGear));
                         Assert.That(entry.Picture.Ink.maxColorComponent, Is.LessThan(0.35f), "the silhouette of " + info.Name + " is not dark");
+                        Assert.That(entry.Picture.Silhouette, Is.True, info.Name + " shows a lock instead of its silhouette");
                         continue;
                     }
 

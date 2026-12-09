@@ -280,7 +280,7 @@ namespace GaliosDen.Game.UI
             if (_photos != null) _photos.StopLive();
             _pictureGlow.color = known ? _tint.WithAlpha(0.28f) : Color.clear;
 
-            if (!known && (picture.Kind == CodexPictureKind.Icon || picture.Kind == CodexPictureKind.Gesture || picture.Kind == CodexPictureKind.Demo))
+            if (!known && !picture.Silhouette && (picture.Kind == CodexPictureKind.Icon || picture.Kind == CodexPictureKind.Gesture || picture.Kind == CodexPictureKind.Demo))
             {
                 ShowMedallion(IconId.Lock, Palette.Hex(0x120E18), TypeKit.Faint);
                 ShowBadge(picture.Badge, false);

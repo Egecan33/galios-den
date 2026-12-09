@@ -114,11 +114,16 @@ namespace GaliosDen.Game.Tests
 
             // Seven tabs fit: every label whole inside its tab, and every tab a thumb's height (96 px or more on a 1080-wide screen).
             var bar = UiHarness.Find("Hall/TabBar/Tabs").transform;
-            Assert.That(bar.childCount, Is.EqualTo(System.Enum.GetValues(typeof(HallTab)).Length), "a tab for every page");
-            var corners = new Vector3[4];
+            var tabRects = new List<RectTransform>();
             for (int i = 0; i < bar.childCount; i++)
             {
-                var tabRect = (RectTransform)bar.GetChild(i);
+                if (bar.GetChild(i).GetComponent<Button>() != null) tabRects.Add((RectTransform)bar.GetChild(i));
+            }
+
+            Assert.That(tabRects.Count, Is.EqualTo(System.Enum.GetValues(typeof(HallTab)).Length), "a tab for every page");
+            var corners = new Vector3[4];
+            foreach (var tabRect in tabRects)
+            {
                 tabRect.GetWorldCorners(corners);
                 float tall = (corners[1].y - corners[0].y) * 1080f / Screen.width;
                 if (tall < 96f) problems.Add($"tab {tabRect.name} is {tall:0} px tall at 1080 wide");

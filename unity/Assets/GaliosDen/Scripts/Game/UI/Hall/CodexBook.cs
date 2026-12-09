@@ -58,8 +58,9 @@ namespace GaliosDen.Game.UI
     public readonly struct CodexPicture
     {
         private CodexPicture(CodexPictureKind kind, IconId icon, Color face, Color ink, GestureDemo.Kind gesture, EnemyDefinition enemy, GeneId[] genes, IconId? badge,
-            string demoKey = null, Func<UiContext, RectTransform, float, Behaviour> make = null)
+            string demoKey = null, Func<UiContext, RectTransform, float, Behaviour> make = null, bool silhouette = false)
         {
+            Silhouette = silhouette;
             DemoKey = demoKey;
             Make = make;
             Kind = kind;
@@ -96,6 +97,12 @@ namespace GaliosDen.Game.UI
         /// <summary>Builds a <see cref="CodexPictureKind.Demo"/> picture centred in the parent, the given size wide.</summary>
         public Func<UiContext, RectTransform, float, Behaviour> Make { get; }
 
+        /// <summary>
+        /// A medallion that is itself the sealed picture: a dark shape of the
+        /// thing (an unfound gear base), shown as it is instead of the lock.
+        /// </summary>
+        public bool Silhouette { get; }
+
         /// <summary>True for the pictures <see cref="CodexPhotos"/> renders from a model.</summary>
         public bool IsPhoto => Kind == CodexPictureKind.Enemy || Kind == CodexPictureKind.Heir;
 
@@ -107,6 +114,10 @@ namespace GaliosDen.Game.UI
 
         public static CodexPicture Medallion(IconId icon, Color face, Color ink) =>
             new CodexPicture(CodexPictureKind.Icon, icon, face, ink, GestureDemo.Kind.Pulse, null, null, null);
+
+        /// <summary>The dark shape of something not found yet; a sealed tile shows it in place of the lock.</summary>
+        public static CodexPicture Shadow(IconId icon, Color face, Color ink) =>
+            new CodexPicture(CodexPictureKind.Icon, icon, face, ink, GestureDemo.Kind.Pulse, null, null, null, silhouette: true);
 
         public static CodexPicture Of(GestureDemo.Kind gesture, Color ink, IconId badge) =>
             new CodexPicture(CodexPictureKind.Gesture, badge, UiColors.ObsidianRow, ink, gesture, null, null, badge);
@@ -736,7 +747,7 @@ namespace GaliosDen.Game.UI
             if (held == 0)
             {
                 var sealedEntry = new CodexEntry(GearKey(info.Id), "Unfound " + slot.ToLowerInvariant(), false,
-                    CodexPicture.Medallion(icon, Palette.Hex(0x15101C), Palette.Hex(0x3B3348))) { Kicker = slot.ToUpperInvariant() };
+                    CodexPicture.Shadow(icon, Palette.Hex(0x15101C), Palette.Hex(0x4A4058))) { Kicker = slot.ToUpperInvariant() };
                 sealedEntry.Fact("Sealed", UnfoundGear, true);
                 return sealedEntry;
             }
