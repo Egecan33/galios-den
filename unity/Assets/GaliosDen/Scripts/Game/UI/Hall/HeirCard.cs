@@ -1,5 +1,6 @@
 using System;
 using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Locale;
 using GaliosDen.Core.Meta;
 using GaliosDen.Game.Art;
 using TMPro;
@@ -133,6 +134,7 @@ namespace GaliosDen.Game.UI
                 if (heir.IsBlood && heir.IsAlive) y += Line(_ui, _content, FamilyWords.MightParts(bloodline, heir), TextStyle.Caption, UiColors.Gold, y, width) + 10f;
                 string reason = heir.IsAlive ? FamilyWords.SendReason(bloodline, heir) : null;
                 if (reason != null) y += Line(_ui, _content, reason, TextStyle.BodyStrong, UiColors.Burden, y, width) + 10f;
+                y = Choices(heir, bloodline, family, y, width);
                 y += 8f;
             }
 
@@ -156,6 +158,44 @@ namespace GaliosDen.Game.UI
             Motion.Scale(_card, 0.9f, 1f, 0.32f, Ease.OutBack);
             Motion.Scale((RectTransform)_portrait.transform, 0.6f, 1f, 0.4f, Ease.OutBack, 0.08f);
             MagicText.On(_name).SpellIn(0.03f, false, 4f, 0.24f);
+        }
+
+        /// <summary>
+        /// What the family's choices left (unity/DESIGN.md, "Family choices"): the wedding and its kind,
+        /// lessons given and taken, marks with their effect; and, for one who may teach, a button per pupil.
+        /// </summary>
+        private float Choices(Heir heir, Bloodline bloodline, Progression family, float y, float width)
+        {
+            string wedding = FamilyWords.WeddingLine(heir);
+            if (wedding != null) y += Line(_ui, _content, wedding, TextStyle.Caption, TypeKit.Parchment, y, width) + 10f;
+            foreach (string line in FamilyWords.LessonLines(bloodline, heir)) y += Line(_ui, _content, line, TextStyle.Caption, UiColors.Gold, y, width) + 10f;
+            foreach (string line in FamilyWords.MarkLines(bloodline, heir)) y += Line(_ui, _content, line, TextStyle.BodyStrong, UiColors.Burden, y, width) + 10f;
+            if (family == null || !heir.IsAlive || !bloodline.CanTeach(heir) || bloodline.PupilOf(heir) != null) return y;
+
+            int shown = 0;
+            foreach (var pupil in bloodline.Living)
+            {
+                if (family.CheckTeach(heir, pupil) != TeachCheck.Ok) continue;
+                var teacher = heir;
+                var button = _ui.Chrome.Button(_content, "Teach" + pupil.Id, Loc.Format("TEACH {pupil}", ("pupil", Names.Upper(pupil.Name, family.Language))), new Vector2(0.5f, 1f),
+                    new Vector2(0, -y - 60f), new Vector2(width - 40f, 112), ButtonKind.Secondary, () =>
+                    {
+                        if (!family.Teach(teacher, pupil)) return;
+                        _ui.Play(UiCue.Reveal);
+                        _ui.Toast(Loc.Format("{teacher} took {pupil} as a pupil.", ("teacher", teacher.Name), ("pupil", pupil.Name)), UiColors.Gold, high: true);
+                        Show(teacher, bloodline, family);
+                    }, IconId.Book);
+                y += 124f;
+                if (++shown == 3) break;
+            }
+
+            if (shown == 0 && bloodline.PupilsOf(heir).Count == 0)
+            {
+                string why = bloodline.InTraining().Count >= family.TrainingPlaces ? FamilyWords.TeachLock(TeachCheck.NoRoom) : "No one young of the blood to teach yet";
+                y += Line(_ui, _content, why, TextStyle.Caption, TypeKit.Faint, y, width) + 10f;
+            }
+
+            return y;
         }
 
         public void Close()

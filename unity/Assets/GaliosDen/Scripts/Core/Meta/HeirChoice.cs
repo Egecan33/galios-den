@@ -80,6 +80,21 @@ namespace GaliosDen.Core.Meta
             }
         }
 
+        /// <summary>
+        /// What the family's choices left on someone, for the picker beside the reason (unity/DESIGN.md,
+        /// "Family choices"): "has a score to settle", "taught by Kaan", "in lessons with Kaan", or null.
+        /// </summary>
+        public static string Note(Bloodline bloodline, Heir person)
+        {
+            if (bloodline == null) throw new ArgumentNullException(nameof(bloodline));
+            if (person == null || !person.IsBlood) return null;
+            if (bloodline.ScoreOf(person) != null) return "has a score to settle";
+            var teacher = bloodline.TeacherOf(person);
+            if (teacher == null) return null;
+            if (person.Training == TrainingState.Training) return Locale.Loc.Format("in lessons with {teacher}", ("teacher", teacher.Name));
+            return Locale.Loc.Format("taught by {teacher}", ("teacher", teacher.Name));
+        }
+
         public static string SortWord(CandidateSort sort)
         {
             switch (sort)

@@ -28,6 +28,15 @@ namespace GaliosDen.Game.UI
 
             /// <summary>The tree's views: a folded branch, then the branch opening into its people.</summary>
             Views,
+
+            /// <summary>True blood or new blood: a gold cousin's child runs true, an outsider's child brings something new.</summary>
+            HouseMatch,
+
+            /// <summary>A teacher passes the lesson along the link to a younger pupil, who grows and earns the book.</summary>
+            Training,
+
+            /// <summary>A parent falls (the skull), and the child left behind takes on the mark.</summary>
+            Marks,
         }
 
         private const float Unit = 110f;
@@ -58,6 +67,9 @@ namespace GaliosDen.Game.UI
                 case LessonCatalog.ChroniclePicture: return Kind.Chronicle;
                 case LessonCatalog.ResumePicture: return Kind.Resume;
                 case LessonCatalog.TreeViewsPicture: return Kind.Views;
+                case LessonCatalog.HouseMatchPicture: return Kind.HouseMatch;
+                case LessonCatalog.TrainingPicture: return Kind.Training;
+                case LessonCatalog.MarksPicture: return Kind.Marks;
                 default: return null;
             }
         }
@@ -114,6 +126,9 @@ namespace GaliosDen.Game.UI
                 case Kind.Match: Match(time); break;
                 case Kind.Resume: Resume(time % 3.6f / 3.6f); break;
                 case Kind.Views: Views(time % 3.4f / 3.4f); break;
+                case Kind.HouseMatch: HouseMatch(time % 4f / 4f); break;
+                case Kind.Training: Training(time % 3.6f / 3.6f); break;
+                case Kind.Marks: Marks(time % 3.6f / 3.6f); break;
                 default: Chronicle(time % 2.8f / 2.8f); break;
             }
         }
@@ -228,6 +243,102 @@ namespace GaliosDen.Game.UI
             float bounce = Mathf.Abs(Mathf.Sin(time * 4f));
             _icon2.rectTransform.anchoredPosition = new Vector2(30, -32 + bounce * 8f);
             _icon2.color = UiColors.Gold;
+        }
+
+        /// <summary>
+        /// Two couples side by side. Left, wed to a gold cousin: the child glows gold (the blood runs true).
+        /// Right, wed to an outsider: the child gets a new star. Each side lights in turn.
+        /// </summary>
+        private void HouseMatch(float t)
+        {
+            bool left = t < 0.5f;
+            float phase = Mathf.Clamp01((t % 0.5f) / 0.25f);
+            for (int side = 0; side < 2; side++)
+            {
+                float x = side == 0 ? -24f : 24f;
+                bool lit = (side == 0) == left;
+                float alpha = lit ? 1f : 0.45f;
+                var a = new Vector2(x - 11, 24);
+                var b = new Vector2(x + 11, 24);
+                var spouseInk = side == 0 ? UiColors.Gold : UiColors.Parchment;
+                Line(_links[side * 2], a, b, (side == 0 ? UiColors.Gold : UiColors.GoldDeep).WithAlpha(alpha));
+                Line(_links[side * 2 + 1], new Vector2(x, 24), new Vector2(x, -4), UiColors.GoldDeep.WithAlpha(alpha));
+                Set(_people[side * 2], a, 16f, UiColors.Ivory, alpha);
+                Set(_people[side * 2 + 1], b, 16f, spouseInk, alpha);
+            }
+
+            var child = new Vector2(left ? -24f : 24f, -16);
+            Set(_people[4], child, 18f * Mathf.Max(0.4f, phase), left ? UiColors.Gold : UiColors.Ivory, 1f);
+            if (left)
+            {
+                _halo.rectTransform.anchoredPosition = child;
+                _halo.rectTransform.sizeDelta = Vector2.one * Mathf.Lerp(36f, 26f, phase);
+                _halo.color = UiColors.Gold.WithAlpha(phase);
+            }
+            else
+            {
+                _icon2.sprite = UiArt.Icon(IconId.Star);
+                _icon2.rectTransform.anchoredPosition = child + new Vector2(14, -14);
+                _icon2.color = UiColors.Ivory.WithAlpha(phase);
+            }
+        }
+
+        /// <summary>A teacher and a younger pupil; a spark runs along the link twice, the pupil grows, then the book.</summary>
+        private void Training(float t)
+        {
+            var teacher = new Vector2(-26, 16);
+            var pupil = new Vector2(26, -10);
+            Line(_links[0], teacher, pupil, UiColors.GoldDeep);
+            Set(_people[0], teacher, 24f, UiColors.Ivory, 1f);
+            int step = t < 0.4f ? 0 : t < 0.8f ? 1 : 2;
+            Set(_people[1], pupil, 14f + step * 3f, step == 2 ? UiColors.Gold : UiColors.Ivory, 1f);
+            if (step < 2)
+            {
+                float run = (t % 0.4f) / 0.4f;
+                var spark = Vector2.Lerp(teacher, pupil, run);
+                _bits[0].rectTransform.anchoredPosition = spark;
+                _bits[0].rectTransform.sizeDelta = new Vector2(8, 8);
+                _bits[0].rectTransform.localRotation = Quaternion.identity;
+                _bits[0].color = UiColors.Gold;
+            }
+            else
+            {
+                float pop = Pop(t, 0.8f);
+                _icon.sprite = UiArt.Icon(IconId.Book);
+                _icon.rectTransform.anchoredPosition = pupil + new Vector2(0, 26);
+                _icon.rectTransform.localScale = Vector3.one * pop;
+                _icon.color = UiColors.Gold;
+            }
+        }
+
+        /// <summary>A parent above a child; the parent falls (dims, a skull), then the child's ring turns red and gold.</summary>
+        private void Marks(float t)
+        {
+            var parent = new Vector2(0, 24);
+            var child = new Vector2(0, -16);
+            bool fallen = t > 0.3f;
+            Line(_links[0], parent, child, UiColors.GoldDeep.WithAlpha(fallen ? 0.4f : 1f));
+            Set(_people[0], parent, 20f, fallen ? UiColors.Parchment : UiColors.Ivory, fallen ? 0.35f : 1f);
+            Set(_people[1], child, 18f, UiColors.Ivory, 1f);
+            if (fallen)
+            {
+                float pop = Pop(t, 0.3f);
+                _icon.sprite = UiArt.Icon(IconId.Skull);
+                _icon.rectTransform.anchoredPosition = parent + new Vector2(22, 4);
+                _icon.rectTransform.localScale = Vector3.one * 0.8f * pop;
+                _icon.color = UiColors.Danger;
+            }
+
+            if (t > 0.6f)
+            {
+                float glow = Mathf.Clamp01((t - 0.6f) / 0.15f);
+                _halo.rectTransform.anchoredPosition = child;
+                _halo.rectTransform.sizeDelta = Vector2.one * Mathf.Lerp(40f, 28f, glow);
+                _halo.color = UiColors.Danger.WithAlpha(glow);
+                _icon2.sprite = UiArt.Icon(IconId.Fang);
+                _icon2.rectTransform.anchoredPosition = child + new Vector2(20, -12);
+                _icon2.color = UiColors.Gold.WithAlpha(glow);
+            }
         }
 
         /// <summary>

@@ -597,6 +597,8 @@ namespace GaliosDen.Game.UI
 
             _matchSheet.Show(_family, person);
             Teach(LessonCatalog.For(FamilyLesson.Matches), null);
+            // Once the plain rule is known, the cousin of the house beside the outsiders.
+            if (_family.HasLearned(LessonCatalog.For(FamilyLesson.Matches))) Teach(LessonCatalog.For(FamilyLesson.HouseMatch), null);
         }
 
         private readonly List<KeyValuePair<Lesson, RectTransform>> _toTeach = new List<KeyValuePair<Lesson, RectTransform>>();
@@ -677,7 +679,8 @@ namespace GaliosDen.Game.UI
                 _choose.SetLabel(LockReason == null ? "SEND " + Names.Upper(child.Name, _family.Language) + " DOWN" : LockReason.ToUpperInvariant());
                 _choose.SetLocked(LockReason);
                 _choose.SetIcon(LockReason == null ? IconId.Crown : IconId.Lock);
-                _who.text = FamilyWords.Who(bloodline, child);
+                string note = HeirChoice.Note(bloodline, child);
+                _who.text = note == null ? FamilyWords.Who(bloodline, child) : Loc.Join("  ·  ", new[] { FamilyWords.Who(bloodline, child), note });
                 _match.SetLocked(FamilyWords.MatchLock(bloodline.CheckMatch(child)));
                 if (!child.IsBlood) Teach(LessonCatalog.For(FamilyLesson.MarriedIn), _choose.Rect);
                 else if (_family.Might(child) != 0) Teach(LessonCatalog.For(FamilyLesson.Might), _who.rectTransform);

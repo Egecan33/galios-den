@@ -211,7 +211,8 @@ namespace GaliosDen.Game.UI
             int age = bloodline.AgeOf(person);
             if (!person.IsBlood) return "married in";
             if (bloodline.CheckSend(person) == SendCheck.TooYoung) return age == 0 ? "newborn" : $"{age}, too young";
-            return person.ClassInfo.Name + "  ·  " + age;
+            string note = HeirChoice.Note(bloodline, person);
+            return person.ClassInfo.Name + "  ·  " + age + (note != null ? "  ·  " + note : string.Empty);
         }
 
         private Row MakeRow(int index)

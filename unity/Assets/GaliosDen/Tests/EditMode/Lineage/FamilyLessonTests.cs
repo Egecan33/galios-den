@@ -17,6 +17,7 @@ namespace GaliosDen.Core.Tests
             {
                 LessonCatalog.FamilyTreePicture, LessonCatalog.MarriedInPicture, LessonCatalog.MightPicture,
                 LessonCatalog.MatchPicture, LessonCatalog.ChroniclePicture, LessonCatalog.TreeViewsPicture,
+                LessonCatalog.HouseMatchPicture, LessonCatalog.TrainingPicture, LessonCatalog.MarksPicture,
             };
             foreach (FamilyLesson rule in Enum.GetValues(typeof(FamilyLesson)))
             {

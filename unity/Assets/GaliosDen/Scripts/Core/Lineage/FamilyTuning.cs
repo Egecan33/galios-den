@@ -178,8 +178,12 @@ namespace GaliosDen.Core.Lineage
         /// <summary>The most might a finished lesson gives: half the teacher's seasons, rounded up.</summary>
         public const int TaughtMightCap = 2;
 
-        /// <summary>Extra damage against the foe who took a parent or a teacher, in percent.</summary>
-        public const int ScorePercent = 10;
+        /// <summary>
+        /// Extra damage against the foe who took a parent or a teacher, in percent. 5, not 10: over 150 simulated
+        /// families both moved a Legendary in the first 30 descents alike (Average 0.19 to 0.23, Strong 0.33), and
+        /// 5 keeps the 20-family ledger band (0.45) with room (unity/DESIGN.md, "Family choices").
+        /// </summary>
+        public const int ScorePercent = 5;
 
         /// <summary>Might of someone raised by the house after both parents died.</summary>
         public const int RaisedMight = 1;
