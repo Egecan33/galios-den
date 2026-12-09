@@ -117,6 +117,27 @@ namespace GaliosDen.Core.Tests
                 Assert.That(p.FocusForDodge(true), Is.EqualTo(2));
             },
             [GeneId.Gentle] = p => { Assert.That(p.NeverCrits, Is.True); Assert.That(p.IncomingScale, Is.EqualTo(0.75)); },
+
+            // The later genes (51-60).
+            [GeneId.ThickSkull] = p => { Assert.That(p.FirstBlowScale, Is.EqualTo(0.5)); Gold(p, 0); },
+            [GeneId.Grudge] = p => Assert.That(p.GrudgeSlashScale, Is.EqualTo(2)),
+            [GeneId.Hiccups] = p => { Assert.That(p.HiccupEverySlashes, Is.EqualTo(4)); Gold(p, 20); },
+            [GeneId.StageFright] = p =>
+            {
+                Assert.That(p.BigFightPerfectScale, Is.EqualTo(0.7));
+                Assert.That(p.Timing.PerfectScale, Is.EqualTo(1), "the window only shrinks in front of a boss or an elite");
+                Gold(p, 30);
+            },
+            [GeneId.Sleepwalker] = p => { Assert.That(p.SleepwalkParries, Is.EqualTo(1)); Assert.That(p.SleepwalkMisses, Is.EqualTo(1)); },
+            [GeneId.Pacifist] = p => { Assert.That(p.QuietTurns, Is.EqualTo(1)); Assert.That(p.OpeningFocus, Is.EqualTo(2)); },
+            [GeneId.NightOwl] = p =>
+            {
+                Assert.That(p.OutgoingScaleAt(2, 1), Is.EqualTo(1.25));
+                Assert.That(p.OutgoingScaleAt(3, 1), Is.EqualTo(0.85));
+            },
+            [GeneId.Fanged] = p => { Assert.That(p.KillHealFraction, Is.EqualTo(0.08)); Assert.That(p.PotionHealScale, Is.EqualTo(0.7)); },
+            [GeneId.Gambler] = p => Assert.That(p.KillTossDoublePercent, Is.EqualTo(50)),
+            [GeneId.Loudmouth] = p => Assert.That(p.EliteChanceScale, Is.EqualTo(2)),
         };
 
         private static readonly Dictionary<GeneComboId, Action<HeroProfile>> ComboTable = new Dictionary<GeneComboId, Action<HeroProfile>>
@@ -146,6 +167,12 @@ namespace GaliosDen.Core.Tests
             [GeneComboId.TreasureNose] = p => Assert.That(p.GoldRatEveryFloor, Is.True),
             [GeneComboId.Charmer] = p => Assert.That(p.BargainGoldShare, Is.EqualTo(0.25)),
             [GeneComboId.Scribe] = p => Assert.That(p.SigilAlwaysReflects, Is.True),
+
+            // The later combos.
+            [GeneComboId.Dreamwalker] = p => { Assert.That(p.SleepwalkParries, Is.EqualTo(2)); Assert.That(p.SleepwalkMisses, Is.EqualTo(1)); },
+            [GeneComboId.BloodFeud] = p => Assert.That(p.GrudgeSlashScale, Is.EqualTo(3)),
+            [GeneComboId.HighRoller] = p => Assert.That(p.KillTossDoublePercent, Is.EqualTo(65)),
+            [GeneComboId.Saint] = p => Assert.That(p.OpeningFocus, Is.GreaterThanOrEqualTo(p.FocusNeeded), "a full bar for any class"),
         };
 
         private static void Gold(HeroProfile profile, int percent) =>

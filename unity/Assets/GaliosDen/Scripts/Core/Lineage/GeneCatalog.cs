@@ -109,7 +109,7 @@ namespace GaliosDen.Core.Lineage
     }
 
     /// <summary>
-    /// The fifty genes of unity/DESIGN.md, indexed by <see cref="GeneId"/>.
+    /// The genes of unity/DESIGN.md (the first fifty, then the later ten), indexed by <see cref="GeneId"/>.
     /// Effects are data (<see cref="HeroModifier"/>); a gene whose effect is a
     /// rule rather than a stat sets a field the fight reads, never an id check.
     /// </summary>
@@ -289,6 +289,38 @@ namespace GaliosDen.Core.Lineage
             Quirk(GeneId.Gentle, "Gentle", "the Gentle",
                 "You never crit (Perfect deals Good damage), enemies hit 25% softer", "Flower behind the ear",
                 new HeroModifier { NeverCrits = true, IncomingScale = 0.75 }),
+
+            // Later genes (51-60)
+            Gift(GeneId.ThickSkull, "Thick Skull", "the Thick-Skulled",
+                "The first blow you take in every fight is halved", "Dented pot helm",
+                new HeroModifier { FirstBlowScale = GeneTuning.ThickSkullFirstBlowScale }),
+            Gift(GeneId.Grudge, "Grudge", "the Grudge-Bearer",
+                "After a blow lands on you, your next slash deals double", "Scowl, red war paint",
+                new HeroModifier { GrudgeSlashScale = GeneTuning.GrudgeSlashScale }),
+            Burden(GeneId.Hiccups, "Hiccups", "the Hiccuper",
+                "Every fourth slash is hiccuped away", "Puffed cheeks, a hic bubble",
+                new HeroModifier { HiccupEverySlashes = GeneTuning.HiccupEverySlashes, RunGoldPercent = 20 }),
+            Burden(GeneId.StageFright, "Stage Fright", "the Stage-Struck",
+                "Against bosses and elites the Perfect window is 30% smaller", "Pale, sweat drops",
+                new HeroModifier { BigFightPerfectScale = GeneTuning.StageFrightPerfectScale, RunGoldPercent = 30 }),
+            Quirk(GeneId.Sleepwalker, "Sleepwalker", "the Sleepwalker",
+                "The first attack of every fight is parried for you; your first slash of every fight misses", "Nightcap, shut eyes",
+                new HeroModifier { SleepwalkParries = GeneTuning.SleepwalkParries, SleepwalkMisses = GeneTuning.SleepwalkMisses }),
+            Quirk(GeneId.Pacifist, "Pacifist", "the Pacifist",
+                "Slashes deal no damage on your first turn of a fight; every fight starts with 2 Focus", "White feather, open hands",
+                new HeroModifier { QuietTurns = GeneTuning.PacifistQuietTurns, OpeningFocus = GeneTuning.PacifistOpeningFocus }),
+            Quirk(GeneId.NightOwl, "Night Owl", "the Night Owl",
+                "Damage +25% on even floors, -15% on odd floors", "Wide ringed eyes, owl feather",
+                new HeroModifier { EvenFloorsOutgoingScale = GeneTuning.NightOwlEvenFloorsScale, OddFloorsOutgoingScale = GeneTuning.NightOwlOddFloorsScale }),
+            Quirk(GeneId.Fanged, "Fanged", "the Fanged",
+                "Every kill heals 8% of max HP; potions heal 30% less", "Pale, small fangs",
+                new HeroModifier { KillHealFraction = GeneTuning.FangedKillHealFraction, PotionHealScale = 0.7 }),
+            Quirk(GeneId.Gambler, "Gambler", "the Gambler",
+                "Every kill pays double or a quarter, even odds", "Dice on the belt",
+                new HeroModifier { KillTossDoublePercent = GeneTuning.GamblerDoublePercent }),
+            Quirk(GeneId.Loudmouth, "Loudmouth", "the Loudmouth",
+                "Elites are twice as likely on the fourth slot", "Horn on the belt",
+                new HeroModifier { EliteChanceScale = GeneTuning.LoudmouthEliteScale }),
         };
 
         public static IReadOnlyList<GeneInfo> All => Genes;
@@ -402,7 +434,7 @@ namespace GaliosDen.Core.Lineage
     }
 
     /// <summary>
-    /// The twelve gene combos of unity/DESIGN.md. A combo is found, never
+    /// The gene combos of unity/DESIGN.md. A combo is found, never
     /// rolled: it forms whenever its two genes meet in one heir.
     /// </summary>
     public static class GeneComboCatalog
@@ -437,6 +469,16 @@ namespace GaliosDen.Core.Lineage
                 "Bargains cost 25% instead of 40%", new HeroModifier { BargainGoldShare = GeneTuning.CharmerBargainGoldShare }),
             new GeneComboInfo(GeneComboId.Scribe, "Scribe", new GenePair(GeneId.Bookworm, GeneId.SteadyHands),
                 "A finished Sigil is always reflected", new HeroModifier { SigilAlwaysReflects = true }),
+
+            // Later combos
+            new GeneComboInfo(GeneComboId.Dreamwalker, "Dreamwalker", new GenePair(GeneId.Sleepwalker, GeneId.Sleepy),
+                "Two attacks of every fight are parried for you", new HeroModifier { SleepwalkParries = GeneTuning.DreamwalkerParries }),
+            new GeneComboInfo(GeneComboId.BloodFeud, "Blood Feud", new GenePair(GeneId.Grudge, GeneId.Hothead),
+                "The grudge slash deals triple", new HeroModifier { GrudgeSlashScale = GeneTuning.BloodFeudSlashScale }),
+            new GeneComboInfo(GeneComboId.HighRoller, "High Roller", new GenePair(GeneId.Gambler, GeneId.Lucky),
+                "The toss lands on double 65% of the time", new HeroModifier { KillTossDoublePercent = GeneTuning.HighRollerDoublePercent }),
+            new GeneComboInfo(GeneComboId.Saint, "Saint", new GenePair(GeneId.Pacifist, GeneId.Gentle),
+                "Fights start with a full Focus bar", new HeroModifier { OpeningFocus = GeneTuning.SaintOpeningFocus }),
         };
 
         public static IReadOnlyList<GeneComboInfo> All => Combos;

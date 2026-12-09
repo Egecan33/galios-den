@@ -49,7 +49,7 @@ namespace GaliosDen.Core.Tests
             var random = new SeededRandom(2);
             var picks = Enumerable.Range(0, 2000).Select(_ => EliteRules.PickTrait(armored, random)).ToList();
             Assert.That(picks, Has.No.Member(EliteTrait.Armor));
-            Assert.That(picks.Distinct().Count(), Is.EqualTo(4));
+            Assert.That(picks.Distinct().Count(), Is.EqualTo(EliteRules.AllTraits.Count - 1));
 
             var elite = EliteRules.Apply(armored, EliteTrait.LifeDrain);
             Assert.That(elite.Vampiric, Is.True);
@@ -64,6 +64,10 @@ namespace GaliosDen.Core.Tests
         [TestCase(EliteTrait.Thorns)]
         [TestCase(EliteTrait.Regeneration)]
         [TestCase(EliteTrait.LifeDrain)]
+        [TestCase(EliteTrait.Warded)]
+        [TestCase(EliteTrait.Frenzied)]
+        [TestCase(EliteTrait.Thieving)]
+        [TestCase(EliteTrait.Deathless)]
         public void Each_extra_trait_is_really_added(EliteTrait trait)
         {
             Assert.That(EliteRules.Has(Plain, trait), Is.False);
@@ -73,7 +77,8 @@ namespace GaliosDen.Core.Tests
         [Test]
         public void An_enemy_with_every_trait_still_gets_one()
         {
-            var everything = Plain.WithArmor(50).WithDodge(25).WithThorns().WithRegen(5).WithVampirism();
+            var everything = Plain.WithArmor(50).WithDodge(25).WithThorns().WithRegen(5).WithVampirism()
+                .WithWard().WithFrenzy(40).WithTheft(8).WithSecondLife(35);
             Assert.That(EliteRules.AllTraits.All(t => EliteRules.Has(everything, t)), Is.True);
             Assert.DoesNotThrow(() => EliteRules.PickTrait(everything, new SeededRandom(1)));
         }

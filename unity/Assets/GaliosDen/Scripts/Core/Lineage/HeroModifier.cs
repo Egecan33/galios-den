@@ -121,6 +121,21 @@ namespace GaliosDen.Core.Lineage
         /// <summary>Focus from a Perfect answer (Showboat 2).</summary>
         public double PerfectFocusScale { get; internal set; } = 1;
 
+        /// <summary>Thick Skull: share of the first blow of every fight that gets through.</summary>
+        public double FirstBlowScale { get; internal set; } = 1;
+
+        /// <summary>Stage Fright: the Perfect window against bosses and elites.</summary>
+        public double BigFightPerfectScale { get; internal set; } = 1;
+
+        /// <summary>Night Owl: damage dealt on even floors…</summary>
+        public double EvenFloorsOutgoingScale { get; internal set; } = 1;
+
+        /// <summary>…and on odd floors.</summary>
+        public double OddFloorsOutgoingScale { get; internal set; } = 1;
+
+        /// <summary>Loudmouth: how often the fourth slot holds an elite.</summary>
+        public double EliteChanceScale { get; internal set; } = 1;
+
         // Bonuses: add.
 
         /// <summary>Gold from everything in the run, in percent. Burdens pay, a few quirks cost.</summary>
@@ -181,6 +196,30 @@ namespace GaliosDen.Core.Lineage
 
         /// <summary>Multiplier of a Perfect slash (2, Virtuoso 2.5).</summary>
         public double ChainCritMultiplier { get; internal set; } = GeneTuning.ChainCritMultiplier;
+
+        /// <summary>Grudge: multiplier of the slash after a blow lands on the hero (2, Blood Feud 3); 0 without it.</summary>
+        public double GrudgeSlashScale { get; internal set; }
+
+        /// <summary>Hiccups: every this-many-th slash is lost; 0 without it.</summary>
+        public int HiccupEverySlashes { get; internal set; }
+
+        /// <summary>Sleepwalker: attacks parried for the hero as each fight starts (1, Dreamwalker 2).</summary>
+        public int SleepwalkParries { get; internal set; }
+
+        /// <summary>Sleepwalker: slashes lost as each fight starts.</summary>
+        public int SleepwalkMisses { get; internal set; }
+
+        /// <summary>Pacifist: hero turns at the start of a fight whose slashes deal no damage.</summary>
+        public int QuietTurns { get; internal set; }
+
+        /// <summary>Pacifist: Focus every fight starts with (2, Saint: a full bar).</summary>
+        public int OpeningFocus { get; internal set; }
+
+        /// <summary>Fanged: share of max HP every kill heals.</summary>
+        public double KillHealFraction { get; internal set; }
+
+        /// <summary>Gambler: chance in percent that a kill's gold is doubled rather than quartered (50, High Roller 65); 0 without it.</summary>
+        public int KillTossDoublePercent { get; internal set; }
 
         // Caps and costs: the smallest wins.
 
@@ -262,6 +301,11 @@ namespace GaliosDen.Core.Lineage
                 sum.EventRoomScale *= m.EventRoomScale;
                 sum.WorldSpeedScale *= m.WorldSpeedScale;
                 sum.PerfectFocusScale *= m.PerfectFocusScale;
+                sum.FirstBlowScale *= m.FirstBlowScale;
+                sum.BigFightPerfectScale *= m.BigFightPerfectScale;
+                sum.EvenFloorsOutgoingScale *= m.EvenFloorsOutgoingScale;
+                sum.OddFloorsOutgoingScale *= m.OddFloorsOutgoingScale;
+                sum.EliteChanceScale *= m.EliteChanceScale;
 
                 sum.RunGoldPercent += m.RunGoldPercent;
                 sum.BonusHealthPotions += m.BonusHealthPotions;
@@ -284,6 +328,14 @@ namespace GaliosDen.Core.Lineage
                 sum.CappedPotionGoldPerFloor = Math.Max(sum.CappedPotionGoldPerFloor, m.CappedPotionGoldPerFloor);
                 sum.RagePotionGoldPerFloor = Math.Max(sum.RagePotionGoldPerFloor, m.RagePotionGoldPerFloor);
                 sum.ChainCritMultiplier = Math.Max(sum.ChainCritMultiplier, m.ChainCritMultiplier);
+                sum.GrudgeSlashScale = Math.Max(sum.GrudgeSlashScale, m.GrudgeSlashScale);
+                sum.HiccupEverySlashes = Math.Max(sum.HiccupEverySlashes, m.HiccupEverySlashes);
+                sum.SleepwalkParries = Math.Max(sum.SleepwalkParries, m.SleepwalkParries);
+                sum.SleepwalkMisses = Math.Max(sum.SleepwalkMisses, m.SleepwalkMisses);
+                sum.QuietTurns = Math.Max(sum.QuietTurns, m.QuietTurns);
+                sum.OpeningFocus = Math.Max(sum.OpeningFocus, m.OpeningFocus);
+                sum.KillHealFraction = Math.Max(sum.KillHealFraction, m.KillHealFraction);
+                sum.KillTossDoublePercent = Math.Max(sum.KillTossDoublePercent, m.KillTossDoublePercent);
 
                 if (m.PotionCap > 0) sum.PotionCap = sum.PotionCap == 0 ? m.PotionCap : Math.Min(sum.PotionCap, m.PotionCap);
                 sum.BargainGoldShare = Math.Min(sum.BargainGoldShare, m.BargainGoldShare);

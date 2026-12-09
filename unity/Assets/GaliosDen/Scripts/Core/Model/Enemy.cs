@@ -124,6 +124,13 @@ namespace GaliosDen.Core.Model
             return dealt;
         }
 
+        /// <summary>A Deathless elite gets up with a share of its max HP. Returns its HP now.</summary>
+        internal int Rise(int percent)
+        {
+            Hp = Math.Max(1, MaxHp * percent / 100);
+            return Hp;
+        }
+
         private int Heal(int amount)
         {
             int healed = Math.Min(amount, MaxHp - Hp);

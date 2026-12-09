@@ -60,6 +60,18 @@ namespace GaliosDen.Core.Model
         /// <summary>Heals whatever damage it deals.</summary>
         public bool Vampiric { get; private set; }
 
+        /// <summary>A ward eats the first slash of each of the hero's turns.</summary>
+        public bool Warded { get; private set; }
+
+        /// <summary>Hits this much harder, in percent, while under half HP.</summary>
+        public int FrenzyPercent { get; private set; }
+
+        /// <summary>Each blow it lands takes this share of the hero's carried gold, in percent; its death gives it back.</summary>
+        public int StealPercent { get; private set; }
+
+        /// <summary>The first time it falls it gets up with this share of its max HP, in percent.</summary>
+        public int RisesAtPercent { get; private set; }
+
         public double HpScale { get; private set; } = 1;
 
         public double AttackScale { get; private set; } = 1;
@@ -84,12 +96,24 @@ namespace GaliosDen.Core.Model
 
         public EnemyTraits WithVampirism() => Copy(t => t.Vampiric = true);
 
+        public EnemyTraits WithWard() => Copy(t => t.Warded = true);
+
+        public EnemyTraits WithFrenzy(int percent) => Copy(t => t.FrenzyPercent = percent);
+
+        public EnemyTraits WithTheft(int percent) => Copy(t => t.StealPercent = percent);
+
+        public EnemyTraits WithSecondLife(int percent) => Copy(t => t.RisesAtPercent = percent);
+
         public EnemyTraits WithStats(double hpScale, double attackScale = 1) => Copy(t => { t.HpScale = hpScale; t.AttackScale = attackScale; });
 
         /// <summary>A compact description of the mechanics only, for tests and tooling.</summary>
         public string Signature =>
             FormattableString.Invariant(
-                $"w{WindupScale:0.00}j{WindupJitter:0.00}f{FeintPercent}h{HiddenPercent}s{HeavyPercent}a{GoodDamagePercent}t{Thorns}d{DodgePercent}c{Combo}r{RegenPercent}v{Vampiric}hp{HpScale:0.00}at{AttackScale:0.00}");
+                $"w{WindupScale:0.00}j{WindupJitter:0.00}f{FeintPercent}h{HiddenPercent}s{HeavyPercent}a{GoodDamagePercent}t{Thorns}d{DodgePercent}c{Combo}r{RegenPercent}v{Vampiric}hp{HpScale:0.00}at{AttackScale:0.00}")
+            + (Warded ? "+ward" : string.Empty)
+            + (FrenzyPercent > 0 ? "+frenzy" + FrenzyPercent : string.Empty)
+            + (StealPercent > 0 ? "+steal" + StealPercent : string.Empty)
+            + (RisesAtPercent > 0 ? "+rise" + RisesAtPercent : string.Empty);
 
         private EnemyTraits Copy(Action<EnemyTraits> change)
         {

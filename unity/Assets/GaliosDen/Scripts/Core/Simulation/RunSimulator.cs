@@ -108,6 +108,9 @@ namespace GaliosDen.Core.Simulation
         /// <summary>Walking to the stairs and the gate's choice.</summary>
         public const double GateSeconds = 4;
 
+        /// <summary>Reading a den event's card and picking a choice.</summary>
+        public const double EventSeconds = 5;
+
         /// <summary>A boss's entrance and each of its phase banners.</summary>
         public const double BossBannerSeconds = 3;
 
@@ -164,6 +167,10 @@ namespace GaliosDen.Core.Simulation
                     case RunPhase.EnemyDefeated:
                     case RunPhase.RoomCleared:
                         run.NextEncounter();
+                        break;
+                    case RunPhase.Crossroads:
+                        run.Choose(DenEventBot.Choose(run, skill, policy));
+                        overhead += EventSeconds;
                         break;
                     case RunPhase.FloorCleared:
                         overhead += GateSeconds;

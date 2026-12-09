@@ -51,19 +51,26 @@ namespace GaliosDen.Core.Tests
                 Assert.That(info.LookText, Is.Not.Null);
             }
 
-            Assert.That(GeneCatalog.All.Count, Is.EqualTo(50));
-            Assert.That(GeneCatalog.All.Select(g => g.Name).Distinct().Count(), Is.EqualTo(50));
-            Assert.That(GeneCatalog.All.Select(g => g.Epithet).Distinct().Count(), Is.EqualTo(50));
+            Assert.That(GeneCatalog.All.Count, Is.EqualTo(60));
+            Assert.That(GeneCatalog.All.Select(g => g.Name).Distinct().Count(), Is.EqualTo(60));
+            Assert.That(GeneCatalog.All.Select(g => g.Epithet).Distinct().Count(), Is.EqualTo(60));
         }
 
         [Test]
-        public void Genes_come_in_fifteen_gifts_fifteen_burdens_and_twenty_quirks_in_enum_order()
+        public void Genes_come_in_fifteen_gifts_fifteen_burdens_and_twenty_quirks_then_the_later_ten()
         {
             var kinds = GeneCatalog.All.Select(g => g.Kind).ToArray();
             Assert.That(kinds.Take(15), Is.All.EqualTo(GeneKind.Gift));
             Assert.That(kinds.Skip(15).Take(15), Is.All.EqualTo(GeneKind.Burden));
-            Assert.That(kinds.Skip(30), Is.All.EqualTo(GeneKind.Quirk));
-            Assert.That(kinds.Length, Is.EqualTo(50));
+            Assert.That(kinds.Skip(30).Take(20), Is.All.EqualTo(GeneKind.Quirk));
+
+            // Saved ids only grow at the end, so the later ten are a batch of every kind: 2 gifts, 2 burdens, 6 quirks.
+            var later = kinds.Skip(50).ToArray();
+            Assert.That(later.Take(2), Is.All.EqualTo(GeneKind.Gift));
+            Assert.That(later.Skip(2).Take(2), Is.All.EqualTo(GeneKind.Burden));
+            Assert.That(later.Skip(4), Is.All.EqualTo(GeneKind.Quirk));
+            Assert.That(kinds.Length, Is.EqualTo(60));
+            Assert.That((int)GeneId.Gentle, Is.EqualTo(49), "the first fifty keep their saved order");
         }
 
         [TestCase(GeneKind.Gift, 1.0, 2)]
@@ -200,13 +207,14 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
-        public void Combos_are_twelve_distinct_pairs()
+        public void Combos_are_sixteen_distinct_pairs()
         {
-            Assert.That(GeneComboCatalog.All.Count, Is.EqualTo(12));
+            Assert.That(GeneComboCatalog.All.Count, Is.EqualTo(16));
             var pairs = GeneComboCatalog.All.Select(c => c.Genes.First < c.Genes.Second
                 ? (c.Genes.First, c.Genes.Second)
                 : (c.Genes.Second, c.Genes.First)).ToArray();
-            Assert.That(pairs.Distinct().Count(), Is.EqualTo(12));
+            Assert.That(pairs.Distinct().Count(), Is.EqualTo(16));
+            Assert.That((int)GeneComboId.Scribe, Is.EqualTo(11), "the first twelve keep their saved order");
         }
 
         [Test]

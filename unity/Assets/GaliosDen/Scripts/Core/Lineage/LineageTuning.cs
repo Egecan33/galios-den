@@ -169,5 +169,59 @@ namespace GaliosDen.Core.Lineage
 
         /// <summary>Teetotaler: gold per floor for each rage potion found (12 * floor).</summary>
         public const int TeetotalerPotionGoldPerFloor = 12;
+
+        // The later genes (51-60).
+
+        /// <summary>Thick Skull: share of the first blow of a fight that gets through.</summary>
+        public const double ThickSkullFirstBlowScale = 0.5;
+
+        /// <summary>Grudge: multiplier of the slash after a blow lands on the hero.</summary>
+        public const double GrudgeSlashScale = 2;
+
+        /// <summary>Blood Feud combo: the stronger grudge slash.</summary>
+        public const double BloodFeudSlashScale = 3;
+
+        /// <summary>Hiccups: every this-many-th slash is lost.</summary>
+        public const int HiccupEverySlashes = 4;
+
+        /// <summary>Stage Fright: the Perfect window against bosses and elites.</summary>
+        public const double StageFrightPerfectScale = 0.7;
+
+        /// <summary>Sleepwalker: attacks parried for the hero as a fight starts, and slashes lost.</summary>
+        public const int SleepwalkParries = 1;
+
+        public const int SleepwalkMisses = 1;
+
+        /// <summary>Dreamwalker combo: the sleepwalk parries two attacks.</summary>
+        public const int DreamwalkerParries = 2;
+
+        /// <summary>Pacifist: hero turns at the start of a fight whose slashes deal nothing, and the Focus a fight starts with.</summary>
+        public const int PacifistQuietTurns = 1;
+
+        public const int PacifistOpeningFocus = 2;
+
+        /// <summary>Saint combo: fights start with this much Focus, enough for any class's ability.</summary>
+        public const int SaintOpeningFocus = 9;
+
+        /// <summary>Night Owl: damage on even and on odd floors.</summary>
+        public const double NightOwlEvenFloorsScale = 1.25;
+
+        public const double NightOwlOddFloorsScale = 0.85;
+
+        /// <summary>Fanged: share of max HP every kill heals.</summary>
+        public const double FangedKillHealFraction = 0.08;
+
+        /// <summary>Gambler: a kill's gold is tossed: double this often, a quarter otherwise.</summary>
+        public const int GamblerDoublePercent = 50;
+
+        public const double GamblerWinScale = 2;
+
+        public const double GamblerLoseScale = 0.25;
+
+        /// <summary>High Roller combo: the better toss.</summary>
+        public const int HighRollerDoublePercent = 65;
+
+        /// <summary>Loudmouth: multiplies the chance that the fourth slot holds an elite.</summary>
+        public const double LoudmouthEliteScale = 2;
     }
 }

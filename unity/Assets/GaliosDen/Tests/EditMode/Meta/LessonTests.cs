@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using GaliosDen.Core.Combat.Patterns;
+using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Minigames;
 using GaliosDen.Core.Randomness;
@@ -21,8 +22,15 @@ namespace GaliosDen.Core.Tests
             foreach (EliteTrait trait in Enum.GetValues(typeof(EliteTrait))) Assert.That(LessonCatalog.For(trait).Kind, Is.EqualTo(LessonKind.Trait), trait.ToString());
             foreach (MinigameId room in Enum.GetValues(typeof(MinigameId))) Assert.That(LessonCatalog.For(room).Kind, Is.EqualTo(LessonKind.Room), room.ToString());
             foreach (GameModeId mode in Enum.GetValues(typeof(GameModeId))) Assert.That(LessonCatalog.For(mode).Kind, Is.EqualTo(LessonKind.Mode), mode.ToString());
+            Assert.That(DenLessons.Events.Kind, Is.EqualTo(LessonKind.Event));
+
+            // The later genes (51-60) act by themselves in a fight, so each has a card; the first fifty are read on the heir's card.
+            var taught = ((GeneId[])Enum.GetValues(typeof(GeneId))).Where(g => DenLessons.For(g) != null).ToList();
+            Assert.That(taught, Is.EqualTo(((GeneId[])Enum.GetValues(typeof(GeneId))).Where(g => g >= GeneId.ThickSkull).ToList()));
+            foreach (var gene in taught) Assert.That(DenLessons.For(gene).Kind, Is.EqualTo(LessonKind.Gene), gene.ToString());
+
             int expected = Enum.GetValues(typeof(PatternId)).Length + Enum.GetValues(typeof(BasicLesson)).Length + Enum.GetValues(typeof(EliteTrait)).Length + Enum.GetValues(typeof(MinigameId)).Length
-                + Enum.GetValues(typeof(GameModeId)).Length;
+                + Enum.GetValues(typeof(GameModeId)).Length + 1 + taught.Count;
             Assert.That(LessonCatalog.All.Count, Is.EqualTo(expected));
             Assert.That(LessonCatalog.All.Select(l => l.Id).Distinct().Count(), Is.EqualTo(expected));
         }

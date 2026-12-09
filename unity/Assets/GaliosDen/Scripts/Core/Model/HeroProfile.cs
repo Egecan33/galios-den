@@ -102,10 +102,38 @@ namespace GaliosDen.Core.Model
         /// <summary>Name of the parent whose ghost follows a Haunted heir; null otherwise.</summary>
         public string GhostName { get; internal set; }
 
+        /// <summary>Night Owl: damage on even floors…</summary>
+        public double EvenFloorsOutgoingScale { get; internal set; } = 1;
+
+        /// <summary>…and on odd floors.</summary>
+        public double OddFloorsOutgoingScale { get; internal set; } = 1;
+
+        /// <summary>Grudge: multiplier of the slash after a blow lands on the hero; 0 without it.</summary>
+        public double GrudgeSlashScale { get; internal set; }
+
+        /// <summary>Hiccups: every this-many-th slash is lost; 0 without it.</summary>
+        public int HiccupEverySlashes { get; internal set; }
+
+        /// <summary>Sleepwalker: attacks parried for the hero as each fight starts…</summary>
+        public int SleepwalkParries { get; internal set; }
+
+        /// <summary>…and slashes lost as each fight starts.</summary>
+        public int SleepwalkMisses { get; internal set; }
+
+        /// <summary>Pacifist: hero turns at the start of a fight whose slashes deal no damage.</summary>
+        public int QuietTurns { get; internal set; }
+
+        /// <summary>Pacifist: Focus every fight starts with, on top of <see cref="StartingFocus"/>.</summary>
+        public int OpeningFocus { get; internal set; }
+
+        /// <summary>Fanged: share of max HP every kill heals.</summary>
+        public double KillHealFraction { get; internal set; }
+
         /// <summary>Every damage multiplier that applies on <paramref name="floor"/> at <paramref name="hpShare"/> of max HP.</summary>
         public double OutgoingScaleAt(int floor, double hpShare)
         {
             double scale = OutgoingScale * (floor >= GeneTuning.LateFloorsFrom ? LateFloorsOutgoingScale : EarlyFloorsOutgoingScale);
+            scale *= floor % 2 == 0 ? EvenFloorsOutgoingScale : OddFloorsOutgoingScale;
             if (hpShare < GeneTuning.BerserkerBelowHp) scale *= BerserkerOutgoingScale;
             if (hpShare < GeneTuning.LastStandBelowHp) scale *= LastStandOutgoingScale;
             return scale;
@@ -124,6 +152,12 @@ namespace GaliosDen.Core.Model
 
         /// <summary>Tiny and Sparrow: share of failed answers that whiff past the hero.</summary>
         public int WhiffPercent { get; internal set; }
+
+        /// <summary>Thick Skull: share of the first blow of every fight that gets through.</summary>
+        public double FirstBlowScale { get; internal set; } = 1;
+
+        /// <summary>Stage Fright: the Perfect window against bosses and elites.</summary>
+        public double BigFightPerfectScale { get; internal set; } = 1;
 
         public double IncomingScaleAt(double hpShare) =>
             IncomingScale * (hpShare < GeneTuning.StubbornBelowHp ? StubbornIncomingScale : 1);
@@ -238,6 +272,12 @@ namespace GaliosDen.Core.Model
 
         /// <summary>Magpie and Collector: gold from kills, on top of <see cref="RunGoldScale"/>.</summary>
         public double KillGoldScale { get; internal set; } = 1;
+
+        /// <summary>Gambler: chance in percent that a kill's gold is doubled rather than quartered; 0 without the gene.</summary>
+        public int KillTossDoublePercent { get; internal set; }
+
+        /// <summary>Loudmouth: multiplies the chance that the fourth slot holds an elite.</summary>
+        public double EliteChanceScale { get; internal set; } = 1;
 
         /// <summary>Magpie: event rooms never give potions.</summary>
         public bool NoEventPotions { get; internal set; }

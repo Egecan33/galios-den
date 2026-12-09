@@ -132,6 +132,10 @@ namespace GaliosDen.Core.Tests
                     case RunPhase.RoomCleared:
                         run.NextEncounter();
                         break;
+                    case RunPhase.Crossroads:
+                        // A den event's card is a choice, not a motion: the lazy hands pick like any bot.
+                        run.Choose(DenEventBot.Choose(run, PilotSkill.Human, BotPolicy.Greedy()));
+                        break;
                     case RunPhase.FloorCleared:
                         cleared++;
                         if (cleared >= 15)

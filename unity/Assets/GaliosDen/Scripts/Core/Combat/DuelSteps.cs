@@ -168,6 +168,48 @@ namespace GaliosDen.Core.Combat
 
         /// <summary>The turn moved on. Turn: whose turn it is now.</summary>
         TurnChanged,
+
+        /// <summary>A gene, an elite trait or a den event did something worth a word. Note: what; Amount: its number, if it has one.</summary>
+        Noted,
+    }
+
+    /// <summary>What a <see cref="DuelEventKind.Noted"/> event is about. New notes go at the end.</summary>
+    public enum DuelNote
+    {
+        None,
+
+        /// <summary>Sleepwalker: an attack was parried for the hero.</summary>
+        Sleepwalk,
+
+        /// <summary>Sleepwalker: a slash was lost.</summary>
+        SleepMiss,
+
+        /// <summary>Hiccups: a slash was hiccuped away.</summary>
+        Hiccup,
+
+        /// <summary>Thick Skull: the first blow of the fight was halved.</summary>
+        ThickSkull,
+
+        /// <summary>Grudge: the next slash is the grudge slash.</summary>
+        Grudge,
+
+        /// <summary>Pacifist: a slash did nothing on the quiet turn.</summary>
+        Quiet,
+
+        /// <summary>Fanged: a kill healed the hero. Amount: HP healed.</summary>
+        Fed,
+
+        /// <summary>A Warded elite's ward ate a slash.</summary>
+        Warded,
+
+        /// <summary>A Frenzied elite fell under half HP.</summary>
+        Frenzy,
+
+        /// <summary>A Thieving elite took gold. Amount: the gold.</summary>
+        Stolen,
+
+        /// <summary>A Deathless elite got up. Amount: its HP now.</summary>
+        Risen,
     }
 
     /// <summary>Which blow an <see cref="DuelEventKind.EnemyHit"/> or <see cref="DuelEventKind.HeroHit"/> came from.</summary>
@@ -210,13 +252,16 @@ namespace GaliosDen.Core.Combat
 
         /// <summary>The Brute's Quake.</summary>
         Quake,
+
+        /// <summary>A shade bound at a den event, as the encounter starts.</summary>
+        Shade,
     }
 
     public readonly struct DuelEvent
     {
         internal DuelEvent(DuelEventKind kind, int amount = 0, BlowSource source = BlowSource.None, bool critical = false,
             StrikeJudgement judgement = StrikeJudgement.Late, PatternId? pattern = null, DuelTurn turn = DuelTurn.None,
-            AbilityId ability = AbilityId.None, int total = 0)
+            AbilityId ability = AbilityId.None, int total = 0, DuelNote note = DuelNote.None)
         {
             Kind = kind;
             Amount = amount;
@@ -227,9 +272,13 @@ namespace GaliosDen.Core.Combat
             Turn = turn;
             Ability = ability;
             Total = total;
+            Note = note;
         }
 
         public DuelEventKind Kind { get; }
+
+        /// <summary>Set for <see cref="DuelEventKind.Noted"/> only.</summary>
+        public DuelNote Note { get; }
 
         public int Amount { get; }
 

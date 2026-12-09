@@ -148,12 +148,12 @@ namespace GaliosDen.Core.World
     {
         public const int Slot = 4;
 
-        public static FourthSlotPlan Roll(int floor, IReadOnlyList<Heir> shades, IRandom random)
+        public static FourthSlotPlan Roll(int floor, IReadOnlyList<Heir> shades, IRandom random, double eliteChanceScale = 1)
         {
             if (random == null) throw new ArgumentNullException(nameof(random));
             var shade = FallenKinRules.Pick(shades ?? Array.Empty<Heir>(), floor, Slot, random);
             if (shade != null) return new FourthSlotPlan(FourthSlotKind.FallenKin, shade);
-            return EliteRules.Rolls(floor, Slot, random)
+            return EliteRules.Rolls(floor, Slot, random, eliteChanceScale)
                 ? new FourthSlotPlan(FourthSlotKind.Elite, null)
                 : new FourthSlotPlan(FourthSlotKind.Common, null);
         }

@@ -16,6 +16,12 @@ namespace GaliosDen.Core.Meta
         Trait,
         Room,
         Mode,
+
+        /// <summary>A choice card between fights.</summary>
+        Event,
+
+        /// <summary>A gene whose effect shows up in the fight by itself.</summary>
+        Gene,
     }
 
     /// <summary>The rules of the duel and the den that are not an attack pattern.</summary>
@@ -183,10 +189,25 @@ namespace GaliosDen.Core.Meta
             Add(Trait(EliteTrait.LifeDrain, "Life Drain", "DRAIN",
                 "It drinks the health it takes from you.",
                 "Every parry and dodge starves it."));
+            Add(Trait(EliteTrait.Warded, "Warded", "WARD",
+                "A ward eats the first slash of each of your turns.",
+                "Finishers and your ability go around it: parry the whole combo."));
+            Add(Trait(EliteTrait.Frenzied, "Frenzied", "FRENZY",
+                "Under half health it hits much harder.",
+                "Save your Focus and rage for the second half and end it fast."));
+            Add(Trait(EliteTrait.Thieving, "Thieving", "THIEF",
+                "Every blow it lands takes some of the gold you carry.",
+                "Kill it and the gold comes back. Walk past it and it is gone."));
+            Add(Trait(EliteTrait.Deathless, "Deathless", "RISES",
+                "The first time it falls, it gets up with a third of its health.",
+                "Keep a potion and some Focus for the second fall."));
 
             // The event rooms (the HUD adds this floor's numbers when the room opens).
             foreach (var info in MinigameCatalog.All)
                 Add(new Lesson(RoomId(info.Id), LessonKind.Room, info.RoomName, info.Verb, info.RuleLine, info.RewardText));
+
+            // Den events and the later genes (DenLessons.cs).
+            foreach (var lesson in DenLessons.Build()) Add(lesson);
         }
 
         public static IReadOnlyList<Lesson> All => Ordered;
