@@ -51,7 +51,9 @@ namespace GaliosDen.Game.UI
             var rt = UiKit.Rect(parent, "Shiny", centre, at, size);
             var gleam = rt.gameObject.AddComponent<ShinyGleam>();
             gleam._rect = rt;
-            rt.gameObject.AddComponent<RectMask2D>();
+            // A feathered mask, so the sheen fades at the frame's edge instead of cutting a square of light.
+            var mask = rt.gameObject.AddComponent<RectMask2D>();
+            mask.softness = new Vector2Int(Mathf.RoundToInt(size.x * 0.18f), Mathf.RoundToInt(size.y * 0.18f));
 
             var sheen = chrome.Sprite(rt, "Sheen", UiArt.Glow, centre, Vector2.zero, new Vector2(size.y * 0.5f, size.y * 2.2f), Colour.WithAlpha(0f));
             sheen.raycastTarget = false;

@@ -134,7 +134,7 @@ namespace GaliosDen.Game.UI
             chrome.Sprite(_card, "Rim", UiArt.MedallionRim, top, new Vector2(-340, -170), new Vector2(216, 216), UiColors.Gold.WithAlpha(0.7f));
             _icon = chrome.Icon(_card, "Icon", IconId.GearSword, top, new Vector2(-340, -170), 136, Color.white);
             _iconRt = _icon.rectTransform;
-            _gleam = ShinyGleam.Create(chrome, _card, new Vector2(-340, CardHeight * 0.5f - 170), new Vector2(250, 250), new Vector2(-250, CardHeight * 0.5f - 84), 44f);
+            _gleam = ShinyGleam.Create(chrome, _card, new Vector2(-340, CardHeight * 0.5f - 170), new Vector2(230, 230), new Vector2(-436, CardHeight * 0.5f - 78), 44f);
 
             _name = type.Text(_card, "Name", string.Empty, TextStyle.Heading, top, new Vector2(64, -116), new Vector2(556, 124), TextAlignmentOptions.Left);
             _name.enableAutoSizing = true;
