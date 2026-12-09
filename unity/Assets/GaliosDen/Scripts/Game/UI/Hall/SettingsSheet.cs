@@ -208,7 +208,7 @@ namespace GaliosDen.Game.UI
             _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(72, 0), 84, IconId.Book, Palette.Hex(0x2C2337), UiColors.Gold);
             var label = _ui.Type.Text(row, "Name", "Credits", TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(140 + 230, 18), new Vector2(460, 44), TextAlignmentOptions.Left);
             label.fontSize = 34;
-            var sub = _ui.Type.Text(row, "Hint", "Who made the den, and your family's page", TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(140 + 230, -26), new Vector2(460, 36), TextAlignmentOptions.Left);
+            var sub = _ui.Type.Text(row, "Hint", "The makers, and your family", TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(140 + 230, -26), new Vector2(460, 36), TextAlignmentOptions.Left);
             sub.fontSize = 24;
             sub.color = TypeKit.Parchment;
             sub.enableWordWrapping = false;

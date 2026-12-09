@@ -412,6 +412,13 @@ namespace GaliosDen.Game.Flow
         }
 
         // ===== Run start: the one entry point for a run (see StartRun below) =====
+        /// <summary>
+        /// Wear the strongest owned gear at the start of every descent. On while
+        /// there is no Armory to choose in; the bosses past the gatekeeper are
+        /// tuned for a geared heir.
+        /// </summary>
+        public static bool AutoEquipBest = true;
+
         private IEnumerator StartRun(GameModeId mode)
         {
             if (!Family.IsModeUnlocked(mode)) mode = GameModeId.Bloodline;
@@ -442,6 +449,8 @@ namespace GaliosDen.Game.Flow
             }
             else if (!rules.IsPractice)
             {
+                // Until the Armory screen lets the player choose, every heir goes down in the best the family owns.
+                if (AutoEquipBest) Family.EquipBest();
                 setup = RunSetup.ForFamily(Family, mode, seed, PickStartFloor(rules));
             }
 
