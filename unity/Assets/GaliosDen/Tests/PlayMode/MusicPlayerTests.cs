@@ -146,6 +146,132 @@ namespace GaliosDen.Game.Tests
             Object.Destroy(crypt);
         }
 
+        // In a browser a downloaded track reports no length at first: on Chrome until it is decoded, on Safari and
+        // iOS until its <audio> element has read the file's header, which may wait for playback to begin.
+        // These clips sound for their real length while the player is told 0 (or nothing at all) about it.
+
+        [UnityTest]
+        public IEnumerator A_one_shot_whose_length_is_unknown_at_first_keeps_playing_until_its_real_length_is_known_and_has_passed()
+        {
+            var go = new GameObject("Music");
+            var credits = Clip("credits", 1.4f);
+            var hall = Clip("hall", 5f);
+            var music = Player(go, credits, hall);
+            float known = Time.realtimeSinceStartup + 0.6f;
+            music.LengthOf = clip => clip == credits && Time.realtimeSinceStartup < known ? 0f : clip.length;
+            yield return null;
+
+            music.PlayOnce(MusicKeys.Credits);
+            music.Play(MusicKeys.Hall);
+            float started = Time.realtimeSinceStartup;
+            for (int i = 0; i < 5; i++) yield return null;
+            Assert.That(music.PlayingOnce, Is.True, "a length of 0 while the track loads is not the end of the track");
+            Assert.That(music.Current, Is.EqualTo(MusicKeys.Credits), "the Hall track must wait for the credits song");
+
+            yield return Until(() => !music.PlayingOnce);
+            float lasted = Time.realtimeSinceStartup - started;
+            Assert.That(music.PlayingOnce, Is.False, "the credits song never ended");
+            Assert.That(lasted, Is.GreaterThan(1.2f), "it ended before its real length had passed");
+            Assert.That(music.Current, Is.EqualTo(MusicKeys.Hall), "the Hall track returns when it ends");
+            Object.Destroy(go);
+            Object.Destroy(credits);
+            Object.Destroy(hall);
+        }
+
+        [UnityTest]
+        public IEnumerator A_one_shot_whose_length_is_never_known_ends_when_it_stops_by_itself()
+        {
+            var go = new GameObject("Music");
+            var credits = Clip("credits", 1.2f);
+            var hall = Clip("hall", 5f);
+            var music = Player(go, credits, hall);
+            music.LengthOf = clip => clip == credits ? float.NaN : clip.length;
+            yield return null;
+
+            music.PlayOnce(MusicKeys.Credits);
+            music.Play(MusicKeys.Hall);
+            float started = Time.realtimeSinceStartup;
+            yield return Until(() => Time.realtimeSinceStartup - started > 0.6f);
+            Assert.That(music.PlayingOnce, Is.True, "an unknown length is not the end of the track");
+            Assert.That(music.Current, Is.EqualTo(MusicKeys.Credits));
+
+            yield return Until(() => !music.PlayingOnce);
+            Assert.That(music.PlayingOnce, Is.False, "it stopped sounding but never let the player go");
+            Assert.That(Time.realtimeSinceStartup - started, Is.GreaterThan(1.1f), "it ended before it had finished sounding");
+            Assert.That(music.Current, Is.EqualTo(MusicKeys.Hall));
+            Object.Destroy(go);
+            Object.Destroy(credits);
+            Object.Destroy(hall);
+        }
+
+        [UnityTest]
+        public IEnumerator A_one_shot_with_no_known_length_cannot_hold_the_player_past_the_cap()
+        {
+            var go = new GameObject("Music");
+            var credits = Clip("credits", 60f);
+            var hall = Clip("hall", 5f);
+            var music = Player(go, credits, hall);
+            music.LengthOf = clip => clip == credits ? 0f : clip.length;
+            music.LongestOnce = 0.8f;
+            yield return null;
+
+            music.PlayOnce(MusicKeys.Credits);
+            music.Play(MusicKeys.Hall);
+            yield return Until(() => !music.PlayingOnce, 4f);
+            Assert.That(music.PlayingOnce, Is.False, "a track that never tells its length must still end at the cap");
+            Assert.That(music.Current, Is.EqualTo(MusicKeys.Hall));
+            Object.Destroy(go);
+            Object.Destroy(credits);
+            Object.Destroy(hall);
+        }
+
+        [UnityTest]
+        public IEnumerator The_length_listed_in_the_index_stands_in_while_the_clip_does_not_know_its_own()
+        {
+            var go = new GameObject("Music");
+            var credits = Clip("credits", 60f);
+            var hall = Clip("hall", 5f);
+            var music = Player(go, credits, hall);
+            music.LengthOf = clip => clip == credits ? 0f : clip.length;
+            music.ListedLengths[MusicKeys.Credits] = 0.7f;
+            yield return null;
+
+            music.PlayOnce(MusicKeys.Credits);
+            music.Play(MusicKeys.Hall);
+            for (int i = 0; i < 5; i++) yield return null;
+            Assert.That(music.PlayingOnce, Is.True);
+            yield return Until(() => !music.PlayingOnce, 4f);
+            Assert.That(music.PlayingOnce, Is.False, "the listed length ends the track");
+            Assert.That(music.Current, Is.EqualTo(MusicKeys.Hall));
+            Object.Destroy(go);
+            Object.Destroy(credits);
+            Object.Destroy(hall);
+        }
+
+        [Test]
+        public void The_index_reads_names_with_or_without_a_length()
+        {
+            var lengths = MusicPlayer.ParseIndex("# tracks\nboss\t125.4\ncredits 215.8\r\nhall\n\nyard\tnot-a-number\n");
+            Assert.That(lengths.Keys, Is.EquivalentTo(new[] { "boss", "credits", "hall", "yard" }));
+            Assert.That(lengths["boss"], Is.EqualTo(125.4f).Within(0.01f));
+            Assert.That(lengths["credits"], Is.EqualTo(215.8f).Within(0.01f));
+            Assert.That(lengths["hall"], Is.EqualTo(0f), "an old one-column line: a name with no known length");
+            Assert.That(lengths["yard"], Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void The_shipped_index_lists_each_track_with_its_real_length()
+        {
+            string folder = Path.Combine(Application.streamingAssetsPath, MusicPlayer.Folder);
+            var lengths = MusicPlayer.ParseIndex(File.ReadAllText(Path.Combine(folder, MusicPlayer.IndexFile)));
+            Assert.That(lengths[MusicKeys.Credits], Is.EqualTo(215.8f).Within(0.3f), "credits.mp3 is 215.8 s");
+            Assert.That(lengths[MusicKeys.Hall], Is.EqualTo(188.8f).Within(0.3f), "hall.mp3 is 188.8 s");
+            foreach (var pair in lengths)
+            {
+                Assert.That(pair.Value, Is.EqualTo(Mp3Length.Seconds(File.ReadAllBytes(Path.Combine(folder, pair.Key + MusicPlayer.Extension)))).Within(0.05f), pair.Key);
+            }
+        }
+
         [UnityTest]
         public IEnumerator A_one_shot_with_no_file_ends_at_once_and_hands_over()
         {
@@ -208,11 +334,11 @@ namespace GaliosDen.Game.Tests
         public void The_credits_and_yard_tracks_ship_and_are_listed()
         {
             string folder = Path.Combine(Application.streamingAssetsPath, MusicPlayer.Folder);
-            var listed = new System.Collections.Generic.HashSet<string>(File.ReadAllText(Path.Combine(folder, MusicPlayer.IndexFile)).Split('\n'));
+            var listed = MusicPlayer.ParseIndex(File.ReadAllText(Path.Combine(folder, MusicPlayer.IndexFile)));
             foreach (var key in new[] { MusicKeys.Credits, MusicKeys.Yard })
             {
                 Assert.That(File.Exists(Path.Combine(folder, key + MusicPlayer.Extension)), Is.True, key + ".mp3 is missing");
-                Assert.That(listed.Contains(key), Is.True, "tracks.txt does not list " + key);
+                Assert.That(listed.ContainsKey(key), Is.True, "tracks.txt does not list " + key);
             }
         }
 

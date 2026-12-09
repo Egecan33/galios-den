@@ -67,6 +67,17 @@ namespace GaliosDen.Game.Audio
         /// <summary>Tests hand tracks over directly through this instead of the files.</summary>
         public System.Func<string, AudioClip> Loader { get; set; }
 
+        /// <summary>Reads a clip's length in seconds; tests stand in a clip that does not know its length yet.</summary>
+        public System.Func<AudioClip, float> LengthOf { get; set; } = clip => clip.length;
+
+        /// <summary>The longest a play-once track whose length never becomes known may hold the player.</summary>
+        public float LongestOnce { get; set; } = 600f;
+
+        /// <summary>Each track's length as <c>tracks.txt</c> lists it (0: not listed).</summary>
+        public IDictionary<string, float> ListedLengths => _lengths;
+
+        private readonly Dictionary<string, float> _lengths = new Dictionary<string, float>();
+
         public void Initialise(bool muted)
         {
             _front = NewSource();
@@ -202,11 +213,35 @@ namespace GaliosDen.Game.Audio
                 _onceStarted = false;
                 _onceElapsed = 0f;
                 _onceVoiceFor = 0f;
-                _onceLength = clip != null ? clip.length : 0f;
+                _onceSilentFor = 0f;
+                // Not read here: a clip that has only just downloaded may not know its length yet (see OnceLength).
+                _onceLength = 0f;
             }
 
             if (clip != null) _front.Play();
             else _front.Stop();
+        }
+
+        /// <summary>
+        /// Reads <c>tracks.txt</c>: one track a line, its name and then, after a
+        /// tab or a space, its length in seconds. A line with only a name (the
+        /// old format) is a track whose length is not known (0).
+        /// </summary>
+        public static Dictionary<string, float> ParseIndex(string text)
+        {
+            var lengths = new Dictionary<string, float>();
+            foreach (var raw in (text ?? string.Empty).Split('\n'))
+            {
+                string line = raw.Trim();
+                if (line.Length == 0 || line.StartsWith("#")) continue;
+                var parts = line.Split(new[] { '\t', ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+                float seconds = 0f;
+                if (parts.Length > 1 && float.TryParse(parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var s)
+                    && s > 0f && !float.IsInfinity(s)) seconds = s;
+                lengths[parts[0]] = seconds;
+            }
+
+            return lengths;
         }
 
         private IEnumerator ReadIndex()
@@ -216,10 +251,10 @@ namespace GaliosDen.Game.Audio
                 yield return request.SendWebRequest();
                 if (request.result == UnityWebRequest.Result.Success)
                 {
-                    foreach (var line in request.downloadHandler.text.Split('\n'))
+                    foreach (var pair in ParseIndex(request.downloadHandler.text))
                     {
-                        string key = line.Trim();
-                        if (key.Length > 0 && !key.StartsWith("#")) _known.Add(key);
+                        _known.Add(pair.Key);
+                        if (pair.Value > 0f) _lengths[pair.Key] = pair.Value;
                     }
                 }
             }
@@ -287,11 +322,25 @@ namespace GaliosDen.Game.Audio
             if (_front.clip == null || _front.isPlaying) return;
             _retry -= Time.unscaledDeltaTime;
             if (_retry > 0f) return;
+            if (_onceHolding && _onceStarted && Current == _once)
+            {
+                // A one-shot that was cut off (a hidden tab) picks up where its clock says, not from the top.
+                // With no length to measure the clock against, a stop is its end (TickOnce): never replay it from the top.
+                if (_onceLength <= 0f) return;
+                _retry = 0.5f;
+                _front.time = Mathf.Clamp(_onceElapsed, 0f, Mathf.Max(0f, _onceLength - 0.1f));
+                _front.Play();
+                return;
+            }
+
             _retry = 0.5f;
-            // A one-shot that was cut off (a hidden tab) picks up where its clock says, not from the top.
-            if (_onceHolding && _onceStarted) _front.time = Mathf.Clamp(_onceElapsed, 0f, Mathf.Max(0f, _onceLength - 0.1f));
             _front.Play();
         }
+
+        /// <summary>How long a play-once track that has sounded must stay silent, its length unknown, before it counts as finished.</summary>
+        public const float StoppedFor = 0.75f;
+
+        private float _onceSilentFor;
 
         /// <summary>
         /// Keeps time for the play-once track on a real-time clock, never on
@@ -299,20 +348,51 @@ namespace GaliosDen.Game.Audio
         /// report it reliably). The clock runs while the voice is sounding, and
         /// after <see cref="StartGrace"/> even when it is not, so a device with
         /// no sound cannot hold the player for ever. True when the track ended.
+        /// <para>
+        /// The track ends only when its length is known and has passed. A
+        /// browser does not know a downloaded track's length at first (Chrome
+        /// until it is decoded, Safari and iOS until the audio element has read
+        /// the header, which may wait for playback), so the length is asked for
+        /// every frame until it is known, with the length <c>tracks.txt</c>
+        /// lists standing in meanwhile. A track whose length is never known
+        /// ends when it has sounded and then stopped by itself, or at
+        /// <see cref="LongestOnce"/> if it never sounds at all.
+        /// </para>
         /// </summary>
         private bool TickOnce()
         {
             float dt = Time.unscaledDeltaTime;
             bool sounding = _front.isPlaying;
-            if (sounding) _onceStarted = true;
+            if (sounding)
+            {
+                _onceStarted = true;
+                _onceSilentFor = 0f;
+            }
+            else if (_onceStarted) _onceSilentFor += dt;
             else _onceVoiceFor += dt;
+
             if (sounding || _onceStarted || _onceVoiceFor >= StartGrace) _onceElapsed += dt;
-            bool over = _onceElapsed >= _onceLength
-                || (_onceStarted && !sounding && _onceElapsed >= _onceLength - 0.4f);
+            float length = OnceLength();
+            bool over = length > 0f
+                ? _onceElapsed >= length || (_onceStarted && !sounding && _onceElapsed >= length - 0.4f)
+                : (_onceStarted && _onceSilentFor >= StoppedFor) || _onceElapsed >= LongestOnce;
             if (!over) return false;
             EndOnce();
             return true;
         }
+
+        /// <summary>The play-once track's length in seconds, asked for until it is known; 0 while it is not.</summary>
+        private float OnceLength()
+        {
+            if (_onceLength > 0f) return _onceLength;
+            float seconds = Sane(LengthOf(_front.clip));
+            if (seconds <= 0f && _once != null && _lengths.TryGetValue(_once, out var listed)) seconds = Sane(listed);
+            _onceLength = seconds;
+            return seconds;
+        }
+
+        /// <summary>A length a clip reports, or 0 when it is not a length (NaN from an audio element without its header, 0 before decoding).</summary>
+        private static float Sane(float seconds) => float.IsNaN(seconds) || float.IsInfinity(seconds) || seconds < 0.05f || seconds > 7200f ? 0f : seconds;
     }
 
     /// <summary>The track names the game asks for; an mp3 of that name in <c>StreamingAssets/Music</c> is that track.</summary>
