@@ -338,6 +338,10 @@ namespace GaliosDen.Game.Flow
                 if (_paused) Resume();
                 else PauseGame();
             }
+            else if (_input.Back && _screen == Screen.Growth && _flow == null && _c.Hall.BackFromGrowth())
+            {
+                // The tree after a run: Back goes on to WHO GOES DOWN? instead of leaving the app.
+            }
             else if (_input.Back && Phone.IsAndroid && Phone.Back(false, false) == BackAction.LeaveApp)
             {
                 LeaveApp();

@@ -338,6 +338,14 @@ namespace GaliosDen.Game.Platform
         /// </summary>
         public bool Stock { get; set; }
 
+        /// <summary>
+        /// A fresh family grown to this many generations (<c>?fresh&amp;house=12</c>):
+        /// a big house with many alive and a cousin of a cadet branch, to look
+        /// at the family tree and the picker at scale (see <see cref="GaliosDen.Core.Meta.BigHouse"/>).
+        /// A playtest switch; only on a fresh family, 2 to 24.
+        /// </summary>
+        public int House { get; set; }
+
         /// <summary>Starts with the game's sound off for this visit, saved setting untouched (<c>?muted=1</c>): a playtest switch for the sound games' "sound is off" line.</summary>
         public bool Muted { get; set; }
 
@@ -414,6 +422,7 @@ namespace GaliosDen.Game.Platform
             // ?menusenses=fight: the menus keep a fight's full blur, to compare (a playtest switch).
             if (p.TryGetValue("menusenses", out var menuSenses) && menuSenses == "fight") GaliosDen.Game.Challenges.HeirSenses.MenuBlurShare = 1f;
             if (p.TryGetValue("stock", out var stock) && stock != "0" && stock != "false") options.Stock = true;
+            if (p.TryGetValue("house", out var house) && int.TryParse(house, out var h)) options.House = Mathf.Clamp(h, 2, 24);
             if (p.TryGetValue("muted", out var muted) && muted != "0" && muted != "false") options.Muted = true;
             if (p.TryGetValue("lessons", out var lessons) && lessons != "0" && lessons != "false") options.Lessons = true;
             if (p.TryGetValue("lab", out var lab) && lab != "0" && lab != "false")

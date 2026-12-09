@@ -69,8 +69,8 @@ namespace GaliosDen.Game.Tests
                 string where = $"{name} ({family.Bloodline.All.Count} people) at {width}x{height}";
 
                 // The frame: header, legend, tree and buttons apart and on screen.
-                problems.AddRange(UiHarness.Problems("Hall/Content/Family/Sheet/Body", new[] { "Summary", "HeirLine", "Legend", "Chronicle", "ZoomOut", "ZoomIn", "Zoom", "FindHeir" }));
-                problems.AddRange(UiHarness.Problems("Hall/Content/Family/Sheet/Body", new[] { "Legend", "Tree" }));
+                problems.AddRange(UiHarness.Problems("Hall/Content/Family/Sheet/Body", new[] { "Summary", "HeirLine", "Legend", "ViewLiving", "ViewLine", "ViewAll", "FindLiving", "Chronicle", "ZoomOut", "ZoomIn", "Zoom", "FindHeir" }));
+                problems.AddRange(UiHarness.Problems("Hall/Content/Family/Sheet/Body", new[] { "Legend", "ViewLiving", "Tree" }));
                 problems.AddRange(Fits(page.Legend.GetComponentsInChildren<TextMeshProUGUI>()));
                 problems.AddRange(Fits(new[] { Text("Summary"), Text("HeirLine") }));
                 Assert.That(page.SummaryText, Does.Contain("Year " + family.Bloodline.Year).And.Contain("living"));
@@ -82,7 +82,7 @@ namespace GaliosDen.Game.Tests
                 problems.AddRange(Inside(page, heir.Id, "the heir"));
 
                 // People: names on at most two lines, never broken inside a word; the marks match the rules.
-                foreach (var node in page.Layout.Nodes)
+                foreach (var node in page.Layout.Nodes.Where(n => !n.IsStub))
                 {
                     var rt = page.NodeOf(node.Person.Id);
                     if (rt == null) continue;
@@ -106,7 +106,7 @@ namespace GaliosDen.Game.Tests
                 page.SetZoom(true);
                 yield return UiHarness.Wait(0.3f);
                 Assert.That(page.BuiltNodes, Is.EqualTo(page.NodeCount), where + ": fit all leaves people out");
-                foreach (var node in page.Layout.Nodes) problems.AddRange(Inside(page, node.Person.Id, node.Person.Name, slack: 0.5f));
+                foreach (var node in page.Layout.Nodes.Where(n => !n.IsStub)) problems.AddRange(Inside(page, node.Person.Id, node.Person.Name, slack: 0.5f));
                 Assert.That(problems, Is.Empty, where + " (fit all): " + string.Join("; ", problems));
                 if (name == "large" || width == 780 && height == 1688) yield return UiHarness.Capture($"tree-{name}-fit-{width}x{height}");
                 page.SetZoom(false);
@@ -151,6 +151,9 @@ namespace GaliosDen.Game.Tests
             Assert.That(page.Zoom, Is.EqualTo(1f).Within(0.001f));
             Assert.That(page.IsBuilt(heir.Id), Is.True, "zooming keeps the middle of the view where it was");
 
+            // The founder is drawn in ALL (LIVING folds the old generations into the strip).
+            page.SetView(TreeView.All);
+            yield return null;
             page.FocusOn(c.Progression.Bloodline.Founder, false);
             yield return null;
             Assert.That(page.IsBuilt(heir.Id) && Inside(page, heir.Id, "heir").Count == 0, Is.False, "the founder is far from the heir in a big tree");

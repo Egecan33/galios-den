@@ -134,6 +134,7 @@ namespace GaliosDen.Game.Flow
 
             if (founding && WebBridge.PrefersReducedMotion) context.Progression.ReducedMotion = true;
             if (context.Options.Stock && context.Options.Fresh) PlaytestStock.Apply(context.Progression, context.Options.Seed ?? 7);
+            if (context.Options.House > 0 && context.Options.Fresh) BigHouse.Grow(context.Progression, context.Options.House, (int)(context.Options.Seed ?? 7));
             if ((founding || resolved || devBuilt) && !context.Options.Fresh) context.Saves.Save(context.Progression);
             PrepareFamily?.Invoke(context.Progression);
             Current = context;

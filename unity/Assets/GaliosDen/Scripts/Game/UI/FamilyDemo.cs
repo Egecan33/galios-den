@@ -25,6 +25,9 @@ namespace GaliosDen.Game.UI
 
             /// <summary>Not a family lesson: the heir kept on the stairs while the game is closed (<see cref="LessonCatalog.ResumePicture"/>).</summary>
             Resume,
+
+            /// <summary>The tree's views: a folded branch, then the branch opening into its people.</summary>
+            Views,
         }
 
         private const float Unit = 110f;
@@ -54,6 +57,7 @@ namespace GaliosDen.Game.UI
                 case LessonCatalog.MatchPicture: return Kind.Match;
                 case LessonCatalog.ChroniclePicture: return Kind.Chronicle;
                 case LessonCatalog.ResumePicture: return Kind.Resume;
+                case LessonCatalog.TreeViewsPicture: return Kind.Views;
                 default: return null;
             }
         }
@@ -109,6 +113,7 @@ namespace GaliosDen.Game.UI
                 case Kind.Might: Might(time % 3.0f / 3.0f); break;
                 case Kind.Match: Match(time); break;
                 case Kind.Resume: Resume(time % 3.6f / 3.6f); break;
+                case Kind.Views: Views(time % 3.4f / 3.4f); break;
                 default: Chronicle(time % 2.8f / 2.8f); break;
             }
         }
@@ -223,6 +228,34 @@ namespace GaliosDen.Game.UI
             float bounce = Mathf.Abs(Mathf.Sin(time * 4f));
             _icon2.rectTransform.anchoredPosition = new Vector2(30, -32 + bounce * 8f);
             _icon2.color = UiColors.Gold;
+        }
+
+        /// <summary>
+        /// A couple and one child; beside the child a folded branch (a ring
+        /// with a plus) pulses, then opens: two more children spread out of it.
+        /// </summary>
+        private void Views(float t)
+        {
+            var a = new Vector2(-14, 26);
+            var b = new Vector2(14, 26);
+            Line(_links[0], a, b, UiColors.GoldDeep);
+            Line(_links[1], new Vector2(0, 26), new Vector2(0, 8), UiColors.GoldDeep);
+            Line(_links[2], new Vector2(-28, 8), new Vector2(28, 8), UiColors.GoldDeep);
+            Set(_people[0], a, 20f, UiColors.Ivory, 1f);
+            Set(_people[1], b, 16f, UiColors.Parchment, 0.6f);
+            Set(_people[2], new Vector2(-28, -10), 16f, UiColors.Ivory, 1f);
+            var stub = new Vector2(28, -10);
+            float open = Mathf.Clamp01((t - 0.5f) / 0.18f);
+            float pulse = 1f + 0.1f * Mathf.Sin(t * 30f);
+            Set(_halo, stub, 22f * pulse, UiColors.Parchment, 1f - open);
+            _icon.sprite = UiArt.Icon(IconId.Plus);
+            _icon.rectTransform.anchoredPosition = stub;
+            _icon.rectTransform.localScale = Vector3.one * 0.55f;
+            _icon.color = UiColors.Parchment.WithAlpha(1f - open);
+            if (open <= 0f) return;
+            Set(_people[3], Vector2.Lerp(stub, new Vector2(6, -32), open), 14f * open, UiColors.Parchment, open);
+            Set(_people[4], Vector2.Lerp(stub, new Vector2(36, -32), open), 14f * open, UiColors.Parchment, open);
+            Line(_links[3], new Vector2(28, 8), Vector2.Lerp(stub, new Vector2(20, -20), open), UiColors.GoldDeep.WithAlpha(open));
         }
 
         /// <summary>A quill writes three lines, one after the other.</summary>

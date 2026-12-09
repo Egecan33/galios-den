@@ -117,6 +117,9 @@ namespace GaliosDen.Game.Tests
             c.Hall.Show(HallTab.Family);
             yield return UiHarness.Wait(0.8f);
             var page = c.Hall.FamilyPage;
+            Assert.That(page.View, Is.EqualTo(TreeView.Living), "the tree opens on the living");
+            page.SetView(TreeView.All);
+            yield return UiHarness.Wait(0.3f);
             Assert.That(page.NodeCount, Is.GreaterThanOrEqualTo(60));
             Assert.That(page.BuiltNodes, Is.GreaterThan(0));
             Assert.That(page.BuiltNodes, Is.LessThan(page.NodeCount), "only the people in view are built");

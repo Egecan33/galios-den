@@ -70,9 +70,11 @@ namespace GaliosDen.Game.UI
         /// never over another lesson, and never during a fight (pages are
         /// only shown in the Hall).
         /// </summary>
-        protected void TeachOnce(DiscoveryLesson which, RectTransform spot)
+        protected void TeachOnce(DiscoveryLesson which, RectTransform spot) => TeachOnce(LessonCatalog.For(which), spot);
+
+        /// <summary>Shows <paramref name="lesson"/> once, as <see cref="TeachOnce(DiscoveryLesson, RectTransform)"/> does.</summary>
+        protected void TeachOnce(Lesson lesson, RectTransform spot)
         {
-            var lesson = LessonCatalog.For(which);
             if (Hall == null || !Hall.LessonsOn || Family == null || Family.HasLearned(lesson) || !isActiveAndEnabled) return;
             if (Hall.Teaching) return;
             if (_pageLesson == null) _pageLesson = LessonCard.Create(Ui);
@@ -471,7 +473,20 @@ namespace GaliosDen.Game.UI
 
         /// <summary>True while a lesson card of the Hall or one of its pages is up: nothing else should start under it.</summary>
         public bool Teaching => Up(_lessonCard) || Up(DescendPage.LessonCard) || Up(ArmoryPage.LessonCard)
-            || Up(_pages[(int)HallTab.Manor].PageLesson) || Up(_pages[(int)HallTab.Curses].PageLesson) || Up(_pages[(int)HallTab.Feats].PageLesson);
+            || Up(_pages[(int)HallTab.Manor].PageLesson) || Up(_pages[(int)HallTab.Curses].PageLesson) || Up(_pages[(int)HallTab.Feats].PageLesson)
+            || Up(_pages[(int)HallTab.Family].PageLesson);
+
+        /// <summary>
+        /// Back (Escape, Android's back) on the family tree shown after a run:
+        /// the tree's only way on is WHO GOES DOWN?, so Back takes it instead
+        /// of leaving the app. False when the tree is not that screen.
+        /// </summary>
+        public bool BackFromGrowth()
+        {
+            if (!_growth || _growthButton == null || !_growthButton.gameObject.activeInHierarchy) return false;
+            _growthButton.Press();
+            return true;
+        }
 
         private static bool Up(LessonCard card) => card != null && card.Showing;
 

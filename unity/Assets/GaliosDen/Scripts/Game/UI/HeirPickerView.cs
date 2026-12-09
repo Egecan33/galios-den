@@ -65,6 +65,51 @@ namespace GaliosDen.Game.UI
         private int _selected = -1;
         private bool _living;
 
+        // A crowded house (more than HeirChoice.FewCandidates of age): the row holds the suggestions, the person
+        // picked from the list and an ALL tile; _entries maps each tile to an index of _offer (-1: the ALL tile).
+        private bool _crowded;
+        private readonly List<int> _entries = new List<int>();
+        private readonly Dictionary<int, SuggestReason> _reasons = new Dictionary<int, SuggestReason>();
+        private readonly List<Image> _faceDiscs = new List<Image>();
+        private readonly List<TextMeshProUGUI> _faceCounts = new List<TextMeshProUGUI>();
+        private CandidateList _list;
+
+        /// <summary>Whether the row shows suggestions and ALL (a crowded house) rather than every face.</summary>
+        public bool Crowded => _crowded;
+
+        /// <summary>The people in the row of faces, in order (null for the ALL tile).</summary>
+        public IEnumerable<Heir> RowPeople
+        {
+            get
+            {
+                foreach (int entry in _entries) yield return entry >= 0 ? _offer[entry] : null;
+            }
+        }
+
+        /// <summary>The reason shown under a suggested face, or null.</summary>
+        public SuggestReason? ReasonFor(Heir person)
+        {
+            if (_offer == null) return null;
+            for (int i = 0; i < _offer.Count; i++)
+            {
+                if (_offer[i] == person && _reasons.TryGetValue(i, out var reason)) return reason;
+            }
+
+            return null;
+        }
+
+        /// <summary>The full list behind ALL, made the first time it opens (tests read it).</summary>
+        public CandidateList List => _list;
+
+        /// <summary>The tiles of the row (layout tests): faces and the ALL tile.</summary>
+        public IEnumerable<RectTransform> RowTiles
+        {
+            get
+            {
+                for (int i = 0; i < _entries.Count && i < _faceSlots.Count; i++) yield return _faceSlots[i];
+            }
+        }
+
         /// <summary>A person was selected (the director lights their place in the Hall).</summary>
         public event Action<int> Selected;
 
@@ -94,6 +139,48 @@ namespace GaliosDen.Game.UI
 
         /// <summary>The match sheet, made the first time it opens (tests read it).</summary>
         public MatchSheet Match => _matchSheet;
+
+        /// <summary>Extra numbers for the scale gallery (<paramref name="pt"/> points per canvas unit).</summary>
+        public IEnumerable<string> Measures(float pt)
+        {
+            yield return $"faceStep={FaceStep * pt:0}pt";
+            yield return $"cardHeight={CardHeight * pt:0}pt";
+            yield return $"crowded={_crowded}";
+            yield return $"tiles={_entries.Count}";
+            if (_list != null) foreach (var line in _list.Measures(pt)) yield return line;
+        }
+
+        /// <summary>The picker's states the scale gallery pictures beyond the one it opens on.</summary>
+        public IEnumerable<(string name, string shot, Action go)> GallerySteps()
+        {
+            if (!_crowded) yield break;
+            yield return ("list", "5b-list", OpenList);
+            yield return ("age", "5c-age", () => _list.Sort(CandidateSort.Age));
+            yield return ("picked", "5d-picked", () =>
+            {
+                var people = _list.People;
+                if (people.Count > 0) _list.Pick(people[people.Count / 2]);
+            });
+        }
+
+        /// <summary>ALL: everyone in a list over the card, sorted by might (or age, or class); a tap selects.</summary>
+        public void OpenList()
+        {
+            if (_offer == null || _family == null) return;
+            if (_list == null)
+            {
+                _list = CandidateList.Create(_ui, _root);
+                _list.Picked += person =>
+                {
+                    for (int i = 0; i < _offer.Count; i++)
+                    {
+                        if (_offer[i] == person) Select(i, true);
+                    }
+                };
+            }
+
+            _list.Show(_family, _offer, _card);
+        }
 
         /// <summary>Whether the living family's lessons are taught here (off for the autopilot).</summary>
         public bool LessonsOn { get; set; } = true;
@@ -250,6 +337,7 @@ namespace GaliosDen.Game.UI
 
             Finish(index);
             Teach(LessonCatalog.For(FamilyLesson.WhoGoesDown), _faceScroll.transform as RectTransform);
+            if (_crowded) Teach(LessonCatalog.For(FamilyLesson.TreeViews), _faceScroll.transform as RectTransform);
             if (family.Heirlooms.Found.Count > 0) Teach(LessonCatalog.For(DiscoveryLesson.Heirlooms), null);
         }
 
@@ -263,29 +351,110 @@ namespace GaliosDen.Game.UI
             if (_ui.Overlay != null && _ui.Overlay.parent == _root.parent) _ui.Overlay.SetAsLastSibling();
             _ui.Type.Gold(_title);
             _who.gameObject.SetActive(_living);
-            int count = people.Count;
+            if (_list != null) _list.Close();
+            _reasons.Clear();
+            _entries.Clear();
+            _crowded = _living && HeirChoice.Crowded(family);
+            if (_crowded)
+            {
+                // A crowded house: up to three suggestions, each with its reason, then ALL for everyone.
+                foreach (var suggestion in HeirChoice.Suggest(family))
+                {
+                    for (int i = 0; i < people.Count; i++)
+                    {
+                        if (people[i] != suggestion.Person) continue;
+                        _entries.Add(i);
+                        _reasons[i] = suggestion.Reason;
+                    }
+                }
+
+                _entries.Add(-1);
+            }
+            else
+            {
+                for (int i = 0; i < people.Count; i++) _entries.Add(i);
+            }
+
+            LayoutTiles(true);
+        }
+
+        /// <summary>Places the tiles of the row: every face, or (crowded) the suggestions, the person picked from the list and ALL.</summary>
+        private void LayoutTiles(bool animate)
+        {
+            var family = _family;
+            var people = _offer;
+            int count = _entries.Count;
             while (_faceSlots.Count < count) AddFace();
             float width = count * FaceStep;
             float strip = ((RectTransform)_faceScroll.transform).rect.width;
             if (strip <= 0f) strip = 1080f;
             float left = Mathf.Max(0f, (strip - width) * 0.5f);
             _faceContent.sizeDelta = new Vector2(Mathf.Max(width, strip), 0);
-            _faceContent.anchoredPosition = Vector2.zero;
+            if (animate) _faceContent.anchoredPosition = Vector2.zero;
             for (int i = 0; i < _faceSlots.Count; i++)
             {
                 bool on = i < count;
                 var slot = _faceSlots[i];
                 slot.gameObject.SetActive(on);
                 if (!on) continue;
-                var person = people[i];
                 slot.anchoredPosition = new Vector2(left + (i + 0.5f) * FaceStep, 0);
-                Lexicon.Paint(_faces[i], person);
-                _faceNames[i].text = person.Name;
-                bool free = !_living || family.CheckSend(person) == SendCheck.Ok;
-                _faceLocks[i].gameObject.SetActive(!free);
-                _faceAges[i].text = _living ? (person.IsBlood ? family.Bloodline.AgeOf(person).ToString() : "married in") : string.Empty;
-                Motion.Scale(slot, 0f, 1f, 0.42f, Ease.OutBack, 0.15f + Mathf.Min(i, 8) * 0.06f);
+                int entry = _entries[i];
+                bool all = entry < 0;
+                _faces[i].gameObject.SetActive(!all);
+                _faceDiscs[i].gameObject.SetActive(all);
+                if (all)
+                {
+                    _faceNames[i].text = "ALL";
+                    _faceCounts[i].text = people.Count.ToString();
+                    _faceLocks[i].gameObject.SetActive(false);
+                    _faceAges[i].text = string.Empty;
+                }
+                else
+                {
+                    var person = people[entry];
+                    Lexicon.Paint(_faces[i], person);
+                    _faceNames[i].text = person.Name;
+                    bool free = !_living || family.CheckSend(person) == SendCheck.Ok;
+                    _faceLocks[i].gameObject.SetActive(!free);
+                    if (_reasons.TryGetValue(entry, out var reason))
+                    {
+                        _faceAges[i].text = HeirChoice.Word(reason);
+                        _faceAges[i].color = UiColors.Gold;
+                    }
+                    else
+                    {
+                        _faceAges[i].text = _living ? (person.IsBlood ? family.Bloodline.AgeOf(person).ToString() : "married in") : string.Empty;
+                        _faceAges[i].color = TypeKit.Faint;
+                    }
+                }
+
+                if (animate) Motion.Scale(slot, 0f, 1f, 0.42f, Ease.OutBack, 0.15f + Mathf.Min(i, 8) * 0.06f);
             }
+        }
+
+        /// <summary>A tap on a tile of the row: selects its person, or opens the list.</summary>
+        private void TapTile(int tile)
+        {
+            if (tile < 0 || tile >= _entries.Count) return;
+            int entry = _entries[tile];
+            if (entry < 0)
+            {
+                _ui.Play(UiCue.Click);
+                OpenList();
+                return;
+            }
+
+            Select(entry, true);
+        }
+
+        private int TileOf(int index)
+        {
+            for (int i = 0; i < _entries.Count; i++)
+            {
+                if (_entries[i] == index) return i;
+            }
+
+            return -1;
         }
 
         private void AddFace()
@@ -299,25 +468,41 @@ namespace GaliosDen.Game.UI
             var button = slot.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
             button.targetGraphic = hit;
-            button.onClick.AddListener(() => Select(index, true));
+            button.onClick.AddListener(() => TapTile(index));
             var face = chrome.Portrait(slot, "Portrait", new Vector2(0.5f, 1f), new Vector2(0, -72), 124);
+            // The ALL tile of a crowded house: a disc with how many are listed.
+            var disc = chrome.Sprite(slot, "All", UiArt.Disc, new Vector2(0.5f, 1f), new Vector2(0, -72), new Vector2(116, 116), Palette.Hex(0x2C2337));
+            disc.raycastTarget = false;
+            var ring = chrome.Sprite(disc.rectTransform, "Ring", UiArt.RingThick, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(116, 116), UiColors.GoldDeep);
+            ring.raycastTarget = false;
+            var count = type.Text(disc.rectTransform, "Count", "", TextStyle.BodyStrong, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(110, 50));
+            count.fontSize = 38;
+            count.textWrappingMode = TextWrappingModes.NoWrap;
+            count.raycastTarget = false;
+            _ui.Type.Gold(count, glow: false);
+            disc.gameObject.SetActive(false);
             var name = type.Text(slot, "Name", "", TextStyle.BodyStrong, new Vector2(0.5f, 0f), new Vector2(0, 50), new Vector2(184, 36));
-            name.fontSize = 26;
+            // On a phone the canvas is wider than 1080 (about 0.92 at 390x844): 29 still reads as 26 px.
+            name.fontSize = 30;
             name.textWrappingMode = TextWrappingModes.NoWrap;
             name.enableAutoSizing = true;
-            name.fontSizeMin = 18;
-            name.fontSizeMax = 26;
+            name.fontSizeMin = 29;
+            name.fontSizeMax = 30;
+            name.overflowMode = TextOverflowModes.Ellipsis;
             type.Shaded(name);
-            var age = type.Text(slot, "Age", "", TextStyle.Caption, new Vector2(0.5f, 0f), new Vector2(0, 18), new Vector2(184, 30));
-            age.fontSize = 22;
+            var age = type.Text(slot, "Age", "", TextStyle.Caption, new Vector2(0.5f, 0f), new Vector2(0, 16), new Vector2(184, 32));
+            age.fontSize = 29;
             age.color = TypeKit.Faint;
             age.textWrappingMode = TextWrappingModes.NoWrap;
+            age.overflowMode = TextOverflowModes.Ellipsis;
             var lockIcon = chrome.Sprite(slot, "Lock", UiArt.Icon(IconId.Lock), new Vector2(0.5f, 1f), new Vector2(46, -116), new Vector2(40, 40), TypeKit.Parchment);
             _faceSlots.Add(slot);
             _faces.Add(face);
             _faceNames.Add(name);
             _faceAges.Add(age);
             _faceLocks.Add(lockIcon);
+            _faceDiscs.Add(disc);
+            _faceCounts.Add(count);
         }
 
         private void Finish(int first)
@@ -345,10 +530,26 @@ namespace GaliosDen.Game.UI
             _selected = index;
             if (sound && changed) _ui.Play(UiCue.Click);
 
-            for (int i = 0; i < _offer.Count && i < _faceSlots.Count; i++)
+            if (_crowded && TileOf(index) < 0)
             {
-                bool on = i == index;
-                bool free = !_living || _family.CheckSend(_offer[i]) == SendCheck.Ok;
+                // Picked from the list: they stand in the row, after the suggestions and before ALL.
+                _entries.RemoveAll(e => e >= 0 && !_reasons.ContainsKey(e));
+                _entries.Insert(_entries.Count - 1, index);
+                LayoutTiles(false);
+            }
+
+            for (int i = 0; i < _entries.Count && i < _faceSlots.Count; i++)
+            {
+                int entry = _entries[i];
+                if (entry < 0)
+                {
+                    Motion.ScaleTo(_faceSlots[i], 0.92f, 0.25f, Ease.OutBack);
+                    _faceNames[i].color = UiColors.Gold;
+                    continue;
+                }
+
+                bool on = entry == index;
+                bool free = !_living || _family.CheckSend(_offer[entry]) == SendCheck.Ok;
                 _faces[i].SetGlow(free ? UiColors.Gold : TypeKit.Parchment, on ? 0.6f : 0f);
                 _faces[i].SetDim(on ? 1f : free ? 0.62f : 0.38f);
                 Motion.ScaleTo(_faceSlots[i], on ? 1.1f : 0.92f, 0.25f, Ease.OutBack);
@@ -451,6 +652,7 @@ namespace GaliosDen.Game.UI
         /// <summary>Scrolls the strip so the face at <paramref name="index"/> is in view.</summary>
         public void ScrollToFace(int index)
         {
+            index = TileOf(index);
             if (index < 0 || index >= _faceSlots.Count) return;
             float strip = ((RectTransform)_faceScroll.transform).rect.width;
             if (strip <= 0f) strip = 1080f;
