@@ -75,9 +75,23 @@ namespace GaliosDen.Core.Meta
                 _look = heir.Look,
                 _parentName = parentName,
                 _heirId = heir.Id,
+                _technique = FamilyChoices.TechniqueOf(heir),
             };
             builder._genes.AddRange(heir.Genes);
             return builder;
+        }
+
+        private HeroModifier _technique = HeroModifier.None;
+        private string _score;
+
+        /// <summary>
+        /// A score to settle (unity/DESIGN.md, "Family choices"): blows against
+        /// the foe named <paramref name="foe"/> deal <see cref="FamilyTuning.ScorePercent"/>% more.
+        /// </summary>
+        public HeroProfileBuilder WithScore(string foe)
+        {
+            _score = string.IsNullOrWhiteSpace(foe) ? null : foe;
+            return this;
         }
 
         public HeroProfileBuilder WithClass(HeroClassId heroClass)
@@ -212,6 +226,8 @@ namespace GaliosDen.Core.Meta
             }
 
             foreach (var combo in combos) parts.Add(GeneComboCatalog.Get(combo).Effects);
+            // A taught technique belongs to the family, like the genes.
+            if (_mode.GenesApply) parts.Add(_technique);
             foreach (var curse in curses) parts.Add(CurseCatalog.Get(curse).HeroEffects);
             GeneId? burden = PactRules.TaintedBlood(pact) && _mode.GenesApply ? PactRules.BurdenFor(_heirId, genes) : null;
             if (burden.HasValue)
@@ -251,6 +267,8 @@ namespace GaliosDen.Core.Meta
             var profile = new HeroProfile
             {
                 Name = _name,
+                ScoreFoe = _mode.GenesApply ? _score : null,
+                ScoreScale = _mode.GenesApply && _score != null ? 1 + FamilyTuning.ScorePercent / 100.0 : 1,
                 Class = heroClass.Id,
                 Genes = genes,
                 Combos = combos,

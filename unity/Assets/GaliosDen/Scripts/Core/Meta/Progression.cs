@@ -381,6 +381,21 @@ namespace GaliosDen.Core.Meta
             return spouse;
         }
 
+        /// <summary>Teacher and pupil pairs the house can keep at once: one, or the Training Yard's level.</summary>
+        public int TrainingPlaces => Math.Max(1, Manor.Level(BuildingId.TrainingYard));
+
+        /// <summary>Whether <paramref name="teacher"/> can take <paramref name="pupil"/> now.</summary>
+        public TeachCheck CheckTeach(Heir teacher, Heir pupil) => Bloodline.CheckTeach(teacher, pupil, TrainingPlaces);
+
+        /// <summary>Starts lessons (unity/DESIGN.md, "Family choices"); false when <see cref="CheckTeach"/> says no.</summary>
+        public bool Teach(Heir teacher, Heir pupil)
+        {
+            if (CheckTeach(teacher, pupil) != TeachCheck.Ok) return false;
+            Bloodline.Teach(teacher, pupil, TrainingPlaces);
+            Changed?.Invoke();
+            return true;
+        }
+
         public bool CanCallNewSuitors => Bloodline.CanCallNewSuitors;
 
         /// <summary>The Nursery's reroll: new suitors for everyone, once between two steps of years.</summary>
@@ -851,8 +866,10 @@ namespace GaliosDen.Core.Meta
                 ? Bloodline.GhostOf(heir)?.Name
                 : Bloodline.TryGet(heir.ParentId, out var parent) ? parent.Name : null;
             int might = Bloodline.TryGet(heir.Id, out var known) && known == heir ? Bloodline.MightOf(heir) : 0;
+            string score = Bloodline.TryGet(heir.Id, out var kin) && kin == heir ? Bloodline.ScoreOf(heir) : null;
             return HeroProfileBuilder.For(heir, parentName)
                 .WithMight(might)
+                .WithScore(score)
                 .WithManor(Manor)
                 .WithHeirlooms(Heirlooms.Owned())
                 .WithGear(Gear.Loadout)
@@ -882,6 +899,7 @@ namespace GaliosDen.Core.Meta
                 heir = SaveMapper.SaveHeir(heir),
                 parentName = parentName ?? string.Empty,
                 might = might,
+                score = (Bloodline.TryGet(heir.Id, out var kin) && kin == heir ? Bloodline.ScoreOf(heir) : null) ?? string.Empty,
                 manor = SaveMapper.SaveManor(Manor),
                 rank = Live.Rank,
                 pact = (PlaytestPact ?? SwornPact).Entries(),
@@ -924,6 +942,7 @@ namespace GaliosDen.Core.Meta
 
             var profile = HeroProfileBuilder.For(heir, string.IsNullOrEmpty(source.parentName) ? null : source.parentName)
                 .WithMight(source.might)
+                .WithScore(source.score)
                 .WithManor(SaveMapper.LoadManor(source.manor))
                 .WithHeirlooms(heirlooms)
                 .WithGear(gear)

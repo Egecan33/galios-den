@@ -535,7 +535,7 @@ namespace GaliosDen.Core.Combat
                 return 0;
             }
 
-            double raw = Hero.RollAttack(_run.Random, Depth) * outgoing * Profile.OutgoingScaleAt(_encounter.Floor, Hero.HpShare);
+            double raw = Hero.RollAttack(_run.Random, Depth) * outgoing * Profile.OutgoingScaleAt(_encounter.Floor, Hero.HpShare) * Profile.ScoreAgainst(Foe.Name);
             if (good && traits.GoodDamagePercent < 100) raw *= traits.GoodDamagePercent / 100.0;
             if (good) raw *= Profile.GoodBlowScale;
             if (ownTurn)
