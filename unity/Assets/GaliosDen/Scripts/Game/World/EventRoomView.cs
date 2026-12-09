@@ -107,7 +107,9 @@ namespace GaliosDen.Game.World
             foreach (var mesh in build.Scratch) WorldKit.Discard(mesh);
             _owned.AddRange(build.Owned);
 
-            CameraPose = new CameraPose(_root.TransformPoint(_built.CameraPosition), _root.TransformPoint(_built.CameraFocus), _built.CameraFov);
+            CameraPose = _built.CameraAspect > 0f
+                ? new CameraPose(_root.TransformPoint(_built.CameraPosition), _root.TransformPoint(_built.CameraFocus), _built.CameraFov, _built.CameraAspect, true)
+                : new CameraPose(_root.TransformPoint(_built.CameraPosition), _root.TransformPoint(_built.CameraFocus), _built.CameraFov);
             _flash = _kit.LiveShine(_root, MeshFactory.Quad, Vector3.zero, Vector3.one, Color.clear).transform;
             _flashRenderer = _flash.GetComponent<Renderer>();
             _flash.gameObject.SetActive(false);

@@ -29,7 +29,6 @@ namespace GaliosDen.Game.World
         private static readonly Color IronDark = Palette.Hex(0x2E2B33);
         private static readonly Color IronLight = Palette.Hex(0x6A6E7A);
         private static readonly Color Wax = Palette.Hex(0xEDE3C8);
-        private static readonly Color RatFur = Palette.Hex(0x8A8090);
 
         private readonly WorldKit _k;
         private readonly WorldFx _fx;
@@ -63,6 +62,13 @@ namespace GaliosDen.Game.World
             public Vector3 CameraPosition;
             public Vector3 CameraFocus;
             public float CameraFov;
+
+            /// <summary>
+            /// Width over height of the narrowest screen that shows the whole room at
+            /// <see cref="CameraFov"/>; a narrower phone opens the view up instead of
+            /// cropping the sides. 0: the vertical field of view holds everywhere.
+            /// </summary>
+            public float CameraAspect;
 
             /// <summary>The centrepiece an outcome flashes on.</summary>
             public Transform Focus;
@@ -461,11 +467,8 @@ namespace GaliosDen.Game.World
                 Anchor("Hole" + i, h + new Vector3(0, 0, -0.2f));
             }
 
-            // Who lives here: two snouts that peek out, two pairs of eyes in the dark.
-            Snout(holes[2], RatFur, 3.4f, 0.3f);
-            Snout(holes[5], Palette.Gold, 4.6f, 2.2f);
-            Eyes(holes[1], Palette.Miss, 0.5f);
-            Eyes(holes[4], Palette.Perfect, 1.7f);
+            // The burrows stay empty: anything showing in a hole reads as the rat to tap,
+            // and only the Gold Rat of the chase may be that.
 
             // Rubble, straw, a gnawed wedge of cheese and a trail of coins.
             for (int i = 0; i < 8; i++)
@@ -498,6 +501,8 @@ namespace GaliosDen.Game.World
                 CameraPosition = new Vector3(0, 1.7f, WallZ - 4.9f),
                 CameraFocus = new Vector3(0, 1.48f, WallZ),
                 CameraFov = 50f,
+                // Both columns of burrows, rims and all, on the narrowest phone.
+                CameraAspect = 0.62f,
                 Focus = Anchor("Hole2"),
                 Resolve = null,
             };
@@ -637,36 +642,6 @@ namespace GaliosDen.Game.World
             _k.Box(p, new Vector3(0, size * 0.16f, -size * 0.2f), new Vector3(size * 0.62f, size * 0.3f, size * 0.55f), bone);
             _k.Ball(p, new Vector3(-size * 0.2f, size * 0.52f, -size * 0.4f), Vector3.one * size * 0.27f, Palette.Night);
             _k.Ball(p, new Vector3(size * 0.2f, size * 0.52f, -size * 0.4f), Vector3.one * size * 0.27f, Palette.Night);
-        }
-
-        /// <summary>A rat's snout that slides out of a hole, sniffs, and slips back.</summary>
-        private void Snout(Vector3 hole, Color fur, float period, float phase)
-        {
-            var p = _k.Pivot(_live, "Snout", hole + new Vector3(0, -0.06f, -0.12f));
-            _k.LiveSolid(p, MeshFactory.Primitive(PrimitiveType.Sphere), new Vector3(0, 0.02f, 0.02f), new Vector3(0.3f, 0.26f, 0.26f), fur, default, fur == Palette.Gold ? 0.6f : 0f);
-            _k.LiveSolid(p, MeshFactory.Cone, new Vector3(0, 0, -0.14f), new Vector3(0.22f, 0.26f, 0.2f), fur, new Vector3(-90f, 0, 0), fur == Palette.Gold ? 0.6f : 0f);
-            _k.LiveSolid(p, MeshFactory.Primitive(PrimitiveType.Sphere), new Vector3(0, 0, -0.28f), Vector3.one * 0.08f, Palette.Hex(0xFF8FA3));
-            for (int side = -1; side <= 1; side += 2)
-            {
-                _k.LiveSolid(p, MeshFactory.Primitive(PrimitiveType.Sphere), new Vector3(side * 0.12f, 0.16f, 0.04f), new Vector3(0.12f, 0.12f, 0.04f), Palette.Hex(0xE8A0B0));
-            }
-
-            for (int side = -1; side <= 1; side += 2)
-            {
-                _k.LiveSolid(p, MeshFactory.Primitive(PrimitiveType.Cube), new Vector3(side * 0.1f, -0.01f, -0.22f), new Vector3(0.22f, 0.008f, 0.008f), Palette.Hex(0xEEEEEE), new Vector3(0, side * 15f, side * 8f));
-                _k.LiveSolid(p, MeshFactory.Primitive(PrimitiveType.Sphere), new Vector3(side * 0.07f, 0.08f, -0.1f), Vector3.one * 0.05f, Palette.Night);
-            }
-
-            _motion.Peek(p, new Vector3(0, 0, -0.2f), period, phase);
-        }
-
-        private void Eyes(Vector3 hole, Color color, float phase)
-        {
-            for (int side = -1; side <= 1; side += 2)
-            {
-                var eye = _k.Kit.Glow(_live, hole + new Vector3(side * 0.1f, 0.03f, -0.25f), new Vector3(0.09f, 0.07f, 0.02f), color);
-                _motion.Pulse(eye.GetComponent<Renderer>(), color, 0.9f, 1.1f, phase);
-            }
         }
 
         private float Range(float min, float max) => min + (max - min) * (float)_random.NextDouble();

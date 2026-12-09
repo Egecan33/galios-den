@@ -21,6 +21,15 @@ namespace GaliosDen.Game.Challenges.Views
         private const float DuckSeconds = 0.14f;
         private const float RatSize = 150f;
 
+        /// <summary>A burrow mouth is this wide in the world (see the room builder).</summary>
+        private const float BurrowRadius = 0.33f;
+
+        /// <summary>The rat fills its burrow: this much of the mouth's width.</summary>
+        private const float RatPerBurrow = 1.9f;
+
+        /// <summary>A finger anywhere on the burrow and its rim counts.</summary>
+        private const float ReachPerBurrow = 1.5f;
+
         /// <summary>DESIGN: three catches is a Good chase.</summary>
         private const int GoodCatches = 3;
 
@@ -115,13 +124,16 @@ namespace GaliosDen.Game.Challenges.Views
         private void PlaceHoles()
         {
             bool world = _worldHoles != null && _worldHoles.Length >= Holes;
+            MeasureBurrow();
             for (int h = 0; h < Holes; h++)
             {
                 var rule = ActionSpace.ToStage(RatChase.HolePosition(h));
                 var at = world ? Anchor(_worldHoles[h], rule) : rule;
                 _at[h] = at;
                 _reach[h].rectTransform.anchoredPosition = at;
-                _reach[h].Radius = world ? WorldReach : (float)ActionSpace.Radius(0.18);
+                _reach[h].Radius = world ? _worldReach : (float)ActionSpace.Radius(0.18);
+                // In a room the burrow itself shows where to tap.
+                Draw.Show(_reach[h], !world);
                 _rims[h].rectTransform.anchoredPosition = at + new Vector2(0f, -36f);
                 _holes[h].rectTransform.anchoredPosition = at + new Vector2(0f, -40f);
                 Draw.Show(_rims[h], !world);
@@ -129,13 +141,36 @@ namespace GaliosDen.Game.Challenges.Views
             }
         }
 
-        private const float WorldReach = 120f;
+        /// <summary>How far from a world burrow's centre a touch still taps it, in stage units.</summary>
+        private float _worldReach = 120f;
+
+        /// <summary>The rat's size on the stage: <see cref="RatSize"/> on the flat board, the burrow's own size in a room.</summary>
+        private float _ratSize = RatSize;
+
+        /// <summary>
+        /// How big a burrow is on the stage right now. The camera eases into the
+        /// room and may still be moving when the chase binds, so this (and the
+        /// targets) follow it every frame.
+        /// </summary>
+        private void MeasureBurrow()
+        {
+            _ratSize = RatSize;
+            _worldReach = 120f;
+            var camera = S.Stage.WorldCamera;
+            if (_worldHoles == null || _worldHoles.Length == 0 || _worldHoles[0] == null || camera == null) return;
+            var centre = _worldHoles[0].position;
+            if (!S.Stage.WorldToStage(centre, out var a) || !S.Stage.WorldToStage(centre + camera.transform.right * BurrowRadius, out var b)) return;
+            float radius = (b - a).magnitude;
+            if (radius < 8f) return;
+            _ratSize = Mathf.Clamp(radius * RatPerBurrow, 90f, 420f);
+            _worldReach = Mathf.Clamp(radius * ReachPerBurrow, 90f, 320f);
+        }
 
         public override PlayerAction MapInput(in GestureEvent e)
         {
             if (e.Injected || _worldHoles == null || e.Action.Kind != ActionKind.Press) return e.Action;
             int best = -1;
-            float bestDistance = WorldReach * WorldReach;
+            float bestDistance = _worldReach * _worldReach;
             for (int h = 0; h < Holes; h++)
             {
                 float d = (e.Stage - _at[h]).sqrMagnitude;
@@ -154,6 +189,8 @@ namespace GaliosDen.Game.Challenges.Views
             _bursts.Tick(dt);
             _catches.Tick(dt);
             if (_chase == null || Challenge == null) return;
+            // The targets ride the world's burrows whatever the camera does.
+            if (_worldHoles != null) PlaceHoles();
             double now = _chase.Elapsed;
             int? visitIndex = _chase.VisitAt(now);
 
@@ -196,8 +233,9 @@ namespace GaliosDen.Game.Challenges.Views
                 // The caught rat flattens into its hole.
                 var rat = _rats[1];
                 float k = Mathf.Clamp01(_squash / 0.25f);
-                rat.rectTransform.anchoredPosition = _at[_squashHole] + new Vector2(0f, -40f);
-                rat.rectTransform.localScale = new Vector3(1f + 0.4f * k, 1f - 0.8f * k, 1f);
+                float squashSize = _ratSize / RatSize;
+                rat.rectTransform.anchoredPosition = _at[_squashHole] + new Vector2(0f, -40f * squashSize);
+                rat.rectTransform.localScale = new Vector3((1f + 0.4f * k) * squashSize, (1f - 0.8f * k) * squashSize, 1f);
                 Draw.Alpha(rat, Theme.GoldPale, 1f - k);
             }
 
@@ -217,9 +255,11 @@ namespace GaliosDen.Game.Challenges.Views
             if (rise <= 0.01f) return;
             var r = _rats[0];
             float e = Draw.EaseOutBack(rise);
-            r.rectTransform.anchoredPosition = _at[hole] + new Vector2(0f, -44f + 20f * e);
-            r.rectTransform.localScale = new Vector3(0.75f + 0.25f * e, Mathf.Max(0.05f, e), 1f);
-            Draw.Alpha(r, Theme.Ivory, Mathf.Clamp01(rise * 1.5f));
+            float size = _ratSize / RatSize;
+            r.rectTransform.anchoredPosition = _at[hole] + new Vector2(0f, (-44f + 20f * e) * size);
+            r.rectTransform.localScale = new Vector3((0.75f + 0.25f * e) * size, Mathf.Max(0.05f, e) * size, 1f);
+            // The Gold Rat: gold on the dark of its burrow.
+            Draw.Alpha(r, _worldHoles != null ? Theme.Gold : Theme.Ivory, Mathf.Clamp01(rise * 1.5f));
         }
 
         private void Caught(int hole)

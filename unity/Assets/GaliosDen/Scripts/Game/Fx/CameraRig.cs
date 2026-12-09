@@ -11,6 +11,7 @@ namespace GaliosDen.Game.Fx
             Focus = focus;
             Fov = fov;
             Aspect = 0f;
+            WidensOnly = false;
         }
 
         /// <summary>
@@ -25,6 +26,21 @@ namespace GaliosDen.Game.Fx
             Focus = focus;
             Fov = fov;
             Aspect = aspect;
+            WidensOnly = false;
+        }
+
+        /// <summary>
+        /// As above, but only ever wider: on a screen narrower than <paramref name="aspect"/>
+        /// the view opens up to keep the framed width, and on a wider one it keeps
+        /// <paramref name="fov"/> so nothing is cropped top and bottom either.
+        /// </summary>
+        public CameraPose(Vector3 position, Vector3 focus, float fov, float aspect, bool widensOnly)
+        {
+            Position = position;
+            Focus = focus;
+            Fov = fov;
+            Aspect = aspect;
+            WidensOnly = widensOnly;
         }
 
         public Vector3 Position { get; }
@@ -38,9 +54,13 @@ namespace GaliosDen.Game.Fx
         public float FovFor(float aspect)
         {
             if (Aspect <= 0f || aspect <= 0f) return Fov;
+            if (WidensOnly && aspect >= Aspect) return Fov;
             float halfWidth = Mathf.Tan(Fov * 0.5f * Mathf.Deg2Rad) * Aspect;
             return Mathf.Clamp(2f * Mathf.Atan(halfWidth / aspect) * Mathf.Rad2Deg, 1f, 120f);
         }
+
+        /// <summary>True when the pose never narrows below <see cref="Fov"/> on wide screens.</summary>
+        public bool WidensOnly { get; }
 
         public bool IsSet => Fov > 0f;
 
