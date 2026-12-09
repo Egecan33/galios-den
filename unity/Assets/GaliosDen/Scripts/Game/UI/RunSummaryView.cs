@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using GaliosDen.Core.Live;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Modes;
@@ -42,6 +44,23 @@ namespace GaliosDen.Game.UI
         private readonly List<GameObject> _extraRows = new List<GameObject>();
         private CarvedButton _continue;
         private Image _glow;
+
+        // The live strip: Renown and House Rank, deeds moved, a board climbed.
+        private RectTransform _live;
+        private CanvasGroup _liveGroup;
+        private TextMeshProUGUI _renown, _rank, _deeds, _boardLine;
+        private FillBar _rankBar;
+        private Coroutine _boardWork;
+        private Progression _family;
+
+        /// <summary>The board line of the live strip ("Knight, today: 3rd, up from 7th").</summary>
+        public string BoardLine => _boardLine != null ? _boardLine.text : string.Empty;
+
+        /// <summary>The Renown line of the live strip.</summary>
+        public string RenownLine => _renown != null ? _renown.text : string.Empty;
+
+        /// <summary>The family the live strip reads its boards from (set by the director).</summary>
+        public void Bind(Progression family) => _family = family;
 
         public event Action Continue;
 
@@ -102,6 +121,7 @@ namespace GaliosDen.Game.UI
             }
 
             _extras = UiKit.Rect(_root, "Extras", top, new Vector2(0, -900), new Vector2(1000, 600), new Vector2(0.5f, 1f));
+            BuildLive();
             _continue = chrome.Button(_root, "Continue", "CONTINUE", new Vector2(0.5f, 0f), new Vector2(0, 150), new Vector2(860, 140), ButtonKind.Primary, () =>
             {
                 _ui.Play(UiCue.Click);
@@ -138,12 +158,133 @@ namespace GaliosDen.Game.UI
             for (int i = 0; i < 4; i++) Motion.Scale(_cells[i], 0.6f, 1f, 0.4f, Ease.OutBack, 0.45f + i * 0.12f);
 
             BuildExtras(end, summary);
+            ShowLive(summary);
 
             _continue.SetLabel(summary != null && summary.ChildrenAwait ? "THE FAMILY GROWS" : "BACK TO THE HALL");
             _continue.SetIcon(summary != null && summary.ChildrenAwait ? IconId.Family : IconId.Manor);
             Motion.Fade(_group, 0f, 1f, 0.3f);
             Motion.Scale(_continue.Rect, 0.5f, 1f, 0.4f, Ease.OutBack, 1.3f);
             Motion.Move(_panel, new Vector2(0, -760), new Vector2(0, -700), 0.45f, Ease.OutBackSoft, 0.35f);
+        }
+
+        private void BuildLive()
+        {
+            _live = _ui.Chrome.Panel(_root, "Live", new Vector2(0.5f, 0f), new Vector2(0, 236 + 118), new Vector2(1000, 220), PanelStyle.Row);
+
+            _liveGroup = _live.gameObject.AddComponent<CanvasGroup>();
+            _liveGroup.blocksRaycasts = false;
+            var left = new Vector2(0, 1);
+            _ui.Chrome.Medallion(_live, "Laurel", left, new Vector2(74, -74), 96, IconId.Laurel, Palette.Hex(0x4A3A22), UiColors.Gold);
+            _renown = _ui.Type.Text(_live, "Renown", "", TextStyle.Number, left, new Vector2(74, -150), new Vector2(140, 40));
+            _renown.fontSize = 28;
+            _renown.color = UiColors.Gold;
+            _rank = _ui.Type.Text(_live, "Rank", "", TextStyle.BodyStrong, left, new Vector2(150 + 200, -40), new Vector2(400, 44), TextAlignmentOptions.Left);
+            _rank.fontSize = 30;
+            _rank.color = TypeKit.Ivory;
+            _rankBar = FillBar.Create(_ui.Chrome, _live, "RankBar", left, new Vector2(560 + 200, -40), new Vector2(380, 20), UiColors.Gold);
+            _deeds = _ui.Type.Text(_live, "Deeds", "", TextStyle.Caption, left, new Vector2(150 + 400, -100), new Vector2(800, 40), TextAlignmentOptions.Left);
+            _deeds.fontSize = 26;
+            _deeds.color = TypeKit.Parchment;
+            _deeds.enableWordWrapping = false;
+            _deeds.overflowMode = TextOverflowModes.Ellipsis;
+            _boardLine = _ui.Type.Text(_live, "Board", "", TextStyle.Caption, left, new Vector2(150 + 400, -154), new Vector2(800, 40), TextAlignmentOptions.Left);
+            _boardLine.fontSize = 26;
+            _boardLine.color = TypeKit.Parchment;
+            _boardLine.enableWordWrapping = false;
+            _boardLine.overflowMode = TextOverflowModes.Ellipsis;
+            _live.gameObject.SetActive(false);
+        }
+
+        private void ShowLive(RunSummary summary)
+        {
+            if (_boardWork != null) StopCoroutine(_boardWork);
+            _boardWork = null;
+            var live = summary?.Live;
+            bool show = live != null && live != LiveRunResult.Empty && (live.Renown > 0 || live.Deeds.Count > 0 || live.Boards.Count > 0);
+            _live.gameObject.SetActive(show);
+            if (!show) return;
+
+            _renown.text = "+" + live.Renown;
+            int gained = live.RankAfter - live.RankBefore;
+            _rank.text = gained > 0 ? $"HOUSE RANK {live.RankAfter}  ·  UP {gained}!" : "House Rank " + live.RankAfter;
+            _rank.color = gained > 0 ? UiColors.Gold : TypeKit.Ivory;
+            float share = 1f;
+            if (_family != null)
+            {
+                var (into, need) = _family.Live.RankProgress;
+                share = into / (float)Mathf.Max(1, need);
+            }
+
+            _rankBar.Set(gained > 0 ? 0f : Mathf.Max(0f, share - 0.15f), true);
+            _rankBar.Set(share);
+            if (gained > 0) _ui.Play(UiCue.RankUp);
+
+            int done = 0, moved = 0;
+            string doneText = null;
+            foreach (var d in live.Deeds)
+            {
+                if (d.Completed)
+                {
+                    done++;
+                    doneText ??= d.Deed.Text;
+                }
+                else if (d.After > d.Before) moved++;
+            }
+
+            _deeds.text = done > 0 ? (done == 1 ? "Deed done: " + doneText + ". Claim it in Today." : done + " deeds done. Claim them in Today.")
+                : moved > 0 ? (moved == 1 ? "A deed moved forward" : moved + " deeds moved forward")
+                : "No deed moved this run";
+            _deeds.color = done > 0 ? UiColors.Gold : TypeKit.Parchment;
+            if (done > 0) _ui.Play(UiCue.Deed);
+
+            _boardLine.text = string.Empty;
+            BoardMove best = null;
+            foreach (var move in live.Boards)
+            {
+                if (!move.NewBest) continue;
+                if (best == null || move.Board.Kind == BoardKind.ClassDaily) best = move;
+            }
+
+            if (best != null && _family != null && best.Board.Kind != BoardKind.DailyDen) _boardWork = StartCoroutine(Climb(best));
+            else if (live.Boards.Count > 0 && best == null) _boardLine.text = "No new best on the boards this time";
+
+            Motion.Fade(_liveGroup, 0f, 1f, 0.3f, Ease.OutCubic, 1.1f);
+            Motion.Move(_live, new Vector2(0, 236 + 118 - 30), new Vector2(0, 236 + 118), 0.35f, Ease.OutBackSoft, 1.1f);
+        }
+
+        /// <summary>Works out where the run put the house on its board, a rival a frame, then says it.</summary>
+        private IEnumerator Climb(BoardMove move)
+        {
+            _boardLine.text = "Counting the rival houses...";
+            var local = LiveBoards.Local(_family);
+            while (!local.WarmOne(move.Board)) yield return null;
+            var field = local.Field(move.Board);
+            var ranked = local.Board(move.Board);
+            int after = BoardRanking.RankOf(ranked, _family.Live.PlayerId);
+            int before = 0;
+            if (move.Before > 0)
+            {
+                before = 1;
+                foreach (var e in field) if (e.Score > move.Before) before++;
+            }
+
+            string passed = null;
+            int count = 0;
+            foreach (var e in field)
+            {
+                if (e.Score >= move.Before && e.Score < move.Entry.Score)
+                {
+                    count++;
+                    passed ??= e.House;
+                }
+            }
+
+            string where = move.Board.Title + ": " + LiveBoards.Ordinal(after) + (before > after ? ", up from " + LiveBoards.Ordinal(before) : before == 0 ? ", a new place" : string.Empty);
+            if (count > 0) where += count == 1 ? ", passed " + passed : $", passed {count} houses";
+            _boardLine.text = where;
+            _boardLine.color = UiColors.Gold;
+            if (count > 0) _ui.Play(UiCue.Overtaken);
+            _boardWork = null;
         }
 
         public void Hide()

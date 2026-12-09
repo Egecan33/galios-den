@@ -20,7 +20,7 @@ namespace GaliosDen.Game.Tests
         private static readonly string[] HallControls =
         {
             "Header/Crest", "Header/Settings", "Header/Title", "Header/Wallet", "Header/Generation",
-            "Content/Descend/HeirCard", "Content/Descend/Modes", "TabBar",
+            "Content/Descend/HeirCard", "Content/Descend/Modes", "Content/Descend/TodayBanner", "TabBar",
         };
 
         [TearDown]
