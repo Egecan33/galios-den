@@ -113,7 +113,7 @@ namespace GaliosDen.Game.Flow
 
             var services = new GameObject("Services");
             context.Sound = services.AddComponent<SoundBank>();
-            context.Sound.Initialise(context.Progression.Muted);
+            context.Sound.Initialise(context.Progression.Muted || context.Options.Muted);
             context.Time = services.AddComponent<TimeFx>();
             context.Time.BaseScale = context.Options.Speed;
             context.Frames = services.AddComponent<FrameStats>();
