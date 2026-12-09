@@ -108,45 +108,50 @@ namespace GaliosDen.Game.Tests
 
             c.Hall.Select(HallTab.Codex);
             yield return UiHarness.Wait(0.4f);
-            var page = Object.FindObjectOfType<CodexPage>();
+            var page = c.Hall.CodexPage;
             Assert.That(page, Is.Not.Null, "no Codex page");
-            foreach (string shelf in new[] { "Guide", "Bestiary" })
+            int rules = LessonCatalog.All.Count(l => l.Kind == LessonKind.Basics || l.Kind == LessonKind.Boss);
+            foreach (string section in new[] { CodexBook.Bosses, CodexBook.Rules })
             {
-                yield return Open(page, shelf);
-                Assert.That(Rows(page).Length, Is.GreaterThan(10), shelf + " is empty");
-                Assert.That(Rows(page).Any(row => Label(row.transform, "Title").Contains("Ultimate")), Is.False, shelf + " names him before he is met");
-                Assert.That(page.GetComponentsInChildren<WrathPortrait>(true).Length, Is.EqualTo(0), shelf + " shows him before he is met");
+                yield return Open(page, section);
+                Assert.That(page.Tiles(section).Count, Is.GreaterThan(4), section + " is empty");
+                Assert.That(page.Tiles(section).Any(tile => tile.Label.text.Contains("Ultimate")), Is.False, section + " names him before he is met");
+                Assert.That(page.GetComponentsInChildren<WrathPortrait>(true).Length, Is.EqualTo(0), section + " shows him before he is met");
             }
 
-            yield return Open(page, "Guide");
-            Assert.That(Label(page.Root, "Count").Contains(" of " + LessonCatalog.All.Count + " lessons"), Is.True, Label(page.Root, "Count"));
+            Assert.That(page.Entries(CodexBook.Rules).Count, Is.EqualTo(rules));
 
             // He is met and his lesson is read.
             c.Progression.Codex.Meet(EnemyCatalog.UltimateGalio.Id);
             c.Progression.MarkLearned(lesson);
-            foreach (string shelf in new[] { "Bestiary", "Guide" })
+            page.Refresh();
+            foreach (string section in new[] { CodexBook.Bosses, CodexBook.Rules })
             {
-                yield return Open(page, shelf);
-                page.Refresh();
-                yield return null;
-                yield return null;
-                var pictures = page.GetComponentsInChildren<WrathPortrait>(true);
-                Assert.That(pictures.Length, Is.EqualTo(1), shelf + " should show his picture once");
-                var row = pictures[0].GetComponentInParent<EntryRow>();
-                Assert.That(row, Is.Not.Null, "his picture is not in a row");
-                Assert.That(Label(row.transform, "Title"), Is.EqualTo("Ultimate Gabalio"));
+                yield return Open(page, section);
+                var his = page.Tiles(section).Where(tile => tile.Label.text == "Ultimate Gabalio").ToList();
+                Assert.That(his.Count, Is.EqualTo(1), section + " should show him once");
+                var pictures = his[0].GetComponentsInChildren<WrathPortrait>(false);
+                Assert.That(pictures.Length, Is.EqualTo(1), section + " shows him without his picture");
                 Assert.That(pictures[0].Medallion.Icon.sprite, Is.SameAs(UiArt.Icon(IconId.Gatekeeper)));
                 Assert.That(pictures[0].Medallion.Icon.sprite, Is.Not.Null);
-                if (shelf == "Bestiary") Assert.That(row.Medallion.gameObject.activeSelf, Is.False, "the skull still shows beside his face");
 
-                if (!gallery) continue;
-                var scroll = page.GetComponentInChildren<ScrollRect>(true);
-                scroll.content.anchoredPosition = new Vector2(0, Mathf.Max(0f, row.Y - 500f));
-                yield return UiHarness.Wait(0.6f);
-                yield return UiHarness.Capture("codex-secret-boss-" + shelf.ToLowerInvariant());
+                // His page opens on his picture too.
+                his[0].Press();
+                Assert.That(page.Sheet.Open, Is.True);
+                Assert.That(page.Sheet.Title.text, Is.EqualTo("Ultimate Gabalio"));
+                Assert.That(page.Sheet.GetComponentsInChildren<WrathPortrait>(false).Length, Is.EqualTo(1), "his page has no picture of him");
+                if (gallery)
+                {
+                    yield return UiHarness.Wait(0.6f);
+                    yield return UiHarness.Capture("codex-secret-boss-" + section);
+                }
+
+                page.CloseSheet();
+                yield return UiHarness.Wait(0.2f);
             }
 
-            Assert.That(Label(page.Root, "Count").Contains(" of " + (LessonCatalog.All.Count + 1) + " lessons"), Is.True, Label(page.Root, "Count"));
+            Assert.That(page.GetComponentsInChildren<WrathPortrait>(false).Length, Is.EqualTo(2), "one picture in each of his two sections");
+            Assert.That(page.Entries(CodexBook.Rules).Count, Is.EqualTo(rules + 1));
         }
 
         [UnityTest]
@@ -185,15 +190,15 @@ namespace GaliosDen.Game.Tests
             Assert.That(GameDirector.Current, Is.Not.Null, "the game did not start");
         }
 
-        /// <summary>Opens a Codex shelf and waits for the old rows to go.</summary>
-        private static IEnumerator Open(CodexPage page, string shelf)
+        /// <summary>Opens a Codex section and waits until all its tiles are built.</summary>
+        private static IEnumerator Open(CodexPage page, string section)
         {
-            page.GetComponentsInChildren<CarvedButton>(true).First(b => b.name == shelf).Press();
-            yield return null;
+            page.SetOpen(section, true);
+            float until = Time.realtimeSinceStartup + 10f;
+            while (Time.realtimeSinceStartup < until && !page.Settled) yield return null;
+            page.BuildAll();
             yield return null;
         }
-
-        private static EntryRow[] Rows(CodexPage page) => page.GetComponentsInChildren<EntryRow>(true);
 
         /// <summary>The text of the label at <paramref name="path"/> under <paramref name="root"/>, read without a TextMeshPro reference.</summary>
         private static string Label(Transform root, string path)

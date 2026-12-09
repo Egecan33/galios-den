@@ -178,6 +178,12 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>Keys of the gear found; missing in old saves.</summary>
         public List<string> gear = new List<string>();
+
+        /// <summary>Codex pages the player has opened (<see cref="Codex.ReadPages"/>); missing in old saves.</summary>
+        public List<string> pages = new List<string>();
+
+        /// <summary>False in a save written before <see cref="pages"/> existed: its known entries then count as read.</summary>
+        public bool pagesKept;
     }
 
     /// <summary>How many times the family has met a Codex entry.</summary>

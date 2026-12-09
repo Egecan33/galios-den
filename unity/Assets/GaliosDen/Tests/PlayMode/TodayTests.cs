@@ -233,7 +233,15 @@ namespace GaliosDen.Game.Tests
 
             c.Hall.Select(HallTab.Codex, true);
             yield return UiHarness.Wait(0.3f);
-            Assert.That(Object.FindObjectsOfType<LivePicture>().Length, Is.GreaterThanOrEqualTo(2), "the Codex shows the live lessons without their pictures");
+            var codex = c.Hall.CodexPage;
+            codex.SetOpen(CodexBook.Today, true);
+            codex.SetOpen(CodexBook.House, true);
+            until = Time.realtimeSinceStartup + 10f;
+            while (Time.realtimeSinceStartup < until && !codex.Settled) yield return null;
+            codex.BuildAll();
+            yield return null;
+            Assert.That(codex.Tiles(CodexBook.Today).Count(t => t.Demo is LivePicture), Is.GreaterThanOrEqualTo(2), "the Codex shows the live lessons without their pictures");
+            Assert.That(codex.Tiles(CodexBook.House).Count(t => t.Demo is LivePicture), Is.EqualTo(codex.Entries(CodexBook.House).Count), "a house page has no picture");
         }
 
         [UnityTest]

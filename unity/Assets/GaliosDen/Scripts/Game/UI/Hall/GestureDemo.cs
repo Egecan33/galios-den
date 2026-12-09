@@ -86,6 +86,33 @@ namespace GaliosDen.Game.UI
 
         private void Update() => Draw(Time.unscaledTime + _phase);
 
+        /// <summary>
+        /// Draws one telling frame of the gesture (the ring closing, the swipe halfway,
+        /// the hold two thirds full) and stops: a still picture for a Codex tile that
+        /// costs nothing per frame. <see cref="Play"/> starts it again.
+        /// </summary>
+        public void Freeze()
+        {
+            float time;
+            switch (_kind)
+            {
+                case Kind.Tap: time = 0.77f; break;
+                case Kind.DoubleTap: time = 0.75f; break;
+                case Kind.Swipe: time = 0.65f; break;
+                case Kind.Hold: time = 1.0f; break;
+                case Kind.Trace: time = 1.08f; break;
+                case Kind.Repeat: time = 1.44f; break;
+                case Kind.Mash: time = 0.02f; break;
+                case Kind.Wiggle: time = 0.08f; break;
+                default: time = 0.65f; break;
+            }
+
+            Draw(time);
+            enabled = false;
+        }
+
+        public void Play() => enabled = true;
+
         private void Draw(float time)
         {
             Reset();

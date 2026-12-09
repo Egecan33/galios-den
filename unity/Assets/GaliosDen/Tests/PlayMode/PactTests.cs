@@ -198,16 +198,22 @@ namespace GaliosDen.Game.Tests
             var c = UiHarness.Context;
             c.Hall.Select(HallTab.Codex);
             yield return null;
-            var codex = c.Hall.GetComponentInChildren<CodexPage>(true);
-            codex.GetComponentsInChildren<CarvedButton>(true).First(b => b.name == "Pact").Press();
+            var codex = c.Hall.CodexPage;
+            codex.SetOpen(CodexBook.PactPages, true);
+            codex.SetOpen(CodexBook.PactConditions, true);
+            float until = Time.realtimeSinceStartup + 10f;
+            while (Time.realtimeSinceStartup < until && !codex.Settled) yield return null;
+            codex.BuildAll();
             yield return null;
-            var visuals = codex.GetComponentsInChildren<PactVisual>(true);
             int unlocked = PactCatalog.All.Count(p => c.Progression.IsPactUnlocked(p.Id));
             Assert.That(unlocked, Is.EqualTo(PactCatalog.UnlockedBy(BossId.Galio).Count()));
             // The sigil, the bounty and the trophy, plus one picture per unlocked condition.
-            Assert.That(visuals.Length, Is.EqualTo(3 + unlocked));
-            var rows = codex.GetComponentsInChildren<EntryRow>(true);
-            Assert.That(rows.Count(r => r.TitleText == "Sealed condition"), Is.EqualTo(PactCatalog.Count - unlocked));
+            var pages = codex.Tiles(CodexBook.PactPages).Where(t => t.Entry.Key.StartsWith("pact:", System.StringComparison.Ordinal)).ToList();
+            var conditions = codex.Tiles(CodexBook.PactConditions);
+            int visuals = pages.Count(t => t.Demo is PactVisual) + conditions.Count(t => t.Demo is PactVisual);
+            Assert.That(visuals, Is.EqualTo(3 + unlocked));
+            Assert.That(conditions.Count, Is.EqualTo(PactCatalog.Count), "a condition is missing from the Codex");
+            Assert.That(conditions.Count(t => t.Entry.Name == "Sealed condition"), Is.EqualTo(PactCatalog.Count - unlocked));
         }
     }
 }

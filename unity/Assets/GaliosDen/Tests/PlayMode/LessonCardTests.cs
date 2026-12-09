@@ -95,8 +95,26 @@ namespace GaliosDen.Game.Tests
             c.Hall.Select(HallTab.Codex, true);
             yield return null;
             yield return null;
-            var shelf = c.Hall.GetComponentInChildren<CodexPage>(true).GetComponentsInChildren<RoomDemo>(true);
+            var codex = c.Hall.CodexPage;
+            codex.SetOpen(CodexBook.Rooms, true);
+            until = Time.realtimeSinceStartup + 10f;
+            while (Time.realtimeSinceStartup < until && !codex.Settled) yield return null;
+            codex.BuildAll();
+            yield return null;
+            var shelf = codex.Tiles(CodexBook.Rooms).Select(t => t.Demo as RoomDemo).Where(p => p != null).ToArray();
             foreach (var room in rooms) Assert.That(shelf.Count(p => p.Room == room), Is.EqualTo(1), room + " has no picture in the Codex");
+
+            // Its sheet plays the same picture.
+            foreach (var room in rooms)
+            {
+                Assert.That(codex.OpenEntry(CodexBook.LessonKey(LessonCatalog.For(room))), Is.True, room + " has no Codex page");
+                var moving = codex.Sheet.Demo as RoomDemo;
+                Assert.That(moving, Is.Not.Null, room + " has no picture on its Codex sheet");
+                Assert.That(moving.Room, Is.EqualTo(room));
+                Assert.That(moving.enabled, Is.True, room + "'s picture stands still on its sheet");
+            }
+
+            codex.CloseSheet();
 
             // With GALIOS_GALLERY set, stills of the entries and the cards go to unity/Gallery.
             bool stills = !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("GALIOS_GALLERY"));

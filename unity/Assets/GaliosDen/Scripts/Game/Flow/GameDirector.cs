@@ -1306,12 +1306,13 @@ namespace GaliosDen.Game.Flow
         }
 
         private bool SheetOpen() =>
-            _c.Settings.Open || _c.Hall.FamilyPage.CardOpen || (_c.Hall.DescendPage.Board != null && _c.Hall.DescendPage.Board.Visible);
+            _c.Settings.Open || _c.Hall.FamilyPage.CardOpen || _c.Hall.CodexPage.SheetOpen || (_c.Hall.DescendPage.Board != null && _c.Hall.DescendPage.Board.Visible);
 
         private void CloseSheet()
         {
             if (_c.Settings.Open) _c.Settings.Close();
             else if (_c.Hall.FamilyPage.CardOpen) _c.Hall.FamilyPage.CloseCard();
+            else if (_c.Hall.CodexPage.SheetOpen) _c.Hall.CodexPage.CloseSheet();
             else _c.Hall.DescendPage.Board.Hide();
         }
 

@@ -399,6 +399,8 @@ namespace GaliosDen.Core.Meta
                 if (meeting != null) codex.AddMeetings(meeting.id, meeting.count);
             }
             foreach (var key in Items(record.gear)) codex.FindGear(key);
+            foreach (var page in Items(record.pages)) codex.Read(page);
+            codex.PagesPredateTracking = !record.pagesKept;
         }
 
         private static CodexRecord SaveCodex(Codex codex) =>
@@ -419,6 +421,8 @@ namespace GaliosDen.Core.Meta
                 patternsAgain = Names(Sorted(codex.PatternsToShowAgain)),
                 meetings = Sorted(codex.AllMeetings.Keys).Select(k => new CountRecord { id = k, count = codex.Meetings(k) }).ToList(),
                 gear = Sorted(codex.FoundGear),
+                pages = Sorted(codex.ReadPages),
+                pagesKept = !codex.PagesPredateTracking,
             };
 
         private static List<SightingRecord> Sightings<T>(IEnumerable<T> entries, Func<T, int?> firstSeenBy)
