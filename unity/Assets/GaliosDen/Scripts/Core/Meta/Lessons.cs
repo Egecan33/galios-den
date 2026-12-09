@@ -127,6 +127,9 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>The chronicle opens after a run: what the years brought.</summary>
         Chronicle,
+
+        /// <summary>The family tree first folds something away (a big house), or the picker first suggests: the views, stubs, FIND and the suggestions.</summary>
+        TreeViews,
     }
 
     /// <summary>The gear rules, each explained the first time the family meets it.</summary>
@@ -452,6 +455,10 @@ namespace GaliosDen.Core.Meta
             Add(Family(FamilyLesson.Chronicle, "Meanwhile at the Manor", "READ", ChroniclePicture,
                 "After each descent the chronicle tells what the years brought: weddings, births, deaths, children coming of age.",
                 "If no one of the blood is of age, a cousin of a cadet branch answers the summons."));
+            Add(Family(FamilyLesson.TreeViews, "A Big Family", "FOLD", TreeViewsPicture,
+                "LIVING shows the living and the line to the heir. A folded branch shows how many it holds: tap it to open it.",
+                "LINE shows only the heir's line, ALL the whole house. FIND lists everyone alive.",
+                "With many of age, the picker suggests three and lists the rest under ALL."));
 
             // The secret boss, taught when he is first met and listed nowhere before that.
             AddSecret(BossId.UltimateGalio, "WRATH",
@@ -541,6 +548,9 @@ namespace GaliosDen.Core.Meta
         public const string MatchPicture = "match";
 
         public const string ChroniclePicture = "chronicle";
+
+        /// <summary>The tree's views: a folded branch opening into its people.</summary>
+        public const string TreeViewsPicture = "tree-views";
 
         /// <summary>The picture of a descent kept when the game closed: the heir on the stairs, the dark, the heir still there.</summary>
         public const string ResumePicture = "resume";

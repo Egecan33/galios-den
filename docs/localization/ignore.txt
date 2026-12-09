@@ -221,3 +221,13 @@ GALIOSDEN_LANG
 {kin}
 # A game object name in capitals.
 HUD
+# The family at scale: the new lesson picture key and the scale gallery's measurement lines (tests only).
+tree-views
+faceStep={…}pt
+cardHeight={…}pt
+crowded={…}
+tiles={…}
+listRows={…}
+listRow={…}pt
+listHeight={…}pt
+listView={…}pt

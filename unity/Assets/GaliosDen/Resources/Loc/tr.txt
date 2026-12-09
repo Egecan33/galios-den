@@ -14095,3 +14095,89 @@ msgstr "ALINDI"
 #: Core/Meta/Lessons.cs:457
 msgid "WRATH"
 msgstr "GAZAP"
+
+#. Family tree view chip: the living and the line down to the heir; a button, keep short
+#: Game/UI/Hall/FamilyPage.cs:319
+msgid "LIVING"
+msgstr "YAŞAYANLAR"
+
+#. Family tree view chip: only the heir's own line of descent (not a drawn line); a button, keep short
+#: Game/UI/Hall/FamilyPage.cs:320
+msgid "LINE"
+msgstr "SOY"
+
+#. Family tree view chip (the whole house) and the picker tile that lists everyone; keep short
+#: Game/UI/Hall/FamilyPage.cs:321; Game/UI/HeirPickerView.cs:406
+msgid "ALL"
+msgstr "TÜMÜ"
+
+#. Family tree button: lists everyone alive, a tap goes to them; keep short
+#: Game/UI/Hall/FamilyPage.cs:308
+msgid "FIND"
+msgstr "BUL"
+
+#. {from}, {to}: generations as Roman numerals, keep as is; the folded old generations at the top of the family tree
+#: Game/UI/Hall/FamilyPage.cs:743
+msgid "GEN {from}–{to}"
+msgstr "{from}–{to}. KUŞAK"
+
+#. Why the picker suggests this heir: under their face, lowercase, keep short
+#: Core/Meta/HeirChoice.cs:74
+msgid "strongest"
+msgstr "en güçlü"
+
+#. Why the picker suggests this heir: a class the house has never sent down
+#: Core/Meta/HeirChoice.cs:75
+msgid "new class"
+msgstr "yeni sınıf"
+
+#. Why the picker suggests this heir: a different class from the first suggestion
+#: Core/Meta/HeirChoice.cs:76
+msgid "other class"
+msgstr "başka sınıf"
+
+#. Why the picker suggests this heir: the youngest who may go down
+#: Core/Meta/HeirChoice.cs:77
+msgid "youngest"
+msgstr "en genç"
+
+#. Why the picker suggests this heir: the eldest who may go down, with the least time left
+#: Core/Meta/HeirChoice.cs:78
+msgid "eldest"
+msgstr "en yaşlı"
+
+#. Why the picker suggests this heir: has been down the most seasons
+#: Core/Meta/HeirChoice.cs:79
+msgid "veteran"
+msgstr "tecrübeli"
+
+#. Sort chip of the heir list: by blood might
+#: Core/Meta/HeirChoice.cs:87
+msgid "MIGHT"
+msgstr "KUDRET"
+
+#. Sort chip of the heir list: by age
+#: Core/Meta/HeirChoice.cs:88
+msgid "AGE"
+msgstr "YAŞ"
+
+#: Core/Meta/Lessons.cs:458
+msgid "A Big Family"
+msgstr "Kalabalık Aile"
+
+#. Lesson verb: the tree folds branches; capitals, one word
+#: Core/Meta/Lessons.cs:458
+msgid "FOLD"
+msgstr "KATLA"
+
+#: Core/Meta/Lessons.cs:459
+msgid "LIVING shows the living and the line to the heir. A folded branch shows how many it holds: tap it to open it."
+msgstr "YAŞAYANLAR, yaşayanları ve varise uzanan soyu gösterir. Katlanmış bir dal içinde kaç kişi olduğunu yazar: açmak için dokun."
+
+#: Core/Meta/Lessons.cs:460
+msgid "LINE shows only the heir's line, ALL the whole house. FIND lists everyone alive."
+msgstr "SOY yalnızca varisin soyunu, TÜMÜ bütün haneyi gösterir. BUL yaşayan herkesi listeler."
+
+#: Core/Meta/Lessons.cs:461
+msgid "With many of age, the picker suggests three and lists the rest under ALL."
+msgstr "Yaşı tutan çok kişi varsa seçim ekranı üçünü önerir, kalanları TÜMÜ altında listeler."
