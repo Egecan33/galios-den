@@ -184,7 +184,7 @@ Unity ships its own manifest for the engine and merges this one with it when it 
 
 ### Tests
 
-`unity/Assets/GaliosDen/Tests/Platform` (EditMode, 47 tests; they are part of the 1395 EditMode tests): the file save (round trip, replace, cut-short write, `.bak` fallback, migration), launch options with no URL, safe-area maths and the fitter on a simulated iPhone 15 Pro (1179 x 2556, 59 pt top, 34 pt bottom) and other screens, back-button decisions, silence in the background, haptics gating, the committed player settings, the icon set and the privacy manifest.
+`unity/Assets/GaliosDen/Tests/Platform` (EditMode, 49 tests; they are part of the 1496 EditMode tests): the file save (round trip, replace, cut-short write, `.bak` fallback, migration), launch options with no URL, safe-area maths and the fitter on a simulated iPhone 15 Pro (1179 x 2556, 59 pt top, 34 pt bottom) and other screens, back-button decisions, silence in the background, haptics gating, the committed player settings, the icon set and the privacy manifest.
 
 ## Build commands
 
