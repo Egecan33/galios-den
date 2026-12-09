@@ -34,6 +34,7 @@ URL options, useful for demos and testing:
 | `?genes=Colorblind,Gambler` | The run's heir carries these genes instead of its own (not on the Daily Den) |
 | `?genes=Seasick&hallgenes=1` | The heir by the Hall's fire wears the `genes` list too (display only) |
 | `?fresh&stock=1` | A fresh family that has been down a while: every boss but the secret one beaten, curses and the pact open, part of the manor built, gear in the satchel |
+| `?fresh&stock=1&autopilot=perfect&mode=BossRush` | The autopilot descends in that mode (BossRush, Gauntlet, DailyDen, Classic) when the family has it |
 
 While it runs, the page exposes the game state as `window.galiosDen` (screen, floor, HP, enemy, duel state, FPS, frame time).
 

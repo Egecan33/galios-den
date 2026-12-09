@@ -295,6 +295,10 @@ namespace GaliosDen.Game.Flow
                         else if (_flow == null && !_c.Hall.Teaching && (_input.Confirm || AutopilotWaited(1.5f)))
                         {
                             if (_autopilot != null) AutopilotGear();
+                            // ?mode=BossRush: the autopilot plays that mode (when the family has it) instead of the Bloodline.
+                            if (_autopilot != null && Enum.TryParse(_c.Options.Mode ?? string.Empty, true, out GameModeId pilotMode)
+                                && Enum.IsDefined(typeof(GameModeId), pilotMode) && Family.IsModeUnlocked(pilotMode))
+                                _c.Hall.DescendPage.Choose(pilotMode);
                             _c.Hall.PressDescend();
                         }
 

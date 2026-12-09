@@ -251,6 +251,9 @@ namespace GaliosDen.Game.Platform
         /// </summary>
         public bool Stock { get; set; }
 
+        /// <summary>The mode the autopilot descends in (<c>?mode=BossRush</c>), if the family has it: a playtest switch.</summary>
+        public string Mode { get; set; }
+
         /// <summary>Set by tests before the scene loads; wins over the URL.</summary>
         public static LaunchOptions Override { get; set; }
 
@@ -301,6 +304,7 @@ namespace GaliosDen.Game.Platform
             if (p.TryGetValue("event", out var denEvent)) options.Event = denEvent;
             if (p.TryGetValue("genes", out var genes)) options.Genes = genes;
             if (p.TryGetValue("hallgenes", out var hallGenes) && hallGenes != "0" && hallGenes != "false") options.HallGenes = true;
+            if (p.TryGetValue("mode", out var mode)) options.Mode = mode;
             if (p.TryGetValue("stock", out var stock) && stock != "0" && stock != "false") options.Stock = true;
             if (p.TryGetValue("lab", out var lab) && lab != "0" && lab != "false")
             {
