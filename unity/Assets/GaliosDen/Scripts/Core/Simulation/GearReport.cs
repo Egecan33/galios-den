@@ -49,9 +49,25 @@ namespace GaliosDen.Core.Simulation
 
         // ---------- Power ----------
 
-        /// <summary>The most any loadout of Legendary +5 items can be worth (best base of each slot, perks counted once), in PP.</summary>
-        public static double MaxLoadoutPower()
+        private static readonly GearSlot[] Majors = { GearSlot.Weapon, GearSlot.Armor, GearSlot.Charm };
+
+        private static readonly GearSlot[] Minors = { GearSlot.Helm, GearSlot.Boots, GearSlot.Ring };
+
+        /// <summary>
+        /// The most any loadout of Legendary +5 items can be worth (best bases of
+        /// the three major slots, and for the minor slots the best three bases of
+        /// each, perks counted once, caps applied), in PP. With <paramref name="withMinors"/>
+        /// false only the three major slots count.
+        /// </summary>
+        public static double MaxLoadoutPower(bool withMinors = true)
         {
+            var best3 = new Dictionary<GearSlot, List<GearItem>>();
+            foreach (var slot in Minors)
+            {
+                best3[slot] = GearCatalog.For(slot).Select(b => new GearItem(b, GearRarity.Legendary, GearTuning.MaxLevel))
+                    .OrderByDescending(i => i.Power).Take(3).ToList();
+            }
+
             double best = 0;
             foreach (var w in GearCatalog.For(GearSlot.Weapon))
             {
@@ -59,13 +75,29 @@ namespace GaliosDen.Core.Simulation
                 {
                     foreach (var c in GearCatalog.For(GearSlot.Charm))
                     {
-                        var bonus = GearBonus.Of(new[]
+                        var majors = new List<GearItem>
                         {
                             new GearItem(w, GearRarity.Legendary, GearTuning.MaxLevel),
                             new GearItem(a, GearRarity.Legendary, GearTuning.MaxLevel),
                             new GearItem(c, GearRarity.Legendary, GearTuning.MaxLevel),
-                        });
-                        best = Math.Max(best, bonus.Power);
+                        };
+                        if (!withMinors)
+                        {
+                            best = Math.Max(best, GearBonus.Of(majors).Power);
+                            continue;
+                        }
+
+                        foreach (var h in best3[GearSlot.Helm])
+                        {
+                            foreach (var b in best3[GearSlot.Boots])
+                            {
+                                foreach (var r in best3[GearSlot.Ring])
+                                {
+                                    var all = new List<GearItem>(majors) { h, b, r };
+                                    best = Math.Max(best, GearBonus.Of(all).Power);
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -73,19 +105,39 @@ namespace GaliosDen.Core.Simulation
             return best;
         }
 
-        /// <summary>PP of a loadout of one rarity and level over the three slots, averaged over every combination of bases.</summary>
-        public static double MeanLoadoutPower(GearRarity rarity, int level)
+        /// <summary>
+        /// PP of a loadout of one rarity and level, averaged over every combination
+        /// of the major slots' bases (and, with <paramref name="withMinors"/>, the i-th
+        /// base of each minor slot alongside).
+        /// </summary>
+        public static double MeanLoadoutPower(GearRarity rarity, int level, bool withMinors = false)
         {
             double total = 0;
             int count = 0;
+            var helms = GearCatalog.For(GearSlot.Helm);
+            var boots = GearCatalog.For(GearSlot.Boots);
+            var rings = GearCatalog.For(GearSlot.Ring);
+            int minorCount = Math.Min(helms.Count, Math.Min(boots.Count, rings.Count));
             foreach (var w in GearCatalog.For(GearSlot.Weapon))
             {
                 foreach (var a in GearCatalog.For(GearSlot.Armor))
                 {
                     foreach (var c in GearCatalog.For(GearSlot.Charm))
                     {
-                        total += GearBonus.Of(new[] { new GearItem(w, rarity, level), new GearItem(a, rarity, level), new GearItem(c, rarity, level) }).Power;
-                        count++;
+                        var items = new List<GearItem> { new GearItem(w, rarity, level), new GearItem(a, rarity, level), new GearItem(c, rarity, level) };
+                        if (!withMinors)
+                        {
+                            total += GearBonus.Of(items).Power;
+                            count++;
+                            continue;
+                        }
+
+                        for (int i = 0; i < minorCount; i++)
+                        {
+                            var all = new List<GearItem>(items) { new GearItem(helms[i], rarity, level), new GearItem(boots[i], rarity, level), new GearItem(rings[i], rarity, level) };
+                            total += GearBonus.Of(all).Power;
+                            count++;
+                        }
                     }
                 }
             }
@@ -193,13 +245,16 @@ namespace GaliosDen.Core.Simulation
             var late = GearBonus.Of(SimFamilies.LateGear()).Power;
             text.Append(BalanceReport.Table(new[] { "Loadout", "PP", "Share of the full Manor" }, new[]
             {
-                new[] { "Common +0, three slots (mean of all bases)", BalanceReport.Number(MeanLoadoutPower(GearRarity.Common, 0), "0"), BalanceReport.Percent(MeanLoadoutPower(GearRarity.Common, 0) / manor) },
-                new[] { "Rare +2, three slots (mean)", BalanceReport.Number(MeanLoadoutPower(GearRarity.Rare, 2), "0"), BalanceReport.Percent(MeanLoadoutPower(GearRarity.Rare, 2) / manor) },
+                new[] { "Common +0, three major slots (mean of all bases)", BalanceReport.Number(MeanLoadoutPower(GearRarity.Common, 0), "0"), BalanceReport.Percent(MeanLoadoutPower(GearRarity.Common, 0) / manor) },
+                new[] { "Rare +2, three major slots (mean)", BalanceReport.Number(MeanLoadoutPower(GearRarity.Rare, 2), "0"), BalanceReport.Percent(MeanLoadoutPower(GearRarity.Rare, 2) / manor) },
                 new[] { "Mid-game: Epic weapon, Rare armor, Rare charm, all +2", BalanceReport.Number(mid, "0"), BalanceReport.Percent(mid / manor) },
                 new[] { "Late-game: Legendary weapon, Epic armor, Epic charm, all +3", BalanceReport.Number(late, "0"), BalanceReport.Percent(late / manor) },
-                new[] { "Epic +5, three slots (mean)", BalanceReport.Number(MeanLoadoutPower(GearRarity.Epic, 5), "0"), BalanceReport.Percent(MeanLoadoutPower(GearRarity.Epic, 5) / manor) },
-                new[] { "Legendary +5, three slots (mean)", BalanceReport.Number(MeanLoadoutPower(GearRarity.Legendary, 5), "0"), BalanceReport.Percent(MeanLoadoutPower(GearRarity.Legendary, 5) / manor) },
-                new[] { "Legendary +5, the best combination of bases", BalanceReport.Number(maxPower, "0"), BalanceReport.Percent(maxPower / manor) },
+                new[] { "Epic +5, three major slots (mean)", BalanceReport.Number(MeanLoadoutPower(GearRarity.Epic, 5), "0"), BalanceReport.Percent(MeanLoadoutPower(GearRarity.Epic, 5) / manor) },
+                new[] { "Legendary +5, three major slots (mean)", BalanceReport.Number(MeanLoadoutPower(GearRarity.Legendary, 5), "0"), BalanceReport.Percent(MeanLoadoutPower(GearRarity.Legendary, 5) / manor) },
+                new[] { "Rare +2, all six slots (mean)", BalanceReport.Number(MeanLoadoutPower(GearRarity.Rare, 2, true), "0"), BalanceReport.Percent(MeanLoadoutPower(GearRarity.Rare, 2, true) / manor) },
+                new[] { "Legendary +5, all six slots (mean)", BalanceReport.Number(MeanLoadoutPower(GearRarity.Legendary, 5, true), "0"), BalanceReport.Percent(MeanLoadoutPower(GearRarity.Legendary, 5, true) / manor) },
+                new[] { "Legendary +5, the best three major slots", BalanceReport.Number(MaxLoadoutPower(false), "0"), BalanceReport.Percent(MaxLoadoutPower(false) / manor) },
+                new[] { "Legendary +5, the best combination of bases in all six slots", BalanceReport.Number(maxPower, "0"), BalanceReport.Percent(maxPower / manor) },
             }));
 
             text.AppendLine().AppendLine("### Gear in play (human Knight, never leaving: mean floors cleared; Pushing to the target floor: boss wins)").AppendLine();
@@ -280,10 +335,11 @@ namespace GaliosDen.Core.Simulation
                     BalanceReport.Number(rows.Average(r => r.GearRarity), "0.0"), BalanceReport.Number(rows.Average(r => r.GearLevel), "0.0"),
                     BalanceReport.Number(rows.Average(r => r.StashSize), "0"), BalanceReport.Number(rows.Average(r => r.Shards), "0"),
                     BalanceReport.Number(rows.Average(r => r.GearFound), "0.0"),
+                    BalanceReport.Number(rows.Average(r => r.RepairGold), "0"), BalanceReport.Number(rows.Average(r => r.SellGold), "0"), BalanceReport.Number(rows.Average(r => r.SalvagedShards), "0"),
                 });
             }
 
-            text.Append(BalanceReport.Table(new[] { "Run", "Worn gear PP", "Share of the Manor", "Mean rarity (0 Common to 4 Legendary)", "Mean item level", "Items owned", "Shards held", "Gear found that run" }, steps));
+            text.Append(BalanceReport.Table(new[] { "Run", "Worn gear PP", "Share of the Manor", "Mean rarity (0 Common to 4 Legendary)", "Mean item level", "Items owned", "Shards held", "Gear found that run", "Repair gold", "Sold for gold", "Salvaged shards" }, steps));
             return text.ToString();
         }
 

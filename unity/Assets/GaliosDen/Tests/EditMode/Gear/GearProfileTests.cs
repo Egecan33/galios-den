@@ -224,7 +224,7 @@ namespace GaliosDen.Core.Tests
             double best = GearReport.MaxLoadoutPower();
             TestContext.WriteLine($"best Legendary +5 loadout {best:F0} PP of the full Manor's {manor:F0} ({best / manor:P0})");
             Assert.That(manor, Is.EqualTo(264).Within(0.01));
-            Assert.That(best, Is.LessThan(manor * 0.75));
+            Assert.That(best, Is.LessThan(manor * 0.9));
             Assert.That(best, Is.GreaterThan(manor * 0.45), "gear is still worth chasing");
         }
 
@@ -237,6 +237,16 @@ namespace GaliosDen.Core.Tests
             TestContext.WriteLine($"mid {mid:P0}, late {late:P0}");
             Assert.That(mid, Is.InRange(0.28, 0.40));
             Assert.That(late, Is.InRange(0.40, 0.55));
+        }
+
+        [Test]
+        public void With_Uncommon_plus_one_helm_boots_and_ring_the_mid_game_loadout_is_still_under_half_the_manor()
+        {
+            var items = SimFamilies.MidGear().ToList();
+            foreach (var slot in new[] { GearSlot.Helm, GearSlot.Boots, GearSlot.Ring }) items.Add(new GearItem(GearCatalog.For(slot)[0], GearRarity.Uncommon, 1));
+            double share = GearBonus.Of(items).Power / GearTuning.FullManorPower;
+            TestContext.WriteLine($"mid loadout with minors {share:P0}");
+            Assert.That(share, Is.InRange(0.30, 0.45));
         }
 
         [Test]

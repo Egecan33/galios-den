@@ -22,7 +22,7 @@ namespace GaliosDen.Core.Gear
         // ---------- Slots ----------
 
         /// <summary>Helm, Boots and Ring carry this share of a major slot's stat power.</summary>
-        public const double MinorSlotScale = 0.25;
+        public const double MinorSlotScale = 0.2;
 
         public static double SlotScale(GearSlot slot) => GearSlots.IsMinor(slot) ? MinorSlotScale : 1;
 
