@@ -226,7 +226,7 @@ namespace GaliosDen.Game.UI
         /// <summary>One chip per language, by its own name: the pack the names come from.</summary>
         private void BuildLanguages(Vector2 top)
         {
-            var label = _ui.Type.Text(_card, "NamesIn", "NAMES IN", TextStyle.Label, top, new Vector2(0, -678), new Vector2(760, 36));
+            var label = _ui.Type.Text(_card, "NamesIn", "NAMES ONLY: THE GAME IS IN ENGLISH", TextStyle.Label, top, new Vector2(0, -678), new Vector2(760, 36));
             label.color = TypeKit.Faint;
             label.fontSize = 24;
 
