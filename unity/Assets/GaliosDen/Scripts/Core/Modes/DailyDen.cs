@@ -1,5 +1,6 @@
 using System;
 using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Live;
 using GaliosDen.Core.Randomness;
 
 namespace GaliosDen.Core.Modes
@@ -32,6 +33,21 @@ namespace GaliosDen.Core.Modes
         }
 
         public static ulong SeedFor(int year, int month, int day) => Mix((ulong)DateKey(year, month, day) ^ DateSalt);
+
+        /// <summary>
+        /// Today's date for the Daily Den: the UTC day of <paramref name="clock"/>, the same day
+        /// the live side counts (<see cref="LiveCalendar.DayIndex"/>), so the day's den, its
+        /// board and the deeds all turn over together at UTC midnight, for every player on Earth.
+        /// </summary>
+        public static DateTime Today(ILiveClock clock) =>
+            LiveCalendar.Epoch.AddDays(LiveCalendar.DayIndex((clock ?? SystemClock.Instance).UtcNow));
+
+        /// <summary>Today's key (yyyymmdd, UTC) for the daily bests.</summary>
+        public static int TodayKey(ILiveClock clock)
+        {
+            var today = Today(clock);
+            return DateKey(today.Year, today.Month, today.Day);
+        }
 
         /// <summary>
         /// The day's heir: a random class and two genes, from outside the

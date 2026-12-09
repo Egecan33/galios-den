@@ -21,6 +21,25 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
+        public void The_daily_den_turns_over_with_the_live_day_at_utc_midnight()
+        {
+            // 23:30 UTC is already tomorrow east of Greenwich and still today in the west: the den follows UTC, like Today and the deeds.
+            var late = new Live.FixedClock(new System.DateTime(2026, 12, 9, 23, 30, 0, System.DateTimeKind.Utc));
+            Assert.That(DailyDen.Today(late), Is.EqualTo(new System.DateTime(2026, 12, 9)));
+            Assert.That(DailyDen.TodayKey(late), Is.EqualTo(20261209));
+            Assert.That(DailyDen.Today(late), Is.EqualTo(Live.LiveCalendar.Epoch.AddDays(Live.LiveCalendar.DayIndex(late.UtcNow))), "the den's day is the live side's day");
+
+            late.UtcNow = late.UtcNow.AddMinutes(31);
+            Assert.That(DailyDen.TodayKey(late), Is.EqualTo(20261210), "a new den at UTC midnight");
+            Assert.That(Live.LiveCalendar.DayIndex(late.UtcNow) - Live.LiveCalendar.DayIndex(new System.DateTime(2026, 12, 9, 12, 0, 0, System.DateTimeKind.Utc)), Is.EqualTo(1));
+
+            // A local reading of the same instant gives the same day.
+            var local = new Live.FixedClock(late.UtcNow.ToLocalTime());
+            Assert.That(DailyDen.TodayKey(local), Is.EqualTo(20261210));
+            Assert.That(DailyDen.TodayKey(null), Is.EqualTo(DailyDen.TodayKey(Live.SystemClock.Instance)));
+        }
+
+        [Test]
         public void Another_day_gives_another_board()
         {
             var a = DailyRivals.PlayAll(2026, 12, 9).Select(e => e.Score + "/" + e.Floor);

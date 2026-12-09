@@ -539,8 +539,8 @@ namespace GaliosDen.Game.Flow
             RunSetup setup = null;
             if (mode == GameModeId.DailyDen)
             {
-                var now = DateTime.Now;
-                setup = RunSetup.ForDaily(Family, now.Year, now.Month, now.Day);
+                var today = DailyDen.Today(Family.Clock);
+                setup = RunSetup.ForDaily(Family, today.Year, today.Month, today.Day);
                 _runHeir = DailyDen.HeirFor(setup.Seed, Family.Names);
             }
             else if (!rules.IsPractice)
@@ -1046,7 +1046,7 @@ namespace GaliosDen.Game.Flow
         /// </summary>
         private RunSummary Record(RunReport report)
         {
-            if (_mode == GameModeId.DailyDen && report.DailyDate == 0) report.DailyDate = DescendPage.TodayKey();
+            if (_mode == GameModeId.DailyDen && report.DailyDate == 0) report.DailyDate = DescendPage.TodayKey(Family);
             LastReport = report;
             LastSummary = null;
             try

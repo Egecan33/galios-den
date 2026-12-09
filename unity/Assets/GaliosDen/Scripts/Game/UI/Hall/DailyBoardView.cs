@@ -96,7 +96,7 @@ namespace GaliosDen.Game.UI
 
         private IEnumerator Fill(Progression family, string house)
         {
-            var today = DateTime.Now;
+            var today = DailyDen.Today(family.Clock);
             int key = DailyDen.DateKey(today.Year, today.Month, today.Day);
             if (_cachedDay != key) { Cached.Clear(); _cachedDay = key; }
             while (Cached.Count < DailyRivals.Count)

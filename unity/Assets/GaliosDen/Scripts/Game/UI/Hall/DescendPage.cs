@@ -195,7 +195,7 @@ namespace GaliosDen.Game.UI
             var info = ModeCatalog.Get(_selected);
             if (daily)
             {
-                int best = Family.DailyBest(TodayKey());
+                int best = Family.DailyBest(TodayKey(Family));
                 _kicker.text = best > 0 ? $"TODAY'S DEN  ·  BEST {best}" : "TODAY'S DEN";
             }
             else if (_selected != GameModeId.Bloodline)
@@ -400,18 +400,15 @@ namespace GaliosDen.Game.UI
         {
             if (_selected == GameModeId.DailyDen)
             {
-                var now = DateTime.Now;
-                return DailyDen.HeirFor(DailyDen.SeedFor(now.Year, now.Month, now.Day), Family.Names);
+                var today = DailyDen.Today(Family.Clock);
+                return DailyDen.HeirFor(DailyDen.SeedFor(today.Year, today.Month, today.Day), Family.Names);
             }
 
             return Family.Bloodline.Current;
         }
 
-        public static int TodayKey()
-        {
-            var now = DateTime.Now;
-            return DailyDen.DateKey(now.Year, now.Month, now.Day);
-        }
+        /// <summary>Today's Daily Den key: the UTC day, the same one the live side counts.</summary>
+        public static int TodayKey(Progression family) => DailyDen.TodayKey(family?.Clock);
 
         private void Pick(GameModeId mode)
         {

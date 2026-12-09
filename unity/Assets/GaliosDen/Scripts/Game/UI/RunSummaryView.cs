@@ -462,7 +462,7 @@ namespace GaliosDen.Game.UI
         /// <summary>Where this Daily Den run lands among today's rival houses.</summary>
         private void DailyPlace(ref float y, ref int n, int score)
         {
-            var rivals = DailyBoardView.Rivals(DateTime.Now);
+            var rivals = DailyBoardView.Rivals(DailyDen.Today(_family?.Clock));
             var board = DailyBoard.With(rivals, "You", score, true);
             int place = DailyBoard.PlaceOfPlayer(board);
             Extra(ref y, ref n, IconId.Feats, place <= 3 ? UiColors.Gold : UiColors.Ivory,

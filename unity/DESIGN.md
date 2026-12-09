@@ -699,7 +699,7 @@ How the Bloodline core was put together, where it differs from the rest of this 
 | Mode | Rules | Unlock |
 | --- | --- | --- |
 | **Bloodline** | The full game: heirs, biomes, events, manor, heirlooms, curses | start |
-| **Daily Den** | The seed is the date. Everyone gets the same heir (random class, two genes) and den. Manor bonuses are off, so it is fair. Best score per day is kept | first escape |
+| **Daily Den** | The seed is the date, the UTC day the live side counts (`DailyDen.Today`), so the den, its board and the deeds turn over together at UTC midnight. Everyone gets the same heir (random class, two genes) and den. Manor bonuses are off, so it is fair. Best score per day is kept | first escape |
 | **Boss Rush** | The four bosses back to back with your current heir, one potion between bosses. No escape. Time and gold score | first boss beaten |
 | **Gauntlet** | One endless floor, enemies from every biome, harder every 5 kills, a potion every 10. Score: kills | reach floor 4 |
 | **Classic** | The original rules: Strike and Heavy only, Gatekeeper Gabalio every third floor, the whole roster everywhere, no classes or events | start |
