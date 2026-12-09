@@ -21,7 +21,7 @@ namespace GaliosDen.Game.UI
     {
         private const float Width = 1010f;
         private const float Height = 1720f;
-        private const float RowHeight = 410f;
+        private const float RowHeight = 444f;
 
         private UiContext _ui;
         private RectTransform _root;
@@ -221,21 +221,20 @@ namespace GaliosDen.Game.UI
 
             // True blood or new blood, and what this match brings the children (counts of the genes shown above).
             bool home = suitor.Match == MatchKind.House;
-            var kind = _ui.Type.Text(row, "Kind", FamilyWords.MatchKindWord(suitor.Match), TextStyle.Label, left, new Vector2(30, -304), new Vector2(width - 380f, 30), TextAlignmentOptions.TopLeft);
+            var kind = _ui.Type.Text(row, "Kind", FamilyWords.MatchKindWord(suitor.Match), TextStyle.Label, left, new Vector2(30, -300), new Vector2(width - 380f, 34), TextAlignmentOptions.TopLeft);
             kind.rectTransform.pivot = new Vector2(0, 1);
-            kind.fontSize = 22;
+            kind.fontSize = 26;
             kind.color = home ? UiColors.Gold : TypeKit.Parchment;
             kind.textWrappingMode = TextWrappingModes.NoWrap;
-            kind.enableAutoSizing = true;
-            kind.fontSizeMin = 15;
-            kind.fontSizeMax = 22;
-            var brings = _ui.Type.Text(row, "Brings", FamilyWords.SuitorBrings(_person, suitor), TextStyle.Caption, left, new Vector2(30, -340), new Vector2(width - 380f, 56), TextAlignmentOptions.TopLeft);
+            kind.overflowMode = TextOverflowModes.Ellipsis;
+            var brings = _ui.Type.Text(row, "Brings", FamilyWords.SuitorBrings(_person, suitor), TextStyle.Caption, left, new Vector2(30, -338), new Vector2(width - 380f, 96), TextAlignmentOptions.TopLeft);
             brings.rectTransform.pivot = new Vector2(0, 1);
-            brings.fontSize = 22;
+            brings.fontSize = 26;
             brings.color = TypeKit.Ivory;
             brings.enableAutoSizing = true;
-            brings.fontSizeMin = 15;
-            brings.fontSizeMax = 22;
+            brings.fontSizeMin = 26;
+            brings.fontSizeMax = 28;
+            brings.overflowMode = TextOverflowModes.Ellipsis;
 
             var check = _family.CheckMatch(_person, index);
             int slot = index;

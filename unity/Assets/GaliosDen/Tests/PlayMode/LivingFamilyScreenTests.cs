@@ -180,7 +180,8 @@ namespace GaliosDen.Game.Tests
             yield return UiHarness.Wait(0.8f);
             var sheet = picker.Match;
             Assert.That(sheet.Open, Is.True);
-            Assert.That(sheet.Suitors.Count, Is.EqualTo(FamilyTuning.Suitors));
+            Assert.That(sheet.Suitors.Count, Is.EqualTo(FamilyTuning.Suitors + FamilyTuning.HouseSuitors), "the outsiders, then a cousin of the house");
+            Assert.That(sheet.Suitors.Last().Match, Is.EqualTo(MatchKind.House));
             if (Gallery) { yield return UiHarness.Wait(0.6f); yield return UiHarness.Capture("family-match-sheet"); }
             Assert.That(UiHarness.Problems("MatchSheet/Card", new[] { "NewSuitors", "Close" }), Is.Empty);
 

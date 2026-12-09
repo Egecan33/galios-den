@@ -178,14 +178,14 @@ namespace GaliosDen.Game.UI
                 if (family.CheckTeach(heir, pupil) != TeachCheck.Ok) continue;
                 var teacher = heir;
                 var button = _ui.Chrome.Button(_content, "Teach" + pupil.Id, Loc.Format("TEACH {pupil}", ("pupil", Names.Upper(pupil.Name, family.Language))), new Vector2(0.5f, 1f),
-                    new Vector2(0, -y - 60f), new Vector2(width - 40f, 112), ButtonKind.Secondary, () =>
+                    new Vector2(0, -y - 70f), new Vector2(width - 40f, 132), ButtonKind.Secondary, () =>
                     {
                         if (!family.Teach(teacher, pupil)) return;
                         _ui.Play(UiCue.Reveal);
                         _ui.Toast(Loc.Format("{teacher} took {pupil} as a pupil.", ("teacher", teacher.Name), ("pupil", pupil.Name)), UiColors.Gold, high: true);
                         Show(teacher, bloodline, family);
                     }, IconId.Book);
-                y += 124f;
+                y += 146f;
                 if (++shown == 3) break;
             }
 

@@ -14358,7 +14358,7 @@ msgstr "DE FUERA  ·  SANGRE NUEVA"
 #. {person}: who would wed; {0}: genes the two share
 #: Core/Lineage/FamilyWords.cs
 msgid "Shares {0} of {person}'s genes: children breed true more often, hidden flaws too"
-msgstr "Comparte {0} genes de {person}: los hijos salen de pura sangre más a menudo, y los defectos ocultos también"
+msgstr "Comparte {0} genes de {person}: más hijos de pura sangre, y más defectos ocultos"
 
 #: Core/Lineage/FamilyWords.cs
 msgid "A cousin of {person}'s blood: nothing new comes in"
