@@ -94,6 +94,7 @@ namespace GaliosDen.Game.UI
             Link(Display, UiSemi, Fallback);
             Link(Lore, Ui, Fallback);
             Link(LoreItalic, Ui, Fallback);
+            LiningDigits.Use(Ui);
         }
 
         public TMP_FontAsset Display { get; }
@@ -230,6 +231,10 @@ namespace GaliosDen.Game.UI
                     Set(label, LoreItalic, 36, Parchment, Preset.Plain);
                     break;
             }
+
+            // IM Fell's figures are old-style: a 0 reads as a small ring and a 1 as a dotless i
+            // ("with ○ gold" on the summary). Lore text draws its numbers in the UI face instead.
+            label.textPreprocessor = style == TextStyle.Lore || style == TextStyle.LoreItalic ? LiningDigits.Shared : null;
         }
 
         /// <summary>Gold fill: pale gold at the top, deep amber at the bottom, with the warm glow underlay.</summary>
