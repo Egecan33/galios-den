@@ -512,16 +512,53 @@ namespace GaliosDen.Game.UI
             }
         }
 
-        /// <summary>Puts the icon just left of the label's text.</summary>
+        /// <summary>The icon beside the label, or null: tests check it never sits on the text.</summary>
+        public RectTransform IconRect => _icon != null ? _icon.rectTransform : null;
+
+        /// <summary>
+        /// Puts the icon just left of the label's text. A label cannot measure itself
+        /// while its screen is switched off (most screens are built hidden), so a
+        /// hidden button lays out from an estimate and measures again when it shows.
+        /// </summary>
         public void LayoutIcon()
         {
             if (_icon == null || Label == null) return;
-            Label.ForceMeshUpdate();
-            float textWidth = Mathf.Min(Label.preferredWidth, Label.rectTransform.rect.width);
+            float room = Label.rectTransform.rect.width;
+            float textWidth = 0f;
+            if (Label.gameObject.activeInHierarchy)
+            {
+                Label.ForceMeshUpdate();
+                textWidth = Label.preferredWidth;
+                _layoutPending = false;
+            }
+            else
+            {
+                _layoutPending = true;
+            }
+
+            if (textWidth < 1f && !string.IsNullOrEmpty(Label.text))
+            {
+                // Not measurable yet: a caps label runs about 0.62 em a letter.
+                textWidth = Label.text.Length * Label.fontSizeMax * 0.62f;
+            }
+
+            textWidth = Mathf.Min(textWidth, room);
             float iconSize = _icon.rectTransform.sizeDelta.x;
             float total = iconSize + 14f + textWidth;
             _icon.rectTransform.anchoredPosition = new Vector2(-total * 0.5f + iconSize * 0.5f, 0);
             Label.rectTransform.anchoredPosition = new Vector2(iconSize * 0.5f + 7f, 2);
+        }
+
+        private bool _layoutPending;
+
+        private void OnEnable()
+        {
+            if (_icon != null && Label != null) _layoutPending = true;
+        }
+
+        private void LateUpdate()
+        {
+            if (_layoutPending) LayoutIcon();
         }
 
         public void SetLabel(string text)
