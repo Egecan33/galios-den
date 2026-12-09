@@ -67,6 +67,24 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
+        public void Haptics_are_on_until_turned_off_and_the_choice_is_saved()
+        {
+            var family = Progression.NewGame(new SeededRandom(3));
+            Assert.That(family.Haptics, Is.True);
+            // A save written before the setting existed has no field for it: it reads as on.
+            var old = family.ToSaveData();
+            old.settings = new SettingsRecord();
+            Assert.That(new Progression(old).Haptics, Is.True);
+
+            int changes = 0;
+            family.Changed += () => changes++;
+            family.Haptics = false;
+            family.Haptics = false;
+            Assert.That(changes, Is.EqualTo(1));
+            Assert.That(new Progression(family.ToSaveData()).Haptics, Is.False);
+        }
+
+        [Test]
         public void The_reloaded_family_behaves_like_the_original()
         {
             var original = BusyFamily();

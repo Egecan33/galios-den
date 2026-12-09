@@ -35,6 +35,9 @@ namespace GaliosDen.Core.Meta
         public bool tutorialDone;
         public bool reducedMotion;
         public bool muted;
+
+        /// <summary>Stored as "off" so a save from before phones existed reads as haptics on.</summary>
+        public bool hapticsOff;
     }
 
     [Serializable]
