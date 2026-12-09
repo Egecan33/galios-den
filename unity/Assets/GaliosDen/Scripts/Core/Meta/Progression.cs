@@ -29,7 +29,8 @@ namespace GaliosDen.Core.Meta
     /// </summary>
     public sealed class Progression
     {
-        private readonly ProgressionState _state;
+        // Replaced whole only by StartOver (reset all progress); everything else changes it in place.
+        private ProgressionState _state;
 
         // A language for this session only (the lang= launch option); never saved.
         private string _sessionLanguage;
@@ -225,7 +226,7 @@ namespace GaliosDen.Core.Meta
         public string SuggestHouseName(IRandom random, string not = null) => Names.PickFamily(random, not);
 
         /// <summary>The live side: House Rank, Sigils, the wardrobe, deeds, the Hearth, rotations and the family's board entries.</summary>
-        public HouseLive Live { get; }
+        public HouseLive Live { get; private set; }
 
         /// <summary>The clock the live side reads; the device's UTC clock unless a test sets one.</summary>
         public ILiveClock Clock { get; set; } = SystemClock.Instance;
@@ -704,10 +705,92 @@ namespace GaliosDen.Core.Meta
         public void MarkLearned(Lesson lesson)
         {
             if (lesson == null) throw new ArgumentNullException(nameof(lesson));
+            if (!Tips)
+            {
+                // The Tips switch is off: the card is not shown (LessonCard.Show), so the lesson stays
+                // unread; it is only noted, and shows at its next natural moment once the tips are on.
+                if (_state.SkippedLessons.Add(lesson.Id)) Changed?.Invoke();
+                return;
+            }
+
+            _state.SkippedLessons.Remove(lesson.Id);
             if (Codex.Learn(lesson.Id)) Changed?.Invoke();
         }
 
-        public bool HasLearned(Lesson lesson) => lesson != null && Codex.HasLearned(lesson.Id);
+        /// <summary>
+        /// The one question every first-time card asks before it shows: has
+        /// the family read it? With the Tips switch off an unread lesson
+        /// answers yes for the asker (no card, no dim, no pause) and is noted
+        /// in <see cref="SkippedLessons"/>; the Codex's own record
+        /// (<see cref="Codex.HasLearned"/>) keeps it unread, so once the tips
+        /// are on again it shows at its next natural moment.
+        /// </summary>
+        public bool HasLearned(Lesson lesson)
+        {
+            if (lesson == null) return false;
+            if (Codex.HasLearned(lesson.Id)) return true;
+            if (!Tips)
+            {
+                // Saved with the next change; no Changed here, this is asked while screens refresh.
+                _state.SkippedLessons.Add(lesson.Id);
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// The Tips switch: off, no first-time card interrupts play or the
+        /// Hall. A device preference, kept by <see cref="StartOver"/>.
+        /// </summary>
+        public bool Tips
+        {
+            get => !_state.TipsOff;
+            set => Set(ref _state.TipsOff, !value);
+        }
+
+        /// <summary>Lessons that would have been shown while the tips were off.</summary>
+        public IReadOnlyCollection<string> SkippedLessons => _state.SkippedLessons;
+
+        /// <summary>The Hall's music: empty for its own track, <c>"shuffle"</c>, or a track key. A device preference.</summary>
+        public string HallMusic
+        {
+            get => _state.HallMusic ?? string.Empty;
+            set
+            {
+                string v = value ?? string.Empty;
+                if (v == HallMusic) return;
+                _state.HallMusic = v;
+                Changed?.Invoke();
+            }
+        }
+
+        /// <summary>
+        /// Reset all progress: the family, its history, gold, shards, manor,
+        /// gear, heirlooms, the Codex, feats, curses, the pact, lessons, daily
+        /// and board records all go, and a new family is founded from
+        /// <paramref name="random"/> as on a first launch (its house awaits a
+        /// name). The device's preferences stay: sound, reduced motion,
+        /// haptics, language, the Tips switch and the Hall's music. In place,
+        /// so everything bound to this object sees the new family.
+        /// </summary>
+        public void StartOver(IRandom random)
+        {
+            if (random == null) throw new ArgumentNullException(nameof(random));
+            var old = _state;
+            var fresh = ProgressionState.NewGame(random, old.Language);
+            fresh.ReducedMotion = old.ReducedMotion;
+            fresh.Muted = old.Muted;
+            fresh.HapticsOff = old.HapticsOff;
+            fresh.TipsOff = old.TipsOff;
+            fresh.HallMusic = old.HallMusic;
+            _state = fresh;
+            InTheDen = false;
+            Live = new HouseLive(this);
+            LiveMapper.Load(null, Live, () => random);
+            RefreshUnlocks();
+            Changed?.Invoke();
+        }
 
         /// <summary>
         /// Reset tips: every first-time card and the opening hints show again, as

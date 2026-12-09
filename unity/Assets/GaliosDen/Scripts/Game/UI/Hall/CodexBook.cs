@@ -429,7 +429,7 @@ namespace GaliosDen.Game.UI
                 }
 
                 var lesson = LessonCatalog.For(bossId.Value);
-                if (lesson != null && family.HasLearned(lesson)) entry.Link(LessonKey(lesson));
+                if (lesson != null && Readable(family, lesson)) entry.Link(LessonKey(lesson));
             }
 
             // Its moves and traits are pages of their own: the sheet links to the ones it has revealed.
@@ -448,7 +448,7 @@ namespace GaliosDen.Game.UI
 
         private static void LinkLesson(Progression family, CodexEntry entry, Lesson lesson)
         {
-            if (lesson != null && family.HasLearned(lesson)) entry.Link(LessonKey(lesson));
+            if (lesson != null && Readable(family, lesson)) entry.Link(LessonKey(lesson));
         }
 
         private static string HomeName(string enemyId)
@@ -465,6 +465,13 @@ namespace GaliosDen.Game.UI
 
         // ---------- Lessons ----------
 
+        /// <summary>
+        /// A lesson the Codex opens: one the family has read, or, while the
+        /// Tips switch is off, every lesson, so a player who skips the cards
+        /// can still look one up (its page stays unread until opened).
+        /// </summary>
+        public static bool Readable(Progression family, Lesson lesson) => lesson != null && (family.Codex.HasLearned(lesson.Id) || !family.Tips);
+
         private static IEnumerable<CodexEntry> LessonEntries(Progression family, params LessonKind[] kinds)
         {
             foreach (var lesson in CodexKnowledge.ListedLessons(family.Codex))
@@ -476,7 +483,7 @@ namespace GaliosDen.Game.UI
 
         private static CodexEntry LessonEntry(Progression family, Lesson lesson)
         {
-            bool known = family.HasLearned(lesson);
+            bool known = Readable(family, lesson);
             string kind = KindNames[(int)lesson.Kind];
             var picture = LessonPicture(lesson);
             if (!known)
@@ -863,7 +870,7 @@ namespace GaliosDen.Game.UI
         {
             var entry = new CodexEntry(HouseKey(page), name, true, LiveDemo(picture)) { Kicker = kicker };
             var lesson = LessonCatalog.For(picture);
-            if (family.HasLearned(lesson)) entry.Link(LessonKey(lesson));
+            if (Readable(family, lesson)) entry.Link(LessonKey(lesson));
             return entry;
         }
 
@@ -966,7 +973,7 @@ namespace GaliosDen.Game.UI
 
         private static void LinkLessonKey(Progression family, CodexEntry entry, Lesson lesson)
         {
-            if (lesson != null && family.HasLearned(lesson)) entry.Link(LessonKey(lesson));
+            if (lesson != null && Readable(family, lesson)) entry.Link(LessonKey(lesson));
         }
 
         // ---------- Genes, combos, heirlooms ----------

@@ -21,6 +21,9 @@ namespace GaliosDen.Core.Meta
         public bool ReducedMotion;
         public bool Muted;
         public bool HapticsOff;
+        public bool TipsOff;
+        public string HallMusic = string.Empty;
+        public readonly HashSet<string> SkippedLessons = new HashSet<string>();
 
         /// <summary>The saved language code; empty until one is chosen or read from the device.</summary>
         public string Language = string.Empty;
@@ -95,6 +98,12 @@ namespace GaliosDen.Core.Meta
             state.ReducedMotion = settings.reducedMotion;
             state.Muted = settings.muted;
             state.HapticsOff = settings.hapticsOff;
+            state.TipsOff = settings.tipsOff;
+            state.HallMusic = settings.hallMusic ?? string.Empty;
+            foreach (var id in settings.skippedLessons ?? new List<string>())
+            {
+                if (!string.IsNullOrEmpty(id)) state.SkippedLessons.Add(id);
+            }
 
             foreach (var record in Items(data.heirlooms))
             {
@@ -148,6 +157,9 @@ namespace GaliosDen.Core.Meta
                     muted = state.Muted,
                     hapticsOff = state.HapticsOff,
                     language = state.Language ?? string.Empty,
+                    tipsOff = state.TipsOff,
+                    hallMusic = state.HallMusic ?? string.Empty,
+                    skippedLessons = state.SkippedLessons.OrderBy(id => id, StringComparer.Ordinal).ToList(),
                 },
                 stats = SaveStats(state.Stats),
                 manor = SaveManor(state.Manor),

@@ -21,18 +21,38 @@ namespace GaliosDen.Game.UI
         private SwitchView _sound;
         private SwitchView _motion;
         private SwitchView _haptics;
+        private SwitchView _tips;
+        private ResetProgressSheet _resetAll;
+        private CarvedButton _resetAllButton;
+        private RectTransform _confirmPanel;
+        private TextMeshProUGUI _confirmBody;
+        private CarvedButton _confirmYes;
+        private CarvedButton _confirmOnly;
         private bool _syncing;
 
         public event Action<bool> SoundChanged;
         public event Action<bool> ReducedMotionChanged;
         public event Action<bool> HapticsChanged;
 
+        /// <summary>The Tips switch was flipped: off, no first-time card interrupts play.</summary>
+        public event Action<bool> TipsChanged;
+
+        /// <summary>The Music row was tapped.</summary>
+        public event Action MusicRequested;
+
+        /// <summary>The third question of "Reset all progress" was answered yes; the sheet has closed itself.</summary>
+        public event Action ProgressReset;
+
+        /// <summary>Asked before "Reset all progress" opens: false while a descent is on screen.</summary>
+        public Func<bool> ResetAllowed { get; set; }
+
+        /// <summary>The founder's name, for the second question.</summary>
+        public Func<string> FounderName { get; set; }
+
         /// <summary>The player confirmed that every first-time card should show again.</summary>
         public event Action TipsReset;
 
         private const string ResetHint = "Show every first-time card again";
-        private const float ResetRowY = -700f;
-        private const float CreditsRowY = -860f;
         private RectTransform _confirm;
         private CanvasGroup _confirmGroup;
         private TextMeshProUGUI _resetHint;
@@ -60,6 +80,15 @@ namespace GaliosDen.Game.UI
             return sheet;
         }
 
+        // Rows top to bottom, in canvas units from the card's top edge; one step apart.
+        private const float RowStep = 150f;
+        private const float FirstRowY = -214f;
+
+        private float RowY(int index) => FirstRowY - index * RowStep;
+
+        /// <summary>The card's height: the ordinary rows, a gap, the dangerous row, then DONE.</summary>
+        public const float CardHeight = 1600f;
+
         private void Build()
         {
             _group = _root.gameObject.AddComponent<CanvasGroup>();
@@ -68,26 +97,26 @@ namespace GaliosDen.Game.UI
             close.transition = Selectable.Transition.None;
             close.onClick.AddListener(Close);
 
-            _card = _ui.Chrome.Panel(_root, "Card", new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(940, 1140));
+            _card = _ui.Chrome.Panel(_root, "Card", new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(940, CardHeight));
             var block = _card.gameObject.AddComponent<Image>();
             block.color = new Color(0, 0, 0, 0);
-            var title = _ui.Type.Text(_card, "Title", "SETTINGS", TextStyle.Subheading, new Vector2(0.5f, 1f), new Vector2(0, -70), new Vector2(800, 64));
+            var title = _ui.Type.Text(_card, "Title", "SETTINGS", TextStyle.Subheading, new Vector2(0.5f, 1f), new Vector2(0, -66), new Vector2(800, 64));
             _ui.Type.Gold(title, glow: false);
             title.characterSpacing = 6f;
-            _ui.Chrome.Divider(_card, new Vector2(0.5f, 1f), new Vector2(0, -122), 600f, 0.6f);
+            _ui.Chrome.Divider(_card, new Vector2(0.5f, 1f), new Vector2(0, -116), 600f, 0.6f);
 
-            _sound = Row(-220, IconId.SoundOn, "Sound", "Music and effects", on =>
+            _sound = Row(RowY(0), IconId.SoundOn, "Sound", "Music and effects", on =>
             {
                 if (!_syncing) SoundChanged?.Invoke(on);
             });
-            _motion = Row(-380, IconId.Motion, "Reduced motion", "Calmer camera, no shakes or flashes", on =>
+            _motion = Row(RowY(1), IconId.Motion, "Reduced motion", "Calmer camera, no shakes or flashes", on =>
             {
                 if (!_syncing) ReducedMotionChanged?.Invoke(on);
             });
 
             if (Phone.IsHandheld)
             {
-                _haptics = Row(-540, IconId.Star, "Haptics", "A tap on a Perfect, a thump on a hit", on =>
+                _haptics = Row(RowY(2), IconId.Star, "Haptics", "A tap on a Perfect, a thump on a hit", on =>
                 {
                     if (!_syncing) HapticsChanged?.Invoke(on);
                 });
@@ -95,15 +124,64 @@ namespace GaliosDen.Game.UI
             else
             {
                 var keys = _ui.Type.Text(_card, "Keys", "Strike: tap, click, SPACE or J  ·  Potions: H and R  ·  Pause: P or ESC", TextStyle.Caption,
-                    new Vector2(0.5f, 1f), new Vector2(0, -520), new Vector2(820, 90));
+                    new Vector2(0.5f, 1f), new Vector2(0, RowY(2)), new Vector2(820, 90));
                 keys.color = TypeKit.Faint;
                 keys.fontSize = 25;
             }
-            CreditsRow(CreditsRowY);
 
-            ResetRow(ResetRowY);
-            _ui.Chrome.Button(_card, "Close", "DONE", new Vector2(0.5f, 0f), new Vector2(0, 100), new Vector2(520, 116), ButtonKind.Secondary, Close, IconId.Check);
+            _tips = Row(RowY(3), IconId.Candle, "Tips", "First-time cards that explain things", on =>
+            {
+                if (!_syncing) TipsChanged?.Invoke(on);
+            });
+            ResetRow(RowY(4));
+            LinkRow(RowY(5), "MusicRow", IconId.Music, "Music", "Every track, and the Hall's choice", () => MusicRequested?.Invoke());
+            LinkRow(RowY(6), "CreditsRow", IconId.Book, "Credits", "The makers, and your family", () =>
+            {
+                Close();
+                CreditsRequested?.Invoke();
+            });
+
+            // Apart from the ordinary rows, in red: the one that cannot be undone.
+            _ui.Chrome.Divider(_card, new Vector2(0.5f, 1f), new Vector2(0, RowY(6) - 100f), 700f, 0.35f);
+            ResetAllRow(RowY(7) - 40f);
+            _ui.Chrome.Button(_card, "Close", "DONE", new Vector2(0.5f, 0f), new Vector2(0, 92), new Vector2(520, 112), ButtonKind.Secondary, Close, IconId.Check);
             BuildConfirm();
+            _resetAll = ResetProgressSheet.Create(_ui, _root, () => FounderName?.Invoke());
+            _resetAll.Confirmed += () =>
+            {
+                CloseNow();
+                ProgressReset?.Invoke();
+            };
+        }
+
+        /// <summary>"Reset all progress": in red, last and apart; it opens the three questions.</summary>
+        private void ResetAllRow(float y)
+        {
+            var row = _ui.Chrome.Panel(_card, "Reset all progress", new Vector2(0.5f, 1f), new Vector2(0, y), new Vector2(840, 136), PanelStyle.Row);
+            _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(72, 0), 84, IconId.Skull, Palette.Hex(0x2A1218), UiColors.Danger);
+            var label = _ui.Type.Text(row, "Name", "Reset all progress", TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(140 + 210, 18), new Vector2(420, 44), TextAlignmentOptions.Left);
+            label.fontSize = 34;
+            label.color = UiColors.Danger;
+            var hint = _ui.Type.Text(row, "Hint", "A new house, from nothing", TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(140 + 210, -26), new Vector2(420, 36), TextAlignmentOptions.Left);
+            hint.fontSize = 24;
+            hint.color = TypeKit.Parchment;
+            hint.textWrappingMode = TextWrappingModes.NoWrap;
+            hint.overflowMode = TextOverflowModes.Ellipsis;
+            _resetAllButton = _ui.Chrome.Button(row, "ResetAll", "ERASE", new Vector2(1, 0.5f), new Vector2(-136, 0), new Vector2(232, 100), ButtonKind.Danger, AskResetProgress);
+        }
+
+        /// <summary>Opens the three questions of "Reset all progress"; refused while a descent is on screen.</summary>
+        public void AskResetProgress()
+        {
+            if (ResetAllowed != null && !ResetAllowed())
+            {
+                _ui.Play(UiCue.Click);
+                _ui.Toast("Not in the middle of a descent.", UiColors.Danger);
+                return;
+            }
+
+            _ui.Play(UiCue.Click);
+            _resetAll.Ask();
         }
 
         /// <summary>"Reset tips": an action, not a switch, so it carries a button and asks before it acts.</summary>
@@ -130,41 +208,69 @@ namespace GaliosDen.Game.UI
             cancel.transition = Selectable.Transition.None;
             cancel.onClick.AddListener(CancelReset);
 
-            var panel = _ui.Chrome.Panel(_confirm, "Card", new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(880, 640));
-            var block = panel.gameObject.AddComponent<Image>();
+            _confirmPanel = _ui.Chrome.Panel(_confirm, "Card", new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(880, 640));
+            var block = _confirmPanel.gameObject.AddComponent<Image>();
             block.color = new Color(0, 0, 0, 0);
-            var title = _ui.Type.Text(panel, "Title", "RESET ALL TIPS?", TextStyle.Subheading, new Vector2(0.5f, 1f), new Vector2(0, -84), new Vector2(780, 64));
+            var title = _ui.Type.Text(_confirmPanel, "Title", "RESET ALL TIPS?", TextStyle.Subheading, new Vector2(0.5f, 1f), new Vector2(0, -84), new Vector2(780, 64));
             _ui.Type.Gold(title, glow: false);
             title.characterSpacing = 4f;
-            _ui.Chrome.Divider(panel, new Vector2(0.5f, 1f), new Vector2(0, -136), 520f, 0.6f);
-            var body = _ui.Type.Text(panel, "Body",
-                "Every first-time card and the opening hints will show again, as if you were seeing them for the first time.\n\nYour family, gold, gear and Codex are not touched.",
-                TextStyle.Body, new Vector2(0.5f, 1f), new Vector2(0, -268), new Vector2(760, 220));
-            body.fontSize = 30;
-            body.color = TypeKit.Parchment;
-            _ui.Chrome.Button(panel, "Yes", "RESET TIPS", new Vector2(0.5f, 0f), new Vector2(0, 212), new Vector2(600, 116), ButtonKind.Primary, ConfirmReset, IconId.Reroll);
-            _ui.Chrome.Button(panel, "No", "KEEP THEM", new Vector2(0.5f, 0f), new Vector2(0, 84), new Vector2(600, 104), ButtonKind.Secondary, CancelReset);
+            _ui.Chrome.Divider(_confirmPanel, new Vector2(0.5f, 1f), new Vector2(0, -136), 520f, 0.6f);
+            _confirmBody = _ui.Type.Text(_confirmPanel, "Body", ConfirmBody, TextStyle.Body, new Vector2(0.5f, 1f), new Vector2(0, -268), new Vector2(760, 220));
+            _confirmBody.fontSize = 30;
+            _confirmBody.color = TypeKit.Parchment;
+            _confirmBody.enableAutoSizing = true;
+            _confirmBody.fontSizeMin = 24;
+            _confirmBody.fontSizeMax = 30;
+            _confirmYes = _ui.Chrome.Button(_confirmPanel, "Yes", "RESET TIPS", new Vector2(0.5f, 0f), new Vector2(0, 212), new Vector2(600, 116), ButtonKind.Primary, ConfirmReset, IconId.Reroll);
+            _confirmOnly = _ui.Chrome.Button(_confirmPanel, "Only", "JUST RESET THEM", new Vector2(0.5f, 0f), new Vector2(0, 212), new Vector2(600, 104), ButtonKind.Secondary, () => ConfirmReset(false));
+            _ui.Chrome.Button(_confirmPanel, "No", "KEEP THEM", new Vector2(0.5f, 0f), new Vector2(0, 84), new Vector2(600, 104), ButtonKind.Secondary, CancelReset);
             _confirm.gameObject.SetActive(false);
         }
 
-        /// <summary>Asks "Reset all tips?"; nothing changes until <see cref="ConfirmReset"/>.</summary>
+        private const string ConfirmBody =
+            "Every first-time card and the opening hints will show again, as if you were seeing them for the first time.\n\nYour family, gold, gear and Codex are not touched.";
+
+        private const string ConfirmBodyTipsOff =
+            "Every first-time card and the opening hints will count as unseen again.\n\nTips are switched off, so none of them will show until you turn them on.";
+
+        /// <summary>Asks "Reset all tips?"; nothing changes until <see cref="ConfirmReset"/>. With the tips off it offers to turn them on too.</summary>
         public void AskResetTips()
         {
             _ui.Play(UiCue.Click);
+            bool off = _tips != null && !_tips.On;
+            _confirmBody.text = off ? ConfirmBodyTipsOff : ConfirmBody;
+            _confirmYes.SetLabel(off ? "RESET AND TURN ON" : "RESET TIPS");
+            _confirmOnly.gameObject.SetActive(off);
+            _confirmPanel.sizeDelta = new Vector2(880, off ? 770 : 640);
+            _confirmYes.Rect.anchoredPosition = new Vector2(0, off ? 340 : 212);
             _confirm.gameObject.SetActive(true);
             _confirm.SetAsLastSibling();
             Motion.Fade(_confirmGroup, 0f, 1f, 0.16f);
         }
 
-        /// <summary>The player said yes: every tip will show again.</summary>
-        public void ConfirmReset()
+        /// <summary>True when the open tips question says the tips are off (and offers to turn them on).</summary>
+        public bool ConfirmOffersTips => ConfirmOpen && _confirmOnly.gameObject.activeSelf;
+
+        /// <summary>The player said yes: every tip will show again (and, if they were off, the tips are turned on).</summary>
+        public void ConfirmReset() => ConfirmReset(true);
+
+        private void ConfirmReset(bool turnOn)
         {
             if (!ConfirmOpen) return;
+            bool wasOff = _tips != null && !_tips.On;
             _confirm.gameObject.SetActive(false);
-            _resetHint.text = "Done. Every tip will show again.";
+            _resetHint.text = wasOff && !turnOn ? "Done. They wait for the Tips switch." : "Done. Every tip will show again.";
             _ui.Play(UiCue.Reveal);
             TipsReset?.Invoke();
+            if (wasOff && turnOn)
+            {
+                _tips.Set(true);
+                TipsChanged?.Invoke(true);
+            }
         }
+
+        /// <summary>The "just reset them" answer when the tips are off: they count as unseen and stay off.</summary>
+        public void ConfirmResetOnly() => ConfirmReset(false);
 
         public void CancelReset()
         {
@@ -191,10 +297,10 @@ namespace GaliosDen.Game.UI
             });
         }
 
-        /// <summary>The row that opens the credits: the same row as the switches, with a chevron where the switch would be.</summary>
-        private void CreditsRow(float y)
+        /// <summary>A row that opens something: the same row as the switches, with a chevron where the switch would be.</summary>
+        private void LinkRow(float y, string name, IconId icon, string title, string hint, Action tapped)
         {
-            var row = _ui.Chrome.Panel(_card, "CreditsRow", new Vector2(0.5f, 1f), new Vector2(0, y), new Vector2(840, 136), PanelStyle.Row);
+            var row = _ui.Chrome.Panel(_card, name, new Vector2(0.5f, 1f), new Vector2(0, y), new Vector2(840, 136), PanelStyle.Row);
             var hit = row.gameObject.AddComponent<Image>();
             hit.color = new Color(0, 0, 0, 0);
             var button = row.gameObject.AddComponent<Button>();
@@ -202,13 +308,13 @@ namespace GaliosDen.Game.UI
             button.targetGraphic = hit;
             button.onClick.AddListener(() =>
             {
-                Close();
-                CreditsRequested?.Invoke();
+                _ui.Play(UiCue.Click);
+                tapped();
             });
-            _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(72, 0), 84, IconId.Book, Palette.Hex(0x2C2337), UiColors.Gold);
-            var label = _ui.Type.Text(row, "Name", "Credits", TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(140 + 230, 18), new Vector2(460, 44), TextAlignmentOptions.Left);
+            _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(72, 0), 84, icon, Palette.Hex(0x2C2337), UiColors.Gold);
+            var label = _ui.Type.Text(row, "Name", title, TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(140 + 230, 18), new Vector2(460, 44), TextAlignmentOptions.Left);
             label.fontSize = 34;
-            var sub = _ui.Type.Text(row, "Hint", "The makers, and your family", TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(140 + 230, -26), new Vector2(460, 36), TextAlignmentOptions.Left);
+            var sub = _ui.Type.Text(row, "Hint", hint, TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(140 + 230, -26), new Vector2(460, 36), TextAlignmentOptions.Left);
             sub.fontSize = 24;
             sub.color = TypeKit.Parchment;
             sub.textWrappingMode = TextWrappingModes.NoWrap;
@@ -216,15 +322,18 @@ namespace GaliosDen.Game.UI
             _ui.Chrome.Icon(row, "Chevron", IconId.ChevronRight, new Vector2(1, 0.5f), new Vector2(-90, 0), 56, UiColors.Gold);
         }
 
-        public void Show(bool soundOn, bool reducedMotion, bool haptics = true)
+        public void Show(bool soundOn, bool reducedMotion, bool haptics = true, bool tips = true)
         {
             _syncing = true;
             _sound.Set(soundOn, true);
             _motion.Set(reducedMotion, true);
             if (_haptics != null) _haptics.Set(haptics, true);
+            _tips.Set(tips, true);
             _syncing = false;
             _resetHint.text = ResetHint;
             _confirm.gameObject.SetActive(false);
+            if (_resetAll.Open) _resetAll.Cancel();
+            FitCard();
             _root.gameObject.SetActive(true);
             _root.SetAsLastSibling();
             Motion.Fade(_group, 0f, 1f, 0.2f);
@@ -241,8 +350,50 @@ namespace GaliosDen.Game.UI
                 return;
             }
 
+            if (_resetAll.Open)
+            {
+                _resetAll.Cancel();
+                return;
+            }
+
             _ui.Play(UiCue.Click);
             Motion.Fade(_group, 1f, 0f, 0.16f, Ease.InCubic, 0f, true);
+        }
+
+        /// <summary>Closes at once, without the fade (the reset is about to rebuild the Hall behind it).</summary>
+        private void CloseNow()
+        {
+            _confirm.gameObject.SetActive(false);
+            _root.gameObject.SetActive(false);
+        }
+
+        /// <summary>A short screen (a phone browser with its toolbars) scales the card down so every row stays on screen.</summary>
+        private void FitCard()
+        {
+            float room = _root.rect.height - 60f;
+            float scale = room > 0f ? Mathf.Min(1f, room / (CardHeight + 60f)) : 1f;
+            _card.localScale = new Vector3(scale, scale, 1f);
+            _cardScale = scale;
+        }
+
+        private float _cardScale = 1f;
+
+        /// <summary>The card's scale after fitting the screen (1 when it fits as drawn).</summary>
+        public float CardScale => _cardScale;
+
+        /// <summary>The settings card (layout tests).</summary>
+        public RectTransform Card => _card;
+
+        /// <summary>The three questions of "Reset all progress".</summary>
+        public ResetProgressSheet ResetAll => _resetAll;
+
+        /// <summary>The Tips switch.</summary>
+        public SwitchView TipsSwitch => _tips;
+
+        private void Update()
+        {
+            // Escape closes (or answers no) on a computer; Android's back is handled by the director.
+            if (Open && !_resetAll.Open && Input.GetKeyDown(KeyCode.Escape) && !Phone.IsAndroid) Close();
         }
     }
 }

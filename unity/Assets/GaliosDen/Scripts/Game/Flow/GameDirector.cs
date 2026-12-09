@@ -195,7 +195,13 @@ namespace GaliosDen.Game.Flow
             WebBridge.WatchPage();
             context.Hall.ChooseHeir += () => Begin(ToPicker());
             context.Hall.GrowthContinue += () => Begin(ToPicker());
-            context.Hall.OpenSettings += () => context.Settings.Show(!family.Muted, family.ReducedMotion, family.Haptics);
+            context.Hall.OpenSettings += () => context.Settings.Show(!family.Muted, family.ReducedMotion, family.Haptics, family.Tips);
+            context.Settings.TipsChanged += on => family.Tips = on;
+            LessonCard.TipsOn = () => family.Tips;
+            // Reset all progress: from the Hall only, never while a descent is on screen.
+            context.Settings.ResetAllowed = () => _screen == Screen.Hall && _flow == null && _run == null;
+            context.Settings.FounderName = () => family.Bloodline.Founder.Name;
+            context.Settings.ProgressReset += ResetProgress;
             context.Hall.DescendPage.HeirTapped += heir => context.Hall.FamilyPage.OpenCard(heir);
             // The house line in the header renames the house: the same sheet as the founding, in its other wording.
             context.Hall.RenameHouse += () =>
@@ -714,6 +720,38 @@ namespace GaliosDen.Game.Flow
         }
 
         /// <summary>Nothing waits any more: the run was recorded, abandoned, or could not be read.</summary>
+        /// <summary>
+        /// Settings' "Reset all progress", after its three questions: the save,
+        /// its backup and any waiting descent are erased, a new family is
+        /// founded in place (the device's preferences stay), it goes to disk at
+        /// once, and the Hall opens as on a first launch: the house asks for
+        /// its name and the first lessons wait for their moments.
+        /// </summary>
+        private void ResetProgress()
+        {
+            if (_screen != Screen.Hall || _flow != null || _run != null) return;
+            _waiting = null;
+            _savedPending = RunPending.None;
+            LastSnapshot = null;
+            LastReport = null;
+            LastSummary = null;
+            if (!_c.Options.Fresh) _c.Saves.EraseAll();
+            Family.StartOver(new SeededRandom(Autopilot.SeedFromClock() ^ 0x0E5E7A11ul));
+            FlushSaves();
+            HouseStyle.Use(Family.Live.Wardrobe);
+            _c.Hall.DescendPage.SetWaiting(null, null);
+            EnterHall(instant: true);
+            ShowHall(HallTab.Descend);
+            _c.Hall.Refresh();
+            bool naming = Family.AwaitsHouseName && _c.Options.NameHouse && _autopilot == null;
+            if (naming) _c.HouseName.Show(Family, _houseNames, founding: true);
+            _c.Ui.Toast("The house is forgotten. A new one begins.", UiColors.Gold);
+            ProgressWasReset?.Invoke();
+        }
+
+        /// <summary>Raised after "Reset all progress" has founded the new family (tests wait for it).</summary>
+        public event Action ProgressWasReset;
+
         private void DropRun()
         {
             _waiting = null;

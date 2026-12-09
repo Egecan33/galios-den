@@ -125,6 +125,24 @@ namespace GaliosDen.Game.Platform
             _store.Write(_key, JsonUtility.ToJson(family.ToSaveData()));
         }
 
+        /// <summary>
+        /// Reset all progress: the family's save, its backup and the waiting
+        /// descent are deleted (the only keys the game writes). The caller
+        /// saves the new family after this.
+        /// </summary>
+        public void EraseAll()
+        {
+            _store.Delete(_key);
+            _store.Delete(_backupKey);
+            _store.Delete(_runKey);
+        }
+
+        /// <summary>True when anything is stored under this save's keys (tests).</summary>
+        public bool HasBackup => !string.IsNullOrEmpty(_store.Read(_backupKey));
+
+        /// <summary>The raw stored family, as written (tests compare it byte for byte).</summary>
+        public string RawSave => _store.Read(_key);
+
         public void Clear()
         {
             _store.Delete(_key);

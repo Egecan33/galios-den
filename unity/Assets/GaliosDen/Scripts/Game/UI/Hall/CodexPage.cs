@@ -369,7 +369,8 @@ namespace GaliosDen.Game.UI
             int signature = codex.Genes.Count * 1000 + codex.Combos.Count * 100 + Family.Heirlooms.Found.Count * 10 + codex.Enemies.Count
                 + codex.Lessons.Count * 7919 + meetings * 104729 + codex.ReadPages.Count * 31 + codex.Elites.Count * 613
                 + codex.PerfectedPatterns.Count * 2203 + codex.PerfectedMinigames.Count * 3301 + codex.LessonsToShowAgain.Count * 17
-                + _shelves.Count * 7 + (_photos != null ? _photos.Generation * 1299709 : 0);
+                + _shelves.Count * 7 + (_photos != null ? _photos.Generation * 1299709 : 0)
+                + (Family.Tips ? 0 : 15485863); // tips off: every lesson opens, so the lesson pages change
             // The house's and the pact's pages change with the day, the rank, the looks and the Blight.
             var house = Family.Live;
             signature += house.Renown * 37 + house.Sigils * 19 + house.Day * 11 + house.Wardrobe.Owned.Count * 3 + house.Hearth.BestStreak * 5
