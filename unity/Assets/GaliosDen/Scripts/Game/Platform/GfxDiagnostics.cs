@@ -23,6 +23,21 @@ namespace GaliosDen.Game.Platform
 
         private const float SweepSeconds = 0.5f;
 
+        /// <summary>
+        /// Per-pixel lights per object. The Hall alone has eight besides the moon; with a limit of four Unity
+        /// picked four by brightness and distance every frame and lit the rest per vertex, so a flickering
+        /// torch could swap which lights an object got from one frame to the next and pop its shading.
+        /// </summary>
+        public const int PixelLights = 8;
+
+        /// <summary>The limit before, kept for <c>oldlights</c> and <c>oldgfx</c>.</summary>
+        public const int OldPixelLights = 4;
+
+        /// <summary>The near plane under <c>near</c>: three times the default 0.1 m, so three times the depth precision.</summary>
+        public const float NearPlane = 0.3f;
+
+        private static readonly int UnlitId = Shader.PropertyToID("_GD_Unlit");
+
         private static GfxDiagnostics _live;
 
         private float _nextSweep;
@@ -42,8 +57,17 @@ namespace GaliosDen.Game.Platform
         public static void Apply(GfxSwitch switches)
         {
             GfxSwitches.Current = switches;
-            if (_live != null) Destroy(_live.gameObject);
+            if (_live != null)
+            {
+                if (Application.isPlaying) Destroy(_live.gameObject);
+                else DestroyImmediate(_live.gameObject);
+            }
+
             _live = null;
+            // Set both ways, so a test that ends with None leaves the default picture.
+            Art.FaceSeparation.Enabled = !GfxSwitches.On(GfxSwitch.OldGfx);
+            QualitySettings.pixelLightCount = GfxSwitches.On(GfxSwitch.OldGfx) || GfxSwitches.On(GfxSwitch.OldLights) ? OldPixelLights : PixelLights;
+            Shader.SetGlobalFloat(UnlitId, GfxSwitches.On(GfxSwitch.Unlit) ? 1f : 0f);
             if (switches == GfxSwitch.None) return;
 
             if (GfxSwitches.On(GfxSwitch.NoAntiAliasing)) QualitySettings.antiAliasing = 0;
@@ -52,7 +76,7 @@ namespace GaliosDen.Game.Platform
             Debug.Log("Galio's Den: graphics switches " + GfxSwitches.Describe(switches));
 
             var go = new GameObject("GfxDiagnostics");
-            DontDestroyOnLoad(go);
+            if (Application.isPlaying) DontDestroyOnLoad(go);
             _live = go.AddComponent<GfxDiagnostics>();
         }
 
@@ -118,6 +142,22 @@ namespace GaliosDen.Game.Platform
                     {
                         if (material != null && material.enableInstancing) material.enableInstancing = false;
                     }
+                }
+            }
+
+            if (GfxSwitches.On(GfxSwitch.Near))
+            {
+                foreach (var camera in Camera.allCameras)
+                {
+                    if (camera.targetTexture == null && camera.nearClipPlane < NearPlane) camera.nearClipPlane = NearPlane;
+                }
+            }
+
+            if (GfxSwitches.On(GfxSwitch.NoDust))
+            {
+                foreach (var particles in FindObjectsByType<ParticleSystemRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    if (particles.enabled) particles.enabled = false;
                 }
             }
 
@@ -214,8 +254,14 @@ namespace GaliosDen.Game.Platform
             return _stamp + " | " + SystemInfo.graphicsDeviceName
                 + "\n" + SystemInfo.graphicsDeviceVersion + Renderer()
                 + "\n" + Screen.width + "x" + Screen.height + "px | dpr " + Value(_page, "dpr") + " backing " + Value(_page, "backing")
-                + " | MSAA q" + QualitySettings.antiAliasing + " ctx " + Value(_page, "aa") + " samples " + Value(_page, "samples")
-                + "\nfrag precision low " + Value(_page, "low") + " med " + Value(_page, "med") + " high " + Value(_page, "high")
+                // The page's own context never has MSAA (Unity asks for none and draws the scene into its own
+                // multisampled target); the samples really in use are on the canvas line below.
+                + " | MSAA asked " + QualitySettings.antiAliasing
+                + "\nprec v " + Value(_page, "vprec") + " | f " + Value(_page, "fprec")
+                + "\ndepth screen " + Value(_page, "screenbits") + " | scene " + (QualitySettings.antiAliasing > 1 ? "offscreen " : "screen ") + Value(_page, "targetbits")
+                + " | shadows " + (QualitySettings.shadows == ShadowQuality.Disable ? "off" : "on")
+                + "\ncanvas " + Value(_page, "canvas") + " size " + Value(_page, "size") + " | " + Value(_page, "fps") + " fps"
+                + " | MSAA samples " + SceneAntialias.SamplesSeen + ", smoothing " + (SceneAntialias.FxaaOn ? "on" : "off")
                 + " | gfx " + GfxSwitches.Describe(GfxSwitches.Current)
                 + "\n" + _counts;
         }

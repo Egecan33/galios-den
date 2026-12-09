@@ -72,7 +72,7 @@ namespace GaliosDen.Game.Flow
 #endif
             QualitySettings.vSyncCount = 0;
             Time.maximumDeltaTime = 0.1f; // a hitch slows the game instead of skipping a timing window
-            QualitySettings.pixelLightCount = 4;
+            QualitySettings.pixelLightCount = GfxDiagnostics.PixelLights; // GfxDiagnostics.Apply may lower it again for oldlights
             QualitySettings.shadows = ShadowQuality.Disable;
             QualitySettings.antiAliasing = 2;
 
@@ -159,6 +159,8 @@ namespace GaliosDen.Game.Flow
             camera.allowHDR = false;
             camera.allowMSAA = true;
             go.AddComponent<AudioListener>();
+            // Edge smoothing when the scene's target turns out to have no MSAA (added before any sense pass, so it runs first).
+            go.AddComponent<Platform.SceneAntialias>();
             return go.AddComponent<CameraRig>();
         }
 

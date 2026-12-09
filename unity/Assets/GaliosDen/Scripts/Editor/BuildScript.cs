@@ -87,6 +87,9 @@ namespace GaliosDen.Editor
         /// <summary>The repository's short commit, or "unknown" without git.</summary>
         private static string Commit()
         {
+            // Read from .git first: the editor in batch mode may not find a git program on its PATH.
+            string read = CommitFromGitFolder();
+            if (read != null) return read;
             try
             {
                 var start = new System.Diagnostics.ProcessStartInfo("git", "rev-parse --short HEAD")
@@ -103,6 +106,49 @@ namespace GaliosDen.Editor
             catch (System.Exception)
             {
                 return "unknown";
+            }
+        }
+
+        /// <summary>HEAD's short commit read straight from the repository's .git folder (a worktree's .git file too), or null.</summary>
+        internal static string CommitFromGitFolder()
+        {
+            try
+            {
+                var dir = new DirectoryInfo(Application.dataPath);
+                while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, ".git")) && !File.Exists(Path.Combine(dir.FullName, ".git"))) dir = dir.Parent;
+                if (dir == null) return null;
+                string git = Path.Combine(dir.FullName, ".git");
+                string common = git;
+                if (File.Exists(git))
+                {
+                    // A worktree: ".git" names its own folder, which names the shared one.
+                    git = File.ReadAllText(git).Trim().Substring("gitdir:".Length).Trim();
+                    string commonFile = Path.Combine(git, "commondir");
+                    common = File.Exists(commonFile) ? Path.GetFullPath(Path.Combine(git, File.ReadAllText(commonFile).Trim())) : git;
+                }
+
+                string head = File.ReadAllText(Path.Combine(git, "HEAD")).Trim();
+                string sha = head;
+                if (head.StartsWith("ref:"))
+                {
+                    string name = head.Substring(4).Trim();
+                    string loose = Path.Combine(common, name);
+                    sha = null;
+                    if (File.Exists(loose)) sha = File.ReadAllText(loose).Trim();
+                    else if (File.Exists(Path.Combine(common, "packed-refs")))
+                    {
+                        foreach (var line in File.ReadAllLines(Path.Combine(common, "packed-refs")))
+                        {
+                            if (line.EndsWith(" " + name)) sha = line.Substring(0, line.IndexOf(' '));
+                        }
+                    }
+                }
+
+                return sha != null && sha.Length >= 7 ? sha.Substring(0, 7) : null;
+            }
+            catch (System.Exception)
+            {
+                return null;
             }
         }
     }

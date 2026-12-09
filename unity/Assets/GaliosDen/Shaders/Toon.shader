@@ -32,6 +32,7 @@ Shader "GaliosDen/Toon"
             float4 _GD_AmbientTop;
             float4 _GD_AmbientBottom;
             float4 _GD_RimColor;
+            float _GD_Unlit;
             float _UseVertexColor;
 
             UNITY_INSTANCING_BUFFER_START(Props)
@@ -98,6 +99,8 @@ Shader "GaliosDen/Toon"
                 float3 col = baseColor.rgb * (lit + ambient) + rim * _GD_RimColor.rgb;
                 col += baseColor.rgb * emission;
                 col = lerp(col, flashColor.rgb, flash);
+                // ?gfx=unlit (a diagnostic): the plain colour, no lighting maths at all.
+                col = lerp(col, baseColor.rgb, _GD_Unlit);
 
                 fixed4 result = fixed4(col, 1);
                 UNITY_APPLY_FOG(i.fogCoord, result);
@@ -127,6 +130,7 @@ Shader "GaliosDen/Toon"
             #include "AutoLight.cginc"
 
             fixed4 _LightColor0;
+            float _GD_Unlit;
             float _UseVertexColor;
 
             UNITY_INSTANCING_BUFFER_START(Props)
@@ -174,7 +178,7 @@ Shader "GaliosDen/Toon"
                 float3 l = normalize(toLight);
                 UNITY_LIGHT_ATTENUATION(atten, i, i.worldPos);
                 float band = smoothstep(0.0, 0.15, dot(n, l));
-                fixed4 result = fixed4(baseColor.rgb * _LightColor0.rgb * band * atten, 0);
+                fixed4 result = fixed4(baseColor.rgb * _LightColor0.rgb * band * atten * (1.0 - _GD_Unlit), 0);
                 UNITY_APPLY_FOG_COLOR(i.fogCoord, result, fixed4(0, 0, 0, 0));
                 return result;
             }

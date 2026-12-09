@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using GaliosDen.Game.Platform;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace GaliosDen.Platform.Tests
 {
@@ -116,6 +117,58 @@ namespace GaliosDen.Platform.Tests
             Assert.That(options.Fresh, Is.False, "the switches leave the saved game alone");
             Assert.That(LaunchOptions.From(WebBridge.ParseQuery("gfx=nofog,noadd")).Gfx, Is.EqualTo(GfxSwitch.NoFog | GfxSwitch.NoAdd));
             Assert.That(GfxSwitches.Describe(GfxSwitch.NoFog | GfxSwitch.Info), Is.EqualTo("nofog,info"));
+        }
+
+        [Test]
+        public void The_second_round_of_graphics_switches_each_parse_to_one_word_and_safe_leaves_them_off()
+        {
+            var words = new (string word, GfxSwitch value)[]
+            {
+                ("unlit", GfxSwitch.Unlit), ("near", GfxSwitch.Near),
+                ("nodust", GfxSwitch.NoDust), ("dpr2", GfxSwitch.Dpr2), ("oldgfx", GfxSwitch.OldGfx),
+                ("nofxaa", GfxSwitch.NoFxaa), ("oldlights", GfxSwitch.OldLights),
+            };
+            var all = GfxSwitch.None;
+            foreach (var (word, value) in words)
+            {
+                Assert.That(GfxSwitches.Parse(word), Is.EqualTo(value), word);
+                Assert.That(GfxSwitches.Parse(" " + word.ToUpperInvariant() + " "), Is.EqualTo(value), word + " in capitals and spaces");
+                Assert.That(GfxSwitches.Describe(value), Is.EqualTo(word), "the info line names it as the URL does");
+                Assert.That(GfxSwitches.Safe & value, Is.EqualTo(GfxSwitch.None), "safe keeps its old meaning without " + word);
+                Assert.That(all & value, Is.EqualTo(GfxSwitch.None), word + " has its own bit");
+                all |= value;
+            }
+
+            Assert.That(LaunchOptions.From(null).Gfx & all, Is.EqualTo(GfxSwitch.None), "all off unless the URL asks");
+            var options = LaunchOptions.From(WebBridge.ParseQuery("?gfx=oldgfx,info"));
+            Assert.That(options.Gfx, Is.EqualTo(GfxSwitch.OldGfx | GfxSwitch.Info));
+            Assert.That(options.Fresh, Is.False, "the switches leave the saved game alone");
+        }
+
+        [Test]
+        public void Old_graphics_and_its_single_switches_each_restore_their_own_part_and_none_restores_the_new_default()
+        {
+            try
+            {
+                GfxDiagnostics.Apply(GfxSwitch.OldGfx);
+                Assert.That(GaliosDen.Game.Art.FaceSeparation.Enabled, Is.False);
+                Assert.That(QualitySettings.pixelLightCount, Is.EqualTo(GfxDiagnostics.OldPixelLights));
+                Assert.That(SceneAntialias.Wanted(), Is.False);
+                GfxDiagnostics.Apply(GfxSwitch.OldLights);
+                Assert.That(GaliosDen.Game.Art.FaceSeparation.Enabled, Is.True, "oldlights changes only the lights");
+                Assert.That(QualitySettings.pixelLightCount, Is.EqualTo(GfxDiagnostics.OldPixelLights));
+                GfxDiagnostics.Apply(GfxSwitch.NoFxaa);
+                Assert.That(SceneAntialias.Wanted(), Is.False);
+                Assert.That(QualitySettings.pixelLightCount, Is.EqualTo(GfxDiagnostics.PixelLights));
+                GfxDiagnostics.Apply(GfxSwitch.None);
+                Assert.That(GaliosDen.Game.Art.FaceSeparation.Enabled, Is.True);
+                Assert.That(QualitySettings.pixelLightCount, Is.EqualTo(GfxDiagnostics.PixelLights));
+                Assert.That(SceneAntialias.Wanted(), Is.True);
+            }
+            finally
+            {
+                GfxDiagnostics.Apply(GfxSwitch.None);
+            }
         }
     }
 }
