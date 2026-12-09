@@ -67,17 +67,22 @@ namespace GaliosDen.Core.Live
     /// <summary>
     /// The small, capped edge a high House Rank gives, in open modes only
     /// (see <see cref="ModeRules.RankPerksApply"/>): never in the Daily Den,
-    /// which stays the same for everyone. Each perk is a step, not a curve.
+    /// which stays the same for everyone. Each perk is a step, not a curve,
+    /// and all four together move the boss bands by a few points (the
+    /// economy guard tests hold them there).
     /// </summary>
     public sealed class RankPerks
     {
-        public const int SatchelRank = 10;
-        public const int HeartRank = 25;
-        public const int RageRank = 40;
-        public const int FocusRank = 50;
+        public const int FirstHeartRank = 10;
+        public const int FocusRank = 25;
+        public const int SecondHeartRank = 40;
+        public const int FlaskRank = 50;
 
-        /// <summary>Max HP added at <see cref="HeartRank"/>.</summary>
-        public const int HeartHp = 6;
+        /// <summary>Potions heal this share more at <see cref="FlaskRank"/>.</summary>
+        public const double FlaskHeal = 0.1;
+
+        /// <summary>Max HP added at each heart rank.</summary>
+        public const int HeartHp = 2;
 
         public static readonly RankPerks None = new RankPerks(0);
 
@@ -88,25 +93,30 @@ namespace GaliosDen.Core.Live
 
         public int Rank { get; }
 
-        public int BonusHealthPotions => Rank >= SatchelRank ? 1 : 0;
+        /// <summary>No rank adds health potions: they swing boss fights too much.</summary>
+        public int BonusHealthPotions => 0;
 
-        public int BonusMaxHp => Rank >= HeartRank ? HeartHp : 0;
-
-        public int BonusRagePotions => Rank >= RageRank ? 1 : 0;
+        public int BonusMaxHp => (Rank >= FirstHeartRank ? HeartHp : 0) + (Rank >= SecondHeartRank ? HeartHp : 0);
 
         public int BonusFocus => Rank >= FocusRank ? 1 : 0;
 
-        public bool Any => BonusHealthPotions + BonusMaxHp + BonusRagePotions + BonusFocus > 0;
+        /// <summary>No rank adds rage potions either: a boss is a few heavy blows, and rage decides them.</summary>
+        public int BonusRagePotions => 0;
+
+        /// <summary>Multiplies potion healing.</summary>
+        public double PotionHealScale => Rank >= FlaskRank ? 1 + FlaskHeal : 1;
+
+        public bool Any => BonusMaxHp + BonusFocus > 0 || PotionHealScale > 1;
 
         /// <summary>The perk unlocked at a rank, as a line for the track; null when none.</summary>
         public static string PerkAt(int rank)
         {
             switch (rank)
             {
-                case SatchelRank: return "+1 health potion in open modes";
-                case HeartRank: return $"+{HeartHp} max HP in open modes";
-                case RageRank: return "+1 rage potion in open modes";
+                case FirstHeartRank: return $"+{HeartHp} max HP in open modes";
                 case FocusRank: return "+1 Focus at the start in open modes";
+                case SecondHeartRank: return $"+{HeartHp} more max HP in open modes";
+                case FlaskRank: return "Potions heal 10% more in open modes";
                 default: return null;
             }
         }

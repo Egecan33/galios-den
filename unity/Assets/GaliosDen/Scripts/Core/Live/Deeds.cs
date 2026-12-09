@@ -131,11 +131,11 @@ namespace GaliosDen.Core.Live
     {
         public const int DailyRenown = 80;
         public const int HardDailyRenown = 120;
-        public const int DailyGold = 40;
+        public const int DailyGold = 50;
         public const int DailyShards = 3;
         public const int DailySigils = 5;
         public const int WeeklyRenown = 300;
-        public const int WeeklyGold = 60;
+        public const int WeeklyGold = 150;
         public const int WeeklySigils = 15;
 
         private static readonly List<DeedInfo> DailyRows = new List<DeedInfo>();
@@ -214,11 +214,13 @@ namespace GaliosDen.Core.Live
         /// <summary>The week's class deed is the featured class's, or the Knight's in a week with none.</summary>
         public static HeroClassId WeekClass(WeeklyTheme theme) => theme?.Class ?? HeroClassId.Knight;
 
-        /// <summary>What a daily deed pays, by its slot (0 gold, 1 shards, 2 Sigils) and difficulty.</summary>
+        /// <summary>What a daily deed pays: Renown and gold, and shards (second slot) or Sigils (third slot).</summary>
         public static Reward[] DailyRewards(DeedInfo deed, int slot)
         {
-            var extra = slot % 3 == 0 ? Reward.Gold(DailyGold) : slot % 3 == 1 ? Reward.Shards(DailyShards) : Reward.Sigils(DailySigils);
-            return new[] { Reward.Renown(deed.Hard ? HardDailyRenown : DailyRenown), extra };
+            var renown = Reward.Renown(deed.Hard ? HardDailyRenown : DailyRenown);
+            if (slot % 3 == 1) return new[] { renown, Reward.Gold(DailyGold), Reward.Shards(DailyShards) };
+            if (slot % 3 == 2) return new[] { renown, Reward.Gold(DailyGold), Reward.Sigils(DailySigils) };
+            return new[] { renown, Reward.Gold(DailyGold) };
         }
 
         public static Reward[] WeeklyRewards() => new[] { Reward.Renown(WeeklyRenown), Reward.Gold(WeeklyGold), Reward.Sigils(WeeklySigils) };

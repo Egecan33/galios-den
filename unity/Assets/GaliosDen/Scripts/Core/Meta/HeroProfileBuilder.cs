@@ -252,7 +252,7 @@ namespace GaliosDen.Core.Meta
                 ComboLengthBonus = sum.ComboLengthBonus,
                 BeastsThrowOneAttack = sum.BeastsThrowOneAttack,
 
-                PotionHealScale = sum.PotionHealScale * (1 + gear.PotionHealPercent / 100.0),
+                PotionHealScale = sum.PotionHealScale * (1 + gear.PotionHealPercent / 100.0) * perks.PotionHealScale,
                 PotionSlipPercent = sum.PotionSlipPercent,
                 PotionDropScale = sum.PotionDropScale,
                 PotionCap = sum.PotionCap,

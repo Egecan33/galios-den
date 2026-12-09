@@ -148,7 +148,7 @@ namespace GaliosDen.Core.Live
     /// </summary>
     public static class RewardCaps
     {
-        public const int GoldPerDay = 200;
+        public const int GoldPerDay = 250;
         public const int ShardsPerDay = 12;
         public const int SigilsPerDay = 40;
 

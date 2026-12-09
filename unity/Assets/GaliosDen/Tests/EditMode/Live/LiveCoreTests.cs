@@ -191,10 +191,12 @@ namespace GaliosDen.Core.Tests
             var plain = family.BuildProfile(GameModeId.Bloodline);
             Rewards.Grant(family, Reward.Renown(RankCurve.TotalFor(RankCurve.MaxRank)), RewardSource.Rank);
             var ranked = family.BuildProfile(GameModeId.Bloodline);
-            Assert.That(ranked.StartingHealthPotions, Is.EqualTo(plain.StartingHealthPotions + 1));
-            Assert.That(ranked.StartingRagePotions, Is.EqualTo(plain.StartingRagePotions + 1));
+            Assert.That(ranked.StartingHealthPotions, Is.EqualTo(plain.StartingHealthPotions));
+            Assert.That(ranked.StartingRagePotions, Is.EqualTo(plain.StartingRagePotions));
+            Assert.That(ranked.PotionHealScale, Is.EqualTo(plain.PotionHealScale * (1 + RankPerks.FlaskHeal)).Within(1e-9));
             Assert.That(ranked.StartingFocus, Is.EqualTo(plain.StartingFocus + 1));
             Assert.That(ranked.MaxHp, Is.GreaterThan(plain.MaxHp));
+            Assert.That(ranked.MaxHp - plain.MaxHp, Is.LessThanOrEqualTo(2 * RankPerks.HeartHp + 2), "small and capped");
 
             var fresh = Family();
             var dailyFresh = RunSetup.ForDaily(fresh, 2026, 12, 9).Profile;
