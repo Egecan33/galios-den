@@ -213,7 +213,8 @@ namespace GaliosDen.Game.Platform
     /// <c>seed</c>, <c>autopilot</c>, <c>speed</c>, <c>fresh</c>, <c>lang</c>,
     /// <c>naming</c>, <c>blight</c>, <c>pact</c>, <c>event</c>, <c>genes</c>,
     /// <c>hallgenes</c>, <c>mode</c>, <c>menusenses</c>, <c>stock</c>,
-    /// <c>lab</c> (with <c>pick</c> and <c>depth</c>), and
+    /// <c>lab</c> (with <c>pick</c> and <c>depth</c>), <c>dev</c> (developer
+    /// mode in a save of its own, see <see cref="Dev"/>), and
     /// <c>gfx</c>: comma-separated graphics diagnostics, each switching one
     /// suspect off for the session (<c>nopost</c> no full-screen passes,
     /// <c>noadd</c> no per-pixel added lights, <c>noinst</c> no GPU instancing,
@@ -275,6 +276,25 @@ namespace GaliosDen.Game.Platform
         /// that load and save use a slot of their own.
         /// </summary>
         public string SaveSlot { get; private set; }
+
+        /// <summary>The save slot of developer mode: its own keys, never the player's.</summary>
+        public const string DevSlot = "dev";
+
+        /// <summary>
+        /// Developer mode (<c>?dev=1</c>, <c>-gd-dev</c> off the web): the
+        /// developer house (<see cref="GaliosDen.Core.Meta.DevHouse"/>) with
+        /// everything open and a bottomless purse, kept in <see cref="DevSlot"/>
+        /// so the player's own house is never read or written, and a small
+        /// DEV mark on screen. It persists between visits.
+        /// </summary>
+        public bool Dev { get; private set; }
+
+        /// <summary>
+        /// With <see cref="Dev"/>, <c>fresh</c> builds the developer house
+        /// again (its slot is wiped first) and then saves as usual, instead of
+        /// the plain game's "never save".
+        /// </summary>
+        public bool DevFresh { get; private set; }
 
         /// <summary>A pact for every run (<c>?blight=12</c>, the standard pact for that Blight), never saved.</summary>
         public int? Blight { get; private set; }
@@ -412,6 +432,14 @@ namespace GaliosDen.Game.Platform
                 if (p.TryGetValue("pick", out var pick)) options.LabPick = pick;
                 if (p.TryGetValue("depth", out var depth) && int.TryParse(depth, out var d)) options.LabDepth = Mathf.Clamp(d, 1, 30);
                 options.LabGenes = options.Genes;
+            }
+            else if (p.TryGetValue("dev", out var dev) && dev != "0" && dev != "false")
+            {
+                // Developer mode: its own save slot; "fresh" rebuilds the developer house there instead of never saving.
+                options.Dev = true;
+                options.SaveSlot = DevSlot;
+                options.DevFresh = options.Fresh;
+                options.Fresh = false;
             }
 
             return options;

@@ -1,0 +1,33 @@
+using System;
+using System.Collections.Generic;
+using GaliosDen.Core.Randomness;
+
+namespace GaliosDen.Core.Lineage
+{
+    /// <summary>The developer house's helpers (<see cref="GaliosDen.Core.Meta.DevHouse"/>); never used by a player's family.</summary>
+    public sealed partial class Bloodline
+    {
+        /// <summary>
+        /// A cadet cousin of <paramref name="heroClass"/>, of age and alive,
+        /// joins the tree (no chronicle line: the developer house only).
+        /// </summary>
+        internal Heir SummonDevCadet(HeroClassId heroClass, IRandom random, NamePack names)
+        {
+            if (random == null) throw new ArgumentNullException(nameof(random));
+            var cadet = FamilyBreeding.Cadet(NextId, Generations, Year, Founder.Look.crestColor, new List<HeroClassId> { heroClass }, random, names, TakenNames());
+            Add(cadet);
+            return cadet;
+        }
+
+        /// <summary>Every living adult of the blood at the top of their might: full blood and a veteran's seasons.</summary>
+        internal void HoneEveryAdult()
+        {
+            foreach (var person in _heirs)
+            {
+                if (CheckSend(person) != SendCheck.Ok) continue;
+                person.RestoreLife(person.BirthYear, person.Lifespan, person.DeathYear, person.SpouseId, person.Descents,
+                    Math.Max(person.Seasons, FamilyTuning.VeteranCap), person.DeepestFloor, FamilyTuning.BloodCap, person.Renown, person.Dowry);
+            }
+        }
+    }
+}

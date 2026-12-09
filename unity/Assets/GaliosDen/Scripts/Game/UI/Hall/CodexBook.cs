@@ -692,6 +692,11 @@ namespace GaliosDen.Game.UI
                 case BasicLesson.Boss: return IconId.Crown;
                 case BasicLesson.Elite: return IconId.Skull;
                 case BasicLesson.Continue: return IconId.Descend;
+                case BasicLesson.Bulwark: return CodexShelves.AbilityIcon(AbilityId.Bulwark);
+                case BasicLesson.Riposte: return CodexShelves.AbilityIcon(AbilityId.Riposte);
+                case BasicLesson.Quake: return CodexShelves.AbilityIcon(AbilityId.Quake);
+                case BasicLesson.Transmute: return CodexShelves.AbilityIcon(AbilityId.Transmute);
+                case BasicLesson.Lullaby: return CodexShelves.AbilityIcon(AbilityId.Lullaby);
                 default: return IconId.Book;
             }
         }

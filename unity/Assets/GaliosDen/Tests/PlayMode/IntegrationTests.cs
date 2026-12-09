@@ -279,6 +279,9 @@ namespace GaliosDen.Game.Tests
             Assert.That(w.FocusGained, Is.GreaterThan(0), "R5: Focus fills");
             Assert.That(w.AbilityLit, Is.True, "R5: the ability button lights when Focus is full");
             Assert.That(w.AbilityUsedAfterPress, Is.True, "R5: pressing it on the hero's turn fires AbilityUsed");
+            Assert.That(w.AbilityHelpRead, Is.True, "R5: holding the ability button shows what it does");
+            Assert.That(w.AbilityHelpLingered, Is.False, "R5: letting go of the button hides its words");
+            Assert.That(w.AbilityUsedByHold, Is.False, "R5: a hold to read does not use the ability");
             Assert.That(seconds, Is.LessThan(150f), "the loop should stay quick");
         }
 
@@ -384,6 +387,12 @@ namespace GaliosDen.Game.Tests
             public int FocusGained;
             public bool AbilityLit;
             public bool AbilityUsedAfterPress;
+            public bool AbilityHelpRead;
+            public bool AbilityHelpLingered;
+            public bool AbilityUsedByHold;
+            private float _holdStart = -1f;
+            private bool _held;
+            private int _abilityPresses;
             public int PhaseBanners;
             public string PhaseBannerTitle;
             public double PhaseHpShare = 1;
@@ -433,7 +442,29 @@ namespace GaliosDen.Game.Tests
 
                 // R5: the button lights when Focus is full; press it on the hero's turn.
                 if (_c.Hud.AbilityReady && _c.Hud.AbilityTarget.gameObject.activeInHierarchy) AbilityLit = true;
-                if (!_pressed && _c.Hud.AbilityReady && _duel != null && _duel.Turn == DuelTurn.Hero && _run != null && _run.Phase == RunPhase.Fighting)
+                // Hold the button first (as a finger would) to read it: the words show, go on letting go, and that press uses nothing.
+                if (!_held && _c.Hud.AbilityTarget.gameObject.activeInHierarchy && _run != null && _run.Phase == RunPhase.Fighting)
+                {
+                    var hold = _c.Hud.AbilityTarget.GetComponent<ResetProgressSheet.HoldSensor>();
+                    if (_holdStart < 0f)
+                    {
+                        _c.Hud.AbilityPressed += () => _abilityPresses++;
+                        hold.Press();
+                        _holdStart = Time.unscaledTime;
+                    }
+                    else if (Time.unscaledTime - _holdStart > 0.6f)
+                    {
+                        AbilityHelpRead = _c.Hud.AbilityHelpShown;
+                        hold.Release();
+                        AbilityHelpLingered = _c.Hud.AbilityHelpShown;
+                        int before = _abilityPresses;
+                        _c.Hud.AbilityTarget.GetComponent<Button>().onClick.Invoke();
+                        AbilityUsedByHold = _abilityPresses != before;
+                        _held = true;
+                    }
+                }
+
+                if (!_pressed && _held && _c.Hud.AbilityReady && _duel != null && _duel.Turn == DuelTurn.Hero && _run != null && _run.Phase == RunPhase.Fighting)
                 {
                     _pressed = true;
                     _c.Hud.AbilityTarget.GetComponent<Button>().onClick.Invoke();

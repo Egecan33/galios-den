@@ -46,6 +46,16 @@ namespace GaliosDen.Game.UI
         /// <summary>Chips shown so far.</summary>
         public int Shown { get; private set; }
 
+        /// <summary>
+        /// Where the chip sits instead of its own spot, when the screen under it has a strip free of cards and
+        /// controls (the Hall's open page gives its heading strip); null keeps the chip's own spot. The strip's own
+        /// drawing (a heading) steps aside while the chip covers it.
+        /// </summary>
+        public System.Func<RectTransform> Lane;
+
+        private RectTransform _laneTaken;
+        private Vector2 _home;
+
         /// <summary>The card a tapped chip opened (tests read it).</summary>
         public LessonCard Card => _card;
 
@@ -94,7 +104,47 @@ namespace GaliosDen.Game.UI
             var button = _chip.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
             button.onClick.AddListener(Open);
+            _home = _chip.anchoredPosition;
             _chip.gameObject.SetActive(false);
+        }
+
+        /// <summary>Puts the chip in the lane the screen gives now, or back on its own spot.</summary>
+        private void Place()
+        {
+            var lane = Visible && Lane != null ? Lane() : null;
+            if (lane != _laneTaken)
+            {
+                Uncover();
+                _laneTaken = lane;
+                if (lane != null) SetLaneAlpha(lane, 0f);
+            }
+
+            if (lane == null)
+            {
+                _chip.anchoredPosition = _home;
+                return;
+            }
+
+            // Centred in the lane, kept to the lane's height (it is a strip above the cards).
+            _chip.position = lane.TransformPoint(lane.rect.center);
+        }
+
+        private void Uncover()
+        {
+            if (_laneTaken != null) SetLaneAlpha(_laneTaken, 1f);
+            _laneTaken = null;
+        }
+
+        private static void SetLaneAlpha(RectTransform lane, float alpha)
+        {
+            var group = lane.GetComponent<CanvasGroup>();
+            if (group == null) group = lane.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = alpha;
+        }
+
+        private void LateUpdate()
+        {
+            if (Visible) Place();
         }
 
         /// <summary>A lesson held back at its moment: show its chip now (it is not a fight: the pacer queues those).</summary>
@@ -117,6 +167,7 @@ namespace GaliosDen.Game.UI
             Shown++;
             Opened?.Invoke(lesson);
             _chip.gameObject.SetActive(true);
+            Place();
             _root.SetAsLastSibling();
             StopSlide();
             _slide = StartCoroutine(Slide());
@@ -159,6 +210,7 @@ namespace GaliosDen.Game.UI
         {
             _lesson = null;
             _spot = null;
+            Uncover();
             _chip.gameObject.SetActive(false);
         }
 

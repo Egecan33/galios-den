@@ -19,6 +19,40 @@ namespace GaliosDen.Platform.Tests
             Assert.That(options.LabDepth, Is.EqualTo(1));
             Assert.That(options.LabGenes, Is.Null);
             Assert.That(options.Shiny, Is.Null);
+            Assert.That(options.Dev, Is.False);
+            Assert.That(options.DevFresh, Is.False);
+            Assert.That(options.SaveSlot, Is.Null, "the plain game uses the player's own save keys");
+        }
+
+        [Test]
+        public void Dev_uses_its_own_slot_and_fresh_rebuilds_it_instead_of_never_saving()
+        {
+            var dev = LaunchOptions.From(WebBridge.ParseQuery("?dev=1&naming=0&lang=tr&gfx=info"));
+            Assert.That(dev.Dev, Is.True);
+            Assert.That(dev.SaveSlot, Is.EqualTo(LaunchOptions.DevSlot));
+            Assert.That(dev.Fresh, Is.False, "developer mode saves, in its own slot");
+            Assert.That(dev.DevFresh, Is.False);
+            Assert.That(dev.Language, Is.EqualTo("tr"), "works with the other switches");
+            Assert.That(dev.NameHouse, Is.False);
+            Assert.That(dev.Gfx, Is.EqualTo(GfxSwitch.Info));
+
+            var again = LaunchOptions.From(WebBridge.ParseQuery("?dev=1&fresh"));
+            Assert.That(again.Dev && again.DevFresh, Is.True);
+            Assert.That(again.Fresh, Is.False);
+            Assert.That(again.SaveSlot, Is.EqualTo(LaunchOptions.DevSlot));
+
+            Assert.That(LaunchOptions.From(WebBridge.ParseQuery("?dev=0")).Dev, Is.False);
+            Assert.That(LaunchOptions.From(WebBridge.ParseQuery("?dev=0")).SaveSlot, Is.Null);
+            Assert.That(LaunchOptions.From(WebBridge.ParseQuery("?fresh")).DevFresh, Is.False, "plain fresh still never saves");
+            Assert.That(LaunchOptions.From(WebBridge.ParseQuery("?fresh")).Fresh, Is.True);
+
+            var desktop = LaunchOptions.From(WebBridge.ParseArguments(new[] { "Gabalio", "-gd-dev", "-gd-seed", "4" }));
+            Assert.That(desktop.Dev, Is.True, "the desktop build turns it on from the command line");
+            Assert.That(desktop.SaveSlot, Is.EqualTo(LaunchOptions.DevSlot));
+
+            var lab = LaunchOptions.From(WebBridge.ParseQuery("?lab=1&pick=Sigil&dev=1"));
+            Assert.That(lab.Lab && lab.Fresh, Is.True, "the lab still never saves");
+            Assert.That(lab.Dev, Is.False);
         }
 
         [Test]

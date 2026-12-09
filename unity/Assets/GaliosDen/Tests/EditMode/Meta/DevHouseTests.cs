@@ -1,0 +1,185 @@
+using System.Linq;
+using GaliosDen.Core.Gear;
+using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Meta;
+using GaliosDen.Core.Modes;
+using GaliosDen.Core.Randomness;
+using NUnit.Framework;
+
+namespace GaliosDen.Core.Tests.Meta
+{
+    /// <summary>
+    /// Developer mode's house (<c>?dev=1</c>): everything open, an adult of
+    /// every class ready to go down, the Manor at its caps, a purse that never
+    /// blocks a purchase, an old tree, and the same house from the same seed.
+    /// </summary>
+    public sealed class DevHouseTests
+    {
+        private static Progression _house;
+
+        private static Progression House => _house ?? (_house = DevHouse.Build());
+
+        [Test]
+        public void Nothing_is_left_closed()
+        {
+            Assert.That(DevHouse.Closed(House), Is.Empty);
+        }
+
+        [Test]
+        public void A_new_family_is_closed_almost_everywhere_so_the_check_has_teeth()
+        {
+            var plain = Progression.NewGame(new SeededRandom(5), "en");
+            var closed = DevHouse.Closed(plain);
+            Assert.That(closed, Has.Some.StartsWith("manor "));
+            Assert.That(closed, Has.Some.StartsWith("class "));
+            Assert.That(closed, Has.Some.StartsWith("mode "));
+            Assert.That(closed, Has.Some.StartsWith("codex enemy "));
+            Assert.That(closed, Has.Some.StartsWith("lesson "));
+            Assert.That(closed, Has.Some.EqualTo("pact"));
+            Assert.That(closed, Has.Some.EqualTo("curses"));
+        }
+
+        [Test]
+        public void Every_class_has_an_adult_who_can_go_down_at_full_might()
+        {
+            foreach (var info in HeroClassCatalog.All)
+            {
+                var ready = House.Candidates.Where(p => p.Class == info.Id).ToList();
+                Assert.That(ready, Is.Not.Empty, info.Id + " has no adult of age");
+                Assert.That(ready.Any(p => House.CheckSend(p) == SendCheck.Ok && House.Might(p) == FamilyTuning.MightCap), Is.True, info.Id.ToString());
+            }
+
+            Assert.That(House.NeedsHeir, Is.False, "an heir is chosen and the Hall can descend at once");
+            Assert.That(House.AwaitsHouseName, Is.False, "the house is named, so no naming sheet opens");
+        }
+
+        [Test]
+        public void Each_class_can_actually_be_sent_down()
+        {
+            foreach (var info in HeroClassCatalog.All)
+            {
+                var family = DevHouse.Build();
+                var person = family.Candidates.First(p => p.Class == info.Id);
+                Assert.That(family.SendDown(person), Is.SameAs(person));
+                Assert.That(family.Bloodline.Current.Class, Is.EqualTo(info.Id));
+            }
+        }
+
+        [Test]
+        public void The_house_is_old_with_dead_spouses_and_children()
+        {
+            var tree = House.Bloodline;
+            Assert.That(tree.Generations, Is.GreaterThanOrEqualTo(DevHouse.MinGenerations));
+            Assert.That(tree.All.Count(p => !p.IsAlive), Is.GreaterThanOrEqualTo(3), "the dead");
+            Assert.That(tree.All.Count(p => !p.IsBlood), Is.GreaterThanOrEqualTo(2), "spouses");
+            Assert.That(tree.All.Count, Is.InRange(20, 120), "a mid-sized tree");
+            Assert.That(House.Runs, Is.GreaterThanOrEqualTo(DevHouse.MinDescents));
+        }
+
+        [Test]
+        public void Every_manor_upgrade_is_at_its_cap_and_every_class_is_bought()
+        {
+            foreach (var info in ManorCatalog.All)
+            {
+                Assert.That(House.Manor.Level(info.Id), Is.EqualTo(info.MaxLevel), info.Id.ToString());
+                if (info.Id != BuildingId.Barracks) Assert.That(House.CheckBuild(info.Id), Is.EqualTo(BuildCheck.Maxed), info.Id.ToString());
+            }
+
+            foreach (var info in HeroClassCatalog.All) Assert.That(House.Manor.IsUnlocked(info.Id), Is.True, info.Id.ToString());
+        }
+
+        [Test]
+        public void Gold_never_blocks_a_purchase_and_the_purse_never_runs_dry()
+        {
+            var family = DevHouse.Build();
+            var dice = new SeededRandom(9);
+            Assert.That(family.Wallet, Is.EqualTo(Progression.BottomlessGold));
+            for (int i = 0; i < 40; i++)
+            {
+                Assert.That(family.CheckShrine(ShrineTuning.TenPulls), Is.EqualTo(ShrineCheck.Ok));
+                Assert.That(family.PullShrine(ShrineTuning.TenPulls, dice), Is.Not.Null);
+                Assert.That(family.Wallet, Is.EqualTo(Progression.BottomlessGold));
+            }
+
+            foreach (var pack in PackCatalog.All)
+            {
+                for (int i = 0; i < 5; i++)
+                {
+                    Assert.That(family.CheckPack(pack.Id), Is.EqualTo(PackCheck.Ok), pack.Id.ToString());
+                    Assert.That(family.BuyPack(pack.Id, dice), Is.Not.Null);
+                }
+            }
+
+            var unwed = family.Bloodline.Living.FirstOrDefault(p => family.Bloodline.CheckMatch(p) == MatchCheck.Ok);
+            if (unwed != null)
+            {
+                for (int i = 0; i < family.Suitors(unwed).Count; i++) Assert.That(family.CheckMatch(unwed, i), Is.Not.EqualTo(MatchCheck.NeedsGold));
+            }
+
+            Assert.That(family.Wallet, Is.EqualTo(Progression.BottomlessGold));
+        }
+
+        [Test]
+        public void Every_mode_curse_pact_condition_and_codex_section_is_open()
+        {
+            foreach (GameModeId mode in System.Enum.GetValues(typeof(GameModeId))) Assert.That(House.IsModeUnlocked(mode), Is.True, mode.ToString());
+            Assert.That(House.Curses.Unlocked, Is.True);
+            Assert.That(House.PactOpen, Is.True);
+            Assert.That(House.MaxBlight, Is.EqualTo(PactCatalog.MaxBlight));
+            foreach (var lesson in LessonCatalog.Secrets) Assert.That(CodexKnowledge.ListedLessons(House.Codex), Does.Contain(lesson), "the secret lessons are listed");
+            Assert.That(House.Codex.PagesPredateTracking, Is.True, "known pages are marked read on first open instead of a NEW on each");
+            Assert.That(House.Live.Rank, Is.EqualTo(GaliosDen.Core.Live.RankCurve.MaxRank));
+        }
+
+        [Test]
+        public void The_best_gear_is_worn_and_every_piece_is_owned_at_its_top()
+        {
+            Assert.That(House.Gear.Loadout, Is.Not.Empty);
+            foreach (var item in House.Gear.Loadout)
+            {
+                Assert.That(item.Rarity, Is.EqualTo(GearRarity.Legendary));
+                Assert.That(item.Level, Is.EqualTo(GearTuning.MaxLevel));
+            }
+
+            foreach (var info in GearCatalog.All) Assert.That(House.Codex.HasFoundShiny(info.Id), Is.True, info.Id);
+        }
+
+        [Test]
+        public void Saved_and_loaded_it_stays_open_and_the_purse_comes_from_the_launch_not_the_save()
+        {
+            var loaded = new Progression(House.ToSaveData());
+            Assert.That(DevHouse.Closed(loaded), Is.Empty);
+            Assert.That(loaded.BottomlessPurse, Is.False, "the purse is never saved");
+            loaded.BottomlessPurse = true;
+            Assert.That(loaded.Wallet, Is.EqualTo(Progression.BottomlessGold));
+        }
+
+        [Test]
+        public void Loading_it_brings_no_stray_cousins()
+        {
+            // The catch-up for saves from before open classes came home must find every class already in the blood here.
+            var loaded = new Progression(House.ToSaveData());
+            Assert.That(loaded.Bloodline.All.Count, Is.EqualTo(House.Bloodline.All.Count));
+            var again = new Progression(loaded.ToSaveData());
+            Assert.That(again.Bloodline.All.Count, Is.EqualTo(House.Bloodline.All.Count));
+        }
+
+        [Test]
+        public void The_same_seed_builds_the_same_house()
+        {
+            var a = DevHouse.Build(77);
+            var b = DevHouse.Build(77);
+            Assert.That(b.Bloodline.FamilyName, Is.EqualTo(a.Bloodline.FamilyName));
+            Assert.That(b.Bloodline.All.Select(p => p.Name + p.Class), Is.EqualTo(a.Bloodline.All.Select(p => p.Name + p.Class)));
+        }
+
+        [Test]
+        public void A_plain_family_has_an_ordinary_purse()
+        {
+            var plain = Progression.NewGame(new SeededRandom(5), "en");
+            Assert.That(plain.BottomlessPurse, Is.False);
+            Assert.That(plain.Wallet, Is.EqualTo(0));
+            Assert.That(plain.CheckBuild(BuildingId.Forge), Is.EqualTo(BuildCheck.NeedsGold));
+        }
+    }
+}
