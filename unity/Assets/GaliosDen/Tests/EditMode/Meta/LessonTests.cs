@@ -22,8 +22,9 @@ namespace GaliosDen.Core.Tests
             foreach (MinigameId room in Enum.GetValues(typeof(MinigameId))) Assert.That(LessonCatalog.For(room).Kind, Is.EqualTo(LessonKind.Room), room.ToString());
             foreach (GameModeId mode in Enum.GetValues(typeof(GameModeId))) Assert.That(LessonCatalog.For(mode).Kind, Is.EqualTo(LessonKind.Mode), mode.ToString());
             foreach (GearLesson gear in Enum.GetValues(typeof(GearLesson))) Assert.That(LessonCatalog.For(gear).Kind, Is.EqualTo(LessonKind.Gear), gear.ToString());
+            foreach (FamilyLesson family in Enum.GetValues(typeof(FamilyLesson))) Assert.That(LessonCatalog.For(family).Kind, Is.EqualTo(LessonKind.Family), family.ToString());
             int expected = Enum.GetValues(typeof(PatternId)).Length + Enum.GetValues(typeof(BasicLesson)).Length + Enum.GetValues(typeof(EliteTrait)).Length + Enum.GetValues(typeof(MinigameId)).Length + Enum.GetValues(typeof(GearLesson)).Length
-                + Enum.GetValues(typeof(GameModeId)).Length;
+                + Enum.GetValues(typeof(GameModeId)).Length + Enum.GetValues(typeof(FamilyLesson)).Length;
             Assert.That(LessonCatalog.All.Count, Is.EqualTo(expected));
             Assert.That(LessonCatalog.All.Select(l => l.Id).Distinct().Count(), Is.EqualTo(expected));
         }

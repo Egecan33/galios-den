@@ -121,7 +121,7 @@ namespace GaliosDen.Game.Tests
             // The faces scroll sideways in their own strip, however large the family.
             var names = new List<string> { "Kicker", "Title", "Subtitle", "Faces", "Card" };
             var problems = UiHarness.Problems("HeirPicker", names);
-            problems.AddRange(UiHarness.Problems("HeirPicker", new[] { "Card/Choose" }));
+            problems.AddRange(UiHarness.Problems("HeirPicker", new[] { "Card/Match", "Card/Choose" }));
             Assert.That(problems, Is.Empty);
         }
     }

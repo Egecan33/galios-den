@@ -36,6 +36,7 @@ namespace GaliosDen.Game.UI
         private bool _tapped;
         private CanvasGroup _group;
         private WrathPortrait _picture;
+        private FamilyDemo _familyPicture;
 
         // TimeFx owns Time.timeScale and rewrites it every frame, so the card pauses through it.
         private TimeFx _clock;
@@ -115,10 +116,15 @@ namespace GaliosDen.Game.UI
             _root.SetAsLastSibling();
 
             // The secret boss's card opens with his picture; everything else moves down to make room.
-            bool pictured = lesson.Boss.HasValue && BossCatalog.IsSecret(lesson.Boss.Value);
+            // The living family's lessons open with their own small picture.
+            bool wrath = lesson.Boss.HasValue && BossCatalog.IsSecret(lesson.Boss.Value);
+            bool family = FamilyDemo.For(lesson.Picture).HasValue;
+            bool pictured = wrath || family;
             float head = pictured ? PictureRoom : 0f;
-            if (pictured && _picture == null) _picture = WrathPortrait.Create(_ui, _card, new Vector2(0.5f, 1f), new Vector2(0, -30f - PictureSize * 0.5f), PictureSize);
-            if (_picture != null) _picture.gameObject.SetActive(pictured);
+            if (wrath && _picture == null) _picture = WrathPortrait.Create(_ui, _card, new Vector2(0.5f, 1f), new Vector2(0, -30f - PictureSize * 0.5f), PictureSize);
+            if (_picture != null) _picture.gameObject.SetActive(wrath);
+            if (_familyPicture != null) Destroy(_familyPicture.gameObject);
+            _familyPicture = family ? FamilyDemo.Create(_ui, _card, new Vector2(0.5f, 1f), new Vector2(0, -30f - PictureSize * 0.5f), PictureSize, lesson) : null;
             _kicker.rectTransform.anchoredPosition = new Vector2(0, -56f - head);
             _title.rectTransform.anchoredPosition = new Vector2(0, -122f - head);
             _verbPlate.anchoredPosition = new Vector2(0, -200f - head);
@@ -194,6 +200,7 @@ namespace GaliosDen.Game.UI
                 case LessonKind.Mode: return "NEW MODE";
                 case LessonKind.Gear: return "GEAR";
                 case LessonKind.Boss: return "NEW BOSS";
+                case LessonKind.Family: return "THE FAMILY";
                 default: return "HOW IT WORKS";
             }
         }

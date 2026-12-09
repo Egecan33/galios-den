@@ -143,6 +143,8 @@ namespace GaliosDen.Game.Flow
             context.Ui.Cue += PlayCue;
             context.Hall.Bind(family);
             context.Hall.DescendPage.LessonsOn = _autopilot == null;
+            context.Picker.LessonsOn = _autopilot == null;
+            context.Hall.Chronicle.LessonsOn = _autopilot == null;
             context.Hall.Descend += mode => Begin(StartRun(mode));
             context.Hall.ChooseHeir += () => Begin(ToPicker());
             context.Hall.GrowthContinue += () => Begin(ToPicker());
@@ -1194,6 +1196,10 @@ namespace GaliosDen.Game.Flow
                 case UiCue.Coin: _c.Sound.Play(Sfx.Coin, 0.7f, 1.1f); break;
                 case UiCue.Unlock: _c.Sound.Play(Sfx.FloorClear, 0.6f); break;
                 case UiCue.Toggle: _c.Sound.Play(Sfx.Tek, 0.45f); break;
+                case UiCue.Wedding: _c.Sound.Play(Sfx.Wedding, 0.8f); break;
+                case UiCue.Birth: _c.Sound.Play(Sfx.Birth, 0.7f); break;
+                case UiCue.Toll: _c.Sound.Play(Sfx.Toll, 0.6f); break;
+                case UiCue.Page: _c.Sound.Play(Sfx.Page, 0.6f); break;
             }
         }
 

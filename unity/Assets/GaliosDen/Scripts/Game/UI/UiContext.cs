@@ -14,6 +14,12 @@ namespace GaliosDen.Game.UI
         Coin,
         Unlock,
         Toggle,
+
+        /// <summary>The living family: a wedding, a birth, a death of old age, the chronicle's page.</summary>
+        Wedding,
+        Birth,
+        Toll,
+        Page,
     }
 
     /// <summary>What every menu needs: the kit, the top layer for toasts and modals, and a way to make a sound.</summary>

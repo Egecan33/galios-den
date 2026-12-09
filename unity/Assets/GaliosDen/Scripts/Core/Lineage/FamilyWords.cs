@@ -158,6 +158,38 @@ namespace GaliosDen.Core.Lineage
             return text.Length > 0 ? text.ToString().TrimEnd() : null;
         }
 
+        /// <summary>Why no match can be arranged, or null when one can. <paramref name="dowry"/> is the suitor's, for <see cref="MatchCheck.NeedsGold"/>.</summary>
+        public static string MatchLock(MatchCheck check, int dowry = 0)
+        {
+            switch (check)
+            {
+                case MatchCheck.Ok: return null;
+                case MatchCheck.NotOfTheBlood: return "Married in: matches are for the blood";
+                case MatchCheck.Dead: return "Gone from the house";
+                case MatchCheck.TooYoung: return $"Too young to wed before {FamilyTuning.MarriageAge}";
+                case MatchCheck.AlreadyWed: return "Already wed";
+                case MatchCheck.NeedsGold: return $"The dowry is {dowry} gold";
+                default: return "Not of this family";
+            }
+        }
+
+        /// <summary>"Renown 2: the children are born with +2 blood might", or a plain line at 0.</summary>
+        public static string RenownLine(Heir suitor)
+        {
+            if (suitor == null) throw new ArgumentNullException(nameof(suitor));
+            if (suitor.Renown <= 0) return "No renown";
+            return $"Renown {suitor.Renown}: the children are born with +{suitor.Renown} blood might";
+        }
+
+        /// <summary>"Bard  ·  24 years old  ·  House Vey".</summary>
+        public static string SuitorLine(Bloodline bloodline, Heir suitor)
+        {
+            if (bloodline == null) throw new ArgumentNullException(nameof(bloodline));
+            if (suitor == null) throw new ArgumentNullException(nameof(suitor));
+            int age = bloodline.Year - suitor.BirthYear;
+            return $"{suitor.ClassInfo.Name}  \u00B7  {age} years old" + (suitor.House != null ? "  \u00B7  House " + suitor.House : string.Empty);
+        }
+
         /// <summary>The chronicle's heading for one step of years.</summary>
         public const string ChronicleTitle = "Meanwhile at the manor";
 

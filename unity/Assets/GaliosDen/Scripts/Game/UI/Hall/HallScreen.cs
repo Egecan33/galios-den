@@ -311,6 +311,7 @@ namespace GaliosDen.Game.UI
         public void Bind(Progression family)
         {
             _family = family;
+            Chronicle.Family = family;
             foreach (var page in _pages) page.Bind(family);
         }
 

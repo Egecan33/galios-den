@@ -32,7 +32,7 @@ namespace GaliosDen.Game.UI
         }
 
         private static readonly string[] ShelfNames = { "Guide", "Genes", "Combos", "Heirlooms", "Bestiary" };
-        private static readonly string[] KindNames = { "BASICS", "ATTACK", "ELITE TRAIT", "ROOM", "MODE", "GEAR", "BOSS" };
+        private static readonly string[] KindNames = { "BASICS", "ATTACK", "ELITE TRAIT", "ROOM", "MODE", "GEAR", "BOSS", "FAMILY" };
 
         private RectTransform _content;
         private ScrollRect _scroll;
@@ -102,6 +102,7 @@ namespace GaliosDen.Game.UI
                         if (!known) continue;
                         // A lesson shows its gesture; the secret boss's shows him.
                         if (IsSecret(lesson.Boss)) WrathPortrait.Create(Ui, row.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), 112f);
+                        else if (FamilyDemo.For(lesson.Picture).HasValue) FamilyDemo.Create(Ui, row.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), 110f, lesson);
                         else GestureDemo.Create(Ui, row.Rect, new Vector2(1f, 1f), new Vector2(-84f, -68f), GestureDemo.For(lesson.Verb), UiColors.Gold);
                     }
 

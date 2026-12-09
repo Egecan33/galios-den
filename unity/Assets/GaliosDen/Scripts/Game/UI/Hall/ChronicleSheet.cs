@@ -1,6 +1,8 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Meta;
 using GaliosDen.Game.Art;
 using TMPro;
 using UnityEngine;
@@ -38,6 +40,14 @@ namespace GaliosDen.Game.UI
         public event Action Closed;
 
         public bool Open => _root.gameObject.activeSelf;
+
+        /// <summary>The family, for its lessons (the Hall sets it).</summary>
+        public Progression Family { get; set; }
+
+        /// <summary>Whether the chronicle's lesson is taught here (off for the autopilot).</summary>
+        public bool LessonsOn { get; set; } = true;
+
+        private LessonCard _lessonCard;
 
         /// <summary>How many lines the sheet shows now (tests read it).</summary>
         public int Lines { get; private set; }
@@ -97,7 +107,7 @@ namespace GaliosDen.Game.UI
         {
             _root.gameObject.SetActive(true);
             _root.SetAsLastSibling();
-            _ui.Play(UiCue.Reveal);
+            _ui.Play(UiCue.Page);
             _close.SetLabel(button ?? "SEE THE FAMILY");
             HeirCard.Clear(_content);
             _texts.Clear();
@@ -141,6 +151,40 @@ namespace GaliosDen.Game.UI
             Motion.Fade(_group, 0f, 1f, 0.22f);
             Motion.Scale(_card, 0.92f, 1f, 0.34f, Ease.OutBack);
             MagicText.On(_title).SpellIn(0.03f, true, 4f, 0.24f);
+            var cue = Loudest(events);
+            if (cue.HasValue) StartCoroutine(PlayLater(cue.Value, 0.55f));
+            if (button == null) Teach();
+        }
+
+        /// <summary>The step's most telling sound: a birth, else a wedding, else a death.</summary>
+        private static UiCue? Loudest(IReadOnlyList<ChronicleEvent> events)
+        {
+            if (events == null) return null;
+            UiCue? cue = null;
+            foreach (var e in events)
+            {
+                if (e.Kind == ChronicleKind.Birth) return UiCue.Birth;
+                if (e.Kind == ChronicleKind.Wedding) cue = UiCue.Wedding;
+                else if (e.Kind == ChronicleKind.DeathOfAge && cue == null) cue = UiCue.Toll;
+            }
+
+            return cue;
+        }
+
+        private IEnumerator PlayLater(UiCue cue, float seconds)
+        {
+            for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime) yield return null;
+            if (Open) _ui.Play(cue);
+        }
+
+        private void Teach()
+        {
+            var lesson = LessonCatalog.For(FamilyLesson.Chronicle);
+            if (!LessonsOn || Family == null || Family.HasLearned(lesson)) return;
+            if (_lessonCard == null) _lessonCard = LessonCard.Create(_ui);
+            if (_lessonCard.Showing) return;
+            Family.MarkLearned(lesson);
+            StartCoroutine(_lessonCard.Show(lesson, LessonCard.AroundUi(_card, 8f)));
         }
 
         private float Row(ChronicleEvent e, float y, float width, int index)

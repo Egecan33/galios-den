@@ -139,5 +139,54 @@ namespace GaliosDen.Game.Tests
             yield return UiHarness.Wait(0.3f);
             Assert.That(UiHarness.Problems("Hall/Content/Family/Sheet/Body", new[] { "Summary", "FindHeir", "Zoom", "Chronicle" }), Is.Empty);
         }
+
+        [UnityTest]
+        public IEnumerator The_match_sheet_weds_an_adult_of_the_blood_and_takes_the_dowry()
+        {
+            yield return UiHarness.Load(family =>
+            {
+                family.TutorialDone = true;
+                for (int i = 0; i < 20; i++)
+                {
+                    var report = new RunReport { Mode = GameModeId.Bloodline, Outcome = RunOutcome.Escaped, Floor = 2, GoldCarried = 900 };
+                    family.Record(report);
+                    if (family.Bloodline.Living.Any(p => family.Bloodline.CheckMatch(p) == MatchCheck.Ok)) break;
+                    family.SendDown(family.Candidates[0]);
+                }
+            });
+            yield return UiHarness.Resolution(1080, 2340);
+            var c = UiHarness.Context;
+            var family = c.Progression;
+            Assert.That(family.NeedsHeir, Is.True);
+            c.Hall.PressDescend();
+            yield return UiHarness.Wait(1.4f);
+            var picker = c.Picker;
+            int index = picker.People.ToList().FindIndex(p => family.Bloodline.CheckMatch(p) == MatchCheck.Ok);
+            Assert.That(index, Is.GreaterThanOrEqualTo(0), "an unwed adult of the blood");
+            var person = picker.People[index];
+            picker.Select(index, false);
+            Assert.That(picker.MatchButton.Locked, Is.False);
+            picker.MatchButton.Press();
+            yield return UiHarness.Wait(0.8f);
+            var sheet = picker.Match;
+            Assert.That(sheet.Open, Is.True);
+            Assert.That(sheet.Suitors.Count, Is.EqualTo(FamilyTuning.Suitors));
+            Assert.That(UiHarness.Problems("MatchSheet/Card", new[] { "NewSuitors", "Close" }), Is.Empty);
+
+            int pick = Enumerable.Range(0, sheet.Suitors.Count).First(i => family.CheckMatch(person, i) == MatchCheck.Ok);
+            int dowry = sheet.Suitors[pick].Dowry;
+            int wallet = family.Wallet;
+            sheet.WedButtons[pick].Press();
+            yield return UiHarness.Wait(0.8f);
+            Assert.That(sheet.Open, Is.False);
+            Assert.That(person.IsWed, Is.True);
+            Assert.That(family.Wallet, Is.EqualTo(wallet - dowry));
+            var spouse = family.Bloodline.SpouseOf(person);
+            Assert.That(picker.People, Has.Member(spouse), "the spouse joins the picker's row");
+            Assert.That(picker.SelectedPerson, Is.SameAs(person));
+            Assert.That(picker.MatchButton.Locked, Is.True, "already wed");
+            picker.Select(picker.People.ToList().IndexOf(spouse), false);
+            Assert.That(picker.LockReason, Is.EqualTo("Married in: cannot go down"));
+        }
     }
 }

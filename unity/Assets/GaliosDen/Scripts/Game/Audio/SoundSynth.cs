@@ -26,6 +26,18 @@ namespace GaliosDen.Game.Audio
         Slam,
         Feint,
         Heal,
+
+        /// <summary>A wedding: a rising oud phrase under zils and jingles.</summary>
+        Wedding,
+
+        /// <summary>A birth: a soft high ney with one zil.</summary>
+        Birth,
+
+        /// <summary>A death of old age: a low tolling dum under a falling ney.</summary>
+        Toll,
+
+        /// <summary>The chronicle opens: a page turned and a tek.</summary>
+        Page,
     }
 
     /// <summary>
@@ -56,6 +68,7 @@ namespace GaliosDen.Game.Audio
             [Sfx.Coin] = 0.45f, [Sfx.Tink] = 0.3f, [Sfx.Potion] = 0.5f, [Sfx.Rage] = 0.6f, [Sfx.Shatter] = 0.6f,
             [Sfx.Roar] = 0.75f, [Sfx.Click] = 0.35f, [Sfx.FloorClear] = 0.6f, [Sfx.Fall] = 0.65f, [Sfx.Escape] = 0.6f,
             [Sfx.Dum] = 0.6f, [Sfx.Tek] = 0.4f, [Sfx.Slam] = 0.8f, [Sfx.Feint] = 0.45f, [Sfx.Heal] = 0.35f,
+            [Sfx.Wedding] = 0.55f, [Sfx.Birth] = 0.35f, [Sfx.Toll] = 0.5f, [Sfx.Page] = 0.3f,
         };
 
         private readonly System.Random _noise;
@@ -103,6 +116,10 @@ namespace GaliosDen.Game.Audio
                 [Sfx.Fall] = Mix(Ney(new[] { (4, 0.3f), (3, 0.3f), (2, 0.3f), (1, 0.45f), (0, 1.1f) }, 0), Delay(Render(1.0f, t => Dum(t, 50f)), 2.0f)),
                 [Sfx.Feint] = Mix(Swish(0.16f, 900f, 400f), Delay(Mix(Scale(Tek(), 0.5f), Delay(Scale(Tek(), 0.35f), 0.07f)), 0.08f)),
                 [Sfx.Heal] = Ney(new[] { (4, 0.12f), (7, 0.3f) }, 12),
+                [Sfx.Wedding] = Mix(Phrase(oud, new[] { 0, 4, 7, 4, 7, 11 }, 0.12f), Delay(Mix(Render(1.4f, t => Zil(t, 1650f) * 0.4f + Zil(t, 2200f) * 0.25f), Scale(Jingles(0.9f), 0.3f)), 0.6f)),
+                [Sfx.Birth] = Mix(Ney(new[] { (7, 0.14f), (9, 0.4f) }, 12), Delay(Render(0.8f, t => Zil(t, 2475f) * 0.3f), 0.35f)),
+                [Sfx.Toll] = Mix(Render(1.8f, t => Dum(t, 58f) + Zil(t, 440f) * 0.25f), Delay(Ney(new[] { (4, 0.3f), (2, 0.3f), (0, 0.8f) }, -12), 0.4f)),
+                [Sfx.Page] = Mix(Swish(0.24f, 700f, 1800f), Delay(Scale(Tek(), 0.4f), 0.16f)),
             };
 
             foreach (var key in new List<Sfx>(fx.Keys)) fx[key] = Normalise(fx[key], Peaks[key]);

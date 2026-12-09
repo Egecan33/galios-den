@@ -55,6 +55,9 @@ namespace GaliosDen.Game.UI
         private ScrollRect _scroll;
         private CarvedButton _reroll;
         private CarvedButton _choose;
+        private CarvedButton _match;
+        private MatchSheet _matchSheet;
+        private LessonCard _lessonCard;
 
         private Progression _family;
         private IReadOnlyList<Heir> _offer;
@@ -84,6 +87,15 @@ namespace GaliosDen.Game.UI
 
         /// <summary>The faces' strip (tests scroll it).</summary>
         public ScrollRect FaceScroll => _faceScroll;
+
+        /// <summary>MATCH: arranges a match for the selected person when they may wed.</summary>
+        public CarvedButton MatchButton => _match;
+
+        /// <summary>The match sheet, made the first time it opens (tests read it).</summary>
+        public MatchSheet Match => _matchSheet;
+
+        /// <summary>Whether the living family's lessons are taught here (off for the autopilot).</summary>
+        public bool LessonsOn { get; set; } = true;
 
         public static HeirPickerView Create(UiContext ui, Transform parent)
         {
@@ -180,6 +192,9 @@ namespace GaliosDen.Game.UI
             _reroll.LockedTap += _ui.Deny;
             _choose = chrome.Button(_card, "Choose", "CHOOSE", new Vector2(0.5f, 0f), new Vector2(166, 100), new Vector2(620, 136), ButtonKind.Primary, Choose, IconId.Crown);
             _choose.LockedTap += _ui.Deny;
+            _match = chrome.Button(_card, "Match", "MATCH", new Vector2(0.5f, 0f), new Vector2(-318, 100), new Vector2(316, 124), ButtonKind.Secondary, OpenMatch, IconId.Rings);
+            _match.LockedTap += _ui.Deny;
+            _match.gameObject.SetActive(false);
             _ = left;
         }
 
@@ -202,6 +217,7 @@ namespace GaliosDen.Game.UI
 
             bool reroll = family.CanReroll;
             _reroll.gameObject.SetActive(true);
+            _match.gameObject.SetActive(false);
             _reroll.SetLocked(reroll ? null : family.Manor.Level(BuildingId.Nursery) >= 2 ? "The reroll is spent for this generation" : "Nursery II gives one reroll per generation");
             _choose.Rect.anchoredPosition = new Vector2(166, 100);
             Finish(Mathf.Min(Mathf.Max(0, offer.Count / 2), offer.Count - 1));
@@ -222,7 +238,8 @@ namespace GaliosDen.Game.UI
             int ready = family.Candidates.Count;
             _subtitle.text = ready == 1 ? "One of the blood is of age" : $"{ready} of the blood are of age";
             _reroll.gameObject.SetActive(false);
-            _choose.Rect.anchoredPosition = new Vector2(0, 100);
+            _match.gameObject.SetActive(true);
+            _choose.Rect.anchoredPosition = new Vector2(166, 100);
             int index = 0;
             for (int i = 0; i < people.Count; i++)
             {
@@ -230,6 +247,7 @@ namespace GaliosDen.Game.UI
             }
 
             Finish(index);
+            Teach(LessonCatalog.For(FamilyLesson.WhoGoesDown), _faceScroll.transform as RectTransform);
         }
 
         private void Open(Progression family, IReadOnlyList<Heir> people)
@@ -355,6 +373,35 @@ namespace GaliosDen.Game.UI
             Chosen?.Invoke(_selected);
         }
 
+        /// <summary>MATCH: opens the suitors for the selected person, or says why not.</summary>
+        public void OpenMatch()
+        {
+            var person = SelectedPerson;
+            if (person == null || _family == null) return;
+            if (_matchSheet == null)
+            {
+                _matchSheet = MatchSheet.Create(_ui);
+                _matchSheet.Wed += (wed, spouse) =>
+                {
+                    // The spouse joins the roster; the same person stays selected.
+                    ShowLiving(_family, FamilyWords.Roster(_family.Bloodline), wed);
+                };
+            }
+
+            _matchSheet.Show(_family, person);
+            Teach(LessonCatalog.For(FamilyLesson.Matches), null);
+        }
+
+        /// <summary>Shows a family lesson once, the first time its rule shows, unless a card is already up.</summary>
+        private void Teach(Lesson lesson, RectTransform spot)
+        {
+            if (!LessonsOn || _family == null || lesson == null || _family.HasLearned(lesson)) return;
+            if (_lessonCard == null) _lessonCard = LessonCard.Create(_ui);
+            if (_lessonCard.Showing || !isActiveAndEnabled) return;
+            _family.MarkLearned(lesson);
+            StartCoroutine(_lessonCard.Show(lesson, spot != null ? LessonCard.AroundUi(spot, 12f) : (Rect?)null));
+        }
+
         /// <summary>Scrolls the strip so the face at <paramref name="index"/> is in view.</summary>
         public void ScrollToFace(int index)
         {
@@ -383,6 +430,9 @@ namespace GaliosDen.Game.UI
                 _choose.SetLocked(LockReason);
                 _choose.SetIcon(LockReason == null ? IconId.Crown : IconId.Lock);
                 _who.text = FamilyWords.Who(bloodline, child);
+                _match.SetLocked(FamilyWords.MatchLock(bloodline.CheckMatch(child)));
+                if (!child.IsBlood) Teach(LessonCatalog.For(FamilyLesson.MarriedIn), _choose.Rect);
+                else if (_family.Might(child) != 0) Teach(LessonCatalog.For(FamilyLesson.Might), _who.rectTransform);
             }
             else
             {
