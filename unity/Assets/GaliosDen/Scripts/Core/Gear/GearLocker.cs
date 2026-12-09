@@ -69,6 +69,34 @@ namespace GaliosDen.Core.Gear
 
         public ShrinePity Pity => new ShrinePity(_sinceEpic, _sinceLegendary, _totalPulls);
 
+        private readonly List<GearBody> _bodies = new List<GearBody>();
+
+        /// <summary>Bodies of fallen heirs that still hold gear: not yet found by a shade laid to rest.</summary>
+        public IReadOnlyList<GearBody> Bodies => _bodies;
+
+        /// <summary>The body of one fallen heir, or null when it holds nothing.</summary>
+        public GearBody BodyOf(int heirId)
+        {
+            foreach (var body in _bodies)
+            {
+                if (body.HeirId == heirId) return body;
+            }
+
+            return null;
+        }
+
+        /// <summary>The bodies lying on a floor.</summary>
+        public IReadOnlyList<GearBody> BodiesOn(int floor)
+        {
+            var list = new List<GearBody>();
+            foreach (var body in _bodies)
+            {
+                if (body.Floor == floor) list.Add(body);
+            }
+
+            return list;
+        }
+
         /// <summary>The item worn in the slot, or null.</summary>
         public GearItem Equipped(GearSlot slot) => _worn[(int)slot];
 
@@ -229,6 +257,58 @@ namespace GaliosDen.Core.Gear
             _sinceEpic = Math.Max(0, Math.Min(ShrineTuning.EpicPity - 1, sinceEpic));
             _sinceLegendary = Math.Max(0, Math.Min(ShrineTuning.LegendaryPity - 1, sinceLegendary));
             _totalPulls = Math.Max(0, totalPulls);
+        }
+
+        /// <summary>Takes the items off the family and leaves them on a body (worn items are taken off).</summary>
+        internal GearBody LeaveBody(int heirId, int floor, IEnumerable<GearItem> carried, IEnumerable<GearItem> lostFromStash)
+        {
+            var items = new List<GearItem>(carried);
+            foreach (var item in lostFromStash)
+            {
+                var owned = Owned(item);
+                if (owned == null) continue;
+                if (IsEquipped(owned)) _worn[(int)owned.Slot] = null;
+                _stash.Remove(owned);
+                items.Add(owned);
+                var best = BestFor(owned.Slot);
+                if (best != null && _worn[(int)owned.Slot] == null) _worn[(int)best.Slot] = best;
+            }
+
+            RemoveBody(heirId);
+            if (items.Count == 0) return null;
+            var body = new GearBody(heirId, Math.Max(1, floor), items);
+            _bodies.Add(body);
+            return body;
+        }
+
+        internal void RestoreBody(int heirId, int floor, IEnumerable<GearItem> items)
+        {
+            RemoveBody(heirId);
+            var list = new List<GearItem>();
+            foreach (var item in items)
+            {
+                if (item != null) list.Add(item);
+            }
+
+            if (list.Count > 0) _bodies.Add(new GearBody(heirId, Math.Max(1, floor), list));
+        }
+
+        internal bool RemoveBody(int heirId)
+        {
+            for (int i = 0; i < _bodies.Count; i++)
+            {
+                if (_bodies[i].HeirId != heirId) continue;
+                _bodies.RemoveAt(i);
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>Drops bodies whose heir is not a fallen, unfound one any more.</summary>
+        internal void PruneBodies(Func<int, bool> stillLies)
+        {
+            _bodies.RemoveAll(body => !stillLies(body.HeirId));
         }
 
         internal void AddShards(int shards) => Shards += Math.Max(0, shards);

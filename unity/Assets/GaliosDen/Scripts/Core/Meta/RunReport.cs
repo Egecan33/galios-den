@@ -39,6 +39,9 @@ namespace GaliosDen.Core.Meta
         /// </summary>
         public List<int> ShadesLaidToRest { get; } = new List<int>();
 
+        /// <summary>Gear taken back from bodies by the shades laid to rest this run (also in <see cref="GearFound"/>, carried until banked).</summary>
+        public List<GearRecovery> GearRecoveries { get; } = new List<GearRecovery>();
+
         /// <summary>Every Perfect verdict: parries, dodges, chain beats, weak spots, minigames.</summary>
         public int Perfects { get; set; }
 
@@ -198,6 +201,15 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>Gear the run found and lost to a fall.</summary>
         public IReadOnlyList<GearItem> GearLost { get; internal set; } = Array.Empty<GearItem>();
+
+        /// <summary>Worn items a fall left on the body (not the loot carried: that is <see cref="GearLost"/>).</summary>
+        public IReadOnlyList<GearItem> GearLeftEquipped { get; internal set; } = Array.Empty<GearItem>();
+
+        /// <summary>The body a fall left: everything lost, with the floor; null when nothing was left.</summary>
+        public GearBody GearBody { get; internal set; }
+
+        /// <summary>Gear taken back from the bodies of the shades laid to rest (carried: banked on an escape, left on the new body after a fall).</summary>
+        public IReadOnlyList<GearRecovery> GearRecovered { get; internal set; } = Array.Empty<GearRecovery>();
 
         /// <summary>Shards from the duplicates among <see cref="GearBanked"/>.</summary>
         public int GearShards { get; internal set; }

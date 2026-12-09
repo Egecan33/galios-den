@@ -173,6 +173,17 @@ namespace GaliosDen.Core.Meta
         public int pullsSinceLegendary;
 
         public int totalPulls;
+
+        /// <summary>Gear left on the bodies of fallen heirs; missing in old saves.</summary>
+        public List<GearBodyRecord> bodies = new List<GearBodyRecord>();
+    }
+
+    [Serializable]
+    public sealed class GearBodyRecord
+    {
+        public int heirId;
+        public int floor;
+        public List<GearItemRecord> items = new List<GearItemRecord>();
     }
 
     [Serializable]

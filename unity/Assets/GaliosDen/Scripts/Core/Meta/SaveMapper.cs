@@ -88,6 +88,7 @@ namespace GaliosDen.Core.Meta
             }
 
             LoadGear(data.gear ?? new GearRecord(), state.Gear);
+            state.Gear.PruneBodies(id => state.Bloodline.TryGet(id, out var fallen) && fallen.Fate == HeirFate.Fell && !fallen.IsLaidToRest);
             LoadCodex(data.codex ?? new CodexRecord(), state.Codex);
             LoadStats(data.stats ?? new StatsRecord(), state.Stats);
 
@@ -231,6 +232,18 @@ namespace GaliosDen.Core.Meta
             }
 
             locker.Restore(stash, Items(record.equipped), record.shards, record.pullsSinceEpic, record.pullsSinceLegendary, record.totalPulls);
+            foreach (var body in Items(record.bodies))
+            {
+                if (body == null) continue;
+                var held = new List<GearItem>();
+                foreach (var entry in Items(body.items))
+                {
+                    if (entry == null || !GearCatalog.TryGet(entry.baseId, out var info) || !TryParse(entry.rarity, out GearRarity rarity)) continue;
+                    held.Add(new GearItem(info, rarity, Math.Max(0, Math.Min(GearTuning.MaxLevel, entry.level))));
+                }
+
+                locker.RestoreBody(body.heirId, body.floor, held);
+            }
         }
 
         private static GearRecord SaveGear(GearLocker locker)
@@ -248,6 +261,13 @@ namespace GaliosDen.Core.Meta
             }
 
             foreach (var item in locker.Loadout) record.equipped.Add(item.Key);
+            foreach (var body in locker.Bodies)
+            {
+                var bodyRecord = new GearBodyRecord { heirId = body.HeirId, floor = body.Floor };
+                foreach (var item in body.Items) bodyRecord.items.Add(new GearItemRecord { baseId = item.Base.Id, rarity = item.Rarity.ToString(), level = item.Level });
+                record.bodies.Add(bodyRecord);
+            }
+
             return record;
         }
 

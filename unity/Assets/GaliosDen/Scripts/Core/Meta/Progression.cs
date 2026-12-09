@@ -410,7 +410,10 @@ namespace GaliosDen.Core.Meta
                 else
                 {
                     summary.GearLost = new List<GearItem>(stats.GearFound);
+                    if (familyRun && heir != null) LeaveGearOnTheBody(report, heir, summary);
                 }
+
+                summary.GearRecovered = stats.GearRecoveries;
             }
 
             if (familyRun)
@@ -513,6 +516,27 @@ namespace GaliosDen.Core.Meta
             Changed?.Invoke();
         }
 
+        /// <summary>
+        /// A fall leaves the loot carried this run and the worn items that
+        /// roll a loss on the heir's body, on the floor where the heir fell.
+        /// </summary>
+        private void LeaveGearOnTheBody(RunReport report, Heir heir, RunSummary summary)
+        {
+            var random = new SeededRandom(unchecked((ulong)(heir.Id * 7919 + report.Floor * 104729 + Gear.Pity.TotalPulls * 15485863 + Stats.Runs * 32452843 + Gear.Stash.Count)));
+            var lost = GearBodyRules.RollLosses(Gear, random);
+            summary.GearLeftEquipped = lost;
+            summary.GearBody = Gear.LeaveBody(heir.Id, report.Floor, report.Stats.GearFound, lost);
+        }
+
+        /// <summary>What a fallen heir's body still holds, or null: for the shade's introduction and the family tree.</summary>
+        public GearBody BodyOf(int heirId) => Gear.BodyOf(heirId);
+
+        /// <summary>The bodies of unlaid heirs on a floor.</summary>
+        public IReadOnlyList<GearBody> BodiesOn(int floor) => Gear.BodiesOn(floor);
+
+        /// <summary>The items a body holds, for a run to recover from; empty when none.</summary>
+        public IReadOnlyList<GearItem> BodyItems(int heirId) => Gear.BodyOf(heirId)?.Items ?? (IReadOnlyList<GearItem>)Array.Empty<GearItem>();
+
         private void LayShadesToRest(RunStats stats, ModeRules rules, RunSummary summary)
         {
             var laid = new List<Heir>();
@@ -522,6 +546,7 @@ namespace GaliosDen.Core.Meta
                 if (!Bloodline.TryGet(id, out var fallen) || fallen == Bloodline.Current) continue;
                 if (fallen.Fate != HeirFate.Fell || fallen.IsLaidToRest) continue;
                 Bloodline.LayToRest(id);
+                Gear.RemoveBody(id);
                 laid.Add(fallen);
                 gold += FallenKinRules.GoldReturned(fallen);
             }

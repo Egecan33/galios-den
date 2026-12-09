@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using GaliosDen.Core.Combat;
+using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Model;
@@ -117,12 +118,12 @@ namespace GaliosDen.Core.Simulation
         // ---------- Parity ----------
 
         /// <summary>Mean depth (Greedy: never leaves) and gold (Sensible) of each class at one manor level.</summary>
-        public static IReadOnlyList<(HeroClassId Class, double Depth, double Gold)> Classes(Func<Manor> manor, int runs)
+        public static IReadOnlyList<(HeroClassId Class, double Depth, double Gold)> Classes(Func<Manor> manor, int runs, Func<IEnumerable<GearItem>> gear = null)
         {
             var rows = new List<(HeroClassId, double, double)>();
             foreach (var info in HeroClassCatalog.All)
             {
-                var profile = SimFamilies.Profile(info.Id, null, manor());
+                var profile = SimFamilies.Profile(info.Id, null, manor(), null, null, GaliosDen.Core.Modes.GameModeId.Bloodline, gear?.Invoke());
                 rows.Add((info.Id, Batch(profile, PilotSkill.Human, BotPolicy.Greedy(), runs).MeanDepth,
                     Batch(profile, PilotSkill.Human, BotPolicy.Sensible(), runs).MeanGold));
             }
@@ -133,7 +134,7 @@ namespace GaliosDen.Core.Simulation
         /// <summary>A gene set's mean depth (Greedy) and gold per run (Sensible) on a half-built manor's Knight.</summary>
         public static (double Depth, double Gold) Genes(IEnumerable<GeneId> genes, int runs)
         {
-            var profile = SimFamilies.Profile(HeroClassId.Knight, genes, SimFamilies.HalfManor());
+            var profile = SimFamilies.Profile(HeroClassId.Knight, genes, SimFamilies.HalfManor(), null, null, GaliosDen.Core.Modes.GameModeId.Bloodline, SimFamilies.MidGear());
             return (Batch(profile, PilotSkill.Human, BotPolicy.Greedy(), runs).MeanDepth,
                 Batch(profile, PilotSkill.Human, BotPolicy.Sensible(), runs).MeanGold);
         }
@@ -153,7 +154,7 @@ namespace GaliosDen.Core.Simulation
 
         /// <summary>A human on a half-built manor walking each biome from its first floor (Map Room starts), for the enemy tables.</summary>
         public static RunBatch BiomeWalk(int startFloor, int runs) =>
-            Batch(SimFamilies.Profile(HeroClassId.Knight, null, startFloor >= 10 ? SimFamilies.FullManor() : SimFamilies.HalfManor()),
+            Batch(SimFamilies.Profile(HeroClassId.Knight, null, startFloor >= 10 ? SimFamilies.FullManor() : SimFamilies.HalfManor(), null, null, GaliosDen.Core.Modes.GameModeId.Bloodline, startFloor >= 10 ? SimFamilies.LateGear() : SimFamilies.MidGear()),
                 PilotSkill.Human, BotPolicy.Pushing(startFloor + 2), runs, startFloor, true);
 
         // ---------- The report ----------
@@ -239,18 +240,18 @@ namespace GaliosDen.Core.Simulation
 
             text.Append(Table(new[] { "Biome", "Enemy", "Fights", "Exchanges", "vs biome", "Damage", "vs biome" }, enemyRows));
 
-            text.AppendLine().AppendLine("### Classes (human; mean floors cleared never leaving, gold banked leaving sensibly)").AppendLine();
+            text.AppendLine().AppendLine("### Classes (human, with the family's gear; mean floors cleared never leaving, gold banked leaving sensibly)").AppendLine();
             var classRows = new List<string[]>();
-            foreach (var manor in new[] { ("new", (Func<Manor>)SimFamilies.NewManor), ("half", SimFamilies.HalfManor), ("full", SimFamilies.FullManor) })
+            foreach (var manor in new[] { ("new", (Func<Manor>)SimFamilies.NewManor, (Func<IEnumerable<GearItem>>)null), ("half", SimFamilies.HalfManor, SimFamilies.MidGear), ("full", SimFamilies.FullManor, SimFamilies.LateGear) })
             {
-                var rows = Classes(manor.Item2, runs / 2);
+                var rows = Classes(manor.Item2, runs / 2, manor.Item3);
                 double knight = rows.First(r => r.Class == HeroClassId.Knight).Depth;
                 classRows.Add(new[] { manor.Item1 }.Concat(rows.Select(r => $"{Number(r.Depth)} ({Delta(r.Depth, knight)}), {Number(r.Gold, "0")} g")).ToArray());
             }
 
             text.Append(Table(new[] { "Manor" }.Concat(HeroClassCatalog.All.Select(c => c.Name)), classRows));
 
-            text.AppendLine().AppendLine("### Genes (human Knight, half manor; depth never leaving, gold leaving sensibly; vs a gene-free heir)").AppendLine();
+            text.AppendLine().AppendLine("### Genes (human Knight, half manor and mid gear; depth never leaving, gold leaving sensibly; vs a gene-free heir)").AppendLine();
             var baseline = Genes(Array.Empty<GeneId>(), runs / 2);
             var geneRows = new List<string[]>();
             foreach (var gene in GeneCatalog.All)

@@ -97,6 +97,7 @@ namespace GaliosDen.Core.Runs
         private readonly bool _legacy;
         private readonly EventSchedule _schedule;
         private readonly Func<int, IReadOnlyList<Heir>> _shadesOn;
+        private readonly Func<int, IReadOnlyList<GearItem>> _bodyOf;
         private readonly HashSet<int> _shadesBeaten = new HashSet<int>();
         private readonly RunReport _report = new RunReport();
         private SwingPlan? _currentSwing;
@@ -129,6 +130,7 @@ namespace GaliosDen.Core.Runs
             _random = new SeededRandom(setup.Seed);
             if (Rules.GearDrops) _gearRandom = new SeededRandom(setup.Seed ^ GearSeedMix);
             _shadesOn = setup.ShadesOn;
+            _bodyOf = setup.BodyOf;
             Hero = new Hero(Profile);
             _schedule = new EventSchedule(Rules.HasEvents && !Profile.NoEvents, Profile.EventRoomScale);
             _report.Mode = Mode;
@@ -160,6 +162,9 @@ namespace GaliosDen.Core.Runs
         /// rarity is the drop banner's color; the find is carried like gold.
         /// </summary>
         public event Action<GearItem> GearDropped;
+
+        /// <summary>A fallen kin's shade was laid to rest and gave back part of the body's gear. The items are carried now.</summary>
+        public event Action<GearRecovery> GearRecovered;
 
         /// <summary>The enemy healed: a mending enemy at a windup, a vampiric one after a hit.</summary>
         public event Action<int> EnemyHealed;
@@ -787,6 +792,7 @@ namespace GaliosDen.Core.Runs
             {
                 _shadesBeaten.Add(encounter.Shade.Id);
                 Stats.ShadesLaidToRest.Add(encounter.Shade.Id);
+                RecoverGear(encounter.Shade);
             }
 
             var loot = _legacy ? LootDrop.Roll(enemy, Depth, _random) : RollLoot(encounter);
@@ -816,6 +822,20 @@ namespace GaliosDen.Core.Runs
         }
 
         /// <summary>Gear from the kill: bosses always (Rare or better), elites often (Uncommon or better), the rest rarely.</summary>
+        /// <summary>Laying a shade to rest finds the body: the best item for sure and each other at a chance.</summary>
+        private void RecoverGear(Heir fallen)
+        {
+            if (_gearRandom == null || _bodyOf == null) return;
+            var held = _bodyOf(fallen.Id);
+            if (held == null || held.Count == 0) return;
+            var back = GearBodyRules.Recover(held, _gearRandom);
+            if (back.Count == 0) return;
+            var recovery = new GearRecovery(fallen, back, held.Count);
+            Stats.GearFound.AddRange(back);
+            Stats.GearRecoveries.Add(recovery);
+            GearRecovered?.Invoke(recovery);
+        }
+
         private GearItem RollGear(Encounter encounter)
         {
             if (_gearRandom == null) return null;
