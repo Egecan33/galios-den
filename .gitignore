@@ -41,3 +41,12 @@ unity/CoreTests/TestResults/
 
 # Preview renders from the editor gallery scripts
 unity/Gallery/
+
+# iOS and Android build output (tools/build-ios.sh, tools/build-android.sh)
+build/
+
+# Signing keys never belong in the repository
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
