@@ -369,7 +369,7 @@ namespace GaliosDen.Game.UI
         /// <summary>A name that is too wide for the page shrinks to fit on one line instead of wrapping.</summary>
         private static void Fit(TextMeshProUGUI label, float width)
         {
-            label.enableWordWrapping = false;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
             float wide = label.GetPreferredValues(label.text).x;
             if (wide > width) label.fontSize = Mathf.Max(18f, label.fontSize * width / wide);
         }

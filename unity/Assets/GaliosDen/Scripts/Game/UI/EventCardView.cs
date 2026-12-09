@@ -111,7 +111,7 @@ namespace GaliosDen.Game.UI
             _kicker = type.Text(_panel, "Kicker", "", TextStyle.Label, Top, Vector2.zero, new Vector2(TextWidth, 40));
             _kicker.color = UiColors.Gold.WithAlpha(0.85f);
             _title = type.Text(_panel, "Title", "", TextStyle.Heading, Top, Vector2.zero, new Vector2(TextWidth, 80));
-            _title.enableWordWrapping = false;
+            _title.textWrappingMode = TextWrappingModes.NoWrap;
             _title.enableAutoSizing = true;
             _title.fontSizeMin = 40;
             _title.fontSizeMax = 64;
@@ -178,12 +178,12 @@ namespace GaliosDen.Game.UI
 
             row.Label = type.Text(row.Rect, "Label", "", TextStyle.Subheading, new Vector2(0, 1), new Vector2(RowPad + 240, -50), new Vector2(480, 60), TextAlignmentOptions.Left);
             row.Label.color = TypeKit.Ivory;
-            row.Label.enableWordWrapping = false;
+            row.Label.textWrappingMode = TextWrappingModes.NoWrap;
             row.Label.enableAutoSizing = true;
             row.Label.fontSizeMin = 30;
             row.Label.fontSizeMax = 46;
             row.Tag = type.Text(row.Rect, "Tag", "", TextStyle.Label, new Vector2(1, 1), new Vector2(-RowPad - TagWidth * 0.5f, -50), new Vector2(TagWidth, 44), TextAlignmentOptions.Right);
-            row.Tag.enableWordWrapping = false;
+            row.Tag.textWrappingMode = TextWrappingModes.NoWrap;
             row.Tag.enableAutoSizing = true;
             row.Tag.fontSizeMin = 18;
             row.Tag.fontSizeMax = 28;

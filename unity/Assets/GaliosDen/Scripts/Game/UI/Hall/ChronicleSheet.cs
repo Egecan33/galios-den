@@ -83,7 +83,7 @@ namespace GaliosDen.Game.UI
             var top = new Vector2(0.5f, 1f);
             _ui.Chrome.Medallion(_card, "Quill", top, new Vector2(0, -74), 92, IconId.Quill, Palette.Hex(0x2C2337), UiColors.Gold);
             _title = _ui.Type.Text(_card, "Title", FamilyWords.ChronicleTitle, TextStyle.Heading, top, new Vector2(0, -170), new Vector2(900, 70));
-            _title.enableWordWrapping = false;
+            _title.textWrappingMode = TextWrappingModes.NoWrap;
             _title.enableAutoSizing = true;
             _title.fontSizeMin = 34;
             _title.fontSizeMax = 54;

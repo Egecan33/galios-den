@@ -89,7 +89,7 @@ namespace GaliosDen.Game.UI
             _summary = Ui.Type.Text(Root, "Summary", "", TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0, -24), new Vector2(940, 40));
             _summary.color = TypeKit.Parchment;
             _summary.fontSize = 27;
-            _summary.enableWordWrapping = false;
+            _summary.textWrappingMode = TextWrappingModes.NoWrap;
             _summary.enableAutoSizing = true;
             _summary.fontSizeMin = 18;
             _summary.fontSizeMax = 27;
@@ -191,7 +191,7 @@ namespace GaliosDen.Game.UI
                     var label = Ui.Type.Text(_content, "Gen", "", TextStyle.Subheading, new Vector2(0, 1), Vector2.zero, new Vector2(90, 50));
                     label.color = UiColors.Gold.WithAlpha(0.6f);
                     label.fontSize = 30;
-                    label.enableWordWrapping = false;
+                    label.textWrappingMode = TextWrappingModes.NoWrap;
                     label.raycastTarget = false;
                     _rowLabels.Add(label);
                     var mark = Ui.Chrome.Sprite(_content, "RowLine", UiArt.Pill, new Vector2(0, 1), Vector2.zero, new Vector2(10, 2), UiColors.Gold.WithAlpha(0.12f), true);
@@ -456,7 +456,7 @@ namespace GaliosDen.Game.UI
                 _mark = _ui.Chrome.Medallion(_rt, "Mark", top, new Vector2(42, -FaceSize - 4f), 44, IconId.Skull, Palette.Hex(0x1A1422), UiColors.Danger);
                 _name = _ui.Type.Text(_rt, "Name", "", TextStyle.BodyStrong, top, new Vector2(0, -FaceSize - 36f), new Vector2(SlotWidth - 6f, 34));
                 _name.fontSize = 25;
-                _name.enableWordWrapping = false;
+                _name.textWrappingMode = TextWrappingModes.NoWrap;
                 _name.enableAutoSizing = true;
                 _name.fontSizeMin = 16;
                 _name.fontSizeMax = 25;
@@ -464,7 +464,7 @@ namespace GaliosDen.Game.UI
                 _ui.Type.Shaded(_name);
                 _line = _ui.Type.Text(_rt, "Line", "", TextStyle.Caption, top, new Vector2(0, -FaceSize - 68f), new Vector2(SlotWidth - 6f, 30));
                 _line.fontSize = 20;
-                _line.enableWordWrapping = false;
+                _line.textWrappingMode = TextWrappingModes.NoWrap;
                 _line.enableAutoSizing = true;
                 _line.fontSizeMin = 14;
                 _line.fontSizeMax = 20;

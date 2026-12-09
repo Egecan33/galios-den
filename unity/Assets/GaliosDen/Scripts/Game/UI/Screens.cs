@@ -73,7 +73,7 @@ namespace GaliosDen.Game.UI
             Ui.Chrome.Scrim(Root, "Scrim", 0.35f);
             _panel = Ui.Chrome.Panel(Root, "Panel", new Vector2(0.5f, 0), new Vector2(0, 560), new Vector2(960, 800));
             _title = Ui.Type.Text(_panel, "Title", "", TextStyle.Heading, new Vector2(0.5f, 1), new Vector2(0, -92), new Vector2(880, 90));
-            _title.enableWordWrapping = false;
+            _title.textWrappingMode = TextWrappingModes.NoWrap;
             _title.enableAutoSizing = true;
             _title.fontSizeMin = 40;
             _title.fontSizeMax = 66;

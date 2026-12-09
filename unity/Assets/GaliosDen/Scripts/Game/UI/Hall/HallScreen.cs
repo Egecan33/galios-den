@@ -252,7 +252,7 @@ namespace GaliosDen.Game.UI
             _title.fontSizeMax = 98;
             _title.fontSizeMin = 56;
             _title.margin = new Vector4(10, 0, 10, 0); // glyphs overhang their advance a little
-            _title.enableWordWrapping = false;
+            _title.textWrappingMode = TextWrappingModes.NoWrap;
             MagicText.On(_title).Shimmer(true, 4.2f, 1.2f);
 
             // The house line is a button: a tap opens the sheet that renames the house. The quill says so.
@@ -273,7 +273,7 @@ namespace GaliosDen.Game.UI
             _house = _ui.Type.Text(_header, "House", "The House of ...", TextStyle.LoreItalic, top, new Vector2(0, -164), new Vector2(760, 54));
             _house.fontSize = 42;
             _house.color = TypeKit.Parchment;
-            _house.enableWordWrapping = false;
+            _house.textWrappingMode = TextWrappingModes.NoWrap;
             _house.enableAutoSizing = true;
             _house.fontSizeMax = 42;
             _house.fontSizeMin = 28;
@@ -284,13 +284,13 @@ namespace GaliosDen.Game.UI
             UiKit.Image(_coin, SpriteFactory.Coin, Color.white);
             var walletText = _ui.Type.Text(wallet, "Gold", "0", TextStyle.Number, new Vector2(0, 0.5f), new Vector2(178, 1), new Vector2(190, 70), TextAlignmentOptions.Left);
             walletText.color = UiColors.Gold;
-            walletText.enableWordWrapping = false;
+            walletText.textWrappingMode = TextWrappingModes.NoWrap;
             _wallet = RollingNumber.On(walletText);
 
             var generation = _ui.Chrome.Panel(_header, "Generation", top, new Vector2(176, -246), new Vector2(316, 84), PanelStyle.Row);
             _ui.Chrome.Icon(generation, "Icon", IconId.Family, new Vector2(0, 0.5f), new Vector2(50, 0), 46, UiColors.Gold);
             _generation = _ui.Type.Text(generation, "Text", "GENERATION I", TextStyle.Label, new Vector2(0, 0.5f), new Vector2(196, 0), new Vector2(220, 60), TextAlignmentOptions.Left);
-            _generation.enableWordWrapping = false;
+            _generation.textWrappingMode = TextWrappingModes.NoWrap;
             _generation.color = TypeKit.Ivory;
             _generation.characterSpacing = 3f;
             _generation.fontSize = 24;
@@ -579,7 +579,7 @@ namespace GaliosDen.Game.UI
             string language = _family != null ? _family.Language : null;
             var title = _ui.Type.Text(banner, "Title", "THE HOUSE OF " + Names.Upper(familyName, language), TextStyle.Banner, new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(1040, 120));
             title.fontSize = 76;
-            title.enableWordWrapping = false;
+            title.textWrappingMode = TextWrappingModes.NoWrap;
             title.enableAutoSizing = true;
             title.fontSizeMin = 40;
             title.fontSizeMax = 76;
@@ -644,7 +644,7 @@ namespace GaliosDen.Game.UI
                 tab._iconRt = tab._icon.rectTransform;
                 tab._label = ui.Type.Text(rt, "Label", name, TextStyle.Caption, new Vector2(0.5f, 0.5f), new Vector2(0, -40), new Vector2(size.x, 36));
                 tab._label.fontSize = 25;
-                tab._label.enableWordWrapping = false;
+                tab._label.textWrappingMode = TextWrappingModes.NoWrap;
                 tab._lock = ui.Chrome.Icon(rt, "Lock", IconId.Lock, new Vector2(0.5f, 0.5f), new Vector2(30, 50), 30, TypeKit.Parchment);
                 tab._lock.enabled = false;
                 tab._badge = ui.Chrome.Sprite(rt, "Badge", UiArt.Disc, new Vector2(0.5f, 0.5f), new Vector2(34, 52), new Vector2(18, 18), UiColors.Gold);

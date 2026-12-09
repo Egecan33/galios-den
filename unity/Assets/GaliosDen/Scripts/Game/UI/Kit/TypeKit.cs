@@ -150,7 +150,7 @@ namespace GaliosDen.Game.UI
             var rt = UiKit.Rect(parent, name, anchor, position, size);
             var label = rt.gameObject.AddComponent<TextMeshProUGUI>();
             label.raycastTarget = false;
-            label.enableWordWrapping = true;
+            label.textWrappingMode = TextWrappingModes.Normal;
             label.overflowMode = TextOverflowModes.Overflow;
             label.richText = true;
             label.alignment = align;

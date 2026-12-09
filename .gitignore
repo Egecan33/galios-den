@@ -28,6 +28,8 @@ unity/[Bb]uild/
 unity/[Bb]uilds/
 unity/MemoryCaptures/
 unity/SoundPreview/
+# Unity 6 writes an obfuscated, per-machine package policy here
+unity/ProjectSettings/PackageManager.policy
 unity/*.csproj
 unity/*.sln
 unity/*.slnx

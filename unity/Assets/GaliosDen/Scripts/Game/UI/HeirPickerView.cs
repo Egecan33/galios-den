@@ -128,7 +128,7 @@ namespace GaliosDen.Game.UI
             _kicker.characterSpacing = 6f;
             _title = type.Text(_root, "Title", "Choose the next heir", TextStyle.Banner, top, new Vector2(0, -134), new Vector2(1020, 92));
             _title.fontSize = 70;
-            _title.enableWordWrapping = false;
+            _title.textWrappingMode = TextWrappingModes.NoWrap;
             _title.enableAutoSizing = true;
             _title.fontSizeMin = 40;
             _title.fontSizeMax = 70;
@@ -153,14 +153,14 @@ namespace GaliosDen.Game.UI
 
             var left = new Vector2(0, 1);
             _name = type.Text(body, "Name", "", TextStyle.Heading, top, new Vector2(0, -66), new Vector2(900, 74));
-            _name.enableWordWrapping = false;
+            _name.textWrappingMode = TextWrappingModes.NoWrap;
             _name.enableAutoSizing = true;
             _name.fontSizeMin = 36;
             _name.fontSizeMax = 58;
             _class = type.Text(body, "Class", "", TextStyle.Body, top, new Vector2(0, -124), new Vector2(940, 44));
             _class.fontSize = 30;
             _class.color = TypeKit.Parchment;
-            _class.enableWordWrapping = false;
+            _class.textWrappingMode = TextWrappingModes.NoWrap;
             _class.overflowMode = TextOverflowModes.Ellipsis;
 
             _deltaRow = UiKit.Rect(body, "Deltas", top, new Vector2(0, -196), new Vector2(960, 110));
@@ -173,7 +173,7 @@ namespace GaliosDen.Game.UI
             _who = type.Text(body, "Who", "", TextStyle.Caption, top, new Vector2(0, -164), new Vector2(960, 36));
             _who.fontSize = 26;
             _who.color = TypeKit.Faint;
-            _who.enableWordWrapping = false;
+            _who.textWrappingMode = TextWrappingModes.NoWrap;
             _who.overflowMode = TextOverflowModes.Ellipsis;
             _who.gameObject.SetActive(false);
 
@@ -300,7 +300,7 @@ namespace GaliosDen.Game.UI
             var face = chrome.Portrait(slot, "Portrait", new Vector2(0.5f, 1f), new Vector2(0, -72), 124);
             var name = type.Text(slot, "Name", "", TextStyle.BodyStrong, new Vector2(0.5f, 0f), new Vector2(0, 50), new Vector2(184, 36));
             name.fontSize = 26;
-            name.enableWordWrapping = false;
+            name.textWrappingMode = TextWrappingModes.NoWrap;
             name.enableAutoSizing = true;
             name.fontSizeMin = 18;
             name.fontSizeMax = 26;
@@ -308,7 +308,7 @@ namespace GaliosDen.Game.UI
             var age = type.Text(slot, "Age", "", TextStyle.Caption, new Vector2(0.5f, 0f), new Vector2(0, 18), new Vector2(184, 30));
             age.fontSize = 22;
             age.color = TypeKit.Faint;
-            age.enableWordWrapping = false;
+            age.textWrappingMode = TextWrappingModes.NoWrap;
             var lockIcon = chrome.Sprite(slot, "Lock", UiArt.Icon(IconId.Lock), new Vector2(0.5f, 1f), new Vector2(46, -116), new Vector2(40, 40), TypeKit.Parchment);
             _faceSlots.Add(slot);
             _faces.Add(face);

@@ -77,7 +77,7 @@ namespace GaliosDen.Game.UI
 
             chrome.Icon(_card, "Icon", IconId.Satchel, top, new Vector2(-264, -88), 84, UiColors.Gold);
             var title = type.Text(_card, "Title", "CARRIED GEAR", TextStyle.Heading, top, new Vector2(54, -88), new Vector2(520, 72), TextAlignmentOptions.Left);
-            title.enableWordWrapping = false;
+            title.textWrappingMode = TextWrappingModes.NoWrap;
             type.Gold(title);
             _count = type.Text(_card, "Count", string.Empty, TextStyle.Label, top, new Vector2(0, -158), new Vector2(900, 36));
             _count.color = TypeKit.Parchment;

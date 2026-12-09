@@ -185,7 +185,7 @@ namespace GaliosDen.Game.UI
             chrome.Icon(_gearContent, "ShardIcon", IconId.Shard, top, new Vector2(232, -26), 36, Color.Lerp(UiColors.Magic, Color.white, 0.3f));
             _shards = Ui.Type.Text(_gearContent, "Shards", "0 shards", TextStyle.Label, top, new Vector2(372, -26), new Vector2(232, 34), TextAlignmentOptions.Left);
             _shards.color = Color.Lerp(UiColors.Magic, Color.white, 0.4f);
-            _shards.enableWordWrapping = false;
+            _shards.textWrappingMode = TextWrappingModes.NoWrap;
 
             for (int i = 0; i < _worn.Length; i++)
             {
@@ -204,7 +204,7 @@ namespace GaliosDen.Game.UI
             float header = buttons - 52f - 64f;
             _stashTitle = Ui.Type.Text(_gearContent, "StashTitle", "STASH", TextStyle.Label, top, new Vector2(-190, header), new Vector2(580, 34), TextAlignmentOptions.Left);
             _stashTitle.color = UiColors.Gold;
-            _stashTitle.enableWordWrapping = false;
+            _stashTitle.textWrappingMode = TextWrappingModes.NoWrap;
             _sort = chrome.Button(_gearContent, "Sort", "BY RARITY", top, new Vector2(330, header), new Vector2(318, 96), ButtonKind.Secondary, ToggleSort, IconId.Reroll);
 
             float filters = header - 48f - 60f;
@@ -245,10 +245,10 @@ namespace GaliosDen.Game.UI
                 var name = type.Text(odds, "Name" + i, GearUi.RarityName(rarity).ToUpperInvariant(), TextStyle.Label, new Vector2(0.5f, 1f), new Vector2(x, -84), new Vector2(180, 30));
                 name.fontSize = 19;
                 name.color = colour;
-                name.enableWordWrapping = false;
+                name.textWrappingMode = TextWrappingModes.NoWrap;
                 _rates[i] = type.Text(odds, "Rate" + i, string.Empty, TextStyle.Number, new Vector2(0.5f, 1f), new Vector2(x, -138), new Vector2(180, 60));
                 _rates[i].color = colour;
-                _rates[i].enableWordWrapping = false;
+                _rates[i].textWrappingMode = TextWrappingModes.NoWrap;
             }
 
             // The pity: how far the next sure Epic and Legendary are.
@@ -279,7 +279,7 @@ namespace GaliosDen.Game.UI
             var colour = Color.Lerp(GearUi.RarityColor(rarity), Color.white, 0.2f);
             var text = Ui.Type.Text(parent, name + "Text", string.Empty, TextStyle.BodyStrong, new Vector2(0.5f, 1f), new Vector2(0, y), new Vector2(880, 40), TextAlignmentOptions.Left);
             text.fontSize = 28;
-            text.enableWordWrapping = false;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
             text.color = colour;
             bar = FillBar.Create(Ui.Chrome, parent, name + "Bar", new Vector2(0.5f, 1f), new Vector2(0, y - 34f), new Vector2(880, 14), GearUi.RarityColor(rarity));
             return text;
@@ -612,17 +612,17 @@ namespace GaliosDen.Game.UI
 
                 var name = type.Text(rt, "Name", pack.Name, TextStyle.Subheading, left, new Vector2(140 + 250, -44), new Vector2(500, 54), TextAlignmentOptions.Left);
                 name.fontSize = 40;
-                name.enableWordWrapping = false;
+                name.textWrappingMode = TextWrappingModes.NoWrap;
                 var summary = type.Text(rt, "Summary", pack.Summary, TextStyle.Caption, left, new Vector2(140 + 250, -92), new Vector2(500, 36), TextAlignmentOptions.Left);
                 summary.fontSize = 26;
                 summary.color = UiColors.Parchment;
-                summary.enableWordWrapping = false;
+                summary.textWrappingMode = TextWrappingModes.NoWrap;
 
                 card.Buy = chrome.Button(rt, "Buy", "OPEN  " + pack.Price, new Vector2(1, 1), new Vector2(-172, -70), new Vector2(304, 108), ButtonKind.Primary, buy, IconId.Coin);
 
                 card.LockLine = type.Text(rt, "Promise", string.Empty, TextStyle.BodyStrong, new Vector2(0.5f, 1f), new Vector2(0, -152), new Vector2(900, 40), TextAlignmentOptions.Left);
                 card.LockLine.fontSize = 28;
-                card.LockLine.enableWordWrapping = false;
+                card.LockLine.textWrappingMode = TextWrappingModes.NoWrap;
 
                 var title = type.Text(rt, "OddsTitle", "THE BEST ITEM INSIDE", TextStyle.Label, new Vector2(0.5f, 1f), new Vector2(0, -200), new Vector2(900, 30), TextAlignmentOptions.Left);
                 title.fontSize = 20;
@@ -637,11 +637,11 @@ namespace GaliosDen.Game.UI
                     var label = type.Text(rt, "Rarity" + i, GearUi.RarityName(rarity).ToUpperInvariant(), TextStyle.Label, new Vector2(0.5f, 1f), new Vector2(x, -240), new Vector2(176, 26));
                     label.fontSize = 17;
                     label.color = possible ? colour : UiColors.Faint;
-                    label.enableWordWrapping = false;
+                    label.textWrappingMode = TextWrappingModes.NoWrap;
                     var chance = type.Text(rt, "Chance" + i, possible ? GearUi.Chance(best[i] / 100.0) : "–", TextStyle.BodyStrong, new Vector2(0.5f, 1f), new Vector2(x, -280), new Vector2(176, 44));
                     chance.fontSize = 34;
                     chance.color = possible ? colour : UiColors.Faint;
-                    chance.enableWordWrapping = false;
+                    chance.textWrappingMode = TextWrappingModes.NoWrap;
                 }
 
                 var slot = pack.SlotOdds;
@@ -655,7 +655,7 @@ namespace GaliosDen.Game.UI
                 card.Odds = type.Text(rt, "Each", each.ToString(), TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0, -332), new Vector2(900, 32), TextAlignmentOptions.Left);
                 card.Odds.fontSize = 21;
                 card.Odds.color = UiColors.Faint;
-                card.Odds.enableWordWrapping = false;
+                card.Odds.textWrappingMode = TextWrappingModes.NoWrap;
                 card.Odds.enableAutoSizing = true;
                 card.Odds.fontSizeMax = 21;
                 card.Odds.fontSizeMin = 15;

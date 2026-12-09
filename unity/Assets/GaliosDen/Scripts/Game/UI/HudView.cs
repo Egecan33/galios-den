@@ -156,12 +156,12 @@ namespace GaliosDen.Game.UI
 
             _floor = type.Text(_root, "Floor", "FLOOR 1", TextStyle.Heading, top, new Vector2(0, -64), new Vector2(500, 64));
             _floor.fontSize = 56;
-            _floor.enableWordWrapping = false;
+            _floor.textWrappingMode = TextWrappingModes.NoWrap;
             type.Gold(_floor);
             _biome = type.Text(_root, "Biome", "", TextStyle.LoreItalic, top, new Vector2(0, -118), new Vector2(500, 40));
             _biome.fontSize = 32;
             _biome.color = TypeKit.Parchment;
-            _biome.enableWordWrapping = false;
+            _biome.textWrappingMode = TextWrappingModes.NoWrap;
 
             _pipRow = UiKit.Rect(_root, "Pips", top, new Vector2(0, -162), new Vector2(400, 40));
             _pips = new Image[Balance.FloorSize];
@@ -175,7 +175,7 @@ namespace GaliosDen.Game.UI
             UiKit.Image(_goldIcon, SpriteFactory.Coin, Color.white);
             _gold = type.Text(goldBox, "Amount", "0", TextStyle.Number, new Vector2(1, 0.5f), new Vector2(-92, 1), new Vector2(150, 70), TextAlignmentOptions.Right);
             _gold.color = UiColors.Gold;
-            _gold.enableWordWrapping = false;
+            _gold.textWrappingMode = TextWrappingModes.NoWrap;
 
             // Carried gear: a satchel under the gold, there once the heir carries something.
             _satchel = UiKit.Rect(_root, "Satchel", new Vector2(1, 1), new Vector2(-90, -204), new Vector2(116, 116));
@@ -195,7 +195,7 @@ namespace GaliosDen.Game.UI
             _satchelCount = type.Text(_satchel, "Count", "0", TextStyle.Number, new Vector2(1, 0), new Vector2(-22, 25), new Vector2(60, 44));
             _satchelCount.fontSize = 30;
             _satchelCount.color = UiColors.Ivory;
-            _satchelCount.enableWordWrapping = false;
+            _satchelCount.textWrappingMode = TextWrappingModes.NoWrap;
             _satchel.gameObject.SetActive(false);
 
             // Enemy.
@@ -203,7 +203,7 @@ namespace GaliosDen.Game.UI
             _enemyGroup = _enemyPanel.gameObject.AddComponent<CanvasGroup>();
             _enemyGroup.blocksRaycasts = false;
             _enemyName = type.Text(_enemyPanel, "Name", "", TextStyle.Subheading, new Vector2(0.5f, 1), new Vector2(0, -28), new Vector2(760, 56));
-            _enemyName.enableWordWrapping = false;
+            _enemyName.textWrappingMode = TextWrappingModes.NoWrap;
             _enemyName.enableAutoSizing = true;
             _enemyName.fontSizeMin = 28;
             _enemyName.fontSizeMax = 46;
@@ -223,7 +223,7 @@ namespace GaliosDen.Game.UI
             _crest = chrome.Medallion(_root, "Crest", bottom, new Vector2(-230, 220), 52, IconId.Bloodline, Palette.Cape, UiColors.Ivory);
             _heir = type.Text(_root, "Heir", "", TextStyle.BodyStrong, bottom, new Vector2(30, 218), new Vector2(BarWidth, 40), TextAlignmentOptions.Left);
             _heir.fontSize = 28;
-            _heir.enableWordWrapping = false;
+            _heir.textWrappingMode = TextWrappingModes.NoWrap;
             _heir.overflowMode = TextOverflowModes.Ellipsis;
             type.Shaded(_heir);
 
@@ -284,7 +284,7 @@ namespace GaliosDen.Game.UI
             _abilityName.enableAutoSizing = true;
             _abilityName.fontSizeMin = 20;
             _abilityName.fontSizeMax = 28;
-            _abilityName.enableWordWrapping = false;
+            _abilityName.textWrappingMode = TextWrappingModes.NoWrap;
             type.Shaded(_abilityName);
             _ability.gameObject.SetActive(false);
 
@@ -306,7 +306,7 @@ namespace GaliosDen.Game.UI
             _trickName.enableAutoSizing = true;
             _trickName.fontSizeMin = 20;
             _trickName.fontSizeMax = 28;
-            _trickName.enableWordWrapping = false;
+            _trickName.textWrappingMode = TextWrappingModes.NoWrap;
             type.Shaded(_trickName);
             _trick.gameObject.SetActive(false);
 

@@ -114,12 +114,12 @@ namespace GaliosDen.Game.UI
 
             var top = new Vector2(0.5f, 1f);
             _banner = type.Text(_root, "Banner", "ESCAPED", TextStyle.Title, top, new Vector2(0, -230), new Vector2(1040, 160));
-            _banner.enableWordWrapping = false;
+            _banner.textWrappingMode = TextWrappingModes.NoWrap;
             _banner.enableAutoSizing = true;
             _banner.fontSizeMin = 60;
             _banner.fontSizeMax = 132;
             _heir = type.Text(_root, "Heir", "", TextStyle.Subheading, top, new Vector2(0, -350), new Vector2(980, 60));
-            _heir.enableWordWrapping = false;
+            _heir.textWrappingMode = TextWrappingModes.NoWrap;
             _heir.enableAutoSizing = true;
             _heir.fontSizeMin = 28;
             _heir.fontSizeMax = 46;
@@ -137,7 +137,7 @@ namespace GaliosDen.Game.UI
                 _cells[i] = cell;
                 var number = type.Text(cell, "Value", "0", TextStyle.Number, new Vector2(0.5f, 0.5f), new Vector2(0, 18), new Vector2(460, 84));
                 number.fontSize = 72;
-                number.enableWordWrapping = false;
+                number.textWrappingMode = TextWrappingModes.NoWrap;
                 _ui.Type.Gold(number, glow: false);
                 _numbers[i] = RollingNumber.On(number);
                 _labels[i] = type.Text(cell, "Label", names[i], TextStyle.Label, new Vector2(0.5f, 0.5f), new Vector2(0, -48), new Vector2(460, 34));
@@ -210,12 +210,12 @@ namespace GaliosDen.Game.UI
             _deeds = _ui.Type.Text(_live, "Deeds", "", TextStyle.Caption, left, new Vector2(150 + 400, -100), new Vector2(800, 40), TextAlignmentOptions.Left);
             _deeds.fontSize = 26;
             _deeds.color = TypeKit.Parchment;
-            _deeds.enableWordWrapping = false;
+            _deeds.textWrappingMode = TextWrappingModes.NoWrap;
             _deeds.overflowMode = TextOverflowModes.Ellipsis;
             _boardLine = _ui.Type.Text(_live, "Board", "", TextStyle.Caption, left, new Vector2(150 + 400, -154), new Vector2(800, 40), TextAlignmentOptions.Left);
             _boardLine.fontSize = 26;
             _boardLine.color = TypeKit.Parchment;
-            _boardLine.enableWordWrapping = false;
+            _boardLine.textWrappingMode = TextWrappingModes.NoWrap;
             _boardLine.overflowMode = TextOverflowModes.Ellipsis;
             _live.gameObject.SetActive(false);
         }
@@ -477,7 +477,7 @@ namespace GaliosDen.Game.UI
             _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(34, 0), 60, icon, Color.Lerp(tint, Color.black, 0.65f), tint);
             var label = _ui.Type.Text(row, "Text", text, TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(84 + 420, 0), new Vector2(840, 60), TextAlignmentOptions.Left);
             label.fontSize = 30;
-            label.enableWordWrapping = false;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
             // A long line (three gear names) shrinks a little before it is cut.
             label.enableAutoSizing = true;
             label.fontSizeMax = 30;

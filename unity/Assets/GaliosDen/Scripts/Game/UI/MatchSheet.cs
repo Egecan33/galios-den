@@ -86,7 +86,7 @@ namespace GaliosDen.Game.UI
             _kicker.color = UiColors.Gold;
             _kicker.characterSpacing = 5f;
             _title = _ui.Type.Text(_card, "Title", "", TextStyle.Heading, top, new Vector2(0, -196), new Vector2(920, 70));
-            _title.enableWordWrapping = false;
+            _title.textWrappingMode = TextWrappingModes.NoWrap;
             _title.enableAutoSizing = true;
             _title.fontSizeMin = 32;
             _title.fontSizeMax = 54;
@@ -164,7 +164,7 @@ namespace GaliosDen.Game.UI
             var name = _ui.Type.Text(row, "Name", bloodline.Called(suitor), TextStyle.Subheading, left, new Vector2(186, -26), new Vector2(width - 200f, 48), TextAlignmentOptions.TopLeft);
             name.rectTransform.pivot = new Vector2(0, 1);
             name.fontSize = 36;
-            name.enableWordWrapping = false;
+            name.textWrappingMode = TextWrappingModes.NoWrap;
             name.enableAutoSizing = true;
             name.fontSizeMin = 24;
             name.fontSizeMax = 36;
@@ -213,7 +213,7 @@ namespace GaliosDen.Game.UI
             renown.rectTransform.pivot = new Vector2(0, 1);
             renown.fontSize = 22;
             renown.color = suitor.Renown > 0 ? UiColors.Gold : TypeKit.Faint;
-            renown.enableWordWrapping = false;
+            renown.textWrappingMode = TextWrappingModes.NoWrap;
             renown.enableAutoSizing = true;
             renown.fontSizeMin = 15;
             renown.fontSizeMax = 22;

@@ -3,6 +3,7 @@ using GaliosDen.Game.Art;
 using GaliosDen.Game.Flow;
 using TMPro;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -23,7 +24,7 @@ namespace GaliosDen.Editor
         private const string ArtPath = Root + "/Resources/GameArt.asset";
         public const string ScenePath = Root + "/Scenes/Main.unity";
         private const string TmpSettings = "Assets/TextMesh Pro/Resources/TMP Settings.asset";
-        private const string TmpPackage = "Packages/com.unity.textmeshpro/Package Resources/TMP Essential Resources.unitypackage";
+        private const string TmpPackage = "Packages/com.unity.ugui/Package Resources/TMP Essential Resources.unitypackage";
         private const string FontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
 
         [MenuItem("Galio's Den/Set Up Project")]
@@ -134,7 +135,7 @@ namespace GaliosDen.Editor
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.25f, 0.22f, 0.32f);
-            var lighting = new LightingSettings { bakedGI = false, realtimeGI = false, autoGenerate = false };
+            var lighting = new LightingSettings { bakedGI = false, realtimeGI = false };
             Lightmapping.lightingSettings = lighting;
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -151,7 +152,7 @@ namespace GaliosDen.Editor
             PlayerSettings.runInBackground = false;
             PlayerSettings.SplashScreen.show = false;
             PlayerSettings.SetGraphicsAPIs(BuildTarget.WebGL, new[] { GraphicsDeviceType.OpenGLES3 });
-            PlayerSettings.SetManagedStrippingLevel(BuildTargetGroup.WebGL, ManagedStrippingLevel.Low);
+            PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, ManagedStrippingLevel.Low);
             PlayerSettings.stripEngineCode = true;
             PlayerSettings.WebGL.template = "PROJECT:GaliosDen";
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;

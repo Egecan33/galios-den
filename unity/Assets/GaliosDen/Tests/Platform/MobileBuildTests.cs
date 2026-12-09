@@ -4,6 +4,7 @@ using System.Xml;
 using GaliosDen.Editor;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEngine;
 
 namespace GaliosDen.Platform.Tests
@@ -70,8 +71,8 @@ namespace GaliosDen.Platform.Tests
         public void Both_stores_get_the_same_identifier_and_version()
         {
             Assert.That(PlayerSettings.productName, Is.EqualTo("Galio's Den"));
-            Assert.That(PlayerSettings.GetApplicationIdentifier(BuildTargetGroup.iOS), Is.EqualTo(MobileBuild.BundleId));
-            Assert.That(PlayerSettings.GetApplicationIdentifier(BuildTargetGroup.Android), Is.EqualTo(MobileBuild.BundleId));
+            Assert.That(PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.iOS), Is.EqualTo(MobileBuild.BundleId));
+            Assert.That(PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android), Is.EqualTo(MobileBuild.BundleId));
             Assert.That(MobileBuild.BundleId, Is.EqualTo("com.egecanaktan.galiosden"));
             Assert.That(PlayerSettings.bundleVersion, Is.EqualTo("1.0.0"));
             Assert.That(PlayerSettings.iOS.buildNumber, Is.EqualTo("1"));
@@ -89,9 +90,9 @@ namespace GaliosDen.Platform.Tests
         [Test]
         public void The_ios_settings_are_the_ones_the_app_store_needs()
         {
-            Assert.That(PlayerSettings.GetScriptingBackend(BuildTargetGroup.iOS), Is.EqualTo(ScriptingImplementation.IL2CPP));
-            Assert.That(PlayerSettings.GetArchitecture(BuildTargetGroup.iOS), Is.EqualTo(1));
-            Assert.That(PlayerSettings.iOS.targetOSVersionString, Is.EqualTo("13.0"));
+            Assert.That(PlayerSettings.GetScriptingBackend(NamedBuildTarget.iOS), Is.EqualTo(ScriptingImplementation.IL2CPP));
+            Assert.That(PlayerSettings.GetArchitecture(NamedBuildTarget.iOS), Is.EqualTo(1));
+            Assert.That(PlayerSettings.iOS.targetOSVersionString, Is.EqualTo("15.0"));
             Assert.That(PlayerSettings.iOS.requiresFullScreen, Is.True);
             Assert.That(PlayerSettings.iOS.targetDevice, Is.EqualTo(iOSTargetDevice.iPhoneAndiPad));
         }
@@ -99,9 +100,9 @@ namespace GaliosDen.Platform.Tests
         [Test]
         public void The_android_settings_are_the_ones_google_play_needs()
         {
-            Assert.That(PlayerSettings.GetScriptingBackend(BuildTargetGroup.Android), Is.EqualTo(ScriptingImplementation.IL2CPP));
+            Assert.That(PlayerSettings.GetScriptingBackend(NamedBuildTarget.Android), Is.EqualTo(ScriptingImplementation.IL2CPP));
             Assert.That(PlayerSettings.Android.targetArchitectures & AndroidArchitecture.ARM64, Is.EqualTo(AndroidArchitecture.ARM64));
-            Assert.That(PlayerSettings.Android.minSdkVersion, Is.EqualTo(AndroidSdkVersions.AndroidApiLevel24));
+            Assert.That(PlayerSettings.Android.minSdkVersion, Is.EqualTo(AndroidSdkVersions.AndroidApiLevel25));
             Assert.That(PlayerSettings.Android.targetSdkVersion, Is.EqualTo(AndroidSdkVersions.AndroidApiLevelAuto));
             Assert.That(PlayerSettings.Android.forceInternetPermission, Is.False);
         }
@@ -125,7 +126,7 @@ namespace GaliosDen.Platform.Tests
             foreach (int size in AppIcons.AdaptiveSizes) AssertIcon(AppIcons.AdaptiveForegroundPath(size), size, false);
             AssertIcon(AppIcons.AdaptiveBackgroundPath, AppIcons.AdaptiveSizes[0], false);
 
-            var icons = PlayerSettings.GetIconsForTargetGroup(BuildTargetGroup.Unknown);
+            var icons = PlayerSettings.GetIcons(NamedBuildTarget.Unknown, IconKind.Any);
             Assert.That(icons.Length, Is.GreaterThan(0));
             Assert.That(icons[0] == master, Is.True);
         }

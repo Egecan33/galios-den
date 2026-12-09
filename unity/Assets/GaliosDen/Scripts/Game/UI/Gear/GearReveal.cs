@@ -127,7 +127,7 @@ namespace GaliosDen.Game.UI
             _title = type.Text(_root, "Title", string.Empty, TextStyle.Subheading, new Vector2(0.5f, 1f), new Vector2(0, -150), new Vector2(980, 70));
             type.Gold(_title, glow: false);
             _title.characterSpacing = 6f;
-            _title.enableWordWrapping = false;
+            _title.textWrappingMode = TextWrappingModes.NoWrap;
             _title.enableAutoSizing = true;
             _title.fontSizeMax = 44;
             _title.fontSizeMin = 28;
@@ -202,7 +202,7 @@ namespace GaliosDen.Game.UI
             _cardLines.fontSizeMin = 20;
             _cardTag = type.Text(_card, "Tag", string.Empty, TextStyle.BodyStrong, new Vector2(0.5f, 0f), new Vector2(0, 58), new Vector2(540, 50));
             _cardTag.fontSize = 32;
-            _cardTag.enableWordWrapping = false;
+            _cardTag.textWrappingMode = TextWrappingModes.NoWrap;
             _card.gameObject.SetActive(false);
         }
 
@@ -213,14 +213,14 @@ namespace GaliosDen.Game.UI
             for (int i = 0; i < MaxTiles; i++) _tiles[i] = Tile.Create(_ui, _summary, i);
             _totals = type.Text(_summary, "Totals", string.Empty, TextStyle.BodyStrong, new Vector2(0.5f, 0f), new Vector2(0, 330), new Vector2(1000, 50));
             _totals.fontSize = 32;
-            _totals.enableWordWrapping = false;
+            _totals.textWrappingMode = TextWrappingModes.NoWrap;
             _totals.enableAutoSizing = true;
             _totals.fontSizeMax = 32;
             _totals.fontSizeMin = 22;
             _pity = type.Text(_summary, "Pity", string.Empty, TextStyle.Caption, new Vector2(0.5f, 0f), new Vector2(0, 274), new Vector2(1000, 44));
             _pity.fontSize = 26;
             _pity.color = UiColors.Parchment;
-            _pity.enableWordWrapping = false;
+            _pity.textWrappingMode = TextWrappingModes.NoWrap;
             _pity.enableAutoSizing = true;
             _pity.fontSizeMax = 26;
             _pity.fontSizeMin = 19;
@@ -592,7 +592,7 @@ namespace GaliosDen.Game.UI
                 tile.Name.overflowMode = TextOverflowModes.Ellipsis;
                 tile.Tag = ui.Type.Text(tile.Rect, "Tag", string.Empty, TextStyle.Label, new Vector2(0.5f, 0f), new Vector2(0, 30), new Vector2(180, 28));
                 tile.Tag.fontSize = 19;
-                tile.Tag.enableWordWrapping = false;
+                tile.Tag.textWrappingMode = TextWrappingModes.NoWrap;
                 tile.Rect.gameObject.SetActive(false);
                 return tile;
             }

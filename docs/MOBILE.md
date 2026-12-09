@@ -24,7 +24,7 @@ The game's title is now **Gabalio's Den** (the Hall's title says so). The web pa
 
 ### 2. Install a Unity editor that the stores accept, with both modules
 
-The project is on Unity 2022.3.27f1 (May 2024). That exact version can export a build, but it is too old for a store release in December 2026 (see [the Unity version risk](#2-the-unity-version-is-too-old-for-the-stores)). Two ways forward:
+The project is on Unity 6000.3.30f1; install that version. It was on Unity 2022.3.27f1 (May 2024), which can export a build but is too old for a store release in December 2026 (see [the Unity version risk](#2-the-unity-version-is-too-old-for-the-stores)). The two ways forward that were weighed:
 
 | Way | What to install in Unity Hub | Notes |
 | --- | --- | --- |
@@ -138,8 +138,8 @@ The web build behaves as before: every phone-only behaviour above is switched on
 | Bundle identifier (iOS and Android) | `com.egecanaktan.galiosden` |
 | Version / build | 1.0.0 / 1 (iOS build number and Android version code) |
 | Orientation | Portrait only; status bar hidden |
-| iOS | IL2CPP, ARM64, iOS 13.0 or later, iPhone and iPad, requires full screen, other apps' audio keeps playing, launch screen in one plain colour, the first swipe from the bottom edge only wakes the home bar |
-| Android | IL2CPP, ARM64 and ARMv7, Android 7.0 (API 24) or later, target API "highest installed", OpenGL ES 3, App Bundle (AAB), no forced internet or storage permission |
+| iOS | IL2CPP, ARM64, iOS 15.0 or later, iPhone and iPad, requires full screen, other apps' audio keeps playing, launch screen in one plain colour, the first swipe from the bottom edge only wakes the home bar |
+| Android | IL2CPP, ARM64 and ARMv7, Android 7.1 (API 25) or later, target API "highest installed", OpenGL ES 3, App Bundle (AAB), no forced internet or storage permission |
 | Splash and launch colour | `#1B1426`, the dusk colour the game opens on |
 | Quality level | Medium on phones (Unity's default); the lights, shadows and anti-aliasing that matter are set in code |
 | Packages | `com.unity.modules.androidjni` added (needed to talk to the Android vibrator) |
@@ -229,7 +229,7 @@ adb install -r build/android/galios-den.apk
 The same builds without the scripts:
 
 ```bash
-UNITY=/Applications/Unity/Hub/Editor/2022.3.27f1/Unity.app/Contents/MacOS/Unity
+UNITY=/Applications/Unity/Hub/Editor/6000.3.30f1/Unity.app/Contents/MacOS/Unity
 $UNITY -batchmode -quit -projectPath unity -buildTarget iOS     -executeMethod GaliosDen.Editor.MobileBuild.BuildIOS     -logFile build/logs/ios.log
 $UNITY -batchmode -quit -projectPath unity -buildTarget Android -executeMethod GaliosDen.Editor.MobileBuild.BuildAndroid -logFile build/logs/android.log
 ```
@@ -359,6 +359,8 @@ So a newer editor is part of the job, not an option; see step 2. The scripts and
 
 On a Personal licence, Unity 2022.3 always shows "Made with Unity" at launch on iOS and Android. Its background is already set to the game's colour so it does not flash. Unity 6 lets Personal users turn it off.
 
+**Unity 6.** The project now opens in Unity 6000.3.30f1, with the splash off (`ProjectSetup` sets it). That editor builds for iOS 15.0 and Android 7.1 (API 25) at the lowest, so those are the minimums now (the table above lists them). Install that version with the iOS and Android modules in step 2; `tools/` reads the version from `ProjectVersion.txt`.
+
 ### 4. A run does not survive the app being closed
 
 Backgrounding pauses the run and saves the family, and coming back resumes it. But the run itself lives in memory: if iOS or Android closes the app while it is in the background (low memory, or the player swipes it away), that heir's run is gone and the game opens in the Hall. Gold already banked and everything in the family is safe. Players may read this as lost progress; saving a run in progress would be new work in Core.
@@ -391,7 +393,7 @@ Not verified, because no iOS or Android module, Xcode or device was available:
 | The native iOS haptics plugin (`GaliosDenHaptics.mm`) | It has never been compiled by Xcode. A Perfect should give a light tap, a hit a heavy one |
 | Android vibration through JNI | Same two moments. Strength varies a lot between phones; the durations and amplitudes are constants at the top of `Haptics.cs` |
 | Per-size icon slots | After the first build, check the app icon on the home screen, in Settings and in the app switcher; on Android check the adaptive icon on a round and a square launcher |
-| The launch screen | iOS: plain `#1B1426` with no logo and no white flash, then the Unity splash, then the game. Android 12 and later show the app icon on the system's own launch screen first; its background colour comes from the system theme and has not been looked at |
+| The launch screen | iOS: plain `#1B1426` with no logo and no white flash, then the game (the Unity splash is off in Unity 6). Android 12 and later show the app icon on the system's own launch screen first; its background colour comes from the system theme and has not been looked at |
 | Safe area on a real notch | HUD buttons clear of the Dynamic Island and the home indicator; the dark shades reach the edges; nothing important under an Android punch-hole |
 | Touch feel and timing | Parry windows were tuned with a mouse and a web browser. Check they feel the same at 60 Hz and 120 Hz |
 | Performance and heat | 60 fps on a mid-range Android phone through a boss fight; no stutter when a new enemy appears |

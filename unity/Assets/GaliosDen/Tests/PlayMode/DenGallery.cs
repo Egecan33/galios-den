@@ -121,7 +121,7 @@ namespace GaliosDen.Game.Tests
             // The Codex shelves that list them.
             c.Hall.Select(HallTab.Codex);
             yield return null;
-            var page = UnityEngine.Object.FindObjectOfType<CodexPage>(true);
+            var page = UnityEngine.Object.FindFirstObjectByType<CodexPage>(FindObjectsInactive.Include);
             foreach (string section in new[] { CodexBook.Events, CodexBook.Genes, CodexBook.Combos, CodexBook.Traits })
             {
                 if (page == null || page.Header(section) == null) continue;

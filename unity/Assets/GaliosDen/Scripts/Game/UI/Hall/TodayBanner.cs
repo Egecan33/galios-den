@@ -59,12 +59,12 @@ namespace GaliosDen.Game.UI
             kicker.fontSize = 21;
             banner._line = ui.Type.Text(rt, "Line", "", TextStyle.BodyStrong, left, new Vector2(146 + 330, 2), new Vector2(660, 40), TextAlignmentOptions.Left);
             banner._line.fontSize = 29;
-            banner._line.enableWordWrapping = false;
+            banner._line.textWrappingMode = TextWrappingModes.NoWrap;
             banner._line.overflowMode = TextOverflowModes.Ellipsis;
             banner._rule = ui.Type.Text(rt, "Rule", "", TextStyle.Caption, left, new Vector2(146 + 330, -36), new Vector2(660, 34), TextAlignmentOptions.Left);
             banner._rule.fontSize = 23;
             banner._rule.color = TypeKit.Parchment;
-            banner._rule.enableWordWrapping = false;
+            banner._rule.textWrappingMode = TextWrappingModes.NoWrap;
             banner._rule.overflowMode = TextOverflowModes.Ellipsis;
             ui.Chrome.Icon(rt, "Open", IconId.ChevronRight, new Vector2(1, 0.5f), new Vector2(-50, 0), 46, UiColors.Gold);
             banner._dot = ui.Chrome.Sprite(rt, "Dot", UiArt.Disc, new Vector2(0, 0.5f), new Vector2(118, 40), new Vector2(24, 24), UiColors.Gold);

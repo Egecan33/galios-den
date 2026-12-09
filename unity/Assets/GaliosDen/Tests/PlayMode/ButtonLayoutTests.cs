@@ -38,7 +38,7 @@ namespace GaliosDen.Game.Tests
 
             int seen = 0;
             var corners = new Vector3[4];
-            foreach (var button in Object.FindObjectsOfType<CarvedButton>())
+            foreach (var button in Object.FindObjectsByType<CarvedButton>(FindObjectsSortMode.InstanceID))
             {
                 var icon = button.IconRect;
                 var label = button.Label;

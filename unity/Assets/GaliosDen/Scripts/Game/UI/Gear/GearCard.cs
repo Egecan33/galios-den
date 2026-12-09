@@ -99,7 +99,7 @@ namespace GaliosDen.Game.UI
             _slot.fontSize = 17;
             _slot.characterSpacing = 4f;
             _slot.color = UiColors.Faint;
-            _slot.enableWordWrapping = false;
+            _slot.textWrappingMode = TextWrappingModes.NoWrap;
 
             _name = _ui.Type.Text(Rect, "Name", string.Empty, TextStyle.BodyStrong, corner, new Vector2(214, -48), new Vector2(184, 68), TextAlignmentOptions.Left);
             _name.enableAutoSizing = true;
@@ -109,7 +109,7 @@ namespace GaliosDen.Game.UI
             _name.overflowMode = TextOverflowModes.Ellipsis;
 
             _kicker = _ui.Type.Text(Rect, "Kicker", string.Empty, TextStyle.Label, corner, new Vector2(214, -98), new Vector2(184, 26), TextAlignmentOptions.Left);
-            _kicker.enableWordWrapping = false;
+            _kicker.textWrappingMode = TextWrappingModes.NoWrap;
             _kicker.enableAutoSizing = true;
             _kicker.fontSizeMax = 19;
             _kicker.fontSizeMin = 14;
@@ -117,7 +117,7 @@ namespace GaliosDen.Game.UI
 
             _power = _ui.Type.Text(Rect, "Power", string.Empty, TextStyle.Caption, corner, new Vector2(214, -128), new Vector2(184, 30), TextAlignmentOptions.Left);
             _power.fontSize = 23;
-            _power.enableWordWrapping = false;
+            _power.textWrappingMode = TextWrappingModes.NoWrap;
             _power.color = UiColors.Parchment;
 
             _bar = FillBar.Create(chrome, Rect, "Durability", new Vector2(0.5f, 0), new Vector2(0, 24), new Vector2(Width - 40, 14), UiColors.Heal);
@@ -125,7 +125,7 @@ namespace GaliosDen.Game.UI
             _stamp = _ui.Type.Text(Rect, "Broken", "BROKEN", TextStyle.Label, corner, new Vector2(64, -70), new Vector2(130, 34));
             _stamp.fontSize = 22;
             _stamp.characterSpacing = 4f;
-            _stamp.enableWordWrapping = false;
+            _stamp.textWrappingMode = TextWrappingModes.NoWrap;
             _ui.Type.Outlined(_stamp);
             _stamp.color = Color.Lerp(UiColors.Danger, Color.white, 0.25f);
             _stamp.rectTransform.localEulerAngles = new Vector3(0, 0, 12f);

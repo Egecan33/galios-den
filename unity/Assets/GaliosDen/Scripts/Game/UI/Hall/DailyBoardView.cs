@@ -137,7 +137,7 @@ namespace GaliosDen.Game.UI
             place.color = index < 3 ? UiColors.Gold : UiColors.Ivory.WithAlpha(0.7f);
             var name = _ui.Type.Text(row, "House", entry.IsPlayer ? entry.House + "  (you)" : entry.House, TextStyle.BodyStrong, left, new Vector2(100 + 280, 14), new Vector2(560, 44), TextAlignmentOptions.Left);
             name.fontSize = 34;
-            name.enableWordWrapping = false;
+            name.textWrappingMode = TextWrappingModes.NoWrap;
             name.overflowMode = TextOverflowModes.Ellipsis;
             name.color = entry.IsPlayer ? UiColors.Gold : UiColors.Ivory;
             string detail = entry.IsPlayer ? entry.Detail : entry.Style + "  ·  " + entry.Detail;

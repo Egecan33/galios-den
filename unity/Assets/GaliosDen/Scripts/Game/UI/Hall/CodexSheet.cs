@@ -151,19 +151,19 @@ namespace GaliosDen.Game.UI
             _position = _ui.Type.Text(_panel, "Position", string.Empty, TextStyle.Label, top, new Vector2(0f, -y - 16f), new Vector2(300f, 32f));
             _position.fontSize = 22f;
             _position.color = TypeKit.Faint;
-            _position.enableWordWrapping = false;
+            _position.textWrappingMode = TextWrappingModes.NoWrap;
             y += 40f;
             _kicker = _ui.Type.Text(_panel, "Kicker", string.Empty, TextStyle.Label, top, new Vector2(0f, -y - 18f), new Vector2(860f, 36f));
             _kicker.color = UiColors.Gold;
             _kicker.fontSize = 24f;
-            _kicker.enableWordWrapping = false;
+            _kicker.textWrappingMode = TextWrappingModes.NoWrap;
             _kicker.enableAutoSizing = true;
             _kicker.fontSizeMin = 18f;
             _kicker.fontSizeMax = 24f;
             _kicker.overflowMode = TextOverflowModes.Ellipsis;
             y += 40f;
             _title = _ui.Type.Text(_panel, "Title", string.Empty, TextStyle.Heading, top, new Vector2(0f, -y - 38f), new Vector2(880f, 76f));
-            _title.enableWordWrapping = false;
+            _title.textWrappingMode = TextWrappingModes.NoWrap;
             _title.enableAutoSizing = true;
             _title.fontSizeMin = 36f;
             _title.fontSizeMax = 60f;
@@ -173,7 +173,7 @@ namespace GaliosDen.Game.UI
             _verb = _ui.Type.Text(_verbPlate, "Verb", string.Empty, TextStyle.Label, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(280f, 50f));
             _verb.color = UiColors.Gold;
             _verb.fontSize = 30f;
-            _verb.enableWordWrapping = false;
+            _verb.textWrappingMode = TextWrappingModes.NoWrap;
             _verb.enableAutoSizing = true;
             _verb.fontSizeMin = 20f;
             _verb.fontSizeMax = 30f;
@@ -401,7 +401,7 @@ namespace GaliosDen.Game.UI
                             _related.rectTransform.pivot = new Vector2(0f, 1f);
                             _related.color = UiColors.Gold;
                             _related.fontSize = 24f;
-                            _related.enableWordWrapping = false;
+                            _related.textWrappingMode = TextWrappingModes.NoWrap;
                         }
 
                         _related.gameObject.SetActive(true);
@@ -444,7 +444,7 @@ namespace GaliosDen.Game.UI
                 label.rectTransform.pivot = new Vector2(0f, 1f);
                 label.fontSize = BodyFont;
                 label.lineSpacing = 4f;
-                label.enableWordWrapping = true;
+                label.textWrappingMode = TextWrappingModes.Normal;
                 _facts.Add(label);
             }
 
@@ -464,7 +464,7 @@ namespace GaliosDen.Game.UI
                 trim.rectTransform.anchorMax = Vector2.one;
                 var label = _ui.Type.Text(rt, "Label", string.Empty, TextStyle.BodyStrong, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(160f, ChipHeight - 12f));
                 label.fontSize = 28f;
-                label.enableWordWrapping = false;
+                label.textWrappingMode = TextWrappingModes.NoWrap;
                 label.overflowMode = TextOverflowModes.Ellipsis;
                 label.color = TypeKit.Ivory;
                 var button = rt.gameObject.AddComponent<Button>();

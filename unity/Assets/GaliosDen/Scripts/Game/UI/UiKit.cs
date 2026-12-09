@@ -140,7 +140,7 @@ namespace GaliosDen.Game.UI
             label.color = color;
             label.alignment = align;
             label.fontStyle = bold ? FontStyles.Bold : FontStyles.Normal;
-            label.enableWordWrapping = true;
+            label.textWrappingMode = TextWrappingModes.Normal;
             label.raycastTarget = false;
             if (outline > 0 && _outlineBase != null) label.fontSharedMaterial = Outline(outline);
 

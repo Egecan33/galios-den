@@ -77,16 +77,16 @@ namespace GaliosDen.Game.UI
             _title.characterSpacing = 6f;
             _sigil = PactVisual.Create(_ui, _panel, top, new Vector2(-330, -196), PactVisual.Extra.Sigil, 150f);
             _total = _ui.Type.Text(_panel, "Total", "BLIGHT 0", TextStyle.Heading, top, new Vector2(90, -168), new Vector2(620, 70), TextAlignmentOptions.Left);
-            _total.enableWordWrapping = false;
+            _total.textWrappingMode = TextWrappingModes.NoWrap;
             _number = RollingNumber.On(_total, "BLIGHT {0}");
             _pays = _ui.Type.Text(_panel, "Pays", "", TextStyle.Caption, top, new Vector2(90, -226), new Vector2(620, 40), TextAlignmentOptions.Left);
             _pays.fontSize = 26;
             _pays.color = TypeKit.Parchment;
-            _pays.enableWordWrapping = false;
+            _pays.textWrappingMode = TextWrappingModes.NoWrap;
             _rank = _ui.Type.Text(_panel, "Rank", "", TextStyle.Caption, top, new Vector2(90, -264), new Vector2(620, 36), TextAlignmentOptions.Left);
             _rank.fontSize = 24;
             _rank.color = UiColors.Gold;
-            _rank.enableWordWrapping = false;
+            _rank.textWrappingMode = TextWrappingModes.NoWrap;
             _bounties = _ui.Type.Text(_panel, "Bounties", "", TextStyle.Caption, top, new Vector2(0, -330), new Vector2(980, 70));
             _bounties.fontSize = 25;
             _bounties.color = TypeKit.Ivory;
@@ -274,7 +274,7 @@ namespace GaliosDen.Game.UI
                 row._lock = ui.Chrome.Icon(rt, "Lock", IconId.Lock, left, new Vector2(84, 6), 64, TypeKit.Faint);
                 row._name = ui.Type.Text(rt, "Name", condition.Name, TextStyle.BodyStrong, new Vector2(0, 1), new Vector2(166 + 260, -40), new Vector2(520, 44), TextAlignmentOptions.Left);
                 row._name.fontSize = 33;
-                row._name.enableWordWrapping = false;
+                row._name.textWrappingMode = TextWrappingModes.NoWrap;
                 row._points = ui.Type.Text(rt, "Points", "", TextStyle.Label, new Vector2(0, 1), new Vector2(166 + 260, -78), new Vector2(520, 30), TextAlignmentOptions.Left);
                 row._points.fontSize = 21;
                 row._rule = ui.Type.Text(rt, "Rule", "", TextStyle.Caption, new Vector2(0, 1), new Vector2(166 + 260, -122), new Vector2(520, 56), TextAlignmentOptions.TopLeft);
@@ -283,7 +283,7 @@ namespace GaliosDen.Game.UI
                 row._next = ui.Type.Text(rt, "Next", "", TextStyle.Caption, new Vector2(0, 0), new Vector2(166 + 260, 26), new Vector2(520, 30), TextAlignmentOptions.Left);
                 row._next.fontSize = 21;
                 row._next.color = TypeKit.Faint;
-                row._next.enableWordWrapping = false;
+                row._next.textWrappingMode = TextWrappingModes.NoWrap;
                 row._next.overflowMode = TextOverflowModes.Ellipsis;
                 var right = new Vector2(1, 0.5f);
                 row.Minus = ui.Chrome.Button(rt, "Minus", "-", right, new Vector2(-170, 14), new Vector2(Step, Step), ButtonKind.Secondary, () => sheet.Nudge(condition.Id, -1));

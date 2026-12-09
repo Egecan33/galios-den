@@ -1,6 +1,6 @@
 # Galio's Den: Unity edition
 
-A portrait roguelite duel built in Unity 2022.3 LTS for WebGL and phones, on the shared rules in [`docs/GAME_RULES.md`](../docs/GAME_RULES.md). The **Bloodline** expansion turns each fight into a dance of turns. On the enemy's turn you parry (tap in time) or dodge (swipe) each attack of its combo. Read a whole combo and the enemy staggers for a slash and a finisher. On your turn you swipe a slash chain on the beat. You play one heir at a time. Heirs fall or escape, the family grows, and the next heir is picked from children whose 50 genes change both their rules and their look.
+A portrait roguelite duel built in Unity 6 (6000.3.30f1) for WebGL and phones, on the shared rules in [`docs/GAME_RULES.md`](../docs/GAME_RULES.md). The **Bloodline** expansion turns each fight into a dance of turns. On the enemy's turn you parry (tap in time) or dodge (swipe) each attack of its combo. Read a whole combo and the enemy staggers for a slash and a finisher. On your turn you swipe a slash chain on the beat. You play one heir at a time. Heirs fall or escape, the family grows, and the next heir is picked from children whose 50 genes change both their rules and their look.
 
 - **Content:** 5 classes, 50 genes and 12 gene combos, 14 attack patterns and 6 event-room minigames. The den has 5 biomes and 56 characters, 5 bosses plus the First Keeper, elites, and the Fallen Kin (shades of dead heirs).
 - **Progression:** the Manor, heirlooms, 8 Den Curses, 24 feats and 6 modes.
@@ -99,7 +99,7 @@ This writes each sound and a 24-second `DemoReel.wav` to `unity/SoundPreview/`, 
 - **Platform tests (EditMode).** [`Tests/Platform`](Assets/GaliosDen/Tests/Platform) covers what a phone needs: the file save and its recovery, launch options without a URL, the safe area on simulated notched screens, the back button, haptics, the mobile player settings, the icon set and the privacy manifest.
 - **CI.** [`unity-core.yml`](../.github/workflows/unity-core.yml) compiles the core and its EditMode tests against .NET 8 through [`CoreTests`](CoreTests), so the rules are tested on every push without a Unity license.
 
-Run them locally (Unity 2022.3.27f1):
+Run them locally (Unity 6000.3.30f1):
 
 ```bash
 Unity -batchmode -projectPath unity -runTests -testPlatform EditMode -testResults edit.xml

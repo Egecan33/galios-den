@@ -121,7 +121,7 @@ namespace GaliosDen.Game.UI
             _title = _ui.Type.Text(_card, "Title", "NAME YOUR HOUSE", TextStyle.Subheading, top, new Vector2(0, -132), new Vector2(640, 64));
             _ui.Type.Gold(_title, glow: false);
             _title.characterSpacing = 6f;
-            _title.enableWordWrapping = false;
+            _title.textWrappingMode = TextWrappingModes.NoWrap;
             _title.enableAutoSizing = true;
             _title.fontSizeMax = 44;
             _title.fontSizeMin = 30;
@@ -135,7 +135,7 @@ namespace GaliosDen.Game.UI
 
             _hint = _ui.Type.Text(_card, "Hint", string.Empty, TextStyle.Caption, top, new Vector2(0, -478), new Vector2(860, 40));
             _hint.fontSize = 28;
-            _hint.enableWordWrapping = false;
+            _hint.textWrappingMode = TextWrappingModes.NoWrap;
             _hint.enableAutoSizing = true;
             _hint.fontSizeMax = 28;
             _hint.fontSizeMin = 20;
@@ -181,7 +181,7 @@ namespace GaliosDen.Game.UI
             text.fontSize = NameSize;
             text.color = TypeKit.Ivory;
             text.alignment = TextAlignmentOptions.Center;
-            text.enableWordWrapping = false;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
             text.overflowMode = TextOverflowModes.Overflow;
             text.richText = false;
             text.raycastTarget = false;

@@ -128,7 +128,7 @@ cd java && ./gradlew -q run     # needs JDK 21 or newer
 ## Repository layout
 
 ```text
-unity/                          Unity 2022.3.27f1 project
+unity/                          Unity 6000.3.30f1 project
   DESIGN.md                     the design document: rules, tables, decisions
   Assets/GaliosDen/Scripts/Core    engine-free rules and the simulator
   Assets/GaliosDen/Scripts/Game    scene, characters, world, UI, audio, platform
@@ -151,7 +151,7 @@ tools/                          build-ios.sh and build-android.sh
 
 ## Open it in Unity
 
-1. Install Unity **2022.3.27f1** with Unity Hub.
+1. Install Unity **6000.3.30f1** with Unity Hub.
 2. Open the `unity/` folder as a project.
 3. Open `Assets/GaliosDen/Scenes/Main.unity` and press Play. The scene is nearly empty: `GameBootstrap` builds the world and the interface in code when it starts. To build the web version from the command line (this also re-runs `ProjectSetup`, which regenerates the materials, the art asset and the player settings):
 

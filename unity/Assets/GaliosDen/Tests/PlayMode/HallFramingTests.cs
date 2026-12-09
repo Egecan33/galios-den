@@ -69,7 +69,7 @@ namespace GaliosDen.Game.Tests
         /// <summary>Top of the Hall's bottom panel (the mode strip over the heir card), in pixels from the bottom.</summary>
         private static float PanelTop()
         {
-            var strip = Object.FindObjectsOfType<RectTransform>(true).First(r => r.name == "Modes" && r.gameObject.activeInHierarchy);
+            var strip = Object.FindObjectsByType<RectTransform>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID).First(r => r.name == "Modes" && r.gameObject.activeInHierarchy);
             var corners = new Vector3[4];
             strip.GetWorldCorners(corners);
             return corners.Max(p => RectTransformUtility.WorldToScreenPoint(UiHarness.UiCamera, p).y);

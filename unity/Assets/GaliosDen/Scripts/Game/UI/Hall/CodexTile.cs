@@ -112,7 +112,7 @@ namespace GaliosDen.Game.UI
             float nameTop = pad + _picture + 4f;
             float nameHeight = size.y - nameTop - 8f;
             Label = _ui.Type.Text(Rect, "Name", string.Empty, TextStyle.BodyStrong, new Vector2(0.5f, 1f), new Vector2(0f, -nameTop - nameHeight * 0.5f), new Vector2(size.x - 18f, nameHeight));
-            Label.enableWordWrapping = true;
+            Label.textWrappingMode = TextWrappingModes.Normal;
             Label.enableAutoSizing = true;
             Label.fontSizeMax = 28f;
             Label.fontSizeMin = 20f;
@@ -286,7 +286,7 @@ namespace GaliosDen.Game.UI
                 var text = _ui.Type.Text(_newMark, "Label", "NEW", TextStyle.Label, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(70f, 30f));
                 text.fontSize = 19f;
                 text.color = UiColors.InkDark;
-                text.enableWordWrapping = false;
+                text.textWrappingMode = TextWrappingModes.NoWrap;
                 text.characterSpacing = 2f;
             }
 

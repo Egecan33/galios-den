@@ -60,7 +60,7 @@ namespace GaliosDen.Game.UI
             _kicker = _ui.Type.Text(_card, "Kicker", "", TextStyle.Label, top, new Vector2(290 + 340, -86), new Vector2(680, 36), TextAlignmentOptions.Left);
             _kicker.color = UiColors.Gold;
             _name = _ui.Type.Text(_card, "Name", "", TextStyle.Heading, top, new Vector2(290 + 340, -146), new Vector2(680, 76), TextAlignmentOptions.Left);
-            _name.enableWordWrapping = false;
+            _name.textWrappingMode = TextWrappingModes.NoWrap;
             _name.enableAutoSizing = true;
             _name.fontSizeMin = 34;
             _name.fontSizeMax = 58;
