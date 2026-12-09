@@ -202,6 +202,28 @@ Rules:
 | Charmer | Silver Tongue + Optimist | Bargains cost 25% instead of 40% |
 | Scribe | Bookworm + Steady Hands | A finished Sigil is always reflected |
 
+**Later genes (51-60).** Ten more, added after the first fifty, so their numbers follow on and their ids sit at the end of the saved list. Each one does something you can see happen in a fight, and each has its own first-meeting card.
+
+| # | Gene | Kind | Effect | Look |
+| --- | --- | --- | --- | --- |
+| 51 | Thick Skull | Gift | The first blow you take in every fight is halved | Dented pot helm |
+| 52 | Grudge | Gift | After a blow lands on you, your next slash deals double | Scowl, red war paint |
+| 53 | Hiccups | Burden, +20% gold | Every fourth slash is hiccuped away | Puffed cheeks, a hic bubble |
+| 54 | Stage Fright | Burden, +30% gold | Against bosses and elites the Perfect window is 30% smaller | Pale, sweat drops |
+| 55 | Sleepwalker | Quirk | The first attack of every fight is parried for you; your first slash of every fight misses | Nightcap, shut eyes |
+| 56 | Pacifist | Quirk | Slashes deal no damage on your first turn of a fight; every fight starts with 2 Focus | White feather, open hands |
+| 57 | Night Owl | Quirk | Damage +25% on even floors, -15% on odd floors | Wide ringed eyes, owl feather |
+| 58 | Fanged | Quirk | Every kill heals 8% of max HP; potions heal 30% less | Pale, small fangs |
+| 59 | Gambler | Quirk | Every kill pays double or a quarter, even odds | Dice on the belt |
+| 60 | Loudmouth | Quirk | Elites are twice as likely on the fourth slot | Horn on the belt |
+
+| Combo | Genes | Bonus |
+| --- | --- | --- |
+| Dreamwalker | Sleepwalker + Sleepy | Two attacks of every fight are parried for you |
+| Blood Feud | Grudge + Hothead | The grudge slash deals triple |
+| High Roller | Gambler + Lucky | The toss lands on double 65% of the time |
+| Saint | Pacifist + Gentle | Fights start with a full Focus bar |
+
 ## Minigames (6)
 
 Event rooms break up the fights. In Bloodline mode, the third slot of a floor without a boss is an event room 45% of the time (never two floors in a row without one). Each minigame is a `Challenge` and uses the same input as the patterns, so learning one teaches the other.
@@ -214,6 +236,32 @@ Event rooms break up the fights. In Bloodline mode, the third slot of a floor wi
 | Alchemist's Table | **Brew**: four flasks flash in a sequence (length 4 to 6), tap them back in order | Memory taps | 2 health potions / 1 / a fizzle (nothing) |
 | Rat Hole | **Rat Chase**: a Gold Rat darts between holes; tap it 5 times in 7 s | Target taps | `80 * floor` gold / `40 * floor` per catch fraction / nothing |
 | Forge Anvil | **Temper**: hammer on the beat, eight beats | Rhythm taps | +6 attack for the run / +3 / nothing |
+
+## Den events (10)
+
+A second kind of stop between fights: a choice card. No timing, no minigame. The heir finds something, the card says what each choice costs and pays (and the odds when there are any), and the rules resolve it. Nothing is hidden and nothing is a blind coin flip.
+
+- Where: in Bloodline and the Daily Den, from floor 2 on, after the first fight of a floor. 50% of floors have one, never two floors in a row without (Collector doubles the chance). Boss Rush, the Gauntlet and Classic have no events, and the No Rest curse removes these too.
+- The card does not use a slot, so a floor keeps its five slots and the depth count is unchanged.
+- Events roll on their own dice, seeded from the run's seed: the same seed gives the same events on the same floors (the Daily Den stays the same den for everyone), and the fights' own dice are not disturbed.
+- An event does not repeat within a run until all have been seen. In its home biome an event is three times as likely.
+- Gold is `n * floor` and goes through the heir's run-gold scale. HP costs are a share of max HP and never kill (they stop at 1 HP). Potions follow the heir's rules: Glutton's cap, Teetotaler's trade, and Magpie takes none. Silver Tongue haggles a quarter off anything bought.
+- The Codex has an Events shelf: an event is listed once met, and each choice is written in once the family has taken it.
+
+| Event | Home | Choices (cost → result) |
+| --- | --- | --- |
+| **The Shut Gate** | any, not a boss floor | *Let it shut*: the rest of the floor pays double gold, the fourth slot is an elite (the Keyholder), and there is no ESCAPE at this floor's gate unless it falls. *Hold it open*: nothing changes |
+| **The Carved Hall** | any | *Swear*: three carved orders, drawn from Parry, Perfect slash, Stagger and Kill, to be done in order before the floor ends. Kept: `45 * floor` gold and a health potion. Broken: 20% max HP. *Pry out the eyes*: `15 * floor` gold now, enemies of this floor hit 15% harder. *Bow and pass*: nothing |
+| **The Open Ledger** | Hex Library | Once per run. *The hard line*: win the next fight without taking a blow for `50 * floor` gold and a rage potion. *The easy line*: land 3 Perfects in the next fight for `20 * floor` gold. *Shut the book*: the ledger fines idle hands 10% of carried gold |
+| **The Lingering Shade** | Shadow Court | The shade of the strongest thing killed this run. *Bind it with blood* (12% max HP) or *with gold* (`25 * floor`): it opens each of the next 3 fights with a blow for 20% of the enemy's max HP (10% if it was only a common; halved against bosses). *Lay it to rest*: heal 10% max HP |
+| **A Rank Deeper** | any | The floor is worse than its number. *Push through*: enemies of this floor +30% HP and +15% damage, gold +75%. *Go quiet*: 60% nothing changes, 40% the danger stays without the gold. *Throw them your purse*: lose 20% of carried gold, nothing changes |
+| **The Buckled Pack** | Crypt | A fallen delver's pack (an ancestor's, when one fell on this floor). *The flask*: a health potion. *The purse*: `30 * floor` gold. *Empty it out*: 50% both and a rage potion, 50% a needle trap, 15% max HP |
+| **The Quenching Trough** | Ossuary Forge | *Quench the blade*: 15% max HP for +4 attack this run. *Drink*: 65% heal 30% max HP, 35% lose 10%. *Walk on*: nothing |
+| **The Hooded Trader** | any | *Buy the lot*: `40 * floor` gold for a health and a rage potion. *Rob it*: 50% both for free, 50% it bites, 20% max HP. *Walk on*: nothing |
+| **The Whispering Idol** | Hex Library | A sleeping curse. *Carry it*: for the rest of the run enemies hit 10% harder and all gold is +25%. *Smash it*: 70% `40 * floor` gold, 30% lose 15% max HP. *Leave it*: nothing |
+| **The Tithe Bowl** | Crypt | *Tithe*: 15% of carried gold to heal 35% max HP. *Take from the bowl*: `25 * floor` gold, lose 10% max HP. *Pass*: nothing |
+
+The bots choose by weighing each choice in floor-gold: HP is worth more the less of it is left, a trial is worth its prize times the pilot's chance, and a bot never takes a choice whose cost it cannot pay.
 
 ## Level design: biomes
 
@@ -274,6 +322,15 @@ Weak Spot in a move list is not an attack. It means that on the hero's turn this
 **The First Keeper** is Galio's ancestor, who built the den. It is tall, stone and gold, and carries a lantern and a ring of keys. It has four phases at 75%, 50% and 25% HP: phase 1 is Galio's moves, phase 2 the Hexmother's, phase 3 the Colossus's, phase 4 the Shade Knight's. Its HP scale is 1.6 and its attack 1.2, and it is armored. Beating it ends the family's saga: a short ending, the founder's name and the heir who did it written at the top of the tree. Then the Deep goes on.
 
 **Elites.** From floor 4 on, the fourth slot of a floor is an elite 35% of the time: a common enemy of the biome with a gold outline and an extra trait (Armor, Evasion, Thorns, Regeneration or Life Drain). It has +60% HP and +1 at both ends of its combo length, and drops 3x gold and always a potion. Elites are the floor's mid-point test.
+
+Four more elite traits were added later. Like the first five, each has a line under the elite's name and a first-meeting card.
+
+| Trait | Rule | How to beat it |
+| --- | --- | --- |
+| Warded | A ward eats the first slash of each of your turns | Stagger it: finishers and abilities go around the ward |
+| Frenzied | Under half HP it hits 40% harder | Save Focus and rage for the second half |
+| Thieving | Each blow it lands takes 8% of your carried gold | Kill it and the gold comes back; walk past it and it is gone |
+| Deathless | The first time it falls it gets up with 35% HP | Keep something for the second fall |
 
 A boss changes phase at 66% and 33% HP. Each phase adds a move (the arrows in the table), with a roar and a banner, so a boss fight builds up.
 
