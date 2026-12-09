@@ -14276,3 +14276,260 @@ msgstr "HAZIR"
 #: Game/UI/HudView.cs
 msgid "NEEDS FOCUS"
 msgstr "ODAK GEREK"
+
+#. {teacher}, {pupil}: names; family chronicle line and toast
+#: Core/Lineage/Bloodline.Choices.cs; Game/UI/Hall/HeirCard.cs
+msgid "{teacher} took {pupil} as a pupil."
+msgstr "{teacher}, {pupil|acc} öğrencisi olarak yanına aldı."
+
+#. {technique}: a taught technique's name (Shield Drill…); family chronicle line
+#: Core/Lineage/Bloodline.Choices.cs
+msgid "{pupil} finished the lessons with {teacher} and learned {technique}."
+msgstr "{pupil}, {teacher|ins} derslerini bitirdi ve şunu öğrendi: {technique}."
+
+#: Core/Lineage/Bloodline.Choices.cs
+msgid "The lessons of {pupil} stayed unfinished: {teacher} died."
+msgstr "{pupil|gen} dersleri yarım kaldı: {teacher} öldü."
+
+#: Core/Lineage/Bloodline.Choices.cs
+msgid "{pupil} went down before the lessons with {teacher} were done."
+msgstr "{pupil}, {teacher|ins} dersleri bitmeden ine indi."
+
+#. a teacher died at home after the lessons were finished; family chronicle line
+#: Core/Lineage/Bloodline.Living.cs
+msgid "{pupil} carries on the lessons of {teacher}."
+msgstr "{pupil}, {teacher|gen} derslerini sürdürüyor."
+
+#. family mark: a parent or teacher fell to a foe while this person was young
+#: Core/Lineage/FamilyChoices.cs
+msgid "A score to settle"
+msgstr "Görülecek bir hesap"
+
+#. family mark: both parents died before this person came of age
+#: Core/Lineage/FamilyChoices.cs
+msgid "Raised by the house"
+msgstr "Hanede büyüdü"
+
+#. family mark: the lessons ended before they were done
+#: Core/Lineage/FamilyChoices.cs
+msgid "Unfinished lessons"
+msgstr "Yarım kalan dersler"
+
+#. {foe}: an enemy or boss name; a mark's effect
+#: Core/Lineage/FamilyChoices.cs
+msgid "+{0}% damage against {foe}"
+msgstr "{foe} karşısında +%{0} hasar"
+
+#: Core/Lineage/FamilyChoices.cs
+msgid "+{0} might: the whole house brought them up"
+msgstr "+{0} kudret: onu bütün hane büyüttü"
+
+#: Core/Lineage/FamilyChoices.cs
+msgid "Kept part of the lessons"
+msgstr "Derslerin bir kısmı kaldı"
+
+#. taught technique of a Knight teacher
+#: Core/Lineage/FamilyChoices.cs
+msgid "Shield Drill"
+msgstr "Kalkan Talimi"
+
+#. taught technique of a Duelist teacher
+#: Core/Lineage/FamilyChoices.cs
+msgid "Fencing Lesson"
+msgstr "Eskrim Dersi"
+
+#. taught technique of a Brute teacher
+#: Core/Lineage/FamilyChoices.cs
+msgid "Heavy Swing"
+msgstr "Ağır Savuruş"
+
+#. taught technique of an Alchemist teacher
+#: Core/Lineage/FamilyChoices.cs
+msgid "Field Remedy"
+msgstr "Sahra İlacı"
+
+#. taught technique of a Bard teacher
+#: Core/Lineage/FamilyChoices.cs
+msgid "Old Songs"
+msgstr "Eski Türküler"
+
+#: Core/Lineage/FamilyChoices.cs
+msgid "Dodge window +{0}%"
+msgstr "Kaçınma aralığı +%{0}"
+
+#: Core/Lineage/FamilyChoices.cs
+msgid "Perfect window +{0}%"
+msgstr "Kusursuz aralık +%{0}"
+
+#: Core/Lineage/FamilyChoices.cs
+msgid "Damage +{0}%"
+msgstr "Hasar +%{0}"
+
+#: Core/Lineage/FamilyChoices.cs
+msgid "Potions heal {0}% more"
+msgstr "İksirler %{0} daha çok iyileştirir"
+
+#: Core/Lineage/FamilyChoices.cs
+msgid "+{0}% gold from every descent"
+msgstr "Her inişten +%{0} altın"
+
+#. match sheet: kicker of a suitor who is a cousin of the house (capitals)
+#: Core/Lineage/FamilyWords.cs
+msgid "OF THE HOUSE  ·  TRUE BLOOD"
+msgstr "HANEDEN  ·  ÖZ KAN"
+
+#. match sheet: kicker of a suitor from another house (capitals)
+#: Core/Lineage/FamilyWords.cs
+msgid "OUTSIDER  ·  NEW BLOOD"
+msgstr "DIŞARIDAN  ·  YENİ KAN"
+
+#. {person}: who would wed; {0}: genes the two share
+#: Core/Lineage/FamilyWords.cs
+msgid "Shares {0} of {person}'s genes: children breed true more often, hidden flaws too"
+msgstr "{person|gen} genlerinden {0} tanesini paylaşıyor: çocuklar daha sık safkan doğar, gizli kusurlar da"
+
+#: Core/Lineage/FamilyWords.cs
+msgid "A cousin of {person}'s blood: nothing new comes in"
+msgstr "{person} ile aynı kandan bir kuzen: yeni bir şey gelmez"
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Brings {n, plural, one {# gene} other {# genes}} new to {person}"
+msgstr "{person} için {n, plural, one {# yeni gen} other {# yeni gen}} getirir"
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Brings no gene new to {person}"
+msgstr "{person} için yeni gen getirmez"
+
+#. a person's card; {0}: the year of the wedding
+#: Core/Lineage/FamilyWords.cs
+msgid "Wed in year {0}, a match within the house."
+msgstr "{0}. yılda evlendi; hane içinden bir eş."
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Wed in year {0}, new blood from outside."
+msgstr "{0}. yılda evlendi; dışarıdan yeni kan."
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Wed in year {0}, a match they found on their own."
+msgstr "{0}. yılda evlendi; eşini kendi buldu."
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Wed in year {0}."
+msgstr "{0}. yılda evlendi."
+
+#. a person's card; {0} of {1}: descents done of those needed
+#: Core/Lineage/FamilyWords.cs
+msgid "In lessons with {teacher}: {0} of {1} descents."
+msgstr "{teacher|ins} derste: {1} inişin {0} tanesi bitti."
+
+#. {technique}: its name; {effect}: its one-line effect
+#: Core/Lineage/FamilyWords.cs
+msgid "Taught by {teacher}: {technique} ({effect}), might +{0}."
+msgstr "{teacher} eğitti: {technique} ({effect}), kudret +{0}."
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Lessons with {teacher} unfinished: {technique} at {0}%, might +{1}."
+msgstr "{teacher|ins} dersler yarım kaldı: {technique} %{0} gücünde, kudret +{1}."
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Teaching {pupil}."
+msgstr "{pupil|acc} eğitiyor."
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Taught {pupil}."
+msgstr "{pupil|acc} eğitti."
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Only one of the blood who has been down can teach"
+msgstr "Yalnızca ine inmiş bir soylu ders verebilir"
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Already teaching a pupil"
+msgstr "Zaten bir öğrencisi var"
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Pupils are of the blood, {0} or older, and have never been down"
+msgstr "Öğrenci soydan, en az {0} yaşında ve hiç ine inmemiş olmalı"
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Already taught"
+msgstr "Zaten eğitildi"
+
+#: Core/Lineage/FamilyWords.cs
+msgid "The Training Yard has no room for another pair"
+msgstr "İdman Avlusunda başka bir çifte yer yok"
+
+#. heir picker: why someone stands out (lower case, short)
+#: Core/Meta/HeirChoice.cs
+msgid "has a score to settle"
+msgstr "görülecek hesabı var"
+
+#: Core/Meta/HeirChoice.cs
+msgid "in lessons with {teacher}"
+msgstr "{teacher|ins} derste"
+
+#: Core/Meta/HeirChoice.cs
+msgid "taught by {teacher}"
+msgstr "{teacher} eğitti"
+
+#. lesson title: a match within the house or with an outsider
+#: Core/Meta/Lessons.cs
+msgid "True Blood or New Blood"
+msgstr "Öz Kan mı, Yeni Kan mı"
+
+#: Core/Meta/Lessons.cs
+msgid "A cousin of the house carries the family's own genes: more children breed true, and gain their blood might."
+msgstr "Haneden bir kuzen ailenin kendi genlerini taşır: daha çok çocuk safkan doğar ve kan kudretini kazanır."
+
+#: Core/Meta/Lessons.cs
+msgid "But hidden flaws double up too, and nothing new comes in. An outsider brings new genes instead."
+msgstr "Ama gizli kusurlar da ikiye katlanır ve yeni bir şey gelmez. Dışarıdan biri ise yeni genler getirir."
+
+#. lesson title: teacher and pupil
+#: Core/Meta/Lessons.cs
+msgid "Lessons"
+msgstr "Dersler"
+
+#. lesson verb and card button (capitals)
+#: Core/Meta/Lessons.cs
+msgid "TEACH"
+msgstr "EĞİT"
+
+#: Core/Meta/Lessons.cs
+msgid "Anyone of the blood who has been down may teach one younger member who never has."
+msgstr "İne inmiş her soylu, hiç inmemiş daha genç bir aile üyesine ders verebilir."
+
+#: Core/Meta/Lessons.cs
+msgid "After {0} descents the pupil keeps a little of the teacher's might and the teacher's technique."
+msgstr "{0} inişten sonra öğrenci, öğretmenin kudretinden biraz ve tekniğini kazanır."
+
+#: Core/Meta/Lessons.cs
+msgid "The Training Yard keeps one pair per level. A teacher who dies early leaves the lessons unfinished."
+msgstr "İdman Avlusu her seviyede bir çift barındırır. Erken ölen öğretmen dersleri yarım bırakır."
+
+#. lesson title: marks a death leaves
+#: Core/Meta/Lessons.cs
+msgid "Family Marks"
+msgstr "Aile İzleri"
+
+#. lesson verb (capitals)
+#: Core/Meta/Lessons.cs
+msgid "REMEMBER"
+msgstr "HATIRLA"
+
+#: Core/Meta/Lessons.cs
+msgid "A parent or teacher who falls while a child is young leaves a score to settle: more damage against that foe."
+msgstr "Çocuk küçükken düşen bir ebeveyn ya da öğretmen görülecek bir hesap bırakır: o düşmana daha çok hasar."
+
+#: Core/Meta/Lessons.cs
+msgid "A child who loses both parents young is raised by the house. Each mark's effect is written on the card."
+msgstr "Anne ve babasını küçükken yitiren çocuğu hane büyütür. Her izin etkisi kartında yazar."
+
+#. card button: {pupil} in capitals
+#: Game/UI/Hall/HeirCard.cs
+msgid "TEACH {pupil}"
+msgstr "EĞİT: {pupil}"
+
+#: Game/UI/Hall/HeirCard.cs
+msgid "No one young of the blood to teach yet"
+msgstr "Henüz eğitilecek genç bir soylu yok"

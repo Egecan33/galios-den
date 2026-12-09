@@ -223,6 +223,10 @@ GALIOSDEN_LANG
 HUD
 # The family at scale: the new lesson picture key and the scale gallery's measurement lines (tests only).
 tree-views
+# Family choices: the new lesson picture keys.
+house-match
+training
+marks
 faceStep={…}pt
 cardHeight={…}pt
 crowded={…}
