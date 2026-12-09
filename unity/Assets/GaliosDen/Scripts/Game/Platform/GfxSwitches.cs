@@ -32,6 +32,27 @@ namespace GaliosDen.Game.Platform
 
         /// <summary><c>info</c>: a line of graphics facts over the top of the screen.</summary>
         Info = 64,
+
+        /// <summary><c>unlit</c>: the toon surfaces drawn in their plain colour, no lighting maths.</summary>
+        Unlit = 256,
+
+        /// <summary><c>near</c>: the 3D camera's near plane at 0.3 m instead of 0.1 m (three times the depth precision).</summary>
+        Near = 512,
+
+        /// <summary><c>nodust</c>: no particle systems drawn (dust, smoke, sparks, embers).</summary>
+        NoDust = 1024,
+
+        /// <summary><c>dpr2</c>: the canvas backed at up to two pixels per CSS pixel, as before (the page reads this one itself).</summary>
+        Dpr2 = 2048,
+
+        /// <summary><c>oldgfx</c>: the picture as it was before this fix, all at once: parts baked flush as built, the canvas capped at ratio 2, no edge smoothing, four per-pixel lights.</summary>
+        OldGfx = 4096,
+
+        /// <summary><c>nofxaa</c>: no edge-smoothing pass even when the scene got no MSAA.</summary>
+        NoFxaa = 8192,
+
+        /// <summary><c>oldlights</c>: four per-pixel lights per object, as before (the others then go per vertex, chosen afresh each frame).</summary>
+        OldLights = 16384,
     }
 
     /// <summary>Reads <c>?gfx=nopost,info</c> and holds what this session asked for.</summary>
@@ -65,6 +86,13 @@ namespace GaliosDen.Game.Platform
                     case "nofog": result |= GfxSwitch.NoFog; break;
                     case "dpr1": result |= GfxSwitch.Dpr1; break;
                     case "info": result |= GfxSwitch.Info; break;
+                    case "unlit": result |= GfxSwitch.Unlit; break;
+                    case "near": result |= GfxSwitch.Near; break;
+                    case "nodust": result |= GfxSwitch.NoDust; break;
+                    case "dpr2": result |= GfxSwitch.Dpr2; break;
+                    case "oldgfx": result |= GfxSwitch.OldGfx; break;
+                    case "nofxaa": result |= GfxSwitch.NoFxaa; break;
+                    case "oldlights": result |= GfxSwitch.OldLights; break;
                     case "safe": result |= Safe; break;
                 }
             }
@@ -84,6 +112,13 @@ namespace GaliosDen.Game.Platform
             if ((value & GfxSwitch.NoFog) != 0) words.Add("nofog");
             if ((value & GfxSwitch.Dpr1) != 0) words.Add("dpr1");
             if ((value & GfxSwitch.Info) != 0) words.Add("info");
+            if ((value & GfxSwitch.Unlit) != 0) words.Add("unlit");
+            if ((value & GfxSwitch.Near) != 0) words.Add("near");
+            if ((value & GfxSwitch.NoDust) != 0) words.Add("nodust");
+            if ((value & GfxSwitch.Dpr2) != 0) words.Add("dpr2");
+            if ((value & GfxSwitch.OldGfx) != 0) words.Add("oldgfx");
+            if ((value & GfxSwitch.NoFxaa) != 0) words.Add("nofxaa");
+            if ((value & GfxSwitch.OldLights) != 0) words.Add("oldlights");
             return string.Join(",", words);
         }
     }

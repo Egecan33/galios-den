@@ -458,6 +458,9 @@ namespace GaliosDen.Game.World
             var root = new GameObject("Segment " + index).transform;
             root.SetParent(transform, false);
             root.localPosition = new Vector3(0, 0, index * SegmentLength);
+            // Walls and floors reach a little past a segment's end and lie on the same planes as the next
+            // segment's: every other segment sits half a millimetre over and up so the two never fight.
+            if (Art.FaceSeparation.Enabled && (index & 1) != 0) root.localPosition += new Vector3(Art.FaceSeparation.SeamShift, Art.FaceSeparation.SeamShift, 0f);
             var staticRoot = new GameObject("Static").transform;
             staticRoot.SetParent(root, false);
             var liveRoot = new GameObject("Live").transform;

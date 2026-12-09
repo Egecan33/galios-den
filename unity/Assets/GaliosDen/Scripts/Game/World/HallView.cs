@@ -639,7 +639,10 @@ namespace GaliosDen.Game.World
 
             var hang = _kit.Pivot(_root, "Banner", at + new Vector3(0, 3.16f, -0.1f));
             var cloth = _kit.LiveSolid(hang, WorldMeshes.Pennant, Vector3.zero, new Vector3(1.05f, 1.35f, 1f), _crest);
-            var lining = _kit.LiveSolid(hang, WorldMeshes.Pennant, new Vector3(0, -0.06f, -0.012f), new Vector3(0.84f, 1.24f, 0.6f), Color.Lerp(_crest, Color.black, 0.3f));
+            // The darker inner panel stands 4 mm proud of the cloth: at -0.012 its face lay exactly on the
+            // cloth's (both at z -0.03) and the two fought in the depth buffer, a crawling speckle.
+            float panel = FaceSeparation.Enabled ? -0.016f : -0.012f;
+            var lining = _kit.LiveSolid(hang, WorldMeshes.Pennant, new Vector3(0, -0.06f, panel), new Vector3(0.84f, 1.24f, 0.6f), Color.Lerp(_crest, Color.black, 0.3f));
             // The family mark, a ring crossed by a bar, over a band of diamonds.
             _kit.LiveSolid(hang, MeshFactory.Torus, new Vector3(0, -0.62f, -0.03f), new Vector3(0.42f, 0.42f, 0.42f), Palette.Gold, new Vector3(90f, 0, 0), 0.3f);
             _kit.LiveSolid(hang, MeshFactory.Primitive(PrimitiveType.Cube), new Vector3(0, -0.62f, -0.03f), new Vector3(0.08f, 0.34f, 0.02f), Palette.Gold, default, 0.3f);

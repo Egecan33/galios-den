@@ -44,6 +44,16 @@ mergeInto(LibraryManager.library, {
     return buffer;
   },
 
+  // Samples of whatever framebuffer is bound now (the scene's target, right after the camera drew); -1 without a context.
+  GaliosDen_BoundSamples: function () {
+    try {
+      var gl = typeof GLctx !== "undefined" ? GLctx : null;
+      return gl ? gl.getParameter(gl.SAMPLES) | 0 : -1;
+    } catch (e) {
+      return -1;
+    }
+  },
+
   // Facts about the page's WebGL context for the ?gfx=info line, as "key=value;..." text:
   // the fragment shader's float precision bits, the pixel ratios, the context's antialias and samples.
   GaliosDen_GfxInfo: function () {
@@ -61,6 +71,38 @@ mergeInto(LibraryManager.library, {
         parts.push("low=" + bits(gl.LOW_FLOAT));
         parts.push("med=" + bits(gl.MEDIUM_FLOAT));
         parts.push("high=" + bits(gl.HIGH_FLOAT));
+        // Vertex and fragment float precision as range/bits for low, medium, high: "127/23".
+        var precision = function (stage) {
+          return [gl.LOW_FLOAT, gl.MEDIUM_FLOAT, gl.HIGH_FLOAT].map(function (kind) {
+            var f = gl.getShaderPrecisionFormat(stage, kind);
+            return f ? f.rangeMax + "/" + f.precision : "?";
+          }).join(" ");
+        };
+        parts.push("vprec=" + precision(gl.VERTEX_SHADER));
+        parts.push("fprec=" + precision(gl.FRAGMENT_SHADER));
+        // Depth and stencil bits of the screen's own framebuffer, read only while it is the one bound
+        // (nothing here changes the game's bindings) and kept once known.
+        if (!window.galiosDenScreenBits && !gl.getParameter(gl.FRAMEBUFFER_BINDING)) {
+          window.galiosDenScreenBits = gl.getParameter(gl.DEPTH_BITS) + "/" + gl.getParameter(gl.STENCIL_BITS);
+        }
+        parts.push("screenbits=" + (window.galiosDenScreenBits || "?"));
+        // The game's own target, when one is bound as this runs: its depth bits and samples.
+        if (gl.getParameter(gl.FRAMEBUFFER_BINDING)) {
+          try {
+            var point = gl.DEPTH_STENCIL_ATTACHMENT;
+            var type = gl.getFramebufferAttachmentParameter(gl.FRAMEBUFFER, point, gl.FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE);
+            if (type === gl.NONE) point = gl.DEPTH_ATTACHMENT;
+            var depthBits = gl.getFramebufferAttachmentParameter(gl.FRAMEBUFFER, point, gl.FRAMEBUFFER_ATTACHMENT_DEPTH_SIZE);
+            window.galiosDenTargetBits = depthBits + " bits, " + gl.getParameter(gl.SAMPLES) + " samples";
+          } catch (e) {}
+        }
+        parts.push("targetbits=" + (window.galiosDenTargetBits || "none seen"));
+        var fit = window.galiosDenCanvas;
+        if (fit) {
+          parts.push("canvas=" + fit.mode + " ratio " + Number(fit.ratio).toFixed(2) + (fit.stepped ? " (stepped down)" : ""));
+          parts.push("fps=" + (fit.fps || "?"));
+        }
+        if (canvas) parts.push("size=" + canvas.width + "x" + canvas.height);
         var attributes = gl.getContextAttributes();
         parts.push("aa=" + (attributes && attributes.antialias ? "on" : "off"));
         parts.push("samples=" + gl.getParameter(gl.SAMPLES));

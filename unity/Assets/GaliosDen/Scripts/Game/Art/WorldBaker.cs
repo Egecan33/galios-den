@@ -32,6 +32,9 @@ namespace GaliosDen.Game.Art
             }
         }
 
+        /// <summary>Editor audits only: sees each root with its parts still separate, just before they are baked.</summary>
+        public static System.Action<Transform> BeforeBake { get; set; }
+
         /// <summary>Bakes every toon, additive and haze part under the root, removes them, and attaches the result.</summary>
         public static Baked Bake(Transform root, GameArt art)
         {
@@ -43,6 +46,7 @@ namespace GaliosDen.Game.Art
         /// <summary>Bakes the parts under the root into meshes without attaching them; the parts are removed.</summary>
         public static Baked Collect(Transform root, GameArt art)
         {
+            BeforeBake?.Invoke(root);
             var block = new MaterialPropertyBlock();
             var solid = new WorldMeshBuilder();
             var glow = new WorldMeshBuilder();
@@ -50,6 +54,7 @@ namespace GaliosDen.Game.Art
             var doomed = new List<GameObject>();
             var toLocal = root.worldToLocalMatrix;
 
+            int order = 0;
             foreach (var filter in root.GetComponentsInChildren<MeshFilter>())
             {
                 var renderer = filter.GetComponent<MeshRenderer>();
@@ -69,7 +74,7 @@ namespace GaliosDen.Game.Art
                     color.a = Mathf.Clamp01(block.GetFloat(EmissionId) / 3f);
                 }
 
-                var matrix = toLocal * filter.transform.localToWorldMatrix;
+                var matrix = FaceSeparation.Apply(filter.sharedMesh, toLocal * filter.transform.localToWorldMatrix, FaceSeparation.Reach, order++);
                 target.Append(filter.sharedMesh, matrix, color, target != solid);
                 doomed.Add(filter.gameObject);
             }
