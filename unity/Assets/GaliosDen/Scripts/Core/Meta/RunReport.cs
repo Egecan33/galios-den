@@ -217,6 +217,19 @@ namespace GaliosDen.Core.Meta
         /// <summary>"Meanwhile at the manor": what the years of this descent brought. Empty outside a Bloodline run.</summary>
         public IReadOnlyList<ChronicleEvent> Chronicle { get; internal set; } = Array.Empty<ChronicleEvent>();
 
+        /// <summary>Years that passed at the manor with this descent (0 outside a Bloodline run).</summary>
+        public int YearsPassed { get; internal set; }
+
+        /// <summary>The year of the house once they passed.</summary>
+        public int Year { get; internal set; }
+
+        /// <summary>
+        /// One line for the run summary: how many years passed and what they
+        /// brought ("4 years pass at home: it is Year 13. 1 birth, 1 wedding."),
+        /// so the jump in the Hall's year is never a surprise; null when no years passed.
+        /// </summary>
+        public string YearsLine => ChronicleDigest.Line(YearsPassed, Year, Chronicle);
+
         /// <summary>Fallen Kin laid to rest by this run, oldest first.</summary>
         public IReadOnlyList<Heir> ShadesLaidToRest { get; internal set; } = Array.Empty<Heir>();
 

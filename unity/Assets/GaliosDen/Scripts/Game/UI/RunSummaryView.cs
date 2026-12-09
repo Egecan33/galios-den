@@ -90,6 +90,8 @@ namespace GaliosDen.Game.UI
         /// <summary>The row listing the bounties this run paid, when it paid any (the bounty lesson spotlights it).</summary>
         public RectTransform BountyRow { get; private set; }
 
+        /// <summary>The row that says how many years passed at home with this descent; null when none did.</summary>
+        public RectTransform YearsRow { get; private set; }
 
         public static RunSummaryView Create(UiContext ui, Transform parent)
         {
@@ -324,6 +326,7 @@ namespace GaliosDen.Game.UI
             _extraRows.Clear();
             _extraTexts.Clear();
             BountyRow = null;
+            YearsRow = null;
             BodyRow = null;
             BrokeRow = null;
             float y = 0f;
@@ -333,6 +336,8 @@ namespace GaliosDen.Game.UI
             if (EventsLine != null) Extra(ref y, ref n, IconId.Book, end.EventGold < 0 ? UiColors.Danger : UiColors.Gold, EventsLine);
             if (summary != null)
             {
+                // The years of the descent: the Hall's year jumps by this much, and the chronicle tells the rest.
+                YearsRow = summary.YearsLine != null ? Extra(ref y, ref n, IconId.Family, UiColors.Parchment, summary.YearsLine) : null;
                 if (summary.GoldLost > 0 && !end.Escaped) Extra(ref y, ref n, IconId.Coin, UiColors.Danger, $"{summary.GoldLost} gold lost in the den" + (summary.VaultKept > 0 ? $", the vault kept {summary.VaultKept}" : ""));
                 PactExtras(ref y, ref n, end, summary);
                 GearLines(ref y, ref n, summary, heir);

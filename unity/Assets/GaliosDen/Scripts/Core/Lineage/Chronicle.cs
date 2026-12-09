@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace GaliosDen.Core.Lineage
 {
@@ -54,5 +55,47 @@ namespace GaliosDen.Core.Lineage
         public string Text { get; }
 
         public override string ToString() => Text;
+    }
+
+    /// <summary>The chronicle in one line, for the run summary.</summary>
+    public static class ChronicleDigest
+    {
+        /// <summary>
+        /// "4 years pass at home: it is Year 13 of the House. 1 birth, 1 wedding."
+        /// Null when no years passed.
+        /// </summary>
+        public static string Line(int years, int year, IReadOnlyList<ChronicleEvent> chronicle)
+        {
+            if (years <= 0) return null;
+            int births = 0, weddings = 0, deaths = 0, ofAge = 0, cadets = 0;
+            if (chronicle != null)
+            {
+                foreach (var line in chronicle)
+                {
+                    switch (line.Kind)
+                    {
+                        case ChronicleKind.Birth: births++; break;
+                        case ChronicleKind.Wedding: weddings++; break;
+                        case ChronicleKind.DeathOfAge: deaths++; break;
+                        case ChronicleKind.ComingOfAge: ofAge++; break;
+                        case ChronicleKind.CadetSummoned: cadets++; break;
+                    }
+                }
+            }
+
+            var parts = new List<string>();
+            Count(parts, births, "birth", "births");
+            Count(parts, weddings, "wedding", "weddings");
+            Count(parts, ofAge, "came of age", "came of age");
+            Count(parts, deaths, "death", "deaths");
+            Count(parts, cadets, "cousin summoned", "cousins summoned");
+            string head = (years == 1 ? "1 year passes" : years + " years pass") + $" at home: it is Year {year}.";
+            return parts.Count == 0 ? head : head + " " + string.Join(", ", parts) + ".";
+        }
+
+        private static void Count(List<string> parts, int n, string one, string many)
+        {
+            if (n > 0) parts.Add(n + " " + (n == 1 ? one : many));
+        }
     }
 }

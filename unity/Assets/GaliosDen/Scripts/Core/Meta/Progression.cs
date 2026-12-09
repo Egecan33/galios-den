@@ -826,7 +826,10 @@ namespace GaliosDen.Core.Meta
                         stats.BossesDefeated,
                         summary.NewHeirlooms));
                     summary.ChildrenAwait = true;
+                    int yearBefore = Bloodline.Year;
                     summary.Chronicle = PassYears(heir);
+                    summary.YearsPassed = Bloodline.Year - yearBefore;
+                    summary.Year = Bloodline.Year;
                 }
 
                 summary.Heir = heir;

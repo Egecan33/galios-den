@@ -390,6 +390,11 @@ namespace GaliosDen.Core.Tests
             Assert.That(summary.Chronicle[0].Kind, Is.EqualTo(ChronicleKind.YearsPassed));
             Assert.That(family.Year, Is.GreaterThan(before));
             Assert.That(family.Chronicle.Select(e => e.Text), Is.EqualTo(summary.Chronicle.Select(e => e.Text)));
+
+            // The run summary says how many years passed and what year it is now, so the Hall's jump is explained.
+            Assert.That(summary.YearsPassed, Is.EqualTo(family.Year - before));
+            Assert.That(summary.Year, Is.EqualTo(family.Year));
+            Assert.That(summary.YearsLine, Does.Contain(summary.YearsPassed + " years pass at home").And.Contain("Year " + family.Year));
             Assert.That(family.NeedsHeir, Is.True);
             Assert.That(family.Candidates, Has.Member(family.Bloodline.Founder), "the founder came home");
             foreach (var person in family.Bloodline.All.Where(p => p.Genes.Count > 0))
