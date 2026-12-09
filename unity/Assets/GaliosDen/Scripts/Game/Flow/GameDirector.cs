@@ -1073,7 +1073,7 @@ namespace GaliosDen.Game.Flow
         private void OnApplicationPause(bool paused)
         {
             Phone.OnPause(paused);
-            if (paused) Background();
+            if (paused && Phone.IsHandheld) Background(); // elsewhere losing focus already pauses, as it always has
         }
 
         /// <summary>
