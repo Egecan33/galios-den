@@ -30,6 +30,16 @@ namespace GaliosDen.Game.UI
         private RectTransform _verbPlate;
         private bool _tapped;
         private CanvasGroup _group;
+        private GearDemo _demo;
+
+        /// <summary>Height a lesson's picture adds to the card, between the verb and the lines.</summary>
+        private const float PictureBlock = 268f;
+
+        /// <summary>True when the card up now (or the last one) carried a moving picture of what it teaches.</summary>
+        public bool Pictured { get; private set; }
+
+        /// <summary>The picture on the card: a small looping demo (gear lessons have one each); null before the first.</summary>
+        public GearDemo Picture => _demo;
 
         // TimeFx owns Time.timeScale and rewrites it every frame, so the card pauses through it.
         private TimeFx _clock;
@@ -121,10 +131,21 @@ namespace GaliosDen.Game.UI
 
             if (!string.IsNullOrEmpty(extra)) body.Append('\n').Append("<color=#E8C46A>").Append(extra).Append("</color>");
             _body.text = body.ToString();
-            float bodyHeight = Mathf.Max(160f, _body.GetPreferredValues(_body.text, 880f, 0f).y);
+            // A gear lesson shows what it is about: the drop in its beam, a bar wearing down, a pack tearing open.
+            float bodyTop = 246f;
+            Pictured = GearDemo.TryFor(lesson, out var picture);
+            if (Pictured)
+            {
+                if (_demo == null) _demo = GearDemo.Create(_ui, _card, new Vector2(0.5f, 1f), new Vector2(0, -bodyTop - PictureBlock * 0.5f + 8f), 240f, picture);
+                else _demo.Set(picture);
+                bodyTop += PictureBlock;
+            }
+
+            if (_demo != null) _demo.gameObject.SetActive(Pictured);
+            float bodyHeight = Mathf.Max(Pictured ? 110f : 160f, _body.GetPreferredValues(_body.text, 880f, 0f).y);
             _body.rectTransform.sizeDelta = new Vector2(880f, bodyHeight);
-            _body.rectTransform.anchoredPosition = new Vector2(0, -246f - bodyHeight * 0.5f);
-            float cardHeight = 246f + bodyHeight + 110f;
+            _body.rectTransform.anchoredPosition = new Vector2(0, -bodyTop - bodyHeight * 0.5f);
+            float cardHeight = bodyTop + bodyHeight + 110f;
             _card.sizeDelta = new Vector2(960f, cardHeight);
 
             Layout(spot, cardHeight);
