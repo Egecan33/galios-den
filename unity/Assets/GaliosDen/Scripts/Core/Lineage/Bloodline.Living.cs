@@ -343,6 +343,49 @@ namespace GaliosDen.Core.Lineage
                 $"No one of the blood was of age. {cadet.Name}, a cousin of a cadet branch, answered the summons."));
         }
 
+        /// <summary>
+        /// A class newly opened in the Barracks comes home at once: when no one
+        /// of the blood in the whole tree has ever carried it, a cousin of a
+        /// cadet branch trained in it joins the house, of age and playable, so
+        /// the very next heir choice offers it. Children are born to it after
+        /// that as to any open class. Rolled from the house's own state, so the
+        /// same save always brings the same cousin, and a second call brings no
+        /// one. Returns the cousin, or null when the blood already has the class.
+        /// </summary>
+        public Heir WelcomeClass(HeroClassId heroClass, NamePack names = null)
+        {
+            foreach (var heir in _heirs)
+            {
+                if (heir.IsBlood && heir.Class == heroClass) return null;
+            }
+
+            var random = new SeededRandom(WelcomeSeed(heroClass));
+            var cousin = FamilyBreeding.Cadet(NextId, Generations, Year, Founder.Look.crestColor, new[] { heroClass }, random, names, TakenNames());
+            Add(cousin);
+            string className = HeroClassCatalog.Get(heroClass).Name;
+            Keep(new[]
+            {
+                new ChronicleEvent(ChronicleKind.CadetSummoned, Year, cousin.Id, -1,
+                    $"{cousin.Name}, a {className} of a cadet branch, came home to the manor."),
+            });
+            return cousin;
+        }
+
+        private ulong WelcomeSeed(HeroClassId heroClass)
+        {
+            unchecked
+            {
+                ulong seed = 1469598103934665603UL;
+                foreach (char c in FamilyName) seed = (seed ^ c) * 1099511628211UL;
+                foreach (int value in new[] { (int)heroClass, Year, NextId, 9091 })
+                {
+                    seed = (seed ^ (uint)value) * 1099511628211UL;
+                }
+
+                return seed;
+            }
+        }
+
         private bool HasLivingChild()
         {
             foreach (var heir in _heirs)

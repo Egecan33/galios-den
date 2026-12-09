@@ -62,6 +62,9 @@ namespace GaliosDen.Core.Meta
             Live = new HouseLive(this);
             LiveMapper.Load(state.LiveRecord, Live, ClockRandom);
             state.LiveRecord = null;
+
+            // A save from before open classes came home: each class bought but never in the blood brings its cousin once.
+            foreach (var heroClass in Manor.UnlockedClasses) WelcomeClass(heroClass);
             RefreshUnlocks();
         }
 
@@ -273,13 +276,29 @@ namespace GaliosDen.Core.Meta
         public BuildCheck CheckUnlock(HeroClassId heroClass) => Manor.Check(heroClass, Wallet);
 
         /// <summary>Buys a class in the Barracks.</summary>
-        public bool TryUnlock(HeroClassId heroClass)
+        public bool TryUnlock(HeroClassId heroClass) => TryUnlock(heroClass, out _);
+
+        /// <summary>
+        /// Buys a class in the Barracks. <paramref name="cousin"/> is the cousin
+        /// trained in it who comes home at once (see <see cref="Bloodline.WelcomeClass"/>),
+        /// or null when the blood already had the class.
+        /// </summary>
+        public bool TryUnlock(HeroClassId heroClass, out Heir cousin)
         {
+            cousin = null;
             if (CheckUnlock(heroClass) != BuildCheck.Ok) return false;
             _state.Wallet -= Manor.NextCost(heroClass).Value;
             Manor.Unlock(heroClass);
+            cousin = WelcomeClass(heroClass);
             Changed?.Invoke();
             return true;
+        }
+
+        private Heir WelcomeClass(HeroClassId heroClass)
+        {
+            var cousin = Bloodline.WelcomeClass(heroClass, Names);
+            if (cousin != null) Codex.SeeHeir(cousin);
+            return cousin;
         }
 
         /// <summary>Floors a Bloodline run may start on: 1, then 4, 7 and 10 with the Map Room.</summary>
