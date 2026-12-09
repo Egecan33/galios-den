@@ -840,7 +840,10 @@ namespace GaliosDen.Game.World
             Anchor("Winch", new Vector3(0, drumY, z - 0.2f));
 
             // The chest waits under the floor; a clean haul brings it up on a length of chain.
+            // It is built the size the haul draws it, so the one that surfaces is the one that was hauled.
+            const float chestScale = 0.55f;
             var chest = k.Pivot(_live, "Sunk", new Vector3(0, -1.2f, z));
+            chest.localScale = Vector3.one * chestScale;
             var cube = MeshFactory.Primitive(PrimitiveType.Cube);
             var cylinder = MeshFactory.Primitive(PrimitiveType.Cylinder);
             k.LiveSolid(chest, cube, Vector3.zero, new Vector3(0.7f, 0.4f, 0.46f), Oak);
@@ -887,7 +890,7 @@ namespace GaliosDen.Game.World
                     float y = Mathf.Lerp(-0.3f, 1.2f, e);
                     chest.localPosition = new Vector3(0, y, z);
                     chest.localRotation = Quaternion.Euler(0, Mathf.Sin(e * Mathf.PI * 2f) * 8f, Mathf.Sin(e * Mathf.PI * 3f) * 5f * (1f - e));
-                    float from = y + 0.42f;
+                    float from = y + 0.42f * chestScale;
                     float to = drumY - 0.17f;
                     chain.localPosition = new Vector3(0, (from + to) * 0.5f, z);
                     chain.localScale = new Vector3(0.04f, Mathf.Max(0f, to - from) * 0.5f, 0.04f);
