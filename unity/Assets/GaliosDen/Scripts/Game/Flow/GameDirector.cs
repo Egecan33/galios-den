@@ -5,6 +5,7 @@ using GaliosDen.Core.Combat;
 using GaliosDen.Core.Combat.Patterns;
 using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Live;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Model;
 using GaliosDen.Core.Modes;
@@ -141,6 +142,13 @@ namespace GaliosDen.Game.Flow
             _houseNames = new SeededRandom((context.Options.Seed ?? Autopilot.SeedFromClock()) ^ 0x40B5EFA3E5ul);
 
             var family = context.Progression;
+            // The online boards, when this build has a service (or the session names a local test one).
+            if (OnlineConfig.TryGet(context.Options, out string boardsUrl, out string boardsKey))
+            {
+                var transport = BoardTransport.Create(boardsUrl, boardsKey);
+                LiveBoards.RemoteFor = f => new SupabaseLeaderboards(transport, f.Live);
+            }
+
             HouseStyle.Use(family.Live.Wardrobe);
             HouseStyle.Changed += OnHouseStyle;
             // A playtest's pact (?blight=12 or ?pact=...): sworn on every run, never saved.
@@ -172,7 +180,7 @@ namespace GaliosDen.Game.Flow
             context.Hall.Descend += mode => Begin(StartRun(mode));
             context.Hall.ChooseHeir += () => Begin(ToPicker());
             context.Hall.GrowthContinue += () => Begin(ToPicker());
-            context.Hall.OpenSettings += () => context.Settings.Show(!family.Muted, family.ReducedMotion, family.Haptics);
+            context.Hall.OpenSettings += () => context.Settings.Show(!family.Muted, family.ReducedMotion, family.Haptics, family.OnlineBoards);
             context.Hall.DescendPage.HeirTapped += heir => context.Hall.FamilyPage.OpenCard(heir);
             // The house line in the header renames the house: the same sheet as the founding, in its other wording.
             context.Hall.RenameHouse += () =>
@@ -196,6 +204,8 @@ namespace GaliosDen.Game.Flow
                 ApplySettings();
             };
             context.Settings.TipsReset += () => family.ShowTipsAgain();
+            // Off, the boards are this device's own: nothing is sent or fetched from then on.
+            context.Settings.OnlineChanged += on => family.OnlineBoards = on;
             context.Settings.HapticsChanged += on =>
             {
                 family.Haptics = on;
@@ -1073,8 +1083,9 @@ namespace GaliosDen.Game.Flow
         /// </summary>
         private void SubmitBoards(RunSummary summary)
         {
-            if (summary == null || LiveBoards.Remote == null) return;
+            if (summary == null) return;
             var boards = LiveBoards.For(Family);
+            if (!boards.HasRemote) return;
             boards.Flush();
             foreach (var move in summary.Live.Boards)
             {

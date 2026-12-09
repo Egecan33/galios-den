@@ -240,6 +240,15 @@ namespace GaliosDen.Game.Platform
         /// <summary>Comma-separated gene names given to the heir of every run (<c>?genes=Gambler,Grudge</c>): a playtest switch.</summary>
         public string Genes { get; set; }
 
+        /// <summary>
+        /// A local online-boards service for this session (<c>?boards=http://127.0.0.1:54371</c>);
+        /// only an address on this machine is taken (<see cref="OnlineConfig.IsLocal"/>).
+        /// </summary>
+        public string BoardsUrl { get; set; }
+
+        /// <summary>The key for <see cref="BoardsUrl"/> (<c>?boardsKey=...</c>).</summary>
+        public string BoardsKey { get; set; }
+
         /// <summary>Set by tests before the scene loads; wins over the URL.</summary>
         public static LaunchOptions Override { get; set; }
 
@@ -289,6 +298,8 @@ namespace GaliosDen.Game.Platform
             if (p.TryGetValue("pact", out var pact)) options.Pact = pact;
             if (p.TryGetValue("event", out var denEvent)) options.Event = denEvent;
             if (p.TryGetValue("genes", out var genes)) options.Genes = genes;
+            if (p.TryGetValue("boards", out var boards) && OnlineConfig.IsLocal(boards)) options.BoardsUrl = boards;
+            if (p.TryGetValue("boardsKey", out var boardsKey)) options.BoardsKey = boardsKey;
             if (p.TryGetValue("lab", out var lab) && lab != "0" && lab != "false")
             {
                 options.Lab = true;

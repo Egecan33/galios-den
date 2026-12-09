@@ -28,6 +28,8 @@ namespace GaliosDen.Game.UI
         private RectTransform _boardBlock;
         private readonly List<BoardRow> _boardRows = new List<BoardRow>();
         private TextMeshProUGUI _boardFooter;
+        private TextMeshProUGUI _boardStatus;
+        private bool _noticeShowing;
 
         private CosmeticKind _lookKind = CosmeticKind.CrestColor;
         private CosmeticInfo _picked;
@@ -37,6 +39,15 @@ namespace GaliosDen.Game.UI
 
         /// <summary>The page of the board on show once it has arrived; null while the rivals are still in the den.</summary>
         public BoardPage ShownPage => _shownPage;
+
+        /// <summary>The line under the board: the one-time notice, "unavailable" or "off"; empty when all is well.</summary>
+        public string BoardStatus => _boardStatus != null ? _boardStatus.text : string.Empty;
+
+        /// <summary>The footer under the board ("Your house is 3rd of 40").</summary>
+        public string BoardFooter => _boardFooter != null ? _boardFooter.text : string.Empty;
+
+        /// <summary>True while the board is still waiting for the online answer.</summary>
+        public bool BoardWaiting => _warming != null;
 
         private int PageSignature()
         {
@@ -149,70 +160,123 @@ namespace GaliosDen.Game.UI
         {
             if (_boardBlock == null)
             {
-                _boardBlock = UiKit.Rect(_content, "Board", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(Width, BoardRows * BoardRowHeight + 70f), new Vector2(0.5f, 1f));
+                _boardBlock = UiKit.Rect(_content, "Board", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(Width, BoardRows * BoardRowHeight + 140f), new Vector2(0.5f, 1f));
                 for (int i = 0; i < BoardRows; i++) _boardRows.Add(BoardRow.Create(_ui, _boardBlock, i * BoardRowHeight, Width - 16f, BoardRowHeight));
                 _boardFooter = _ui.Type.Text(_boardBlock, "Footer", "", TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0, -BoardRows * BoardRowHeight - 30f), new Vector2(Width, 44));
                 _boardFooter.fontSize = 24;
                 _boardFooter.color = TypeKit.Parchment;
+                _boardStatus = _ui.Type.Text(_boardBlock, "Status", "", TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0, -BoardRows * BoardRowHeight - 96f), new Vector2(Width - 40f, 76));
+                _boardStatus.fontSize = 23;
+                _boardStatus.color = TypeKit.Parchment;
             }
 
             _boardBlock.gameObject.SetActive(true);
             _boardBlock.SetAsLastSibling();
             _boardBlock.anchoredPosition = new Vector2(0, -y);
-            y += BoardRows * BoardRowHeight + 80f;
+            y += BoardRows * BoardRowHeight + 150f;
         }
 
+        /// <summary>
+        /// Shows a board at once and never waits on the network: the last
+        /// online page of this board if there is one, else this device's own
+        /// board once its rivals are warm (one a frame). When an online
+        /// service is on, the board then asks it and updates when it answers
+        /// (or, after the timeout, says in one line that it shows this device).
+        /// </summary>
         private void WarmAndShow(BoardId board)
         {
             if (_warming != null) StopCoroutine(_warming);
             _shownPage = null;
             _shownKey = -1;
             foreach (var row in _boardRows) row.Hide();
-            _boardFooter.text = "The rival houses are still in the den...";
-            _warming = StartCoroutine(Warm(board));
+            var boards = LiveBoards.For(_family);
+            if (boards.HasRemote && !_family.OnlineNoticeSeen) _noticeShowing = true;
+            _boardStatus.text = StatusLine(boards, false);
+            var cached = boards.HasRemote ? boards.Cache.Get(board) : null;
+            if (cached != null) Fill(board, cached);
+            else _boardFooter.text = "The rival houses are still in the den...";
+            _warming = StartCoroutine(Warm(board, cached != null));
         }
 
-        private IEnumerator Warm(BoardId board)
+        private IEnumerator Warm(BoardId board, bool shown)
         {
             var local = LiveBoards.Local(_family);
             // One rival a frame, so opening a board never stalls the game.
             while (!local.WarmOne(board)) yield return null;
             var boards = LiveBoards.For(_family);
-            BoardPage top = null;
-            boards.Top(board, BoardRows - 1, page => top = page);
-            while (top == null) yield return null;
-            BoardPage around = null;
-            if (top.PlayerRank > top.Entries.Count) boards.Around(board, _family.Live.PlayerId, 0, page => around = page);
-            else around = top;
-            while (around == null) yield return null;
-            Fill(board, top, around);
+            if (!shown)
+            {
+                BoardPage mine = null;
+                local.Top(board, BoardRows - 1, page => mine = page);
+                Fill(board, mine);
+            }
+
+            if (!boards.HasRemote)
+            {
+                _warming = null;
+                yield break;
+            }
+
+            boards.Flush();
+            BoardPage online = null;
+            boards.Top(board, BoardRows - 1, page => online = page);
+            while (online == null) yield return null;
+            _boardStatus.text = StatusLine(boards, online.Offline);
+            Fill(board, online);
             _warming = null;
         }
 
-        private void Fill(BoardId board, BoardPage top, BoardPage around)
+        /// <summary>The line under the board: the notice the first time it goes online, then only "unavailable" or "off".</summary>
+        private string StatusLine(FallbackLeaderboards boards, bool failed)
+        {
+            if (!LiveBoards.Available) return string.Empty;
+            if (!boards.HasRemote) return OnlineRules.SwitchedOff;
+            string notice = _noticeShowing ? OnlineRules.Notice : string.Empty;
+            if (!failed) return notice;
+            return notice.Length > 0 ? notice + "\n" + OnlineRules.Unavailable : OnlineRules.Unavailable;
+        }
+
+        private void Fill(BoardId board, BoardPage top)
         {
             _shownPage = top;
             _shownKey = board.Key.GetHashCode();
             string me = _family.Live.PlayerId;
             int n = 0;
             for (int i = 0; i < top.Entries.Count && n < BoardRows; i++, n++) _boardRows[n].Show(top.Entries[i], top.FirstRank + i, top.Entries[i].PlayerId == me);
-            if (around != top && around.Entries.Count > 0 && n < BoardRows)
+            if (n < BoardRows && top.Player != null)
             {
-                _boardRows[n].Show(around.Entries[0], around.FirstRank, true);
+                _boardRows[n].Show(top.Player, top.PlayerRank, true);
                 n++;
+            }
+            else if (n < BoardRows && top.Offline && top.PlayerRank > top.Entries.Count)
+            {
+                BoardPage around = null;
+                LiveBoards.Local(_family).Around(board, me, 0, page => around = page);
+                if (around != null && around.Entries.Count > 0)
+                {
+                    _boardRows[n].Show(around.Entries[0], around.FirstRank, true);
+                    n++;
+                }
             }
 
             for (; n < BoardRows; n++) _boardRows[n].Hide();
-            string offline = top.Offline ? "  ·  offline: rival houses of Gabalio's Den" : string.Empty;
+            string where = !LiveBoards.Available ? "  ·  offline: rival houses of Gabalio's Den" : top.Offline ? string.Empty : "  ·  online";
             _boardFooter.text = top.PlayerRank > 0
-                ? $"Your house is {LiveBoards.Ordinal(top.PlayerRank)} of {top.Total}{offline}"
-                : (board.Family == BoardFamily.Fair ? "Escape today's Daily Den with gold to take a place" : "A Bloodline run puts your house on this board") + offline;
+                ? $"Your house is {LiveBoards.Ordinal(top.PlayerRank)} of {top.Total}{where}"
+                : (board.Family == BoardFamily.Fair ? "Escape today's Daily Den with gold to take a place" : "A Bloodline run puts your house on this board") + where;
         }
 
         private void StopBoards()
         {
             if (_warming != null) StopCoroutine(_warming);
             _warming = null;
+            if (_noticeShowing)
+            {
+                // The notice has been read: it does not come back.
+                _noticeShowing = false;
+                _family.OnlineNoticeSeen = true;
+            }
+
             if (_boardBlock != null) _boardBlock.gameObject.SetActive(false);
         }
 

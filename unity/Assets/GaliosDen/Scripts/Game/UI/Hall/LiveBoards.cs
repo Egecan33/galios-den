@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text;
 using GaliosDen.Core.Live;
@@ -7,31 +8,51 @@ namespace GaliosDen.Game.UI
 {
     /// <summary>
     /// The game's door to the leaderboards: one <see cref="FallbackLeaderboards"/>
-    /// per family, over the local boards (simulated rival houses) and an
-    /// online service when one is plugged in. No service is plugged in yet,
-    /// so every board is local and offline; an online build sets
-    /// <see cref="Remote"/> once at start (see docs/LEADERBOARDS.md). The
-    /// director ticks it every frame so online calls can time out.
+    /// per family, over the local boards (simulated rival houses) and the
+    /// online service when there is one and the player has not switched it
+    /// off in Settings (<see cref="Progression.OnlineBoards"/>). Switched off,
+    /// nothing is sent or fetched. The director ticks it every frame so
+    /// online calls can time out. See docs/LEADERBOARDS.md.
     /// </summary>
     public static class LiveBoards
     {
         private static Progression _family;
         private static LocalLeaderboards _local;
         private static FallbackLeaderboards _boards;
+        private static ILeaderboards _remoteUsed;
+        private static bool _online;
 
-        /// <summary>The online boards, or null (local only). Set before the first <see cref="For"/>.</summary>
+        /// <summary>A fixed online service (tests), or null. Wins over <see cref="RemoteFor"/>.</summary>
         public static ILeaderboards Remote { get; set; }
+
+        /// <summary>Makes the online service for a family (set once at start when the game has one), or null.</summary>
+        public static Func<Progression, ILeaderboards> RemoteFor { get; set; }
+
+        /// <summary>Whether the game has an online service at all (whatever the player's switch says).</summary>
+        public static bool Available => Remote != null || RemoteFor != null;
 
         public static FallbackLeaderboards For(Progression family)
         {
-            if (_family != family || _boards == null)
+            bool online = family != null && family.OnlineBoards && Available;
+            if (_family != family || _boards == null || online != _online || (online && Remote != null && Remote != _remoteUsed))
             {
                 _family = family;
+                _online = online;
                 _local = new LocalLeaderboards(family);
-                _boards = new FallbackLeaderboards(Remote, _local, family);
+                _remoteUsed = online ? Remote ?? RemoteFor(family) : null;
+                _boards = new FallbackLeaderboards(_remoteUsed, _local, family);
             }
 
             return _boards;
+        }
+
+        /// <summary>Forgets the boards (tests, and a new family).</summary>
+        public static void Reset()
+        {
+            _family = null;
+            _boards = null;
+            _local = null;
+            _remoteUsed = null;
         }
 
         /// <summary>The local boards behind <see cref="For"/> (for warming a field a rival at a time).</summary>

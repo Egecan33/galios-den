@@ -10,7 +10,7 @@ namespace GaliosDen.Game.UI
     /// <summary>
     /// The cog's sheet: sound and reduced motion as switches, and the controls
     /// in one line. On a phone the keyboard line gives its place to a third
-    /// switch, haptics.
+    /// switch, haptics. Below them, the online boards' switch.
     /// </summary>
     public sealed class SettingsSheet : MonoBehaviour
     {
@@ -21,18 +21,23 @@ namespace GaliosDen.Game.UI
         private SwitchView _sound;
         private SwitchView _motion;
         private SwitchView _haptics;
+        private SwitchView _online;
         private bool _syncing;
 
         public event Action<bool> SoundChanged;
         public event Action<bool> ReducedMotionChanged;
         public event Action<bool> HapticsChanged;
 
+        /// <summary>The player turned the online boards on or off.</summary>
+        public event Action<bool> OnlineChanged;
+
         /// <summary>The player confirmed that every first-time card should show again.</summary>
         public event Action TipsReset;
 
         private const string ResetHint = "Show every first-time card again";
-        private const float ResetRowY = -700f;
-        private const float CreditsRowY = -860f;
+        private const float OnlineRowY = -700f;
+        private const float ResetRowY = -860f;
+        private const float CreditsRowY = -1020f;
         private RectTransform _confirm;
         private CanvasGroup _confirmGroup;
         private TextMeshProUGUI _resetHint;
@@ -68,7 +73,7 @@ namespace GaliosDen.Game.UI
             close.transition = Selectable.Transition.None;
             close.onClick.AddListener(Close);
 
-            _card = _ui.Chrome.Panel(_root, "Card", new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(940, 1140));
+            _card = _ui.Chrome.Panel(_root, "Card", new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(940, 1300));
             var block = _card.gameObject.AddComponent<Image>();
             block.color = new Color(0, 0, 0, 0);
             var title = _ui.Type.Text(_card, "Title", "SETTINGS", TextStyle.Subheading, new Vector2(0.5f, 1f), new Vector2(0, -70), new Vector2(800, 64));
@@ -99,6 +104,10 @@ namespace GaliosDen.Game.UI
                 keys.color = TypeKit.Faint;
                 keys.fontSize = 25;
             }
+            _online = Row(OnlineRowY, IconId.Podium, "Online boards", "Share your house name and score", on =>
+            {
+                if (!_syncing) OnlineChanged?.Invoke(on);
+            });
             CreditsRow(CreditsRowY);
 
             ResetRow(ResetRowY);
@@ -216,9 +225,13 @@ namespace GaliosDen.Game.UI
             _ui.Chrome.Icon(row, "Chevron", IconId.ChevronRight, new Vector2(1, 0.5f), new Vector2(-90, 0), 56, UiColors.Gold);
         }
 
-        public void Show(bool soundOn, bool reducedMotion, bool haptics = true)
+        /// <summary>The online boards' switch (tests).</summary>
+        public SwitchView OnlineSwitch => _online;
+
+        public void Show(bool soundOn, bool reducedMotion, bool haptics = true, bool online = true)
         {
             _syncing = true;
+            _online.Set(online, true);
             _sound.Set(soundOn, true);
             _motion.Set(reducedMotion, true);
             if (_haptics != null) _haptics.Set(haptics, true);
