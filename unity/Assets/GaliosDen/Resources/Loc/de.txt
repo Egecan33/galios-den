@@ -1537,7 +1537,7 @@ msgstr "TRUHE"
 
 #: Game/UI/Hall/ArmoryPage.cs:224
 msgid "BY RARITY"
-msgstr "NACH SELTENHEIT"
+msgstr "SELTENHEIT"
 
 #: Game/UI/Hall/ArmoryPage.cs:253
 msgid "THE ODDS OF EVERY PULL"
@@ -2344,7 +2344,7 @@ msgstr "ERBE"
 
 #: Game/UI/Hall/FamilyPage.cs:194
 msgid "FIT ALL"
-msgstr "ALLE ZEIGEN"
+msgstr "GESAMT"
 
 #: Game/UI/Hall/FamilyPage.cs:209
 msgid "CHRONICLE"
@@ -2436,7 +2436,7 @@ msgstr "Flüche"
 
 #: Game/UI/Hall/HallScreen.cs:103
 msgid "Armory"
-msgstr "Waffenkammer"
+msgstr "Arsenal"
 
 #: Game/UI/Hall/HallScreen.cs:200
 msgid "The Family Tree"
@@ -2448,7 +2448,7 @@ msgstr "Der Kodex"
 
 #: Game/UI/Hall/HallScreen.cs:205
 msgid "The Armory"
-msgstr "Die Waffenkammer"
+msgstr "Das Arsenal"
 
 #: Game/UI/Hall/HallScreen.cs:219
 msgid "CLOSE"
@@ -3459,7 +3459,7 @@ msgstr "SCHWUR"
 
 #: Game/UI/TipChip.cs:84
 msgid "NEW TIP  ·  TAP TO READ"
-msgstr "NEUER TIPP  ·  TIPPEN ZUM LESEN"
+msgstr "NEUER TIPP  ·  ANTIPPEN"
 
 #: catalog: biomes
 msgid "The Crypt"
@@ -3599,7 +3599,7 @@ msgstr "Grobian"
 
 #: Core/Lineage/HeroClassCatalog.cs:101; catalog: classes
 msgid "Counters deal +30%, Perfect window -20%"
-msgstr "Konter +30 % Schaden, Perfekt-Fenster −20 %"
+msgstr "Konter +30 % Schaden, Perfekt-Fenster -20 %"
 
 #: Core/Lineage/HeroClassCatalog.cs:103; catalog: classes
 msgid "Quake"
@@ -7447,7 +7447,7 @@ msgstr "Zitterhand"
 
 #: Core/Lineage/GeneCatalog.cs:223; catalog: genes
 msgid "Trace and weak-spot radii -20%"
-msgstr "Radius für Nachzeichnen und Schwachstellen −20 %"
+msgstr "Radius für Nachzeichnen und Schwachstellen -20 %"
 
 #: Core/Lineage/GeneCatalog.cs:223; catalog: genes
 msgid "Trembling hands"
@@ -7479,7 +7479,7 @@ msgstr "Riese"
 
 #: Core/Lineage/GeneCatalog.cs:231; catalog: genes
 msgid "Max HP +15%, Good and dodge windows -20%"
-msgstr "Max. LP +15 %, Gut- und Ausweichfenster −20 %"
+msgstr "Max. LP +15 %, Gut- und Ausweichfenster -20 %"
 
 #: Core/Lineage/GeneCatalog.cs:231; catalog: genes
 msgid "Scale 1.35 from the feet, heavier build"
@@ -7495,7 +7495,7 @@ msgstr "Winzling"
 
 #: Core/Lineage/GeneCatalog.cs:235; catalog: genes
 msgid "Max HP -15%; 25% of failed answers whiff past you"
-msgstr "Max. LP −15 %; patzt du, geht der Angriff in 25 % der Fälle trotzdem daneben"
+msgstr "Max. LP -15 %; patzt du, geht der Angriff in 25 % der Fälle trotzdem daneben"
 
 #: Core/Lineage/GeneCatalog.cs:235; catalog: genes
 msgid "Scale 0.65 from the feet, big head"
@@ -7511,7 +7511,7 @@ msgstr "Glaskanone"
 
 #: Core/Lineage/GeneCatalog.cs:239; catalog: genes
 msgid "Max HP -15%, all damage dealt x2"
-msgstr "Max. LP −15 %, verursachter Schaden ×2"
+msgstr "Max. LP -15 %, verursachter Schaden ×2"
 
 #: Core/Lineage/GeneCatalog.cs:239; catalog: genes
 msgid "Crystal shoulders, pale skin"
@@ -7527,7 +7527,7 @@ msgstr "Graubart"
 
 #: Core/Lineage/GeneCatalog.cs:242; catalog: genes
 msgid "Max HP -8%, Perfect window +25%, Good window +15%"
-msgstr "Max. LP −8 %, Perfekt-Fenster +25 %, Gut-Fenster +15 %"
+msgstr "Max. LP -8 %, Perfekt-Fenster +25 %, Gut-Fenster +15 %"
 
 #: Core/Lineage/GeneCatalog.cs:242; catalog: genes
 msgid "Grey hair, long beard, slight hunch"
@@ -7559,7 +7559,7 @@ msgstr "Schlafmütze"
 
 #: Core/Lineage/GeneCatalog.cs:248; catalog: genes
 msgid "Everything is 3% slower; run gold -15%"
-msgstr "Alles läuft 3 % langsamer; Abstiegsgold −15 %"
+msgstr "Alles läuft 3 % langsamer; Abstiegsgold -15 %"
 
 #: Core/Lineage/GeneCatalog.cs:248; catalog: genes
 msgid "Tilted head, drooping plume, drifting Zs; yawns in idle"
@@ -7575,7 +7575,7 @@ msgstr "Trampel"
 
 #: Core/Lineage/GeneCatalog.cs:251; catalog: genes
 msgid "Dodge window -25%; every parry gives one extra Focus"
-msgstr "Ausweichfenster −25 %; jede Parade gibt einen Fokuspunkt extra"
+msgstr "Ausweichfenster -25 %; jede Parade gibt einen Fokuspunkt extra"
 
 #: Core/Lineage/GeneCatalog.cs:251; catalog: genes
 msgid "Big iron boots"
@@ -7703,7 +7703,7 @@ msgstr "Sammler"
 
 #: Core/Lineage/GeneCatalog.cs:280; catalog: genes
 msgid "Event rooms twice as common; kill gold -10%"
-msgstr "Doppelt so viele Ereignisräume; Gold aus Kills −10 %"
+msgstr "Doppelt so viele Ereignisräume; Gold aus Kills -10 %"
 
 #: Core/Lineage/GeneCatalog.cs:280; catalog: genes
 msgid "Satchel of curios"
@@ -7719,7 +7719,7 @@ msgstr "Spätzünder"
 
 #: Core/Lineage/GeneCatalog.cs:283; catalog: genes
 msgid "Damage -10% on floors 1-6, +30% from floor 7"
-msgstr "Schaden −10 % auf Ebene 1–6, +30 % ab Ebene 7"
+msgstr "Schaden -10 % auf Ebene 1–6, +30 % ab Ebene 7"
 
 #: Core/Lineage/GeneCatalog.cs:283; catalog: genes
 msgid "Sprout pin"
@@ -7735,7 +7735,7 @@ msgstr "Morgenstern"
 
 #: Core/Lineage/GeneCatalog.cs:286; catalog: genes
 msgid "Damage +15% on floors 1-6, -15% from floor 7"
-msgstr "Schaden +15 % auf Ebene 1–6, −15 % ab Ebene 7"
+msgstr "Schaden +15 % auf Ebene 1–6, -15 % ab Ebene 7"
 
 #: Core/Lineage/GeneCatalog.cs:286; catalog: genes
 msgid "Rooster feather"
@@ -7751,7 +7751,7 @@ msgstr "Hamster"
 
 #: Core/Lineage/GeneCatalog.cs:289; catalog: genes
 msgid "Starts with 2 extra health potions; run gold -15%"
-msgstr "Beginnt mit 2 zusätzlichen Heiltränken; Abstiegsgold −15 %"
+msgstr "Beginnt mit 2 zusätzlichen Heiltränken; Abstiegsgold -15 %"
 
 #: Core/Lineage/GeneCatalog.cs:289; catalog: genes
 msgid "Huge backpack"
@@ -7867,7 +7867,7 @@ msgstr "Nachteule"
 
 #: Core/Lineage/GeneCatalog.cs:318; catalog: genes
 msgid "Damage +25% on even floors, -15% on odd floors"
-msgstr "Schaden +25 % auf geraden Ebenen, −15 % auf ungeraden"
+msgstr "Schaden +25 % auf geraden Ebenen, -15 % auf ungeraden"
 
 #: Core/Lineage/GeneCatalog.cs:318; catalog: genes
 msgid "Wide ringed eyes, owl feather"
@@ -13379,12 +13379,12 @@ msgstr "Zurückgelassen ({place}): {items}"
 #. Loc.Format template (k3.callsites.md #7); {items}: one coloured gear name; run summary line
 #: Game/UI/RunSummaryView.cs:455
 msgid "Broke: {items}. Mend it in the Armory"
-msgstr "Zerbrochen: {items}. Flicken in der Waffenkammer"
+msgstr "Zerbrochen: {items}. Flicken im Arsenal"
 
 #. Loc.Format template (k3.callsites.md #7); {items}: coloured gear names (2 or more); run summary line
 #: Game/UI/RunSummaryView.cs:455
 msgid "Broke: {items}. Mend them in the Armory"
-msgstr "Zerbrochen: {items}. Flicken in der Waffenkammer"
+msgstr "Zerbrochen: {items}. Flicken im Arsenal"
 
 #. {0}: times a saved descent was resumed (2 or more); run summary line
 #: Game/UI/RunSummaryView.cs:464

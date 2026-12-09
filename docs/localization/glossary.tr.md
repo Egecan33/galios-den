@@ -102,7 +102,7 @@ Yeni bir terim çıkarsa önce buraya yazılır, sonra kullanılır.
 | item | eşya | |
 | satchel | heybe | |
 | stash | sandık | |
-| Armory | Cephanelik | |
+| Armory | Silahlık | (Cephanelik sekmeye sığmıyor) |
 | repair / mend | onarmak | |
 | salvage | sökmek | |
 | wear (durability) | yıpranma | |

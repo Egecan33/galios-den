@@ -2332,7 +2332,7 @@ msgstr "VARİS"
 
 #: Game/UI/Hall/FamilyPage.cs:194
 msgid "FIT ALL"
-msgstr "TÜMÜNÜ SIĞDIR"
+msgstr "SIĞDIR"
 
 #: Game/UI/Hall/FamilyPage.cs:209
 msgid "CHRONICLE"
@@ -2424,7 +2424,7 @@ msgstr "Lanetler"
 
 #: Game/UI/Hall/HallScreen.cs:103
 msgid "Armory"
-msgstr "Cephanelik"
+msgstr "Silahlık"
 
 #: Game/UI/Hall/HallScreen.cs:200
 msgid "The Family Tree"
@@ -2436,7 +2436,7 @@ msgstr "Defter"
 
 #: Game/UI/Hall/HallScreen.cs:205
 msgid "The Armory"
-msgstr "Cephanelik"
+msgstr "Silahlık"
 
 #: Game/UI/Hall/HallScreen.cs:219
 msgid "CLOSE"
@@ -3503,15 +3503,7 @@ msgstr "YEMİN"
 
 #: Game/UI/TipChip.cs:84
 msgid "NEW TIP  ·  TAP TO READ"
-msgstr "YENİ İPUCU  ·  OKUMAK İÇİN DOKUN"
-
-#: Game/UI/WordScramble.cs:44
-msgid "ΓΘΛΞΣΦΨ"
-msgstr "ΓΘΛΞΣΦΨ"
-
-#: Game/UI/WordScramble.cs:45
-msgid "γθλξσφψ"
-msgstr "γθλξσφψ"
+msgstr "YENİ İPUCU  ·  DOKUN, OKU"
 
 #: catalog: biomes
 msgid "The Crypt"
@@ -3611,7 +3603,7 @@ msgstr "Harita Odası"
 
 #: Core/Meta/Manor.cs:101; catalog: buildings
 msgid "Start Bloodline runs on floor 4, 7 or 10, once the boss before each has fallen"
-msgstr "Soy inişlerine 4., 7. ya da 10. kattan başla; yeter ki o kattan önceki muhafız düşmüş olsun"
+msgstr "Önceki muhafız düştüyse inişe 4., 7. ya da 10. kattan başla"
 
 #: catalog: classes
 msgid "Knight"
@@ -13431,12 +13423,12 @@ msgstr "Geride kalan: {items} — {place}"
 #. Loc.Format template (k3.callsites.md #7); {items}: one coloured gear name; run summary line
 #: Game/UI/RunSummaryView.cs:455
 msgid "Broke: {items}. Mend it in the Armory"
-msgstr "Kırıldı: {items}. Cephanelik'te onar"
+msgstr "Kırıldı: {items}. Silahlık'ta onar"
 
 #. Loc.Format template (k3.callsites.md #7); {items}: coloured gear names (2 or more); run summary line
 #: Game/UI/RunSummaryView.cs:455
 msgid "Broke: {items}. Mend them in the Armory"
-msgstr "Kırıldı: {items}. Cephanelik'te onar"
+msgstr "Kırıldı: {items}. Silahlık'ta onar"
 
 #. {0}: times a saved descent was resumed (2 or more); run summary line
 #: Game/UI/RunSummaryView.cs:464

@@ -186,22 +186,22 @@ namespace GaliosDen.Game.UI
             _scroll.onValueChanged.AddListener(_ => Cull());
 
             var bottom = new Vector2(1f, 0f);
-            _find = Ui.Chrome.Button(Root, "FindHeir", "HEIR", bottom, new Vector2(-112, 76), new Vector2(196, 100), ButtonKind.Secondary, () =>
+            _find = Ui.Chrome.Button(Root, "FindHeir", "HEIR", bottom, new Vector2(-130, 76), new Vector2(232, 100), ButtonKind.Secondary, () =>
             {
                 Ui.Play(UiCue.Click);
                 FocusOn(Family?.Bloodline.Current, true);
             }, IconId.Crown);
-            _zoom = Ui.Chrome.Button(Root, "Zoom", "FIT ALL", bottom, new Vector2(-334, 76), new Vector2(232, 100), ButtonKind.Secondary, () =>
+            _zoom = Ui.Chrome.Button(Root, "Zoom", "FIT ALL", bottom, new Vector2(-370, 76), new Vector2(232, 100), ButtonKind.Secondary, () =>
             {
                 Ui.Play(UiCue.Click);
                 SetZoom(!ZoomedOut);
             }, IconId.Bloodline);
-            _zoomIn = Ui.Chrome.Button(Root, "ZoomIn", "+", bottom, new Vector2(-510, 76), new Vector2(100, 100), ButtonKind.Secondary, () =>
+            _zoomIn = Ui.Chrome.Button(Root, "ZoomIn", "+", bottom, new Vector2(-546, 76), new Vector2(100, 100), ButtonKind.Secondary, () =>
             {
                 Ui.Play(UiCue.Click);
                 ZoomBy(ZoomStep);
             });
-            _zoomOut = Ui.Chrome.Button(Root, "ZoomOut", "–", bottom, new Vector2(-616, 76), new Vector2(100, 100), ButtonKind.Secondary, () =>
+            _zoomOut = Ui.Chrome.Button(Root, "ZoomOut", "–", bottom, new Vector2(-652, 76), new Vector2(100, 100), ButtonKind.Secondary, () =>
             {
                 Ui.Play(UiCue.Click);
                 ZoomBy(1f / ZoomStep);

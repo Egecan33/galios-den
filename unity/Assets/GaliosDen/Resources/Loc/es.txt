@@ -2099,7 +2099,7 @@ msgstr "Jurada: el próximo descenso cargará con ella."
 
 #: Game/UI/Hall/CodexShelves.cs:404
 msgid "Off. Turn it on in the Curses tab."
-msgstr "Desactivada. Actívala en la pestaña Maldiciones."
+msgstr "Desactivada. Actívala en la pestaña Maldición."
 
 #: Game/UI/Hall/CodexShelves.cs:443
 msgid "Sealed feat"
@@ -2328,7 +2328,7 @@ msgstr "HEREDERO"
 
 #: Game/UI/Hall/FamilyPage.cs:194
 msgid "FIT ALL"
-msgstr "VER TODO"
+msgstr "TODO"
 
 #: Game/UI/Hall/FamilyPage.cs:209
 msgid "CHRONICLE"
@@ -2416,7 +2416,7 @@ msgstr "Códice"
 
 #: Game/UI/Hall/HallScreen.cs:103
 msgid "Curses"
-msgstr "Maldiciones"
+msgstr "Maldición"
 
 #: Game/UI/Hall/HallScreen.cs:103
 msgid "Armory"
@@ -3459,15 +3459,7 @@ msgstr "VOTO"
 
 #: Game/UI/TipChip.cs:84
 msgid "NEW TIP  ·  TAP TO READ"
-msgstr "NUEVO CONSEJO  ·  TOCA PARA LEER"
-
-#: Game/UI/WordScramble.cs:44
-msgid "ΓΘΛΞΣΦΨ"
-msgstr "ΓΘΛΞΣΦΨ"
-
-#: Game/UI/WordScramble.cs:45
-msgid "γθλξσφψ"
-msgstr "γθλξσφψ"
+msgstr "CONSEJO  ·  TOCA PARA LEER"
 
 #: catalog: biomes
 msgid "The Crypt"
@@ -3567,7 +3559,7 @@ msgstr "Sala de mapas"
 
 #: Core/Meta/Manor.cs:101; catalog: buildings
 msgid "Start Bloodline runs on floor 4, 7 or 10, once the boss before each has fallen"
-msgstr "Empieza descensos de Linaje en el piso 4, 7 o 10, cuando haya caído el jefe anterior a cada uno"
+msgstr "Empieza en el piso 4, 7 o 10 si ya cayó el jefe anterior"
 
 #: catalog: classes
 msgid "Knight"

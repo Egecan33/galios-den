@@ -70,7 +70,7 @@ Kreaturen, Bosse, Orte, Gegenstände, Gene, Gebäude, Musiktitel: übersetzt. Ga
 | gold | Gold |
 | gear / item | Ausrüstung / Gegenstand |
 | satchel / stash | Ranzen / Truhe |
-| Armory | Waffenkammer |
+| Armory | Arsenal (das; Waffenkammer passt nicht in den Reiter) |
 | Common … Legendary | Gewöhnlich, Ungewöhnlich, Selten, Episch, Legendär |
 | Shiny | Schimmernd |
 | Knight / Duelist / Brute / Alchemist / Bard | Ritter / Duellant / Grobian / Alchemist / Barde |
