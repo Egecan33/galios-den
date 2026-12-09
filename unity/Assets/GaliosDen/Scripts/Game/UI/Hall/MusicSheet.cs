@@ -146,7 +146,15 @@ namespace GaliosDen.Game.UI
 
         private void Fill()
         {
-            var tracks = _music != null ? _music.Tracks : (IReadOnlyList<MusicTrack>)Array.Empty<MusicTrack>();
+            var tracks = new List<MusicTrack>();
+            if (_music != null) tracks.AddRange(_music.Tracks);
+            // The order a family meets them; a track the game does not place keeps the file's order at the end.
+            var listed = new List<MusicTrack>(tracks);
+            tracks.Sort((a, b) =>
+            {
+                int byPlace = MusicKeys.OrderOf(a.Key).CompareTo(MusicKeys.OrderOf(b.Key));
+                return byPlace != 0 ? byPlace : listed.IndexOf(a).CompareTo(listed.IndexOf(b));
+            });
             for (int i = 0; i < tracks.Count; i++)
             {
                 if (i >= _rows.Count) _rows.Add(Row.Create(_ui, _content, this));

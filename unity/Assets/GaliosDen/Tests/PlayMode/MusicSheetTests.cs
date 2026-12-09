@@ -160,14 +160,14 @@ namespace GaliosDen.Game.Tests
         // ---------- Layout ----------
 
         private const string LongTitles =
-            "hall\tEmbers at the Gate\t188.89\n"
-            + "crypt\tDust and Lanterns Down the Long Corridors of the Very Old Crypt\t179.67\n"
-            + "library\tWhispering Shelves\t194.77\n"
-            + "deep\tBelow the Last Stair\t188.84\n"
+            "a_track_with_an_unusually_long_file_name\t\t100\n"
             + "boss\tNone Shall Pass\t178.47\n"
-            + "yard\tWooden Swords\t183.28\n"
             + "credits\tThe House Remembers\t215.88\n"
-            + "a_track_with_an_unusually_long_file_name\t\t100\n";
+            + "crypt\tDust and Lanterns Down the Long Corridors of the Very Old Crypt\t179.67\n"
+            + "deep\tBelow the Last Stair\t188.84\n"
+            + "hall\tEmbers at the Gate\t188.89\n"
+            + "library\tWhispering Shelves\t194.77\n"
+            + "yard\tWooden Swords\t183.28\n";
 
         [UnityTest] public IEnumerator Music_sheet_fits_at_390x844() => SheetAt(780, 1688);
 
@@ -212,6 +212,8 @@ namespace GaliosDen.Game.Tests
             Assert.That(problems, Is.Empty, $"{width}x{height}: " + string.Join("; ", problems));
             Assert.That(sheet.Scroll.content.rect.height, Is.GreaterThan(sheet.Scroll.viewport.rect.height), "eight tracks scroll");
             Assert.That(sheet.Rows.Single(r => r.Key == "a_track_with_an_unusually_long_file_name").Title, Is.EqualTo("A Track With An Unusually Long File Name"));
+            Assert.That(sheet.Rows.Where(r => r.gameObject.activeSelf).Select(r => r.Key), Is.EqualTo(new[] { "hall", "yard", "crypt", "library", "deep", "boss", "credits", "a_track_with_an_unusually_long_file_name" }),
+                "the list runs in the order a family meets the tracks");
             yield return UiHarness.Capture($"music-{width}x{height}");
         }
     }

@@ -555,6 +555,15 @@ namespace GaliosDen.Game.Audio
         /// <summary>The Hall's music choice that picks a different track each time the Hall opens.</summary>
         public const string Shuffle = "shuffle";
 
+        private static readonly string[] Journey = { Hall, Yard, "crypt", "library", "forge", "court", "deep", Boss, Keeper, Ultimate, Credits };
+
+        /// <summary>A track's place in the music list: the order a family meets them (the Hall, the Yard, the biomes, the bosses, the credits), then any other.</summary>
+        public static int OrderOf(string key)
+        {
+            int index = System.Array.IndexOf(Journey, key);
+            return index >= 0 ? index : Journey.Length;
+        }
+
         /// <summary>Where a track plays, for the music list ("The Hall", "Any boss fight"...); null for a track the game does not place.</summary>
         public static string PlaceOf(string key)
         {
