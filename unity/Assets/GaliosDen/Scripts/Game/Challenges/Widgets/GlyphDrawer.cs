@@ -28,6 +28,13 @@ namespace GaliosDen.Game.Challenges
         private readonly TextMeshProUGUI[] _numbers = new TextMeshProUGUI[MaxDots];
         private readonly float[] _pop = new float[MaxDots];
         private readonly Vector2[] _points = new Vector2[MaxDots];
+
+        /// <summary>
+        /// The dot that shows each dot: itself, or an earlier dot at the same place (the Triangle ends where it
+        /// starts). One mark is drawn there, numbered with every dot it stands for ("1·4"), so a later dot is never
+        /// drawn over an earlier one and hides its number.
+        /// </summary>
+        private readonly int[] _lead = new int[MaxDots];
         private readonly RingBursts _bursts;
         private ChallengeTheme _theme = new ChallengeTheme();
         private PerceptionState _sense = new PerceptionState();
@@ -71,6 +78,20 @@ namespace GaliosDen.Game.Challenges
 
         public RectTransform Root => _root;
 
+        /// <summary>Two dots closer than this on the stage share one mark (a dot is 62 across).</summary>
+        public const float SharedMark = 40f;
+
+        /// <summary>The dot that draws dot <paramref name="i"/>'s mark (tests read it).</summary>
+        public int LeadOf(int i) => _lead[i];
+
+        /// <summary>The mark of dot <paramref name="i"/> and its number label (tests read them).</summary>
+        public Image DotImage(int i) => _dots[i];
+
+        public TextMeshProUGUI Number(int i) => _numbers[i];
+
+        /// <summary>Dots of the glyph on show.</summary>
+        public int Count => _count;
+
         /// <summary>Lays out <paramref name="glyph"/>; <paramref name="hitRadius"/> is in action units, as the rules use it.</summary>
         public void Show(Glyph glyph, double hitRadius, ChallengeTheme theme, PerceptionState sense)
         {
@@ -102,11 +123,36 @@ namespace GaliosDen.Game.Challenges
                 _dots[i].rectTransform.localScale = Vector3.one;
                 _dots[i].color = _theme.Ivory;
                 _numbers[i].color = ChallengeTheme.Obsidian;
+                _lead[i] = i;
+                for (int j = 0; j < i; j++)
+                {
+                    if (_lead[j] == j && (_points[j] - at).sqrMagnitude < SharedMark * SharedMark)
+                    {
+                        _lead[i] = j;
+                        break;
+                    }
+                }
                 _reach[i].rectTransform.anchoredPosition = at;
                 _reach[i].Radius = _reachRadius;
                 _reach[i].Thickness = 3f;
                 _reach[i].color = ChallengeTheme.Fade(_theme.Ivory, 0.3f);
                 _pop[i] = -1f;
+            }
+
+            for (int i = 0; i < _count; i++)
+            {
+                bool lead = _lead[i] == i;
+                Draw.Show(_dots[i], lead);
+                Draw.Show(_reach[i], lead);
+                if (!lead) continue;
+                string label = (i + 1).ToString();
+                for (int j = i + 1; j < _count; j++)
+                {
+                    if (_lead[j] == i) label += "\u00B7" + (j + 1);
+                }
+
+                _numbers[i].text = label;
+                _numbers[i].fontSize = label.Length > 1 ? 24f : 34f;
             }
         }
 
@@ -130,8 +176,24 @@ namespace GaliosDen.Game.Challenges
 
             for (int i = 0; i < _count; i++)
             {
-                bool done = i < _reached;
-                bool next = i == _reached;
+                if (_lead[i] != i) continue;
+                // A shared mark is done when every dot it stands for is, and next when any of them is.
+                bool done = true;
+                bool next = false;
+                for (int j = i; j < _count; j++)
+                {
+                    if (_lead[j] != i) continue;
+                    done &= j < _reached;
+                    next |= j == _reached;
+                    if (j != i && _pop[j] >= 0f)
+                    {
+                        // A hidden dot reached: its shared mark pops.
+                        _pop[i] = _pop[j];
+                        _pop[j] = -1f;
+                    }
+                }
+
+                if (next) done = false;
                 float pulse = next ? 1f + 0.12f * Mathf.Sin(_age * 9f) : 1f;
                 float pop = 1f;
                 if (_pop[i] >= 0f)
