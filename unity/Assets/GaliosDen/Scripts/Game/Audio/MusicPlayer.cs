@@ -16,6 +16,15 @@ namespace GaliosDen.Game.Audio
     /// a file plays, so a boss without a track of its own falls back to the
     /// boss track and then to its biome's. With no file for any of them the
     /// music fades out and the den's own ambience is all that is heard.
+    /// <para>
+    /// One track can instead be played once through (<see cref="PlayOnce"/>,
+    /// the credits): it does not loop, and while it sounds every ordinary
+    /// request is only remembered. When it ends, or its file is missing, the
+    /// player moves on to whatever was asked for last. The one rule for cutting
+    /// it short: a descent begins (<see cref="YieldToPlay"/>), which hands the
+    /// den its own music with the usual cross-fade. Mute silences it like any
+    /// other track and does not end it.
+    /// </para>
     /// </summary>
     public sealed class MusicPlayer : MonoBehaviour
     {
@@ -36,6 +45,15 @@ namespace GaliosDen.Game.Audio
         private float _frontGain;
         private float _backGain;
         private float _retry;
+
+        // The play-once track: its key, the real-time clock that tells when it is over, and whether it holds the player.
+        private string _once;
+        private bool _onceHolding;
+        private bool _onceStarted;
+        private float _onceElapsed;
+        private float _onceLength;
+        private float _onceVoiceFor;
+        private bool _stale;
 
         /// <summary>The key of the track that is playing or fading in, or null in silence.</summary>
         public string Current { get; private set; }
@@ -58,7 +76,44 @@ namespace GaliosDen.Game.Audio
             else StartCoroutine(ReadIndex());
         }
 
+        /// <summary>True while a <see cref="PlayOnce"/> track holds the player: ordinary requests wait for it.</summary>
+        public bool PlayingOnce => _onceHolding;
+
         public void SetMuted(bool muted) => _muted = muted;
+
+        /// <summary>
+        /// Plays <paramref name="key"/> once through, without looping. Until it
+        /// ends, ordinary <see cref="Play"/> requests are remembered but do not
+        /// interrupt it; then the player moves on to the last one. A track with
+        /// no file ends at once. Asking again for the same track while it plays
+        /// does not restart it.
+        /// </summary>
+        public void PlayOnce(string key)
+        {
+            if (_onceHolding && key == _once) return;
+            if (!_onceHolding && key != null && key == Current) _stale = true;
+            _once = key;
+            _onceHolding = true;
+            _onceStarted = false;
+            _onceElapsed = 0f;
+            _onceLength = 0f;
+            Resolve();
+        }
+
+        /// <summary>
+        /// The rule for cutting the play-once track short: a descent (or the
+        /// Training Yard) begins and asks for its own music. This is
+        /// <see cref="Play"/> that first releases the one-shot, so the den's
+        /// track cross-fades in over it as ever. Anything else that asks for
+        /// music (the Hall, the menus) goes through <see cref="Play"/> and waits.
+        /// </summary>
+        public void PlayDescent(params string[] keys)
+        {
+            _onceHolding = false;
+            if (Current != null && Current == _once) _stale = true;
+            _once = null;
+            Play(keys);
+        }
 
         /// <summary>Plays the first of <paramref name="keys"/> that has a track; none of them: silence.</summary>
         public void Play(params string[] keys)
@@ -67,12 +122,37 @@ namespace GaliosDen.Game.Audio
             Resolve();
         }
 
+        /// <summary>The one-shot is over: the player moves on to whatever was asked for last.</summary>
+        private void EndOnce()
+        {
+            if (!_onceHolding) return;
+            _onceHolding = false;
+            if (Current != null && Current == _once) _stale = true;
+            _once = null;
+            Resolve();
+        }
+
+        /// <summary>How long a one-shot may sit without sound before its clock runs anyway: no audio device, or a browser that has not been touched.</summary>
+        public float StartGrace { get; set; } = 4f;
+
         /// <summary>Turns what is wanted into what plays: at once if the track is in memory, after its download if not.</summary>
         private void Resolve()
         {
             if (!_indexed) return;
             string key = null;
-            if (_wanted != null)
+            if (_onceHolding)
+            {
+                // The one-shot is the wanted track until it is over; a request made meanwhile waits in _wanted.
+                // No file for it (or a download that failed): it is over before it began.
+                if (!Has(_once))
+                {
+                    EndOnce();
+                    return;
+                }
+
+                key = _once;
+            }
+            else if (_wanted != null)
             {
                 foreach (var candidate in _wanted)
                 {
@@ -82,7 +162,8 @@ namespace GaliosDen.Game.Audio
                 }
             }
 
-            if (key == Current) return;
+            if (key == Current && !_stale) return;
+            _stale = false;
             if (key == null)
             {
                 Switch(null, null);
@@ -115,6 +196,15 @@ namespace GaliosDen.Game.Audio
             _backGain = _frontGain;
             _frontGain = 0f;
             _front.clip = clip;
+            _front.loop = !(_onceHolding && key == _once);
+            if (key == _once && _onceHolding)
+            {
+                _onceStarted = false;
+                _onceElapsed = 0f;
+                _onceVoiceFor = 0f;
+                _onceLength = clip != null ? clip.length : 0f;
+            }
+
             if (clip != null) _front.Play();
             else _front.Stop();
         }
@@ -191,13 +281,37 @@ namespace GaliosDen.Game.Audio
             _front.volume = _frontGain * master;
             _back.volume = _backGain * master;
             if (_backGain <= 0f && _back.isPlaying) _back.Stop();
+            if (_onceHolding && Current == _once && _front.clip != null && TickOnce()) return;
 
             // A browser refuses sound before the first touch: ask again until the track is really playing.
             if (_front.clip == null || _front.isPlaying) return;
             _retry -= Time.unscaledDeltaTime;
             if (_retry > 0f) return;
             _retry = 0.5f;
+            // A one-shot that was cut off (a hidden tab) picks up where its clock says, not from the top.
+            if (_onceHolding && _onceStarted) _front.time = Mathf.Clamp(_onceElapsed, 0f, Mathf.Max(0f, _onceLength - 0.1f));
             _front.Play();
+        }
+
+        /// <summary>
+        /// Keeps time for the play-once track on a real-time clock, never on
+        /// <c>AudioSource.time</c> (a compressed stream in a browser does not
+        /// report it reliably). The clock runs while the voice is sounding, and
+        /// after <see cref="StartGrace"/> even when it is not, so a device with
+        /// no sound cannot hold the player for ever. True when the track ended.
+        /// </summary>
+        private bool TickOnce()
+        {
+            float dt = Time.unscaledDeltaTime;
+            bool sounding = _front.isPlaying;
+            if (sounding) _onceStarted = true;
+            else _onceVoiceFor += dt;
+            if (sounding || _onceStarted || _onceVoiceFor >= StartGrace) _onceElapsed += dt;
+            bool over = _onceElapsed >= _onceLength
+                || (_onceStarted && !sounding && _onceElapsed >= _onceLength - 0.4f);
+            if (!over) return false;
+            EndOnce();
+            return true;
         }
     }
 
@@ -209,6 +323,7 @@ namespace GaliosDen.Game.Audio
         public const string Keeper = "keeper";
         public const string Ultimate = "ultimate";
         public const string Yard = "yard";
+        public const string Credits = "credits";
 
         /// <summary>"crypt", "library", "forge", "court", "deep".</summary>
         public static string For(Core.World.BiomeId biome)

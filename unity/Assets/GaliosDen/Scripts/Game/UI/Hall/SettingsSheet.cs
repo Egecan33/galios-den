@@ -32,6 +32,7 @@ namespace GaliosDen.Game.UI
 
         private const string ResetHint = "Show every first-time card again";
         private const float ResetRowY = -700f;
+        private const float CreditsRowY = -860f;
         private RectTransform _confirm;
         private CanvasGroup _confirmGroup;
         private TextMeshProUGUI _resetHint;
@@ -41,6 +42,9 @@ namespace GaliosDen.Game.UI
 
         /// <summary>The haptics switch exists (the sheet was built on a phone).</summary>
         public bool HasHaptics => _haptics != null;
+
+        /// <summary>The Credits row was tapped; the sheet has closed itself.</summary>
+        public event Action CreditsRequested;
 
         public bool Open => _root.gameObject.activeSelf;
 
@@ -64,7 +68,7 @@ namespace GaliosDen.Game.UI
             close.transition = Selectable.Transition.None;
             close.onClick.AddListener(Close);
 
-            _card = _ui.Chrome.Panel(_root, "Card", new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(940, 990));
+            _card = _ui.Chrome.Panel(_root, "Card", new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(940, 1140));
             var block = _card.gameObject.AddComponent<Image>();
             block.color = new Color(0, 0, 0, 0);
             var title = _ui.Type.Text(_card, "Title", "SETTINGS", TextStyle.Subheading, new Vector2(0.5f, 1f), new Vector2(0, -70), new Vector2(800, 64));
@@ -95,6 +99,7 @@ namespace GaliosDen.Game.UI
                 keys.color = TypeKit.Faint;
                 keys.fontSize = 25;
             }
+            CreditsRow(CreditsRowY);
 
             ResetRow(ResetRowY);
             _ui.Chrome.Button(_card, "Close", "DONE", new Vector2(0.5f, 0f), new Vector2(0, 100), new Vector2(520, 116), ButtonKind.Secondary, Close, IconId.Check);
@@ -105,7 +110,7 @@ namespace GaliosDen.Game.UI
         private void ResetRow(float y)
         {
             var row = _ui.Chrome.Panel(_card, "Reset tips", new Vector2(0.5f, 1f), new Vector2(0, y), new Vector2(840, 136), PanelStyle.Row);
-            _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(72, 0), 84, IconId.Book, Palette.Hex(0x2C2337), UiColors.Gold);
+            _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(72, 0), 84, IconId.Reroll, Palette.Hex(0x2C2337), UiColors.Gold);
             var label = _ui.Type.Text(row, "Name", "Reset tips", TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(140 + 210, 18), new Vector2(420, 44), TextAlignmentOptions.Left);
             label.fontSize = 34;
             _resetHint = _ui.Type.Text(row, "Hint", ResetHint, TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(140 + 210, -26), new Vector2(420, 36), TextAlignmentOptions.Left);
@@ -184,6 +189,31 @@ namespace GaliosDen.Game.UI
                 _ui.Play(UiCue.Toggle);
                 changed(on);
             });
+        }
+
+        /// <summary>The row that opens the credits: the same row as the switches, with a chevron where the switch would be.</summary>
+        private void CreditsRow(float y)
+        {
+            var row = _ui.Chrome.Panel(_card, "CreditsRow", new Vector2(0.5f, 1f), new Vector2(0, y), new Vector2(840, 136), PanelStyle.Row);
+            var hit = row.gameObject.AddComponent<Image>();
+            hit.color = new Color(0, 0, 0, 0);
+            var button = row.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            button.targetGraphic = hit;
+            button.onClick.AddListener(() =>
+            {
+                Close();
+                CreditsRequested?.Invoke();
+            });
+            _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(72, 0), 84, IconId.Book, Palette.Hex(0x2C2337), UiColors.Gold);
+            var label = _ui.Type.Text(row, "Name", "Credits", TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(140 + 230, 18), new Vector2(460, 44), TextAlignmentOptions.Left);
+            label.fontSize = 34;
+            var sub = _ui.Type.Text(row, "Hint", "Who made the den, and your family's page", TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(140 + 230, -26), new Vector2(460, 36), TextAlignmentOptions.Left);
+            sub.fontSize = 24;
+            sub.color = TypeKit.Parchment;
+            sub.enableWordWrapping = false;
+            sub.overflowMode = TextOverflowModes.Ellipsis;
+            _ui.Chrome.Icon(row, "Chevron", IconId.ChevronRight, new Vector2(1, 0.5f), new Vector2(-90, 0), 56, UiColors.Gold);
         }
 
         public void Show(bool soundOn, bool reducedMotion, bool haptics = true)

@@ -301,7 +301,7 @@ namespace GaliosDen.Game.Flow
             _holdUntil = Time.time + WalkSeconds + 0.15f;
             _c.Dungeon.ApplyTheme(FloorTheme.For(1));
             _c.Dungeon.Follow(_c.Hero.Z);
-            _c.Sound.Music?.Play(MusicKeys.Yard, MusicKeys.Hall);
+            _c.Sound.Music?.PlayDescent(MusicKeys.Yard, MusicKeys.Hall);
             _c.Hud.SetFloor(1, 0, false, "Training Yard");
             _c.Hud.ShowEnemy(enemy, "<color=#FFD23F>Sparring partner</color>  No damage, no gold");
             _c.Hud.SetEnemyHp(enemy.Hp, enemy.MaxHp);
@@ -1128,7 +1128,7 @@ namespace GaliosDen.Game.Flow
         private void FloorMusic()
         {
             var biome = _c.Dungeon.Theme.Biome;
-            _c.Sound.Music?.Play(MusicKeys.For(biome), MusicKeys.Borrowed(biome), MusicKeys.For(BiomeId.Crypt));
+            _c.Sound.Music?.PlayDescent(MusicKeys.For(biome), MusicKeys.Borrowed(biome), MusicKeys.For(BiomeId.Crypt));
         }
 
         /// <summary>A boss's music: its own track if it has one, the boss track, or the floor's.</summary>
@@ -1138,7 +1138,7 @@ namespace GaliosDen.Game.Flow
                 : encounter.Enemy.Definition.Id == "ultimate-galio" ? MusicKeys.Ultimate
                 : null;
             var biome = _c.Dungeon.Theme.Biome;
-            _c.Sound.Music?.Play(own, MusicKeys.Boss, MusicKeys.For(biome), MusicKeys.Borrowed(biome), MusicKeys.For(BiomeId.Crypt));
+            _c.Sound.Music?.PlayDescent(own, MusicKeys.Boss, MusicKeys.For(biome), MusicKeys.Borrowed(biome), MusicKeys.For(BiomeId.Crypt));
         }
 
         public void EnterFloor(int floor)

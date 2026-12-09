@@ -41,6 +41,7 @@ namespace GaliosDen.Game.Flow
         public RunSummaryView Summary;
         public SettingsSheet Settings;
         public HouseNameSheet HouseName;
+        public CreditsView Credits;
         public GateView Gate;
         public PauseView Pause;
         public Fader Fader;
@@ -209,6 +210,7 @@ namespace GaliosDen.Game.Flow
             context.Picker = HeirPickerView.Create(context.Ui, root);
             context.Summary = RunSummaryView.Create(context.Ui, root);
             context.Pause = PauseView.Create(context.Ui, root);
+            context.Credits = CreditsView.Create(context.Ui, root);
             overlay.SetAsLastSibling();
             UiKit.SubCanvas(overlay, true);
             context.Settings = SettingsSheet.Create(context.Ui);

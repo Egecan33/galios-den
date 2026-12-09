@@ -17,6 +17,7 @@ namespace GaliosDen.Core.Meta
     {
         public int Wallet;
         public bool TutorialDone;
+        public bool CreditsSeen;
         public bool ReducedMotion;
         public bool Muted;
         public bool HapticsOff;
@@ -82,6 +83,7 @@ namespace GaliosDen.Core.Meta
             };
 
             state.TutorialDone = settings.tutorialDone;
+            state.CreditsSeen = settings.creditsSeen;
             state.ReducedMotion = settings.reducedMotion;
             state.Muted = settings.muted;
             state.HapticsOff = settings.hapticsOff;
@@ -131,6 +133,7 @@ namespace GaliosDen.Core.Meta
                 settings = new SettingsRecord
                 {
                     tutorialDone = state.TutorialDone,
+                    creditsSeen = state.CreditsSeen,
                     reducedMotion = state.ReducedMotion,
                     muted = state.Muted,
                     hapticsOff = state.HapticsOff,

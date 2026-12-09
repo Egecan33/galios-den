@@ -36,6 +36,8 @@ namespace GaliosDen.Core.Meta
     public sealed class SettingsRecord
     {
         public bool tutorialDone;
+        /// <summary>The ending credits have rolled once. Added after v2 shipped: an older save reads false.</summary>
+        public bool creditsSeen;
         public bool reducedMotion;
         public bool muted;
 

@@ -110,6 +110,16 @@ namespace GaliosDen.Core.Meta
             set => Set(ref _state.TutorialDone, value);
         }
 
+        /// <summary>
+        /// The ending credits have rolled for this family. They roll on their
+        /// own once, when the saga ends; the Settings sheet replays them any time.
+        /// </summary>
+        public bool CreditsSeen
+        {
+            get => _state.CreditsSeen;
+            set => Set(ref _state.CreditsSeen, value);
+        }
+
         public bool ReducedMotion
         {
             get => _state.ReducedMotion;
