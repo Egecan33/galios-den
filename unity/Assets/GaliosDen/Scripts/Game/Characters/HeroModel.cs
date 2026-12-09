@@ -1,5 +1,6 @@
 
 using System.Collections.Generic;
+using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Game.Art;
 using UnityEngine;
@@ -258,6 +259,65 @@ namespace GaliosDen.Game.Characters
 
         internal void SetStill(ParticleSystem puffs) => _stillPuffs = puffs;
 
+        // ---------- Gear ----------
+
+        private HeroGear _gear;
+
+        internal void SetGear(HeroGear gear) => _gear = gear;
+
+        /// <summary>The Echo Blade's afterimage, or null: worn weapons redraw it.</summary>
+        internal Transform EchoImage => _echo;
+
+        /// <summary>The glowing particle system the gene streams share, or null.</summary>
+        internal ParticleSystem GlowFx => _fxGlow;
+
+        internal void CountRenderers() => RendererCount = GetComponentsInChildren<Renderer>(true).Length;
+
+        /// <summary>
+        /// Dresses the hero in <paramref name="loadout"/>, one item per slot,
+        /// in place of whatever gear it wore. Null or empty takes all gear off
+        /// and brings the class look back. Safe to call whenever the loadout
+        /// changes. Worn gear is merged into the hero's own meshes, so it adds
+        /// no renderers (a Legendary's glints may add one particle system).
+        /// </summary>
+        public void Wear(IReadOnlyList<GearItem> loadout)
+        {
+            if (_gear == null) return;
+            if (loadout == null || loadout.Count == 0)
+            {
+                _gear.Wear(null);
+                return;
+            }
+
+            var looks = new List<GearLook>(loadout.Count);
+            for (int i = 0; i < loadout.Count; i++)
+            {
+                if (loadout[i] != null) looks.Add(GearLook.Of(loadout[i]));
+            }
+
+            _gear.Wear(looks);
+        }
+
+        /// <summary>
+        /// The same as <see cref="Wear"/> from looks instead of items: for
+        /// previews and tests that have no item at hand (a broken one, say).
+        /// </summary>
+        public void WearLooks(IReadOnlyList<GearLook> looks)
+        {
+            if (_gear != null) _gear.Wear(looks);
+        }
+
+        /// <summary>
+        /// A transform at the middle of what the hero shows in
+        /// <paramref name="slot"/> (it carries a <see cref="HeroGearPart"/>),
+        /// or null when nothing is worn there. The shapes themselves are
+        /// merged into the limb's mesh; this marks where they are.
+        /// </summary>
+        public Transform GearPart(GearSlot slot) => _gear != null ? _gear.Part(slot) : null;
+
+        /// <summary>The model key shown in <paramref name="slot"/>, or null.</summary>
+        public string GearKey(GearSlot slot) => _gear != null ? _gear.Key(slot) : null;
+
         internal void SetLantern(Renderer lantern, Transform halo, Renderer haloRenderer, Color haloColor)
         {
             _lantern = lantern;
@@ -284,6 +344,7 @@ namespace GaliosDen.Game.Characters
             if (_echo != null) TickEcho(dt);
             if (_aura != null) TickAura(facingCamera);
             if (_fx != null) TickFx(dt);
+            if (_gear != null) _gear.Tick(dt);
         }
 
         /// <summary>Stars spin, rings of candles orbit, wings flutter, clouds drift; each bobs on its own beat.</summary>
@@ -497,6 +558,8 @@ namespace GaliosDen.Game.Characters
                     if (_fxGlow != null) _fxGlow.Simulate(step, true, false, false);
                 }
             }
+
+            if (_gear != null) _gear.Prewarm();
         }
     }
 }

@@ -359,21 +359,7 @@ namespace GaliosDen.Game.Characters
             var weapon = f.SparkPivot != null ? f.SparkPivot.parent : null;
             var baked = weapon != null ? weapon.Find("Baked") : null;
             if (baked == null) return;
-            var source = baked.GetComponent<MeshFilter>().sharedMesh;
-            var mesh = Object.Instantiate(source);
-            mesh.name = "EchoBlade";
-            var colors = mesh.colors;
-            var uv = new Vector2[colors.Length];
-            var cyan = new Color(0.45f, 0.95f, 1f, 1f);
-            for (int i = 0; i < colors.Length; i++)
-            {
-                var c = colors[i];
-                colors[i] = Color.Lerp(new Color(c.r, c.g, c.b, 1f), cyan, 0.75f) * 0.55f;
-                uv[i] = new Vector2(0.5f, 0.5f);
-            }
-
-            mesh.colors = colors;
-            mesh.uv = uv;
+            var mesh = EchoMesh(baked.GetComponent<MeshFilter>().sharedMesh);
             var go = new GameObject("Echo");
             go.transform.SetParent(f.Rig.transform, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
