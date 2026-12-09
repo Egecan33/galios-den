@@ -2061,6 +2061,8 @@ namespace GaliosDen.Game.Flow
             public string runWhere;
             public int resumes;
             public int snapshots;
+            public bool dev;
+            public int people;
         }
 
         private readonly State _state = new State();
@@ -2073,6 +2075,8 @@ namespace GaliosDen.Game.Flow
             state.paused = _paused;
             state.autopilot = _autopilot != null;
             state.wallet = Family.Wallet;
+            state.dev = _c.Options.Dev;
+            state.people = bloodline.All.Count;
             state.best = Family.BestScore;
             state.runs = Family.Runs;
             state.lastOutcome = _lastOutcome;

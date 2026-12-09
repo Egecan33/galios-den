@@ -64,9 +64,13 @@ namespace GaliosDen.Game.Platform
             _runKey = RunKey + suffix;
         }
 
+        /// <summary>Test hook: the store every save made without one uses instead of the device's (tests watch which keys are touched).</summary>
+        public static ISaveStore StoreOverride { get; set; }
+
         /// <summary>Files on phones; PlayerPrefs everywhere else, so the web build keeps the save it has.</summary>
         public static ISaveStore DefaultStore()
         {
+            if (StoreOverride != null) return StoreOverride;
 #if (UNITY_IOS || UNITY_ANDROID) && !UNITY_EDITOR
             return new FileSaveStore(Application.persistentDataPath);
 #else

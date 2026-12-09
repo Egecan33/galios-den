@@ -90,7 +90,29 @@ namespace GaliosDen.Core.Meta
 
         // State
 
-        public int Wallet => _state.Wallet;
+        /// <summary>
+        /// The house's gold. With <see cref="BottomlessPurse"/> on it reads
+        /// <see cref="BottomlessGold"/> every time, so a purchase never fails
+        /// and the purse never runs dry.
+        /// </summary>
+        public int Wallet
+        {
+            get
+            {
+                if (BottomlessPurse) _state.Wallet = BottomlessGold;
+                return _state.Wallet;
+            }
+        }
+
+        /// <summary>What a bottomless purse always holds: more than any one purchase costs.</summary>
+        public const int BottomlessGold = 99999;
+
+        /// <summary>
+        /// Developer mode's purse (<see cref="DevHouse"/>): refilled to
+        /// <see cref="BottomlessGold"/> whenever it is read. Set by the launch
+        /// for this session only, never saved, and survives a reset.
+        /// </summary>
+        public bool BottomlessPurse { get; set; }
 
         public Manor Manor => _state.Manor;
 

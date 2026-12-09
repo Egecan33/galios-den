@@ -46,6 +46,9 @@ namespace GaliosDen.Game.Flow
         public EventCardView Events;
         public PauseView Pause;
         public Fader Fader;
+
+        /// <summary>The "DEV" mark of developer mode; null in the plain game.</summary>
+        public TMPro.TextMeshProUGUI DevMark;
     }
 
     /// <summary>
@@ -88,13 +91,23 @@ namespace GaliosDen.Game.Flow
             // ?gfx= switches graphics suspects off for this session only (a diagnostic for one phone's glitch).
             GfxDiagnostics.Apply(options.Gfx);
             var context = new GameContext { Art = art, Options = options, Saves = new SaveService(options.SaveSlot) };
+            // Developer mode (?dev=1): its own slot only; "fresh" wipes that slot and builds the developer house again.
+            if (options.Dev && options.DevFresh) context.Saves.EraseAll();
             var saved = context.Options.Fresh ? null : context.Saves.Load();
-            bool founding = saved == null;
             // The language: the launch option for this session, else the saved one, else (once) the device's.
             // A new family is founded in it, so its founder and house suggestion come from that name pack.
             string forced = context.Options.Language;
             // A device language the text is not offered in starts the family in English.
             string device = context.Options.UseDeviceLanguage ? LocTables.TextLanguage(DeviceLanguage.Code) : null;
+            bool devBuilt = false;
+            if (options.Dev && saved == null)
+            {
+                saved = DevHouse.Build(context.Options.Seed ?? DevHouse.DefaultSeed, forced ?? device);
+                devBuilt = true;
+            }
+
+            if (options.Dev) saved.BottomlessPurse = true;
+            bool founding = saved == null;
             context.Progression = saved
                 ?? Progression.NewGame(context.Options.Seed.HasValue ? new SeededRandom(context.Options.Seed.Value) : SeededRandom.FromTime(), forced ?? device);
             bool resolved = false;
@@ -112,12 +125,16 @@ namespace GaliosDen.Game.Flow
             LocTables.Load();
             Loc.Use(context.Progression.Language);
             context.Progression.LanguageChanged += Loc.Use;
-            WebBridge.RememberLanguage(Loc.Language);
-            context.Progression.LanguageChanged += WebBridge.RememberLanguage;
+            // The loading page's language follows the player's house; developer mode leaves it alone.
+            if (!options.Dev)
+            {
+                WebBridge.RememberLanguage(Loc.Language);
+                context.Progression.LanguageChanged += WebBridge.RememberLanguage;
+            }
 
             if (founding && WebBridge.PrefersReducedMotion) context.Progression.ReducedMotion = true;
             if (context.Options.Stock && context.Options.Fresh) PlaytestStock.Apply(context.Progression, context.Options.Seed ?? 7);
-            if ((founding || resolved) && !context.Options.Fresh) context.Saves.Save(context.Progression);
+            if ((founding || resolved || devBuilt) && !context.Options.Fresh) context.Saves.Save(context.Progression);
             PrepareFamily?.Invoke(context.Progression);
             Current = context;
 
@@ -231,6 +248,7 @@ namespace GaliosDen.Game.Flow
             context.Settings = SettingsSheet.Create(context.Ui);
             context.HouseName = HouseNameSheet.Create(context.Ui);
             context.Fader = Fader.Create(root);
+            if (context.Options.Dev) context.DevMark = DevMark.Create(ui, root);
         }
     }
 
