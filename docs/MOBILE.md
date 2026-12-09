@@ -370,6 +370,8 @@ So a newer editor is part of the job, not an option; see step 2. The scripts and
 
 On a Personal licence, Unity 2022.3 always shows "Made with Unity" at launch on iOS and Android. Its background is already set to the game's colour so it does not flash. Unity 6 lets Personal users turn it off.
 
+**Unity 6.** The project now opens in Unity 6000.3.30f1, with the splash off (`ProjectSetup` sets it). That editor builds for iOS 15.0 and Android 7.1 (API 25) at the lowest, so those are the minimums now, not iOS 13.0 and API 24 as in the table above. Install that version with the iOS and Android modules in step 2; `tools/` reads the version from `ProjectVersion.txt`.
+
 ### 4. A run does not survive the app being closed
 
 Backgrounding pauses the run and saves the family, and coming back resumes it. But the run itself lives in memory: if iOS or Android closes the app while it is in the background (low memory, or the player swipes it away), that heir's run is gone and the game opens in the Hall. Gold already banked and everything in the family is safe. Players may read this as lost progress; saving a run in progress would be new work in Core.
