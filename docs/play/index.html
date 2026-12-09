@@ -262,6 +262,11 @@
     // ?gfx= graphics diagnostics (see LaunchOptions): two of them act before the game starts.
     var gfx = (new URLSearchParams(window.location.search).get("gfx") || "").toLowerCase().split(",").map(function (w) { return w.trim(); });
     var gfxSafe = gfx.indexOf("safe") >= 0;
+    var gfxDpr1 = gfxSafe || gfx.indexOf("dpr1") >= 0;
+    var gfxOldCanvas = gfx.indexOf("dpr2") >= 0 || gfx.indexOf("oldgfx") >= 0;
+    var screenRatio = window.devicePixelRatio || 1;
+    var startRatio = gfxDpr1 ? 1 : gfxOldCanvas ? Math.min(screenRatio, 2) : screenRatio > 3 ? screenRatio / 2 : screenRatio;
+    window.galiosDenCanvas = { mode: gfxDpr1 ? "dpr1" : gfxOldCanvas ? "dpr2" : "full", ratio: startRatio, stepped: false, fps: 0 };
     if (gfxSafe || gfx.indexOf("noaa") >= 0) {
       // No MSAA on the screen: the WebGL context is made without antialias.
       var getContext = canvas.getContext.bind(canvas);
@@ -280,7 +285,7 @@
       companyName: "Egecan Aktan",
       productName: "Galio's Den",
       productVersion: "1.0.0",
-      devicePixelRatio: gfxSafe || gfx.indexOf("dpr1") >= 0 ? 1 : Math.min(window.devicePixelRatio || 1, 2),
+      devicePixelRatio: startRatio,
       showBanner: function (message, type) {
         if (type === "error") {
           fail(String(message));
@@ -290,6 +295,33 @@
       }
     };
 
+    // The canvas is backed at the screen's own pixel ratio, so the browser never stretches the picture.
+    // Capping the ratio at 2 on a 2.625 or 3 phone made the browser stretch every frame by 1.31 or 1.5, and a
+    // fractional stretch makes fine edges shimmer as the camera moves. Above 3, half the ratio (an exact
+    // two-by-two stretch). If the frame rate really suffers, the ratio steps down once to 2 for the session.
+    // ?gfx=dpr2 (or oldgfx) gives back the old cap at 2, dpr1 one pixel per CSS pixel.
+    function watchFrames(instance) {
+      var frames = 0, since = performance.now(), opened = since;
+      function tick(now) {
+        frames++;
+        if (now - since >= 4000) {
+          var fps = frames * 1000 / (now - since);
+          window.galiosDenCanvas.fps = Math.round(fps);
+          // Not in the first seconds (loading, shader warm-up), only on the default sizing, only once, only from above 2.
+          var mod = instance && instance.Module;
+          if (window.galiosDenCanvas.mode === "full" && !window.galiosDenCanvas.stepped && now - opened > 12000 && fps < 40 && window.galiosDenCanvas.ratio > 2 && mod) {
+            window.galiosDenCanvas.stepped = true;
+            window.galiosDenCanvas.ratio = 2;
+            mod.devicePixelRatio = 2;
+          }
+          frames = 0;
+          since = now;
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
     function startGame() {
       var script = document.createElement("script");
       script.src = buildUrl + "/play.loader.js";
@@ -298,6 +330,7 @@
           target = progress;
         }).then(function (instance) {
           window.galiosDenInstance = instance;
+          watchFrames(instance);
           done = true;
         }).catch(function (message) {
           fail(String(message));
