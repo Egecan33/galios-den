@@ -45,6 +45,7 @@ namespace GaliosDen.Core.Lineage
     public sealed partial class Bloodline
     {
         private readonly List<ChronicleEvent> _chronicle = new List<ChronicleEvent>();
+        private readonly List<ChronicleEvent> _history = new List<ChronicleEvent>();
 
         /// <summary>The house's calendar: "Year 37 of the House".</summary>
         public int Year { get; private set; } = FamilyTuning.FoundingYear;
@@ -54,6 +55,13 @@ namespace GaliosDen.Core.Lineage
 
         /// <summary>What the last step of years brought, for "Meanwhile at the manor". Empty until years pass.</summary>
         public IReadOnlyList<ChronicleEvent> Chronicle => _chronicle;
+
+        /// <summary>
+        /// The latest <see cref="FamilyTuning.ChronicleKept"/> lines of every
+        /// step of years, oldest first. Saved with the family; a save from
+        /// before it was kept starts with an empty chronicle.
+        /// </summary>
+        public IReadOnlyList<ChronicleEvent> History => _history;
 
         /// <summary>The deepest generation of the blood in the tree.</summary>
         public int Generations
@@ -249,6 +257,7 @@ namespace GaliosDen.Core.Lineage
             }
 
             if (Candidates().Count == 0) SummonCadet(random, names);
+            Keep(_chronicle);
             return _chronicle;
         }
 
@@ -501,6 +510,24 @@ namespace GaliosDen.Core.Lineage
         }
 
         // Saves
+
+        /// <summary>Puts back the chronicle read from a save (the latest lines are kept if there are too many).</summary>
+        public void ResumeChronicle(IEnumerable<ChronicleEvent> lines)
+        {
+            _history.Clear();
+            if (lines != null) Keep(lines);
+        }
+
+        private void Keep(IEnumerable<ChronicleEvent> lines)
+        {
+            foreach (var line in lines)
+            {
+                if (line != null) _history.Add(line);
+            }
+
+            int extra = _history.Count - FamilyTuning.ChronicleKept;
+            if (extra > 0) _history.RemoveRange(0, extra);
+        }
 
         /// <summary>Puts back the calendar and the suitor calls read from a save.</summary>
         public void ResumeTime(int year, int suitorCallsUsed)

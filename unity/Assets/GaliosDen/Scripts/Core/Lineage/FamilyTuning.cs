@@ -14,6 +14,9 @@ namespace GaliosDen.Core.Lineage
         /// <summary>The year the house is founded in: "Year 1 of the House".</summary>
         public const int FoundingYear = 1;
 
+        /// <summary>Lines of "Meanwhile at the manor" the family keeps, and saves: the latest forty.</summary>
+        public const int ChronicleKept = 40;
+
         /// <summary>The founder's age when the house is founded.</summary>
         public const int FounderAge = 26;
 

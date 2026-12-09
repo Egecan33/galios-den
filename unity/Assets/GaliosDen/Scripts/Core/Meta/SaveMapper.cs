@@ -297,7 +297,22 @@ namespace GaliosDen.Core.Meta
                 record.namePending || unnamed);
             if (record.livingVersion >= LivingVersion) bloodline.ResumeTime(record.year, record.suitorCalls);
             else FamilyMigration.Apply(bloodline, Lineage.Names.For(language));
+            bloodline.ResumeChronicle(LoadChronicle(record.chronicle));
             return bloodline;
+        }
+
+        /// <summary>Saved chronicle lines; a line with an unknown kind or no words is skipped, never fatal.</summary>
+        private static List<ChronicleEvent> LoadChronicle(List<ChronicleRecord> records)
+        {
+            var lines = new List<ChronicleEvent>();
+            foreach (var line in Items(records))
+            {
+                if (line == null || string.IsNullOrWhiteSpace(line.text)) continue;
+                if (!Enum.TryParse(line.kind, out ChronicleKind kind)) continue;
+                lines.Add(new ChronicleEvent(kind, line.year, line.person, line.other, line.text));
+            }
+
+            return lines;
         }
 
         /// <summary>The living family's save format: ages, spouses, the calendar.</summary>
@@ -342,6 +357,11 @@ namespace GaliosDen.Core.Meta
             };
             foreach (var heir in bloodline.All) record.heirs.Add(SaveHeir(heir));
             foreach (var child in bloodline.PendingOffer) record.offer.Add(SaveHeir(child));
+            foreach (var line in bloodline.History)
+            {
+                record.chronicle.Add(new ChronicleRecord { kind = line.Kind.ToString(), year = line.Year, person = line.PersonId, other = line.OtherId, text = line.Text });
+            }
+
             return record;
         }
 

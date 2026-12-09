@@ -195,7 +195,7 @@ namespace GaliosDen.Game.UI
             _growthButton.gameObject.SetActive(false);
 
             Chronicle = ChronicleSheet.Create(_ui);
-            FamilyPage.ChronicleRequested += () => Chronicle.Show(_family?.Chronicle, "CLOSE");
+            FamilyPage.ChronicleRequested += () => Chronicle.Show(_family?.ChronicleKept, "CLOSE");
         }
 
         private void BuildPage<T>(RectTransform content, HallTab tab, string title) where T : HallPage

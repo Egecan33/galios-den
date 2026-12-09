@@ -417,6 +417,43 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
+        public void The_latest_forty_chronicle_lines_are_saved_with_the_family()
+        {
+            var family = Progression.NewGame(new SeededRandom(21));
+            for (int i = 0; i < 30 && family.ChronicleKept.Count < FamilyTuning.ChronicleKept; i++)
+            {
+                if (family.NeedsHeir) FamilyBot.SendStrongest(family);
+                FamilyBot.ArrangeMatches(family);
+                family.Record(Run(i % 3 == 2 ? RunOutcome.Fallen : RunOutcome.Escaped, 5, 600));
+            }
+
+            var kept = family.ChronicleKept;
+            Assert.That(kept.Count, Is.EqualTo(FamilyTuning.ChronicleKept), "thirty descents tell more than forty lines");
+            var last = family.Chronicle;
+            Assert.That(kept.Skip(kept.Count - last.Count).Select(e => e.Text), Is.EqualTo(last.Select(e => e.Text)), "the newest lines are the last step's");
+
+            var saved = family.ToSaveData();
+            Assert.That(saved.bloodline.chronicle.Count, Is.EqualTo(FamilyTuning.ChronicleKept));
+            var loaded = new Progression(saved);
+            var back = loaded.ChronicleKept;
+            Assert.That(back.Count, Is.EqualTo(kept.Count));
+            for (int i = 0; i < kept.Count; i++)
+            {
+                Assert.That(back[i].Kind, Is.EqualTo(kept[i].Kind));
+                Assert.That(back[i].Year, Is.EqualTo(kept[i].Year));
+                Assert.That(back[i].PersonId, Is.EqualTo(kept[i].PersonId));
+                Assert.That(back[i].OtherId, Is.EqualTo(kept[i].OtherId));
+                Assert.That(back[i].Text, Is.EqualTo(kept[i].Text));
+            }
+
+            // A save from before the chronicle was kept has no list at all.
+            saved.bloodline.chronicle = null;
+            Assert.That(new Progression(saved).ChronicleKept, Is.Empty);
+            saved.bloodline.chronicle = new System.Collections.Generic.List<ChronicleRecord> { new ChronicleRecord { kind = "NoSuchKind", text = "?" }, new ChronicleRecord { kind = "Birth", year = 3, text = " " } };
+            Assert.That(new Progression(saved).ChronicleKept, Is.Empty, "a bad line is skipped");
+        }
+
+        [Test]
         public void The_living_family_survives_a_save_and_load()
         {
             var family = Progression.NewGame(new SeededRandom(13));

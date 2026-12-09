@@ -129,6 +129,19 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>Times new suitors were called since the years last passed.</summary>
         public int suitorCalls;
+
+        /// <summary>The latest lines of "Meanwhile at the manor", oldest first. Missing in older saves: they load with an empty chronicle.</summary>
+        public List<ChronicleRecord> chronicle = new List<ChronicleRecord>();
+    }
+
+    [Serializable]
+    public sealed class ChronicleRecord
+    {
+        public string kind;
+        public int year;
+        public int person = -1;
+        public int other = -1;
+        public string text;
     }
 
     [Serializable]

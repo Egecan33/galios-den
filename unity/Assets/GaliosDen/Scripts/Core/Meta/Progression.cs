@@ -342,6 +342,9 @@ namespace GaliosDen.Core.Meta
         /// <summary>What the last years brought: "Meanwhile at the manor".</summary>
         public IReadOnlyList<ChronicleEvent> Chronicle => Bloodline.Chronicle;
 
+        /// <summary>The latest forty lines of the chronicle, kept and saved with the family.</summary>
+        public IReadOnlyList<ChronicleEvent> ChronicleKept => Bloodline.History;
+
         /// <summary>Suitors for an unwed adult of the blood, stable until the years pass or new ones are called.</summary>
         public IReadOnlyList<Heir> Suitors(Heir person) => Bloodline.SuitorsFor(person, Names);
 
