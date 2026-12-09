@@ -169,6 +169,8 @@ namespace GaliosDen.Game.Tests.Challenges
 
         // ---------- Shadow Strike is a game for the ear ----------
 
+        private int _lastCuePulses;
+
         /// <summary>Plays a Shadow ring to its impact; returns the beat ripples it drew (the presenter's view is a RingStrikeView).</summary>
         private IEnumerator ShadowRipples(ChallengeViewContext context, System.Action<int> result, System.Action<int> onBeat = null)
         {
@@ -190,6 +192,7 @@ namespace GaliosDen.Game.Tests.Challenges
             }
 
             result(view.Ripples - before);
+            _lastCuePulses = view.CuePulses.Count;
             _presenter.Stop();
         }
 
@@ -201,7 +204,7 @@ namespace GaliosDen.Game.Tests.Challenges
             int ripples = -1;
             yield return ShadowRipples(Context(), n => ripples = n);
             Assert.That(ripples, Is.Zero, "with the sound on, no Tone-Deaf and the switch off the Shadow is played by ear");
-            Assert.That(_presenter.CurrentView.CuePulses.Count, Is.Zero);
+            Assert.That(_lastCuePulses, Is.Zero);
         }
 
         [UnityTest]

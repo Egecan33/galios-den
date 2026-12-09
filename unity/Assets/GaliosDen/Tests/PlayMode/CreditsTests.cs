@@ -226,10 +226,11 @@ namespace GaliosDen.Game.Tests
         {
             yield return UiHarness.Load(family => UiHarness.SeedHistory(family, 3, false));
             var c = UiHarness.Context;
-            c.Credits.SpeedUp = 120f;
+            // About two seconds of wall time: long enough for the eased camera to follow.
+            c.Credits.SpeedUp = 38f;
             var camera = c.Camera.transform;
             c.Credits.Show(c.Progression, CreditsKind.Replay);
-            Assert.That(c.Credits.Seconds, Is.GreaterThanOrEqualTo(CreditsView.BaseSeconds), "timed to the track");
+            Assert.That(c.Credits.Seconds, Is.GreaterThanOrEqualTo(CreditsView.BaseSeconds), "never shorter than the normal roll");
             yield return null;
             var start = camera.position;
             float farthest = 0f;

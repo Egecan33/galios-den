@@ -132,7 +132,10 @@ namespace GaliosDen.Game.Tests
             Assert.That(c.Progression.InTheDen, Is.True, "the waiting heir's gear can be changed");
             c.Hall.PressDescend();
             yield return new WaitForSeconds(0.5f);
-            Assert.That(Director.ScreenName, Is.EqualTo("Hall"), "another run started while one waits");
+            // The autopilot presses CONTINUE about four seconds into the Hall, which may fall inside this half second:
+            // then the run below is the waiting one, continued. Any other run is the failure.
+            Assert.That(Director.ScreenName == "Hall" || (Director.CurrentRun != null && Director.CurrentRun.Resumes == 1), Is.True,
+                "another run started while one waits");
 
             yield return Until(() => Director.CurrentRun != null, 30f, "CONTINUE");
             Assert.That(Director.CurrentRun.Resumes, Is.EqualTo(1));

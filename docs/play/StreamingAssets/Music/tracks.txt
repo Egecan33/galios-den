@@ -1,7 +1,8 @@
-boss
-credits
-crypt
-deep
-hall
-library
-yard
+# key<TAB>title<TAB>seconds. Rename a track by editing its title; the editor keeps titles and counts the lengths.
+boss	None Shall Pass	178.47
+credits	The House Remembers	215.88
+crypt	Dust and Lanterns	179.67
+deep	Below the Last Stair	188.84
+hall	Embers at the Gate	188.89
+library	Whispering Shelves	194.77
+yard	Wooden Swords	183.28
