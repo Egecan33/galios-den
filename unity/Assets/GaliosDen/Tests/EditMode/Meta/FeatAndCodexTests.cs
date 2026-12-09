@@ -28,12 +28,12 @@ namespace GaliosDen.Core.Tests
         // Feats
 
         [Test]
-        public void There_are_still_24_feats_in_enum_order_with_distinct_names()
+        public void There_are_25_feats_in_enum_order_with_distinct_names()
         {
-            Assert.That(FeatCatalog.All.Count, Is.EqualTo(24));
-            Assert.That(Enum.GetValues(typeof(FeatId)).Length, Is.EqualTo(24));
+            Assert.That(FeatCatalog.All.Count, Is.EqualTo(25), "DESIGN's 24 and the secret boss's");
+            Assert.That(Enum.GetValues(typeof(FeatId)).Length, Is.EqualTo(25));
             for (int i = 0; i < FeatCatalog.All.Count; i++) Assert.That((int)FeatCatalog.All[i].Id, Is.EqualTo(i));
-            Assert.That(FeatCatalog.All.Select(f => f.Name).Distinct().Count(), Is.EqualTo(24));
+            Assert.That(FeatCatalog.All.Select(f => f.Name).Distinct().Count(), Is.EqualTo(25));
             Assert.That(FeatCatalog.All.All(f => f.RewardGold > 0), Is.True);
         }
 

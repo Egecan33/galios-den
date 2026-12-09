@@ -3,6 +3,7 @@ using System.Linq;
 using GaliosDen.Core.Combat;
 using GaliosDen.Core.Combat.Patterns;
 using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Meta;
 using GaliosDen.Core.Model;
 using GaliosDen.Core.Modes;
 using GaliosDen.Core.Randomness;
@@ -227,6 +228,68 @@ namespace GaliosDen.Core.Tests
             Assert.That(gauntlet.WakesUltimate(18), Is.False);
             Assert.That(firstEdition.WakesUltimate(18), Is.False);
             Assert.That(ModeCatalog.RulesFor(GameModeId.BossRush).BossRushSequence, Has.No.Member(BossId.UltimateGalio));
+        }
+
+        // ---------- The reward ----------
+
+        private static RunReport Report(params BossId[] beaten)
+        {
+            var report = new RunReport { Mode = GameModeId.Bloodline, Outcome = RunOutcome.Escaped, Floor = 18 };
+            report.Stats.BossesDefeated.AddRange(beaten);
+            return report;
+        }
+
+        [Test]
+        public void The_Last_Gate_is_the_last_feat_and_does_not_name_him()
+        {
+            var feat = FeatCatalog.Get(FeatId.BeatUltimateGalio);
+            Assert.That(FeatCatalog.All[FeatCatalog.All.Count - 1], Is.SameAs(feat), "appended: saved feats keep their place");
+            Assert.That(feat.Name, Is.EqualTo("The Last Gate"));
+            Assert.That(feat.RewardGold, Is.EqualTo(3000));
+            Assert.That(feat.RewardGold, Is.GreaterThan(FeatCatalog.All.Where(f => f != feat).Max(f => f.RewardGold)), "the richest feat");
+            Assert.That(feat.Description.Contains("Galio"), Is.False, feat.Description);
+            Assert.That(feat.Description.Contains("Ultimate"), Is.False, feat.Description);
+
+            var family = new FamilyState(1, 0, null, null, null, 0);
+            Assert.That(FeatTracker.IsMet(feat, Report(BossId.Galio, BossId.FirstKeeper, BossId.Galio), family), Is.False, "the Gatekeeper twice is not him");
+            Assert.That(FeatTracker.IsMet(feat, Report(BossId.FirstKeeper, BossId.UltimateGalio), family), Is.True);
+        }
+
+        [Test]
+        public void Beating_him_pays_the_feat_once_and_brings_no_heirloom()
+        {
+            Assert.That(HeirloomCatalog.ForBoss(BossId.UltimateGalio), Is.Null);
+            Assert.That(HeirloomCatalog.All.Any(h => h.Source == BossId.UltimateGalio), Is.False);
+
+            var progression = Progression.NewGame(new SeededRandom(21));
+            var first = progression.Record(Report(BossId.FirstKeeper, BossId.UltimateGalio));
+            Assert.That(first.NewHeirlooms, Is.EqualTo(new[] { HeirloomId.KeepersLantern }), "the Keeper's, nothing of his");
+            Assert.That(first.NewFeats, Has.Member(FeatId.BeatUltimateGalio));
+            Assert.That(first.FeatGold, Is.EqualTo(first.NewFeats.Sum(f => FeatCatalog.Get(f).RewardGold)));
+            Assert.That(first.Story.Contains("Ultimate Galio"), Is.True, first.Story);
+            Assert.That(progression.Stats.HasBeaten(BossId.UltimateGalio), Is.True);
+            Assert.That(progression.Stats.HasBeaten(BossId.Galio), Is.False);
+
+            progression.OfferChildren(new SeededRandom(2));
+            progression.ChooseHeir(0);
+            var second = progression.Record(Report(BossId.FirstKeeper, BossId.UltimateGalio));
+            Assert.That(second.NewFeats, Has.No.Member(FeatId.BeatUltimateGalio));
+            Assert.That(second.NewHeirlooms, Is.Empty);
+        }
+
+        [Test]
+        public void A_save_remembers_him_by_name()
+        {
+            var progression = Progression.NewGame(new SeededRandom(21));
+            int founder = progression.Bloodline.Current.Id;
+            progression.Record(Report(BossId.FirstKeeper, BossId.UltimateGalio));
+
+            var save = progression.ToSaveData();
+            Assert.That(save.stats.bossesBeaten, Has.Member("UltimateGalio"));
+            var loaded = new Progression(save);
+            Assert.That(loaded.Stats.HasBeaten(BossId.UltimateGalio), Is.True);
+            Assert.That(loaded.Feats.Has(FeatId.BeatUltimateGalio), Is.True);
+            Assert.That(loaded.Bloodline.Get(founder).BossesDefeated, Has.Member(BossId.UltimateGalio));
         }
     }
 }
