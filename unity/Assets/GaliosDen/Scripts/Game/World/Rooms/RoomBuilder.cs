@@ -598,54 +598,58 @@ namespace GaliosDen.Game.World
             var bone = Palette.Hex(0xE3D8BE);
 
             // A round table on one fat leg. The middle of the felt is kept bare: the cups play there.
-            k.Prism(_static, 20, new Vector3(0, top - 0.07f, z), new Vector3(2.2f, 0.14f, 2.2f), Oak);
-            k.Prism(_static, 20, new Vector3(0, top + 0.004f, z), new Vector3(1.96f, 0.012f, 1.96f), felt);
-            k.Ring(_static, new Vector3(0, top - 0.01f, z), new Vector3(2.12f, 0.45f, 2.12f), OakDark);
+            k.Prism(_static, 20, new Vector3(0, top - 0.05f, z), new Vector3(2.0f, 0.1f, 2.0f), Oak);
+            k.Prism(_static, 20, new Vector3(0, top + 0.004f, z), new Vector3(1.8f, 0.012f, 1.8f), felt);
+            k.Prism(_static, 20, new Vector3(0, top - 0.13f, z), new Vector3(2.1f, 0.07f, 2.1f), OakDark);
             k.Can(_static, new Vector3(0, 0.44f, z), new Vector3(0.34f, 0.44f, 0.34f), OakDark);
             k.Prism(_static, 8, new Vector3(0, 0.06f, z), new Vector3(1.1f, 0.12f, 1.1f), OakDark);
             k.Shadow(_static, new Vector3(0, 0, z), 3.2f, 0.5f);
             Anchor("Table", new Vector3(0, top + 0.03f, z - 0.15f));
 
             // The house's side of the table: coin stacks, and a candle at each elbow.
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < 6; i++)
             {
-                float x = -0.52f + i * 0.26f;
+                // Three stacks at each of the dealer's hands; the middle stays clear for the call.
+                int side = i < 3 ? -1 : 1;
+                float x = side * (0.36f + (i % 3) * 0.14f);
                 int coins = 2 + (i * 3) % 4;
                 for (int c = 0; c < coins; c++)
                 {
-                    k.Can(_static, new Vector3(x + Range(-0.012f, 0.012f), top + 0.022f + c * 0.03f, z + 0.74f + Range(-0.012f, 0.012f)), new Vector3(0.13f, 0.013f, 0.13f), c % 2 == 0 ? Palette.Gold : Palette.GoldDark, default, 0.35f);
+                    k.Can(_static, new Vector3(x + Range(-0.012f, 0.012f), top + 0.022f + c * 0.03f, z + 0.72f - (i % 3) * 0.1f + Range(-0.012f, 0.012f)), new Vector3(0.12f, 0.013f, 0.12f), c % 2 == 0 ? Palette.Gold : Palette.GoldDark, default, 0.35f);
                 }
             }
 
             for (int side = -1; side <= 1; side += 2)
             {
-                var candle = new Vector3(side * 0.8f, top, z + 0.42f);
+                var candle = new Vector3(side * 0.76f, top, z + 0.3f);
                 k.Can(_static, candle + Vector3.up * 0.1f, new Vector3(0.09f, 0.1f, 0.09f), Wax);
                 FlameAt(candle + Vector3.up * 0.22f, 0.18f, _t.Fire, _t.FireCore, side < 0);
                 k.Halo(_static, candle + new Vector3(0, 0.3f, -0.1f), 0.8f, _t.Fire.WithAlpha(0.28f));
             }
 
             // The player's side: a pair of dice, and three cards somebody left face down.
-            k.Box(_static, new Vector3(0.72f, top + 0.05f, z - 0.52f), Vector3.one * 0.09f, Wax, new Vector3(0, 25f, 0));
-            k.Box(_static, new Vector3(0.6f, top + 0.05f, z - 0.62f), Vector3.one * 0.09f, Wax, new Vector3(0, -15f, 0));
-            for (int i = 0; i < 3; i++)
+            k.Box(_static, new Vector3(0.62f, top + 0.05f, z - 0.48f), Vector3.one * 0.09f, Wax, new Vector3(0, 25f, 0));
+            k.Box(_static, new Vector3(0.5f, top + 0.05f, z - 0.58f), Vector3.one * 0.09f, Wax, new Vector3(0, -15f, 0));
+            for (int i = 0; i < 2; i++)
             {
-                k.Box(_static, new Vector3(-0.74f + i * 0.07f, top + 0.014f + i * 0.004f, z - 0.55f - i * 0.03f), new Vector3(0.16f, 0.006f, 0.24f), Color.Lerp(_t.Cloth, Palette.Night, 0.3f), new Vector3(0, -18f + i * 16f, 0));
+                k.Box(_static, new Vector3(-0.62f + i * 0.17f, top + 0.014f, z - 0.44f - i * 0.12f), new Vector3(0.15f, 0.008f, 0.22f), Wax, new Vector3(0, -24f + i * 14f, 0));
+                k.Box(_static, new Vector3(-0.62f + i * 0.17f, top + 0.02f, z - 0.44f - i * 0.12f), new Vector3(0.11f, 0.004f, 0.18f), Color.Lerp(_t.Cloth, Palette.Night, 0.3f), new Vector3(0, -24f + i * 14f, 0));
             }
 
             // The Gambler: a cloaked skeleton in a wide hat, hands on the table's edge.
-            var seat = new Vector3(0, 0, z + 1.3f);
+            // He hunches low over the felt, so his hat stays under the room's title.
+            var seat = new Vector3(0, -0.22f, z + 1.2f);
             k.Cone(_static, seat + Vector3.up * 0.62f, new Vector3(1.05f, 1.25f, 0.8f), Color.Lerp(_t.Cloth, Palette.Night, 0.45f));
-            k.Box(_static, seat + new Vector3(0, 1.06f, -0.12f), new Vector3(0.42f, 0.3f, 0.2f), bone);
+            k.Box(_static, seat + new Vector3(0, 1.06f, -0.12f), new Vector3(0.42f, 0.3f, 0.2f), Color.Lerp(_t.Cloth, Palette.Night, 0.7f));
             for (int i = 0; i < 3; i++)
             {
-                k.Box(_static, seat + new Vector3(0, 0.98f + i * 0.08f, -0.23f), new Vector3(0.36f, 0.02f, 0.02f), Palette.Night);
+                k.Box(_static, seat + new Vector3(0, 0.98f + i * 0.08f, -0.23f), new Vector3(0.3f - i * 0.03f, 0.025f, 0.02f), bone);
             }
 
             for (int side = -1; side <= 1; side += 2)
             {
-                k.Box(_static, new Vector3(side * 0.42f, top + 0.035f, z + 0.9f), new Vector3(0.14f, 0.05f, 0.18f), bone, new Vector3(0, side * -20f, 0));
-                k.Box(_static, new Vector3(side * 0.5f, top + 0.2f, z + 1.06f), new Vector3(0.07f, 0.07f, 0.4f), bone, new Vector3(35f, side * -12f, 0));
+                k.Box(_static, new Vector3(side * 0.3f, top + 0.035f, z + 0.86f), new Vector3(0.14f, 0.05f, 0.18f), bone, new Vector3(0, side * -20f, 0));
+                k.Box(_static, new Vector3(side * 0.36f, top + 0.13f, z + 1.0f), new Vector3(0.07f, 0.07f, 0.34f), bone, new Vector3(28f, side * -12f, 0));
             }
 
             var neck = k.Pivot(_live, "Neck", seat + new Vector3(0, 1.26f, -0.1f));
@@ -668,10 +672,10 @@ namespace GaliosDen.Game.World
             _motion.Sway(neck, Vector3.forward, 5f, 0.7f, 0.3f);
             var dealer = Anchor("Dealer", seat + new Vector3(0, 1.5f, -0.3f));
 
-            var lamp = k.Lamp(_live, new Vector3(0, 2.5f, z - 0.4f), Color.Lerp(_t.Fire, Color.white, 0.35f), 6f, 1.7f);
+            var lamp = k.Lamp(_live, new Vector3(0, 2.5f, z - 0.4f), Color.Lerp(_t.Fire, Color.white, 0.35f), 6f, 1.3f);
             _motion.Flicker(lamp, 0.08f, 5f);
             k.Pool(_static, new Vector3(0, 0.01f, z), 4.2f, _t.Fire.WithAlpha(0.14f));
-            _fx.Motes(_live, new Vector3(0, 1.6f, z), new Vector3(2.6f, 1.6f, 2.2f), _t.Mote.WithAlpha(0.35f), 5f, 0.05f);
+            _fx.Motes(_live, new Vector3(0, 1.2f, z + 0.4f), new Vector3(2.4f, 0.5f, 1.6f), _t.Mote.WithAlpha(0.3f), 4f, 0.03f);
 
             return new Result
             {
@@ -690,7 +694,9 @@ namespace GaliosDen.Game.World
         {
             var k = _k;
             const float guardY = 1.34f;
-            const float reach = 1.2f;
+            // How far from the guard a dart leaves its slot, so the slots sit where the darts appear.
+            const float reach = 1.04f;
+            const float slotZ = WallZ - 0.6f;
 
             // The end wall: big dressed blocks, a dark round niche in the middle for the guard.
             k.Box(_static, new Vector3(0, 1.9f, WallZ + 0.45f), new Vector3(6.2f, 3.8f, 0.5f), _t.Grout);
@@ -709,43 +715,42 @@ namespace GaliosDen.Game.World
             }
 
             var niche = new Vector3(0, guardY, WallZ - 0.22f);
-            k.Prism(_static, 16, niche, new Vector3(1.25f, 0.06f, 1.25f), Palette.Night, new Vector3(90f, 0, 0));
-            k.Solid(_static, MeshFactory.Torus, niche + new Vector3(0, 0, -0.02f), new Vector3(1.32f, 0.7f, 1.32f), Color.Lerp(_t.Trim, _t.StoneLight, 0.4f), new Vector3(-90f, 0, 0), 0.15f);
+            k.Prism(_static, 16, niche + new Vector3(0, 0, 0.03f), new Vector3(1.5f, 0.1f, 1.5f), _t.StoneLight, new Vector3(90f, 0, 0));
+            k.Prism(_static, 16, niche + new Vector3(0, 0, -0.01f), new Vector3(1.36f, 0.06f, 1.36f), _t.Trim, new Vector3(90f, 0, 0), 0.2f);
+            k.Prism(_static, 16, niche + new Vector3(0, 0, -0.02f), new Vector3(1.28f, 0.06f, 1.28f), Palette.Night, new Vector3(90f, 0, 0));
             var guard = Anchor("Guard", niche + new Vector3(0, 0, -0.1f));
 
             // Four launchers: a slot in each side pillar, one in the beam overhead, one in the floor plate.
             for (int side = -1; side <= 1; side += 2)
             {
-                var pillar = new Vector3(side * (reach + 0.28f), 0, WallZ - 0.55f);
+                var pillar = new Vector3(side * (reach + 0.27f), 0, slotZ);
                 k.Box(_static, pillar + Vector3.up * 1.7f, new Vector3(0.5f, 3.4f, 0.6f), _t.StoneLight);
                 k.Box(_static, pillar + Vector3.up * 0.14f, new Vector3(0.66f, 0.28f, 0.76f), _t.Stone);
                 Launcher(pillar + new Vector3(-side * 0.26f, guardY, -0.05f), new Vector3(0.06f, 0.42f, 0.2f));
-                for (int extra = -1; extra <= 1; extra += 2)
-                {
-                    k.Box(_static, pillar + new Vector3(-side * 0.255f, guardY + extra * 0.85f, -0.05f), new Vector3(0.02f, 0.16f, 0.1f), Palette.Night);
-                }
             }
 
-            var beam = new Vector3(0, guardY + reach + 0.2f, WallZ - 0.55f);
-            k.Box(_static, beam, new Vector3(3.4f, 0.34f, 0.5f), Oak);
-            k.Box(_static, beam + new Vector3(0, 0.2f, 0), new Vector3(3.5f, 0.08f, 0.56f), OakDark);
+            var beam = new Vector3(0, guardY + reach + 0.2f, slotZ);
+            k.Box(_static, beam, new Vector3(3.4f, 0.34f, 0.5f), Color.Lerp(Oak, Palette.Night, 0.45f));
+            k.Box(_static, beam + new Vector3(0, 0.2f, 0), new Vector3(3.5f, 0.08f, 0.56f), Color.Lerp(OakDark, Palette.Night, 0.45f));
             Launcher(beam + new Vector3(0, -0.18f, -0.05f), new Vector3(0.42f, 0.06f, 0.2f));
-            var plate = new Vector3(0, 0.05f, WallZ - 0.75f);
-            k.Box(_static, plate, new Vector3(1.0f, 0.1f, 0.7f), IronDark);
-            Launcher(plate + new Vector3(0, 0.06f, 0), new Vector3(0.42f, 0.03f, 0.2f));
+            var block = new Vector3(0, (guardY - reach) * 0.5f, slotZ);
+            k.Box(_static, block, new Vector3(0.9f, guardY - reach, 0.6f), _t.StoneLight);
+            k.Box(_static, new Vector3(0, 0.05f, slotZ), new Vector3(1.1f, 0.1f, 0.8f), _t.Stone);
+            Launcher(block + new Vector3(0, (guardY - reach) * 0.5f, -0.05f), new Vector3(0.42f, 0.06f, 0.2f));
 
             // Whoever came before: spent darts in the floor, and one who did not make it.
-            for (int i = 0; i < 7; i++)
+            for (int i = 0; i < 6; i++)
             {
-                var at = new Vector3(Range(-1.1f, 1.1f), 0.16f, WallZ - Range(0.9f, 1.9f));
-                var lean = new Vector3(Range(-28f, 28f), 0, Range(-28f, 28f));
-                k.Can(_static, at, new Vector3(0.022f, 0.17f, 0.022f), Palette.Wood, lean);
-                k.Cone(_static, at + Vector3.up * 0.19f, new Vector3(0.09f, 0.12f, 0.02f), Palette.Cape, lean);
+                // Point in the flagstones, feathers up.
+                float x = Range(0.55f, 1.0f) * ((i & 1) == 0 ? -1f : 1f);
+                var dart = k.Pivot(_static, "Spent", new Vector3(x, 0, WallZ - Range(1.2f, 2.0f)), new Vector3(Range(-24f, 24f), Range(0f, 180f), Range(-24f, 24f)));
+                k.Can(dart, new Vector3(0, 0.12f, 0), new Vector3(0.018f, 0.12f, 0.018f), Palette.Wood);
+                k.Cone(dart, new Vector3(0, 0.25f, 0), new Vector3(0.07f, 0.1f, 0.012f), Palette.Cape, new Vector3(180f, 0, 0));
             }
 
-            SkullAt(new Vector3(0.95f, 0.02f, WallZ - 1.15f), 0.28f, -35f);
-            k.Box(_static, new Vector3(0.72f, 0.04f, WallZ - 1.35f), new Vector3(0.5f, 0.05f, 0.06f), Palette.Hex(0xE3D8BE), new Vector3(0, 25f, 0));
-            k.Box(_static, new Vector3(1.05f, 0.04f, WallZ - 1.45f), new Vector3(0.4f, 0.05f, 0.06f), Palette.Hex(0xE3D8BE), new Vector3(0, -40f, 0));
+            SkullAt(new Vector3(0.78f, 0.02f, WallZ - 1.0f), 0.22f, -35f);
+            k.Box(_static, new Vector3(0.6f, 0.03f, WallZ - 1.2f), new Vector3(0.3f, 0.035f, 0.04f), Palette.Hex(0xE3D8BE), new Vector3(0, 25f, 0));
+            k.Box(_static, new Vector3(0.9f, 0.03f, WallZ - 1.25f), new Vector3(0.26f, 0.035f, 0.04f), Palette.Hex(0xE3D8BE), new Vector3(0, -40f, 0));
 
             // A brazier on each side of the niche.
             for (int side = -1; side <= 1; side += 2)

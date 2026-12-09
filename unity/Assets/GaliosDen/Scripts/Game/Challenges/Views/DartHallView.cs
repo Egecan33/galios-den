@@ -22,7 +22,7 @@ namespace GaliosDen.Game.Challenges.Views
         private const int MaxDarts = 9;
         private const float Reach = 455f;
         private const float GuardRadius = 96f;
-        private const float DartLength = 170f;
+        private const float DartLength = 210f;
         private const float FlyOffSeconds = 0.32f;
         private const float PipsY = 600f;
 
@@ -72,7 +72,7 @@ namespace GaliosDen.Game.Challenges.Views
             {
                 var heading = GestureInput.Heading(Sides[s]);
                 bool wall = Sides[s] == SwipeDirection.Left || Sides[s] == SwipeDirection.Right;
-                _slots[s] = Draw.Sliced(_backRoot, "Slot" + s, Color.white, heading * (Reach + 44f), wall ? new Vector2(34f, 150f) : new Vector2(150f, 34f));
+                _slots[s] = Draw.Sliced(_backRoot, "Slot" + s, Color.white, heading * (Reach + 44f), wall ? new Vector2(26f, 130f) : new Vector2(130f, 26f));
             }
 
             _guard = Draw.Arc(_backRoot, "Guard", GuardRadius, 4f, Color.white);
@@ -81,7 +81,7 @@ namespace GaliosDen.Game.Challenges.Views
             _parry.Sweep = 96f;
             for (int i = 0; i < MaxDarts; i++)
             {
-                _streaks[i] = Draw.Image(_cueRoot, "Streak" + i, ChallengeSprites.Gradient, Color.white, Vector2.zero, new Vector2(14f, DartLength * 1.1f));
+                _streaks[i] = Draw.Image(_cueRoot, "Streak" + i, ChallengeSprites.Gradient, Color.white, Vector2.zero, new Vector2(18f, DartLength * 1.1f));
                 _streaks[i].rectTransform.pivot = new Vector2(0.5f, 0f); // the opaque end sits on the dart, the fade trails behind
                 _darts[i] = Draw.Image(_cueRoot, "Dart" + i, ChallengeSprites.Dart, Color.white, Vector2.zero, new Vector2(DartLength * 0.5f, DartLength));
                 _hints[i] = Draw.Image(_cueRoot, "Hint" + i, ChallengeSprites.Chevron, Color.white, Vector2.zero, new Vector2(84f, 84f));
@@ -221,7 +221,7 @@ namespace GaliosDen.Game.Challenges.Views
                 image.color = tint;
                 _streaks[i].rectTransform.anchoredPosition = at;
                 _streaks[i].rectTransform.localEulerAngles = new Vector3(0f, 0f, inward + 180f);
-                Draw.Alpha(_streaks[i], tint, 0.35f * Mathf.Clamp01(age / 0.2f));
+                Draw.Alpha(_streaks[i], tint, 0.5f * Mathf.Clamp01(age / 0.2f));
 
                 // The swipe that answers it, on the ring's edge at the dart's side.
                 var hint = _hints[i];
@@ -299,7 +299,7 @@ namespace GaliosDen.Game.Challenges.Views
                 if (glow <= 0f) _slotFlash[s] = -1f;
             }
 
-            _slots[s].color = Color.Lerp(ChallengeTheme.Fade(Theme.Ivory, 0.22f), Theme.Amber, glow);
+            _slots[s].color = Color.Lerp(ChallengeTheme.Fade(Theme.Ivory, 0.14f), Theme.Amber, glow);
             float scale = 1f + 0.25f * glow;
             _slots[s].rectTransform.localScale = new Vector3(scale, scale, 1f);
         }
