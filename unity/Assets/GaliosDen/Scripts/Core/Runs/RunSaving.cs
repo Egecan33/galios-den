@@ -275,6 +275,7 @@ namespace GaliosDen.Core.Runs
             // In the order the dictionary gives them, so a continued run lists them as the first one did.
             foreach (var pair in stats.Meetings) r.meetings.Add(new CountRecord { id = pair.Key, count = pair.Value });
             foreach (var item in stats.GearFound) r.gearFound.Add(SaveMapper.SaveItem(item));
+            r.firstFind = stats.FirstFind == null ? 0 : IndexOf(stats.GearFound, stats.FirstFind) + 1;
             foreach (var recovery in stats.GearRecoveries)
             {
                 var record = new GearRecoveryRecord { fallen = SaveMapper.SaveHeir(recovery.Fallen), held = recovery.Held };
@@ -323,6 +324,10 @@ namespace GaliosDen.Core.Runs
             {
                 stats.GearFound.Add(SaveMapper.LoadItem(record) ?? throw new ArgumentException($"Unknown gear '{record?.baseId}'."));
             }
+
+            // The first find is one of the found items, by place: a continued descent neither rolls a second sure drop nor loses the one it has.
+            if (r.firstFind < 0 || r.firstFind > stats.GearFound.Count) throw new ArgumentException("The first find is not among the gear found.");
+            stats.FirstFind = r.firstFind == 0 ? null : stats.GearFound[r.firstFind - 1];
 
             stats.GearRecoveries.Clear();
             foreach (var record in r.recoveries ?? new List<GearRecoveryRecord>())

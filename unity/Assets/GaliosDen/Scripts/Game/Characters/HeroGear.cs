@@ -22,12 +22,13 @@ namespace GaliosDen.Game.Characters
         /// <summary>The trim is painted a little darker than the rarity's colour, so its glow brings it back to that colour instead of washing it out.</summary>
         private const float TrimShade = 0.74f;
 
-        public GearLook(GearSlot slot, string key, GearRarity rarity, bool broken = false, int tone = 0)
+        public GearLook(GearSlot slot, string key, GearRarity rarity, bool broken = false, int tone = 0, bool shiny = false)
         {
             Slot = slot;
             Key = key;
             Rarity = rarity;
             Broken = broken;
+            Shiny = shiny;
             Tone = ((tone % Tones) + Tones) % Tones;
         }
 
@@ -46,8 +47,11 @@ namespace GaliosDen.Game.Characters
         /// <summary>0 to 2: the material of this base. Bases that share a model differ by it.</summary>
         public int Tone { get; }
 
-        /// <summary>Only a whole Legendary glints.</summary>
-        public bool Shimmers => Rarity == GearRarity.Legendary && !Broken;
+        /// <summary>A shiny item (unity/DESIGN.md, "Shiny items"): it glints on the heir like a Legendary.</summary>
+        public bool Shiny { get; }
+
+        /// <summary>A whole Legendary or a whole shiny glints.</summary>
+        public bool Shimmers => (Rarity == GearRarity.Legendary || Shiny) && !Broken;
 
         /// <summary>The trim colour: the rarity's, a shade darker under its glow.</summary>
         public Color Trim
@@ -63,7 +67,7 @@ namespace GaliosDen.Game.Characters
         public float Glow => RarityGlow[Mathf.Clamp((int)Rarity, 0, RarityGlow.Length - 1)];
 
         public static GearLook Of(GearItem item) =>
-            new GearLook(item.Slot, item.Base.ModelKey, item.Rarity, item.IsBroken, ToneOf(item.Base.Id));
+            new GearLook(item.Slot, item.Base.ModelKey, item.Rarity, item.IsBroken, ToneOf(item.Base.Id), item.IsShiny);
 
         /// <summary>The rarity's colour, the same one the item cards use.</summary>
         public static Color ColorOf(GearRarity rarity) => RarityColors[Mathf.Clamp((int)rarity, 0, RarityColors.Length - 1)];

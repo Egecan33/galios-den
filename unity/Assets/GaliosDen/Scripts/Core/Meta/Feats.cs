@@ -16,7 +16,9 @@ namespace GaliosDen.Core.Meta
     /// Rush already ask for it. "First kill" became "discover six combos" and
     /// "reach floor 20" became "beat the First Keeper", so every feat is a
     /// real goal. Saved by name: an old save's two retired feats are dropped.
-    /// The 25th, at the end, is the secret boss's.
+    /// The 25th is the secret boss's; the 26th and 27th, after it, are the
+    /// shiny finds (checked when a descent ends, so a shiny from the shrine or a
+    /// pack is counted at the end of the next descent).
     /// </summary>
     public enum FeatId
     {
@@ -47,6 +49,12 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>Ultimate Galio beaten. Its text keeps his name out of the feat list.</summary>
         BeatUltimateGalio,
+
+        /// <summary>The family holds its first shiny item.</summary>
+        FirstShiny,
+
+        /// <summary>The family holds a Shiny Legendary.</summary>
+        ShinyLegendary,
     }
 
     public sealed class FeatInfo
@@ -103,6 +111,8 @@ namespace GaliosDen.Core.Meta
             new FeatInfo(FeatId.BossRushCleared, "Boss Rusher", "Clear the Boss Rush", 800),
             new FeatInfo(FeatId.ThreeCurses, "Thrice Cursed", "Finish a run under three curses", 500, 3),
             new FeatInfo(FeatId.BeatUltimateGalio, "The Last Gate", "Defeat what wakes after the First Keeper", 3000),
+            new FeatInfo(FeatId.FirstShiny, "A Glint Below", "Bring home a shiny item", 150),
+            new FeatInfo(FeatId.ShinyLegendary, "Once in a Lifetime", "Bring home a Shiny Legendary", 1000),
         };
 
         public static IReadOnlyList<FeatInfo> All => Feats;
@@ -128,9 +138,13 @@ namespace GaliosDen.Core.Meta
             IEnumerable<PatternId> patternsPerfected,
             IEnumerable<MinigameId> minigamesPerfected,
             int activeCurses,
-            int combosDiscovered = 0)
+            int combosDiscovered = 0,
+            int shinyFound = 0,
+            int legendaryShinyFound = 0)
         {
             CombosDiscovered = combosDiscovered;
+            ShinyFound = shinyFound;
+            LegendaryShinyFound = legendaryShinyFound;
             Generation = generation;
             HeirInheritedGenes = heirInheritedGenes;
             ClassesRun = new HashSet<HeroClassId>(classesRun ?? Array.Empty<HeroClassId>());
@@ -158,6 +172,12 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>Gene combos the family has found, in the codex.</summary>
         public int CombosDiscovered { get; }
+
+        /// <summary>Different shiny items (base and rarity) the family has held, in the codex.</summary>
+        public int ShinyFound { get; }
+
+        /// <summary>Different Shiny Legendaries the family has held.</summary>
+        public int LegendaryShinyFound { get; }
     }
 
     /// <summary>The feats the family has earned. Each pays once.</summary>
@@ -235,6 +255,8 @@ namespace GaliosDen.Core.Meta
                 case FeatId.BossRushCleared:
                     return rules.BossRushSequence.Count > 0 && stats.DistinctBossesDefeated >= rules.BossRushSequence.Count;
                 case FeatId.ThreeCurses: return family.ActiveCurses >= feat.Target;
+                case FeatId.FirstShiny: return family.ShinyFound >= 1;
+                case FeatId.ShinyLegendary: return family.LegendaryShinyFound >= 1;
                 default: throw new ArgumentOutOfRangeException(nameof(feat), feat.Id, "A feat without a rule.");
             }
         }

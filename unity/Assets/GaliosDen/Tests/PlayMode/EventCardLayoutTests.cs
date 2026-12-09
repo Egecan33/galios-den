@@ -33,6 +33,12 @@ namespace GaliosDen.Game.Tests
         [UnityTest]
         public IEnumerator Every_event_card_shows_all_its_choices_on_a_tall_screen() => EveryCard(1080, 1920);
 
+        [UnityTest]
+        public IEnumerator Every_event_card_shows_all_its_choices_at_390x664() => EveryCard(390, 664);
+
+        [UnityTest]
+        public IEnumerator Every_event_card_shows_all_its_choices_at_360x640() => EveryCard(360, 640);
+
         private static IEnumerator EveryCard(int width, int height)
         {
             yield return UiHarness.Load(family => family.TutorialDone = true);

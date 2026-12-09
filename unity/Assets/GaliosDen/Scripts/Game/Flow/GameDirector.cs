@@ -196,7 +196,7 @@ namespace GaliosDen.Game.Flow
             WebBridge.WatchPage();
             context.Hall.ChooseHeir += () => Begin(ToPicker());
             context.Hall.GrowthContinue += () => Begin(ToPicker());
-            context.Hall.OpenSettings += () => context.Settings.Show(!family.Muted, family.ReducedMotion, family.Haptics, family.Tips);
+            context.Hall.OpenSettings += () => context.Settings.Show(!family.Muted, family.ReducedMotion, family.Haptics, family.Tips, family.VisualCues);
             context.Settings.TipsChanged += on => family.Tips = on;
             LessonCard.TipsOn = () => family.Tips;
             // Reset all progress: from the Hall only, never while a descent is on screen.
@@ -238,6 +238,11 @@ namespace GaliosDen.Game.Flow
                 ApplySettings();
             };
             context.Settings.TipsReset += () => family.ShowTipsAgain();
+            context.Settings.VisualCuesChanged += on =>
+            {
+                family.VisualCues = on;
+                ApplySettings();
+            };
             context.Settings.HapticsChanged += on =>
             {
                 family.Haptics = on;
@@ -1902,6 +1907,7 @@ namespace GaliosDen.Game.Flow
             Motion.Reduced = reduced;
             MagicText.Reduced = reduced;
             _c.Sound.SetMuted(Family.Muted);
+            _c.Sound.VisualCues = Family.VisualCues;
             Haptics.Enabled = Family.Haptics && _autopilot == null;
         }
 

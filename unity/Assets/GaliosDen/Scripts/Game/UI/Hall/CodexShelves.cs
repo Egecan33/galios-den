@@ -182,6 +182,8 @@ namespace GaliosDen.Game.UI
                 case FeatId.BossRushCleared: return IconId.Crown;
                 case FeatId.ThreeCurses: return IconId.Curses;
                 case FeatId.BeatUltimateGalio: return IconId.Gatekeeper;
+                case FeatId.FirstShiny: return IconId.Shard;
+                case FeatId.ShinyLegendary: return IconId.Heirloom;
                 default: return IconId.Feats;
             }
         }

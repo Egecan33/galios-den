@@ -255,6 +255,12 @@ namespace GaliosDen.Game.Tests
         [UnityTest]
         public IEnumerator The_waiting_card_fits_at_1080x1920() => CardAt(1080, 1920);
 
+        [UnityTest]
+        public IEnumerator The_waiting_card_fits_at_390x664() => CardAt(390, 664);
+
+        [UnityTest]
+        public IEnumerator The_waiting_card_fits_at_360x640() => CardAt(360, 640);
+
         private static IEnumerator CardAt(int width, int height)
         {
             yield return UiHarness.Load(family => UiHarness.SeedHistory(family, 4, false));

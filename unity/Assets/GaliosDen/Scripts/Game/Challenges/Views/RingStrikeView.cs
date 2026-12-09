@@ -15,8 +15,8 @@ namespace GaliosDen.Game.Challenges.Views
     /// spiked with no parry band (it cannot be blocked). A Feint's first ring
     /// shatters at 55% and a quick real one follows. A Shadow ring fades
     /// halfway and the darbuka keeps the beat (tek, tek, tek, dum on the
-    /// impact), each stroke rippling out of the target too, while the music
-    /// steps back. Twin rings are drawn doubled,
+    /// impact) while the music steps back; each stroke ripples out of the
+    /// target only for a player who cannot hear it (see <see cref="RipplesShow"/>). Twin rings are drawn doubled,
     /// with two marks that fill as each is answered. A Paranoid heir's decoy
     /// closes too fast and pops on the target.
     /// </summary>
@@ -68,6 +68,23 @@ namespace GaliosDen.Game.Challenges.Views
         public override bool SoundCues => _ring != null && _ring.HidesAfter.HasValue;
 
         public override bool Listening => SoundCues && !_ring.IsDone;
+
+        /// <summary>
+        /// A Shadow Strike is a game for the ear: its beat ripples show only for a player who cannot hear the drum
+        /// (the game muted or at zero volume, or a Tone-Deaf heir) or who asked for them ("Visual sound cues" in
+        /// Settings). Read on every beat, so muting or unmuting mid-ring takes effect at once.
+        /// </summary>
+        public bool RipplesShow
+        {
+            get
+            {
+                var sound = Context?.Sound;
+                return Sense.ToneDeaf || sound == null || sound.Inaudible || sound.VisualCues;
+            }
+        }
+
+        /// <summary>Beat ripples drawn since the view was built (tests).</summary>
+        public int Ripples { get; private set; }
 
         protected override void OnBuild()
         {
@@ -290,7 +307,9 @@ namespace GaliosDen.Game.Challenges.Views
                 // impact's dum, so a Shadow reads with the sound off (or under a Tone-Deaf heir's silence).
                 bool dum = _beat == 4;
                 S.Feedback.Drum(dum, dum ? CueLevels.ShadowDum : CueLevels.ShadowTek);
+                if (!RipplesShow) continue;
                 _bursts.Fire(Vector2.zero, _r0 * 0.55f, _r0 * (dum ? 1.1f : 0.95f), dum ? Theme.Gold : Theme.Ivory, dum ? 0.3f : 0.26f, dum ? 11f : 8f);
+                Ripples++;
                 Pulse(dum ? 1 : 0);
             }
 

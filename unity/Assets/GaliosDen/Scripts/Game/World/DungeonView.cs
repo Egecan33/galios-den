@@ -242,7 +242,12 @@ namespace GaliosDen.Game.World
             _exitGlow.SetParent(_vista, false);
             _exitGlow.localPosition = at;
             var k = _kit;
-            k.Kit.Glow(_exitGlow, new Vector3(0, size.y * 0.5f, 0), new Vector3(size.x, size.y, 0.03f), hot, PrimitiveType.Cube);
+            // The doorway's fill is unlit: in the biome's own fire colour, kept deep, with a door-shaped soft light over
+            // it brightest at the middle, so it reads as light coming through and not as a flat pale panel (the Hex
+            // Library's cyan was one).
+            k.Kit.Glow(_exitGlow, new Vector3(0, size.y * 0.5f, 0), new Vector3(size.x, size.y, 0.03f), Color.Lerp(t.Fire, Color.black, 0.45f), PrimitiveType.Cube);
+            var door = k.Halo(_exitGlow, new Vector3(0, size.y * 0.5f, -0.04f), 1f, hot.WithAlpha(0.85f));
+            door.localScale = new Vector3(size.x * 1.25f, size.y * 1.15f, 1f);
             k.Halo(_exitGlow, new Vector3(0, size.y * 0.55f, -0.2f), Mathf.Max(3.2f, size.y * 1.5f), t.Fire.WithAlpha(0.4f));
             k.Pool(_exitGlow, new Vector3(0, 0.02f - at.y, -1.6f), 3.6f, t.Fire.WithAlpha(0.3f));
             _exitLamp = k.Lamp(_exitGlow, new Vector3(0, size.y * 0.5f, -0.8f), t.Fire, 7f, 0f);

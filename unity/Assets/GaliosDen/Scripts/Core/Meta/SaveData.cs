@@ -64,6 +64,9 @@ namespace GaliosDen.Core.Meta
         /// <summary>Stored as "off" so a save from before phones existed reads as haptics on.</summary>
         public bool hapticsOff;
 
+        /// <summary>"Visual sound cues": games played by ear show their beats on screen too. Added in v8: an older save reads false.</summary>
+        public bool visualCues;
+
         /// <summary>The game language as a code ("tr"); empty until one is chosen or read from the device.</summary>
         public string language = string.Empty;
 

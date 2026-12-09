@@ -368,8 +368,8 @@ namespace GaliosDen.Core.Meta
                 "Keep your finger off it, then answer the quick ring that follows.",
                 "Touching the fake counts as a miss."));
             Add(Attack(PatternId.Shadow, "The ring fades out halfway.",
-                "Three sharp teks, then a deep dum: tap on the dum, where the ring would close.",
-                "No sound? Every beat also ripples out of the target."));
+                "Three sharp teks, then a deep dum: tap on the dum. Trust the sound, not your eyes.",
+                "Sound off? The beats show as ripples (or turn on Visual sound cues in Settings)."));
             Add(Attack(PatternId.Twin, "Two rings come one after the other.",
                 "Answer each one as it closes: tap, then tap again.",
                 "Miss either and that blow lands."));

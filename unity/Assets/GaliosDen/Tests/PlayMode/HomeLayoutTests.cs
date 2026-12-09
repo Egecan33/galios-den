@@ -56,6 +56,24 @@ namespace GaliosDen.Game.Tests
         [UnityTest]
         public IEnumerator Hud_stays_at_the_edges_on_a_tall_phone() => HudAt(1080, 2340);
 
+        [UnityTest]
+        public IEnumerator Hall_controls_do_not_overlap_at_390x664() => HallAt(780, 1328);
+
+        [UnityTest]
+        public IEnumerator Hall_controls_do_not_overlap_at_360x640() => HallAt(720, 1280);
+
+        [UnityTest]
+        public IEnumerator Picker_controls_do_not_overlap_at_390x664() => PickerAt(780, 1328);
+
+        [UnityTest]
+        public IEnumerator Picker_controls_do_not_overlap_at_360x640() => PickerAt(720, 1280);
+
+        [UnityTest]
+        public IEnumerator Hud_stays_at_the_edges_at_390x664() => HudAt(780, 1328);
+
+        [UnityTest]
+        public IEnumerator Hud_stays_at_the_edges_at_360x640() => HudAt(720, 1280);
+
         private static readonly string[] HudControls =
         {
             "Pause", "Floor", "Biome", "Pips", "Gold", "Enemy",
@@ -93,7 +111,13 @@ namespace GaliosDen.Game.Tests
 
         private static IEnumerator HallAt(int width, int height)
         {
-            yield return UiHarness.Load(family => UiHarness.SeedHistory(family, 4, false));
+            yield return UiHarness.Load(family =>
+            {
+                UiHarness.SeedHistory(family, 4, false);
+                // The Pact opens after the Bone Colossus, deeper than the seeded history goes: open it here so the
+                // tallest heir card (with its pact bar) is the one measured.
+                family.Pact.Opened = true;
+            });
             yield return UiHarness.Resolution(width, height);
             yield return UiHarness.Wait(0.6f);
 
@@ -105,7 +129,7 @@ namespace GaliosDen.Game.Tests
             if (title.textBounds.size.x > title.rectTransform.rect.width + 1f)
                 problems.Add($"the Hall title is {title.textBounds.size.x:0} wide in a {title.rectTransform.rect.width:0} box");
 
-            // The seeded family has felled Gabalio: the pact bar sits in the heir card above DESCEND,
+            // The pact is open: its bar sits in the heir card above DESCEND,
             // and the taller card must still clear the mode strip and the Today banner (checked above).
             Assert.That(UiHarness.Context.Hall.DescendPage.PactShown, Is.True, "the seeded family should have the pact open");
             problems.AddRange(UiHarness.Problems("Hall", new[]
@@ -151,11 +175,14 @@ namespace GaliosDen.Game.Tests
             }
 
             var hall = UiHarness.Context.Hall;
+            problems.AddRange(UiHarness.TextProblems(UiHarness.Find("Hall/Header").transform));
+            problems.AddRange(UiHarness.TextProblems(UiHarness.Find("Hall/Content/Descend").transform));
             foreach (var tab in new[] { HallTab.Family, HallTab.Armory, HallTab.Manor, HallTab.Codex, HallTab.Feats, HallTab.Curses })
             {
                 hall.Select(tab, true);
                 yield return UiHarness.Wait(0.4f);
                 problems.AddRange(UiHarness.Problems("Hall", new[] { "Header/Wallet", "Header/Generation", "Content/" + tab, "TabBar" }));
+                problems.AddRange(UiHarness.TextProblems(UiHarness.Find("Hall/Content/" + tab).transform).Select(p => tab + ": " + p));
             }
 
             Assert.That(problems, Is.Empty);

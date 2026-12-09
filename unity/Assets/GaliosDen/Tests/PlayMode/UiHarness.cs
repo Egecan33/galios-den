@@ -177,6 +177,66 @@ namespace GaliosDen.Game.Tests
             return problems;
         }
 
+        /// <summary>
+        /// The text-fit rule of the overflow pass, for every visible text under <paramref name="root"/>:
+        /// no text runs past its own box unless it is set to end in an ellipsis (or is a NoWrap line that
+        /// knows it overflows on purpose, like a label wider than its icon), and no text is shrunk under
+        /// <paramref name="minPx"/> pixels on a screen 1080 wide (about 9 CSS px on a 390-wide phone at 26).
+        /// Text inside a mask is judged only where the mask shows it.
+        /// </summary>
+        public static List<string> TextProblems(Transform root, float minPx = 26f)
+        {
+            var problems = new List<string>();
+            if (root == null) return problems;
+            var canvas = root.GetComponentInParent<Canvas>()?.rootCanvas;
+            if (canvas == null) return problems;
+            var canvasRect = (RectTransform)canvas.transform;
+            foreach (var text in root.GetComponentsInChildren<TMPro.TMP_Text>(false))
+            {
+                if (!text.isActiveAndEnabled || string.IsNullOrWhiteSpace(text.text) || text.color.a < 0.05f) continue;
+                var group = text.GetComponentInParent<CanvasGroup>();
+                if (group != null && group.alpha < 0.05f) continue;
+                text.ForceMeshUpdate();
+                if (text.textInfo.characterCount == 0) continue;
+                string name = PathOf(text.transform, root) + " \"" + Short(text.GetParsedText()) + "\"";
+                var box = text.rectTransform.rect;
+                var bounds = text.textBounds;
+                // Ellipsis shows the cut on purpose. Truncate cuts with no mark (TMP also falls back to it when a
+                // font has no ellipsis glyph, as Cinzel has not). Overflow draws past its box: judged by its ink.
+                var mode = text.overflowMode;
+                if (mode == TMPro.TextOverflowModes.Truncate)
+                {
+                    if (text.isTextOverflowing) problems.Add(name + " is cut: it does not fit its box and has no ellipsis");
+                }
+                else if (mode == TMPro.TextOverflowModes.Overflow)
+                {
+                    // A box much shorter than a line is an anchor (a list row places its text by it), not a frame.
+                    float slack = Mathf.Max(4f, text.fontSize * 0.3f);
+                    bool anchor = box.height < text.fontSize * 0.5f;
+                    if (!anchor && bounds.size.y > box.height + slack) problems.Add($"{name} is {bounds.size.y:0} tall in a {box.height:0} box");
+                    else if (bounds.size.x > box.width + 6f) problems.Add($"{name} is {bounds.size.x:0} wide in a {box.width:0} box");
+                }
+
+                float px = text.fontSize * text.rectTransform.lossyScale.y / canvas.transform.lossyScale.y * 1080f / canvasRect.rect.width;
+                if (px < minPx) problems.Add($"{name} is squeezed to {px:0.#} px at 1080 wide");
+            }
+
+            return problems;
+        }
+
+        private static string PathOf(Transform t, Transform root)
+        {
+            var parts = new List<string>();
+            for (var at = t; at != null && at != root; at = at.parent) parts.Insert(0, at.name);
+            return string.Join("/", parts);
+        }
+
+        private static string Short(string text)
+        {
+            text = (text ?? string.Empty).Replace('\n', ' ');
+            return text.Length > 40 ? text.Substring(0, 40) + "..." : text;
+        }
+
         // ---------- A family with a past ----------
 
         private static readonly string[] Killers = { "The Hexmother", "a Bone Archer", "Galio", "a Gloom Bat", "the Colossus", "the Shade Knight", "a Cave Troll" };

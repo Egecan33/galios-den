@@ -27,6 +27,9 @@ namespace GaliosDen.Editor
     public static class MobileBuild
     {
         public const string BundleId = "com.egecanaktan.galiosden";
+
+        /// <summary>The Android application id: the game's current name (the iOS bundle id above is unchanged).</summary>
+        public const string AndroidId = "com.egecanaktan.gabaliosden";
         public const string Version = "1.0.0";
         public const int BuildNumber = 1;
         public const string MinimumIos = "15.0"; // the lowest Unity 6.3 builds for
@@ -94,7 +97,7 @@ namespace GaliosDen.Editor
             PlayerSettings.productName = "Galio's Den";
             PlayerSettings.bundleVersion = string.IsNullOrEmpty(version) ? Version : version;
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, BundleId);
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, BundleId);
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, AndroidId);
 
             // Portrait only: the layout is 1080 x 1920 and nothing turns it.
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
@@ -148,7 +151,7 @@ namespace GaliosDen.Editor
             SetLaunchScreenColour(AppIcons.Backdrop);
             ApplyIcons();
             AssetDatabase.SaveAssets();
-            Debug.Log($"Galio's Den: mobile player settings applied ({BundleId} {PlayerSettings.bundleVersion}, build {buildNumber}).");
+            Debug.Log($"Galio's Den: mobile player settings applied (iOS {BundleId}, Android {AndroidId}, {PlayerSettings.bundleVersion}, build {buildNumber}).");
         }
 
         /// <summary>The launch screen's plain colour has no scripting API; it lives in the settings asset.</summary>

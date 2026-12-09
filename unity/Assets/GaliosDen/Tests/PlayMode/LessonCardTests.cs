@@ -121,7 +121,11 @@ namespace GaliosDen.Game.Tests
             if (stills)
             {
                 yield return UiHarness.Resolution(720, 1280);
-                var first = shelf.First(p => p.Room == rooms[0]);
+                // A new size lays the Codex out again and builds fresh tiles: find the picture anew.
+                yield return UiHarness.Wait(0.3f);
+                codex.BuildAll();
+                yield return null;
+                var first = codex.Tiles(CodexBook.Rooms).Select(t => t.Demo as RoomDemo).First(p => p != null && p.Room == rooms[0]);
                 var scroll = first.GetComponentInParent<ScrollRect>();
                 if (scroll != null)
                 {

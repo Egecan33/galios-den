@@ -325,10 +325,12 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
-        public void The_Last_Gate_is_the_last_feat_and_does_not_name_him()
+        public void The_Last_Gate_keeps_its_appended_place_and_does_not_name_him()
         {
             var feat = FeatCatalog.Get(FeatId.BeatUltimateGalio);
-            Assert.That(FeatCatalog.All[FeatCatalog.All.Count - 1], Is.SameAs(feat), "appended: saved feats keep their place");
+            // Appended after the 24 first feats; the shiny feats came after it, so saved feats keep their place.
+            Assert.That((int)FeatId.BeatUltimateGalio, Is.EqualTo(24));
+            Assert.That(FeatCatalog.All[24], Is.SameAs(feat), "appended: saved feats keep their place");
             Assert.That(feat.Name, Is.EqualTo("The Last Gate"));
             Assert.That(feat.RewardGold, Is.EqualTo(3000));
             Assert.That(feat.RewardGold, Is.GreaterThan(FeatCatalog.All.Where(f => f != feat).Max(f => f.RewardGold)), "the richest feat");

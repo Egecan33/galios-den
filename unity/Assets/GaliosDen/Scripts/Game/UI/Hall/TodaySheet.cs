@@ -98,12 +98,14 @@ namespace GaliosDen.Game.UI
             var close = _ui.Chrome.Button(_panel, "Close", string.Empty, new Vector2(1f, 1f), new Vector2(-76, -76), new Vector2(112, 112), ButtonKind.Quiet, Hide, IconId.Close);
             Buttons["Close"] = close;
 
-            float tabWidth = 192f;
+            // Five tabs across the sheet, as wide as it allows: "BOARDS" beside its icon spilled out of a 192 tab.
+            float tabWidth = 204f;
             for (int i = 0; i < _tabs.Length; i++)
             {
                 var page = (Page)i;
-                _tabs[i] = _ui.Chrome.Button(_panel, "Tab " + PageNames[i], PageNames[i], top, new Vector2((i - 2f) * (tabWidth + 6f), -250), new Vector2(tabWidth, 100),
+                _tabs[i] = _ui.Chrome.Button(_panel, "Tab " + PageNames[i], PageNames[i], top, new Vector2((i - 2f) * (tabWidth + 2f), -250), new Vector2(tabWidth, 100),
                     ButtonKind.Secondary, () => Select(page), PageIcons[i]);
+                _tabs[i].Label.fontSizeMin = 20f;
             }
 
             _scroll = UiKit.Scroll(_panel, "Body", new Vector4(26, 26, 26, 316), out _content);

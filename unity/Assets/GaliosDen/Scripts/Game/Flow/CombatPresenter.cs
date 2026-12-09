@@ -53,6 +53,9 @@ namespace GaliosDen.Game.Flow
         /// <summary>A banner's grow and fade around its hold (see <see cref="PopupLayer.Banner"/>).</summary>
         private const float BannerFades = 0.5f;
 
+        /// <summary>How long a boss's name banner holds before it fades.</summary>
+        private const float BossBannerHold = 1.4f;
+
         /// <summary>Realtime gap between two damage numbers that land together.</summary>
         public const float NumberSpacing = 0.15f;
 
@@ -463,7 +466,10 @@ namespace GaliosDen.Game.Flow
                 if (encounter.Phase > 1) Enemy.Clips.SetPhase(encounter.Phase);
                 _c.Sound.Play(Sfx.Roar, 0.9f, Enemy.VoicePitch * 0.9f, 0f);
                 _c.Camera.Shake(0.35f);
-                Banner(enemy.Name.ToUpperInvariant(), PactIntro(encounter, enemy.Traits.Tell), EnemyView.AuraColor(enemy.Kind), 1.4f);
+                Banner(enemy.Name.ToUpperInvariant(), PactIntro(encounter, enemy.Traits.Tell), EnemyView.AuraColor(enemy.Kind), BossBannerHold);
+                // The name banner runs on unscaled time; the first attack waits until it has faded, so its verdict
+                // ("DISPELLED" and the like, printed at the same height) never lands under the name (the Hexmother's quick sigil did).
+                _bannerUntil = Mathf.Max(_bannerUntil, Time.unscaledTime + BossBannerHold + BannerFades);
                 _host.StartCoroutine(Entrance(Enemy));
             }
             else if (encounter.IsFallenKin)

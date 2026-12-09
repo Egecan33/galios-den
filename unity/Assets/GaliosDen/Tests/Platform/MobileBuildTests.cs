@@ -72,8 +72,9 @@ namespace GaliosDen.Platform.Tests
         {
             Assert.That(PlayerSettings.productName, Is.EqualTo("Galio's Den"));
             Assert.That(PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.iOS), Is.EqualTo(MobileBuild.BundleId));
-            Assert.That(PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android), Is.EqualTo(MobileBuild.BundleId));
+            Assert.That(PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android), Is.EqualTo(MobileBuild.AndroidId));
             Assert.That(MobileBuild.BundleId, Is.EqualTo("com.egecanaktan.galiosden"));
+            Assert.That(MobileBuild.AndroidId, Is.EqualTo("com.egecanaktan.gabaliosden"));
             Assert.That(PlayerSettings.bundleVersion, Is.EqualTo("1.0.0"));
             Assert.That(PlayerSettings.iOS.buildNumber, Is.EqualTo("1"));
             Assert.That(PlayerSettings.Android.bundleVersionCode, Is.EqualTo(1));

@@ -33,6 +33,7 @@ namespace GaliosDen.Game.Platform
         private Material _textMaterial;
         private Material _boxMaterial;
         private readonly List<string> _lines = new List<string>();
+        private string _counts = "counting lights and materials";
 
         /// <summary>
         /// Applies <paramref name="switches"/> for this session; none resets
@@ -119,6 +120,43 @@ namespace GaliosDen.Game.Platform
                     }
                 }
             }
+
+            if (GfxSwitches.On(GfxSwitch.Info)) Count();
+        }
+
+        /// <summary>
+        /// What the info line reports so the switches can be checked on the device: the lights that may
+        /// still be drawn per pixel (a ForwardAdd pass each, beyond the main light) and the materials in
+        /// use with instancing on. noadd should leave 0 per-pixel extras, noinst 0 instanced materials.
+        /// </summary>
+        private void Count()
+        {
+            int lights = 0, extras = 0;
+            Light main = RenderSettings.sun;
+            foreach (var light in FindObjectsByType<Light>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                if (!light.isActiveAndEnabled) continue;
+                lights++;
+                if (main == null && light.type == LightType.Directional) main = light;
+                // An Important light is always per pixel; an Auto one only while the quality level allows pixel lights.
+                bool perPixel = light.renderMode == LightRenderMode.ForcePixel
+                    || (light.renderMode == LightRenderMode.Auto && QualitySettings.pixelLightCount > 0);
+                if (light != main && perPixel) extras++;
+            }
+
+            var seen = new HashSet<Material>();
+            int instanced = 0;
+            foreach (var renderer in FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                foreach (var material in renderer.sharedMaterials)
+                {
+                    if (material == null || !seen.Add(material)) continue;
+                    if (material.enableInstancing) instanced++;
+                }
+            }
+
+            _counts = "lights " + lights + ", per-pixel extras " + extras
+                + " (pixel light limit " + QualitySettings.pixelLightCount + ") | materials " + seen.Count + ", instanced " + instanced;
         }
 
         private IEnumerator EndOfFrame()
@@ -178,7 +216,8 @@ namespace GaliosDen.Game.Platform
                 + "\n" + Screen.width + "x" + Screen.height + "px | dpr " + Value(_page, "dpr") + " backing " + Value(_page, "backing")
                 + " | MSAA q" + QualitySettings.antiAliasing + " ctx " + Value(_page, "aa") + " samples " + Value(_page, "samples")
                 + "\nfrag precision low " + Value(_page, "low") + " med " + Value(_page, "med") + " high " + Value(_page, "high")
-                + " | gfx " + GfxSwitches.Describe(GfxSwitches.Current);
+                + " | gfx " + GfxSwitches.Describe(GfxSwitches.Current)
+                + "\n" + _counts;
         }
 
         /// <summary>The GPU as the browser names it, when that says more than Unity's device name.</summary>

@@ -22,6 +22,7 @@ namespace GaliosDen.Core.Meta
         public bool Muted;
         public bool HapticsOff;
         public bool TipsOff;
+        public bool VisualCues;
         public string HallMusic = string.Empty;
         public readonly HashSet<string> SkippedLessons = new HashSet<string>();
 
@@ -99,6 +100,7 @@ namespace GaliosDen.Core.Meta
             state.Muted = settings.muted;
             state.HapticsOff = settings.hapticsOff;
             state.TipsOff = settings.tipsOff;
+            state.VisualCues = settings.visualCues;
             state.HallMusic = settings.hallMusic ?? string.Empty;
             foreach (var id in settings.skippedLessons ?? new List<string>())
             {
@@ -160,6 +162,7 @@ namespace GaliosDen.Core.Meta
                     hapticsOff = state.HapticsOff,
                     language = state.Language ?? string.Empty,
                     tipsOff = state.TipsOff,
+                    visualCues = state.VisualCues,
                     hallMusic = state.HallMusic ?? string.Empty,
                     skippedLessons = state.SkippedLessons.OrderBy(id => id, StringComparer.Ordinal).ToList(),
                 },
@@ -405,7 +408,7 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>One item as the save writes it: base, rarity, level and wear.</summary>
         internal static GearItemRecord SaveItem(GearItem item) =>
-            new GearItemRecord { baseId = item.Base.Id, rarity = item.Rarity.ToString(), level = item.Level, worn = item.MissingDurability };
+            new GearItemRecord { baseId = item.Base.Id, rarity = item.Rarity.ToString(), level = item.Level, worn = item.MissingDurability, shiny = item.IsShiny };
 
         /// <summary>The item a record names, or null for a base or rarity this build does not know.</summary>
         internal static GearItem LoadItem(GearItemRecord entry)

@@ -140,6 +140,17 @@ namespace GaliosDen.Core.Meta
             set => Set(ref _state.Muted, value);
         }
 
+        /// <summary>
+        /// "Visual sound cues" (Settings): a game played by ear shows its beats on screen even with the sound
+        /// on, for a phone whose silent switch mutes the page unseen and for players who cannot hear. A
+        /// device preference: off by default, kept by Reset all progress.
+        /// </summary>
+        public bool VisualCues
+        {
+            get => _state.VisualCues;
+            set => Set(ref _state.VisualCues, value);
+        }
+
         /// <summary>Phone vibration on a Perfect and on a hit taken; on unless the player turns it off.</summary>
         public bool Haptics
         {
@@ -784,6 +795,7 @@ namespace GaliosDen.Core.Meta
             fresh.Muted = old.Muted;
             fresh.HapticsOff = old.HapticsOff;
             fresh.TipsOff = old.TipsOff;
+            fresh.VisualCues = old.VisualCues;
             fresh.HallMusic = old.HallMusic;
             _state = fresh;
             InTheDen = false;
@@ -1292,7 +1304,9 @@ namespace GaliosDen.Core.Meta
                 Codex.PerfectedPatterns,
                 Codex.PerfectedMinigames,
                 rules.CursesApply ? Curses.Active.Count : 0,
-                Codex.Combos.Count);
+                Codex.Combos.Count,
+                Codex.ShinyFound,
+                Codex.ShinyFoundOf(GearRarity.Legendary));
             var met = FeatTracker.Evaluate(report, family, Feats.Earned);
             int gold = 0;
             foreach (var feat in met)

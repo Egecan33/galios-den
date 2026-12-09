@@ -492,6 +492,8 @@ namespace GaliosDen.Game.UI
                 var lesson = NextGearLesson();
                 if (lesson == null) break;
                 if (_lessonCard == null) _lessonCard = LessonCard.Create(_ui);
+                // The card lights the Armory tab: tapping it there closes the card and opens the Armory.
+                _lessonCard.TapThrough = true;
                 _family.MarkLearned(lesson);
                 yield return _lessonCard.Show(lesson, LessonCard.AroundUi(ArmoryTab, 6f));
             }

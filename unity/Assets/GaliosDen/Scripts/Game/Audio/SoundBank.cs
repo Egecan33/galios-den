@@ -27,6 +27,12 @@ namespace GaliosDen.Game.Audio
 
         public bool Muted { get; private set; }
 
+        /// <summary>The player's "Visual sound cues" setting: games played by ear show their beats on screen with the sound on too.</summary>
+        public bool VisualCues { get; set; }
+
+        /// <summary>True when the player cannot hear the game: muted, or the listener's volume at zero.</summary>
+        public bool Inaudible => Muted || AudioListener.volume <= 0.001f;
+
         /// <summary>The music: tracks dropped into Resources/Music, cross-faded by place.</summary>
         public MusicPlayer Music { get; private set; }
 

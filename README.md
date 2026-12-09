@@ -23,7 +23,8 @@ It grew out of a Java console game that Egecan Aktan wrote while learning the la
 - **Stagger.** Parry a whole combo and the enemy reels. You get free slashes and a three-arrow finisher.
 - **Your turn.** A chain of beat markers slides toward a strike line to a drum. You swipe the arrow's direction as each one arrives. A Perfect is a crit. Perfects also fill Focus. When Focus is full, the class ability replaces the chain.
 - **Floors.** Floors come in biomes of three. The third floor of a biome ends at its boss. Between fights there are mini-game rooms and den events.
-- **Know when to leave.** Gold you carry is banked only if you escape at a floor gate. If you fall, you lose it, except the share the Family Vault keeps.
+- **Know when to leave.** Gold and gear you carry are banked in full only if you escape at a floor gate. If you fall, a fifth of the gold still goes home (30 to 50% with the Family Vault), and the first item found in a descent always comes home; the rest of the gear stays on the body.
+- **Continue your descent.** If the browser tab or the app is closed mid-descent, the Hall offers to continue it from the last safe point (between rooms or at a gate).
 
 The full rules and every number are in [`unity/DESIGN.md`](unity/DESIGN.md).
 
@@ -33,17 +34,17 @@ The full rules and every number are in [`unity/DESIGN.md`](unity/DESIGN.md).
 - **Heirs.** Each heir has one of five classes (Knight, Duelist, Brute, Alchemist, Bard), each with its own ability, and up to three genes.
 - **Genes.** 62 genes in three kinds: gifts (upsides), burdens (they make a run harder and pay extra gold) and quirks (a trade). 16 named combos appear when two genes meet in one heir. Genes show on the character's body.
 - **Senses.** Seven genes are senses that stay on for the whole descent and change what the player sees or hears: Tone-Deaf, Night-Blind, Colorblind, Nearsighted, Seasick, Word-Blind (words turn to gibberish) and Topsy-Turvy (the whole game is drawn upside down, and touch is turned to match). The effect covers the Hall, the fights and the menus. Settings, lesson cards, the Codex and the credits are left alone so that nobody gets stuck.
-- **The living family.** The house keeps a calendar ("Year 37"). People age, marry, have children and die of old age. The player arranges matches and pays dowries, and picks who goes down from everyone of the blood who is old enough. People who married in can never be sent down. The family tree shows the whole house, and a chronicle lists what the years brought.
+- **The living family.** The house keeps a calendar ("Year 37"). People age, marry, have children and die of old age. The player arranges matches and pays dowries, and picks who goes down from everyone of the blood who is old enough. People who married in can never be sent down. The family tree shows the whole house one generation to a row, each person with one mark and one short line (heir, can go down, too young, married in, fell, died at home); it pans, pinches to zoom and has a fit-all view. A chronicle lists what the years brought.
 
 **In the den**
 - **Enemies.** 48 common enemies across five biomes (the Crypt, the Hex Library, the Ossuary Forge, the Shadow Court and the Deep), the Servant, the One-Hit Monk, and elites with nine extra traits. The Fallen Kin are shades of the family's own dead heirs, drawn from their class and genes.
 - **Bosses.** Gatekeeper Galio, the Hexmother, the Bone Colossus, the Shade Knight and the First Keeper, plus a secret sixth boss. Bosses change phase and add moves.
-- **Rooms and events.** 9 mini-game rooms (Lockpick, Spike Run, Rune Door, Brew, Rat Chase, Temper, Skull Cups, Dart Gallery, Chain Haul), each played with the same inputs as the fights. 10 den events are choice cards where each choice states its cost and its prize.
-- **Gear.** Six slots, 54 base items in five rarities, durability and repair, a shrine and four item packs, all paid for in gold. Gear carried by an heir who falls stays on the body, and a later heir can find it. The Armory tab manages it.
+- **Rooms and events.** 9 mini-game rooms (Lockpick, Spike Run, Rune Door, Brew, Rat Chase, Temper, Skull Cups, Dart Gallery, Chain Haul), each played with the same inputs as the fights. The rooms and attacks that are played by ear (Chant, Shadow Strike, Temper, Brew, Chain Haul) have distinct sound cues made to carry on a phone speaker and lower the music while they listen. Their cues also show on screen, so they can be won with the sound off; Shadow Strike stays a game for the ear and shows its beats only when the sound is off, the heir is Tone-Deaf or the Visual sound cues switch is on. A muted player is told so and offered a SOUND ON button. 10 den events are choice cards where each choice states its cost and its prize.
+- **Gear.** Six slots, 54 base items in five rarities, durability and repair, a shrine and four item packs, all paid for in gold. The first kill of every descent drops an item. Any item can come **shiny** (1 in 40): 15% stronger, wearing 25% slower, worth five times as much, and drawn with a gleam on its card, its sheet and on the heir. Gear carried by an heir who falls stays on the body, and a later heir can find it. The Armory tab manages it.
 
 **Between runs**
-- **The Manor.** Eight buildings bought with gold, five boss heirlooms, eight optional Den Curses, and 25 feats.
-- **Pact of Damnation.** After the first boss falls, the family can swear 20 optional conditions that make the den crueler, each worth Blight points, for better gold, loot and score.
+- **The Manor.** Eight buildings bought with gold (25,350 gold in all; the first level of each combat building costs 50 to 150), five boss heirlooms, eight optional Den Curses, and 27 feats.
+- **Pact of Damnation.** Once a Bloodline heir has felled the Bone Colossus (the third boss, floor 9), the family can swear 20 optional conditions that make the den crueler, each worth Blight points, for better gold, loot and score.
 - **Today.** A daily gift, three deeds drawn from the date, a rule of the day, a 50-rank House Rank, 28-day seasons and a wardrobe of looks. All of it follows the UTC date. Nothing is sold and nothing is lost by skipping days.
 - **Modes.** Bloodline, Daily Den (the same heir and den for everyone, no manor), Boss Rush, Gauntlet, Classic (the original rules) and a Training Yard.
 - **Local leaderboards.** Five boards, ranked against simulated rival houses. Online boards are planned and written up in [`docs/LEADERBOARDS.md`](docs/LEADERBOARDS.md), but the game contacts no server.
@@ -51,7 +52,8 @@ The full rules and every number are in [`unity/DESIGN.md`](unity/DESIGN.md).
 **Teaching and polish**
 - **Lessons.** A rule is taught once, the first time it appears, on a short card with a small moving picture.
 - **Codex.** A picture book with 18 collapsible sections. Creatures, bosses, genes and gear appear as photos of their 3D models, and an entry stays a dark silhouette until the family has met it.
-- **Also.** A loading screen, a credits roll of about three and a half minutes over the 3D Hall, a Reduced Motion setting, haptics on phones, and setup for seven languages (see [limits](#limits)).
+- **Settings.** Sound, Visual sound cues, Reduced motion and (on phones) haptics; a Tips switch that turns the lesson cards off; a Music list that names every track and lets you choose the Hall's music; and Reset all progress, behind three confirmations.
+- **Also.** A loading screen, a credits roll of about a minute over the 3D Hall (hold to hurry it) with its own song played once, haptics on phones, graphics diagnostics for odd devices (`?gfx=` switches, below), and setup for seven languages (see [limits](#limits)).
 
 ## Engineering
 
@@ -172,7 +174,7 @@ Unity -batchmode -projectPath unity -runTests -testPlatform EditMode -testResult
 Unity -batchmode -projectPath unity -runTests -testPlatform PlayMode -testResults play.xml
 ```
 
-Useful URL options on the web build: `?fresh` (ignore saved progress), `&naming=0` (skip the house-naming sheet), `&seed=7`, `&autopilot=perfect|human|novice`, `&speed=2`, `&lab=1&pick=Sigil` (play one attack pattern or mini-game alone), `&genes=Colorblind`, `&event=TitheBowl`. The full list is in [`unity/README.md`](unity/README.md) and `WebBridge.cs`.
+Useful URL options on the web build: `?fresh` (ignore saved progress), `&naming=0` (skip the house-naming sheet), `&seed=7`, `&autopilot=perfect|human|novice`, `&speed=2`, `&lab=1&pick=Sigil` (play one attack pattern or mini-game alone), `&genes=Colorblind`, `&event=TitheBowl`, `&muted=1` (start with the sound off), `&gfx=info` (a line of graphics facts over the screen; `noadd`, `noinst`, `noaa`, `nofog`, `nopost`, `dpr1` and `safe` switch suspects off one by one). The full list is in [`unity/README.md`](unity/README.md) and `WebBridge.cs`.
 
 ## License
 

@@ -46,6 +46,12 @@ namespace GaliosDen.Game.Tests
         [UnityTest]
         public IEnumerator A_full_Codex_fits_a_tall_screen() => FullCodex(1080, 1920, "tall");
 
+        [UnityTest]
+        public IEnumerator A_full_Codex_fits_at_390x664() => FullCodex(390, 664, "short");
+
+        [UnityTest]
+        public IEnumerator A_full_Codex_fits_at_360x640() => FullCodex(360, 640, "small");
+
         private static IEnumerator FullCodex(int width, int height, string label)
         {
             yield return UiHarness.Load(family =>

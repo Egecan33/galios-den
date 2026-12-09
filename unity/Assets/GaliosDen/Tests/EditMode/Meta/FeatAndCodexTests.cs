@@ -28,12 +28,12 @@ namespace GaliosDen.Core.Tests
         // Feats
 
         [Test]
-        public void There_are_25_feats_in_enum_order_with_distinct_names()
+        public void There_are_27_feats_in_enum_order_with_distinct_names()
         {
-            Assert.That(FeatCatalog.All.Count, Is.EqualTo(25), "DESIGN's 24 and the secret boss's");
-            Assert.That(Enum.GetValues(typeof(FeatId)).Length, Is.EqualTo(25));
+            Assert.That(FeatCatalog.All.Count, Is.EqualTo(27), "DESIGN's 24, the secret boss's and the two shiny finds");
+            Assert.That(Enum.GetValues(typeof(FeatId)).Length, Is.EqualTo(27));
             for (int i = 0; i < FeatCatalog.All.Count; i++) Assert.That((int)FeatCatalog.All[i].Id, Is.EqualTo(i));
-            Assert.That(FeatCatalog.All.Select(f => f.Name).Distinct().Count(), Is.EqualTo(25));
+            Assert.That(FeatCatalog.All.Select(f => f.Name).Distinct().Count(), Is.EqualTo(27));
             Assert.That(FeatCatalog.All.All(f => f.RewardGold > 0), Is.True);
         }
 
@@ -107,6 +107,32 @@ namespace GaliosDen.Core.Tests
             Assert.That(Met(FeatId.EscapeWith1000, Report(GameModeId.Bloodline, RunOutcome.Fallen, gold: 5000)), Is.False);
             Assert.That(Met(FeatId.ThreeCurses, Report(GameModeId.Bloodline, RunOutcome.Fallen), Family(curses: 2)), Is.False);
             Assert.That(Met(FeatId.ThreeCurses, Report(GameModeId.Bloodline, RunOutcome.Fallen), Family(curses: 3)), Is.True);
+        }
+
+        [Test]
+        public void Shiny_feats_read_what_the_family_has_found()
+        {
+            var fall = Report(GameModeId.Bloodline, RunOutcome.Fallen);
+            FamilyState Shinies(int any, int legendary) => new FamilyState(1, 0, null, null, null, 0, 0, any, legendary);
+            Assert.That(Met(FeatId.FirstShiny, fall, Shinies(0, 0)), Is.False);
+            Assert.That(Met(FeatId.FirstShiny, fall, Shinies(1, 0)), Is.True);
+            Assert.That(Met(FeatId.ShinyLegendary, fall, Shinies(3, 0)), Is.False);
+            Assert.That(Met(FeatId.ShinyLegendary, fall, Shinies(1, 1)), Is.True);
+        }
+
+        [Test]
+        public void A_banked_shiny_earns_its_feat_when_the_descent_ends()
+        {
+            var codex = new Codex();
+            Assert.That(codex.ShinyFound, Is.Zero);
+            codex.FindGear(Gear.GearItem.Create(Gear.GearCatalog.All[0].Id, Gear.GearRarity.Rare, 0, shiny: true));
+            Assert.That(codex.ShinyFound, Is.EqualTo(1));
+            Assert.That(codex.ShinyFoundOf(Gear.GearRarity.Rare), Is.EqualTo(1));
+            Assert.That(codex.ShinyFoundOf(Gear.GearRarity.Legendary), Is.Zero);
+            codex.FindGear(Gear.GearItem.Create(Gear.GearCatalog.All[0].Id, Gear.GearRarity.Legendary));
+            Assert.That(codex.ShinyFoundOf(Gear.GearRarity.Legendary), Is.Zero, "a plain Legendary is not a shiny one");
+            codex.FindGear(Gear.GearItem.Create(Gear.GearCatalog.All[1].Id, Gear.GearRarity.Legendary, 0, shiny: true));
+            Assert.That(codex.ShinyFoundOf(Gear.GearRarity.Legendary), Is.EqualTo(1));
         }
 
         [Test]

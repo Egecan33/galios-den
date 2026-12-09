@@ -66,7 +66,7 @@ namespace GaliosDen.Core.Combat.Patterns
             new PatternInfo(PatternId.Strike, "Strike", "TAP", "Tap just as the ring closes, or swipe to jump out of the way.", InputKind.Tap, true, true),
             new PatternInfo(PatternId.Heavy, "Heavy Slam", "SWIPE", "The red ring is too heavy to block, so swipe out of the way as it closes.", InputKind.Swipe, false, true),
             new PatternInfo(PatternId.Feint, "Feint", "WAIT… TAP", "Do not touch the first ring when it breaks, then answer the quick one.", InputKind.Tap, true, true),
-            new PatternInfo(PatternId.Shadow, "Shadow Strike", "TAP", "The ring hides halfway: follow the drum, or its ripples, and tap on the deep dum.", InputKind.Tap, true, true),
+            new PatternInfo(PatternId.Shadow, "Shadow Strike", "TAP", "The ring hides halfway: trust the drum, not your eyes, and tap on the deep dum (with the sound off, its beats ripple).", InputKind.Tap, true, true),
             new PatternInfo(PatternId.Twin, "Twin Strike", "TAP TAP", "Two rings come one after the other, so answer each one as it closes.", InputKind.Tap, true, true),
             new PatternInfo(PatternId.Charge, "Charge", "HOLD", "Hold your finger down and let go when the gold bar reaches the line.", InputKind.Hold, true, false),
             new PatternInfo(PatternId.Sweep, "Sweep", "SWIPE", "Swipe the way the arrow points just as the blow lands.", InputKind.Swipe, false, true),

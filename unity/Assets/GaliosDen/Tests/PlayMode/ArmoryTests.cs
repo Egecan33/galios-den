@@ -91,6 +91,12 @@ namespace GaliosDen.Game.Tests
         [UnityTest]
         public IEnumerator The_armory_fits_a_tall_phone() => GearShelfAt(1080, 2340, "armory-gear-phone");
 
+        [UnityTest]
+        public IEnumerator The_armory_fits_at_390x664() => GearShelfAt(780, 1328, "armory-gear-390x664");
+
+        [UnityTest]
+        public IEnumerator The_armory_fits_at_360x640() => GearShelfAt(720, 1280, "armory-gear-360x640");
+
         private static IEnumerator GearShelfAt(int width, int height, string capture)
         {
             yield return Open(family => Stock(family), width, height);

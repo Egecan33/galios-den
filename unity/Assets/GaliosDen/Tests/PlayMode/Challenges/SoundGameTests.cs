@@ -167,6 +167,83 @@ namespace GaliosDen.Game.Tests.Challenges
             AssertWon(ring);
         }
 
+        // ---------- Shadow Strike is a game for the ear ----------
+
+        /// <summary>Plays a Shadow ring to its impact; returns the beat ripples it drew (the presenter's view is a RingStrikeView).</summary>
+        private IEnumerator ShadowRipples(ChallengeViewContext context, System.Action<int> result, System.Action<int> onBeat = null)
+        {
+            var ring = (RingStrike)PatternFactory.Create(PatternId.Shadow, PatternContext.Basic(1.0), new SeededRandom(3));
+            Begin(ring, context);
+            var view = (GaliosDen.Game.Challenges.Views.RingStrikeView)_presenter.CurrentView;
+            int before = view.Ripples;
+            int beats = 0;
+            double unit = ring.RingWindup / 4.0;
+            while (_presenter.IsPlaying && ring.Elapsed < ring.RingStartedAt + ring.RingWindup + 0.05)
+            {
+                yield return Tick();
+                int now = ring.Elapsed < ring.RingStartedAt ? 0 : (int)((ring.Elapsed - ring.RingStartedAt) / unit);
+                if (now > beats)
+                {
+                    beats = now;
+                    onBeat?.Invoke(beats);
+                }
+            }
+
+            result(view.Ripples - before);
+            _presenter.Stop();
+        }
+
+        [UnityTest]
+        public IEnumerator A_shadow_ring_with_the_sound_on_shows_no_ripples()
+        {
+            _bank.Initialise(false);
+            AudioListener.volume = 1f;
+            int ripples = -1;
+            yield return ShadowRipples(Context(), n => ripples = n);
+            Assert.That(ripples, Is.Zero, "with the sound on, no Tone-Deaf and the switch off the Shadow is played by ear");
+            Assert.That(_presenter.CurrentView.CuePulses.Count, Is.Zero);
+        }
+
+        [UnityTest]
+        public IEnumerator A_shadow_ring_ripples_when_the_player_cannot_hear_it_or_asks_for_it()
+        {
+            _bank.Initialise(true);
+            int muted = 0;
+            yield return ShadowRipples(Context(), n => muted = n);
+            Assert.That(muted, Is.GreaterThanOrEqualTo(3), "muted: the three teks (and the dum, if drawn before the ring resolves) ripple");
+
+            _bank.SetMuted(false);
+            AudioListener.volume = 0f;
+            int silent = 0;
+            yield return ShadowRipples(Context(), n => silent = n);
+            Assert.That(silent, Is.GreaterThanOrEqualTo(3), "the volume at zero counts as muted");
+            AudioListener.volume = 1f;
+
+            int toneDeaf = 0;
+            yield return ShadowRipples(Context(GeneId.ToneDeaf), n => toneDeaf = n);
+            Assert.That(toneDeaf, Is.GreaterThanOrEqualTo(3), "a Tone-Deaf heir hears no drum, so the beats show");
+
+            _bank.VisualCues = true;
+            int asked = 0;
+            yield return ShadowRipples(Context(), n => asked = n);
+            Assert.That(asked, Is.GreaterThanOrEqualTo(3), "Visual sound cues shows them with the sound on");
+            _bank.VisualCues = false;
+        }
+
+        [UnityTest]
+        public IEnumerator Muting_mid_ring_brings_the_ripples_at_once()
+        {
+            _bank.Initialise(false);
+            AudioListener.volume = 1f;
+            int ripples = 0;
+            // Two beats heard, then the sound goes off: the last two beats ripple.
+            yield return ShadowRipples(Context(), n => ripples = n, beat =>
+            {
+                if (beat == 2) _bank.SetMuted(true);
+            });
+            Assert.That(ripples, Is.InRange(1, 2), "only the beats after the mute ripple");
+        }
+
         [UnityTest]
         public IEnumerator The_anvil_is_won_muted_from_the_count_in_rings()
         {

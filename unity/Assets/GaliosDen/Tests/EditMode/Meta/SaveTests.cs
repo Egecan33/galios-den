@@ -85,6 +85,18 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
+        public void Visual_sound_cues_are_off_until_turned_on_and_the_choice_is_saved()
+        {
+            var family = Progression.NewGame(new SeededRandom(3));
+            Assert.That(family.VisualCues, Is.False);
+            var old = family.ToSaveData();
+            old.settings = new SettingsRecord();
+            Assert.That(new Progression(old).VisualCues, Is.False, "a save from before the switch reads as off");
+            family.VisualCues = true;
+            Assert.That(new Progression(family.ToSaveData()).VisualCues, Is.True);
+        }
+
+        [Test]
         public void The_reloaded_family_behaves_like_the_original()
         {
             var original = BusyFamily();

@@ -135,7 +135,8 @@ The web build behaves as before: every phone-only behaviour above is switched on
 | Setting | Value |
 | --- | --- |
 | Product name | `Galio's Den` in `ProjectSettings.asset`, `ProjectSetup.cs` and `MobileBuild.cs`. Still to be changed to the new name |
-| Bundle identifier (iOS and Android) | `com.egecanaktan.galiosden` |
+| Bundle identifier (iOS) | `com.egecanaktan.galiosden` |
+| Application id (Android) | `com.egecanaktan.gabaliosden` (`MobileBuild.AndroidId`) |
 | Version / build | 1.0.0 / 1 (iOS build number and Android version code) |
 | Orientation | Portrait only; status bar hidden |
 | iOS | IL2CPP, ARM64, iOS 15.0 or later, iPhone and iPad, requires full screen, other apps' audio keeps playing, launch screen in one plain colour, the first swipe from the bottom edge only wakes the home bar |

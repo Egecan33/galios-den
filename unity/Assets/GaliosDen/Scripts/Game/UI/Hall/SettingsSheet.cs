@@ -22,6 +22,7 @@ namespace GaliosDen.Game.UI
         private SwitchView _motion;
         private SwitchView _haptics;
         private SwitchView _tips;
+        private SwitchView _visualCues;
         private ResetProgressSheet _resetAll;
         private CarvedButton _resetAllButton;
         private RectTransform _confirmPanel;
@@ -36,6 +37,9 @@ namespace GaliosDen.Game.UI
 
         /// <summary>The Tips switch was flipped: off, no first-time card interrupts play.</summary>
         public event Action<bool> TipsChanged;
+
+        /// <summary>"Visual sound cues": the beats of a game played by ear show on screen with the sound on too.</summary>
+        public event Action<bool> VisualCuesChanged;
 
         /// <summary>The Music row was tapped.</summary>
         public event Action MusicRequested;
@@ -88,7 +92,7 @@ namespace GaliosDen.Game.UI
         private float RowY(int index) => FirstRowY - index * RowStep;
 
         /// <summary>The card's height: the ordinary rows, a gap, the dangerous row, then DONE.</summary>
-        public const float CardHeight = 1600f;
+        public const float CardHeight = 1750f;
 
         private void Build()
         {
@@ -110,14 +114,18 @@ namespace GaliosDen.Game.UI
             {
                 if (!_syncing) SoundChanged?.Invoke(on);
             });
-            _motion = Row(RowY(1), IconId.Motion, "Reduced motion", "Calmer camera, no shakes or flashes", on =>
+            _visualCues = Row(RowY(1), IconId.Eye, "Visual sound cues", "See the beats you would hear", on =>
+            {
+                if (!_syncing) VisualCuesChanged?.Invoke(on);
+            });
+            _motion = Row(RowY(2), IconId.Motion, "Reduced motion", "Calmer camera, no shakes or flashes", on =>
             {
                 if (!_syncing) ReducedMotionChanged?.Invoke(on);
             });
 
             if (Phone.IsHandheld)
             {
-                _haptics = Row(RowY(2), IconId.Star, "Haptics", "A tap on a Perfect, a thump on a hit", on =>
+                _haptics = Row(RowY(3), IconId.Star, "Haptics", "A tap on a Perfect, a thump on a hit", on =>
                 {
                     if (!_syncing) HapticsChanged?.Invoke(on);
                 });
@@ -125,26 +133,26 @@ namespace GaliosDen.Game.UI
             else
             {
                 var keys = _ui.Type.Text(_card, "Keys", "Strike: tap, click, SPACE or J  ·  Potions: H and R  ·  Pause: P or ESC", TextStyle.Caption,
-                    new Vector2(0.5f, 1f), new Vector2(0, RowY(2)), new Vector2(820, 90));
+                    new Vector2(0.5f, 1f), new Vector2(0, RowY(3)), new Vector2(820, 90));
                 keys.color = TypeKit.Faint;
                 keys.fontSize = 25;
             }
 
-            _tips = Row(RowY(3), IconId.Candle, "Tips", "First-time cards that explain things", on =>
+            _tips = Row(RowY(4), IconId.Candle, "Tips", "First-time cards that explain things", on =>
             {
                 if (!_syncing) TipsChanged?.Invoke(on);
             });
-            ResetRow(RowY(4));
-            LinkRow(RowY(5), "MusicRow", IconId.Music, "Music", "Every track, and the Hall's choice", () => MusicRequested?.Invoke());
-            LinkRow(RowY(6), "CreditsRow", IconId.Book, "Credits", "The makers, and your family", () =>
+            ResetRow(RowY(5));
+            LinkRow(RowY(6), "MusicRow", IconId.Music, "Music", "Every track, and the Hall's choice", () => MusicRequested?.Invoke());
+            LinkRow(RowY(7), "CreditsRow", IconId.Book, "Credits", "The makers, and your family", () =>
             {
                 Close();
                 CreditsRequested?.Invoke();
             });
 
             // Apart from the ordinary rows, in red: the one that cannot be undone.
-            _ui.Chrome.Divider(_card, new Vector2(0.5f, 1f), new Vector2(0, RowY(6) - 100f), 700f, 0.35f);
-            ResetAllRow(RowY(7) - 40f);
+            _ui.Chrome.Divider(_card, new Vector2(0.5f, 1f), new Vector2(0, RowY(7) - 100f), 700f, 0.35f);
+            ResetAllRow(RowY(8) - 40f);
             _ui.Chrome.Button(_card, "Close", "DONE", new Vector2(0.5f, 0f), new Vector2(0, 92), new Vector2(520, 112), ButtonKind.Secondary, Close, IconId.Check);
             BuildConfirm();
             Music = MusicSheet.Create(_ui, _root);
@@ -324,13 +332,14 @@ namespace GaliosDen.Game.UI
             _ui.Chrome.Icon(row, "Chevron", IconId.ChevronRight, new Vector2(1, 0.5f), new Vector2(-90, 0), 56, UiColors.Gold);
         }
 
-        public void Show(bool soundOn, bool reducedMotion, bool haptics = true, bool tips = true)
+        public void Show(bool soundOn, bool reducedMotion, bool haptics = true, bool tips = true, bool visualCues = false)
         {
             _syncing = true;
             _sound.Set(soundOn, true);
             _motion.Set(reducedMotion, true);
             if (_haptics != null) _haptics.Set(haptics, true);
             _tips.Set(tips, true);
+            _visualCues.Set(visualCues, true);
             _syncing = false;
             _resetHint.text = ResetHint;
             _confirm.gameObject.SetActive(false);
@@ -400,6 +409,9 @@ namespace GaliosDen.Game.UI
 
         /// <summary>The Tips switch.</summary>
         public SwitchView TipsSwitch => _tips;
+
+        /// <summary>The "Visual sound cues" switch.</summary>
+        public SwitchView VisualCuesSwitch => _visualCues;
 
         private void Update()
         {

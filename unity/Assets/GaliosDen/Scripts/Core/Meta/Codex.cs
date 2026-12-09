@@ -252,6 +252,19 @@ namespace GaliosDen.Core.Meta
             }
         }
 
+        /// <summary>How many different shiny items of <paramref name="rarity"/> the family has held.</summary>
+        public int ShinyFoundOf(GearRarity rarity)
+        {
+            string suffix = ":" + rarity + ":Shiny";
+            int count = 0;
+            foreach (var key in _gear)
+            {
+                if (key.EndsWith(suffix, StringComparison.Ordinal)) count++;
+            }
+
+            return count;
+        }
+
         internal bool FindGear(string key) => !string.IsNullOrEmpty(key) && _gear.Add(key);
 
         /// <summary>

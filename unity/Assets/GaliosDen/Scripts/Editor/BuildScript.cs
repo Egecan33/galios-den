@@ -47,6 +47,43 @@ namespace GaliosDen.Editor
             if (Application.isBatchMode) EditorApplication.Exit(summary.result == BuildResult.Succeeded ? 0 : 1);
         }
 
+        /// <summary>
+        /// Builds a macOS app for a download (<c>build/macos/Gabalio's Den.app</c> at the repository root):
+        /// a portrait window, 540 by 960 to start, that can be resized. Unsigned. Batch mode:
+        /// <c>-buildTarget OSXUniversal -executeMethod GaliosDen.Editor.BuildScript.BuildMacOS</c>.
+        /// </summary>
+        [MenuItem("Galio's Den/Build macOS")]
+        public static void BuildMacOS()
+        {
+            ProjectSetup.Run();
+            string folder = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "build", "macos"));
+            if (Directory.Exists(folder)) Directory.Delete(folder, true);
+            Directory.CreateDirectory(folder);
+
+            PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+            PlayerSettings.defaultScreenWidth = 540;
+            PlayerSettings.defaultScreenHeight = 960;
+            PlayerSettings.resizableWindow = true;
+            PlayerSettings.allowFullscreenSwitch = true;
+            PlayerSettings.visibleInBackground = false;
+            PlayerSettings.runInBackground = false;
+            PlayerSettings.macRetinaSupport = true;
+            PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone, "com.egecanaktan.gabaliosden");
+
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { ProjectSetup.ScenePath },
+                target = BuildTarget.StandaloneOSX,
+                targetGroup = BuildTargetGroup.Standalone,
+                locationPathName = Path.Combine(folder, "Gabalio's Den.app"),
+                options = BuildOptions.None,
+            };
+
+            var summary = BuildPipeline.BuildPlayer(options).summary;
+            Debug.Log($"Galio's Den: macOS build {summary.result}, {summary.totalSize / (1024f * 1024f):0.0} MB, {summary.totalTime.TotalSeconds:0}s -> {folder}");
+            if (Application.isBatchMode) EditorApplication.Exit(summary.result == BuildResult.Succeeded ? 0 : 1);
+        }
+
         /// <summary>The repository's short commit, or "unknown" without git.</summary>
         private static string Commit()
         {

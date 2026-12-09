@@ -15,8 +15,8 @@ namespace GaliosDen.Game.UI
     /// and each section's title writing itself in as it comes into view. The
     /// words come from <see cref="Credits.Build"/>; this class only sets them in
     /// type. The roll takes about <see cref="BaseSeconds"/> at normal speed (the
-    /// length of the credits track) and a long family page lengthens it instead
-    /// of speeding it past <see cref="MaxSpeed"/>. Touch and hold hurries it,
+    /// song is not tied to it) and a long family page lengthens it instead
+    /// of letting a line leave the screen in under <see cref="MinOnScreen"/> seconds. Touch, mouse button or Space held hurries it,
     /// two quick taps or the Back button leave, Escape too. With Reduced Motion
     /// it is calm pages that fade in and out instead of a roll, with no embers.
     /// Everything is built when it is shown; per frame it only moves rects and
@@ -25,14 +25,20 @@ namespace GaliosDen.Game.UI
     /// </summary>
     public sealed class CreditsView : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
     {
-        /// <summary>Seconds a roll takes at normal speed: about the length of the credits track.</summary>
-        public const float BaseSeconds = 214f;
+        /// <summary>
+        /// Seconds a roll takes at normal speed, whatever its length (the owner found 3.5 minutes too slow). The
+        /// credits song is not tied to it: it plays once to its own end, after the roll or without it.
+        /// </summary>
+        public const float BaseSeconds = 68f;
 
-        /// <summary>Canvas units a second the roll never goes faster than at normal speed; a longer page takes longer instead.</summary>
-        public const float MaxSpeed = 62f;
+        /// <summary>Seconds every line stays on screen at the least: a family page long enough to need it lengthens the roll.</summary>
+        public const float MinOnScreen = 4.5f;
 
-        /// <summary>How much faster a held touch rolls.</summary>
-        public const float HoldSpeed = 4.5f;
+        /// <summary>The roll's length before December 2026: the credits track's length, or longer at 62 units a second (reports compare against it).</summary>
+        public const float OldBaseSeconds = 214f, OldMaxSpeed = 62f;
+
+        /// <summary>How much faster a held touch, mouse button or Space rolls.</summary>
+        public const float HoldSpeed = 4f;
 
         /// <summary>Seconds the last page stays before the credits close themselves.</summary>
         public const float EndHold = 5f;
@@ -393,8 +399,10 @@ namespace GaliosDen.Game.UI
         private static void Fit(TextMeshProUGUI label, float width)
         {
             label.textWrappingMode = TextWrappingModes.NoWrap;
+            // Preferred width runs a little under the drawn ink of a spaced title: keep 3% in hand.
             float wide = label.GetPreferredValues(label.text).x;
-            if (wide > width) label.fontSize = Mathf.Max(18f, label.fontSize * width / wide);
+            float room = width * 0.97f;
+            if (wide > room) label.fontSize = Mathf.Max(18f, label.fontSize * room / wide);
         }
 
         private static float Height(TextMeshProUGUI label, float width) =>
@@ -449,17 +457,32 @@ namespace GaliosDen.Game.UI
             return h > 10f ? h : 1920f;
         }
 
-        /// <summary>Seconds the roll takes for this view height: the track's length, longer when the page is long.</summary>
+        /// <summary>Seconds the roll takes for this view height: <see cref="BaseSeconds"/>, longer only if a line would leave the screen sooner than <see cref="MinOnScreen"/>.</summary>
         private float RollSeconds(float viewHeight)
         {
-            float distance = _thanksCentre + viewHeight * 0.5f;
-            return Mathf.Max(BaseSeconds, distance / MaxSpeed);
+            float distance = RollDistance(viewHeight);
+            // Even speed in the middle (Smooth keeps 3% for its eased ends): a line crosses the view in viewHeight / speed.
+            float readable = distance / Mathf.Max(1f, viewHeight / MinOnScreen);
+            return Mathf.Max(BaseSeconds, readable * 1.05f);
         }
+
+        private float RollDistance(float viewHeight) => _thanksCentre + viewHeight * 0.5f;
+
+        /// <summary>What the roll as built would have taken before it was sped up (the report's "before").</summary>
+        public float OldSeconds => Paged ? Seconds : Mathf.Max(OldBaseSeconds, RollDistance(ViewHeight()) / OldMaxSpeed);
+
+        /// <summary>Seconds a line stays on screen at normal speed, for the roll as built at this view.</summary>
+        public float LineSeconds => Paged ? 0f : ViewHeight() / (RollDistance(ViewHeight()) / RollSeconds(ViewHeight()));
+
+        /// <summary>True while a touch, the mouse button or Space is held long enough to hurry the roll.</summary>
+        public bool Hurrying => _boost > 1.01f;
 
         private void Update()
         {
             float dt = Time.unscaledDeltaTime;
-            bool held = _down && Time.unscaledTime - _downAt > HoldAfter;
+            // A held touch or mouse button hurries the roll after a moment (a quick tap is half a double tap);
+            // Space hurries it at once.
+            bool held = (_down && Time.unscaledTime - _downAt > HoldAfter) || Input.GetKey(KeyCode.Space);
             _boost = Mathf.MoveTowards(_boost, held ? HoldSpeed : 1f, dt * 9f);
 
             if (_closing)

@@ -199,6 +199,9 @@ namespace GaliosDen.Core.Runs
         public List<string> minigamesPlayed = new List<string>();
         public List<string> minigamesPerfected = new List<string>();
         public List<GearItemRecord> gearFound = new List<GearItemRecord>();
+
+        /// <summary>One more than the index of the descent's first find in <see cref="gearFound"/> (it goes home on a fall); 0 while there is none.</summary>
+        public int firstFind;
         public int elitesDefeated;
         public int roomsWon;
         public int bargains;

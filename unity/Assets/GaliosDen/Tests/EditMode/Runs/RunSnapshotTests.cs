@@ -245,6 +245,28 @@ namespace GaliosDen.Core.Tests.Runs
         }
 
         [Test]
+        public void The_first_find_and_a_shiny_keep_what_they_are_across_a_continue()
+        {
+            var c = Cases().First();
+            var family = Family(c);
+            var run = new Run(Setup(family, c));
+            var shiny = GearItem.Create("tallow-dagger", GearRarity.Rare, 0, shiny: true);
+            run.Stats.GearFound.Add(GearItem.Create("tallow-dagger", GearRarity.Common));
+            run.Stats.GearFound.Add(shiny);
+            run.Stats.FirstFind = shiny;
+
+            var saved = run.Snapshot(RunPending.Start);
+            var again = Run.Resume(RunSetup.Resume(family, saved), Clone(saved));
+            Assert.That(again.Stats.GearFound.Count, Is.EqualTo(2));
+            Assert.That(again.Stats.GearFound[1].IsShiny, Is.True, "a shiny found below stays shiny when the descent is continued");
+            Assert.That(again.Stats.GearFound[0].IsShiny, Is.False);
+            Assert.That(again.Stats.FirstFind, Is.SameAs(again.Stats.GearFound[1]), "the first find is still the one that goes home on a fall");
+
+            var none = new Run(Setup(family, c));
+            Assert.That(Run.Resume(RunSetup.Resume(family, none.Snapshot(RunPending.Start)), Clone(none.Snapshot(RunPending.Start))).Stats.FirstFind, Is.Null);
+        }
+
+        [Test]
         public void The_hero_is_rebuilt_from_the_snapshot_not_from_the_hall()
         {
             foreach (var c in Cases())

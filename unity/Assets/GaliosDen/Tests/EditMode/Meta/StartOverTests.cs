@@ -24,6 +24,7 @@ namespace GaliosDen.Core.Tests.Meta
             family.Muted = true;
             family.ReducedMotion = true;
             family.Haptics = false;
+            family.VisualCues = true;
             family.HallMusic = "crypt";
             return family;
         }
@@ -56,6 +57,7 @@ namespace GaliosDen.Core.Tests.Meta
             Assert.That(family.Muted, Is.True);
             Assert.That(family.ReducedMotion, Is.True);
             Assert.That(family.Haptics, Is.False);
+            Assert.That(family.VisualCues, Is.True, "Visual sound cues is a device preference: reset keeps it");
             Assert.That(family.Language, Is.EqualTo("en"));
             Assert.That(family.HallMusic, Is.EqualTo("crypt"));
 

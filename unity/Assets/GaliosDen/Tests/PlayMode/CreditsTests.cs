@@ -176,6 +176,52 @@ namespace GaliosDen.Game.Tests
         }
 
         [UnityTest]
+        public IEnumerator The_roll_takes_about_a_minute_on_a_phone_and_every_line_stays_long_enough_to_read()
+        {
+            // A family with six generations: a long family page.
+            yield return UiHarness.Load(family => UiHarness.SeedHistory(family, 6, false));
+            yield return UiHarness.Resolution(390, 844);
+            var c = UiHarness.Context;
+            c.Credits.Show(c.Progression, CreditsKind.Replay);
+            yield return null;
+            TestContext.WriteLine($"390x844: the roll took {c.Credits.OldSeconds:0} s before, {c.Credits.Seconds:0} s now (+{CreditsView.EndHold:0} s on the last page); a line stays {c.Credits.LineSeconds:0.0} s");
+            Assert.That(c.Credits.Seconds, Is.InRange(60f, 75f), "the whole roll");
+            Assert.That(c.Credits.OldSeconds / c.Credits.Seconds, Is.GreaterThanOrEqualTo(2f), "at least twice as fast as it was");
+            Assert.That(c.Credits.LineSeconds, Is.GreaterThanOrEqualTo(4f), "a line crosses the screen too fast to read");
+            c.Credits.Close();
+        }
+
+        [UnityTest]
+        public IEnumerator Holding_hurries_the_roll_about_four_times_and_letting_go_slows_it_again()
+        {
+            yield return UiHarness.Load(family => family.TutorialDone = true);
+            var c = UiHarness.Context;
+            c.Credits.Show(c.Progression, CreditsKind.Replay);
+            yield return UiHarness.Wait(1f);
+            var data = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current);
+
+            float p0 = c.Credits.Progress, t0 = Time.realtimeSinceStartup;
+            yield return UiHarness.Wait(1.5f);
+            float normal = (c.Credits.Progress - p0) / (Time.realtimeSinceStartup - t0);
+            Assert.That(c.Credits.Hurrying, Is.False);
+
+            c.Credits.OnPointerDown(data);
+            yield return UiHarness.Wait(0.8f);   // past the hold threshold and the ramp
+            Assert.That(c.Credits.Hurrying, Is.True, "a held touch hurries the roll");
+            p0 = c.Credits.Progress;
+            t0 = Time.realtimeSinceStartup;
+            yield return UiHarness.Wait(1.5f);
+            float held = (c.Credits.Progress - p0) / (Time.realtimeSinceStartup - t0);
+            Assert.That(held / normal, Is.InRange(3.3f, 4.7f), "about four times as fast while held");
+
+            c.Credits.OnPointerUp(data);
+            yield return UiHarness.Wait(0.6f);
+            Assert.That(c.Credits.Hurrying, Is.False, "letting go returns to the normal speed");
+            Assert.That(c.Credits.Open, Is.True, "a long press is not a tap: it does not leave");
+            c.Credits.Close();
+        }
+
+        [UnityTest]
         public IEnumerator The_roll_drifts_the_camera_runs_to_its_end_and_closes_itself()
         {
             yield return UiHarness.Load(family => UiHarness.SeedHistory(family, 3, false));

@@ -5,6 +5,7 @@ using GaliosDen.Game.Art;
 using GaliosDen.Game.Fx;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace GaliosDen.Game.UI
@@ -37,6 +38,17 @@ namespace GaliosDen.Game.UI
         private PactVisual _visual;
         private RectTransform _eventPicture;
         private bool _tapped;
+        private Vector2? _tapAt;
+        private Rect? _spot;
+
+        /// <summary>
+        /// A card whose light falls on a control the player is meant to press next (a Hall tab): a closing tap
+        /// inside the light also presses that control, so the tap the card invites is never swallowed.
+        /// </summary>
+        public bool TapThrough { get; set; }
+
+        /// <summary>Controls pressed through the light since the card was made (tests).</summary>
+        public int TappedThrough { get; private set; }
         private CanvasGroup _group;
         private WrathPortrait _picture;
         private FamilyDemo _familyPicture;
@@ -112,6 +124,7 @@ namespace GaliosDen.Game.UI
             var button = hit.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
             button.onClick.AddListener(() => _tapped = true);
+            hit.gameObject.AddComponent<TapSpot>().Card = this;
 
             _card = _ui.Chrome.Panel(_root, "Card", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(960, 620));
             var top = new Vector2(0.5f, 1f);
@@ -259,6 +272,8 @@ namespace GaliosDen.Game.UI
             if (_clock != null) _clock.Paused = true;
             Time.timeScale = 0f;
             _tapped = false;
+            _tapAt = null;
+            _spot = spot;
             _next.alpha = 0f;
             var group = _group;
             for (float t = 0f; t < 0.2f; t += Time.unscaledDeltaTime)
@@ -290,8 +305,38 @@ namespace GaliosDen.Game.UI
             if (_clock != null) _clock.Paused = wasPaused;
             else Time.timeScale = previousScale;
             Showing = false;
+            PressThrough();
             // A beat before the game moves, so the closing tap is not read as a parry.
             yield return new WaitForSecondsRealtime(0.25f);
+        }
+
+        /// <summary>With <see cref="TapThrough"/>, a closing tap inside the light presses what lies under it.</summary>
+        private void PressThrough()
+        {
+            if (!TapThrough || !_tapAt.HasValue || !_spot.HasValue || !_spot.Value.Contains(_tapAt.Value)) return;
+            var events = EventSystem.current;
+            if (events == null) return;
+            var data = new PointerEventData(events) { position = _tapAt.Value, button = PointerEventData.InputButton.Left };
+            var hits = new System.Collections.Generic.List<RaycastResult>();
+            events.RaycastAll(data, hits);
+            foreach (var hit in hits)
+            {
+                var target = ExecuteEvents.GetEventHandler<IPointerClickHandler>(hit.gameObject);
+                if (target == null) continue;
+                data.pointerCurrentRaycast = hit;
+                data.pointerPress = target;
+                ExecuteEvents.Execute(target, data, ExecuteEvents.pointerClickHandler);
+                TappedThrough++;
+                return;
+            }
+        }
+
+        /// <summary>Where the closing tap landed (screen pixels), read before the button's click.</summary>
+        private sealed class TapSpot : MonoBehaviour, IPointerDownHandler
+        {
+            public LessonCard Card;
+
+            public void OnPointerDown(PointerEventData eventData) => Card._tapAt = eventData.position;
         }
 
         /// <summary>Escape or Android's back: the same as a tap, so it continues once the card has been up <see cref="MinRead"/>.</summary>

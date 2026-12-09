@@ -380,6 +380,8 @@ namespace GaliosDen.Game.Tests
             }
 
             Assert.That(new GearLook(GearSlot.Helm, "helm", GearRarity.Legendary, true).Shimmers, Is.False, "A broken Legendary does not glint.");
+            Assert.That(new GearLook(GearSlot.Helm, "helm", GearRarity.Common, false, 0, shiny: true).Shimmers, Is.True, "A shiny glints at any rarity.");
+            Assert.That(new GearLook(GearSlot.Helm, "helm", GearRarity.Rare, true, 0, shiny: true).Shimmers, Is.False, "A broken shiny does not glint.");
         }
 
         [Test]
@@ -424,6 +426,12 @@ namespace GaliosDen.Game.Tests
             plain.WearLooks(Full(0, GearRarity.Epic));
             Assert.That(Glints(plain), Is.Null, "Only a Legendary glints.");
             Assert.That(plain.RendererCount, Is.EqualTo(plainBefore), "Gear below Legendary should cost no renderer.");
+
+            plain.WearLooks(new[] { new GearLook(GearSlot.Weapon, "sword", GearRarity.Epic, false, 0, shiny: true) });
+            Assert.That(Glints(plain), Is.Not.Null, "A shiny glints on the heir like a Legendary.");
+            plain.WearLooks(Full(0, GearRarity.Epic));
+            Assert.That(Glints(plain), Is.Null, "The shiny's glints go when it comes off.");
+            Assert.That(plain.RendererCount, Is.EqualTo(plainBefore));
 
             plain.WearLooks(Full(0, GearRarity.Legendary));
             crowded.WearLooks(Full(3, GearRarity.Legendary));

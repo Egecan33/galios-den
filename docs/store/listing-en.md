@@ -60,7 +60,7 @@ A DEN WORTH MAPPING
 - Gatekeeper Gabalio, a winged guardian carved from the den's own stone
 
 A HOUSE TO BUILD
-Spend gold on the Manor to open classes and help every heir who comes after. Win heirlooms from bosses, turn on any of 8 Den Curses for a harder den, and chase 25 feats.
+Spend gold on the Manor to open classes and help every heir who comes after. Win heirlooms from bosses, turn on any of 8 Den Curses for a harder den, and chase 27 feats.
 
 SIX WAYS TO PLAY
 Bloodline (the full game), Daily Den (one den a day, the same for everyone), Boss Rush, Gauntlet, Classic, and a Training Yard to practise any pattern you have met.

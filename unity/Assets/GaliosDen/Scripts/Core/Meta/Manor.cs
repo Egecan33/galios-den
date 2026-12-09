@@ -61,8 +61,8 @@ namespace GaliosDen.Core.Meta
     }
 
     /// <summary>
-    /// The manor table: costs and what each level does. About 21,300 gold in
-    /// all (DESIGN's text says 34,000, but its table is the contract).
+    /// The manor table: costs and what each level does. 25,350 gold in all
+    /// (<see cref="TotalCost"/>; unity/DESIGN.md, "Meta-progression: the Manor").
     /// </summary>
     public static class ManorCatalog
     {
@@ -98,7 +98,7 @@ namespace GaliosDen.Core.Meta
             new BuildingInfo(BuildingId.TrainingYard, "Training Yard", "Timing windows +6% per level", 150, 700, 2000),
             new BuildingInfo(BuildingId.Nursery, "Nursery", "1: a fourth child. 2: one reroll of the children per generation. 3: a fifth child", 400, 900, 2600),
             new BuildingInfo(BuildingId.FamilyVault, "Family Vault", "A fall keeps 30% / 40% / 50% of carried gold (20% with no Vault)", 150, 800, 2400),
-            new BuildingInfo(BuildingId.MapRoom, "Map Room", "Start Bloodline runs at floor 4 / 7 / 10. Each level needs the previous biome's boss beaten once", 500, 1600, 3000),
+            new BuildingInfo(BuildingId.MapRoom, "Map Room", "Start Bloodline runs on floor 4, 7 or 10, once the boss before each has fallen", 500, 1600, 3000),
         };
 
         public static IReadOnlyList<BuildingInfo> All => Buildings;
