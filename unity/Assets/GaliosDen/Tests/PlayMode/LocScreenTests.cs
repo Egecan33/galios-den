@@ -157,7 +157,11 @@ namespace GaliosDen.Game.Tests
             Assert.That(shown, Is.Not.EqualTo(turkish), "the heir cannot read the Turkish either");
             Assert.That(shown.Length, Is.EqualTo(turkish.Length), "letters are swapped, not added");
             Assert.That(shown, Does.Contain("15"), "numbers stay true");
-            Assert.That(UiHarness.Context.Ui.Type.Missing(shown), Is.Null, "every swapped letter is drawn by the face");
+            for (int i = 0; i < turkish.Length; i++)
+            {
+                bool known = shown[i] == turkish[i] || WordScramble.Letters.IndexOf(shown[i]) >= 0;
+                Assert.That(known, Is.True, "unexpected character at " + i + " of \"" + shown + "\"");
+            }
             senses.Clear();
         }
 

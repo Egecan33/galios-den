@@ -54,7 +54,9 @@ namespace GaliosDen.Core.Locale
                 _plain[entry.Key] = entry.Text;
                 string fold = Fold(entry.Key);
                 if (!_folded.ContainsKey(fold)) _folded[fold] = entry.Key;
-                if (HasNamedSlot(entry.Key)) _templates.Add(new Template(entry.Key, entry.Text));
+                // A key that is nothing but slots ("{kin}") would match every text: never a template.
+                if (HasNamedSlot(entry.Key) && HasLetter(System.Text.RegularExpressions.Regex.Replace(entry.Key, @"\{[^}]*\}", string.Empty)))
+                    _templates.Add(new Template(entry.Key, entry.Text));
             }
 
             // The most specific template first: the one with the most fixed words.

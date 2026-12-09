@@ -77,6 +77,7 @@ namespace GaliosDen.Game.Tests
                 yield return UiHarness.Wait(0.05f);
                 Canvas.ForceUpdateCanvases();
                 foreach (var p in UiHarness.TextProblems(canvas, 20f)) report.Add(tag + "\t" + name + "\t" + p);
+                LocCapture.Write();
                 File.WriteAllLines(Path.Combine(Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Gallery", "overflow")), "problems.txt"), report);
                 yield return UiHarness.Capture("overflow/" + name + "-" + tag);
             }

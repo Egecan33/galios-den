@@ -218,3 +218,4 @@ match
 chronicle
 AEIOU
 GALIOSDEN_LANG
+{kin}

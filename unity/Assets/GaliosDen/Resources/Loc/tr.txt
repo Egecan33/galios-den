@@ -2693,7 +2693,7 @@ msgstr "Az hareket"
 
 #: Game/UI/Hall/SettingsSheet.cs:130
 msgid "Calmer camera, no shakes or flashes"
-msgstr "Daha sakin kamera; sarsıntı ve parlama yok"
+msgstr "Sakin kamera, sarsıntı ve flaş yok"
 
 #: Game/UI/Hall/SettingsSheet.cs:137
 msgid "Haptics"
@@ -2701,7 +2701,7 @@ msgstr "Titreşim"
 
 #: Game/UI/Hall/SettingsSheet.cs:137
 msgid "A tap on a Perfect, a thump on a hit"
-msgstr "Kusursuz'da hafif bir tık, darbe yiyince tok bir güm"
+msgstr "Kusursuz'da tık, darbede güm"
 
 #: Game/UI/Hall/SettingsSheet.cs:144
 msgid "Strike: tap, click, SPACE or J  ·  Potions: H and R  ·  Pause: P or ESC"
@@ -2713,7 +2713,7 @@ msgstr "İpuçları"
 
 #: Game/UI/Hall/SettingsSheet.cs:150
 msgid "First-time cards that explain things"
-msgstr "Yeni şeyleri anlatan tanıtım kartları"
+msgstr "Yeni şeyleri anlatan kartlar"
 
 #: Game/UI/Hall/SettingsSheet.cs:155
 msgid "Music"
@@ -2793,7 +2793,7 @@ msgstr "Tamam. Her ipucu yeniden çıkacak."
 
 #: Game/UI/Hall/SettingsSheet.cs:65
 msgid "Show every first-time card again"
-msgstr "Bütün tanıtım kartlarını yeniden göster"
+msgstr "Tanıtım kartları yeniden çıksın"
 
 #: Game/UI/Hall/TodayBanner.cs:57
 msgid "TODAY IN GABALIO'S DEN"
@@ -3130,10 +3130,6 @@ msgstr "ANT İÇTİĞİN AHİT"
 #: Game/UI/HudView.cs:580
 msgid "SAND RAN OUT"
 msgstr "KUM BİTTİ"
-
-#: Game/UI/Kit/TypeKit.cs:62
-msgid "ÇĞİÖŞÜçğıöşüÄäßÁÉÍÑÓÚáéíñóú¿¡„‚«»"
-msgstr "ÇĞİÖŞÜçğıöşüÄäßÁÉÍÑÓÚáéíñóú¿¡„‚«»"
 
 #: Game/UI/LessonCard.cs:242
 msgid "TAP TO CONTINUE"
@@ -5212,10 +5208,6 @@ msgstr "Kapalı Dağarcık"
 #: Core/World/DenEvents.cs:328; catalog: den events
 msgid "A pack against the wall, still buckled."
 msgstr "Duvara dayalı bir dağarcık, tokası hâlâ kapalı."
-
-#: Core/World/DenEvents.cs:328; catalog: den events
-msgid "{kin}"
-msgstr "{kin}"
 
 #: Core/World/DenEvents.cs:331; catalog: den events
 msgid "Take the flask"
@@ -13163,7 +13155,7 @@ msgstr "puan ×{0}"
 #. {0}: highest Blight the player may swear now; pact sheet line
 #: Game/UI/Pact/PactSheet.cs:212
 msgid "Swear conditions to raise the Blight (up to {0} now)"
-msgstr "Musibeti artırmak için şartlara ant iç (şimdilik en çok {0})"
+msgstr "Şart koş, Musibeti artır (şimdilik en çok {0})"
 
 #. {0}: pact milestones earned; pact sheet rank line part, capitals
 #: Game/UI/Pact/PactSheet.cs:215
@@ -13929,3 +13921,8 @@ msgctxt "board"
 msgid "OPEN"
 msgstr "AÇIK"
 
+
+#. {season}: season name; {day} of {days}: day of the season; {hours}: hours to the next day
+#: Game/UI/Hall/TodaySheet.cs:159
+msgid "{season}, day {day} of {days}  ·  new day in {hours} h"
+msgstr "{season}, {days} günün {day}. günü  ·  yeni gün {hours} saat sonra"

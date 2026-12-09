@@ -156,7 +156,8 @@ namespace GaliosDen.Game.UI
             var live = _family.Live;
             int hours = LiveCalendar.HoursToNextDay(_family.Clock.UtcNow);
             var season = live.Season;
-            _date.text = $"{season.Name}, day {LiveCalendar.DayOfSeason(live.Day) + 1} of {LiveCalendar.DaysPerSeason}  ·  new day in {hours} h";
+            _date.text = Loc.Format("{season}, day {day} of {days}  ·  new day in {hours} h",
+                ("season", season.Name), ("day", LiveCalendar.DayOfSeason(live.Day) + 1), ("days", LiveCalendar.DaysPerSeason), ("hours", hours));
 
             int signature = Signature();
             if (signature == _signature) return;

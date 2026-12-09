@@ -2701,7 +2701,7 @@ msgstr "Weniger Bewegung"
 
 #: Game/UI/Hall/SettingsSheet.cs:130
 msgid "Calmer camera, no shakes or flashes"
-msgstr "Ruhigere Kamera, kein Wackeln, kein Blitzen"
+msgstr "Ruhige Kamera, kein Wackeln, kein Blitz"
 
 #: Game/UI/Hall/SettingsSheet.cs:137
 msgid "Haptics"
@@ -2709,7 +2709,7 @@ msgstr "Vibration"
 
 #: Game/UI/Hall/SettingsSheet.cs:137
 msgid "A tap on a Perfect, a thump on a hit"
-msgstr "Kurzer Stups bei Perfekt, ein Rumms bei Treffern"
+msgstr "Stups bei Perfekt, Rumms bei Treffern"
 
 #: Game/UI/Hall/SettingsSheet.cs:144
 msgid "Strike: tap, click, SPACE or J  ·  Potions: H and R  ·  Pause: P or ESC"
@@ -5168,10 +5168,6 @@ msgstr "Der zugeschnallte Tornister"
 #: Core/World/DenEvents.cs:328; catalog: den events
 msgid "A pack against the wall, still buckled."
 msgstr "Ein Tornister an der Wand, noch zugeschnallt."
-
-#: Core/World/DenEvents.cs:328; catalog: den events
-msgid "{kin}"
-msgstr "{kin}"
 
 #: Core/World/DenEvents.cs:331; catalog: den events
 msgid "Take the flask"
@@ -9694,7 +9690,7 @@ msgstr "Der Bau des Tages und der Erbe des Tages, gleich für alle. Keine Anwese
 
 #: Core/Modes/GameModes.cs:174; catalog: modes
 msgid "Escape the den once"
-msgstr "Einmal aus dem Bau fliehen"
+msgstr "Einmal entkommen"
 
 #: Core/Modes/GameModes.cs:182; catalog: modes
 msgid "The four bosses back to back with your heir, one potion between bosses. No escape."
@@ -13119,7 +13115,7 @@ msgstr "Punkte ×{0}"
 #. {0}: highest Blight the player may swear now; pact sheet line
 #: Game/UI/Pact/PactSheet.cs:212
 msgid "Swear conditions to raise the Blight (up to {0} now)"
-msgstr "Schwöre Bedingungen, um die Fäulnis zu erhöhen (jetzt bis {0})"
+msgstr "Schwöre Bedingungen für mehr Fäulnis (bis {0})"
 
 #. {0}: pact milestones earned; pact sheet rank line part, capitals
 #: Game/UI/Pact/PactSheet.cs:215
@@ -13885,3 +13881,8 @@ msgctxt "board"
 msgid "OPEN"
 msgstr "OFFEN"
 
+
+#. {season}: season name; {day} of {days}: day of the season; {hours}: hours to the next day
+#: Game/UI/Hall/TodaySheet.cs:159
+msgid "{season}, day {day} of {days}  ·  new day in {hours} h"
+msgstr "{season}, Tag {day} von {days}  ·  neuer Tag in {hours} Std."

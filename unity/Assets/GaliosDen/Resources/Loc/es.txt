@@ -2400,7 +2400,7 @@ msgstr "Puso fin a la saga"
 
 #: Game/UI/Hall/HallScreen.cs:103
 msgid "Descend"
-msgstr "Descenso"
+msgstr "Bajada"
 
 #: Game/UI/Hall/HallScreen.cs:103
 msgid "Family"
@@ -2685,7 +2685,7 @@ msgstr "Movimiento reducido"
 
 #: Game/UI/Hall/SettingsSheet.cs:130
 msgid "Calmer camera, no shakes or flashes"
-msgstr "Cámara más tranquila, sin temblores ni destellos"
+msgstr "Cámara tranquila, sin sacudidas"
 
 #: Game/UI/Hall/SettingsSheet.cs:137
 msgid "Haptics"
@@ -2693,7 +2693,7 @@ msgstr "Vibración"
 
 #: Game/UI/Hall/SettingsSheet.cs:137
 msgid "A tap on a Perfect, a thump on a hit"
-msgstr "Un toquecito con cada Perfecto, un golpe seco al recibir daño"
+msgstr "Toque en Perfecto, golpe al recibir"
 
 #: Game/UI/Hall/SettingsSheet.cs:144
 msgid "Strike: tap, click, SPACE or J  ·  Potions: H and R  ·  Pause: P or ESC"
@@ -2705,7 +2705,7 @@ msgstr "Consejos"
 
 #: Game/UI/Hall/SettingsSheet.cs:150
 msgid "First-time cards that explain things"
-msgstr "Tarjetas que lo explican todo la primera vez"
+msgstr "Tarjetas que explican lo nuevo"
 
 #: Game/UI/Hall/SettingsSheet.cs:155
 msgid "Music"
@@ -2713,7 +2713,7 @@ msgstr "Música"
 
 #: Game/UI/Hall/SettingsSheet.cs:155
 msgid "Every track, and the Hall's choice"
-msgstr "Todas las pistas y la elección del Salón"
+msgstr "Todas las pistas y la del Salón"
 
 #: Game/UI/Hall/SettingsSheet.cs:156
 msgid "Credits"
@@ -2785,7 +2785,7 @@ msgstr "Hecho. Todos los consejos volverán a salir."
 
 #: Game/UI/Hall/SettingsSheet.cs:65
 msgid "Show every first-time card again"
-msgstr "Volver a mostrar todas las tarjetas de primera vez"
+msgstr "Mostrar de nuevo las tarjetas"
 
 #: Game/UI/Hall/TodayBanner.cs:57
 msgid "TODAY IN GABALIO'S DEN"
@@ -3086,10 +3086,6 @@ msgstr "EL PACTO QUE JURASTE"
 #: Game/UI/HudView.cs:580
 msgid "SAND RAN OUT"
 msgstr "SE ACABÓ LA ARENA"
-
-#: Game/UI/Kit/TypeKit.cs:62
-msgid "ÇĞİÖŞÜçğıöşüÄäßÁÉÍÑÓÚáéíñóú¿¡„‚«»"
-msgstr "ÇĞİÖŞÜçğıöşüÄäßÁÉÍÑÓÚáéíñóú¿¡„‚«»"
 
 #: Game/UI/LessonCard.cs:242
 msgid "TAP TO CONTINUE"
@@ -5168,10 +5164,6 @@ msgstr "El morral abrochado"
 #: Core/World/DenEvents.cs:328; catalog: den events
 msgid "A pack against the wall, still buckled."
 msgstr "Un morral contra la pared, aún abrochado."
-
-#: Core/World/DenEvents.cs:328; catalog: den events
-msgid "{kin}"
-msgstr "{kin}"
 
 #: Core/World/DenEvents.cs:331; catalog: den events
 msgid "Take the flask"
@@ -7447,7 +7439,7 @@ msgstr "Pulso de Flan"
 
 #: Core/Lineage/GeneCatalog.cs:223; catalog: genes
 msgid "Trace and weak-spot radii -20%"
-msgstr "Radio de trazos y puntos débiles −20 %"
+msgstr "Radio de trazos y puntos débiles -20 %"
 
 #: Core/Lineage/GeneCatalog.cs:223; catalog: genes
 msgid "Trembling hands"
@@ -7479,7 +7471,7 @@ msgstr "Gigante"
 
 #: Core/Lineage/GeneCatalog.cs:231; catalog: genes
 msgid "Max HP +15%, Good and dodge windows -20%"
-msgstr "PV máx. +15 %; márgenes de Bien y de esquiva −20 %"
+msgstr "PV máx. +15 %; márgenes de Bien y de esquiva -20 %"
 
 #: Core/Lineage/GeneCatalog.cs:231; catalog: genes
 msgid "Scale 1.35 from the feet, heavier build"
@@ -7495,7 +7487,7 @@ msgstr "Palmo y Medio"
 
 #: Core/Lineage/GeneCatalog.cs:235; catalog: genes
 msgid "Max HP -15%; 25% of failed answers whiff past you"
-msgstr "PV máx. −15 %; el 25 % de las respuestas fallidas pasan de largo"
+msgstr "PV máx. -15 %; el 25 % de las respuestas fallidas pasan de largo"
 
 #: Core/Lineage/GeneCatalog.cs:235; catalog: genes
 msgid "Scale 0.65 from the feet, big head"
@@ -7511,7 +7503,7 @@ msgstr "Cañón de Cristal"
 
 #: Core/Lineage/GeneCatalog.cs:239; catalog: genes
 msgid "Max HP -15%, all damage dealt x2"
-msgstr "PV máx. −15 %; todo el daño infligido ×2"
+msgstr "PV máx. -15 %; todo el daño infligido ×2"
 
 #: Core/Lineage/GeneCatalog.cs:239; catalog: genes
 msgid "Crystal shoulders, pale skin"
@@ -7527,7 +7519,7 @@ msgstr "Alma Vieja"
 
 #: Core/Lineage/GeneCatalog.cs:242; catalog: genes
 msgid "Max HP -8%, Perfect window +25%, Good window +15%"
-msgstr "PV máx. −8 %; margen de Perfecto +25 %; margen de Bien +15 %"
+msgstr "PV máx. -8 %; margen de Perfecto +25 %; margen de Bien +15 %"
 
 #: Core/Lineage/GeneCatalog.cs:242; catalog: genes
 msgid "Grey hair, long beard, slight hunch"
@@ -7559,7 +7551,7 @@ msgstr "Lirón"
 
 #: Core/Lineage/GeneCatalog.cs:248; catalog: genes
 msgid "Everything is 3% slower; run gold -15%"
-msgstr "Todo va un 3 % más lento; oro del descenso −15 %"
+msgstr "Todo va un 3 % más lento; oro del descenso -15 %"
 
 #: Core/Lineage/GeneCatalog.cs:248; catalog: genes
 msgid "Tilted head, drooping plume, drifting Zs; yawns in idle"
@@ -7575,7 +7567,7 @@ msgstr "Paso de Plomo"
 
 #: Core/Lineage/GeneCatalog.cs:251; catalog: genes
 msgid "Dodge window -25%; every parry gives one extra Focus"
-msgstr "Margen de esquiva −25 %; cada desvío da un punto de Foco extra"
+msgstr "Margen de esquiva -25 %; cada desvío da un punto de Foco extra"
 
 #: Core/Lineage/GeneCatalog.cs:251; catalog: genes
 msgid "Big iron boots"
@@ -7703,7 +7695,7 @@ msgstr "Mil Bolsillos"
 
 #: Core/Lineage/GeneCatalog.cs:280; catalog: genes
 msgid "Event rooms twice as common; kill gold -10%"
-msgstr "Salas de evento el doble de frecuentes; oro por baja −10 %"
+msgstr "Salas de evento el doble de frecuentes; oro por baja -10 %"
 
 #: Core/Lineage/GeneCatalog.cs:280; catalog: genes
 msgid "Satchel of curios"
@@ -7719,7 +7711,7 @@ msgstr "Flor Tardía"
 
 #: Core/Lineage/GeneCatalog.cs:283; catalog: genes
 msgid "Damage -10% on floors 1-6, +30% from floor 7"
-msgstr "Daño −10 % en los pisos 1-6, +30 % desde el piso 7"
+msgstr "Daño -10 % en los pisos 1-6, +30 % desde el piso 7"
 
 #: Core/Lineage/GeneCatalog.cs:283; catalog: genes
 msgid "Sprout pin"
@@ -7735,7 +7727,7 @@ msgstr "Canto del Gallo"
 
 #: Core/Lineage/GeneCatalog.cs:286; catalog: genes
 msgid "Damage +15% on floors 1-6, -15% from floor 7"
-msgstr "Daño +15 % en los pisos 1-6, −15 % desde el piso 7"
+msgstr "Daño +15 % en los pisos 1-6, -15 % desde el piso 7"
 
 #: Core/Lineage/GeneCatalog.cs:286; catalog: genes
 msgid "Rooster feather"
@@ -7751,7 +7743,7 @@ msgstr "Hormiga"
 
 #: Core/Lineage/GeneCatalog.cs:289; catalog: genes
 msgid "Starts with 2 extra health potions; run gold -15%"
-msgstr "Empieza con 2 pociones de vida extra; oro del descenso −15 %"
+msgstr "Empieza con 2 pociones de vida extra; oro del descenso -15 %"
 
 #: Core/Lineage/GeneCatalog.cs:289; catalog: genes
 msgid "Huge backpack"
@@ -7867,7 +7859,7 @@ msgstr "Búho"
 
 #: Core/Lineage/GeneCatalog.cs:318; catalog: genes
 msgid "Damage +25% on even floors, -15% on odd floors"
-msgstr "Daño +25 % en pisos pares, −15 % en pisos impares"
+msgstr "Daño +25 % en pisos pares, -15 % en pisos impares"
 
 #: Core/Lineage/GeneCatalog.cs:318; catalog: genes
 msgid "Wide ringed eyes, owl feather"
@@ -9694,7 +9686,7 @@ msgstr "La guarida de hoy y el heredero de hoy, iguales para todos. Sin bonifica
 
 #: Core/Modes/GameModes.cs:174; catalog: modes
 msgid "Escape the den once"
-msgstr "Escapa de la guarida una vez"
+msgstr "Escapa una vez"
 
 #: Core/Modes/GameModes.cs:182; catalog: modes
 msgid "The four bosses back to back with your heir, one potion between bosses. No escape."
@@ -13119,7 +13111,7 @@ msgstr "puntuación ×{0}"
 #. {0}: highest Blight the player may swear now; pact sheet line
 #: Game/UI/Pact/PactSheet.cs:212
 msgid "Swear conditions to raise the Blight (up to {0} now)"
-msgstr "Jura condiciones para subir la Plaga (hasta {0} por ahora)"
+msgstr "Jura condiciones y sube la Plaga (hasta {0})"
 
 #. {0}: pact milestones earned; pact sheet rank line part, capitals
 #: Game/UI/Pact/PactSheet.cs:215
@@ -13901,3 +13893,8 @@ msgctxt "board"
 msgid "OPEN"
 msgstr "ABIERTA"
 
+
+#. {season}: season name; {day} of {days}: day of the season; {hours}: hours to the next day
+#: Game/UI/Hall/TodaySheet.cs:159
+msgid "{season}, day {day} of {days}  ·  new day in {hours} h"
+msgstr "{season}, día {day} de {days}  ·  nuevo día en {hours} h"

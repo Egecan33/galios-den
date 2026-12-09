@@ -14,7 +14,10 @@ using UnityEngine;
 public sealed class LocCapture
 {
     [OneTimeTearDown]
-    public void Write()
+    public void AtEnd() => Write();
+
+    /// <summary>Writes what the active translator has met so far (the overflow pass calls it after every screen).</summary>
+    public static void Write()
     {
         var active = Loc.Active;
         if (active == null || Loc.Pinned == null) return;

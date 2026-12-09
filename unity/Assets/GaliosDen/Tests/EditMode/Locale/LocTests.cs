@@ -254,5 +254,15 @@ msgstr """"
             Assert.That(LangRules.Uncapitalize("Die Hexenmutter", "de"), Is.EqualTo("die Hexenmutter"));
             Assert.That(LangRules.Uncapitalize("La Capa Sombría", "es"), Is.EqualTo("la Capa Sombría"));
         }
+
+        [Test]
+        public void A_key_of_slots_alone_does_not_catch_every_text()
+        {
+            var table = new LocTable("tr");
+            table.Add(new LocEntry("{kin}", "{kin}"));
+            table.Add(new LocEntry("STASH", "SANDIK"));
+            var t = new Translator(table);
+            Assert.That(t.Translate("STASH  ·  CREATURES"), Is.EqualTo("SANDIK  ·  CREATURES"));
+        }
     }
 }

@@ -526,6 +526,26 @@ namespace GaliosDen.Game.UI
         public void LayoutIcon()
         {
             if (_icon == null || Label == null) return;
+
+            // A translated label too long to sit beside its icon even at its smallest size takes the
+            // whole button and the icon steps aside, rather than the words running out of the face.
+            if (_roomBeside < 0f) _roomBeside = Label.rectTransform.sizeDelta.x;
+            float roomAlone = ((RectTransform)Label.rectTransform.parent).rect.width - 48f;
+            if (Label.enableAutoSizing && roomAlone > _roomBeside && !string.IsNullOrEmpty(Label.text) && _icon.rectTransform.sizeDelta.x < roomAlone * 0.5f)
+            {
+                float atMax = TextPipe.Preferred(Label, Label.text).x;
+                float atMin = atMax * Label.fontSizeMin / Mathf.Max(1f, Label.fontSizeMax);
+                bool alone = atMin > _roomBeside + 1f;
+                _icon.enabled = !alone;
+                Label.rectTransform.sizeDelta = new Vector2(alone ? roomAlone : _roomBeside, Label.rectTransform.sizeDelta.y);
+                if (alone)
+                {
+                    Label.rectTransform.anchoredPosition = new Vector2(0f, 2f);
+                    _layoutPending = false;
+                    return;
+                }
+            }
+
             float room = Label.rectTransform.rect.width;
             float textWidth = 0f;
             if (Label.gameObject.activeInHierarchy)
@@ -553,6 +573,7 @@ namespace GaliosDen.Game.UI
         }
 
         private bool _layoutPending;
+        private float _roomBeside = -1f;
 
         private void OnEnable()
         {
