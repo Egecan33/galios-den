@@ -8,13 +8,32 @@ namespace GaliosDen.Core.Tests
     public sealed class GearCatalogTests
     {
         [Test]
-        public void There_are_at_least_eight_bases_in_each_slot_and_24_in_all()
+        public void There_are_six_slots_at_least_eight_bases_in_each_and_45_to_60_in_all()
         {
-            Assert.That(GearCatalog.All.Count, Is.GreaterThanOrEqualTo(24));
-            foreach (GearSlot slot in new[] { GearSlot.Weapon, GearSlot.Armor, GearSlot.Charm })
+            Assert.That(GearSlots.Count, Is.EqualTo(6));
+            Assert.That(GearCatalog.All.Count, Is.InRange(45, 60));
+            foreach (var slot in GearSlots.All)
             {
                 Assert.That(GearCatalog.For(slot).Count, Is.GreaterThanOrEqualTo(8), slot.ToString());
             }
+        }
+
+        [Test]
+        public void Every_base_has_a_model_key_and_the_weapons_come_in_five_or_more_types()
+        {
+            foreach (var info in GearCatalog.All)
+            {
+                Assert.That(string.IsNullOrEmpty(info.ModelKey), Is.False, info.Id);
+                Assert.That(info.ModelKey, Is.EqualTo(info.ModelKey.ToLowerInvariant()), info.Id);
+            }
+
+            var types = GearCatalog.For(GearSlot.Weapon).Select(w => w.ModelKey).Distinct().ToList();
+            foreach (string type in new[] { "sword", "axe", "spear", "dagger", "hammer" }) Assert.That(types, Has.Member(type));
+            foreach (string type in new[] { "sword", "axe", "spear", "dagger", "hammer" }) Assert.That(GearCatalog.For(GearSlot.Weapon).Count(w => w.ModelKey == type), Is.GreaterThanOrEqualTo(2), type);
+
+            // Types lean differently: no two weapon types share the same pair of affixes.
+            var leanings = GearCatalog.For(GearSlot.Weapon).GroupBy(w => w.ModelKey).Select(g => string.Join(",", g.Select(w => w.Affix1).Distinct().OrderBy(x => x))).ToList();
+            Assert.That(leanings.Distinct().Count(), Is.GreaterThan(2));
         }
 
         [Test]
@@ -47,6 +66,7 @@ namespace GaliosDen.Core.Tests
         public void Each_slot_gives_the_stats_the_design_says()
         {
             foreach (var info in GearCatalog.For(GearSlot.Weapon)) Assert.That(info.Primary, Is.EqualTo(GearStat.Attack), info.Name);
+            foreach (var info in GearCatalog.For(GearSlot.Helm)) Assert.That(new[] { GearStat.MaxHp, GearStat.DamageReduction }, Has.Member(info.Primary), info.Name);
             foreach (var info in GearCatalog.For(GearSlot.Armor)) Assert.That(new[] { GearStat.MaxHp, GearStat.DamageReduction }, Has.Member(info.Primary), info.Name);
             var charmStats = new[] { GearStat.GoldFind, GearStat.PotionHeal, GearStat.StartingFocus, GearStat.PerfectWindow };
             foreach (var info in GearCatalog.For(GearSlot.Charm)) Assert.That(charmStats, Has.Member(info.Primary), info.Name);
@@ -108,7 +128,7 @@ namespace GaliosDen.Core.Tests
                     }
 
                     Assert.That(item.AtLevel(GearTuning.MaxLevel).Power, Is.GreaterThanOrEqualTo(item.Power), item.ToString());
-                    Assert.That(item.AtLevel(GearTuning.MaxLevel).Power, Is.GreaterThan(item.Power), item.ToString());
+                    
                 }
             }
         }

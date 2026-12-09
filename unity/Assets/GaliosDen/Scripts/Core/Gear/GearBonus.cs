@@ -96,7 +96,7 @@ namespace GaliosDen.Core.Gear
             bool any = false;
             foreach (var item in items)
             {
-                if (item == null) continue;
+                if (item == null || item.IsBroken) continue;
                 any = true;
                 foreach (var line in item.Lines) sums[(int)line.Stat] += line.Value;
                 if (item.Perk.HasValue && !perks.Contains(item.Perk.Value)) perks.Add(item.Perk.Value);

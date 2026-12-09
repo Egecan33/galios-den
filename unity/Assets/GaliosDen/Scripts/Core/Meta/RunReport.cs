@@ -62,6 +62,9 @@ namespace GaliosDen.Core.Meta
         /// <summary>Attack-chain beats hit Perfect (crits).</summary>
         public int PerfectChainBeats { get; set; }
 
+        /// <summary>Floors cleared this run (a floor counts when its last slot is done).</summary>
+        public int FloorsCleared { get; set; }
+
         /// <summary>Enemy attacks that got through.</summary>
         public int HitsTaken { get; set; }
 
@@ -201,6 +204,9 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>Gear the run found and lost to a fall.</summary>
         public IReadOnlyList<GearItem> GearLost { get; internal set; } = Array.Empty<GearItem>();
+
+        /// <summary>Worn items that wore down to 0 on this run: they give nothing until repaired.</summary>
+        public IReadOnlyList<GearItem> GearBroke { get; internal set; } = Array.Empty<GearItem>();
 
         /// <summary>Worn items a fall left on the body (not the loot carried: that is <see cref="GearLost"/>).</summary>
         public IReadOnlyList<GearItem> GearLeftEquipped { get; internal set; } = Array.Empty<GearItem>();

@@ -19,6 +19,78 @@ namespace GaliosDen.Core.Gear
         /// <summary>Each item level adds this share of the item's +0 stats: +5 is x1.4.</summary>
         public const double LevelScalePerLevel = 0.08;
 
+        // ---------- Slots ----------
+
+        /// <summary>Helm, Boots and Ring carry this share of a major slot's stat power.</summary>
+        public const double MinorSlotScale = 0.25;
+
+        public static double SlotScale(GearSlot slot) => GearSlots.IsMinor(slot) ? MinorSlotScale : 1;
+
+        // ---------- Durability, repair and selling ----------
+
+        public static GearWear WearOf(GearSlot slot)
+        {
+            switch (slot)
+            {
+                case GearSlot.Weapon: return GearWear.PerFight;
+                case GearSlot.Armor:
+                case GearSlot.Helm: return GearWear.PerHit;
+                default: return GearWear.PerFloor;
+            }
+        }
+
+        /// <summary>Durability of a Common +0 item of the slot.</summary>
+        public static int BaseDurability(GearSlot slot)
+        {
+            switch (slot)
+            {
+                case GearSlot.Weapon: return 40;
+                case GearSlot.Armor: return 36;
+                case GearSlot.Helm: return 30;
+                case GearSlot.Charm: return 40;
+                case GearSlot.Boots: return 36;
+                case GearSlot.Ring: return 40;
+                default: throw new ArgumentOutOfRangeException(nameof(slot), slot, null);
+            }
+        }
+
+        /// <summary>Rarity stretches the durability.</summary>
+        public static readonly double[] DurabilityByRarity = { 1.0, 1.25, 1.5, 1.8, 2.2 };
+
+        /// <summary>Each item level adds this share of the +0 durability.</summary>
+        public const double DurabilityPerLevel = 0.1;
+
+        public static int MaxDurability(GearSlot slot, GearRarity rarity, int level)
+        {
+            return (int)Math.Round(BaseDurability(slot) * DurabilityByRarity[(int)rarity] * (1 + DurabilityPerLevel * level), MidpointRounding.AwayFromZero);
+        }
+
+        /// <summary>Gold to restore one point of durability, by rarity (before the level's share).</summary>
+        public static readonly double[] RepairPointGold = { 0.2, 0.35, 0.6, 1.0, 1.6 };
+
+        /// <summary>Each item level raises the repair price by this share.</summary>
+        public const double RepairPerLevel = 0.25;
+
+        /// <summary>Gold to restore <paramref name="missing"/> points: scaled by rarity, level and what is missing, at least 1 when anything is missing.</summary>
+        public static int RepairCost(GearRarity rarity, int level, int missing)
+        {
+            if (missing <= 0) return 0;
+            return Math.Max(1, (int)Math.Ceiling(missing * RepairPointGold[(int)rarity] * (1 + RepairPerLevel * level)));
+        }
+
+        /// <summary>Gold a shopkeeper pays for an item at +0, by rarity.</summary>
+        public static readonly int[] SellGold = { 4, 10, 28, 75, 190 };
+
+        /// <summary>Each level adds this share to the sell price.</summary>
+        public const double SellPerLevel = 0.2;
+
+        /// <summary>Gold for selling: by rarity and level, less the share of durability that is gone (a broken item sells for half).</summary>
+        public static int SellValue(GearRarity rarity, int level, double durabilityShare)
+        {
+            double share = 0.5 + 0.5 * Math.Max(0, Math.Min(1, durabilityShare));
+            return Math.Max(1, (int)Math.Floor(SellGold[(int)rarity] * (1 + SellPerLevel * level) * share));
+        }
+
         // ---------- Power model ----------
 
         /// <summary>PP of the primary stat at +0, by rarity.</summary>

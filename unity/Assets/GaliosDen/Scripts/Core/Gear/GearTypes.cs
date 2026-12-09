@@ -1,11 +1,41 @@
 namespace GaliosDen.Core.Gear
 {
-    /// <summary>The three places a hero wears gear. One item per slot is equipped.</summary>
+    /// <summary>
+    /// The places a hero wears gear. One item per slot is equipped. Saved by
+    /// name, so new slots go at the end. Helm, Boots and Ring are the minor
+    /// slots: their items carry a quarter of a major slot's power.
+    /// </summary>
     public enum GearSlot
     {
         Weapon,
         Armor,
         Charm,
+        Helm,
+        Boots,
+        Ring,
+    }
+
+    /// <summary>How a worn item wears down.</summary>
+    public enum GearWear
+    {
+        /// <summary>One point for every enemy defeated.</summary>
+        PerFight,
+
+        /// <summary>One point for every hit the hero takes.</summary>
+        PerHit,
+
+        /// <summary>One point for every floor cleared.</summary>
+        PerFloor,
+    }
+
+    /// <summary>The slots, in the order the game lists them.</summary>
+    public static class GearSlots
+    {
+        public static readonly GearSlot[] All = { GearSlot.Weapon, GearSlot.Armor, GearSlot.Charm, GearSlot.Helm, GearSlot.Boots, GearSlot.Ring };
+
+        public static int Count => All.Length;
+
+        public static bool IsMinor(GearSlot slot) => slot == GearSlot.Helm || slot == GearSlot.Boots || slot == GearSlot.Ring;
     }
 
     /// <summary>

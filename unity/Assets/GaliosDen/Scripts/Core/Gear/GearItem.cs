@@ -43,6 +43,7 @@ namespace GaliosDen.Core.Gear
             if (level < 0 || level > GearTuning.MaxLevel) throw new ArgumentOutOfRangeException(nameof(level), level, null);
             Rarity = rarity;
             Level = level;
+            Durability = MaxDurability;
         }
 
         /// <summary>An item by base id, for tests and saves.</summary>
@@ -54,6 +55,25 @@ namespace GaliosDen.Core.Gear
 
         /// <summary>0 to 5. Raised with shards (see <see cref="GearLocker"/>).</summary>
         public int Level { get; internal set; }
+
+        /// <summary>Points of durability left. At 0 the item is broken: it stays worn and gives nothing until it is repaired.</summary>
+        public int Durability { get; internal set; }
+
+        /// <summary>The most durability the item has: its slot, rarity and level decide it.</summary>
+        public int MaxDurability => GearTuning.MaxDurability(Base.Slot, Rarity, Level);
+
+        public bool IsBroken => Durability <= 0;
+
+        public int MissingDurability => MaxDurability - Durability;
+
+        /// <summary>Durability as a share of the maximum, 0 to 1.</summary>
+        public double DurabilityShare => MaxDurability <= 0 ? 0 : Math.Max(0, Math.Min(1, Durability / (double)MaxDurability));
+
+        /// <summary>Gold to repair the item fully; 0 when it is whole.</summary>
+        public int RepairCost => GearTuning.RepairCost(Rarity, Level, MissingDurability);
+
+        /// <summary>Gold a shop pays for the item.</summary>
+        public int SellValue => GearTuning.SellValue(Rarity, Level, DurabilityShare);
 
         public string Name => Base.Name;
 
@@ -112,13 +132,16 @@ namespace GaliosDen.Core.Gear
         /// <summary>The same item at <paramref name="level"/>, as a new object (for previews).</summary>
         public GearItem AtLevel(int level) => new GearItem(Base, Rarity, level);
 
+        /// <summary>Sets the durability, kept between 0 and the maximum (a save loading, a test).</summary>
+        internal void SetDurability(int value) => Durability = Math.Max(0, Math.Min(MaxDurability, value));
+
         public override string ToString() => Level > 0 ? $"{Name} ({Rarity} +{Level})" : $"{Name} ({Rarity})";
 
         private GearStatLine[] BuildLines()
         {
             if (_lines != null && _lines.Length > 0 && _linesLevel == Level) return _lines;
             int r = (int)Rarity;
-            double scale = GearTuning.LevelScale(Level);
+            double scale = GearTuning.LevelScale(Level) * GearTuning.SlotScale(Base.Slot);
             var lines = new List<GearStatLine> { Make(Base.Primary, GearTuning.PrimaryPower[r], scale, true) };
             int affixes = GearRarities.AffixCount(Rarity);
             if (affixes >= 1) lines.Add(Make(Base.Affix1, GearTuning.Affix1Power[r], scale, false));

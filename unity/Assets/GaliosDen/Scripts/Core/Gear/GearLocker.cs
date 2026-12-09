@@ -57,7 +57,7 @@ namespace GaliosDen.Core.Gear
     public sealed class GearLocker
     {
         private readonly List<GearItem> _stash = new List<GearItem>();
-        private readonly GearItem[] _worn = new GearItem[3];
+        private readonly GearItem[] _worn = new GearItem[GearSlots.Count];
         private int _sinceEpic;
         private int _sinceLegendary;
         private int _totalPulls;
@@ -212,8 +212,53 @@ namespace GaliosDen.Core.Gear
             if (CheckLevelUp(item) != GearCheck.Ok) return false;
             var owned = Owned(item);
             Shards -= owned.NextLevelCost.Value;
+            int before = owned.MaxDurability;
             owned.Level++;
+            owned.Durability += owned.MaxDurability - before;
             return true;
+        }
+
+        /// <summary>Removes an owned item and returns the gold a shop pays; -1 when it is not owned.</summary>
+        internal int Sell(GearItem item)
+        {
+            var owned = Owned(item);
+            if (owned == null) return -1;
+            if (IsEquipped(owned)) _worn[(int)owned.Slot] = null;
+            _stash.Remove(owned);
+            return owned.SellValue;
+        }
+
+        /// <summary>
+        /// Wears the worn items for a finished run: weapons by fights, armor
+        /// and helms by hits taken, the rest by floors cleared. Returns the
+        /// items that broke on this run.
+        /// </summary>
+        internal List<GearItem> WearDown(int fights, int hits, int floors)
+        {
+            var broke = new List<GearItem>();
+            foreach (var item in _worn)
+            {
+                if (item == null || item.IsBroken) continue;
+                int amount;
+                switch (item.Base.Wear)
+                {
+                    case GearWear.PerFight: amount = fights; break;
+                    case GearWear.PerHit: amount = hits; break;
+                    default: amount = floors; break;
+                }
+
+                item.Durability = Math.Max(0, item.Durability - Math.Max(0, amount));
+                if (item.IsBroken) broke.Add(item);
+            }
+
+            return broke;
+        }
+
+        /// <summary>Restores the item to full durability; the caller has taken the gold.</summary>
+        internal void Repair(GearItem item)
+        {
+            var owned = Owned(item);
+            if (owned != null) owned.Durability = owned.MaxDurability;
         }
 
         /// <summary>Counts a pull's rarity into the pity counters.</summary>
@@ -312,6 +357,15 @@ namespace GaliosDen.Core.Gear
         }
 
         internal void AddShards(int shards) => Shards += Math.Max(0, shards);
+    }
+
+    /// <summary>Why an item can or cannot be repaired.</summary>
+    public enum RepairCheck
+    {
+        Ok,
+        NotOwned,
+        Whole,
+        NeedsGold,
     }
 
     /// <summary>Why a gear action can or cannot happen, for the button and its hint.</summary>

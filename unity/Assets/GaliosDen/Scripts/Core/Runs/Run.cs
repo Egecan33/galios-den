@@ -428,7 +428,12 @@ namespace GaliosDen.Core.Runs
 
             Phase = Slot >= LastSlot ? RunPhase.FloorCleared : RunPhase.RoomCleared;
             RoomResolved?.Invoke(result);
-            if (Phase == RunPhase.FloorCleared) FloorCleared?.Invoke(Floor);
+            if (Phase == RunPhase.FloorCleared)
+            {
+                Stats.FloorsCleared++;
+                FloorCleared?.Invoke(Floor);
+            }
+
             return result;
         }
 
@@ -813,6 +818,7 @@ namespace GaliosDen.Core.Runs
             if (IsBossRush && _rushIndex >= Rules.BossRushSequence.Count - 1)
             {
                 Phase = RunPhase.FloorCleared;
+                Stats.FloorsCleared++;
                 FloorCleared?.Invoke(Floor);
                 End(RunOutcome.Escaped, null);
                 return;
@@ -861,6 +867,7 @@ namespace GaliosDen.Core.Runs
             if (Current.IsLastOnFloor)
             {
                 Phase = RunPhase.FloorCleared;
+                Stats.FloorsCleared++;
                 FloorCleared?.Invoke(Floor);
             }
             else

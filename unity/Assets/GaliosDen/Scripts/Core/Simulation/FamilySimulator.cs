@@ -43,6 +43,18 @@ namespace GaliosDen.Core.Simulation
         /// <summary>Gold spent at the shrine after this run (0 when the family does not use it).</summary>
         public int ShrineGold { get; internal set; }
 
+        /// <summary>Gold spent repairing worn gear after this run.</summary>
+        public int RepairGold { get; internal set; }
+
+        /// <summary>Gold from selling spare gear after this run.</summary>
+        public int SellGold { get; internal set; }
+
+        /// <summary>Shards from salvaging spare gear after this run.</summary>
+        public int SalvagedShards { get; internal set; }
+
+        /// <summary>Worn items that broke on this run.</summary>
+        public int Broken { get; internal set; }
+
         /// <summary>Pieces of gear the run found, banked or not.</summary>
         public int GearFound { get; internal set; }
 
@@ -139,7 +151,7 @@ namespace GaliosDen.Core.Simulation
                     shrineGold += ShrineTuning.TenPullCost;
                 }
 
-                DressUp(progression);
+                var care = DressUp(progression, (int)Math.Ceiling(budget));
                 spent += SpendGreedily(progression, (int)Math.Ceiling(budget));
                 clock += run.Seconds + BetweenRunsSeconds;
                 runs.Add(new FamilyRunLog
@@ -155,6 +167,10 @@ namespace GaliosDen.Core.Simulation
                     TotalSeconds = clock,
                     ManorSpent = spent,
                     ShrineGold = shrineGold,
+                    RepairGold = care.Repair,
+                    SellGold = care.Sold,
+                    SalvagedShards = care.Salvaged,
+                    Broken = summary.GearBroke.Count,
                     GearFound = run.Report.GearFound.Count,
                     GearBanked = summary.GearBanked.Count,
                     GearPower = progression.BuildProfile().Gear.Power,
@@ -241,10 +257,50 @@ namespace GaliosDen.Core.Simulation
             return total / items.Count;
         }
 
-        /// <summary>Wears the best owned gear, then spends shards on the worn items' levels, cheapest first.</summary>
-        private static void DressUp(Progression progression)
+        /// <summary>What a sensible player did with gear between two runs.</summary>
+        private struct Care
         {
+            public int Repair;
+            public int Sold;
+            public int Salvaged;
+        }
+
+        /// <summary>
+        /// Wears the best owned gear, sells the spare Commons and Uncommons,
+        /// salvages the other spares, repairs what is worn (out of the gold above
+        /// <paramref name="reserve"/>), then spends shards on the worn items'
+        /// levels, cheapest first.
+        /// </summary>
+        private static Care DressUp(Progression progression, int reserve)
+        {
+            var care = new Care();
             progression.EquipBest();
+            foreach (var slot in GearSlots.All)
+            {
+                // One backup per slot stays in the stash (a fall can take the worn item); the rest are junk.
+                var spares = new List<GearItem>();
+                foreach (var item in progression.Gear.Stash)
+                {
+                    if (item.Slot == slot && !progression.Gear.IsEquipped(item)) spares.Add(item);
+                }
+
+                spares.Sort((a, b) => b.Power.CompareTo(a.Power));
+                for (int i = 1; i < spares.Count; i++)
+                {
+                    if (spares[i].Rarity <= GearRarity.Uncommon) care.Sold += Math.Max(0, progression.Sell(spares[i]));
+                    else care.Salvaged += Math.Max(0, progression.Salvage(spares[i]));
+                }
+            }
+
+            var worn = new List<GearItem>(progression.Gear.Loadout);
+            worn.Sort((a, b) => a.RepairCost.CompareTo(b.RepairCost));
+            foreach (var item in worn)
+            {
+                int cost = item.RepairCost;
+                if (cost <= 0 || cost > progression.Wallet - reserve) continue;
+                if (progression.Repair(item)) care.Repair += cost;
+            }
+
             while (true)
             {
                 GearItem cheapest = null;
@@ -254,7 +310,7 @@ namespace GaliosDen.Core.Simulation
                     if (cheapest == null || item.NextLevelCost.Value < cheapest.NextLevelCost.Value) cheapest = item;
                 }
 
-                if (cheapest == null || !progression.TryLevelUp(cheapest)) return;
+                if (cheapest == null || !progression.TryLevelUp(cheapest)) return care;
             }
         }
 

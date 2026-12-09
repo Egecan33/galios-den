@@ -197,6 +197,7 @@ namespace GaliosDen.Core.Meta
             if (CheckShrine(pulls) != ShrineCheck.Ok) return null;
             _state.Wallet -= ShrineTuning.CostFor(pulls);
             var result = Shrine.Pull(Gear, pulls, random);
+            foreach (var pull in result.Pulls) Codex.FindGear(pull.Item);
             Changed?.Invoke();
             return result;
         }
@@ -231,16 +232,83 @@ namespace GaliosDen.Core.Meta
             var pack = PackCatalog.Get(id);
             _state.Wallet -= pack.Price;
             var grants = new List<GearGrant>();
-            foreach (var item in PackCatalog.Roll(pack, random)) grants.Add(Gear.Add(item));
+            foreach (var item in PackCatalog.Roll(pack, random)) grants.Add(Grant(item));
             Changed?.Invoke();
             return new PackResult(pack, grants);
+        }
+
+        private GearGrant Grant(GearItem item)
+        {
+            var grant = Gear.Add(item);
+            Codex.FindGear(item);
+            return grant;
+        }
+
+        /// <summary>Sells an owned item for gold (less when it is worn out). Returns the gold, or -1 when it is not owned.</summary>
+        public int Sell(GearItem item)
+        {
+            int gold = Gear.Sell(item);
+            if (gold < 0) return -1;
+            _state.Wallet += gold;
+            Changed?.Invoke();
+            return gold;
+        }
+
+        /// <summary>Whether an owned item can be repaired now.</summary>
+        public RepairCheck CheckRepair(GearItem item)
+        {
+            var owned = Gear.Owned(item);
+            if (owned == null) return RepairCheck.NotOwned;
+            if (owned.MissingDurability <= 0) return RepairCheck.Whole;
+            return Wallet >= owned.RepairCost ? RepairCheck.Ok : RepairCheck.NeedsGold;
+        }
+
+        /// <summary>Gold to repair every worn item that is damaged.</summary>
+        public int RepairAllCost
+        {
+            get
+            {
+                int total = 0;
+                foreach (var item in Gear.Loadout) total += item.RepairCost;
+                return total;
+            }
+        }
+
+        /// <summary>Pays gold to bring an owned item back to full durability. False, nothing taken, unless <see cref="CheckRepair"/> is Ok.</summary>
+        public bool Repair(GearItem item)
+        {
+            if (CheckRepair(item) != RepairCheck.Ok) return false;
+            var owned = Gear.Owned(item);
+            _state.Wallet -= owned.RepairCost;
+            Gear.Repair(owned);
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Repairs the worn items, cheapest first, as far as the wallet reaches. Returns the gold spent.</summary>
+        public int RepairWorn()
+        {
+            var worn = new List<GearItem>(Gear.Loadout);
+            worn.Sort((a, b) => a.RepairCost.CompareTo(b.RepairCost));
+            int spent = 0;
+            foreach (var item in worn)
+            {
+                int cost = item.RepairCost;
+                if (cost <= 0 || cost > Wallet) continue;
+                _state.Wallet -= cost;
+                Gear.Repair(item);
+                spent += cost;
+            }
+
+            if (spent > 0) Changed?.Invoke();
+            return spent;
         }
 
         /// <summary>Gives the family an item (a reward, a gift, a test): a copy of one it owns turns into shards.</summary>
         public GearGrant Receive(GearItem item)
         {
             if (item == null) throw new ArgumentNullException(nameof(item));
-            var grant = Gear.Add(item);
+            var grant = Grant(item);
             Changed?.Invoke();
             return grant;
         }
@@ -397,13 +465,19 @@ namespace GaliosDen.Core.Meta
                 Stats.GoldBanked += banked;
             }
 
+            // Worn gear wears down on every run it was worn.
+            if (familyRun && rules.GearApplies)
+            {
+                summary.GearBroke = Gear.WearDown(stats.Kills, stats.HitsTaken, stats.FloorsCleared);
+            }
+
             // Gear: banked on an escape like gold, lost on a fall.
             if (rules.GearDrops)
             {
                 if (escaped)
                 {
                     var grants = new List<GearGrant>();
-                    foreach (var item in stats.GearFound) grants.Add(Gear.Add(item));
+                    foreach (var item in stats.GearFound) grants.Add(Grant(item));
                     summary.GearBanked = grants;
                     foreach (var grant in grants) summary.GearShards += grant.ShardsGained;
                 }

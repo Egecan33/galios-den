@@ -26,6 +26,8 @@ namespace GaliosDen.Core.Tests
             family.PullShrine(10, new SeededRandom(5));
             family.PullShrine(1, new SeededRandom(6));
             family.BuyPack(PackId.CryptCache, new SeededRandom(7));
+            family.Receive(GearItem.Create("tallow-dagger", GearRarity.Legendary));
+            family.Receive(GearItem.Create("tallow-dagger", GearRarity.Legendary));
             family.EquipBest();
             var weapon = family.Gear.Weapon;
             while (family.TryLevelUp(weapon) && weapon.Level < 2) { }
@@ -38,7 +40,7 @@ namespace GaliosDen.Core.Tests
             var original = GearFamily();
             Assert.That(original.Gear.Stash.Count, Is.GreaterThan(5));
             Assert.That(original.Gear.Pity.TotalPulls, Is.EqualTo(21));
-            Assert.That(original.Gear.Loadout.Count, Is.EqualTo(3));
+            Assert.That(original.Gear.Loadout.Count, Is.GreaterThanOrEqualTo(3));
             Assert.That(original.Gear.Weapon.Level, Is.GreaterThan(0));
 
             var loaded = new Progression(original.ToSaveData());
@@ -106,7 +108,7 @@ namespace GaliosDen.Core.Tests
             Assert.That(loaded.Gear.Shards, Is.GreaterThanOrEqualTo(0));
             Assert.That(loaded.Gear.Pity.SinceEpic, Is.GreaterThanOrEqualTo(0));
             Assert.That(loaded.Gear.Pity.PullsToLegendary, Is.GreaterThanOrEqualTo(1));
-            Assert.That(loaded.Gear.Loadout.Count, Is.LessThanOrEqualTo(3));
+            Assert.That(loaded.Gear.Loadout.Count, Is.LessThanOrEqualTo(GearSlots.Count));
             Assert.That(loaded.Gear.Stash.Select(i => i.Key).Distinct().Count(), Is.EqualTo(loaded.Gear.Stash.Count), "no duplicates by key");
         }
 

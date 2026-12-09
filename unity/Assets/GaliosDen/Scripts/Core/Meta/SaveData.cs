@@ -142,6 +142,9 @@ namespace GaliosDen.Core.Meta
         public List<string> elites = new List<string>();
         public List<string> heirlooms = new List<string>();
         public List<string> lessons = new List<string>();
+
+        /// <summary>Keys of the gear found; missing in old saves.</summary>
+        public List<string> gear = new List<string>();
     }
 
     /// <summary>A codex entry for a gene or combo and the heir who showed it first.</summary>
@@ -192,6 +195,9 @@ namespace GaliosDen.Core.Meta
         public string baseId;
         public string rarity;
         public int level;
+
+        /// <summary>Durability points lost; 0 (also in old saves) is a whole item.</summary>
+        public int worn;
     }
 
     /// <summary>One entry of the daily-best map: a yyyymmdd date and the best score that day.</summary>

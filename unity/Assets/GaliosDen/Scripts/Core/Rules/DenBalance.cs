@@ -79,11 +79,11 @@ namespace GaliosDen.Core.Rules
         /// <summary>Scales Balance's potion heal (<c>40 + 19 * (depth / 3)</c>).</summary>
         public const double PotionHealScale = 0.6;
 
-        /// <summary>Scales Balance's kill gold (the Gold Rat's too). 0.12, up from 0.1, so a family that also spends at the shrine still finishes the manor in 60 to 80 runs.</summary>
-        public const double KillGoldScale = 0.12;
+        /// <summary>Scales Balance's kill gold (the Gold Rat's too). 0.14, up from 0.1, so a family that also spends at the shrine still finishes the manor in 60 to 80 runs.</summary>
+        public const double KillGoldScale = 0.14;
 
         /// <summary>Scales the event rooms' gold (<c>40 * floor</c> and the like).</summary>
-        public const double RoomGoldScale = 0.12;
+        public const double RoomGoldScale = 0.14;
 
         /// <summary>The Monk's crushing strike in the den: the first edition's <c>5 (floor + 1)^2</c>, capped.</summary>
         public static int MonkAttack(int floor) =>
