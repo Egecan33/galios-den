@@ -1,0 +1,405 @@
+using System;
+using GaliosDen.Core.Gear;
+using GaliosDen.Core.Meta;
+using GaliosDen.Game.Art;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace GaliosDen.Game.UI
+{
+    /// <summary>
+    /// The sheet a tapped item opens: its lines and perk, each line set
+    /// against the item worn in the same slot (green for a gain, red for a
+    /// loss), and what can be done with it: wear it or take it off, level it
+    /// with shards, mend it with gold, sell it or break it into shards. A
+    /// button that cannot be used says why. Selling or salvaging a Rare or
+    /// better asks first. Every number is the core's.
+    /// </summary>
+    public sealed class GearSheet : MonoBehaviour
+    {
+        private const int MaxLines = 6;
+        private const float CardWidth = 980f;
+        private const float CardHeight = 1420f;
+
+        private enum Pending
+        {
+            None,
+            Sell,
+            Salvage,
+        }
+
+        private UiContext _ui;
+        private Progression _family;
+        private RectTransform _root;
+        private RectTransform _card;
+        private CanvasGroup _group;
+        private Image _glow;
+        private Image _plate;
+        private Image _icon;
+        private RectTransform _iconRt;
+        private TextMeshProUGUI _name;
+        private TextMeshProUGUI _kicker;
+        private TextMeshProUGUI _power;
+        private TextMeshProUGUI _durability;
+        private FillBar _bar;
+        private TextMeshProUGUI _compare;
+        private readonly TextMeshProUGUI[] _lineText = new TextMeshProUGUI[MaxLines];
+        private readonly TextMeshProUGUI[] _lineDelta = new TextMeshProUGUI[MaxLines];
+        private RectTransform _perk;
+        private TextMeshProUGUI _perkName;
+        private TextMeshProUGUI _perkText;
+        private TextMeshProUGUI _shards;
+        private RectTransform _actions;
+        private RectTransform _confirm;
+        private TextMeshProUGUI _confirmText;
+        private Pending _pending;
+
+        /// <summary>The item on the sheet; null while it is closed.</summary>
+        public GearItem Item { get; private set; }
+
+        public bool Visible => _root != null && _root.gameObject.activeSelf && Item != null;
+
+        /// <summary>True while the sheet asks before selling or salvaging.</summary>
+        public bool Confirming => _confirm != null && _confirm.gameObject.activeSelf;
+
+        public CarvedButton EquipButton { get; private set; }
+
+        public CarvedButton LevelButton { get; private set; }
+
+        public CarvedButton RepairButton { get; private set; }
+
+        public CarvedButton SellButton { get; private set; }
+
+        public CarvedButton SalvageButton { get; private set; }
+
+        public CarvedButton ConfirmButton { get; private set; }
+
+        public CarvedButton KeepButton { get; private set; }
+
+        public CarvedButton CloseButton { get; private set; }
+
+        /// <summary>How many stat lines the sheet shows now.</summary>
+        public int LineCount { get; private set; }
+
+        public string LineText(int index) => _lineText[index].text;
+
+        /// <summary>The change beside a line ("+2", "-1.5%"), empty for the worn item.</summary>
+        public string LineChange(int index) => _lineDelta[index].text;
+
+        public Color LineChangeColor(int index) => _lineDelta[index].color;
+
+        /// <summary>Raised when an item was sold or salvaged, with the gold or the shards it gave.</summary>
+        public event Action<GearItem, int, bool> Parted;
+
+        public static GearSheet Create(UiContext ui)
+        {
+            var root = UiKit.Stretch(ui.Overlay, "GearSheet");
+            UiKit.SubCanvas(root, true);
+            var sheet = root.gameObject.AddComponent<GearSheet>();
+            sheet._ui = ui;
+            sheet._root = root;
+            sheet._group = root.gameObject.AddComponent<CanvasGroup>();
+            sheet.Build();
+            root.gameObject.SetActive(false);
+            return sheet;
+        }
+
+        public void Bind(Progression family) => _family = family;
+
+        private void Build()
+        {
+            var chrome = _ui.Chrome;
+            var type = _ui.Type;
+            var scrim = chrome.Scrim(_root, "Scrim", 0.78f);
+            var close = scrim.gameObject.AddComponent<Button>();
+            close.transition = Selectable.Transition.None;
+            close.onClick.AddListener(Close);
+
+            _card = chrome.Panel(_root, "Card", new Vector2(0.5f, 0.5f), new Vector2(0, 10), new Vector2(CardWidth, CardHeight));
+            // The card swallows taps so only the scrim around it closes the sheet.
+            var block = _card.gameObject.AddComponent<Image>();
+            block.color = new Color(0, 0, 0, 0);
+            var top = new Vector2(0.5f, 1f);
+
+            CloseButton = chrome.Button(_card, "Close", null, new Vector2(1, 1), new Vector2(-76, -76), new Vector2(100, 100), ButtonKind.Quiet, Close, IconId.Close);
+
+            _glow = chrome.Sprite(_card, "Glow", UiArt.Glow, top, new Vector2(-340, -170), new Vector2(380, 380), Color.clear);
+            _plate = chrome.Sprite(_card, "Plate", UiArt.Disc, top, new Vector2(-340, -170), new Vector2(200, 200), Color.black);
+            chrome.Sprite(_card, "Rim", UiArt.MedallionRim, top, new Vector2(-340, -170), new Vector2(216, 216), UiColors.Gold.WithAlpha(0.7f));
+            _icon = chrome.Icon(_card, "Icon", IconId.GearSword, top, new Vector2(-340, -170), 136, Color.white);
+            _iconRt = _icon.rectTransform;
+
+            _name = type.Text(_card, "Name", string.Empty, TextStyle.Heading, top, new Vector2(64, -116), new Vector2(556, 124), TextAlignmentOptions.Left);
+            _name.enableAutoSizing = true;
+            _name.fontSizeMax = 56;
+            _name.fontSizeMin = 34;
+            _name.lineSpacing = -18f;
+            _kicker = type.Text(_card, "Kicker", string.Empty, TextStyle.Label, top, new Vector2(96, -200), new Vector2(620, 34), TextAlignmentOptions.Left);
+            _kicker.enableWordWrapping = false;
+            _kicker.fontSize = 25;
+            _power = type.Text(_card, "Power", string.Empty, TextStyle.BodyStrong, top, new Vector2(96, -246), new Vector2(620, 44), TextAlignmentOptions.Left);
+            _power.enableWordWrapping = false;
+            _power.fontSize = 32;
+
+            _durability = type.Text(_card, "DurabilityText", string.Empty, TextStyle.Label, top, new Vector2(0, -322), new Vector2(880, 32), TextAlignmentOptions.Left);
+            _durability.enableWordWrapping = false;
+            _durability.fontSize = 22;
+            _durability.color = UiColors.Parchment;
+            _bar = FillBar.Create(chrome, _card, "Durability", top, new Vector2(0, -360), new Vector2(880, 20), UiColors.Heal);
+            chrome.Divider(_card, top, new Vector2(0, -402), 760f, 0.6f);
+
+            for (int i = 0; i < MaxLines; i++)
+            {
+                float y = -452f - i * 60f;
+                _lineText[i] = type.Text(_card, "Line" + i, string.Empty, TextStyle.Body, top, new Vector2(-110, y), new Vector2(660, 52), TextAlignmentOptions.Left);
+                _lineText[i].enableWordWrapping = false;
+                _lineText[i].fontSize = 33;
+                _lineDelta[i] = type.Text(_card, "Change" + i, string.Empty, TextStyle.BodyStrong, top, new Vector2(330, y), new Vector2(220, 52), TextAlignmentOptions.Right);
+                _lineDelta[i].enableWordWrapping = false;
+                _lineDelta[i].fontSize = 33;
+            }
+
+            _compare = type.Text(_card, "Compare", string.Empty, TextStyle.Caption, top, new Vector2(0, -826), new Vector2(880, 40), TextAlignmentOptions.Left);
+            _compare.enableWordWrapping = false;
+            _compare.fontSize = 26;
+            _compare.color = UiColors.Faint;
+            _compare.overflowMode = TextOverflowModes.Ellipsis;
+
+            _perk = chrome.Panel(_card, "Perk", top, new Vector2(0, -920), new Vector2(900, 124), PanelStyle.Row);
+            chrome.Icon(_perk, "Icon", IconId.Star, new Vector2(0, 0.5f), new Vector2(62, 0), 60, GearUi.RarityColor(GearRarity.Legendary));
+            _perkName = type.Text(_perk, "Name", string.Empty, TextStyle.BodyStrong, new Vector2(0.5f, 1f), new Vector2(52, -34), new Vector2(760, 40), TextAlignmentOptions.Left);
+            _perkName.fontSize = 30;
+            _perkName.enableWordWrapping = false;
+            _perkName.color = Color.Lerp(GearUi.RarityColor(GearRarity.Legendary), Color.white, 0.3f);
+            _perkText = type.Text(_perk, "Text", string.Empty, TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(52, -80), new Vector2(760, 40), TextAlignmentOptions.Left);
+            _perkText.fontSize = 26;
+            _perkText.color = UiColors.Parchment;
+            _perkText.enableAutoSizing = true;
+            _perkText.fontSizeMax = 26;
+            _perkText.fontSizeMin = 19;
+
+            // What can be done with it.
+            var bottom = new Vector2(0.5f, 0f);
+            _actions = UiKit.Rect(_card, "Actions", bottom, new Vector2(0, 218), new Vector2(900, 380));
+            var centre = new Vector2(0.5f, 0.5f);
+            _shards = type.Text(_actions, "Shards", string.Empty, TextStyle.Label, centre, new Vector2(0, 176), new Vector2(880, 30));
+            _shards.fontSize = 22;
+            _shards.enableWordWrapping = false;
+            _shards.color = UiColors.Parchment;
+            EquipButton = chrome.Button(_actions, "Equip", "EQUIP", centre, new Vector2(0, 92), new Vector2(900, 116), ButtonKind.Primary, ToggleWorn, IconId.Armory);
+            LevelButton = chrome.Button(_actions, "LevelUp", "LEVEL UP", centre, new Vector2(-228, -32), new Vector2(444, 104), ButtonKind.Secondary, LevelUp, IconId.Shard);
+            RepairButton = chrome.Button(_actions, "Repair", "REPAIR", centre, new Vector2(228, -32), new Vector2(444, 104), ButtonKind.Secondary, Repair, IconId.Forge);
+            SellButton = chrome.Button(_actions, "Sell", "SELL", centre, new Vector2(-228, -146), new Vector2(444, 100), ButtonKind.Secondary, () => Part(Pending.Sell), IconId.Coin);
+            SalvageButton = chrome.Button(_actions, "Salvage", "SALVAGE", centre, new Vector2(228, -146), new Vector2(444, 100), ButtonKind.Secondary, () => Part(Pending.Salvage), IconId.Shard);
+            foreach (var button in new[] { EquipButton, LevelButton, RepairButton, SellButton, SalvageButton }) button.LockedTap += reason => _ui.Deny(reason);
+
+            _confirm = chrome.Panel(_card, "Confirm", bottom, new Vector2(0, 218), new Vector2(900, 380), PanelStyle.Row);
+            _confirmText = type.Text(_confirm, "Text", string.Empty, TextStyle.Body, centre, new Vector2(0, 76), new Vector2(820, 170));
+            _confirmText.fontSize = 34;
+            KeepButton = chrome.Button(_confirm, "Keep", "KEEP IT", centre, new Vector2(-214, -100), new Vector2(404, 116), ButtonKind.Secondary, () =>
+            {
+                _ui.Play(UiCue.Click);
+                Ask(Pending.None);
+            });
+            ConfirmButton = chrome.Button(_confirm, "Confirm", "SELL", centre, new Vector2(214, -100), new Vector2(404, 116), ButtonKind.Danger, () => Do(_pending));
+            _confirm.gameObject.SetActive(false);
+        }
+
+        // ---------- Open and close ----------
+
+        public void Open(GearItem item)
+        {
+            if (item == null || _family == null) return;
+            Item = _family.Gear.Owned(item) ?? item;
+            _pending = Pending.None;
+            _root.gameObject.SetActive(true);
+            _root.SetAsLastSibling();
+            _actions.gameObject.SetActive(true);
+            _confirm.gameObject.SetActive(false);
+            Refresh(true);
+            Motion.Fade(_group, 0f, 1f, 0.18f);
+            Motion.Scale(_card, 0.92f, 1f, 0.3f, Ease.OutBack);
+            Motion.Scale(_iconRt, 0.6f, 1f, 0.42f, Ease.OutBack, 0.08f);
+            for (int i = 0; i < LineCount; i++)
+            {
+                Motion.Tint(_lineDelta[i], _lineDelta[i].color.WithAlpha(0f), _lineDelta[i].color, 0.25f, Ease.OutCubic, 0.16f + i * 0.06f);
+            }
+
+            _ui.Play(UiCue.Click);
+        }
+
+        public void Close()
+        {
+            if (!_root.gameObject.activeSelf) return;
+            Item = null;
+            Motion.Fade(_group, _group.alpha, 0f, 0.14f, Ease.InCubic, 0f, true);
+        }
+
+        /// <summary>Re-reads the item after the family changed; closes when the item is gone.</summary>
+        public void Refresh() => Refresh(false);
+
+        private void Refresh(bool instant)
+        {
+            if (Item == null || _family == null) return;
+            if (!_family.Gear.Owns(Item))
+            {
+                Close();
+                return;
+            }
+
+            var item = Item;
+            var locker = _family.Gear;
+            bool worn = locker.IsEquipped(item);
+            var rarity = GearUi.RarityColor(item.Rarity);
+            var compare = GearComparison.Of(item, locker.Equipped(item.Slot));
+
+            _glow.color = rarity.WithAlpha(item.IsBroken ? 0.12f : 0.3f + 0.08f * (int)item.Rarity);
+            _plate.color = Color.Lerp(rarity, Color.black, 0.72f);
+            _icon.sprite = UiArt.Icon(GearUi.IconOf(item));
+            _icon.color = item.IsBroken ? Color.Lerp(rarity, Color.black, 0.4f) : Color.Lerp(rarity, Color.white, 0.5f);
+            _name.text = item.Name;
+            _kicker.text = (GearUi.RarityName(item.Rarity) + " " + GearUi.SlotName(item.Slot)).ToUpperInvariant() + "  ·  LEVEL " + item.Level + " OF " + GearTuning.MaxLevel;
+            _kicker.color = Color.Lerp(rarity, Color.white, 0.2f);
+
+            string power = "Power " + GearUi.Power(item);
+            if (item.IsBroken) power = GearUi.Tinted("Broken: it gives nothing until it is repaired", Color.Lerp(UiColors.Danger, Color.white, 0.35f));
+            else if (!compare.IsWorn)
+            {
+                int change = Mathf.RoundToInt((float)compare.PowerChange);
+                if (change != 0) power += "  " + GearUi.Tinted((change > 0 ? "+" : string.Empty) + change, change > 0 ? UiColors.Heal : UiColors.Danger);
+            }
+
+            _power.text = power;
+            _durability.text = "DURABILITY " + item.Durability + " / " + item.MaxDurability + "  ·  " + WearLine(item.Base.Wear);
+            _bar.FillColor = GearUi.DurabilityColor(item.DurabilityShare);
+            _bar.Set((float)item.DurabilityShare, instant);
+
+            LineCount = Mathf.Min(MaxLines, compare.Lines.Count);
+            for (int i = 0; i < MaxLines; i++)
+            {
+                bool on = i < LineCount;
+                _lineText[i].gameObject.SetActive(on);
+                _lineDelta[i].gameObject.SetActive(on);
+                if (!on) continue;
+                var line = compare.Lines[i];
+                _lineText[i].text = line.OnItem ? line.Text : line.Text + "  (lost)";
+                _lineText[i].color = line.OnItem ? (line.IsPrimary ? UiColors.Ivory : UiColors.Parchment) : UiColors.Faint;
+                _lineDelta[i].text = compare.IsWorn ? string.Empty : line.Sign == 0 ? "=" : line.ChangeText;
+                _lineDelta[i].color = line.Sign > 0 ? UiColors.Heal : line.Sign < 0 ? UiColors.Danger : UiColors.Faint;
+            }
+
+            _compare.text = compare.IsWorn ? "You are wearing this."
+                : compare.Worn != null ? "Against " + compare.Worn.Name + ", worn now."
+                : "Nothing is worn in this slot.";
+
+            _perk.gameObject.SetActive(item.HasPerk);
+            if (item.HasPerk)
+            {
+                _perkName.text = item.PerkName;
+                _perkText.text = item.PerkText;
+            }
+
+            _shards.text = "YOU HAVE " + locker.Shards + " SHARDS";
+            EquipButton.SetLabel(worn ? "TAKE OFF" : "EQUIP");
+
+            var level = _family.CheckLevelUp(item);
+            LevelButton.SetLabel(level == GearCheck.Maxed ? "MAX LEVEL" : "LEVEL UP  " + item.NextLevelCost);
+            LevelButton.SetLocked(level == GearCheck.Ok ? null
+                : level == GearCheck.Maxed ? "It is at the highest level"
+                : level == GearCheck.NeedsShards ? "Needs " + item.NextLevelCost + " shards, you have " + locker.Shards
+                : "It is not in the stash");
+
+            var repair = _family.CheckRepair(item);
+            RepairButton.SetLabel(repair == RepairCheck.Whole ? "WHOLE" : "REPAIR  " + item.RepairCost);
+            RepairButton.SetLocked(repair == RepairCheck.Ok ? null
+                : repair == RepairCheck.Whole ? "It needs no mending"
+                : repair == RepairCheck.NeedsGold ? "Needs " + item.RepairCost + " gold"
+                : "It is not in the stash");
+
+            SellButton.SetLabel("SELL  " + item.SellValue);
+            SalvageButton.SetLabel("SALVAGE  " + item.SalvageValue);
+        }
+
+        private static string WearLine(GearWear wear)
+        {
+            switch (wear)
+            {
+                case GearWear.PerFight: return "WEARS WITH EACH FIGHT";
+                case GearWear.PerHit: return "WEARS WITH EACH HIT TAKEN";
+                default: return "WEARS WITH EACH FLOOR";
+            }
+        }
+
+        // ---------- Actions ----------
+
+        private void ToggleWorn()
+        {
+            if (Item == null) return;
+            bool worn = _family.Gear.IsEquipped(Item);
+            bool done = worn ? _family.Unequip(Item.Slot) : _family.Equip(Item);
+            if (!done) return;
+            _ui.Play(UiCue.Equip);
+            Motion.Punch(_iconRt, worn ? 0.08f : 0.18f, 0.26f);
+            Refresh(false);
+        }
+
+        private void LevelUp()
+        {
+            if (Item == null || !_family.TryLevelUp(Item)) return;
+            _ui.Play(UiCue.LevelUp);
+            Motion.Punch(_iconRt, 0.22f, 0.3f);
+            Motion.Tint(_glow, Color.white.WithAlpha(0.9f), _glow.color, 0.5f);
+            Refresh(false);
+        }
+
+        private void Repair()
+        {
+            if (Item == null || !_family.Repair(Item)) return;
+            _ui.Play(UiCue.Repair);
+            Motion.Punch(_iconRt, 0.12f, 0.26f);
+            Refresh(false);
+        }
+
+        /// <summary>Sells or salvages; a Rare or better asks first.</summary>
+        private void Part(Pending what)
+        {
+            if (Item == null) return;
+            if (Item.Rarity >= GearRarity.Rare)
+            {
+                _ui.Play(UiCue.Click);
+                Ask(what);
+                return;
+            }
+
+            Do(what);
+        }
+
+        private void Ask(Pending what)
+        {
+            _pending = what;
+            bool asking = what != Pending.None && Item != null;
+            _actions.gameObject.SetActive(!asking);
+            _confirm.gameObject.SetActive(asking);
+            if (!asking) return;
+            bool sell = what == Pending.Sell;
+            _confirmText.text = (sell ? "Sell " : "Break ") + GearUi.Named(Item) + (sell ? " for " + Item.SellValue + " gold?" : " into " + Item.SalvageValue + " shards?")
+                + "\n<size=80%>" + GearUi.Tinted("It is gone for good.", UiColors.Parchment) + "</size>";
+            ConfirmButton.SetLabel(sell ? "SELL" : "SALVAGE");
+            Motion.Scale(_confirm, 0.94f, 1f, 0.22f, Ease.OutBack);
+        }
+
+        private void Do(Pending what)
+        {
+            if (Item == null || what == Pending.None) return;
+            var item = Item;
+            bool sell = what == Pending.Sell;
+            int got = sell ? _family.Sell(item) : _family.Salvage(item);
+            if (got < 0) return;
+            _ui.Play(sell ? UiCue.Coin : UiCue.Shards);
+            _ui.Toast(sell ? "Sold for " + got + " gold" : "Salvaged for " + got + " shards", sell ? UiColors.Gold : UiColors.Magic);
+            Parted?.Invoke(item, got, sell);
+            Close();
+        }
+    }
+}
