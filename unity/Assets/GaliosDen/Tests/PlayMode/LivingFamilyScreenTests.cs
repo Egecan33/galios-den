@@ -31,6 +31,9 @@ namespace GaliosDen.Game.Tests
             family.Record(report);
         }
 
+        /// <summary>With GALIOS_GALLERY set, stills of each screen go to unity/Gallery.</summary>
+        private static bool Gallery => !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("GALIOS_GALLERY"));
+
         [UnityTest]
         public IEnumerator The_picker_shows_a_spouse_but_never_sends_them_down()
         {
@@ -49,6 +52,7 @@ namespace GaliosDen.Game.Tests
             picker.Select(spouse, false);
             Assert.That(picker.LockReason, Is.EqualTo("Married in: cannot go down"));
             Assert.That(picker.ChooseButton.Locked, Is.True);
+            if (Gallery) { yield return UiHarness.Wait(0.8f); yield return UiHarness.Capture("family-picker-spouse"); }
             var before = family.Bloodline.Current;
             picker.Choose();
             picker.ChooseButton.Press();
@@ -88,6 +92,7 @@ namespace GaliosDen.Game.Tests
             Assert.That(sheet.Open, Is.True);
             Assert.That(sheet.Lines, Is.EqualTo(summary.Chronicle.Count));
             Assert.That(sheet.Texts[0], Does.Contain("years passed"));
+            if (Gallery) { yield return UiHarness.Wait(1.0f); yield return UiHarness.Capture("family-chronicle-sheet"); }
             Assert.That(UiHarness.Problems("ChronicleSheet", new[] { "Card" }), Is.Empty);
             Assert.That(UiHarness.Problems("ChronicleSheet/Card", new[] { "Close" }), Is.Empty, "the button sits inside the card");
 
@@ -130,11 +135,13 @@ namespace GaliosDen.Game.Tests
             yield return UiHarness.Wait(0.3f);
             Assert.That(page.ZoomedOut, Is.True);
             Assert.That(page.BuiltNodes, Is.GreaterThan(close), "the whole-tree view shows more people");
+            if (Gallery) { yield return UiHarness.Wait(0.4f); yield return UiHarness.Capture("family-whole-tree"); }
 
             var spouse = c.Progression.Bloodline.All.First(p => !p.IsBlood);
             page.OpenCard(spouse);
             yield return UiHarness.Wait(0.5f);
             Assert.That(page.CardOpen, Is.True);
+            if (Gallery) { yield return UiHarness.Wait(0.3f); yield return UiHarness.Capture("family-tree-card"); }
             page.CloseCard();
             yield return UiHarness.Wait(0.3f);
             Assert.That(UiHarness.Problems("Hall/Content/Family/Sheet/Body", new[] { "Summary", "FindHeir", "Zoom", "Chronicle" }), Is.Empty);
@@ -171,6 +178,7 @@ namespace GaliosDen.Game.Tests
             var sheet = picker.Match;
             Assert.That(sheet.Open, Is.True);
             Assert.That(sheet.Suitors.Count, Is.EqualTo(FamilyTuning.Suitors));
+            if (Gallery) { yield return UiHarness.Wait(0.6f); yield return UiHarness.Capture("family-match-sheet"); }
             Assert.That(UiHarness.Problems("MatchSheet/Card", new[] { "NewSuitors", "Close" }), Is.Empty);
 
             int pick = Enumerable.Range(0, sheet.Suitors.Count).First(i => family.CheckMatch(person, i) == MatchCheck.Ok);

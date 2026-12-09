@@ -256,6 +256,8 @@ namespace GaliosDen.Game.UI
             _offer = people;
             _root.gameObject.SetActive(true);
             _root.SetAsLastSibling();
+            // Sheets, lesson cards and toasts (the overlay) stay above the picker, so the match sheet opens over it.
+            if (_ui.Overlay != null && _ui.Overlay.parent == _root.parent) _ui.Overlay.SetAsLastSibling();
             _ui.Type.Gold(_title);
             _who.gameObject.SetActive(_living);
             int count = people.Count;

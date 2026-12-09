@@ -121,6 +121,9 @@ namespace GaliosDen.Game.UI
             switch (heir.Fate)
             {
                 case HeirFate.Alive:
+                    // The living family: someone never sent down may still die of old age, and a spouse never goes down.
+                    if (heir.DeathYear.HasValue) return "Died of old age at " + heir.AgeIn(heir.DeathYear.Value);
+                    if (!heir.IsBlood) return "Married in: stays home";
                     return current ? "Leads the family now" : "Waits to be chosen";
                 case HeirFate.Fell:
                 {
