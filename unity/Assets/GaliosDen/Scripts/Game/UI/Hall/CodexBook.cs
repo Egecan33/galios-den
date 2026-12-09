@@ -1,3 +1,4 @@
+using GaliosDen.Core.Locale;
 using System;
 using System.Collections.Generic;
 using GaliosDen.Core.Combat.Patterns;
@@ -448,7 +449,7 @@ namespace GaliosDen.Game.UI
             var entry = new CodexEntry(EnemyKey(enemy.Id), TitleCase(enemy.Name), true, picture)
             {
                 Mastered = tier >= CodexKnowledge.MaxTier,
-                Kicker = (boss ? "BOSS" : "CREATURE") + (home != null ? " OF " + home.ToUpperInvariant() : string.Empty),
+                Kicker = home != null ? Loc.Format(boss ? "BOSS OF {home}" : "CREATURE OF {home}", ("home", home.ToUpperInvariant())) : boss ? "BOSS" : "CREATURE",
             };
 
             string met = tier >= CodexKnowledge.MaxTier ? "Fully known: met " + meetings + (meetings == 1 ? " time." : " times.") : "Met " + meetings + " of the " + needed + " times it takes to know it fully.";

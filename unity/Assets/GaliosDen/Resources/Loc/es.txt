@@ -13898,3 +13898,151 @@ msgstr "ABIERTA"
 #: Game/UI/Hall/TodaySheet.cs:159
 msgid "{season}, day {day} of {days}  ·  new day in {hours} h"
 msgstr "{season}, día {day} de {days}  ·  nuevo día en {hours} h"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n}% damage dealt"
+msgstr "{sign}{n} % de daño infligido"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n}% damage taken"
+msgstr "{sign}{n} % de daño recibido"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n}% gold"
+msgstr "{sign}{n} % de oro"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n}% gold per kill"
+msgstr "{sign}{n} % de oro por baja"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n}% enemy speed"
+msgstr "{sign}{n} % de velocidad enemiga"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n}% potion healing"
+msgstr "{sign}{n} % de curación de pociones"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n}% minigame speed"
+msgstr "{sign}{n} % de velocidad de minijuegos"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n}% weak spot size"
+msgstr "{sign}{n} % de tamaño del punto débil"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n} max HP"
+msgstr "{sign}{n} PV máx."
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n} potions"
+msgstr "{sign}{n} pociones"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n} attack"
+msgstr "{sign}{n} de ataque"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n} Focus at start"
+msgstr "{sign}{n} de Foco inicial"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n} rage potions"
+msgstr "{sign}{n} pociones de furia"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "ability cost: {sign}{n} Focus"
+msgstr "Coste de habilidad: {sign}{n} de Foco"
+
+#: runtime (picker chips, Codex, music list)
+msgid "+{s}s warning"
+msgstr "+{s} s de aviso"
+
+#: runtime (picker chips, Codex, music list)
+msgid "carries {n} potions at most"
+msgstr "lleva {n} pociones como máximo"
+
+#. {home}: a biome name in capitals
+#: runtime (picker chips, Codex, music list)
+msgid "BOSS OF {home}"
+msgstr "JEFE DE {home}"
+
+#. {home}: a biome name in capitals
+#: runtime (picker chips, Codex, music list)
+msgid "CREATURE OF {home}"
+msgstr "CRIATURA DE {home}"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Attacks"
+msgstr "Ataques"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Biomes"
+msgstr "Biomas"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Creatures"
+msgstr "Criaturas"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Elite Traits"
+msgstr "Rasgos de élite"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Family Events"
+msgstr "Sucesos familiares"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Gear Found"
+msgstr "Equipo hallado"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Gear"
+msgstr "Equipo"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Pact Conditions"
+msgstr "Condiciones del pacto"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Pacts"
+msgstr "Pactos"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Your House"
+msgstr "Tu casa"
+
+#: runtime (picker chips, Codex, music list)
+msgid "The Hall"
+msgstr "El Salón"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Any boss fight"
+msgstr "Cualquier combate de jefe"
+
+#: runtime (picker chips, Codex, music list)
+msgid "The secret boss"
+msgstr "El jefe secreto"
+
+#: runtime (picker chips, Codex, music list)
+msgid "The Training Yard"
+msgstr "El Patio de armas"
+
+#: runtime (picker chips, Codex, music list)
+msgid "The credits"
+msgstr "Los créditos"

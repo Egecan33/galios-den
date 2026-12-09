@@ -1,3 +1,4 @@
+using GaliosDen.Core.Locale;
 using System;
 using System.Collections.Generic;
 using GaliosDen.Core.Lineage;
@@ -604,13 +605,13 @@ namespace GaliosDen.Game.UI
             AddScale(mine.WeakSpotRadiusScale / plain.WeakSpotRadiusScale, "weak spot size", true);
             if (mine.TellLeadSeconds - plain.TellLeadSeconds > 0.01)
             {
-                _deltaText.Add($"+{mine.TellLeadSeconds - plain.TellLeadSeconds:0.0}s warning");
+                _deltaText.Add(Loc.Format("+{s}s warning", ("s", Math.Round(mine.TellLeadSeconds - plain.TellLeadSeconds, 1))));
                 _deltaGood.Add(true);
             }
 
             if (mine.PotionCap > 0 && plain.PotionCap == 0)
             {
-                _deltaText.Add($"carries {mine.PotionCap} potions at most");
+                _deltaText.Add(Loc.Format("carries {n} potions at most", ("n", mine.PotionCap)));
                 _deltaGood.Add(false);
             }
 
@@ -618,7 +619,7 @@ namespace GaliosDen.Game.UI
             foreach (var gene in child.Genes) bonus += GeneCatalog.Get(gene).GoldBonusPercent;
             if (bonus != 0 && Math.Abs(mine.RunGoldScale - plain.RunGoldScale) < 0.001)
             {
-                _deltaText.Add(Lexicon.Signed(bonus) + " gold");
+                _deltaText.Add(Loc.Format("{sign}{n}% gold", ("sign", bonus > 0 ? "+" : "-"), ("n", Math.Abs(bonus))));
                 _deltaGood.Add(bonus > 0);
             }
 
@@ -632,7 +633,9 @@ namespace GaliosDen.Game.UI
         private void AddInt(int delta, string what, bool moreIsGood, string unit = null)
         {
             if (delta == 0) return;
-            _deltaText.Add(unit != null ? $"{what}: {(delta > 0 ? "-" : "+")}{Mathf.Abs(delta)} {unit}" : (delta > 0 ? "+" : "") + delta + " " + what);
+            _deltaText.Add(unit != null
+                ? Loc.Format(what + ": {sign}{n} " + unit, ("sign", delta > 0 ? "-" : "+"), ("n", Mathf.Abs(delta)))
+                : Loc.Format("{sign}{n} " + what, ("sign", delta > 0 ? "+" : "-"), ("n", Mathf.Abs(delta))));
             _deltaGood.Add(delta > 0 == moreIsGood);
         }
 
@@ -641,7 +644,7 @@ namespace GaliosDen.Game.UI
             if (double.IsNaN(ratio) || double.IsInfinity(ratio)) return;
             int percent = (int)Math.Round((ratio - 1.0) * 100.0);
             if (percent == 0) return;
-            _deltaText.Add(Lexicon.Signed(percent) + " " + what);
+            _deltaText.Add(Loc.Format("{sign}{n}% " + what, ("sign", percent > 0 ? "+" : "-"), ("n", Math.Abs(percent))));
             _deltaGood.Add(percent > 0 == moreIsGood);
         }
     }

@@ -264,5 +264,17 @@ msgstr """"
             var t = new Translator(table);
             Assert.That(t.Translate("STASH  ·  CREATURES"), Is.EqualTo("SANDIK  ·  CREATURES"));
         }
+
+        [Test]
+        public void A_quoted_line_and_a_label_with_a_stop_find_their_words()
+        {
+            var table = new LocTable("de");
+            table.Add(new LocEntry("Mind the pointy bits.", "Vorsicht, spitz."));
+            table.Add(new LocEntry("Mastery", "Meisterschaft"));
+            var t = new Translator(table);
+            Assert.That(t.Translate("\u201CMind the pointy bits.\u201D"), Is.EqualTo("\u201EVorsicht, spitz.\u201C"));
+            Assert.That(t.Translate("Mastery."), Is.EqualTo("Meisterschaft."));
+            Assert.That(t.Translate("Mastery:"), Is.EqualTo("Meisterschaft:"));
+        }
     }
 }

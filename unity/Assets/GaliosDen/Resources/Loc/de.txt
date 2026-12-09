@@ -2621,7 +2621,7 @@ msgstr "Zufällig"
 
 #: Game/UI/Hall/MusicSheet.cs:91
 msgid "Tap a track to listen. The round mark plays it in the Hall."
-msgstr "Tippe auf ein Stück, um es anzuhören. Mit der runden Marke läuft es in der Halle."
+msgstr "Tippe ein Stück an. Die runde Marke spielt es in der Halle."
 
 #: Game/UI/Hall/MusicSheet.cs:97
 msgid "The list is still on its way."
@@ -2741,7 +2741,7 @@ msgstr "Die Macher und deine Familie"
 
 #: Game/UI/Hall/SettingsSheet.cs:185
 msgid "Reset all progress"
-msgstr "Allen Fortschritt zurücksetzen"
+msgstr "Alles zurücksetzen"
 
 #: Game/UI/Hall/SettingsSheet.cs:190
 msgid "A new house, from nothing"
@@ -6759,7 +6759,7 @@ msgstr "Augen auf die Tür"
 
 #: Core/Gear/GearCatalog.cs:138; catalog: gear
 msgid "Mud-Caked Boots"
-msgstr "Schlammverkrustete Stiefel"
+msgstr "Schlammstiefel"
 
 #: Core/Gear/GearCatalog.cs:139; catalog: gear
 msgid "Crypt Sandals"
@@ -13440,7 +13440,7 @@ msgstr "Der Torzoll: {0} Gold bleiben hier."
 #. Loc.Format template (k3.callsites.md #10); {0}: gold; {1}: gear pieces found; {2}/{3}: hit points / max; {ink}..{ink3}: colour codes, keep the tags; gate screen
 #: Game/UI/Screens.cs:128
 msgid "You carry <color=#{ink}>{0} gold</color>, <color=#{ink2}>{1} gear</color> and <color=#{ink3}>{2}/{3} HP</color>"
-msgstr "Du trägst <color=#{ink}>{0} Gold</color>, <color=#{ink2}>{1} Ausrüstungsteile</color> und <color=#{ink3}>{2}/{3} LP</color>"
+msgstr "Du trägst <color=#{ink}>{0} Gold</color>, <color=#{ink2}>{1} Teile</color> und <color=#{ink3}>{2}/{3} LP</color>"
 
 #. Loc.Format template (k3.callsites.md #10); {0}: gold; {1}/{2}: hit points / max; {ink}, {ink3}: colour codes, keep the tags; gate screen
 #: Game/UI/Screens.cs:129
@@ -13886,3 +13886,151 @@ msgstr "OFFEN"
 #: Game/UI/Hall/TodaySheet.cs:159
 msgid "{season}, day {day} of {days}  ·  new day in {hours} h"
 msgstr "{season}, Tag {day} von {days}  ·  neuer Tag in {hours} Std."
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n}% damage dealt"
+msgstr "{sign}{n} % Schaden"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n}% damage taken"
+msgstr "{sign}{n} % erlittener Schaden"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n}% gold"
+msgstr "{sign}{n} % Gold"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n}% gold per kill"
+msgstr "{sign}{n} % Gold pro Sieg"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n}% enemy speed"
+msgstr "{sign}{n} % Gegnertempo"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n}% potion healing"
+msgstr "{sign}{n} % Trankheilung"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n}% minigame speed"
+msgstr "{sign}{n} % Minispieltempo"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n}% weak spot size"
+msgstr "{sign}{n} % Schwachstellengröße"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n} max HP"
+msgstr "{sign}{n} max. LP"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n} potions"
+msgstr "{sign}{n} Tränke"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n} attack"
+msgstr "{sign}{n} Angriff"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n} Focus at start"
+msgstr "{sign}{n} Fokus zu Beginn"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n} rage potions"
+msgstr "{sign}{n} Wuttränke"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "ability cost: {sign}{n} Focus"
+msgstr "Fähigkeitskosten: {sign}{n} Fokus"
+
+#: runtime (picker chips, Codex, music list)
+msgid "+{s}s warning"
+msgstr "+{s} s Vorwarnung"
+
+#: runtime (picker chips, Codex, music list)
+msgid "carries {n} potions at most"
+msgstr "trägt höchstens {n} Tränke"
+
+#. {home}: a biome name in capitals
+#: runtime (picker chips, Codex, music list)
+msgid "BOSS OF {home}"
+msgstr "BOSS  ·  {home}"
+
+#. {home}: a biome name in capitals
+#: runtime (picker chips, Codex, music list)
+msgid "CREATURE OF {home}"
+msgstr "KREATUR  ·  {home}"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Attacks"
+msgstr "Angriffe"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Biomes"
+msgstr "Biome"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Creatures"
+msgstr "Kreaturen"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Elite Traits"
+msgstr "Elite-Eigenschaften"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Family Events"
+msgstr "Familienereignisse"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Gear Found"
+msgstr "Gefundene Ausrüstung"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Gear"
+msgstr "Ausrüstung"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Pact Conditions"
+msgstr "Paktbedingungen"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Pacts"
+msgstr "Pakte"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Your House"
+msgstr "Dein Haus"
+
+#: runtime (picker chips, Codex, music list)
+msgid "The Hall"
+msgstr "Die Halle"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Any boss fight"
+msgstr "Jeder Bosskampf"
+
+#: runtime (picker chips, Codex, music list)
+msgid "The secret boss"
+msgstr "Der geheime Boss"
+
+#: runtime (picker chips, Codex, music list)
+msgid "The Training Yard"
+msgstr "Der Übungsplatz"
+
+#: runtime (picker chips, Codex, music list)
+msgid "The credits"
+msgstr "Der Abspann"

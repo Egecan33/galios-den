@@ -13926,3 +13926,151 @@ msgstr "AÇIK"
 #: Game/UI/Hall/TodaySheet.cs:159
 msgid "{season}, day {day} of {days}  ·  new day in {hours} h"
 msgstr "{season}, {days} günün {day}. günü  ·  yeni gün {hours} saat sonra"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n}% damage dealt"
+msgstr "Verilen hasar {sign}%{n}"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n}% damage taken"
+msgstr "Alınan hasar {sign}%{n}"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n}% gold"
+msgstr "Altın {sign}%{n}"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n}% gold per kill"
+msgstr "Leş başına altın {sign}%{n}"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n}% enemy speed"
+msgstr "Düşman hızı {sign}%{n}"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n}% potion healing"
+msgstr "İksir şifası {sign}%{n}"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n}% minigame speed"
+msgstr "Mini oyun hızı {sign}%{n}"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n}% weak spot size"
+msgstr "Zayıf nokta boyu {sign}%{n}"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n} max HP"
+msgstr "Azami can {sign}{n}"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n} potions"
+msgstr "İksir {sign}{n}"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n} attack"
+msgstr "Saldırı {sign}{n}"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n} Focus at start"
+msgstr "Başlangıç Odağı {sign}{n}"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "{sign}{n} rage potions"
+msgstr "Öfke iksiri {sign}{n}"
+
+#. {sign}: + or -; {n}: a number
+#: runtime (picker chips, Codex, music list)
+msgid "ability cost: {sign}{n} Focus"
+msgstr "Yetenek bedeli: {sign}{n} Odak"
+
+#: runtime (picker chips, Codex, music list)
+msgid "+{s}s warning"
+msgstr "+{s} sn uyarı"
+
+#: runtime (picker chips, Codex, music list)
+msgid "carries {n} potions at most"
+msgstr "En çok {n} iksir taşır"
+
+#. {home}: a biome name in capitals
+#: runtime (picker chips, Codex, music list)
+msgid "BOSS OF {home}"
+msgstr "{home} MUHAFIZI"
+
+#. {home}: a biome name in capitals
+#: runtime (picker chips, Codex, music list)
+msgid "CREATURE OF {home}"
+msgstr "{home} YARATIĞI"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Attacks"
+msgstr "Saldırılar"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Biomes"
+msgstr "Bölgeler"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Creatures"
+msgstr "Yaratıklar"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Elite Traits"
+msgstr "Seçkin Özellikleri"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Family Events"
+msgstr "Aile Olayları"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Gear Found"
+msgstr "Bulunan Teçhizat"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Gear"
+msgstr "Teçhizat"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Pact Conditions"
+msgstr "Ahit Şartları"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Pacts"
+msgstr "Ahitler"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Your House"
+msgstr "Hanen"
+
+#: runtime (picker chips, Codex, music list)
+msgid "The Hall"
+msgstr "Salon"
+
+#: runtime (picker chips, Codex, music list)
+msgid "Any boss fight"
+msgstr "Her muhafız dövüşü"
+
+#: runtime (picker chips, Codex, music list)
+msgid "The secret boss"
+msgstr "Gizli muhafız"
+
+#: runtime (picker chips, Codex, music list)
+msgid "The Training Yard"
+msgstr "İdman Avlusu"
+
+#: runtime (picker chips, Codex, music list)
+msgid "The credits"
+msgstr "Emeği geçenler"

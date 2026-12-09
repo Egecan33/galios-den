@@ -30,7 +30,7 @@ namespace GaliosDen.Core.Locale
 
         private static readonly Regex SlotPattern = new Regex(@"\{([A-Za-z][A-Za-z0-9_]*|\d+)\}", RegexOptions.CultureInvariant);
 
-        private static readonly string[] Separators = { "\n", "  ·  ", " · ", "  —  ", " — " };
+        private static readonly string[] Separators = { "\n", "  ·  ", " · ", "  —  ", " — ", ": " };  // a name and its rule ("Bulwark: ...") last
 
         private readonly Dictionary<string, string> _plain = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly Dictionary<string, string> _context = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -135,6 +135,23 @@ namespace GaliosDen.Core.Locale
                 {
                     string filled = template.TryFill(this, text, depth, true);
                     if (filled != null) return MatchCase(filled, text, template.Key);
+                }
+            }
+
+            // A quoted line, or a label with a stop or a colon after it ("Mastery."): the words inside.
+            if (depth < MaxDepth && text.Length > 2)
+            {
+                char first = text[0], last = text[text.Length - 1];
+                if ((first == '\u201C' && last == '\u201D') || (first == '"' && last == '"'))
+                {
+                    string inner = Whole(text.Substring(1, text.Length - 2), depth + 1);
+                    if (inner != null) return Quote(inner);
+                }
+
+                if ((last == '.' || last == ':') && text[text.Length - 2] != '.')
+                {
+                    string inner = Whole(text.Substring(0, text.Length - 1), depth + 1);
+                    if (inner != null) return inner.EndsWith(last.ToString(), StringComparison.Ordinal) || inner.EndsWith("!") || inner.EndsWith("?") ? inner : inner + last;
                 }
             }
 
@@ -354,6 +371,17 @@ namespace GaliosDen.Core.Locale
             foreach (char c in text)
                 if (char.IsLetter(c)) return c;
             return ' ';
+        }
+
+        /// <summary>A quotation in this language's marks: „…“ in German, «…» in Spanish, “…” elsewhere.</summary>
+        private string Quote(string text)
+        {
+            switch (Language)
+            {
+                case Languages.German: return "\u201E" + text + "\u201C";
+                case Languages.Spanish: return "\u00AB" + text + "\u00BB";
+                default: return "\u201C" + text + "\u201D";
+            }
         }
 
         private static bool HasLetter(string text)
