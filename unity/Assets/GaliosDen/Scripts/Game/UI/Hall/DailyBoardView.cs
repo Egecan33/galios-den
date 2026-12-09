@@ -60,7 +60,7 @@ namespace GaliosDen.Game.UI
 
         private void Build()
         {
-            var dim = UiKit.Image(UiKit.Stretch(_root, "Dim"), null, new Color(0.02f, 0.01f, 0.04f, 0.82f), false, true);
+            var dim = UiKit.Image(SafeArea.BleedOut(UiKit.Stretch(_root, "Dim")), null, new Color(0.02f, 0.01f, 0.04f, 0.82f), false, true);
             var close = dim.gameObject.AddComponent<Button>();
             close.transition = Selectable.Transition.None;
             close.onClick.AddListener(Hide);
@@ -84,6 +84,8 @@ namespace GaliosDen.Game.UI
             if (_filling != null) StopCoroutine(_filling);
             _filling = StartCoroutine(Fill(family, house));
         }
+
+        public bool Visible => _root.gameObject.activeSelf;
 
         public void Hide()
         {

@@ -66,6 +66,7 @@ namespace GaliosDen.Game.UI
         public static HeirPickerView Create(UiContext ui, Transform parent)
         {
             var root = UiKit.Stretch(parent, "HeirPicker");
+            SafeAreaFitter.Fit(root);
             UiKit.SubCanvas(root, true);
             var view = root.gameObject.AddComponent<HeirPickerView>();
             view._ui = ui;
@@ -84,7 +85,9 @@ namespace GaliosDen.Game.UI
 
             var topShade = chrome.Sprite(_root, "TopShade", UiArt.Fade, top, new Vector2(0, -240), new Vector2(4000, 480), new Color(0.02f, 0.01f, 0.04f, 0.8f));
             topShade.rectTransform.localScale = new Vector3(1, -1, 1);
-            chrome.Sprite(_root, "BottomShade", UiArt.Fade, new Vector2(0.5f, 0f), new Vector2(0, 560), new Vector2(4000, 1120), new Color(0.02f, 0.01f, 0.04f, 0.85f));
+            var bottomShade = chrome.Sprite(_root, "BottomShade", UiArt.Fade, new Vector2(0.5f, 0f), new Vector2(0, 560), new Vector2(4000, 1120), new Color(0.02f, 0.01f, 0.04f, 0.85f));
+            SafeArea.EdgeCap(_root, "TopCap", true, topShade.color);
+            SafeArea.EdgeCap(_root, "BottomCap", false, bottomShade.color);
 
             _kicker = type.Text(_root, "Kicker", "", TextStyle.Label, top, new Vector2(0, -70), new Vector2(980, 36));
             _kicker.color = UiColors.Gold;

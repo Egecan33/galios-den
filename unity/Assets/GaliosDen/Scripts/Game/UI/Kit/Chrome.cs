@@ -167,10 +167,10 @@ namespace GaliosDen.Game.UI
             image.raycastTarget = false;
         }
 
-        /// <summary>A full-screen dimmer that also eats taps behind a sheet.</summary>
+        /// <summary>A full-screen dimmer that also eats taps behind a sheet. It reaches past a safe-area root to the screen's real edges.</summary>
         public Image Scrim(Transform parent, string name, float alpha, bool blocks = true)
         {
-            var rt = UiKit.Stretch(parent, name);
+            var rt = SafeArea.BleedOut(UiKit.Stretch(parent, name));
             var image = rt.gameObject.AddComponent<Image>();
             image.color = new Color(0.02f, 0.01f, 0.04f, alpha);
             image.raycastTarget = blocks;

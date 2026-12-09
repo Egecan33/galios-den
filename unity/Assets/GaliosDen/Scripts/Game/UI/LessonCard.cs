@@ -67,7 +67,7 @@ namespace GaliosDen.Game.UI
             _frame.raycastTarget = false;
 
             // The whole screen is the "continue" button once the card has been up long enough to read.
-            var hit = UiKit.Image(UiKit.Stretch(_root, "Tap"), null, new Color(0, 0, 0, 0), false, true);
+            var hit = UiKit.Image(SafeArea.BleedOut(UiKit.Stretch(_root, "Tap")), null, new Color(0, 0, 0, 0), false, true);
             var button = hit.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
             button.onClick.AddListener(() => _tapped = true);
@@ -190,10 +190,12 @@ namespace GaliosDen.Game.UI
             {
                 float l = Mathf.Clamp(hole.xMin, -w / 2, w / 2), r = Mathf.Clamp(hole.xMax, -w / 2, w / 2);
                 float b = Mathf.Clamp(hole.yMin, -h / 2, h / 2), t = Mathf.Clamp(hole.yMax, -h / 2, h / 2);
-                Place(_dims[0], -w / 2, t, w / 2, h / 2);   // above
-                Place(_dims[1], -w / 2, -h / 2, w / 2, b);  // below
-                Place(_dims[2], -w / 2, b, l, t);           // left
-                Place(_dims[3], r, b, w / 2, t);            // right
+                // The outer edges reach past the safe area, so the dim covers the glass under a notch too.
+                const float past = SafeArea.Bleed;
+                Place(_dims[0], -w / 2 - past, t, w / 2 + past, h / 2 + past);   // above
+                Place(_dims[1], -w / 2 - past, -h / 2 - past, w / 2 + past, b);  // below
+                Place(_dims[2], -w / 2 - past, b, l, t);                         // left
+                Place(_dims[3], r, b, w / 2 + past, t);                          // right
                 float d = Mathf.Max(hole.width, hole.height) * 1.08f;
                 _frame.gameObject.SetActive(true);
                 _frame.rectTransform.anchoredPosition = hole.center;
@@ -206,7 +208,7 @@ namespace GaliosDen.Game.UI
             }
             else
             {
-                Place(_dims[0], -w / 2, -h / 2, w / 2, h / 2);
+                Place(_dims[0], -w / 2 - SafeArea.Bleed, -h / 2 - SafeArea.Bleed, w / 2 + SafeArea.Bleed, h / 2 + SafeArea.Bleed);
                 for (int i = 1; i < _dims.Length; i++) Place(_dims[i], 0, 0, 0, 0);
                 _frame.gameObject.SetActive(false);
                 _card.anchoredPosition = new Vector2(0, -h * 0.05f);

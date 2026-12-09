@@ -182,6 +182,7 @@ namespace GaliosDen.Game.Flow
             context.Ring = RingView.Create(ui, root);
             context.Popups = PopupLayer.Create(ui, type, root, context.Camera.Camera);
             var overlay = UiKit.Stretch(root, "Overlay");
+            SafeAreaFitter.Fit(overlay); // sheets, lesson cards and toasts stay clear of the notch; their scrims bleed back out
             context.Ui = new UiContext(chrome, overlay);
             context.Hud = HudView.Create(context.Ui, root);
             context.Hall = HallScreen.Create(context.Ui, root);
@@ -196,11 +197,17 @@ namespace GaliosDen.Game.Flow
         }
     }
 
-    /// <summary>Keeps the portrait layout inside any window: match width on tall screens, height on wide ones.</summary>
+    /// <summary>
+    /// Keeps the portrait layout inside any window: match width on tall
+    /// screens, height on wide ones. On a phone the window is the safe area,
+    /// so the 1080 x 1920 layout never reaches under a notch or cutout
+    /// (<see cref="SafeArea.Fit"/>).
+    /// </summary>
     public sealed class ScalerFit : MonoBehaviour
     {
         private CanvasScaler _scaler;
-        private Vector2Int _size;
+        private Vector2 _screen;
+        private Rect _safe;
 
         public void Bind(CanvasScaler scaler) => _scaler = scaler;
 
@@ -209,13 +216,21 @@ namespace GaliosDen.Game.Flow
         private void Update()
         {
             if (_canvas == null) _canvas = GetComponent<Canvas>();
-            var size = new Vector2Int(Screen.width, Screen.height);
+            var safe = SafeArea.Read(out var screen);
             var camera = _canvas != null && _canvas.renderMode == RenderMode.ScreenSpaceCamera ? _canvas.worldCamera : null;
-            if (camera != null && camera.targetTexture != null) size = new Vector2Int(camera.targetTexture.width, camera.targetTexture.height);
-            if (size == _size || _scaler == null) return;
-            _size = size;
-            float aspect = size.x / (float)Mathf.Max(1, size.y);
-            _scaler.matchWidthOrHeight = aspect < 1080f / 1920f ? 0f : 1f;
+            if (camera != null && camera.targetTexture != null)
+            {
+                // Drawn into a texture (the gallery): the texture is the whole screen and has no cutouts.
+                screen = new Vector2(camera.targetTexture.width, camera.targetTexture.height);
+                safe = new Rect(0f, 0f, screen.x, screen.y);
+            }
+
+            if ((screen == _screen && safe == _safe) || _scaler == null) return;
+            _screen = screen;
+            _safe = safe;
+            SafeArea.Fit(safe, screen, out float match, out var reference);
+            _scaler.matchWidthOrHeight = match;
+            _scaler.referenceResolution = reference;
         }
     }
 }
