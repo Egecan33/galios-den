@@ -303,6 +303,39 @@ namespace GaliosDen.Game.Tests
         }
 
         [UnityTest]
+        public IEnumerator The_who_goes_down_picker_shows_the_hall_through_the_highlighted_person()
+        {
+            int sighted, plain;
+            ulong nursery = FindNursery(true, out sighted, out plain);
+            Assert.That(nursery, Is.GreaterThan(0ul), "no nursery seed gives one child with a sight gene and one without");
+            yield return Boot(family =>
+            {
+                family.TutorialDone = true;
+                Offer(family, nursery);
+            });
+            var director = GameDirector.Current;
+            var c = UiHarness.Context;
+            var senses = director.Challenges.Senses;
+            var watch = director.GetComponent<SenseWatch>();
+            yield return Settle(senses);
+
+            // The living picker lists people in the roster's order, not the order of any offer: read who is highlighted there.
+            var people = new List<Heir>(c.Progression.Bloodline.PendingOffer);
+            people.Reverse();
+            var child = c.Progression.Bloodline.PendingOffer[sighted];
+            c.Picker.ShowLiving(c.Progression, people, people[0]);
+            c.Picker.Select(people.IndexOf(child), false);
+            yield return Settle(senses);
+            Assert.That(watch.Subject, Is.SameAs(child), "the senses follow the highlighted face");
+            Assert.That(senses.Grey + senses.Blur, Is.GreaterThan(0f));
+            Assert.That(senses.InMenu, Is.True, "the picker is a menu");
+
+            c.Picker.Select(people.IndexOf(c.Progression.Bloodline.PendingOffer[plain]), false);
+            yield return Settle(senses);
+            Assert.That(senses.Grey + senses.Blur + senses.Dark, Is.EqualTo(0f));
+        }
+
+        [UnityTest]
         public IEnumerator Every_sensory_gene_has_a_picture_and_other_genes_have_none()
         {
             yield return Boot(family => family.TutorialDone = true);

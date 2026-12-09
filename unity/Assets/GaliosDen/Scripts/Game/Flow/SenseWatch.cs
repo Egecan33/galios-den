@@ -112,9 +112,9 @@ namespace GaliosDen.Game.Flow
             var bloodline = _c.Progression.Bloodline;
             if (_c.Picker != null && _c.Picker.Visible)
             {
-                var offer = bloodline.PendingOffer;
-                int index = _c.Picker.SelectedIndex;
-                return index >= 0 && index < offer.Count ? _director.ShownInHall(offer[index]) : null;
+                // Whoever is highlighted among the faces shown: the living family ("Who goes down?") or an old save's offered children.
+                var person = _c.Picker.SelectedPerson;
+                return person != null ? _director.ShownInHall(person) : null;
             }
 
             // The run is kept until the summary is closed; the Training Yard has no run, only its HUD.
