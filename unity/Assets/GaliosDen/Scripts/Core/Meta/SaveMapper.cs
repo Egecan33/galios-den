@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using GaliosDen.Core.Combat.Patterns;
+using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Minigames;
 using GaliosDen.Core.Modes;
@@ -24,6 +25,7 @@ namespace GaliosDen.Core.Meta
         public readonly FeatBook Feats = new FeatBook();
         public readonly Codex Codex = new Codex();
         public readonly LifetimeStats Stats = new LifetimeStats();
+        public readonly GearLocker Gear = new GearLocker();
         public readonly HashSet<GameModeId> UnlockedModes = new HashSet<GameModeId>();
         public readonly SortedDictionary<int, int> DailyBests = new SortedDictionary<int, int>();
 
@@ -86,6 +88,8 @@ namespace GaliosDen.Core.Meta
                 if (TryParse(name, out FeatId feat)) state.Feats.Earn(feat);
             }
 
+            LoadGear(data.gear ?? new GearRecord(), state.Gear);
+            state.Gear.PruneBodies(id => state.Bloodline.TryGet(id, out var fallen) && fallen.Fate == HeirFate.Fell && !fallen.IsLaidToRest);
             LoadCodex(data.codex ?? new CodexRecord(), state.Codex);
             LoadStats(data.stats ?? new StatsRecord(), state.Stats);
 
@@ -115,6 +119,7 @@ namespace GaliosDen.Core.Meta
                 feats = Names(state.Feats.Earned),
                 codex = SaveCodex(state.Codex),
                 unlockedModes = Names(Sorted(state.UnlockedModes)),
+                gear = SaveGear(state.Gear),
             };
 
             foreach (var find in state.Heirlooms.Found)
@@ -218,6 +223,62 @@ namespace GaliosDen.Core.Meta
             return record;
         }
 
+        private static void LoadGear(GearRecord record, GearLocker locker)
+        {
+            var stash = new List<GearItem>();
+            foreach (var entry in Items(record.stash))
+            {
+                if (entry == null || !GearCatalog.TryGet(entry.baseId, out var info) || !TryParse(entry.rarity, out GearRarity rarity)) continue;
+                stash.Add(Load(entry, info, rarity));
+            }
+
+            locker.Restore(stash, Items(record.equipped), record.shards, record.pullsSinceEpic, record.pullsSinceLegendary, record.totalPulls);
+            foreach (var body in Items(record.bodies))
+            {
+                if (body == null) continue;
+                var held = new List<GearItem>();
+                foreach (var entry in Items(body.items))
+                {
+                    if (entry == null || !GearCatalog.TryGet(entry.baseId, out var info) || !TryParse(entry.rarity, out GearRarity rarity)) continue;
+                    held.Add(Load(entry, info, rarity));
+                }
+
+                locker.RestoreBody(body.heirId, body.floor, held);
+            }
+        }
+
+        private static GearItem Load(GearItemRecord entry, GearBaseInfo info, GearRarity rarity)
+        {
+            var item = new GearItem(info, rarity, Math.Max(0, Math.Min(GearTuning.MaxLevel, entry.level)));
+            item.SetDurability(item.MaxDurability - Math.Max(0, entry.worn));
+            return item;
+        }
+
+        private static GearRecord SaveGear(GearLocker locker)
+        {
+            var record = new GearRecord
+            {
+                shards = locker.Shards,
+                pullsSinceEpic = locker.Pity.SinceEpic,
+                pullsSinceLegendary = locker.Pity.SinceLegendary,
+                totalPulls = locker.Pity.TotalPulls,
+            };
+            foreach (var item in locker.Stash)
+            {
+                record.stash.Add(new GearItemRecord { baseId = item.Base.Id, rarity = item.Rarity.ToString(), level = item.Level, worn = item.MissingDurability });
+            }
+
+            foreach (var item in locker.Loadout) record.equipped.Add(item.Key);
+            foreach (var body in locker.Bodies)
+            {
+                var bodyRecord = new GearBodyRecord { heirId = body.HeirId, floor = body.Floor };
+                foreach (var item in body.Items) bodyRecord.items.Add(new GearItemRecord { baseId = item.Base.Id, rarity = item.Rarity.ToString(), level = item.Level, worn = item.MissingDurability });
+                record.bodies.Add(bodyRecord);
+            }
+
+            return record;
+        }
+
         private static void LoadCodex(CodexRecord record, Codex codex)
         {
             foreach (var id in Items(record.enemies))
@@ -255,6 +316,7 @@ namespace GaliosDen.Core.Meta
             {
                 if (meeting != null) codex.AddMeetings(meeting.id, meeting.count);
             }
+            foreach (var key in Items(record.gear)) codex.FindGear(key);
         }
 
         private static CodexRecord SaveCodex(Codex codex) =>
@@ -272,6 +334,7 @@ namespace GaliosDen.Core.Meta
                 heirlooms = Names(Sorted(codex.Heirlooms)),
                 lessons = Sorted(codex.Lessons),
                 meetings = Sorted(codex.AllMeetings.Keys).Select(k => new CountRecord { id = k, count = codex.Meetings(k) }).ToList(),
+                gear = Sorted(codex.FoundGear),
             };
 
         private static List<SightingRecord> Sightings<T>(IEnumerable<T> entries, Func<T, int?> firstSeenBy)

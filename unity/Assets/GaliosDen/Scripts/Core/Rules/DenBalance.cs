@@ -31,21 +31,34 @@ namespace GaliosDen.Core.Rules
         /// <summary>Bosses' attack: a boss fight is few, heavy blows.</summary>
         public const double BossAttackScale = 2.21;
 
-        /// <summary>Gatekeeper Galio hits harder than the line: he is the first wall.</summary>
+        /// <summary>Gatekeeper Galio hits harder than the line: he is the first wall. Galio is fought before the family has gear.</summary>
         public const double GalioAttack = 1.55;
 
-        /// <summary>The Hexmother's spells hit softer: her patterns are the hard part.</summary>
-        public const double HexAttack = 0.87;
+        // The bosses after Galio are tuned for a hero who wears gear. The mid-game
+        // family (half manor, an Epic weapon and two Rares at +2) and the late
+        // family (full manor, a Legendary and two Epics at +3) are the ones the
+        // bands are measured on, so these bosses carry the gear's power: without
+        // gear the same families win far less (docs/BALANCE.md, "Gear").
 
-        public const double ShadeAttack = 1.38;
+        /// <summary>The Hexmother has more HP than the line so a geared hero's fight still lasts.</summary>
+        public const double HexHp = 1.65;
+
+        /// <summary>The Hexmother's spells hit softer than the line: her patterns are the hard part. Raised for gear.</summary>
+        public const double HexAttack = 1.13;
 
         /// <summary>The Bone Colossus is armored and shows a weak spot: less HP keeps its fight as long as the others'.</summary>
-        public const double ColossusHp = 0.55;
+        public const double ColossusHp = 0.72;
+
+        public const double ColossusAttack = 1.25;
+
+        public const double ShadeHp = 1.3;
+
+        public const double ShadeAttack = 1.84;
 
         /// <summary>On top of the First Keeper's own 1.6 HP and 1.2 attack.</summary>
-        public const double KeeperHp = 0.72;
+        public const double KeeperHp = 1.08;
 
-        public const double KeeperAttack = 0.51;
+        public const double KeeperAttack = 0.77;
 
         /// <summary>
         /// How much of Balance's attack range an enemy rolls in: the middle
@@ -66,11 +79,11 @@ namespace GaliosDen.Core.Rules
         /// <summary>Scales Balance's potion heal (<c>40 + 19 * (depth / 3)</c>).</summary>
         public const double PotionHealScale = 0.6;
 
-        /// <summary>Scales Balance's kill gold (the Gold Rat's too).</summary>
-        public const double KillGoldScale = 0.1;
+        /// <summary>Scales Balance's kill gold (the Gold Rat's too). 0.14, up from 0.1, so a family that also spends at the shrine still finishes the manor in 60 to 80 runs.</summary>
+        public const double KillGoldScale = 0.14;
 
         /// <summary>Scales the event rooms' gold (<c>40 * floor</c> and the like).</summary>
-        public const double RoomGoldScale = 0.1;
+        public const double RoomGoldScale = 0.14;
 
         /// <summary>The Monk's crushing strike in the den: the first edition's <c>5 (floor + 1)^2</c>, capped.</summary>
         public static int MonkAttack(int floor) =>
@@ -156,7 +169,9 @@ namespace GaliosDen.Core.Rules
         {
             switch (kind)
             {
+                case EnemyKind.Hexmother: return HexHp;
                 case EnemyKind.Colossus: return ColossusHp;
+                case EnemyKind.ShadeKnight: return ShadeHp;
                 case EnemyKind.FirstKeeper: return KeeperHp;
                 default: return 1;
             }
@@ -170,6 +185,7 @@ namespace GaliosDen.Core.Rules
                 case EnemyKind.Hexmother: return HexAttack;
                 case EnemyKind.ShadeKnight: return ShadeAttack;
                 case EnemyKind.FirstKeeper: return KeeperAttack;
+                case EnemyKind.Colossus: return ColossusAttack;
                 default: return 1;
             }
         }

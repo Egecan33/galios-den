@@ -30,7 +30,7 @@ namespace GaliosDen.Game.UI
         }
 
         private static readonly string[] ShelfNames = { "Guide", "Genes", "Combos", "Heirlooms", "Bestiary" };
-        private static readonly string[] KindNames = { "BASICS", "ATTACK", "ELITE TRAIT", "ROOM", "MODE" };
+        private static readonly string[] KindNames = { "BASICS", "ATTACK", "ELITE TRAIT", "ROOM", "MODE", "GEAR" };
 
         private RectTransform _content;
         private ScrollRect _scroll;

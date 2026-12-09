@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Model;
@@ -106,13 +107,50 @@ namespace GaliosDen.Core.Simulation
         /// <summary>The heirlooms of the first three bosses, as DESIGN's late-game family holds them.</summary>
         public static IReadOnlyList<HeirloomId> ThreeHeirlooms => new[] { HeirloomId.Gatekey, HeirloomId.HexThread, HeirloomId.ColossusMarrow };
 
+        /// <summary>
+        /// The mid-game loadout DESIGN's half-built manor family wears: an Epic
+        /// weapon, a Rare armor and a Rare charm, all at +2. About a third of
+        /// the Manor's combat power (see <see cref="GearTuning.FullManorPower"/>).
+        /// </summary>
+        /// <summary>Three Rare items at +0: the gear a family has by the time it has half a manor. The gene bands are measured on it.</summary>
+        public static IReadOnlyList<GearItem> EarlyGear() => new[]
+        {
+            GearItem.Create("bone-handled-axe", GearRarity.Rare),
+            GearItem.Create("gravemoss-mail", GearRarity.Rare),
+            GearItem.Create("apothecarys-locket", GearRarity.Rare),
+        };
+
+        public static IReadOnlyList<GearItem> MidGear() => new[]
+        {
+            GearItem.Create("bone-handled-axe", GearRarity.Epic, 2),
+            GearItem.Create("gravemoss-mail", GearRarity.Rare, 2),
+            GearItem.Create("apothecarys-locket", GearRarity.Rare, 2),
+        };
+
+        /// <summary>The late-game loadout of the full-manor family: a Legendary weapon at +3, an Epic armor and an Epic charm at +3.</summary>
+        public static IReadOnlyList<GearItem> LateGear() => new[]
+        {
+            GearItem.Create("bone-handled-axe", GearRarity.Legendary, 3),
+            GearItem.Create("gravemoss-mail", GearRarity.Epic, 3),
+            GearItem.Create("apothecarys-locket", GearRarity.Epic, 3),
+        };
+
+        /// <summary>The loadout of the three slots at Legendary +5, the most gear can ever add (for the cap checks and the report).</summary>
+        public static IReadOnlyList<GearItem> MaxGear() => new[]
+        {
+            GearItem.Create("bone-handled-axe", GearRarity.Legendary, 5),
+            GearItem.Create("gravemoss-mail", GearRarity.Legendary, 5),
+            GearItem.Create("apothecarys-locket", GearRarity.Legendary, 5),
+        };
+
         public static HeroProfile Profile(
             HeroClassId heroClass,
             IEnumerable<GeneId> genes = null,
             Manor manor = null,
             IEnumerable<HeirloomId> heirlooms = null,
             IEnumerable<CurseId> curses = null,
-            GameModeId mode = GameModeId.Bloodline)
+            GameModeId mode = GameModeId.Bloodline,
+            IEnumerable<GearItem> gear = null)
         {
             var heir = HeirGenerator.Founder(1, new SeededRandom(1));
             return HeroProfileBuilder.For(heir, "Founder")
@@ -121,6 +159,7 @@ namespace GaliosDen.Core.Simulation
                 .WithManor(manor ?? new Manor())
                 .WithHeirlooms(heirlooms ?? Array.Empty<HeirloomId>())
                 .WithCurses(curses ?? Array.Empty<CurseId>())
+                .WithGear(gear)
                 .ForMode(mode)
                 .Build();
         }

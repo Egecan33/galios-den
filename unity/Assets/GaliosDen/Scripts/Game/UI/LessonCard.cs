@@ -177,6 +177,7 @@ namespace GaliosDen.Game.UI
                 case LessonKind.Trait: return "NEW TRAIT";
                 case LessonKind.Room: return "NEW ROOM";
                 case LessonKind.Mode: return "NEW MODE";
+                case LessonKind.Gear: return "GEAR";
                 default: return "HOW IT WORKS";
             }
         }

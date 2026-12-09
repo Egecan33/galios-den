@@ -67,11 +67,12 @@ namespace GaliosDen.Core.Modes
 
         private const ulong RivalSalt = 0x3C6EF372FE94F82BUL;
 
-        // Hands between Novice and Perfect, and every way of judging when to leave.
+        // Hands between Novice and Perfect, and every way of judging when to leave. A day's heir has no manor
+        // and no gear, so the second boss (floor 6) is a wall for most hands: only the sharp and the reckless try it.
         private static readonly Rival[] Roster =
         {
-            new Rival("House Ashgrove", "careful", PilotSkill.Human, BotPolicy.Sensible),
-            new Rival("House Merrow", "bold", PilotSkill.Human, () => BotPolicy.Pushing(6)),
+            new Rival("House Ashgrove", "careful", PilotSkill.Human, () => BotPolicy.Pushing(4)),
+            new Rival("House Merrow", "bold", PilotSkill.Human, () => BotPolicy.Pushing(5)),
             new Rival("House Oriel", "sharp", new PilotSkill(0.025, 0.035, 7.5), () => BotPolicy.Pushing(8)),
             new Rival("House Thorne", "green", PilotSkill.Novice, BotPolicy.Sensible),
             new Rival("House Corvin", "reckless", PilotSkill.Human, () => BotPolicy.Pushing(12)),

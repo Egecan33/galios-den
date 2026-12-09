@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GaliosDen.Core.Combat.Patterns;
+using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Minigames;
 using GaliosDen.Core.Model;
@@ -47,6 +48,9 @@ namespace GaliosDen.Core.Meta
         /// </summary>
         public List<int> ShadesLaidToRest { get; } = new List<int>();
 
+        /// <summary>Gear taken back from bodies by the shades laid to rest this run (also in <see cref="GearFound"/>, carried until banked).</summary>
+        public List<GearRecovery> GearRecoveries { get; } = new List<GearRecovery>();
+
         /// <summary>Every Perfect verdict: parries, dodges, chain beats, weak spots, minigames.</summary>
         public int Perfects { get; set; }
 
@@ -67,6 +71,9 @@ namespace GaliosDen.Core.Meta
         /// <summary>Attack-chain beats hit Perfect (crits).</summary>
         public int PerfectChainBeats { get; set; }
 
+        /// <summary>Floors cleared this run (a floor counts when its last slot is done).</summary>
+        public int FloorsCleared { get; set; }
+
         /// <summary>Enemy attacks that got through.</summary>
         public int HitsTaken { get; set; }
 
@@ -80,6 +87,12 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>Minigames cleared Perfect this run.</summary>
         public List<MinigameId> MinigamesPerfected { get; } = new List<MinigameId>();
+
+        /// <summary>
+        /// Gear dropped this run, in order. Carried like gold: the stash gets
+        /// it only when the run is escaped; a fall loses it.
+        /// </summary>
+        public List<GearItem> GearFound { get; } = new List<GearItem>();
 
         /// <summary>Silver Tongue bargains struck.</summary>
         public int Bargains { get; set; }
@@ -115,6 +128,9 @@ namespace GaliosDen.Core.Meta
         public int DailyDate { get; set; }
 
         public RunStats Stats { get; } = new RunStats();
+
+        /// <summary>Gear found in the run (the same list as <see cref="RunStats.GearFound"/>).</summary>
+        public IReadOnlyList<GearItem> GearFound => Stats.GearFound;
 
         /// <summary>
         /// A report from the old <see cref="RunResult"/>, for code that has not
@@ -191,5 +207,26 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>This run beat the First Keeper for the first time and ended the family's saga.</summary>
         public bool SagaEnded { get; internal set; }
+
+        /// <summary>Gear that reached the stash (an escape); duplicates are in here too, flagged, already turned into shards.</summary>
+        public IReadOnlyList<GearGrant> GearBanked { get; internal set; } = Array.Empty<GearGrant>();
+
+        /// <summary>Gear the run found and lost to a fall.</summary>
+        public IReadOnlyList<GearItem> GearLost { get; internal set; } = Array.Empty<GearItem>();
+
+        /// <summary>Worn items that wore down to 0 on this run: they give nothing until repaired.</summary>
+        public IReadOnlyList<GearItem> GearBroke { get; internal set; } = Array.Empty<GearItem>();
+
+        /// <summary>Worn items a fall left on the body (not the loot carried: that is <see cref="GearLost"/>).</summary>
+        public IReadOnlyList<GearItem> GearLeftEquipped { get; internal set; } = Array.Empty<GearItem>();
+
+        /// <summary>The body a fall left: everything lost, with the floor; null when nothing was left.</summary>
+        public GearBody GearBody { get; internal set; }
+
+        /// <summary>Gear taken back from the bodies of the shades laid to rest (carried: banked on an escape, left on the new body after a fall).</summary>
+        public IReadOnlyList<GearRecovery> GearRecovered { get; internal set; } = Array.Empty<GearRecovery>();
+
+        /// <summary>Shards from the duplicates among <see cref="GearBanked"/>.</summary>
+        public int GearShards { get; internal set; }
     }
 }

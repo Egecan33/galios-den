@@ -98,7 +98,7 @@ Each class has its own model, weapon and silhouette, a passive and an **ability*
 | 21 | Knight | 100 | Good and dodge windows +25% | **Bulwark**: once per fight, the next 2 failed challenges deal half damage | start |
 | 22 | Duelist | 100 | Perfect window +35%, Good window +15% | **Riposte**: the next hero turn's chain, or the next counter, deals 4x | Barracks, 300 |
 | 23 | Brute | 125 | Counters deal +30%, Perfect window -20% | **Quake**: hit the enemy for 40% of its max HP (20% on bosses) | Barracks, 700 |
-| 24 | Alchemist | 120 | Potions heal +50%, +1 starting health potion, Good window +15% | **Transmute**: brew one health and one rage potion | Barracks, 500 |
+| 24 | Alchemist | 125 | Potions heal +50%, +1 starting health potion, Good window +15% | **Transmute**: brew one health and one rage potion | Barracks, 500 |
 | 25 | Bard | 125 | Run gold +20%. The beat is always shown as pips: Good window +15% | **Lullaby**: the enemy's attacks play at 70% speed, their windows stretched, for the rest of the fight | Barracks, 1000 |
 
 ### Genes (50) and gene combos (12)
@@ -307,7 +307,7 @@ Escape banks all carried gold. A fall loses it, except what the Family Vault kee
 
 ## Meta-progression: the Manor
 
-Gold buys buildings. The whole manor costs 21,310 gold: about 75 runs, 6 to 8 hours of play.
+Gold buys buildings. The whole manor costs 21,310 gold: about 70 runs (77 with gear and the shrine), 5 to 8 hours of play.
 
 | Building | Levels and effect | Costs |
 | --- | --- | --- |
@@ -352,6 +352,60 @@ After the Shade Knight falls once, curses unlock. Each one is optional, makes ev
 ### Feats (24)
 
 Feats are long-term goals with a one-time gold reward, listed in the Codex: discover six gene combos, each boss beaten (4), all four bosses in one run, 10 Perfects in a row, 25 Perfects in a row, escape with 1,000 and 5,000 gold, reach floors 7 and 13, beat the First Keeper, generation 10 and 25, an heir with two inherited genes, a run with every class, a Perfect on every pattern, every minigame cleared Perfect, a Bargain, the One-Hit Monk beaten, a Daily Den finished, 50 kills in the Gauntlet, the Boss Rush cleared, a run with three curses.
+
+## Gear
+
+The family also owns gear: items found in the den and won at the shrine, worn by whoever the heir is. It sits beside the Manor, heirlooms and curses and spends the same two things (gold, and shards, which come only from gear). No other currency exists. The code is `Scripts/Core/Gear`; every number is in `GearTuning`, and `docs/BALANCE.md` says how they were checked.
+
+### Slots, types and rarity
+
+Six slots, one item worn in each: **Weapon**, **Armor** and **Charm** (the major slots), and **Helm**, **Boots** and **Ring** (minor: a fifth of a major item's stat power). 54 base items, each in five rarities. Every base has a `ModelKey` the game switches on to draw it on the hero.
+
+| Slot | Bases | Gives | Model keys |
+| --- | --- | --- | --- |
+| Weapon | 12 | Attack, plus Perfect window (swords, spears), health and gold (axes), luck and Focus (daggers), weight (hammers) | sword, axe, spear, dagger, hammer, whip |
+| Armor | 10 | max HP or damage reduction | leather, mail, plate, robe, scale |
+| Charm | 8 | gold find, potion healing, starting Focus or a wider Perfect window | tooth, coin, vial, herb, flame, bead, hourglass, metronome |
+| Helm, Boots, Ring | 8 each | small amounts of HP, damage reduction, Perfect window, gold, potion healing | cap, helm, hood, crown, boots, sandals, slippers, greaves, wraps, ring |
+
+| Rarity | Colour | Stats | Extra |
+| --- | --- | --- | --- |
+| Common | #9A9A9A | primary | |
+| Uncommon | #5DBB63 | primary + 1 affix | |
+| Rare | #4A90E2 | stronger primary + 1 affix | |
+| Epic | #A55EEA | primary + 2 affixes | |
+| Legendary | #F5A623 | primary + 2 affixes | a named perk (one of ten, counted once however many worn items carry it) |
+
+An item has a level from +0 to +5. Each level adds 8% to its stats. Shards pay for levels: 10, 20, 35, 55 and 80 shards for a Common, times 1, 1, 1.5, 2 and 3 for the rarity. Gear is capped like everything else: total attack +12, max HP +60, damage reduction 12%, gold find 25%, potion healing 30%, one Focus pip, Perfect window 12%. A full Legendary +5 loadout in all six slots is worth about 85% of the full Manor at best (the best bases, the best luck) and 73% on average: gear stays a lesser power than the Manor.
+
+### Durability and repair
+
+Every item has durability: weapons 40, armor 36, helm 30, boots 36, charm and ring 40 at Common +0, times 1.0, 1.25, 1.5, 1.8 and 2.2 for the rarity, plus 10% per level. Worn items lose it as the run is recorded: a weapon a point for every enemy defeated, armor and helms a point for every hit taken, charms, boots and rings a point for every floor cleared. At 0 an item is **broken**: it stays worn and gives nothing until repaired. Repair costs gold per missing point: 0.2, 0.35, 0.6, 1.0 and 1.6 by rarity, plus 25% per level (at least 1). A sensible player repairs after every run: about 15 to 40 gold, a tenth of a run's income.
+
+### Drops, falls and bodies
+
+Any enemy can drop gear: commons 3% of the time, elites 30% (never Common), bosses always (never below Rare). Deeper floors move the odds up (floors 1 to 3: 72% Common, 22% Uncommon, 5.5% Rare, 0.5% Epic; floors 13 and deeper: 22%, 32%, 28%, 15%, 3%). Found gear is carried like gold: an escape banks it, a fall loses it.
+
+A fall does not make it vanish. The loot carried stays on the heir's **body** on the floor where the heir fell, and each worn item has a 30% chance to stay with it too (never the family's only item in a slot, and the next best is worn at once). When a later heir lays that fallen heir's **shade** to rest, the heir finds the body: the best item comes back for sure, every other item with a 40% chance, and the rest is gone for good. Recovered items are carried loot of the current run: they still have to be banked by escaping, and if the heir falls they stay on the new body.
+
+### Shrine and packs
+
+The shrine pulls at 80 gold (one) or 680 gold (ten, with a Rare or better guaranteed). Rates are Common 50%, Uncommon 30%, Rare 14%, Epic 5%, Legendary 1%. Pity: an Epic or better within 20 pulls, a Legendary within 60 (about 41 on average, about 3,300 gold at single pulls). A copy of an item the family owns turns into shards (5, 10, 25, 60, 150 by rarity).
+
+Packs cost gold and unlock with a boss: **Crypt Cache** (Galio, 200 gold, three items, one Uncommon or better), **Forge Crate** (Hexmother, 400, two weapons, one Rare or better), **Plate Chest** (Colossus, 560, three armors, one Rare or better) and **Royal Coffer** (Shade Knight, 1,200, five items, one Epic or better). Their odds are listed on the card.
+
+### What earns and what spends
+
+| | Gold | Shards |
+| --- | --- | --- |
+| **Earns** | runs (escape banks all, a fall keeps the Vault's share); selling a spare item (4, 10, 28, 75, 190 by rarity, +20% per level, half for a broken one); the Fallen Kin's returned gold | duplicates from drops, the shrine and packs; salvaging an item (3, 6, 15, 36, 90, and half of the shards it was leveled with) |
+| **Spends** | the Manor; shrine pulls and packs; repairing gear | leveling gear |
+
+Gold is the main currency: the Manor is still the main sink (21,310 gold). Gear takes about a tenth of a run's income in repairs and, at the assumed ten percent set aside, another tenth for the shrine, so the Manor takes about 69 runs without the shrine and 77 with it. Selling pays far less than the shrine costs (a pull's average sale is about 15 gold for 80 spent), so selling is a small refund and never a way to farm. Shards cannot be bought.
+
+### First meetings
+
+Seven lessons (`LessonKind.Gear`, `GearLesson`) explain the first drop, wearing gear, the shrine, packs, durability and repair, a body holding gear, and finding a body. The Codex lists every item the family has held, even after it was sold or lost (`Codex.FoundGear`).
 
 ## Balance targets
 
@@ -422,7 +476,7 @@ How the Bloodline core was put together, where it differs from the rest of this 
 - The Codex records genes and combos when a child is offered. Second Sight adds no rule of its own. The Daily Den pays no gold.
 - Classic uses the turn loop and the den's scaling, with the first edition's roster, Strike and Heavy only, Galio every third floor, and the Monk and the Servant from floor 2. Boss Rush puts each boss on its own floor (3, 6, 9, 12), gives a potion between bosses and allows no escape. The Gauntlet is one endless floor drawing from every biome; move tier and combo length grow every few kills, with a potion every few kills.
 
-**Balance changes from the first draft of this document.** Class HP and windows (Duelist 80 to 100 with Good +15%, Brute 130 to 125, Alchemist 90 to 120 with Good +15%, Bard 90 to 125 with Good +15%), the abilities above, and gene numbers: Iron Gut, Stonehide, Bookworm, Ember Blood, Stubborn, Night-Blind, Cursed Blood, Thin-Skinned, Shaky Hands, Restless, Giant, Tiny, Glass Cannon, Old Soul, Hothead, Sleepy, Berserker, Glutton, Teetotaler, Magpie, Ghost-Touched, Collector, Late Bloomer, Early Riser and Sparrow. The tables above hold the new numbers; `docs/BALANCE.md` says why. The economy targets changed with the manor's real cost: 21,310 gold, not 34,000, so a late run is worth about 250 gold, not 700, and the manor takes about 75 runs.
+**Balance changes from the first draft of this document.** Class HP and windows (Duelist 80 to 100 with Good +15%, Brute 130 to 125, Alchemist 90 to 125 with Good +15%, Bard 90 to 125 with Good +15%), the abilities above, and gene numbers: Iron Gut, Stonehide, Bookworm, Ember Blood, Stubborn, Night-Blind, Cursed Blood, Thin-Skinned, Shaky Hands, Restless, Giant, Tiny, Glass Cannon, Old Soul, Hothead, Sleepy, Berserker, Glutton, Teetotaler, Magpie, Ghost-Touched, Collector, Late Bloomer, Early Riser and Sparrow. The tables above hold the new numbers; `docs/BALANCE.md` says why. The economy targets changed with the manor's real cost: 21,310 gold, not 34,000, so a late run is worth about 250 gold, not 700, and the manor takes about 75 runs.
 
 **The game on the turn loop.** `GameDirector` starts every run from a `RunSetup` (`ForFamily` with the family's shades, `ForDaily` for the day's heir and seed) and plays each `DuelStep`'s challenge on the `ChallengePresenter`. Each verdict goes to `Duel.Resolve` the moment it is judged, so damage, Focus and the HP bars land with the blow; `Complete()` closes the step when the challenge ends. `CombatPresenter` shows the duel's events around the challenge views (which already play the hero's parry, dodge, slash, finisher, counter and cast). An event room builds ahead, the hero walks to its spot, the camera takes the room's pose, the minigame plays, `ResolveRoom` pays or bites, and the room folds away. The run's own `RunReport` is recorded on the family at the run's end; the family's change hook saves it. Where the game differs from the rest of this document:
 - **First meeting of a pattern.** The pattern's one-line rule rides under the verb pill the first time the family meets it, and the codex marks it taught. There is no pause and no 60%-speed replay without damage (pillar 2).

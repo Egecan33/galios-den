@@ -27,6 +27,9 @@ namespace GaliosDen.Core.Meta
         public CodexRecord codex = new CodexRecord();
         public List<string> unlockedModes = new List<string>();
         public List<DailyBestRecord> dailyBests = new List<DailyBestRecord>();
+
+        /// <summary>The family's gear. Added after v2 shipped: a save without it loads with an empty locker.</summary>
+        public GearRecord gear = new GearRecord();
     }
 
     [Serializable]
@@ -140,6 +143,9 @@ namespace GaliosDen.Core.Meta
         public List<string> heirlooms = new List<string>();
         public List<string> lessons = new List<string>();
         public List<CountRecord> meetings = new List<CountRecord>();
+
+        /// <summary>Keys of the gear found; missing in old saves.</summary>
+        public List<string> gear = new List<string>();
     }
 
     /// <summary>How many times the family has met a Codex entry.</summary>
@@ -159,6 +165,48 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>The heir who showed it first, for the "NEW GENE" badge; -1 when unknown.</summary>
         public int heirId = -1;
+    }
+
+    /// <summary>The family's gear: owned items, what is worn, shards and the shrine's pity.</summary>
+    [Serializable]
+    public sealed class GearRecord
+    {
+        public List<GearItemRecord> stash = new List<GearItemRecord>();
+
+        /// <summary>Keys ("base-id:Rarity") of the worn items.</summary>
+        public List<string> equipped = new List<string>();
+
+        public int shards;
+
+        /// <summary>Pulls since the last Epic or Legendary.</summary>
+        public int pullsSinceEpic;
+
+        /// <summary>Pulls since the last Legendary.</summary>
+        public int pullsSinceLegendary;
+
+        public int totalPulls;
+
+        /// <summary>Gear left on the bodies of fallen heirs; missing in old saves.</summary>
+        public List<GearBodyRecord> bodies = new List<GearBodyRecord>();
+    }
+
+    [Serializable]
+    public sealed class GearBodyRecord
+    {
+        public int heirId;
+        public int floor;
+        public List<GearItemRecord> items = new List<GearItemRecord>();
+    }
+
+    [Serializable]
+    public sealed class GearItemRecord
+    {
+        public string baseId;
+        public string rarity;
+        public int level;
+
+        /// <summary>Durability points lost; 0 (also in old saves) is a whole item.</summary>
+        public int worn;
     }
 
     /// <summary>One entry of the daily-best map: a yyyymmdd date and the best score that day.</summary>

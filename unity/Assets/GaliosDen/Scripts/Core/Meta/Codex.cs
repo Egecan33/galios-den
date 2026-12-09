@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GaliosDen.Core.Combat.Patterns;
+using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Minigames;
 
@@ -30,6 +31,7 @@ namespace GaliosDen.Core.Meta
         private readonly HashSet<HeirloomId> _heirlooms = new HashSet<HeirloomId>();
         private readonly HashSet<string> _lessons = new HashSet<string>();
         private readonly Dictionary<string, int> _meetings = new Dictionary<string, int>();
+        private readonly HashSet<string> _gear = new HashSet<string>();
 
         /// <summary>Heir id for an entry whose first sighting has no heir (an old save, a test).</summary>
         public const int NoHeir = -1;
@@ -173,6 +175,18 @@ namespace GaliosDen.Core.Meta
         }
 
         public bool Find(HeirloomId heirloom) => _heirlooms.Add(heirloom);
+
+        /// <summary>Gear the family has found: keys ("base-id:Rarity") of every item it has held, even after it was sold or lost.</summary>
+        public IReadOnlyCollection<string> FoundGear => _gear;
+
+        public bool HasFound(GearItem item) => item != null && _gear.Contains(item.Key);
+
+        public bool HasFoundGear(string key) => _gear.Contains(key);
+
+        /// <summary>Lists an item as found; true the first time.</summary>
+        public bool FindGear(GearItem item) => item != null && _gear.Add(item.Key);
+
+        internal bool FindGear(string key) => !string.IsNullOrEmpty(key) && _gear.Add(key);
 
         /// <summary>Marks a pattern taught; a taught pattern has been seen too.</summary>
         public bool Teach(PatternId pattern)

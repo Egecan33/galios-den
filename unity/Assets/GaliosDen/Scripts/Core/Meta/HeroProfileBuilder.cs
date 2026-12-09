@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GaliosDen.Core.Combat;
+using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Model;
 using GaliosDen.Core.Modes;
@@ -25,6 +26,12 @@ namespace GaliosDen.Core.Meta
     /// <item>Heirlooms: Hex Thread sets the feint tell and multiplies extra
     /// time by 1.25 (on top of Bookworm); Keeper's Lantern fills one Focus pip
     /// and adds 10% run gold; Gatekey and Shade Cloak set their flags.</item>
+    /// <item>Gear (Bloodline, Boss Rush, Gauntlet and the Training Yard; not
+    /// Classic or the Daily Den): max HP joins the flat HP, attack joins the
+    /// Forge's, damage reduction multiplies incoming damage, gold find joins
+    /// the run gold percents, potion healing and the Perfect window scale
+    /// theirs, starting Focus joins the Lantern's, and each perk applies
+    /// once. Every stat is capped (see <see cref="Gear.GearTuning.Cap"/>).</item>
     /// <item>Curses on the den: enemy HP, damage, tempo (times the genes'
     /// tempo), events, boss phase.</item>
     /// </list>
@@ -37,6 +44,7 @@ namespace GaliosDen.Core.Meta
         private readonly List<GeneId> _genes = new List<GeneId>();
         private readonly HashSet<HeirloomId> _heirlooms = new HashSet<HeirloomId>();
         private readonly List<CurseId> _curses = new List<CurseId>();
+        private readonly List<GearItem> _gear = new List<GearItem>();
         private HeroClassId _class = HeroClassId.Knight;
         private string _name = "Hero";
         private string _parentName;
@@ -97,6 +105,16 @@ namespace GaliosDen.Core.Meta
             return this;
         }
 
+        /// <summary>The equipped gear (at most one item per slot is meant; the caps cut anything beyond).</summary>
+        public HeroProfileBuilder WithGear(IEnumerable<GearItem> gear)
+        {
+            _gear.Clear();
+            if (gear != null) _gear.AddRange(gear);
+            return this;
+        }
+
+        public HeroProfileBuilder WithGear(params GearItem[] gear) => WithGear((IEnumerable<GearItem>)gear);
+
         public HeroProfileBuilder WithCurses(params CurseId[] curses) => WithCurses((IEnumerable<CurseId>)curses);
 
         public HeroProfileBuilder WithCurses(IEnumerable<CurseId> curses)
@@ -126,11 +144,13 @@ namespace GaliosDen.Core.Meta
             var manor = _mode.ManorApplies ? _manor : null;
             var heirlooms = _mode.HeirloomsApply ? _heirlooms : new HashSet<HeirloomId>();
             var curses = _mode.CursesApply ? _curses.ToArray() : Array.Empty<CurseId>();
+            var gear = _mode.GearApplies ? GearBonus.Of(_gear) : GearBonus.None;
 
             // 2. Flat HP.
             double flatHp = heroClass.BaseHp
                 + (manor?.BonusMaxHp ?? 0)
-                + (heirlooms.Contains(HeirloomId.ColossusMarrow) ? HeirloomCatalog.ColossusMarrowHp : 0);
+                + (heirlooms.Contains(HeirloomId.ColossusMarrow) ? HeirloomCatalog.ColossusMarrowHp : 0)
+                + gear.MaxHp;
 
             // 3. Class passive, genes, combos, curses.
             var parts = new List<HeroModifier> { heroClass.Passive };
@@ -154,7 +174,7 @@ namespace GaliosDen.Core.Meta
             bool lantern = heirlooms.Contains(HeirloomId.KeepersLantern);
             var timing = new TimingProfile
             {
-                PerfectScale = sum.PerfectScale * window,
+                PerfectScale = sum.PerfectScale * window * (1 + gear.PerfectWindowPercent / 100.0),
                 GoodScale = sum.GoodScale * window,
                 DodgeScale = sum.DodgeWindowScale * window,
                 ChainPerfectScale = sum.ChainPerfectScale,
@@ -169,7 +189,7 @@ namespace GaliosDen.Core.Meta
                 SlipChance = sum.SlashSlipChance,
             };
 
-            int goldPercent = sum.RunGoldPercent + (lantern ? HeirloomCatalog.LanternRunGoldPercent : 0);
+            double goldPercent = sum.RunGoldPercent + (lantern ? HeirloomCatalog.LanternRunGoldPercent : 0) + gear.GoldFindPercent;
             var profile = new HeroProfile
             {
                 Name = _name,
@@ -183,8 +203,8 @@ namespace GaliosDen.Core.Meta
                 MaxHp = Math.Max(1, (int)Math.Round(flatHp * sum.MaxHpScale, MidpointRounding.AwayFromZero)),
                 StartingHealthPotions = Balance.StartingHealthPotions + (manor?.BonusHealthPotions ?? 0) + sum.BonusHealthPotions,
                 StartingRagePotions = sum.StartingRagePotions,
-                AttackBonus = manor?.AttackBonus ?? 0,
-                StartingFocus = lantern ? HeirloomCatalog.LanternStartingFocus : 0,
+                AttackBonus = (manor?.AttackBonus ?? 0) + gear.Attack,
+                StartingFocus = (lantern ? HeirloomCatalog.LanternStartingFocus : 0) + gear.StartingFocus,
 
                 OutgoingScale = sum.OutgoingScale,
                 EarlyFloorsOutgoingScale = sum.EarlyFloorsOutgoingScale,
@@ -199,7 +219,7 @@ namespace GaliosDen.Core.Meta
                 HauntStrikes = sum.HauntStrikeFraction > 0 ? sum.HauntStrikes : 0,
                 GhostName = sum.HauntStrikeFraction > 0 ? _parentName : null,
 
-                IncomingScale = sum.IncomingScale,
+                IncomingScale = sum.IncomingScale * gear.IncomingScale,
                 StubbornIncomingScale = sum.StubbornIncomingScale,
                 ChipThornHeavyScale = sum.ChipThornHeavyScale,
                 WhiffPercent = sum.WhiffPercent,
@@ -222,7 +242,7 @@ namespace GaliosDen.Core.Meta
                 ComboLengthBonus = sum.ComboLengthBonus,
                 BeastsThrowOneAttack = sum.BeastsThrowOneAttack,
 
-                PotionHealScale = sum.PotionHealScale,
+                PotionHealScale = sum.PotionHealScale * (1 + gear.PotionHealPercent / 100.0),
                 PotionSlipPercent = sum.PotionSlipPercent,
                 PotionDropScale = sum.PotionDropScale,
                 PotionCap = sum.PotionCap,
@@ -244,7 +264,11 @@ namespace GaliosDen.Core.Meta
                 HasGatekey = heirlooms.Contains(HeirloomId.Gatekey),
                 HasShadeCloak = heirlooms.Contains(HeirloomId.ShadeCloak),
                 Curses = curses,
+                Gear = gear,
             };
+
+            // 5b. Gear perks, each once.
+            ApplyPerks(profile, gear);
 
             // 6. Curses on the den.
             foreach (var curse in curses)
@@ -258,6 +282,27 @@ namespace GaliosDen.Core.Meta
             }
 
             return profile;
+        }
+
+        private static void ApplyPerks(HeroProfile profile, GearBonus gear)
+        {
+            foreach (var perk in gear.Perks)
+            {
+                switch (perk)
+                {
+                    case GearPerkEffect.KillGold: profile.KillGoldScale *= 1.06; break;
+                    case GearPerkEffect.ChainCrit: profile.ChainCritMultiplier += 0.15; break;
+                    case GearPerkEffect.LastStand: profile.LastStandOutgoingScale *= 1.12; break;
+                    case GearPerkEffect.EarlyBird: profile.EarlyFloorsOutgoingScale *= 1.08; break;
+                    case GearPerkEffect.Hardened: profile.StubbornIncomingScale *= 0.9; break;
+                    case GearPerkEffect.TellLead: profile.TellLeadSeconds += 0.03; break;
+                    case GearPerkEffect.GoldRat: profile.GoldRatScale *= 1.3; break;
+                    case GearPerkEffect.EventRooms: profile.EventRoomScale *= 1.12; break;
+                    case GearPerkEffect.PotionDrop: profile.PotionDropScale *= 1.12; break;
+                    case GearPerkEffect.StartingRage: profile.StartingRagePotions += 1; break;
+                    default: throw new ArgumentOutOfRangeException(nameof(perk), perk, null);
+                }
+            }
         }
     }
 }

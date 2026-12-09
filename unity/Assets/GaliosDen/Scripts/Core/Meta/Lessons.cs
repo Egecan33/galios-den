@@ -16,6 +16,32 @@ namespace GaliosDen.Core.Meta
         Trait,
         Room,
         Mode,
+        Gear,
+    }
+
+    /// <summary>The gear rules, each explained the first time the family meets it.</summary>
+    public enum GearLesson
+    {
+        /// <summary>The first gear drop of a run.</summary>
+        FirstDrop,
+
+        /// <summary>The first time the family owns something it can wear.</summary>
+        Equipping,
+
+        /// <summary>The first visit to the shrine.</summary>
+        Shrine,
+
+        /// <summary>The first pack a boss unlocks.</summary>
+        Packs,
+
+        /// <summary>The first time worn gear is damaged or breaks.</summary>
+        Durability,
+
+        /// <summary>The first fall that leaves gear on a body.</summary>
+        Body,
+
+        /// <summary>The first shade laid to rest that gives gear back.</summary>
+        Recovery,
     }
 
     /// <summary>The rules of the duel and the den that are not an attack pattern.</summary>
@@ -122,6 +148,35 @@ namespace GaliosDen.Core.Meta
                 "Practise any attack or room you have met, on a training dummy.",
                 "Nothing is lost here: no damage, no cost, and feedback after every try.",
                 "Learn a timing here before it costs an heir."));
+            // Gear.
+            Add(Gear(GearLesson.FirstDrop, "Loot", "LOOT",
+                "Enemies can drop gear: commons rarely, elites often, bosses always.",
+                "You carry it like gold. Escape to keep it.",
+                "If you fall, it stays on your body."));
+            Add(Gear(GearLesson.Equipping, "Wearing Gear", "WEAR",
+                "Each slot holds one item: weapon, armor, charm, helm, boots and ring.",
+                "Pick one in the gear screen to wear it. Rarer items add more stats.",
+                "The whole family shares the same gear."));
+            Add(Gear(GearLesson.Shrine, "The Shrine", "PULL",
+                "Pay gold for a pull at the shrine to win a piece of gear.",
+                "A ten-pull is cheaper and holds a Rare or better.",
+                "A copy you already own turns into shards that level your gear."));
+            Add(Gear(GearLesson.Packs, "Packs", "OPEN",
+                "Beat a boss to unlock its pack at the shrine.",
+                "A pack costs gold and always holds an item of a set rarity or better.",
+                "Its odds are listed on the card."));
+            Add(Gear(GearLesson.Durability, "Wear and Repair", "REPAIR",
+                "Gear wears out: weapons with each fight, armor when you are hit, the rest with each floor.",
+                "A broken item gives nothing until you repair it with gold.",
+                "Better and higher-level gear lasts longer and costs more to mend."));
+            Add(Gear(GearLesson.Body, "Left on the Body", "BODY",
+                "When you fall, the loot you carried and some of what you wore stay on your body.",
+                "Your only item in a slot is never lost.",
+                "Another heir may find the body again."));
+            Add(Gear(GearLesson.Recovery, "Finding the Body", "RECOVER",
+                "Laying a fallen relative's shade to rest finds their body.",
+                "The best item always comes back, the others only sometimes. The rest is gone for good.",
+                "What you recover is carried: escape to keep it."));
 
             // The enemies' attacks.
             Add(Attack(PatternId.Strike, "A gold ring closes around the enemy's blow.",
@@ -202,6 +257,13 @@ namespace GaliosDen.Core.Meta
         public static Lesson For(MinigameId room) => ById[RoomId(room)];
 
         public static Lesson For(GameModeId mode) => ById[ModeId(mode)];
+
+        public static Lesson For(GearLesson gear) => ById[GearId(gear)];
+
+        public static string GearId(GearLesson gear) => "gear:" + gear;
+
+        private static Lesson Gear(GearLesson gear, string title, string verb, params string[] lines) =>
+            new Lesson(GearId(gear), LessonKind.Gear, title, verb, lines);
 
         /// <summary>The trait lessons an enemy with <paramref name="traits"/> teaches.</summary>
         public static IEnumerable<Lesson> TraitsOf(EnemyTraits traits)

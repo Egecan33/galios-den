@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Model;
@@ -34,6 +35,9 @@ namespace GaliosDen.Core.Runs
         /// <summary>The fallen ancestors whose shades may walk <c>floor</c>; null for none (strangers, tests).</summary>
         public Func<int, IReadOnlyList<Heir>> ShadesOn { get; set; }
 
+        /// <summary>The gear on a fallen heir's body by heir id; null for none. Laying that heir's shade to rest recovers part of it.</summary>
+        public Func<int, IReadOnlyList<GearItem>> BodyOf { get; set; }
+
         /// <summary>The Daily Den's date key (yyyymmdd); 0 in other modes.</summary>
         public int DailyDate { get; set; }
 
@@ -55,6 +59,7 @@ namespace GaliosDen.Core.Runs
             {
                 StartFloor = rules.UsesMapRoom ? startFloor : 1,
                 ShadesOn = progression.ShadesOn,
+                BodyOf = progression.BodyItems,
             };
         }
 
