@@ -144,6 +144,13 @@ namespace GaliosDen.Core.Meta
         /// <summary>The Gate's Toll: gold the gate kept on the way out (already taken from <see cref="GoldCarried"/>).</summary>
         public int GateToll { get; set; }
 
+        /// <summary>
+        /// Times this descent was continued from a saved snapshot after the game
+        /// was closed. The run counts in full (Daily Den, boards, feats); the
+        /// count is shown on the summary and kept beside board entries.
+        /// </summary>
+        public int Resumes { get; set; }
+
         /// <summary>Gear found in the run (the same list as <see cref="RunStats.GearFound"/>).</summary>
         public IReadOnlyList<GearItem> GearFound => Stats.GearFound;
 

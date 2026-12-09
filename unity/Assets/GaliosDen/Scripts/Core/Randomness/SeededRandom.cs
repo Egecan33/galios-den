@@ -17,6 +17,12 @@ namespace GaliosDen.Core.Randomness
 
         public static SeededRandom FromTime() => new SeededRandom((ulong)DateTime.UtcNow.Ticks);
 
+        /// <summary>
+        /// Where the stream stands. <c>new SeededRandom(State)</c> continues it
+        /// exactly: a saved descent keeps its dice this way.
+        /// </summary>
+        public ulong State => _state;
+
         public int Range(int minInclusive, int maxInclusive)
         {
             if (maxInclusive < minInclusive)

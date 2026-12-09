@@ -413,7 +413,7 @@ namespace GaliosDen.Core.World
     {
         private readonly bool _enabled;
         private readonly int _percent;
-        private readonly IRandom _random;
+        private SeededRandom _random;
         private readonly HashSet<DenEventId> _seen = new HashSet<DenEventId>();
         private readonly HashSet<DenEventId> _spent = new HashSet<DenEventId>();
         private bool _previousHadEvent = true;
@@ -427,6 +427,25 @@ namespace GaliosDen.Core.World
 
         /// <summary>The event dice of a run seed: far from the run's own stream.</summary>
         public static ulong SeedFor(ulong runSeed) => unchecked(runSeed * 0x9E3779B97F4A7C15UL + 0xD1B54A32D192ED03UL);
+
+        // A saved descent keeps the schedule where it stands: its dice, the events seen and spent, the chain.
+        internal ulong DiceState => _random.State;
+
+        internal IEnumerable<DenEventId> Seen => _seen;
+
+        internal IEnumerable<DenEventId> Spent => _spent;
+
+        internal bool PreviousHadEvent => _previousHadEvent;
+
+        internal void Restore(ulong dice, IEnumerable<DenEventId> seen, IEnumerable<DenEventId> spent, bool previousHadEvent)
+        {
+            _random = new SeededRandom(dice);
+            _seen.Clear();
+            _seen.UnionWith(seen);
+            _spent.Clear();
+            _spent.UnionWith(spent);
+            _previousHadEvent = previousHadEvent;
+        }
 
         /// <summary>Plans the next floor: its event, or null. Call once per floor, in the order the floors are played.</summary>
         public DenEventId? Plan(int floor, bool bossFloor, bool escapeAllowed)

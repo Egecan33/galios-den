@@ -42,10 +42,30 @@ namespace GaliosDen.Core.Runs
         public int DailyDate { get; set; }
 
         /// <summary>
+        /// What the profile was built from, for a run that can be saved and
+        /// continued (<see cref="Run.Snapshot"/>); null for runs built by hand
+        /// (tests, the simulator), which cannot be.
+        /// </summary>
+        public ProfileSourceRecord Source { get; set; }
+
+        /// <summary>The family's run count and year when the run was set up (a snapshot's stamp).</summary>
+        public int FamilyRuns { get; set; }
+
+        public int FamilyYear { get; set; }
+
+        /// <summary>
         /// A run for the family's current heir: the profile for the mode, the
         /// family's shades, and a Map Room start floor the manor has opened.
         /// </summary>
-        public static RunSetup ForFamily(Progression progression, GameModeId mode, ulong seed, int startFloor = 1)
+        public static RunSetup ForFamily(Progression progression, GameModeId mode, ulong seed, int startFloor = 1) =>
+            ForFamily(progression, mode, seed, startFloor, null);
+
+        /// <summary>
+        /// As <see cref="ForFamily(Progression, GameModeId, ulong, int)"/>, for
+        /// <paramref name="heir"/> when given (a playtest's heir with forced
+        /// genes) instead of the family's current heir.
+        /// </summary>
+        public static RunSetup ForFamily(Progression progression, GameModeId mode, ulong seed, int startFloor, Heir heir)
         {
             if (progression == null) throw new ArgumentNullException(nameof(progression));
             var rules = ModeCatalog.RulesFor(mode);
@@ -55,11 +75,15 @@ namespace GaliosDen.Core.Runs
                 throw new ArgumentOutOfRangeException(nameof(startFloor), startFloor, "The Map Room has not opened that floor.");
             }
 
-            return new RunSetup(progression.BuildProfile(mode), seed, mode)
+            heir = heir ?? progression.Bloodline.Current;
+            return new RunSetup(progression.BuildProfile(heir, mode), seed, mode)
             {
                 StartFloor = rules.UsesMapRoom ? startFloor : 1,
                 ShadesOn = progression.ShadesOn,
                 BodyOf = progression.BodyItems,
+                Source = progression.ProfileSource(heir, mode),
+                FamilyRuns = progression.Runs,
+                FamilyYear = progression.Bloodline.Year,
             };
         }
 
@@ -71,10 +95,79 @@ namespace GaliosDen.Core.Runs
             var heir = DailyDen.HeirFor(seed, progression.Names);
             var profile = progression.BuildProfile(heir, GameModeId.DailyDen);
             Live.Mutators.Apply(Live.Mutators.ForDate(year, month, day), profile);
+            var source = progression.ProfileSource(heir, GameModeId.DailyDen);
+            source.dailyDate = DailyDen.DateKey(year, month, day);
             return new RunSetup(profile, seed, GameModeId.DailyDen)
             {
-                DailyDate = DailyDen.DateKey(year, month, day),
+                DailyDate = source.dailyDate,
+                Source = source,
+                FamilyRuns = progression.Runs,
+                FamilyYear = progression.Bloodline.Year,
             };
+        }
+
+        /// <summary>
+        /// The setup of a saved descent: its hero rebuilt from the snapshot's
+        /// own record (never from the Hall as it stands now), its seed, mode
+        /// and start floor, and the family's shades and bodies. Throws
+        /// <see cref="ArgumentException"/> for a snapshot this family cannot
+        /// take back: another version, another family state (a run recorded
+        /// since, another year), an heir who is not the one below, or a record
+        /// this build cannot read. <see cref="Run.Resume"/> plays on from it.
+        /// </summary>
+        public static RunSetup Resume(Progression progression, RunSnapshot snapshot)
+        {
+            if (progression == null) throw new ArgumentNullException(nameof(progression));
+            if (snapshot == null) throw new ArgumentException("No snapshot.");
+            if (snapshot.version != RunSnapshot.CurrentVersion) throw new ArgumentException($"Snapshot version {snapshot.version} is not {RunSnapshot.CurrentVersion}.");
+            if (!Enum.TryParse(snapshot.mode, out GameModeId mode) || !Enum.IsDefined(typeof(GameModeId), mode)) throw new ArgumentException($"Unknown mode '{snapshot.mode}'.");
+            if (snapshot.familyRuns != progression.Runs || snapshot.familyYear != progression.Bloodline.Year)
+            {
+                throw new ArgumentException("The family has moved on since this descent was saved.");
+            }
+
+            var rules = ModeCatalog.RulesFor(mode);
+            if (rules.IsPractice) throw new ArgumentException("The Training Yard is never saved.");
+            var source = snapshot.profile;
+            if (source == null || source.heir == null || source.mode != snapshot.mode) throw new ArgumentException("The snapshot has no hero.");
+            if (rules.HeirSource != HeirSource.DailyHeir)
+            {
+                var current = progression.Bloodline.Current;
+                if (progression.NeedsHeir || current == null || current.Id != source.heir.id || current.Fate != HeirFate.Alive)
+                {
+                    throw new ArgumentException("The heir of this descent is not the one the family has below.");
+                }
+            }
+
+            ulong seed = Hex(snapshot.seed);
+            var profile = Progression.BuildProfile(source);
+            var setup = new RunSetup(profile, seed, mode)
+            {
+                StartFloor = Math.Max(1, snapshot.startFloor),
+                DailyDate = snapshot.dailyDate,
+                Source = source,
+                FamilyRuns = snapshot.familyRuns,
+                FamilyYear = snapshot.familyYear,
+            };
+            if (rules.HeirSource != HeirSource.DailyHeir)
+            {
+                setup.ShadesOn = progression.ShadesOn;
+                setup.BodyOf = progression.BodyItems;
+            }
+
+            return setup;
+        }
+
+        internal static string Hex(ulong value) => value.ToString("X16", System.Globalization.CultureInfo.InvariantCulture);
+
+        internal static ulong Hex(string text)
+        {
+            if (string.IsNullOrEmpty(text) || !ulong.TryParse(text, System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out ulong value))
+            {
+                throw new ArgumentException($"'{text}' is not a saved number.");
+            }
+
+            return value;
         }
 
         private static bool Contains(IReadOnlyList<int> floors, int floor)

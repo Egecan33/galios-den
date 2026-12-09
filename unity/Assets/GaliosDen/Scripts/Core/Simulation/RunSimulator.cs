@@ -194,7 +194,7 @@ namespace GaliosDen.Core.Simulation
         }
 
         /// <summary>The bot's choices between challenges. Returns true when it acted instead of playing a step.</summary>
-        private static bool Decide(Run run, Duel duel, BotPolicy policy, ref bool gatekeyUsed)
+        internal static bool Decide(Run run, Duel duel, BotPolicy policy, ref bool gatekeyUsed)
         {
             var hero = run.Hero;
             var encounter = run.Current;
@@ -246,21 +246,33 @@ namespace GaliosDen.Core.Simulation
 
         private static void AtGate(Run run, BotPolicy policy)
         {
+            TopUp(run, policy);
+            if (LeavesAtGate(run, policy)) run.Escape();
+            else run.Descend();
+        }
+
+        /// <summary>The bot drinks at the gate while under its top-up line.</summary>
+        internal static void TopUp(Run run, BotPolicy policy)
+        {
             var hero = run.Hero;
             while (hero.HpShare < policy.TopUpBelowHp && hero.HealthPotions > 0)
             {
                 if (!run.DrinkHealthPotion().Accepted) break;
             }
+        }
+
+        /// <summary>The bot's choice at the gate: true to escape, false for the stairs.</summary>
+        internal static bool LeavesAtGate(Run run, BotPolicy policy)
+        {
+            var hero = run.Hero;
 
             // Under the Sealed Gate pact the gate after a boss stays shut, so the bot leaves at the next one.
             bool afterBoss = Balance.IsBossFloor(run.Floor)
                 || (Meta.PactRules.GateSealedAfterBoss(run.Pact) && run.Floor > 1 && Balance.IsBossFloor(run.Floor - 1));
-            bool leave = run.CanEscape && (
+            return run.CanEscape && (
                 run.Floor >= policy.TargetFloor
                 || hero.HpShare < policy.EscapeBelowHp
                 || (policy.EscapeAfterBossWithGold > 0 && afterBoss && run.Gold >= policy.EscapeAfterBossWithGold));
-            if (leave) run.Escape();
-            else run.Descend();
         }
 
         // ---------- The first edition's tap-only run ----------

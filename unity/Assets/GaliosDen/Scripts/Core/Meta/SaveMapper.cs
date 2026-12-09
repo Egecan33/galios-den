@@ -255,7 +255,7 @@ namespace GaliosDen.Core.Meta
             return heir;
         }
 
-        private static Manor LoadManor(ManorRecord record)
+        internal static Manor LoadManor(ManorRecord record)
         {
             var manor = new Manor();
             if (record == null) return manor;
@@ -268,7 +268,7 @@ namespace GaliosDen.Core.Meta
             return manor;
         }
 
-        private static ManorRecord SaveManor(Manor manor)
+        internal static ManorRecord SaveManor(Manor manor)
         {
             var record = new ManorRecord { unlockedClasses = Names(manor.UnlockedClasses) };
             foreach (BuildingId id in Enum.GetValues(typeof(BuildingId)))
@@ -387,6 +387,17 @@ namespace GaliosDen.Core.Meta
 
                 locker.RestoreBody(body.heirId, body.floor, held);
             }
+        }
+
+        /// <summary>One item as the save writes it: base, rarity, level and wear.</summary>
+        internal static GearItemRecord SaveItem(GearItem item) =>
+            new GearItemRecord { baseId = item.Base.Id, rarity = item.Rarity.ToString(), level = item.Level, worn = item.MissingDurability };
+
+        /// <summary>The item a record names, or null for a base or rarity this build does not know.</summary>
+        internal static GearItem LoadItem(GearItemRecord entry)
+        {
+            if (entry == null || !GearCatalog.TryGet(entry.baseId, out var info) || !TryParse(entry.rarity, out GearRarity rarity)) return null;
+            return Load(entry, info, rarity);
         }
 
         private static GearItem Load(GearItemRecord entry, GearBaseInfo info, GearRarity rarity)
