@@ -33,30 +33,43 @@
     <section id="en" lang="en">
       <h2>Privacy Policy</h2>
       <p class="updated">Last updated: 9 December 2026</p>
-      <p class="short">Gabalio's Den collects no data. It has no accounts, no ads, no analytics and no purchases, and your save stays on your device.</p>
+      <p class="short">Gabalio's Den has no accounts, no ads, no analytics and no purchases, and your save stays on your device. The one thing it sends is your best scores for the online leaderboards, with your house name, and you can turn that off.</p>
 
       <h3>Who this covers</h3>
       <p>This policy covers Gabalio's Den, a game by Egecan Aktan, on iOS, on Android and in the browser.</p>
 
       <h3>What the game collects</h3>
-      <p>Nothing. The game does not ask for your name, e-mail address, location, contacts, photos or any other personal information, and it does not read them from your device. It does not use an advertising identifier and it does not track you.</p>
-      <p>The iOS and Android apps do not connect to the internet. There is no account to create and nothing to sign in to.</p>
+      <p>The game does not ask for your name, e-mail address, location, contacts, photos or any other personal information, and it does not read them from your device. It does not use an advertising identifier and it does not track you. There is no account to create and nothing to sign in to.</p>
+
+      <h3>The online leaderboards</h3>
+      <p>The game's leaderboards (the Daily Den, the class boards, the week and the season) are online, so your house can stand next to other players' houses. They are on unless you turn them off.</p>
+      <p>When a run sets a new best on a board, the game sends exactly this:</p>
+      <ul>
+        <li>your <strong>house name</strong> ("House" and the name you chose or were given; other players see it on the board, so do not use your real name);</li>
+        <li>the <strong>run</strong>: its score, the floor it ended on, its Blight, and whether the heir escaped;</li>
+        <li>which <strong>board</strong> and which day, week or season it belongs to, and the heir's class on the class boards;</li>
+        <li>a <strong>random game id</strong> made by the game on your device the first time it sends a score. It is not your device's serial number or any other identifier; it only lets the board keep your best row and mark it as yours. The board's database keeps only a one-way hash of it, never the id itself.</li>
+      </ul>
+      <p>When you open a board, the game asks for the top of that board, sending which board it is and the same random id (so your own row can be marked).</p>
+      <p>Nothing else is sent: no title, no save, nothing about your device. The board's database stores no IP address. Names with offensive words are shown as "House Nameless".</p>
+      <p><strong>Where:</strong> the boards are kept in a database run on Supabase (supabase.com), in the European Union. As any web service does, Supabase may keep short-lived technical logs of requests, which can include the IP address; those are covered by <a href="https://supabase.com/privacy">Supabase's privacy policy</a>. Daily boards are deleted about a week after their day; week and season boards a few weeks after they end; the all-time class boards are kept.</p>
+      <p><strong>How to turn it off:</strong> Settings (the cog) &gt; Online boards. When it is off the game sends nothing and fetches nothing, and every board shows only the houses on your device. Rows already on the boards stay until their board is deleted; to have yours removed sooner, open an issue on the page below with your house name and the boards it is on.</p>
 
       <h3>What stays on your device</h3>
-      <p>Your progress (your family of heirs, gold, unlocks, records and settings) is saved in a file on your own device. It is never sent to the developer or to anyone else.</p>
+      <p>Your progress (your family of heirs, gold, unlocks, records and settings) is saved in a file on your own device. It is never sent to the developer or to anyone else; only the leaderboard entries described above leave the device.</p>
       <ul>
         <li>On iOS and Android the save is kept in the app's private storage. Deleting the app deletes the save. If you back up your phone with iCloud or Google, the save may be part of that backup; that backup is between you and Apple or Google.</li>
         <li>In the browser the save is kept in your browser's storage for the game's page. Clearing the site's data deletes it.</li>
       </ul>
 
       <h3>Ads, purchases and third parties</h3>
-      <p>The game shows no ads and sells nothing. Everything in it, including gold and anything gold buys, is earned by playing; none of it can be bought with real money. The game includes no advertising, analytics or social network software from third parties.</p>
+      <p>The game shows no ads and sells nothing. Everything in it, including gold and anything gold buys, is earned by playing; none of it can be bought with real money. The game includes no advertising, analytics or social network software from third parties. The only outside service it talks to is the leaderboard database on Supabase.</p>
 
       <h3>The stores and the web host</h3>
       <p>The game is distributed by services that have their own privacy policies and that the developer does not control: the App Store (Apple), Google Play (Google), and GitHub Pages, which hosts the browser version and this page. As with any website, the host may record technical details such as your IP address when you load a page. The stores may give the developer totals such as the number of downloads or crashes; these do not identify you.</p>
 
       <h3>Children</h3>
-      <p>The game collects no personal information from anyone, including children.</p>
+      <p>The game asks no one, including children, for personal information. The only text it shares is the house name on the leaderboards, which the game limits to letters, and the boards can be turned off in Settings.</p>
 
       <h3>Changes</h3>
       <p>If the game ever starts to handle data differently, this page will be updated before that version is released, and the date above will change.</p>
@@ -68,30 +81,43 @@
     <section id="tr" lang="tr">
       <h2>Gizlilik Politikası</h2>
       <p class="updated">Son güncelleme: 9 Aralık 2026</p>
-      <p class="short">Gabalio's Den hiçbir veri toplamaz. Oyunda hesap, reklam, analiz aracı ya da satın alma yoktur; kaydınız cihazınızda kalır.</p>
+      <p class="short">Gabalio's Den'de hesap, reklam, analiz aracı ya da satın alma yoktur; kaydınız cihazınızda kalır. Oyunun gönderdiği tek şey, çevrimiçi skor tabloları için en iyi skorlarınız ve hanenizin adıdır; bunu kapatabilirsiniz.</p>
 
       <h3>Kapsam</h3>
       <p>Bu politika, Egecan Aktan'ın geliştirdiği Gabalio's Den oyununun iOS, Android ve tarayıcı sürümleri için geçerlidir.</p>
 
       <h3>Oyunun topladığı veriler</h3>
-      <p>Yok. Oyun adınızı, e-posta adresinizi, konumunuzu, kişilerinizi, fotoğraflarınızı ya da başka bir kişisel bilginizi istemez ve bunları cihazınızdan okumaz. Reklam kimliği kullanmaz, sizi izlemez.</p>
-      <p>iOS ve Android uygulamaları internete bağlanmaz. Açılacak bir hesap ya da giriş yapılacak bir yer yoktur.</p>
+      <p>Oyun adınızı, e-posta adresinizi, konumunuzu, kişilerinizi, fotoğraflarınızı ya da başka bir kişisel bilginizi istemez ve bunları cihazınızdan okumaz. Reklam kimliği kullanmaz, sizi izlemez. Açılacak bir hesap ya da giriş yapılacak bir yer yoktur.</p>
+
+      <h3>Çevrimiçi skor tabloları</h3>
+      <p>Oyunun skor tabloları (Günlük İn, sınıf tabloları, hafta ve sezon) çevrimiçidir; böylece haneniz başka oyuncuların haneleriyle yan yana durabilir. Siz kapatmadıkça açıktır.</p>
+      <p>Bir koşu bir tabloda yeni en iyi skoru yaptığında oyun tam olarak şunları gönderir:</p>
+      <ul>
+        <li><strong>hanenizin adı</strong> ("House" ve seçtiğiniz ya da size verilen ad; diğer oyuncular tabloda görür, bu yüzden gerçek adınızı kullanmayın);</li>
+        <li><strong>koşu</strong>: skoru, bittiği kat, Blight değeri ve varisin kaçıp kaçmadığı;</li>
+        <li>hangi <strong>tablo</strong> olduğu ve hangi güne, haftaya ya da sezona ait olduğu; sınıf tablolarında varisin sınıfı;</li>
+        <li>oyunun ilk skoru gönderirken cihazınızda ürettiği <strong>rastgele bir oyun kimliği</strong>. Bu, cihazınızın seri numarası ya da başka bir tanımlayıcısı değildir; yalnızca tablonun en iyi satırınızı tutmasını ve onu sizin diye işaretlemesini sağlar. Tablonun veritabanı bu kimliğin kendisini değil, yalnızca geri çevrilemez bir özetini (hash) saklar.</li>
+      </ul>
+      <p>Bir tabloyu açtığınızda oyun o tablonun üst sıralarını ister; hangi tablo olduğunu ve kendi satırınız işaretlensin diye aynı rastgele kimliği gönderir.</p>
+      <p>Başka hiçbir şey gönderilmez: unvan, kayıt ya da cihazınızla ilgili bir bilgi yoktur. Tablonun veritabanı IP adresi saklamaz. Saldırgan sözcük içeren adlar "House Nameless" olarak gösterilir.</p>
+      <p><strong>Nerede:</strong> tablolar, Avrupa Birliği'nde Supabase (supabase.com) üzerinde çalışan bir veritabanında tutulur. Her web hizmeti gibi Supabase de isteklerin kısa ömürlü teknik kayıtlarını tutabilir; bunlar IP adresini içerebilir ve <a href="https://supabase.com/privacy">Supabase'in gizlilik politikasına</a> tabidir. Günlük tablolar, günlerinden yaklaşık bir hafta sonra; hafta ve sezon tabloları bittikten birkaç hafta sonra silinir; sınıfların tüm zamanlar tabloları saklanır.</p>
+      <p><strong>Nasıl kapatılır:</strong> Ayarlar (dişli) &gt; Online boards. Kapalıyken oyun hiçbir şey göndermez ve hiçbir şey almaz; her tablo yalnızca cihazınızdaki haneleri gösterir. Tablolarda zaten bulunan satırlar, tabloları silinene kadar kalır; sizinkinin daha önce silinmesi için aşağıdaki sayfada hane adınızı ve bulunduğu tabloları yazarak bir kayıt (issue) açabilirsiniz.</p>
 
       <h3>Cihazınızda kalanlar</h3>
-      <p>İlerlemeniz (varisleriniz, altınınız, açtıklarınız, rekorlarınız ve ayarlarınız) kendi cihazınızdaki bir dosyaya kaydedilir. Bu kayıt geliştiriciye ya da başka birine gönderilmez.</p>
+      <p>İlerlemeniz (varisleriniz, altınınız, açtıklarınız, rekorlarınız ve ayarlarınız) kendi cihazınızdaki bir dosyaya kaydedilir. Bu kayıt geliştiriciye ya da başka birine gönderilmez; cihazdan çıkan yalnızca yukarıda anlatılan skor tablosu satırlarıdır.</p>
       <ul>
         <li>iOS ve Android'de kayıt, uygulamanın kendine ait depolama alanında tutulur. Uygulamayı silerseniz kayıt da silinir. Telefonunuzu iCloud ya da Google ile yedekliyorsanız kayıt bu yedeğin içinde yer alabilir; o yedek sizinle Apple ya da Google arasındadır.</li>
         <li>Tarayıcıda kayıt, tarayıcınızın oyun sayfasına ayırdığı depolama alanında tutulur. Sitenin verilerini temizlerseniz kayıt silinir.</li>
       </ul>
 
       <h3>Reklamlar, satın almalar ve üçüncü taraflar</h3>
-      <p>Oyun reklam göstermez ve hiçbir şey satmaz. Altın ve altınla alınan her şey dahil, oyundaki her şey oynayarak kazanılır; hiçbiri gerçek parayla satın alınamaz. Oyunda üçüncü taraflara ait reklam, analiz ya da sosyal ağ yazılımı bulunmaz.</p>
+      <p>Oyun reklam göstermez ve hiçbir şey satmaz. Altın ve altınla alınan her şey dahil, oyundaki her şey oynayarak kazanılır; hiçbiri gerçek parayla satın alınamaz. Oyunda üçüncü taraflara ait reklam, analiz ya da sosyal ağ yazılımı bulunmaz. Oyunun konuştuğu tek dış hizmet, Supabase üzerindeki skor tablosu veritabanıdır.</p>
 
       <h3>Mağazalar ve site barındırıcısı</h3>
       <p>Oyun, kendi gizlilik politikaları olan ve geliştiricinin denetiminde olmayan hizmetler üzerinden dağıtılır: App Store (Apple), Google Play (Google) ve tarayıcı sürümü ile bu sayfayı barındıran GitHub Pages. Her web sitesinde olduğu gibi, barındırıcı bir sayfayı açtığınızda IP adresiniz gibi teknik bilgileri kaydedebilir. Mağazalar geliştiriciye indirme ya da çökme sayısı gibi toplam rakamlar verebilir; bu rakamlar sizi tanımlamaz.</p>
 
       <h3>Çocuklar</h3>
-      <p>Oyun, çocuklar dahil hiç kimseden kişisel bilgi toplamaz.</p>
+      <p>Oyun, çocuklar dahil hiç kimseden kişisel bilgi istemez. Paylaştığı tek metin, skor tablolarındaki hane adıdır; oyun bu adı harflerle sınırlar ve tablolar Ayarlar'dan kapatılabilir.</p>
 
       <h3>Değişiklikler</h3>
       <p>Oyun bir gün verileri farklı biçimde işlemeye başlarsa, o sürüm yayımlanmadan önce bu sayfa güncellenir ve yukarıdaki tarih değişir.</p>

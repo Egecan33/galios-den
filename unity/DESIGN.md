@@ -719,7 +719,7 @@ Gabalio's Den gives a reason to come back each day: a small gift, three deeds, a
   - the Hearth's round never resets, a missed week only cools the streak, and one missed day a week is forgiven;
   - season tiers pay the moment they are reached.
 - Perks are small and only apply in open modes. The Daily Den is the fair board: everyone gets the same heir, den and rule, with no manor, gear or perks.
-- All boards are local and offline for now, behind an `ILeaderboards` interface ready for a network service (see docs/LEADERBOARDS.md).
+- The boards are online (a Supabase project, two checked RPCs) behind `ILeaderboards`, with the device's own boards behind them: a board opens at once from the device or the last online page, updates when the network answers, and says in one line when it could not. Settings > Online boards turns sending and fetching off. See docs/LEADERBOARDS.md.
 - Everything a player reads says "Gabalio" and "Gabalio's Den": names, lessons, the Codex, credits and the event cards. Code names (`GaliosDen`, `BossId.Galio`), ids and keys (`galio`, `ultimate-galio`), the project's `productName` and the save's place keep the old spelling, so an old save still loads; the names a save wrote (a heir's killer, chronicle lines) are brought up to date as it is read (`Renames`). `PlayerFacingNameTests` fails on any display text that still says "Gabalio".
 
 ### The clock
@@ -835,7 +835,7 @@ The perks were first a potion and a rage potion; the guard test measured that at
 
 ### Boards
 
-Five kinds of board: the Daily Den (**fair**), plus class today, class all time, this week and this season (**open**). The keys, the open score and the online plan are in docs/LEADERBOARDS.md.
+Five kinds of board: the Daily Den (**fair**), plus class today, class all time, this week and this season (**open**). The keys, the open score, the online schema and its checks are in docs/LEADERBOARDS.md.
 
 - **The open score** is `(50·floors cleared + 50·depth + 300·distinct bosses + banked/2) × (1 + 0.1·Blight)`.
   - Blight comes from `LiveScore.BlightOf(summary)`: the run's `RunSummary.Blight`, 0 with no pact.
