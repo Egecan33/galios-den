@@ -254,6 +254,9 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>False in a save written before <see cref="pages"/> existed: its known entries then count as read.</summary>
         public bool pagesKept;
+
+        /// <summary>Tips shown for lessons not yet read (LessonPacer); missing in old saves.</summary>
+        public List<CountRecord> tips = new List<CountRecord>();
     }
 
     /// <summary>How many times the family has met a Codex entry.</summary>

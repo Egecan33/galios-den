@@ -517,11 +517,13 @@ namespace GaliosDen.Game.UI
         // ---------- Lessons ----------
 
         /// <summary>
-        /// A lesson the Codex opens: one the family has read, or, while the
-        /// Tips switch is off, every lesson, so a player who skips the cards
-        /// can still look one up (its page stays unread until opened).
+        /// A lesson the Codex opens: one the family has read, one whose tip has
+        /// shown (unread, marked new until opened), or, while the Tips switch is
+        /// off, every lesson, so a player who skips the cards can still look one
+        /// up (its page stays unread until opened).
         /// </summary>
-        public static bool Readable(Progression family, Lesson lesson) => lesson != null && (family.Codex.HasLearned(lesson.Id) || !family.Tips);
+        public static bool Readable(Progression family, Lesson lesson) =>
+            lesson != null && (family.Codex.HasLearned(lesson.Id) || !family.Tips || family.Codex.TipsShown(lesson.Id) > 0);
 
         private static IEnumerable<CodexEntry> LessonEntries(Progression family, params LessonKind[] kinds)
         {

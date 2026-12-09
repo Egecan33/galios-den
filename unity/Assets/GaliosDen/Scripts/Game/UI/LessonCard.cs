@@ -77,6 +77,71 @@ namespace GaliosDen.Game.UI
         /// <summary>Whether first-time cards may show (the Tips switch); the director sets it. Null: always.</summary>
         public static System.Func<bool> TipsOn { get; set; }
 
+        /// <summary>Seconds after which a card closes by itself (the autopilot reading with <c>?lessons=1</c>); 0 waits for a tap.</summary>
+        public static float AutoRead { get; set; }
+
+        /// <summary>Raised as any card opens, with its lesson (tests and the lesson timeline read it).</summary>
+        public static event System.Action<Lesson> Opened;
+
+        // ---------- Pacing (unity/DESIGN.md, "Pacing the lessons") ----------
+
+        /// <summary>The budget on interruptions; null (screens built alone in tests) shows every card.</summary>
+        public static LessonPacer Pacer { get; set; }
+
+        /// <summary>Where the player is now: a fight, a calm moment or the Hall (set by the director).</summary>
+        public static System.Func<LessonMoment> Moment { get; set; }
+
+        /// <summary>The family, for the tips each lesson has had.</summary>
+        public static Progression Family { get; set; }
+
+        /// <summary>A held-back good-to-know lesson's tip, with the spot its card would have lit (TipChip shows it).</summary>
+        public static event System.Action<Lesson, Rect?> TipOffered;
+
+        private static readonly System.Collections.Generic.Dictionary<string, PaceVerdict> Held = new System.Collections.Generic.Dictionary<string, PaceVerdict>();
+
+        /// <summary>Seconds of play: game time, which stands still while a card is up.</summary>
+        public static double PlayClock => Time.time;
+
+        public static LessonMoment MomentNow => Moment?.Invoke() ?? LessonMoment.Calm;
+
+        /// <summary>
+        /// The gate <see cref="Progression.Admit"/> asks just before a card: true lets it show (counted when it opens);
+        /// false holds it back and <see cref="Show"/> stands down, offering a tip for a good-to-know lesson.
+        /// </summary>
+        public static bool Admit(Lesson lesson)
+        {
+            if (Pacer == null || lesson == null || Family == null) return true;
+            var verdict = Pacer.Ask(lesson, MomentNow, PlayClock, Family.TipsShown(lesson));
+            if (verdict == PaceVerdict.Card)
+            {
+                Held.Remove(lesson.Id);
+                return true;
+            }
+
+            Held[lesson.Id] = verdict;
+            return false;
+        }
+
+        /// <summary>Cards held back by the pacer so far (tests read it).</summary>
+        public static int HeldBack { get; private set; }
+
+        private bool _reading;
+
+        /// <summary>The player asked for this lesson (a tapped tip): the card shows whatever the budget says.</summary>
+        public IEnumerator Read(Lesson lesson, Rect? spot)
+        {
+            _reading = true;
+            try
+            {
+                var show = Show(lesson, spot);
+                while (show.MoveNext()) yield return show.Current;
+            }
+            finally
+            {
+                _reading = false;
+            }
+        }
+
         /// <summary>Cards this one would have shown with the tips on (tests).</summary>
         public int Skipped { get; private set; }
 
@@ -93,6 +158,34 @@ namespace GaliosDen.Game.UI
         /// and their cards are laid out as before.
         /// </summary>
         public RectTransform EventPicture => _eventPicture;
+
+        private float _previousScale = 1f;
+        private bool _wasPaused;
+        private float _tick;
+
+        /// <summary>
+        /// The card runs on its caller's coroutine. If the caller goes away while the card is up (the heir picker
+        /// closed under it), nothing would ever take it down and the game would stay frozen under it: it lets go here.
+        /// </summary>
+        private void Update()
+        {
+            if (!Showing || Time.unscaledTime - _tick < 0.5f) return;
+            _root.gameObject.SetActive(false);
+            if (_clock != null) _clock.Paused = _wasPaused;
+            else Time.timeScale = _previousScale;
+            Showing = false;
+        }
+
+        /// <summary>Whether any lesson card is up (the keyboard and the autopilot leave the screen behind it alone).</summary>
+        public static bool AnyShowing
+        {
+            get
+            {
+                foreach (var card in FindObjectsByType<LessonCard>(FindObjectsSortMode.None))
+                    if (card.Showing) return true;
+                return false;
+            }
+        }
 
         public static LessonCard Create(UiContext ui)
         {
@@ -165,12 +258,24 @@ namespace GaliosDen.Game.UI
                 yield break;
             }
 
+            if (!_reading && Held.TryGetValue(lesson.Id, out var held))
+            {
+                // The pacer held this card back at the gate (Progression.MarkLearned): no card, maybe a tip.
+                Held.Remove(lesson.Id);
+                HeldBack++;
+                if (held == PaceVerdict.Tip) TipOffered?.Invoke(lesson, spot);
+                yield break;
+            }
+
+            if (Pacer != null) Pacer.CardShown(MomentNow, PlayClock);
+
             // A sheet that must be answered first (the house naming at first launch) is never covered by a
             // lesson: the card waits until it closes, so neither hides the other and no reading time is lost.
             while (SheetOrder.Covered(_root, SheetOrder.Layer.Lesson)) yield return null;
 
             Showing = true;
             Shown++;
+            Opened?.Invoke(lesson);
             LastTitle = lesson.Title;
             _root.gameObject.SetActive(true);
             SheetOrder.Front(_root, SheetOrder.Layer.Lesson);
@@ -269,6 +374,9 @@ namespace GaliosDen.Game.UI
 
             float previousScale = Time.timeScale;
             bool wasPaused = _clock != null && _clock.Paused;
+            _previousScale = previousScale;
+            _wasPaused = wasPaused;
+            _tick = Time.unscaledTime;
             if (_clock != null) _clock.Paused = true;
             Time.timeScale = 0f;
             _tapped = false;
@@ -288,6 +396,8 @@ namespace GaliosDen.Game.UI
             {
                 if (age < MinRead) _tapped = false;
                 age += Time.unscaledDeltaTime;
+                if (AutoRead > 0f && age >= Mathf.Max(MinRead, AutoRead)) _tapped = true;
+                _tick = Time.unscaledTime;
                 _next.alpha = age < MinRead ? 0f : 0.55f + 0.3f * Mathf.Sin(age * 4f);
                 float pulse = 1f + 0.04f * Mathf.Sin(age * 5f);
                 _frame.rectTransform.localScale = new Vector3(pulse, pulse, 1f);
@@ -298,6 +408,7 @@ namespace GaliosDen.Game.UI
             for (float t = 0f; t < 0.15f; t += Time.unscaledDeltaTime)
             {
                 group.alpha = 1f - t / 0.15f;
+                _tick = Time.unscaledTime;
                 yield return null;
             }
 

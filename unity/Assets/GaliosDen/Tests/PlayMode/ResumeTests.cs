@@ -336,8 +336,9 @@ namespace GaliosDen.Game.Tests
             Assert.That(family.HasLearned(lesson), Is.False);
             var snapshot = new Run(RunSetup.ForFamily(family, GameModeId.Bloodline, 7)).Snapshot(RunPending.Start);
             c.Hall.DescendPage.SetWaiting(snapshot, family.Bloodline.Current);
-            yield return UiHarness.Wait(1.2f);
-            var card = c.Hall.DescendPage.LessonCard;
+            // Good to know: the CONTINUE button says what it does; the lesson comes as a tip, tapped open here.
+            GaliosDen.Game.UI.LessonCard card = null;
+            yield return UiHarness.ReadTip(lesson, x => card = x);
             Assert.That(card, Is.Not.Null, "no lesson card");
             Assert.That(card.Showing, Is.True, "the lesson did not show with the first card");
             Assert.That(card.LastTitle, Is.EqualTo("Continuing a Descent"));

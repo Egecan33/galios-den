@@ -123,7 +123,8 @@ namespace GaliosDen.Game.Tests
 
             // He is met and his lesson is read.
             c.Progression.Codex.Meet(EnemyCatalog.UltimateGalio.Id);
-            c.Progression.MarkLearned(lesson);
+            // Read straight into the record: MarkLearned is the pacing gate a card passes, and would hold a good-to-know card back.
+            c.Progression.Codex.Learn(lesson.Id);
             page.Refresh();
             foreach (string section in new[] { CodexBook.Bosses, CodexBook.Rules })
             {

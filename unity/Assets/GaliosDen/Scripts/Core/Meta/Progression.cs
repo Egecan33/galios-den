@@ -726,8 +726,29 @@ namespace GaliosDen.Core.Meta
             }
 
             _state.SkippedLessons.Remove(lesson.Id);
+            // The pacer may hold the card back (a good-to-know lesson becomes a tip, a card too soon after another
+            // waits): then nothing is learned and nothing changes; the card's Show stands down.
+            if (Admit != null && !Admit(lesson)) return;
             if (Codex.Learn(lesson.Id)) Changed?.Invoke();
         }
+
+        /// <summary>
+        /// The pacing gate (unity/DESIGN.md, "Pacing the lessons"), asked by <see cref="MarkLearned"/> just before a
+        /// card would show: false holds the card back and leaves the lesson unread. Null (tests, tools) admits all.
+        /// </summary>
+        public Func<Lesson, bool> Admit { get; set; }
+
+        /// <summary>A tip for an unread good-to-know lesson has shown: its Codex page opens, marked new.</summary>
+        public void TipShown(Lesson lesson)
+        {
+            if (lesson == null) throw new ArgumentNullException(nameof(lesson));
+            if (Codex.HasLearned(lesson.Id)) return;
+            Codex.Tip(lesson.Id);
+            Changed?.Invoke();
+        }
+
+        /// <summary>How many tips an unread lesson has had.</summary>
+        public int TipsShown(Lesson lesson) => lesson == null ? 0 : Codex.TipsShown(lesson.Id);
 
         /// <summary>
         /// The one question every first-time card asks before it shows: has

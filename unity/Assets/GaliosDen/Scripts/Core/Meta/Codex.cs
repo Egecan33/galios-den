@@ -25,6 +25,7 @@ namespace GaliosDen.Core.Meta
         private readonly HashSet<PatternId> _taught = new HashSet<PatternId>();
         private readonly HashSet<PatternId> _taughtAgain = new HashSet<PatternId>();
         private readonly HashSet<string> _lessonsAgain = new HashSet<string>();
+        private readonly Dictionary<string, int> _tips = new Dictionary<string, int>();
         private readonly HashSet<PatternId> _perfectedPatterns = new HashSet<PatternId>();
         private readonly HashSet<MinigameId> _minigames = new HashSet<MinigameId>();
         private readonly HashSet<MinigameId> _perfectedMinigames = new HashSet<MinigameId>();
@@ -53,6 +54,22 @@ namespace GaliosDen.Core.Meta
 
         public bool HasLearned(string lessonId) => _lessons.Contains(lessonId) && !_lessonsAgain.Contains(lessonId);
 
+        /// <summary>
+        /// Tips shown for a good-to-know lesson not yet read (<see cref="LessonPacer"/>). Its Codex page opens and is
+        /// marked new; reading it there, or tapping a tip, reads the lesson.
+        /// </summary>
+        public int TipsShown(string lessonId) => lessonId != null && _tips.TryGetValue(lessonId, out int n) ? n : 0;
+
+        /// <summary>Every lesson that has had a tip, with how many.</summary>
+        public IReadOnlyDictionary<string, int> Tips => _tips;
+
+        /// <summary>A tip for <paramref name="lessonId"/> has shown (or a save is loading one).</summary>
+        public void Tip(string lessonId, int count = 1)
+        {
+            if (string.IsNullOrEmpty(lessonId) || count <= 0) return;
+            _tips[lessonId] = TipsShown(lessonId) + count;
+        }
+
         /// <summary>Lessons already read that will show once more, because the tips were reset.</summary>
         public IReadOnlyCollection<string> LessonsToShowAgain => _lessonsAgain;
 
@@ -68,6 +85,7 @@ namespace GaliosDen.Core.Meta
         {
             _lessonsAgain.UnionWith(_lessons);
             _taughtAgain.UnionWith(_taught);
+            _tips.Clear();
             return _lessonsAgain.Count + _taughtAgain.Count;
         }
 
@@ -100,7 +118,9 @@ namespace GaliosDen.Core.Meta
         {
             if (string.IsNullOrEmpty(lessonId)) throw new ArgumentException("A lesson needs an id.", nameof(lessonId));
             bool again = _lessonsAgain.Remove(lessonId);
-            return _lessons.Add(lessonId) || again;
+            bool added = _lessons.Add(lessonId);
+            _tips.Remove(lessonId);
+            return added || again;
         }
 
         public IReadOnlyCollection<PatternId> PerfectedPatterns => _perfectedPatterns;
@@ -284,7 +304,19 @@ namespace GaliosDen.Core.Meta
         public bool HasRead(string page) => page != null && _pages.Contains(page);
 
         /// <summary>Records that the player opened a page; true the first time.</summary>
-        public bool Read(string page) => !string.IsNullOrEmpty(page) && _pages.Add(page);
+        public bool Read(string page)
+        {
+            if (string.IsNullOrEmpty(page) || !_pages.Add(page)) return false;
+            // A lesson's page read in the Codex after its tip: the lesson is read.
+            const string lessonPage = "lesson:";
+            if (page.StartsWith(lessonPage, StringComparison.Ordinal))
+            {
+                string id = page.Substring(lessonPage.Length);
+                if (_tips.ContainsKey(id)) Learn(id);
+            }
+
+            return true;
+        }
 
         /// <summary>Marks every page in <paramref name="pages"/> read and ends the old-save grace. Returns how many were new.</summary>
         public int ReadAll(IEnumerable<string> pages)

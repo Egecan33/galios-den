@@ -913,6 +913,37 @@ Every catalog item the player can meet, own, earn or choose has a Codex page, an
 - **Lessons stay short and out of the way.** Two or three lines in the game's voice, a picture (the Codex shelf's mark or sketch), shown once. They never stop a fight: the discoveries are taught on the page that shows the thing (Manor, Curses, Feats), in the heir picker, or at the floor gate before a new biome. A lesson asked for while another is up waits its turn.
 - **Coverage, measured.** Before this rule (QA pass at 1120a34): 157 features without a lesson of their own, 51 without a Codex page, about 59 with no picture or a shared one. After: every catalog item has a page, every listed mechanic a lesson; the per-item lesson gaps that remain (each gene, combo, feat, building, curse, biome) are taught by their mechanic's lesson and their own page.
 
+### Pacing the lessons
+
+A new player meets many things for the first time in the first minutes. Before 0.8.1 every first showed a card, and the cards piled up (measured below). Now every card passes one gate, `Progression.MarkLearned` asking `LessonCard.Admit`, which asks the budget in `LessonPacer` (`Core/Meta/LessonPacing.cs`).
+
+- **Two kinds** (`LessonNeeds.Of`).
+  - *Needed now*: the player cannot get through the moment without it. These still interrupt at their moment:
+    - parry and dodge: Strike and Heavy Slam, the first time each is thrown;
+    - your turn's slash chain (`basics:YourTurn`) and the stagger's finisher (`basics:Stagger`);
+    - every mini-game room, the first time it is played (`room:*`);
+    - the gate's choice to go down or escape (`basics:FloorGate`);
+    - "who goes down?" after the first fall (`family:WhoGoesDown`).
+  - *Good to know*: everything else. That covers the later attacks (each already shows its verb and a line on how to answer it over the enemy), potions, Focus, bosses, elites, elite traits, genes and senses, den events, gear (drops, wear, the body, the shrine, packs, shiny), the Manor and the other discoveries, Today and the live side, the pact, the family's other lessons, the modes and continuing a descent.
+- **Good-to-know lessons never interrupt.** At their moment a small chip slides in at the right edge for 5 seconds ("NEW TIP · TAP TO READ" and the title, `TipChip`). It does not pause the game.
+  - The chip never shows while a fight is on screen. A lesson whose moment comes in a fight waits in a queue (most useful first: the rules of play, then the family and gear, then the rest) and goes out at the next calm moment, between rooms, at a gate or in the Hall, 6 s apart.
+  - A tap opens the card, with the spotlight its moment had.
+  - Untapped, the lesson stays unread. Its Codex page opens, marked new, and reading it there reads the lesson. Its chip may come back once at a later moment, at least 2 minutes of play on (`TipShows` = 2, `TipReturn`); after that it lives only in the Codex. The count is saved with the family (`codex.tips`).
+- **The budget on cards.**
+  - Never two cards back to back: a needed-now card waits at least 8 s of play after another (`BackToBack`; paused time does not count). Held back, it asks again at its next moment.
+  - Since only needed-now cards interrupt, two cards closer than about 45 s are always both about the thing on screen.
+  - The Hall shows at most one card a visit. The rest wait for later visits.
+- **Nothing is lost.** Every lesson can still be reached (its moment, its chip, the Codex), and the coverage guards are unchanged.
+  - The Tips switch off means no cards and no chips.
+  - "Reset tips" brings both back, the chip counts included.
+  - The Training Yard practises on a dummy and is left as it was; coming back from it to the Hall costs at most the Hall's one card.
+- **Guards.**
+  - `LessonPacerTests` (EditMode) checks the kinds, the gap, the Hall's one card, the queue order, and the chip then the Codex.
+  - `LessonPacingTests` (PlayMode) plays a fresh family's first descent with the cards on (the autopilot reads each for 2.5 s, `?lessons=1`). It fails if two cards come closer than `BackToBack`, if a good-to-know lesson shows a card, or if the descent shows more than 6 cards. It also checks the chip's place at 390x664 and 390x844, clear of the Hall's header, Today banner, mode row, heir card and tabs.
+  - `LessonTimelineTests` with `GALIOS_LESSONS=1` writes the timeline of three descents.
+- **A card is never left up.** A card runs on its caller's coroutine; if the caller closes under it (the heir picker chosen from the keyboard while its card was up), the card lets go of the screen and the clock by itself. The picker and the growth screen also ignore Return and the autopilot while any card is up (`LessonCardTests`).
+- **Cards with two ideas** (left whole for now, noted for a later split): Potions (the healing flask and the rage flask), Stagger and Finisher, Focus and Ability, The Living Family (the family ages; who may go down), Loot (what drops; what is kept after a fall), Might (veteran might; blood might) and The Pact of Damnation (the pact; Blight).
+
 ### Economy guard (measured)
 
 The live side must stay a top-up. `LiveEconomyTests` play a daily player through the family simulator (`LiveEconomy.Month`) for 28 days at 4 Bloodline runs a day. The player claims the Hearth's gift, every finished deed and every track reward, and swaps a deed a day. The ledger then says what the live side added. Three seeds:

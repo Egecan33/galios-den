@@ -73,7 +73,7 @@ namespace GaliosDen.Core.Meta
             var listed = new List<Lesson>(LessonCatalog.All);
             foreach (var lesson in LessonCatalog.Secrets)
             {
-                if (codex.HasLearned(lesson.Id)) listed.Add(lesson);
+                if (codex.HasLearned(lesson.Id) || codex.TipsShown(lesson.Id) > 0) listed.Add(lesson);
             }
 
             return listed;

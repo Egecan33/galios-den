@@ -127,9 +127,9 @@ namespace GaliosDen.Game.Tests
             yield return Hall();
             var c = UiHarness.Context;
             var page = c.Hall.DescendPage;
-            float until = Time.realtimeSinceStartup + 5f;
-            while (Time.realtimeSinceStartup < until && !(page.LessonCard != null && page.LessonCard.Showing)) yield return null;
-            var card = page.LessonCard;
+            // Good to know: a tip in the Hall, tapped open here.
+            LessonCard card = null;
+            yield return UiHarness.ReadTip(LessonCatalog.For(PactLesson.Opened), x => card = x);
             Assert.That(card != null && card.Showing, Is.True, "the pact's opening is not explained");
             Assert.That(card.LastTitle, Is.EqualTo("The Pact of Damnation"));
             Assert.That(card.Visual, Is.Not.Null, "the pact's card has no picture");
@@ -138,7 +138,7 @@ namespace GaliosDen.Game.Tests
 
             yield return new WaitForSecondsRealtime(LessonCard.MinRead + 0.3f);
             card.GetComponentsInChildren<Button>(true).First(b => b.name == "Tap").onClick.Invoke();
-            until = Time.realtimeSinceStartup + 5f;
+            float until = Time.realtimeSinceStartup + 5f;
             while (Time.realtimeSinceStartup < until && card.Showing) yield return null;
             int shown = card.Shown;
             c.Hall.Refresh();

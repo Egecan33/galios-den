@@ -319,6 +319,12 @@ namespace GaliosDen.Game.Platform
         /// </summary>
         public GfxSwitch Gfx { get; set; }
 
+        /// <summary>
+        /// The autopilot plays with the lesson cards on and reads each for <see cref="GaliosDen.Game.UI.LessonCard.AutoRead"/>
+        /// seconds (<c>?autopilot=human&amp;lessons=1</c>): a playtest switch for timing the lessons a new player meets.
+        /// </summary>
+        public bool Lessons { get; set; }
+
         /// <summary>Set by tests before the scene loads; wins over the URL.</summary>
         public static LaunchOptions Override { get; set; }
 
@@ -376,6 +382,7 @@ namespace GaliosDen.Game.Platform
             if (p.TryGetValue("menusenses", out var menuSenses) && menuSenses == "fight") GaliosDen.Game.Challenges.HeirSenses.MenuBlurShare = 1f;
             if (p.TryGetValue("stock", out var stock) && stock != "0" && stock != "false") options.Stock = true;
             if (p.TryGetValue("muted", out var muted) && muted != "0" && muted != "false") options.Muted = true;
+            if (p.TryGetValue("lessons", out var lessons) && lessons != "0" && lessons != "false") options.Lessons = true;
             if (p.TryGetValue("lab", out var lab) && lab != "0" && lab != "false")
             {
                 options.Lab = true;

@@ -205,19 +205,16 @@ namespace GaliosDen.Game.Tests
             var page = c.Hall.DescendPage;
             page.OpenToday();
             var sheet = page.TodaySheet;
-            float until = Time.realtimeSinceStartup + 10f;
-            while (Time.realtimeSinceStartup < until && !(sheet.LessonCard != null && sheet.LessonCard.Showing)) yield return null;
-            var card = sheet.LessonCard;
-            Assert.That(card != null && card.Showing, Is.True, "Today was not explained");
-            Assert.That(card.LastTitle, Is.EqualTo(LessonCatalog.For(LiveLesson.Today).Title));
-            Assert.That(card.Picture.gameObject.activeSelf && card.Picture.GetComponentInChildren<LivePicture>() != null, Is.True, "the lesson has no picture");
-
+            // Good to know: Today, then the Hearth, each as a tip (the second queued behind the first), tapped open here.
+            LessonCard card = null;
             int shown = 0;
-            until = Time.realtimeSinceStartup + 30f;
-            while (Time.realtimeSinceStartup < until && card.Showing)
+            foreach (var kind in new[] { LiveLesson.Today, LiveLesson.Hearth })
             {
+                yield return UiHarness.ReadTip(LessonCatalog.For(kind), x => card = x);
+                Assert.That(card != null && card.Showing, Is.True, kind + " was not explained");
+                Assert.That(card.LastTitle, Is.EqualTo(LessonCatalog.For(kind).Title));
+                Assert.That(card.Picture.gameObject.activeSelf && card.Picture.GetComponentInChildren<LivePicture>() != null, Is.True, kind + " has no picture");
                 shown++;
-                Assert.That(card.Picture.GetComponentInChildren<LivePicture>(), Is.Not.Null, card.LastTitle + " has no picture");
                 yield return new WaitForSecondsRealtime(LessonCard.MinRead + 0.3f);
                 card.GetComponentsInChildren<Button>(true).First(b => b.name == "Tap").onClick.Invoke();
                 yield return new WaitForSecondsRealtime(0.6f);
@@ -225,10 +222,12 @@ namespace GaliosDen.Game.Tests
 
             Assert.That(shown, Is.EqualTo(2), "opening Today should explain Today, then the Hearth");
             Assert.That(c.Progression.HasLearned(LessonCatalog.For(LiveLesson.Hearth)), Is.True);
+            var chip = GameDirector.Current.Tips;
             sheet.Hide();
             page.OpenToday();
             yield return UiHarness.Wait(0.5f);
             Assert.That(card.Showing, Is.False, "a lesson showed twice");
+            Assert.That(chip.Current == null || (chip.Current.Id != LessonCatalog.LiveId(LiveLesson.Today) && chip.Current.Id != LessonCatalog.LiveId(LiveLesson.Hearth)), Is.True, "a tip showed twice");
             sheet.Hide();
 
             c.Hall.Select(HallTab.Codex, true);
@@ -236,7 +235,7 @@ namespace GaliosDen.Game.Tests
             var codex = c.Hall.CodexPage;
             codex.SetOpen(CodexBook.Today, true);
             codex.SetOpen(CodexBook.House, true);
-            until = Time.realtimeSinceStartup + 10f;
+            float until = Time.realtimeSinceStartup + 10f;
             while (Time.realtimeSinceStartup < until && !codex.Settled) yield return null;
             codex.BuildAll();
             yield return null;

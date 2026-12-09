@@ -182,11 +182,14 @@ namespace GaliosDen.Game.Flow
             context.Ui.CueAt += PlayCue;
             context.Hall.Bind(family);
             context.Summary.Bind(family);
-            context.Hall.DescendPage.LessonsOn = _autopilot == null;
-            context.Picker.LessonsOn = _autopilot == null;
-            context.Hall.Chronicle.LessonsOn = _autopilot == null;
-            context.Hall.LessonsOn = _autopilot == null;
-            context.Hall.ArmoryPage.LessonsOn = _autopilot == null;
+            bool lessons = _autopilot == null || context.Options.Lessons;
+            // ?lessons=1 with the autopilot: the cards show and the bot reads each a moment, as a new player would.
+            LessonCard.AutoRead = _autopilot != null && context.Options.Lessons ? 2.5f : 0f;
+            context.Hall.DescendPage.LessonsOn = lessons;
+            context.Picker.LessonsOn = lessons;
+            context.Hall.Chronicle.LessonsOn = lessons;
+            context.Hall.LessonsOn = lessons;
+            context.Hall.ArmoryPage.LessonsOn = lessons;
             context.Hall.ArmoryPage.Dice = new SeededRandom((context.Options.Seed ?? Autopilot.SeedFromClock()) ^ 0x5A7C4E11D1CEul);
             context.Hall.Descend += mode => Begin(StartRun(mode));
             context.Hall.DescendPage.ContinueRun += ContinueWaiting;
@@ -199,6 +202,12 @@ namespace GaliosDen.Game.Flow
             context.Hall.OpenSettings += () => context.Settings.Show(!family.Muted, family.ReducedMotion, family.Haptics, family.Tips, family.VisualCues);
             context.Settings.TipsChanged += on => family.Tips = on;
             LessonCard.TipsOn = () => family.Tips;
+            // Pacing the lessons (DESIGN, "Pacing the lessons"): one budget at the one gate every card passes.
+            LessonCard.Pacer = new LessonPacer();
+            LessonCard.Family = family;
+            LessonCard.Moment = LessonMomentNow;
+            family.Admit = LessonCard.Admit;
+            _tipChip = TipChip.Create(context.Ui, family);
             // Reset all progress: from the Hall only, never while a descent is on screen.
             context.Settings.ResetAllowed = () => _screen == Screen.Hall && _flow == null && _run == null;
             context.Settings.FounderName = () => family.Bloodline.Founder.Name;
@@ -365,10 +374,11 @@ namespace GaliosDen.Game.Flow
                         if (_flow == null && (_input.Confirm || AutopilotWaited(3f))) _c.Summary.ContinueButton.Press();
                         break;
                     case Screen.Growth:
-                        if (_flow == null && (_input.Confirm || AutopilotWaited(2f))) Begin(ToPicker());
+                        if (_flow == null && !LessonCard.AnyShowing && (_input.Confirm || AutopilotWaited(2f))) Begin(ToPicker());
                         break;
                     case Screen.Picker:
-                        if (_flow == null && (_input.Confirm || AutopilotWaited(1.5f))) _c.Picker.Choose();
+                        // Never under a lesson card: choosing closed the picker under its card and left the game frozen.
+                        if (_flow == null && !LessonCard.AnyShowing && (_input.Confirm || AutopilotWaited(1.5f))) _c.Picker.Choose();
                         break;
                 }
             }
@@ -565,8 +575,22 @@ namespace GaliosDen.Game.Flow
 
         private HeroModel _wornModel;
 
+        /// <summary>The tip chip of good-to-know lessons.</summary>
+        public TipChip Tips => _tipChip;
+
+        private TipChip _tipChip;
+
+        /// <summary>Where the player is, for the lesson pacer: a fight on screen, the Hall, or a calm moment between.</summary>
+        private LessonMoment LessonMomentNow()
+        {
+            if (_screen == Screen.Hall) return LessonMoment.Hall;
+            if (_screen == Screen.Playing && _run != null && !_run.IsOver && _run.Phase == RunPhase.Fighting) return LessonMoment.Fight;
+            return LessonMoment.Calm;
+        }
+
         private void ShowHall(HallTab tab)
         {
+            if (_screen != Screen.Hall) LessonCard.Pacer?.EnterHall();
             SetScreen(Screen.Hall);
             _c.Hall.Show(tab);
         }
@@ -805,6 +829,7 @@ namespace GaliosDen.Game.Flow
             LastSummary = null;
             if (!_c.Options.Fresh) _c.Saves.EraseAll();
             Family.StartOver(new SeededRandom(Autopilot.SeedFromClock() ^ 0x0E5E7A11ul));
+            LessonCard.Pacer = new LessonPacer();
             FlushSaves();
             HouseStyle.Use(Family.Live.Wardrobe);
             _c.Hall.DescendPage.SetWaiting(null, null);
@@ -839,7 +864,7 @@ namespace GaliosDen.Game.Flow
             Family.InTheDen = true;
             _run.FloorStarted += plan => _presenter.EnterFloor(plan.Floor);
             _presenter.Tutorial = !Family.TutorialDone;
-            _presenter.LessonsOn = _autopilot == null;
+            _presenter.LessonsOn = _autopilot == null || _c.Options.Lessons;
             // The run first, so the encounter's view exists before the duel speaks about it (a Haunted ghost strikes as it starts).
             _presenter.BindRun(_run, _runHeir);
             _duel = new Duel(_run);

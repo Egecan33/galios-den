@@ -496,6 +496,10 @@ namespace GaliosDen.Core.Meta
             foreach (var key in Items(record.gear)) codex.FindGear(key);
             foreach (var page in Items(record.pages)) codex.Read(page);
             codex.PagesPredateTracking = !record.pagesKept;
+            foreach (var tip in Items(record.tips))
+            {
+                if (tip != null && !codex.HasLearned(tip.id)) codex.Tip(tip.id, tip.count);
+            }
         }
 
         private static CodexRecord SaveCodex(Codex codex) =>
@@ -518,6 +522,7 @@ namespace GaliosDen.Core.Meta
                 gear = Sorted(codex.FoundGear),
                 pages = Sorted(codex.ReadPages),
                 pagesKept = !codex.PagesPredateTracking,
+                tips = Sorted(codex.Tips.Keys).Select(k => new CountRecord { id = k, count = codex.TipsShown(k) }).ToList(),
             };
 
         private static List<SightingRecord> Sightings<T>(IEnumerable<T> entries, Func<T, int?> firstSeenBy)

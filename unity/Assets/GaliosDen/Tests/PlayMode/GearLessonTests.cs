@@ -100,21 +100,21 @@ namespace GaliosDen.Game.Tests
             Assert.That(family.RepairAllCost, Is.GreaterThan(0));
             Assert.That(family.UnlockedPacks.Count, Is.GreaterThan(0));
 
-            yield return GearDenTests.Until(() => hall.LessonCard != null && hall.LessonCard.Showing, 5f);
-            var card = hall.LessonCard;
+            // Good to know: each comes as a tip (the next ones queue behind it), tapped open here.
+            LessonCard card = null;
+            yield return UiHarness.ReadTip(LessonCatalog.For(GearLesson.Equipping), x => card = x);
             AssertTeaches(card, GearLesson.Equipping, GearDemo.Kind.Wear);
-            Assert.That(hall.Teaching, Is.True);
             yield return UiHarness.Wait(0.9f);
             yield return UiHarness.Capture("lesson-equipping");
             yield return Tap(card);
 
-            yield return GearDenTests.Until(() => card.Showing, 3f);
+            yield return UiHarness.ReadTip(LessonCatalog.For(GearLesson.Durability), x => card = x);
             AssertTeaches(card, GearLesson.Durability, GearDemo.Kind.Durability);
             yield return UiHarness.Wait(1.4f);
             yield return UiHarness.Capture("lesson-durability");
             yield return Tap(card);
 
-            yield return GearDenTests.Until(() => card.Showing, 3f);
+            yield return UiHarness.ReadTip(LessonCatalog.For(GearLesson.Packs), x => card = x);
             AssertTeaches(card, GearLesson.Packs, GearDemo.Kind.Pack);
             yield return UiHarness.Wait(1.0f);
             yield return UiHarness.Capture("lesson-packs");
@@ -158,8 +158,8 @@ namespace GaliosDen.Game.Tests
             Assert.That(armory.LessonCard, Is.Null, "the empty gear shelf taught something");
 
             armory.Pick(ArmoryPage.Shelf.Shrine);
-            yield return GearDenTests.Until(() => armory.LessonCard != null && armory.LessonCard.Showing, 3f);
-            var card = armory.LessonCard;
+            LessonCard card = null;
+            yield return UiHarness.ReadTip(LessonCatalog.For(GearLesson.Shrine), x => card = x);
             AssertTeaches(card, GearLesson.Shrine, GearDemo.Kind.Shrine);
             yield return UiHarness.Wait(1.2f);
             yield return UiHarness.Capture("lesson-shrine");
@@ -184,7 +184,7 @@ namespace GaliosDen.Game.Tests
             Assert.That(card.Showing, Is.False, "the lesson came up under the reveal");
 
             armory.Pick(ArmoryPage.Shelf.Gear);
-            yield return GearDenTests.Until(() => card.Showing, 3f);
+            yield return UiHarness.ReadTip(LessonCatalog.For(GearLesson.Equipping), x => card = x);
             AssertTeaches(card, GearLesson.Equipping, GearDemo.Kind.Wear);
             yield return Tap(card);
             Assert.That(card.Shown, Is.EqualTo(2));
@@ -211,8 +211,8 @@ namespace GaliosDen.Game.Tests
             run.Stats.GearFound.Add(first);
             GearDenTests.Raise(run, nameof(Run.GearDropped), first);
             Director.StartCoroutine(presenter.TeachGear());
-            yield return GearDenTests.Until(() => presenter.LessonCard != null && presenter.LessonCard.Showing, 6f);
-            var card = presenter.LessonCard;
+            LessonCard card = null;
+            yield return UiHarness.ReadTip(LessonCatalog.For(GearLesson.FirstDrop), x => card = x);
             AssertTeaches(card, GearLesson.FirstDrop, GearDemo.Kind.Drop);
             Assert.That(presenter.Drops.Playing, Is.EqualTo(0), "the lesson did not wait for the item to land in the satchel");
             Assert.That(c.Hud.SatchelCount, Is.EqualTo(1));
@@ -236,7 +236,7 @@ namespace GaliosDen.Game.Tests
             run.Stats.GearFound.AddRange(back);
             GearDenTests.Raise(run, nameof(Run.GearRecovered), recovery);
             Director.StartCoroutine(presenter.TeachGear());
-            yield return GearDenTests.Until(() => card.Showing, 5f);
+            yield return UiHarness.ReadTip(LessonCatalog.For(GearLesson.Recovery), x => card = x);
             AssertTeaches(card, GearLesson.Recovery, GearDemo.Kind.Recovery);
             yield return Tap(card);
             Assert.That(card.Shown, Is.EqualTo(2));
@@ -272,19 +272,20 @@ namespace GaliosDen.Game.Tests
             c.Summary.Show(new RunEnd { Escaped = false, Floor = 6, GoldCarried = 310, Kills = 21, Killer = "The Hexmother", Mode = GameModeId.Bloodline }, summary, heir);
             Director.StartCoroutine(Director.TeachSummary(summary));
             var presenter = Director.Presenter;
-            yield return GearDenTests.Until(() => presenter.LessonCard != null && presenter.LessonCard.Showing, 6f);
-            var card = presenter.LessonCard;
+            LessonCard card = null;
+            yield return UiHarness.ReadTip(LessonCatalog.For(GearLesson.Body), x => card = x);
             AssertTeaches(card, GearLesson.Body, GearDemo.Kind.Body);
             // The summary raises itself over everything; the card has to be over the summary to be read and tapped.
             var overlay = card.transform.parent;
             var summaryRoot = UiHarness.Find("RunSummary").transform;
             Assert.That(overlay.parent, Is.SameAs(summaryRoot.parent));
-            Assert.That(overlay.GetSiblingIndex(), Is.GreaterThan(summaryRoot.GetSiblingIndex()), "the lesson is drawn under the summary");
+            Assert.That(overlay.GetSiblingIndex(), Is.GreaterThan(summaryRoot.GetSiblingIndex()),
+                "the lesson is drawn under the summary: " + string.Join(", ", Enumerable.Range(0, overlay.parent.childCount).Select(i => overlay.parent.GetChild(i).name)));
             yield return UiHarness.Wait(1.6f);
             yield return UiHarness.Capture("lesson-body");
             yield return Tap(card);
 
-            yield return GearDenTests.Until(() => card.Showing, 3f);
+            yield return UiHarness.ReadTip(LessonCatalog.For(GearLesson.Durability), x => card = x);
             AssertTeaches(card, GearLesson.Durability, GearDemo.Kind.Durability);
             yield return Tap(card);
             Assert.That(card.Shown, Is.EqualTo(2));

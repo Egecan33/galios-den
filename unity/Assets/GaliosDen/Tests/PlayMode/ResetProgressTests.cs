@@ -234,9 +234,10 @@ namespace GaliosDen.Game.Tests
             Assert.That(Cards().Any(card => card.Showing), Is.False, "turning the tips on replayed a card at once");
             Assert.That(CodexBook.Readable(family, mode), Is.False, "with the tips on an unread lesson is sealed again");
 
+            // The mode is good to know: at its moment its tip shows (DESIGN, "Pacing the lessons"), tapped open here.
             c.Hall.PressDescend();
-            yield return null;
-            var card = c.Hall.DescendPage.LessonCard;
+            LessonCard card = null;
+            yield return UiHarness.ReadTip(mode, x => card = x);
             Assert.That(card != null && card.Showing, Is.True, "the unseen mode lesson did not show at its moment");
             Assert.That(card.LastTitle, Is.EqualTo("Bloodline"));
             yield return new WaitForSecondsRealtime(LessonCard.MinRead + 0.3f);

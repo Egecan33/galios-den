@@ -124,6 +124,36 @@ namespace GaliosDen.Game.Tests
             Object.Destroy(texture);
         }
 
+        /// <summary>
+        /// A good-to-know lesson at its moment (unity/DESIGN.md, "Pacing the lessons"): no card, but its tip chip, or,
+        /// when the moment is a fight, a place in the tip queue. Then the tip is tapped and <paramref name="read"/> gets
+        /// the card it opened, for the checks a card used to get at that moment.
+        /// </summary>
+        public static IEnumerator ReadTip(Lesson lesson, System.Action<GaliosDen.Game.UI.LessonCard> read, float seconds = 15f)
+        {
+            Assert.That(LessonNeeds.Of(lesson), Is.EqualTo(LessonNeed.GoodToKnow), lesson.Id + " is needed now: it should show a card");
+            var chip = GaliosDen.Game.Flow.GameDirector.Current.Tips;
+            float until = Time.realtimeSinceStartup + seconds;
+            while (Time.realtimeSinceStartup < until && chip.Current != lesson)
+            {
+                var pacer = GaliosDen.Game.UI.LessonCard.Pacer;
+                if (pacer != null && pacer.Queued.Contains(lesson) && GaliosDen.Game.UI.LessonCard.MomentNow == LessonMoment.Fight)
+                {
+                    // Its moment came in a fight: it waits for a calm one. The test reads it now.
+                    chip.Offer(lesson, null);
+                    break;
+                }
+
+                yield return null;
+            }
+
+            Assert.That(chip.Current, Is.SameAs(lesson), lesson.Title + " showed no tip at its moment");
+            chip.Open();
+            yield return null;
+            yield return null;
+            read(chip.Card);
+        }
+
         public static IEnumerator Wait(float seconds)
         {
             float until = Time.realtimeSinceStartup + seconds;

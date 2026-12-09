@@ -240,8 +240,10 @@ namespace GaliosDen.Game.Tests
             Assert.That(director.Run, Is.Not.Null, "the run did not start");
             director.Autopilot = Autopilot.Create("perfect", 3);
 
-            yield return Until(() => director.Presenter.LessonCard != null && director.Presenter.LessonCard.Showing, 120f);
-            var card = director.Presenter.LessonCard;
+            // Good to know: a tip beside the event card, tapped open here.
+            GaliosDen.Game.UI.LessonCard card = null;
+            yield return Until(() => c.Events.Visible, 120f);
+            yield return UiHarness.ReadTip(DenLessons.Events, x => card = x);
             Assert.That(card != null && card.Showing, Is.True, "the first event card taught nothing");
             Assert.That(card.LastTitle, Is.EqualTo(DenLessons.Events.Title));
             Assert.That(card.EventPicture != null, Is.True, "the den events lesson has no picture");
@@ -269,8 +271,9 @@ namespace GaliosDen.Game.Tests
             yield return Until(() => director.ScreenName == "Hall", 60f);
             c.Hall.PressDescend();
 
-            yield return Until(() => director.Presenter.LessonCard != null && director.Presenter.LessonCard.Showing, 30f);
-            var card = director.Presenter.LessonCard;
+            GaliosDen.Game.UI.LessonCard card = null;
+            yield return Until(() => director.Run != null, 30f);
+            yield return UiHarness.ReadTip(DenLessons.For(GeneId.Gambler), x => card = x, 30f);
             Assert.That(card != null && card.Showing, Is.True, "the gene taught nothing");
             Assert.That(director.RunHeir.Genes.Contains(GeneId.Gambler), Is.True);
             Assert.That(card.LastTitle, Is.EqualTo(DenLessons.For(GeneId.Gambler).Title));

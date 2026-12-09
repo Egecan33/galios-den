@@ -22,6 +22,33 @@ namespace GaliosDen.Game.Tests
         }
 
         [UnityTest]
+        public IEnumerator A_card_whose_caller_goes_away_lets_the_game_go_again()
+        {
+            // The heir picker closed under its own card (a choose under the card) and left the game frozen behind it.
+            UiHarness.Lessons = true;
+            yield return UiHarness.Load(family => family.TutorialDone = true);
+            var c = UiHarness.Context;
+            var host = new GameObject("CardHost").AddComponent<Host>();
+            var card = LessonCard.Create(c.Ui);
+            host.StartCoroutine(card.Read(LessonCatalog.For(FamilyLesson.WhoGoesDown), null));
+            yield return null;
+            yield return null;
+            Assert.That(card.Showing && LessonCard.AnyShowing, Is.True, "the card did not open");
+            Object.Destroy(host.gameObject);
+            yield return new WaitForSecondsRealtime(1f);
+            Assert.That(card.Showing, Is.False, "the card stayed up with nothing to take it down");
+            Assert.That(LessonCard.AnyShowing, Is.False);
+            Assert.That(card.gameObject.activeSelf, Is.False, "the card is still drawn");
+            var clock = Object.FindFirstObjectByType<GaliosDen.Game.Fx.TimeFx>();
+            if (clock != null) Assert.That(clock.Paused, Is.False, "the game stayed paused");
+            else Assert.That(Time.timeScale, Is.GreaterThan(0f), "the game stayed frozen");
+        }
+
+        private sealed class Host : MonoBehaviour
+        {
+        }
+
+        [UnityTest]
         public IEnumerator The_first_fight_stops_on_a_lesson_card_and_a_tap_goes_on()
         {
             UiHarness.Lessons = true;
@@ -56,7 +83,7 @@ namespace GaliosDen.Game.Tests
         }
 
         [UnityTest]
-        public IEnumerator The_first_descend_explains_the_mode_then_starts_the_run()
+        public IEnumerator The_first_descend_starts_the_run_and_the_mode_comes_as_a_tip()
         {
             UiHarness.Lessons = true;
             yield return UiHarness.Load(family => family.TutorialDone = true);
@@ -64,22 +91,17 @@ namespace GaliosDen.Game.Tests
             while (Time.realtimeSinceStartup < until && (GameDirector.Current == null || GameDirector.Current.ScreenName != "Hall")) yield return null;
             var c = UiHarness.Context;
             var page = c.Hall.DescendPage;
+            var bloodline = LessonCatalog.For(GaliosDen.Core.Modes.GameModeId.Bloodline);
+            Assert.That(LessonNeeds.Of(bloodline), Is.EqualTo(LessonNeed.GoodToKnow));
 
+            // Good to know (DESIGN, "Pacing the lessons"): no card stops the descent; the mode's tip says what it is.
             c.Hall.PressDescend();
-            yield return null;
-            var card = page.LessonCard;
-            Assert.That(card != null && card.Showing, Is.True, "no card explains the Bloodline mode");
-            Assert.That(card.LastTitle, Is.EqualTo("Bloodline"));
-            Assert.That(Time.timeScale, Is.EqualTo(0f), "the hall keeps running under the card");
-            Assert.That(c.Progression.HasLearned(LessonCatalog.For(GaliosDen.Core.Modes.GameModeId.Bloodline)), Is.True);
-            yield return null;
-            Assert.That(GameDirector.Current.ScreenName, Is.EqualTo("Hall"), "the run started before the card was read");
-
-            yield return new WaitForSecondsRealtime(LessonCard.MinRead + 0.3f);
-            card.GetComponentsInChildren<Button>(true).First(b => b.name == "Tap").onClick.Invoke();
             float close = Time.realtimeSinceStartup + 10f;
             while (Time.realtimeSinceStartup < close && GameDirector.Current.ScreenName == "Hall") yield return null;
-            Assert.That(GameDirector.Current.ScreenName, Is.Not.EqualTo("Hall"), "the run did not start after the card");
+            Assert.That(GameDirector.Current.ScreenName, Is.Not.EqualTo("Hall"), "the run did not start");
+            Assert.That(page.LessonCard == null || page.LessonCard.Shown == 0, Is.True, "a card stopped the first descent");
+            Assert.That(c.Progression.Codex.TipsShown(bloodline.Id), Is.GreaterThanOrEqualTo(1), "the mode's tip never showed");
+            Assert.That(c.Progression.HasLearned(bloodline), Is.False, "an untapped tip leaves the lesson unread");
         }
 
         [UnityTest]
