@@ -14150,3 +14150,193 @@ msgstr "BEREIT"
 #: Game/UI/HudView.cs
 msgid "NEEDS FOCUS"
 msgstr "FOKUS NÖTIG"
+
+# The deep-floor pass: the family's legacy, boss spoils and Second Wind.
+
+#. the family's legacy: lesson title, Codex shelf and Manor heading
+#: Core/Meta/Lessons.cs; Game/UI/Hall/ManorPageLegacy.cs
+msgid "The Legacy"
+msgstr "Das Vermächtnis"
+
+#. lesson verb and the legacy buy button (short, capitals)
+#: Core/Meta/Lessons.cs; Game/UI/Hall/ManorPageLegacy.cs
+msgid "INHERIT"
+msgstr "ERBEN"
+
+#: Core/Meta/Lessons.cs
+msgid "Every deed of the house earns legacy: a deeper floor, a boss felled, a feat, each descent."
+msgstr "Jede Tat des Hauses bringt Vermächtnis: ein tieferes Stockwerk, ein besiegter Boss, ein Erfolg, jeder Abstieg."
+
+#: Core/Meta/Lessons.cs
+msgid "Spend it below the Manor's buildings on boons every heir after is born with."
+msgstr "Gib es unter den Gebäuden des Anwesens für Gaben aus, mit denen jeder spätere Erbe geboren wird."
+
+#: Core/Meta/Lessons.cs
+msgid "Legacy is never lost. The deeper the house goes, the more it leaves."
+msgstr "Vermächtnis geht nie verloren. Je tiefer das Haus steigt, desto mehr hinterlässt es."
+
+#. what a felled boss leaves the heir for the rest of the descent
+#: Core/Meta/Lessons.cs; Game/UI/Hall/CodexLegacyShelf.cs
+msgid "Boss Spoils"
+msgstr "Bossbeute"
+
+#. lesson verb (short, capitals)
+#: Core/Meta/Lessons.cs
+msgid "TAKE"
+msgstr "NIMM"
+
+#: Core/Meta/Lessons.cs
+msgid "A felled boss leaves its spoils: more attack for the rest of the descent and a draught of health."
+msgstr "Ein besiegter Boss hinterlässt Beute: mehr Angriff für den Rest des Abstiegs und einen Schluck Leben."
+
+#: Core/Meta/Lessons.cs
+msgid "Each boss adds more. A sworn pact takes them away."
+msgstr "Jeder Boss legt etwas drauf. Ein geschworener Pakt nimmt sie dir."
+
+#. a legacy boon: once a descent a killing blow leaves half health
+#: Core/Meta/Lessons.cs; Core/Meta/Legacy.cs
+msgid "Second Wind"
+msgstr "Zweiter Atem"
+
+#. lesson verb (short, capitals)
+#: Core/Meta/Lessons.cs
+msgid "RISE"
+msgstr "STEH AUF"
+
+#: Core/Meta/Lessons.cs
+msgid "The legacy's Second Wind turned a killing blow aside: you stand at half your health."
+msgstr "Der Zweite Atem des Vermächtnisses lenkte einen tödlichen Treffer ab: Du stehst mit halber Gesundheit."
+
+#: Core/Meta/Lessons.cs
+msgid "It comes once a descent. The next killing blow is the last."
+msgstr "Er kommt einmal pro Abstieg. Der nächste tödliche Treffer ist der letzte."
+
+#. a legacy boon: max HP for every heir
+#: Core/Meta/Legacy.cs
+msgid "Vigor"
+msgstr "Lebenskraft"
+
+#. a legacy boon: attack for every heir
+#: Core/Meta/Legacy.cs
+msgid "Edge"
+msgstr "Schärfe"
+
+#. a legacy boon: more Focus from PERFECT answers
+#: Core/Meta/Legacy.cs
+msgid "Clear Mind"
+msgstr "Klarer Geist"
+
+#: Core/Meta/Legacy.cs
+msgid "+20 max HP per step"
+msgstr "+20 max. LP pro Stufe"
+
+#: Core/Meta/Legacy.cs
+msgid "+3 attack per step"
+msgstr "+3 Angriff pro Stufe"
+
+#: Core/Meta/Legacy.cs
+msgid "Perfect answers give 50% more Focus per step"
+msgstr "PERFEKT-Antworten geben pro Stufe 50 % mehr Fokus"
+
+#: Core/Meta/Legacy.cs
+msgid "Health potions heal 10% more per step"
+msgstr "Heiltränke heilen pro Stufe 10 % mehr"
+
+#: Core/Meta/Legacy.cs
+msgid "Once per descent, a killing blow leaves you at 50% HP"
+msgstr "Einmal pro Abstieg lässt dich ein tödlicher Treffer mit 50 % LP stehen"
+
+#. popup over the heir (capitals)
+#: Game/Flow/CombatPresenter.cs
+msgid "SECOND WIND"
+msgstr "ZWEITER ATEM"
+
+#. {0}: attack added; popup over the heir when a boss falls (capitals)
+#: Game/Flow/CombatPresenter.cs
+msgid "BOSS SPOILS +{0} ATTACK"
+msgstr "BOSSBEUTE +{0} ANGRIFF"
+
+#. Codex kicker (capitals; may be followed by "  ·  " and its step)
+#: Game/UI/Hall/CodexLegacyShelf.cs
+msgid "LEGACY BOON"
+msgstr "GABE DES VERMÄCHTNISSES"
+
+#. {0}: next step; {1}: its price in legacy points
+#: Game/UI/Hall/CodexLegacyShelf.cs
+msgid "Step {0} costs {1} legacy."
+msgstr "Stufe {0} kostet {1} Vermächtnis."
+
+#. a legacy boon bought to its last step
+#: Game/UI/Hall/CodexLegacyShelf.cs
+msgid "Every step is the family's."
+msgstr "Jede Stufe gehört der Familie."
+
+#. a legacy boon bought to its last step (short)
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "Every step is the family's"
+msgstr "Jede Stufe gehört der Familie"
+
+#. {0}: legacy points earned in all; {1}: left to spend
+#: Game/UI/Hall/CodexLegacyShelf.cs
+msgid "{0} legacy earned, {1} left to spend."
+msgstr "{0} Vermächtnis verdient, {1} übrig."
+
+#. Codex kicker for the boss spoils (capitals)
+#: Game/UI/Hall/CodexLegacyShelf.cs
+msgid "IN EVERY DESCENT"
+msgstr "IN JEDEM ABSTIEG"
+
+#. {0}: attack each boss adds
+#: Game/UI/Hall/CodexLegacyShelf.cs
+msgid "Every boss felled adds {0} attack for the rest of the descent and heals half your health."
+msgstr "Jeder besiegte Boss gibt +{0} Angriff für den Rest des Abstiegs und heilt dich zur Hälfte."
+
+#. {0}: the Blight from which a pact takes every spoil
+#: Game/UI/Hall/CodexLegacyShelf.cs
+msgid "A sworn pact takes a tenth of the spoils for each Blight, all of them from Blight {0}."
+msgstr "Ein geschworener Pakt nimmt pro Fäulnis ein Zehntel der Beute, ab Fäulnis {0} alles."
+
+#. Codex fact label: what the Pact does to it
+#: Game/UI/Hall/CodexLegacyShelf.cs
+msgid "Pact"
+msgstr "Pakt"
+
+#. {0}: legacy points to spend; under the Manor's legacy heading
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "{0} legacy to spend. Deeper floors, bosses, feats and descents earn more."
+msgstr "{0} Vermächtnis frei. Tiefere Stockwerke, Bosse, Erfolge und Abstiege bringen mehr."
+
+#. {0}: legacy points the next step costs
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "Needs {0} legacy"
+msgstr "Braucht {0} Vermächtnis"
+
+#. {0}: extra Focus in percent; legacy card
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "+{0}% Focus"
+msgstr "+{0} % Fokus"
+
+#. {0}: stronger potions in percent; legacy card
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "+{0}% potions"
+msgstr "+{0} % Tränke"
+
+#. Second Wind on the legacy card
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "once a descent"
+msgstr "einmal pro Abstieg"
+
+#. {0}: extra Focus in percent; legacy card, shown in capitals
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "NOW +{0}% Focus"
+msgstr "JETZT +{0} % Fokus"
+
+#. {0}: stronger potions in percent; legacy card, shown in capitals
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "NOW +{0}% potions"
+msgstr "JETZT +{0} % Tränke"
+
+#. Second Wind on the legacy card, shown in capitals
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "NOW once a descent"
+msgstr "JETZT einmal pro Abstieg"
