@@ -112,6 +112,15 @@ namespace GaliosDen.Game.Tests
                     Canvas.ForceUpdateCanvases();
                     Assert.That(sheet.Entry.Key, Is.EqualTo(entry.Key));
                     Assert.That(sheet.Title.text, Is.EqualTo(entry.Name));
+                    // The page speaks the game's names, never the code's.
+                    foreach (var fact in entry.Facts)
+                    {
+                        if (fact.Text != null && fact.Text.IndexOf("galio", StringComparison.OrdinalIgnoreCase) >= 0) problems.Add(entry.Key + " " + fact.Label + " says \"" + fact.Text + "\"");
+                        if (fact.Label == "Seen" && fact.Text != null && fact.Text.IndexOf(' ') < 0) problems.Add(entry.Key + " Seen shows an id: " + fact.Text);
+                    }
+
+                    if (entry.Name.IndexOf("galio", StringComparison.OrdinalIgnoreCase) >= 0 || (entry.Kicker ?? string.Empty).IndexOf("galio", StringComparison.OrdinalIgnoreCase) >= 0)
+                        problems.Add(entry.Key + " is titled \"" + entry.Name + "\" / \"" + entry.Kicker + "\"");
                     var content = sheet.Body.content;
                     foreach (var text in sheet.Panel.GetComponentsInChildren<TMP_Text>(false))
                     {

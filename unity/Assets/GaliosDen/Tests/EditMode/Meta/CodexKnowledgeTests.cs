@@ -44,6 +44,20 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
+        public void The_seen_line_names_the_creature_and_never_shows_its_id()
+        {
+            foreach (var enemy in EnemyCatalog.All().Concat(DenRoster.NewEnemies))
+            {
+                var seen = CodexKnowledge.Facts(enemy, 1).First(f => f.Label == "Seen");
+                Assert.That(seen.Known, Is.True, enemy.Id);
+                Assert.That(seen.Text, Does.StartWith(enemy.Name), enemy.Id + " says " + seen.Text);
+                Assert.That(seen.Text, Does.Contain(" "), enemy.Id + " says only " + seen.Text);
+            }
+
+            Assert.That(CodexKnowledge.Facts(EnemyCatalog.Find("gravedigger"), 1)[0].Text, Is.EqualTo("Gravedigger, a humanoid of the den."));
+        }
+
+        [Test]
         public void Meetings_add_up_across_runs_and_survive_a_save()
         {
             var family = Progression.NewGame(new SeededRandom(5));

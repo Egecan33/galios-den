@@ -111,7 +111,8 @@ namespace GaliosDen.Core.Meta
             var moves = Moves(enemy);
             var facts = new List<KnowledgeFact>();
 
-            string seen = string.IsNullOrEmpty(enemy.Variant) ? enemy.Name + ", a " + enemy.Archetype.ToString().ToLowerInvariant() + " of the den." : enemy.Variant;
+            // The variant is the model's key ("gravedigger", "hex"), never words for the page: say what was seen.
+            string seen = enemy.Name + ", a " + enemy.Archetype.ToString().ToLowerInvariant() + " of the den.";
             var secret = BossCatalog.FromEnemyId(enemy.Id);
             if (secret.HasValue && BossCatalog.IsSecret(secret.Value)) seen = enemy.Name + ", woken by the First Keeper's fall.";
             facts.Add(Fact(1, "Seen", seen, tier));

@@ -396,10 +396,10 @@ namespace GaliosDen.Game.UI
             if (home != null) entry.Fact("Lives", home + (bossId.HasValue && !secret ? ", where it guards the floor." : "."));
             foreach (var fact in CodexKnowledge.Facts(enemy, meetings))
             {
-                if (fact.Known && fact.Tier == 1 && fact.Text.IndexOf(' ') < 0)
+                if (fact.Known && fact.Tier == 1 && home != null && !secret)
                 {
-                    // A creature whose variant is only its id: say what it is instead.
-                    entry.Fact(fact.Label, TitleCase(enemy.Name) + ", a " + enemy.Archetype.ToString().ToLowerInvariant() + (home != null ? " of " + home + "." : " of the den."));
+                    // The first fact says where it lives, when the den knows.
+                    entry.Fact(fact.Label, TitleCase(enemy.Name) + ", a " + enemy.Archetype.ToString().ToLowerInvariant() + " of " + home + ".");
                 }
                 else if (fact.Known) entry.Fact(fact.Label, fact.Text);
                 else
