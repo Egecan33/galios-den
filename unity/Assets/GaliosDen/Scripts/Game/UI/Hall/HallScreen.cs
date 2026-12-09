@@ -224,7 +224,7 @@ namespace GaliosDen.Game.UI
                     OpenSettings?.Invoke();
                 }, IconId.Settings);
 
-            _title = _ui.Type.Text(_header, "Title", "GALIO'S DEN", TextStyle.Title, top, new Vector2(0, -88), new Vector2(740, 124));
+            _title = _ui.Type.Text(_header, "Title", "GABALIO'S DEN", TextStyle.Title, top, new Vector2(0, -88), new Vector2(740, 124));
             _title.fontSize = 98;
             _title.enableWordWrapping = false;
             MagicText.On(_title).Shimmer(true, 4.2f, 1.2f);

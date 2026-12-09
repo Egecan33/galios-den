@@ -3,40 +3,262 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="description" content="Galio's Den: a one-tap timing brawler in a low-poly dungeon. Unity edition of a Java console game by Egecan Aktan.">
+  <meta name="description" content="Gabalio's Den: a timing-duel roguelite in a low-poly den. A family sends its heirs down one at a time. Made in Unity by Egecan Aktan.">
   <meta name="theme-color" content="#1b1426">
-  <title>Galio's Den</title>
+  <title>Gabalio's Den</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231B1426'/%3E%3Cpath d='M16 5 26 16 16 27 6 16Z' fill='%23FF9A3C'/%3E%3C/svg%3E">
   <style>
-    :root { color-scheme: dark; }
+    @font-face { font-family: "Den Title"; src: url(data:font/woff2;base64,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) format("woff2"); font-weight: 400 900; font-display: block; }
+    :root { color-scheme: dark; --u: min(1vw, 0.5625vh); }
     html, body { margin: 0; height: 100%; background: radial-gradient(circle at 50% 30%, #2c2040 0%, #120d1b 70%); overflow: hidden; }
-    body { display: flex; align-items: center; justify-content: center; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #fff; touch-action: none; -webkit-user-select: none; user-select: none; }
+    body { display: flex; align-items: center; justify-content: center; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; color: #fff; touch-action: none; -webkit-user-select: none; user-select: none; }
     #frame { position: relative; height: 100%; aspect-ratio: 9 / 16; max-width: 100%; box-shadow: 0 0 80px rgba(0, 0, 0, 0.6); }
     @media (max-aspect-ratio: 9/16) { #frame { width: 100%; height: 100%; aspect-ratio: auto; } }
     #unity-canvas { display: block; width: 100%; height: 100%; background: #241a33; outline: none; }
-    #loader { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #1b1426; transition: opacity 0.4s ease; }
-    #loader h1 { margin: 0; font-size: clamp(32px, 8vh, 72px); letter-spacing: 0.02em; color: #ffd23f; text-shadow: 0 4px 0 #2a1b07; }
-    #loader p { margin: 0; color: #cfc6e6; font-size: clamp(13px, 2vh, 18px); }
-    #bar { width: 60%; height: 14px; border-radius: 7px; background: #2a2339; overflow: hidden; }
-    #fill { width: 0; height: 100%; background: linear-gradient(90deg, #ffd23f, #ff7a1a); transition: width 0.15s linear; }
-    #error { display: none; max-width: 80%; text-align: center; color: #ff5d73; }
-    @media (prefers-reduced-motion: reduce) { #loader, #fill { transition: none; } }
+
+    /* The loading screen: the den's gate. The portcullis is the progress bar. */
+    #loader { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: radial-gradient(120% 64% at 50% 66%, #2d1f40 0%, #1b1426 46%, #0f0a17 100%); transition: opacity 0.6s ease; }
+    .stage { display: flex; flex-direction: column; align-items: center; transform-origin: 50% 64%; transition: transform 0.7s cubic-bezier(0.5, 0, 0.9, 0.5); }
+    #loader.open { opacity: 0; pointer-events: none; }
+    #loader.open .stage { transform: scale(1.7); }
+
+    .title { margin: 0 0 calc(var(--u) * 4); font-family: "Den Title", Cinzel, "Trajan Pro", Georgia, serif; text-transform: uppercase; text-align: center; filter: drop-shadow(0 calc(var(--u) * 0.6) 0 #2a1b07); }
+    .title span { display: block; line-height: 1; color: #ffd23f; background: linear-gradient(180deg, #ffeeb0 8%, #ffd23f 48%, #e08a16 96%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+    .title .house { font-size: calc(var(--u) * 8.4); font-weight: 600; letter-spacing: 0.21em; margin-right: -0.21em; }
+    .title .den { margin-top: calc(var(--u) * -1.5); font-size: calc(var(--u) * 27); font-weight: 800; letter-spacing: 0.04em; margin-right: -0.04em; }
+
+    .gatehouse { position: relative; width: calc(var(--u) * 90); }
+    .scene { display: block; width: 100%; height: auto; overflow: visible; }
+    .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flame 0.9s ease-in-out infinite alternate; }
+    .flame.late { animation-duration: 1.15s; animation-delay: -0.4s; }
+    .halo { animation: halo 1.7s ease-in-out infinite alternate; }
+    .halo.late { animation-duration: 2.1s; }
+    .breath { animation: breath 2.8s ease-in-out infinite alternate; }
+    .ember { position: absolute; bottom: 7%; width: calc(var(--u) * 1.1); height: calc(var(--u) * 1.1); background: #ffb347; opacity: 0; animation: rise 5s linear infinite; }
+    @keyframes flame { 0% { transform: scale(1, 1) skewX(0deg); } 35% { transform: scale(0.93, 1.09) skewX(-4deg); } 70% { transform: scale(1.06, 0.94) skewX(3deg); } 100% { transform: scale(0.97, 1.05) skewX(-1deg); } }
+    @keyframes halo { from { opacity: 0.7; } to { opacity: 1; } }
+    @keyframes breath { from { opacity: 0.84; } to { opacity: 1; } }
+    @keyframes rise { 0% { opacity: 0; transform: translate(0, 0) rotate(45deg); } 12% { opacity: 0.9; } 100% { opacity: 0; transform: translate(var(--drift), calc(var(--u) * -56)) rotate(225deg) scale(0.3); } }
+
+    .status { margin: calc(var(--u) * 4.5) 0 0; min-height: 1.3em; font-style: italic; font-size: calc(var(--u) * 4.5); color: #cfc6e6; }
+    .percent { margin: calc(var(--u) * 1) 0 0; font-family: "Den Title", Georgia, serif; font-weight: 700; font-size: calc(var(--u) * 5.4); letter-spacing: 0.06em; color: #ffd23f; font-variant-numeric: tabular-nums; }
+
+    .problem { display: none; flex-direction: column; align-items: center; gap: calc(var(--u) * 3); max-width: calc(var(--u) * 80); margin-top: calc(var(--u) * 4.5); text-align: center; }
+    .problem p { margin: 0; font-size: calc(var(--u) * 4.6); color: #ffb9c3; }
+    .problem .detail { font-size: calc(var(--u) * 3.6); color: #a79dc0; overflow-wrap: anywhere; }
+    .problem button { min-height: 48px; margin-top: calc(var(--u) * 1); padding: calc(var(--u) * 2.6) calc(var(--u) * 8); border: 0; border-radius: calc(var(--u) * 1.4); font: 700 calc(var(--u) * 4.6) "Den Title", Georgia, serif; text-transform: uppercase; letter-spacing: 0.08em; color: #1b1426; background: linear-gradient(180deg, #ffe08a, #e8961e); box-shadow: 0 calc(var(--u) * 0.9) 0 #7a4a0c; cursor: pointer; touch-action: manipulation; }
+    .problem button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    #loader.failed .problem { display: flex; }
+    #loader.failed .status, #loader.failed .percent, #loader.failed .ember { display: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      #loader, .stage { transition: none; }
+      #loader.open .stage { transform: none; }
+      .flame, .halo, .breath { animation: none; }
+      .ember { display: none; }
+    }
   </style>
 </head>
 <body>
   <div id="frame">
-    <canvas id="unity-canvas" tabindex="-1" aria-label="Galio's Den game"></canvas>
-    <div id="loader" role="status" aria-live="polite">
-      <h1>GALIO'S DEN</h1>
-      <div id="bar"><div id="fill"></div></div>
-      <p id="status">Lighting the torches...</p>
-      <p id="error"></p>
+    <canvas id="unity-canvas" tabindex="-1" aria-label="Gabalio's Den game"></canvas>
+    <div id="loader">
+      <div class="stage">
+        <h1 class="title"><span class="house">Gabalio&rsquo;s</span><span class="den">Den</span></h1>
+        <div class="gatehouse">
+          <svg class="scene" id="scene" viewBox="-36 38 312 266" role="progressbar" aria-label="Loading the game" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <defs>
+              <clipPath id="mouth"><path d="M60 292V150A60 60 0 0 1 180 150V292Z"/></clipPath>
+              <radialGradient id="deep" cx="50%" cy="88%" r="64%">
+                <stop offset="0" stop-color="#ffe9a0"/><stop offset="0.26" stop-color="#ff9a3c"/><stop offset="0.6" stop-color="#8a2f1c"/><stop offset="1" stop-color="#1c0d18"/>
+              </radialGradient>
+              <radialGradient id="pool">
+                <stop offset="0" stop-color="#ffb347" stop-opacity="0.75"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="torchlight">
+                <stop offset="0" stop-color="#ffb347" stop-opacity="0.5"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <g clip-path="url(#mouth)">
+              <rect x="60" y="88" width="120" height="206" fill="#120a14"/>
+              <g id="glow" opacity="0.3">
+                <g class="breath">
+                  <rect x="60" y="88" width="120" height="206" fill="url(#deep)"/>
+                  <path d="M60 292V150A60 60 0 0 1 180 150V292H164V156A44 44 0 0 0 76 156V292Z" fill="#170b17" opacity="0.8"/>
+                  <path d="M76 292V156A44 44 0 0 1 164 156V292H152V170A32 32 0 0 0 88 170V292Z" fill="#2a1019" opacity="0.62"/>
+                  <path d="M88 292V170A32 32 0 0 1 152 170V292H143V188A23 23 0 0 0 97 188V292Z" fill="#4a1c1a" opacity="0.46"/>
+                </g>
+              </g>
+              <g id="gate" fill="#0d0814" stroke="#4a3d66" stroke-width="0.8" stroke-linejoin="round">
+          <path d="M68.5 70H75.5V282L72 292L68.5 282Z"/>
+          <path d="M92.5 70H99.5V282L96 292L92.5 282Z"/>
+          <path d="M116.5 70H123.5V282L120 292L116.5 282Z"/>
+          <path d="M140.5 70H147.5V282L144 292L140.5 282Z"/>
+          <path d="M164.5 70H171.5V282L168 292L164.5 282Z"/>
+          <rect x="58" y="112" width="124" height="6"/>
+          <rect x="58" y="156" width="124" height="6"/>
+          <rect x="58" y="200" width="124" height="6"/>
+          <rect x="58" y="244" width="124" height="6"/>
+              </g>
+            </g>
+            <g stroke="#1b1426" stroke-width="1.1" stroke-linejoin="round">
+        <polygon points="60.0,150.0 26.0,150.0 31.7,117.9 63.6,129.5" fill="#3b3050"/>
+        <polygon points="60.0,150.0 52.0,138.0 63.6,129.5" fill="#ff9a3c" opacity="0.10"/>
+        <polygon points="63.6,129.5 31.7,117.9 48.0,89.6 74.0,111.4" fill="#33294a"/>
+        <polygon points="63.6,129.5 60.2,115.5 74.0,111.4" fill="#ff9a3c" opacity="0.10"/>
+        <polygon points="74.0,111.4 48.0,89.6 73.0,68.6 90.0,98.0" fill="#41355a"/>
+        <polygon points="74.0,111.4 75.6,97.1 90.0,98.0" fill="#ff9a3c" opacity="0.10"/>
+        <polygon points="90.0,98.0 73.0,68.6 103.7,57.4 109.6,90.9" fill="#2e2543"/>
+        <polygon points="90.0,98.0 96.4,85.2 109.6,90.9" fill="#ff9a3c" opacity="0.10"/>
+        <polygon points="110.1,93.9 102.3,49.5 137.7,49.5 129.9,93.9" fill="#4b3e6a"/>
+        <polygon points="110.1,93.9 120.0,84.0 129.9,93.9" fill="#ff9a3c" opacity="0.10"/>
+        <polygon points="130.4,90.9 136.3,57.4 167.0,68.6 150.0,98.0" fill="#453962"/>
+        <polygon points="130.4,90.9 143.6,85.2 150.0,98.0" fill="#ff9a3c" opacity="0.10"/>
+        <polygon points="150.0,98.0 167.0,68.6 192.0,89.6 166.0,111.4" fill="#31284a"/>
+        <polygon points="150.0,98.0 164.4,97.1 166.0,111.4" fill="#ff9a3c" opacity="0.10"/>
+        <polygon points="166.0,111.4 192.0,89.6 208.3,117.9 176.4,129.5" fill="#3d3257"/>
+        <polygon points="166.0,111.4 179.8,115.5 176.4,129.5" fill="#ff9a3c" opacity="0.10"/>
+        <polygon points="176.4,129.5 208.3,117.9 214.0,150.0 180.0,150.0" fill="#2f2645"/>
+        <polygon points="176.4,129.5 188.0,138.0 180.0,150.0" fill="#ff9a3c" opacity="0.10"/>
+        <rect x="26" y="150" width="34" height="34.5" fill="#33294a"/>
+        <rect x="53" y="150" width="7" height="34.5" fill="#ff9a3c" opacity="0.09"/>
+        <rect x="26" y="186" width="34" height="30.5" fill="#2e2543"/>
+        <rect x="53" y="186" width="7" height="30.5" fill="#ff9a3c" opacity="0.09"/>
+        <rect x="26" y="218" width="34" height="36.5" fill="#453962"/>
+        <rect x="53" y="218" width="7" height="36.5" fill="#ff9a3c" opacity="0.09"/>
+        <rect x="26" y="256" width="34" height="34.5" fill="#3d3257"/>
+        <rect x="53" y="256" width="7" height="34.5" fill="#ff9a3c" opacity="0.09"/>
+        <rect x="180" y="150" width="34" height="34.5" fill="#392e52"/>
+        <rect x="180" y="150" width="7" height="34.5" fill="#ff9a3c" opacity="0.09"/>
+        <rect x="180" y="186" width="34" height="30.5" fill="#31284a"/>
+        <rect x="180" y="186" width="7" height="30.5" fill="#ff9a3c" opacity="0.09"/>
+        <rect x="180" y="218" width="34" height="36.5" fill="#2f2645"/>
+        <rect x="180" y="218" width="7" height="36.5" fill="#ff9a3c" opacity="0.09"/>
+        <rect x="180" y="256" width="34" height="34.5" fill="#33294a"/>
+        <rect x="180" y="256" width="7" height="34.5" fill="#ff9a3c" opacity="0.09"/>
+            </g>
+            <path d="M120 60 131 73 120 86 109 73Z" fill="#ff9a3c"/>
+            <path d="M120 60 131 73H109Z" fill="#ffd23f"/>
+            <rect x="-36" y="292" width="312" height="12" fill="#140e1e"/>
+            <ellipse id="spill" cx="120" cy="297" rx="112" ry="6.5" fill="url(#pool)" opacity="0"/>
+            <g>
+              <circle class="halo" cx="4" cy="184" r="38" fill="url(#torchlight)"/>
+              <rect x="8" y="207" width="18" height="3" fill="#1a1326"/>
+              <path d="M-1 197H9L7 226H1Z" fill="#241a33"/>
+              <rect x="-3" y="194" width="14" height="4" fill="#3a2f4d"/>
+              <g class="flame">
+                <path d="M4 195C-7 189-6 177 1.5 168C1.5 176 8 175 7 162C16 173 16 189 4 195Z" fill="#ff7a1a"/>
+                <path d="M4 194.5C-1.5 191-0.5 184 3 178.5C3.6 183.5 8 183.5 7.4 177.5C11.5 184.5 10.5 191.5 4 194.5Z" fill="#ffd23f"/>
+              </g>
+            </g>
+            <g transform="translate(240 0) scale(-1 1)">
+              <circle class="halo late" cx="4" cy="184" r="38" fill="url(#torchlight)"/>
+              <rect x="8" y="207" width="18" height="3" fill="#1a1326"/>
+              <path d="M-1 197H9L7 226H1Z" fill="#241a33"/>
+              <rect x="-3" y="194" width="14" height="4" fill="#3a2f4d"/>
+              <g class="flame late">
+                <path d="M4 195C-7 189-6 177 1.5 168C1.5 176 8 175 7 162C16 173 16 189 4 195Z" fill="#ff7a1a"/>
+                <path d="M4 194.5C-1.5 191-0.5 184 3 178.5C3.6 183.5 8 183.5 7.4 177.5C11.5 184.5 10.5 191.5 4 194.5Z" fill="#ffd23f"/>
+              </g>
+            </g>
+          </svg>
+          <i class="ember" style="left:41%;--drift:calc(var(--u) * -9);animation-delay:0.0s;animation-duration:4.8s"></i>
+          <i class="ember" style="left:52%;--drift:calc(var(--u) * 7);animation-delay:-1.7s;animation-duration:5.6s"></i>
+          <i class="ember" style="left:47%;--drift:calc(var(--u) * -3);animation-delay:-3.1s;animation-duration:4.3s"></i>
+          <i class="ember" style="left:57%;--drift:calc(var(--u) * 12);animation-delay:-2.4s;animation-duration:6.1s"></i>
+          <i class="ember" style="left:44%;--drift:calc(var(--u) * 4);animation-delay:-4.0s;animation-duration:5.2s"></i>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite">Lighting the torches</p>
+        <p class="percent" id="percent" aria-hidden="true">0%</p>
+        <div class="problem" role="alert">
+          <p>The den would not open.</p>
+          <p class="detail" id="detail"></p>
+          <button type="button" id="retry">Try again</button>
+        </div>
+      </div>
     </div>
   </div>
   <script>
     var canvas = document.getElementById("unity-canvas");
     var loader = document.getElementById("loader");
-    var fill = document.getElementById("fill");
+    var scene = document.getElementById("scene");
+    var gate = document.getElementById("gate");
+    var glow = document.getElementById("glow");
+    var spill = document.getElementById("spill");
+    var statusLine = document.getElementById("status");
+    var percent = document.getElementById("percent");
+    var still = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    // What the house is doing while the game arrives, by how far the gate has risen.
+    var chores = [
+      [0, "Lighting the torches"],
+      [0.2, "Oiling the gate chains"],
+      [0.42, "Dusting the family portraits"],
+      [0.64, "Waking the Gatekeeper"],
+      [0.9, "Raising the gate"]
+    ];
+    var gateTravel = 214;
+    var target = 0;
+    var shown = 0;
+    var done = false;
+    var failed = false;
+    var opened = false;
+    var chore = -1;
+    var downloadedAt = 0;
+
+    function draw(p) {
+      gate.setAttribute("transform", "translate(0 " + (-gateTravel * p).toFixed(1) + ")");
+      glow.setAttribute("opacity", (0.3 + 0.7 * p).toFixed(3));
+      spill.setAttribute("opacity", (0.85 * p).toFixed(3));
+      var whole = Math.round(p * 100);
+      percent.textContent = whole + "%";
+      scene.setAttribute("aria-valuenow", whole);
+      var index = 0;
+      for (var i = 0; i < chores.length; i++) {
+        if (p >= chores[i][0]) index = i;
+      }
+      if (index !== chore) {
+        chore = index;
+        statusLine.textContent = chores[index][1];
+      }
+    }
+
+    function open() {
+      opened = true;
+      loader.classList.add("open");
+      setTimeout(function () { loader.remove(); canvas.focus(); }, still ? 0 : 720);
+    }
+
+    function step(now) {
+      if (failed || opened) return;
+      var goal = target;
+      if (done) {
+        goal = 1;
+      } else if (target >= 0.9) {
+        // Unity reports 0.9 once the files are in and 1 only when the game runs.
+        // The gate keeps creeping through that wait so it never looks stuck.
+        if (!downloadedAt) downloadedAt = now;
+        goal = 0.9 + 0.085 * (1 - Math.exp(-(now - downloadedAt) / 6000));
+      }
+      shown = still ? goal : shown + (goal - shown) * 0.12;
+      if (done && shown > 0.994) shown = 1;
+      draw(shown);
+      if (shown >= 1) {
+        open();
+        return;
+      }
+      requestAnimationFrame(step);
+    }
+
+    function fail(detail) {
+      if (opened) return;
+      failed = true;
+      loader.classList.add("failed");
+      document.getElementById("detail").textContent = detail.replace(/[.\s]*$/, ".") + " Check your connection, then try again.";
+    }
+
+    document.getElementById("retry").addEventListener("click", function () { window.location.reload(); });
+
     var buildUrl = "Build";
     var config = {
       dataUrl: buildUrl + "/play.data.unityweb",
@@ -49,31 +271,35 @@
       devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
       showBanner: function (message, type) {
         if (type === "error") {
-          var error = document.getElementById("error");
-          error.style.display = "block";
-          error.textContent = message;
+          fail(String(message));
         } else {
           console.warn(message);
         }
       }
     };
 
-    var script = document.createElement("script");
-    script.src = buildUrl + "/play.loader.js";
-    script.onload = function () {
-      createUnityInstance(canvas, config, function (progress) {
-        fill.style.width = Math.round(progress * 100) + "%";
-      }).then(function (instance) {
-        window.galiosDenInstance = instance;
-        loader.style.opacity = "0";
-        setTimeout(function () { loader.remove(); }, 450);
-        canvas.focus();
-      }).catch(function (message) {
-        document.getElementById("status").textContent = "The den would not open.";
-        config.showBanner(String(message), "error");
-      });
-    };
-    document.body.appendChild(script);
+    function startGame() {
+      var script = document.createElement("script");
+      script.src = buildUrl + "/play.loader.js";
+      script.onload = function () {
+        createUnityInstance(canvas, config, function (progress) {
+          target = progress;
+        }).then(function (instance) {
+          window.galiosDenInstance = instance;
+          done = true;
+        }).catch(function (message) {
+          fail(String(message));
+        });
+      };
+      script.onerror = function () {
+        fail("The game files did not arrive.");
+      };
+      document.body.appendChild(script);
+    }
+
+    draw(0);
+    requestAnimationFrame(step);
+    startGame();
     canvas.addEventListener("pointerdown", function () { canvas.focus(); });
   </script>
 </body>
