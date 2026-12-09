@@ -211,7 +211,7 @@ namespace GaliosDen.Editor
             Debug.Log($"World gallery: {written} images in {folder}");
         }
 
-        private static Camera CreateCamera()
+        internal static Camera CreateCamera()
         {
             var go = new GameObject("Main Camera") { tag = "MainCamera" };
             var camera = go.AddComponent<Camera>();
@@ -224,7 +224,7 @@ namespace GaliosDen.Editor
             return camera;
         }
 
-        private static void CreateKeyLight()
+        internal static void CreateKeyLight()
         {
             var go = new GameObject("Moonlight");
             var light = go.AddComponent<Light>();
