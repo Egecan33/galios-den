@@ -48,6 +48,37 @@ namespace GaliosDen.Core.Meta
             return BossCatalog.FromEnemyId(enemy.Id).HasValue ? BossMeetings : CommonMeetings;
         }
 
+        /// <summary>
+        /// Whether the bestiary has a row for the enemy. Every enemy has one,
+        /// sealed until it is met; a secret boss (<see cref="BossCatalog.IsSecret"/>)
+        /// has none, and is left out of the count, until the family has met it.
+        /// </summary>
+        public static bool IsListed(EnemyDefinition enemy, Codex codex)
+        {
+            if (enemy == null) throw new ArgumentNullException(nameof(enemy));
+            if (codex == null) throw new ArgumentNullException(nameof(codex));
+            var boss = BossCatalog.FromEnemyId(enemy.Id);
+            if (!boss.HasValue || !BossCatalog.IsSecret(boss.Value)) return true;
+            return codex.HasMet(enemy.Id) || codex.Meetings(EnemyKey(enemy.Id)) > 0;
+        }
+
+        /// <summary>
+        /// The lessons the Codex has a row for, in its order: every lesson of
+        /// <see cref="LessonCatalog.All"/>, sealed or read, then each of
+        /// <see cref="LessonCatalog.Secrets"/> the family has read.
+        /// </summary>
+        public static IReadOnlyList<Lesson> ListedLessons(Codex codex)
+        {
+            if (codex == null) throw new ArgumentNullException(nameof(codex));
+            var listed = new List<Lesson>(LessonCatalog.All);
+            foreach (var lesson in LessonCatalog.Secrets)
+            {
+                if (codex.HasLearned(lesson.Id)) listed.Add(lesson);
+            }
+
+            return listed;
+        }
+
         /// <summary>0 unmet, then 1 to 4; 4 is fully known.</summary>
         public static int Tier(int meetings, int needed)
         {
@@ -81,6 +112,8 @@ namespace GaliosDen.Core.Meta
             var facts = new List<KnowledgeFact>();
 
             string seen = string.IsNullOrEmpty(enemy.Variant) ? enemy.Name + ", a " + enemy.Archetype.ToString().ToLowerInvariant() + " of the den." : enemy.Variant;
+            var secret = BossCatalog.FromEnemyId(enemy.Id);
+            if (secret.HasValue && BossCatalog.IsSecret(secret.Value)) seen = enemy.Name + ", woken by the First Keeper's fall.";
             facts.Add(Fact(1, "Seen", seen, tier));
 
             var traitText = new List<string>();
@@ -109,7 +142,7 @@ namespace GaliosDen.Core.Meta
             if (boss.HasValue)
             {
                 var all = new List<PatternId>();
-                for (int phase = 1; phase <= 3; phase++)
+                for (int phase = 1; phase <= BossCatalog.FullPhases; phase++)
                     foreach (var move in BossCatalog.Moves(boss.Value, phase))
                         if (!all.Contains(move)) all.Add(move);
                 return all;

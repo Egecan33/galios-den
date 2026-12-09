@@ -16,6 +16,7 @@ namespace GaliosDen.Core.Meta
     /// Rush already ask for it. "First kill" became "discover six combos" and
     /// "reach floor 20" became "beat the First Keeper", so every feat is a
     /// real goal. Saved by name: an old save's two retired feats are dropped.
+    /// The 25th, at the end, is the secret boss's.
     /// </summary>
     public enum FeatId
     {
@@ -43,6 +44,9 @@ namespace GaliosDen.Core.Meta
         Gauntlet50Kills,
         BossRushCleared,
         ThreeCurses,
+
+        /// <summary>Ultimate Galio beaten. Its text keeps his name out of the feat list.</summary>
+        BeatUltimateGalio,
     }
 
     public sealed class FeatInfo
@@ -98,6 +102,7 @@ namespace GaliosDen.Core.Meta
             new FeatInfo(FeatId.Gauntlet50Kills, "Gauntlet Runner", "50 kills in one Gauntlet", 400, 50),
             new FeatInfo(FeatId.BossRushCleared, "Boss Rusher", "Clear the Boss Rush", 800),
             new FeatInfo(FeatId.ThreeCurses, "Thrice Cursed", "Finish a run under three curses", 500, 3),
+            new FeatInfo(FeatId.BeatUltimateGalio, "The Last Gate", "Defeat what wakes after the First Keeper", 3000),
         };
 
         public static IReadOnlyList<FeatInfo> All => Feats;
@@ -210,6 +215,7 @@ namespace GaliosDen.Core.Meta
                 case FeatId.BeatColossus: return stats.BossesDefeated.Contains(BossId.Colossus);
                 case FeatId.BeatShadeKnight: return stats.BossesDefeated.Contains(BossId.ShadeKnight);
                 case FeatId.BeatFirstKeeper: return stats.BossesDefeated.Contains(BossId.FirstKeeper);
+                case FeatId.BeatUltimateGalio: return stats.BossesDefeated.Contains(BossId.UltimateGalio);
                 case FeatId.TenPerfectsInARow:
                 case FeatId.TwentyFivePerfectsInARow: return stats.LongestPerfectStreak >= feat.Target;
                 case FeatId.EscapeWith1000:

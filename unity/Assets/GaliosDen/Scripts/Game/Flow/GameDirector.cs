@@ -676,12 +676,22 @@ namespace GaliosDen.Game.Flow
             yield return _c.Fader.FadeIn(0.35f);
         }
 
-        /// <summary>The boss waiting on the next floor, by its catalog name, or null.</summary>
-        private string NextBossName()
+        /// <summary>The boss waiting on the next floor, as the gate names it, or null.</summary>
+        private string NextBossName() => _run == null ? null : BossNameFor(_run, _run.Floor + 1);
+
+        /// <summary>What the stairs and the gate call Ultimate Galio before he is met: "… waits below", "… guards floor 18".</summary>
+        public const string SecretBossName = "Something red-eyed";
+
+        /// <summary>
+        /// The name the gate gives the boss of <paramref name="floor"/>, or null
+        /// for a floor or a mode without one. The secret boss is not named:
+        /// when the floor would wake him (<see cref="Run.WakesUltimate"/>),
+        /// the gate only says that something is down there.
+        /// </summary>
+        public static string BossNameFor(Run run, int floor)
         {
-            if (_run == null || _run.IsBossRush || _run.Rules.Endless) return null;
-            int next = _run.Floor + 1;
-            return Balance.IsBossFloor(next) ? BossCatalog.Get(BossCatalog.BossFor(next)).Name : null;
+            if (run == null || run.IsBossRush || run.Rules.Endless || !Balance.IsBossFloor(floor)) return null;
+            return run.WakesUltimate(floor) ? SecretBossName : BossCatalog.Get(BossCatalog.BossFor(floor)).Name;
         }
 
         // ===== Run end: the one exit point for a run =====

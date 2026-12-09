@@ -69,6 +69,9 @@ namespace GaliosDen.Game.UI
         Plus,
         Eye,
         Book,
+
+        // The secret boss's picture (see WrathPortrait)
+        Gatekeeper,
     }
 
     /// <summary>The icon shapes. Each is a signed distance function in [-1, 1].</summary>
@@ -130,6 +133,7 @@ namespace GaliosDen.Game.UI
                 case IconId.Heart: return HeartShape(p);
                 case IconId.Combo: return Union(Ring(p, new Vector2(-0.28f, 0), 0.42f, 0.1f), Ring(p, new Vector2(0.28f, 0), 0.42f, 0.1f));
                 case IconId.Plus: return Union(Box(p, Vector2.zero, new Vector2(0.13f, 0.62f)), Box(p, Vector2.zero, new Vector2(0.62f, 0.13f)));
+                case IconId.Gatekeeper: return GatekeeperShape(p);
                 default: return Circle(p, 0.5f);
             }
         }
@@ -495,6 +499,29 @@ namespace GaliosDen.Game.UI
             float nose = Diamond(p, new Vector2(0, -0.2f), 0.08f);
             float teeth = Union(Box(p, new Vector2(-0.12f, -0.56f), new Vector2(0.025f, 0.12f)), Box(p, new Vector2(0.12f, -0.56f), new Vector2(0.025f, 0.12f)));
             return Subtract(skull, Union(eyes, nose, teeth));
+        }
+
+        /// <summary>
+        /// The gatekeeper's head and shoulders in a round frame: a block of a
+        /// skull under a stepped crown with two finials, wing slabs behind the
+        /// shoulder stones. The eye slots under his sloping brows and the
+        /// lantern slot of his mouth are holes, so whatever is drawn under the
+        /// icon shows through them.
+        /// </summary>
+        private static float GatekeeperShape(Vector2 p)
+        {
+            // He is the same on both sides.
+            var m = new Vector2(Mathf.Abs(p.x), p.y);
+            float shoulders = RoundBox(m, new Vector2(0, -0.86f), new Vector2(0.8f, 0.3f), 0.05f);
+            float stones = RoundBox(m, new Vector2(0.5f, -0.56f), new Vector2(0.27f, 0.1f), 0.03f);
+            float collar = Box(m, new Vector2(0, -0.5f), new Vector2(0.24f, 0.14f));
+            float skull = RoundBox(m, new Vector2(0, -0.04f), new Vector2(0.37f, 0.33f), 0.04f);
+            float crown = Union(Box(m, new Vector2(0, 0.34f), new Vector2(0.31f, 0.06f)), Box(m, new Vector2(0, 0.45f), new Vector2(0.22f, 0.06f)), Box(m, new Vector2(0.15f, 0.55f), new Vector2(0.03f, 0.05f)));
+            float wings = Union(Segment(m, new Vector2(0.52f, -0.5f), new Vector2(0.84f, 0.3f), 0.085f), Segment(m, new Vector2(0.6f, -0.5f), new Vector2(0.97f, 0f), 0.085f));
+            float body = Union(Union(shoulders, stones, collar), Union(skull, crown, wings));
+            float eye = Segment(m, new Vector2(0.09f, 0.02f), new Vector2(0.27f, 0.1f), 0.045f);
+            float mouth = RoundBox(m, new Vector2(0, -0.24f), new Vector2(0.1f, 0.04f), 0.02f);
+            return Intersect(Subtract(body, Union(eye, mouth)), Circle(p, 0.9f));
         }
 
         private static float CandleShape(Vector2 p)

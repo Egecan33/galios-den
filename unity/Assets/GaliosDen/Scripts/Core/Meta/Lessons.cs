@@ -17,6 +17,9 @@ namespace GaliosDen.Core.Meta
         Room,
         Mode,
         Gear,
+
+        /// <summary>A boss with a lesson of its own (<see cref="Lesson.Boss"/>).</summary>
+        Boss,
     }
 
     /// <summary>The gear rules, each explained the first time the family meets it.</summary>
@@ -83,6 +86,9 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>Two or three short lines: what you see, what to do, what it gets you.</summary>
         public IReadOnlyList<string> Lines { get; }
+
+        /// <summary>The boss a <see cref="LessonKind.Boss"/> lesson is about, whose picture the game draws beside it; null for every other lesson.</summary>
+        public BossId? Boss { get; internal set; }
     }
 
     /// <summary>Every lesson in the game, in the order the Codex shows them.</summary>
@@ -90,6 +96,7 @@ namespace GaliosDen.Core.Meta
     {
         private static readonly Dictionary<string, Lesson> ById = new Dictionary<string, Lesson>();
         private static readonly List<Lesson> Ordered = new List<Lesson>();
+        private static readonly List<Lesson> Hidden = new List<Lesson>();
 
         static LessonCatalog()
         {
@@ -242,9 +249,23 @@ namespace GaliosDen.Core.Meta
             // The event rooms (the HUD adds this floor's numbers when the room opens).
             foreach (var info in MinigameCatalog.All)
                 Add(new Lesson(RoomId(info.Id), LessonKind.Room, info.RoomName, info.Verb, info.RuleLine, info.RewardText));
+
+            // The secret boss, taught when he is first met and listed nowhere before that.
+            AddSecret(BossId.UltimateGalio, "WRATH",
+                "The First Keeper fell, and Gabalio woke again with red eyes.",
+                "He is armored and slams sooner, and he changes three times, gaining moves each time.",
+                "He wakes once in a run. Beat him, and the last gate stands open.");
         }
 
+        /// <summary>Every lesson the Codex lists from the start, sealed or read. <see cref="Secrets"/> are not among them.</summary>
         public static IReadOnlyList<Lesson> All => Ordered;
+
+        /// <summary>
+        /// Lessons that are not in <see cref="All"/>: the Codex has no row for one,
+        /// sealed or not, and does not count it, until the family has read it
+        /// (<see cref="CodexKnowledge.ListedLessons"/>). The secret boss's is the only one.
+        /// </summary>
+        public static IReadOnlyList<Lesson> Secrets => Hidden;
 
         public static Lesson Get(string id) => ById.TryGetValue(id, out var lesson) ? lesson : null;
 
@@ -265,6 +286,9 @@ namespace GaliosDen.Core.Meta
         private static Lesson Gear(GearLesson gear, string title, string verb, params string[] lines) =>
             new Lesson(GearId(gear), LessonKind.Gear, title, verb, lines);
 
+        /// <summary>The lesson a boss brings on top of the Bosses lesson; null for a boss that has none.</summary>
+        public static Lesson For(BossId boss) => Get(BossLessonId(boss));
+
         /// <summary>The trait lessons an enemy with <paramref name="traits"/> teaches.</summary>
         public static IEnumerable<Lesson> TraitsOf(EnemyTraits traits)
         {
@@ -282,6 +306,8 @@ namespace GaliosDen.Core.Meta
         public static string RoomId(MinigameId room) => "room:" + room;
 
         public static string ModeId(GameModeId mode) => "mode:" + mode;
+
+        public static string BossLessonId(BossId boss) => "boss:" + boss;
 
         private static Lesson Mode(GameModeId mode, string verb, params string[] lines) =>
             new Lesson(ModeId(mode), LessonKind.Mode, ModeCatalog.Get(mode).Name, verb, lines);
@@ -302,6 +328,13 @@ namespace GaliosDen.Core.Meta
         {
             ById.Add(lesson.Id, lesson);
             Ordered.Add(lesson);
+        }
+
+        private static void AddSecret(BossId boss, string verb, params string[] lines)
+        {
+            var lesson = new Lesson(BossLessonId(boss), LessonKind.Boss, BossCatalog.Get(boss).Name, verb, lines) { Boss = boss };
+            ById.Add(lesson.Id, lesson);
+            Hidden.Add(lesson);
         }
     }
 }
