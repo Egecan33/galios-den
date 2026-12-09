@@ -46,11 +46,11 @@ namespace GaliosDen.Game.Challenges
 
             Draw.Sliced(root, "Trim", new Color(1f, 0.8f, 0.3f, 0.9f), Vector2.zero, new Vector2(Width + 8f, Height + 8f));
             Draw.Sliced(root, "Fill", ChallengeTheme.Obsidian, Vector2.zero, new Vector2(Width, Height));
-            var line = Draw.Text(ui, root, "Line", "Sound is off. Follow the pulses.", 36f, new Color(0.95f, 0.92f, 0.86f),
-                new Vector2(-150f, 0f), new Vector2(560f, Height));
+            var line = Draw.Text(ui, root, "Line", "Sound is off. Follow the pulses.", 32f, new Color(0.95f, 0.92f, 0.86f),
+                new Vector2(-140f, 0f), new Vector2(600f, Height));
             line.alignment = TextAlignmentOptions.Center;
-            notice._button = ui.Button(root, "SoundOn", "SOUND ON", new Vector2(0.5f, 0.5f), new Vector2(Width * 0.5f - 170f, 0f), new Vector2(300f, 86f),
-                new Color(1f, 0.78f, 0.28f), new Color(0.12f, 0.08f, 0.16f), notice.OnPress, fontSize: 40);
+            notice._button = ui.Button(root, "SoundOn", "SOUND ON", new Vector2(0.5f, 0.5f), new Vector2(Width * 0.5f - 150f, 0f), new Vector2(270f, 86f),
+                new Color(1f, 0.78f, 0.28f), new Color(0.12f, 0.08f, 0.16f), notice.OnPress, fontSize: 38);
             notice.HideNow();
             return notice;
         }

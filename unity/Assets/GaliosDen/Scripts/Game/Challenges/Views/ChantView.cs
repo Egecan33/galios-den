@@ -159,7 +159,7 @@ namespace GaliosDen.Game.Challenges.Views
                 S.Feedback.Drum(dum, dum ? CueLevels.ChantDum : CueLevels.ChantTek);
                 var at = _demo[_demoBeat].rectTransform.anchoredPosition;
                 if (dum) _bursts.Fire(at, 34f, 120f, ChallengeTheme.Fade(Theme.Gold, 0.95f), 0.4f, 10f);
-                else _bursts.Fire(at, 30f, 84f, ChallengeTheme.Fade(Theme.Ivory, 0.9f), 0.28f, 7f);
+                else _bursts.Fire(at, 30f, 96f, Theme.Ivory, 0.3f, 10f);
                 Pulse(dum ? 1 : 0);
                 _enemyPose = 0.55f;
                 _demoBeat++;

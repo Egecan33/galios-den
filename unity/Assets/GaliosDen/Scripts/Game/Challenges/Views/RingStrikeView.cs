@@ -290,8 +290,7 @@ namespace GaliosDen.Game.Challenges.Views
                 // impact's dum, so a Shadow reads with the sound off (or under a Tone-Deaf heir's silence).
                 bool dum = _beat == 4;
                 S.Feedback.Drum(dum, dum ? CueLevels.ShadowDum : CueLevels.ShadowTek);
-                _bursts.Fire(Vector2.zero, _r0 * 0.55f, _r0 * (dum ? 1.1f : 0.95f), ChallengeTheme.Fade(dum ? Theme.Gold : Theme.Ivory, 0.9f),
-                    dum ? 0.3f : 0.24f, dum ? 9f : 6f);
+                _bursts.Fire(Vector2.zero, _r0 * 0.55f, _r0 * (dum ? 1.1f : 0.95f), dum ? Theme.Gold : Theme.Ivory, dum ? 0.3f : 0.26f, dum ? 11f : 8f);
                 Pulse(dum ? 1 : 0);
             }
 
