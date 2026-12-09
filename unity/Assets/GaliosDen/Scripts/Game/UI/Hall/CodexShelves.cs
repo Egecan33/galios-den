@@ -303,7 +303,7 @@ namespace GaliosDen.Game.UI
                 };
                 entry.Fact("Gift", info.PassiveText);
                 entry.Fact("Ability", info.AbilityName + ": " + info.AbilityText);
-                entry.Fact("Born", info.StartsUnlocked ? "From the start." : open ? "Open in the Barracks." : "Build it in the Barracks for " + info.UnlockCost + " gold.");
+                entry.Fact("Born", info.StartsUnlocked ? "From the start." : open ? "Open in the Barracks." :"Build it in the Barracks for " + info.UnlockCost +" gold.");
                 entry.Link(AbilityKey(info.Ability));
                 Teach(family, entry, DiscoveryLesson.Classes);
                 yield return entry;
@@ -339,7 +339,7 @@ namespace GaliosDen.Game.UI
                     case ChronicleKind.Birth: name = "A Birth"; text = "A couple may have a child. The child inherits genes from both parents and is born to a class."; break;
                     case ChronicleKind.ComingOfAge: name = "Coming of Age"; text = "At " + FamilyTuning.ComingOfAge + " a child of the blood may go down into the den."; break;
                     case ChronicleKind.DeathOfAge: name = "Old Age"; text = "The old die at home. Whoever stays home long enough reaches it."; break;
-                    default: name = "A Cousin's Summons"; text = "When no one of the blood is of age, a cousin of a cadet branch answers, so the house never ends."; break;
+                    default: name = "A Cousin's Summons"; text = "When no one of the blood is of age, a cousin of a cadet branch answers, so the house never ends. A class opened in the Barracks brings a cousin of that class home too."; break;
                 }
 
                 int seen = 0;

@@ -462,7 +462,7 @@ namespace GaliosDen.Core.Meta
             Add(Discovery(DiscoveryLesson.Classes, "Classes", "CLASS",
                 "Every heir is born to a class: Knight, Duelist, Brute, Alchemist or Bard.",
                 "Each class has its own health, timing windows and one ability, used with a full Focus bar.",
-                "Build the Barracks to let more classes be born."));
+                "Build the Barracks to open more. A cousin of the new class comes home at once, ready to go down."));
             Add(Discovery(DiscoveryLesson.Genes, "Genes", "BLOOD",
                 "Heirs inherit genes from both parents. Gifts help, Burdens hinder and pay more gold, Quirks do both.",
                 "The child's card lists them; each shows on the heir too.",
