@@ -39,6 +39,20 @@ namespace GaliosDen.Game.Characters
 
         public void Place(float z) => Mover.position = new Vector3(0, 0, z);
 
+        /// <summary>True while <see cref="SetHidden"/> keeps the actor off screen.</summary>
+        public bool Hidden { get; private set; }
+
+        /// <summary>
+        /// Stops (or starts again) drawing everything the actor is made of, its effects included, without
+        /// touching which of its parts are switched on: for a camera that stands where the actor stands.
+        /// The actor keeps its place, so numbers and coins still rise from it.
+        /// </summary>
+        public void SetHidden(bool hidden)
+        {
+            Hidden = hidden;
+            foreach (var renderer in Mover.GetComponentsInChildren<Renderer>(true)) renderer.forceRenderingOff = hidden;
+        }
+
         public IEnumerator Walk(float toZ, float seconds)
         {
             float from = Z;
