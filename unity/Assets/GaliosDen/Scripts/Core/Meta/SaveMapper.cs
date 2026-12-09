@@ -314,6 +314,13 @@ namespace GaliosDen.Core.Meta
                 if (!string.IsNullOrEmpty(id)) codex.Learn(id);
             }
 
+            foreach (var id in Items(record.lessonsAgain))
+            {
+                if (!string.IsNullOrEmpty(id)) codex.MarkShowAgain(id);
+            }
+
+            foreach (var pattern in Parse<PatternId>(record.patternsAgain)) codex.MarkShowAgain(pattern);
+
             foreach (var meeting in Items(record.meetings))
             {
                 if (meeting != null) codex.AddMeetings(meeting.id, meeting.count);
@@ -335,6 +342,8 @@ namespace GaliosDen.Core.Meta
                 elites = Sorted(codex.Elites),
                 heirlooms = Names(Sorted(codex.Heirlooms)),
                 lessons = Sorted(codex.Lessons),
+                lessonsAgain = Sorted(codex.LessonsToShowAgain),
+                patternsAgain = Names(Sorted(codex.PatternsToShowAgain)),
                 meetings = Sorted(codex.AllMeetings.Keys).Select(k => new CountRecord { id = k, count = codex.Meetings(k) }).ToList(),
                 gear = Sorted(codex.FoundGear),
             };

@@ -65,5 +65,39 @@ namespace GaliosDen.Core.Tests
             Assert.That(loaded.HasLearned(strike), Is.True);
             Assert.That(loaded.HasLearned(LessonCatalog.For(BasicLesson.Stagger)), Is.False);
         }
+
+        [Test]
+        public void Resetting_tips_shows_every_card_again_and_keeps_the_codex_record()
+        {
+            var family = Progression.NewGame(new SeededRandom(3));
+            var strike = LessonCatalog.For(PatternId.Strike);
+            var unread = LessonCatalog.For(BasicLesson.Stagger);
+            family.MarkLearned(strike);
+            family.MarkTaught(PatternId.Strike);
+            family.TutorialDone = true;
+            int saves = 0;
+            family.Changed += () => saves++;
+
+            family.ShowTipsAgain();
+
+            Assert.That(saves, Is.EqualTo(1), "the reset is saved");
+            Assert.That(family.HasLearned(strike), Is.False, "the card shows again");
+            Assert.That(family.IsTaught(PatternId.Strike), Is.False, "the first-sight card shows again");
+            Assert.That(family.TutorialDone, Is.False, "the opening hints show again");
+            Assert.That(family.HasLearned(unread), Is.False);
+            Assert.That(family.Codex.Lessons.Count, Is.EqualTo(1), "the Codex keeps what it recorded");
+            Assert.That(family.Codex.TaughtPatterns.Count, Is.EqualTo(1));
+
+            var loaded = new Progression(family.ToSaveData());
+            Assert.That(loaded.HasLearned(strike), Is.False, "the reset survives a save");
+            Assert.That(loaded.IsTaught(PatternId.Strike), Is.False);
+
+            loaded.MarkLearned(strike);
+            loaded.MarkTaught(PatternId.Strike);
+            Assert.That(loaded.HasLearned(strike), Is.True, "read once more, it stays read");
+            Assert.That(loaded.IsTaught(PatternId.Strike), Is.True);
+            Assert.That(loaded.Codex.LessonsToShowAgain.Count, Is.EqualTo(0));
+            Assert.That(new Progression(loaded.ToSaveData()).HasLearned(strike), Is.True);
+        }
     }
 }

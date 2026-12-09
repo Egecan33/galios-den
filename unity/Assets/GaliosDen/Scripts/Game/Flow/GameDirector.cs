@@ -154,6 +154,7 @@ namespace GaliosDen.Game.Flow
                 family.ReducedMotion = on;
                 ApplySettings();
             };
+            context.Settings.TipsReset += () => family.ShowTipsAgain();
             context.Settings.HapticsChanged += on =>
             {
                 family.Haptics = on;

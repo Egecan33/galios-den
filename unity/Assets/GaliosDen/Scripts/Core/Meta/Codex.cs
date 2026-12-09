@@ -23,6 +23,8 @@ namespace GaliosDen.Core.Meta
         private readonly HashSet<string> _elites = new HashSet<string>();
         private readonly HashSet<PatternId> _patterns = new HashSet<PatternId>();
         private readonly HashSet<PatternId> _taught = new HashSet<PatternId>();
+        private readonly HashSet<PatternId> _taughtAgain = new HashSet<PatternId>();
+        private readonly HashSet<string> _lessonsAgain = new HashSet<string>();
         private readonly HashSet<PatternId> _perfectedPatterns = new HashSet<PatternId>();
         private readonly HashSet<MinigameId> _minigames = new HashSet<MinigameId>();
         private readonly HashSet<MinigameId> _perfectedMinigames = new HashSet<MinigameId>();
@@ -48,7 +50,37 @@ namespace GaliosDen.Core.Meta
         /// <summary>Lesson ids (<see cref="LessonCatalog"/>) whose first-meeting card the family has read.</summary>
         public IReadOnlyCollection<string> Lessons => _lessons;
 
-        public bool HasLearned(string lessonId) => _lessons.Contains(lessonId);
+        public bool HasLearned(string lessonId) => _lessons.Contains(lessonId) && !_lessonsAgain.Contains(lessonId);
+
+        /// <summary>Lessons already read that will show once more, because the tips were reset.</summary>
+        public IReadOnlyCollection<string> LessonsToShowAgain => _lessonsAgain;
+
+        /// <summary>Patterns already taught whose first-sight card will show once more.</summary>
+        public IReadOnlyCollection<PatternId> PatternsToShowAgain => _taughtAgain;
+
+        /// <summary>
+        /// Reset tips: every first-time card the family has read shows again, as if
+        /// never seen. The Codex keeps its record (<see cref="Lessons"/>,
+        /// <see cref="TaughtPatterns"/>). Returns how many cards will show again.
+        /// </summary>
+        public int ShowAllAgain()
+        {
+            _lessonsAgain.UnionWith(_lessons);
+            _taughtAgain.UnionWith(_taught);
+            return _lessonsAgain.Count + _taughtAgain.Count;
+        }
+
+        /// <summary>Loading a save: a read lesson that is waiting to be shown again.</summary>
+        public void MarkShowAgain(string lessonId)
+        {
+            if (_lessons.Contains(lessonId)) _lessonsAgain.Add(lessonId);
+        }
+
+        /// <summary>Loading a save: a taught pattern that is waiting to be shown again.</summary>
+        public void MarkShowAgain(PatternId pattern)
+        {
+            if (_taught.Contains(pattern)) _taughtAgain.Add(pattern);
+        }
 
         /// <summary>Fights the family has had with a Codex key (<see cref="CodexKnowledge.EnemyKey"/>).</summary>
         public int Meetings(string key) => _meetings.TryGetValue(key, out int n) ? n : 0;
@@ -66,7 +98,8 @@ namespace GaliosDen.Core.Meta
         public bool Learn(string lessonId)
         {
             if (string.IsNullOrEmpty(lessonId)) throw new ArgumentException("A lesson needs an id.", nameof(lessonId));
-            return _lessons.Add(lessonId);
+            bool again = _lessonsAgain.Remove(lessonId);
+            return _lessons.Add(lessonId) || again;
         }
 
         public IReadOnlyCollection<PatternId> PerfectedPatterns => _perfectedPatterns;
@@ -97,7 +130,7 @@ namespace GaliosDen.Core.Meta
         public bool HasFound(HeirloomId heirloom) => _heirlooms.Contains(heirloom);
 
         /// <summary>The first-sight card for this pattern was shown; it plays at full speed from now on.</summary>
-        public bool IsTaught(PatternId pattern) => _taught.Contains(pattern);
+        public bool IsTaught(PatternId pattern) => _taught.Contains(pattern) && !_taughtAgain.Contains(pattern);
 
         public bool HasPerfected(PatternId pattern) => _perfectedPatterns.Contains(pattern);
 
@@ -192,7 +225,8 @@ namespace GaliosDen.Core.Meta
         public bool Teach(PatternId pattern)
         {
             _patterns.Add(pattern);
-            return _taught.Add(pattern);
+            bool again = _taughtAgain.Remove(pattern);
+            return _taught.Add(pattern) || again;
         }
 
         public bool Perfect(PatternId pattern)

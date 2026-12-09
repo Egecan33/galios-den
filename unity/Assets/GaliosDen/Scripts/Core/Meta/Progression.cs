@@ -408,6 +408,18 @@ namespace GaliosDen.Core.Meta
 
         public bool HasLearned(Lesson lesson) => lesson != null && Codex.HasLearned(lesson.Id);
 
+        /// <summary>
+        /// Reset tips: every first-time card and the opening hints show again, as
+        /// if the family were seeing them for the first time. Gold, heirs, the
+        /// manor and the Codex's record are not touched.
+        /// </summary>
+        public void ShowTipsAgain()
+        {
+            Codex.ShowAllAgain();
+            _state.TutorialDone = false;
+            Changed?.Invoke();
+        }
+
         // Hero
 
         /// <summary>The current heir's profile for <paramref name="mode"/>.</summary>

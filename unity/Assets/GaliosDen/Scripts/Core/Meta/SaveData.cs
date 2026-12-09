@@ -145,6 +145,10 @@ namespace GaliosDen.Core.Meta
         public List<string> elites = new List<string>();
         public List<string> heirlooms = new List<string>();
         public List<string> lessons = new List<string>();
+
+        /// <summary>Read lessons and taught patterns waiting to be shown again after a tips reset; missing in old saves.</summary>
+        public List<string> lessonsAgain = new List<string>();
+        public List<string> patternsAgain = new List<string>();
         public List<CountRecord> meetings = new List<CountRecord>();
 
         /// <summary>Keys of the gear found; missing in old saves.</summary>
