@@ -22,6 +22,9 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>The most seasons in the den.</summary>
         Veteran,
+
+        /// <summary>The eldest of age: the one with the least time left to go down.</summary>
+        Eldest,
     }
 
     /// <summary>How the picker's full list is sorted.</summary>
@@ -72,6 +75,7 @@ namespace GaliosDen.Core.Meta
                 case SuggestReason.NewClass: return "new class";
                 case SuggestReason.OtherClass: return "other class";
                 case SuggestReason.Youngest: return "youngest";
+                case SuggestReason.Eldest: return "eldest";
                 default: return "veteran";
             }
         }
@@ -123,25 +127,23 @@ namespace GaliosDen.Core.Meta
 
             if (other != null) picks.Add(new Suggestion(other, fresh ? SuggestReason.NewClass : SuggestReason.OtherClass));
 
-            Heir youngest = null;
+            // The rest, while there is room: the youngest of age, the one with the most seasons, the eldest.
+            Heir youngest = null, veteran = null, eldest = null;
             foreach (var person in candidates)
             {
                 if (youngest == null || person.BirthYear > youngest.BirthYear) youngest = person;
+                if (person.Seasons > 0 && (veteran == null || person.Seasons > veteran.Seasons)) veteran = person;
+                if (eldest == null || person.BirthYear < eldest.BirthYear) eldest = person;
             }
 
-            if (youngest != null && !Taken(youngest)) picks.Add(new Suggestion(youngest, SuggestReason.Youngest));
-            else
+            void Offer(Heir person, SuggestReason reason)
             {
-                Heir veteran = null;
-                foreach (var person in candidates)
-                {
-                    if (Taken(person) || person.Seasons == 0) continue;
-                    if (veteran == null || person.Seasons > veteran.Seasons) veteran = person;
-                }
-
-                if (veteran != null) picks.Add(new Suggestion(veteran, SuggestReason.Veteran));
+                if (person != null && picks.Count < MostSuggestions && !Taken(person)) picks.Add(new Suggestion(person, reason));
             }
 
+            Offer(youngest, SuggestReason.Youngest);
+            Offer(veteran, SuggestReason.Veteran);
+            Offer(eldest, SuggestReason.Eldest);
             if (picks.Count > MostSuggestions) picks.RemoveRange(MostSuggestions, picks.Count - MostSuggestions);
             return picks;
         }

@@ -27,6 +27,7 @@ namespace GaliosDen.Core.Tests
             foreach (var s in suggestions)
             {
                 if (s.Reason == SuggestReason.Youngest) Assert.That(family.Candidates.All(c => c.BirthYear <= s.Person.BirthYear), Is.True);
+                if (s.Reason == SuggestReason.Eldest) Assert.That(family.Candidates.All(c => c.BirthYear >= s.Person.BirthYear), Is.True);
                 if (s.Reason == SuggestReason.Veteran) Assert.That(s.Person.Seasons, Is.GreaterThan(0));
                 if (s.Reason == SuggestReason.NewClass) Assert.That(family.Bloodline.All.Any(p => p.IsBlood && p.Class == s.Person.Class && (p.Descents > 0 || p.Fate == HeirFate.Fell)), Is.False);
             }
