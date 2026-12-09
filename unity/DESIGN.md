@@ -439,22 +439,22 @@ The owner's ask: the ones at home should be how the next generation happens, the
 
 ### Fate of the gold
 
-Escape banks all carried gold. A fall loses it, except what the Family Vault keeps.
+Escape banks all carried gold. A fall sends a fifth of the purse home (the heir's purse, `Manor.VaultKeepPercent` at level 0) and the Family Vault raises that to 30%, 40% and 50%; the rest is lost. The run summary calls it "SENT HOME". (Before the economy pass of December 2026 a fall kept nothing without the Vault: a new player who fell on floors 1 to 3 banked about 7 gold a descent.)
 
 ## Meta-progression: the Manor
 
-Gold buys buildings. The whole manor costs 21,310 gold: about 70 runs (77 with gear and the shrine), 5 to 8 hours of play.
+Gold buys buildings. The whole manor costs 25,350 gold: about 65 runs for a sensible human family with the shrine, 5 to 8 hours of play. The first level of every combat building is cheap, so a new player buys something within the first two or three descents; the last levels (Forge and Infirmary 5, Training Yard 3, Nursery 3, Family Vault 3, Map Room 3) are the long goals.
 
 | Building | Levels and effect | Costs |
 | --- | --- | --- |
 | **Barracks** | Unlock Duelist, Alchemist, Brute, Bard | 300, 500, 700, 1000 |
-| **Forge** | +3 attack per level (5) | 80, 200, 400, 750, 1200 |
-| **Infirmary** | +15 max HP per level (5) | 80, 200, 400, 750, 1200 |
-| **Apothecary** | +1 starting health potion per level (3) | 150, 450, 900 |
-| **Training Yard** | Timing windows +6% per level (3) | 250, 700, 1400 |
-| **Nursery** | 1: a fourth child; 2: one reroll of the children per generation; 3: a fifth child | 400, 900, 1800 |
-| **Family Vault** | Keep 10% / 20% / 30% of carried gold on a fall | 300, 800, 1600 |
-| **Map Room** | Start Bloodline runs at floor 4 / 7 / 10. Each level needs the previous biome's boss beaten once | 500, 1200, 2200 |
+| **Forge** | +3 attack per level (5) | 50, 200, 400, 800, 1600 |
+| **Infirmary** | +15 max HP per level (5) | 50, 200, 400, 800, 1600 |
+| **Apothecary** | +1 starting health potion per level (3) | 100, 450, 1000 |
+| **Training Yard** | Timing windows +6% per level (3) | 150, 700, 2000 |
+| **Nursery** | 1: a fourth child; 2: one reroll of the children per generation; 3: a fifth child | 400, 900, 2600 |
+| **Family Vault** | A fall keeps 30% / 40% / 50% of carried gold (20% with no Vault) | 150, 800, 2400 |
+| **Map Room** | Start Bloodline runs at floor 4 / 7 / 10. Each level needs the previous biome's boss beaten once | 500, 1600, 3000 |
 
 A save from before this update maps Sword, Heart and Flask levels to Forge, Infirmary and Apothecary.
 
@@ -520,11 +520,21 @@ The player chooses what the heir wears in the Armory (the seventh Hall tab, thir
 
 ### Durability and repair
 
-Every item has durability: weapons 40, armor 36, helm 30, boots 36, charm and ring 40 at Common +0, times 1.0, 1.25, 1.5, 1.8 and 2.2 for the rarity, plus 10% per level. Worn items lose it as the run is recorded: a weapon a point for every enemy defeated, armor and helms a point for every hit taken, charms, boots and rings a point for every floor cleared. At 0 an item is **broken**: it stays worn and gives nothing until repaired. Repair costs gold per missing point: 0.2, 0.35, 0.6, 1.0 and 1.6 by rarity, plus 25% per level (at least 1). A sensible player repairs after every run: about 15 to 40 gold, a tenth of a run's income.
+Every item has durability: weapons 40, armor 36, helm 30, boots 36, charm and ring 40 at Common +0, times 1.0, 1.25, 1.5, 1.8 and 2.2 for the rarity, plus 10% per level. Worn items lose it as the run is recorded: a weapon a point for every enemy defeated, armor and helms a point for every hit taken, charms, boots and rings a point for every floor cleared. At 0 an item is **broken**: it stays worn and gives nothing until repaired. Repair costs gold per missing point: 0.1, 0.2, 0.6, 1.0 and 1.6 by rarity, plus 25% per level (at least 1). A sensible player repairs after every run: about 25 to 30 gold, under a tenth of a run's income (Commons and Uncommons were halved in the economy pass, because a new player wearing them paid half of a shallow run's gold to mend them).
 
 ### Drops, falls and bodies
 
-Any enemy can drop gear: commons 3% of the time, elites 30% (never Common), bosses always (never below Rare). Deeper floors move the odds up (floors 1 to 3: 72% Common, 22% Uncommon, 5.5% Rare, 0.5% Epic; floors 13 and deeper: 22%, 32%, 28%, 15%, 3%). Found gear is carried like gold: an escape banks it, a fall loses it.
+**The first kill of every descent drops an item** (`GearDrops.FirstKillDrops`; only the drop chance is skipped, the rarity rolls as usual), and that **first find goes home whatever happens**: a fall still banks it. After it, any enemy can drop gear: commons 3% of the time, elites 30% (never Common), bosses always (never below Rare). Deeper floors move the odds up:
+
+| Floors | Common | Uncommon | Rare | Epic | Legendary |
+| --- | --- | --- | --- | --- | --- |
+| 1 to 3 | 76% | 20.5% | 3.2% | 0.3% | 0% |
+| 4 to 6 | 60% | 29% | 9.5% | 1.4% | 0.1% |
+| 7 to 9 | 44% | 33% | 17% | 5.3% | 0.7% |
+| 10 to 12 | 32% | 34% | 23% | 9.5% | 1.5% |
+| 13 and deeper | 22% | 32% | 28% | 15% | 3% |
+
+Every other find is carried like gold: an escape banks it, a fall leaves it on the body. Measured (docs/BALANCE.md, "Economy ledger"): every new family owns an item after its first descent; a player who still dies on floors 1 to 3 banks about one item a descent, an average one about two and a half; the average family's first Rare comes around descent 4, its first Epic around 11, and only a fifth of families see a Legendary in their first 30 descents. Floors 1 to 6 were made a little plainer (fewer Rares and Epics) so the extra items do not add power faster than before.
 
 A fall does not make it vanish. The loot carried stays on the heir's **body** on the floor where the heir fell, and each worn item has a 30% chance to stay with it too (never the family's only item in a slot, and the next best is worn at once). When a later heir lays that fallen heir's **shade** to rest, the heir finds the body: the best item comes back for sure, every other item with a 40% chance, and the rest is gone for good. Recovered items are carried loot of the current run: they still have to be banked by escaping, and if the heir falls they stay on the new body.
 
@@ -538,10 +548,10 @@ Packs cost gold and unlock with a boss: **Crypt Cache** (Gabalio, 200 gold, thre
 
 | | Gold | Shards |
 | --- | --- | --- |
-| **Earns** | runs (escape banks all, a fall keeps the Vault's share); selling a spare item (4, 10, 28, 75, 190 by rarity, +20% per level, half for a broken one); the Fallen Kin's returned gold | duplicates from drops, the shrine and packs; salvaging an item (3, 6, 15, 36, 90, and half of the shards it was leveled with) |
+| **Earns** | runs (escape banks all, a fall sends 20% home, more with the Vault); selling a spare item (4, 10, 28, 75, 190 by rarity, +20% per level, half for a broken one); the Fallen Kin's returned gold | duplicates from drops, the shrine and packs; salvaging an item (5, 8, 15, 36, 90, and half of the shards it was leveled with) |
 | **Spends** | the Manor; shrine pulls and packs; repairing gear | leveling gear |
 
-Gold is the main currency: the Manor is still the main sink (21,310 gold). Gear takes about a tenth of a run's income in repairs and, at the assumed ten percent set aside, another tenth for the shrine, so the Manor takes about 69 runs without the shrine and 77 with it. Selling pays far less than the shrine costs (a pull's average sale is about 15 gold for 80 spent), so selling is a small refund and never a way to farm. Shards cannot be bought.
+Gold is the main currency: the Manor is still the main sink (25,350 gold). Gear takes under a tenth of a run's income in repairs and, at the assumed ten percent set aside, another tenth for the shrine; the Manor takes about 62 runs without the shrine and 67 with it. Selling pays far less than the shrine costs (a pull's average sale is about 15 gold for 80 spent), so selling is a small refund and never a way to farm. Shards cannot be bought.
 
 ### First meetings
 
@@ -635,8 +645,9 @@ The **sensible** bot leaves at a gate when HP is under 45% after drinking up to 
 - **Enemies.** Within a biome, every common enemy's mean exchanges-to-kill and damage dealt to a human are within ±30% of the biome's average. Elites take 1.5 to 2x the exchanges of a common one.
 - **Economy.**
   - A human run lasts 4 to 8 minutes, estimated from challenge durations plus walking and banners.
-  - A sensible human family banks about 100 to 150 gold per run in the first hour, plus feat gold, and about 250 by hour five.
-  - The whole manor costs 21,310 gold, so it is complete after about 60 to 80 runs: 6 to 8 hours counting 45 s in the hall between runs.
+  - A sensible human family banks about 150 to 200 gold per run in the first hour, plus feat gold (raised from 100 to 150 by the economy pass, so a new player can buy something at almost every return), and about 250 by hour five.
+  - The whole manor costs 25,350 gold, so it is complete after about 60 to 80 runs: 6 to 8 hours counting 45 s in the hall between runs.
+  - The economy ledger (`EconomyLedger`, `EconomyLedgerTests`; docs/BALANCE.md "Economy ledger") follows the first 30 descents of 20 families for a weak (Novice), an average (Human) and a strong player: at least 90% of first descents bring an item home; a weak player banks 0.8 to 1.6 items a descent, an average one 1.8 to 3.5; the average family's first Rare by descent 2 to 8 and first Epic by 8 to 20; at most 40% of families have a Legendary by descent 30; the average and strong players never go more than 3 returns (mean longest stretch) without buying a Manor step, a ten-pull or an item level, the weak player at most 10 (it was 18); shards buy 0.5 to 1.2 levels a descent; repairs take at most 12% of run gold (35% for the weak player); every den event's gold prize is at least 8% of what its floor pays.
 - **Fights.** A common enemy takes 2 to 4 exchanges, a boss 6 to 10.
 - **Fair difficulty.** No pattern can be scheduled that the Perfect pilot cannot beat at depth 40.
 
@@ -654,7 +665,7 @@ The levers are, in this order: the den's scaling (`DenBalance`), combo length, t
 | Attack roll | the middle half of `Balance`'s range | one roll never decides a fight |
 | The Monk's strike | at most `20 + 10 * floor` | the first edition's `5 (floor + 1)^2` one-shots a hero by floor 4 |
 | Potions | drops 0.3x, heals 0.6x | potions are the den's real HP, so they must be scarce |
-| Kill and room gold | 0.14x | first 0.1x, then 0.12x for the shrine, then 0.14x once repairs cost a tenth of a run: the manor takes 60 runs without the shrine and 65 with it (docs/BALANCE.md) |
+| Kill and room gold | 0.14x, and every common kill adds 20 written gold first (`DenBalance.CommonKillGoldFlat`) | first 0.1x, then 0.12x for the shrine, then 0.14x once repairs cost a tenth of a run. The flat 20 (December 2026) makes a floor-1 kill pay 4 coins instead of 1, so the shallow floors a new heir dies on still fill a purse; floor 1 now pays about 21 gold instead of 8, floor 10 about 150 as before. The Manor's long goals were raised to keep it at 60 to 80 runs (docs/BALANCE.md) |
 
 ## Integration decisions
 
@@ -681,7 +692,7 @@ How the Bloodline core was put together, where it differs from the rest of this 
 - The Codex records genes and combos when a child is offered. Second Sight adds no rule of its own. The Daily Den pays no gold.
 - Classic uses the turn loop and the den's scaling, with the first edition's roster, Strike and Heavy only, Gabalio every third floor, and the Monk and the Servant from floor 2. Boss Rush puts each boss on its own floor (3, 6, 9, 12), gives a potion between bosses and allows no escape. The Gauntlet is one endless floor drawing from every biome; move tier and combo length grow every few kills, with a potion every few kills.
 
-**Balance changes from the first draft of this document.** Class HP and windows (Duelist 80 to 100 with Good +15%, Brute 130 to 125, Alchemist 90 to 125 with Good +15%, Bard 90 to 125 with Good +15%), the abilities above, and gene numbers: Iron Gut, Stonehide, Bookworm, Ember Blood, Stubborn, Night-Blind, Cursed Blood, Thin-Skinned, Shaky Hands, Restless, Giant, Tiny, Glass Cannon, Old Soul, Hothead, Sleepy, Berserker, Glutton, Teetotaler, Magpie, Ghost-Touched, Collector, Late Bloomer, Early Riser and Sparrow. The tables above hold the new numbers; `docs/BALANCE.md` says why. The economy targets changed with the manor's real cost: 21,310 gold, not 34,000, so a late run is worth about 250 gold, not 700, and the manor takes about 75 runs.
+**Balance changes from the first draft of this document.** Class HP and windows (Duelist 80 to 100 with Good +15%, Brute 130 to 125, Alchemist 90 to 125 with Good +15%, Bard 90 to 125 with Good +15%), the abilities above, and gene numbers: Iron Gut, Stonehide, Bookworm, Ember Blood, Stubborn, Night-Blind, Cursed Blood, Thin-Skinned, Shaky Hands, Restless, Giant, Tiny, Glass Cannon, Old Soul, Hothead, Sleepy, Berserker, Glutton, Teetotaler, Magpie, Ghost-Touched, Collector, Late Bloomer, Early Riser and Sparrow. The tables above hold the new numbers; `docs/BALANCE.md` says why. The economy targets changed with the manor's real cost: 21,310 gold then (25,350 since the economy pass of December 2026), not 34,000, so a late run is worth about 250 gold, not 700, and the manor takes about 75 runs.
 
 **The game on the turn loop.** `GameDirector` starts every run from a `RunSetup` (`ForFamily` with the family's shades, `ForDaily` for the day's heir and seed) and plays each `DuelStep`'s challenge on the `ChallengePresenter`. Each verdict goes to `Duel.Resolve` the moment it is judged, so damage, Focus and the HP bars land with the blow; `Complete()` closes the step when the challenge ends. `CombatPresenter` shows the duel's events around the challenge views (which already play the hero's parry, dodge, slash, finisher, counter and cast). An event room builds ahead, the hero walks to its spot, the camera takes the room's pose, the minigame plays, `ResolveRoom` pays or bites, and the room folds away. The run's own `RunReport` is recorded on the family at the run's end; the family's change hook saves it. Where the game differs from the rest of this document:
 - **First meeting of a pattern.** The pattern's one-line rule rides under the verb pill the first time the family meets it, and the codex marks it taught. There is no pause and no 60%-speed replay without damage (pillar 2).

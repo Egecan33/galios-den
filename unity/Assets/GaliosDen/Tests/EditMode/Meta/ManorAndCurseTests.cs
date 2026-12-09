@@ -26,19 +26,19 @@ namespace GaliosDen.Core.Tests
             Assert.That(manor.UnlockedClasses, Is.EqualTo(new[] { HeroClassId.Knight }));
             Assert.That(manor.ChildrenPerGeneration, Is.EqualTo(3));
             Assert.That(manor.RerollsPerGeneration, Is.Zero);
-            Assert.That(manor.VaultShare(1000), Is.Zero);
+            Assert.That(manor.VaultShare(1000), Is.EqualTo(200), "a fall sends a fifth home with no Vault");
             Assert.That(manor.StartFloors, Is.EqualTo(new[] { 1 }));
             Assert.That(manor.WindowScale, Is.EqualTo(1));
         }
 
         [TestCase(BuildingId.Barracks, new[] { 300, 500, 700, 1000 })]
-        [TestCase(BuildingId.Forge, new[] { 80, 200, 400, 750, 1200 })]
-        [TestCase(BuildingId.Infirmary, new[] { 80, 200, 400, 750, 1200 })]
-        [TestCase(BuildingId.Apothecary, new[] { 150, 450, 900 })]
-        [TestCase(BuildingId.TrainingYard, new[] { 250, 700, 1400 })]
-        [TestCase(BuildingId.Nursery, new[] { 400, 900, 1800 })]
-        [TestCase(BuildingId.FamilyVault, new[] { 300, 800, 1600 })]
-        [TestCase(BuildingId.MapRoom, new[] { 500, 1200, 2200 })]
+        [TestCase(BuildingId.Forge, new[] { 50, 200, 400, 800, 1600 })]
+        [TestCase(BuildingId.Infirmary, new[] { 50, 200, 400, 800, 1600 })]
+        [TestCase(BuildingId.Apothecary, new[] { 100, 450, 1000 })]
+        [TestCase(BuildingId.TrainingYard, new[] { 150, 700, 2000 })]
+        [TestCase(BuildingId.Nursery, new[] { 400, 900, 2600 })]
+        [TestCase(BuildingId.FamilyVault, new[] { 150, 800, 2400 })]
+        [TestCase(BuildingId.MapRoom, new[] { 500, 1600, 3000 })]
         public void Building_costs_match_the_design_table(BuildingId id, int[] costs)
         {
             Assert.That(ManorCatalog.Get(id).Costs, Is.EqualTo(costs));
@@ -48,7 +48,7 @@ namespace GaliosDen.Core.Tests
         [Test]
         public void The_whole_manor_costs_what_its_table_adds_up_to()
         {
-            Assert.That(ManorCatalog.TotalCost(), Is.EqualTo(21310));
+            Assert.That(ManorCatalog.TotalCost(), Is.EqualTo(25350));
         }
 
         [Test]
@@ -60,7 +60,7 @@ namespace GaliosDen.Core.Tests
             Assert.That(Built(BuildingId.TrainingYard, 3).WindowScale, Is.EqualTo(1.18).Within(1e-9));
             Assert.That(Enumerable.Range(0, 4).Select(l => Built(BuildingId.Nursery, l).ChildrenPerGeneration), Is.EqualTo(new[] { 3, 4, 4, 5 }));
             Assert.That(Enumerable.Range(0, 4).Select(l => Built(BuildingId.Nursery, l).RerollsPerGeneration), Is.EqualTo(new[] { 0, 0, 1, 1 }));
-            Assert.That(Enumerable.Range(0, 4).Select(l => Built(BuildingId.FamilyVault, l).VaultShare(1000)), Is.EqualTo(new[] { 0, 100, 200, 300 }));
+            Assert.That(Enumerable.Range(0, 4).Select(l => Built(BuildingId.FamilyVault, l).VaultShare(1000)), Is.EqualTo(new[] { 200, 300, 400, 500 }));
             Assert.That(Built(BuildingId.MapRoom, 3).StartFloors, Is.EqualTo(new[] { 1, 4, 7, 10 }));
         }
 
@@ -68,8 +68,8 @@ namespace GaliosDen.Core.Tests
         public void Building_checks_gold_levels_and_bosses()
         {
             var manor = new Manor();
-            Assert.That(manor.Check(BuildingId.Forge, 79, null), Is.EqualTo(BuildCheck.NeedsGold));
-            Assert.That(manor.Check(BuildingId.Forge, 80, null), Is.EqualTo(BuildCheck.Ok));
+            Assert.That(manor.Check(BuildingId.Forge, 49, null), Is.EqualTo(BuildCheck.NeedsGold));
+            Assert.That(manor.Check(BuildingId.Forge, 50, null), Is.EqualTo(BuildCheck.Ok));
             Assert.That(manor.Check(BuildingId.MapRoom, 10000, null), Is.EqualTo(BuildCheck.NeedsBoss));
             Assert.That(manor.RequiredBoss(BuildingId.MapRoom), Is.EqualTo(BossId.Galio));
             Assert.That(manor.Check(BuildingId.MapRoom, 10000, new[] { BossId.Galio }), Is.EqualTo(BuildCheck.Ok));

@@ -52,7 +52,11 @@ namespace GaliosDen.Core.Simulation
             Encounters = encounters;
             KillerId = killerId;
             Hero = run.Hero;
+            EventGold = run.EventGold;
         }
+
+        /// <summary>Gold den events paid in the den, less what they took.</summary>
+        public int EventGold { get; }
 
         public RunReport Report { get; }
 

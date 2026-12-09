@@ -77,8 +77,11 @@ namespace GaliosDen.Core.Meta
         /// <summary>Rerolls per generation at Nursery 0 to 3.</summary>
         public static readonly IReadOnlyList<int> NurseryRerolls = new[] { 0, 0, 1, 1 };
 
-        /// <summary>Share of carried gold the Family Vault keeps on a fall, at levels 0 to 3.</summary>
-        public static readonly IReadOnlyList<int> VaultKeepPercent = new[] { 0, 10, 20, 30 };
+        /// <summary>
+        /// Share of carried gold a fall still sends home, at Family Vault levels 0 to 3:
+        /// a fifth with no Vault (the heir's purse), then 10 points a level.
+        /// </summary>
+        public static readonly IReadOnlyList<int> VaultKeepPercent = new[] { 20, 30, 40, 50 };
 
         /// <summary>Floors a Bloodline run may start on, at Map Room 0 to 3.</summary>
         public static readonly IReadOnlyList<int> MapRoomStartFloors = new[] { 1, 4, 7, 10 };
@@ -89,13 +92,13 @@ namespace GaliosDen.Core.Meta
         private static readonly BuildingInfo[] Buildings =
         {
             new BuildingInfo(BuildingId.Barracks, "Barracks", "Unlock the Duelist, Alchemist, Brute and Bard, in any order", BarracksCosts()),
-            new BuildingInfo(BuildingId.Forge, "Forge", "+3 attack per level", 80, 200, 400, 750, 1200),
-            new BuildingInfo(BuildingId.Infirmary, "Infirmary", "+15 max HP per level", 80, 200, 400, 750, 1200),
-            new BuildingInfo(BuildingId.Apothecary, "Apothecary", "+1 starting health potion per level", 150, 450, 900),
-            new BuildingInfo(BuildingId.TrainingYard, "Training Yard", "Timing windows +6% per level", 250, 700, 1400),
-            new BuildingInfo(BuildingId.Nursery, "Nursery", "1: a fourth child. 2: one reroll of the children per generation. 3: a fifth child", 400, 900, 1800),
-            new BuildingInfo(BuildingId.FamilyVault, "Family Vault", "Keep 10% / 20% / 30% of carried gold on a fall", 300, 800, 1600),
-            new BuildingInfo(BuildingId.MapRoom, "Map Room", "Start Bloodline runs at floor 4 / 7 / 10. Each level needs the previous biome's boss beaten once", 500, 1200, 2200),
+            new BuildingInfo(BuildingId.Forge, "Forge", "+3 attack per level", 50, 200, 400, 800, 1600),
+            new BuildingInfo(BuildingId.Infirmary, "Infirmary", "+15 max HP per level", 50, 200, 400, 800, 1600),
+            new BuildingInfo(BuildingId.Apothecary, "Apothecary", "+1 starting health potion per level", 100, 450, 1000),
+            new BuildingInfo(BuildingId.TrainingYard, "Training Yard", "Timing windows +6% per level", 150, 700, 2000),
+            new BuildingInfo(BuildingId.Nursery, "Nursery", "1: a fourth child. 2: one reroll of the children per generation. 3: a fifth child", 400, 900, 2600),
+            new BuildingInfo(BuildingId.FamilyVault, "Family Vault", "A fall keeps 30% / 40% / 50% of carried gold (20% with no Vault)", 150, 800, 2400),
+            new BuildingInfo(BuildingId.MapRoom, "Map Room", "Start Bloodline runs at floor 4 / 7 / 10. Each level needs the previous biome's boss beaten once", 500, 1600, 3000),
         };
 
         public static IReadOnlyList<BuildingInfo> All => Buildings;

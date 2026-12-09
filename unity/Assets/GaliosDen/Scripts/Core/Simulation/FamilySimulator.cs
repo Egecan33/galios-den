@@ -100,6 +100,61 @@ namespace GaliosDen.Core.Simulation
 
         /// <summary>Shards from the duplicates this run banked.</summary>
         public int GearShards { get; internal set; }
+
+        // ---------- The economy ledger's detail ----------
+
+        /// <summary>Gold kills paid inside the den (before a fall took it).</summary>
+        public int KillGold { get; internal set; }
+
+        /// <summary>Gold event rooms paid inside the den.</summary>
+        public int RoomGold { get; internal set; }
+
+        /// <summary>Gold den events paid inside the den, less what they took.</summary>
+        public int EventGold { get; internal set; }
+
+        /// <summary>Gold on the heir when the run ended.</summary>
+        public int Carried { get; internal set; }
+
+        /// <summary>The Family Vault's share of a fall.</summary>
+        public int VaultKept { get; internal set; }
+
+        /// <summary>Gold the laid shades returned.</summary>
+        public int ShadeGold { get; internal set; }
+
+        /// <summary>The wallet as the family walked back into the Hall (before any spending).</summary>
+        public int WalletAtReturn { get; internal set; }
+
+        /// <summary>The wallet after this return's spending.</summary>
+        public int WalletAfter { get; internal set; }
+
+        /// <summary>Manor levels and classes bought on this return, by price.</summary>
+        public List<int> ManorBought { get; } = new List<int>();
+
+        /// <summary>The cheapest Manor step still open after this return's spending (building or class); 0 when the Manor is done.</summary>
+        public int CheapestManorLeft { get; internal set; }
+
+        /// <summary>Rarities of the items that reached the stash this run (duplicates included).</summary>
+        public List<GearRarity> BankedRarities { get; } = new List<GearRarity>();
+
+        /// <summary>Banked items that were copies of an owned item and became shards.</summary>
+        public int Duplicates { get; internal set; }
+
+        /// <summary>Item levels bought with shards after this run.</summary>
+        public int LevelsGained { get; internal set; }
+
+        /// <summary>Shards spent on levels after this run.</summary>
+        public int ShardsSpent { get; internal set; }
+
+        /// <summary>Slots wearing something after this return.</summary>
+        public int SlotsFilled { get; internal set; }
+
+        /// <summary>Potions found and drunk in the den.</summary>
+        public int PotionsFound { get; internal set; }
+
+        public int PotionsDrunk { get; internal set; }
+
+        /// <summary>Gold every repair of the worn gear would have cost at this return (paid or not).</summary>
+        public int RepairBill { get; internal set; }
     }
 
     /// <summary>A family played from its founder: every run, and when the manor was finished.</summary>
@@ -142,6 +197,7 @@ namespace GaliosDen.Core.Simulation
     public static class FamilySimulator
     {
         /// <param name="afterRecord">Called after each run is recorded, before the family spends: the live economy uses it to claim deeds and gifts.</param>
+        /// <param name="matureShrineShare">With a value of 0 or more, the share of income set aside for the shrine once the Manor is finished (nothing else is left to buy).</param>
         public static FamilySimulation Play(ulong seed, PilotSkill skill, BotPolicy policy, int maxRuns, bool stopWhenManorDone = false, double shrineShare = 0,
             Action<Progression, int, RunSummary> afterRecord = null, Action<Progression> founded = null)
             => Play(seed, skill, policy, maxRuns, null, stopWhenManorDone, shrineShare, afterRecord, founded);
@@ -152,7 +208,7 @@ namespace GaliosDen.Core.Simulation
         /// economy tables can measure Blight.
         /// </summary>
         public static FamilySimulation Play(ulong seed, PilotSkill skill, BotPolicy policy, int maxRuns, Func<Progression, Pact> pactFor, bool stopWhenManorDone = false, double shrineShare = 0,
-            Action<Progression, int, RunSummary> afterRecord = null, Action<Progression> founded = null)
+            Action<Progression, int, RunSummary> afterRecord = null, Action<Progression> founded = null, double matureShrineShare = -1)
         {
             if (policy == null) throw new ArgumentNullException(nameof(policy));
             if (maxRuns < 1) throw new ArgumentOutOfRangeException(nameof(maxRuns));
@@ -181,7 +237,7 @@ namespace GaliosDen.Core.Simulation
                 var summary = progression.Record(run.Report);
                 int gained = progression.Wallet - before;
                 afterRecord?.Invoke(progression, i, summary);
-                budget += shrineShare * gained;
+                budget += (finished.HasValue && matureShrineShare >= 0 ? matureShrineShare : shrineShare) * gained;
                 int shrineGold = 0;
                 while (budget >= ShrineTuning.TenPullCost && progression.PullShrine(ShrineTuning.TenPulls, shrineRandom) != null)
                 {
@@ -189,8 +245,11 @@ namespace GaliosDen.Core.Simulation
                     shrineGold += ShrineTuning.TenPullCost;
                 }
 
+                int walletAtReturn = progression.Wallet;
+                int repairBill = progression.RepairAllCost;
                 var care = DressUp(progression, (int)Math.Ceiling(budget));
-                spent += SpendGreedily(progression, (int)Math.Ceiling(budget));
+                var bought = new List<int>();
+                spent += SpendGreedily(progression, (int)Math.Ceiling(budget), bought);
                 clock += run.Seconds + BetweenRunsSeconds;
                 runs.Add(new FamilyRunLog
                 {
@@ -224,7 +283,25 @@ namespace GaliosDen.Core.Simulation
                     Shards = progression.Gear.Shards,
                     StashSize = progression.Gear.Stash.Count,
                     GearShards = summary.GearShards,
+                    KillGold = run.Stats.KillGold,
+                    RoomGold = run.Stats.RoomGold,
+                    EventGold = run.EventGold,
+                    Carried = summary.GoldCarried,
+                    VaultKept = summary.VaultKept,
+                    ShadeGold = summary.ShadeGold,
+                    WalletAtReturn = walletAtReturn,
+                    WalletAfter = progression.Wallet,
+                    CheapestManorLeft = CheapestManorStep(progression),
+                    Duplicates = summary.GearBanked.Count(g => g.IsDuplicate),
+                    LevelsGained = care.Levels,
+                    ShardsSpent = care.ShardsSpent,
+                    SlotsFilled = progression.Gear.Loadout.Count,
+                    PotionsFound = run.Stats.PotionsFound,
+                    PotionsDrunk = run.Stats.PotionsDrunk,
+                    RepairBill = repairBill,
                 });
+                runs[runs.Count - 1].ManorBought.AddRange(bought);
+                runs[runs.Count - 1].BankedRarities.AddRange(summary.GearBanked.Select(g => g.Item.Rarity));
 
                 if (!finished.HasValue && IsManorDone(progression.Manor))
                 {
@@ -255,7 +332,7 @@ namespace GaliosDen.Core.Simulation
         }
 
         /// <summary>Buys the cheapest affordable building level or class until nothing fits. Returns gold spent.</summary>
-        private static int SpendGreedily(Progression progression, int reserve = 0)
+        private static int SpendGreedily(Progression progression, int reserve = 0, List<int> bought = null)
         {
             int spent = 0;
             while (true)
@@ -289,10 +366,37 @@ namespace GaliosDen.Core.Simulation
                     }
                 }
 
-                if (building.HasValue && progression.TryBuild(building.Value)) spent += bestCost;
-                else if (heroClass.HasValue && progression.TryUnlock(heroClass.Value)) spent += bestCost;
+                if ((building.HasValue && progression.TryBuild(building.Value)) || (heroClass.HasValue && progression.TryUnlock(heroClass.Value)))
+                {
+                    spent += bestCost;
+                    bought?.Add(bestCost);
+                }
                 else return spent;
             }
+        }
+
+        /// <summary>The cheapest Manor step the family could still buy (gold aside), 0 when nothing is left.</summary>
+        private static int CheapestManorStep(Progression progression)
+        {
+            int best = 0;
+            foreach (var info in ManorCatalog.All)
+            {
+                if (info.Id == BuildingId.Barracks) continue;
+                var check = progression.CheckBuild(info.Id);
+                if (check != BuildCheck.Ok && check != BuildCheck.NeedsGold) continue;
+                int cost = progression.Manor.NextCost(info.Id).Value;
+                if (best == 0 || cost < best) best = cost;
+            }
+
+            foreach (var info in HeroClassCatalog.All)
+            {
+                var check = progression.CheckUnlock(info.Id);
+                if (check != BuildCheck.Ok && check != BuildCheck.NeedsGold) continue;
+                int cost = progression.Manor.NextCost(info.Id).Value;
+                if (best == 0 || cost < best) best = cost;
+            }
+
+            return best;
         }
 
         private static double Mean(IReadOnlyList<GearItem> items, Func<GearItem, int> value)
@@ -309,6 +413,8 @@ namespace GaliosDen.Core.Simulation
             public int Repair;
             public int Sold;
             public int Salvaged;
+            public int Levels;
+            public int ShardsSpent;
         }
 
         /// <summary>
@@ -333,7 +439,8 @@ namespace GaliosDen.Core.Simulation
                 spares.Sort((a, b) => b.Power.CompareTo(a.Power));
                 for (int i = 1; i < spares.Count; i++)
                 {
-                    if (spares[i].Rarity <= GearRarity.Uncommon) care.Sold += Math.Max(0, progression.Sell(spares[i]));
+                    // Commons and Uncommons are sold, unless the worn gear is waiting on shards for a level.
+                    if (spares[i].Rarity <= GearRarity.Uncommon && !ShortOfShards(progression)) care.Sold += Math.Max(0, progression.Sell(spares[i]));
                     else care.Salvaged += Math.Max(0, progression.Salvage(spares[i]));
                 }
             }
@@ -356,8 +463,23 @@ namespace GaliosDen.Core.Simulation
                     if (cheapest == null || item.NextLevelCost.Value < cheapest.NextLevelCost.Value) cheapest = item;
                 }
 
-                if (cheapest == null || !progression.TryLevelUp(cheapest)) return care;
+                if (cheapest == null) return care;
+                int price = cheapest.NextLevelCost.Value;
+                if (!progression.TryLevelUp(cheapest)) return care;
+                care.Levels++;
+                care.ShardsSpent += price;
             }
+        }
+
+        /// <summary>True when some worn item could take a level but the shards fall short.</summary>
+        private static bool ShortOfShards(Progression progression)
+        {
+            foreach (var item in progression.Gear.Loadout)
+            {
+                if (progression.CheckLevelUp(item) == GearCheck.NeedsShards) return true;
+            }
+
+            return false;
         }
 
         private static bool IsManorDone(Manor manor)

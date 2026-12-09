@@ -317,7 +317,7 @@ namespace GaliosDen.Core.Tests
             Assert.That(bought, Is.EqualTo(3));
             Assert.That(progression.IsMaxed(UpgradeType.Flask), Is.True);
             Assert.That(progression.NextCost(UpgradeType.Flask), Is.Null);
-            Assert.That(progression.Wallet, Is.EqualTo(10000 - 150 - 450 - 900), "the Apothecary's prices");
+            Assert.That(progression.Wallet, Is.EqualTo(10000 - 100 - 450 - 1000), "the Apothecary's prices");
         }
 
         [Test]
@@ -345,7 +345,7 @@ namespace GaliosDen.Core.Tests
             Assert.That(progression.Record(new RunResult(RunOutcome.Escaped, 120, 0, 2, 10, 10, 0)), Is.True);
             Assert.That(progression.Record(new RunResult(RunOutcome.Fallen, 0, 300, 4, 18, 17, 1)), Is.False);
 
-            Assert.That(progression.Wallet, Is.EqualTo(120));
+            Assert.That(progression.Wallet, Is.EqualTo(180), "the fall sent a fifth of its 300 home");
             Assert.That(progression.BestScore, Is.EqualTo(120));
             Assert.That(progression.DeepestFloor, Is.EqualTo(4));
             Assert.That(progression.Runs, Is.EqualTo(2));

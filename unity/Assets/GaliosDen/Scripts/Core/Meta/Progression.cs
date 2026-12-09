@@ -798,8 +798,18 @@ namespace GaliosDen.Core.Meta
                 }
                 else
                 {
-                    summary.GearLost = new List<GearItem>(stats.GearFound);
-                    if (familyRun && heir != null) LeaveGearOnTheBody(report, heir, summary);
+                    // The first find goes home whatever happens; the rest stays on the body.
+                    var onBody = new List<GearItem>(stats.GearFound);
+                    if (stats.FirstFind != null && onBody.Remove(stats.FirstFind))
+                    {
+                        var kept = Grant(stats.FirstFind);
+                        summary.GearBanked = new List<GearGrant> { kept };
+                        summary.GearShards += kept.ShardsGained;
+                        summary.FirstFindKept = kept;
+                    }
+
+                    summary.GearLost = onBody;
+                    if (familyRun && heir != null) LeaveGearOnTheBody(report, heir, summary, onBody);
                 }
 
                 summary.GearRecovered = stats.GearRecoveries;
@@ -992,12 +1002,12 @@ namespace GaliosDen.Core.Meta
         /// A fall leaves the loot carried this run and the worn items that
         /// roll a loss on the heir's body, on the floor where the heir fell.
         /// </summary>
-        private void LeaveGearOnTheBody(RunReport report, Heir heir, RunSummary summary)
+        private void LeaveGearOnTheBody(RunReport report, Heir heir, RunSummary summary, IReadOnlyList<GearItem> carried)
         {
             var random = new SeededRandom(unchecked((ulong)(heir.Id * 7919 + report.Floor * 104729 + Gear.Pity.TotalPulls * 15485863 + Stats.Runs * 32452843 + Gear.Stash.Count)));
             var lost = GearBodyRules.RollLosses(Gear, random);
             summary.GearLeftEquipped = lost;
-            summary.GearBody = Gear.LeaveBody(heir.Id, report.Floor, report.Stats.GearFound, lost);
+            summary.GearBody = Gear.LeaveBody(heir.Id, report.Floor, carried, lost);
         }
 
         /// <summary>What a fallen heir's body still holds, or null: for the shade's introduction and the family tree.</summary>

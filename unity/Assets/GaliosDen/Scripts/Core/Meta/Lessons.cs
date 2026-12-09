@@ -271,9 +271,9 @@ namespace GaliosDen.Core.Meta
                 "Learn a timing here before it costs an heir."));
             // Gear.
             Add(Gear(GearLesson.FirstDrop, "Loot", "LOOT",
-                "Enemies can drop gear: commons rarely, elites often, bosses always.",
-                "You carry it like gold. Escape to keep it.",
-                "If you fall, it stays on your body."));
+                "The first foe you kill each descent drops gear. After that commons sometimes, elites often, bosses always.",
+                "Your first find goes home whatever happens.",
+                "The rest you carry like gold: escape to keep it, or it stays on your body."));
             Add(Gear(GearLesson.Equipping, "Wearing Gear", "WEAR",
                 "Each slot holds one item: weapon, armor, charm, helm, boots and ring.",
                 "Pick one in the gear screen to wear it. Rarer items add more stats.",
@@ -291,7 +291,7 @@ namespace GaliosDen.Core.Meta
                 "A broken item gives nothing until you repair it with gold.",
                 "Better and higher-level gear lasts longer and costs more to mend."));
             Add(Gear(GearLesson.Body, "Left on the Body", "BODY",
-                "When you fall, the loot you carried and some of what you wore stay on your body.",
+                "When you fall, the loot you carried (all but your first find) and some of what you wore stay on your body.",
                 "Your only item in a slot is never lost.",
                 "Another heir may find the body again."));
             Add(Gear(GearLesson.Recovery, "Finding the Body", "RECOVER",
@@ -337,7 +337,7 @@ namespace GaliosDen.Core.Meta
             Add(Pact(PactLesson.Blight, "Blight", "BLIGHT",
                 "This heir descends under the pact. The sigil at the top shows the Blight: tap it to read what you swore.",
                 "Every boss felled at a new Blight threshold pays a bounty, once.",
-                "Swear beyond your skill and the den keeps everything: a fall banks nothing."));
+                "Swear beyond your skill and the den keeps what you carry: a fall sends home only a share."));
             Add(Pact(PactLesson.Bounty, "Bounties", "BOUNTY",
                 "A boss felled at a new Blight threshold paid its bounty: gold and shards, straight to the family.",
                 "Every boss has a bounty at every threshold: Blight 2, 4, 6 and on.",

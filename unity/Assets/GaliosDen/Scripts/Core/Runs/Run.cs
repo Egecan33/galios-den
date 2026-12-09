@@ -369,7 +369,12 @@ namespace GaliosDen.Core.Runs
         {
             if (IsOver || Phase == RunPhase.NotStarted) return PotionResult.Refused(PotionRefusal.RunOver);
             var result = _legacy ? Hero.DrinkHealthPotion(Depth) : Hero.DrinkHealthPotion(Depth, _random, DenBalance.PotionHealScale);
-            if (result.Accepted) HealthPotionDrunk?.Invoke(result);
+            if (result.Accepted)
+            {
+                Stats.PotionsDrunk++;
+                HealthPotionDrunk?.Invoke(result);
+            }
+
             return result;
         }
 
@@ -377,7 +382,12 @@ namespace GaliosDen.Core.Runs
         {
             if (IsOver || Phase == RunPhase.NotStarted) return PotionResult.Refused(PotionRefusal.RunOver);
             var result = Hero.DrinkRagePotion();
-            if (result.Accepted) RagePotionDrunk?.Invoke(result);
+            if (result.Accepted)
+            {
+                Stats.PotionsDrunk++;
+                RagePotionDrunk?.Invoke(result);
+            }
+
             return result;
         }
 
@@ -465,6 +475,7 @@ namespace GaliosDen.Core.Runs
             gold += given.Gold;
             result.Gold = gold;
             Gold += gold;
+            Stats.RoomGold += gold;
 
             if (result.AttackBonus > 0) Hero.AddAttack(result.AttackBonus);
             if (result.Damage > 0) result.Damage = Hero.TakeDamage(result.Damage);
@@ -566,6 +577,7 @@ namespace GaliosDen.Core.Runs
                 else gift.Gold += Scaled(Profile.CappedPotionGoldPerFloor * Floor, Profile.RunGoldScale);
             }
 
+            Stats.PotionsFound += gift.Health;
             for (int i = 0; i < rage; i++)
             {
                 if (Profile.NeverDrinksRage) gift.Gold += Scaled(Profile.RagePotionGoldPerFloor * Floor, Profile.RunGoldScale);
@@ -573,6 +585,7 @@ namespace GaliosDen.Core.Runs
                 else gift.Gold += Scaled(Profile.CappedPotionGoldPerFloor * Floor, Profile.RunGoldScale);
             }
 
+            Stats.PotionsFound += gift.Rage;
             return gift;
         }
 
@@ -901,6 +914,7 @@ namespace GaliosDen.Core.Runs
 
             var loot = _legacy ? LootDrop.Roll(enemy, Depth, _random) : RollLoot(encounter);
             Gold += loot.Gold;
+            Stats.KillGold += loot.Gold;
             if (_legacy) Hero.Collect(loot);
             var gear = RollGear(encounter);
             if (gear != null)
@@ -946,7 +960,10 @@ namespace GaliosDen.Core.Runs
         {
             if (_gearRandom == null) return null;
             var source = encounter.IsBoss ? DropSource.Boss : encounter.IsElite ? DropSource.Elite : DropSource.Common;
-            return GearDrops.Roll(source, encounter.Floor, _gearRandom, PactRules.LootShift(Profile.Blight));
+            bool first = GearDrops.FirstKillDrops && Stats.FirstFind == null;
+            var item = GearDrops.Roll(source, encounter.Floor, _gearRandom, PactRules.LootShift(Profile.Blight), first);
+            if (first) Stats.FirstFind = item;
+            return item;
         }
 
         /// <summary>The Gatekey and the Bargain: the slot passes with no kill and no loot.</summary>
@@ -984,7 +1001,7 @@ namespace GaliosDen.Core.Runs
             bool bare = encounter.IsElite && PactRules.ElitesBare(Profile.Pact);
             double scale = (bare ? 1 : encounter.GoldMultiplier) * DenBalance.KillGoldScale * Profile.KillGoldScale * Profile.RunGoldScale * KillGoldTwist();
             if (enemy.Kind == EnemyKind.GoldRat) scale *= Profile.GoldRatRewardScale;
-            int gold = Scaled(enemy.GoldReward, scale) + ReturnStolen(encounter);
+            int gold = Scaled(DenBalance.KillGold(enemy.Kind, enemy.GoldReward), scale) + ReturnStolen(encounter);
 
             double drops = DenBalance.PotionDropScale * Profile.PotionDropScale;
             bool health = (encounter.IsElite && !bare) || _random.Percent(Clamp(Balance.HealthPotionDropPercent(Depth) * drops));

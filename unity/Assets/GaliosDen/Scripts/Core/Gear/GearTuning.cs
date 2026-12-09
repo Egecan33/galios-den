@@ -66,7 +66,7 @@ namespace GaliosDen.Core.Gear
         }
 
         /// <summary>Gold to restore one point of durability, by rarity (before the level's share).</summary>
-        public static readonly double[] RepairPointGold = { 0.2, 0.35, 0.6, 1.0, 1.6 };
+        public static readonly double[] RepairPointGold = { 0.1, 0.2, 0.6, 1.0, 1.6 };
 
         /// <summary>Each item level raises the repair price by this share.</summary>
         public const double RepairPerLevel = 0.25;
@@ -219,7 +219,7 @@ namespace GaliosDen.Core.Gear
 
         private static readonly int[] DuplicateTable = { 5, 10, 25, 60, 150 };
 
-        private static readonly int[] SalvageTable = { 3, 6, 15, 36, 90 };
+        private static readonly int[] SalvageTable = { 5, 8, 15, 36, 90 };
 
         private static readonly int[] LevelBase = { 10, 20, 35, 55, 80 };
 

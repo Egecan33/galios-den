@@ -69,6 +69,14 @@ namespace GaliosDen.Core.Gear
     {
         public const int CommonPercent = 3;
 
+        /// <summary>
+        /// The first kill of every descent drops an item, and a fall still
+        /// sends that first find home (it is the run's keepsake): a new player
+        /// who dies on floor 1 still walks back into the Hall with something
+        /// to wear. Only the drop chance is skipped; the rarity rolls as usual.
+        /// </summary>
+        public const bool FirstKillDrops = true;
+
         public const int ElitePercent = 30;
 
         public const int BossPercent = 100;
@@ -100,8 +108,8 @@ namespace GaliosDen.Core.Gear
         // Weights per mille (Common, Uncommon, Rare, Epic, Legendary) by biome band.
         private static readonly int[][] Bands =
         {
-            new[] { 720, 220, 55, 5, 0 },     // floors 1 to 3
-            new[] { 580, 290, 105, 23, 2 },   // floors 4 to 6
+            new[] { 760, 205, 32, 3, 0 },     // floors 1 to 3
+            new[] { 600, 290, 95, 14, 1 },    // floors 4 to 6
             new[] { 440, 330, 170, 53, 7 },   // floors 7 to 9
             new[] { 320, 340, 230, 95, 15 },  // floors 10 to 12
             new[] { 220, 320, 280, 150, 30 }, // floors 13 and deeper
@@ -132,10 +140,16 @@ namespace GaliosDen.Core.Gear
         /// leaned rarer by a pact's loot shift (see <see cref="Meta.PactRules.ShiftWeights"/>);
         /// the chance to drop at all is unchanged.
         /// </summary>
-        public static GearItem Roll(DropSource source, int floor, IRandom random, double rarityShift)
+        public static GearItem Roll(DropSource source, int floor, IRandom random, double rarityShift) => Roll(source, floor, random, rarityShift, false);
+
+        /// <summary>
+        /// As above; with <paramref name="firstFind"/> the kill always drops
+        /// (the first kill of a descent: see <see cref="FirstKillDrops"/>).
+        /// </summary>
+        public static GearItem Roll(DropSource source, int floor, IRandom random, double rarityShift, bool firstFind)
         {
             if (random == null) throw new ArgumentNullException(nameof(random));
-            if (!random.Percent(Percent(source))) return null;
+            if (!firstFind && !random.Percent(Percent(source))) return null;
             return GearRoller.Roll(Meta.PactRules.ShiftWeights(Weights(floor), rarityShift), Floor(source), null, random);
         }
     }

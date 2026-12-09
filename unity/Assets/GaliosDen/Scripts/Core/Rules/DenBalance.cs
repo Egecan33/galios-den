@@ -82,6 +82,17 @@ namespace GaliosDen.Core.Rules
         /// <summary>Scales Balance's kill gold (the Gold Rat's too). 0.14, up from 0.1, so a family that also spends at the shrine still finishes the manor in 60 to 80 runs.</summary>
         public const double KillGoldScale = 0.14;
 
+        /// <summary>
+        /// Written gold every common kill adds to the first edition's <c>10 * floor</c>
+        /// before <see cref="KillGoldScale"/>: 20, so a floor-1 kill pays 4 coins instead
+        /// of 1 and the shallow floors a new heir dies on still fill a purse.
+        /// Elites multiply it like the rest; bosses, rats and kin do not get it.
+        /// </summary>
+        public const int CommonKillGoldFlat = 20;
+
+        /// <summary>Written kill gold before the scales: <see cref="Balance.GoldReward"/>, plus the flat part for commons and elites.</summary>
+        public static int KillGold(EnemyKind kind, int written) => kind == EnemyKind.Common ? written + CommonKillGoldFlat : written;
+
         /// <summary>Scales the event rooms' gold (<c>40 * floor</c> and the like).</summary>
         public const double RoomGoldScale = 0.14;
 
