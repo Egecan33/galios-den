@@ -17,6 +17,9 @@ namespace GaliosDen.Game.Challenges
         public VerbPill Pill;
         public ChallengeFeedback Feedback;
 
+        /// <summary>"Sound is off" when a game that speaks by sound starts muted.</summary>
+        public SoundNotice SoundNotice;
+
         /// <summary>The enemy's focus on the stage this frame (or <see cref="DefaultEnemyStage"/>).</summary>
         public Vector2 EnemyStage = DefaultEnemyStage;
 

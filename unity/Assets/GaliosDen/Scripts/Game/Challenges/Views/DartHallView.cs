@@ -56,6 +56,9 @@ namespace GaliosDen.Game.Challenges.Views
 
         public override Vector2 JudgeAnchor => _center + new Vector2(0f, 250f);
 
+        /// <summary>Each launch whooshes as its side's slot flashes; the music steps back while darts fly.</summary>
+        public override bool Listening => _hall != null && !_hall.IsDone;
+
         protected override float RetireSeconds => 0.45f;
 
         protected override string Subtitle(ChallengeVerdict verdict)
@@ -152,7 +155,8 @@ namespace GaliosDen.Game.Challenges.Views
                 {
                     _launched[i] = true;
                     _slotFlash[SideIndex(dart.Side)] = 0f;
-                    S.Feedback.Play(Sfx.Swing, 0.3f, 1.25f);
+                    S.Feedback.Play(Sfx.Swing, CueLevels.DartLaunch, CueLevels.DartLaunchPitch);
+                    Pulse(SideIndex(dart.Side));
                 }
 
                 if (fate != _seen[i]) Settle(i, dart, fate);

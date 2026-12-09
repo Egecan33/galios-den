@@ -72,6 +72,11 @@ namespace GaliosDen.Game.Challenges.Views
 
         public override bool HoldRing => true;
 
+        /// <summary>The winch's ratchet climbs with the chain's tension.</summary>
+        public override bool SoundCues => true;
+
+        public override bool Listening => _haul != null && !_haul.IsDone;
+
         public override Vector2 JudgeAnchor => new Vector2(0f, _dialAt.y - 330f);
 
         protected override float RetireSeconds => 0.5f;
@@ -200,11 +205,13 @@ namespace GaliosDen.Game.Challenges.Views
 
             if (_haul.Slips != _slipsSeen) Slipped();
 
-            // The winch ticks over as the chest comes up, higher as the chain tightens.
+            // The winch's pawl ratchets over as the chest comes up, higher as the chain tightens
+            // (the dial's needle is its twin).
             if (!_haul.IsDone && _haul.Progress >= _nextClick)
             {
                 _nextClick = (float)_haul.Progress + 0.04f;
-                S.Feedback.Play(Sfx.Click, 0.2f, 0.8f + 0.6f * (float)_haul.Tension);
+                S.Feedback.Play(Sfx.Ratchet, CueLevels.Ratchet, Mathf.Lerp(CueLevels.RatchetSlackPitch, CueLevels.RatchetTautPitch, (float)_haul.Tension));
+                Pulse();
             }
 
             if (_ended >= 0f) _ended += dt;

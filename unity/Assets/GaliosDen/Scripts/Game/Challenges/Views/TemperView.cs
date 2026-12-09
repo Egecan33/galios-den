@@ -59,6 +59,10 @@ namespace GaliosDen.Game.Challenges.Views
 
         public override Vector2 JudgeAnchor => new Vector2(0f, 260f);
 
+        public override bool SoundCues => true;
+
+        public override bool Listening => _temper != null && !_temper.IsDone;
+
         protected override string Subtitle(ChallengeVerdict verdict)
         {
             if (!verdict.Landed) return "THE BLADE CRACKS";
@@ -167,9 +171,12 @@ namespace GaliosDen.Game.Challenges.Views
             var counts = _temper.CountInTimes;
             while (_counted < counts.Count && now >= counts[_counted])
             {
-                S.Feedback.Drum(_counted == counts.Count - 1, 0.7f);
-                S.Feedback.BeatNote(4, 0.45f);
-                _bursts.Fire(new Vector2(StrikeX, TrackY), 26f, 80f, ChallengeTheme.Fade(Theme.Ivory, 0.8f), 0.25f, 6f);
+                // The count's sound and its twin (the ring at the anvil line and the big number).
+                bool last = _counted == counts.Count - 1;
+                S.Feedback.Drum(last, CueLevels.AnvilCount);
+                S.Feedback.BeatNote(CueLevels.AnvilNoteDegree, CueLevels.AnvilNote);
+                _bursts.Fire(new Vector2(StrikeX, TrackY), 26f, last ? 110f : 80f, ChallengeTheme.Fade(last ? Theme.Gold : Theme.Ivory, 0.85f), 0.25f, last ? 9f : 6f);
+                Pulse(last ? 1 : 0);
                 _counted++;
             }
 

@@ -33,6 +33,17 @@ namespace GaliosDen.Game.Audio
         private const float AmbienceAlone = 0.6f;
         private const float AmbienceUnderMusic = 0.22f;
 
+        /// <summary>The music and ambience while a game listens: a quarter, 12 dB down, so its cues stand well clear.</summary>
+        public const float DuckLevel = 0.25f;
+
+        /// <summary>How long the bed takes to step back, and to come back once the game stops listening.</summary>
+        public const float DuckDownSeconds = 0.3f;
+        public const float DuckUpSeconds = 0.9f;
+
+        private readonly HashSet<object> _listeners = new HashSet<object>();
+        private float _duck = 1f;
+        private float _ambienceLevel = AmbienceAlone;
+
         /// <summary>
         /// 0 to 1: how dulled the den sounds. A Tone-Deaf heir hears the whole
         /// run at 1. The browser has no low-pass filter, so it is a quieter mix
@@ -81,6 +92,7 @@ namespace GaliosDen.Game.Audio
             _ambience.clip = Clip("Cellar", synth.Ambience());
             _ambience.loop = true;
             _ambience.volume = AmbienceAlone;
+            _ambienceLevel = AmbienceAlone;
             Music = gameObject.AddComponent<MusicPlayer>();
             Music.Initialise(muted);
             SetMuted(muted);
@@ -138,12 +150,51 @@ namespace GaliosDen.Game.Audio
             return clip;
         }
 
-        /// <summary>The den's own ambience steps back while a music track plays, and returns when it stops.</summary>
+        /// <summary>
+        /// Asks the music and the ambience to step back (to <see cref="DuckLevel"/>)
+        /// while <paramref name="who"/> listens for the player's ear: a game whose
+        /// drum or notes carry what the player must do. Every asker releases with
+        /// <paramref name="on"/> false; the bed returns when the last one has.
+        /// </summary>
+        public void Listen(object who, bool on)
+        {
+            if (who == null) return;
+            if (on) _listeners.Add(who);
+            else _listeners.Remove(who);
+        }
+
+        /// <summary>True while anything listens (<see cref="Listen"/>).</summary>
+        public bool Listening => _listeners.Count > 0;
+
+        /// <summary>The bed's level now, 1 (as mixed) down to <see cref="DuckLevel"/>; the music and ambience are multiplied by it.</summary>
+        public float Duck => _duck;
+
+        /// <summary>
+        /// Lets the game's own setting answer "turn the sound on" asked from a
+        /// fight (it saves the choice). Without a handler the bank just unmutes.
+        /// </summary>
+        public static event System.Action UnmuteRequested;
+
+        public void RequestUnmute()
+        {
+            if (UnmuteRequested != null) UnmuteRequested();
+            else SetMuted(false);
+        }
+
+        /// <summary>
+        /// The den's own ambience steps back while a music track plays, and returns when it stops.
+        /// Both step back much further while a game listens (<see cref="Listen"/>).
+        /// </summary>
         private void Update()
         {
+            float duckTarget = Listening ? DuckLevel : 1f;
+            float duckRate = Listening ? (1f - DuckLevel) / DuckDownSeconds : (1f - DuckLevel) / DuckUpSeconds;
+            _duck = Mathf.MoveTowards(_duck, duckTarget, Time.unscaledDeltaTime * duckRate);
+            if (Music != null) Music.Duck = _duck;
             if (_ambience == null || Music == null) return;
             float target = Music.Playing ? AmbienceUnderMusic : AmbienceAlone;
-            _ambience.volume = Mathf.MoveTowards(_ambience.volume, target, Time.unscaledDeltaTime * 0.4f);
+            _ambienceLevel = Mathf.MoveTowards(_ambienceLevel, target, Time.unscaledDeltaTime * 0.4f);
+            _ambience.volume = _ambienceLevel * _duck;
         }
     }
 }

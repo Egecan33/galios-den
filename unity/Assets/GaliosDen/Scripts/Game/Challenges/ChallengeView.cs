@@ -18,6 +18,20 @@ namespace GaliosDen.Game.Challenges
         Minigame,
     }
 
+    /// <summary>One sound cue's visual twin as shown: when (challenge clock) and which cue (the view's own numbering).</summary>
+    public readonly struct CuePulse
+    {
+        public CuePulse(double at, int kind)
+        {
+            At = at;
+            Kind = kind;
+        }
+
+        public double At { get; }
+
+        public int Kind { get; }
+    }
+
     /// <summary>
     /// Draws one kind of challenge as it advances. A view is built once (its
     /// parts and pools), then bound to each challenge of its kind in turn, so
@@ -88,6 +102,28 @@ namespace GaliosDen.Game.Challenges
 
         public virtual bool HoldRing => false;
 
+        /// <summary>
+        /// True for a game whose sounds tell the player what to do (a drummed
+        /// rhythm, a beat to count, a winch's tension). Each such cue also has a
+        /// twin on screen; starting one muted puts up the sound notice.
+        /// </summary>
+        public virtual bool SoundCues => false;
+
+        /// <summary>True while the game listens for the player's ear: the music and ambience step back (<see cref="ChallengeFeedback.Listen"/>).</summary>
+        public virtual bool Listening => false;
+
+        private readonly System.Collections.Generic.List<CuePulse> _pulses = new System.Collections.Generic.List<CuePulse>();
+
+        /// <summary>
+        /// Every sound cue's visual twin this challenge has shown, in order: the
+        /// challenge clock when it showed and what kind it was. The muted-play
+        /// tests win the sound games by these alone.
+        /// </summary>
+        public System.Collections.Generic.IReadOnlyList<CuePulse> CuePulses => _pulses;
+
+        /// <summary>Records a cue's visual twin, shown now (call it where the cue's sound is played).</summary>
+        protected void Pulse(int kind = 0) => _pulses.Add(new CuePulse(Challenge != null ? Challenge.Elapsed : 0, kind));
+
         /// <summary>Where keyboard presses land, in action space; null for the thumb point.</summary>
         public virtual Vector2? KeyboardAim => null;
 
@@ -137,6 +173,7 @@ namespace GaliosDen.Game.Challenges
             Age = 0f;
             LastSwipe = SwipeDirection.None;
             _retire = -1f;
+            _pulses.Clear();
             SetAlpha(1f);
             SetVisible(true);
             Back.SetAsLastSibling();

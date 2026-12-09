@@ -63,6 +63,9 @@ namespace GaliosDen.Game.Challenges.Views
         /// <summary>The verdict lands on the felt under the lifted cups and the coin, so they and the dealer's nod stay in view.</summary>
         public override Vector2 JudgeAnchor => new Vector2(0f, _baseY - 230f);
 
+        /// <summary>Each swap whooshes; the music steps back while the cups move (the eyes still do the work).</summary>
+        public override bool Listening => _game != null && !_game.IsDone && !_game.IsPicking;
+
         protected override string Subtitle(ChallengeVerdict verdict)
         {
             if (!verdict.Landed) return "THE TABLE WINS";
@@ -266,7 +269,8 @@ namespace GaliosDen.Game.Challenges.Views
                 else if (from == swap.SlotB) _cups[c].SetAsFirstSibling(); // going left: behind
             }
 
-            S.Feedback.Play(Sfx.Swing, 0.22f, 1.05f + 0.1f * _round + 0.04f * (_swap & 1));
+            S.Feedback.Play(Sfx.Swing, CueLevels.CupSwap, 1.05f + 0.1f * _round + 0.04f * (_swap & 1));
+            Pulse();
         }
 
         private void OpenPick()

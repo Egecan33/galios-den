@@ -305,6 +305,9 @@ namespace GaliosDen.Game.Platform
         /// </summary>
         public bool Stock { get; set; }
 
+        /// <summary>Starts with the game's sound off for this visit, saved setting untouched (<c>?muted=1</c>): a playtest switch for the sound games' "sound is off" line.</summary>
+        public bool Muted { get; set; }
+
         /// <summary>The mode the autopilot descends in (<c>?mode=BossRush</c>), if the family has it: a playtest switch.</summary>
         public string Mode { get; set; }
 
@@ -372,6 +375,7 @@ namespace GaliosDen.Game.Platform
             // ?menusenses=fight: the menus keep a fight's full blur, to compare (a playtest switch).
             if (p.TryGetValue("menusenses", out var menuSenses) && menuSenses == "fight") GaliosDen.Game.Challenges.HeirSenses.MenuBlurShare = 1f;
             if (p.TryGetValue("stock", out var stock) && stock != "0" && stock != "false") options.Stock = true;
+            if (p.TryGetValue("muted", out var muted) && muted != "0" && muted != "false") options.Muted = true;
             if (p.TryGetValue("lab", out var lab) && lab != "0" && lab != "false")
             {
                 options.Lab = true;

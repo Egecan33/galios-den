@@ -47,9 +47,25 @@ namespace GaliosDen.Game.Challenges
 
         public void Bind(ChallengeViewContext context, PerceptionState sense)
         {
+            Listen(false);
             _context = context ?? new ChallengeViewContext();
             _sense = sense ?? new PerceptionState();
         }
+
+        /// <summary>
+        /// While the view listens for the player's ear (<see cref="ChallengeView.Listening"/>),
+        /// the music and ambience step back so its cues stand clear; false gives them back.
+        /// </summary>
+        public void Listen(bool on)
+        {
+            var sound = on ? Sound : null;
+            if (_listeningTo == sound) return;
+            _listeningTo?.Listen(this, false);
+            _listeningTo = sound;
+            _listeningTo?.Listen(this, true);
+        }
+
+        private SoundBank _listeningTo;
 
         /// <summary>The words, the juice and the hero's answer for one verdict.</summary>
         public void Verdict(ChallengeView view, ChallengeVerdict verdict, int index)

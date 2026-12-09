@@ -75,6 +75,9 @@ namespace GaliosDen.Game.Audio
 
         /// <summary>A shiny item: a run of high cymbals climbing over a soft jingle, played higher the rarer the item.</summary>
         Shiny,
+
+        /// <summary>A winch's pawl: three quick bright ticks (Chain Haul's tension, higher as the chain tightens).</summary>
+        Ratchet,
     }
 
     /// <summary>
@@ -104,7 +107,7 @@ namespace GaliosDen.Game.Audio
             [Sfx.Swing] = 0.35f, [Sfx.Hit] = 0.7f, [Sfx.Crit] = 0.8f, [Sfx.Hurt] = 0.75f, [Sfx.Whiff] = 0.5f,
             [Sfx.Coin] = 0.45f, [Sfx.Tink] = 0.3f, [Sfx.Potion] = 0.5f, [Sfx.Rage] = 0.6f, [Sfx.Shatter] = 0.6f,
             [Sfx.Roar] = 0.75f, [Sfx.Click] = 0.35f, [Sfx.FloorClear] = 0.6f, [Sfx.Fall] = 0.65f, [Sfx.Escape] = 0.6f,
-            [Sfx.Dum] = 0.6f, [Sfx.Tek] = 0.4f, [Sfx.Slam] = 0.8f, [Sfx.Feint] = 0.45f, [Sfx.Heal] = 0.35f,
+            [Sfx.Dum] = 0.7f, [Sfx.Tek] = 0.55f, [Sfx.Ratchet] = 0.5f, [Sfx.Slam] = 0.8f, [Sfx.Feint] = 0.45f, [Sfx.Heal] = 0.35f,
             [Sfx.DeedDone] = 0.45f, [Sfx.GiftClaimed] = 0.45f, [Sfx.RankUp] = 0.6f, [Sfx.Overtaken] = 0.45f,
             [Sfx.Swear] = 0.5f, [Sfx.Bounty] = 0.55f,
             [Sfx.Wedding] = 0.55f, [Sfx.Birth] = 0.35f, [Sfx.Toll] = 0.5f, [Sfx.Page] = 0.3f,
@@ -138,8 +141,9 @@ namespace GaliosDen.Game.Audio
             var oud = Oud;
             var fx = new Dictionary<Sfx, float[]>
             {
-                [Sfx.Dum] = Render(0.5f, t => Dum(t, 82f)),
+                [Sfx.Dum] = DarbukaDum(),
                 [Sfx.Tek] = Tek(),
+                [Sfx.Ratchet] = Ratchet(),
                 [Sfx.Slam] = Mix(Render(1.0f, t => Dum(t, 52f)), Scale(Jingles(0.8f), 0.25f)),
                 [Sfx.Swing] = Swish(0.2f, 500f, 2000f),
                 [Sfx.Hit] = Mix(Render(0.45f, t => Blade(t, 880f, 18f) + Dum(t, 120f) * 0.6f), Soft(0.025f, 0.25f)),
@@ -236,19 +240,78 @@ namespace GaliosDen.Game.Audio
             return Mathf.Sin(phase) * Mathf.Exp(-t * 7f) * Mathf.Min(1f, t * 800f);
         }
 
-        /// <summary>Darbuka "tek": a dry rim slap, rounded off so it clicks rather than hisses.</summary>
+        /// <summary>
+        /// The darbuka "dum" the beat games are played by. Under the 82 Hz
+        /// membrane (which a phone speaker cannot play at all) sit the head's
+        /// ring, a 700 Hz tone dropping a little with two inharmonic modes
+        /// above it, and the palm's slap, so the stroke still reads as a deep
+        /// "doum" on a small speaker. About half its energy is between 700 Hz
+        /// and 5 kHz (SoundCueTests).
+        /// </summary>
+        private float[] DarbukaDum()
+        {
+            const float seconds = 0.5f;
+            const float drop = 18f;
+            var slap = BandNoise(seconds, 1500f, 1.2f);
+            var data = new float[slap.Length];
+            for (int i = 0; i < data.Length; i++)
+            {
+                float t = i / (float)Rate;
+                float ring = Mathf.Sin(2f * Mathf.PI * (700f * t + 700f * 0.12f / drop * (1f - Mathf.Exp(-t * drop)))) * Mathf.Exp(-t * 8f)
+                             + 0.5f * Mathf.Sin(2f * Mathf.PI * 1130f * t) * Mathf.Exp(-t * 13f)
+                             + 0.22f * Mathf.Sin(2f * Mathf.PI * 2010f * t) * Mathf.Exp(-t * 22f);
+                ring *= Mathf.Min(1f, t * 1500f);
+                data[i] = (Dum(t, 82f) * 0.6f + ring * 0.55f + slap[i] * 0.5f * Mathf.Exp(-t * 55f)) * Fade(i, data.Length);
+            }
+
+            return data;
+        }
+
+        /// <summary>
+        /// Darbuka "tek": a rim slap with the rim's ring (1.85 and 3.3 kHz)
+        /// after it, long enough (about 60 ms above -20 dB) to cut through
+        /// music on a phone. Short and bright against the dum's deep ring.
+        /// </summary>
         private float[] Tek()
         {
-            const float seconds = 0.08f;
-            var noise = BandNoise(seconds, 2400f, 1.4f);
+            const float seconds = 0.16f;
+            var noise = BandNoise(seconds, 2600f, 1.5f);
             var data = new float[noise.Length];
             for (int i = 0; i < data.Length; i++)
             {
                 float t = i / (float)Rate;
-                data[i] = (noise[i] * 0.6f + Mathf.Sin(2f * Mathf.PI * 700f * t) * 0.5f) * Mathf.Exp(-t * 70f) * Mathf.Min(1f, t * 3000f);
+                float rim = noise[i] * 0.7f * Mathf.Exp(-t * 34f)
+                            + 0.4f * Mathf.Sin(2f * Mathf.PI * 1850f * t) * Mathf.Exp(-t * 26f)
+                            + 0.25f * Mathf.Sin(2f * Mathf.PI * 3300f * t) * Mathf.Exp(-t * 45f)
+                            + 0.3f * Mathf.Sin(2f * Mathf.PI * 700f * t) * Mathf.Exp(-t * 60f);
+                data[i] = rim * Mathf.Min(1f, t * 3000f) * Fade(i, data.Length);
             }
 
-            return Smooth(data, 0.5f);
+            return Smooth(data, 0.75f);
+        }
+
+        /// <summary>
+        /// A winch pawl: three quick ticks (30 ms apart, each softer) of a
+        /// bright 1.9 kHz tooth over 3 kHz grit. The rhythm tells it from a
+        /// single click; the game plays it higher as a chain tightens.
+        /// </summary>
+        private float[] Ratchet()
+        {
+            var data = new float[(int)(0.11f * Rate)];
+            float[] gains = { 1f, 0.75f, 0.55f };
+            for (int k = 0; k < gains.Length; k++)
+            {
+                var grit = BandNoise(0.05f, 3000f, 2.5f);
+                int at = (int)(0.03f * k * Rate);
+                for (int i = 0; i < grit.Length && at + i < data.Length; i++)
+                {
+                    float t = i / (float)Rate;
+                    data[at + i] += (grit[i] * 0.8f + Mathf.Sin(2f * Mathf.PI * 1900f * t) * 0.6f) * Mathf.Exp(-t * 85f) * Mathf.Min(1f, t * 3000f) * gains[k];
+                }
+            }
+
+            for (int i = 0; i < data.Length; i++) data[i] *= Fade(i, data.Length);
+            return data;
         }
 
         /// <summary>The jingles of a bendir, kept in a narrow band so they shimmer, not hiss.</summary>

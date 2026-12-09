@@ -230,6 +230,8 @@ namespace GaliosDen.Game.Flow
                 family.Muted = !on;
                 ApplySettings();
             };
+            // "SOUND ON" on the notice a sound game shows when it starts muted: the same setting.
+            GaliosDen.Game.Audio.SoundBank.UnmuteRequested += UnmuteFromFight;
             context.Settings.ReducedMotionChanged += on =>
             {
                 family.ReducedMotion = on;
@@ -1903,8 +1905,15 @@ namespace GaliosDen.Game.Flow
             Haptics.Enabled = Family.Haptics && _autopilot == null;
         }
 
+        private void UnmuteFromFight()
+        {
+            Family.Muted = false;
+            ApplySettings();
+        }
+
         private void OnDestroy()
         {
+            GaliosDen.Game.Audio.SoundBank.UnmuteRequested -= UnmuteFromFight;
             HouseStyle.Changed -= OnHouseStyle;
             if (_c != null && _c.Hall != null && _c.Hall.CodexPage != null) _c.Hall.CodexPage.SaveWanted -= SaveNow;
             WebBridge.PageHidden -= FlushSaves;

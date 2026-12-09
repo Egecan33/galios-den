@@ -92,6 +92,9 @@ namespace GaliosDen.Game.Audio
 
         public void SetMuted(bool muted) => _muted = muted;
 
+        /// <summary>1, or lower while a game listens for the player's ear: the bank's duck (<see cref="SoundBank.Listen"/>), already smoothed.</summary>
+        public float Duck { get; set; } = 1f;
+
         /// <summary>
         /// Plays <paramref name="key"/> once through, without looping. Until it
         /// ends, ordinary <see cref="Play"/> requests are remembered but do not
@@ -440,7 +443,7 @@ namespace GaliosDen.Game.Audio
             float step = Time.unscaledDeltaTime / FadeSeconds;
             _frontGain = Mathf.MoveTowards(_frontGain, _front.clip != null ? 1f : 0f, step);
             _backGain = Mathf.MoveTowards(_backGain, 0f, step);
-            float master = _muted ? 0f : Volume;
+            float master = _muted ? 0f : Volume * Mathf.Clamp01(Duck);
             _front.volume = _frontGain * master;
             _back.volume = _backGain * master;
             if (_backGain <= 0f && _back.isPlaying) _back.Stop();
