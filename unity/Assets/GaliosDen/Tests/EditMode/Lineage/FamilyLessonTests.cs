@@ -27,7 +27,12 @@ namespace GaliosDen.Core.Tests
                 Assert.That(lesson.Lines.Count, Is.GreaterThanOrEqualTo(2));
             }
 
-            Assert.That(LessonCatalog.All.Where(l => l.Picture != null).Select(l => l.Picture).Distinct().Count(), Is.EqualTo(pictures.Length));
+            Assert.That(LessonCatalog.All.Where(l => l.Kind == LessonKind.Family && l.Picture != null).Select(l => l.Picture).Distinct().Count(), Is.EqualTo(pictures.Length));
+
+            // The one picture outside the family's lessons is the rule for continuing a descent, drawn by the same kit.
+            var others = LessonCatalog.All.Where(l => l.Kind != LessonKind.Family && l.Picture != null).ToList();
+            Assert.That(others.Select(l => l.Id), Is.EqualTo(new[] { LessonCatalog.For(BasicLesson.Continue).Id }));
+            Assert.That(others[0].Picture, Is.EqualTo(LessonCatalog.ResumePicture));
             Assert.That(LessonCatalog.For(FamilyLesson.MarriedIn).Lines.Any(l => l.Contains("Gabalio's Den")), Is.True);
         }
 
