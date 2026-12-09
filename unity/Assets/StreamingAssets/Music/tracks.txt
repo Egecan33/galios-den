@@ -1,5 +1,7 @@
 boss
+credits
 crypt
 deep
 hall
 library
+yard
