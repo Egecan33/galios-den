@@ -78,7 +78,7 @@ namespace GaliosDen.Game.Tests
                 Assert.That(seen.Add(kind), Is.True, lesson + " shares its picture with another lesson");
             }
 
-            Assert.That(seen.Count, Is.EqualTo(7));
+            Assert.That(seen.Count, Is.EqualTo(8));
             Assert.That(GearDemo.TryFor(LessonCatalog.For(BasicLesson.Potions), out _), Is.False, "a lesson that is not about gear got a gear picture");
         }
 

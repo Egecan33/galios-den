@@ -51,21 +51,28 @@ namespace GaliosDen.Game.UI
             }
         }
 
-        /// <summary>"RARE", or "RARE +2" once the item has levels.</summary>
+        /// <summary>"RARE", "RARE +2" once the item has levels, "SHINY RARE" for a shiny.</summary>
         public static string Kicker(GearItem item) =>
-            RarityName(item.Rarity).ToUpperInvariant() + (item.Level > 0 ? "  +" + item.Level : string.Empty);
+            Rarity(item).ToUpperInvariant() + (item.Level > 0 ? "  +" + item.Level : string.Empty);
 
-        /// <summary>"Rare helm, level 2 of 5".</summary>
+        /// <summary>The pale gold of every shiny mark.</summary>
+        public static Color ShinyColour => ShinyGleam.Colour;
+
+        /// <summary>"Rare" or "Shiny Rare": the rarity as the item's name says it.</summary>
+        public static string Rarity(GearItem item) => (item.IsShiny ? "Shiny " : string.Empty) + RarityName(item.Rarity);
+
+        /// <summary>"Rare helm, level 2 of 5" ("Shiny Rare helm" for a shiny).</summary>
         public static string Describe(GearItem item) =>
-            RarityName(item.Rarity) + " " + SlotName(item.Slot).ToLowerInvariant() + ", level " + item.Level + " of " + GearTuning.MaxLevel;
+            Rarity(item) + " " + SlotName(item.Slot).ToLowerInvariant() + ", level " + item.Level + " of " + GearTuning.MaxLevel;
 
         /// <summary>The item's power as a whole number.</summary>
         public static int Power(GearItem item) => Mathf.RoundToInt((float)item.Power);
 
         public static string Tinted(string text, Color color) => "<color=#" + ColorUtility.ToHtmlStringRGB(color) + ">" + text + "</color>";
 
-        /// <summary>The item's name in its rarity's colour (rich text).</summary>
-        public static string Named(GearItem item) => Tinted(item.Name, Color.Lerp(RarityColor(item.Rarity), Color.white, 0.25f));
+        /// <summary>The item's name in its rarity's colour (rich text); a shiny's starts "Shiny" in the gleam's gold.</summary>
+        public static string Named(GearItem item) =>
+            (item.IsShiny ? Tinted("Shiny ", ShinyGleam.Colour) : string.Empty) + Tinted(item.Name, Color.Lerp(RarityColor(item.Rarity), Color.white, 0.25f));
 
         /// <summary>A chance from 0 to 1 as plain percent: "50%", "0.4%".</summary>
         public static string Chance(double share)

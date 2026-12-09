@@ -30,6 +30,7 @@ namespace GaliosDen.Game.UI
         private TextMeshProUGUI _slot;
         private TextMeshProUGUI _stamp;
         private FillBar _bar;
+        private ShinyGleam _gleam;
         private Action<GearCard> _tap;
 
         public RectTransform Rect { get; private set; }
@@ -55,6 +56,9 @@ namespace GaliosDen.Game.UI
         public string NameText => _name.text;
 
         public string KickerText => _kicker.text;
+
+        /// <summary>The shiny mark: on while the card shows a shiny item.</summary>
+        public ShinyGleam Gleam => _gleam;
 
         /// <summary>Builds a card centred on <paramref name="position"/> from <paramref name="anchor"/>.</summary>
         public static GearCard Create(UiContext ui, Transform parent, string name, Vector2 anchor, Vector2 position, Action<GearCard> tap)
@@ -130,6 +134,7 @@ namespace GaliosDen.Game.UI
             _stamp.color = Color.Lerp(UiColors.Danger, Color.white, 0.25f);
             _stamp.rectTransform.localEulerAngles = new Vector3(0, 0, 12f);
             _stamp.gameObject.SetActive(false);
+            _gleam = ShinyGleam.Create(chrome, Rect, size - new Vector2(10, 10), new Vector2(-136, 66), 32f);
         }
 
         /// <summary>Shows an item. <paramref name="instant"/> snaps the bar (a pooled card taking a new item).</summary>
@@ -157,6 +162,7 @@ namespace GaliosDen.Game.UI
             _bar.FillColor = GearUi.DurabilityColor(item.DurabilityShare);
             _bar.Set((float)item.DurabilityShare, instant);
             _stamp.gameObject.SetActive(broken);
+            _gleam.Show(item.IsShiny, item.Rarity == GearRarity.Legendary ? 1.5f : 1f);
         }
 
         /// <summary>Shows a slot with nothing in it: the slot's silhouette, faint.</summary>
@@ -177,6 +183,7 @@ namespace GaliosDen.Game.UI
             _power.gameObject.SetActive(false);
             _bar.gameObject.SetActive(false);
             _stamp.gameObject.SetActive(false);
+            _gleam.Show(false);
         }
 
         /// <summary>The tap, for the pointer, the tests and the autopilot.</summary>

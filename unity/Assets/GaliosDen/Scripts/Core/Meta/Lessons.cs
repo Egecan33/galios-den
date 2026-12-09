@@ -152,6 +152,9 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>The first shade laid to rest that gives gear back.</summary>
         Recovery,
+
+        /// <summary>The first shiny item the family finds.</summary>
+        Shiny,
     }
 
     /// <summary>The rules of the duel and the den that are not an attack pattern.</summary>
@@ -298,6 +301,10 @@ namespace GaliosDen.Core.Meta
                 "Laying a fallen relative's shade to rest finds their body.",
                 "The best item always comes back, the others only sometimes. The rest is gone for good.",
                 "What you recover is carried: escape to keep it."));
+            Add(Gear(GearLesson.Shiny, "Shiny Gear", "GLEAM",
+                "Now and then an item comes shiny. Any item, from any source, can.",
+                "A shiny item's stats are 15% higher, it wears more slowly and it sells for five times as much.",
+                "A Shiny Legendary is the rarest find in the den."));
 
             // The live side: the Today sheet.
             Add(Live(LiveLesson.Today, "Today in Gabalio's Den", "TODAY",

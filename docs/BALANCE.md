@@ -402,6 +402,8 @@ What a player lives through, descent by descent: `EconomyLedger.Play(player, 20,
 
 **Sinks by when the wallet first covers them (average player, after).** Forge 1 and Infirmary 1 (50) and Apothecary 1 (100): descent 1. Training Yard 1, Vault 1 and the Crypt Cache: descent 1 to 2. Forge 3, Infirmary 3, the Forge Crate (400) and Map Room 1 (500): descent 2 to 3. A ten-pull (680), Training Yard 2 and the Brute (700): descent 8 to 9. The long goals: Forge and Infirmary 5 (1,600), Training Yard 3 (2,000), Vault 3 (2,400), Nursery 3 (2,600), Map Room 3 (3,000, after the Bone Colossus): 5 to 9 descents of a mid-game run's income each.
 
+**Shiny items and the pact (measured after the two additions).** With shiny odds of 1 in 40 per item, the families' first shiny comes at a median descent of 39 (weak), 17 (average) and 12 (strong); 40% / 65% / 90% of average families hold one by descent 10 / 20 / 30. The pact now opens with the Bone Colossus, at a median descent of 43 for the average family and 33 for the strong one, never within 200 descents for the weak bot: Sigils, bounties and the pact's loot lean start there, not with Gabalio.
+
 **Not fixed, measured.** The weak bot's longest stretch without a purchase is still about 8 descents (it was 18): with income of 25 to 50 gold a descent it buys the cheap first rungs and then saves; a real player who improves leaves that state. A mature family still banks more than it spends unless it chooses the shrine: after the Manor the family's sinks are the shrine and packs (whose copies feed item levels), repairs and dowries.
 
 ## Pact of Damnation

@@ -27,6 +27,7 @@ namespace GaliosDen.Game.UI
             Durability,
             Body,
             Recovery,
+            Shiny,
         }
 
         private const float BaseSize = 110f;
@@ -50,6 +51,7 @@ namespace GaliosDen.Game.UI
                 case GearLesson.Durability: return Kind.Durability;
                 case GearLesson.Body: return Kind.Body;
                 case GearLesson.Recovery: return Kind.Recovery;
+                case GearLesson.Shiny: return Kind.Shiny;
                 default: return Kind.Drop;
             }
         }
@@ -112,6 +114,7 @@ namespace GaliosDen.Game.UI
                 case Kind.Durability: Durability(time % 3.6f / 3.6f); break;
                 case Kind.Body: Body(time % 2.8f / 2.8f); break;
                 case Kind.Recovery: Recovery(time % 3.0f / 3.0f); break;
+                case Kind.Shiny: Shiny(time % 2.6f / 2.6f, Mathf.FloorToInt(time / 2.6f)); break;
                 default: Drop(time % 2.2f / 2.2f, Mathf.FloorToInt(time / 2.2f)); break;
             }
         }
@@ -131,6 +134,7 @@ namespace GaliosDen.Game.UI
             _a.rectTransform.localEulerAngles = Vector3.zero;
             _ring.rectTransform.localScale = Vector3.one;
             _beam.rectTransform.localScale = Vector3.one;
+            _beam.rectTransform.localEulerAngles = Vector3.zero;
             _beam.rectTransform.anchoredPosition = Vector2.zero;
             _ring.rectTransform.anchoredPosition = Vector2.zero;
         }
@@ -277,6 +281,44 @@ namespace GaliosDen.Game.UI
             At(_a, 4f, 32f - 40f * Smooth(Span(t, 0.3f, 0.65f)));
             _a.rectTransform.localEulerAngles = new Vector3(0, 0, -70f * Smooth(Span(t, 0.3f, 0.65f)));
             _a.color = Color.Lerp(Bright(Rarity(2)), Color.Lerp(Rarity(2), Color.black, 0.45f), Span(t, 0.5f, 0.7f)).WithAlpha(Span(t, 0.1f, 0.2f) * fade);
+        }
+
+        /// <summary>An item turns, a pale sheen sweeps across it and two stars twinkle; every third loop it is a Legendary.</summary>
+        private void Shiny(float t, int loop)
+        {
+            var colour = loop % 3 == 2 ? Rarity(4) : Rarity(2);
+            var gleam = ShinyGleam.Colour;
+            Icon(_a, ref _aIcon, loop % 2 == 0 ? IconId.GearSword : IconId.GearRing);
+            Icon(_b, ref _bIcon, IconId.Star);
+            Icon(_c, ref _cIcon, IconId.Star);
+            float fade = Span(t, 0f, 0.1f) * (1f - Span(t, 0.9f, 1f));
+            _a.color = Bright(colour).WithAlpha(fade);
+            _a.rectTransform.localScale = Vector3.one * (1f + 0.06f * Mathf.Sin(t * Mathf.PI * 2f));
+            At(_ring, 0f, 0f);
+            _ring.color = colour.WithAlpha(0.45f * fade);
+            if (Motion.Reduced)
+            {
+                // Still: the item, its ring and the two stars, no sweep.
+                At(_b, 30f, 30f);
+                At(_c, -32f, -24f);
+                _b.color = gleam.WithAlpha(0.8f * fade);
+                _c.color = gleam.WithAlpha(0.6f * fade);
+                return;
+            }
+
+            float sweep = Span(t, 0.2f, 0.6f);
+            At(_beam, Mathf.Lerp(-40f, 40f, sweep), 0f);
+            _beam.rectTransform.localEulerAngles = new Vector3(0, 0, -24f);
+            _beam.rectTransform.localScale = new Vector3(0.45f, 1f, 1f);
+            _beam.color = gleam.WithAlpha(0.7f * Mathf.Sin(sweep * Mathf.PI) * fade);
+            float b = Mathf.Max(0f, Mathf.Sin(Span(t, 0.45f, 0.8f) * Mathf.PI));
+            float c = Mathf.Max(0f, Mathf.Sin(Span(t, 0.6f, 0.95f) * Mathf.PI));
+            At(_b, 30f, 30f);
+            At(_c, -32f, -24f);
+            _b.color = gleam.WithAlpha(b * fade);
+            _c.color = gleam.WithAlpha(c * fade);
+            _b.rectTransform.localScale = Vector3.one * (0.4f + 0.6f * b);
+            _c.rectTransform.localScale = Vector3.one * (0.4f + 0.5f * c);
         }
 
         /// <summary>A candle for the shade laid to rest: the best item rises back, another fades away.</summary>

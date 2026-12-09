@@ -72,6 +72,9 @@ namespace GaliosDen.Game.Audio
 
         /// <summary>A copy breaking into shards: glass grains under a thin ring.</summary>
         Shards,
+
+        /// <summary>A shiny item: a run of high cymbals climbing over a soft jingle, played higher the rarer the item.</summary>
+        Shiny,
     }
 
     /// <summary>
@@ -107,6 +110,7 @@ namespace GaliosDen.Game.Audio
             [Sfx.Wedding] = 0.55f, [Sfx.Birth] = 0.35f, [Sfx.Toll] = 0.5f, [Sfx.Page] = 0.3f,
             [Sfx.GearDrop] = 0.5f, [Sfx.Equip] = 0.5f, [Sfx.Repair] = 0.5f, [Sfx.LevelUp] = 0.55f,
             [Sfx.ShrineBuild] = 0.45f, [Sfx.ShrineReveal] = 0.6f, [Sfx.PackTear] = 0.5f, [Sfx.Shards] = 0.4f,
+            [Sfx.Shiny] = 0.55f,
         };
 
         private readonly System.Random _noise;
@@ -178,6 +182,8 @@ namespace GaliosDen.Game.Audio
                 [Sfx.ShrineReveal] = Mix(Mix(Render(1.4f, t => Zil(t, 1320f) + Zil(t, 1653f) * 0.6f + Dum(t, 70f) * 0.8f), Scale(Jingles(0.8f), 0.25f)), Scale(Phrase(oud, new[] { 0, 7 }, 0.06f), 0.6f)),
                 [Sfx.PackTear] = Mix(Swish(0.32f, 1500f, 320f), Delay(Scale(Grains(0.3f, 16), 0.7f), 0.04f)),
                 [Sfx.Shards] = Mix(Grains(0.35f, 20), Delay(Render(0.5f, t => Zil(t, 2900f) * Mathf.Exp(-t * 9f) * 0.6f), 0.08f)),
+                [Sfx.Shiny] = Mix(Mix(Render(1.2f, t => Zil(t, 1980f) * 0.5f), Delay(Render(1.1f, t => Zil(t, 2640f) * 0.45f), 0.09f)),
+                    Mix(Delay(Render(1.0f, t => Zil(t, 3300f) * 0.4f + Zil(t, 3960f) * 0.25f), 0.18f), Scale(Jingles(1.1f), 0.3f))),
             };
 
             foreach (var key in new List<Sfx>(fx.Keys)) fx[key] = Normalise(fx[key], Peaks[key]);

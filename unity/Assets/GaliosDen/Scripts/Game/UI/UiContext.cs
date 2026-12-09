@@ -55,6 +55,9 @@ namespace GaliosDen.Game.UI
 
         /// <summary>A pack is torn open.</summary>
         PackTear,
+
+        /// <summary>A shiny item is revealed; played with the rarity as its step, a Legendary shiny rings highest.</summary>
+        Shiny,
     }
 
     /// <summary>What every menu needs: the kit, the top layer for toasts and modals, and a way to make a sound.</summary>

@@ -232,6 +232,9 @@ namespace GaliosDen.Game.UI
         /// <summary>Fully known: shows the mastered mark instead of nothing.</summary>
         public bool Mastered { get; set; }
 
+        /// <summary>The family has held a shiny of this gear base: the tile wears a gold star.</summary>
+        public bool Shiny { get; set; }
+
         /// <summary>
         /// A shorter name for the tile when the page's own would have to shrink to fit under the
         /// picture ("The Pact" for "The Pact of Damnation"); null shows <see cref="Name"/>. The sheet
@@ -540,6 +543,13 @@ namespace GaliosDen.Game.UI
             for (int i = 0; i < lesson.Lines.Count; i++) entry.Fact(null, lesson.Lines[i]);
 
             var codex = family.Codex;
+            if (lesson == LessonCatalog.For(GearLesson.Shiny))
+            {
+                int shiny = codex.ShinyFound;
+                entry.Fact("Found", shiny == 1 ? "1 shiny item held so far." : shiny + " different shiny items held so far.");
+                entry.Shiny = shiny > 0;
+            }
+
             if (lesson.Kind == LessonKind.Attack && TryParseAfter(lesson.Id, out PatternId pattern))
             {
                 entry.Mastered = codex.HasPerfected(pattern);
@@ -682,6 +692,7 @@ namespace GaliosDen.Game.UI
                 case GearLesson.Body: return IconId.Skull;
                 case GearLesson.Recovery: return IconId.Heirloom;
                 case GearLesson.Equipping: return IconId.Knight;
+                case GearLesson.Shiny: return IconId.Star;
                 default: return IconId.Barracks;
             }
         }
@@ -836,6 +847,21 @@ namespace GaliosDen.Game.UI
                 Kicker = slot.ToUpperInvariant() + "  \u00B7  " + held + " OF " + GearRarities.Count,
             };
             entry.Fact("Held", rarities.ToString());
+            var shiny = new System.Text.StringBuilder();
+            for (int r = 0; r < GearRarities.Count; r++)
+            {
+                if (!codex.HasFoundGear(GearItem.KeyOf(info.Id, (GearRarity)r, true))) continue;
+                if (shiny.Length > 0) shiny.Append("  \u00B7  ");
+                shiny.Append(GearUi.Tinted("Shiny " + GearUi.RarityName((GearRarity)r), GearUi.ShinyColour));
+            }
+
+            if (shiny.Length > 0)
+            {
+                entry.Shiny = true;
+                entry.Fact("Shiny", shiny.ToString());
+                LinkLesson(family, entry, LessonCatalog.For(GearLesson.Shiny));
+            }
+
             if (!string.IsNullOrEmpty(info.PerkName)) entry.Fact(info.PerkName, info.PerkText);
             entry.Mastered = held == GearRarities.Count;
             LinkLesson(family, entry, LessonCatalog.For(GearLesson.Equipping));

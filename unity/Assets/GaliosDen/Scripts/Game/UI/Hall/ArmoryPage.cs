@@ -122,6 +122,22 @@ namespace GaliosDen.Game.UI
         /// <summary>A stash card by its place in the list.</summary>
         public GearCard StashCard(int index) => _stash[index];
 
+        /// <summary>The first card on the shelf showing a shiny item (worn first), or null.</summary>
+        public GearCard ShinyCard()
+        {
+            foreach (var card in _worn)
+            {
+                if (card != null && card.gameObject.activeInHierarchy && card.Item != null && card.Item.IsShiny) return card;
+            }
+
+            foreach (var card in _stash)
+            {
+                if (card != null && card.gameObject.activeInHierarchy && card.Item != null && card.Item.IsShiny) return card;
+            }
+
+            return null;
+        }
+
         /// <summary>The slot the stash is filtered to; null shows every slot.</summary>
         public GearSlot? Filter => _filter < 0 ? (GearSlot?)null : (GearSlot)_filter;
 
@@ -342,6 +358,8 @@ namespace GaliosDen.Game.UI
                     // One card per visit: wearing first, then the wear that comes of it.
                     if (Family != null && Family.Gear.Stash.Count > 0) Teach(GearLesson.Equipping, EquipBestButton.Rect);
                     if (Family != null && Family.RepairAllCost > 0) Teach(GearLesson.Durability, RepairAllButton.Rect);
+                    var shiny = ShinyCard();
+                    if (shiny != null) Teach(GearLesson.Shiny, shiny.Rect);
                     break;
                 case Shelf.Shrine:
                     Motion.Scale(_shrineIcon, 0.7f, 1f, 0.45f, Ease.OutBack);

@@ -373,7 +373,8 @@ namespace GaliosDen.Game.UI
             // The house's and the pact's pages change with the day, the rank, the looks and the Blight.
             var house = Family.Live;
             signature += house.Renown * 37 + house.Sigils * 19 + house.Day * 11 + house.Wardrobe.Owned.Count * 3 + house.Hearth.BestStreak * 5
-                + Family.MaxBlight * 13 + Family.Pact.HighestBlight * 23 + Family.Pact.MilestoneIds.Count * 29 + Family.Pact.ClaimedKeys.Count * 41;
+                + Family.MaxBlight * 13 + Family.Pact.HighestBlight * 23 + Family.Pact.MilestoneIds.Count * 29 + Family.Pact.ClaimedKeys.Count * 41
+                + (Family.PactOpen ? 97 : 0) + codex.FoundGear.Count * 53 + codex.ShinyFound * 1009;
             if (signature == _signature) return;
             _signature = signature;
 
