@@ -28,7 +28,7 @@ namespace GaliosDen.Game.Challenges.Views
 
         private const float ArcHeight = 62f;
         private const float ArcScale = 0.09f;
-        private const float TitleY = 300f;
+        private const float TitleBelow = 190f;
         private const float PipsY = 600f;
 
         private static readonly Color Bone = new Color(0.93f, 0.88f, 0.76f);
@@ -60,7 +60,8 @@ namespace GaliosDen.Game.Challenges.Views
 
         protected override MinigameId Id => MinigameId.SkullCups;
 
-        public override Vector2 JudgeAnchor => new Vector2(0f, 420f);
+        /// <summary>The verdict lands on the felt the cups have left, so the dealer's nod above it shows.</summary>
+        public override Vector2 JudgeAnchor => new Vector2(0f, _baseY + 40f);
 
         protected override string Subtitle(ChallengeVerdict verdict)
         {
@@ -92,9 +93,9 @@ namespace GaliosDen.Game.Challenges.Views
                 Draw.Image(_cups[i], "Face", ChallengeSprites.SkullFace, Hollow, Vector2.zero, new Vector2(CupSize, CupSize));
             }
 
-            _title = Draw.Display(S.Ui, Cues, "Title", "WATCH", 56f, new Vector2(0f, TitleY), new Vector2(800f, 90f));
+            _title = Draw.Display(S.Ui, Cues, "Title", "WATCH", 56f, new Vector2(0f, _baseY - TitleBelow), new Vector2(800f, 90f));
             _rounds = new PipRow(Back, "Round", SkullCups.RoundCount, ChallengeSprites.Dot, 40f);
-            _time = new TimeBar(Cues, "Time", new Vector2(0f, _baseY - 250f), 520f, 16f);
+            _time = new TimeBar(Cues, "Time", new Vector2(0f, _baseY - 258f), 520f, 16f);
             _bursts = new RingBursts(Cues, "Burst", 6);
         }
 

@@ -609,19 +609,19 @@ namespace GaliosDen.Game.World
             // The house's side of the table: coin stacks, and a candle at each elbow.
             for (int i = 0; i < 6; i++)
             {
-                // Three stacks at each of the dealer's hands; the middle stays clear for the call.
+                // Three stacks at each of the dealer's hands; the middle stays clear for his chin.
                 int side = i < 3 ? -1 : 1;
-                float x = side * (0.36f + (i % 3) * 0.14f);
+                float x = side * (0.5f + (i % 3) * 0.12f);
                 int coins = 2 + (i * 3) % 4;
                 for (int c = 0; c < coins; c++)
                 {
-                    k.Can(_static, new Vector3(x + Range(-0.012f, 0.012f), top + 0.022f + c * 0.03f, z + 0.72f - (i % 3) * 0.1f + Range(-0.012f, 0.012f)), new Vector3(0.12f, 0.013f, 0.12f), c % 2 == 0 ? Palette.Gold : Palette.GoldDark, default, 0.35f);
+                    k.Can(_static, new Vector3(x + Range(-0.012f, 0.012f), top + 0.022f + c * 0.03f, z + 0.62f - (i % 3) * 0.13f + Range(-0.012f, 0.012f)), new Vector3(0.12f, 0.013f, 0.12f), c % 2 == 0 ? Palette.Gold : Palette.GoldDark, default, 0.35f);
                 }
             }
 
             for (int side = -1; side <= 1; side += 2)
             {
-                var candle = new Vector3(side * 0.76f, top, z + 0.3f);
+                var candle = new Vector3(side * 0.8f, top, z + 0.12f);
                 k.Can(_static, candle + Vector3.up * 0.1f, new Vector3(0.09f, 0.1f, 0.09f), Wax);
                 FlameAt(candle + Vector3.up * 0.22f, 0.18f, _t.Fire, _t.FireCore, side < 0);
                 k.Halo(_static, candle + new Vector3(0, 0.3f, -0.1f), 0.8f, _t.Fire.WithAlpha(0.28f));
@@ -637,8 +637,8 @@ namespace GaliosDen.Game.World
             }
 
             // The Gambler: a cloaked skeleton in a wide hat, hands on the table's edge.
-            // He hunches low over the felt, so his hat stays under the room's title.
-            var seat = new Vector3(0, -0.22f, z + 1.2f);
+            // He hunches low over the far rim, chin near the felt, so his hat stays under the room's title.
+            var seat = new Vector3(0, -0.3f, z + 1.05f);
             k.Cone(_static, seat + Vector3.up * 0.62f, new Vector3(1.05f, 1.25f, 0.8f), Color.Lerp(_t.Cloth, Palette.Night, 0.45f));
             k.Box(_static, seat + new Vector3(0, 1.06f, -0.12f), new Vector3(0.42f, 0.3f, 0.2f), Color.Lerp(_t.Cloth, Palette.Night, 0.7f));
             for (int i = 0; i < 3; i++)
@@ -648,8 +648,8 @@ namespace GaliosDen.Game.World
 
             for (int side = -1; side <= 1; side += 2)
             {
-                k.Box(_static, new Vector3(side * 0.3f, top + 0.035f, z + 0.86f), new Vector3(0.14f, 0.05f, 0.18f), bone, new Vector3(0, side * -20f, 0));
-                k.Box(_static, new Vector3(side * 0.36f, top + 0.13f, z + 1.0f), new Vector3(0.07f, 0.07f, 0.34f), bone, new Vector3(28f, side * -12f, 0));
+                k.Box(_static, new Vector3(side * 0.34f, top + 0.035f, z + 0.8f), new Vector3(0.14f, 0.05f, 0.18f), bone, new Vector3(0, side * -20f, 0));
+                k.Box(_static, new Vector3(side * 0.4f, top + 0.1f, z + 0.94f), new Vector3(0.07f, 0.07f, 0.3f), bone, new Vector3(20f, side * -12f, 0));
             }
 
             var neck = k.Pivot(_live, "Neck", seat + new Vector3(0, 1.26f, -0.1f));
@@ -660,7 +660,7 @@ namespace GaliosDen.Game.World
             k.LiveSolid(head, sphere, new Vector3(0, 0.22f, 0), new Vector3(0.42f, 0.39f, 0.44f), bone);
             k.LiveSolid(head, cube, new Vector3(0, 0.05f, -0.07f), new Vector3(0.26f, 0.14f, 0.24f), bone);
             k.LiveSolid(head, cylinder, new Vector3(0, 0.4f, 0.02f), new Vector3(0.78f, 0.012f, 0.78f), Palette.Night);
-            k.LiveSolid(head, cylinder, new Vector3(0, 0.5f, 0.02f), new Vector3(0.4f, 0.1f, 0.4f), Palette.Night);
+            k.LiveSolid(head, cylinder, new Vector3(0, 0.46f, 0.02f), new Vector3(0.4f, 0.06f, 0.4f), Palette.Night);
             k.LiveSolid(head, cylinder, new Vector3(0, 0.44f, 0.02f), new Vector3(0.42f, 0.02f, 0.42f), Palette.Gold, default, 0.3f);
             for (int side = -1; side <= 1; side += 2)
             {
