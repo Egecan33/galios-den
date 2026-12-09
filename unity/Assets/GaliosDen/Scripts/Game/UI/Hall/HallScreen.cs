@@ -225,7 +225,10 @@ namespace GaliosDen.Game.UI
                 }, IconId.Settings);
 
             _title = _ui.Type.Text(_header, "Title", "GABALIO'S DEN", TextStyle.Title, top, new Vector2(0, -88), new Vector2(740, 124));
-            _title.fontSize = 98;
+            // The longer name must stay between the crest and the settings cog: it shrinks to its box.
+            _title.enableAutoSizing = true;
+            _title.fontSizeMax = 98;
+            _title.fontSizeMin = 56;
             _title.enableWordWrapping = false;
             MagicText.On(_title).Shimmer(true, 4.2f, 1.2f);
 

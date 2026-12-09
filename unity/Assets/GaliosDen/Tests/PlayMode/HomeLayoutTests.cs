@@ -96,6 +96,12 @@ namespace GaliosDen.Game.Tests
 
             var problems = UiHarness.Problems("Hall", HallControls);
 
+            // The title's letters, not only its box, must stay between the crest and the settings cog.
+            var title = UiHarness.Find("Hall/Header/Title").GetComponent<TMPro.TextMeshProUGUI>();
+            title.ForceMeshUpdate();
+            if (title.textBounds.size.x > title.rectTransform.rect.width + 1f)
+                problems.Add($"the Hall title is {title.textBounds.size.x:0} wide in a {title.rectTransform.rect.width:0} box");
+
             // The seeded family has felled Gabalio: the pact bar sits in the heir card above DESCEND,
             // and the taller card must still clear the mode strip and the Today banner (checked above).
             Assert.That(UiHarness.Context.Hall.DescendPage.PactShown, Is.True, "the seeded family should have the pact open");
