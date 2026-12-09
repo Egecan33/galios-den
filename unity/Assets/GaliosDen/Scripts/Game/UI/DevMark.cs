@@ -21,7 +21,9 @@ namespace GaliosDen.Game.UI
             canvas.overrideSorting = true;
             canvas.sortingOrder = 30000;
             var label = ui.Label(holder, "Dev label", Text, 30f, new Color(1f, 0.86f, 0.35f, 0.55f),
-                new Vector2(0f, 0f), new Vector2(58f, 26f), new Vector2(110f, 44f), TextAlignmentOptions.Center, bold: true, outline: 0.2f);
+                new Vector2(1f, 0.56f), new Vector2(-50f, 0f), new Vector2(100f, 44f), TextAlignmentOptions.Center, bold: true, outline: 0.2f);
+            // Upright on the right edge, half way down: clear of the tab bar, the header and the fight's bars.
+            label.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 90f);
             TextPipe.Keep(label);
             holder.SetAsLastSibling();
             return label;

@@ -333,13 +333,9 @@ namespace GaliosDen.Core.Meta
 
         private static IEnumerable<EnemyDefinition> Enemies()
         {
+            // The bestiary's own list (the Codex's Creatures and Bosses shelves): every common, the Servant and the Monk, every boss.
             var seen = new HashSet<string>();
-            foreach (var enemy in EnemyCatalog.AllCommons)
-            {
-                if (seen.Add(enemy.Id)) yield return enemy;
-            }
-
-            foreach (var enemy in new[] { EnemyCatalog.Galio, EnemyCatalog.Hexmother, EnemyCatalog.Colossus, EnemyCatalog.ShadeKnight, EnemyCatalog.FirstKeeper, EnemyCatalog.UltimateGalio })
+            foreach (var enemy in EnemyCatalog.All().Concat(EnemyCatalog.NewCommons))
             {
                 if (seen.Add(enemy.Id)) yield return enemy;
             }
