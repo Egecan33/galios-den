@@ -1366,7 +1366,7 @@ namespace GaliosDen.Game.Flow
             float charge = hero.AbilityReady ? 1f : Mathf.Min(0.99f, hero.Focus / (float)hero.FocusNeeded);
             // Holding the button reads the same words as the ability's first-use tip.
             var tip = LessonCatalog.For(profile.Ability);
-            string help = tip != null ? string.Join(" ", tip.Lines) : _heir?.ClassInfo.AbilityText;
+            string help = tip != null ? Loc.Join(" ", tip.Lines) : _heir?.ClassInfo.AbilityText;
             _c.Hud.SetAbility(profile.Class, name, charge, profile.Ability, help);
         }
 

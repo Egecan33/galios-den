@@ -317,11 +317,12 @@ namespace GaliosDen.Game.UI
                 {
                     Kicker = "ABILITY OF THE " + info.Name.ToUpperInvariant(),
                 };
-                entry.Fact("Does", info.AbilityText + ".");
+                entry.Fact("Does", info.AbilityText);
                 entry.Fact("When", info.Ability == AbilityId.Bulwark
                     ? "In a fight, on your turn. Once per fight."
                     : "In a fight, on your turn, as often as the Focus bar fills.");
-                entry.Fact("Cost", "A full Focus bar (" + info.FocusNeeded + " pips). A PERFECT parry gives 2, a PERFECT dodge 1. Each fight starts the bar over.");
+                entry.Fact("Cost", Loc.Format("A full Focus bar ({0} pips). A PERFECT parry gives {1}, a PERFECT dodge {2}. Each fight starts the bar over.",
+                    ("0", info.FocusNeeded), ("1", AbilityTuning.PerfectParryFocus), ("2", AbilityTuning.PerfectDodgeFocus)));
                 entry.Fact("Button", "Bottom right in a fight: gold when ready. Hold it to read this.");
                 entry.Link(ClassKey(info.Id));
                 var tip = LessonCatalog.For(info.Ability);

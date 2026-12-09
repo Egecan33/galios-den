@@ -1,5 +1,6 @@
 using System;
 using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Locale;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Model;
 using GaliosDen.Core.Rules;
@@ -707,7 +708,7 @@ namespace GaliosDen.Game.UI
             bool ready = charge >= 0.999f;
             // (TextMeshPro skips a text that has not changed.)
             _abilityHelpText.text = help ?? string.Empty;
-            _abilityHelpName.text = name.ToUpperInvariant() + (ready ? "  ·  READY" : "  ·  NEEDS FOCUS");
+            _abilityHelpName.text = Loc.Join(" · ", new[] { name.ToUpperInvariant(), ready ? "READY" : "NEEDS FOCUS" });
             var mark = ability != AbilityId.None ? CodexShelves.AbilityIcon(ability) : Lexicon.ClassIcon(heroClass.Value);
             _abilityMedallion.Set(mark, ready ? Lexicon.ClassColor(heroClass.Value) : Palette.Hex(0x2C2337), ready ? UiColors.Ivory : UiColors.Ivory.WithAlpha(0.5f));
             _abilityMedallion.SetGlow(UiColors.Magic, ready ? 0.45f : 0f);
