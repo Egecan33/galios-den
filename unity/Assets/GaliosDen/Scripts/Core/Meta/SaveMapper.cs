@@ -21,6 +21,8 @@ namespace GaliosDen.Core.Meta
         public bool ReducedMotion;
         public bool Muted;
         public bool HapticsOff;
+        public bool OnlineOff;
+        public bool OnlineNoticeSeen;
 
         /// <summary>The saved language code; empty until one is chosen or read from the device.</summary>
         public string Language = string.Empty;
@@ -95,6 +97,8 @@ namespace GaliosDen.Core.Meta
             state.ReducedMotion = settings.reducedMotion;
             state.Muted = settings.muted;
             state.HapticsOff = settings.hapticsOff;
+            state.OnlineOff = settings.onlineOff;
+            state.OnlineNoticeSeen = settings.onlineNoticeSeen;
 
             foreach (var record in Items(data.heirlooms))
             {
@@ -148,6 +152,8 @@ namespace GaliosDen.Core.Meta
                     muted = state.Muted,
                     hapticsOff = state.HapticsOff,
                     language = state.Language ?? string.Empty,
+                    onlineOff = state.OnlineOff,
+                    onlineNoticeSeen = state.OnlineNoticeSeen,
                 },
                 stats = SaveStats(state.Stats),
                 manor = SaveManor(state.Manor),

@@ -146,6 +146,23 @@ namespace GaliosDen.Core.Meta
             set => Set(ref _state.HapticsOff, !value);
         }
 
+        /// <summary>
+        /// The online boards: on unless the player turns them off in Settings.
+        /// Off, nothing is sent or fetched and every board is this device's own.
+        /// </summary>
+        public bool OnlineBoards
+        {
+            get => !_state.OnlineOff;
+            set => Set(ref _state.OnlineOff, !value);
+        }
+
+        /// <summary>The board has said once that the house name and score are shared online.</summary>
+        public bool OnlineNoticeSeen
+        {
+            get => _state.OnlineNoticeSeen;
+            set => Set(ref _state.OnlineNoticeSeen, value);
+        }
+
         // Language
 
         /// <summary>

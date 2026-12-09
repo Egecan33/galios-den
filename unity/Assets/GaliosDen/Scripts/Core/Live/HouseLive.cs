@@ -91,6 +91,23 @@ namespace GaliosDen.Core.Live
         /// <summary>The anonymous id this family is known by on online boards. Never personal.</summary>
         public string PlayerId { get; internal set; }
 
+        /// <summary>
+        /// A random GUID the online boards know this save by, or null until
+        /// the first online submit makes one (<see cref="EnsureDeviceId"/>).
+        /// It is sent only to the boards' own service, which keeps nothing
+        /// but its hash.
+        /// </summary>
+        public string DeviceId { get; internal set; }
+
+        /// <summary>The device id, made (and saved) the first time it is needed.</summary>
+        public string EnsureDeviceId()
+        {
+            if (OnlineRules.IsDeviceId(DeviceId)) return DeviceId;
+            DeviceId = OnlineRules.NewDeviceId();
+            _family.NotifyChanged();
+            return DeviceId;
+        }
+
         public ClockGuard Guard { get; } = new ClockGuard();
 
         public int Sigils { get; internal set; }

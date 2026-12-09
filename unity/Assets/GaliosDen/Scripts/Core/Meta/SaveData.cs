@@ -63,6 +63,12 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>The game language as a code ("tr"); empty until one is chosen or read from the device.</summary>
         public string language = string.Empty;
+
+        /// <summary>Stored as "off" so a save from before the online boards reads as on (the default).</summary>
+        public bool onlineOff;
+
+        /// <summary>The board has said once that the house name and score are shared online.</summary>
+        public bool onlineNoticeSeen;
     }
 
     [Serializable]
