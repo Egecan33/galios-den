@@ -645,14 +645,14 @@ The levers are, in this order: the den's scaling (`DenBalance`), combo length, t
 | Common HP | 2.67x, +1.6% per floor | the turn loop deals far more damage per exchange than the first edition's one swing |
 | Common attack | 1.27x | combos answer many attacks, but a Human misses few of them |
 | Boss HP, attack | 2.75x, 2.21x | a boss is few heavy blows: one or two misses decide the fight |
-| Per-boss attack | Gabalio 1.55, Hexmother 0.87, Shade Knight 1.38, First Keeper 0.51 (and 0.72 HP) | centres each boss band |
-| Bone Colossus HP | 0.55 | armor and a weak spot made it twice as long as the other bosses |
+| Gabalio's attack | 1.55 | the first wall, fought before the family has gear |
+| Later bosses, HP and attack | Hexmother 1.65 and 1.13, Bone Colossus 0.72 and 1.25, Shade Knight 1.3 and 1.84, First Keeper 1.08 and 0.77 (on top of its own 1.6 and 1.2) | tuned for a hero who wears gear: the mid and late families the bands measure carry an Epic or a Legendary, so these bosses carry the gear's power (docs/BALANCE.md, "Gear"). The Colossus has less HP because armor and a weak spot make its fight long |
 | Ultimate Gabalio HP, attack | 1.1x, 1.1x Gabalio's, with armor 50 and windup 1.0 | Gabalio on floor 18 is already beaten only 26% of the time, so a little more takes it to 21% |
 | Per-enemy HP and attack | a table of 42 common enemies | brings every enemy within 30% of its biome |
 | Attack roll | the middle half of `Balance`'s range | one roll never decides a fight |
 | The Monk's strike | at most `20 + 10 * floor` | the first edition's `5 (floor + 1)^2` one-shots a hero by floor 4 |
 | Potions | drops 0.3x, heals 0.6x | potions are the den's real HP, so they must be scarce |
-| Kill and room gold | 0.1x | paces the manor at about 75 runs |
+| Kill and room gold | 0.14x | first 0.1x, then 0.12x for the shrine, then 0.14x once repairs cost a tenth of a run: the manor takes 60 runs without the shrine and 65 with it (docs/BALANCE.md) |
 
 ## Integration decisions
 

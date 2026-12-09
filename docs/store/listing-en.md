@@ -7,7 +7,7 @@ Drafts for App Store Connect and Google Play Console. Every field is inside its 
 App Store name and Google Play title (30).
 
 ```text
-Galio's Den
+Gabalio's Den
 ```
 
 ## Subtitle
@@ -39,7 +39,7 @@ Read the combo, parry on time, strike on the beat. Every heir is born with genes
 App Store description and Google Play full description (4000).
 
 ```text
-Galio's Den is a duel you play with one thumb. Go down floor by floor, fight what you meet, and decide when to leave with your gold. Fall, and the gold is lost.
+Gabalio's Den is a duel you play with one thumb. Go down floor by floor, fight what you meet, and decide when to leave with your gold. Fall, and the gold is lost.
 
 DEFEND, THEN STRIKE
 Every fight is a dance of turns. On the enemy's turn it throws a combo, and you answer each attack: tap in time to parry, or swipe to dodge. Parry the whole combo and the enemy staggers, open for a flurry of slashes and a finisher. On your turn you swipe a slash chain on the beat, and every Perfect is a critical hit.
@@ -48,19 +48,19 @@ EVERY ATTACK SAYS WHAT IT WANTS
 Tap, hold, swipe, trace, mash: each of the 14 attack patterns shows its verb as it starts. The first time your family meets a pattern, the game stops, explains it in one line and lets you try it slowly with no damage.
 
 THE FAMILY IS THE SAVE FILE
-You never play the same hero twice. When an heir falls or escapes, you pick the next one from the children. There are 5 classes and 50 genes, and each gene changes both the rules and the heir's body: a giant, a ghost-touched child, a mirror-handed duelist. Twelve gene combinations do something of their own.
+You never play the same hero twice. When an heir falls or escapes, you pick the next one from the children. There are 5 classes and 62 genes, and each gene changes both the rules and the heir's body: a giant, a ghost-touched child, a mirror-handed duelist. Sixteen gene combinations do something of their own.
 
 KNOW WHEN TO LEAVE
 Gold you carry is banked only if you escape at a floor gate. Go one floor deeper for more, or go home with what you have.
 
 A DEN WORTH MAPPING
 - 5 biomes with 56 characters, from crypt servants to the things in the Deep
-- 5 bosses, and the First Keeper behind them
-- Elites, event rooms with 6 minigames, and the shades of your own fallen heirs
-- Gatekeeper Galio, a winged guardian carved from the den's own stone
+- 4 bosses, and the First Keeper behind them
+- Elites, event rooms with 9 minigames, 10 den events, and the shades of your own fallen heirs
+- Gatekeeper Gabalio, a winged guardian carved from the den's own stone
 
 A HOUSE TO BUILD
-Spend gold on the Manor to open classes and help every heir who comes after. Win heirlooms from bosses, turn on any of 8 Den Curses for a harder den, and chase 24 feats.
+Spend gold on the Manor to open classes and help every heir who comes after. Win heirlooms from bosses, turn on any of 8 Den Curses for a harder den, and chase 25 feats.
 
 SIX WAYS TO PLAY
 Bloodline (the full game), Daily Den (one den a day, the same for everyone), Boss Rush, Gauntlet, Classic, and a Training Yard to practise any pattern you have met.
