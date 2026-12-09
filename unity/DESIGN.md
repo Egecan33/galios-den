@@ -931,6 +931,7 @@ A new player meets many things for the first time in the first minutes. Before 0
 - **Good-to-know lessons never interrupt.** At their moment a small chip slides in at the right edge for 5 seconds ("NEW TIP · TAP TO READ" and the title, `TipChip`). It does not pause the game.
   - The chip never shows while a fight is on screen. A lesson whose moment comes in a fight waits in a queue (most useful first: the rules of play, then the family and gear, then the rest) and goes out at the next calm moment, between rooms, at a gate or in the Hall, 6 s apart.
   - A tap opens the card, with the spotlight its moment had.
+  - Over a Hall page with a heading (all but Descend) the chip sits in the page's heading strip instead, and the heading steps aside while it is up: those pages are cards and buttons to their edges, so its own spot would cover one (`HallScreen.TipLane`; guarded on every tab at 390x664 and 390x844 in English, Turkish, German and Spanish).
   - Untapped, the lesson stays unread. Its Codex page opens, marked new, and reading it there reads the lesson. Its chip may come back once at a later moment, at least 2 minutes of play on (`TipShows` = 2, `TipReturn`); after that it lives only in the Codex. The count is saved with the family (`codex.tips`).
 - **The budget on cards.**
   - Never two cards back to back: a needed-now card waits at least 8 s of play after another (`BackToBack`; paused time does not count). Held back, it asks again at its next moment.

@@ -252,8 +252,7 @@ namespace GaliosDen.Game.Flow
 
         public void Clear()
         {
-            Enemy?.Destroy();
-            Enemy = null;
+            DropEnemy();
             _encounter = null;
             _c.Dungeon.ClearExit();
             _mark = null;
@@ -368,14 +367,13 @@ namespace GaliosDen.Game.Flow
             _holdUntil = 0f;
             _mark = null;
             if (_standing != null) _standing.Refresh(null);
-            if (Enemy != null) Enemy.Destroy();
+            DropEnemy();
             Enemy = new EnemyView(_c.Cast, _c.Fx, enemy);
             Enemy.Mover.SetParent(_c.Dungeon.transform.parent, true);
             float heroTarget = _c.Hero.Z + Stride;
             float meet = heroTarget + Enemy.Gap;
             Enemy.Place(meet + 7f);
-            _host.StartCoroutine(_c.Hero.Walk(heroTarget, WalkSeconds));
-            _host.StartCoroutine(Enemy.Walk(meet, WalkSeconds));
+            WalkIn(heroTarget, meet);
             _holdUntil = Time.time + WalkSeconds + 0.15f;
             _c.Dungeon.ApplyTheme(FloorTheme.For(1));
             _c.Dungeon.Follow(_c.Hero.Z);
@@ -436,9 +434,44 @@ namespace GaliosDen.Game.Flow
 
         // ---------- Encounters ----------
 
+        private Coroutine _heroWalk;
+        private Coroutine _enemyWalk;
+
+        /// <summary>
+        /// Hero and foe walk to meet. The walks run beside the flow, so they are kept: whatever takes the foe away
+        /// (the next foe, a room, a gatekey, the run left or abandoned) stops them first (see <see cref="DropEnemy"/>).
+        /// </summary>
+        private void WalkIn(float heroTarget, float meet)
+        {
+            StopWalks();
+            _heroWalk = _host.StartCoroutine(_c.Hero.Walk(heroTarget, WalkSeconds));
+            _enemyWalk = _host.StartCoroutine(Enemy.Walk(meet, WalkSeconds));
+        }
+
+        private void StopWalks()
+        {
+            if (_heroWalk != null)
+            {
+                _host.StopCoroutine(_heroWalk);
+                _c.Hero.StopWalking();
+            }
+
+            if (_enemyWalk != null) _host.StopCoroutine(_enemyWalk);
+            _heroWalk = null;
+            _enemyWalk = null;
+        }
+
+        /// <summary>Takes the foe off the floor, its walk-in first: a walk left running would move a destroyed body.</summary>
+        private void DropEnemy()
+        {
+            StopWalks();
+            Enemy?.Destroy();
+            Enemy = null;
+        }
+
         private void OnEncounter(Encounter encounter)
         {
-            if (Enemy != null) Enemy.Destroy();
+            DropEnemy();
             _encounter = encounter;
             _streak = 0;
             _clipLock = 0f;
@@ -454,8 +487,7 @@ namespace GaliosDen.Game.Flow
             float meet = heroTarget + Enemy.Gap;
             PlanExit(encounter.Slot, heroTarget);
             Enemy.Place(meet + 7f);
-            _host.StartCoroutine(_c.Hero.Walk(heroTarget, WalkSeconds));
-            _host.StartCoroutine(Enemy.Walk(meet, WalkSeconds));
+            WalkIn(heroTarget, meet);
             _holdUntil = Time.time + WalkSeconds + 0.15f;
 
             _c.Hud.SetFloor(encounter.Floor, encounter.Slot, IsBossFloor(encounter.Floor), _c.Dungeon.Theme.Name);
@@ -1151,13 +1183,8 @@ namespace GaliosDen.Game.Flow
                 _c.Sound.Play(Sfx.FloorClear, 0.6f, 1.2f);
             }
 
-            if (view != null && view.Alive)
-            {
-                _c.Fx.Poof(view.Focus, Palette.InkSoft, 1.4f);
-                view.Destroy();
-            }
-
-            Enemy = null;
+            if (view != null && view.Alive) _c.Fx.Poof(view.Focus, Palette.InkSoft, 1.4f);
+            DropEnemy();
             Hold(0.9f);
             RefreshHero();
         }
@@ -1376,11 +1403,7 @@ namespace GaliosDen.Game.Flow
         public IEnumerator EnterRoom(EventRoom room)
         {
             var rooms = _c.Dungeon.Rooms;
-            if (Enemy != null)
-            {
-                Enemy.Destroy();
-                Enemy = null;
-            }
+            DropEnemy();
 
             _encounter = null;
             _c.Hud.HideEnemy();

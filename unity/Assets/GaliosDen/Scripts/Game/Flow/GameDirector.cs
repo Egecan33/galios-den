@@ -208,6 +208,8 @@ namespace GaliosDen.Game.Flow
             LessonCard.Moment = LessonMomentNow;
             family.Admit = LessonCard.Admit;
             _tipChip = TipChip.Create(context.Ui, family);
+            // Over a Hall page the chip takes the page's heading strip: the pages are cards and buttons to their edges.
+            _tipChip.Lane = () => context.Hall != null ? context.Hall.TipLane : null;
             // Reset all progress: from the Hall only, never while a descent is on screen.
             context.Settings.ResetAllowed = () => _screen == Screen.Hall && _flow == null && _run == null;
             context.Settings.FounderName = () => family.Bloodline.Founder.Name;

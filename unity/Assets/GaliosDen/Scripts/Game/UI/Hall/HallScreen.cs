@@ -92,6 +92,9 @@ namespace GaliosDen.Game.UI
         private const float HeaderHeight = 300f;
         private const float TabBarHeight = 196f;
 
+        /// <summary>The strip at the top of a page's sheet that holds its heading and divider, above the page's body.</summary>
+        private const float TitleStrip = 128f;
+
         /// <summary>Height of the tap area over the house line: a full thumb target though the line is thin.</summary>
         private const float RenameTapHeight = 96f;
 
@@ -132,6 +135,7 @@ namespace GaliosDen.Game.UI
         private readonly HallPage[] _pages = new HallPage[TabCount];
         private readonly RectTransform[] _sheets = new RectTransform[TabCount];
         private readonly Vector2[] _rest = new Vector2[TabCount];
+        private readonly RectTransform[] _lanes = new RectTransform[TabCount];
         private Image _scrim;
 
         // Lineage moment
@@ -154,6 +158,21 @@ namespace GaliosDen.Game.UI
 
         public HallTab Tab => _tab;
         public bool Visible => _root != null && _root.gameObject.activeSelf;
+
+        /// <summary>
+        /// Where a tip chip may sit over the Hall: the open page's heading strip, which holds no card and no control
+        /// (every page below it is cards and buttons to its edges). Null on the Descend page, which keeps the chip's
+        /// own spot over the scene, and while the Hall is away.
+        /// </summary>
+        public RectTransform TipLane
+        {
+            get
+            {
+                if (!Visible) return null;
+                var lane = _lanes[(int)_tab];
+                return lane != null && lane.gameObject.activeInHierarchy ? lane : null;
+            }
+        }
         public RectTransform WalletTarget => _coin;
         public UiContext Ui => _ui;
         public DescendPage DescendPage => (DescendPage)_pages[(int)HallTab.Descend];
@@ -236,13 +255,21 @@ namespace GaliosDen.Game.UI
                 UiKit.SubCanvas(holder, true);
                 var sheet = UiKit.Stretch(holder, "Sheet");
                 _ui.Chrome.Dress(sheet, PanelStyle.Card);
-                var heading = _ui.Type.Text(sheet, "Title", title.ToUpperInvariant(), TextStyle.Subheading, new Vector2(0.5f, 1f), new Vector2(0, -58), new Vector2(860, 64));
+                // The heading's strip holds no card and no control: a tip chip shown over the page sits there (see TipLane).
+                var lane = UiKit.Rect(sheet, "TipLane", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0, TitleStrip), new Vector2(0.5f, 1f));
+                lane.anchorMin = new Vector2(0, 1);
+                lane.anchorMax = new Vector2(1, 1);
+                lane.offsetMin = new Vector2(0, -TitleStrip);
+                lane.offsetMax = Vector2.zero;
+                lane.gameObject.AddComponent<CanvasGroup>();
+                _lanes[(int)tab] = lane;
+                var heading = _ui.Type.Text(lane, "Title", title.ToUpperInvariant(), TextStyle.Subheading, new Vector2(0.5f, 1f), new Vector2(0, -58), new Vector2(860, 64));
                 _ui.Type.Gold(heading, glow: false);
                 heading.characterSpacing = 6f;
-                _ui.Chrome.Divider(sheet, new Vector2(0.5f, 1f), new Vector2(0, -104), 720f, 0.7f);
+                _ui.Chrome.Divider(lane, new Vector2(0.5f, 1f), new Vector2(0, -104), 720f, 0.7f);
                 body = UiKit.Stretch(sheet, "Body");
                 body.offsetMin = new Vector2(26, 26);
-                body.offsetMax = new Vector2(-26, -128);
+                body.offsetMax = new Vector2(-26, -TitleStrip);
             }
 
             _sheets[(int)tab] = holder;
