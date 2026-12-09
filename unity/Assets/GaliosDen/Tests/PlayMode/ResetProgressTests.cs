@@ -157,7 +157,11 @@ namespace GaliosDen.Game.Tests
             Assert.That(new SaveService(Slot).HasBackup, Is.False, "the old family's backup was left behind");
             string after = Stored;
             Assert.That(after, Is.Not.Empty, "the new family was not written at once");
-            Assert.That(after, Does.Not.Contain(founder), "the old founder is still in the save");
+            // The founder's whole record, not the bare name: a new family may draw the same first name (it drew "Duru" twice once).
+            var record = System.Text.RegularExpressions.Regex.Match(before,
+                "\"name\":\"" + System.Text.RegularExpressions.Regex.Escape(founder) + "\",\"heroClass\":\"[^\"]*\",\"genes\":\\[[^\\]]*\\]");
+            Assert.That(record.Success, Is.True, "the founder's record was not found in the old save");
+            Assert.That(after, Does.Not.Contain(record.Value), "the old founder is still in the save");
             var reloaded = new SaveService(Slot).Load();
             Assert.That(reloaded.Bloodline.All.Count, Is.EqualTo(family.Bloodline.All.Count));
             Assert.That(reloaded.Muted, Is.True);
