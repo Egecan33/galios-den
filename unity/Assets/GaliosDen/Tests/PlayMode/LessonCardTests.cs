@@ -26,14 +26,17 @@ namespace GaliosDen.Game.Tests
         {
             // The heir picker closed under its own card (a choose under the card) and left the game frozen behind it.
             UiHarness.Lessons = true;
-            yield return UiHarness.Load(family => family.TutorialDone = true);
+            yield return UiHarness.Load(family =>
+            {
+                family.TutorialDone = true;
+                family.Tips = true;
+            });
             var c = UiHarness.Context;
             var host = new GameObject("CardHost").AddComponent<Host>();
             var card = LessonCard.Create(c.Ui);
             host.StartCoroutine(card.Read(LessonCatalog.For(FamilyLesson.WhoGoesDown), null));
-            yield return null;
-            yield return null;
-            Assert.That(card.Showing && LessonCard.AnyShowing, Is.True, "the card did not open");
+            yield return WaitOpen(card);
+            Assert.That(card.Showing && LessonCard.AnyShowing, Is.True, "the card did not open" + Covering());
             Object.Destroy(host.gameObject);
             yield return new WaitForSecondsRealtime(1f);
             Assert.That(card.Showing, Is.False, "the card stayed up with nothing to take it down");
@@ -49,14 +52,17 @@ namespace GaliosDen.Game.Tests
         {
             // On the Android emulator a screenshot stalled one frame and the card vanished while the fight still waited on it.
             UiHarness.Lessons = true;
-            yield return UiHarness.Load(family => family.TutorialDone = true);
+            yield return UiHarness.Load(family =>
+            {
+                family.TutorialDone = true;
+                family.Tips = true;
+            });
             var c = UiHarness.Context;
             var host = new GameObject("CardHost").AddComponent<Host>();
             var card = LessonCard.Create(c.Ui);
             host.StartCoroutine(card.Read(LessonCatalog.For(FamilyLesson.WhoGoesDown), null));
-            yield return null;
-            yield return null;
-            Assert.That(card.Showing, Is.True, "the card did not open");
+            yield return WaitOpen(card);
+            Assert.That(card.Showing, Is.True, "the card did not open" + Covering());
             System.Threading.Thread.Sleep(900);
             for (int i = 0; i < 10; i++) yield return null;
             Assert.That(card.Showing && card.gameObject.activeSelf, Is.True, "a slow frame took the card down");
@@ -66,6 +72,19 @@ namespace GaliosDen.Game.Tests
             yield return new WaitForSecondsRealtime(0.5f);
             Assert.That(card.Showing, Is.False, "the card did not close on a tap");
             Object.Destroy(host.gameObject);
+        }
+
+        /// <summary>A card waits for a sheet that must be answered first (the house naming): give it a moment.</summary>
+        private static IEnumerator WaitOpen(LessonCard card)
+        {
+            float until = Time.realtimeSinceStartup + 5f;
+            while (!card.Showing && Time.realtimeSinceStartup < until) yield return null;
+        }
+
+        private static string Covering()
+        {
+            var c = UiHarness.Context;
+            return c != null && c.HouseName != null && c.HouseName.Open ? " (the house naming sheet is up)" : string.Empty;
         }
 
         private sealed class Host : MonoBehaviour
