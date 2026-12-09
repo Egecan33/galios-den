@@ -327,6 +327,7 @@ namespace GaliosDen.Game.UI
             if (_changeTexts.Count > 0) y += 14f;
             _continue.gameObject.SetActive(true);
             _continue.Rect.anchoredPosition = new Vector2(0, -(y + 65f));
+            _continue.SetLabel("CONTINUE"); // built hidden: the icon is placed again now that the label can be measured
             y += 130f;
 
             Resize(y + 40f);

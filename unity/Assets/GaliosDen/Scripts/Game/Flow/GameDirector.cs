@@ -1230,6 +1230,7 @@ namespace GaliosDen.Game.Flow
             public bool eventResult;
             public int eventsMet;
             public bool gateSealed;
+            public string elite;
         }
 
         private readonly State _state = new State();
@@ -1254,6 +1255,7 @@ namespace GaliosDen.Game.Flow
             state.phaseBanners = _presenter.PhaseBanners;
             state.steps = StepsPlayed;
             state.enemy = string.Empty;
+            state.elite = string.Empty;
             state.enemyHp = 0;
             state.family = bloodline.FamilyName;
             state.generation = bloodline.Generation;
@@ -1298,6 +1300,7 @@ namespace GaliosDen.Game.Flow
                 if (_run.Current != null)
                 {
                     state.enemy = _run.Current.Enemy.Name;
+                    state.elite = _run.Current.IsElite && _run.Current.EliteTrait.HasValue ? _run.Current.EliteTrait.Value.ToString() : string.Empty;
                     state.enemyHp = _run.Current.Enemy.Hp;
                 }
             }

@@ -107,10 +107,10 @@ Shader "Hidden/GaliosDen/Senses"
 
             float4 _Mark;
 
-            half4 frag (v2f i) : SV_Target
+            float4 frag (v2f i) : SV_Target
             {
                 clip(min(_Mark.x - i.uv.x, _Mark.y - i.uv.y));
-                return half4(1.0, 0.0, 1.0, 1.0);
+                return float4(1.0, 0.0, 1.0, 1.0);
             }
             ENDCG
         }
@@ -125,16 +125,17 @@ Shader "Hidden/GaliosDen/Senses"
             sampler2D _MainTex;
             float4 _Mark;
 
-            half IsMark (half3 c)
+            // Plain floats here: the GLES3 compiler rejects half-precision compares in this pass.
+            float IsMark (float3 c)
             {
-                return step(0.9, c.r) * step(c.g, 0.1) * step(0.9, c.b);
+                return (c.r > 0.9 && c.g < 0.1 && c.b > 0.9) ? 1.0 : 0.0;
             }
 
-            half4 frag (v2f i) : SV_Target
+            float4 frag (v2f i) : SV_Target
             {
-                half3 below = tex2D(_MainTex, _Mark.xy * 0.5).rgb;
-                half3 above = tex2D(_MainTex, float2(_Mark.x * 0.5, 1.0 - _Mark.y * 0.5)).rgb;
-                return half4(IsMark(below), IsMark(above), 0.0, 1.0);
+                float3 below = tex2D(_MainTex, _Mark.xy * 0.5).rgb;
+                float3 above = tex2D(_MainTex, float2(_Mark.x * 0.5, 1.0 - _Mark.y * 0.5)).rgb;
+                return float4(IsMark(below), IsMark(above), 0.0, 1.0);
             }
             ENDCG
         }

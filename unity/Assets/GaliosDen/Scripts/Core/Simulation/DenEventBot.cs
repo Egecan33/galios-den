@@ -49,7 +49,13 @@ namespace GaliosDen.Core.Simulation
         public static double Worth(DenChoiceInfo choice, Run run, DenEvent card, PilotSkill skill, BotPolicy policy)
         {
             double worth = 0;
-            foreach (var cost in choice.Cost) worth += Worth(cost, run, card, skill, policy);
+            foreach (var cost in choice.Cost)
+            {
+                worth += cost.Kind == DenEffectKind.GoldShare
+                    ? -run.ShareCost(cost.Amount) / (double)Math.Max(1, run.Floor)
+                    : Worth(cost, run, card, skill, policy);
+            }
+
             double win = 0, lose = 0;
             foreach (var effect in choice.Win) win += Worth(effect, run, card, skill, policy);
             foreach (var effect in choice.Lose) lose += Worth(effect, run, card, skill, policy);

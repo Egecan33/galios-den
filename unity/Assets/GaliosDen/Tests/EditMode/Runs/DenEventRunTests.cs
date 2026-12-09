@@ -422,11 +422,12 @@ namespace GaliosDen.Core.Tests
         [Test]
         public void A_Rank_Deeper_makes_the_floor_meaner_and_richer()
         {
-            var plain = At(DenEventId.RankDeeper, null, 11);
-            var deep = At(DenEventId.RankDeeper, null, 11);
+            // Started deep, so one kill fills the purse enough to throw.
+            var plain = At(DenEventId.RankDeeper, null, 11, 5);
+            var deep = At(DenEventId.RankDeeper, null, 11, 5);
             int purse = plain.Run.Gold;
             plain.Run.Choose(2);
-            Assert.That(plain.Run.Gold, Is.EqualTo(purse - (int)Math.Round(purse * 0.2, MidpointRounding.AwayFromZero)));
+            Assert.That(plain.Run.Gold, Is.EqualTo(purse - Math.Max(DenEventTuning.ShareMinGold, (int)Math.Round(purse * 0.2, MidpointRounding.AwayFromZero))));
             Assert.That(plain.Run.FloorHpScale, Is.EqualTo(1));
 
             deep.Run.Choose(0);
@@ -578,11 +579,11 @@ namespace GaliosDen.Core.Tests
         [Test]
         public void The_Tithe_Bowl_heals_for_gold_or_pays_for_blood()
         {
-            var den = At(DenEventId.TitheBowl, null, 5, 1, PilotSkill.Human);
+            var den = At(DenEventId.TitheBowl, null, 5, 5, PilotSkill.Human);
             den.Hero.TakeDamage(60);
             int hp = den.Hero.Hp, gold = den.Run.Gold;
             den.Run.Choose(0);
-            Assert.That(den.Run.Gold, Is.EqualTo(gold - (int)Math.Round(gold * 0.15, MidpointRounding.AwayFromZero)));
+            Assert.That(den.Run.Gold, Is.EqualTo(gold - Math.Max(DenEventTuning.ShareMinGold, (int)Math.Round(gold * 0.15, MidpointRounding.AwayFromZero))));
             Assert.That(den.Hero.Hp - hp, Is.EqualTo(Math.Min(den.Hero.MaxHp - hp, Share(den.Hero.MaxHp, 35))));
 
             var taker = At(DenEventId.TitheBowl);
@@ -592,6 +593,40 @@ namespace GaliosDen.Core.Tests
             Assert.That(taker.Run.Gold, Is.EqualTo(gold + 25));
             Assert.That(taker.Hero.Hp, Is.EqualTo(hp - Share(taker.Hero.MaxHp, 10)));
             Assert.That(result.Changes, Is.EqualTo(new[] { "+25 gold", "-" + Share(taker.Hero.MaxHp, 10) + " HP" }));
+        }
+
+        [Test]
+        public void A_share_of_the_purse_is_never_a_free_price()
+        {
+            // Floor 1 after one kill: some purses are too thin for the bowl's least tithe.
+            int least = DenEventTuning.ShareMinGold;
+            Den poor = null;
+            for (ulong seed = 1; seed < 400 && poor == null; seed++)
+            {
+                var den = At(DenEventId.TitheBowl, null, seed);
+                if (den.Run.Gold < least) poor = den;
+            }
+
+            Assert.That(poor, Is.Not.Null, "no seed's first kill pays less than the least tithe");
+            Assert.That(poor.Card.Options[0].Available, Is.False);
+            Assert.That(poor.Card.Options[0].Locked, Is.EqualTo(poor.Run.Gold == 0 ? "You carry no gold" : "Not enough gold"));
+            Assert.Throws<InvalidOperationException>(() => poor.Run.Choose(0));
+
+            // A purse that covers the least but whose share is smaller pays the least, and the card says so.
+            Den thin = null;
+            for (ulong seed = 1; seed < 400 && thin == null; seed++)
+            {
+                var den = At(DenEventId.TitheBowl, null, seed, 5);
+                if (den.Run.Gold >= least && den.Run.Gold * 15 / 100 < least) thin = den;
+            }
+
+            Assert.That(thin, Is.Not.Null, "no seed pays between the least tithe and a full share");
+            Assert.That(thin.Card.Options[0].Stakes, Does.StartWith("Pay " + least + " gold: heal "));
+            int gold = thin.Run.Gold;
+            thin.Hero.TakeDamage(30);
+            var result = thin.Run.Choose(0);
+            Assert.That(thin.Run.Gold, Is.EqualTo(gold - least));
+            Assert.That(result.Gold, Is.EqualTo(-least));
         }
 
         // ---------- The heir's own rules ----------
@@ -657,7 +692,7 @@ namespace GaliosDen.Core.Tests
             var whole = At(DenEventId.TitheBowl);
             Assert.That(DenEventBot.Choose(whole.Run, PilotSkill.Human, BotPolicy.Sensible()), Is.EqualTo(1));
 
-            var hurt = At(DenEventId.TitheBowl);
+            var hurt = At(DenEventId.TitheBowl, null, 5, 5);
             hurt.Hero.TakeDamage(hurt.Hero.Hp * 6 / 10);
             Assert.That(DenEventBot.Choose(hurt.Run, PilotSkill.Human, BotPolicy.Sensible()), Is.EqualTo(0));
 

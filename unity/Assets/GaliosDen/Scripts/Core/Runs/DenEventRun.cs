@@ -275,7 +275,12 @@ namespace GaliosDen.Core.Runs
 
             var info = option.Info;
             var result = new DenEventResult(choice, info.IsRisky);
-            foreach (var cost in info.Cost) Apply(cost, card, result);
+            foreach (var cost in info.Cost)
+            {
+                if (cost.Kind == DenEffectKind.GoldShare) LoseGold(ShareCost(cost.Amount), result);
+                else Apply(cost, card, result);
+            }
+
             result.Won = !info.IsRisky || DenDice.Percent(info.Odds);
             foreach (var effect in result.Won ? info.Win : info.Lose) Apply(effect, card, result);
             result.Text = result.Won ? info.WonText : info.LostText;
@@ -483,7 +488,7 @@ namespace GaliosDen.Core.Runs
             foreach (var cost in choice.Cost)
             {
                 if (cost.Kind == DenEffectKind.Pay && Gold < PriceFor(cost.Amount)) return "Not enough gold";
-                if (cost.Kind == DenEffectKind.GoldShare && Gold <= 0) return "You carry no gold";
+                if (cost.Kind == DenEffectKind.GoldShare && Gold < ShareCost(cost.Amount)) return Gold <= 0 ? "You carry no gold" : "Not enough gold";
                 if (cost.Kind == DenEffectKind.Hurt && Hero.Hp <= HpFor(cost.Amount)) return "Too hurt for this";
             }
 
@@ -505,7 +510,7 @@ namespace GaliosDen.Core.Runs
         /// <summary>"Pay 80 gold: a health potion, a rage potion" or "60%: nothing changes. 40%: …".</summary>
         private string StakesOf(DenChoiceInfo choice, DenEvent card)
         {
-            string cost = Phrases(choice.Cost, card);
+            string cost = CostPhrases(choice.Cost, card);
             string body;
             if (choice.IsRisky)
             {
@@ -519,6 +524,19 @@ namespace GaliosDen.Core.Runs
 
             string line = cost == null ? body : cost + ": " + body;
             return char.ToUpperInvariant(line[0]) + line.Substring(1);
+        }
+
+        /// <summary>What a choice costs up front. A share of the purse is a price here, with its floor.</summary>
+        private string CostPhrases(IReadOnlyList<DenEffect> costs, DenEvent card)
+        {
+            if (costs.Count == 0) return null;
+            var parts = new string[costs.Count];
+            for (int i = 0; i < parts.Length; i++)
+            {
+                parts[i] = costs[i].Kind == DenEffectKind.GoldShare ? "pay " + ShareCost(costs[i].Amount) + " gold" : Phrase(costs[i], card);
+            }
+
+            return string.Join(", ", parts);
         }
 
         private string Phrases(IReadOnlyList<DenEffect> effects, DenEvent card)
@@ -536,7 +554,9 @@ namespace GaliosDen.Core.Runs
             {
                 case DenEffectKind.Gold: return "+" + EventGoldFor(n, Floor) + " gold";
                 case DenEffectKind.Pay: return "pay " + PriceFor(n) + " gold";
-                case DenEffectKind.GoldShare: return "lose " + ShareOfGold(n) + " gold";
+                case DenEffectKind.GoldShare:
+                    // An empty purse has nothing to count out, so the card gives the share instead of "0 gold".
+                    return ShareOfGold(n) > 0 ? "lose " + ShareOfGold(n) + " gold" : "lose " + n + "% of your gold";
                 case DenEffectKind.Heal: return "heal " + HpFor(n) + " HP";
                 case DenEffectKind.Hurt: return "lose " + HpFor(n) + " HP";
                 case DenEffectKind.HealthPotion:
@@ -700,6 +720,9 @@ namespace GaliosDen.Core.Runs
         }
 
         private int ShareOfGold(int percent) => (int)Math.Round(Gold * percent / 100.0, MidpointRounding.AwayFromZero);
+
+        /// <summary>A share of the purse paid as a price: the share, or the least the den takes if that is more.</summary>
+        internal int ShareCost(int percent) => Math.Max(ShareOfGold(percent), DenEventTuning.ShareMinGold);
 
         private int HpFor(int percent) => Math.Max(1, (int)Math.Round(Hero.MaxHp * percent / 100.0, MidpointRounding.AwayFromZero));
 

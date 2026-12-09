@@ -381,7 +381,7 @@ namespace GaliosDen.Game.Tests
             Vector2 open = gestures.ToStage(to) - gestures.ToStage(from);
             Assert.That(open.x, Is.EqualTo(upright.x).Within(0.01f));
 
-            c.Settings.Close();
+            yield return Shut(c.Settings);
             yield return Settle(senses);
             Assert.That(watch.Plain, Is.False);
             Assert.That(senses.Turn, Is.EqualTo(1f));
@@ -447,7 +447,7 @@ namespace GaliosDen.Game.Tests
                 Assert.That(WordScramble.HasGibberish(WordScramble.Shown(text)), Is.False, "Settings must read plainly: " + text.name);
             }
 
-            c.Settings.Close();
+            yield return Shut(c.Settings);
             yield return Settle(senses);
             Assert.That(WordScramble.Shown(label), Is.EqualTo(shown), "and the same gibberish again once it closes");
 
@@ -496,7 +496,7 @@ namespace GaliosDen.Game.Tests
             c.Settings.Show(true, false);
             yield return Settle(senses);
             AssertPlain(c, watch, senses, label, "Settings");
-            c.Settings.Close();
+            yield return Shut(c.Settings);
             yield return Settle(senses);
             AssertSensed(c, watch, senses, label, "after Settings");
 
@@ -623,6 +623,15 @@ namespace GaliosDen.Game.Tests
             while (!senses.Settled && Time.realtimeSinceStartup < until) yield return null;
             Assert.That(senses.Settled, Is.True, "the senses never finished easing");
             yield return null;
+        }
+
+        /// <summary>Settings fades out before it is gone, and the senses come back once it is.</summary>
+        private static IEnumerator Shut(SettingsSheet settings)
+        {
+            settings.Close();
+            float until = Time.realtimeSinceStartup + 5f;
+            while (settings.Open && Time.realtimeSinceStartup < until) yield return null;
+            Assert.That(settings.Open, Is.False, "Settings never closed");
         }
 
         /// <summary>Taps a lesson card until it has been up long enough to take the tap.</summary>

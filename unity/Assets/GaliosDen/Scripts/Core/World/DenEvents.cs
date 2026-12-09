@@ -127,6 +127,9 @@ namespace GaliosDen.Core.World
         /// <summary>Silver Tongue: what a haggled price costs, in percent.</summary>
         public const int HagglePercent = 75;
 
+        /// <summary>A share of the purse paid as a price is never less than this much gold, so a thin purse buys nothing for free.</summary>
+        public const int ShareMinGold = 5;
+
         /// <summary>The Carved Hall: orders in a vow, the prize for keeping it and the price of breaking it.</summary>
         public const int VowDeeds = 3;
 

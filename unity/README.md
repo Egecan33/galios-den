@@ -28,6 +28,8 @@ URL options, useful for demos and testing:
 | `?speed=2` | Game speed, 0.25 to 8 |
 | `?fresh` | Ignores and does not touch the saved progress |
 | `?lab=1&pick=Sigil&depth=7` | Challenge Lab: plays one attack pattern or minigame on its own |
+| `?event=TitheBowl` | Deals that den event after the first fight of every floor |
+| `?genes=Colorblind,Gambler` | The run's heir carries these genes instead of its own (not on the Daily Den) |
 
 While it runs, the page exposes the game state as `window.galiosDen` (screen, floor, HP, enemy, duel state, FPS, frame time).
 
