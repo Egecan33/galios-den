@@ -221,6 +221,7 @@ namespace GaliosDen.Game.UI
             _reroll.SetLocked(reroll ? null : family.Manor.Level(BuildingId.Nursery) >= 2 ? "The reroll is spent for this generation" : "Nursery II gives one reroll per generation");
             _choose.Rect.anchoredPosition = new Vector2(166, 100);
             Finish(Mathf.Min(Mathf.Max(0, offer.Count / 2), offer.Count - 1));
+            if (family.Heirlooms.Found.Count > 0) Teach(LessonCatalog.For(DiscoveryLesson.Heirlooms), null);
         }
 
         /// <summary>
@@ -248,6 +249,7 @@ namespace GaliosDen.Game.UI
 
             Finish(index);
             Teach(LessonCatalog.For(FamilyLesson.WhoGoesDown), _faceScroll.transform as RectTransform);
+            if (family.Heirlooms.Found.Count > 0) Teach(LessonCatalog.For(DiscoveryLesson.Heirlooms), null);
         }
 
         private void Open(Progression family, IReadOnlyList<Heir> people)
@@ -353,6 +355,7 @@ namespace GaliosDen.Game.UI
             }
 
             Fill(_offer[index]);
+            TeachChild(_offer[index]);
             if (changed)
             {
                 Motion.Fade(_cardBody, 0.2f, 1f, 0.22f);
@@ -394,14 +397,54 @@ namespace GaliosDen.Game.UI
             Teach(LessonCatalog.For(FamilyLesson.Matches), null);
         }
 
-        /// <summary>Shows a family lesson once, the first time its rule shows, unless a card is already up.</summary>
+        private readonly List<KeyValuePair<Lesson, RectTransform>> _toTeach = new List<KeyValuePair<Lesson, RectTransform>>();
+        private Coroutine _teaching;
+
+        /// <summary>
+        /// Shows a lesson once, the first time its rule shows. One card at a
+        /// time: a lesson asked for while another is up waits its turn (it
+        /// used to be dropped, so the second rule of a first visit was never
+        /// taught). A lesson still waiting when the picker closes waits for
+        /// the next visit, unlearned.
+        /// </summary>
         private void Teach(Lesson lesson, RectTransform spot)
         {
-            if (!LessonsOn || _family == null || lesson == null || _family.HasLearned(lesson)) return;
+            if (!LessonsOn || _family == null || lesson == null || _family.HasLearned(lesson) || !isActiveAndEnabled) return;
+            foreach (var waiting in _toTeach)
+                if (waiting.Key == lesson) return;
+            _toTeach.Add(new KeyValuePair<Lesson, RectTransform>(lesson, spot));
+            if (_teaching == null) _teaching = StartCoroutine(TeachInTurn());
+        }
+
+        private System.Collections.IEnumerator TeachInTurn()
+        {
             if (_lessonCard == null) _lessonCard = LessonCard.Create(_ui);
-            if (_lessonCard.Showing || !isActiveAndEnabled) return;
-            _family.MarkLearned(lesson);
-            StartCoroutine(_lessonCard.Show(lesson, spot != null ? LessonCard.AroundUi(spot, 12f) : (Rect?)null));
+            while (_toTeach.Count > 0)
+            {
+                while (_lessonCard.Showing) yield return null;
+                var next = _toTeach[0];
+                _toTeach.RemoveAt(0);
+                if (_family == null || _family.HasLearned(next.Key)) continue;
+                _family.MarkLearned(next.Key);
+                var spot = next.Value != null && next.Value.gameObject.activeInHierarchy ? LessonCard.AroundUi(next.Value, 12f) : (Rect?)null;
+                yield return _lessonCard.Show(next.Key, spot);
+            }
+
+            _teaching = null;
+        }
+
+        private void OnDisable()
+        {
+            _teaching = null;
+            _toTeach.Clear();
+        }
+
+        /// <summary>What a child on the card teaches the first time: classes, then genes, then combos.</summary>
+        private void TeachChild(Heir child)
+        {
+            Teach(LessonCatalog.For(DiscoveryLesson.Classes), _class.rectTransform);
+            if (child.Genes.Count > 0) Teach(LessonCatalog.For(DiscoveryLesson.Genes), _cardBody.transform as RectTransform);
+            if (child.Combos.Count > 0) Teach(LessonCatalog.For(DiscoveryLesson.Combos), _cardBody.transform as RectTransform);
         }
 
         /// <summary>Scrolls the strip so the face at <paramref name="index"/> is in view.</summary>

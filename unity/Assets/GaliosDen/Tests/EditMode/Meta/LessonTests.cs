@@ -26,6 +26,7 @@ namespace GaliosDen.Core.Tests
             foreach (LiveLesson live in Enum.GetValues(typeof(LiveLesson))) Assert.That(LessonCatalog.For(live).Kind, Is.EqualTo(LessonKind.Live), live.ToString());
             foreach (PactLesson pact in Enum.GetValues(typeof(PactLesson))) Assert.That(LessonCatalog.For(pact).Kind, Is.EqualTo(LessonKind.Pact), pact.ToString());
             foreach (FamilyLesson family in Enum.GetValues(typeof(FamilyLesson))) Assert.That(LessonCatalog.For(family).Kind, Is.EqualTo(LessonKind.Family), family.ToString());
+            foreach (DiscoveryLesson discovery in Enum.GetValues(typeof(DiscoveryLesson))) Assert.That(LessonCatalog.For(discovery).Kind, Is.EqualTo(LessonKind.Discovery), discovery.ToString());
             Assert.That(DenLessons.Events.Kind, Is.EqualTo(LessonKind.Event));
 
             // The later genes (51 on) act by themselves in a fight and the senses change the whole picture, so each has a card;
@@ -37,7 +38,7 @@ namespace GaliosDen.Core.Tests
 
             int expected = Enum.GetValues(typeof(PatternId)).Length + Enum.GetValues(typeof(BasicLesson)).Length + Enum.GetValues(typeof(EliteTrait)).Length + Enum.GetValues(typeof(MinigameId)).Length + Enum.GetValues(typeof(GearLesson)).Length + Enum.GetValues(typeof(LiveLesson)).Length
                 + Enum.GetValues(typeof(GameModeId)).Length + Enum.GetValues(typeof(PactLesson)).Length
-                + Enum.GetValues(typeof(FamilyLesson)).Length + 1 + taught.Count;
+                + Enum.GetValues(typeof(FamilyLesson)).Length + Enum.GetValues(typeof(DiscoveryLesson)).Length + 1 + taught.Count;
             Assert.That(LessonCatalog.All.Count, Is.EqualTo(expected));
             Assert.That(LessonCatalog.All.Select(l => l.Id).Distinct().Count(), Is.EqualTo(expected));
         }

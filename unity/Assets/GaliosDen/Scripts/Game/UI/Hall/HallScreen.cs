@@ -58,6 +58,27 @@ namespace GaliosDen.Game.UI
         public virtual void Shown()
         {
         }
+
+        private LessonCard _pageLesson;
+
+        /// <summary>The card a page's own lesson is shown on, or null before the page first teaches.</summary>
+        public LessonCard PageLesson => _pageLesson;
+
+        /// <summary>
+        /// Shows <paramref name="which"/> once, the first time its page opens,
+        /// with <paramref name="spot"/> in the light. Never for the autopilot,
+        /// never over another lesson, and never during a fight (pages are
+        /// only shown in the Hall).
+        /// </summary>
+        protected void TeachOnce(DiscoveryLesson which, RectTransform spot)
+        {
+            var lesson = LessonCatalog.For(which);
+            if (Hall == null || !Hall.LessonsOn || Family == null || Family.HasLearned(lesson) || !isActiveAndEnabled) return;
+            if (Hall.Teaching) return;
+            if (_pageLesson == null) _pageLesson = LessonCard.Create(Ui);
+            Family.MarkLearned(lesson);
+            StartCoroutine(_pageLesson.Show(lesson, spot != null ? LessonCard.AroundUi(spot, 14f) : null));
+        }
     }
 
     /// <summary>
@@ -422,7 +443,8 @@ namespace GaliosDen.Game.UI
         public LessonCard LessonCard => _lessonCard;
 
         /// <summary>True while a lesson card of the Hall or one of its pages is up: nothing else should start under it.</summary>
-        public bool Teaching => Up(_lessonCard) || Up(DescendPage.LessonCard) || Up(ArmoryPage.LessonCard);
+        public bool Teaching => Up(_lessonCard) || Up(DescendPage.LessonCard) || Up(ArmoryPage.LessonCard)
+            || Up(_pages[(int)HallTab.Manor].PageLesson) || Up(_pages[(int)HallTab.Curses].PageLesson) || Up(_pages[(int)HallTab.Feats].PageLesson);
 
         private static bool Up(LessonCard card) => card != null && card.Showing;
 

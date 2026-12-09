@@ -184,8 +184,17 @@ namespace GaliosDen.Game.UI
                 pictureHeight = 170f;
             }
 
+            // A lesson about something found between fights shows that thing's mark, the one its Codex shelf uses.
+            bool discovery = !live.HasValue && lesson.Kind == LessonKind.Discovery;
+            if (discovery)
+            {
+                var which = (DiscoveryLesson)System.Enum.Parse(typeof(DiscoveryLesson), lesson.Id.Substring(lesson.Id.IndexOf(':') + 1));
+                _ui.Chrome.Medallion(_livePicture, "Mark", new Vector2(0.5f, 0.5f), Vector2.zero, 140f, CodexShelves.DiscoveryIcon(which), Palette.Hex(0x2A2240), UiColors.Gold);
+                pictureHeight = 170f;
+            }
+
             _livePicture.anchoredPosition = new Vector2(0, -330f - head);
-            _livePicture.gameObject.SetActive(live.HasValue);
+            _livePicture.gameObject.SetActive(live.HasValue || discovery);
             pictureHeight += PactPicture(lesson);
             // A room with a picture of its game shows it between the verb and the words.
             pictureHeight += RoomDemo.OnCard(_ui, _card, lesson, 246f + head);
@@ -306,6 +315,7 @@ namespace GaliosDen.Game.UI
                 case LessonKind.Family: return "THE FAMILY";
                 case LessonKind.Event: return "NEW EVENT";
                 case LessonKind.Gene: return "NEW GENE";
+                case LessonKind.Discovery: return "SOMETHING NEW";
                 default: return "HOW IT WORKS";
             }
         }

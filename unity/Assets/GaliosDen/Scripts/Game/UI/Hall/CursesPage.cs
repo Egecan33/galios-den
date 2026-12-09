@@ -93,6 +93,7 @@ namespace GaliosDen.Game.UI
         {
             int n = Mathf.Min(_rows.Count, 9);
             for (int i = 0; i < n; i++) _rows[i].Enter(0.03f + i * 0.035f);
+            if (Family != null && Family.Curses.Unlocked) TeachOnce(DiscoveryLesson.Curses, _rows.Count > 0 ? _rows[0].transform as RectTransform : null);
         }
     }
 }

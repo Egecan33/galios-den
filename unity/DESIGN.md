@@ -884,6 +884,18 @@ Five kinds of board: the Daily Den (**fair**), plus class today, class all time,
   - The lesson card spotlights the page's tab and carries a small moving picture (`LivePicture`): a flickering flame over seven days, a bar that fills to a check, a laurel ring that fills, a turning twist, two marks trading places on a podium, a shield trying on colours.
 - **The Codex** lists the live lessons with the same pictures in its **Today** section, and has a **Your House** section: rank and perks, every rule of the day, the week and the season, Sigils and looks, the boards, and the Hearth.
 
+### Codex and lesson coverage (the rule)
+
+Every catalog item the player can meet, own, earn or choose has a Codex page, and every mechanic has a lesson.
+
+- **One page per item, with its own picture.** Creatures and bosses, attacks, elite traits, rooms, modes, biomes, classes and their abilities, genes, combos, heirlooms, gear bases, den events, family events, manor buildings, curses, feats, pact conditions, deeds and the rules of the day.
+  - Two items of one catalog may share a picture only when they look the same in the game. Today the only case is gear: bases cut from the same model in the same material (five rings, three helms, three boots and a few pairs) are drawn the same on the hero, so their Codex photos match too.
+  - Pictures are the thing itself where the game draws it: a photo of the creature, of the heir wearing the gene, of the heir dressed for the class, of the gear model as worn. Otherwise a sketch made for that item (each of the 14 attacks and the rooms without a game of their own have their own `GestureDemo` sketch) or a mark of its own (heirlooms, curses, feats, deeds, rules of the day, buildings, the older elite traits).
+  - Guard: `CodexCoverageTests` lists the catalogs. A new item of a listed catalog is checked with no test change; a new catalog must be added to its list.
+- **One lesson per mechanic.** `LessonCoverage.Mechanics` is the explicit list (the duel, each attack, trait, room and mode, gear, today, the pact, the family, the den events, each sense, the secret boss, and the "between fights" discoveries: classes, genes, combos, heirlooms, the manor, curses, feats, biomes). Guard: `LessonCoverageTests`. A new mechanic goes on the list with its lesson.
+- **Lessons stay short and out of the way.** Two or three lines in the game's voice, a picture (the Codex shelf's mark or sketch), shown once. They never stop a fight: the discoveries are taught on the page that shows the thing (Manor, Curses, Feats), in the heir picker, or at the floor gate before a new biome. A lesson asked for while another is up waits its turn.
+- **Coverage, measured.** Before this rule (QA pass at 1120a34): 157 features without a lesson of their own, 51 without a Codex page, about 59 with no picture or a shared one. After: every catalog item has a page, every listed mechanic a lesson; the per-item lesson gaps that remain (each gene, combo, feat, building, curse, biome) are taught by their mechanic's lesson and their own page.
+
 ### Economy guard (measured)
 
 The live side must stay a top-up. `LiveEconomyTests` play a daily player through the family simulator (`LiveEconomy.Month`) for 28 days at 4 Bloodline runs a day. The player claims the Hearth's gift, every finished deed and every track reward, and swaps a deed a day. The ledger then says what the live side added. Three seeds:

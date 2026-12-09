@@ -318,6 +318,7 @@ namespace GaliosDen.Game.UI
 
                 case CodexPictureKind.Enemy:
                 case CodexPictureKind.Heir:
+                case CodexPictureKind.Gear:
                     var texture = _photos != null ? _photos.Live(picture) : null;
                     if (texture == null)
                     {

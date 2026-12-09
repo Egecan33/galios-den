@@ -35,6 +35,41 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>A gene whose effect shows up in the fight by itself.</summary>
         Gene,
+
+        /// <summary>A part of the game met outside a fight: classes, genes, heirlooms, the manor, curses, feats, biomes (<see cref="DiscoveryLesson"/>).</summary>
+        Discovery,
+    }
+
+    /// <summary>
+    /// The parts of the game a family meets between fights, each explained
+    /// the first time it matters; their items (each class, gene, building,
+    /// curse, feat and biome) have their own Codex pages.
+    /// </summary>
+    public enum DiscoveryLesson
+    {
+        /// <summary>An heir of another class than the founder's is chosen.</summary>
+        Classes,
+
+        /// <summary>An heir with genes is chosen.</summary>
+        Genes,
+
+        /// <summary>An heir with a gene combo is chosen.</summary>
+        Combos,
+
+        /// <summary>The family owns its first heirloom.</summary>
+        Heirlooms,
+
+        /// <summary>The Manor page is opened.</summary>
+        Manor,
+
+        /// <summary>The Den Curses page is opened once they are unlocked.</summary>
+        Curses,
+
+        /// <summary>The Feats page is opened.</summary>
+        Feats,
+
+        /// <summary>A gate leads into a new biome.</summary>
+        Biomes,
     }
 
     /// <summary>The live side of the game (the Today sheet), each explained the first time it is opened.</summary>
@@ -409,6 +444,40 @@ namespace GaliosDen.Core.Meta
                 "The First Keeper fell, and Gabalio woke again with red eyes.",
                 "He is armored and slams sooner, and he changes three times, gaining moves each time.",
                 "He wakes once in a run. Beat him, and the last gate stands open.");
+            // What the family meets between fights.
+            Add(Discovery(DiscoveryLesson.Classes, "Classes", "CLASS",
+                "Every heir is born to a class: Knight, Duelist, Brute, Alchemist or Bard.",
+                "Each class has its own health, timing windows and one ability, used with a full Focus bar.",
+                "Build the Barracks to let more classes be born."));
+            Add(Discovery(DiscoveryLesson.Genes, "Genes", "BLOOD",
+                "Heirs inherit genes from both parents. Gifts help, Burdens hinder and pay more gold, Quirks do both.",
+                "The child's card lists them; each shows on the heir too.",
+                "Every gene has its page in the Codex once some heir shows it."));
+            Add(Discovery(DiscoveryLesson.Combos, "Gene Combos", "COMBO",
+                "Two genes in one heir can make something new: a combo.",
+                "Its bonus comes on top of both genes.",
+                "There are 16. The Codex keeps the ones your family has seen."));
+            Add(Discovery(DiscoveryLesson.Heirlooms, "Heirlooms", "KEEP",
+                "A boss leaves an heirloom the first time it falls.",
+                "Heirlooms stay with the house forever and help every heir after.",
+                "Five bosses, five heirlooms."));
+            Add(Discovery(DiscoveryLesson.Manor, "The Manor", "BUILD",
+                "Banked gold builds the manor, one building at a time.",
+                "Each building helps every heir: more classes, health, potions, gold kept after a fall.",
+                "Tap a building to see what its next level does."));
+            Add(Discovery(DiscoveryLesson.Curses, "Den Curses", "CURSE",
+                "Curses make the den harder on purpose: swifter foes, thicker hides, fewer potions.",
+                "Turn them on before a descent. Each one adds to the gold the den pays.",
+                "Turn them off whenever you like."));
+            Add(Discovery(DiscoveryLesson.Feats, "Feats", "FEAT",
+                "Feats are the den's great deeds: bosses felled, deep floors, long PERFECT streaks.",
+                "Each pays gold once, the first time it is met.",
+                "The list shows how far you are on each."));
+            Add(Discovery(DiscoveryLesson.Biomes, "A New Biome", "DEEPER",
+                "Every three floors the den changes: new creatures, new rooms and a new boss at the end.",
+                "The creatures below know more moves and hit harder.",
+                "The Codex lists each biome and who lives there."));
+
             // Den events and the later genes (DenLessons.cs).
             foreach (var lesson in DenLessons.Build()) Add(lesson);
         }
@@ -440,6 +509,13 @@ namespace GaliosDen.Core.Meta
         public static Lesson For(FamilyLesson family) => ById[FamilyId(family)];
 
         public static string FamilyId(FamilyLesson family) => "family:" + family;
+
+        public static Lesson For(DiscoveryLesson discovery) => ById[DiscoveryId(discovery)];
+
+        public static string DiscoveryId(DiscoveryLesson discovery) => "discovery:" + discovery;
+
+        private static Lesson Discovery(DiscoveryLesson discovery, string title, string verb, params string[] lines) =>
+            new Lesson(DiscoveryId(discovery), LessonKind.Discovery, title, verb, lines);
 
         /// <summary>Picture keys for the living family's lessons (the game draws each).</summary>
         public const string FamilyTreePicture = "family-tree";

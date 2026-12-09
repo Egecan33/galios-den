@@ -393,10 +393,16 @@ namespace GaliosDen.Game.UI
                 {
                     cast.Enemy(holder, picture.Enemy);
                 }
+                else if (picture.Kind == CodexPictureKind.Gear)
+                {
+                    // The item on its own, as the shrine and the floor show it: the model, the trim, the material.
+                    var info = picture.GearBase;
+                    cast.Heroes.BuildGearProp(holder, new GearLook(info.Slot, info.ModelKey, picture.GearRarity, false, GearLook.ToneOf(info.Id)));
+                }
                 else
                 {
                     // The founder's look, so only the genes differ between two pictures; Haunted's ghost copies the same face.
-                    var spec = new HeroSpec(HeroClassId.Knight, picture.Genes, HeroLooks.Default, HeroLooks.Default);
+                    var spec = new HeroSpec(picture.HeroClass, picture.Genes, HeroLooks.Default, HeroLooks.Default);
                     cast.Heroes.Build(holder, spec);
                 }
             }

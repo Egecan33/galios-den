@@ -69,6 +69,7 @@ namespace GaliosDen.Game.UI
             for (int i = 0; i < n; i++) _rows[i].Enter(0.03f + i * 0.03f);
             float width = _bar.rectTransform.sizeDelta.x;
             Motion.Width(_bar.rectTransform, 16f, width, 0.6f, Ease.OutCubic, 0.1f);
+            TeachOnce(DiscoveryLesson.Feats, _bar.rectTransform);
         }
     }
 }

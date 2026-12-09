@@ -52,14 +52,21 @@ namespace GaliosDen.Game.UI
         /// moving on the sheet.
         /// </summary>
         Demo,
+
+        /// <summary>A gear base's real model, the one the hero wears, rendered (<see cref="CodexPhotos"/>).</summary>
+        Gear,
     }
 
     /// <summary>A picture for a Codex entry. Every entry has one.</summary>
     public readonly struct CodexPicture
     {
         private CodexPicture(CodexPictureKind kind, IconId icon, Color face, Color ink, GestureDemo.Kind gesture, EnemyDefinition enemy, GeneId[] genes, IconId? badge,
-            string demoKey = null, Func<UiContext, RectTransform, float, Behaviour> make = null, bool silhouette = false)
+            string demoKey = null, Func<UiContext, RectTransform, float, Behaviour> make = null, bool silhouette = false, HeroClassId heroClass = HeroClassId.Knight,
+            GearBaseInfo gear = null, GearRarity rarity = GearRarity.Common)
         {
+            GearBase = gear;
+            GearRarity = rarity;
+            HeroClass = heroClass;
             Silhouette = silhouette;
             DemoKey = demoKey;
             Make = make;
@@ -88,6 +95,14 @@ namespace GaliosDen.Game.UI
 
         public IReadOnlyList<GeneId> Genes { get; }
 
+        /// <summary>The class an <see cref="CodexPictureKind.Heir"/> photo is dressed as: the founder's Knight unless a class page asks for another.</summary>
+        public HeroClassId HeroClass { get; }
+
+        /// <summary>The base a <see cref="CodexPictureKind.Gear"/> photo shows, and the rarity its trim is drawn in.</summary>
+        public GearBaseInfo GearBase { get; }
+
+        public GearRarity GearRarity { get; }
+
         /// <summary>A small icon in the picture's corner: the kind of lesson, the kind of gene.</summary>
         public IconId? Badge { get; }
 
@@ -104,13 +119,37 @@ namespace GaliosDen.Game.UI
         public bool Silhouette { get; }
 
         /// <summary>True for the pictures <see cref="CodexPhotos"/> renders from a model.</summary>
-        public bool IsPhoto => Kind == CodexPictureKind.Enemy || Kind == CodexPictureKind.Heir;
+        public bool IsPhoto => Kind == CodexPictureKind.Enemy || Kind == CodexPictureKind.Heir || Kind == CodexPictureKind.Gear;
 
         /// <summary>The photo cache key: one photo per enemy, one per set of genes.</summary>
         public string PhotoKey =>
             Kind == CodexPictureKind.Enemy ? "enemy:" + Enemy.Id
-            : Kind == CodexPictureKind.Heir ? "heir:" + string.Join("+", Genes)
+            : Kind == CodexPictureKind.Heir ? "heir:" + (HeroClass == HeroClassId.Knight ? string.Empty : HeroClass + ":") + string.Join("+", Genes)
+            : Kind == CodexPictureKind.Gear ? "gear:" + GearBase.Id + ":" + GearRarity
             : null;
+
+        /// <summary>
+        /// What the picture shows, as a key: two entries with the same signature
+        /// show the same picture. The coverage rule wants a signature of its own
+        /// for every item of a catalog (CodexCoverageTests).
+        /// </summary>
+        public string Signature
+        {
+            get
+            {
+                switch (Kind)
+                {
+                    case CodexPictureKind.Icon: return "icon:" + Icon;
+                    case CodexPictureKind.Gesture: return "gesture:" + Gesture;
+                    case CodexPictureKind.Enemy:
+                    case CodexPictureKind.Heir: return PhotoKey;
+                    case CodexPictureKind.Wrath: return "wrath";
+                    // The model as the hero wears it: bases cut from the same model in the same material look alike in the game too.
+                    case CodexPictureKind.Gear: return "gear:" + GearBase.ModelKey + ":" + GaliosDen.Game.Characters.GearLook.ToneOf(GearBase.Id);
+                    default: return "demo:" + DemoKey;
+                }
+            }
+        }
 
         public static CodexPicture Medallion(IconId icon, Color face, Color ink) =>
             new CodexPicture(CodexPictureKind.Icon, icon, face, ink, GestureDemo.Kind.Pulse, null, null, null);
@@ -125,11 +164,11 @@ namespace GaliosDen.Game.UI
         public static CodexPicture Of(EnemyDefinition enemy, Color ink) =>
             new CodexPicture(CodexPictureKind.Enemy, IconId.Skull, UiColors.ObsidianRow, ink, GestureDemo.Kind.Pulse, enemy ?? throw new ArgumentNullException(nameof(enemy)), null, null);
 
-        public static CodexPicture Heir(IReadOnlyList<GeneId> genes, IconId badge, Color ink)
+        public static CodexPicture Heir(IReadOnlyList<GeneId> genes, IconId badge, Color ink, HeroClassId heroClass = HeroClassId.Knight)
         {
             var copy = new GeneId[genes.Count];
             for (int i = 0; i < copy.Length; i++) copy[i] = genes[i];
-            return new CodexPicture(CodexPictureKind.Heir, badge, UiColors.ObsidianRow, ink, GestureDemo.Kind.Pulse, null, copy, badge);
+            return new CodexPicture(CodexPictureKind.Heir, badge, UiColors.ObsidianRow, ink, GestureDemo.Kind.Pulse, null, copy, badge, heroClass: heroClass);
         }
 
         /// <summary>
@@ -139,6 +178,11 @@ namespace GaliosDen.Game.UI
         public static CodexPicture Demo(string key, IconId icon, Color ink, Func<UiContext, RectTransform, float, Behaviour> make) =>
             new CodexPicture(CodexPictureKind.Demo, icon, UiColors.ObsidianRow, ink, GestureDemo.Kind.Pulse, null, null, null, key ?? throw new ArgumentNullException(nameof(key)),
                 make ?? throw new ArgumentNullException(nameof(make)));
+
+        /// <summary>A gear base's own model, its trim in <paramref name="rarity"/>'s colour; <paramref name="icon"/> stands in until the photo is taken.</summary>
+        public static CodexPicture Gear(GearBaseInfo info, GearRarity rarity, IconId icon, Color ink) =>
+            new CodexPicture(CodexPictureKind.Gear, icon, UiColors.ObsidianRow, ink, GestureDemo.Kind.Pulse, null, null, null,
+                gear: info ?? throw new ArgumentNullException(nameof(info)), rarity: rarity);
 
         public static CodexPicture Wrath() =>
             new CodexPicture(CodexPictureKind.Wrath, IconId.Gatekeeper, UiColors.ObsidianRow, UiColors.Danger, GestureDemo.Kind.Pulse, null, null, null);
@@ -281,7 +325,7 @@ namespace GaliosDen.Game.UI
         public const string PactConditions = "pact-conditions";
 
         /// <summary>Small capitals for each <see cref="LessonKind"/>, in its order.</summary>
-        public static readonly string[] KindNames = { "BASICS", "ATTACK", "ELITE TRAIT", "ROOM", "MODE", "GEAR", "BOSS", "TODAY", "PACT", "FAMILY", "EVENT", "GENE" };
+        public static readonly string[] KindNames = { "BASICS", "ATTACK", "ELITE TRAIT", "ROOM", "MODE", "GEAR", "BOSS", "TODAY", "PACT", "FAMILY", "EVENT", "GENE", "GUIDE" };
 
         private static readonly List<CodexSection> All = new List<CodexSection>
         {
@@ -290,7 +334,7 @@ namespace GaliosDen.Game.UI
             new CodexSection(Attacks, "Attacks", IconId.Classic, UiColors.Gold, f => LessonEntries(f, LessonKind.Attack)),
             new CodexSection(Traits, "Elite Traits", IconId.Star, UiColors.Gift, f => LessonEntries(f, LessonKind.Trait)),
             new CodexSection(Rooms, "Rooms", IconId.Candle, UiColors.Magic, f => LessonEntries(f, LessonKind.Room)),
-            new CodexSection(Rules, "Rules of the Den", IconId.Book, UiColors.Ivory, f => LessonEntries(f, LessonKind.Basics, LessonKind.Boss)),
+            new CodexSection(Rules, "Rules of the Den", IconId.Book, UiColors.Ivory, f => LessonEntries(f, LessonKind.Basics, LessonKind.Boss, LessonKind.Discovery)),
             new CodexSection(Modes, "Ways to Play", IconId.Bloodline, UiColors.Gold, f => LessonEntries(f, LessonKind.Mode)),
             new CodexSection(GearRules, "Gear", IconId.Forge, UiColors.Gold, f => LessonEntries(f, LessonKind.Gear)),
             new CodexSection(GearFound, "Gear Found", IconId.Armory, UiColors.Gold, GearEntries),
@@ -304,6 +348,10 @@ namespace GaliosDen.Game.UI
             new CodexSection(PactPages, "The Pact", IconId.Blight, PactArt.Blight, PactEntries),
             new CodexSection(PactConditions, "Pact Conditions", IconId.Curses, PactArt.Blight, PactConditionEntries),
         };
+
+        // The catalogs the first shelves did not cover (classes, biomes, the manor, curses,
+        // feats, deeds, the rules of the day, family events) are added by CodexShelves.
+        static CodexBook() => CodexShelves.AddTo(All);
 
         public static IReadOnlyList<CodexSection> Sections => All;
 
@@ -553,10 +601,11 @@ namespace GaliosDen.Game.UI
                         return CodexPicture.Demo("gear:" + demo, GearIcon(gear), UiColors.Gold, (ui, parent, size) => GearDemo.Create(ui, parent, Centre, Vector2.zero, size, demo));
                     return CodexPicture.Medallion(GearIcon(gear), Palette.Hex(0x4A3A22), UiColors.Gold);
                 case LessonKind.Trait:
-                    // The later elite traits show their mark in its aura colour; the older ones the gesture they ask for.
+                    // The later elite traits show their mark in its aura colour; the older ones a mark of their own.
                     if (DenPicture.Has(lesson) && TryParseAfter(lesson.Id, out EliteTrait trait))
                         return LessonDemo(lesson, IconId.Star, DenArt.ColorOf(trait));
-                    return CodexPicture.Of(GestureDemo.For(lesson.Verb), UiColors.Gift, IconId.Star);
+                    TryParseAfter(lesson.Id, out EliteTrait older);
+                    return CodexPicture.Medallion(CodexShelves.TraitIcon(older), Palette.Hex(0x3A2A14), UiColors.Gift);
                 case LessonKind.Event:
                     return LessonDemo(lesson, IconId.Book, UiColors.Gold);
                 case LessonKind.Gene:
@@ -570,7 +619,13 @@ namespace GaliosDen.Game.UI
                 case LessonKind.Room:
                     if (RoomDemo.Has(lesson))
                         return CodexPicture.Demo("room:" + lesson.Id, IconId.Candle, UiColors.Magic, (ui, parent, size) => RoomDemo.Create(ui, parent, Centre, Vector2.zero, size, lesson));
-                    return CodexPicture.Of(GestureDemo.For(lesson.Verb), UiColors.Magic, IconId.Candle);
+                    return CodexPicture.Of(TryParseAfter(lesson.Id, out MinigameId sketchRoom) ? GestureDemo.ForRoom(sketchRoom) : GestureDemo.For(lesson.Verb), UiColors.Magic, IconId.Candle);
+                case LessonKind.Attack:
+                    // Each of the fourteen attacks has a sketch of its own, not only the gesture its verb names.
+                    return CodexPicture.Of(TryParseAfter(lesson.Id, out PatternId sketch) ? GestureDemo.ForPattern(sketch) : GestureDemo.For(lesson.Verb), UiColors.Gold, IconId.Classic);
+                case LessonKind.Discovery:
+                    TryParseAfter(lesson.Id, out DiscoveryLesson discovery);
+                    return CodexPicture.Medallion(CodexShelves.DiscoveryIcon(discovery), Palette.Hex(0x2A2240), UiColors.Gold);
                 case LessonKind.Live:
                     var live = LivePicture.KindOf(lesson);
                     if (live.HasValue) return LiveDemo(live.Value);
@@ -757,8 +812,9 @@ namespace GaliosDen.Game.UI
             var icon = GearUi.IconOf(info);
             if (held == 0)
             {
+                // A base never held is its own model's dark silhouette.
                 var sealedEntry = new CodexEntry(GearKey(info.Id), "Unfound " + slot.ToLowerInvariant(), false,
-                    CodexPicture.Shadow(icon, Palette.Hex(0x15101C), Palette.Hex(0x4A4058))) { Kicker = slot.ToUpperInvariant() };
+                    CodexPicture.Gear(info, GearRarity.Common, icon, Palette.Hex(0x4A4058))) { Kicker = slot.ToUpperInvariant() };
                 sealedEntry.Fact("Sealed", UnfoundGear, true);
                 return sealedEntry;
             }
@@ -774,7 +830,7 @@ namespace GaliosDen.Game.UI
             }
 
             var entry = new CodexEntry(GearKey(info.Id), info.Name, true,
-                CodexPicture.Medallion(icon, Color.Lerp(colour, Color.black, 0.72f), Color.Lerp(colour, Color.white, 0.35f)))
+                CodexPicture.Gear(info, (GearRarity)best, icon, Color.Lerp(colour, Color.white, 0.35f)))
             {
                 Kicker = slot.ToUpperInvariant() + "  \u00B7  " + held + " OF " + GearRarities.Count,
             };
@@ -1038,7 +1094,7 @@ namespace GaliosDen.Game.UI
             {
                 bool known = family.Heirlooms.Has(heirloom.Id);
                 var boss = BossCatalog.Get(heirloom.Source);
-                var picture = CodexPicture.Medallion(IconId.Heirloom, known ? Palette.Hex(0x4A3A22) : UiColors.ObsidianRow, known ? UiColors.Gold : UiColors.Faint);
+                var picture = CodexPicture.Medallion(CodexShelves.HeirloomIcon(heirloom.Id), known ? Palette.Hex(0x4A3A22) : UiColors.ObsidianRow, known ? UiColors.Gold : UiColors.Faint);
                 if (!known)
                 {
                     var sealedEntry = new CodexEntry(HeirloomKey(heirloom.Id), "Sealed", false, picture) { Kicker = "HEIRLOOM" };

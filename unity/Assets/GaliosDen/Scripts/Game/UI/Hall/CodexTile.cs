@@ -195,6 +195,7 @@ namespace GaliosDen.Game.UI
 
                 case CodexPictureKind.Enemy:
                 case CodexPictureKind.Heir:
+                case CodexPictureKind.Gear:
                     ShowPhoto(picture, known, photos);
                     ShowBadge(picture.Badge, known);
                     break;

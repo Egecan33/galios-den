@@ -446,7 +446,7 @@ namespace GaliosDen.Game.Tests
         // ---------- Helpers ----------
 
         /// <summary>Everything the Codex can hold: every creature met to mastery, every lesson, gene, combo and heirloom.</summary>
-        private static void Fill(Progression family)
+        internal static void Fill(Progression family)
         {
             // Every boss has fallen once: the pact is open and every condition unlocked.
             var past = new RunReport { Mode = GameModeId.Bloodline, Outcome = RunOutcome.Escaped, Floor = 3, GoldCarried = 300 };

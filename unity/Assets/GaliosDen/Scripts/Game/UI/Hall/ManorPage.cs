@@ -63,6 +63,7 @@ namespace GaliosDen.Game.UI
         {
             _content.anchoredPosition = Vector2.zero;
             for (int i = 0; i < _rows.Count; i++) _rows[i].Enter(0.03f + i * 0.04f);
+            TeachOnce(DiscoveryLesson.Manor, _rows.Count > 0 ? _rows[0].transform as RectTransform : null);
         }
 
         internal void Buy(BuildingId id, BuildingRow row)

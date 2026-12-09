@@ -110,7 +110,7 @@ namespace GaliosDen.Game.Tests
             yield return UiHarness.Wait(0.4f);
             var page = c.Hall.CodexPage;
             Assert.That(page, Is.Not.Null, "no Codex page");
-            int rules = LessonCatalog.All.Count(l => l.Kind == LessonKind.Basics || l.Kind == LessonKind.Boss);
+            int rules = LessonCatalog.All.Count(l => l.Kind == LessonKind.Basics || l.Kind == LessonKind.Boss || l.Kind == LessonKind.Discovery);
             foreach (string section in new[] { CodexBook.Bosses, CodexBook.Rules })
             {
                 yield return Open(page, section);

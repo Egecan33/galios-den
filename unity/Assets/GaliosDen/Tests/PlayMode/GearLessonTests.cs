@@ -388,7 +388,9 @@ namespace GaliosDen.Game.Tests
                     int held = CodexBook.GearHeld(family.Codex, info, out _);
                     found += held;
                     Assert.That(entry.Key, Is.EqualTo(CodexBook.GearKey(info.Id)));
-                    Assert.That(entry.Picture.Kind, Is.EqualTo(CodexPictureKind.Icon));
+                    // Its own model, photographed as the hero wears it; its silhouette icon stands in until the photo is taken.
+                    Assert.That(entry.Picture.Kind, Is.EqualTo(CodexPictureKind.Gear));
+                    Assert.That(entry.Picture.GearBase, Is.SameAs(info), info.Name + " shows another base");
                     Assert.That(entry.Picture.Icon, Is.EqualTo(GearUi.IconOf(info)), info.Name + " does not show its own shape");
                     Assert.That(entry.Kicker, Does.StartWith(GearUi.SlotName(slot).ToUpperInvariant()), info.Name + " is filed under another slot");
                     if (held == 0)
@@ -398,7 +400,7 @@ namespace GaliosDen.Game.Tests
                         Assert.That(entry.Name, Does.StartWith("Unfound"), "a base never held gives its name away");
                         Assert.That(entry.Facts[0].Text, Is.EqualTo(CodexBook.UnfoundGear));
                         Assert.That(entry.Picture.Ink.maxColorComponent, Is.LessThan(0.35f), "the silhouette of " + info.Name + " is not dark");
-                        Assert.That(entry.Picture.Silhouette, Is.True, info.Name + " shows a lock instead of its silhouette");
+                        Assert.That(entry.Picture.IsPhoto, Is.True, info.Name + " shows a lock instead of its silhouette (a sealed photo is drawn dark)");
                         continue;
                     }
 
