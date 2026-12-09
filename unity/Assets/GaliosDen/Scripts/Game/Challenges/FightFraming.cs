@@ -10,16 +10,27 @@ namespace GaliosDen.Game.Challenges
     /// (<c>CameraRig.Fight</c>) the steps keep the enemy's head and body clear
     /// of the hero's whole figure at 1080x1920 (FightFramingTests). The camera follows the hero, so the
     /// hero keeps their place on screen and only the enemy comes out from behind.
-    /// Only the movers' x is touched (the walks and <c>Place</c> own z and reset
-    /// x to 0); after the last challenge of a beat both ease back to the line.
+    /// Stepped apart, the two also turn toward each other: the hero glances a
+    /// little to the right, the enemy turns to face the hero, so neither stares
+    /// past the other. Only the movers' x and yaw are touched (the walks and
+    /// <c>Place</c> own z and reset x to 0); after the last challenge of a beat
+    /// both ease back to the line and to the way they faced.
     /// </summary>
     internal sealed class FightFraming
     {
         /// <summary>How far the hero steps left, in metres.</summary>
-        public const float HeroStep = 0.5f;
+        public const float HeroStep = 0.58f;
 
         /// <summary>How far the enemy steps right, in metres.</summary>
-        public const float EnemyStep = 0.7f;
+        public const float EnemyStep = 0.76f;
+
+        /// <summary>
+        /// The share of the angle between them that the hero's whole figure
+        /// turns; the head turns the rest of the way. A glance to the right,
+        /// not a full turn, so the hero's weapon arm does not swing across the
+        /// enemy. The enemy turns all the way to the hero.
+        /// </summary>
+        public const float HeroTurn = 0.2f;
 
         /// <summary>Seconds to step out or back.</summary>
         public const float EaseSeconds = 0.35f;
@@ -31,6 +42,9 @@ namespace GaliosDen.Game.Challenges
         private Transform _enemy;
         private float _heroBase;
         private float _enemyBase;
+        private Quaternion _heroFacing = Quaternion.identity;
+        private Quaternion _enemyFacing = Quaternion.identity;
+        private Characters.CharacterRig _heroRig;
         private float _amount;
         private float _target;
         private float _hold = -1f;
@@ -48,6 +62,9 @@ namespace GaliosDen.Game.Challenges
                 _enemy = enemy;
                 _heroBase = hero != null ? hero.position.x : 0f;
                 _enemyBase = enemy != null ? enemy.position.x : 0f;
+                _heroFacing = hero != null ? hero.rotation : Quaternion.identity;
+                _enemyFacing = enemy != null ? enemy.rotation : Quaternion.identity;
+                _heroRig = hero != null ? hero.GetComponentInChildren<Characters.CharacterRig>() : null;
                 if (_amount > 0f) Apply(_amount);
             }
 
@@ -104,6 +121,26 @@ namespace GaliosDen.Game.Challenges
             float k = amount * amount * (3f - 2f * amount);
             SetX(_hero, _heroBase - HeroStep * k);
             SetX(_enemy, _enemyBase + EnemyStep * k);
+            Face(k);
+        }
+
+        /// <summary>
+        /// Turns both about the upright axis toward the angle the step put
+        /// between them. Both turn the same way: the line from one to the other
+        /// has swung, and they swing with it.
+        /// </summary>
+        private void Face(float k)
+        {
+            float turn = 0f;
+            if (k > 0f && _hero != null && _enemy != null)
+            {
+                float apart = Mathf.Max(1f, Mathf.Abs(_enemy.position.z - _hero.position.z));
+                turn = Mathf.Atan2((HeroStep + EnemyStep) * k, apart) * Mathf.Rad2Deg;
+            }
+
+            if (_hero != null) _hero.rotation = Quaternion.Euler(0f, turn * HeroTurn, 0f) * _heroFacing;
+            if (_heroRig != null) _heroRig.gaze = turn * (1f - HeroTurn);
+            if (_enemy != null) _enemy.rotation = Quaternion.Euler(0f, turn, 0f) * _enemyFacing;
         }
 
         private static void SetX(Transform t, float x)

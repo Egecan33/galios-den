@@ -92,6 +92,13 @@ namespace GaliosDen.Game.World
             rising = false;
         }
 
+        /// <summary>The dark arch between its two posts.</summary>
+        public override void VistaDoor(out Vector3 at, out Vector2 size)
+        {
+            at = new Vector3(0, 0f, 0.29f);
+            size = new Vector2(2.4f, 4.6f);
+        }
+
         public override void Vista(Transform still, Transform live, WorldMotion motion, BiomeTheme theme)
         {
             // A dark arch at the end of the stacks, a faint teal light somewhere beyond it.

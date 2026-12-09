@@ -125,6 +125,17 @@ namespace GaliosDen.Game.World
         {
         }
 
+        /// <summary>
+        /// The vista's doorway, for the dungeon to light when the floor is
+        /// cleared: the bottom centre of the opening in the vista's frame, and
+        /// its width and height. The default is the carved gate's door.
+        /// </summary>
+        public virtual void VistaDoor(out Vector3 at, out Vector2 size)
+        {
+            at = new Vector3(0, 0.17f, -1.045f);
+            size = new Vector2(0.9f, 1.66f);
+        }
+
         // ---------- Floors ----------
 
         /// <summary>The dark bed the floor stones sit in; it shows in the gaps as grout.</summary>

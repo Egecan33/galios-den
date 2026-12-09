@@ -113,14 +113,16 @@ namespace GaliosDen.Game.Tests
                 if (r == null || !r.enabled || !r.gameObject.activeInHierarchy) continue;
                 if (r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer) continue;
                 if (except != null && except.Any(t => t != null && r.transform.IsChildOf(t))) continue;
-                var b = r.bounds;
-                if (b.size.y < 0.03f) continue;
+                if (r.bounds.size.y < 0.03f) continue;
+                // The renderer's own box, turned with it: a world-aligned box swells when the figure turns to face its foe.
+                var b = r.localBounds;
+                var toWorld = r.localToWorldMatrix;
                 for (int i = 0; i < 8; i++)
                 {
-                    var corner = new Vector3(
+                    var corner = toWorld.MultiplyPoint3x4(new Vector3(
                         (i & 1) == 0 ? b.min.x : b.max.x,
                         (i & 2) == 0 ? b.min.y : b.max.y,
-                        (i & 4) == 0 ? b.min.z : b.max.z);
+                        (i & 4) == 0 ? b.min.z : b.max.z));
                     var p = camera.WorldToScreenPoint(corner);
                     if (p.z <= 0f) continue;
                     any = true;

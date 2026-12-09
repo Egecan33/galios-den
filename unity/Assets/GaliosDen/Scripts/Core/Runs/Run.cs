@@ -517,6 +517,9 @@ namespace GaliosDen.Core.Runs
 
         private int LastSlot => _legacy ? Balance.FloorSize : IsBossRush ? 1 : Rules.Endless ? int.MaxValue : Balance.FloorSize;
 
+        /// <summary>Rooms on a floor before its gate: five, one in the Boss Rush, and no end (int.MaxValue) in the Gauntlet.</summary>
+        public int FloorSlots => LastSlot;
+
         private void StartSlot()
         {
             Slot++;

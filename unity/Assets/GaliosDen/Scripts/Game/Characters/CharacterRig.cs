@@ -147,6 +147,15 @@ namespace GaliosDen.Game.Characters
         [Tooltip("Degrees the head wanders while idle; 0 keeps it still.")]
         public float lookAround;
 
+        /// <summary>
+        /// Where the figure looks, in degrees to its own right: the head turns
+        /// there over whatever else it is doing (the hero's glance at a foe
+        /// that has stepped out to the side). 0 looks ahead.
+        /// </summary>
+        [System.NonSerialized] public float gaze;
+
+        private bool _gazing;
+
         [Tooltip("Metres of slow side-to-side weight shift; 0 stands still.")]
         public float weightShift;
 
@@ -374,6 +383,12 @@ namespace GaliosDen.Game.Characters
             {
                 head.localPosition = _headBase + new Vector3(0, Mathf.Sin((_phase + 0.2f) * Mathf.PI * 2f) * bobAmplitude * 0.4f, 0);
                 if (lookAround > 0f) UpdateLook(dt, bodyDrive);
+                else if (gaze != 0f || _gazing)
+                {
+                    // A rig that never glances about still turns its head to a foe.
+                    head.localRotation = _headRest * Quaternion.Euler(act.HeadEuler.x, act.HeadEuler.y + gaze, act.HeadEuler.z);
+                    _gazing = gaze != 0f;
+                }
             }
 
             if (weaponArm != null)
@@ -479,7 +494,7 @@ namespace GaliosDen.Game.Characters
             var target = windup > 0.05f ? Vector2.zero : _glance;
             float k = 1f - Mathf.Exp(-dt * (windup > 0.05f ? 14f : 3.2f));
             _look = Vector2.Lerp(_look, target, k);
-            head.localRotation = _headRest * Quaternion.Euler(_look.x - bodyLean * 0.35f + act.HeadEuler.x, _look.y + act.HeadEuler.y, -_look.y * 0.15f + act.HeadEuler.z);
+            head.localRotation = _headRest * Quaternion.Euler(_look.x - bodyLean * 0.35f + act.HeadEuler.x, _look.y + act.HeadEuler.y + gaze, -_look.y * 0.15f + act.HeadEuler.z);
         }
 
         private static void Fold(Transform leg, Vector3 rest, float drop)

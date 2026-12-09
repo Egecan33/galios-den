@@ -20,6 +20,12 @@ namespace GaliosDen.Game.Audio
 
         public bool Muted { get; private set; }
 
+        /// <summary>The music: tracks dropped into Resources/Music, cross-faded by place.</summary>
+        public MusicPlayer Music { get; private set; }
+
+        private const float AmbienceAlone = 0.6f;
+        private const float AmbienceUnderMusic = 0.22f;
+
         public void Initialise(bool muted)
         {
             for (int i = 0; i < 14; i++)
@@ -40,7 +46,9 @@ namespace GaliosDen.Game.Audio
             _ambience = gameObject.AddComponent<AudioSource>();
             _ambience.clip = Clip("Cellar", synth.Ambience());
             _ambience.loop = true;
-            _ambience.volume = 0.6f;
+            _ambience.volume = AmbienceAlone;
+            Music = gameObject.AddComponent<MusicPlayer>();
+            Music.Initialise(muted);
             SetMuted(muted);
         }
 
@@ -48,6 +56,7 @@ namespace GaliosDen.Game.Audio
         {
             Muted = muted;
             AudioListener.volume = muted ? 0f : 1f;
+            if (Music != null) Music.SetMuted(muted);
             if (_ambience != null && !_ambience.isPlaying) _ambience.Play();
         }
 
@@ -93,6 +102,14 @@ namespace GaliosDen.Game.Audio
             var clip = AudioClip.Create(name, data.Length, 1, SoundSynth.Rate, false);
             clip.SetData(data, 0);
             return clip;
+        }
+
+        /// <summary>The den's own ambience steps back while a music track plays, and returns when it stops.</summary>
+        private void Update()
+        {
+            if (_ambience == null || Music == null) return;
+            float target = Music.Playing ? AmbienceUnderMusic : AmbienceAlone;
+            _ambience.volume = Mathf.MoveTowards(_ambience.volume, target, Time.unscaledDeltaTime * 0.4f);
         }
     }
 }

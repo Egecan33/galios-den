@@ -31,6 +31,12 @@ namespace GaliosDen.Game.Flow
     public sealed class CombatPresenter
     {
         private const float Stride = 3.2f;
+
+        /// <summary>From the hero's spot in a floor's last room to the face of the gate that ends the floor (a boss has room to stand before it).</summary>
+        private const float GateAhead = 7.5f;
+
+        /// <summary>How far before the gate's face the hero stops to choose: clear of its steps.</summary>
+        private const float GateStand = 2.7f;
         private const float WalkSeconds = 0.85f;
         private const float QuoteAt = 0.15f;
         private const float QuoteLife = 1.35f;
@@ -177,6 +183,7 @@ namespace GaliosDen.Game.Flow
             Enemy?.Destroy();
             Enemy = null;
             _encounter = null;
+            _c.Dungeon.ClearExit();
             _c.Ring.Hide();
             _c.Hud.HideEnemy();
             _c.Hud.Hint(null);
@@ -293,6 +300,7 @@ namespace GaliosDen.Game.Flow
             _holdUntil = Time.time + WalkSeconds + 0.15f;
             _c.Dungeon.ApplyTheme(FloorTheme.For(1));
             _c.Dungeon.Follow(_c.Hero.Z);
+            _c.Sound.Music?.Play(MusicKeys.Yard, MusicKeys.Hall);
             _c.Hud.SetFloor(1, 0, false, "Training Yard");
             _c.Hud.ShowEnemy(enemy, "<color=#FFD23F>Sparring partner</color>  No damage, no gold");
             _c.Hud.SetEnemyHp(enemy.Hp, enemy.MaxHp);
@@ -364,6 +372,7 @@ namespace GaliosDen.Game.Flow
 
             float heroTarget = _c.Hero.Z + Stride;
             float meet = heroTarget + Enemy.Gap;
+            PlanExit(encounter.Slot, heroTarget);
             Enemy.Place(meet + 7f);
             _host.StartCoroutine(_c.Hero.Walk(heroTarget, WalkSeconds));
             _host.StartCoroutine(Enemy.Walk(meet, WalkSeconds));
@@ -377,6 +386,7 @@ namespace GaliosDen.Game.Flow
 
             if (enemy.IsBoss)
             {
+                BossMusic(encounter);
                 if (encounter.Phase > 1) Enemy.Clips.SetPhase(encounter.Phase);
                 _c.Sound.Play(Sfx.Roar, 0.9f, Enemy.VoicePitch * 0.9f, 0f);
                 _c.Camera.Shake(0.35f);
@@ -980,6 +990,7 @@ namespace GaliosDen.Game.Flow
             rooms.Show(room.Id);
             // The hero walks to the room's spot, but stops behind its camera so the minigame is never hidden behind them.
             float stand = rooms.CameraPose.IsSet ? Mathf.Min(rooms.HeroSpot.z, rooms.CameraPose.Position.z - 0.6f) : rooms.HeroSpot.z;
+            PlanExit(room.Slot, stand);
             yield return _c.Hero.Walk(stand, 1.1f);
             if (rooms.CameraPose.IsSet) _c.Camera.GoTo(rooms.CameraPose, Reduced ? 0.01f : 0.6f);
             var info = room.Info;
@@ -1064,21 +1075,77 @@ namespace GaliosDen.Game.Flow
 
         // ---------- Floors ----------
 
+        /// <summary>
+        /// The floor is cleared: the gate that has stood at the end of the room
+        /// since the first round opens, and the hero walks up to it.
+        /// </summary>
         public IEnumerator WalkToStairs(string nextBoss)
         {
-            float stairs = _c.Hero.Z + Stride + 1.5f;
-            _c.Dungeon.ShowStairs(stairs);
+            var dungeon = _c.Dungeon;
             _c.Camera.Frame(0);
             _c.Camera.Fight(false);
             _c.Sound.Play(Sfx.FloorClear, 0.9f);
             Banner($"FLOOR {_run.Floor} CLEARED", nextBoss != null ? nextBoss + " waits below..." : "Stairs lead down", Palette.Gold, 1.0f);
-            yield return _c.Hero.Walk(stairs - 1.2f, 1.1f);
+            FloorMusic();
+            if (dungeon.Vista == null)
+            {
+                // A place with no far end to walk to: a stairway is raised ahead instead.
+                float stairs = _c.Hero.Z + Stride + 1.5f;
+                dungeon.ShowStairs(stairs);
+                yield return _c.Hero.Walk(stairs - 1.2f, 1.1f);
+                yield break;
+            }
+
+            float gate = dungeon.HasExit ? dungeon.ExitZ : _c.Hero.Z + GateAhead;
+            gate = Mathf.Clamp(gate, _c.Hero.Z + GateStand + 0.8f, _c.Hero.Z + GateAhead + 2f * Stride);
+            dungeon.SetExit(gate);
+            dungeon.OpenExit();
+            float walk = gate - GateStand - _c.Hero.Z;
+            yield return _c.Hero.Walk(gate - GateStand, Mathf.Clamp(walk / 3.4f, 0.9f, 2.2f));
+        }
+
+        /// <summary>
+        /// Stands the floor's gate where the hero will reach it after the last
+        /// room: in sight from the first round, a stride nearer after each one.
+        /// A mode without an end to its floor (the Gauntlet) keeps the far end riding ahead.
+        /// </summary>
+        private void PlanExit(int slot, float heroZ, bool instant = false)
+        {
+            int last = _run != null ? _run.FloorSlots : 0;
+            if (last <= 0 || last > 64)
+            {
+                _c.Dungeon.ClearExit();
+                return;
+            }
+
+            int left = Mathf.Max(0, last - Mathf.Max(0, slot));
+            _c.Dungeon.SetExit(heroZ + left * Stride + GateAhead, instant);
+        }
+
+        /// <summary>The floor's music: its biome's track, or the Crypt's for a biome without one.</summary>
+        private void FloorMusic()
+        {
+            var biome = _c.Dungeon.Theme.Biome;
+            _c.Sound.Music?.Play(MusicKeys.For(biome), MusicKeys.Borrowed(biome), MusicKeys.For(BiomeId.Crypt));
+        }
+
+        /// <summary>A boss's music: its own track if it has one, the boss track, or the floor's.</summary>
+        private void BossMusic(Encounter encounter)
+        {
+            string own = encounter.Boss == BossId.FirstKeeper ? MusicKeys.Keeper
+                : encounter.Enemy.Definition.Id == "ultimate-galio" ? MusicKeys.Ultimate
+                : null;
+            var biome = _c.Dungeon.Theme.Biome;
+            _c.Sound.Music?.Play(own, MusicKeys.Boss, MusicKeys.For(biome), MusicKeys.Borrowed(biome), MusicKeys.For(BiomeId.Crypt));
         }
 
         public void EnterFloor(int floor)
         {
             _c.Dungeon.HideStairs();
+            _c.Dungeon.CloseExit();
             _c.Dungeon.ApplyTheme(FloorTheme.For(floor));
+            PlanExit(0, _c.Hero.Z, instant: true);
+            FloorMusic();
             _c.Dungeon.Follow(_c.Hero.Z);
             _c.Hud.SetFloor(floor, 0, IsBossFloor(floor), _c.Dungeon.Theme.Name);
         }

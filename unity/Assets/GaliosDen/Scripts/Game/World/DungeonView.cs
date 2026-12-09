@@ -54,9 +54,11 @@ namespace GaliosDen.Game.World
     /// content is seeded by a variant of its index (twelve per biome), and
     /// each variant's stone is baked once and cached, so walking on costs a
     /// few live parts per segment rather than a rebuild. The far end is a
-    /// vista (a carved gate, a dark doorway) that rides a fixed distance
-    /// ahead of the camera and closes the view, so segments past it are
-    /// never built. A biome change pulls the fog in, swaps the geometry
+    /// vista (a carved gate, a dark doorway) that closes the view, so
+    /// segments past it are never built. During a floor it stands where the
+    /// floor ends (<see cref="SetExit"/>): in sight from the first round, a
+    /// stride nearer after each, and the gate the heir walks up to when the
+    /// floor is cleared. Without an exit it rides a fixed distance ahead. A biome change pulls the fog in, swaps the geometry
     /// while nothing is visible, and lets the new place emerge.
     /// </summary>
     public sealed class DungeonView : MonoBehaviour
@@ -85,6 +87,14 @@ namespace GaliosDen.Game.World
         private const float OpenSeconds = 0.85f;
         private const float AmbienceDepth = 26f;
 
+        /// <summary>How fast the gate slides when the floor's end is planned again mid-floor (units a second).</summary>
+        private const float ExitSlide = 5f;
+
+        /// <summary>The vista's sealing wall ends this far behind its face: nothing past it is ever seen.</summary>
+        private const float ExitWallDepth = 1.6f;
+        private const float ExitOpenSeconds = 0.7f;
+        private const float ExitLight = 2.4f;
+
         private readonly Dictionary<int, GameObject> _segments = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, WorldBaker.Baked> _cache = new Dictionary<int, WorldBaker.Baked>();
         private readonly List<int> _stale = new List<int>();
@@ -104,6 +114,12 @@ namespace GaliosDen.Game.World
         private Transform _vista;
         private WorldBaker.Baked _vistaBaked;
         private float _followZ;
+        private bool _hasExit;
+        private float _exitTarget;
+        private float _exitZ;
+        private Transform _exitGlow;
+        private Light _exitLamp;
+        private float _exitAge = -1f;
         private BiomeTheme _incoming;
         private float _transitionTime = -1f;
         private bool _swapped;
@@ -186,13 +202,87 @@ namespace GaliosDen.Game.World
         /// <summary>The flow's existing entry point: shows the theme's biome on its floor.</summary>
         public void ApplyTheme(FloorTheme theme) => SetBiome(theme.Biome, theme.Floor);
 
+        /// <summary>True while the far end stands at the floor's end instead of riding ahead.</summary>
+        public bool HasExit => _hasExit && _vista != null;
+
+        /// <summary>Where the face of the floor's gate stands (or will, once it has slid there).</summary>
+        public float ExitZ => _exitTarget;
+
+        /// <summary>
+        /// Stands the far end at <paramref name="z"/>, the end of this floor.
+        /// Planned again mid-floor it slides there; <paramref name="instant"/>
+        /// places it at once (a new floor, under the fade).
+        /// </summary>
+        public void SetExit(float z, bool instant = false)
+        {
+            if (!_hasExit || instant) _exitZ = z;
+            _hasExit = true;
+            _exitTarget = z;
+            Follow(_followZ);
+        }
+
+        /// <summary>The far end rides ahead again (the yard, the Gauntlet, the lab).</summary>
+        public void ClearExit()
+        {
+            CloseExit();
+            if (!_hasExit) return;
+            _hasExit = false;
+            Follow(_followZ);
+        }
+
+        /// <summary>The floor is cleared: light floods the gate's doorway, widening from a slit as it opens.</summary>
+        public void OpenExit()
+        {
+            CloseExit();
+            if (_vista == null || _dresser == null) return;
+            _dresser.VistaDoor(out var at, out var size);
+            var t = _biome;
+            var hot = Color.Lerp(t.Fire, Color.white, 0.45f);
+            _exitGlow = new GameObject("ExitGlow").transform;
+            _exitGlow.SetParent(_vista, false);
+            _exitGlow.localPosition = at;
+            var k = _kit;
+            k.Kit.Glow(_exitGlow, new Vector3(0, size.y * 0.5f, 0), new Vector3(size.x, size.y, 0.03f), hot, PrimitiveType.Cube);
+            k.Halo(_exitGlow, new Vector3(0, size.y * 0.55f, -0.2f), Mathf.Max(3.2f, size.y * 1.5f), t.Fire.WithAlpha(0.4f));
+            k.Pool(_exitGlow, new Vector3(0, 0.02f - at.y, -1.6f), 3.6f, t.Fire.WithAlpha(0.3f));
+            _exitLamp = k.Lamp(_exitGlow, new Vector3(0, size.y * 0.5f, -0.8f), t.Fire, 7f, 0f);
+            _exitGlow.localScale = new Vector3(0.04f, 1f, 1f);
+            _exitAge = 0f;
+            _fx?.Sparkle(_exitGlow.position + new Vector3(0, 0.5f, -0.4f), t.Fire, 1.2f, 24);
+        }
+
+        /// <summary>Puts the gate's light out (a new floor begins).</summary>
+        public void CloseExit()
+        {
+            if (_exitGlow != null) WorldKit.Discard(_exitGlow.gameObject);
+            _exitGlow = null;
+            _exitLamp = null;
+            _exitAge = -1f;
+        }
+
+        private void AnimateExit()
+        {
+            if (_exitAge < 0f || _exitGlow == null) return;
+            _exitAge += Time.deltaTime;
+            float k = Mathf.Clamp01(_exitAge / ExitOpenSeconds);
+            float open = 1f - (1f - k) * (1f - k) * (1f - k);
+            _exitGlow.localScale = new Vector3(Mathf.Lerp(0.04f, 1f, open), 1f, 1f);
+            if (_exitLamp != null) _exitLamp.intensity = ExitLight * open * (1f + 0.07f * Mathf.Sin(_exitAge * 9f));
+        }
+
+        /// <summary>Where the vista stands: riding <paramref name="ride"/> ahead, or held at the floor's end when that is nearer.</summary>
+        private float VistaZ(float ride) => _hasExit ? Mathf.Min(ride, _exitZ) : ride;
+
         /// <summary>Builds segments around the given z and drops the ones far behind.</summary>
         public void Follow(float z)
         {
             _followZ = z;
             if (_dresser == null) return;
             int current = Mathf.FloorToInt(z / SegmentLength);
-            for (int i = current - Behind; i <= current + Ahead; i++)
+            int last = current + Ahead;
+            // Nothing is built behind the wall that seals the floor's end.
+            if (HasExit) last = Mathf.Min(last, Mathf.FloorToInt((_exitTarget + ExitWallDepth) / SegmentLength));
+            for (int i = current - Behind; i <= last; i++)
             {
                 if (!_segments.ContainsKey(i)) _segments[i] = BuildSegment(i);
             }
@@ -200,7 +290,7 @@ namespace GaliosDen.Game.World
             _stale.Clear();
             foreach (var key in _segments.Keys)
             {
-                if (key < current - Behind - 1 || key > current + Ahead + 2) _stale.Add(key);
+                if (key < current - Behind - 1 || key > current + Ahead + 2 || (HasExit && key > last)) _stale.Add(key);
             }
 
             foreach (var key in _stale)
@@ -210,20 +300,25 @@ namespace GaliosDen.Game.World
             }
 
             _ambience.localPosition = new Vector3(0, 0, z);
-            if (_vista != null) _vista.localPosition = new Vector3(0, 0, z + VistaAhead);
+            if (_vista != null) _vista.localPosition = new Vector3(0, 0, VistaZ(z + VistaAhead));
         }
 
         /// <summary>The vista's root while one is built (for tests and galleries).</summary>
         public Transform Vista => _vista;
 
-        /// <summary>Keeps the vista a fixed distance ahead of the camera as it walks, so the far end never comes closer.</summary>
+        /// <summary>
+        /// Keeps the vista a fixed distance ahead of the camera as it walks,
+        /// until the floor's end is nearer than that: then it stands there and
+        /// the heir closes on it.
+        /// </summary>
         private void LateUpdate()
         {
             if (_vista == null) return;
+            if (_hasExit) _exitZ = Mathf.MoveTowards(_exitZ, _exitTarget, ExitSlide * Time.deltaTime);
             var camera = Camera.main;
             if (camera == null) return;
             float z = camera.transform.position.z - transform.position.z + CameraBehindHero + VistaAhead;
-            _vista.localPosition = new Vector3(0, 0, z);
+            _vista.localPosition = new Vector3(0, 0, VistaZ(z));
         }
 
         /// <summary>A glowing stairway down, placed at the end of a cleared floor.</summary>
@@ -259,6 +354,7 @@ namespace GaliosDen.Game.World
 
         private void Update()
         {
+            AnimateExit();
             if (_transitionTime < 0f) return;
             _transitionTime += Time.unscaledDeltaTime;
             float t = _transitionTime;
@@ -326,6 +422,8 @@ namespace GaliosDen.Game.World
         /// <summary>The biome's far end: built once, baked to a few draw calls, and moved, never rebuilt, as the hero walks.</summary>
         private void BuildVista(BiomeTheme theme)
         {
+            // The gate's light is the old vista's child: it goes with it.
+            CloseExit();
             if (_vista != null) WorldKit.Discard(_vista.gameObject);
             _vistaBaked?.Release();
             _vista = null;
@@ -347,7 +445,7 @@ namespace GaliosDen.Game.World
 
             _vistaBaked = WorldBaker.Bake(still, _kit.Art);
             _vista = root;
-            _vista.localPosition = new Vector3(0, 0, _followZ + VistaAhead);
+            _vista.localPosition = new Vector3(0, 0, VistaZ(_followZ + VistaAhead));
         }
 
         private GameObject BuildSegment(int index)

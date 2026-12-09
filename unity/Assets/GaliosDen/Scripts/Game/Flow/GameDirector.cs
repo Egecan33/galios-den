@@ -305,6 +305,7 @@ namespace GaliosDen.Game.Flow
         {
             var hall = _c.Dungeon.Hall;
             hall.Show(instant);
+            _c.Sound.Music?.Play(GaliosDen.Game.Audio.MusicKeys.Hall);
             var bloodline = Family.Bloodline;
             hall.SetCrestColor(HeroLooks.Crest(bloodline.Current.Look));
             hall.LightChild(-1);

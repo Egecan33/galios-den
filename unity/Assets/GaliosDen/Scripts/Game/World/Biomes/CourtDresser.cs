@@ -67,6 +67,13 @@ namespace GaliosDen.Game.World
             size = 0.05f;
         }
 
+        /// <summary>The double door between the gold jambs.</summary>
+        public override void VistaDoor(out Vector3 at, out Vector2 size)
+        {
+            at = new Vector3(0, 0.1f, -0.17f);
+            size = new Vector2(2.0f, 3.6f);
+        }
+
         public override void Vista(Transform still, Transform live, WorldMotion motion, BiomeTheme theme)
         {
             var t = theme;
