@@ -109,20 +109,14 @@ namespace GaliosDen.Core.Locale
                 foreach (var (name, value) in slots)
                     values[name] = value is IFormattable f ? f.ToString(null, CultureInfo.InvariantCulture) : value?.ToString() ?? string.Empty;
             string english = Translator.Render(template, values, Languages.English);
-            if (!Recent.ContainsKey(english))
-            {
-                if (Recent.Count >= RecentLimit) Recent.Remove(RecentOrder.Dequeue());
-                Recent[english] = new Formatted(template, values);
-                RecentOrder.Enqueue(english);
-            }
-
+            Remember(english, new Formatted(template, values));
             return english;
         }
 
         /// <summary>The template and slots behind a text made by <see cref="Format"/>, or false.</summary>
         public static bool TryGetFormat(string english, out string template, out IReadOnlyDictionary<string, string> slots)
         {
-            if (Recent.TryGetValue(english ?? string.Empty, out var f))
+            if (Recent.TryGetValue(english ?? string.Empty, out var f) && f.Template != null)
             {
                 template = f.Template;
                 slots = f.Slots;
@@ -131,6 +125,19 @@ namespace GaliosDen.Core.Locale
 
             template = null;
             slots = null;
+            return false;
+        }
+
+        /// <summary>A text made by <see cref="Format"/>, <see cref="Join"/> or <see cref="List"/>, rebuilt in the translator's language.</summary>
+        internal static bool TryComposite(string text, Translator translator, out string result)
+        {
+            if (Recent.Count > 0 && text != null && Recent.TryGetValue(text, out var formatted))
+            {
+                result = formatted.In(translator);
+                return true;
+            }
+
+            result = null;
             return false;
         }
 
@@ -153,12 +160,32 @@ namespace GaliosDen.Core.Locale
                 Slots = slots;
             }
 
+            public Formatted(string separator, List<string> parts, bool list)
+            {
+                Separator = separator;
+                Parts = parts;
+                IsList = list;
+            }
+
+            public string Separator { get; }
+
+            public List<string> Parts { get; }
+
+            public bool IsList { get; }
+
             public string Template { get; }
 
             public Dictionary<string, string> Slots { get; }
 
             public string In(Translator translator)
             {
+                if (Parts != null)
+                {
+                    var parts = new List<string>(Parts.Count);
+                    foreach (string part in Parts) parts.Add(translator.Slot(part, 0));
+                    return IsList ? ListIn(translator.Language, parts) : string.Join(Separator, parts);
+                }
+
                 string target = translator.Lookup(Template);
                 if (target == null)
                 {
@@ -179,16 +206,67 @@ namespace GaliosDen.Core.Locale
             return t == null ? english : t.Translate(english);
         }
 
-        internal static string Join(IEnumerable<string> parts, string separator)
+        /// <summary>
+        /// Joins English parts (sentences of a paragraph, say) with
+        /// <paramref name="separator"/> and remembers the parts, so the sink
+        /// translates each one and joins them the same way.
+        /// </summary>
+        public static string Join(string separator, IEnumerable<string> parts)
         {
+            var list = new List<string>(parts ?? Array.Empty<string>());
+            string english = string.Join(separator ?? string.Empty, list);
+            Remember(english, new Formatted(separator ?? string.Empty, list, false));
+            return english;
+        }
+
+        /// <summary>
+        /// A list in English ("a, b and c") whose items the sink translates
+        /// and joins the language's way ("a, b ve c", "a, b und c", "a, b y c").
+        /// </summary>
+        public static string List(IEnumerable<string> items)
+        {
+            var list = new List<string>(items ?? Array.Empty<string>());
+            string english = ListIn(Languages.English, list);
+            Remember(english, new Formatted(null, list, true));
+            return english;
+        }
+
+        /// <summary>Items joined as a list in <paramref name="language"/>: commas, and the language's "and" before the last.</summary>
+        public static string ListIn(string language, IReadOnlyList<string> items)
+        {
+            if (items.Count == 0) return string.Empty;
+            if (items.Count == 1) return items[0];
+            string and = language == Languages.Turkish ? " ve " : language == Languages.German ? " und " : language == Languages.Spanish ? " y " : " and ";
+
+            // Spanish writes "e" for "y" before a word that starts with the sound i ("Fuego e Hielo").
+            string last = items[items.Count - 1];
+            if (language == Languages.Spanish && StartsWithI(last)) and = " e ";
             var sb = new StringBuilder();
-            foreach (var p in parts)
+            for (int i = 0; i < items.Count - 1; i++)
             {
-                if (sb.Length > 0) sb.Append(separator);
-                sb.Append(p);
+                if (i > 0) sb.Append(", ");
+                sb.Append(items[i]);
             }
 
-            return sb.ToString();
+            return sb.Append(and).Append(last).ToString();
+        }
+
+        private static bool StartsWithI(string word)
+        {
+            string w = Translator.StripTags(word ?? string.Empty).TrimStart().ToLowerInvariant();
+            if (w.StartsWith("hie", StringComparison.Ordinal) || w.StartsWith("hia", StringComparison.Ordinal)) return false;
+            return w.StartsWith("i", StringComparison.Ordinal) || w.StartsWith("í", StringComparison.Ordinal) || w.StartsWith("hi", StringComparison.Ordinal) || w.StartsWith("hí", StringComparison.Ordinal);
+        }
+
+        private static void Remember(string english, Formatted how)
+        {
+            if (Recent.ContainsKey(english)) Recent[english] = how;
+            else
+            {
+                if (Recent.Count >= RecentLimit) Recent.Remove(RecentOrder.Dequeue());
+                Recent[english] = how;
+                RecentOrder.Enqueue(english);
+            }
         }
     }
 }

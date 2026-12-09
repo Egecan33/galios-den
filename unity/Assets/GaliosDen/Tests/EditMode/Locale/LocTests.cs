@@ -167,6 +167,28 @@ msgstr """"
         }
 
         [Test]
+        public void JoinsAndListsAreRebuiltFromTheirParts()
+        {
+            string para = Loc.Join(" ", new[] { "Settings", "Floor 3" });
+            string list = Loc.List(new[] { "Gold", "Settings", "Bone Colossus" });
+            Assert.That(list, Is.EqualTo("Gold, Settings and Bone Colossus"));
+            Loc.Use("tr");
+            Assert.That(Loc.Translate(para), Is.EqualTo("Ayarlar Kat 3"));
+            Assert.That(Loc.Translate(list), Is.EqualTo("Altın, Ayarlar ve Kemik Devi"));
+            Assert.That(Loc.ListIn("es", new[] { "Agua", "Hilo" }), Is.EqualTo("Agua e Hilo"));
+            Assert.That(Loc.ListIn("es", new[] { "Fuego", "Iras" }), Is.EqualTo("Fuego e Iras"));
+            Assert.That(Loc.ListIn("es", new[] { "Agua", "Hierro" }), Is.EqualTo("Agua y Hierro"));
+        }
+
+        [Test]
+        public void TemplatesMatchWhateverTheCaseAndThroughColouredWords()
+        {
+            Loc.Use("tr");
+            Assert.That(Loc.Translate("BONE COLOSSUS GUARDS FLOOR 5."), Is.EqualTo("KEMİK DEVİ, 5. KATI BEKLİYOR."));
+            Assert.That(Loc.Translate("<color=#FF0000>Bone Colossus</color> guards floor 5."), Is.EqualTo("Kemik Devi, 5. katı bekliyor."));
+        }
+
+        [Test]
         public void PluralBlocksChooseByTheLanguagesRule()
         {
             var slots = new Dictionary<string, string> { { "n", "1" } };

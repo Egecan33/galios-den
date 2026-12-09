@@ -112,10 +112,10 @@ namespace GaliosDen.Core.Locale
         /// <summary>Steps 1 to 4 on the whole text; null when none fits.</summary>
         private string Whole(string text, int depth)
         {
-            if (_plain.TryGetValue(text, out string exact)) return exact;
+            if (_plain.TryGetValue(text, out string exact)) return Capitals(exact, text);
 
             string normal = Normalize(text, out var numbers);
-            if (numbers.Count > 0 && _plain.TryGetValue(normal, out string numbered)) return Render(numbered, Numbers(numbers), Language);
+            if (numbers.Count > 0 && _plain.TryGetValue(normal, out string numbered)) return Capitals(Render(numbered, Numbers(numbers), Language), text);
 
             if (_folded.TryGetValue(Fold(normal), out string key) && _plain.TryGetValue(key, out string folded))
                 return MatchCase(Render(folded, Numbers(numbers), Language), text, key);
@@ -124,8 +124,15 @@ namespace GaliosDen.Core.Locale
             {
                 foreach (var template in _templates)
                 {
-                    string filled = template.TryFill(this, text, depth);
+                    string filled = template.TryFill(this, text, depth, false);
                     if (filled != null) return filled;
+                }
+
+                // Code that puts a sentence in capitals, or changes its first letter: the same templates, blind to case.
+                foreach (var template in _templates)
+                {
+                    string filled = template.TryFill(this, text, depth, true);
+                    if (filled != null) return MatchCase(filled, text, template.Key);
                 }
             }
 
@@ -138,7 +145,18 @@ namespace GaliosDen.Core.Locale
             complete = true;
             if (depth >= MaxDepth) return null;
 
-            // Rich text tags first: the words between them.
+            // Rich text tags: first the words without them, as one sentence (a colour lost is better than a sentence cut in three)...
+            if (text.IndexOf('<') >= 0)
+            {
+                string bare = StripTags(text);
+                if (bare != text && LooksLikeOneSentence(text))
+                {
+                    string whole = Whole(bare, depth + 1);
+                    if (whole != null) return whole;
+                }
+            }
+
+            // ...then the words between them.
             if (text.IndexOf('<') >= 0)
             {
                 var sb = new StringBuilder(text.Length + 16);
@@ -222,10 +240,34 @@ namespace GaliosDen.Core.Locale
         internal string Slot(string value, int depth)
         {
             if (string.IsNullOrEmpty(value) || !HasLetter(value)) return Numbers(value);
+            if (Loc.TryComposite(value, this, out string composite)) return composite;
             return Whole(value, depth + 1) ?? Parts(value, depth + 1, out _) ?? value;
         }
 
         // ---------- Helpers ----------
+
+        /// <summary>The text without its rich text tags.</summary>
+        public static string StripTags(string text)
+        {
+            if (text.IndexOf('<') < 0) return text;
+            var sb = new StringBuilder(text.Length);
+            for (int i = 0; i < text.Length; i++)
+            {
+                int close = text[i] == '<' ? LangRules.TagEnd(text, i) : -1;
+                if (close > i)
+                {
+                    i = close;
+                    continue;
+                }
+
+                sb.Append(text[i]);
+            }
+
+            return sb.ToString();
+        }
+
+        /// <summary>Tags inside a running sentence (a coloured word mid-line), not tags around whole lines or parts.</summary>
+        private static bool LooksLikeOneSentence(string text) => text.IndexOf('\n') < 0 && text.IndexOf(" · ", StringComparison.Ordinal) < 0;
 
         /// <summary>The numbers in a text without letters, written the language's way.</summary>
         private string Numbers(string text)
@@ -290,6 +332,10 @@ namespace GaliosDen.Core.Locale
 
         /// <summary>A key folded for case-blind lookup.</summary>
         private static string Fold(string text) => text.ToUpperInvariant();
+
+        /// <summary>Capitals in, capitals out: a heading written in capitals stays in capitals whatever the table says.</summary>
+        private string Capitals(string translated, string input) =>
+            LangRules.IsAllUpper(input) && !LangRules.IsAllUpper(translated) ? LangRules.Upper(translated, Language) : translated;
 
         /// <summary>The translation cased like the input was against its key: all capitals, or the first letter.</summary>
         private string MatchCase(string translated, string input, string key)
@@ -435,6 +481,7 @@ namespace GaliosDen.Core.Locale
         private sealed class Template
         {
             private readonly Regex _pattern;
+            private readonly Regex _folded;
             private readonly string _anchor;
             private readonly string _translation;
             private readonly List<string> _names = new List<string>();
@@ -465,15 +512,19 @@ namespace GaliosDen.Core.Locale
                 sb.Append(Regex.Escape(tail)).Append('$');
                 _anchor = longest;
                 _pattern = new Regex(sb.ToString(), RegexOptions.CultureInvariant | RegexOptions.Singleline);
+                _folded = new Regex(sb.ToString(), RegexOptions.CultureInvariant | RegexOptions.Singleline | RegexOptions.IgnoreCase);
+                Key = key;
             }
 
             /// <summary>How many fixed characters the key has: more means more specific.</summary>
             public int Literal { get; }
 
-            public string TryFill(Translator owner, string text, int depth)
+            public string Key { get; }
+
+            public string TryFill(Translator owner, string text, int depth, bool anyCase)
             {
-                if (_anchor.Length > 0 && text.IndexOf(_anchor, StringComparison.Ordinal) < 0) return null;
-                var m = _pattern.Match(text);
+                if (_anchor.Length > 0 && text.IndexOf(_anchor, anyCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal) < 0) return null;
+                var m = (anyCase ? _folded : _pattern).Match(text);
                 if (!m.Success) return null;
                 var slots = new Dictionary<string, string>(_names.Count);
                 foreach (string name in _names)

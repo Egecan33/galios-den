@@ -1,0 +1,3 @@
+# Texts the inventory finds in the code that no player reads: one per line, exactly as in the code (\n for a new line).
+# Old names kept only to rename saves.
+Ultimate Galio
