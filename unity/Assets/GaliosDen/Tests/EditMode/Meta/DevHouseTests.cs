@@ -78,6 +78,17 @@ namespace GaliosDen.Core.Tests.Meta
         }
 
         [Test]
+        public void Any_seed_and_language_leaves_nothing_closed_and_opens_on_a_sound_heir([Values(1UL, 2UL, 3UL, 7UL, 11UL, 77UL)] ulong seed, [Values(null, "en", "tr", "de")] string language)
+        {
+            // The game builds it from the launch's seed and the device's language (?dev=1&seed=7 in DevModeTests).
+            var family = DevHouse.Build(seed, language);
+            Assert.That(DevHouse.Closed(family), Is.Empty);
+            var heir = family.Bloodline.Current;
+            Assert.That(family.Might(heir), Is.EqualTo(FamilyTuning.MightCap));
+            Assert.That(HeirChoice.Flaws(heir), Is.Zero, "no burdens or quirks");
+        }
+
+        [Test]
         public void It_opens_on_a_sound_heir_and_the_next_pick_after_a_fall_is_sound_too()
         {
             var family = DevHouse.Build();

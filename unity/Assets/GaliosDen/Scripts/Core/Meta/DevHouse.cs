@@ -428,15 +428,20 @@ namespace GaliosDen.Core.Meta
         /// <summary>An adult of every class ready to go down, everyone of age at the top of their might.</summary>
         private static void ReadyEveryClass(Progression family, IRandom random)
         {
+            // Honed, an adult reaches full might; one just come of age may still fall short, so a class with
+            // nobody at full might gets a cousin of age (which adults the history left depends on the seed and the names).
+            family.Bloodline.HoneEveryAdult();
+            bool Full(Heir p) => family.Might(p) == FamilyTuning.MightCap;
             foreach (var info in HeroClassCatalog.All)
             {
-                if (!family.Candidates.Any(p => p.Class == info.Id)) family.Bloodline.SummonDevCadet(info.Id, random, family.Names);
+                if (!family.Candidates.Any(p => p.Class == info.Id && Full(p))) family.Bloodline.SummonDevCadet(info.Id, random, family.Names);
             }
 
             // The house opens on a sound heir, and the next pick after a fall is sound too: at least two adults
             // at full might without burdens or quirks (gene-free cousins when the history left fewer). The
             // flawed stay in the family for variety, but the picker ranks them after.
-            int clean = family.Candidates.Count(p => HeirChoice.Flaws(p) == 0);
+            family.Bloodline.HoneEveryAdult();
+            int clean = family.Candidates.Count(p => Full(p) && HeirChoice.Flaws(p) == 0);
             for (int i = 0; clean < SoundHeirs; i++, clean++)
             {
                 family.Bloodline.SummonPlainCadet(i % 2 == 0 ? HeroClassId.Knight : HeroClassId.Duelist, random, family.Names);
