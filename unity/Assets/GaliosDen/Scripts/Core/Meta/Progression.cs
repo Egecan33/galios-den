@@ -27,7 +27,7 @@ namespace GaliosDen.Core.Meta
     /// game layer moves to the new verbs.
     /// </para>
     /// </summary>
-    public sealed class Progression
+    public sealed partial class Progression
     {
         // Replaced whole only by StartOver (reset all progress); everything else changes it in place.
         private ProgressionState _state;
@@ -901,7 +901,8 @@ namespace GaliosDen.Core.Meta
                 .WithRankPerks(Live.Rank)
                 .WithPact(PlaytestPact ?? SwornPact)
                 .ForMode(mode)
-                .Build();
+                .Build()
+                .WithLegacy(Legacy, mode);
         }
 
         /// <summary>

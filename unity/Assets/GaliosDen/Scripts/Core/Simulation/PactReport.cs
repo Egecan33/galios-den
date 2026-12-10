@@ -57,7 +57,7 @@ namespace GaliosDen.Core.Simulation
         public static HeroProfile LateKnight(int blight) => Endgame(PactRules.Standard(blight));
 
         public static HeroProfile Endgame(Pact pact) =>
-            SimFamilies.Profile(HeroClassId.Knight, null, SimFamilies.FullManor(), AllHeirlooms, null, GameModeId.Bloodline, SimFamilies.MaxGear(), pact);
+            SimFamilies.Profile(HeroClassId.Knight, null, SimFamilies.FiveLevelManor(), AllHeirlooms, null, GameModeId.Bloodline, SimFamilies.MaxGear(), pact);
 
         public static IReadOnlyList<HeirloomId> AllHeirlooms => new[] { HeirloomId.Gatekey, HeirloomId.HexThread, HeirloomId.ColossusMarrow, HeirloomId.ShadeCloak, HeirloomId.KeepersLantern };
 

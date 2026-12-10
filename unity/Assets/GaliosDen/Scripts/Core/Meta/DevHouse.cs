@@ -61,6 +61,7 @@ namespace GaliosDen.Core.Meta
             BuildAll(family);
             OpenEverything(family, random);
             ReadyEveryClass(family, random);
+            foreach (var boon in LegacyCatalog.All) family.Legacy.Restore(boon.Id, boon.MaxSteps);
             return family;
         }
 
@@ -154,6 +155,11 @@ namespace GaliosDen.Core.Meta
             foreach (var item in EveryGearKey())
             {
                 if (!codex.HasFound(item)) closed.Add("gear " + item.Key);
+            }
+
+            foreach (var boon in LegacyCatalog.All)
+            {
+                if (!family.Legacy.IsMaxed(boon.Id)) closed.Add("legacy " + boon.Id + " at " + family.Legacy.Steps(boon.Id) + "/" + boon.MaxSteps);
             }
 
             if (family.Live.Rank < RankCurve.MaxRank) closed.Add("rank " + family.Live.Rank);

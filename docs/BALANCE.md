@@ -543,6 +543,62 @@ At run 120: 103 of the blood and 93 married in per family; 33 fell, 138 died of 
 - **Size.** The tree reaches 86 people by run 60 and about 196 by run 120; 22 to 25 live at once (at most 14 of the blood, the rest married in). The family tree screen is built for that.
 - **Cadets.** A cadet is summoned when everyone of the blood is dead and no child is left, 6.7 times in 120 runs here (about once every 18 runs): the bot always sends the strongest, often the same veteran, until they fall.
 
+## Depth and the wall
+
+Measured on 10 December 2026 for the deep-floor pass (`DepthReport`, `DepthReportTests.Print_the_depth_report` with `DEPTH_RUNS=300`; the targets are kept in CI by `DepthTargetTests`, 300 runs each). Whole descents from floor 1 with the greedy bot (it never leaves), so a row says how far each house really gets.
+
+**Why.** The owner, with the developer house (everything built, Legendary +5 gear, every heirloom), fell on floor 8. Before the pass, the maxed house with the Human pilot cleared a mean 16.7 floors and beat the First Keeper 69% of the time, but a player halfway between Novice and Human cleared 9.4 floors and beat it 0%: the den's floors grow faster than any heir could. The pass added one more pilot and three levers.
+
+- **The average player** (`DepthReport.Steady`): timing noise 0.0675 s, mistake chance 10.5%, 5.5 taps/s, halfway between Novice and Human. Calibrated on the owner's descent: the old maxed house with this pilot fell around floor 8 to 10 (mean 9.4). The struggling player is `Novice`, the good one `Human`.
+- **Boss spoils** inside a descent (+8 attack and half the max HP healed for every boss felled; none from Blight 10).
+- **The raised Manor and gear** (Forge and Infirmary 8, Apothecary 4, gear +8).
+- **The family's legacy** (Vigor, Edge, Clear Mind, Brew, Second Wind).
+
+### The three houses
+
+| House | Max HP | Attack roll floor 1 | Attack roll floor 15 | Damage taken x | Potions | Focus at start |
+| --- | --- | --- | --- | --- | --- | --- |
+| fresh (Knight, nothing built) | 100 | 8-42 | 8-67 | 1.00 | 3 | 0 |
+| half (Forge and Infirmary 4, Apothecary 2, Training Yard 1, mid gear, three heirlooms, Vigor 3, Edge 3, Brew 2, Clear Mind 1) | 264 | 37-71 | 37-96 | 0.97 | 5 | 0 |
+| maxed (the developer house: every level, Legendary +8 gear, every heirloom and legacy step) | 415 | 61-95 | 61-120 | 0.85 | 7 | 3 |
+
+### How far each gets (300 descents each)
+
+| House | Player | Mean floors | Median fall | Beats Galio | Hexmother | Colossus | Shade Knight | First Keeper |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| fresh | struggling | 1.3 | 2 | 0% | 0% | 0% | 0% | 0% |
+| fresh | average | 2.1 | 3 | 10% | 0% | 0% | 0% | 0% |
+| fresh | good | 3.5 | 3 | 50% | 2% | 0% | 0% | 0% |
+| half | struggling | 3.9 | 6 | 64% | 2% | 0% | 0% | 0% |
+| half | average | 7.8 | 9 | 98% | 84% | 13% | 1% | 0% |
+| half | good | 12.9 | 12 | 100% | 99% | 83% | 42% | 27% |
+| maxed | struggling | 10.3 | 12 | 100% | 99% | 70% | 16% | 0% |
+| maxed | average | 16.6 | 18 | 100% | 100% | 100% | 98% | 69% |
+| maxed | good | 33.6 | 35 | 100% | 100% | 100% | 100% | 100% |
+
+Against the targets: a fresh house falls on floors 2 to 4 (median 2 and 3; Galio on floor 3 takes 52% of the average player's descents). A half-built house gets about two thirds of the way to the First Keeper: the average player reaches floor 9 in 84% of descents and the Bone Colossus is its wall (54% of its falls). A maxed house beats the First Keeper in 69% of the average player's descents and every time for the good player, who goes on to a mean 33.6 floors; the struggling player still falls to the Shade Knight. The bands in `DepthTargetTests` are: fresh median 2 to 4; half reaches floor 9 over 70%, falls 8 to 12, First Keeper under 10%; maxed First Keeper over 60% (average), over 95% (good), under 20% (struggling).
+
+### The Pact still bites
+
+The maxed house beats the First Keeper every time with the good player, so the Pact has to stay its challenge. Spoils fade with Blight (a tenth per Blight, none from 10), and with that the good player's First Keeper rate in whole descents is 100% at Blight 0, 60% at Blight 20 and 0% at Blight 30; every curse at once leaves 64%. These descents play on past floor 18: Wardens' Wrath used to crash on Ultimate Gabalio (`PactRules.WardenMove` had no case for him), fixed with his learned move, Sigil (`PactBossCoverageTests`). `DepthTargetTests.The_Pact_and_the_curses_still_beat_a_maxed_house` keeps these.
+
+### Descents to max everything
+
+`DepthReportTests.Print_the_pace`: 300 families from the founder each for the average and the good player, sensible bot, buying the cheapest Manor level first and the cheapest legacy step after every descent (shrine at 10% of income).
+
+| Player | Whole Manor (median descents) | Every legacy step (median) | Legacy steps after 65 descents | After 100 |
+| --- | --- | --- | --- | --- |
+| average | 127 (108 to 148) | 142 (140 to 151) | 12 of 17 | 14 |
+| good | 81 (74 to 90) | 140 (140 to 142) | 12 of 17 | 15 |
+
+The legacy is the longer goal for both players: most of its points come from descents and feats, which every family earns at the same pace, while the deepest-floor and boss points are capped. Maxing everything takes about 140 descents (about 15 to 18 hours at 6 to 7 minutes a descent plus the hall). The families in this table leave sensibly and start from the Map Room, so their deepest floor stays near 12; a family that pushes deeper earns its last steps sooner.
+
+### What moved in the other bands
+
+- The "full manor" families of the bands, the Pact and the living family are now the five-level Manor (`SimFamilies.FiveLevelManor`), the stage at about 65 descents; their bands did not move apart from the spoils. Spoils lift the late family's First Keeper from about 22% to 34% (band 22 to 44%) and the living family's might-capped one to 38% (check under 48%).
+- A full +8 Legendary loadout is 29 to 40% of the raised Manor's 370 PP (was 26 to 35% of 264 at +5). Mid gear's share of the Manor's depth gain is 12 to 30%.
+- The economy ledger's average family finds its first Epic by descent 6 (band now 5 to 20): the legacy's first cheap steps take a new family a floor deeper sooner.
+
 ## Ultimate Gabalio
 
 The secret sixth boss waits on floor 18 for a family that has felled the First Keeper. `UltimateGalioBandTests` plays 600 seeded runs of a human with a full manor, three heirlooms and gear against Galio and against him on the same floor, and 60 runs of a perfect pilot. The band is 18 to 45% for the human, and clearly below Galio's rate, and at least 95% for the perfect pilot. In the latest run the human beat Galio 48% of the time and Ultimate Gabalio 37% of 582 fights, and the perfect pilot won every time. `DenBalance` gives him 1.1x Galio's HP and attack, armor 50 and a windup of 1.0.

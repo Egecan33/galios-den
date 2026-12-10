@@ -134,6 +134,9 @@ namespace GaliosDen.Core.Model
         /// <summary>Shade Cloak: the lethal hit it turns aside, once per run.</summary>
         public bool ShadeCloakUsed { get; private set; }
 
+        /// <summary>Second Wind: the killing blow it turned aside, once per run.</summary>
+        public bool SecondWindUsed { get; internal set; }
+
         public bool IsDead => Hp <= 0;
 
         public bool IsRaging => RageCharges > 0;
@@ -163,6 +166,15 @@ namespace GaliosDen.Core.Model
                 int cut = Hp - 1;
                 Hp = 1;
                 return cut;
+            }
+
+            if (amount >= Hp && Profile.SecondWindShare > 0 && !SecondWindUsed)
+            {
+                SecondWindUsed = true;
+                int left = Math.Max(1, (int)Math.Round(MaxHp * Profile.SecondWindShare, MidpointRounding.AwayFromZero));
+                int lost = Math.Max(0, Hp - left);
+                Hp = Math.Max(Hp, left);
+                return lost;
             }
 
             int applied = Math.Min(amount, Hp);

@@ -627,8 +627,10 @@ namespace GaliosDen.Core.Combat
         private int HurtHero(int damage, BlowSource source, PatternId? pattern)
         {
             bool cloakReady = !Hero.ShadeCloakUsed;
+            bool windReady = !Hero.SecondWindUsed;
             int taken = Hero.TakeDamage(damage);
             if (cloakReady && Hero.ShadeCloakUsed) Emit(new DuelEvent(DuelEventKind.ShadeCloak));
+            if (windReady && Hero.SecondWindUsed) Emit(new DuelEvent(DuelEventKind.SecondWind, Hero.Hp));
             _encounter.DamageToHero += taken;
             Emit(new DuelEvent(DuelEventKind.HeroHit, taken, source, pattern: pattern));
             if (Hero.IsDead)

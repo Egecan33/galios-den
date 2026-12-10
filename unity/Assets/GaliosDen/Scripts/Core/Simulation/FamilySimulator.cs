@@ -161,6 +161,9 @@ namespace GaliosDen.Core.Simulation
 
         /// <summary>Gold every repair of the worn gear would have cost at this return (paid or not).</summary>
         public int RepairBill { get; internal set; }
+
+        /// <summary>Legacy boon steps the family owns after this run's shopping.</summary>
+        public int LegacySteps { get; internal set; }
     }
 
     /// <summary>A family played from its founder: every run, and when the manor was finished.</summary>
@@ -181,6 +184,9 @@ namespace GaliosDen.Core.Simulation
         public int? RunsToFinishManor { get; }
 
         /// <summary>Hours played when the manor was finished; null if never.</summary>
+        /// <summary>The descent after which every legacy boon was maxed; null when it never was.</summary>
+        public int? RunsToFinishLegacy => Runs.FirstOrDefault(r => r.LegacySteps >= LegacyCatalog.All.Sum(b => b.MaxSteps))?.Index;
+
         public double? HoursToFinishManor => RunsToFinishManor.HasValue ? Runs[RunsToFinishManor.Value - 1].TotalSeconds / 3600 : (double?)null;
     }
 
@@ -256,6 +262,7 @@ namespace GaliosDen.Core.Simulation
                 var care = DressUp(progression, (int)Math.Ceiling(budget));
                 var bought = new List<int>();
                 spent += SpendGreedily(progression, (int)Math.Ceiling(budget), bought);
+                BuyLegacy(progression);
                 clock += run.Seconds + BetweenRunsSeconds;
                 runs.Add(new FamilyRunLog
                 {
@@ -307,6 +314,7 @@ namespace GaliosDen.Core.Simulation
                     PotionsFound = run.Stats.PotionsFound,
                     PotionsDrunk = run.Stats.PotionsDrunk,
                     RepairBill = repairBill,
+                    LegacySteps = progression.Legacy.TotalSteps,
                 });
                 runs[runs.Count - 1].ManorBought.AddRange(bought);
                 runs[runs.Count - 1].BankedRarities.AddRange(summary.GearBanked.Select(g => g.Item.Rarity));
@@ -380,6 +388,28 @@ namespace GaliosDen.Core.Simulation
                     bought?.Add(bestCost);
                 }
                 else return spent;
+            }
+        }
+
+        /// <summary>Buys the cheapest legacy step the points allow until none fits.</summary>
+        public static void BuyLegacy(Progression progression)
+        {
+            while (true)
+            {
+                LegacyBoonId? cheapest = null;
+                int best = int.MaxValue;
+                foreach (var boon in LegacyCatalog.All)
+                {
+                    if (progression.CheckLegacy(boon.Id) != LegacyCheck.Ok) continue;
+                    int cost = progression.Legacy.NextCost(boon.Id).Value;
+                    if (cost < best)
+                    {
+                        best = cost;
+                        cheapest = boon.Id;
+                    }
+                }
+
+                if (!cheapest.HasValue || !progression.TryLegacy(cheapest.Value)) return;
             }
         }
 

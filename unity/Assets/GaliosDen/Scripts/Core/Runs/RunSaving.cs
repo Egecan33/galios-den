@@ -139,6 +139,7 @@ namespace GaliosDen.Core.Runs
             s.riposteReady = Hero.RiposteReady;
             s.lullabyAttacks = Hero.LullabyAttacks;
             s.shadeCloakUsed = Hero.ShadeCloakUsed;
+            s.secondWindUsed = Hero.SecondWindUsed;
 
             s.stats = Save(Stats);
             return s;
@@ -238,6 +239,7 @@ namespace GaliosDen.Core.Runs
 
             Hero.Restore(s.hp, s.healthPotions, s.ragePotions, s.rageCharges, s.attackBonus, s.focus,
                 s.bulwarkRaised, s.bulwarkBlocks, s.riposteReady, s.lullabyAttacks, s.shadeCloakUsed);
+            Hero.SecondWindUsed = s.secondWindUsed;
             Load(s.stats ?? throw new ArgumentException("The snapshot has no counts."), Stats);
         }
 

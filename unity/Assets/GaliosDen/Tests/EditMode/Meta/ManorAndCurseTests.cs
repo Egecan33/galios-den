@@ -32,9 +32,9 @@ namespace GaliosDen.Core.Tests
         }
 
         [TestCase(BuildingId.Barracks, new[] { 300, 500, 700, 1000 })]
-        [TestCase(BuildingId.Forge, new[] { 50, 200, 400, 800, 1600 })]
-        [TestCase(BuildingId.Infirmary, new[] { 50, 200, 400, 800, 1600 })]
-        [TestCase(BuildingId.Apothecary, new[] { 100, 450, 1000 })]
+        [TestCase(BuildingId.Forge, new[] { 50, 200, 400, 800, 1600, 1800, 2200, 2600 })]
+        [TestCase(BuildingId.Infirmary, new[] { 50, 200, 400, 800, 1600, 1800, 2200, 2600 })]
+        [TestCase(BuildingId.Apothecary, new[] { 100, 450, 1000, 2200 })]
         [TestCase(BuildingId.TrainingYard, new[] { 150, 700, 2000 })]
         [TestCase(BuildingId.Nursery, new[] { 400, 900, 2600 })]
         [TestCase(BuildingId.FamilyVault, new[] { 150, 800, 2400 })]
@@ -48,7 +48,7 @@ namespace GaliosDen.Core.Tests
         [Test]
         public void The_whole_manor_costs_what_its_table_adds_up_to()
         {
-            Assert.That(ManorCatalog.TotalCost(), Is.EqualTo(25350));
+            Assert.That(ManorCatalog.TotalCost(), Is.EqualTo(40750));
         }
 
         [Test]
@@ -75,7 +75,7 @@ namespace GaliosDen.Core.Tests
             Assert.That(manor.Check(BuildingId.MapRoom, 10000, new[] { BossId.Galio }), Is.EqualTo(BuildCheck.Ok));
             Assert.That(manor.Check(BuildingId.Barracks, 10000, null), Is.EqualTo(BuildCheck.ChooseClass));
 
-            var maxed = Built(BuildingId.Apothecary, 3);
+            var maxed = Built(BuildingId.Apothecary, 4);
             Assert.That(maxed.Check(BuildingId.Apothecary, 10000, null), Is.EqualTo(BuildCheck.Maxed));
             Assert.That(maxed.NextCost(BuildingId.Apothecary), Is.Null);
             Assert.Throws<InvalidOperationException>(() => maxed.Build(BuildingId.Apothecary));

@@ -71,6 +71,15 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>A gate leads into a new biome.</summary>
         Biomes,
+
+        /// <summary>The Manor page is opened once the family has legacy points and knows the Manor.</summary>
+        Legacy,
+
+        /// <summary>The gate after the first boss that left its spoils.</summary>
+        BossSpoils,
+
+        /// <summary>The gate after Second Wind first turned a killing blow aside.</summary>
+        SecondWind,
     }
 
     /// <summary>The live side of the game (the Today sheet), each explained the first time it is opened.</summary>
@@ -523,6 +532,16 @@ namespace GaliosDen.Core.Meta
                 "Every three floors the den changes: new creatures, new rooms and a new boss at the end.",
                 "The creatures below know more moves and hit harder.",
                 "The Codex lists each biome and who lives there."));
+            Add(Discovery(DiscoveryLesson.Legacy, "The Legacy", "INHERIT",
+                "Every deed of the house earns legacy: a deeper floor, a boss felled, a feat, each descent.",
+                "Spend it below the Manor's buildings on boons every heir after is born with.",
+                "Legacy is never lost. The deeper the house goes, the more it leaves."));
+            Add(Discovery(DiscoveryLesson.BossSpoils, "Boss Spoils", "TAKE",
+                "A felled boss leaves its spoils: more attack for the rest of the descent and a draught of health.",
+                "Each boss adds more. A sworn pact takes them away."));
+            Add(Discovery(DiscoveryLesson.SecondWind, "Second Wind", "RISE",
+                "The legacy's Second Wind turned a killing blow aside: you stand at half your health.",
+                "It comes once a descent. The next killing blow is the last."));
 
             // Den events and the later genes (DenLessons.cs).
             foreach (var lesson in DenLessons.Build()) Add(lesson);

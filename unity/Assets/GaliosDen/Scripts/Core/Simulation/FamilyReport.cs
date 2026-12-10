@@ -24,9 +24,9 @@ namespace GaliosDen.Core.Simulation
             BalanceReport.Batch(SimFamilies.Profile(HeroClassId.Knight, null, SimFamilies.HalfManor(), null, null, Modes.GameModeId.Bloodline, SimFamilies.MidGear(), might: might),
                 PilotSkill.Human, BotPolicy.Pushing(6), runs);
 
-        /// <summary>A late Knight (full manor, three heirlooms, late gear) with <paramref name="might"/>, from floor 10.</summary>
+        /// <summary>A late Knight (the five-level Manor, three heirlooms, late gear) with <paramref name="might"/>, from floor 10.</summary>
         public static RunBatch Late(int might, int runs) =>
-            BalanceReport.Batch(SimFamilies.Profile(HeroClassId.Knight, null, SimFamilies.FullManor(), SimFamilies.ThreeHeirlooms, null, Modes.GameModeId.Bloodline, SimFamilies.LateGear(), might: might),
+            BalanceReport.Batch(SimFamilies.Profile(HeroClassId.Knight, null, SimFamilies.FiveLevelManor(), SimFamilies.ThreeHeirlooms, null, Modes.GameModeId.Bloodline, SimFamilies.LateGear(), might: might),
                 PilotSkill.Human, BotPolicy.Pushing(15), runs, BalanceReport.LateStartFloor);
 
         /// <summary>A new family's Knight with <paramref name="might"/>, playing sensibly from floor 1.</summary>

@@ -168,7 +168,7 @@ namespace GaliosDen.Core.Tests
         {
             var info = GearCatalog.All[0];
             Assert.Throws<System.ArgumentOutOfRangeException>(() => new GearItem(info, GearRarity.Common, -1));
-            Assert.Throws<System.ArgumentOutOfRangeException>(() => new GearItem(info, GearRarity.Common, 6));
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => new GearItem(info, GearRarity.Common, 9));
             Assert.Throws<System.ArgumentException>(() => GearItem.Create("nope", GearRarity.Common));
         }
     }

@@ -14276,3 +14276,193 @@ msgstr "HAZIR"
 #: Game/UI/HudView.cs
 msgid "NEEDS FOCUS"
 msgstr "ODAK GEREK"
+
+# The deep-floor pass: the family's legacy, boss spoils and Second Wind.
+
+#. the family's legacy: lesson title, Codex shelf and Manor heading
+#: Core/Meta/Lessons.cs; Game/UI/Hall/ManorPageLegacy.cs
+msgid "The Legacy"
+msgstr "Miras"
+
+#. lesson verb and the legacy buy button (short, capitals)
+#: Core/Meta/Lessons.cs; Game/UI/Hall/ManorPageLegacy.cs
+msgid "INHERIT"
+msgstr "DEVRAL"
+
+#: Core/Meta/Lessons.cs
+msgid "Every deed of the house earns legacy: a deeper floor, a boss felled, a feat, each descent."
+msgstr "Hanenin her işi miras kazandırır: daha derin bir kat, yenilen bir muhafız, bir başarı, her iniş."
+
+#: Core/Meta/Lessons.cs
+msgid "Spend it below the Manor's buildings on boons every heir after is born with."
+msgstr "Onu Konak'taki binaların altında, sonraki her varisin doğuştan taşıdığı lütuflara harca."
+
+#: Core/Meta/Lessons.cs
+msgid "Legacy is never lost. The deeper the house goes, the more it leaves."
+msgstr "Miras asla kaybolmaz. Hane ne kadar derine inerse o kadar çok bırakır."
+
+#. what a felled boss leaves the heir for the rest of the descent
+#: Core/Meta/Lessons.cs; Game/UI/Hall/CodexLegacyShelf.cs
+msgid "Boss Spoils"
+msgstr "Muhafız Ganimeti"
+
+#. lesson verb (short, capitals)
+#: Core/Meta/Lessons.cs
+msgid "TAKE"
+msgstr "AL"
+
+#: Core/Meta/Lessons.cs
+msgid "A felled boss leaves its spoils: more attack for the rest of the descent and a draught of health."
+msgstr "Yenilen muhafız ganimetini bırakır: inişin geri kalanı için daha çok saldırı ve bir yudum can."
+
+#: Core/Meta/Lessons.cs
+msgid "Each boss adds more. A sworn pact takes them away."
+msgstr "Her muhafız biraz daha ekler. Edilen bir ahit onları alıp götürür."
+
+#. a legacy boon: once a descent a killing blow leaves half health
+#: Core/Meta/Lessons.cs; Core/Meta/Legacy.cs
+msgid "Second Wind"
+msgstr "İkinci Nefes"
+
+#. lesson verb (short, capitals)
+#: Core/Meta/Lessons.cs
+msgid "RISE"
+msgstr "DOĞRUL"
+
+#: Core/Meta/Lessons.cs
+msgid "The legacy's Second Wind turned a killing blow aside: you stand at half your health."
+msgstr "Mirasın İkinci Nefes'i öldürücü darbeyi savuşturdu: canının yarısıyla ayaktasın."
+
+#: Core/Meta/Lessons.cs
+msgid "It comes once a descent. The next killing blow is the last."
+msgstr "İniş başına bir kez gelir. Sonraki öldürücü darbe sonuncusudur."
+
+#. a legacy boon: max HP for every heir
+#: Core/Meta/Legacy.cs
+msgid "Vigor"
+msgstr "Dinçlik"
+
+#. a legacy boon: attack for every heir
+#: Core/Meta/Legacy.cs
+msgid "Edge"
+msgstr "Keskinlik"
+
+#. a legacy boon: more Focus from PERFECT answers
+#: Core/Meta/Legacy.cs
+msgid "Clear Mind"
+msgstr "Berrak Zihin"
+
+#: Core/Meta/Legacy.cs
+msgid "+20 max HP per step"
+msgstr "Adım başına +20 azami can"
+
+#: Core/Meta/Legacy.cs
+msgid "+3 attack per step"
+msgstr "Adım başına +3 saldırı"
+
+#: Core/Meta/Legacy.cs
+msgid "Perfect answers give 50% more Focus per step"
+msgstr "KUSURSUZ cevaplar adım başına %50 daha çok Odak verir"
+
+#: Core/Meta/Legacy.cs
+msgid "Health potions heal 10% more per step"
+msgstr "Can iksirleri adım başına %10 daha çok iyileştirir"
+
+#: Core/Meta/Legacy.cs
+msgid "Once per descent, a killing blow leaves you at 50% HP"
+msgstr "İniş başına bir kez, öldürücü darbe seni canının %50'siyle bırakır"
+
+#. popup over the heir (capitals)
+#: Game/Flow/CombatPresenter.cs
+msgid "SECOND WIND"
+msgstr "İKİNCİ NEFES"
+
+#. {0}: attack added; popup over the heir when a boss falls (capitals)
+#: Game/Flow/CombatPresenter.cs
+msgid "BOSS SPOILS +{0} ATTACK"
+msgstr "MUHAFIZ GANİMETİ +{0} SALDIRI"
+
+#. Codex kicker (capitals; may be followed by "  ·  " and its step)
+#: Game/UI/Hall/CodexLegacyShelf.cs
+msgid "LEGACY BOON"
+msgstr "MİRAS LÜTFU"
+
+#. {0}: next step; {1}: its price in legacy points
+#: Game/UI/Hall/CodexLegacyShelf.cs
+msgid "Step {0} costs {1} legacy."
+msgstr "{0}. adım {1} miras tutar."
+
+#. a legacy boon bought to its last step
+#: Game/UI/Hall/CodexLegacyShelf.cs
+msgid "Every step is the family's."
+msgstr "Her adım artık ailenin."
+
+#. a legacy boon bought to its last step (short)
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "Every step is the family's"
+msgstr "Her adım artık ailenin"
+
+#. {0}: legacy points earned in all; {1}: left to spend
+#: Game/UI/Hall/CodexLegacyShelf.cs
+msgid "{0} legacy earned, {1} left to spend."
+msgstr "{0} miras kazanıldı, harcanacak {1} kaldı."
+
+#. Codex kicker for the boss spoils (capitals)
+#: Game/UI/Hall/CodexLegacyShelf.cs
+msgid "IN EVERY DESCENT"
+msgstr "HER İNİŞTE"
+
+#. {0}: attack each boss adds
+#: Game/UI/Hall/CodexLegacyShelf.cs
+msgid "Every boss felled adds {0} attack for the rest of the descent and heals half your health."
+msgstr "Yenilen her muhafız inişin geri kalanı için +{0} saldırı ekler ve canının yarısını doldurur."
+
+#. {0}: the Blight from which a pact takes every spoil
+#: Game/UI/Hall/CodexLegacyShelf.cs
+msgid "A sworn pact takes a tenth of the spoils for each Blight, all of them from Blight {0}."
+msgstr "Edilen ahit her Musibet için ganimetin onda birini alır, Musibet {0} ve üstünde hepsini."
+
+#. Codex fact label: what the Pact does to it
+#: Game/UI/Hall/CodexLegacyShelf.cs
+msgid "Pact"
+msgstr "Ahit"
+
+#. {0}: legacy points to spend; under the Manor's legacy heading
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "{0} legacy to spend. Deeper floors, bosses, feats and descents earn more."
+msgstr "Harcanacak {0} miras. Derin katlar, muhafızlar, başarılar ve inişler daha fazlasını getirir."
+
+#. {0}: legacy points the next step costs
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "Needs {0} legacy"
+msgstr "{0} miras gerek"
+
+#. {0}: extra Focus in percent; legacy card
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "+{0}% Focus"
+msgstr "+%{0} Odak"
+
+#. {0}: stronger potions in percent; legacy card
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "+{0}% potions"
+msgstr "+%{0} iksir"
+
+#. Second Wind on the legacy card
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "once a descent"
+msgstr "iniş başına bir kez"
+
+#. {0}: extra Focus in percent; legacy card, shown in capitals
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "NOW +{0}% Focus"
+msgstr "ŞU AN +%{0} Odak"
+
+#. {0}: stronger potions in percent; legacy card, shown in capitals
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "NOW +{0}% potions"
+msgstr "ŞU AN +%{0} iksir"
+
+#. Second Wind on the legacy card, shown in capitals
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "NOW once a descent"
+msgstr "ŞU AN iniş başına bir kez"

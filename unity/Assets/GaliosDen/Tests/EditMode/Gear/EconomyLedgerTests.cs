@@ -56,7 +56,9 @@ namespace GaliosDen.Core.Tests
             double rare = average.MedianFirst(GearRarity.Rare, 200), epic = average.MedianFirst(GearRarity.Epic, 200);
             TestContext.WriteLine($"average: first Rare {rare}, first Epic {epic}, Legendary by 30 {average.ShareWith(GearRarity.Legendary, 30):P0}");
             Assert.That(rare, Is.InRange(2, 8));
-            Assert.That(epic, Is.InRange(8, 20));
+            // The legacy's first steps (Vigor and Edge within the first three descents) take a new family deeper
+            // sooner: the first Epic came at descent 9 before the deep-floor pass and comes at 6 now.
+            Assert.That(epic, Is.InRange(5, 20));
             // 20 families move this by a family or two (0.05 each) when the family's rolls shift; over 100 families Strong is 0.34.
             foreach (var player in LedgerPlayer.All)
             {
