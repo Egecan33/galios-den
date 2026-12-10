@@ -218,6 +218,9 @@ namespace GaliosDen.Game.UI
                 case ChronicleKind.ComingOfAge: return IconId.Descend;
                 case ChronicleKind.DeathOfAge: return IconId.Candle;
                 case ChronicleKind.CadetSummoned: return IconId.Bloodline;
+                case ChronicleKind.LessonsBegun: return IconId.Book;
+                case ChronicleKind.LessonsFinished: return IconId.Laurel;
+                case ChronicleKind.LessonsCutShort: return IconId.Scroll;
                 default: return IconId.Quill;
             }
         }
@@ -231,6 +234,9 @@ namespace GaliosDen.Game.UI
                 case ChronicleKind.ComingOfAge: return UiColors.Magic;
                 case ChronicleKind.DeathOfAge: return UiColors.Parchment;
                 case ChronicleKind.CadetSummoned: return UiColors.Gold;
+                case ChronicleKind.LessonsBegun: return UiColors.Magic;
+                case ChronicleKind.LessonsFinished: return UiColors.Gold;
+                case ChronicleKind.LessonsCutShort: return UiColors.Burden;
                 default: return UiColors.Parchment;
             }
         }

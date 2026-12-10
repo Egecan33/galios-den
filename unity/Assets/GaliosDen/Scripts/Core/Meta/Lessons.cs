@@ -493,7 +493,7 @@ namespace GaliosDen.Core.Meta
                 "LIVING shows the living and the line to the heir. A folded branch shows how many it holds: tap it to open it.",
                 "LINE shows only the heir's line, ALL the whole house. FIND lists everyone alive.",
                 "With many of age, the picker suggests three and lists the rest under ALL."));
-            Add(Family(FamilyLesson.HouseMatch, "True Blood or New Blood", "CHOOSE", HouseMatchPicture,
+            Add(Family(FamilyLesson.HouseMatch, "Kin or Outsider", "CHOOSE", HouseMatchPicture,
                 "A cousin of the house carries the family's own genes: more children breed true, and gain their blood might.",
                 "But hidden flaws double up too, and nothing new comes in. An outsider brings new genes instead."));
             Add(Family(FamilyLesson.Training, "Lessons", "TEACH", TrainingPicture,

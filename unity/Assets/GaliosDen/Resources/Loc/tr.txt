@@ -14474,8 +14474,8 @@ msgstr "{teacher} eğitti"
 
 #. lesson title: a match within the house or with an outsider
 #: Core/Meta/Lessons.cs
-msgid "True Blood or New Blood"
-msgstr "Öz Kan mı, Yeni Kan mı"
+msgid "Kin or Outsider"
+msgstr "Akraba mı, Yabancı mı"
 
 #: Core/Meta/Lessons.cs
 msgid "A cousin of the house carries the family's own genes: more children breed true, and gain their blood might."
@@ -14533,3 +14533,25 @@ msgstr "EĞİT: {pupil}"
 #: Game/UI/Hall/HeirCard.cs
 msgid "No one young of the blood to teach yet"
 msgstr "Henüz eğitilecek genç bir soylu yok"
+
+#. Codex family event: lessons begin
+#: Game/UI/Hall/CodexShelves.cs
+msgid "A Pupil Taken"
+msgstr "Bir Öğrenci Alındı"
+
+#: Game/UI/Hall/CodexShelves.cs
+msgid "Anyone of the blood who has been down may teach one younger member who never has. The Training Yard keeps one pair per level."
+msgstr "İne inmiş her soylu, hiç inmemiş daha genç bir aile üyesine ders verebilir. İdman Avlusu her seviyede bir çift barındırır."
+
+#. Codex family event: lessons finished
+#: Game/UI/Hall/CodexShelves.cs
+msgid "Lessons Learned"
+msgstr "Öğrenilen Dersler"
+
+#: Game/UI/Hall/CodexShelves.cs
+msgid "After {0} descents the pupil keeps a little of the teacher's might and a technique of the teacher's class."
+msgstr "{0} inişten sonra öğrenci, öğretmenin kudretinden biraz ve onun sınıfına özgü bir teknik kazanır."
+
+#: Game/UI/Hall/CodexShelves.cs
+msgid "A teacher who dies early, or a pupil who goes down too soon, ends the lessons. The pupil keeps the part already learned."
+msgstr "Erken ölen bir öğretmen ya da vaktinden önce ine inen bir öğrenci dersleri bitirir. Öğrenci öğrendiği kadarını korur."

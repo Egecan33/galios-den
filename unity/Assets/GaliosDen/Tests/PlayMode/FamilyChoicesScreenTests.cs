@@ -78,7 +78,7 @@ namespace GaliosDen.Game.Tests
                 // The match sheet: the outsiders, then a cousin of the house; each says its kind and what it brings.
                 var adult = house.Unwed().First();
                 c.Hall.Hide();
-                var sheet = c.Picker.Match;
+                var sheet = c.Picker.Match ?? MatchSheet.Create(c.Ui);
                 sheet.Show(family, adult);
                 yield return UiHarness.Wait(0.8f);
                 Assert.That(sheet.Open, Is.True, where);

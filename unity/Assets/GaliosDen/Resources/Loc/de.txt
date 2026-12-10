@@ -14434,8 +14434,8 @@ msgstr "gelehrt von {teacher}"
 
 #. lesson title: a match within the house or with an outsider
 #: Core/Meta/Lessons.cs
-msgid "True Blood or New Blood"
-msgstr "Eigenes oder neues Blut"
+msgid "Kin or Outsider"
+msgstr "Verwandt oder fremd"
 
 #: Core/Meta/Lessons.cs
 msgid "A cousin of the house carries the family's own genes: more children breed true, and gain their blood might."
@@ -14493,3 +14493,25 @@ msgstr "{pupil} LEHREN"
 #: Game/UI/Hall/HeirCard.cs
 msgid "No one young of the blood to teach yet"
 msgstr "Noch niemand Junges vom Blut zum Lehren"
+
+#. Codex family event: lessons begin
+#: Game/UI/Hall/CodexShelves.cs
+msgid "A Pupil Taken"
+msgstr "Ein Schüler angenommen"
+
+#: Game/UI/Hall/CodexShelves.cs
+msgid "Anyone of the blood who has been down may teach one younger member who never has. The Training Yard keeps one pair per level."
+msgstr "Wer vom Blut schon unten war, darf ein jüngeres Mitglied lehren, das noch nie unten war. Der Übungsplatz fasst ein Paar pro Stufe."
+
+#. Codex family event: lessons finished
+#: Game/UI/Hall/CodexShelves.cs
+msgid "Lessons Learned"
+msgstr "Die Lehre vollendet"
+
+#: Game/UI/Hall/CodexShelves.cs
+msgid "After {0} descents the pupil keeps a little of the teacher's might and a technique of the teacher's class."
+msgstr "Nach {0} Abstiegen behält der Schüler etwas von der Kraft des Lehrers und eine Technik von dessen Klasse."
+
+#: Game/UI/Hall/CodexShelves.cs
+msgid "A teacher who dies early, or a pupil who goes down too soon, ends the lessons. The pupil keeps the part already learned."
+msgstr "Stirbt der Lehrer früh oder steigt der Schüler zu früh hinab, endet die Lehre. Der Schüler behält, was er schon gelernt hat."
