@@ -37,6 +37,7 @@ namespace GaliosDen.Core.Meta
         public readonly LifetimeStats Stats = new LifetimeStats();
         public readonly GearLocker Gear = new GearLocker();
         public readonly PactBook Pact = new PactBook();
+        public readonly LegacyBook Legacy = new LegacyBook();
         public readonly HashSet<GameModeId> UnlockedModes = new HashSet<GameModeId>();
         public readonly SortedDictionary<int, int> DailyBests = new SortedDictionary<int, int>();
 
@@ -128,6 +129,7 @@ namespace GaliosDen.Core.Meta
 
             LoadGear(data.gear ?? new GearRecord(), state.Gear);
             LoadPact(data.pact ?? new PactRecord(), state.Pact);
+            state.Legacy.Load(data.legacy);
             state.Gear.PruneBodies(id => state.Bloodline.TryGet(id, out var fallen) && fallen.Fate == HeirFate.Fell && !fallen.IsLaidToRest);
             LoadCodex(data.codex ?? new CodexRecord(), state.Codex);
             LoadStats(data.stats ?? new StatsRecord(), state.Stats);
@@ -175,6 +177,7 @@ namespace GaliosDen.Core.Meta
                 unlockedModes = Names(Sorted(state.UnlockedModes)),
                 gear = SaveGear(state.Gear),
                 pact = SavePact(state.Pact),
+                legacy = state.Legacy.Save(),
             };
 
             foreach (var find in state.Heirlooms.Found)

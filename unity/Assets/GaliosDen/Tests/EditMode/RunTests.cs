@@ -314,10 +314,10 @@ namespace GaliosDen.Core.Tests
             int bought = 0;
             while (progression.TryBuy(UpgradeType.Flask)) bought++;
 
-            Assert.That(bought, Is.EqualTo(3));
+            Assert.That(bought, Is.EqualTo(4));
             Assert.That(progression.IsMaxed(UpgradeType.Flask), Is.True);
             Assert.That(progression.NextCost(UpgradeType.Flask), Is.Null);
-            Assert.That(progression.Wallet, Is.EqualTo(10000 - 100 - 450 - 1000), "the Apothecary's prices");
+            Assert.That(progression.Wallet, Is.EqualTo(10000 - 100 - 450 - 1000 - 2200), "the Apothecary's prices");
         }
 
         [Test]

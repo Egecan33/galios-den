@@ -60,8 +60,8 @@ namespace GaliosDen.Core.Tests
             Assert.That(profile.Genes, Is.Empty);
             Assert.That(profile.Curses, Is.Empty);
             Assert.That(profile.EnemyHpScale, Is.EqualTo(1));
-            Assert.That(profile.MaxHp, Is.EqualTo(100 + 75 + HeirloomCatalog.ColossusMarrowHp));
-            Assert.That(profile.AttackBonus, Is.EqualTo(15));
+            Assert.That(profile.MaxHp, Is.EqualTo(100 + 120 + HeirloomCatalog.ColossusMarrowHp), "Infirmary 8");
+            Assert.That(profile.AttackBonus, Is.EqualTo(24), "Forge 8");
             Assert.That(profile.HasGatekey && profile.HasShadeCloak, Is.True);
         }
 

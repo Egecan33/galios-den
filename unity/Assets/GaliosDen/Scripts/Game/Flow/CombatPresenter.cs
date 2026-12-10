@@ -227,6 +227,7 @@ namespace GaliosDen.Game.Flow
             run.Noted += OnRunNote;
             run.EncounterStarted += OnEncounter;
             run.LootDropped += OnLoot;
+            run.SpoilsTaken += OnSpoils;
             run.GearDropped += OnGear;
             run.GearRecovered += OnRecovered;
             _dropToTeach = false;
@@ -657,6 +658,12 @@ namespace GaliosDen.Game.Flow
                     _c.Fx.Sparkle(_c.Hero.Focus, Palette.MonkOnly, 0.9f, 22);
                     _c.Sound.Play(Sfx.Heal, 0.7f, 0.8f);
                     _c.Popups.Float("SHADE CLOAK", _c.Hero.Focus + Vector3.up * 0.8f, Palette.MonkOnly, 60, 140f, 1.1f);
+                    break;
+                case DuelEventKind.SecondWind:
+                    _c.Fx.Sparkle(_c.Hero.Focus, UiColors.Heal, 1.1f, 26);
+                    _c.Sound.Play(Sfx.Heal, 0.8f, 1.1f);
+                    _c.Popups.Float("SECOND WIND", _c.Hero.Focus + Vector3.up * 0.8f, UiColors.Heal, 60, 140f, 1.1f);
+                    RefreshHero();
                     break;
                 case DuelEventKind.FocusGained:
                     RefreshFocus();
@@ -1190,6 +1197,15 @@ namespace GaliosDen.Game.Flow
         }
 
         // ---------- Loot and potions ----------
+
+        /// <summary>A felled boss left its spoils: the attack it adds rises over the heir, the heal fills the bar.</summary>
+        private void OnSpoils(BossSpoils spoils)
+        {
+            _c.Fx.Sparkle(_c.Hero.Focus, UiColors.Gold, 1.0f, 24);
+            _c.Sound.Play(Sfx.Heal, 0.7f, 1.2f);
+            _c.Popups.Float(Loc.Format("BOSS SPOILS +{0} ATTACK", ("0", spoils.AttackGained)), _c.Hero.Focus + Vector3.up * 1.0f, UiColors.Gold, 52, 140f, 1.3f);
+            RefreshHero();
+        }
 
         private void OnLoot(LootDrop loot)
         {

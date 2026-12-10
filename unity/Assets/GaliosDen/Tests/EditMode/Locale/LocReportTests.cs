@@ -46,7 +46,9 @@ namespace GaliosDen.Core.Tests.Locale
             Assert.That(Items.Any(i => i.Text == "Gatekeeper Gabalio"), "a creature from a catalog");
         }
 
-        [Test]
+        // Writes reports and asserts nothing; it runs the missing check three times over the whole game, which took
+        // 189 s in the Unity editor once the family tree and the legacy were in (30 s a language), past the default 180 s.
+        [Test, Timeout(600000)]
         public void Writes_the_inventory_and_the_missing_reports()
         {
             string dir = Environment.GetEnvironmentVariable("LOC_REPORT");

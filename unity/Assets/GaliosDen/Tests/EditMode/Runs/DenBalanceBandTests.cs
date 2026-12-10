@@ -54,7 +54,8 @@ namespace GaliosDen.Core.Tests
             var late = BalanceReport.HumanLateFamily(Runs);
             TestContext.WriteLine($"full manor: beats the Shade Knight {late.Beats(BossId.ShadeKnight):P0}, the First Keeper {late.Beats(BossId.FirstKeeper):P0}");
             Assert.That(late.Beats(BossId.ShadeKnight), Is.InRange(0.37, 0.63));
-            Assert.That(late.Beats(BossId.FirstKeeper), Is.InRange(0.13, 0.32));
+            // Boss spoils (the Shade Knight's +8 attack and half heal) lift the First Keeper from about 22% to 34%.
+            Assert.That(late.Beats(BossId.FirstKeeper), Is.InRange(0.22, 0.44));
         }
 
         [Test]

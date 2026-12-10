@@ -29,7 +29,8 @@ namespace GaliosDen.Core.Tests
             double shade = BalanceReport.HumanLateFamily(300).Beats(World.BossId.ShadeKnight);
             Assert.That(shade, Is.InRange(0.40, 0.60), "Shade Knight");
             double keeper = BalanceReport.HumanLateFamily(300).Beats(World.BossId.FirstKeeper);
-            Assert.That(keeper, Is.InRange(0.15, 0.30), "First Keeper");
+            // Boss spoils (the Shade Knight's +8 attack and half heal) lift the First Keeper from about 22% to 32%.
+            Assert.That(keeper, Is.InRange(0.22, 0.42), "First Keeper");
         }
 
         [Test]
@@ -52,12 +53,13 @@ namespace GaliosDen.Core.Tests
             TestContext.WriteLine($"bare {b:F2}, mid gear {g:F2}, max gear {x:F2}, full manor {m:F2}");
             Assert.That(g, Is.GreaterThan(b));
             Assert.That(x, Is.GreaterThan(g));
-            Assert.That((g - b) / (m - b), Is.InRange(0.2, 0.45), "mid gear is about a third of the Manor's gain");
+            // A third of the five-level Manor's gain; the raised Manor's gain is larger (full manor 10.8 floors, December 2026).
+            Assert.That((g - b) / (m - b), Is.InRange(0.12, 0.30), "mid gear is about a sixth of the raised Manor's gain");
             Assert.That((x - b) / (m - b), Is.LessThan(0.8), "full gear stays under the Manor");
         }
 
         [Test]
-        public void A_family_that_also_pulls_at_the_shrine_still_finishes_the_manor_in_sixty_to_eighty_runs()
+        public void A_family_that_also_pulls_at_the_shrine_still_finishes_the_manor_in_seventy_five_to_a_hundred_runs()
         {
             foreach (double share in new[] { 0.0, GearReport.AssumedShrineShare })
             {
@@ -66,8 +68,10 @@ namespace GaliosDen.Core.Tests
                 Assert.That(done.Count, Is.EqualTo(sims.Count), $"share {share}: every family finishes");
                 double mean = done.Average(s => s.RunsToFinishManor.Value);
                 TestContext.WriteLine($"share {share:P0}: {mean:F1} runs");
-                // Eight families swing about three runs when the family's rolls shift; over 40 families the bare mean is 58 to 60.
-                Assert.That(mean, Is.InRange(55, 80), $"share {share}");
+                // The five-level Manor (25,350 gold) took 58 to 67 runs. The raised levels (Forge and Infirmary 6 to 8,
+                // Apothecary 4: 15,400 gold) spend the surplus a finished family banked with nothing to buy, and the
+                // whole Manor now takes 73 runs without the shrine and 83 to 95 with it (mean 89, December 2026).
+                Assert.That(mean, Is.InRange(70, 100), $"share {share}");
                 if (share > 0) Assert.That(done.Average(s => s.Runs.Sum(r => r.ShrineGold)), Is.GreaterThan(0));
             }
         }

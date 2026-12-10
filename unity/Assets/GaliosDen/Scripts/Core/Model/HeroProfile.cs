@@ -320,6 +320,9 @@ namespace GaliosDen.Core.Model
         /// <summary>Shade Cloak: once per run, a lethal hit leaves 1 HP.</summary>
         public bool HasShadeCloak { get; internal set; }
 
+        /// <summary>Second Wind (the family's legacy): once per run, a killing blow leaves this share of max HP; 0 without it.</summary>
+        public double SecondWindShare { get; internal set; }
+
         // Den Curses
 
         public IReadOnlyList<CurseId> Curses { get; internal set; } = Array.Empty<CurseId>();

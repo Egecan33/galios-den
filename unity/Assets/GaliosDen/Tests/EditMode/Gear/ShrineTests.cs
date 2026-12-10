@@ -205,7 +205,7 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
-        public void Shards_level_an_owned_item_one_step_at_a_time_up_to_plus_five_at_a_growing_cost()
+        public void Shards_level_an_owned_item_one_step_at_a_time_up_to_plus_eight_at_a_growing_cost()
         {
             foreach (GearRarity rarity in new[] { GearRarity.Common, GearRarity.Rare, GearRarity.Legendary })
             {
@@ -243,7 +243,7 @@ namespace GaliosDen.Core.Tests
             FillShards(family, 10000);
             Assert.That(family.CheckLevelUp(item), Is.EqualTo(GearCheck.Maxed));
             Assert.That(family.TryLevelUp(item), Is.False);
-            Assert.That(owned.Level, Is.EqualTo(5));
+            Assert.That(owned.Level, Is.EqualTo(8));
             Assert.That(family.CheckLevelUp(GearItem.Create("tallow-dagger", GearRarity.Epic)), Is.EqualTo(GearCheck.NotOwned));
         }
 

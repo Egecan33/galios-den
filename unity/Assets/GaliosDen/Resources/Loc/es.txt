@@ -14527,3 +14527,193 @@ msgstr "Tras {0} descensos, el discípulo conserva algo del poderío del maestro
 #: Game/UI/Hall/CodexShelves.cs
 msgid "A teacher who dies early, or a pupil who goes down too soon, ends the lessons. The pupil keeps the part already learned."
 msgstr "Un maestro que muere pronto, o un discípulo que baja antes de tiempo, pone fin a las lecciones. El discípulo conserva lo ya aprendido."
+
+# The deep-floor pass: the family's legacy, boss spoils and Second Wind.
+
+#. the family's legacy: lesson title, Codex shelf and Manor heading
+#: Core/Meta/Lessons.cs; Game/UI/Hall/ManorPageLegacy.cs
+msgid "The Legacy"
+msgstr "El legado"
+
+#. lesson verb and the legacy buy button (short, capitals)
+#: Core/Meta/Lessons.cs; Game/UI/Hall/ManorPageLegacy.cs
+msgid "INHERIT"
+msgstr "HEREDAR"
+
+#: Core/Meta/Lessons.cs
+msgid "Every deed of the house earns legacy: a deeper floor, a boss felled, a feat, each descent."
+msgstr "Cada hazaña de la casa da legado: un piso más hondo, un jefe derrotado, una proeza, cada descenso."
+
+#: Core/Meta/Lessons.cs
+msgid "Spend it below the Manor's buildings on boons every heir after is born with."
+msgstr "Gástalo bajo los edificios del Solar en dones con los que nacerá cada heredero."
+
+#: Core/Meta/Lessons.cs
+msgid "Legacy is never lost. The deeper the house goes, the more it leaves."
+msgstr "El legado nunca se pierde. Cuanto más hondo baja la casa, más deja."
+
+#. what a felled boss leaves the heir for the rest of the descent
+#: Core/Meta/Lessons.cs; Game/UI/Hall/CodexLegacyShelf.cs
+msgid "Boss Spoils"
+msgstr "Botín de jefe"
+
+#. lesson verb (short, capitals)
+#: Core/Meta/Lessons.cs
+msgid "TAKE"
+msgstr "TOMA"
+
+#: Core/Meta/Lessons.cs
+msgid "A felled boss leaves its spoils: more attack for the rest of the descent and a draught of health."
+msgstr "Un jefe derrotado deja su botín: más ataque para el resto del descenso y un trago de salud."
+
+#: Core/Meta/Lessons.cs
+msgid "Each boss adds more. A sworn pact takes them away."
+msgstr "Cada jefe suma más. Un pacto jurado te los quita."
+
+#. a legacy boon: once a descent a killing blow leaves half health
+#: Core/Meta/Lessons.cs; Core/Meta/Legacy.cs
+msgid "Second Wind"
+msgstr "Segundo aliento"
+
+#. lesson verb (short, capitals)
+#: Core/Meta/Lessons.cs
+msgid "RISE"
+msgstr "LEVÁNTATE"
+
+#: Core/Meta/Lessons.cs
+msgid "The legacy's Second Wind turned a killing blow aside: you stand at half your health."
+msgstr "El Segundo aliento del legado desvió un golpe mortal: sigues en pie con la mitad de tu salud."
+
+#: Core/Meta/Lessons.cs
+msgid "It comes once a descent. The next killing blow is the last."
+msgstr "Llega una vez por descenso. El siguiente golpe mortal es el último."
+
+#. a legacy boon: max HP for every heir
+#: Core/Meta/Legacy.cs
+msgid "Vigor"
+msgstr "Vitalidad"
+
+#. a legacy boon: attack for every heir
+#: Core/Meta/Legacy.cs
+msgid "Edge"
+msgstr "Filo"
+
+#. a legacy boon: more Focus from PERFECT answers
+#: Core/Meta/Legacy.cs
+msgid "Clear Mind"
+msgstr "Mente clara"
+
+#: Core/Meta/Legacy.cs
+msgid "+20 max HP per step"
+msgstr "+20 PV máx. por paso"
+
+#: Core/Meta/Legacy.cs
+msgid "+3 attack per step"
+msgstr "+3 de ataque por paso"
+
+#: Core/Meta/Legacy.cs
+msgid "Perfect answers give 50% more Focus per step"
+msgstr "Las respuestas PERFECTAS dan un 50 % más de Foco por paso"
+
+#: Core/Meta/Legacy.cs
+msgid "Health potions heal 10% more per step"
+msgstr "Las pociones de vida curan un 10 % más por paso"
+
+#: Core/Meta/Legacy.cs
+msgid "Once per descent, a killing blow leaves you at 50% HP"
+msgstr "Una vez por descenso, un golpe mortal te deja con el 50 % de PV"
+
+#. popup over the heir (capitals)
+#: Game/Flow/CombatPresenter.cs
+msgid "SECOND WIND"
+msgstr "SEGUNDO ALIENTO"
+
+#. {0}: attack added; popup over the heir when a boss falls (capitals)
+#: Game/Flow/CombatPresenter.cs
+msgid "BOSS SPOILS +{0} ATTACK"
+msgstr "BOTÍN DE JEFE +{0} ATAQUE"
+
+#. Codex kicker (capitals; may be followed by "  ·  " and its step)
+#: Game/UI/Hall/CodexLegacyShelf.cs
+msgid "LEGACY BOON"
+msgstr "DON DEL LEGADO"
+
+#. {0}: next step; {1}: its price in legacy points
+#: Game/UI/Hall/CodexLegacyShelf.cs
+msgid "Step {0} costs {1} legacy."
+msgstr "El paso {0} cuesta {1} de legado."
+
+#. a legacy boon bought to its last step
+#: Game/UI/Hall/CodexLegacyShelf.cs
+msgid "Every step is the family's."
+msgstr "Cada paso ya es de la familia."
+
+#. a legacy boon bought to its last step (short)
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "Every step is the family's"
+msgstr "Cada paso ya es de la familia"
+
+#. {0}: legacy points earned in all; {1}: left to spend
+#: Game/UI/Hall/CodexLegacyShelf.cs
+msgid "{0} legacy earned, {1} left to spend."
+msgstr "{0} de legado ganado, {1} por gastar."
+
+#. Codex kicker for the boss spoils (capitals)
+#: Game/UI/Hall/CodexLegacyShelf.cs
+msgid "IN EVERY DESCENT"
+msgstr "EN CADA DESCENSO"
+
+#. {0}: attack each boss adds
+#: Game/UI/Hall/CodexLegacyShelf.cs
+msgid "Every boss felled adds {0} attack for the rest of the descent and heals half your health."
+msgstr "Cada jefe derrotado suma {0} de ataque para el resto del descenso y cura la mitad de tu salud."
+
+#. {0}: the Blight from which a pact takes every spoil
+#: Game/UI/Hall/CodexLegacyShelf.cs
+msgid "A sworn pact takes a tenth of the spoils for each Blight, all of them from Blight {0}."
+msgstr "Un pacto jurado quita una décima parte del botín por cada Plaga, y todo desde Plaga {0}."
+
+#. Codex fact label: what the Pact does to it
+#: Game/UI/Hall/CodexLegacyShelf.cs
+msgid "Pact"
+msgstr "Pacto"
+
+#. {0}: legacy points to spend; under the Manor's legacy heading
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "{0} legacy to spend. Deeper floors, bosses, feats and descents earn more."
+msgstr "{0} de legado por gastar. Pisos más hondos, jefes, proezas y descensos dan más."
+
+#. {0}: legacy points the next step costs
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "Needs {0} legacy"
+msgstr "Necesita {0} de legado"
+
+#. {0}: extra Focus in percent; legacy card
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "+{0}% Focus"
+msgstr "+{0} % de Foco"
+
+#. {0}: stronger potions in percent; legacy card
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "+{0}% potions"
+msgstr "+{0} % pociones"
+
+#. Second Wind on the legacy card
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "once a descent"
+msgstr "una vez por descenso"
+
+#. {0}: extra Focus in percent; legacy card, shown in capitals
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "NOW +{0}% Focus"
+msgstr "AHORA +{0} % de Foco"
+
+#. {0}: stronger potions in percent; legacy card, shown in capitals
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "NOW +{0}% potions"
+msgstr "AHORA +{0} % pociones"
+
+#. Second Wind on the legacy card, shown in capitals
+#: Game/UI/Hall/ManorPageLegacy.cs
+msgid "NOW once a descent"
+msgstr "AHORA una vez por descenso"

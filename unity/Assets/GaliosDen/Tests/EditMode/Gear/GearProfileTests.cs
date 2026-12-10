@@ -245,12 +245,12 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
-        public void A_full_plus_five_legendary_loadout_adds_less_than_the_full_manor()
+        public void A_full_plus_eight_legendary_loadout_adds_less_than_the_full_manor()
         {
             double manor = GearTuning.FullManorPower;
             double best = GearReport.MaxLoadoutPower();
-            TestContext.WriteLine($"best Legendary +5 loadout {best:F0} PP of the full Manor's {manor:F0} ({best / manor:P0})");
-            Assert.That(manor, Is.EqualTo(264).Within(0.01));
+            TestContext.WriteLine($"best Legendary +8 loadout {best:F0} PP of the full Manor's {manor:F0} ({best / manor:P0})");
+            Assert.That(manor, Is.EqualTo(370).Within(0.01), "264 PP for the five-level Manor; Forge and Infirmary 6 to 8 and Apothecary 4 add 106");
             Assert.That(best, Is.LessThan(manor * 0.9));
             Assert.That(best, Is.GreaterThan(manor * 0.45), "gear is still worth chasing");
         }
@@ -262,8 +262,9 @@ namespace GaliosDen.Core.Tests
             double mid = GearBonus.Of(SimFamilies.MidGear()).Power / manor;
             double late = GearBonus.Of(SimFamilies.LateGear()).Power / manor;
             TestContext.WriteLine($"mid {mid:P0}, late {late:P0}");
-            Assert.That(mid, Is.InRange(0.28, 0.40));
-            Assert.That(late, Is.InRange(0.40, 0.55));
+            // The bands of the five-level Manor (a third and a half of 264 PP) scaled to the raised Manor's 370 PP: the same items, a bigger Manor.
+            Assert.That(mid, Is.InRange(0.20, 0.29));
+            Assert.That(late, Is.InRange(0.29, 0.40));
         }
 
         [Test]
@@ -273,7 +274,7 @@ namespace GaliosDen.Core.Tests
             foreach (var slot in new[] { GearSlot.Helm, GearSlot.Boots, GearSlot.Ring }) items.Add(new GearItem(GearCatalog.For(slot)[0], GearRarity.Uncommon, 1));
             double share = GearBonus.Of(items).Power / GearTuning.FullManorPower;
             TestContext.WriteLine($"mid loadout with minors {share:P0}");
-            Assert.That(share, Is.InRange(0.30, 0.45));
+            Assert.That(share, Is.InRange(0.21, 0.32), "0.30 to 0.45 of the five-level Manor's 264 PP");
         }
 
         [Test]

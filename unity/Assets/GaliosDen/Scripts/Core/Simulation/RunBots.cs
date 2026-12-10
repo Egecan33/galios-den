@@ -86,6 +86,20 @@ namespace GaliosDen.Core.Simulation
             return manor;
         }
 
+        /// <summary>
+        /// The Manor as it was finished before the deep-floor pass: every building at its last level but the raised
+        /// ones (Forge and Infirmary 5, Apothecary 3), every class unlocked. The Pact's bands are set on it; the raised
+        /// Manor and the legacy are measured against the Pact in DepthTargetTests.
+        /// </summary>
+        public static Manor FiveLevelManor()
+        {
+            var manor = FullManor();
+            manor.Restore(BuildingId.Forge, 5);
+            manor.Restore(BuildingId.Infirmary, 5);
+            manor.Restore(BuildingId.Apothecary, 3);
+            return manor;
+        }
+
         /// <summary>Every building at its last level and every class unlocked.</summary>
         public static Manor FullManor()
         {

@@ -133,6 +133,17 @@ namespace GaliosDen.Game.UI
 
         /// <summary>A crescent moon and a small star: the enemy slows.</summary>
         AbilityLullaby,
+
+        // The family's legacy (unity/DESIGN.md, "The family's legacy").
+
+        /// <summary>A tree on a family stone, roots and three branches: what every heir inherits.</summary>
+        Legacy,
+
+        /// <summary>A heart with a gust curling round it: the killing blow turned aside.</summary>
+        SecondWind,
+
+        /// <summary>A crown over a raised blade: what a felled boss leaves the heir.</summary>
+        Spoils,
     }
 
     /// <summary>The icon shapes. Each is a signed distance function in [-1, 1].</summary>
@@ -234,6 +245,9 @@ namespace GaliosDen.Game.UI
                 case IconId.AbilityQuake: return QuakeShape(p);
                 case IconId.AbilityTransmute: return TransmuteShape(p);
                 case IconId.AbilityLullaby: return LullabyShape(p);
+                case IconId.Legacy: return LegacyShape(p);
+                case IconId.SecondWind: return SecondWindShape(p);
+                case IconId.Spoils: return SpoilsShape(p);
                 default: return Circle(p, 0.5f);
             }
         }
@@ -871,6 +885,36 @@ namespace GaliosDen.Game.UI
             float right = FlaskShape((p - new Vector2(0.42f, -0.1f)) / 0.58f) * 0.58f;
             float spark = Star(p, new Vector2(0, 0.68f), 0.24f, 4, 0.35f);
             return Union(left, right, spark);
+        }
+
+        private static float LegacyShape(Vector2 p)
+        {
+            float stone = RoundBox(p, new Vector2(0, -0.74f), new Vector2(0.62f, 0.12f), 0.05f);
+            float trunk = Segment(p, new Vector2(0, -0.62f), new Vector2(0, 0.1f), 0.09f);
+            float branches = Union(Segment(p, new Vector2(0, 0.0f), new Vector2(-0.46f, 0.42f), 0.07f),
+                Segment(p, new Vector2(0, 0.0f), new Vector2(0.46f, 0.42f), 0.07f),
+                Segment(p, new Vector2(0, 0.1f), new Vector2(0, 0.62f), 0.07f));
+            float crown = Union(Circle(p, new Vector2(-0.5f, 0.5f), 0.2f), Circle(p, new Vector2(0.5f, 0.5f), 0.2f), Circle(p, new Vector2(0, 0.72f), 0.22f));
+            float roots = Union(Segment(p, new Vector2(0, -0.6f), new Vector2(-0.3f, -0.62f), 0.05f), Segment(p, new Vector2(0, -0.6f), new Vector2(0.3f, -0.62f), 0.05f));
+            return Union(Union(stone, trunk, branches), crown, roots);
+        }
+
+        private static float SecondWindShape(Vector2 p)
+        {
+            float heart = HeartShape((p - new Vector2(0.1f, -0.1f)) / 0.62f) * 0.62f;
+            float gust = Intersect(Ring(p, new Vector2(0.05f, -0.05f), 0.76f, 0.06f), Intersect(-p.x - 0.0f, 0.5f - p.y));
+            float upper = Intersect(Ring(p, new Vector2(-0.2f, 0.55f), 0.3f, 0.06f), p.x + 0.2f);
+            float tail = Segment(p, new Vector2(-0.2f, 0.85f), new Vector2(0.55f, 0.85f), 0.06f);
+            return Union(heart, Union(gust, upper, tail));
+        }
+
+        private static float SpoilsShape(Vector2 p)
+        {
+            float crown = CrownShape((p - new Vector2(0, 0.42f)) / 0.62f) * 0.62f;
+            float blade = Segment(p, new Vector2(0, -0.86f), new Vector2(0, 0.0f), 0.08f);
+            float guard = Segment(p, new Vector2(-0.34f, -0.5f), new Vector2(0.34f, -0.5f), 0.07f);
+            float pommel = Circle(p, new Vector2(0, -0.9f), 0.09f);
+            return Union(crown, Union(blade, guard, pommel));
         }
 
         private static float LullabyShape(Vector2 p)

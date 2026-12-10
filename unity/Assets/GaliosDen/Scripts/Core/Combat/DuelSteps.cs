@@ -173,6 +173,9 @@ namespace GaliosDen.Core.Combat
         Enraged,
         /// <summary>A gene, an elite trait or a den event did something worth a word. Note: what; Amount: its number, if it has one.</summary>
         Noted,
+
+        /// <summary>Second Wind (the family's legacy) turned a killing blow aside. Amount: HP the heir was left with.</summary>
+        SecondWind,
     }
 
     /// <summary>What a <see cref="DuelEventKind.Noted"/> event is about. New notes go at the end.</summary>

@@ -36,6 +36,9 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>The Pact of Damnation's book. Added after v2 shipped: a save without it loads with no pact sworn.</summary>
         public PactRecord pact = new PactRecord();
+
+        /// <summary>The family's legacy boons. Added with the deep-floor pass: a save without it loads with none bought.</summary>
+        public LegacyRecord legacy = new LegacyRecord();
     }
 
     /// <summary>The pact last sworn ("Id:rank"), bounties claimed ("Boss:threshold"), milestones ("blight-4") and records ("Class:Boss:Blight").</summary>

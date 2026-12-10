@@ -46,6 +46,7 @@ namespace GaliosDen.Game.UI
             Insert(all, Curses, new CodexSection(Feats, "Feats", IconId.Feats, UiColors.Gold, FeatEntries));
             Insert(all, CodexBook.Today, new CodexSection(Deeds, "Deeds", IconId.Scroll, UiColors.Gold, DeedEntries));
             Insert(all, Deeds, new CodexSection(DayRules, "Rules of the Day", IconId.Twist, UiColors.Magic, DayRuleEntries));
+            Insert(all, Manor, new CodexSection(CodexLegacyShelf.Id, "The Legacy", IconId.Legacy, UiColors.Gold, CodexLegacyShelf.Entries));
         }
 
         private static void Insert(List<CodexSection> all, string after, CodexSection section)
@@ -104,6 +105,9 @@ namespace GaliosDen.Game.UI
                 case DiscoveryLesson.Manor: return IconId.Manor;
                 case DiscoveryLesson.Curses: return IconId.Curses;
                 case DiscoveryLesson.Feats: return IconId.Feats;
+                case DiscoveryLesson.Legacy: return IconId.Legacy;
+                case DiscoveryLesson.BossSpoils: return IconId.Spoils;
+                case DiscoveryLesson.SecondWind: return IconId.SecondWind;
                 default: return IconId.MapRoom;
             }
         }

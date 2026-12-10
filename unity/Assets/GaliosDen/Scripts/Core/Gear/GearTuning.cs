@@ -14,9 +14,9 @@ namespace GaliosDen.Core.Gear
     /// </summary>
     public static class GearTuning
     {
-        public const int MaxLevel = 5;
+        public const int MaxLevel = 8;
 
-        /// <summary>Each item level adds this share of the item's +0 stats: +5 is x1.4.</summary>
+        /// <summary>Each item level adds this share of the item's +0 stats: +5 is x1.4, +8 x1.64.</summary>
         public const double LevelScalePerLevel = 0.08;
 
         // ---------- Slots ----------
@@ -141,11 +141,11 @@ namespace GaliosDen.Core.Gear
         {
             switch (stat)
             {
-                case GearStat.Attack: return 12;
-                case GearStat.MaxHp: return 60;
-                case GearStat.DamageReduction: return 12;
+                case GearStat.Attack: return 16;
+                case GearStat.MaxHp: return 80;
+                case GearStat.DamageReduction: return 15;
                 case GearStat.GoldFind: return 25;
-                case GearStat.PotionHeal: return 30;
+                case GearStat.PotionHeal: return 40;
                 case GearStat.StartingFocus: return 1;
                 case GearStat.PerfectWindow: return 12;
                 default: throw new ArgumentOutOfRangeException(nameof(stat), stat, null);
@@ -220,7 +220,7 @@ namespace GaliosDen.Core.Gear
         /// <summary>Share of the shards spent on an item's levels that salvaging gives back.</summary>
         public const double SalvageRefund = 0.5;
 
-        /// <summary>Shards the next level costs: item at <paramref name="level"/>, going to level + 1. Null at +5.</summary>
+        /// <summary>Shards the next level costs: item at <paramref name="level"/>, going to level + 1. Null at the last level.</summary>
         public static int? LevelCost(GearRarity rarity, int level)
         {
             if (level < 0 || level >= MaxLevel) return null;
@@ -239,7 +239,8 @@ namespace GaliosDen.Core.Gear
 
         private static readonly int[] SalvageTable = { 5, 8, 15, 36, 90 };
 
-        private static readonly int[] LevelBase = { 10, 20, 35, 55, 80 };
+        /// <summary>Shards per level; +6 to +8 came with the deep-floor pass (unity/DESIGN.md, "The family's legacy").</summary>
+        private static readonly int[] LevelBase = { 10, 20, 35, 55, 80, 110, 150, 200 };
 
         private static readonly double[] LevelRarityScale = { 1, 1, 1.5, 2, 3 };
 

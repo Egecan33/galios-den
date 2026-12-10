@@ -281,7 +281,10 @@ namespace GaliosDen.Core.Meta
         /// The move each boss learns under Wardens' Wrath, one it never used:
         /// Gabalio's gate chains grab (Grapple), the Hexmother lobs hex orbs
         /// (Bomb), the Colossus charges (Charge), the Shade Knight lies
-        /// (Feint) and the First Keeper rattles its keys (Flurry).
+        /// (Feint), the First Keeper rattles its keys (Flurry) and Ultimate
+        /// Gabalio carves the den's sigils (Sigil). Every <see cref="BossId"/>
+        /// needs a case: the secret boss was added after this switch and fell
+        /// to the throw, so a sworn descent crashed on floor 18.
         /// </summary>
         public static PatternId WardenMove(BossId boss)
         {
@@ -292,6 +295,7 @@ namespace GaliosDen.Core.Meta
                 case BossId.Colossus: return PatternId.Charge;
                 case BossId.ShadeKnight: return PatternId.Feint;
                 case BossId.FirstKeeper: return PatternId.Flurry;
+                case BossId.UltimateGalio: return PatternId.Sigil;
                 default: throw new ArgumentOutOfRangeException(nameof(boss), boss, null);
             }
         }
