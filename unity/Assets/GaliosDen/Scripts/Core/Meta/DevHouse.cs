@@ -190,17 +190,28 @@ namespace GaliosDen.Core.Meta
         /// <summary>
         /// The house's past: heirs go down one after another, most fall and
         /// some come home, matches are made and years pass, until the tree is
-        /// several generations deep with its dead, spouses and children.
+        /// several generations deep with its dead, spouses and children. On the
+        /// way it shows every family choice once (unity/DESIGN.md, "Family
+        /// choices"): matches of both kinds, a teacher pair that finished and
+        /// one cut short, a score to settle and a child raised by the house.
         /// </summary>
         private static void WriteHistory(Progression family, IRandom years)
         {
             var killers = EnemyCatalog.AllCommons;
+            var bloodline = family.Bloodline;
+            bool finishedPair = false, cutPair = false, orphaned = false;
+            Heir cutTeacher = null;
             for (int i = 0; i < MaxDescents; i++)
             {
-                if (i >= MinDescents && family.Bloodline.Generations >= MinGenerations) break;
-                if (family.NeedsHeir) FamilyBot.SendStrongest(family);
-                FamilyBot.ArrangeMatches(family);
+                if (i >= MinDescents && bloodline.Generations >= MinGenerations && finishedPair && cutPair && orphaned) break;
                 bool fell = i % 3 != 2;
+                if (family.NeedsHeir) SendNext(family, fell, ref cutTeacher, ref orphaned);
+                var sent = bloodline.Current;
+
+                // About every third descent an unwed adult weds the house's cousin; the bot never picks one.
+                if (i % 3 == 0) WedTheHouse(family);
+                FamilyBot.ArrangeMatches(family);
+
                 int floor = 2 + (i * 5) % 12;
                 var report = new RunReport
                 {
@@ -213,9 +224,100 @@ namespace GaliosDen.Core.Meta
                 report.Stats.FloorsCleared = floor - 1;
                 family.Record(report);
 
+                // An heir who came home takes a pupil: the first pair finishes, the second is cut short when the teacher falls next.
+                if (!fell && sent != null && sent.IsAlive)
+                {
+                    if (!finishedPair) finishedPair = TeachAndFinish(family, sent, years);
+                    else if (!cutPair && TakePupil(family, sent) != null)
+                    {
+                        cutTeacher = sent;
+                        cutPair = true;
+                    }
+                }
+
                 // Some quiet years at home between two descents, so the tree grows deep in a few of them.
+                bloodline.PassYears(years, family.Names, null, QuietYears);
+            }
+        }
+
+        /// <summary>
+        /// Who goes down next: the teacher of the pair to be cut short when this descent falls; else, once, a
+        /// wed parent of a young child whose spouse dies in the same years (the child is raised by the house);
+        /// else the strongest.
+        /// </summary>
+        private static void SendNext(Progression family, bool fell, ref Heir cutTeacher, ref bool orphaned)
+        {
+            var bloodline = family.Bloodline;
+            if (cutTeacher != null && !cutTeacher.IsAlive) cutTeacher = null;
+            if (fell && cutTeacher != null && family.CheckSend(cutTeacher) == SendCheck.Ok)
+            {
+                family.SendDown(cutTeacher);
+                cutTeacher = null;
+                return;
+            }
+
+            if (fell && !orphaned && cutTeacher == null)
+            {
+                foreach (var parent in bloodline.Living)
+                {
+                    if (family.CheckSend(parent) != SendCheck.Ok || !parent.IsWed) continue;
+                    var spouse = bloodline.SpouseOf(parent);
+                    if (spouse == null || !spouse.IsAlive) continue;
+                    bool young = false;
+                    foreach (var child in bloodline.ChildrenOf(parent))
+                    {
+                        if (child.IsAlive && child.IsBlood && bloodline.AgeOf(child) < FamilyTuning.ComingOfAge - QuietYears * 2) young = true;
+                    }
+
+                    if (!young) continue;
+                    family.SendDown(parent);
+                    spouse.Lifespan = Math.Max(1, bloodline.AgeOf(spouse) + 1);
+                    orphaned = true;
+                    return;
+                }
+            }
+
+            FamilyBot.SendStrongest(family);
+        }
+
+        /// <summary>The first unwed adult of the blood weds the house's own suitor, the last one offered.</summary>
+        private static void WedTheHouse(Progression family)
+        {
+            foreach (var person in family.Bloodline.Unwed())
+            {
+                var suitors = family.Suitors(person);
+                for (int index = suitors.Count - 1; index >= 0; index--)
+                {
+                    if (suitors[index].Match != MatchKind.House) continue;
+                    if (family.CheckMatch(person, index) == MatchCheck.Ok && family.ArrangeMatch(person, index) != null) return;
+                }
+            }
+        }
+
+        /// <summary>Starts lessons between <paramref name="teacher"/> and the youngest who may learn; null when nobody can.</summary>
+        private static Heir TakePupil(Progression family, Heir teacher)
+        {
+            Heir pupil = null;
+            foreach (var person in family.Bloodline.Living)
+            {
+                if (person == teacher || family.CheckTeach(teacher, person) != TeachCheck.Ok) continue;
+                if (pupil == null || person.BirthYear > pupil.BirthYear) pupil = person;
+            }
+
+            return pupil != null && family.Teach(teacher, pupil) ? pupil : null;
+        }
+
+        /// <summary>A pair that runs its whole course: the years pass at home until the pupil has learned the technique.</summary>
+        private static bool TeachAndFinish(Progression family, Heir teacher, IRandom years)
+        {
+            var pupil = TakePupil(family, teacher);
+            if (pupil == null) return false;
+            for (int step = 0; step < FamilyTuning.TrainingSteps + 2 && pupil.Training == TrainingState.Training; step++)
+            {
                 family.Bloodline.PassYears(years, family.Names, null, QuietYears);
             }
+
+            return pupil.Training == TrainingState.Finished;
         }
 
         /// <summary>One last descent past every boss, the secret one too: opens the modes, the curses, the Pact, the packs and the heirlooms.</summary>

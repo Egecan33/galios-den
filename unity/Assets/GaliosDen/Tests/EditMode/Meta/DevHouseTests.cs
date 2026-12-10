@@ -77,6 +77,30 @@ namespace GaliosDen.Core.Tests.Meta
         }
 
         [Test]
+        public void It_shows_every_family_choice_once_at_least()
+        {
+            var tree = House.Bloodline;
+            var spouses = tree.All.Where(p => p.Kin == Kin.MarriedIn).ToList();
+            Assert.That(spouses.Any(p => p.Match == MatchKind.House), Is.True, "a match within the house (true blood)");
+            Assert.That(spouses.Any(p => p.Match == MatchKind.Outsider), Is.True, "a match with another house (new blood)");
+            Assert.That(tree.All.Any(p => p.Training == TrainingState.Finished && tree.TeacherOf(p) != null), Is.True, "a teacher pair that finished");
+            Assert.That(tree.All.Any(p => p.Training == TrainingState.CutShort && tree.TeacherOf(p) != null), Is.True, "a teacher pair cut short");
+            var marks = tree.All.SelectMany(p => tree.MarksOf(p)).Select(m => m.Kind).ToList();
+            Assert.That(marks, Has.Member(FamilyMarkKind.ScoreToSettle), "a score to settle");
+            Assert.That(marks, Has.Member(FamilyMarkKind.RaisedByTheHouse), "a child raised by the house");
+        }
+
+        [Test]
+        public void Its_family_choices_survive_a_save_and_a_load()
+        {
+            var loaded = new Progression(House.ToSaveData()).Bloodline;
+            var tree = House.Bloodline;
+            Assert.That(loaded.All.Select(p => p.Match + "/" + p.Training + "/" + p.TeacherId),
+                Is.EqualTo(tree.All.Select(p => p.Match + "/" + p.Training + "/" + p.TeacherId)));
+            Assert.That(loaded.All.SelectMany(p => loaded.MarksOf(p)).Count(), Is.EqualTo(tree.All.SelectMany(p => tree.MarksOf(p)).Count()));
+        }
+
+        [Test]
         public void Every_manor_upgrade_is_at_its_cap_and_every_class_is_bought()
         {
             foreach (var info in ManorCatalog.All)
