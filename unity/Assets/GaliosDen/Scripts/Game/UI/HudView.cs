@@ -464,8 +464,12 @@ namespace GaliosDen.Game.UI
 
         public void HideEnemy() => _enemyPanel.gameObject.SetActive(false);
 
+        /// <summary>The health the bar shows now (tests read it).</summary>
+        public int ShownHp { get; private set; }
+
         public void SetHero(int hp, int max)
         {
+            ShownHp = hp;
             float f = max <= 0 ? 0 : hp / (float)max;
             _heroBar.Set(f);
             _heroBar.FillColor = f > 0.5f ? Palette.Good : f > 0.25f ? Palette.Perfect : Palette.Miss;
