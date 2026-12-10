@@ -80,6 +80,8 @@ namespace GaliosDen.Game.Flow
         private int _shownGold;
         private bool _galioIntroduced;
         private float _holdUntil;
+        private readonly List<BossSpoils> _spoilsToShow = new List<BossSpoils>();
+        private int _spoilsHealHeld;
         private float _bannerUntil;
         private float _clipLock;
         private float _nextNumberAt;
@@ -217,6 +219,8 @@ namespace GaliosDen.Game.Flow
             _encounter = null;
             _streak = 0;
             _galioIntroduced = false;
+            _spoilsToShow.Clear();
+            _spoilsHealHeld = 0;
             _holdUntil = 0f;
             _bannerUntil = 0f;
             _clipLock = 0f;
@@ -1198,13 +1202,53 @@ namespace GaliosDen.Game.Flow
 
         // ---------- Loot and potions ----------
 
-        /// <summary>A felled boss left its spoils: the attack it adds rises over the heir, the heal fills the bar.</summary>
+        /// <summary>
+        /// A felled boss left its spoils. They get a beat of their own (<see cref="ShowSpoils"/>), after the
+        /// finisher's words and the boss's banner: until then the health bar keeps the heal back.
+        /// </summary>
         private void OnSpoils(BossSpoils spoils)
         {
-            _c.Fx.Sparkle(_c.Hero.Focus, UiColors.Gold, 1.0f, 24);
-            _c.Sound.Play(Sfx.Heal, 0.7f, 1.2f);
-            _c.Popups.Float(Loc.Format("BOSS SPOILS +{0} ATTACK", ("0", spoils.AttackGained)), _c.Hero.Focus + Vector3.up * 1.0f, UiColors.Gold, 52, 140f, 1.3f);
+            _spoilsToShow.Add(spoils);
+            _spoilsHealHeld += spoils.Healed;
             RefreshHero();
+        }
+
+        /// <summary>Spoils taken and not shown yet (tests read it).</summary>
+        public int SpoilsWaiting => _spoilsToShow.Count;
+
+        /// <summary>The last spoils line shown, for tests.</summary>
+        public string LastSpoilsWord { get; private set; }
+
+        /// <summary>
+        /// The spoils' own beat, played by the director before anything else happens after the fight: it waits
+        /// until <paramref name="wordsUp"/> (the challenge's judgement words) and every hold and banner have cleared,
+        /// then shows the attack over the heir and lets the health bar fill.
+        /// </summary>
+        public IEnumerator ShowSpoils(Func<bool> wordsUp)
+        {
+            if (_spoilsToShow.Count == 0) yield break;
+            float until = Time.unscaledTime + 4f;
+            while (Time.unscaledTime < until && (Holding || (wordsUp != null && wordsUp()))) yield return null;
+            yield return new WaitForSecondsRealtime(0.2f);
+            while (_spoilsToShow.Count > 0)
+            {
+                var spoils = _spoilsToShow[0];
+                _spoilsToShow.RemoveAt(0);
+                _spoilsHealHeld = Math.Max(0, _spoilsHealHeld - spoils.Healed);
+                var at = _c.Hero.Focus;
+                LastSpoilsWord = Loc.Format("BOSS SPOILS +{0} ATTACK", ("0", spoils.AttackGained));
+                _c.Fx.Sparkle(at, UiColors.Gold, 1.0f, 24);
+                _c.Sound.Play(Sfx.Heal, 0.7f, 1.2f);
+                _c.Popups.Float(LastSpoilsWord, at + Vector3.up * 1.0f, UiColors.Gold, 52, 140f, 1.3f);
+                if (spoils.Healed > 0)
+                {
+                    _c.Popups.Float("+" + spoils.Healed, at + Vector3.up * 0.4f, UiColors.Heal, 44, 110f, 1.1f);
+                    _c.Hud.Bump(_c.Hud.HealthTarget);
+                }
+
+                RefreshHero();
+                yield return new WaitForSecondsRealtime(1.3f);
+            }
         }
 
         private void OnLoot(LootDrop loot)
@@ -1367,7 +1411,8 @@ namespace GaliosDen.Game.Flow
         {
             if (_run == null) return;
             var h = _run.Hero;
-            _c.Hud.SetHero(h.Hp, h.MaxHp);
+            // Spoils not shown yet keep their heal off the bar until their own beat.
+            _c.Hud.SetHero(_spoilsHealHeld > 0 ? Math.Max(1, h.Hp - _spoilsHealHeld) : h.Hp, h.MaxHp);
             _c.Hud.SetPotions(h.HealthPotions, h.RagePotions, h.RageCharges, h.Hp < h.MaxHp);
             _c.Hero.SetAura(h.IsRaging, Palette.Rage);
             RefreshFocus();
