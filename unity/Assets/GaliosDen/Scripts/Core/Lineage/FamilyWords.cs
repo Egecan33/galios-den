@@ -193,6 +193,120 @@ namespace GaliosDen.Core.Lineage
             return $"{suitor.ClassInfo.Name}  \u00B7  {age} years old" + (suitor.House != null ? "  \u00B7  House " + suitor.House : string.Empty);
         }
 
+        /// <summary>The suitor card's kicker: "OF THE HOUSE  ·  TRUE BLOOD" or "OUTSIDER  ·  NEW BLOOD".</summary>
+        public static string MatchKindWord(MatchKind kind) =>
+            kind == MatchKind.House ? "OF THE HOUSE  ·  TRUE BLOOD" : "OUTSIDER  ·  NEW BLOOD";
+
+        /// <summary>
+        /// What a suitor brings to <paramref name="person"/>'s children, in counts the card's gene chips
+        /// already show (no hidden gene is named): "Shares 2 of Kaan's genes: children breed true more often,
+        /// hidden flaws too" or "Brings 2 genes new to Kaan".
+        /// </summary>
+        public static string SuitorBrings(Heir person, Heir suitor)
+        {
+            if (person == null) throw new ArgumentNullException(nameof(person));
+            if (suitor == null) throw new ArgumentNullException(nameof(suitor));
+            int shared = 0;
+            foreach (var gene in suitor.Genes)
+            {
+                foreach (var own in person.Genes)
+                {
+                    if (own != gene) continue;
+                    shared++;
+                    break;
+                }
+            }
+
+            int fresh = suitor.Genes.Count - shared;
+            if (suitor.Match == MatchKind.House)
+            {
+                return shared > 0
+                    ? Loc.Format("Shares {0} of {person}'s genes: children breed true more often, hidden flaws too", ("0", shared), ("person", person.Name))
+                    : Loc.Format("A cousin of {person}'s blood: nothing new comes in", ("person", person.Name));
+            }
+
+            return fresh > 0
+                ? Loc.Format("Brings {n, plural, one {# gene} other {# genes}} new to {person}", ("n", fresh), ("person", person.Name))
+                : Loc.Format("Brings no gene new to {person}", ("person", person.Name));
+        }
+
+        /// <summary>"Wed in year 40, a match within the house." or null when the year is not known (older saves).</summary>
+        public static string WeddingLine(Heir person)
+        {
+            if (person == null) throw new ArgumentNullException(nameof(person));
+            // The founding couple wed before Year 1 of the house: no year to tell.
+            if (!person.WedYear.HasValue || person.WedYear.Value < 1) return null;
+            int year = person.WedYear.Value;
+            switch (person.Match)
+            {
+                case MatchKind.House: return Loc.Format("Wed in year {0}, a match within the house.", ("0", year));
+                case MatchKind.Outsider: return Loc.Format("Wed in year {0}, new blood from outside.", ("0", year));
+                case MatchKind.OnTheirOwn: return Loc.Format("Wed in year {0}, a match they found on their own.", ("0", year));
+                default: return Loc.Format("Wed in year {0}.", ("0", year));
+            }
+        }
+
+        /// <summary>
+        /// The card's lesson lines: who taught this person and what stayed, whom they teach or taught.
+        /// Empty when there were no lessons.
+        /// </summary>
+        public static IReadOnlyList<string> LessonLines(Bloodline bloodline, Heir person)
+        {
+            if (bloodline == null) throw new ArgumentNullException(nameof(bloodline));
+            if (person == null) throw new ArgumentNullException(nameof(person));
+            var lines = new List<string>();
+            var teacher = bloodline.TeacherOf(person);
+            string teacherName = teacher?.Name ?? "?";
+            string technique = FamilyChoices.TechniqueName(person.TaughtClass);
+            switch (person.Training)
+            {
+                case TrainingState.Training:
+                    lines.Add(Loc.Format("In lessons with {teacher}: {0} of {1} descents.", ("teacher", teacherName), ("0", person.TrainingDone), ("1", FamilyTuning.TrainingSteps)));
+                    break;
+                case TrainingState.Finished:
+                    lines.Add(Loc.Format("Taught by {teacher}: {technique} ({effect}), might +{0}.", ("teacher", teacherName), ("technique", technique),
+                        ("effect", FamilyChoices.TechniqueText(person.TaughtClass)), ("0", person.TaughtMight)));
+                    break;
+                case TrainingState.CutShort:
+                    lines.Add(Loc.Format("Lessons with {teacher} unfinished: {technique} at {0}%, might +{1}.", ("teacher", teacherName), ("technique", technique),
+                        ("0", person.TechniquePercent), ("1", person.TaughtMight)));
+                    break;
+            }
+
+            var pupil = bloodline.PupilOf(person);
+            if (pupil != null) lines.Add(Loc.Format("Teaching {pupil}.", ("pupil", pupil.Name)));
+            foreach (var taught in bloodline.PupilsOf(person))
+            {
+                if (taught != pupil && taught.Training == TrainingState.Finished) lines.Add(Loc.Format("Taught {pupil}.", ("pupil", taught.Name)));
+            }
+
+            return lines;
+        }
+
+        /// <summary>"<b>A score to settle:</b> +10% damage against the Hexmother", one per mark.</summary>
+        public static IReadOnlyList<string> MarkLines(Bloodline bloodline, Heir person)
+        {
+            if (bloodline == null) throw new ArgumentNullException(nameof(bloodline));
+            var lines = new List<string>();
+            foreach (var mark in bloodline.MarksOf(person)) lines.Add(Loc.Join(": ", new[] { mark.Title, mark.Effect }));
+            return lines;
+        }
+
+        /// <summary>Why <paramref name="teacher"/> cannot take <paramref name="pupil"/>, or null when they can.</summary>
+        public static string TeachLock(TeachCheck check)
+        {
+            switch (check)
+            {
+                case TeachCheck.Ok: return null;
+                case TeachCheck.TeacherNotReady: return "Only one of the blood who has been down can teach";
+                case TeachCheck.TeacherBusy: return "Already teaching a pupil";
+                case TeachCheck.PupilNotReady: return $"Pupils are of the blood, {FamilyTuning.PupilAge} or older, and have never been down";
+                case TeachCheck.AlreadyTaught: return "Already taught";
+                case TeachCheck.NoRoom: return "The Training Yard has no room for another pair";
+                default: return "Not of this family";
+            }
+        }
+
         /// <summary>The chronicle's heading for one step of years.</summary>
         public const string ChronicleTitle = "Meanwhile at the manor";
 

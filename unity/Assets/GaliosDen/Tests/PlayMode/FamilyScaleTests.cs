@@ -177,7 +177,7 @@ namespace GaliosDen.Game.Tests
                 string where = $"{language} at {w}x{h}";
                 var people = FamilyWords.Roster(family.Bloodline);
                 c.Hall.Hide();
-                c.Picker.ShowLiving(family, people, FamilyBot.Strongest(family));
+                c.Picker.ShowLiving(family, people, HeirChoice.Strongest(family));
                 yield return UiHarness.Wait(1.4f);
                 var picker = c.Picker;
                 float pt = FamilyScaleMeasure.PointsPerUnit(picker, 2f);

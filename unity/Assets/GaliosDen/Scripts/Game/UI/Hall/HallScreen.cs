@@ -408,6 +408,8 @@ namespace GaliosDen.Game.UI
             _tabs[(int)HallTab.Curses].SetLocked(!cursesOpen);
             _tabs[(int)HallTab.Manor].SetBadge(AnyAffordable());
             _tabs[(int)HallTab.Armory].SetBadge(GearWaits());
+            if (_tab == HallTab.Family && _sheets[(int)HallTab.Family].gameObject.activeSelf) SeeUnwed();
+            else _tabs[(int)HallTab.Family].SetBadge(UnwedWaits());
 
             foreach (var page in _pages) page.Refresh();
             RefreshCodexBadge();
@@ -444,6 +446,28 @@ namespace GaliosDen.Game.UI
             }
 
             return false;
+        }
+
+        // Unwed adults the Family tab has already shown: the dot is for someone new to match, not for everyone unwed.
+        private readonly HashSet<int> _unwedSeen = new HashSet<int>();
+
+        /// <summary>True when an unwed adult of the blood could be matched now and the Family page has not been opened since they came of age.</summary>
+        public bool UnwedWaits()
+        {
+            if (_family == null) return false;
+            foreach (var heir in _family.Bloodline.Unwed())
+            {
+                if (!_unwedSeen.Contains(heir.Id)) return true;
+            }
+
+            return false;
+        }
+
+        private void SeeUnwed()
+        {
+            if (_family == null) return;
+            foreach (var heir in _family.Bloodline.Unwed()) _unwedSeen.Add(heir.Id);
+            _tabs[(int)HallTab.Family].SetBadge(false);
         }
 
         public void Show(HallTab tab = HallTab.Descend)
@@ -563,6 +587,7 @@ namespace GaliosDen.Game.UI
             if (!force) _ui.Play(UiCue.Tab);
             var previous = _tab;
             _tab = tab;
+            if (tab == HallTab.Family) SeeUnwed();
             for (int i = 0; i < _sheets.Length; i++)
             {
                 bool on = i == (int)tab;

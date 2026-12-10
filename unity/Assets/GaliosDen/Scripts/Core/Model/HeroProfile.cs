@@ -135,6 +135,15 @@ namespace GaliosDen.Core.Model
         /// <summary>Fanged: share of max HP every kill heals.</summary>
         public double KillHealFraction { get; internal set; }
 
+        /// <summary>A score to settle: the foe ("The Hexmother") whose death this hero owes the family; null for none.</summary>
+        public string ScoreFoe { get; internal set; }
+
+        /// <summary>Damage multiplier against <see cref="ScoreFoe"/>.</summary>
+        public double ScoreScale { get; internal set; } = 1;
+
+        /// <summary>The multiplier against a foe of this name: <see cref="ScoreScale"/> for the one with a score, else 1.</summary>
+        public double ScoreAgainst(string foe) => ScoreFoe != null && foe == ScoreFoe ? ScoreScale : 1;
+
         /// <summary>Every damage multiplier that applies on <paramref name="floor"/> at <paramref name="hpShare"/> of max HP.</summary>
         public double OutgoingScaleAt(int floor, double hpShare)
         {

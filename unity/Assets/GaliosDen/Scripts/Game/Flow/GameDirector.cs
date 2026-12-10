@@ -929,6 +929,7 @@ namespace GaliosDen.Game.Flow
                     case RunPhase.RoomCleared:
                         SaveRun(RunPending.None);
                         yield return WaitHold();
+                        yield return _presenter.ShowSpoils(SpoilsWordsUp);
                         yield return _presenter.TeachGear();
                         yield return new WaitForSeconds(0.35f);
                         if (!Family.TutorialDone) Family.TutorialDone = true;
@@ -939,6 +940,7 @@ namespace GaliosDen.Game.Flow
                     case RunPhase.FloorCleared:
                         SaveRun(RunPending.None);
                         yield return WaitHold();
+                        yield return _presenter.ShowSpoils(SpoilsWordsUp);
                         yield return _presenter.TeachGear();
                         yield return FloorGate();
                         break;
@@ -948,8 +950,13 @@ namespace GaliosDen.Game.Flow
                 }
             }
 
+            // A run that ends on a boss's fall still shows its spoils before the summary.
+            yield return _presenter.ShowSpoils(SpoilsWordsUp);
             yield return Finish();
         }
+
+        /// <summary>The challenge's judgement words (FINISHER, PERFECT…) are still on screen.</summary>
+        private bool SpoilsWordsUp() => _challenges != null && _challenges.WordsShowing;
 
         /// <summary>
         /// The playtest switch <c>?genes=</c>: this run's heir carrying those
@@ -1670,7 +1677,7 @@ namespace GaliosDen.Game.Flow
                 var standing = new List<Heir>(ready);
                 for (int i = 0; i < ready && i < people.Count; i++) standing.Add(people[i]);
                 BuildChildren(standing);
-                _c.Picker.ShowLiving(Family, people, FamilyBot.Strongest(Family));
+                _c.Picker.ShowLiving(Family, people, HeirChoice.Strongest(Family));
             }
 
             yield return null;

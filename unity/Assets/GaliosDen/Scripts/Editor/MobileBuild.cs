@@ -30,8 +30,8 @@ namespace GaliosDen.Editor
 
         /// <summary>The Android application id: the game's current name (the iOS bundle id above is unchanged).</summary>
         public const string AndroidId = "com.egecanaktan.gabaliosden";
-        public const string Version = "1.0.0";
-        public const int BuildNumber = 1;
+        public const string Version = "0.9.0";
+        public const int BuildNumber = 2;
         public const string MinimumIos = "15.0"; // the lowest Unity 6.3 builds for
 
         /// <summary>Overrides for one build, so a new upload does not need a commit: the marketing version and the build number.</summary>

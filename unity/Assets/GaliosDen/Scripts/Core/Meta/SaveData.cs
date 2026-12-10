@@ -213,6 +213,25 @@ namespace GaliosDen.Core.Meta
         public int bloodMight;
         public int renown;
         public int dowry;
+
+        // Family choices; absent (empty, zero) in older saves.
+
+        /// <summary>How the marriage came about ("Outsider", "House", "OnTheirOwn"); empty is unknown.</summary>
+        public string match;
+
+        /// <summary>True when <see cref="wedYear"/> holds the wedding's year.</summary>
+        public bool wedKnown;
+        public int wedYear;
+
+        /// <summary>The teacher; 0 when none.</summary>
+        public int teacherId;
+
+        /// <summary>"Training", "Finished" or "CutShort"; empty is none.</summary>
+        public string training;
+        public int trainingDone;
+        public int taughtMight;
+        public string taughtClass;
+        public int techniquePercent;
     }
 
     [Serializable]

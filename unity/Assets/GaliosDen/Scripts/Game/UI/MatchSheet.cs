@@ -21,7 +21,7 @@ namespace GaliosDen.Game.UI
     {
         private const float Width = 1010f;
         private const float Height = 1720f;
-        private const float RowHeight = 360f;
+        private const float RowHeight = 456f;
 
         private UiContext _ui;
         private RectTransform _root;
@@ -218,6 +218,20 @@ namespace GaliosDen.Game.UI
             renown.enableAutoSizing = true;
             renown.fontSizeMin = 15;
             renown.fontSizeMax = 22;
+
+            // True blood or new blood, and what this match brings the children (counts of the genes shown above).
+            bool home = suitor.Match == MatchKind.House;
+            var kind = _ui.Type.Text(row, "Kind", FamilyWords.MatchKindWord(suitor.Match), TextStyle.Label, left, new Vector2(30, -300), new Vector2(width - 380f, 36), TextAlignmentOptions.TopLeft);
+            kind.rectTransform.pivot = new Vector2(0, 1);
+            kind.fontSize = 28;
+            kind.color = home ? UiColors.Gold : TypeKit.Parchment;
+            kind.textWrappingMode = TextWrappingModes.NoWrap;
+            kind.overflowMode = TextOverflowModes.Ellipsis;
+            var brings = _ui.Type.Text(row, "Brings", FamilyWords.SuitorBrings(_person, suitor), TextStyle.Caption, left, new Vector2(30, -340), new Vector2(width - 380f, 104), TextAlignmentOptions.TopLeft);
+            brings.rectTransform.pivot = new Vector2(0, 1);
+            brings.fontSize = 28;
+            brings.color = TypeKit.Ivory;
+            brings.overflowMode = TextOverflowModes.Ellipsis;
 
             var check = _family.CheckMatch(_person, index);
             int slot = index;

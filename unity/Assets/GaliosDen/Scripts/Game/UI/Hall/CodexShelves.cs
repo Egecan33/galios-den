@@ -402,6 +402,9 @@ namespace GaliosDen.Game.UI
                     case ChronicleKind.Birth: name = "A Birth"; text = "A couple may have a child. The child inherits genes from both parents and is born to a class."; break;
                     case ChronicleKind.ComingOfAge: name = "Coming of Age"; text = "At " + FamilyTuning.ComingOfAge + " a child of the blood may go down into the den."; break;
                     case ChronicleKind.DeathOfAge: name = "Old Age"; text = "The old die at home. Whoever stays home long enough reaches it."; break;
+                    case ChronicleKind.LessonsBegun: name = "A Pupil Taken"; text = "Anyone of the blood who has been down may teach one younger member who never has. The Training Yard keeps one pair per level."; break;
+                    case ChronicleKind.LessonsFinished: name = "Lessons Learned"; text = Loc.Format("After {0} descents the pupil keeps a little of the teacher's might and a technique of the teacher's class.", ("0", FamilyTuning.TrainingSteps)); break;
+                    case ChronicleKind.LessonsCutShort: name = "Unfinished Lessons"; text = "A teacher who dies early, or a pupil who goes down too soon, ends the lessons. The pupil keeps the part already learned."; break;
                     default: name = "A Cousin's Summons"; text = "When no one of the blood is of age, a cousin of a cadet branch answers, so the house never ends. A class opened in the Barracks brings a cousin of that class home too."; break;
                 }
 

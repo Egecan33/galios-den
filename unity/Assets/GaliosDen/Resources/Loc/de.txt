@@ -14237,6 +14237,285 @@ msgstr "BEREIT"
 msgid "NEEDS FOCUS"
 msgstr "FOKUS NÖTIG"
 
+#. {teacher}, {pupil}: names; family chronicle line and toast
+#: Core/Lineage/Bloodline.Choices.cs; Game/UI/Hall/HeirCard.cs
+msgid "{teacher} took {pupil} as a pupil."
+msgstr "{teacher} nahm {pupil} in die Lehre."
+
+#. {technique}: a taught technique's name (Shield Drill…); family chronicle line
+#: Core/Lineage/Bloodline.Choices.cs
+msgid "{pupil} finished the lessons with {teacher} and learned {technique}."
+msgstr "{pupil} beendete die Lehre bei {teacher} und lernte: {technique}."
+
+#: Core/Lineage/Bloodline.Choices.cs
+msgid "The lessons of {pupil} stayed unfinished: {teacher} died."
+msgstr "Die Lehre von {pupil} blieb unvollendet: {teacher} starb."
+
+#: Core/Lineage/Bloodline.Choices.cs
+msgid "{pupil} went down before the lessons with {teacher} were done."
+msgstr "{pupil} stieg hinab, bevor die Lehre bei {teacher} beendet war."
+
+#. a teacher died at home after the lessons were finished; family chronicle line
+#: Core/Lineage/Bloodline.Living.cs
+msgid "{pupil} carries on the lessons of {teacher}."
+msgstr "{pupil} führt die Lehre von {teacher} fort."
+
+#. family mark: a parent or teacher fell to a foe while this person was young
+#: Core/Lineage/FamilyChoices.cs
+msgid "A score to settle"
+msgstr "Eine offene Rechnung"
+
+#. family mark: both parents died before this person came of age
+#: Core/Lineage/FamilyChoices.cs
+msgid "Raised by the house"
+msgstr "Vom Haus großgezogen"
+
+#. family mark: the lessons ended before they were done
+#: Core/Lineage/FamilyChoices.cs
+msgid "Unfinished lessons"
+msgstr "Unvollendete Lehre"
+
+#. {foe}: an enemy or boss name; a mark's effect
+#: Core/Lineage/FamilyChoices.cs
+msgid "+{0}% damage against {foe}"
+msgstr "+{0} % Schaden gegen {foe}"
+
+#: Core/Lineage/FamilyChoices.cs
+msgid "+{0} might: the whole house brought them up"
+msgstr "+{0} Kraft: das ganze Haus hat sie großgezogen"
+
+#: Core/Lineage/FamilyChoices.cs
+msgid "Kept part of the lessons"
+msgstr "Ein Teil der Lehre blieb"
+
+#. taught technique of a Knight teacher
+#: Core/Lineage/FamilyChoices.cs
+msgid "Shield Drill"
+msgstr "Schilddrill"
+
+#. taught technique of a Duelist teacher
+#: Core/Lineage/FamilyChoices.cs
+msgid "Fencing Lesson"
+msgstr "Fechtstunde"
+
+#. taught technique of a Brute teacher
+#: Core/Lineage/FamilyChoices.cs
+msgid "Heavy Swing"
+msgstr "Wuchtiger Hieb"
+
+#. taught technique of an Alchemist teacher
+#: Core/Lineage/FamilyChoices.cs
+msgid "Field Remedy"
+msgstr "Feldarznei"
+
+#. taught technique of a Bard teacher
+#: Core/Lineage/FamilyChoices.cs
+msgid "Old Songs"
+msgstr "Alte Lieder"
+
+#: Core/Lineage/FamilyChoices.cs
+msgid "Dodge window +{0}%"
+msgstr "Ausweichfenster +{0} %"
+
+#: Core/Lineage/FamilyChoices.cs
+msgid "Perfect window +{0}%"
+msgstr "Perfekt-Fenster +{0} %"
+
+#: Core/Lineage/FamilyChoices.cs
+msgid "Damage +{0}%"
+msgstr "Schaden +{0} %"
+
+#: Core/Lineage/FamilyChoices.cs
+msgid "Potions heal {0}% more"
+msgstr "Tränke heilen {0} % mehr"
+
+#: Core/Lineage/FamilyChoices.cs
+msgid "+{0}% gold from every descent"
+msgstr "+{0} % Gold aus jedem Abstieg"
+
+#. match sheet: kicker of a suitor who is a cousin of the house (capitals)
+#: Core/Lineage/FamilyWords.cs
+msgid "OF THE HOUSE  ·  TRUE BLOOD"
+msgstr "AUS DEM HAUS  ·  EIGENES BLUT"
+
+#. match sheet: kicker of a suitor from another house (capitals)
+#: Core/Lineage/FamilyWords.cs
+msgid "OUTSIDER  ·  NEW BLOOD"
+msgstr "VON AUSSEN  ·  NEUES BLUT"
+
+#. {person}: who would wed; {0}: genes the two share
+#: Core/Lineage/FamilyWords.cs
+msgid "Shares {0} of {person}'s genes: children breed true more often, hidden flaws too"
+msgstr "Teilt {0} Gene mit {person}: Kinder erben öfter rein, verborgene Makel auch"
+
+#: Core/Lineage/FamilyWords.cs
+msgid "A cousin of {person}'s blood: nothing new comes in"
+msgstr "Ein Vetter aus dem Blut von {person}: nichts Neues kommt hinzu"
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Brings {n, plural, one {# gene} other {# genes}} new to {person}"
+msgstr "Bringt {person} {n, plural, one {# neues Gen} other {# neue Gene}}"
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Brings no gene new to {person}"
+msgstr "Bringt {person} kein neues Gen"
+
+#. a person's card; {0}: the year of the wedding
+#: Core/Lineage/FamilyWords.cs
+msgid "Wed in year {0}, a match within the house."
+msgstr "Heirat im Jahr {0}, innerhalb des Hauses."
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Wed in year {0}, new blood from outside."
+msgstr "Heirat im Jahr {0}, neues Blut von außen."
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Wed in year {0}, a match they found on their own."
+msgstr "Heirat im Jahr {0}, aus eigener Wahl."
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Wed in year {0}."
+msgstr "Heirat im Jahr {0}."
+
+#. a person's card; {0} of {1}: descents done of those needed
+#: Core/Lineage/FamilyWords.cs
+msgid "In lessons with {teacher}: {0} of {1} descents."
+msgstr "In der Lehre bei {teacher}: {0} von {1} Abstiegen."
+
+#. {technique}: its name; {effect}: its one-line effect
+#: Core/Lineage/FamilyWords.cs
+msgid "Taught by {teacher}: {technique} ({effect}), might +{0}."
+msgstr "Gelehrt von {teacher}: {technique} ({effect}), Kraft +{0}."
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Lessons with {teacher} unfinished: {technique} at {0}%, might +{1}."
+msgstr "Lehre bei {teacher} unvollendet: {technique} zu {0} %, Kraft +{1}."
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Teaching {pupil}."
+msgstr "Lehrt {pupil}."
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Taught {pupil}."
+msgstr "Hat {pupil} gelehrt."
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Only one of the blood who has been down can teach"
+msgstr "Nur wer vom Blut schon unten war, kann lehren"
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Already teaching a pupil"
+msgstr "Lehrt schon einen Schüler"
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Pupils are of the blood, {0} or older, and have never been down"
+msgstr "Schüler sind vom Blut, mindestens {0} und noch nie unten gewesen"
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Already taught"
+msgstr "Schon gelehrt"
+
+#: Core/Lineage/FamilyWords.cs
+msgid "The Training Yard has no room for another pair"
+msgstr "Der Übungsplatz hat keinen Platz für ein weiteres Paar"
+
+#. heir picker: why someone stands out (lower case, short)
+#: Core/Meta/HeirChoice.cs
+msgid "has a score to settle"
+msgstr "hat eine Rechnung offen"
+
+#: Core/Meta/HeirChoice.cs
+msgid "in lessons with {teacher}"
+msgstr "in der Lehre bei {teacher}"
+
+#: Core/Meta/HeirChoice.cs
+msgid "taught by {teacher}"
+msgstr "gelehrt von {teacher}"
+
+#. lesson title: a match within the house or with an outsider
+#: Core/Meta/Lessons.cs
+msgid "Kin or Outsider"
+msgstr "Verwandt oder fremd"
+
+#: Core/Meta/Lessons.cs
+msgid "A cousin of the house carries the family's own genes: more children breed true, and gain their blood might."
+msgstr "Ein Vetter des Hauses trägt die Gene der Familie: mehr Kinder erben rein und gewinnen deren Blutkraft."
+
+#: Core/Meta/Lessons.cs
+msgid "But hidden flaws double up too, and nothing new comes in. An outsider brings new genes instead."
+msgstr "Doch auch verborgene Makel verdoppeln sich, und nichts Neues kommt hinzu. Wer von außen kommt, bringt neue Gene."
+
+#. lesson title: teacher and pupil
+#: Core/Meta/Lessons.cs
+msgid "Lessons"
+msgstr "Lehre"
+
+#. lesson verb and card button (capitals)
+#: Core/Meta/Lessons.cs
+msgid "TEACH"
+msgstr "LEHREN"
+
+#: Core/Meta/Lessons.cs
+msgid "Anyone of the blood who has been down may teach one younger member who never has."
+msgstr "Wer vom Blut schon unten war, darf ein jüngeres Mitglied lehren, das noch nie unten war."
+
+#: Core/Meta/Lessons.cs
+msgid "After {0} descents the pupil keeps a little of the teacher's might and the teacher's technique."
+msgstr "Nach {0} Abstiegen behält der Schüler etwas von der Kraft des Lehrers und dessen Technik."
+
+#: Core/Meta/Lessons.cs
+msgid "The Training Yard keeps one pair per level. A teacher who dies early leaves the lessons unfinished."
+msgstr "Der Übungsplatz fasst ein Paar pro Stufe. Stirbt der Lehrer früh, bleibt die Lehre unvollendet."
+
+#. lesson title: marks a death leaves
+#: Core/Meta/Lessons.cs
+msgid "Family Marks"
+msgstr "Familienzeichen"
+
+#. lesson verb (capitals)
+#: Core/Meta/Lessons.cs
+msgid "REMEMBER"
+msgstr "ERINNERN"
+
+#: Core/Meta/Lessons.cs
+msgid "A parent or teacher who falls while a child is young leaves a score to settle: more damage against that foe."
+msgstr "Fällt ein Elternteil oder Lehrer, solange ein Kind jung ist, bleibt eine offene Rechnung: mehr Schaden gegen diesen Feind."
+
+#: Core/Meta/Lessons.cs
+msgid "A child who loses both parents young is raised by the house. Each mark's effect is written on the card."
+msgstr "Ein Kind, das früh beide Eltern verliert, wird vom Haus großgezogen. Die Wirkung jedes Zeichens steht auf der Karte."
+
+#. card button: {pupil} in capitals
+#: Game/UI/Hall/HeirCard.cs
+msgid "TEACH {pupil}"
+msgstr "{pupil} LEHREN"
+
+#: Game/UI/Hall/HeirCard.cs
+msgid "No one young of the blood to teach yet"
+msgstr "Noch niemand Junges vom Blut zum Lehren"
+
+#. Codex family event: lessons begin
+#: Game/UI/Hall/CodexShelves.cs
+msgid "A Pupil Taken"
+msgstr "Ein Schüler angenommen"
+
+#: Game/UI/Hall/CodexShelves.cs
+msgid "Anyone of the blood who has been down may teach one younger member who never has. The Training Yard keeps one pair per level."
+msgstr "Wer vom Blut schon unten war, darf ein jüngeres Mitglied lehren, das noch nie unten war. Der Übungsplatz fasst ein Paar pro Stufe."
+
+#. Codex family event: lessons finished
+#: Game/UI/Hall/CodexShelves.cs
+msgid "Lessons Learned"
+msgstr "Die Lehre vollendet"
+
+#: Game/UI/Hall/CodexShelves.cs
+msgid "After {0} descents the pupil keeps a little of the teacher's might and a technique of the teacher's class."
+msgstr "Nach {0} Abstiegen behält der Schüler etwas von der Kraft des Lehrers und eine Technik von dessen Klasse."
+
+#: Game/UI/Hall/CodexShelves.cs
+msgid "A teacher who dies early, or a pupil who goes down too soon, ends the lessons. The pupil keeps the part already learned."
+msgstr "Stirbt der Lehrer früh oder steigt der Schüler zu früh hinab, endet die Lehre. Der Schüler behält, was er schon gelernt hat."
+
 # The deep-floor pass: the family's legacy, boss spoils and Second Wind.
 
 #. the family's legacy: lesson title, Codex shelf and Manor heading

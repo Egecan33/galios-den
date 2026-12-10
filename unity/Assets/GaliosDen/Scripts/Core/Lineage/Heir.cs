@@ -300,6 +300,32 @@ namespace GaliosDen.Core.Lineage
         /// <summary>Gold paid as dowry when this spouse was matched; 0 when they married on their own.</summary>
         public int Dowry { get; internal set; }
 
+        // Family choices (unity/DESIGN.md, "Family choices"); safe defaults in older saves.
+
+        /// <summary>How this person's marriage came about, on both partners; <see cref="MatchKind.Unknown"/> while unwed or for an old marriage.</summary>
+        public MatchKind Match { get; internal set; }
+
+        /// <summary>The year of the wedding; null while unwed or for an old marriage.</summary>
+        public int? WedYear { get; internal set; }
+
+        /// <summary>The teacher, or <see cref="NoParent"/>.</summary>
+        public int TeacherId { get; internal set; } = NoParent;
+
+        /// <summary>Where this person's lessons stand.</summary>
+        public TrainingState Training { get; internal set; }
+
+        /// <summary>Descents of lessons done so far.</summary>
+        public int TrainingDone { get; internal set; }
+
+        /// <summary>The head start from the teacher, in might points, kept for life once the lessons end.</summary>
+        public int TaughtMight { get; internal set; }
+
+        /// <summary>The teacher's class: the technique learned is themed on it.</summary>
+        public HeroClassId TaughtClass { get; internal set; }
+
+        /// <summary>How much of the technique was learned, 0 to 100.</summary>
+        public int TechniquePercent { get; internal set; }
+
         /// <summary>Age in <paramref name="year"/>, or at death.</summary>
         public int AgeIn(int year) => (DeathYear.HasValue && DeathYear.Value < year ? DeathYear.Value : year) - BirthYear;
 

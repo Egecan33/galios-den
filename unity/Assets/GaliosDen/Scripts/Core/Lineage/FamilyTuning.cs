@@ -161,6 +161,33 @@ namespace GaliosDen.Core.Lineage
         /// <summary>Age of a cadet cousin who answers the summons.</summary>
         public const int CadetAge = 20;
 
+        // Family choices (unity/DESIGN.md, "Family choices").
+
+        /// <summary>Suitors of the house (a distant cousin of a cadet branch) offered beside the outsiders.</summary>
+        public const int HouseSuitors = 1;
+
+        /// <summary>Chance a house suitor carries each gene of the one they would marry.</summary>
+        public const int HouseSuitorSharePercent = 60;
+
+        /// <summary>Descents a teacher's lessons take.</summary>
+        public const int TrainingSteps = 2;
+
+        /// <summary>The youngest a pupil can be.</summary>
+        public const int PupilAge = 10;
+
+        /// <summary>The most might a finished lesson gives: half the teacher's seasons, rounded up.</summary>
+        public const int TaughtMightCap = 2;
+
+        /// <summary>
+        /// Extra damage against the foe who took a parent or a teacher, in percent. 5, not 10: over 150 simulated
+        /// families both moved a Legendary in the first 30 descents alike (Average 0.19 to 0.23, Strong 0.33), and
+        /// 5 keeps the 20-family ledger band (0.45) with room (unity/DESIGN.md, "Family choices").
+        /// </summary>
+        public const int ScorePercent = 5;
+
+        /// <summary>Might of someone raised by the house after both parents died.</summary>
+        public const int RaisedMight = 1;
+
         /// <summary>Most years rolled forward waiting for a child to come of age before a cadet is summoned.</summary>
         public const int MostYearsToWait = 20;
     }

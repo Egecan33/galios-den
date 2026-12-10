@@ -140,6 +140,15 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>The family tree first folds something away (a big house), or the picker first suggests: the views, stubs, FIND and the suggestions.</summary>
         TreeViews,
+
+        /// <summary>The match sheet first shows a cousin of the house beside the outsiders: true blood against new blood.</summary>
+        HouseMatch,
+
+        /// <summary>The Training Yard or a card first offers a teacher and pupil pair.</summary>
+        Training,
+
+        /// <summary>A card first shows a mark a death or a lesson left.</summary>
+        Marks,
     }
 
     /// <summary>The gear rules, each explained the first time the family meets it.</summary>
@@ -493,6 +502,16 @@ namespace GaliosDen.Core.Meta
                 "LIVING shows the living and the line to the heir. A folded branch shows how many it holds: tap it to open it.",
                 "LINE shows only the heir's line, ALL the whole house. FIND lists everyone alive.",
                 "With many of age, the picker suggests three and lists the rest under ALL."));
+            Add(Family(FamilyLesson.HouseMatch, "Kin or Outsider", "CHOOSE", HouseMatchPicture,
+                "A cousin of the house carries the family's own genes: more children breed true, and gain their blood might.",
+                "But hidden flaws double up too, and nothing new comes in. An outsider brings new genes instead."));
+            Add(Family(FamilyLesson.Training, "Lessons", "TEACH", TrainingPicture,
+                "Anyone of the blood who has been down may teach one younger member who never has.",
+                "After 2 descents the pupil keeps a little of the teacher's might and the teacher's technique.",
+                "The Training Yard keeps one pair per level. A teacher who dies early leaves the lessons unfinished."));
+            Add(Family(FamilyLesson.Marks, "Family Marks", "REMEMBER", MarksPicture,
+                "A parent or teacher who falls while a child is young leaves a score to settle: more damage against that foe.",
+                "A child who loses both parents young is raised by the house. Each mark's effect is written on the card."));
 
             // The secret boss, taught when he is first met and listed nowhere before that.
             AddSecret(BossId.UltimateGalio, "WRATH",
@@ -599,6 +618,15 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>The tree's views: a folded branch opening into its people.</summary>
         public const string TreeViewsPicture = "tree-views";
+
+        /// <summary>Two matches side by side: a cousin's ring doubling the house's genes, an outsider's ring bringing a new one.</summary>
+        public const string HouseMatchPicture = "house-match";
+
+        /// <summary>A teacher and a younger pupil, the lesson passing along the link season by season.</summary>
+        public const string TrainingPicture = "training";
+
+        /// <summary>A card gaining a mark: a fallen parent's crossed swords, the house's hearth.</summary>
+        public const string MarksPicture = "marks";
 
         /// <summary>The picture of a descent kept when the game closed: the heir on the stairs, the dark, the heir still there.</summary>
         public const string ResumePicture = "resume";

@@ -307,9 +307,12 @@ namespace GaliosDen.Core.Tests
 
             child.BirthYear = house.Year - 20;
             var suitors = family.Suitors(child);
-            Assert.That(suitors.Count, Is.EqualTo(FamilyTuning.Suitors));
+            Assert.That(suitors.Count, Is.EqualTo(FamilyTuning.Suitors + FamilyTuning.HouseSuitors));
             Assert.That(family.Suitors(child).Select(s => s.Title), Is.EqualTo(suitors.Select(s => s.Title)), "the sheet cannot be rerolled by leaving it");
-            Assert.That(suitors.All(s => s.Kin == Kin.MarriedIn && s.House != house.FamilyName && s.Genes.Count <= 2), Is.True);
+            var outsiders = suitors.Where(s => s.Match == MatchKind.Outsider).ToList();
+            Assert.That(outsiders.Count, Is.EqualTo(FamilyTuning.Suitors));
+            Assert.That(outsiders.All(s => s.Kin == Kin.MarriedIn && s.House != house.FamilyName && s.Genes.Count <= 2), Is.True);
+            Assert.That(suitors.Where(s => s.Match == MatchKind.House).All(s => s.Kin == Kin.MarriedIn && s.House == house.FamilyName && s.Renown == 0), Is.True, "the house suitor is a cousin of the house");
             foreach (var suitor in suitors) Assert.That(suitor.Dowry, Is.EqualTo(FamilyBreeding.DowryOf(suitor)));
 
             int priciest = Enumerable.Range(0, suitors.Count).OrderByDescending(i => suitors[i].Dowry).First();

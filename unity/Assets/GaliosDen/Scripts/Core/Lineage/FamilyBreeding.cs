@@ -54,6 +54,49 @@ namespace GaliosDen.Core.Lineage
             return outsider;
         }
 
+        /// <summary>
+        /// A suitor of the house (unity/DESIGN.md, "Family choices"): a distant
+        /// cousin of a cadet branch, never anyone already in the tree. They
+        /// carry the house's own genes: each of <paramref name="partner"/>'s at
+        /// <see cref="FamilyTuning.HouseSuitorSharePercent"/>, then genes of the
+        /// partner's forebears (<paramref name="pool"/>), so children run true
+        /// more often, flaws included, and nothing new comes in. No renown of
+        /// another house; the house's crest; married in, never playable.
+        /// </summary>
+        public static Heir HouseCousin(int id, Heir partner, int year, string familyName, IReadOnlyList<GeneId> pool, int crest, IRandom random, NamePack names, ICollection<string> takenNames = null)
+        {
+            if (partner == null) throw new ArgumentNullException(nameof(partner));
+            if (random == null) throw new ArgumentNullException(nameof(random));
+            var pack = names ?? Names.Classic;
+            var classes = HeroClassCatalog.All;
+            var heroClass = random.Percent(50) ? partner.Class : classes[random.Range(0, classes.Count - 1)].Id;
+            int count = Math.Max(1, Weighted(FamilyTuning.SpouseGeneWeights, random));
+            var genes = new List<GeneId>(LineageTuning.MaxGenes);
+            foreach (var gene in partner.Genes)
+            {
+                if (genes.Count >= LineageTuning.MaxGenes) break;
+                if (random.Percent(FamilyTuning.HouseSuitorSharePercent) && gene != GeneId.Haunted && GeneCatalog.CanJoin(gene, genes, false)) genes.Add(gene);
+            }
+
+            var from = new List<GeneId>(pool ?? Array.Empty<GeneId>());
+            for (int tries = 0; genes.Count < count && from.Count > 0 && tries < 8; tries++)
+            {
+                var gene = from[random.Range(0, from.Count - 1)];
+                if (gene != GeneId.Haunted && !Has(genes, gene) && GeneCatalog.CanJoin(gene, genes, false)) genes.Add(gene);
+            }
+
+            var look = HeirGenerator.RandomLook(random, crest);
+            string name = PickName(pack, random, takenNames);
+            int age = Math.Max(FamilyTuning.MarriageAge, partner.AgeIn(year) + random.Range(-FamilyTuning.SuitorAgeSpread, FamilyTuning.SuitorAgeSpread));
+            int lifespan = RollLifespan(genes, random);
+            return new Heir(id, Heir.NoParent, partner.Generation, name, heroClass, genes, Array.Empty<GeneId>(), look, Kin.MarriedIn, house: familyName)
+            {
+                BirthYear = year - age,
+                Lifespan = Math.Max(lifespan, age + 1),
+                Match = MatchKind.House,
+            };
+        }
+
         /// <summary>Gold a suitor's house asks to arrange the match: for each Gift they carry and each point of renown.</summary>
         public static int DowryOf(Heir suitor)
         {

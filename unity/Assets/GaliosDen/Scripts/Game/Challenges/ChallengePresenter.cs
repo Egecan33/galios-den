@@ -62,6 +62,11 @@ namespace GaliosDen.Game.Challenges
 
         public bool IsPlaying => Current != null && !_ended;
 
+        private readonly Rect[] _wordProbe = new Rect[1];
+
+        /// <summary>A judgement word (PERFECT, FINISHER…) is still on screen.</summary>
+        public bool WordsShowing => _s != null && _s.Popups != null && _s.Popups.Active(_wordProbe) > 0;
+
         /// <summary>The perception the current (or last) challenge is drawn with.</summary>
         public PerceptionState Perception => _sense;
 

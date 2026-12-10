@@ -560,7 +560,7 @@ Measured on 10 December 2026 for the deep-floor pass (`DepthReport`, `DepthRepor
 | --- | --- | --- | --- | --- | --- | --- |
 | fresh (Knight, nothing built) | 100 | 8-42 | 8-67 | 1.00 | 3 | 0 |
 | half (Forge and Infirmary 4, Apothecary 2, Training Yard 1, mid gear, three heirlooms, Vigor 3, Edge 3, Brew 2, Clear Mind 1) | 264 | 37-71 | 37-96 | 0.97 | 5 | 0 |
-| maxed (the developer house: every level, Legendary +8 gear, every heirloom and legacy step) | 415 | 61-95 | 61-120 | 0.85 | 7 | 3 |
+| maxed (the developer house: every level, Legendary +8 gear, every heirloom and legacy step; a Knight cousin without genes, so the row measures the house and not a gene draw) | 415 | 61-95 | 61-120 | 0.85 | 7 | 3 |
 
 ### How far each gets (300 descents each)
 
@@ -572,11 +572,13 @@ Measured on 10 December 2026 for the deep-floor pass (`DepthReport`, `DepthRepor
 | half | struggling | 3.9 | 6 | 64% | 2% | 0% | 0% | 0% |
 | half | average | 7.8 | 9 | 98% | 84% | 13% | 1% | 0% |
 | half | good | 12.9 | 12 | 100% | 99% | 83% | 42% | 27% |
-| maxed | struggling | 10.3 | 12 | 100% | 99% | 70% | 16% | 0% |
-| maxed | average | 16.6 | 18 | 100% | 100% | 100% | 98% | 69% |
-| maxed | good | 33.6 | 35 | 100% | 100% | 100% | 100% | 100% |
+| maxed | struggling | 10.1 | 12 | 100% | 99% | 68% | 11% | 0% |
+| maxed | average | 16.1 | 17 | 100% | 100% | 100% | 94% | 64% |
+| maxed | good | 33.0 | 34 | 100% | 100% | 100% | 100% | 100% |
 
-Against the targets: a fresh house falls on floors 2 to 4 (median 2 and 3; Galio on floor 3 takes 52% of the average player's descents). A half-built house gets about two thirds of the way to the First Keeper: the average player reaches floor 9 in 84% of descents and the Bone Colossus is its wall (54% of its falls). A maxed house beats the First Keeper in 69% of the average player's descents and every time for the good player, who goes on to a mean 33.6 floors; the struggling player still falls to the Shade Knight. The bands in `DepthTargetTests` are: fresh median 2 to 4; half reaches floor 9 over 70%, falls 8 to 12, First Keeper under 10%; maxed First Keeper over 60% (average), over 95% (good), under 20% (struggling).
+Against the targets: a fresh house falls on floors 2 to 4 (median 2 and 3; Galio on floor 3 takes 52% of the average player's descents). A half-built house gets about two thirds of the way to the First Keeper: the average player reaches floor 9 in 84% of descents and the Bone Colossus is its wall (54% of its falls). A maxed house beats the First Keeper in 64% of the average player's descents and every time for the good player, who goes on to a mean 33.6 floors; the struggling player still falls to the Shade Knight. The bands in `DepthTargetTests` are: fresh median 2 to 4; half reaches floor 9 over 70%, falls 8 to 12, First Keeper under 10%; maxed First Keeper over 60% (average), over 95% (good), under 20% (struggling).
+
+The developer house (`?dev=1`) opens on its strongest heir without burdens or quirks, and the picker ranks the same way (most might, then fewer burdens and quirks, then the younger), so the next pick after a fall is sound too. Before, the picker's first suggestion weighed a burden's run gold like the simulator's bot, and the house opened on a Glutton Knight (three potions of a kind) who beat the First Keeper in 34% of the average player's descents. The opening heir now (a Bard with Stonehide, might 8) beats it in 92% (average) and 100% (good); `DepthTargetTests` keeps it above 60%.
 
 ### The Pact still bites
 

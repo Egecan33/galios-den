@@ -159,6 +159,9 @@ namespace GaliosDen.Game.UI
         {
             public Rect Box;
             public bool Alive;
+
+            /// <summary>A couple wed within the house: drawn gold (unity/DESIGN.md, "Family choices").</summary>
+            public bool House;
         }
 
         private sealed class RowLabel
@@ -403,6 +406,31 @@ namespace GaliosDen.Game.UI
 
             Relayout();
             if (_layout.FoldedRows.Count > 0 || _layout.PeopleInStubs > 0) TeachOnce(LessonCatalog.For(FamilyLesson.TreeViews), _viewChips[0].Rect);
+            else if (AnyMark(bloodline)) TeachOnce(LessonCatalog.For(FamilyLesson.Marks), null);
+            else if (AnyLessonPair(bloodline)) TeachOnce(LessonCatalog.For(FamilyLesson.Training), null);
+        }
+
+        private static bool AnyMark(Bloodline bloodline)
+        {
+            foreach (var person in bloodline.Living)
+            {
+                if (bloodline.MarksOf(person).Count > 0) return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>Someone could teach someone now (the Training lesson's moment).</summary>
+        private static bool AnyLessonPair(Bloodline bloodline)
+        {
+            bool teacher = false, pupil = false;
+            foreach (var person in bloodline.Living)
+            {
+                teacher |= bloodline.CanTeach(person) && bloodline.PupilOf(person) == null;
+                pupil |= bloodline.CanLearn(person);
+            }
+
+            return teacher && pupil;
         }
 
         /// <summary>Content size, centring, strip, lines and row labels for the current zoom; rebinds what is shown.</summary>
@@ -582,7 +610,9 @@ namespace GaliosDen.Game.UI
                 var to = NodePosition(link.ToX, link.ToRow);
                 if (link.Kind == TreeLinkKind.Couple)
                 {
-                    AddSegment(from.x + FaceSize * 0.5f, from.y, to.x - SpouseFace * 0.5f, to.y, link.Alive);
+                    var partner = ChildAt(link.FromX, link.FromRow);
+                    bool house = partner != null && !partner.IsStub && partner.Person != null && partner.Person.Match == MatchKind.House;
+                    AddSegment(from.x + FaceSize * 0.5f, from.y, to.x - SpouseFace * 0.5f, to.y, link.Alive, house);
                     continue;
                 }
 
@@ -623,14 +653,14 @@ namespace GaliosDen.Game.UI
             return null;
         }
 
-        private void AddSegment(float x0, float y0, float x1, float y1, bool alive)
+        private void AddSegment(float x0, float y0, float x1, float y1, bool alive, bool house = false)
         {
             float xMin = Mathf.Min(x0, x1) - Line * 0.5f;
             float yMin = Mathf.Min(y0, y1) - Line * 0.5f;
             float w = Mathf.Abs(x1 - x0) + Line;
             float h = Mathf.Abs(y1 - y0) + Line;
             if (w <= Line && h <= Line) return;
-            _segments.Add(new Segment { Box = new Rect(xMin, yMin, w, h), Alive = alive });
+            _segments.Add(new Segment { Box = new Rect(xMin, yMin, w, h), Alive = alive, House = house });
         }
 
         /// <summary>"II · BORN 23–41": the generation and the years its people were born, one label a row.</summary>
@@ -918,7 +948,9 @@ namespace GaliosDen.Game.UI
                 var box = _segments[index].Box;
                 line.rectTransform.anchoredPosition = new Vector2(box.xMin, box.yMax);
                 line.rectTransform.sizeDelta = box.size;
-                line.color = _segments[index].Alive ? Palette.Hex(0x8C6A32) : Palette.Hex(0x4A3B2C);
+                var segment = _segments[index];
+                line.color = segment.House ? UiColors.Gold.WithAlpha(segment.Alive ? 1f : 0.5f)
+                    : segment.Alive ? Palette.Hex(0x8C6A32) : Palette.Hex(0x4A3B2C);
                 line.gameObject.SetActive(true);
                 line.transform.SetAsFirstSibling();
                 _shownLines[index] = line;
@@ -1350,7 +1382,7 @@ namespace GaliosDen.Game.UI
 
                 var (icon, ink) = MarkLook(mark);
                 _mark.Set(icon, Palette.Hex(0x1A1422), ink);
-                _kin.gameObject.SetActive(person.Kin == Kin.Cadet);
+                ShowJoined(person, bloodline);
 
                 // At most two lines; a single long word shrinks rather than breaks.
                 _name.text = person.Name;
@@ -1360,6 +1392,37 @@ namespace GaliosDen.Game.UI
 
                 _line.text = LineOf(person, node.MarriedIn, bloodline);
                 _line.color = heir ? UiColors.Gold : mark == TreeMark.Fell ? UiColors.Danger.WithAlpha(0.9f) : person.IsAlive && !quiet ? TypeKit.Parchment : TypeKit.Faint;
+            }
+
+            /// <summary>
+            /// The corner mark for how someone came to the house (unity/DESIGN.md, "Family choices"): rings for one
+            /// who married in (gold for a cousin of the house), the shield for a cadet cousin, a book for a pupil.
+            /// Born of the blood and untaught: no mark.
+            /// </summary>
+            private void ShowJoined(Heir person, Bloodline bloodline)
+            {
+                IconId? icon = null;
+                Color ink = UiColors.Parchment;
+                if (!person.IsBlood)
+                {
+                    if (person.Match != MatchKind.Unknown)
+                    {
+                        icon = IconId.Rings;
+                        ink = person.Match == MatchKind.House ? UiColors.Gold : UiColors.Parchment;
+                    }
+                }
+                else if (person.Kin == Kin.Cadet)
+                {
+                    icon = IconId.Shield;
+                }
+                else if (bloodline != null && bloodline.TeacherOf(person) != null)
+                {
+                    icon = IconId.Book;
+                    ink = UiColors.Gold;
+                }
+
+                _kin.gameObject.SetActive(icon.HasValue);
+                if (icon.HasValue) _kin.Set(icon.Value, Palette.Hex(0x1A1422), ink);
             }
 
             public void Pop(float delay)

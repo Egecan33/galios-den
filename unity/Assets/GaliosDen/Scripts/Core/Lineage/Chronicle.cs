@@ -24,6 +24,15 @@ namespace GaliosDen.Core.Lineage
 
         /// <summary>No one of the blood was left: a cousin of a cadet branch answered the summons.</summary>
         CadetSummoned,
+
+        /// <summary>A teacher took a pupil.</summary>
+        LessonsBegun,
+
+        /// <summary>A pupil finished their lessons.</summary>
+        LessonsFinished,
+
+        /// <summary>Lessons stopped: the teacher died, or the pupil went down first.</summary>
+        LessonsCutShort,
     }
 
     /// <summary>

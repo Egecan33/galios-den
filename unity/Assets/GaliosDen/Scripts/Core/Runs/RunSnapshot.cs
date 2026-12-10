@@ -165,6 +165,9 @@ namespace GaliosDen.Core.Runs
         /// <summary>The Haunted ghost's name; empty for none.</summary>
         public string parentName = string.Empty;
         public int might;
+
+        /// <summary>The foe of a score to settle; empty for none (and in older saves).</summary>
+        public string score = string.Empty;
         public ManorRecord manor = new ManorRecord();
         public List<string> heirlooms = new List<string>();
         public List<GearItemRecord> gear = new List<GearItemRecord>();

@@ -246,6 +246,15 @@ namespace GaliosDen.Core.Meta
                 bloodMight = heir.BloodMight,
                 renown = heir.Renown,
                 dowry = heir.Dowry,
+                match = heir.Match == MatchKind.Unknown ? string.Empty : heir.Match.ToString(),
+                wedKnown = heir.WedYear.HasValue,
+                wedYear = heir.WedYear ?? 0,
+                teacherId = heir.TeacherId == Heir.NoParent ? 0 : heir.TeacherId,
+                training = heir.Training == TrainingState.None ? string.Empty : heir.Training.ToString(),
+                trainingDone = heir.TrainingDone,
+                taughtMight = heir.TaughtMight,
+                taughtClass = heir.Training == TrainingState.None ? string.Empty : heir.TaughtClass.ToString(),
+                techniquePercent = heir.TechniquePercent,
             };
 
         public static Heir LoadHeir(HeirRecord record)
@@ -270,6 +279,19 @@ namespace GaliosDen.Core.Meta
                 heir.RestoreLife(record.birthYear, record.lifespan, record.dead ? record.deathYear : (int?)null,
                     record.spouseId > 0 ? record.spouseId : Heir.NoParent, record.descents, record.seasons, record.deepestFloor,
                     record.bloodMight, record.renown, record.dowry);
+            }
+
+            // Family choices: an unknown word or a missing field reads as "none".
+            if (TryParse(record.match, out MatchKind match)) heir.Match = match;
+            if (record.wedKnown) heir.WedYear = record.wedYear;
+            if (record.teacherId > 0 && TryParse(record.training, out TrainingState training) && training != TrainingState.None)
+            {
+                heir.TeacherId = record.teacherId;
+                heir.Training = training;
+                heir.TrainingDone = Math.Max(0, Math.Min(FamilyTuning.TrainingSteps, record.trainingDone));
+                heir.TaughtMight = Math.Max(0, Math.Min(FamilyTuning.TaughtMightCap, record.taughtMight));
+                heir.TechniquePercent = Math.Max(0, Math.Min(100, record.techniquePercent));
+                if (TryParse(record.taughtClass, out HeroClassId taught)) heir.TaughtClass = taught;
             }
 
             return heir;

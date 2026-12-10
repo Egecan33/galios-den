@@ -20,7 +20,10 @@ namespace GaliosDen.Core.Tests
             Assert.That(suggestions.Count, Is.InRange(1, HeirChoice.MostSuggestions));
             Assert.That(suggestions.Select(s => s.Person).Distinct().Count(), Is.EqualTo(suggestions.Count));
             Assert.That(suggestions.All(s => family.CheckSend(s.Person) == SendCheck.Ok), Is.True, "only people who may go are suggested");
-            Assert.That(suggestions[0].Person, Is.EqualTo(FamilyBot.Strongest(family)));
+            Assert.That(suggestions[0].Person, Is.EqualTo(HeirChoice.Strongest(family)));
+            var first = suggestions[0].Person;
+            Assert.That(family.Candidates.All(c => family.Might(c) <= family.Might(first)), Is.True, "nobody stronger");
+            Assert.That(family.Candidates.Where(c => family.Might(c) == family.Might(first)).All(c => HeirChoice.Flaws(c) >= HeirChoice.Flaws(first)), Is.True, "nobody as strong with fewer burdens or quirks");
             Assert.That(suggestions[0].Reason, Is.EqualTo(SuggestReason.Strongest));
             // Each suggestion's word is true of them; a third is shown only when one is (the youngest, or a veteran).
             if (family.Candidates.Count >= 3) Assert.That(suggestions.Count, Is.GreaterThanOrEqualTo(2));

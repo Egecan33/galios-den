@@ -4,6 +4,7 @@ using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Modes;
 using GaliosDen.Core.Randomness;
+using GaliosDen.Core.Runs;
 using NUnit.Framework;
 
 namespace GaliosDen.Core.Tests.Meta
@@ -74,6 +75,65 @@ namespace GaliosDen.Core.Tests.Meta
             Assert.That(tree.All.Count(p => !p.IsBlood), Is.GreaterThanOrEqualTo(2), "spouses");
             Assert.That(tree.All.Count, Is.InRange(20, 120), "a mid-sized tree");
             Assert.That(House.Runs, Is.GreaterThanOrEqualTo(DevHouse.MinDescents));
+        }
+
+        [Test]
+        public void Any_seed_and_language_leaves_nothing_closed_and_opens_on_a_sound_heir([Values(1UL, 2UL, 3UL, 7UL, 11UL, 77UL)] ulong seed, [Values(null, "en", "tr", "de")] string language)
+        {
+            // The game builds it from the launch's seed and the device's language (?dev=1&seed=7 in DevModeTests).
+            var family = DevHouse.Build(seed, language);
+            Assert.That(DevHouse.Closed(family), Is.Empty);
+            var heir = family.Bloodline.Current;
+            Assert.That(family.Might(heir), Is.EqualTo(FamilyTuning.MightCap));
+            Assert.That(HeirChoice.Flaws(heir), Is.Zero, "no burdens or quirks");
+        }
+
+        [Test]
+        public void It_opens_on_a_sound_heir_and_the_next_pick_after_a_fall_is_sound_too()
+        {
+            var family = DevHouse.Build();
+            var heir = family.Bloodline.Current;
+            Assert.That(heir.IsAlive && heir.IsBlood, Is.True);
+            Assert.That(family.Might(heir), Is.EqualTo(FamilyTuning.MightCap), "full might");
+            Assert.That(heir.Genes.Where(g => GeneCatalog.Get(g).Kind != GeneKind.Gift), Is.Empty, "no burdens or quirks");
+            Assert.That(HeirChoice.Suggest(family)[0].Person, Is.EqualTo(heir), "the picker agrees");
+
+            var fall = new RunReport { Mode = GameModeId.Bloodline, Outcome = RunOutcome.Fallen, Floor = 8, KillerName = "Hexmother" };
+            fall.Stats.FloorsCleared = 7;
+            family.Record(fall);
+            Assert.That(heir.IsAlive, Is.False);
+            var next = HeirChoice.Suggest(family)[0].Person;
+            Assert.That(family.Might(next), Is.EqualTo(FamilyTuning.MightCap), "the next first suggestion is at full might");
+            Assert.That(next.Genes.Where(g => GeneCatalog.Get(g).Kind != GeneKind.Gift), Is.Empty, "and sound");
+            Assert.That(HeirChoice.Strongest(family), Is.EqualTo(next), "and preselected in the picker");
+
+            // The flawed stay in the family: the house still shows burdens and quirks.
+            Assert.That(family.Bloodline.All.Any(p => p.Genes.Any(g => GeneCatalog.Get(g).Kind == GeneKind.Burden)), Is.True, "burdens in the house");
+            Assert.That(family.Bloodline.All.Any(p => p.Genes.Any(g => GeneCatalog.Get(g).Kind == GeneKind.Quirk)), Is.True, "quirks in the house");
+        }
+
+        [Test]
+        public void It_shows_every_family_choice_once_at_least()
+        {
+            var tree = House.Bloodline;
+            var spouses = tree.All.Where(p => p.Kin == Kin.MarriedIn).ToList();
+            Assert.That(spouses.Any(p => p.Match == MatchKind.House), Is.True, "a match within the house (true blood)");
+            Assert.That(spouses.Any(p => p.Match == MatchKind.Outsider), Is.True, "a match with another house (new blood)");
+            Assert.That(tree.All.Any(p => p.Training == TrainingState.Finished && tree.TeacherOf(p) != null), Is.True, "a teacher pair that finished");
+            Assert.That(tree.All.Any(p => p.Training == TrainingState.CutShort && tree.TeacherOf(p) != null), Is.True, "a teacher pair cut short");
+            var marks = tree.All.SelectMany(p => tree.MarksOf(p)).Select(m => m.Kind).ToList();
+            Assert.That(marks, Has.Member(FamilyMarkKind.ScoreToSettle), "a score to settle");
+            Assert.That(marks, Has.Member(FamilyMarkKind.RaisedByTheHouse), "a child raised by the house");
+        }
+
+        [Test]
+        public void Its_family_choices_survive_a_save_and_a_load()
+        {
+            var loaded = new Progression(House.ToSaveData()).Bloodline;
+            var tree = House.Bloodline;
+            Assert.That(loaded.All.Select(p => p.Match + "/" + p.Training + "/" + p.TeacherId),
+                Is.EqualTo(tree.All.Select(p => p.Match + "/" + p.Training + "/" + p.TeacherId)));
+            Assert.That(loaded.All.SelectMany(p => loaded.MarksOf(p)).Count(), Is.EqualTo(tree.All.SelectMany(p => tree.MarksOf(p)).Count()));
         }
 
         [Test]

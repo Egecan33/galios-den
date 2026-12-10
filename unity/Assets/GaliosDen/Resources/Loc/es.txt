@@ -14249,6 +14249,285 @@ msgstr "LISTO"
 msgid "NEEDS FOCUS"
 msgstr "FALTA FOCO"
 
+#. {teacher}, {pupil}: names; family chronicle line and toast
+#: Core/Lineage/Bloodline.Choices.cs; Game/UI/Hall/HeirCard.cs
+msgid "{teacher} took {pupil} as a pupil."
+msgstr "{teacher} tomó a {pupil} como discípulo."
+
+#. {technique}: a taught technique's name (Shield Drill…); family chronicle line
+#: Core/Lineage/Bloodline.Choices.cs
+msgid "{pupil} finished the lessons with {teacher} and learned {technique}."
+msgstr "{pupil} terminó sus lecciones con {teacher} y aprendió: {technique}."
+
+#: Core/Lineage/Bloodline.Choices.cs
+msgid "The lessons of {pupil} stayed unfinished: {teacher} died."
+msgstr "Las lecciones de {pupil} quedaron a medias: {teacher} murió."
+
+#: Core/Lineage/Bloodline.Choices.cs
+msgid "{pupil} went down before the lessons with {teacher} were done."
+msgstr "{pupil} bajó antes de terminar las lecciones con {teacher}."
+
+#. a teacher died at home after the lessons were finished; family chronicle line
+#: Core/Lineage/Bloodline.Living.cs
+msgid "{pupil} carries on the lessons of {teacher}."
+msgstr "{pupil} mantiene vivas las lecciones de {teacher}."
+
+#. family mark: a parent or teacher fell to a foe while this person was young
+#: Core/Lineage/FamilyChoices.cs
+msgid "A score to settle"
+msgstr "Una cuenta pendiente"
+
+#. family mark: both parents died before this person came of age
+#: Core/Lineage/FamilyChoices.cs
+msgid "Raised by the house"
+msgstr "Criado por la casa"
+
+#. family mark: the lessons ended before they were done
+#: Core/Lineage/FamilyChoices.cs
+msgid "Unfinished lessons"
+msgstr "Lecciones a medias"
+
+#. {foe}: an enemy or boss name; a mark's effect
+#: Core/Lineage/FamilyChoices.cs
+msgid "+{0}% damage against {foe}"
+msgstr "+{0} % de daño contra {foe}"
+
+#: Core/Lineage/FamilyChoices.cs
+msgid "+{0} might: the whole house brought them up"
+msgstr "+{0} de poderío: lo crio toda la casa"
+
+#: Core/Lineage/FamilyChoices.cs
+msgid "Kept part of the lessons"
+msgstr "Conservó parte de las lecciones"
+
+#. taught technique of a Knight teacher
+#: Core/Lineage/FamilyChoices.cs
+msgid "Shield Drill"
+msgstr "Instrucción de escudo"
+
+#. taught technique of a Duelist teacher
+#: Core/Lineage/FamilyChoices.cs
+msgid "Fencing Lesson"
+msgstr "Lección de esgrima"
+
+#. taught technique of a Brute teacher
+#: Core/Lineage/FamilyChoices.cs
+msgid "Heavy Swing"
+msgstr "Golpe pesado"
+
+#. taught technique of an Alchemist teacher
+#: Core/Lineage/FamilyChoices.cs
+msgid "Field Remedy"
+msgstr "Remedio de campaña"
+
+#. taught technique of a Bard teacher
+#: Core/Lineage/FamilyChoices.cs
+msgid "Old Songs"
+msgstr "Canciones antiguas"
+
+#: Core/Lineage/FamilyChoices.cs
+msgid "Dodge window +{0}%"
+msgstr "Ventana de esquiva +{0} %"
+
+#: Core/Lineage/FamilyChoices.cs
+msgid "Perfect window +{0}%"
+msgstr "Ventana perfecta +{0} %"
+
+#: Core/Lineage/FamilyChoices.cs
+msgid "Damage +{0}%"
+msgstr "Daño +{0} %"
+
+#: Core/Lineage/FamilyChoices.cs
+msgid "Potions heal {0}% more"
+msgstr "Las pociones curan un {0} % más"
+
+#: Core/Lineage/FamilyChoices.cs
+msgid "+{0}% gold from every descent"
+msgstr "+{0} % de oro en cada descenso"
+
+#. match sheet: kicker of a suitor who is a cousin of the house (capitals)
+#: Core/Lineage/FamilyWords.cs
+msgid "OF THE HOUSE  ·  TRUE BLOOD"
+msgstr "DE LA CASA  ·  SANGRE PROPIA"
+
+#. match sheet: kicker of a suitor from another house (capitals)
+#: Core/Lineage/FamilyWords.cs
+msgid "OUTSIDER  ·  NEW BLOOD"
+msgstr "DE FUERA  ·  SANGRE NUEVA"
+
+#. {person}: who would wed; {0}: genes the two share
+#: Core/Lineage/FamilyWords.cs
+msgid "Shares {0} of {person}'s genes: children breed true more often, hidden flaws too"
+msgstr "Comparte {0} genes de {person}: más hijos de pura sangre, y más defectos ocultos"
+
+#: Core/Lineage/FamilyWords.cs
+msgid "A cousin of {person}'s blood: nothing new comes in"
+msgstr "Un primo de la sangre de {person}: no llega nada nuevo"
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Brings {n, plural, one {# gene} other {# genes}} new to {person}"
+msgstr "Trae a {person} {n, plural, one {# gen nuevo} other {# genes nuevos}}"
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Brings no gene new to {person}"
+msgstr "No trae ningún gen nuevo a {person}"
+
+#. a person's card; {0}: the year of the wedding
+#: Core/Lineage/FamilyWords.cs
+msgid "Wed in year {0}, a match within the house."
+msgstr "Se casó en el año {0}, dentro de la casa."
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Wed in year {0}, new blood from outside."
+msgstr "Se casó en el año {0}, sangre nueva de fuera."
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Wed in year {0}, a match they found on their own."
+msgstr "Se casó en el año {0}, por su propia elección."
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Wed in year {0}."
+msgstr "Se casó en el año {0}."
+
+#. a person's card; {0} of {1}: descents done of those needed
+#: Core/Lineage/FamilyWords.cs
+msgid "In lessons with {teacher}: {0} of {1} descents."
+msgstr "En lecciones con {teacher}: {0} de {1} descensos."
+
+#. {technique}: its name; {effect}: its one-line effect
+#: Core/Lineage/FamilyWords.cs
+msgid "Taught by {teacher}: {technique} ({effect}), might +{0}."
+msgstr "Enseñado por {teacher}: {technique} ({effect}), poderío +{0}."
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Lessons with {teacher} unfinished: {technique} at {0}%, might +{1}."
+msgstr "Lecciones con {teacher} a medias: {technique} al {0} %, poderío +{1}."
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Teaching {pupil}."
+msgstr "Enseña a {pupil}."
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Taught {pupil}."
+msgstr "Enseñó a {pupil}."
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Only one of the blood who has been down can teach"
+msgstr "Solo enseña quien es de la sangre y ya bajó"
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Already teaching a pupil"
+msgstr "Ya tiene un discípulo"
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Pupils are of the blood, {0} or older, and have never been down"
+msgstr "Los discípulos son de la sangre, de {0} años o más, y nunca han bajado"
+
+#: Core/Lineage/FamilyWords.cs
+msgid "Already taught"
+msgstr "Ya recibió lecciones"
+
+#: Core/Lineage/FamilyWords.cs
+msgid "The Training Yard has no room for another pair"
+msgstr "El Patio de armas no tiene sitio para otra pareja"
+
+#. heir picker: why someone stands out (lower case, short)
+#: Core/Meta/HeirChoice.cs
+msgid "has a score to settle"
+msgstr "tiene una cuenta pendiente"
+
+#: Core/Meta/HeirChoice.cs
+msgid "in lessons with {teacher}"
+msgstr "en lecciones con {teacher}"
+
+#: Core/Meta/HeirChoice.cs
+msgid "taught by {teacher}"
+msgstr "enseñado por {teacher}"
+
+#. lesson title: a match within the house or with an outsider
+#: Core/Meta/Lessons.cs
+msgid "Kin or Outsider"
+msgstr "Pariente o forastero"
+
+#: Core/Meta/Lessons.cs
+msgid "A cousin of the house carries the family's own genes: more children breed true, and gain their blood might."
+msgstr "Un primo de la casa lleva los genes de la familia: más hijos salen de pura sangre y ganan su poderío de sangre."
+
+#: Core/Meta/Lessons.cs
+msgid "But hidden flaws double up too, and nothing new comes in. An outsider brings new genes instead."
+msgstr "Pero los defectos ocultos también se duplican y no llega nada nuevo. Alguien de fuera trae genes nuevos."
+
+#. lesson title: teacher and pupil
+#: Core/Meta/Lessons.cs
+msgid "Lessons"
+msgstr "Lecciones"
+
+#. lesson verb and card button (capitals)
+#: Core/Meta/Lessons.cs
+msgid "TEACH"
+msgstr "ENSEÑAR"
+
+#: Core/Meta/Lessons.cs
+msgid "Anyone of the blood who has been down may teach one younger member who never has."
+msgstr "Quien sea de la sangre y ya haya bajado puede enseñar a un miembro más joven que nunca bajó."
+
+#: Core/Meta/Lessons.cs
+msgid "After {0} descents the pupil keeps a little of the teacher's might and the teacher's technique."
+msgstr "Tras {0} descensos, el discípulo conserva algo del poderío del maestro y su técnica."
+
+#: Core/Meta/Lessons.cs
+msgid "The Training Yard keeps one pair per level. A teacher who dies early leaves the lessons unfinished."
+msgstr "El Patio de armas admite una pareja por nivel. Un maestro que muere pronto deja las lecciones a medias."
+
+#. lesson title: marks a death leaves
+#: Core/Meta/Lessons.cs
+msgid "Family Marks"
+msgstr "Marcas de familia"
+
+#. lesson verb (capitals)
+#: Core/Meta/Lessons.cs
+msgid "REMEMBER"
+msgstr "RECORDAR"
+
+#: Core/Meta/Lessons.cs
+msgid "A parent or teacher who falls while a child is young leaves a score to settle: more damage against that foe."
+msgstr "Un padre o maestro que cae cuando el niño es pequeño deja una cuenta pendiente: más daño contra ese enemigo."
+
+#: Core/Meta/Lessons.cs
+msgid "A child who loses both parents young is raised by the house. Each mark's effect is written on the card."
+msgstr "Un niño que pierde a ambos padres de pequeño es criado por la casa. El efecto de cada marca figura en su carta."
+
+#. card button: {pupil} in capitals
+#: Game/UI/Hall/HeirCard.cs
+msgid "TEACH {pupil}"
+msgstr "ENSEÑAR A {pupil}"
+
+#: Game/UI/Hall/HeirCard.cs
+msgid "No one young of the blood to teach yet"
+msgstr "Aún no hay nadie joven de la sangre a quien enseñar"
+
+#. Codex family event: lessons begin
+#: Game/UI/Hall/CodexShelves.cs
+msgid "A Pupil Taken"
+msgstr "Un discípulo acogido"
+
+#: Game/UI/Hall/CodexShelves.cs
+msgid "Anyone of the blood who has been down may teach one younger member who never has. The Training Yard keeps one pair per level."
+msgstr "Quien sea de la sangre y ya haya bajado puede enseñar a un miembro más joven que nunca bajó. El Patio de armas admite una pareja por nivel."
+
+#. Codex family event: lessons finished
+#: Game/UI/Hall/CodexShelves.cs
+msgid "Lessons Learned"
+msgstr "Lecciones aprendidas"
+
+#: Game/UI/Hall/CodexShelves.cs
+msgid "After {0} descents the pupil keeps a little of the teacher's might and a technique of the teacher's class."
+msgstr "Tras {0} descensos, el discípulo conserva algo del poderío del maestro y una técnica de su clase."
+
+#: Game/UI/Hall/CodexShelves.cs
+msgid "A teacher who dies early, or a pupil who goes down too soon, ends the lessons. The pupil keeps the part already learned."
+msgstr "Un maestro que muere pronto, o un discípulo que baja antes de tiempo, pone fin a las lecciones. El discípulo conserva lo ya aprendido."
+
 # The deep-floor pass: the family's legacy, boss spoils and Second Wind.
 
 #. the family's legacy: lesson title, Codex shelf and Manor heading

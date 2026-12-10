@@ -80,6 +80,21 @@ namespace GaliosDen.Core.Meta
             }
         }
 
+        /// <summary>
+        /// What the family's choices left on someone, for the picker beside the reason (unity/DESIGN.md,
+        /// "Family choices"): "has a score to settle", "taught by Kaan", "in lessons with Kaan", or null.
+        /// </summary>
+        public static string Note(Bloodline bloodline, Heir person)
+        {
+            if (bloodline == null) throw new ArgumentNullException(nameof(bloodline));
+            if (person == null || !person.IsBlood) return null;
+            if (bloodline.ScoreOf(person) != null) return "has a score to settle";
+            var teacher = bloodline.TeacherOf(person);
+            if (teacher == null) return null;
+            if (person.Training == TrainingState.Training) return Locale.Loc.Format("in lessons with {teacher}", ("teacher", teacher.Name));
+            return Locale.Loc.Format("taught by {teacher}", ("teacher", teacher.Name));
+        }
+
         public static string SortWord(CandidateSort sort)
         {
             switch (sort)
@@ -103,7 +118,7 @@ namespace GaliosDen.Core.Meta
             var picks = new List<Suggestion>(MostSuggestions);
             bool Taken(Heir person) => picks.Exists(s => s.Person == person);
 
-            var strongest = FamilyBot.Strongest(family);
+            var strongest = Strongest(family);
             if (strongest != null) picks.Add(new Suggestion(strongest, SuggestReason.Strongest));
 
             var sentBefore = new HashSet<HeroClassId>();
@@ -146,6 +161,41 @@ namespace GaliosDen.Core.Meta
             Offer(eldest, SuggestReason.Eldest);
             if (picks.Count > MostSuggestions) picks.RemoveRange(MostSuggestions, picks.Count - MostSuggestions);
             return picks;
+        }
+
+        /// <summary>
+        /// The picker's first choice: the most might; at equal might the one with fewer burdens and quirks
+        /// (a Glutton carries three potions of a kind), then the younger. Unlike <see cref="FamilyBot.Strongest"/>,
+        /// which weighs a burden's run gold, this is the heir most likely to go deep. Null when nobody may go.
+        /// </summary>
+        public static Heir Strongest(Progression family)
+        {
+            if (family == null) throw new ArgumentNullException(nameof(family));
+            Heir best = null;
+            foreach (var person in family.Candidates)
+            {
+                if (best == null) { best = person; continue; }
+                int ma = family.Might(person), mb = family.Might(best);
+                if (ma != mb) { if (ma > mb) best = person; continue; }
+                int fa = Flaws(person), fb = Flaws(best);
+                if (fa != fb) { if (fa < fb) best = person; continue; }
+                if (person.BirthYear > best.BirthYear) best = person;
+            }
+
+            return best;
+        }
+
+        /// <summary>How many of <paramref name="person"/>'s genes are burdens or quirks: the genes that can cost a descent.</summary>
+        public static int Flaws(Heir person)
+        {
+            if (person == null) throw new ArgumentNullException(nameof(person));
+            int flaws = 0;
+            foreach (var gene in person.Genes)
+            {
+                if (GeneCatalog.Get(gene).Kind != GeneKind.Gift) flaws++;
+            }
+
+            return flaws;
         }
 
         private static bool Stronger(Progression family, Heir a, Heir b)

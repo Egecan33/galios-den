@@ -63,7 +63,7 @@ namespace GaliosDen.Core.Simulation
             public Func<ulong, RunSetup> Setup { get; }
         }
 
-        /// <summary>The three houses, each sending a Knight: fresh, half-built (DESIGN's half manor and mid gear) and the developer house.</summary>
+        /// <summary>The three houses, each sending a Knight: fresh, half-built (DESIGN's half manor and mid gear) and the developer house (a gene-free cousin).</summary>
         public static IReadOnlyList<House> Houses() => new[]
         {
             new House("fresh", SimFamilies.Profile(HeroClassId.Knight)),
@@ -72,8 +72,9 @@ namespace GaliosDen.Core.Simulation
         };
 
         /// <summary>
-        /// The developer house's strongest Knight, descending through its own family; with
-        /// <paramref name="pact"/> sworn and, when <paramref name="allCurses"/>, every curse on.
+        /// The developer house sending a Knight cousin without genes at full might, through its own family; with
+        /// <paramref name="pact"/> sworn and, when <paramref name="allCurses"/>, every curse on. Without genes the
+        /// tables measure the house, not a gene draw. <see cref="Opening"/> is the heir the owner meets instead.
         /// </summary>
         public static House Maxed(Pact pact = null, bool allCurses = false)
         {
@@ -84,10 +85,20 @@ namespace GaliosDen.Core.Simulation
                 foreach (CurseId curse in Enum.GetValues(typeof(CurseId))) dev.Curses.SetActive(curse, true);
             }
 
-            var knight = dev.Candidates.Where(p => p.Class == HeroClassId.Knight).OrderByDescending(p => dev.Might(p)).First();
-            return new House("maxed", dev.BuildProfile(knight, Modes.GameModeId.Bloodline),
-                seed => RunSetup.ForFamily(dev, Modes.GameModeId.Bloodline, seed, 1, knight));
+            var knight = dev.Bloodline.SummonPlainCadet(HeroClassId.Knight, new Randomness.SeededRandom(1), dev.Names);
+            dev.Bloodline.HoneEveryAdult();
+            return Sending(dev, "maxed", knight);
         }
+
+        /// <summary>The developer house sending the heir it opens on with <c>?dev=1</c> (full might, no burdens or quirks).</summary>
+        public static House Opening()
+        {
+            var dev = DevHouse.Build();
+            return Sending(dev, "dev opening", dev.Bloodline.Current);
+        }
+
+        private static House Sending(Progression dev, string name, Heir heir) =>
+            new House(name, dev.BuildProfile(heir, Modes.GameModeId.Bloodline), seed => RunSetup.ForFamily(dev, Modes.GameModeId.Bloodline, seed, 1, heir));
 
         /// <summary>
         /// Half of the raised Manor: Forge 4 and Infirmary 4 of 8, Apothecary 2 of 4, Training Yard 1 of 3
