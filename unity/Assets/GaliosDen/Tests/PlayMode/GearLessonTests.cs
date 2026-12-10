@@ -311,6 +311,10 @@ namespace GaliosDen.Game.Tests
                 {
                     if (lesson.Kind != LessonKind.Gear) family.MarkLearned(lesson);
                 }
+
+                // Checked here: a slow first frame can pass the autopilot's 1.5 s in the Hall before the test looks.
+                Assert.That(family.Gear.Equipped(GearSlot.Weapon), Is.Null);
+                Assert.That(family.RepairAllCost, Is.GreaterThan(0));
             };
             LaunchOptions.Override = LaunchOptions.Create("perfect", speed: 1f, seed: 7);
             yield return SceneManager.LoadSceneAsync("Main");
@@ -321,8 +325,6 @@ namespace GaliosDen.Game.Tests
             var c = GameBootstrap.Current;
             var family = c.Progression;
             Assert.That(Director.Autopilot, Is.Not.Null);
-            Assert.That(family.Gear.Equipped(GearSlot.Weapon), Is.Null);
-            Assert.That(family.RepairAllCost, Is.GreaterThan(0));
             Assert.That(c.Hall.LessonsOn, Is.False);
             Assert.That(c.Hall.ArmoryPage.LessonsOn, Is.False);
 
