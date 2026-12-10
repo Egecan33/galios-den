@@ -27,6 +27,7 @@ namespace GaliosDen.Game.UI
         private TextMeshProUGUI _kicker;
         private TextMeshProUGUI _name;
         private TextMeshProUGUI _class;
+        private Image _classLock;
         private RectTransform _content;
         private ScrollRect _scroll;
 
@@ -69,6 +70,8 @@ namespace GaliosDen.Game.UI
             _class = _ui.Type.Text(_card, "Class", "", TextStyle.Body, top, new Vector2(290 + 340, -206), new Vector2(680, 44), TextAlignmentOptions.Left);
             _class.fontSize = 32;
             _class.color = TypeKit.Parchment;
+            _classLock = _ui.Chrome.Icon(_card, "ClassLock", IconId.Lock, top, new Vector2(290 + 16, -206), 30f, UiColors.Burden);
+            _classLock.gameObject.SetActive(false);
             _ui.Chrome.Divider(_card, new Vector2(0.5f, 1f), new Vector2(0, -282), 820f, 0.6f);
 
             var body = UiKit.Stretch(_card, "Body");
@@ -80,6 +83,15 @@ namespace GaliosDen.Game.UI
         }
 
         public void Show(Heir heir, Bloodline bloodline) => Show(heir, bloodline, null);
+
+        /// <summary>
+        /// True when the card should mark the class as one the house has not
+        /// bought. Only someone who married in can have one: the blood is born
+        /// into the Barracks' classes. Display only; who may go down is
+        /// <see cref="Bloodline.CheckSend"/>'s to say.
+        /// </summary>
+        public static bool ClassLocked(Heir heir, Progression family) =>
+            heir != null && family != null && !family.Manor.IsUnlocked(heir.Class);
 
         /// <summary>
         /// The card with the living family's lines: age, kin, might, parents,
@@ -103,6 +115,11 @@ namespace GaliosDen.Game.UI
             _name.text = heir.Title;
             _ui.Type.Gold(_name, glow: false);
             _class.text = Lexicon.ClassLine(heir);
+            // Someone who married in keeps the trade they came with, which may be one the house has not bought.
+            bool locked = ClassLocked(heir, family);
+            _classLock.gameObject.SetActive(locked);
+            _class.rectTransform.anchoredPosition = new Vector2(290 + 340 + (locked ? 22 : 0), -206);
+            _class.rectTransform.sizeDelta = new Vector2(680 - (locked ? 44 : 0), 44);
 
             Clear(_content);
             float y = 6f;
@@ -143,7 +160,8 @@ namespace GaliosDen.Game.UI
             var cls = heir.ClassInfo;
             y = Section(_ui, _content, "CLASS", y + 6f);
             y += Line(_ui, _content, $"<b>{cls.Name}.</b> {cls.PassiveText}", TextStyle.Body, TypeKit.Ivory, y, width) + 8f;
-            y += Line(_ui, _content, $"<b>{cls.AbilityName}:</b> {cls.AbilityText}", TextStyle.Body, TypeKit.Ivory, y, width) + 18f;
+            y += Line(_ui, _content, $"<b>{cls.AbilityName}:</b> {cls.AbilityText}", TextStyle.Body, TypeKit.Ivory, y, width) + (locked ? 8f : 18f);
+            if (locked) y += Line(_ui, _content, "Their own trade; the house has not opened it.", TextStyle.Caption, UiColors.Burden, y, width) + 18f;
 
             y = Section(_ui, _content, "STORY", y + 6f);
             y += Line(_ui, _content, heir.Story(), TextStyle.Lore, TypeKit.Parchment, y, width) + 12f;

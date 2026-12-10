@@ -2490,6 +2490,11 @@ msgstr "SCHICKSAL"
 msgid "Growing up at the manor"
 msgstr "Wächst auf dem Anwesen auf"
 
+#. Heir card, CLASS section: someone who married in has a class the house has not bought.
+#: Game/UI/Hall/HeirCard.cs
+msgid "Their own trade; the house has not opened it."
+msgstr "Ein eigenes Handwerk; das Haus hat es noch nicht freigeschaltet."
+
 #: Game/UI/Hall/HeirCard.cs:116
 msgid "At home, ready to go down"
 msgstr "Zu Hause, bereit zum Abstieg"

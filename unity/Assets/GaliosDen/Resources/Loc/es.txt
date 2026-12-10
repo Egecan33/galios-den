@@ -2474,6 +2474,11 @@ msgstr "DESTINO"
 msgid "Growing up at the manor"
 msgstr "Creciendo en el solar"
 
+#. Heir card, CLASS section: someone who married in has a class the house has not bought.
+#: Game/UI/Hall/HeirCard.cs
+msgid "Their own trade; the house has not opened it."
+msgstr "Su propio oficio; la casa aún no lo ha abierto."
+
 #: Game/UI/Hall/HeirCard.cs:116
 msgid "At home, ready to go down"
 msgstr "En casa, a la espera de bajar"
