@@ -45,7 +45,7 @@
     <h1>Gabalio's Den</h1>
     <p class="sub">Trailer</p>
     <figure class="player" id="player">
-      <video id="trailer" controls playsinline preload="metadata" poster="../media/trailer-poster.png" src="../media/gabalios-den-trailer-16x9.mp4">
+      <video id="trailer" controls playsinline preload="metadata" poster="../media/trailer-poster-16x9.jpg" src="../media/gabalios-den-trailer-16x9.mp4">
         <a href="../media/gabalios-den-trailer-16x9.mp4">Download the trailer (MP4)</a>
       </video>
     </figure>
@@ -69,6 +69,10 @@
         wide: "../media/gabalios-den-trailer-16x9.mp4",
         portrait: "../media/gabalios-den-trailer-portrait.mp4"
       };
+      var posters = {
+        wide: "../media/trailer-poster-16x9.jpg",
+        portrait: "../media/trailer-poster.png"
+      };
       var video = document.getElementById("trailer");
       var player = document.getElementById("player");
       var buttons = document.querySelectorAll(".switch button");
@@ -78,6 +82,7 @@
         player.classList.toggle("portrait", cut === "portrait");
         if (video.getAttribute("src") !== cuts[cut]) {
           video.pause();
+          video.setAttribute("poster", posters[cut]);
           video.setAttribute("src", cuts[cut]);
           video.load();
         }
