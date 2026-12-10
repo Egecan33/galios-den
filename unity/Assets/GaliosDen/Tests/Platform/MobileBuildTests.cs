@@ -76,8 +76,8 @@ namespace GaliosDen.Platform.Tests
             Assert.That(MobileBuild.BundleId, Is.EqualTo("com.egecanaktan.galiosden"));
             Assert.That(MobileBuild.AndroidId, Is.EqualTo("com.egecanaktan.gabaliosden"));
             Assert.That(PlayerSettings.bundleVersion, Is.EqualTo("0.9.0"));
-            Assert.That(PlayerSettings.iOS.buildNumber, Is.EqualTo("2"));
-            Assert.That(PlayerSettings.Android.bundleVersionCode, Is.EqualTo(2));
+            Assert.That(PlayerSettings.iOS.buildNumber, Is.EqualTo("802"));
+            Assert.That(PlayerSettings.Android.bundleVersionCode, Is.EqualTo(802));
         }
 
         [Test]
