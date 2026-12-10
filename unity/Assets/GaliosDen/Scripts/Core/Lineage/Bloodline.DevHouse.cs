@@ -19,6 +19,23 @@ namespace GaliosDen.Core.Lineage
             return cadet;
         }
 
+        /// <summary>
+        /// As <see cref="SummonDevCadet"/>, without genes: the measuring heir of the depth tables
+        /// (<see cref="GaliosDen.Core.Simulation.DepthReport.Maxed"/>), so they measure the house and not a gene draw.
+        /// </summary>
+        internal Heir SummonPlainCadet(HeroClassId heroClass, IRandom random, NamePack names)
+        {
+            if (random == null) throw new ArgumentNullException(nameof(random));
+            var drawn = FamilyBreeding.Cadet(NextId, Generations, Year, Founder.Look.crestColor, new List<HeroClassId> { heroClass }, random, names, TakenNames());
+            var cadet = new Heir(drawn.Id, Heir.NoParent, drawn.Generation, drawn.Name, heroClass, null, null, drawn.Look, Kin.Cadet)
+            {
+                BirthYear = drawn.BirthYear,
+                Lifespan = FamilyTuning.LifespanMax,
+            };
+            Add(cadet);
+            return cadet;
+        }
+
         /// <summary>Every living adult of the blood at the top of their might: full blood and a veteran's seasons.</summary>
         internal void HoneEveryAdult()
         {

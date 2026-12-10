@@ -72,8 +72,10 @@ namespace GaliosDen.Core.Simulation
         };
 
         /// <summary>
-        /// The developer house's strongest Knight, descending through its own family; with
-        /// <paramref name="pact"/> sworn and, when <paramref name="allCurses"/>, every curse on.
+        /// The developer house sending a Knight without genes at full might, through its own family; with
+        /// <paramref name="pact"/> sworn and, when <paramref name="allCurses"/>, every curse on. The house's own
+        /// Knights carry whatever genes its seeded history drew (a Glutton carries only three potions of a kind),
+        /// so a gene-free cousin keeps the measure on the house.
         /// </summary>
         public static House Maxed(Pact pact = null, bool allCurses = false)
         {
@@ -84,7 +86,8 @@ namespace GaliosDen.Core.Simulation
                 foreach (CurseId curse in Enum.GetValues(typeof(CurseId))) dev.Curses.SetActive(curse, true);
             }
 
-            var knight = dev.Candidates.Where(p => p.Class == HeroClassId.Knight).OrderByDescending(p => dev.Might(p)).First();
+            var knight = dev.Bloodline.SummonPlainCadet(HeroClassId.Knight, new Randomness.SeededRandom(1), dev.Names);
+            dev.Bloodline.HoneEveryAdult();
             return new House("maxed", dev.BuildProfile(knight, Modes.GameModeId.Bloodline),
                 seed => RunSetup.ForFamily(dev, Modes.GameModeId.Bloodline, seed, 1, knight));
         }
