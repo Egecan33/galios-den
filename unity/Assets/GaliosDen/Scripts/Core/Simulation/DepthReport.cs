@@ -91,9 +91,9 @@ namespace GaliosDen.Core.Simulation
         }
 
         /// <summary>The developer house sending the heir it opens on with <c>?dev=1</c> (full might, no burdens or quirks).</summary>
-        public static House Opening()
+        public static House Opening(string language = null)
         {
-            var dev = DevHouse.Build();
+            var dev = DevHouse.Build(DevHouse.DefaultSeed, language);
             return Sending(dev, "dev opening", dev.Bloodline.Current);
         }
 

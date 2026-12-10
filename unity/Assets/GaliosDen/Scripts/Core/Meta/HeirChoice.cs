@@ -165,7 +165,7 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>
         /// The picker's first choice: the most might; at equal might the one with fewer burdens and quirks
-        /// (a Glutton carries three potions of a kind), then the younger. Unlike <see cref="FamilyBot.Strongest"/>,
+        /// (a Glutton carries three potions of a kind), then more gifts, then the younger. Unlike <see cref="FamilyBot.Strongest"/>,
         /// which weighs a burden's run gold, this is the heir most likely to go deep. Null when nobody may go.
         /// </summary>
         public static Heir Strongest(Progression family)
@@ -179,6 +179,8 @@ namespace GaliosDen.Core.Meta
                 if (ma != mb) { if (ma > mb) best = person; continue; }
                 int fa = Flaws(person), fb = Flaws(best);
                 if (fa != fb) { if (fa < fb) best = person; continue; }
+                int ga = person.Genes.Count - fa, gb = best.Genes.Count - fb;
+                if (ga != gb) { if (ga > gb) best = person; continue; }
                 if (person.BirthYear > best.BirthYear) best = person;
             }
 

@@ -66,16 +66,21 @@ namespace GaliosDen.Core.Tests
             Assert.That(struggling, Is.LessThan(0.2), "skill still matters");
         }
 
-        [Test]
-        public void The_developer_house_opens_on_an_heir_who_beats_the_First_Keeper()
+        [TestCase(null)]
+        [TestCase("en")]
+        [TestCase("tr")]
+        [TestCase("de")]
+        [TestCase("es")]
+        public void The_developer_house_opens_on_an_heir_who_beats_the_First_Keeper(string language)
         {
-            // What the owner meets with ?dev=1: the opening heir, at full might and without burdens or quirks.
-            var opening = DepthReport.Opening();
+            // What the owner meets with ?dev=1 (the house's names follow the device's language, so its people do too):
+            // the opening heir, at full might, without burdens or quirks, the most gifted of those.
+            var opening = DepthReport.Opening(language);
             double average = Beats(Descend(opening, DepthReport.Steady), BossId.FirstKeeper);
             double good = Beats(Descend(opening, PilotSkill.Human), BossId.FirstKeeper);
-            var dev = GaliosDen.Core.Meta.DevHouse.Build();
+            var dev = GaliosDen.Core.Meta.DevHouse.Build(GaliosDen.Core.Meta.DevHouse.DefaultSeed, language);
             var heir = dev.Bloodline.Current;
-            TestContext.WriteLine($"dev opening heir {heir.Name}, {heir.Class}, might {dev.Might(heir)}, genes [{string.Join(", ", heir.Genes)}]: First Keeper average {average:P0}, good {good:P0}");
+            TestContext.WriteLine($"dev opening heir ({language ?? "default"}) {heir.Name}, {heir.Class}, might {dev.Might(heir)}, genes [{string.Join(", ", heir.Genes)}]: First Keeper average {average:P0}, good {good:P0}");
             Assert.That(average, Is.GreaterThan(0.6), "a clear majority for the average player");
             Assert.That(good, Is.GreaterThan(0.95), "almost always for a good one");
         }
