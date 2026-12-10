@@ -24,6 +24,9 @@ namespace GaliosDen.Game.Tests
         private static readonly (int W, int H)[] Sizes = { (390, 844), (390, 664) };
         private const float MinTap = 44f;
 
+        /// <summary>GALIOS_GALLERY=1 also pictures the sheet and the card into unity/Gallery.</summary>
+        private static bool Gallery => !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("GALIOS_GALLERY"));
+
         [TearDown]
         public void TearDown()
         {
@@ -91,6 +94,7 @@ namespace GaliosDen.Game.Tests
                 Assert.That(brings.All(b => !string.IsNullOrWhiteSpace(b.text)), Is.True, where + ": and what it brings");
                 Assert.That(kinds.Select(k => k.text).Distinct().Count(), Is.EqualTo(2), where + ": two kinds");
                 foreach (var t in kinds.Concat(brings)) problems.AddRange(UiHarness.TextProblems(t.transform));
+                if (Gallery) yield return UiHarness.Capture($"choices-match-{language}-{h}");
                 problems.AddRange(UiHarness.Problems("MatchSheet/Card", new[] { "NewSuitors", "Close" }));
                 sheet.Close();
                 yield return UiHarness.Wait(0.4f);
@@ -109,8 +113,10 @@ namespace GaliosDen.Game.Tests
                 var teachPupil = teach.FirstOrDefault(b => b.name == "Teach" + pupil.Id) ?? teach[0];
                 problems.AddRange(Tap((RectTransform)teachPupil.transform, where + " TEACH"));
                 problems.AddRange(UiHarness.TextProblems(teachPupil.transform));
+                if (Gallery) yield return UiHarness.Capture($"choices-card-{language}-{h}");
                 teachPupil.Press();
                 yield return UiHarness.Wait(0.6f);
+                if (Gallery) { yield return UiHarness.Wait(1.5f); yield return UiHarness.Capture($"choices-taught-{language}-{h}"); }
                 var taught = house.PupilOf(teacher);
                 Assert.That(taught, Is.Not.Null, where + ": the tap starts the lessons");
                 Assert.That(house.TeacherOf(taught), Is.SameAs(teacher), where);

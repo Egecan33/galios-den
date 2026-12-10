@@ -234,7 +234,8 @@ namespace GaliosDen.Core.Lineage
         public static string WeddingLine(Heir person)
         {
             if (person == null) throw new ArgumentNullException(nameof(person));
-            if (!person.WedYear.HasValue) return null;
+            // The founding couple wed before Year 1 of the house: no year to tell.
+            if (!person.WedYear.HasValue || person.WedYear.Value < 1) return null;
             int year = person.WedYear.Value;
             switch (person.Match)
             {

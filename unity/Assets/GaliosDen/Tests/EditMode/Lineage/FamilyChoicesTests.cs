@@ -113,6 +113,7 @@ namespace GaliosDen.Core.Tests
             var house = family.Bloodline;
             Assert.That(house.Founder.Match, Is.EqualTo(MatchKind.Outsider));
             Assert.That(house.Founder.WedYear, Is.Not.Null);
+            Assert.That(FamilyWords.WeddingLine(house.Founder), Is.Null, "the founders wed before Year 1: the card tells no year");
             var wed = house.All.Where(p => p.IsBlood && p.IsWed && p != house.Founder).ToList();
             Assert.That(wed, Is.Not.Empty);
             Assert.That(wed.All(p => p.Match == MatchKind.OnTheirOwn && p.WedYear.HasValue && house.SpouseOf(p).Match == MatchKind.OnTheirOwn), Is.True);
