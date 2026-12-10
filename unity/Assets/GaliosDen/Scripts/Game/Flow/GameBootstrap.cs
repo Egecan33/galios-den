@@ -102,11 +102,12 @@ namespace GaliosDen.Game.Flow
             bool devBuilt = false;
             if (options.Dev && saved == null)
             {
-                saved = DevHouse.Build(context.Options.Seed ?? DevHouse.DefaultSeed, forced ?? device);
+                saved = DevHouse.Build(context.Options.Seed ?? DevHouse.DefaultSeed, forced ?? device, options.DevPreset);
                 devBuilt = true;
             }
 
-            if (options.Dev) saved.BottomlessPurse = true;
+            // The half-built house (?dev=2) keeps the finite purse it was built with.
+            if (options.Dev) saved.BottomlessPurse = options.DevPreset == DevPreset.Maxed;
             bool founding = saved == null;
             context.Progression = saved
                 ?? Progression.NewGame(context.Options.Seed.HasValue ? new SeededRandom(context.Options.Seed.Value) : SeededRandom.FromTime(), forced ?? device);
@@ -249,7 +250,7 @@ namespace GaliosDen.Game.Flow
             context.Settings = SettingsSheet.Create(context.Ui);
             context.HouseName = HouseNameSheet.Create(context.Ui);
             context.Fader = Fader.Create(root);
-            if (context.Options.Dev) context.DevMark = DevMark.Create(ui, root);
+            if (context.Options.Dev) context.DevMark = DevMark.Create(ui, root, context.Options.DevPreset);
         }
     }
 

@@ -5,6 +5,8 @@ using GaliosDen.Core.Meta;
 using GaliosDen.Core.Modes;
 using GaliosDen.Core.Randomness;
 using GaliosDen.Core.Runs;
+using GaliosDen.Core.Simulation;
+using GaliosDen.Core.World;
 using NUnit.Framework;
 
 namespace GaliosDen.Core.Tests.Meta
@@ -231,6 +233,106 @@ namespace GaliosDen.Core.Tests.Meta
             var b = DevHouse.Build(77);
             Assert.That(b.Bloodline.FamilyName, Is.EqualTo(a.Bloodline.FamilyName));
             Assert.That(b.Bloodline.All.Select(p => p.Name + p.Class), Is.EqualTo(a.Bloodline.All.Select(p => p.Name + p.Class)));
+        }
+
+        // ---------- The half-built house (?dev=2) ----------
+
+        private static Progression _half;
+
+        private static Progression Half => _half ?? (_half = DevHouse.Build(DevHouse.DefaultSeed, null, DevPreset.Half));
+
+        [Test]
+        public void The_half_house_has_the_depth_tests_manor_legacy_and_gear()
+        {
+            var manor = DepthReport.HalfRaisedManor();
+            foreach (var info in ManorCatalog.All)
+            {
+                if (info.Id == BuildingId.Barracks) continue;
+                Assert.That(Half.Manor.Level(info.Id), Is.EqualTo(manor.Level(info.Id)), info.Id.ToString());
+            }
+
+            var legacy = DepthReport.HalfLegacy();
+            foreach (var boon in LegacyCatalog.All) Assert.That(Half.Legacy.Steps(boon.Id), Is.EqualTo(legacy.Steps(boon.Id)), boon.Id.ToString());
+            Assert.That(Half.Gear.Loadout.Select(i => i.Key).OrderBy(k => k), Is.EqualTo(SimFamilies.MidGear().Select(i => i.Key).OrderBy(k => k)), "the mid gear is worn");
+            Assert.That(Half.Gear.Loadout.Count(i => i.Rarity == GearRarity.Rare), Is.EqualTo(2), "a couple of Rare pieces");
+        }
+
+        [Test]
+        public void The_half_house_is_not_maxed_where_it_should_not_be()
+        {
+            var closed = DevHouse.Closed(Half);
+            TestContext.WriteLine(string.Join("\n", closed.Take(12)));
+            Assert.That(HeroClassCatalog.All.Count(c => Half.Manor.IsUnlocked(c.Id)), Is.EqualTo(DevHouse.HalfClasses));
+            foreach (var boss in BossCatalog.All)
+            {
+                bool beaten = DevHouse.HalfBosses.Contains(boss.Id);
+                Assert.That(Half.Stats.HasBeaten(boss.Id), Is.EqualTo(beaten), boss.Id.ToString());
+            }
+
+            Assert.That(Half.Curses.Unlocked, Is.False, "the curses wait for the Shade Knight");
+            Assert.That(Half.PactOpen, Is.False, "the Pact waits for the third boss");
+            Assert.That(closed, Has.Some.StartsWith("manor Forge"));
+            Assert.That(closed, Has.Some.StartsWith("legacy "));
+            Assert.That(closed, Has.Some.StartsWith("codex enemy "), "the Codex is only partly filled");
+            Assert.That(closed, Has.Some.StartsWith("lesson "), "lessons of what is not met yet are still to come");
+            Assert.That(Half.Codex.Meetings(CodexKnowledge.EnemyKey(BossCatalog.Get(BossId.Galio).EnemyId)), Is.GreaterThan(0), "but holds what was met");
+            Assert.That(Half.Live.Rank, Is.LessThan(GaliosDen.Core.Live.RankCurve.MaxRank));
+        }
+
+        [Test]
+        public void The_half_house_has_a_finite_purse_that_buying_spends()
+        {
+            var family = DevHouse.Build(DevHouse.DefaultSeed, "en", DevPreset.Half);
+            Assert.That(family.BottomlessPurse, Is.False);
+            Assert.That(family.Wallet, Is.EqualTo(DevHouse.HalfPurse));
+            var buildings = ManorCatalog.All.Where(i => i.Id != BuildingId.Barracks).ToList();
+            foreach (var info in buildings) TestContext.WriteLine($"{info.Id} {family.Manor.Level(info.Id)}/{info.MaxLevel} next {family.Manor.NextCost(info.Id)} {family.CheckBuild(info.Id)}");
+            var affordable = buildings.First(i => family.CheckBuild(i.Id) == BuildCheck.Ok);
+            Assert.That(buildings.Any(i => family.CheckBuild(i.Id) == BuildCheck.NeedsGold) || HeroClassCatalog.All.Any(c => family.CheckUnlock(c.Id) == BuildCheck.NeedsGold), Is.True, "not everything is affordable");
+            Assert.That(family.TryBuild(affordable.Id), Is.True);
+            Assert.That(family.Wallet, Is.LessThan(DevHouse.HalfPurse), "and buying costs gold");
+
+            var loaded = new Progression(family.ToSaveData());
+            Assert.That(loaded.Wallet, Is.EqualTo(family.Wallet), "the purse is saved like a player's");
+        }
+
+        [Test]
+        public void The_half_house_is_a_family_of_a_few_generations_with_weddings_and_a_teacher_pair()
+        {
+            var tree = Half.Bloodline;
+            TestContext.WriteLine($"people {tree.All.Count}, living {tree.Living.Count()}, generations {tree.Generations}, year {tree.Year}");
+            Assert.That(tree.Generations, Is.InRange(DevHouse.HalfMinGenerations, 5));
+            Assert.That(tree.All.Count, Is.InRange(8, 22), "about a dozen people");
+            var spouses = tree.All.Where(p => p.Kin == Kin.MarriedIn).ToList();
+            Assert.That(spouses.Any(p => p.Match == MatchKind.House), Is.True, "a match within the house");
+            Assert.That(spouses.Any(p => p.Match == MatchKind.Outsider), Is.True, "a match with another house");
+            Assert.That(tree.All.Any(p => p.Training == TrainingState.Finished && tree.TeacherOf(p) != null), Is.True, "a teacher pair");
+        }
+
+        [Test]
+        public void The_half_house_opens_on_a_sound_heir_in_any_seed_and_language([Values(1UL, 7UL, 77UL, DevHouse.DefaultSeed)] ulong seed, [Values("en", "tr", "de", "es")] string language)
+        {
+            var family = DevHouse.Build(seed, language, DevPreset.Half);
+            var heir = family.Bloodline.Current;
+            Assert.That(family.NeedsHeir, Is.False);
+            Assert.That(heir.IsAlive && heir.IsBlood, Is.True);
+            Assert.That(family.Manor.IsUnlocked(heir.Class), Is.True);
+            Assert.That(family.Might(heir), Is.EqualTo(FamilyTuning.MightCap));
+            Assert.That(HeirChoice.Flaws(heir), Is.Zero, "no burdens or quirks");
+            Assert.That(family.Wallet, Is.EqualTo(DevHouse.HalfPurse));
+            Assert.That(family.AwaitsHouseName, Is.False);
+            var loaded = new Progression(family.ToSaveData());
+            Assert.That(loaded.Bloodline.All.Count, Is.EqualTo(family.Bloodline.All.Count), "loads with no stray cousins");
+        }
+
+        [Test]
+        public void The_half_house_leaves_the_full_one_untouched()
+        {
+            Assert.That(DevHouse.Closed(DevHouse.Build(DevHouse.DefaultSeed, null, DevPreset.Maxed)), Is.Empty);
+            var a = DevHouse.Build(77);
+            var b = DevHouse.Build(77, null, DevPreset.Maxed);
+            Assert.That(b.Bloodline.All.Select(p => p.Name + p.Class), Is.EqualTo(a.Bloodline.All.Select(p => p.Name + p.Class)));
+            Assert.That(House.Bloodline.All.Count, Is.GreaterThan(Half.Bloodline.All.Count), "the full house is the older one");
         }
 
         [Test]

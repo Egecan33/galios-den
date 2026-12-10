@@ -289,6 +289,16 @@ namespace GaliosDen.Game.Platform
         /// </summary>
         public bool Dev { get; private set; }
 
+        /// <summary>The save slot of the half-built developer house (<c>?dev=2</c>): apart from the player's and from <see cref="DevSlot"/>.</summary>
+        public const string HalfDevSlot = "dev2";
+
+        /// <summary>
+        /// Which developer house <see cref="Dev"/> builds: <c>?dev=2</c> the
+        /// half-built one (finite purse, <see cref="HalfDevSlot"/>), any other
+        /// <c>dev</c> value the house with everything open.
+        /// </summary>
+        public GaliosDen.Core.Meta.DevPreset DevPreset { get; private set; } = GaliosDen.Core.Meta.DevPreset.Maxed;
+
         /// <summary>
         /// With <see cref="Dev"/>, <c>fresh</c> builds the developer house
         /// again (its slot is wiped first) and then saves as usual, instead of
@@ -437,7 +447,8 @@ namespace GaliosDen.Game.Platform
             {
                 // Developer mode: its own save slot; "fresh" rebuilds the developer house there instead of never saving.
                 options.Dev = true;
-                options.SaveSlot = DevSlot;
+                options.DevPreset = dev.Trim() == "2" ? GaliosDen.Core.Meta.DevPreset.Half : GaliosDen.Core.Meta.DevPreset.Maxed;
+                options.SaveSlot = options.DevPreset == GaliosDen.Core.Meta.DevPreset.Half ? HalfDevSlot : DevSlot;
                 options.DevFresh = options.Fresh;
                 options.Fresh = false;
             }
