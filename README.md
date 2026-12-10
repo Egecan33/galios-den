@@ -35,10 +35,11 @@ The full rules and every number are in [`unity/DESIGN.md`](unity/DESIGN.md).
 ## What is in it
 
 **The family**
-- **Heirs.** Each heir has one of five classes (Knight, Duelist, Brute, Alchemist, Bard), each with its own ability, and up to three genes.
+- **Heirs.** Each heir has one of five classes (Knight, Duelist, Brute, Alchemist, Bard), each with its own ability, and up to three genes. Each class's ability is explained where it is used: on the heir's card, in the picker and the first time it is ready in a fight. Buying a class at the Manor brings a cousin of that class home.
 - **Genes.** 62 genes in three kinds: gifts (upsides), burdens (they make a run harder and pay extra gold) and quirks (a trade). 16 named combos appear when two genes meet in one heir. Genes show on the character's body.
 - **Senses.** Seven genes are senses that stay on for the whole descent and change what the player sees or hears: Tone-Deaf, Night-Blind, Colorblind, Nearsighted, Seasick, Word-Blind (words turn to gibberish) and Topsy-Turvy (the whole game is drawn upside down, and touch is turned to match). The effect covers the Hall, the fights and the menus. Settings, lesson cards, the Codex and the credits are left alone so that nobody gets stuck.
-- **The living family.** The house keeps a calendar ("Year 37"). People age, marry, have children and die of old age. The player arranges matches and pays dowries, and picks who goes down from everyone of the blood who is old enough. People who married in can never be sent down. The family tree shows the whole house one generation to a row, each person with one mark and one short line (heir, can go down, too young, married in, fell, died at home); it pans, pinches to zoom and has a fit-all view. A chronicle lists what the years brought.
+- **The living family.** The house keeps a calendar ("Year 37"). People age, marry, have children and die of old age. The player arranges matches and pays dowries, and picks who goes down from everyone of the blood who is old enough. People who married in can never be sent down. The family tree shows the house one generation to a row, each person with one mark and one short line (heir, can go down, too young, married in, fell, died at home), in three views: LIVING (the default), LINE (the heir's own forebears and children) and ALL, with FIND for a name; it pans, pinches to zoom and has a fit-all view, and stays readable for a house of 200 people. A chronicle lists what the years brought.
+- **Family choices.** A match can be made within the house (a cousin of the blood: true-bred genes, but hidden flaws doubled) or with an outsider (new genes). Anyone who has been down can take a younger relative as a pupil: two descents of lessons give a might head start and a technique from the teacher's class, and a teacher who falls cuts them short. Deaths leave marks: a child whose parent or teacher fell has a score to settle with that foe, and one who lost both parents young is raised by the house. The choices show on the card, the tree, the picker and in the chronicle.
 
 **In the den**
 - **Enemies.** 48 common enemies across five biomes (the Crypt, the Hex Library, the Ossuary Forge, the Shadow Court and the Deep), the Servant, the One-Hit Monk, and elites with nine extra traits. The Fallen Kin are shades of the family's own dead heirs, drawn from their class and genes.
@@ -47,7 +48,9 @@ The full rules and every number are in [`unity/DESIGN.md`](unity/DESIGN.md).
 - **Gear.** Six slots, 54 base items in five rarities, durability and repair, a shrine and four item packs, all paid for in gold. The first kill of every descent drops an item. Any item can come **shiny** (1 in 40): 15% stronger, wearing 25% slower, worth five times as much, and drawn with a gleam on its card, its sheet and on the heir. Gear carried by an heir who falls stays on the body, and a later heir can find it. The Armory tab manages it.
 
 **Between runs**
-- **The Manor.** Eight buildings bought with gold (25,350 gold in all; the first level of each combat building costs 50 to 150), five boss heirlooms, eight optional Den Curses, and 27 feats.
+- **The Manor.** Eight buildings bought with gold (40,750 gold in all; the first level of each combat building costs 50 to 150; the Forge and the Infirmary go to level 8), five boss heirlooms, eight optional Den Curses, and 27 feats. Gear levels go to +8.
+- **The Legacy.** Every deed of the house (a deeper floor, a boss's first fall, a feat, each descent) earns legacy points that are never lost. They buy five boons every later heir is born with: Vigor (health), Edge (attack), Clear Mind (Focus), Brew (stronger potions) and Second Wind (once a descent, a killing blow leaves the heir at half health). Maxing the Manor and the Legacy takes about 140 descents.
+- **Boss spoils.** Each boss felled in a descent adds attack for the rest of that descent and heals half the heir's health, so the deep floors stay reachable for a built house. A sworn pact takes the spoils away as its Blight rises.
 - **Pact of Damnation.** Once a Bloodline heir has felled the Bone Colossus (the third boss, floor 9), the family can swear 20 optional conditions that make the den crueler, each worth Blight points, for better gold, loot and score.
 - **Today.** A daily gift, three deeds drawn from the date, a rule of the day, a 50-rank House Rank, 28-day seasons and a wardrobe of looks. All of it follows the UTC date. Nothing is sold and nothing is lost by skipping days.
 - **Modes.** Bloodline, Daily Den (the same heir and den for everyone, no manor), Boss Rush, Gauntlet, Classic (the original rules) and a Training Yard.
@@ -55,9 +58,10 @@ The full rules and every number are in [`unity/DESIGN.md`](unity/DESIGN.md).
 
 **Teaching and polish**
 - **Lessons.** A rule is taught once, the first time it appears, on a short card with a small moving picture.
-- **Codex.** A picture book with 18 collapsible sections. Creatures, bosses, genes and gear appear as photos of their 3D models, and an entry stays a dark silhouette until the family has met it.
+- **Codex.** A picture book with 27 collapsible sections. Creatures, bosses, genes and gear appear as photos of their 3D models, and an entry stays a dark silhouette until the family has met it.
 - **Settings.** Sound, Visual sound cues, Reduced motion and (on phones) haptics; a Tips switch that turns the lesson cards off; a Music list that names every track and lets you choose the Hall's music; and Reset all progress, behind three confirmations.
-- **Also.** A loading screen, a credits roll of about a minute over the 3D Hall (hold to hurry it) with its own song played once, haptics on phones, graphics diagnostics for odd devices (`?gfx=` switches, below), and setup for seven languages (see [limits](#limits)).
+- **Languages.** English, Turkish, German and Spanish, switchable at any time (see [Languages](#languages)).
+- **Also.** A loading screen, a credits roll of about a minute over the 3D Hall (hold to hurry it) with its own song played once, haptics on phones, graphics diagnostics for odd devices (`?gfx=` switches, below), and a developer house (`?dev=1`: everything open and bought, an old tree that shows every family choice, a purse that never runs dry, kept in its own save).
 
 ## Engineering
 
