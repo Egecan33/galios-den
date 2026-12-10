@@ -10483,6 +10483,16 @@ msgstr "{heir} alcanzó la mayoría de edad y ya puede bajar a la guarida."
 msgid "{heir} wed {spouse} of House {house}."
 msgstr "{heir} se casó con {spouse}, de la Casa {house}."
 
+#. {heir}: person of the blood; {spouse}: a cousin of the house they married; family chronicle line, an arranged house match
+#: Core/Lineage/Bloodline.Living.cs
+msgid "{heir} wed {spouse}, a cousin of the house: the blood stays close."
+msgstr "{heir} se casó con {spouse}, de su propia casa: la sangre queda en familia."
+
+#. {heir}: person of the blood; {spouse}: name of the one marrying in; {house}: spouse's birth house; family chronicle line, an arranged match from outside
+#: Core/Lineage/Bloodline.Living.cs
+msgid "{heir} wed {spouse} of House {house}, a match that brings new blood."
+msgstr "{heir} se casó con {spouse}, de la Casa {house}: sangre nueva para la casa."
+
 #. {child}, {parent}, {spouse}: people's names; family chronicle line
 #: Core/Lineage/Bloodline.Living.cs:334
 msgid "{child} was born to {parent} and {spouse}."

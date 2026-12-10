@@ -10487,6 +10487,16 @@ msgstr "{heir} ist volljährig und darf in den Bau hinab."
 msgid "{heir} wed {spouse} of House {house}."
 msgstr "{heir} heiratete {spouse} aus dem Haus {house}."
 
+#. {heir}: person of the blood; {spouse}: a cousin of the house they married; family chronicle line, an arranged house match
+#: Core/Lineage/Bloodline.Living.cs
+msgid "{heir} wed {spouse}, a cousin of the house: the blood stays close."
+msgstr "{heir} heiratete {spouse} aus dem eigenen Haus: Das Blut bleibt beisammen."
+
+#. {heir}: person of the blood; {spouse}: name of the one marrying in; {house}: spouse's birth house; family chronicle line, an arranged match from outside
+#: Core/Lineage/Bloodline.Living.cs
+msgid "{heir} wed {spouse} of House {house}, a match that brings new blood."
+msgstr "{heir} heiratete {spouse} aus dem Haus {house}: Neues Blut kommt ins Haus."
+
 #. {child}, {parent}, {spouse}: people's names; family chronicle line
 #: Core/Lineage/Bloodline.Living.cs:334
 msgid "{child} was born to {parent} and {spouse}."

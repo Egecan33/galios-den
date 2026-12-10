@@ -106,6 +106,44 @@ namespace GaliosDen.Core.Tests
             Assert.Fail("no unwed adult in 60 houses");
         }
 
+        [TestCase(MatchKind.Outsider, "new blood")]
+        [TestCase(MatchKind.House, "cousin")]
+        public void An_arranged_match_writes_one_wedding_line_that_names_its_kind(MatchKind kind, string named)
+        {
+            for (int seed = 1; seed < 60; seed++)
+            {
+                var family = Grown(seed, 18);
+                var house = family.Bloodline;
+                var adult = house.Living.FirstOrDefault(p => house.CheckMatch(p) == MatchCheck.Ok);
+                if (adult == null) continue;
+                var suitors = house.SuitorsFor(adult);
+                int index = kind == MatchKind.House ? suitors.Count - 1 : 0;
+                Assert.That(suitors[index].Match, Is.EqualTo(kind));
+                family.Record(new GaliosDen.Core.Runs.RunResult(GaliosDen.Core.Runs.RunOutcome.Escaped, 5000, 0, 2, 2, 0, 0));
+                var step = house.Chronicle.Select(e => e.Text).ToList();
+                string digest = ChronicleDigest.Line(18, house.Year, house.Chronicle);
+
+                var spouse = family.ArrangeMatch(adult, index);
+                Assert.That(spouse, Is.Not.Null);
+                var lines = house.History.Where(e => e.Kind == ChronicleKind.Wedding && e.PersonId == adult.Id && e.OtherId == spouse.Id).ToList();
+                Assert.That(lines, Has.Count.EqualTo(1), "one wedding line in the chronicle the tree shows");
+                Assert.That(house.History.Last(), Is.SameAs(lines[0]), "the newest line");
+                Assert.That(lines[0].Year, Is.EqualTo(house.Year));
+                Assert.That(lines[0].Text, Does.Contain(adult.Name).And.Contain(spouse.Name).And.Contain(named));
+
+                // The last step of years and its digest stay as they were: the match came after them.
+                Assert.That(house.Chronicle.Select(e => e.Text), Is.EqualTo(step));
+                Assert.That(ChronicleDigest.Line(18, house.Year, house.Chronicle), Is.EqualTo(digest));
+
+                // Saved and loaded, the line is still there, word for word.
+                var loaded = new Progression(family.ToSaveData()).Bloodline;
+                Assert.That(loaded.History.Select(e => e.Text), Is.EqualTo(house.History.Select(e => e.Text)));
+                return;
+            }
+
+            Assert.Fail("no unwed adult in 60 houses");
+        }
+
         [Test]
         public void Weddings_on_their_own_and_the_founders_are_recorded()
         {

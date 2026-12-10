@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GaliosDen.Core.Locale;
 using GaliosDen.Core.Randomness;
 
 namespace GaliosDen.Core.Lineage
@@ -317,9 +318,7 @@ namespace GaliosDen.Core.Lineage
                 if (person == below) chance /= 2;
                 if (!random.Percent(chance)) continue;
                 var spouse = FamilyBreeding.Outsider(NextId, person, Year, FamilyName, random, names, TakenNames());
-                Wed(person, spouse, MatchKind.OnTheirOwn);
-                _chronicle.Add(new ChronicleEvent(ChronicleKind.Wedding, Year, person.Id, spouse.Id,
-                    $"{person.Name} wed {spouse.Name} of House {spouse.House}."));
+                _chronicle.Add(Wedding(person, spouse, MatchKind.OnTheirOwn));
             }
 
             // Couples have children.
@@ -433,6 +432,32 @@ namespace GaliosDen.Core.Lineage
             person.WedYear = spouse.WedYear = Year;
         }
 
+        /// <summary>
+        /// Weds the pair and returns the chronicle's wedding line, which says how
+        /// they met: on their own over the years, a match with new blood, or a
+        /// cousin of the house. Every wedding but the founders' goes through here.
+        /// </summary>
+        private ChronicleEvent Wedding(Heir person, Heir spouse, MatchKind kind)
+        {
+            Wed(person, spouse, kind);
+            string text;
+            switch (kind)
+            {
+                case MatchKind.House:
+                    text = Loc.Format("{heir} wed {spouse}, a cousin of the house: the blood stays close.", ("heir", person.Name), ("spouse", spouse.Name));
+                    break;
+                case MatchKind.Outsider:
+                    text = Loc.Format("{heir} wed {spouse} of House {house}, a match that brings new blood.",
+                        ("heir", person.Name), ("spouse", spouse.Name), ("house", spouse.House));
+                    break;
+                default:
+                    text = $"{person.Name} wed {spouse.Name} of House {spouse.House}.";
+                    break;
+            }
+
+            return new ChronicleEvent(ChronicleKind.Wedding, Year, person.Id, spouse.Id, text);
+        }
+
         private HashSet<string> TakenNames()
         {
             var taken = new HashSet<string>();
@@ -541,7 +566,8 @@ namespace GaliosDen.Core.Lineage
                 Renown = chosen.Renown,
                 Dowry = chosen.Dowry,
             };
-            Wed(person, spouse, chosen.Match == MatchKind.House ? MatchKind.House : MatchKind.Outsider);
+            // Arranged between two steps of years: the line goes straight into the kept chronicle, as lessons begun do.
+            Keep(new[] { Wedding(person, spouse, chosen.Match == MatchKind.House ? MatchKind.House : MatchKind.Outsider) });
             return spouse;
         }
 
