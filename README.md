@@ -5,6 +5,10 @@
 [![Java edition](https://github.com/Egecan33/galios-den/actions/workflows/java.yml/badge.svg)](https://github.com/Egecan33/galios-den/actions/workflows/java.yml)
 [![Unity core](https://github.com/Egecan33/galios-den/actions/workflows/unity-core.yml/badge.svg)](https://github.com/Egecan33/galios-den/actions/workflows/unity-core.yml)
 
+<a href="https://egecan33.github.io/galios-den/trailer/"><img src="docs/media/trailer-loop.webp" alt="A short loop from the Gabalio's Den trailer; opens the trailer page" width="270"></a>
+
+[Watch the trailer (72 s)](https://egecan33.github.io/galios-den/trailer/) · [portrait cut](https://egecan33.github.io/galios-den/media/gabalios-den-trailer-portrait.mp4)
+
 **Play it in the browser: <https://egecan33.github.io/galios-den/play/>** (portrait, built for a phone; a desktop window works with the mouse).
 
 Downloads (web build, a Mac app and an Android APK) are on the [latest release page](https://github.com/Egecan33/galios-den/releases/latest).
@@ -151,6 +155,7 @@ unity/                          Unity 6000.3.30f1 project
   CoreTests/                    .NET project that runs the core and its EditMode tests
 java/                           the original console game, rebuilt (Gradle, JUnit 5, JaCoCo)
 docs/play/                      the WebGL build that GitHub Pages serves
+docs/trailer/                   the trailer page (videos in docs/media/)
 docs/GAME_RULES.md              the shared base rules
 docs/BALANCE.md                 balance report from simulated runs
 docs/MOBILE.md                  iOS and Android: what is ready, what is not, store forms
