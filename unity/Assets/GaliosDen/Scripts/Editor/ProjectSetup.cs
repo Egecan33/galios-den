@@ -146,7 +146,7 @@ namespace GaliosDen.Editor
         {
             PlayerSettings.companyName = "Egecan Aktan";
             PlayerSettings.productName = "Galio's Den";
-            PlayerSettings.bundleVersion = "1.0.0";
+            PlayerSettings.bundleVersion = MobileBuild.Version;
             PlayerSettings.colorSpace = ColorSpace.Gamma;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.runInBackground = false;
