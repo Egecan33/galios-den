@@ -56,7 +56,7 @@ namespace GaliosDen.Core.Tests
             var moves = EveryBoss.Select(PactRules.WardenMove).ToList();
             Assert.That(moves.Distinct().Count(), Is.EqualTo(EveryBoss.Length), "each boss learns a different move");
             foreach (var boss in EveryBoss)
-                Assert.That(BossCatalog.Get(boss).AllMoves, Does.Not.Contain(PactRules.WardenMove(boss)), boss + " already used its learned move");
+                Assert.That(BossCatalog.Get(boss).AllMoves, Has.No.Member(PactRules.WardenMove(boss)), boss + " already used its learned move");
         }
 
         /// <summary>
