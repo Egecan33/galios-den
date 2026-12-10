@@ -490,8 +490,9 @@ namespace GaliosDen.Game.UI
             name.fontSizeMax = 30;
             name.overflowMode = TextOverflowModes.Ellipsis;
             type.Shaded(name);
-            var age = type.Text(slot, "Age", "", TextStyle.Caption, new Vector2(0.5f, 0f), new Vector2(0, 16), new Vector2(184, 32));
-            age.fontSize = 29;
+            // 40 tall: at 29 px a line is taller than 32, and an Ellipsis box too short for one line shows nothing.
+            var age = type.Text(slot, "Age", "", TextStyle.Caption, new Vector2(0.5f, 0f), new Vector2(0, 18), new Vector2(184, 40));
+            age.fontSize = 30;
             age.color = TypeKit.Faint;
             age.textWrappingMode = TextWrappingModes.NoWrap;
             age.overflowMode = TextOverflowModes.Ellipsis;

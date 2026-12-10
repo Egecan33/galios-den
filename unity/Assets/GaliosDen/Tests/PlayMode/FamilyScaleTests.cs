@@ -190,6 +190,24 @@ namespace GaliosDen.Game.Tests
                 Assert.That(row.Take(suggested.Count), Is.EqualTo(suggested.Select(s => s.Person)), where);
                 Assert.That(row.Last(), Is.Null, where + ": the row ends with ALL");
                 foreach (var s in suggested) Assert.That(picker.ReasonFor(s.Person), Is.EqualTo(s.Reason), where);
+                foreach (var tile in picker.RowTiles.Take(suggested.Count))
+                {
+                    // The reason must be drawn, not only set: a box shorter than one line draws nothing.
+                    var reason = tile.Find("Age").GetComponent<TextMeshProUGUI>();
+                    reason.ForceMeshUpdate();
+                    int drawn = 0;
+                    bool cut = false;
+                    for (int i = 0; i < reason.textInfo.characterCount; i++)
+                    {
+                        var info = reason.textInfo.characterInfo[i];
+                        if (info.isVisible) drawn++;
+                        if (info.character == '\u2026') cut = true;
+                    }
+
+                    Assert.That(drawn, Is.GreaterThan(2), where + ": the reason under " + tile.name + " is drawn");
+                    Assert.That(cut, Is.False, where + ": the reason under " + tile.name + " is drawn whole");
+                }
+
                 var strip = (RectTransform)picker.FaceScroll.transform;
                 Assert.That(picker.FaceScroll.content.rect.width, Is.LessThanOrEqualTo(strip.rect.width + 1f), where + ": the row needs no sideways scroll");
                 var problems = new List<string>();
