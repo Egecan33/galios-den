@@ -67,11 +67,25 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
+        public void The_developer_house_opens_on_an_heir_who_beats_the_First_Keeper()
+        {
+            // What the owner meets with ?dev=1: the opening heir, at full might and without burdens or quirks.
+            var opening = DepthReport.Opening();
+            double average = Beats(Descend(opening, DepthReport.Steady), BossId.FirstKeeper);
+            double good = Beats(Descend(opening, PilotSkill.Human), BossId.FirstKeeper);
+            var dev = GaliosDen.Core.Meta.DevHouse.Build();
+            var heir = dev.Bloodline.Current;
+            TestContext.WriteLine($"dev opening heir {heir.Name}, {heir.Class}, might {dev.Might(heir)}, genes [{string.Join(", ", heir.Genes)}]: First Keeper average {average:P0}, good {good:P0}");
+            Assert.That(average, Is.GreaterThan(0.6), "a clear majority for the average player");
+            Assert.That(good, Is.GreaterThan(0.95), "almost always for a good one");
+        }
+
+        [Test]
         public void The_Pact_and_the_curses_still_beat_a_maxed_house()
         {
             double plain = Beats(Descend(DepthReport.Maxed(), PilotSkill.Human, 200), BossId.FirstKeeper);
             // Whole descents that never leave, on past Ultimate Gabalio on floor 18 (Blight 30 swears Wardens' Wrath).
-            // Measured December 2026: First Keeper 100%, Blight 20 60%, Blight 30 0%, every curse 64%.
+            // Measured December 2026 (gene-free Knight): First Keeper 100%, Blight 20 67%, Blight 30 0%, every curse 61%.
             double pact20 = Beats(Descend(DepthReport.Maxed(PactRules.Standard(20)), PilotSkill.Human, 200), BossId.FirstKeeper);
             double pact30 = Beats(Descend(DepthReport.Maxed(PactRules.Standard(30)), PilotSkill.Human, 200), BossId.FirstKeeper);
             double cursed = Beats(Descend(DepthReport.Maxed(allCurses: true), PilotSkill.Human, 200), BossId.FirstKeeper);

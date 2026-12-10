@@ -20,8 +20,8 @@ namespace GaliosDen.Core.Lineage
         }
 
         /// <summary>
-        /// As <see cref="SummonDevCadet"/>, without genes: the measuring heir of the depth tables
-        /// (<see cref="GaliosDen.Core.Simulation.DepthReport.Maxed"/>), so they measure the house and not a gene draw.
+        /// As <see cref="SummonDevCadet"/>, without genes: a sound heir for the developer house to open on
+        /// (<see cref="GaliosDen.Core.Meta.DevHouse.SoundHeirs"/>), and the depth tables' measuring Knight.
         /// </summary>
         internal Heir SummonPlainCadet(HeroClassId heroClass, IRandom random, NamePack names)
         {

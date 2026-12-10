@@ -433,9 +433,21 @@ namespace GaliosDen.Core.Meta
                 if (!family.Candidates.Any(p => p.Class == info.Id)) family.Bloodline.SummonDevCadet(info.Id, random, family.Names);
             }
 
+            // The house opens on a sound heir, and the next pick after a fall is sound too: at least two adults
+            // at full might without burdens or quirks (gene-free cousins when the history left fewer). The
+            // flawed stay in the family for variety, but the picker ranks them after.
+            int clean = family.Candidates.Count(p => HeirChoice.Flaws(p) == 0);
+            for (int i = 0; clean < SoundHeirs; i++, clean++)
+            {
+                family.Bloodline.SummonPlainCadet(i % 2 == 0 ? HeroClassId.Knight : HeroClassId.Duelist, random, family.Names);
+            }
+
             family.Bloodline.HoneEveryAdult();
-            if (family.NeedsHeir) FamilyBot.SendStrongest(family);
+            family.SendDown(HeirChoice.Strongest(family));
         }
+
+        /// <summary>How many adults without burdens or quirks the developer house keeps ready at full might.</summary>
+        public const int SoundHeirs = 2;
 
         // ---------- Catalogs ----------
 

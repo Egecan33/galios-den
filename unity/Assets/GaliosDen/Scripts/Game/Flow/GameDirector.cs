@@ -1677,7 +1677,7 @@ namespace GaliosDen.Game.Flow
                 var standing = new List<Heir>(ready);
                 for (int i = 0; i < ready && i < people.Count; i++) standing.Add(people[i]);
                 BuildChildren(standing);
-                _c.Picker.ShowLiving(Family, people, FamilyBot.Strongest(Family));
+                _c.Picker.ShowLiving(Family, people, HeirChoice.Strongest(Family));
             }
 
             yield return null;
