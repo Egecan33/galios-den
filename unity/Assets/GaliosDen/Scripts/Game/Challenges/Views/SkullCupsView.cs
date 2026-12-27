@@ -29,7 +29,7 @@ namespace GaliosDen.Game.Challenges.Views
         private const float ArcHeight = 62f;
         private const float ArcScale = 0.09f;
         private const float TitleBelow = 190f;
-        private const float PipsY = 566f;
+        private const float PipsBelow = 318f;
 
         private static readonly Color Bone = new Color(0.93f, 0.88f, 0.76f);
         private static readonly Color Hollow = new Color(0.1f, 0.06f, 0.12f, 0.92f);
@@ -97,6 +97,7 @@ namespace GaliosDen.Game.Challenges.Views
             }
 
             _title = Draw.Display(S.Ui, Cues, "Title", "WATCH", 56f, new Vector2(0f, _baseY - TitleBelow), new Vector2(800f, 90f));
+            Draw.Sliced(Back, "RoundPlate", ChallengeTheme.Plate, new Vector2(0f, _baseY - PipsBelow), new Vector2(SkullCups.RoundCount * 64f + 44f, 62f));
             _rounds = new PipRow(Back, "Round", SkullCups.RoundCount, ChallengeSprites.Dot, 40f);
             _time = new TimeBar(Cues, "Time", new Vector2(0f, _baseY - 258f), 520f, 16f);
             _bursts = new RingBursts(Cues, "Burst", 6);
@@ -119,7 +120,7 @@ namespace GaliosDen.Game.Challenges.Views
 
             _coin.color = Theme.Gold;
             _coinMark.color = Theme.GoldPale;
-            _rounds.Layout(SkullCups.RoundCount, new Vector2(0f, PipsY), 64f);
+            _rounds.Layout(SkullCups.RoundCount, new Vector2(0f, _baseY - PipsBelow), 64f);
             PaintRounds();
             _time.Show(false);
             StartRound();
@@ -150,7 +151,7 @@ namespace GaliosDen.Game.Challenges.Views
             for (int i = 0; i < SkullCups.RoundCount; i++)
             {
                 bool? found = _game.Found[i];
-                _rounds.Paint(i, !found.HasValue ? ChallengeTheme.Fade(Theme.Ivory, 0.28f) : found.Value ? Theme.Gold : Theme.Danger);
+                _rounds.Paint(i, !found.HasValue ? ChallengeTheme.Fade(Theme.Ivory, 0.45f) : found.Value ? Theme.Gold : Theme.Danger);
             }
         }
 

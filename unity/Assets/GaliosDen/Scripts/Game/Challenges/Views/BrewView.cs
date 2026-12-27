@@ -232,6 +232,8 @@ namespace GaliosDen.Game.Challenges.Views
         private void Title(string text)
         {
             _title.SetText(text);
+            _title.alpha = 1f;
+            _titlePlate.enabled = true;
             _titlePlate.rectTransform.sizeDelta = new Vector2(_title.GetPreferredValues().x + 80f, 92f);
         }
 
@@ -308,6 +310,9 @@ namespace GaliosDen.Game.Challenges.Views
             base.OnJudged(verdict, index);
             if (verdict.Landed)
             {
+                // The verdict speaks now: the plate steps aside for the rays.
+                _title.alpha = 0f;
+                _titlePlate.enabled = false;
                 for (int i = 0; i < Flasks; i++) _bursts.Fire(_at[i], 40f, ButtonSize, ChallengeTheme.Fade(Theme.Gold, 0.85f), 0.45f, 10f);
                 _bursts.Rays(new Vector2(0f, _at[0].y), 160f, 480f, Theme.GoldPale, 20, 0.6f, 100f);
                 var room = Room;

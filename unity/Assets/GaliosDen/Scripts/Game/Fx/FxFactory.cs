@@ -84,11 +84,29 @@ namespace GaliosDen.Game.Fx
         private void Ring(Vector3 at, Color color, float size, Kind kind)
         {
             if (ReducedMotion) return;
+            if (kind == Kind.AirRing) OffTheFloor(ref at, ref size);
             var ps = Take(kind);
             var main = ps.main;
             main.startColor = color.WithAlpha(0.8f);
             main.startSize = size;
             Fire(ps, kind, at, 1);
+        }
+
+        /// <summary>
+        /// A ring round something low would dip into the floor and lose its lower edge along a straight line.
+        /// It comes towards the camera along the line of sight, and shrinks as it does, until it clears the
+        /// floor: on the screen it stays where it was and as large as it was.
+        /// </summary>
+        private static void OffTheFloor(ref Vector3 at, ref float size)
+        {
+            var camera = Camera.main;
+            if (camera == null) return;
+            var way = camera.transform.position - at;
+            float missing = size * 0.5f + 0.03f - at.y;
+            if (missing <= 0f || way.y <= 0f) return;
+            float nearer = Mathf.Min(missing / (way.y + size * 0.5f), 0.7f);
+            at += way * nearer;
+            size *= 1f - nearer;
         }
 
         /// <summary>One cut in front of <paramref name="at"/>, seen flat on. <paramref name="mirrored"/> sweeps the other way.</summary>

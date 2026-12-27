@@ -45,8 +45,8 @@ namespace GaliosDen.Game.Flow
         private const float BossQuoteAt = 0.6f;
         private const float BossQuoteLife = 2.0f;
         private const float NumberSideStep = 90f;
-        private const float NumberRise = 220f;
-        private const float NumberRiseStep = 45f;
+        private const float NumberRise = 260f;
+        private const float NumberRiseStep = 56f;
         private const float NumberSettle = 0.45f;
         private const float PhaseBannerHold = 1.8f;
         private const float RoomBannerHold = 0.9f;
@@ -799,9 +799,9 @@ namespace GaliosDen.Game.Flow
             var at = view.Focus;
             bool crit = e.Critical;
             string suffix = SourceLabel(e.Source);
-            string number = e.Amount + (raged ? "  RAGE" : suffix);
+            string number = e.Amount + (raged ? string.Empty : suffix);
             var color = raged ? Palette.Rage : crit ? Palette.Perfect : e.Source == BlowSource.Haunt || e.Source == BlowSource.Shade ? Palette.MonkOnly : Palette.Ink;
-            ShowNumber(number, at + Vector3.right * 0.7f, color, crit ? 96 : 72);
+            ShowNumber(number, at + Vector3.right * 0.7f, color, crit ? 96 : 72, raged ? "  RAGE" : string.Empty);
             if (view.Alive)
             {
                 bool heavy = crit || e.Source == BlowSource.Finisher || e.Source == BlowSource.Quake;
@@ -1020,7 +1020,8 @@ namespace GaliosDen.Game.Flow
         /// sides, and each later one rises a little less than the one before,
         /// so no two print on the same spot or meet at the top of their rise.
         /// </summary>
-        private void ShowNumber(string number, Vector3 at, Color color, float size)
+        /// <param name="opening">Said by the first number of a flurry only; the ones that follow share its colour.</param>
+        private void ShowNumber(string number, Vector3 at, Color color, float size, string opening = "")
         {
             float now = Time.unscaledTime;
             float wait = Mathf.Max(0f, _nextNumberAt - now);
@@ -1028,6 +1029,7 @@ namespace GaliosDen.Game.Flow
             // While the last number is still low on its rise the next one takes the next slot; after five it starts over.
             _numberSlot = born - _lastNumberBorn < NumberSettle ? (_numberSlot + 1) % 5 : 0;
             _lastNumberBorn = born;
+            if (_numberSlot == 0) number += opening;
             _nextNumberAt = born + NumberSpacing;
             var nudge = new Vector2(_numberSlot % 2 == 0 ? 0f : -NumberSideStep, 0f);
             float rise = Mathf.Max(NumberRise - NumberRiseStep * _numberSlot, NumberRiseStep);

@@ -24,7 +24,8 @@ namespace GaliosDen.Game.Challenges.Views
         private const int MaxPips = 8;
         private const int Streaks = 4;
         private const float RowY = -380f;
-        private const float BarWidth = 600f;
+        /// <summary>Narrow enough for its tray to stay between the two round buttons and their labels.</summary>
+        private const float BarWidth = 500f;
         private const float StreakSeconds = 0.28f;
 
         private static readonly Vector2[] StreakOffsets =
