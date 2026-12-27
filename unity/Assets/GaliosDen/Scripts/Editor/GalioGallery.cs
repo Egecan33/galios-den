@@ -663,7 +663,7 @@ namespace GaliosDen.Editor
 
         private static HashSet<string> ReadFilter()
         {
-            var args = Environment.GetCommandLineArgs();
+            var args = GalleryArgs.All;
             for (int i = 0; i < args.Length - 1; i++)
             {
                 if (args[i] == "-galioOnly") return new HashSet<string>(args[i + 1].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries));
@@ -676,7 +676,7 @@ namespace GaliosDen.Editor
 
         private static string Arg(string flag)
         {
-            var args = Environment.GetCommandLineArgs();
+            var args = GalleryArgs.All;
             for (int i = 0; i < args.Length - 1; i++)
             {
                 if (args[i] == flag) return args[i + 1];

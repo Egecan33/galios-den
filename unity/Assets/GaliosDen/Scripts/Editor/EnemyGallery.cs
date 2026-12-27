@@ -728,7 +728,7 @@ namespace GaliosDen.Editor
         /// <summary>The value after <paramref name="flag"/> on the command line, or null.</summary>
         private static string ReadArg(string flag)
         {
-            var args = Environment.GetCommandLineArgs();
+            var args = GalleryArgs.All;
             for (int i = 0; i < args.Length - 1; i++)
             {
                 if (args[i] == flag) return args[i + 1];

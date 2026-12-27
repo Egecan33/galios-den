@@ -77,7 +77,7 @@ namespace GaliosDen.Editor
         {
             var only = ReadFilter();
             // -galleryOldGfx: the picture as it was before faces were kept apart (for before/after sheets).
-            GaliosDen.Game.Art.FaceSeparation.Enabled = Array.IndexOf(Environment.GetCommandLineArgs(), "-galleryOldGfx") < 0;
+            GaliosDen.Game.Art.FaceSeparation.Enabled = Array.IndexOf(GalleryArgs.All, "-galleryOldGfx") < 0;
             string gallery = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Gallery");
             string sub = ReadArg("-galleryOut");
             string folder = string.IsNullOrEmpty(sub) ? gallery : Path.Combine(gallery, sub);
@@ -483,7 +483,7 @@ namespace GaliosDen.Editor
 
         private static string ReadArg(string name)
         {
-            var args = Environment.GetCommandLineArgs();
+            var args = GalleryArgs.All;
             for (int i = 0; i < args.Length - 1; i++)
             {
                 if (args[i] == name) return args[i + 1];
@@ -494,7 +494,7 @@ namespace GaliosDen.Editor
 
         private static HashSet<string> ReadFilter()
         {
-            var args = Environment.GetCommandLineArgs();
+            var args = GalleryArgs.All;
             for (int i = 0; i < args.Length - 1; i++)
             {
                 if (args[i] == "-galleryOnly") return new HashSet<string>(args[i + 1].Split(','), StringComparer.OrdinalIgnoreCase);

@@ -65,7 +65,7 @@ namespace GaliosDen.Editor
         public static void Run()
         {
             string output = null;
-            var args = Environment.GetCommandLineArgs();
+            var args = GalleryArgs.All;
             for (int i = 0; i < args.Length - 1; i++)
             {
                 if (args[i] == "-auditOut") output = args[i + 1];
