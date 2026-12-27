@@ -21,7 +21,15 @@ namespace GaliosDen.Game.UI
     {
         private const float Width = 1000f;
         private const float Height = 1380f;
-        private const float RowGap = 18f;
+        private const float RowGap = UiSpace.M;
+
+        /// <summary>The picture at the left of a line, and where its words begin.</summary>
+        private const float Medal = 84f;
+        private const float WordsX = Medal + UiSpace.M;
+
+        /// <summary>The soft edge at the top and bottom of the list, and the room that keeps a resting line clear of it.</summary>
+        private const int Soft = 56;
+        private const float SoftPad = 30f;
 
         /// <summary>The sheet shows at most this many of the latest lines.</summary>
         public const int MostLines = 40;
@@ -88,15 +96,16 @@ namespace GaliosDen.Game.UI
             _title.enableAutoSizing = true;
             _title.fontSizeMin = 34;
             _title.fontSizeMax = 54;
-            _years = _ui.Type.Text(_card, "Years", "", TextStyle.LoreItalic, top, new Vector2(0, -226), new Vector2(900, 40));
+            _years = _ui.Type.Text(_card, "Years", "", TextStyle.LoreItalic, top, new Vector2(0, -228), new Vector2(900, 48));
             _years.color = TypeKit.Parchment;
-            _years.fontSize = 30;
-            _ui.Chrome.Divider(_card, top, new Vector2(0, -262), 760f, 0.6f);
+            _ui.Chrome.Divider(_card, top, new Vector2(0, -270), 760f, 0.6f);
 
             var body = UiKit.Stretch(_card, "Body");
-            body.offsetMin = new Vector2(40, 180);
-            body.offsetMax = new Vector2(-40, -284);
+            body.offsetMin = new Vector2(UiSpace.Edge, 176);
+            body.offsetMax = new Vector2(-UiSpace.Edge, -288);
             _scroll = UiKit.Scroll(body, "Scroll", Vector4.zero, out _content);
+            // A long chronicle fades out at both ends instead of being cut through a line.
+            _scroll.viewport.GetComponent<RectMask2D>().softness = new Vector2Int(0, Soft);
             _close = _ui.Chrome.Button(_card, "Close", "SEE THE FAMILY", new Vector2(0.5f, 0f), new Vector2(0, 90), new Vector2(620, 120), ButtonKind.Primary, Close, IconId.Bloodline);
         }
 
@@ -126,8 +135,8 @@ namespace GaliosDen.Game.UI
 
             _years.text = first == int.MaxValue ? "Nothing new" : first == last ? $"Year {first} of the house" : $"Years {first} to {last} of the house";
 
-            float y = 8f;
-            float width = Width - 80f - 20f;
+            float y = SoftPad;
+            float width = Width - UiSpace.Edge * 2f - UiSpace.S;
             int shown = 0;
             if (events == null || events.Count == 0)
             {
@@ -146,7 +155,7 @@ namespace GaliosDen.Game.UI
             }
 
             Lines = shown;
-            _content.sizeDelta = new Vector2(0, y + 20f);
+            _content.sizeDelta = new Vector2(0, y + SoftPad);
             _content.anchoredPosition = Vector2.zero;
             _scroll.velocity = Vector2.zero;
             Motion.Fade(_group, 0f, 1f, 0.22f);
@@ -190,17 +199,17 @@ namespace GaliosDen.Game.UI
 
         private float Row(ChronicleEvent e, float y, float width, int index)
         {
-            var row = UiKit.Rect(_content, "Event", new Vector2(0, 1), new Vector2(0, -y), new Vector2(width, 80), new Vector2(0, 1));
+            var row = UiKit.Rect(_content, "Event", new Vector2(0, 1), new Vector2(0, -y), new Vector2(width, Medal), new Vector2(0, 1));
             row.anchorMin = row.anchorMax = new Vector2(0, 1);
             var group = row.gameObject.AddComponent<CanvasGroup>();
-            var medal = _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 1), new Vector2(40, -40), 74, Icon(e.Kind), Palette.Hex(0x221A2B), Tint(e.Kind));
-            var kind = _ui.Type.Text(row, "Kind", FamilyWords.KindWord(e.Kind).ToUpperInvariant(), TextStyle.Label, new Vector2(0, 1), new Vector2(100, -4), new Vector2(width - 100f, 28), TextAlignmentOptions.TopLeft);
+            var medal = _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 1), new Vector2(Medal * 0.5f, -Medal * 0.5f), Medal, Icon(e.Kind), Palette.Hex(0x221A2B), Tint(e.Kind));
+            var kind = _ui.Type.Text(row, "Kind", FamilyWords.KindWord(e.Kind).ToUpperInvariant(), TextStyle.Label, new Vector2(0, 1), new Vector2(WordsX, 0), new Vector2(width - WordsX, 38), TextAlignmentOptions.TopLeft);
             kind.rectTransform.pivot = new Vector2(0, 1);
-            kind.fontSize = 20;
+            kind.fontSize = UiSpace.MinText;
             kind.characterSpacing = 4f;
-            kind.color = Tint(e.Kind).WithAlpha(0.85f);
-            float text = HeirCard.Line(_ui, row, e.Text, TextStyle.Body, TypeKit.Ivory, 32f, width - 100f, 100f);
-            float height = Mathf.Max(84f, 32f + text);
+            kind.color = Tint(e.Kind);
+            float text = HeirCard.Line(_ui, row, e.Text, TextStyle.Body, TypeKit.Ivory, 40f, width - WordsX, WordsX);
+            float height = Mathf.Max(Medal, 40f + text);
             row.sizeDelta = new Vector2(width, height);
             float delay = 0.25f + Mathf.Min(index, 10) * 0.16f;
             Motion.Fade(group, 0f, 1f, 0.3f, Ease.OutCubic, delay);

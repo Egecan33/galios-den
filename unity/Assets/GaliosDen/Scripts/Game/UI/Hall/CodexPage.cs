@@ -221,13 +221,13 @@ namespace GaliosDen.Game.UI
 
         protected override void Build()
         {
-            _count = Ui.Type.Text(Root, "Count", string.Empty, TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0, -CountHeight * 0.5f + 4f), new Vector2(900, 36));
-            _count.fontSize = 25;
+            _count = Ui.Type.Text(Root, "Count", string.Empty, TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0, -CountHeight * 0.5f + 4f), new Vector2(900, 42));
+            _count.fontSize = 30;
             _count.color = TypeKit.Parchment;
             _count.textWrappingMode = TextWrappingModes.NoWrap;
             _count.enableAutoSizing = true;
-            _count.fontSizeMin = 18;
-            _count.fontSizeMax = 25;
+            _count.fontSizeMin = 22;
+            _count.fontSizeMax = 30;
             _count.overflowMode = TextOverflowModes.Ellipsis;
             _scroll = UiKit.Scroll(Root, "Entries", new Vector4(0, 0, 0, CountHeight), out _content);
 

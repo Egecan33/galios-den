@@ -23,6 +23,9 @@ namespace GaliosDen.Game.UI
         private const float ChipHeight = 42f;
         private const float Scale = 1.35f;
 
+        /// <summary>The kit's smallest text, in this strip's own (scaled) units.</summary>
+        private const float LeastText = UiSpace.MinText / Scale;
+
         private UiContext _ui;
         private RectTransform _root;
         private RectTransform _vow;
@@ -65,7 +68,7 @@ namespace GaliosDen.Game.UI
             float height = 44f + _orders.Length * OrderHeight + 12f;
             _vow = chrome.Panel(_root, "Vow", new Vector2(0, 1), new Vector2(VowWidth * 0.5f, -height * 0.5f), new Vector2(VowWidth, height), PanelStyle.Glass);
             var head = type.Text(_vow, "Head", "VOW", TextStyle.Label, new Vector2(0, 1), new Vector2(VowWidth * 0.5f, -24f), new Vector2(VowWidth - 32f, 30f), TextAlignmentOptions.Left);
-            head.fontSize = 22f;
+            head.fontSize = LeastText;
             head.color = UiColors.Gold;
             for (int i = 0; i < _orders.Length; i++)
             {
@@ -74,7 +77,8 @@ namespace GaliosDen.Game.UI
                 _orders[i] = type.Text(_vow, "Order" + i, "", TextStyle.Label, new Vector2(0, 1), new Vector2(48f + (VowWidth - 64f) * 0.5f, y), new Vector2(VowWidth - 64f, OrderHeight), TextAlignmentOptions.Left);
                 _orders[i].textWrappingMode = TextWrappingModes.NoWrap;
                 _orders[i].enableAutoSizing = true;
-                _orders[i].fontSizeMin = 16f;
+                _orders[i].characterSpacing = 0f;
+                _orders[i].fontSizeMin = 20f;
                 _orders[i].fontSizeMax = 23f;
                 type.Shaded(_orders[i]);
             }

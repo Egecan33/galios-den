@@ -10046,8 +10046,8 @@ msgid "Elites from floor 2, 75% of the time, with no extra loot"
 msgstr "Élites desde el piso 2, el 75 % de las veces, sin botín extra"
 
 #: Core/Meta/Pact.cs:137; catalog: pact conditions
-msgid "Two elites a floor, each with two extra traits"
-msgstr "Dos élites por piso, cada una con dos rasgos extra"
+msgid "Up to two elites a floor, each with two extra traits"
+msgstr "Hasta dos élites por piso, cada una con dos rasgos extra"
 
 #: catalog: pact conditions
 msgid "Blood Fury"
@@ -14732,3 +14732,6 @@ msgstr "AHORA +{0} % pociones"
 #: Game/UI/Hall/ManorPageLegacy.cs
 msgid "NOW once a descent"
 msgstr "AHORA una vez por descenso"
+
+msgid "NO EFFECT IN THIS MODE"
+msgstr "SIN EFECTO EN ESTE MODO"

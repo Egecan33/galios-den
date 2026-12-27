@@ -19,16 +19,36 @@ namespace GaliosDen.Game.UI
     /// </summary>
     public sealed class DescendPage : HallPage
     {
-        private const float CardHeight = 440f;
-        private const float ModeHeight = 150f;
-        private const float ModeWidth = 238f;
+        /// <summary>Every card and the tile row keep the same side edges.</summary>
+        private const float PageWidth = 1080f - UiSpace.Edge * 2f;
+
+        /// <summary>The air under the lowest card, and between the cards.</summary>
+        private const float Foot = 18f;
+        private const float CardGap = 20f;
+
+        private const float CardHeight = 500f;
+        private const float ModeHeight = 168f;
+
+        /// <summary>Four tiles fill the row from edge to edge; the next one peeks in from the right.</summary>
+        private const float ModeWidth = (PageWidth - UiSpace.Gap * 3f) / 4f;
+
+        /// <summary>The heir card's text column: right of the portrait, to the card's inner edge.</summary>
+        private const float TextLeft = 256f;
+        private const float TextWidth = PageWidth - TextLeft - UiSpace.Edge;
+        private const float ChipHeight = 56f;
+
+        /// <summary>The chips may shrink this far before one is left out.</summary>
+        private const float ChipShrink = 0.9f;
+
+        /// <summary>DESCEND's middle above the card's lower edge: the same air under it as beside it.</summary>
+        private const float DescendY = 104f;
 
         /// <summary>The pact's control: a full-width bar directly above DESCEND, tall enough for a thumb.</summary>
         private const float PactHeight = 104f;
         private const float PactGap = 14f;
 
         /// <summary>The card of a descent that waits below, where the mode strip stands.</summary>
-        private const float ResumeHeight = 300f;
+        private const float ResumeHeight = 318f;
 
         /// <summary>DESCEND's words while a descent waits: no other run starts until it is continued or abandoned.</summary>
         public const string WaitingLock = "Continue or abandon the descent below first";
@@ -63,9 +83,7 @@ namespace GaliosDen.Game.UI
         private TextMeshProUGUI _resumeWhere;
         private CarvedButton _continue;
         private CarvedButton _abandon;
-        private RectTransform _confirm;
-        private CanvasGroup _confirmGroup;
-        private TextMeshProUGUI _confirmBody;
+        private AbandonQuestion _question;
         private RunSnapshot _waiting;
         private Heir _waitingHeir;
 
@@ -83,7 +101,7 @@ namespace GaliosDen.Game.UI
         public string WhereLine => _resumeWhere != null ? _resumeWhere.text : string.Empty;
 
         /// <summary>True while "Abandon this descent?" is asked.</summary>
-        public bool AbandonAsking => _confirm != null && _confirm.gameObject.activeSelf;
+        public bool AbandonAsking => _question != null && _question.Asking;
 
         /// <summary>CONTINUE pressed: the director takes the descent up again.</summary>
         public event Action ContinueRun;
@@ -133,7 +151,7 @@ namespace GaliosDen.Game.UI
         protected override void Build()
         {
             UiKit.SubCanvas(Root, true);
-            _card = Ui.Chrome.Panel(Root, "HeirCard", new Vector2(0.5f, 0f), new Vector2(0, 18 + CardHeight * 0.5f), new Vector2(1000, CardHeight));
+            _card = Ui.Chrome.Panel(Root, "HeirCard", new Vector2(0.5f, 0f), new Vector2(0, Foot + CardHeight * 0.5f), new Vector2(PageWidth, CardHeight));
             _cardGroup = _card.gameObject.AddComponent<CanvasGroup>();
             var tap = _card.gameObject.AddComponent<Button>();
             var hit = _card.gameObject.AddComponent<Image>();
@@ -149,29 +167,33 @@ namespace GaliosDen.Game.UI
 
             var topLeft = new Vector2(0, 1);
             _portrait = Ui.Chrome.Portrait(_card, "Portrait", topLeft, new Vector2(132, -138), 184);
-            _kicker = Ui.Type.Text(_card, "Kicker", "GENERATION I", TextStyle.Label, topLeft, new Vector2(255 + 340, -64), new Vector2(680, 36), TextAlignmentOptions.Left);
+            _kicker = Ui.Type.Text(_card, "Kicker", "GENERATION I", TextStyle.Label, topLeft, new Vector2(TextLeft, -76), new Vector2(TextWidth, 40), TextAlignmentOptions.Left);
             _kicker.color = UiColors.Gold;
-            _name = Ui.Type.Text(_card, "Name", "", TextStyle.Heading, topLeft, new Vector2(255 + 340, -118), new Vector2(680, 70), TextAlignmentOptions.Left);
-            _name.fontSize = 54;
+            _kicker.fontSize = UiSpace.MinText;
+            _kicker.characterSpacing = 4f;
+            _kicker.textWrappingMode = TextWrappingModes.NoWrap;
+            _kicker.overflowMode = TextOverflowModes.Ellipsis;
+            _name = Ui.Type.Text(_card, "Name", "", TextStyle.Heading, topLeft, new Vector2(TextLeft, -132), new Vector2(TextWidth, 70), TextAlignmentOptions.Left);
             _name.textWrappingMode = TextWrappingModes.NoWrap;
             _name.enableAutoSizing = true;
             _name.fontSizeMin = 36;
-            _name.fontSizeMax = 54;
-            _line = Ui.Type.Text(_card, "ClassLine", "", TextStyle.Body, topLeft, new Vector2(255 + 340, -172), new Vector2(680, 44), TextAlignmentOptions.Left);
-            _line.fontSize = 32;
-            _line.textWrappingMode = TextWrappingModes.NoWrap;
+            _name.fontSizeMax = 58;
+            _line = Ui.Type.Text(_card, "ClassLine", "", TextStyle.Body, topLeft, new Vector2(TextLeft, -188), new Vector2(TextWidth, 48), TextAlignmentOptions.Left);
             _line.overflowMode = TextOverflowModes.Ellipsis;
-            _chips = UiKit.Rect(_card, "Chips", topLeft, new Vector2(255, -232), new Vector2(700, 50), new Vector2(0, 0.5f));
+            foreach (var text in new[] { _kicker, _name, _line }) text.rectTransform.pivot = new Vector2(0, 0.5f);
 
-            _descend = Ui.Chrome.Button(_card, "Descend", "DESCEND", new Vector2(0.5f, 0f), new Vector2(0, 96), new Vector2(920, 136), ButtonKind.Primary, Press, IconId.Descend);
+            // The chips have the card's whole width, under the portrait, in line with DESCEND's edges.
+            _chips = UiKit.Rect(_card, "Chips", topLeft, new Vector2(UiSpace.Edge, -284), new Vector2(PageWidth - UiSpace.Edge * 2f, ChipHeight), new Vector2(0, 0.5f));
+
+            _descend = Ui.Chrome.Button(_card, "Descend", "DESCEND", new Vector2(0.5f, 0f), new Vector2(0, DescendY), new Vector2(PageWidth - UiSpace.Edge * 2f, 136), ButtonKind.Primary, Press, IconId.Descend);
             _descend.LockedTap += Ui.Deny;
 
-            _pact = Ui.Chrome.Button(_card, "Pact", "PACT OF DAMNATION", new Vector2(0.5f, 0f), new Vector2(0, 96 + 68 + PactGap + PactHeight * 0.5f), new Vector2(920, PactHeight),
+            _pact = Ui.Chrome.Button(_card, "Pact", "PACT OF DAMNATION", new Vector2(0.5f, 0f), new Vector2(0, DescendY + 68 + PactGap + PactHeight * 0.5f), new Vector2(PageWidth - UiSpace.Edge * 2f, PactHeight),
                 ButtonKind.Secondary, OpenPact, IconId.Blight);
             _pact.gameObject.SetActive(false);
 
             // Daily Den only: today's board against the rival houses.
-            _boardButton = Ui.Chrome.Button(_card, "Board", "BOARD", new Vector2(1f, 1f), new Vector2(-136, -62), new Vector2(232, 76), ButtonKind.Secondary, OpenBoard, IconId.Feats);
+            _boardButton = Ui.Chrome.Button(_card, "Board", "BOARD", new Vector2(1f, 1f), new Vector2(-UiSpace.Edge - 116, -84), new Vector2(232, 88), ButtonKind.Secondary, OpenBoard);
             _boardButton.gameObject.SetActive(false);
 
             BuildModes();
@@ -186,26 +208,28 @@ namespace GaliosDen.Game.UI
 
         private void BuildResume()
         {
-            _resume = Ui.Chrome.Panel(Root, "Resume", new Vector2(0.5f, 0f), new Vector2(0, 18 + CardHeight + 20 + ResumeHeight * 0.5f), new Vector2(1000, ResumeHeight));
+            _resume = Ui.Chrome.Panel(Root, "Resume", new Vector2(0.5f, 0f), new Vector2(0, Foot + CardHeight + CardGap + ResumeHeight * 0.5f), new Vector2(PageWidth, ResumeHeight));
             _resumeGroup = _resume.gameObject.AddComponent<CanvasGroup>();
             var topLeft = new Vector2(0, 1);
-            _resumeIcon = Ui.Chrome.Medallion(_resume, "Icon", topLeft, new Vector2(92, -96), 116, IconId.Descend, Palette.Hex(0x2C2337), UiColors.Gold);
-            _resumeKicker = Ui.Type.Text(_resume, "Kicker", "IN THE DEN", TextStyle.Label, topLeft, new Vector2(176 + 380, -50), new Vector2(760, 36), TextAlignmentOptions.Left);
+            _resumeIcon = Ui.Chrome.Medallion(_resume, "Icon", topLeft, new Vector2(98, -100), 116, IconId.Descend, Palette.Hex(0x2C2337), UiColors.Gold);
+            _resumeKicker = Ui.Type.Text(_resume, "Kicker", "IN THE DEN", TextStyle.Label, topLeft, new Vector2(176 + 380, -52), new Vector2(760, 40), TextAlignmentOptions.Left);
             _resumeKicker.color = UiColors.Gold;
-            _resumeName = Ui.Type.Text(_resume, "Name", "", TextStyle.Heading, topLeft, new Vector2(176 + 380, -98), new Vector2(760, 56), TextAlignmentOptions.Left);
+            _resumeKicker.fontSize = UiSpace.MinText;
+            _resumeKicker.characterSpacing = 4f;
+            _resumeName = Ui.Type.Text(_resume, "Name", "", TextStyle.Heading, topLeft, new Vector2(176 + 380, -102), new Vector2(760, 56), TextAlignmentOptions.Left);
             _resumeName.textWrappingMode = TextWrappingModes.NoWrap;
             _resumeName.enableAutoSizing = true;
             _resumeName.fontSizeMin = 30;
             _resumeName.fontSizeMax = 44;
-            _resumeWhere = Ui.Type.Text(_resume, "Where", "", TextStyle.Body, topLeft, new Vector2(176 + 380, -146), new Vector2(760, 40), TextAlignmentOptions.Left);
-            _resumeWhere.fontSize = 30;
+            _resumeWhere = Ui.Type.Text(_resume, "Where", "", TextStyle.Body, topLeft, new Vector2(176 + 380, -150), new Vector2(760, 40), TextAlignmentOptions.Left);
+            _resumeWhere.fontSize = 32;
             _resumeWhere.color = TypeKit.Parchment;
             _resumeWhere.textWrappingMode = TextWrappingModes.NoWrap;
             _resumeWhere.overflowMode = TextOverflowModes.Ellipsis;
 
             // CONTINUE wide and bright; ABANDON smaller and to the side, and it asks first.
-            _continue = Ui.Chrome.Button(_resume, "Continue", "CONTINUE", new Vector2(0, 0f), new Vector2(40 + 310, 70), new Vector2(620, 112), ButtonKind.Primary, PressContinue, IconId.Descend);
-            _abandon = Ui.Chrome.Button(_resume, "Abandon", "ABANDON", new Vector2(1, 0f), new Vector2(-40 - 145, 70), new Vector2(290, 96), ButtonKind.Danger, AskAbandon, IconId.Close);
+            _continue = Ui.Chrome.Button(_resume, "Continue", "CONTINUE", new Vector2(0, 0f), new Vector2(40 + 310, 86), new Vector2(620, 112), ButtonKind.Primary, PressContinue, IconId.Descend);
+            _abandon = Ui.Chrome.Button(_resume, "Abandon", "ABANDON", new Vector2(1, 0f), new Vector2(-40 - 143, 86), new Vector2(286, 112), ButtonKind.Danger, AskAbandon, IconId.Close);
             _resume.gameObject.SetActive(false);
         }
 
@@ -218,7 +242,7 @@ namespace GaliosDen.Game.UI
         {
             _waiting = snapshot;
             _waitingHeir = snapshot != null ? heir : null;
-            if (snapshot == null && AbandonAsking) _confirm.gameObject.SetActive(false);
+            if (snapshot == null && _question != null) _question.Dismiss();
             if (Family != null) Refresh();
         }
 
@@ -275,7 +299,7 @@ namespace GaliosDen.Game.UI
             _resumeWhere.text = WhereOf(_waiting);
             _resumeKicker.text = _waiting.resumes > 0 ? $"IN THE DEN  ·  RESUMED {_waiting.resumes}" : "IN THE DEN";
             if (Enum.TryParse(_waiting.mode, out GameModeId mode)) _resumeIcon.Set(Lexicon.ModeIcon(mode), Palette.Hex(0x2C2337), UiColors.Gold);
-            _resume.anchoredPosition = new Vector2(0, 18 + _cardHeight + 20 + ResumeHeight * 0.5f);
+            _resume.anchoredPosition = new Vector2(0, Foot + _cardHeight + CardGap + ResumeHeight * 0.5f);
             var lesson = LessonCatalog.For(BasicLesson.Continue);
             if (NeedsLesson(lesson) && isActiveAndEnabled) StartCoroutine(TeachResume(lesson));
         }
@@ -302,53 +326,24 @@ namespace GaliosDen.Game.UI
         public void AskAbandon()
         {
             if (_waiting == null) return;
-            Ui.Play(UiCue.Click);
-            if (_confirm == null) BuildConfirm();
-            var heir = _waitingHeir ?? Family?.Bloodline.Current;
-            _confirmBody.text = (heir != null ? heir.Name + " comes home" : "The heir comes home") + " with nothing.\nThe gold and gear found below are lost.";
-            _confirm.gameObject.SetActive(true);
-            _confirm.SetAsLastSibling();
-            Motion.Fade(_confirmGroup, 0f, 1f, 0.16f);
+            if (_question == null)
+            {
+                _question = AbandonQuestion.Create(Ui, Ui.Overlay);
+                _question.Confirmed += () => AbandonRun?.Invoke();
+            }
+
+            _question.Ask((_waitingHeir ?? Family?.Bloodline.Current)?.Name);
         }
 
         /// <summary>The player said yes: the descent is dropped, as the pause menu's ABANDON RUN drops one.</summary>
         public void ConfirmAbandon()
         {
-            if (!AbandonAsking) return;
-            _confirm.gameObject.SetActive(false);
-            Ui.Play(UiCue.Click);
-            AbandonRun?.Invoke();
+            if (AbandonAsking) _question.Yes();
         }
 
         public void CancelAbandon()
         {
-            if (!AbandonAsking) return;
-            Ui.Play(UiCue.Click);
-            _confirm.gameObject.SetActive(false);
-        }
-
-        private void BuildConfirm()
-        {
-            _confirm = UiKit.Stretch(Ui.Overlay, "Abandon descent");
-            _confirmGroup = _confirm.gameObject.AddComponent<CanvasGroup>();
-            var scrim = Ui.Chrome.Scrim(_confirm, "Scrim", 0.66f);
-            var cancel = scrim.gameObject.AddComponent<Button>();
-            cancel.transition = Selectable.Transition.None;
-            cancel.onClick.AddListener(CancelAbandon);
-
-            var panel = Ui.Chrome.Panel(_confirm, "Card", new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(880, 600));
-            var block = panel.gameObject.AddComponent<Image>();
-            block.color = new Color(0, 0, 0, 0);
-            var title = Ui.Type.Text(panel, "Title", "ABANDON THE DESCENT?", TextStyle.Subheading, new Vector2(0.5f, 1f), new Vector2(0, -84), new Vector2(780, 64));
-            Ui.Type.Gold(title, glow: false);
-            title.characterSpacing = 4f;
-            Ui.Chrome.Divider(panel, new Vector2(0.5f, 1f), new Vector2(0, -136), 520f, 0.6f);
-            _confirmBody = Ui.Type.Text(panel, "Body", "", TextStyle.Body, new Vector2(0.5f, 1f), new Vector2(0, -236), new Vector2(760, 160));
-            _confirmBody.fontSize = 30;
-            _confirmBody.color = TypeKit.Parchment;
-            Ui.Chrome.Button(panel, "Yes", "ABANDON", new Vector2(0.5f, 0f), new Vector2(0, 204), new Vector2(600, 112), ButtonKind.Danger, ConfirmAbandon, IconId.Close);
-            Ui.Chrome.Button(panel, "No", "KEEP IT", new Vector2(0.5f, 0f), new Vector2(0, 80), new Vector2(600, 104), ButtonKind.Secondary, CancelAbandon, IconId.Descend);
-            _confirm.gameObject.SetActive(false);
+            if (AbandonAsking) _question.No();
         }
 
         /// <summary>Opens the Today sheet over the Hall.</summary>
@@ -362,9 +357,14 @@ namespace GaliosDen.Game.UI
 
         private void BuildModes()
         {
-            var strip = UiKit.Rect(Root, "Modes", new Vector2(0.5f, 0f), new Vector2(0, 18 + CardHeight + 20 + ModeHeight * 0.5f), new Vector2(1080, ModeHeight + 24));
+            // The strip runs from one side of the screen to the other, however wide; its tiles start on the card's edge.
+            var strip = UiKit.Rect(Root, "Modes", new Vector2(0.5f, 0f), new Vector2(0, Foot + CardHeight + CardGap + ModeHeight * 0.5f), new Vector2(0, ModeHeight + 24));
+            strip.anchorMin = Vector2.zero;
+            strip.anchorMax = new Vector2(1f, 0f);
             _modeStrip = strip;
-            strip.gameObject.AddComponent<RectMask2D>().padding = new Vector4(0, -20, 0, -20);
+            var mask = strip.gameObject.AddComponent<RectMask2D>();
+            mask.padding = new Vector4(0, -20, 0, -20);
+            mask.softness = new Vector2Int((int)(UiSpace.Edge - UiSpace.Gap), 0); // the peeking tile fades out at the screen's edge
             var hit = strip.gameObject.AddComponent<Image>();
             hit.color = new Color(0, 0, 0, 0);
             _modeContent = UiKit.Rect(strip, "Content", new Vector2(0, 0.5f), Vector2.zero, new Vector2(100, ModeHeight), new Vector2(0, 0.5f));
@@ -377,16 +377,26 @@ namespace GaliosDen.Game.UI
             scroll.elasticity = 0.12f;
             scroll.decelerationRate = 0.1f;
 
-            float x = 40f;
-            foreach (var info in ModeCatalog.All)
+            foreach (var info in ModeCatalog.All) _modes.Add(ModeCard.Create(Ui, _modeContent, info, Vector2.zero, new Vector2(ModeWidth, ModeHeight), Pick));
+            LayoutModes();
+        }
+
+        /// <summary>Puts the first tile on the card's left edge: screens squarer than the reference are wider than 1080 units.</summary>
+        private void LayoutModes()
+        {
+            if (_modeContent == null) return;
+            float side = Mathf.Max(UiSpace.Edge, (Root.rect.width - PageWidth) * 0.5f);
+            float x = side;
+            foreach (var card in _modes)
             {
-                var card = ModeCard.Create(Ui, _modeContent, info, new Vector2(x + ModeWidth * 0.5f, 0), new Vector2(ModeWidth, ModeHeight), Pick);
-                _modes.Add(card);
-                x += ModeWidth + 16f;
+                ((RectTransform)card.transform).anchoredPosition = new Vector2(x + ModeWidth * 0.5f, 0f);
+                x += ModeWidth + UiSpace.Gap;
             }
 
-            _modeContent.sizeDelta = new Vector2(x + 24f, ModeHeight);
+            _modeContent.sizeDelta = new Vector2(x - UiSpace.Gap + side, ModeHeight);
         }
+
+        private void OnRectTransformDimensionsChange() => LayoutModes();
 
         public override void Refresh()
         {
@@ -438,6 +448,17 @@ namespace GaliosDen.Game.UI
                     : info.Description;
             }
 
+            // A mode other than the family's own says its rules here: three readable lines rather than one cut short.
+            bool rules = !waiting && !daily && _selected != GameModeId.Bloodline;
+            _kicker.rectTransform.anchoredPosition = new Vector2(TextLeft, rules ? -58f : -76f);
+            _name.rectTransform.anchoredPosition = new Vector2(TextLeft, rules ? -108f : -132f);
+            _line.rectTransform.anchoredPosition = new Vector2(TextLeft, rules ? -194f : -188f);
+            _line.rectTransform.sizeDelta = new Vector2(TextWidth, rules ? 114f : 48f);
+            _line.textWrappingMode = rules ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
+            _line.enableAutoSizing = true;
+            _line.fontSizeMin = UiSpace.MinText;
+            _line.fontSizeMax = rules ? 32f : 34f;
+
             BuildChips(heir, waiting);
 
             string label;
@@ -469,13 +490,9 @@ namespace GaliosDen.Game.UI
             RefreshPact(waiting || _waiting != null);
             RefreshResume();
             // The BOARD button takes the card's top-right corner, so the heading narrows beside it.
-            float width = daily ? 480f : 680f;
-            foreach (var text in new[] { _kicker, _name })
-            {
-                var rt = text.rectTransform;
-                rt.sizeDelta = new Vector2(width, rt.sizeDelta.y);
-                rt.anchoredPosition = new Vector2(255f + width * 0.5f, rt.anchoredPosition.y);
-            }
+            float width = _boardButton.gameObject.activeSelf ? TextWidth - 232f - UiSpace.Gap : TextWidth;
+            _kicker.rectTransform.sizeDelta = new Vector2(width, _kicker.rectTransform.sizeDelta.y);
+            _name.rectTransform.sizeDelta = new Vector2(width, _name.rectTransform.sizeDelta.y);
         }
 
         /// <summary>
@@ -492,12 +509,12 @@ namespace GaliosDen.Game.UI
             {
                 _cardHeight = height;
                 _card.sizeDelta = new Vector2(_card.sizeDelta.x, height);
-                _card.anchoredPosition = new Vector2(0, 18 + height * 0.5f);
-                _modeStrip.anchoredPosition = new Vector2(0, 18 + height + 20 + ModeHeight * 0.5f);
+                _card.anchoredPosition = new Vector2(0, Foot + height * 0.5f);
+                _modeStrip.anchoredPosition = new Vector2(0, Foot + height + CardGap + ModeHeight * 0.5f);
             }
 
             if (!show) return;
-            var pact = Family.SwornPact;
+            var pact = PactRules.InMode(Family.SwornPact, ModeCatalog.RulesFor(_selected));
             int blight = pact.Blight;
             _pact.SetLabel(blight > 0 ? $"PACT OF DAMNATION  ·  {PactArt.BlightLabel(blight)}" : "PACT OF DAMNATION");
             _pact.SetFace(blight > 0 ? Color.Lerp(PactArt.Face, PactArt.BlightColor(blight), 0.25f) : Palette.Hex(0x2C2337));
@@ -517,7 +534,7 @@ namespace GaliosDen.Game.UI
                 _pactSheet.Closed += () => Motion.Punch(_pact.Rect, 0.04f, 0.22f);
             }
 
-            _pactSheet.Show(Family);
+            _pactSheet.Show(Family, _selected);
         }
 
         private System.Collections.IEnumerator TeachPact(Lesson lesson)
@@ -545,8 +562,16 @@ namespace GaliosDen.Game.UI
             if (waiting) return;
 
             float x = 0f;
-            const float height = 48f;
-            const float limit = 700f;
+            const float height = ChipHeight;
+            float whole = _chips.sizeDelta.x;
+
+            // The curse chip keeps its place at the end of the row however many genes the heir has.
+            RectTransform cursed = null;
+            int curses = _selected != GameModeId.DailyDen ? Family.Curses.Active.Count : 0;
+            string bonus = curses > 0 ? Lexicon.Signed(Family.Curses.TotalGoldBonusPercent) + " gold" : null;
+            if (curses > 0) cursed = Ui.Chrome.Chip(_chips, "Curses", bonus, IconId.Curses, UiColors.Danger, new Vector2(0, 0.5f), Vector2.zero, height);
+            float most = whole / ChipShrink;
+            float limit = cursed != null ? most - cursed.sizeDelta.x - 12f : most;
             int shown = 0;
             var genes = heir.Genes;
             for (int i = 0; i < genes.Count; i++)
@@ -571,11 +596,13 @@ namespace GaliosDen.Game.UI
                 Place(chip, ref x, limit);
             }
 
-            if (_selected != GameModeId.DailyDen && Family.Curses.Active.Count > 0)
+            if (cursed != null)
             {
-                int bonus = Family.Curses.TotalGoldBonusPercent;
-                var chip = Ui.Chrome.Chip(_chips, "Curses", $"{Family.Curses.Active.Count} {(Family.Curses.Active.Count == 1 ? "curse" : "curses")} {Lexicon.Signed(bonus)} gold", IconId.Curses, UiColors.Danger, new Vector2(0, 0.5f), Vector2.zero, height);
-                Place(chip, ref x, limit);
+                // With room to spare the chip also says how many curses are on.
+                float brief = cursed.sizeDelta.x;
+                Ui.Chrome.SetChip(cursed, $"{curses} {(curses == 1 ? "curse" : "curses")} {bonus}", IconId.Curses, UiColors.Danger);
+                if (x + cursed.sizeDelta.x > whole) Ui.Chrome.SetChip(cursed, bonus, IconId.Curses, UiColors.Danger);
+                Place(cursed, ref x, Mathf.Max(most, x + brief));
             }
 
             // The family's pact title, a quiet trophy on the heir's card.
@@ -583,8 +610,11 @@ namespace GaliosDen.Game.UI
             if (title != null && ModeCatalog.RulesFor(_selected).PactApplies)
             {
                 var chip = Ui.Chrome.Chip(_chips, "PactTitle", title, IconId.Feats, PactArt.Blight, new Vector2(0, 0.5f), Vector2.zero, height);
-                Place(chip, ref x, limit);
+                Place(chip, ref x, whole);
             }
+
+            float row = x - 12f;
+            _chips.localScale = Vector3.one * (row > whole ? whole / row : 1f);
         }
 
         private bool Place(RectTransform chip, ref float x, float limit)
@@ -605,7 +635,7 @@ namespace GaliosDen.Game.UI
 
         public override void Shown()
         {
-            Motion.Move(_card, new Vector2(0, 18 + _cardHeight * 0.5f - 60f), new Vector2(0, 18 + _cardHeight * 0.5f), 0.4f, Ease.OutBackSoft);
+            Motion.Move(_card, new Vector2(0, Foot + _cardHeight * 0.5f - 60f), new Vector2(0, Foot + _cardHeight * 0.5f), 0.4f, Ease.OutBackSoft);
             Motion.Fade(_cardGroup, 0f, 1f, 0.25f);
             for (int i = 0; i < _modes.Count; i++) _modes[i].Enter(0.06f + i * 0.035f);
             Motion.Scale(_portrait.GetComponent<RectTransform>(), 0.7f, 1f, 0.45f, Ease.OutBack, 0.12f);
@@ -616,7 +646,7 @@ namespace GaliosDen.Game.UI
             if (_waiting != null && _waitingHeir != null) return _waitingHeir;
             if (_selected == GameModeId.DailyDen)
             {
-                var today = DailyDen.Today(Family.Clock);
+                var today = Family.Live.Today;
                 return DailyDen.HeirFor(DailyDen.SeedFor(today.Year, today.Month, today.Day), Family.Names);
             }
 
@@ -624,7 +654,7 @@ namespace GaliosDen.Game.UI
         }
 
         /// <summary>Today's Daily Den key: the UTC day, the same one the live side counts.</summary>
-        public static int TodayKey(Progression family) => DailyDen.TodayKey(family?.Clock);
+        public static int TodayKey(Progression family) => family != null ? family.Live.TodayKey : DailyDen.TodayKey(null);
 
         private void Pick(GameModeId mode)
         {
@@ -641,6 +671,8 @@ namespace GaliosDen.Game.UI
             Ui.Play(UiCue.Click);
             _selected = mode;
             Refresh();
+            var picked = _modes.Find(m => m.Id == mode);
+            if (picked != null) Motion.Punch((RectTransform)picked.transform, 0.05f, 0.2f);
             Motion.Punch(_card, 0.02f, 0.2f);
             var lesson = LessonCatalog.For(mode);
             if (NeedsLesson(lesson)) StartCoroutine(Teach(lesson, mode, null));
@@ -699,9 +731,9 @@ namespace GaliosDen.Game.UI
             private TextMeshProUGUI _name;
             private TextMeshProUGUI _hint;
             private Image _trim;
+            private Image _lit;
             private Image _lock;
             private ModeInfo _info;
-            private bool _selected;
 
             public GameModeId Id => _info.Id;
 
@@ -719,36 +751,41 @@ namespace GaliosDen.Game.UI
                 button.targetGraphic = hit;
                 button.onClick.AddListener(() => pick(info.Id));
                 card._trim = rt.Find("Trim").GetComponent<Image>();
-                card._medallion = ui.Chrome.Medallion(rt, "Icon", new Vector2(0.5f, 1f), new Vector2(0, -50), 76, Lexicon.ModeIcon(info.Id), Palette.Hex(0x2C2337), UiColors.Gold);
-                card._name = ui.Type.Text(rt, "Name", info.Name, TextStyle.BodyStrong, new Vector2(0.5f, 0f), new Vector2(0, 44), new Vector2(size.x - 20, 36));
-                card._name.fontSize = 28;
+                // The chosen tile is lit from above and wears a bright trim; all four keep one size, so the row stays even.
+                card._lit = ui.Chrome.Sprite(rt, "Lit", UiArt.FillSmall, new Vector2(0.5f, 0.5f), Vector2.zero, size - new Vector2(8, 8), Color.white, true);
+                card._lit.gameObject.AddComponent<VerticalGradient>().Set(UiColors.Gold.WithAlpha(0.34f), UiColors.Gold.WithAlpha(0.06f));
+                card._medallion = ui.Chrome.Medallion(rt, "Icon", new Vector2(0.5f, 1f), new Vector2(0, -60), 88, Lexicon.ModeIcon(info.Id), Palette.Hex(0x2C2337), UiColors.Gold);
+                card._name = ui.Type.Text(rt, "Name", info.Name, TextStyle.BodyStrong, new Vector2(0.5f, 0f), new Vector2(0, 36), new Vector2(size.x - 28, 40));
+                card._name.enableAutoSizing = true;
+                card._name.fontSizeMin = 25;
+                card._name.fontSizeMax = 32;
                 card._name.textWrappingMode = TextWrappingModes.NoWrap;
-                card._hint = ui.Type.Text(rt, "Hint", info.UnlockText, TextStyle.Caption, new Vector2(0.5f, 0f), new Vector2(0, 16), new Vector2(size.x - 16, 28));
-                card._hint.fontSize = 20;
-                card._hint.textWrappingMode = TextWrappingModes.NoWrap;
+                card._hint = ui.Type.Text(rt, "Hint", info.UnlockText, TextStyle.Caption, new Vector2(0.5f, 0f), new Vector2(0, 46), new Vector2(size.x - 24, 74));
+                card._hint.lineSpacing = -8f;
                 card._hint.overflowMode = TextOverflowModes.Ellipsis;
-                card._lock = ui.Chrome.Icon(rt, "Lock", IconId.Lock, new Vector2(1, 1), new Vector2(-30, -30), 30, TypeKit.Parchment);
+                card._lock = ui.Chrome.Icon(rt, "Lock", IconId.Lock, new Vector2(0.5f, 1f), new Vector2(0, -30), 38, TypeKit.Parchment);
                 return card;
             }
 
             public void Refresh(bool unlocked, bool selected)
             {
-                _selected = selected;
                 _lock.enabled = !unlocked;
                 _hint.gameObject.SetActive(!unlocked);
-                _name.rectTransform.anchoredPosition = new Vector2(0, unlocked ? 30 : 46);
-                _group.alpha = unlocked ? 1f : 0.62f;
-                _trim.color = selected ? UiColors.Gold.WithAlpha(0.95f) : UiColors.Gold.WithAlpha(0.25f);
-                _name.color = selected ? TypeKit.Ivory : TypeKit.Parchment;
+                // A locked tile trades its emblem for a lock and says what opens it.
+                _medallion.gameObject.SetActive(unlocked);
+                _name.rectTransform.anchoredPosition = new Vector2(0, unlocked ? 36 : 102);
+                _lit.enabled = selected;
+                _trim.color = selected ? UiColors.Gold : UiColors.Gold.WithAlpha(0.4f);
+                _name.color = selected ? TypeKit.Ivory : TypeKit.Parchment.WithAlpha(unlocked ? 1f : 0.8f);
+                _hint.color = TypeKit.Parchment.WithAlpha(0.8f);
                 _medallion.Face.color = selected ? Palette.Hex(0x4A3A22) : Palette.Hex(0x2C2337);
                 _medallion.SetGlow(UiColors.Gold, selected ? 0.25f : 0f);
-                Motion.ScaleTo(_rt, selected ? 1.05f : 1f, 0.22f, Ease.OutBack);
             }
 
             public void Enter(float delay)
             {
-                Motion.Fade(_group, 0f, _group.alpha <= 0f ? 1f : _group.alpha, 0.2f, Ease.OutCubic, delay);
-                Motion.Scale(_rt, 0.85f, _selected ? 1.05f : 1f, 0.3f, Ease.OutBack, delay);
+                Motion.Fade(_group, 0f, 1f, 0.2f, Ease.OutCubic, delay);
+                Motion.Scale(_rt, 0.85f, 1f, 0.3f, Ease.OutBack, delay);
             }
 
             public void Shake() => Motion.Shake(_rt, 12f, 0.32f);

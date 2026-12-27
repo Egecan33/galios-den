@@ -10050,8 +10050,8 @@ msgid "Elites from floor 2, 75% of the time, with no extra loot"
 msgstr "Elite-Gegner ab Ebene 2, in 75 % der Fälle, ohne Extrabeute"
 
 #: Core/Meta/Pact.cs:137; catalog: pact conditions
-msgid "Two elites a floor, each with two extra traits"
-msgstr "Zwei Elite-Gegner pro Ebene, jeder mit zwei Eigenschaften extra"
+msgid "Up to two elites a floor, each with two extra traits"
+msgstr "Bis zu zwei Elite-Gegner pro Ebene, jeder mit zwei Eigenschaften extra"
 
 #: catalog: pact conditions
 msgid "Blood Fury"
@@ -14720,3 +14720,6 @@ msgstr "JETZT +{0} % Tränke"
 #: Game/UI/Hall/ManorPageLegacy.cs
 msgid "NOW once a descent"
 msgstr "JETZT einmal pro Abstieg"
+
+msgid "NO EFFECT IN THIS MODE"
+msgstr "IN DIESEM MODUS OHNE WIRKUNG"

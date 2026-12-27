@@ -29,6 +29,8 @@ namespace GaliosDen.Game.UI
         private TextMeshProUGUI _power;
         private TextMeshProUGUI _slot;
         private TextMeshProUGUI _stamp;
+        private Image _stampPlate;
+        private RarityPips _pips;
         private FillBar _bar;
         private ShinyGleam _gleam;
         private Action<GearCard> _tap;
@@ -48,7 +50,7 @@ namespace GaliosDen.Game.UI
         public Vector2 Home { get; set; }
 
         /// <summary>True while the card shows a broken item.</summary>
-        public bool ShowsBroken => _stamp != null && _stamp.gameObject.activeSelf;
+        public bool ShowsBroken => _stampPlate != null && _stampPlate.gameObject.activeSelf;
 
         /// <summary>How full the durability bar is, 0 to 1.</summary>
         public float BarValue => _bar.Value;
@@ -94,47 +96,61 @@ namespace GaliosDen.Game.UI
             button.onClick.AddListener(Press);
             Rect.gameObject.AddComponent<PressFeedback>();
 
-            _glow = chrome.Sprite(Rect, "Glow", UiArt.Glow, corner, new Vector2(64, -70), new Vector2(170, 170), Color.clear);
-            _plate = chrome.Sprite(Rect, "Plate", UiArt.Disc, corner, new Vector2(64, -70), new Vector2(100, 100), Color.black);
-            _icon = chrome.Icon(Rect, "Icon", IconId.GearSword, corner, new Vector2(64, -70), 66, Color.white);
+            _glow = chrome.Sprite(Rect, "Glow", UiArt.Glow, corner, new Vector2(56, -52), new Vector2(150, 150), Color.clear);
+            _plate = chrome.Sprite(Rect, "Plate", UiArt.Disc, corner, new Vector2(56, -52), new Vector2(84, 84), Color.black);
+            _icon = chrome.Icon(Rect, "Icon", IconId.GearSword, corner, new Vector2(56, -52), 60, Color.white);
             _trim = chrome.Sprite(Rect, "Trim", UiArt.TrimSmall, centre, Vector2.zero, size - new Vector2(8, 8), UiColors.Gold.WithAlpha(0.3f), true);
 
-            _slot = _ui.Type.Text(Rect, "Slot", string.Empty, TextStyle.Label, corner, new Vector2(64, -136), new Vector2(112, 24));
-            _slot.fontSize = 17;
-            _slot.characterSpacing = 4f;
-            _slot.color = UiColors.Faint;
-            _slot.textWrappingMode = TextWrappingModes.NoWrap;
+            _pips = RarityPips.Create(chrome, Rect, corner, new Vector2(56, -85), 14f);
 
-            _name = _ui.Type.Text(Rect, "Name", string.Empty, TextStyle.BodyStrong, corner, new Vector2(214, -48), new Vector2(184, 68), TextAlignmentOptions.Left);
+            // The name beside the picture; under both, one line for the rarity and one for power and slot.
+            _name = _ui.Type.Text(Rect, "Name", string.Empty, TextStyle.BodyStrong, corner, new Vector2(208, -50), new Vector2(198, 78), TextAlignmentOptions.Left);
             _name.enableAutoSizing = true;
-            _name.fontSizeMax = 28;
-            _name.fontSizeMin = 19;
+            _name.fontSizeMax = UiSpace.MinText;
+            _name.fontSizeMin = 24;
             _name.lineSpacing = -14f;
             _name.overflowMode = TextOverflowModes.Ellipsis;
 
-            _kicker = _ui.Type.Text(Rect, "Kicker", string.Empty, TextStyle.Label, corner, new Vector2(214, -98), new Vector2(184, 26), TextAlignmentOptions.Left);
-            _kicker.textWrappingMode = TextWrappingModes.NoWrap;
-            _kicker.enableAutoSizing = true;
-            _kicker.fontSizeMax = 19;
-            _kicker.fontSizeMin = 14;
-            _kicker.characterSpacing = 3f;
+            _kicker = Line(Rect, "Kicker", TextStyle.Label, new Vector2(159, -114), 286f, 24f, TextAlignmentOptions.Left);
+            _kicker.characterSpacing = -1f;
+            _power = Line(Rect, "Power", TextStyle.Caption, new Vector2(159, -144), 286f, 26f, TextAlignmentOptions.Left);
+            _slot = Line(Rect, "Slot", TextStyle.Label, new Vector2(230, -144), 144f, 22f, TextAlignmentOptions.Right);
+            _slot.characterSpacing = -1f;
+            _slot.color = TypeKit.Faint;
 
-            _power = _ui.Type.Text(Rect, "Power", string.Empty, TextStyle.Caption, corner, new Vector2(214, -128), new Vector2(184, 30), TextAlignmentOptions.Left);
-            _power.fontSize = 23;
-            _power.textWrappingMode = TextWrappingModes.NoWrap;
-            _power.color = UiColors.Parchment;
+            _bar = FillBar.Create(chrome, Rect, "Durability", new Vector2(0.5f, 0), new Vector2(0, 18), new Vector2(Width - 32, 14), UiColors.Heal);
 
-            _bar = FillBar.Create(chrome, Rect, "Durability", new Vector2(0.5f, 0), new Vector2(0, 24), new Vector2(Width - 40, 14), UiColors.Heal);
-
-            _stamp = _ui.Type.Text(Rect, "Broken", "BROKEN", TextStyle.Label, corner, new Vector2(64, -70), new Vector2(130, 34));
-            _stamp.fontSize = 22;
-            _stamp.characterSpacing = 4f;
+            // BROKEN is stamped across the picture on its own dark band, so it reads without its red.
+            _stampPlate = chrome.Sprite(Rect, "BrokenPlate", UiArt.FillSmall, corner, new Vector2(74, -52), new Vector2(140, 42), new Color(0.16f, 0.03f, 0.05f, 0.94f), true);
+            _stampPlate.rectTransform.localEulerAngles = new Vector3(0, 0, 10f);
+            _stamp = _ui.Type.Text(_stampPlate.rectTransform, "Broken", "BROKEN", TextStyle.Label, centre, Vector2.zero, new Vector2(132, 38));
+            _stamp.characterSpacing = 0f;
             _stamp.textWrappingMode = TextWrappingModes.NoWrap;
-            _ui.Type.Outlined(_stamp);
-            _stamp.color = Color.Lerp(UiColors.Danger, Color.white, 0.25f);
-            _stamp.rectTransform.localEulerAngles = new Vector3(0, 0, 12f);
-            _stamp.gameObject.SetActive(false);
-            _gleam = ShinyGleam.Create(chrome, Rect, size - new Vector2(10, 10), new Vector2(-136, 66), 32f);
+            _stamp.enableAutoSizing = true;
+            _stamp.fontSizeMin = 24;
+            _stamp.fontSizeMax = UiSpace.MinText;
+            _stamp.color = Color.Lerp(UiColors.Danger, Color.white, 0.4f);
+            _stampPlate.gameObject.SetActive(false);
+            _gleam = ShinyGleam.Create(chrome, Rect, size - new Vector2(10, 10), new Vector2(-138, 74), 32f);
+        }
+
+        private TextMeshProUGUI Line(RectTransform parent, string name, TextStyle style, Vector2 at, float width, float least, TextAlignmentOptions align)
+        {
+            var label = _ui.Type.Text(parent, name, string.Empty, style, new Vector2(0, 1), at, new Vector2(width, 36), align);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = least;
+            label.fontSizeMax = UiSpace.MinText;
+            return label;
+        }
+
+        /// <summary>The slot's word shares its line with the power, stands alone on an empty slot and gives way to a broken item's note.</summary>
+        private void PlaceSlot(bool alone, bool shown)
+        {
+            _slot.gameObject.SetActive(shown);
+            _slot.alignment = alone ? TextAlignmentOptions.Left : TextAlignmentOptions.Right;
+            _slot.rectTransform.anchoredPosition = new Vector2(alone ? 159f : 230f, -144f);
+            _slot.rectTransform.sizeDelta = new Vector2(alone ? 286f : 144f, 36f);
         }
 
         /// <summary>Shows an item. <paramref name="instant"/> snaps the bar (a pooled card taking a new item).</summary>
@@ -161,7 +177,9 @@ namespace GaliosDen.Game.UI
             _bar.gameObject.SetActive(true);
             _bar.FillColor = GearUi.DurabilityColor(item.DurabilityShare);
             _bar.Set((float)item.DurabilityShare, instant);
-            _stamp.gameObject.SetActive(broken);
+            _stampPlate.gameObject.SetActive(broken);
+            _pips.Show(item.Rarity, broken);
+            PlaceSlot(false, !broken);
             _gleam.Show(item.IsShiny, item.Rarity == GearRarity.Legendary ? 1.5f : 1f);
         }
 
@@ -177,12 +195,14 @@ namespace GaliosDen.Game.UI
             _icon.color = UiColors.Parchment.WithAlpha(0.22f);
             _slot.text = GearUi.SlotName(slot).ToUpperInvariant();
             _name.text = "Empty";
-            _name.color = UiColors.Faint;
+            _name.color = UiColors.Parchment;
             _kicker.text = "NOTHING WORN";
             _kicker.color = UiColors.Faint;
             _power.gameObject.SetActive(false);
             _bar.gameObject.SetActive(false);
-            _stamp.gameObject.SetActive(false);
+            _stampPlate.gameObject.SetActive(false);
+            _pips.Hide();
+            PlaceSlot(true, true);
             _gleam.Show(false);
         }
 

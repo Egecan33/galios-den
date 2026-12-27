@@ -54,7 +54,7 @@ namespace GaliosDen.Game.UI
             close.transition = Selectable.Transition.None;
             close.onClick.AddListener(Close);
 
-            _card = _ui.Chrome.Panel(_root, "Card", new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(940, CardHeight));
+            _card = _ui.Chrome.Panel(_root, "Card", new Vector2(0.5f, 0.5f), new Vector2(0, 10), new Vector2(1000, CardHeight));
             var block = _card.gameObject.AddComponent<Image>();
             block.color = new Color(0, 0, 0, 0);
             var top = new Vector2(0.5f, 1f);
@@ -68,7 +68,7 @@ namespace GaliosDen.Game.UI
                 string code = Loc.Offered[i];
                 var language = Languages.Get(code);
                 var radio = MusicSheet.Radio.Create(_ui, _card, "Language " + code, language.NativeName, top,
-                    new Vector2(0, -220 - i * RowStep), new Vector2(620, 112), () => Choose(code));
+                    new Vector2(0, -220 - i * RowStep), new Vector2(860, 112), () => Choose(code));
 
                 // A language's own name is the same in every language.
                 foreach (var label in radio.GetComponentsInChildren<TMPro.TMP_Text>(true)) TextPipe.Keep(label);

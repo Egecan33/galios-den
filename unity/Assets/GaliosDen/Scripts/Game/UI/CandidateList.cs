@@ -23,6 +23,9 @@ namespace GaliosDen.Game.UI
         // 130 units of tap target per row: 44 pt even at 390x664 (132 gave 43).
         public const float RowHeight = 138f;
 
+        /// <summary>Gene marks shown on a row (nobody carries more).</summary>
+        private const int MaxGenes = LineageTuning.MaxGenes;
+
         private UiContext _ui;
         private RectTransform _root;
         private RectTransform _panel;
@@ -36,15 +39,17 @@ namespace GaliosDen.Game.UI
         private IReadOnlyList<Heir> _all;
         private Progression _family;
         private CandidateSort _sort = CandidateSort.Might;
+        private Heir _selected;
 
-        private static readonly Color PickedFace = Palette.Hex(0x4A3A22);
-        private static readonly Color UnpickedFace = Palette.Hex(0x2C2337);
 
         private sealed class Row
         {
             public RectTransform Rect;
             public Portrait Face;
+            public Image Back;
+            public Image Edge;
             public Image Lock;
+            public readonly Image[] Genes = new Image[MaxGenes];
             public TextMeshProUGUI Name;
             public TextMeshProUGUI Line;
             public TextMeshProUGUI Might;
@@ -94,16 +99,18 @@ namespace GaliosDen.Game.UI
             var block = _panel.gameObject.AddComponent<Image>();
             block.color = new Color(0, 0, 0, 0);
             var top = new Vector2(0.5f, 1f);
-            _title = _ui.Type.Text(_panel, "Title", "", TextStyle.Label, top, new Vector2(-60, -56), new Vector2(780, 44));
+            _title = _ui.Type.Text(_panel, "Title", "", TextStyle.Label, new Vector2(0, 1), new Vector2(UiSpace.L, -70), new Vector2(800, 48), TextAlignmentOptions.Left);
+            _title.rectTransform.pivot = new Vector2(0, 0.5f);
+            _title.fontSize = 36;
             _title.color = UiColors.Gold;
             _title.characterSpacing = 4f;
             _title.textWrappingMode = TextWrappingModes.NoWrap;
             _title.overflowMode = TextOverflowModes.Ellipsis;
-            _ui.Chrome.Button(_panel, "Close", null, new Vector2(1, 1), new Vector2(-78, -70), new Vector2(124, 124), ButtonKind.Quiet, Close, IconId.Close);
+            _ui.Chrome.Button(_panel, "Close", null, new Vector2(1, 1), new Vector2(-74, -70), new Vector2(124, 124), ButtonKind.Quiet, Close, IconId.Close);
             for (int i = 0; i < _sorts.Length; i++)
             {
                 var sort = (CandidateSort)i;
-                _sorts[i] = _ui.Chrome.Button(_panel, "Sort" + sort, HeirChoice.SortWord(sort), top, new Vector2(-320 + i * 320, -196), new Vector2(300, 124), ButtonKind.Secondary, () =>
+                _sorts[i] = _ui.Chrome.Button(_panel, "Sort" + sort, HeirChoice.SortWord(sort), top, new Vector2((i - 1) * 322, -198), new Vector2(306, 124), ButtonKind.Secondary, () =>
                 {
                     _ui.Play(UiCue.Tab);
                     Sort(sort);
@@ -114,11 +121,13 @@ namespace GaliosDen.Game.UI
             list.offsetMin = new Vector2(24, 24);
             list.offsetMax = new Vector2(-24, -270);
             _scroll = UiKit.Scroll(list, "People", Vector4.zero, out _content);
+            HeirCard.SoftEnds(_scroll);
         }
 
-        /// <summary>Lists <paramref name="people"/> over <paramref name="cover"/> (the picker's card).</summary>
-        public void Show(Progression family, IReadOnlyList<Heir> people, RectTransform cover)
+        /// <summary>Lists <paramref name="people"/> over <paramref name="cover"/> (the picker's card); <paramref name="selected"/> is marked.</summary>
+        public void Show(Progression family, IReadOnlyList<Heir> people, RectTransform cover, Heir selected = null)
         {
+            _selected = selected;
             _family = family;
             _all = people;
             if (cover != null)
@@ -169,7 +178,7 @@ namespace GaliosDen.Game.UI
 
         private void Fill()
         {
-            for (int i = 0; i < _sorts.Length; i++) _sorts[i].SetFace(i == (int)_sort ? PickedFace : UnpickedFace);
+            for (int i = 0; i < _sorts.Length; i++) _sorts[i].SetSelected(i == (int)_sort);
             _people = HeirChoice.Sorted(_family, _all, _sort, false);
             var bloodline = _family.Bloodline;
             while (_rows.Count < _people.Count) _rows.Add(MakeRow(_rows.Count));
@@ -191,13 +200,29 @@ namespace GaliosDen.Game.UI
                 Lexicon.Paint(row.Face, person);
                 row.Face.SetGlow(HeroLooks.Crest(person.Look), free ? 0.18f : 0f);
                 row.Face.SetDim(free ? 1f : 0.5f);
+                row.Face.SetBadge(free);
                 row.Lock.gameObject.SetActive(!free);
+                bool picked = person == _selected;
+                row.Back.color = picked ? UiColors.ObsidianTop : UiColors.ObsidianRow.WithAlpha(0.6f);
+                row.Edge.enabled = picked;
                 row.Name.text = person.Name;
                 _ui.Type.Solid(row.Name, free ? TypeKit.Ivory : TypeKit.Parchment);
                 row.Line.text = Words(bloodline, person);
                 row.Line.color = free ? TypeKit.Parchment : TypeKit.Faint;
                 string might = person.IsBlood ? FamilyWords.Might(_family.Might(person)) : null;
                 row.Might.text = might ?? string.Empty;
+                // Alone on its side of the row the might stands in the middle, over the gene marks it moves up.
+                int genes = Mathf.Min(MaxGenes, person.Genes.Count);
+                row.Might.rectTransform.anchoredPosition = new Vector2(-30, genes > 0 ? 22 : 0);
+                for (int g = 0; g < MaxGenes; g++)
+                {
+                    row.Genes[g].enabled = g < genes;
+                    if (g >= genes) continue;
+                    var kind = GeneCatalog.Get(person.Genes[genes - 1 - g]).Kind;
+                    row.Genes[g].sprite = UiArt.Icon(Lexicon.KindIcon(kind));
+                    row.Genes[g].color = Lexicon.KindColor(kind).WithAlpha(free ? 1f : 0.55f);
+                    row.Genes[g].rectTransform.anchoredPosition = new Vector2(-48 - g * 44, might != null ? -24 : 0);
+                }
             }
 
             _content.sizeDelta = new Vector2(0, _people.Count * RowHeight + 10f);
@@ -221,9 +246,11 @@ namespace GaliosDen.Game.UI
             rt.anchorMin = new Vector2(0, 1);
             rt.anchorMax = new Vector2(1, 1);
             rt.sizeDelta = new Vector2(0, RowHeight - 8f);
-            var back = _ui.Chrome.Sprite(rt, "Back", UiArt.Pill, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(960, RowHeight - 14f), Palette.Hex(0x1A1422).WithAlpha(0.6f), true);
+            var back = _ui.Chrome.Sprite(rt, "Back", UiArt.Pill, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(960, RowHeight - 14f), UiColors.ObsidianRow.WithAlpha(0.6f), true);
             back.raycastTarget = true;
-            var row = new Row { Rect = rt };
+            var edge = _ui.Chrome.Sprite(rt, "Edge", UiArt.TrimPill, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(960, RowHeight - 14f), UiColors.Gold.WithAlpha(0.9f), true);
+            edge.enabled = false;
+            var row = new Row { Rect = rt, Back = back, Edge = edge };
             var button = rt.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
             button.targetGraphic = back;
@@ -235,23 +262,31 @@ namespace GaliosDen.Game.UI
             var left = new Vector2(0f, 0.5f);
             row.Face = _ui.Chrome.Portrait(rt, "Portrait", left, new Vector2(70, 0), 90);
             foreach (var graphic in row.Face.GetComponentsInChildren<Graphic>()) graphic.raycastTarget = false;
-            row.Lock = _ui.Chrome.Sprite(rt, "Lock", UiArt.Icon(IconId.Lock), left, new Vector2(108, -30), new Vector2(36, 36), TypeKit.Parchment);
-            row.Lock.raycastTarget = false;
-            row.Name = _ui.Type.Text(rt, "Name", "", TextStyle.BodyStrong, left, new Vector2(140, 20), new Vector2(560, 42), TextAlignmentOptions.Left);
+            // The lock stands where the others wear their class.
+            row.Lock = _ui.Chrome.Sprite(rt, "Lock", UiArt.Disc, left, new Vector2(102, -32), new Vector2(42, 42), UiColors.ObsidianBottom);
+            var middle = new Vector2(0.5f, 0.5f);
+            _ui.Chrome.Sprite(row.Lock.rectTransform, "Ring", UiArt.Ring, middle, Vector2.zero, new Vector2(42, 42), TypeKit.Parchment);
+            _ui.Chrome.Sprite(row.Lock.rectTransform, "Icon", UiArt.Icon(IconId.Lock), middle, Vector2.zero, new Vector2(26, 26), TypeKit.Ivory);
+            for (int g = 0; g < MaxGenes; g++)
+            {
+                row.Genes[g] = _ui.Chrome.Sprite(rt, "Gene" + g, UiArt.Icon(IconId.Gift), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(34, 34), Color.white);
+            }
+
+            row.Name = _ui.Type.Text(rt, "Name", "", TextStyle.BodyStrong, left, new Vector2(140, 21), new Vector2(560, 46), TextAlignmentOptions.Left);
             row.Name.rectTransform.pivot = new Vector2(0, 0.5f);
-            row.Name.fontSize = 32;
+            row.Name.fontSize = 34;
             row.Name.textWrappingMode = TextWrappingModes.NoWrap;
             row.Name.overflowMode = TextOverflowModes.Ellipsis;
             row.Name.raycastTarget = false;
-            row.Line = _ui.Type.Text(rt, "Line", "", TextStyle.Caption, left, new Vector2(140, -22), new Vector2(560, 36), TextAlignmentOptions.Left);
+            row.Line = _ui.Type.Text(rt, "Line", "", TextStyle.Caption, left, new Vector2(140, -23), new Vector2(560, 40), TextAlignmentOptions.Left);
             row.Line.rectTransform.pivot = new Vector2(0, 0.5f);
-            row.Line.fontSize = 28;
+            row.Line.fontSize = UiSpace.MinText;
             row.Line.textWrappingMode = TextWrappingModes.NoWrap;
             row.Line.overflowMode = TextOverflowModes.Ellipsis;
             row.Line.raycastTarget = false;
             row.Might = _ui.Type.Text(rt, "Might", "", TextStyle.Caption, new Vector2(1f, 0.5f), new Vector2(-30, 0), new Vector2(230, 40), TextAlignmentOptions.Right);
             row.Might.rectTransform.pivot = new Vector2(1, 0.5f);
-            row.Might.fontSize = 28;
+            row.Might.fontSize = UiSpace.MinText;
             row.Might.color = UiColors.Gold;
             row.Might.textWrappingMode = TextWrappingModes.NoWrap;
             row.Might.raycastTarget = false;

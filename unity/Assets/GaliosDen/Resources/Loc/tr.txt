@@ -10090,8 +10090,8 @@ msgid "Elites from floor 2, 75% of the time, with no extra loot"
 msgstr "2. kattan başlayarak %75 ihtimalle seçkin; ganimet artmaz"
 
 #: Core/Meta/Pact.cs:137; catalog: pact conditions
-msgid "Two elites a floor, each with two extra traits"
-msgstr "Her katta iki seçkin, her birinde fazladan iki özellik"
+msgid "Up to two elites a floor, each with two extra traits"
+msgstr "Her katta en fazla iki seçkin, her birinde fazladan iki özellik"
 
 #: catalog: pact conditions
 msgid "Blood Fury"
@@ -14760,3 +14760,6 @@ msgstr "ŞU AN +%{0} iksir"
 #: Game/UI/Hall/ManorPageLegacy.cs
 msgid "NOW once a descent"
 msgstr "ŞU AN iniş başına bir kez"
+
+msgid "NO EFFECT IN THIS MODE"
+msgstr "BU MODDA ETKİSİZ"

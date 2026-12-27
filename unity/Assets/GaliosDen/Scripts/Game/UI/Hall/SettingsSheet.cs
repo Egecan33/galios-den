@@ -8,9 +8,9 @@ using UnityEngine.UI;
 namespace GaliosDen.Game.UI
 {
     /// <summary>
-    /// The cog's sheet: sound and reduced motion as switches, and the controls
-    /// in one line. On a phone the keyboard line gives its place to a third
-    /// switch, haptics.
+    /// The cog's sheet, in groups: language and sound, how it plays, the house,
+    /// and last and apart the one row that cannot be undone. On a phone the
+    /// keyboard line gives its place to a switch, haptics.
     /// </summary>
     public sealed class SettingsSheet : MonoBehaviour
     {
@@ -92,13 +92,23 @@ namespace GaliosDen.Game.UI
         }
 
         // Rows top to bottom, in canvas units from the card's top edge; one step apart.
-        private const float RowStep = 150f;
-        private const float FirstRowY = -214f;
+        private const float RowStep = 134f;
+        private const float RowHeight = 122f;
+        private const float FirstRowY = -190f;
 
-        private float RowY(int index) => FirstRowY - index * RowStep;
+        /// <summary>The space between two groups: language and sound, play, the house, and the one dangerous row.</summary>
+        private const float GroupGap = 22f;
+
+        /// <summary>The same edge every sheet of the Hall keeps: 40 units from the screen's side.</summary>
+        private const float CardWidth = 1000f;
+        private const float RowWidth = 900f;
+        private const float WordsWidth = 540f;
+        private const float WordsX = 136f + WordsWidth * 0.5f;
+
+        private static float RowY(int index, int group) => FirstRowY - index * RowStep - group * GroupGap;
 
         /// <summary>The card's height: the ordinary rows, a gap, the dangerous row, then DONE.</summary>
-        public const float CardHeight = 1900f;
+        public const float CardHeight = 1750f;
 
         private void Build()
         {
@@ -108,61 +118,62 @@ namespace GaliosDen.Game.UI
             close.transition = Selectable.Transition.None;
             close.onClick.AddListener(Close);
 
-            _card = _ui.Chrome.Panel(_root, "Card", new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(940, CardHeight));
+            _card = _ui.Chrome.Panel(_root, "Card", new Vector2(0.5f, 0.5f), new Vector2(0, 10), new Vector2(CardWidth, CardHeight));
             var block = _card.gameObject.AddComponent<Image>();
             block.color = new Color(0, 0, 0, 0);
-            var title = _ui.Type.Text(_card, "Title", "SETTINGS", TextStyle.Subheading, new Vector2(0.5f, 1f), new Vector2(0, -66), new Vector2(800, 64));
+            var title = _ui.Type.Text(_card, "Title", "SETTINGS", TextStyle.Subheading, new Vector2(0.5f, 1f), new Vector2(0, -60), new Vector2(800, 64));
             _ui.Type.Gold(title, glow: false);
             title.characterSpacing = 6f;
-            _ui.Chrome.Divider(_card, new Vector2(0.5f, 1f), new Vector2(0, -116), 600f, 0.6f);
+            _ui.Chrome.Divider(_card, new Vector2(0.5f, 1f), new Vector2(0, -106), 600f, 0.6f);
 
             // First, so a player who cannot read the current language finds it at once.
-            _languageHint = LinkRow(RowY(0), "LanguageRow", IconId.Scroll, "Language", "English", OpenLanguages);
+            _languageHint = LinkRow(_card, "LanguageRow", RowY(0, 0), IconId.Scroll, "Language", "English", OpenLanguages);
             TextPipe.Keep(_languageHint);
-            _sound = Row(RowY(1), IconId.SoundOn, "Sound", "Music and effects", on =>
+            _sound = Row(RowY(1, 0), IconId.SoundOn, "Sound", "Music and effects", on =>
             {
                 if (!_syncing) SoundChanged?.Invoke(on);
             });
-            _visualCues = Row(RowY(2), IconId.Eye, "Visual sound cues", "See the beats you would hear", on =>
+            LinkRow(_card, "MusicRow", RowY(2, 0), IconId.Music, "Music", "Every track, and the Hall's choice", () => MusicRequested?.Invoke());
+            _visualCues = Row(RowY(3, 0), IconId.Eye, "Visual sound cues", "See the beats you would hear", on =>
             {
                 if (!_syncing) VisualCuesChanged?.Invoke(on);
             });
-            _motion = Row(RowY(3), IconId.Motion, "Reduced motion", "Calmer camera, no shakes or flashes", on =>
+            _motion = Row(RowY(4, 1), IconId.Motion, "Reduced motion", "Calmer camera, no shakes or flashes", on =>
             {
                 if (!_syncing) ReducedMotionChanged?.Invoke(on);
             });
 
             if (Phone.IsHandheld)
             {
-                _haptics = Row(RowY(4), IconId.Star, "Haptics", "A tap on a Perfect, a thump on a hit", on =>
+                _haptics = Row(RowY(5, 1), IconId.Star, "Haptics", "A tap on a Perfect, a thump on a hit", on =>
                 {
                     if (!_syncing) HapticsChanged?.Invoke(on);
                 });
             }
             else
             {
-                var keys = _ui.Type.Text(_card, "Keys", "Strike: tap, click, SPACE or J  ·  Potions: H and R  ·  Pause: P or ESC", TextStyle.Caption,
-                    new Vector2(0.5f, 1f), new Vector2(0, RowY(4)), new Vector2(820, 90));
-                keys.color = TypeKit.Faint;
+                var plate = _ui.Chrome.Panel(_card, "Keys", new Vector2(0.5f, 1f), new Vector2(0, RowY(5, 1)), new Vector2(RowWidth, RowHeight), PanelStyle.Row);
+                var keys = _ui.Type.Text(plate, "Words", "Strike: tap, click, SPACE or J  ·  Potions: H and R  ·  Pause: P or ESC", TextStyle.Caption,
+                    new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(840, 90));
+                keys.color = TypeKit.Parchment;
                 keys.fontSize = 25;
             }
 
-            _tips = Row(RowY(5), IconId.Candle, "Tips", "First-time cards that explain things", on =>
+            _tips = Row(RowY(6, 1), IconId.Candle, "Tips", "First-time cards that explain things", on =>
             {
                 if (!_syncing) TipsChanged?.Invoke(on);
             });
-            ResetRow(RowY(6));
-            LinkRow(RowY(7), "MusicRow", IconId.Music, "Music", "Every track, and the Hall's choice", () => MusicRequested?.Invoke());
-            LinkRow(RowY(8), "CreditsRow", IconId.Book, "Credits", "The makers, and your family", () =>
+            ResetRow(RowY(7, 1));
+            LinkRow(_card, "CreditsRow", RowY(8, 2), IconId.Book, "Credits", "The makers, and your family", () =>
             {
                 Close();
                 CreditsRequested?.Invoke();
             });
 
             // Apart from the ordinary rows, in red: the one that cannot be undone.
-            _ui.Chrome.Divider(_card, new Vector2(0.5f, 1f), new Vector2(0, RowY(8) - 100f), 700f, 0.35f);
-            ResetAllRow(RowY(9) - 40f);
-            _ui.Chrome.Button(_card, "Close", "DONE", new Vector2(0.5f, 0f), new Vector2(0, 92), new Vector2(520, 112), ButtonKind.Secondary, Close, IconId.Check);
+            _ui.Chrome.Divider(_card, new Vector2(0.5f, 1f), new Vector2(0, RowY(8, 2) - 88f), 700f, 0.35f);
+            ResetAllRow(RowY(9, 2) - 42f);
+            _ui.Chrome.Button(_card, "Close", "DONE", new Vector2(0.5f, 0f), new Vector2(0, 88), new Vector2(520, 112), ButtonKind.Secondary, Close, IconId.Check);
             BuildConfirm();
             Music = MusicSheet.Create(_ui, _root);
             Languages = LanguageSheet.Create(_ui, _root);
@@ -182,17 +193,19 @@ namespace GaliosDen.Game.UI
         /// <summary>"Reset all progress": in red, last and apart; it opens the three questions.</summary>
         private void ResetAllRow(float y)
         {
-            var row = _ui.Chrome.Panel(_card, "Reset all progress", new Vector2(0.5f, 1f), new Vector2(0, y), new Vector2(840, 136), PanelStyle.Row);
-            _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(72, 0), 84, IconId.Skull, Palette.Hex(0x2A1218), UiColors.Danger);
-            var label = _ui.Type.Text(row, "Name", "Reset all progress", TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(140 + 210, 18), new Vector2(420, 44), TextAlignmentOptions.Left);
+            var row = _ui.Chrome.Panel(_card, "Reset all progress", new Vector2(0.5f, 1f), new Vector2(0, y), new Vector2(RowWidth, RowHeight), PanelStyle.Row);
+            _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(70, 0), 80, IconId.Skull, Palette.Hex(0x2A1218), UiColors.Danger);
+            var label = _ui.Type.Text(row, "Name", "Reset all progress", TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(WordsX - 45f, 17), new Vector2(WordsWidth - 90f, 44), TextAlignmentOptions.Left);
             label.fontSize = 34;
             label.color = UiColors.Danger;
-            var hint = _ui.Type.Text(row, "Hint", "A new house, from nothing", TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(140 + 210, -26), new Vector2(420, 36), TextAlignmentOptions.Left);
+            var hint = _ui.Type.Text(row, "Hint", "A new house, from nothing", TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(WordsX - 45f, -25), new Vector2(WordsWidth - 90f, 36), TextAlignmentOptions.Left);
             hint.fontSize = 24;
             hint.color = TypeKit.Parchment;
             hint.textWrappingMode = TextWrappingModes.NoWrap;
             hint.overflowMode = TextOverflowModes.Ellipsis;
-            _resetAllButton = _ui.Chrome.Button(row, "ResetAll", "ERASE", new Vector2(1, 0.5f), new Vector2(-136, 0), new Vector2(232, 100), ButtonKind.Danger, AskResetProgress);
+            _resetAllButton = _ui.Chrome.Button(row, "ResetAll", "ERASE", new Vector2(1, 0.5f), new Vector2(-136, 0), new Vector2(232, 96), ButtonKind.Secondary, AskResetProgress);
+            // Red words on a quiet plate: it warns, but it is never the first thing the eye finds.
+            _resetAllButton.Label.color = UiColors.Danger;
         }
 
         /// <summary>Opens the three questions of "Reset all progress"; refused while a descent is on screen.</summary>
@@ -212,16 +225,16 @@ namespace GaliosDen.Game.UI
         /// <summary>"Reset tips": an action, not a switch, so it carries a button and asks before it acts.</summary>
         private void ResetRow(float y)
         {
-            var row = _ui.Chrome.Panel(_card, "Reset tips", new Vector2(0.5f, 1f), new Vector2(0, y), new Vector2(840, 136), PanelStyle.Row);
-            _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(72, 0), 84, IconId.Reroll, Palette.Hex(0x2C2337), UiColors.Gold);
-            var label = _ui.Type.Text(row, "Name", "Reset tips", TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(140 + 210, 18), new Vector2(420, 44), TextAlignmentOptions.Left);
+            var row = _ui.Chrome.Panel(_card, "Reset tips", new Vector2(0.5f, 1f), new Vector2(0, y), new Vector2(RowWidth, RowHeight), PanelStyle.Row);
+            _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(70, 0), 80, IconId.Reroll, Palette.Hex(0x2C2337), UiColors.Gold);
+            var label = _ui.Type.Text(row, "Name", "Reset tips", TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(WordsX - 45f, 17), new Vector2(WordsWidth - 90f, 44), TextAlignmentOptions.Left);
             label.fontSize = 34;
-            _resetHint = _ui.Type.Text(row, "Hint", ResetHint, TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(140 + 210, -26), new Vector2(420, 36), TextAlignmentOptions.Left);
+            _resetHint = _ui.Type.Text(row, "Hint", ResetHint, TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(WordsX - 45f, -25), new Vector2(WordsWidth - 90f, 36), TextAlignmentOptions.Left);
             _resetHint.fontSize = 24;
             _resetHint.color = TypeKit.Parchment;
             _resetHint.textWrappingMode = TextWrappingModes.NoWrap;
             _resetHint.overflowMode = TextOverflowModes.Ellipsis;
-            _ui.Chrome.Button(row, "Reset", "RESET", new Vector2(1, 0.5f), new Vector2(-136, 0), new Vector2(232, 100), ButtonKind.Secondary, AskResetTips);
+            _ui.Chrome.Button(row, "Reset", "RESET", new Vector2(1, 0.5f), new Vector2(-136, 0), new Vector2(232, 96), ButtonKind.Secondary, AskResetTips);
         }
 
         private void BuildConfirm()
@@ -306,26 +319,35 @@ namespace GaliosDen.Game.UI
 
         private SwitchView Row(float y, IconId icon, string name, string hint, Action<bool> changed)
         {
-            var row = _ui.Chrome.Panel(_card, name, new Vector2(0.5f, 1f), new Vector2(0, y), new Vector2(840, 136), PanelStyle.Row);
-            _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(72, 0), 84, icon, Palette.Hex(0x2C2337), UiColors.Gold);
-            var label = _ui.Type.Text(row, "Name", name, TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(140 + 230, 18), new Vector2(460, 44), TextAlignmentOptions.Left);
+            var row = _ui.Chrome.Panel(_card, name, new Vector2(0.5f, 1f), new Vector2(0, y), new Vector2(RowWidth, RowHeight), PanelStyle.Row);
+            _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(70, 0), 80, icon, Palette.Hex(0x2C2337), UiColors.Gold);
+            var label = _ui.Type.Text(row, "Name", name, TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(WordsX, 17), new Vector2(WordsWidth, 44), TextAlignmentOptions.Left);
             label.fontSize = 34;
-            var sub = _ui.Type.Text(row, "Hint", hint, TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(140 + 230, -26), new Vector2(460, 36), TextAlignmentOptions.Left);
+            var sub = _ui.Type.Text(row, "Hint", hint, TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(WordsX, -25), new Vector2(WordsWidth, 36), TextAlignmentOptions.Left);
             sub.fontSize = 24;
             sub.color = TypeKit.Parchment;
             sub.textWrappingMode = TextWrappingModes.NoWrap;
             sub.overflowMode = TextOverflowModes.Ellipsis;
-            return SwitchView.Create(row, "Switch", new Vector2(1, 0.5f), new Vector2(-90, 0), on =>
+            var flip = SwitchView.Create(row, "Switch", new Vector2(1, 0.5f), new Vector2(-94, 0), on =>
             {
                 _ui.Play(UiCue.Toggle);
                 changed(on);
             });
+
+            // The whole row flips it, not only the switch at its end.
+            var hit = row.gameObject.AddComponent<Image>();
+            hit.color = new Color(0, 0, 0, 0);
+            var button = row.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            button.targetGraphic = hit;
+            button.onClick.AddListener(flip.Toggle);
+            return flip;
         }
 
         /// <summary>A row that opens something: the same row as the switches, with a chevron where the switch would be.</summary>
-        private TextMeshProUGUI LinkRow(float y, string name, IconId icon, string title, string hint, Action tapped)
+        private TextMeshProUGUI LinkRow(RectTransform parent, string name, float y, IconId icon, string title, string hint, Action tapped)
         {
-            var row = _ui.Chrome.Panel(_card, name, new Vector2(0.5f, 1f), new Vector2(0, y), new Vector2(840, 136), PanelStyle.Row);
+            var row = _ui.Chrome.Panel(parent, name, new Vector2(0.5f, 1f), new Vector2(0, y), new Vector2(RowWidth, RowHeight), PanelStyle.Row);
             var hit = row.gameObject.AddComponent<Image>();
             hit.color = new Color(0, 0, 0, 0);
             var button = row.gameObject.AddComponent<Button>();
@@ -336,10 +358,10 @@ namespace GaliosDen.Game.UI
                 _ui.Play(UiCue.Click);
                 tapped();
             });
-            _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(72, 0), 84, icon, Palette.Hex(0x2C2337), UiColors.Gold);
-            var label = _ui.Type.Text(row, "Name", title, TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(140 + 230, 18), new Vector2(460, 44), TextAlignmentOptions.Left);
+            _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(70, 0), 80, icon, Palette.Hex(0x2C2337), UiColors.Gold);
+            var label = _ui.Type.Text(row, "Name", title, TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(WordsX, 17), new Vector2(WordsWidth, 44), TextAlignmentOptions.Left);
             label.fontSize = 34;
-            var sub = _ui.Type.Text(row, "Hint", hint, TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(140 + 230, -26), new Vector2(460, 36), TextAlignmentOptions.Left);
+            var sub = _ui.Type.Text(row, "Hint", hint, TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(WordsX, -25), new Vector2(WordsWidth, 36), TextAlignmentOptions.Left);
             sub.fontSize = 24;
             sub.color = TypeKit.Parchment;
             sub.textWrappingMode = TextWrappingModes.NoWrap;
@@ -451,11 +473,5 @@ namespace GaliosDen.Game.UI
 
         /// <summary>The "Visual sound cues" switch.</summary>
         public SwitchView VisualCuesSwitch => _visualCues;
-
-        private void Update()
-        {
-            // Escape closes (or answers no) on a computer; Android's back is handled by the director.
-            if (Open && !_resetAll.Open && Input.GetKeyDown(KeyCode.Escape) && !Phone.IsAndroid) Close();
-        }
     }
 }

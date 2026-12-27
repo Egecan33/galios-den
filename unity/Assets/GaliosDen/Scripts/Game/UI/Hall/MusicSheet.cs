@@ -59,6 +59,7 @@ namespace GaliosDen.Game.UI
             sheet._root = root;
             sheet.Build();
             root.gameObject.SetActive(false);
+            BackStack.Register(root, () => sheet.Open, sheet.Close);
             return sheet;
         }
 
@@ -70,7 +71,7 @@ namespace GaliosDen.Game.UI
             close.transition = Selectable.Transition.None;
             close.onClick.AddListener(Close);
 
-            _card = _ui.Chrome.Panel(_root, "Card", new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(940, CardHeight));
+            _card = _ui.Chrome.Panel(_root, "Card", new Vector2(0.5f, 0.5f), new Vector2(0, 10), new Vector2(1000, CardHeight));
             var block = _card.gameObject.AddComponent<Image>();
             block.color = new Color(0, 0, 0, 0);
             var top = new Vector2(0.5f, 1f);
@@ -86,10 +87,10 @@ namespace GaliosDen.Game.UI
             hallPlays.color = UiColors.Gold;
             hallPlays.characterSpacing = 4f;
             hallPlays.fontSize = 24;
-            _default = Radio.Create(_ui, _card, "Default", "Default", top, new Vector2(-210, -256), new Vector2(400, 96), () => Choose(string.Empty));
-            _shuffle = Radio.Create(_ui, _card, "Shuffle", "Shuffle", top, new Vector2(210, -256), new Vector2(400, 96), () => Choose(MusicKeys.Shuffle));
-            var hint = _ui.Type.Text(_card, "Hint", "Tap a track to listen. The round mark plays it in the Hall.", TextStyle.Caption, top, new Vector2(0, -340), new Vector2(820, 36));
-            hint.color = TypeKit.Faint;
+            _default = Radio.Create(_ui, _card, "Default", "Default", top, new Vector2(-228, -256), new Vector2(444, 96), () => Choose(string.Empty));
+            _shuffle = Radio.Create(_ui, _card, "Shuffle", "Shuffle", top, new Vector2(228, -256), new Vector2(444, 96), () => Choose(MusicKeys.Shuffle));
+            var hint = _ui.Type.Text(_card, "Hint", "Tap a track to listen. The round mark plays it in the Hall.", TextStyle.Caption, top, new Vector2(0, -340), new Vector2(900, 36));
+            hint.color = TypeKit.Parchment;
             hint.fontSize = 24;
 
             // The list scrolls between the choices and DONE.
@@ -218,8 +219,8 @@ namespace GaliosDen.Game.UI
                 radio._ring.raycastTarget = radio._dot.raycastTarget = false;
                 radio._label = wide
                     ? ui.Type.Text(rt, "Word", word, TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(96 + (size.x - 120) / 2, 0), new Vector2(size.x - 120, 44), TextAlignmentOptions.Left)
-                    : ui.Type.Text(rt, "Word", word, TextStyle.Caption, new Vector2(0.5f, 0.5f), new Vector2(0, -30), new Vector2(size.x - 8, 28));
-                radio._label.fontSize = wide ? 30 : 20;
+                    : ui.Type.Text(rt, "Word", word, TextStyle.Caption, new Vector2(0.5f, 0.5f), new Vector2(0, -32), new Vector2(size.x - 8, 34));
+                radio._label.fontSize = wide ? 30 : 26;
                 radio._label.raycastTarget = false;
                 radio._label.textWrappingMode = TextWrappingModes.NoWrap;
                 radio.Set(false);
@@ -271,7 +272,7 @@ namespace GaliosDen.Game.UI
 
             public static Row Create(UiContext ui, RectTransform content, MusicSheet sheet)
             {
-                var rt = ui.Chrome.Panel(content, "Track", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(820, 136), PanelStyle.Row);
+                var rt = ui.Chrome.Panel(content, "Track", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(880, 136), PanelStyle.Row);
                 var row = rt.gameObject.AddComponent<Row>();
                 row._sheet = sheet;
                 row._rt = rt;
@@ -286,7 +287,7 @@ namespace GaliosDen.Game.UI
                     sheet.TogglePreview(row.Key);
                 });
 
-                row._glow = ui.Chrome.Sprite(rt, "Playing", UiArt.Pill, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(816, 132), UiColors.Gold.WithAlpha(0.1f), true);
+                row._glow = ui.Chrome.Sprite(rt, "Playing", UiArt.Pill, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(876, 132), UiColors.Gold.WithAlpha(0.16f), true);
                 row._glow.raycastTarget = false;
                 var left = new Vector2(0, 0.5f);
                 row._listen = ui.Chrome.Medallion(rt, "Listen", left, new Vector2(70, 0), 84, IconId.Music, Palette.Hex(0x2C2337), UiColors.Gold);
@@ -304,24 +305,24 @@ namespace GaliosDen.Game.UI
                 row._spinner.fillAmount = 0.3f;
                 row._spinner.raycastTarget = false;
 
-                row._title = ui.Type.Text(rt, "Name", "", TextStyle.BodyStrong, left, new Vector2(136 + 250, 18), new Vector2(500, 72), TextAlignmentOptions.BottomLeft);
+                row._title = ui.Type.Text(rt, "Name", "", TextStyle.BodyStrong, left, new Vector2(136 + 268, 18), new Vector2(536, 72), TextAlignmentOptions.BottomLeft);
                 row._title.fontSize = 32;
                 row._title.enableAutoSizing = true;
-                row._title.fontSizeMin = 22;
+                row._title.fontSizeMin = 24;
                 row._title.fontSizeMax = 32;
                 row._title.textWrappingMode = TextWrappingModes.Normal;
                 row._title.overflowMode = TextOverflowModes.Overflow;
                 row._title.maxVisibleLines = 2;
                 row._title.lineSpacing = -8f;
                 row._title.raycastTarget = false;
-                row._place = ui.Type.Text(rt, "Place", "", TextStyle.Caption, left, new Vector2(136 + 250, -38), new Vector2(500, 32), TextAlignmentOptions.TopLeft);
-                row._place.fontSize = 22;
+                row._place = ui.Type.Text(rt, "Place", "", TextStyle.Caption, left, new Vector2(136 + 268, -38), new Vector2(536, 32), TextAlignmentOptions.TopLeft);
+                row._place.fontSize = 24;
                 row._place.textWrappingMode = TextWrappingModes.NoWrap;
                 row._place.enableAutoSizing = true;
-                row._place.fontSizeMin = 16;
-                row._place.fontSizeMax = 22;
+                row._place.fontSizeMin = 20;
+                row._place.fontSizeMax = 24;
                 row._place.raycastTarget = false;
-                row._hall = Radio.Create(ui, rt, "Hall", "HALL", new Vector2(1, 0.5f), new Vector2(-70, 0), new Vector2(104, 112), () => sheet.Choose(row.Key));
+                row._hall = Radio.Create(ui, rt, "Hall", "HALL", new Vector2(1, 0.5f), new Vector2(-82, 0), new Vector2(128, 112), () => sheet.Choose(row.Key));
                 return row;
             }
 
@@ -343,6 +344,7 @@ namespace GaliosDen.Game.UI
                 Failed = failed;
                 _hall.Set(chosen);
                 _glow.enabled = sounding;
+                _title.color = sounding ? UiColors.Gold : UiColors.Ivory;
                 _bars.gameObject.SetActive(sounding && !Loading);
                 _spinner.gameObject.SetActive(Loading);
                 _listen.gameObject.SetActive(!sounding && !Loading);

@@ -33,6 +33,7 @@ namespace GaliosDen.Game.UI
         private Image _frame;
         private RectTransform _card;
         private TextMeshProUGUI _kicker, _title, _verb, _body, _next;
+        private CanvasGroup _nextGroup;
         private RectTransform _verbPlate;
         private RectTransform _livePicture;
         private PactVisual _visual;
@@ -160,7 +161,7 @@ namespace GaliosDen.Game.UI
         public RectTransform EventPicture => _eventPicture;
 
         private float _previousScale = 1f;
-        private bool _wasPaused;
+        private bool _holding;
         private int _tick;
 
         /// <summary>
@@ -171,19 +172,53 @@ namespace GaliosDen.Game.UI
         {
             // Frames, not seconds: a long frame (a hitch, a screenshot, the app coming back) must not count as the caller gone.
             if (!Showing || Time.frameCount - _tick <= 3) return;
-            _root.gameObject.SetActive(false);
-            if (_clock != null) _clock.Paused = _wasPaused;
-            else Time.timeScale = _previousScale;
-            Showing = false;
+            Down();
         }
+
+        /// <summary>The scene goes with the card still up: nothing keeps counting it, or the clock it held.</summary>
+        private void OnDestroy()
+        {
+            Up.Remove(this);
+            LetGo();
+        }
+
+        /// <summary>Stops the game under the card, on a layer of its own: a pause that opens or closes meanwhile stays what it is.</summary>
+        private void StopGame()
+        {
+            if (_holding) return;
+            _holding = true;
+            _previousScale = Time.timeScale;
+            if (_clock != null) _clock.Hold();
+            else Time.timeScale = 0f;
+        }
+
+        private void LetGo()
+        {
+            if (!_holding) return;
+            _holding = false;
+            if (_clock != null) _clock.Release();
+            else Time.timeScale = _previousScale;
+        }
+
+        /// <summary>Takes the card off the screen and lets the game go.</summary>
+        private void Down()
+        {
+            _root.gameObject.SetActive(false);
+            LetGo();
+            Showing = false;
+            Up.Remove(this);
+        }
+
+        /// <summary>The cards on screen now, so asking costs nothing on the screens that ask every frame.</summary>
+        private static readonly System.Collections.Generic.List<LessonCard> Up = new System.Collections.Generic.List<LessonCard>();
 
         /// <summary>Whether any lesson card is up (the keyboard and the autopilot leave the screen behind it alone).</summary>
         public static bool AnyShowing
         {
             get
             {
-                foreach (var card in FindObjectsByType<LessonCard>(FindObjectsSortMode.None))
-                    if (card.Showing) return true;
+                for (int i = 0; i < Up.Count; i++)
+                    if (Up[i] != null && Up[i].isActiveAndEnabled) return true;
                 return false;
             }
         }
@@ -229,7 +264,7 @@ namespace GaliosDen.Game.UI
             _title.enableAutoSizing = true;
             _title.fontSizeMin = 40;
             _title.fontSizeMax = 64;
-            _verbPlate = _ui.Chrome.Sprite(_card, "VerbPlate", UiArt.Pill, top, new Vector2(0, -200), new Vector2(300, 62), new Color(0.16f, 0.12f, 0.2f, 0.95f), true).rectTransform;
+            _verbPlate = _ui.Chrome.Sprite(_card, "VerbPlate", UiArt.Pill, top, new Vector2(0, -200), new Vector2(300, 62), Palette.Hex(0x453459), true).rectTransform;
             _verb = _ui.Type.Text(_verbPlate, "Verb", "", TextStyle.Label, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(520, 56));
             _verb.color = UiColors.Gold;
             _verb.fontSize = 34;
@@ -239,8 +274,15 @@ namespace GaliosDen.Game.UI
             _body.fontSize = 36;
             _body.color = UiColors.Ivory;
             _body.lineSpacing = 6f;
-            _next = _ui.Type.Text(_card, "Next", "TAP TO CONTINUE", TextStyle.Caption, new Vector2(0.5f, 0f), new Vector2(0, 46), new Vector2(880, 40));
-            _next.color = UiColors.Ivory.WithAlpha(0.7f);
+            // The one thing to do, on a plate of its own: gold, once the card has been up long enough to read.
+            var plate = _ui.Chrome.Sprite(_card, "NextPlate", UiArt.Pill, new Vector2(0.5f, 0f), new Vector2(0, 68), new Vector2(460, 76), UiColors.Gold, true);
+            plate.raycastTarget = false;
+            _nextGroup = plate.gameObject.AddComponent<CanvasGroup>();
+            _nextGroup.blocksRaycasts = false;
+            _next = _ui.Type.Text(plate.rectTransform, "Next", "TAP TO CONTINUE", TextStyle.Label, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(820, 56));
+            _next.color = UiColors.InkDark;
+            _next.fontSize = 34;
+            _next.textWrappingMode = TextWrappingModes.NoWrap;
         }
 
         /// <summary>
@@ -272,9 +314,11 @@ namespace GaliosDen.Game.UI
 
             // A sheet that must be answered first (the house naming at first launch) is never covered by a
             // lesson: the card waits until it closes, so neither hides the other and no reading time is lost.
-            while (SheetOrder.Covered(_root, SheetOrder.Layer.Lesson)) yield return null;
+            // So does a second lesson while this card still teaches the first, and any lesson under the pause sheet.
+            while (Showing || UnderPause || SheetOrder.Covered(_root, SheetOrder.Layer.Lesson)) yield return null;
 
             Showing = true;
+            Up.Add(this);
             Shown++;
             Opened?.Invoke(lesson);
             LastTitle = lesson.Title;
@@ -368,22 +412,18 @@ namespace GaliosDen.Game.UI
             float bodyHeight = Mathf.Max(Pictured || eventPictured ? 110f : 160f, TextPipe.Preferred(_body, _body.text, 880f, 0f).y);
             _body.rectTransform.sizeDelta = new Vector2(880f, bodyHeight);
             _body.rectTransform.anchoredPosition = new Vector2(0, -bodyTop - bodyHeight * 0.5f);
-            float cardHeight = bodyTop + bodyHeight + 110f;
+            float cardHeight = bodyTop + bodyHeight + 142f;
+            ((RectTransform)_nextGroup.transform).sizeDelta = new Vector2(Mathf.Max(420f, TextPipe.Preferred(_next, _next.text).x + 96f), 76f);
             _card.sizeDelta = new Vector2(960f, cardHeight);
 
             Layout(spot, cardHeight);
 
-            float previousScale = Time.timeScale;
-            bool wasPaused = _clock != null && _clock.Paused;
-            _previousScale = previousScale;
-            _wasPaused = wasPaused;
             _tick = Time.frameCount;
-            if (_clock != null) _clock.Paused = true;
-            Time.timeScale = 0f;
+            StopGame();
             _tapped = false;
             _tapAt = null;
             _spot = spot;
-            _next.alpha = 0f;
+            _nextGroup.alpha = 0f;
             var group = _group;
             for (float t = 0f; t < 0.2f; t += Time.unscaledDeltaTime)
             {
@@ -400,8 +440,10 @@ namespace GaliosDen.Game.UI
                 age += Time.unscaledDeltaTime;
                 if (AutoRead > 0f && age >= Mathf.Max(MinRead, AutoRead)) _tapped = true;
                 _tick = Time.frameCount;
-                _next.alpha = age < MinRead ? 0f : 0.55f + 0.3f * Mathf.Sin(age * 4f);
-                float pulse = 1f + 0.04f * Mathf.Sin(age * 5f);
+                // It comes in and then breathes; with Reduced Motion it only comes in, and the ring stands still.
+                float shown = Mathf.Clamp01((age - MinRead) / 0.2f);
+                _nextGroup.alpha = Motion.Reduced ? shown : shown * (0.92f + 0.08f * Mathf.Sin(age * 4f));
+                float pulse = Motion.Reduced ? 1f : 1f + 0.04f * Mathf.Sin(age * 5f);
                 _frame.rectTransform.localScale = new Vector3(pulse, pulse, 1f);
                 yield return null;
             }
@@ -416,14 +458,16 @@ namespace GaliosDen.Game.UI
                 yield return null;
             }
 
-            _root.gameObject.SetActive(false);
-            if (_clock != null) _clock.Paused = wasPaused;
-            else Time.timeScale = previousScale;
-            Showing = false;
+            Down();
             PressThrough();
             // A beat before the game moves, so the closing tap is not read as a parry.
             yield return new WaitForSecondsRealtime(0.25f);
+            // Paused while the card was up (P, or the app left): what the lesson was for waits for RESUME.
+            while (UnderPause) yield return null;
         }
+
+        /// <summary>The player paused the game; a lesson he asked for himself (a tapped tip) does not wait for that.</summary>
+        private bool UnderPause => !_reading && _clock != null && _clock.Paused;
 
         /// <summary>With <see cref="TapThrough"/>, a closing tap inside the light presses what lies under it.</summary>
         private void PressThrough()

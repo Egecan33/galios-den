@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Text;
 using GaliosDen.Core.Live;
 using GaliosDen.Core.Locale;
 using GaliosDen.Core.Meta;
@@ -70,16 +69,12 @@ namespace GaliosDen.Game.UI
             return Loc.Join(", ", text);
         }
 
+        /// <summary>"80 Renown + 50 gold": what waits, each part in the player's language.</summary>
         public static string Describe(IReadOnlyList<Reward> rewards)
         {
-            var text = new StringBuilder();
-            foreach (var r in rewards)
-            {
-                if (text.Length > 0) text.Append(" + ");
-                text.Append(r.Text);
-            }
-
-            return text.ToString();
+            var text = new List<string>();
+            foreach (var r in rewards) text.Add(r.Text);
+            return Loc.Join(" + ", text);
         }
 
         public static IconId IconOf(Reward reward)

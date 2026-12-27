@@ -34,7 +34,11 @@ namespace GaliosDen.Game.UI
         /// <summary>Soft outer shadow around a radius-28 rectangle, sliced; size it 2 x 44 px bigger than the panel.</summary>
         public static Sprite Shadow { get; private set; }
 
-        /// <summary>Thin gold trim line on a radius-24 rectangle, sliced.</summary>
+        /// <summary>
+        /// The carved frame of a big panel, sliced: a gold line whose corners are scooped
+        /// inward round a diamond, a faint second line inside it and a bead where the scoop
+        /// ends. One sprite, so a framed panel costs one image, not five.
+        /// </summary>
         public static Sprite Trim { get; private set; }
 
         /// <summary>Thin trim on a radius-12 rectangle, sliced.</summary>
@@ -45,6 +49,9 @@ namespace GaliosDen.Game.UI
 
         /// <summary>Carved button face: radius 22, a bright bevel along the top and a dark one along the bottom (luminance), sliced.</summary>
         public static Sprite ButtonFace { get; private set; }
+
+        /// <summary>The button's outline without its bevel: a face that cannot be pressed now, sliced.</summary>
+        public static Sprite ButtonFlat { get; private set; }
 
         /// <summary>Ornamental corner flourish for the top-left corner; rotate for the others.</summary>
         public static Sprite Corner { get; private set; }
@@ -82,6 +89,12 @@ namespace GaliosDen.Game.UI
         public static Sprite HairTied { get; private set; }
         public static Sprite Beard { get; private set; }
 
+        /// <summary>The hair that lies on the forehead, over the face (the other hair sprites sit behind the head).</summary>
+        public static Sprite HairFront { get; private set; }
+
+        /// <summary>Eyes with their whites, brows, nose and mouth in their own colours: they show on every skin and over a beard.</summary>
+        public static Sprite Features { get; private set; }
+
         /// <summary>Tileable film grain (wrap: repeat) for panel fills.</summary>
         public static Texture2D Grain { get; private set; }
 
@@ -117,8 +130,9 @@ namespace GaliosDen.Game.UI
             FillSmall = RoundedSprite("fill-small", 36, 14, 0f, 16);
             Pill = RoundedSprite("pill", 64, 31, 0f, 31);
             ButtonFace = ButtonSprite();
+            ButtonFlat = RoundedSprite("button-flat", 64, 22, 0f, 26);
             Shadow = ShadowSprite();
-            Trim = TrimSprite("trim", 64, 24, 1.6f, 28);
+            Trim = FrameSprite();
             TrimSmall = TrimSprite("trim-small", 40, 12, 1.4f, 16);
             TrimPill = TrimSprite("trim-pill", 64, 29, 1.6f, 31);
             Corner = CornerSprite();
@@ -149,39 +163,93 @@ namespace GaliosDen.Game.UI
                 return new Color(1, 1, 1, 1f - t * t * (3f - 2f * t));
             }, Vector4.zero);
 
-            // Portrait layers share the medallion face's frame (160 px, face radius 0.86) so they stack exactly.
-            Head = Shape("head", 160, p => Sdf.Circle(new Vector2(p.x * 1.14f, p.y), new Vector2(0, 0.1f), 0.33f));
-            Shoulders = Shape("shoulders", 160, p => Sdf.Intersect(
-                Sdf.Union(Sdf.Circle(new Vector2(p.x * 0.62f, p.y), new Vector2(0, -0.86f), 0.56f), Sdf.Box(p, new Vector2(0, -0.36f), new Vector2(0.07f, 0.12f))),
-                Sdf.Circle(p, 0.855f)));
-            HairShort = Shape("hair-short", 160, p =>
-            {
-                float cap = Sdf.Intersect(Sdf.Circle(new Vector2(p.x * 1.08f, p.y), new Vector2(0, 0.14f), 0.36f), 0.14f - p.y);
-                float fringe = Sdf.Intersect(Sdf.Circle(p, new Vector2(-0.12f, 0.3f), 0.2f), 0.2f - p.y);
-                return Sdf.Union(cap, fringe);
-            });
-            HairLong = Shape("hair-long", 160, p =>
-            {
-                float back = Sdf.Union(Sdf.Circle(new Vector2(p.x * 1.05f, p.y), new Vector2(0, 0.14f), 0.4f), Sdf.RoundBox(p, new Vector2(0, -0.1f), new Vector2(0.36f, 0.26f), 0.12f));
-                float face = Sdf.Intersect(Sdf.Circle(new Vector2(p.x * 1.25f, p.y), new Vector2(0, 0.04f), 0.32f), p.y - 0.2f);
-                return Sdf.Intersect(Sdf.Subtract(back, face), Sdf.Circle(p, 0.855f));
-            });
-            HairTied = Shape("hair-tied", 160, p =>
-            {
-                float cap = Sdf.Intersect(Sdf.Circle(new Vector2(p.x * 1.08f, p.y), new Vector2(0, 0.13f), 0.355f), 0.18f - p.y);
-                float bun = Sdf.Circle(p, new Vector2(0, 0.52f), 0.13f);
-                return Sdf.Union(cap, bun);
-            });
-            Beard = Shape("beard", 160, p =>
-            {
-                float beard = Sdf.Intersect(Sdf.Circle(new Vector2(p.x * 1.1f, p.y), new Vector2(0, 0.06f), 0.32f), p.y - 0.04f);
-                float mouth = Sdf.RoundBox(p, new Vector2(0, -0.06f), new Vector2(0.08f, 0.025f), 0.02f);
-                return Sdf.Subtract(beard, mouth);
-            });
+            BuildPortrait();
 
             _chrome.SetPixels32(_pixels);
             _chrome.Apply(false, true);
             _pixels = null;
+        }
+
+        /// <summary>Portrait layers share the medallion face's frame (160 px, face radius 0.86) so they stack exactly.</summary>
+        private static void BuildPortrait()
+        {
+            Shoulders = Lit("shoulders", p => Sdf.Intersect(Sdf.Circle(new Vector2(p.x * 0.66f, p.y), new Vector2(0, -0.99f), 0.58f), Sdf.Circle(p, 0.855f)),
+                p => Mathf.Lerp(1f, 0.72f, Mathf.Clamp01((-0.42f - p.y) * 1.8f)));
+            Head = Lit("head", p => Sdf.Union(
+                    Skull(Face(p), 0.34f),
+                    Sdf.Union(
+                        Sdf.RoundBox(Face(p), new Vector2(0, -0.3f), new Vector2(0.1f, 0.14f), 0.08f),
+                        Sdf.Union(Sdf.Circle(Face(p), new Vector2(-0.295f, 0.04f), 0.055f), Sdf.Circle(Face(p), new Vector2(0.295f, 0.04f), 0.055f)))),
+                p =>
+                {
+                    var f = Face(p);
+                    if (Skull(f, 0.34f) > 0f && Mathf.Abs(f.x) < 0.2f && f.y < 0f) return 0.68f; // the neck, in the chin's shade
+                    return Mathf.Lerp(1f, 0.8f, Mathf.Clamp01((f - new Vector2(-0.08f, 0.16f)).magnitude * 1.7f - 0.25f));
+                });
+            HairShort = Lit("hair-short", p => Sdf.Intersect(Skull(Face(p), 0.375f), 0.02f - Face(p).y), p => 0.7f);
+            HairLong = Lit("hair-long", p => Sdf.Intersect(
+                Sdf.Union(Skull(Face(p), 0.4f), Sdf.RoundBox(Face(p), new Vector2(0, -0.12f), new Vector2(0.37f, 0.28f), 0.13f)), Sdf.Circle(p, 0.855f)), p => 0.66f);
+            HairTied = Lit("hair-tied", p => Sdf.Union(
+                Sdf.Intersect(Skull(Face(p), 0.375f), 0.02f - Face(p).y), Sdf.Circle(Face(p), new Vector2(0.03f, 0.53f), 0.125f)), p => 0.8f);
+            HairFront = Lit("hair-front", p =>
+            {
+                var f = Face(p);
+                float cap = Sdf.Intersect(Skull(f, 0.375f), 0.02f - f.y);
+                // The parting sits left of the middle, so the fringe sweeps to one side.
+                float opening = Sdf.Circle(new Vector2(f.x * 0.98f, f.y), new Vector2(0.045f, 0.0f), 0.262f);
+                float sweep = Sdf.Circle(f, new Vector2(-0.15f, 0.36f), 0.14f);
+                return Sdf.Union(Sdf.Subtract(cap, opening), Sdf.Intersect(sweep, Skull(f, 0.375f)));
+            }, p => Mathf.Lerp(1f, 0.78f, Mathf.Clamp01((Face(p) - new Vector2(-0.1f, 0.44f)).magnitude * 2f)));
+            Beard = Lit("beard", p =>
+            {
+                var f = Face(p);
+                float jaw = Sdf.Intersect(Skull(f, 0.362f), f.y - 0.03f);
+                float cheeks = Sdf.Circle(new Vector2(f.x * 0.9f, f.y), new Vector2(0, 0.1f), 0.19f);
+                return Sdf.Union(Sdf.Subtract(jaw, cheeks), Sdf.RoundBox(f, new Vector2(0, -0.05f), new Vector2(0.11f, 0.028f), 0.026f));
+            }, p => Mathf.Lerp(0.95f, 0.75f, Mathf.Clamp01(-Face(p).y * 3f)));
+            Features = Draw("features", 160, 160, FeaturePixel, Vector4.zero);
+        }
+
+        /// <summary>From the medallion's frame to the head's own: a little larger and a little lower.</summary>
+        private static Vector2 Face(Vector2 p) => new Vector2(p.x / 1.22f, (p.y + 0.08f) / 1.22f);
+
+        private static float Skull(Vector2 f, float radius) => Sdf.Circle(new Vector2(f.x * 1.14f, f.y), new Vector2(0, 0.08f), radius);
+
+        private static Color FeaturePixel(int x, int y)
+        {
+            var f = Face(new Vector2((x + 0.5f) / 80f - 1f, (y + 0.5f) / 80f - 1f));
+            const float soft = 80f * 1.22f;
+            var m = new Vector2(Mathf.Abs(f.x), f.y); // both sides alike
+            var c = new Color(0, 0, 0, 0);
+            Over(ref c, new Color(0.2f, 0.08f, 0.05f, 0.35f), Sdf.RoundBox(f, new Vector2(0, 0.012f), new Vector2(0.03f, 0.016f), 0.015f), soft);
+            Over(ref c, new Color(0.32f, 0.08f, 0.08f, 0.9f), Sdf.Segment(f, new Vector2(-0.05f, -0.112f), new Vector2(0.05f, -0.112f), 0.013f), soft);
+            Over(ref c, new Color(0.97f, 0.95f, 0.9f, 1f), Sdf.Circle(new Vector2(m.x, (m.y - 0.095f) * 0.92f), new Vector2(0.12f, 0f), 0.056f), soft);
+            Over(ref c, new Color(0.12f, 0.07f, 0.09f, 1f), Sdf.Circle(m, new Vector2(0.112f, 0.092f), 0.036f), soft);
+            Over(ref c, new Color(1f, 1f, 1f, 0.95f), Sdf.Circle(f, new Vector2(-0.1f, 0.108f), 0.012f), soft);
+            Over(ref c, new Color(1f, 1f, 1f, 0.95f), Sdf.Circle(f, new Vector2(0.124f, 0.108f), 0.012f), soft);
+            Over(ref c, new Color(0.16f, 0.08f, 0.06f, 0.9f), Sdf.Segment(m, new Vector2(0.068f, 0.182f), new Vector2(0.172f, 0.176f), 0.015f), soft);
+            return c;
+        }
+
+        private static void Over(ref Color under, Color ink, float distance, float pixelsPerUnit)
+        {
+            float a = Mathf.Clamp01(0.5f - distance * pixelsPerUnit) * ink.a;
+            if (a <= 0f) return;
+            float total = a + under.a * (1f - a);
+            float keep = under.a * (1f - a) / total;
+            float take = a / total;
+            under = new Color(under.r * keep + ink.r * take, under.g * keep + ink.g * take, under.b * keep + ink.b * take, total);
+        }
+
+        /// <summary>A 160 px portrait layer with its light baked in as brightness, so one tint gives it depth.</summary>
+        private static Sprite Lit(string name, Func<Vector2, float> sdf, Func<Vector2, float> light)
+        {
+            return Draw(name, 160, 160, (x, y) =>
+            {
+                var p = new Vector2((x + 0.5f) / 80f - 1f, (y + 0.5f) / 80f - 1f);
+                float l = light(p);
+                return new Color(l, l, l, Mathf.Clamp01(0.5f - sdf(p) * 73f));
+            }, Vector4.zero);
         }
 
         private static Sprite RoundedSprite(string name, int size, float radius, float inset, int border)
@@ -205,14 +273,13 @@ namespace GaliosDen.Game.UI
                 var p = new Vector2(x + 0.5f - half, y + 0.5f - half);
                 float d = Sdf.RoundBox(p, Vector2.zero, new Vector2(half - 1f, half - 1f), radius);
                 float a = Mathf.Clamp01(0.5f - d);
-                // Luminance bevel: brighter rim along the top, darker along the bottom, flat centre.
-                float fromTop = (size - 1 - y) - 1f;
-                float fromBottom = y - 1f;
-                float lum = 0.86f;
-                if (fromTop < 5f) lum = Mathf.Lerp(1f, 0.86f, fromTop / 5f);
-                if (fromBottom < 6f) lum = Mathf.Lerp(0.62f, 0.86f, fromBottom / 6f);
-                float edge = Mathf.Clamp01(1f + d * 0.6f);
-                lum = Mathf.Lerp(lum, lum * 0.82f, edge * 0.5f);
+                // Luminance bevel that follows the outline: a lit edge above, a shaded one
+                // below, and a thin crease where the edge meets the flat of the face.
+                float inside = -d;
+                float up = Mathf.Clamp(p.y / (half - 1f), -1f, 1f);
+                float edge = Mathf.Clamp01(1f - inside / 6f);
+                float lum = 0.92f + edge * (up > 0f ? 0.08f * up : 0.36f * up);
+                lum -= 0.07f * Mathf.Clamp01(1f - Mathf.Abs(inside - 7f));
                 return new Color(lum, lum, lum, a);
             }, new Vector4(26, 26, 26, 26));
         }
@@ -246,6 +313,26 @@ namespace GaliosDen.Game.UI
             }, new Vector4(border, border, border, border));
         }
 
+        private static Sprite FrameSprite()
+        {
+            const int size = 132;
+            const float scoop = 21f;
+            return Draw("trim", size, size, (x, y) =>
+            {
+                float half = size * 0.5f;
+                // One corner, mirrored: q runs from the corner (0, 0) inwards.
+                var q = new Vector2(half - Mathf.Abs(x + 0.5f - half), half - Mathf.Abs(y + 0.5f - half));
+                float box = 2f - Mathf.Min(q.x, q.y);
+                float d = Mathf.Max(box, scoop + 2f - (q - new Vector2(2f, 2f)).magnitude);
+                float line = Mathf.Clamp01(1.7f - Mathf.Abs(d));
+                float hair = Mathf.Clamp01(1.05f - Mathf.Abs(d + 7f)) * 0.42f;
+                float diamond = Mathf.Clamp01(0.5f - (Mathf.Abs(q.x - 9.5f) + Mathf.Abs(q.y - 9.5f) - 6.5f) * 0.7071f);
+                float bead = Mathf.Min((q - new Vector2(34f, 2.6f)).magnitude, (q - new Vector2(2.6f, 34f)).magnitude) - 3f;
+                float a = Mathf.Max(Mathf.Max(line, hair), Mathf.Max(diamond, Mathf.Clamp01(0.5f - bead)));
+                return new Color(1, 1, 1, a);
+            }, new Vector4(50, 50, 50, 50));
+        }
+
         private static Sprite CornerSprite()
         {
             const int size = 72;
@@ -275,7 +362,7 @@ namespace GaliosDen.Game.UI
             var p = new Vector2(x + 0.5f, y + 0.5f);
             const float cx = 256f, cy = 20f;
             float along = Mathf.Abs(p.x - cx) / cx;
-            float line = Mathf.Clamp01(1.1f - Mathf.Abs(p.y - cy)) * Mathf.Clamp01((1f - along) * 1.6f);
+            float line = Mathf.Clamp01(1.5f - Mathf.Abs(p.y - cy)) * Mathf.Clamp01((1f - along) * 1.9f);
             line *= Mathf.Clamp01(Mathf.Abs(p.x - cx) - 22f);
             float outer = Mathf.Abs((Mathf.Abs(p.x - cx) + Mathf.Abs(p.y - cy)) - 13f) - 1.2f;
             float inner = (Mathf.Abs(p.x - cx) + Mathf.Abs(p.y - cy)) - 6.5f;

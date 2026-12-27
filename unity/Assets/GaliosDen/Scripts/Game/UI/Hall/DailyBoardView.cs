@@ -97,7 +97,7 @@ namespace GaliosDen.Game.UI
 
         private IEnumerator Fill(Progression family, string house)
         {
-            var today = DailyDen.Today(family.Clock);
+            var today = family.Live.Today;
             int key = DailyDen.DateKey(today.Year, today.Month, today.Day);
             if (_cachedDay != key) { Cached.Clear(); _cachedDay = key; }
             while (Cached.Count < DailyRivals.Count)
@@ -132,19 +132,24 @@ namespace GaliosDen.Game.UI
             var row = UiKit.Rect(_rows, "Row", new Vector2(0.5f, 1f), new Vector2(0, -RowHeight * (index + 0.5f)), new Vector2(Width - 60f, RowHeight - 8f));
             var plate = UiKit.Image(row, null, entry.IsPlayer ? UiColors.Gold.WithAlpha(0.18f) : new Color(1f, 1f, 1f, index % 2 == 0 ? 0.04f : 0f));
             plate.raycastTarget = false;
+            // The player's own house is framed as well as lit.
+            if (entry.IsPlayer) _ui.Chrome.Sprite(row, "Own", UiArt.TrimSmall, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(Width - 60f, RowHeight - 8f), UiColors.Gold, true);
             var left = new Vector2(0f, 0.5f);
             var place = _ui.Type.Text(row, "Place", (index + 1).ToString(), TextStyle.Number, left, new Vector2(44, 0), new Vector2(80, 60));
             place.fontSize = 40;
             place.color = index < 3 ? UiColors.Gold : UiColors.Ivory.WithAlpha(0.7f);
-            var name = _ui.Type.Text(row, "House", entry.IsPlayer ? entry.House + "  (you)" : entry.House, TextStyle.BodyStrong, left, new Vector2(100 + 280, 14), new Vector2(560, 44), TextAlignmentOptions.Left);
+            var name = _ui.Type.Text(row, "House", entry.IsPlayer ? entry.House + "  (you)" : entry.House, TextStyle.BodyStrong, left, new Vector2(100 + 280, 18), new Vector2(560, 44), TextAlignmentOptions.Left);
             name.fontSize = 34;
             name.textWrappingMode = TextWrappingModes.NoWrap;
             name.overflowMode = TextOverflowModes.Ellipsis;
             name.color = entry.IsPlayer ? UiColors.Gold : UiColors.Ivory;
             string detail = entry.IsPlayer ? entry.Detail : entry.Style + "  ·  " + entry.Detail;
-            var line = _ui.Type.Text(row, "Detail", detail, TextStyle.Caption, left, new Vector2(100 + 280, -22), new Vector2(560, 34), TextAlignmentOptions.Left);
-            line.fontSize = 26;
-            line.color = UiColors.Ivory.WithAlpha(0.6f);
+            var line = _ui.Type.Text(row, "Detail", detail, TextStyle.Caption, left, new Vector2(100 + 280, -22), new Vector2(560, 40), TextAlignmentOptions.Left);
+            line.textWrappingMode = TextWrappingModes.NoWrap;
+            line.enableAutoSizing = true;
+            line.fontSizeMin = 26f;
+            line.fontSizeMax = UiSpace.MinText;
+            line.color = TypeKit.Parchment;
             var right = new Vector2(1f, 0.5f);
             var score = _ui.Type.Text(row, "Score", entry.Score > 0 ? entry.Score.ToString() : "0", TextStyle.Number, right, new Vector2(-150, 0), new Vector2(160, 60), TextAlignmentOptions.Right);
             score.fontSize = 40;

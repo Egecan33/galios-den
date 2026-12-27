@@ -148,8 +148,25 @@ namespace GaliosDen.Game.UI
 
     public sealed class PauseView : ScreenView
     {
+        private AbandonQuestion _question;
+
         public event Action Resume;
+
+        /// <summary>ABANDON RUN pressed and confirmed: the director drops the descent.</summary>
         public event Action Abandon;
+
+        /// <summary>The name of the heir below, for the question (none: "The heir").</summary>
+        public Func<string> HeirName { get; set; }
+
+        /// <summary>The question ABANDON RUN asks first, the Hall's own.</summary>
+        public AbandonQuestion Question => _question;
+
+        /// <summary>A pause opens on the sheet itself, never on a question left from the last one.</summary>
+        public override void Show()
+        {
+            _question.Dismiss();
+            base.Show();
+        }
 
         public static PauseView Create(UiContext ui, Transform parent)
         {
@@ -166,10 +183,13 @@ namespace GaliosDen.Game.UI
                 ? "Tap, swipe and hold as each cue asks\nPotions and the ability are on the buttons\nThe run waits here until you resume"
                 : "Strike: tap, click, SPACE or J\nHealth potion: H  \u00B7  Rage potion: R\nPause: P or ESC";
             var keys = ui.Type.Text(panel, "Keys", help, TextStyle.Caption,
-                new Vector2(0.5f, 1), new Vector2(0, -290), new Vector2(800, 150));
+                new Vector2(0.5f, 1), new Vector2(0, -300), new Vector2(800, 170));
+            keys.fontSize = 32;
             keys.color = TypeKit.Parchment;
             ui.Chrome.Button(panel, "Resume", "RESUME", new Vector2(0.5f, 0), new Vector2(0, 290), new Vector2(700, 140), ButtonKind.Primary, () => view.Resume?.Invoke(), IconId.Descend);
-            ui.Chrome.Button(panel, "Abandon", "ABANDON RUN", new Vector2(0.5f, 0), new Vector2(0, 120), new Vector2(700, 116), ButtonKind.Danger, () => view.Abandon?.Invoke(), IconId.Close);
+            ui.Chrome.Button(panel, "Abandon", "ABANDON RUN", new Vector2(0.5f, 0), new Vector2(0, 120), new Vector2(700, 124), ButtonKind.Danger, () => view._question.Ask(view.HeirName?.Invoke()), IconId.Close);
+            view._question = AbandonQuestion.Create(ui, root);
+            view._question.Confirmed += () => view.Abandon?.Invoke();
             return view;
         }
     }
@@ -185,8 +205,10 @@ namespace GaliosDen.Game.UI
         {
             var root = UiKit.Stretch(parent, "Fader");
             var fader = root.gameObject.AddComponent<Fader>();
-            fader._vignette = UiKit.Image(UiKit.Stretch(root, "Vignette"), SpriteFactory.Vignette, new Color(0, 0, 0, 0.75f));
+            // Under every screen, not in the fader on top of them: it darkens the room's edges, never the HUD's labels or a menu's corners.
+            fader._vignette = UiKit.Image(UiKit.Stretch(parent, "Vignette"), SpriteFactory.Vignette, new Color(0, 0, 0, 0.75f));
             fader._vignette.preserveAspect = false; // the square sprite must stretch to the screen, or it draws as a dark square
+            fader._vignette.transform.SetAsFirstSibling();
             fader._black = UiKit.Image(UiKit.Stretch(root, "Black"), null, new Color(0, 0, 0, 0));
             return fader;
         }

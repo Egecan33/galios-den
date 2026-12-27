@@ -25,7 +25,20 @@ namespace GaliosDen.Game.UI
     {
         private const float CardHeight = 1010f;
         private const float FaceStep = 190f;
+        private const float FaceHeight = 240f;
+
+        /// <summary>The chosen face against the others: large enough to tell without its colour.</summary>
+        private const float ChosenFace = 1.16f, OtherFace = 0.9f;
         private const int MaxDeltas = 6;
+
+        /// <summary>The pills of what changes: their height, and from one line of them to the next.</summary>
+        private const float DeltaHeight = 54f, DeltaStep = DeltaHeight + UiSpace.Xs;
+
+        /// <summary>The words of the main button: their size, and the smallest that still looks like the main button.</summary>
+        private const float ChooseText = 48f, ChooseTextLeast = 36f;
+
+        private const float CardWidth = 1032f;
+        private const float ListWidth = CardWidth - UiSpace.Edge * 2f;
 
         private UiContext _ui;
         private RectTransform _root;
@@ -39,7 +52,11 @@ namespace GaliosDen.Game.UI
         private readonly List<Portrait> _faces = new List<Portrait>();
         private readonly List<TextMeshProUGUI> _faceNames = new List<TextMeshProUGUI>();
         private readonly List<TextMeshProUGUI> _faceAges = new List<TextMeshProUGUI>();
-        private readonly List<Image> _faceLocks = new List<Image>();
+        private readonly List<RectTransform> _faceLocks = new List<RectTransform>();
+        private readonly List<RectTransform> _faceHeads = new List<RectTransform>();
+        private readonly List<Image> _faceRings = new List<Image>();
+        private readonly List<Image> _facePlates = new List<Image>();
+        private readonly List<Image> _faceEdges = new List<Image>();
         private readonly List<RectTransform> _faceSlots = new List<RectTransform>();
         private TextMeshProUGUI _who;
         private TextMeshProUGUI _reason;
@@ -56,6 +73,7 @@ namespace GaliosDen.Game.UI
         private ScrollRect _scroll;
         private CarvedButton _reroll;
         private CarvedButton _choose;
+        private float _chooseRoom;
         private CarvedButton _match;
         private MatchSheet _matchSheet;
         private LessonCard _lessonCard;
@@ -179,7 +197,7 @@ namespace GaliosDen.Game.UI
                 };
             }
 
-            _list.Show(_family, _offer, _card);
+            _list.Show(_family, _offer, _card, SelectedPerson);
         }
 
         /// <summary>Whether the living family's lessons are taught here (off for the autopilot).</summary>
@@ -220,12 +238,16 @@ namespace GaliosDen.Game.UI
             _title.enableAutoSizing = true;
             _title.fontSizeMin = 40;
             _title.fontSizeMax = 70;
-            _subtitle = type.Text(_root, "Subtitle", "", TextStyle.LoreItalic, top, new Vector2(0, -208), new Vector2(980, 44));
+            _subtitle = type.Text(_root, "Subtitle", "", TextStyle.LoreItalic, top, new Vector2(0, -202), new Vector2(980, 44));
             _subtitle.color = TypeKit.Parchment;
             _subtitle.fontSize = 34;
 
-            var strip = UiKit.Rect(_root, "Faces", top, new Vector2(0, -346), new Vector2(1080, 232));
+            var strip = UiKit.Rect(_root, "Faces", top, new Vector2(0, -350), new Vector2(1080, FaceHeight));
             _faceScroll = UiKit.Scroll(strip, "Strip", Vector4.zero, out _faceContent);
+            // The glow of the chosen one spills over the strip; a row that goes on fades out at the sides.
+            var mask = _faceScroll.viewport.GetComponent<RectMask2D>();
+            mask.padding = new Vector4(0, -UiSpace.L, 0, -UiSpace.Xl);
+            mask.softness = new Vector2Int((int)UiSpace.Xl, 0);
             _faceScroll.horizontal = true;
             _faceScroll.vertical = false;
             _faceContent.anchorMin = new Vector2(0, 0);
@@ -233,7 +255,7 @@ namespace GaliosDen.Game.UI
             _faceContent.pivot = new Vector2(0, 0.5f);
             _faceContent.sizeDelta = new Vector2(1080, 0);
 
-            _card = chrome.Panel(_root, "Card", new Vector2(0.5f, 0f), new Vector2(0, 16 + CardHeight * 0.5f), new Vector2(1032, CardHeight));
+            _card = chrome.Panel(_root, "Card", new Vector2(0.5f, 0f), new Vector2(0, 16 + CardHeight * 0.5f), new Vector2(CardWidth, CardHeight));
             var block = _card.gameObject.AddComponent<Image>();
             block.color = new Color(0, 0, 0, 0);
             var body = UiKit.Stretch(_card, "Body");
@@ -245,22 +267,23 @@ namespace GaliosDen.Game.UI
             _name.enableAutoSizing = true;
             _name.fontSizeMin = 36;
             _name.fontSizeMax = 58;
-            _class = type.Text(body, "Class", "", TextStyle.Body, top, new Vector2(0, -124), new Vector2(940, 44));
-            _class.fontSize = 30;
-            _class.color = TypeKit.Parchment;
+            _class = type.Text(body, "Class", "", TextStyle.Body, top, new Vector2(0, -122), new Vector2(940, 44));
+            _class.fontSize = 34;
+            _class.color = TypeKit.Ivory;
             _class.textWrappingMode = TextWrappingModes.NoWrap;
             _class.overflowMode = TextOverflowModes.Ellipsis;
 
-            _deltaRow = UiKit.Rect(body, "Deltas", top, new Vector2(0, -196), new Vector2(960, 110));
+            _deltaRow = UiKit.Rect(body, "Deltas", top, new Vector2(0, -192), new Vector2(ListWidth, DeltaStep * 2f));
+            _deltaRow.pivot = new Vector2(0.5f, 1f);
             for (int i = 0; i < MaxDeltas; i++)
             {
-                _deltas[i] = chrome.Chip(_deltaRow, "Delta", "+0", IconId.Plus, UiColors.Heal, new Vector2(0.5f, 1f), Vector2.zero, 46f);
+                _deltas[i] = chrome.Chip(_deltaRow, "Delta", "+0", IconId.Plus, UiColors.Heal, new Vector2(0.5f, 1f), Vector2.zero, DeltaHeight);
                 _deltas[i].pivot = new Vector2(0, 1);
             }
 
-            _who = type.Text(body, "Who", "", TextStyle.Caption, top, new Vector2(0, -164), new Vector2(960, 36));
-            _who.fontSize = 26;
-            _who.color = TypeKit.Faint;
+            _who = type.Text(body, "Who", "", TextStyle.Caption, top, new Vector2(0, -164), new Vector2(ListWidth, 42));
+            _who.fontSize = UiSpace.MinText;
+            _who.color = TypeKit.Parchment;
             _who.textWrappingMode = TextWrappingModes.NoWrap;
             _who.overflowMode = TextOverflowModes.Ellipsis;
             _who.gameObject.SetActive(false);
@@ -268,9 +291,10 @@ namespace GaliosDen.Game.UI
             _divider = chrome.Divider(body, top, new Vector2(0, -318), 800f, 0.5f).rectTransform;
             var listArea = UiKit.Stretch(body, "List");
             _listArea = listArea;
-            listArea.offsetMin = new Vector2(40, 200);
-            listArea.offsetMax = new Vector2(-40, -340);
+            listArea.offsetMin = new Vector2(UiSpace.Edge, 188);
+            listArea.offsetMax = new Vector2(-UiSpace.Edge, -340);
             _scroll = UiKit.Scroll(listArea, "Genes", Vector4.zero, out _content);
+            HeirCard.SoftEnds(_scroll);
 
             _reroll = chrome.Button(_card, "Reroll", "REROLL", new Vector2(0.5f, 0f), new Vector2(-318, 100), new Vector2(316, 124), ButtonKind.Secondary, () =>
             {
@@ -280,6 +304,9 @@ namespace GaliosDen.Game.UI
             _reroll.LockedTap += _ui.Deny;
             _choose = chrome.Button(_card, "Choose", "CHOOSE", new Vector2(0.5f, 0f), new Vector2(166, 100), new Vector2(620, 136), ButtonKind.Primary, Choose, IconId.Crown);
             _choose.LockedTap += _ui.Deny;
+            // Room at both ends of the face for a long name.
+            _choose.Label.fontSizeMax = ChooseText;
+            _chooseRoom = _choose.Label.rectTransform.sizeDelta.x;
             _match = chrome.Button(_card, "Match", "MATCH", new Vector2(0.5f, 0f), new Vector2(-318, 100), new Vector2(316, 124), ButtonKind.Secondary, OpenMatch, IconId.Rings);
             _match.LockedTap += _ui.Deny;
             _match.gameObject.SetActive(false);
@@ -346,9 +373,7 @@ namespace GaliosDen.Game.UI
             _family = family;
             _offer = people;
             _root.gameObject.SetActive(true);
-            _root.SetAsLastSibling();
-            // Sheets, lesson cards and toasts (the overlay) stay above the picker, so the match sheet opens over it.
-            if (_ui.Overlay != null && _ui.Overlay.parent == _root.parent) _ui.Overlay.SetAsLastSibling();
+            // It keeps its place in the canvas: the overlay (the match sheet, lesson cards, toasts) and the fade are above it.
             _ui.Type.Gold(_title);
             _who.gameObject.SetActive(_living);
             if (_list != null) _list.Close();
@@ -402,6 +427,7 @@ namespace GaliosDen.Game.UI
                 bool all = entry < 0;
                 _faces[i].gameObject.SetActive(!all);
                 _faceDiscs[i].gameObject.SetActive(all);
+                _faceNames[i].rectTransform.anchoredPosition = new Vector2(0, all ? 42 : 61);
                 if (all)
                 {
                     _faceNames[i].text = "ALL";
@@ -416,6 +442,7 @@ namespace GaliosDen.Game.UI
                     _faceNames[i].text = person.Name;
                     bool free = !_living || family.CheckSend(person) == SendCheck.Ok;
                     _faceLocks[i].gameObject.SetActive(!free);
+                    _faces[i].SetBadge(free);
                     if (_reasons.TryGetValue(entry, out var reason))
                     {
                         _faceAges[i].text = HeirChoice.Word(reason);
@@ -423,8 +450,8 @@ namespace GaliosDen.Game.UI
                     }
                     else
                     {
-                        _faceAges[i].text = _living ? (person.IsBlood ? family.Bloodline.AgeOf(person).ToString() : "married in") : string.Empty;
-                        _faceAges[i].color = TypeKit.Faint;
+                        _faceAges[i].text = _living ? (person.IsBlood ? family.Bloodline.AgeOf(person).ToString() : "married in") : person.ClassInfo.Name;
+                        _faceAges[i].color = TypeKit.Parchment;
                     }
                 }
 
@@ -462,46 +489,62 @@ namespace GaliosDen.Game.UI
             int index = _faceSlots.Count;
             var chrome = _ui.Chrome;
             var type = _ui.Type;
-            var slot = UiKit.Rect(_faceContent, "Face" + index, new Vector2(0, 0.5f), Vector2.zero, new Vector2(176, 224));
+            var slot = UiKit.Rect(_faceContent, "Face" + index, new Vector2(0, 0.5f), Vector2.zero, new Vector2(178, FaceHeight));
             var hit = slot.gameObject.AddComponent<Image>();
             hit.color = new Color(0, 0, 0, 0);
             var button = slot.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
             button.targetGraphic = hit;
             button.onClick.AddListener(() => TapTile(index));
-            var face = chrome.Portrait(slot, "Portrait", new Vector2(0.5f, 1f), new Vector2(0, -72), 124);
+
+            // Words stand on a plate: the den behind them can be as bright as a window.
+            var middle = new Vector2(0.5f, 0.5f);
+            var bottom = new Vector2(0.5f, 0f);
+            var plate = chrome.Sprite(slot, "Plate", UiArt.FillSmall, bottom, new Vector2(0, 42), new Vector2(178, 84), UiColors.ObsidianBottom.WithAlpha(0.72f), true);
+            var edge = chrome.Sprite(slot, "PlateEdge", UiArt.TrimSmall, bottom, new Vector2(0, 42), new Vector2(178, 84), UiColors.Gold.WithAlpha(0f), true);
+
+            // The face grows when it is chosen, the words under it stay where they are.
+            var head = UiKit.Rect(slot, "Head", new Vector2(0.5f, 1f), new Vector2(0, -76), new Vector2(124, 124));
+            chrome.Sprite(head, "Back", UiArt.Disc, middle, Vector2.zero, new Vector2(118, 118), UiColors.ObsidianBottom);
+            var chosen = chrome.Sprite(head, "Chosen", UiArt.RingThick, middle, Vector2.zero, new Vector2(138, 138), UiColors.Gold);
+            chosen.enabled = false;
+            var face = chrome.Portrait(head, "Portrait", middle, Vector2.zero, 124);
             // The ALL tile of a crowded house: a disc with how many are listed.
-            var disc = chrome.Sprite(slot, "All", UiArt.Disc, new Vector2(0.5f, 1f), new Vector2(0, -72), new Vector2(116, 116), Palette.Hex(0x2C2337));
-            disc.raycastTarget = false;
-            var ring = chrome.Sprite(disc.rectTransform, "Ring", UiArt.RingThick, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(116, 116), UiColors.GoldDeep);
-            ring.raycastTarget = false;
-            var count = type.Text(disc.rectTransform, "Count", "", TextStyle.BodyStrong, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(110, 50));
+            var disc = chrome.Sprite(head, "All", UiArt.Disc, middle, Vector2.zero, new Vector2(116, 116), Palette.Hex(0x2C2337));
+            chrome.Sprite(disc.rectTransform, "Ring", UiArt.RingThick, middle, Vector2.zero, new Vector2(116, 116), UiColors.GoldDeep);
+            var count = type.Text(disc.rectTransform, "Count", "", TextStyle.BodyStrong, middle, Vector2.zero, new Vector2(110, 50));
             count.fontSize = 38;
             count.textWrappingMode = TextWrappingModes.NoWrap;
-            count.raycastTarget = false;
             _ui.Type.Gold(count, glow: false);
             disc.gameObject.SetActive(false);
-            var name = type.Text(slot, "Name", "", TextStyle.BodyStrong, new Vector2(0.5f, 0f), new Vector2(0, 50), new Vector2(184, 36));
+            // Someone who cannot go down wears a lock where the others wear their class.
+            var lockDisc = chrome.Sprite(head, "Lock", UiArt.Disc, middle, new Vector2(42, -42), new Vector2(50, 50), UiColors.ObsidianBottom);
+            chrome.Sprite(lockDisc.rectTransform, "Ring", UiArt.Ring, middle, Vector2.zero, new Vector2(50, 50), TypeKit.Parchment);
+            chrome.Sprite(lockDisc.rectTransform, "Icon", UiArt.Icon(IconId.Lock), middle, Vector2.zero, new Vector2(30, 30), TypeKit.Ivory);
+
+            var name = type.Text(slot, "Name", "", TextStyle.BodyStrong, bottom, new Vector2(0, 61), new Vector2(166, 40));
             // On a phone the canvas is wider than 1080 (about 0.92 at 390x844): 29 still reads as 26 px.
-            name.fontSize = 30;
+            name.fontSize = UiSpace.MinText;
             name.textWrappingMode = TextWrappingModes.NoWrap;
             name.enableAutoSizing = true;
             name.fontSizeMin = 29;
-            name.fontSizeMax = 30;
+            name.fontSizeMax = UiSpace.MinText;
             name.overflowMode = TextOverflowModes.Ellipsis;
-            type.Shaded(name);
             // 40 tall: at 29 px a line is taller than 32, and an Ellipsis box too short for one line shows nothing.
-            var age = type.Text(slot, "Age", "", TextStyle.Caption, new Vector2(0.5f, 0f), new Vector2(0, 18), new Vector2(184, 40));
-            age.fontSize = 30;
-            age.color = TypeKit.Faint;
+            var age = type.Text(slot, "Age", "", TextStyle.Caption, bottom, new Vector2(0, 24), new Vector2(172, 40));
+            age.fontSize = UiSpace.MinText;
+            age.color = TypeKit.Parchment;
             age.textWrappingMode = TextWrappingModes.NoWrap;
             age.overflowMode = TextOverflowModes.Ellipsis;
-            var lockIcon = chrome.Sprite(slot, "Lock", UiArt.Icon(IconId.Lock), new Vector2(0.5f, 1f), new Vector2(46, -116), new Vector2(40, 40), TypeKit.Parchment);
+            _faceHeads.Add(head);
+            _faceRings.Add(chosen);
+            _facePlates.Add(plate);
+            _faceEdges.Add(edge);
             _faceSlots.Add(slot);
             _faces.Add(face);
             _faceNames.Add(name);
             _faceAges.Add(age);
-            _faceLocks.Add(lockIcon);
+            _faceLocks.Add(lockDisc.rectTransform);
             _faceDiscs.Add(disc);
             _faceCounts.Add(count);
         }
@@ -544,7 +587,8 @@ namespace GaliosDen.Game.UI
                 int entry = _entries[i];
                 if (entry < 0)
                 {
-                    Motion.ScaleTo(_faceSlots[i], 0.92f, 0.25f, Ease.OutBack);
+                    Motion.ScaleTo(_faceHeads[i], OtherFace, 0.25f, Ease.OutBack);
+                    Mark(i, false);
                     _faceNames[i].color = UiColors.Gold;
                     continue;
                 }
@@ -552,19 +596,39 @@ namespace GaliosDen.Game.UI
                 bool on = entry == index;
                 bool free = !_living || _family.CheckSend(_offer[entry]) == SendCheck.Ok;
                 _faces[i].SetGlow(free ? UiColors.Gold : TypeKit.Parchment, on ? 0.6f : 0f);
-                _faces[i].SetDim(on ? 1f : free ? 0.62f : 0.38f);
-                Motion.ScaleTo(_faceSlots[i], on ? 1.1f : 0.92f, 0.25f, Ease.OutBack);
-                _faceNames[i].color = on ? (free ? UiColors.Gold : TypeKit.Ivory) : TypeKit.Parchment;
+                _faces[i].SetDim(on ? 1f : free ? 0.8f : 0.45f);
+                Motion.ScaleTo(_faceHeads[i], on ? ChosenFace : OtherFace, 0.25f, Ease.OutBack);
+                Mark(i, on);
+                _faceNames[i].color = on && free ? UiColors.Gold : TypeKit.Ivory;
             }
 
             Fill(_offer[index]);
             TeachChild(_offer[index]);
             if (changed)
             {
+                if (sound) ScrollToFace(index, true);
                 Motion.Fade(_cardBody, 0.2f, 1f, 0.22f);
                 Motion.Punch(_card, 0.015f, 0.2f);
                 Selected?.Invoke(index);
             }
+        }
+
+        /// <summary>The chosen tile has a ring round the face and a lit, gold-edged plate under the name.</summary>
+        private void Mark(int tile, bool on)
+        {
+            _faceRings[tile].enabled = on;
+            _facePlates[tile].color = on ? UiColors.ObsidianTop.WithAlpha(0.94f) : UiColors.ObsidianBottom.WithAlpha(0.72f);
+            _faceEdges[tile].color = UiColors.Gold.WithAlpha(on ? 0.9f : 0f);
+        }
+
+        /// <summary>The main button's words stay on one line, a little smaller when they must; only a really long name takes two.</summary>
+        private void LabelChoose(string text)
+        {
+            var label = _choose.Label;
+            bool one = TextPipe.Preferred(label, text).x * ChooseTextLeast / ChooseText <= _chooseRoom;
+            label.textWrappingMode = one ? TextWrappingModes.NoWrap : TextWrappingModes.Normal;
+            label.fontSizeMin = one ? ChooseTextLeast - 1f : UiSpace.MinText;
+            _choose.SetLabel(text);
         }
 
         /// <summary>The button: sends the selected person down, or says why not.</summary>
@@ -653,7 +717,7 @@ namespace GaliosDen.Game.UI
         }
 
         /// <summary>Scrolls the strip so the face at <paramref name="index"/> is in view.</summary>
-        public void ScrollToFace(int index)
+        public void ScrollToFace(int index, bool glide = false)
         {
             index = TileOf(index);
             if (index < 0 || index >= _faceSlots.Count) return;
@@ -662,7 +726,13 @@ namespace GaliosDen.Game.UI
             float max = Mathf.Max(0f, _faceContent.sizeDelta.x - strip);
             float x = Mathf.Clamp(_faceSlots[index].anchoredPosition.x - strip * 0.5f, 0f, max);
             _faceScroll.velocity = Vector2.zero;
-            _faceContent.anchoredPosition = new Vector2(-x, 0);
+            var to = new Vector2(-x, 0);
+            if (glide) Motion.Move(_faceContent, _faceContent.anchoredPosition, to, 0.3f, Ease.OutCubic);
+            else
+            {
+                Motion.Kill(_faceContent);
+                _faceContent.anchoredPosition = to;
+            }
         }
 
         // ---------- Card ----------
@@ -671,13 +741,12 @@ namespace GaliosDen.Game.UI
         {
             _name.text = child.Title;
             _ui.Type.Gold(_name, glow: false);
-            var cls = child.ClassInfo;
-            _class.text = $"{cls.Name}  ·  {cls.AbilityName}: {cls.AbilityText}";
+            _class.text = Lexicon.ClassLine(child);
             var bloodline = _family.Bloodline;
             if (_living)
             {
                 LockReason = FamilyWords.SendLock(bloodline, child);
-                _choose.SetLabel(LockReason == null ? "SEND " + Names.Upper(child.Name, _family.Language) + " DOWN" : LockReason.ToUpperInvariant());
+                LabelChoose(LockReason == null ? "SEND " + Names.Upper(child.Name, _family.Language) + " DOWN" : LockReason.ToUpperInvariant());
                 _choose.SetLocked(LockReason);
                 _choose.SetIcon(LockReason == null ? IconId.Crown : IconId.Lock);
                 string note = HeirChoice.Note(bloodline, child);
@@ -691,31 +760,35 @@ namespace GaliosDen.Game.UI
                 LockReason = null;
                 _choose.SetLocked(null);
                 _choose.SetIcon(IconId.Crown);
-                _choose.SetLabel("CHOOSE " + Names.Upper(child.Name, _family.Language));
+                LabelChoose("CHOOSE " + Names.Upper(child.Name, _family.Language));
             }
 
             int lines = LayoutDeltas(child);
-            float extra = _living ? 40f : 0f;
-            _deltaRow.anchoredPosition = new Vector2(0, -196 - extra);
-            float top = (lines > 1 ? 340f : 282f) + extra;
-            _divider.anchoredPosition = new Vector2(0, -(top - 22f));
-            _listArea.offsetMax = new Vector2(-40, -top);
+            float under = _living ? 192f : 152f;
+            _deltaRow.anchoredPosition = new Vector2(0, -under);
+            float top = under + lines * DeltaStep + UiSpace.L;
+            _divider.anchoredPosition = new Vector2(0, -(top - 20f));
+            _listArea.offsetMax = new Vector2(-UiSpace.Edge, -top);
 
             HeirCard.Clear(_content);
             float y = 4f;
+            string reason = _living ? FamilyWords.SendReason(bloodline, child) : null;
+            if (reason != null) y += HeirCard.Line(_ui, _content, reason, TextStyle.BodyStrong, UiColors.Burden, y, ListWidth) + UiSpace.M;
+
+            // What sets one heir apart from the next comes first: genes, then the class; their kin at the end.
+            var rows = new PillRows(_ui, _content);
+            HeirCard.Genes(rows, child, bloodline, _family.Codex);
+            HeirCard.ClassRows(rows, child, HeirCard.ClassLocked(child, _family));
+            y = rows.Place(y, ListWidth);
             if (_living)
             {
-                string reason = FamilyWords.SendReason(bloodline, child);
-                if (reason != null) y += HeirCard.Line(_ui, _content, reason, TextStyle.BodyStrong, UiColors.Burden, y, 908f, 12f) + 20f;
                 string family = FamilyWords.Relations(bloodline, child);
-                if (family != null) y += HeirCard.Line(_ui, _content, family, TextStyle.Caption, TypeKit.Parchment, y, 908f, 12f) + 16f;
-                if (child.IsBlood) y += HeirCard.Line(_ui, _content, FamilyWords.MightParts(bloodline, child), TextStyle.Caption, UiColors.Gold, y, 908f, 12f) + 18f;
+                if (family != null || child.IsBlood) y = HeirCard.Section(_ui, _content, "FAMILY", y + UiSpace.Xs);
+                if (family != null) y += HeirCard.Line(_ui, _content, family, TextStyle.Body, TypeKit.Ivory, y, ListWidth) + UiSpace.Xs;
+                if (child.IsBlood) y += HeirCard.Line(_ui, _content, FamilyWords.MightParts(bloodline, child), TextStyle.Caption, UiColors.Gold, y, ListWidth) + UiSpace.S;
             }
 
-            y = HeirCard.GeneList(_ui, _content, child, bloodline, y, 920f, _family.Codex);
-            y = HeirCard.Section(_ui, _content, "CLASS", y + 4f);
-            y += HeirCard.Line(_ui, _content, cls.PassiveText, TextStyle.Body, TypeKit.Ivory, y, 908f, 12f) + 16f;
-            _content.sizeDelta = new Vector2(0, y + 10f);
+            _content.sizeDelta = new Vector2(0, y + HeirCard.SoftEnd);
             _content.anchoredPosition = Vector2.zero;
             _scroll.velocity = Vector2.zero;
         }
@@ -727,7 +800,7 @@ namespace GaliosDen.Game.UI
         {
             Deltas(child);
             float x = 0f, y = 0f;
-            const float width = 960f;
+            const float width = ListWidth;
             int lineStart = 0;
             for (int i = 0; i < MaxDeltas; i++)
             {
@@ -742,11 +815,11 @@ namespace GaliosDen.Game.UI
                 _ui.Chrome.SetChip(chip, _deltaText[i], good ? IconId.Plus : IconId.Burden, good ? UiColors.Heal : UiColors.Burden);
                 if (x + chip.sizeDelta.x > width && x > 0f)
                 {
-                    Center(lineStart, i, x - 10f, width);
+                    Center(lineStart, i, x - UiSpace.Xs, width);
                     x = 0f;
-                    y -= 56f;
+                    y -= DeltaStep;
                     lineStart = i;
-                    if (y < -60f)
+                    if (y < -DeltaStep - 1f)
                     {
                         for (int j = i; j < MaxDeltas; j++) _deltas[j].gameObject.SetActive(false);
                         return 2;
@@ -756,11 +829,11 @@ namespace GaliosDen.Game.UI
                 chip.gameObject.SetActive(true);
                 chip.anchorMin = chip.anchorMax = new Vector2(0, 1);
                 chip.anchoredPosition = new Vector2(x, y);
-                x += chip.sizeDelta.x + 10f;
+                x += chip.sizeDelta.x + UiSpace.Xs;
                 Motion.Scale(chip, 0.7f, 1f, 0.28f, Ease.OutBack, 0.04f * i);
             }
 
-            Center(lineStart, Mathf.Min(_deltaText.Count, MaxDeltas), x - 10f, width);
+            Center(lineStart, Mathf.Min(_deltaText.Count, MaxDeltas), x - UiSpace.Xs, width);
             return y < 0f ? 2 : 1;
         }
 

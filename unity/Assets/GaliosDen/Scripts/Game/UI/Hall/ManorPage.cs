@@ -16,9 +16,20 @@ namespace GaliosDen.Game.UI
     /// </summary>
     public sealed partial class ManorPage : HallPage
     {
-        private const float RowHeight = 212f;
-        private const float BarracksHeight = 372f;
-        private const float Gap = 14f;
+        private const float RowHeight = 238f;
+        private const float BarracksHeight = 396f;
+        private const float Gap = UiSpace.Gap;
+
+        /// <summary>A row's words start here and leave the right-hand column to the steps and the price.</summary>
+        private const float TextX = 160f;
+        private const float TextWidth = 520f;
+
+        /// <summary>The right-hand column: the steps on top, the price button under them, both on one centre line.</summary>
+        private const float SideX = -154f;
+        private const float SideWidth = 260f;
+        private const float StepsY = -44f;
+        private const float PriceY = -142f;
+        private const float PriceHeight = 116f;
 
         private RectTransform _content;
         private ScrollRect _scroll;
@@ -28,7 +39,8 @@ namespace GaliosDen.Game.UI
         protected override void Build()
         {
             _scroll = UiKit.Scroll(Root, "Buildings", Vector4.zero, out _content);
-            float y = 6f;
+            SoftEdges(_scroll);
+            float y = FadeEdge;
             foreach (var info in ManorCatalog.All)
             {
                 float height = info.Id == BuildingId.Barracks ? BarracksHeight : RowHeight;
@@ -39,13 +51,48 @@ namespace GaliosDen.Game.UI
             }
 
             y = BuildLegacy(y);
-            _content.sizeDelta = new Vector2(0, y + 10f);
+            _content.sizeDelta = new Vector2(0, y + FadeEdge);
+        }
+
+        /// <summary>The band at a list's upper and lower edge where its rows fade out instead of being cut.</summary>
+        internal const float FadeEdge = 22f;
+
+        internal static void SoftEdges(ScrollRect scroll) => scroll.viewport.GetComponent<RectMask2D>().softness = new Vector2Int(0, (int)FadeEdge);
+
+        /// <summary>The steps of a row, centred over its price: gold when built, an empty socket when not.</summary>
+        private static void BuildSteps(UiContext ui, RectTransform row, int count, List<Image> pips)
+        {
+            float step = PipStep(count);
+            for (int i = 0; i < count; i++)
+            {
+                pips.Add(ui.Chrome.Sprite(row, "Pip", UiArt.Diamond, new Vector2(1, 1), new Vector2(SideX + (i - (count - 1) * 0.5f) * step, StepsY), Vector2.one * PipSize(count), UiColors.Gold));
+            }
+        }
+
+        private static void PaintSteps(List<Image> pips, int filled)
+        {
+            for (int i = 0; i < pips.Count; i++) pips[i].color = i < filled ? UiColors.Gold : UiColors.Gold.WithAlpha(0.2f);
+        }
+
+        /// <summary>What a row does (two lines) and, under it, what it gives now.</summary>
+        private static void BuildWords(UiContext ui, RectTransform row, string summary, float top, float width, out TextMeshProUGUI words, out TextMeshProUGUI now)
+        {
+            var left = new Vector2(0, 1);
+            words = ui.Type.Text(row, "Summary", summary, TextStyle.Caption, left, new Vector2(TextX, top), new Vector2(width, width > TextWidth ? 76 : 106), TextAlignmentOptions.TopLeft); // three lines beside a price, two across the row
+            words.rectTransform.pivot = new Vector2(0, 1);
+            words.lineSpacing = -8f;
+            now = ui.Type.Text(row, "Now", "", TextStyle.Label, left, new Vector2(TextX, -RowHeight + 32f), new Vector2(width, 40), TextAlignmentOptions.Left);
+            now.rectTransform.pivot = new Vector2(0, 0.5f);
+            now.fontSize = UiSpace.MinText;
+            now.characterSpacing = 1f;
+            now.color = UiColors.Heal;
+            now.textWrappingMode = TextWrappingModes.NoWrap;
         }
 
         private void BuildClasses(RectTransform row)
         {
             var classes = HeroClassCatalog.All;
-            float step = 176f;
+            float step = 188f;
             float start = -(classes.Count - 1) * step * 0.5f;
             for (int i = 0; i < classes.Count; i++)
             {
@@ -61,10 +108,10 @@ namespace GaliosDen.Game.UI
             RefreshLegacy();
         }
 
-        /// <summary>Pips of a row: 30 apart up to five, closer and smaller past that, so the "now" line still fits.</summary>
-        internal static float PipStep(int count) => count > 5 ? 22f : 30f;
+        /// <summary>Pips of a row: 30 apart up to five, closer and smaller past that, so they keep to the price's width.</summary>
+        internal static float PipStep(int count) => count > 5 ? 25f : 34f;
 
-        internal static float PipSize(int count) => count > 5 ? 17f : 22f;
+        internal static float PipSize(int count) => count > 5 ? 21f : 26f;
 
         public override void Shown()
         {
@@ -161,37 +208,20 @@ namespace GaliosDen.Game.UI
                 _group = gameObject.AddComponent<CanvasGroup>();
                 var left = new Vector2(0, 1);
                 _medallion = ui.Chrome.Medallion(_rt, "Icon", left, new Vector2(82, -96), 112, Lexicon.BuildingIcon(_info.Id), Palette.Hex(0x2C2337), UiColors.Gold);
-                _name = ui.Type.Text(_rt, "Name", _info.Name, TextStyle.Subheading, left, new Vector2(160, -26), new Vector2(480, 50), TextAlignmentOptions.Left);
+                _name = ui.Type.Text(_rt, "Name", _info.Name, TextStyle.Subheading, left, new Vector2(TextX, -22), new Vector2(_info.Id == BuildingId.Barracks ? 780 : TextWidth, 50), TextAlignmentOptions.Left);
                 _name.rectTransform.pivot = new Vector2(0, 1);
-                _name.fontSize = 38;
+                _name.fontSize = 40;
                 _name.textWrappingMode = TextWrappingModes.NoWrap;
                 ui.Type.Gold(_name, glow: false);
 
                 bool barracks = _info.Id == BuildingId.Barracks;
-                int pips = barracks ? 0 : _info.MaxLevel;
-                for (int i = 0; i < pips; i++)
-                {
-                    var pip = ui.Chrome.Sprite(_rt, "Pip", UiArt.Diamond, left, new Vector2(170 + i * PipStep(pips), -96), Vector2.one * PipSize(pips), UiColors.Gold);
-                    _pips.Add(pip);
-                }
-
-                float textY = barracks ? -86 : -122;
-                _summary = ui.Type.Text(_rt, "Summary", _info.Summary, TextStyle.Caption, left, new Vector2(160, textY), new Vector2(520, 60), TextAlignmentOptions.TopLeft);
-                _summary.rectTransform.pivot = new Vector2(0, 1);
-                _summary.fontSize = 25;
-                _summary.color = TypeKit.Parchment;
-                _summary.lineSpacing = -6f;
-
-                _now = ui.Type.Text(_rt, "Now", "", TextStyle.Label, left, new Vector2(160 + 160, -96), new Vector2(340, 30), TextAlignmentOptions.Left);
-                _now.rectTransform.pivot = new Vector2(0, 0.5f);
-                _now.fontSize = 21;
-                _now.color = UiColors.Heal;
-                _now.textWrappingMode = TextWrappingModes.NoWrap;
+                if (!barracks) BuildSteps(ui, _rt, _info.MaxLevel, _pips);
+                BuildWords(ui, _rt, _info.Summary, -76f, barracks ? 780f : TextWidth, out _summary, out _now);
                 _now.gameObject.SetActive(!barracks);
 
                 if (!barracks)
                 {
-                    _buy = ui.Chrome.Button(_rt, "Buy", "BUILD", new Vector2(1, 1), new Vector2(-150, -RowHeight * 0.5f), new Vector2(256, 104), ButtonKind.Secondary,
+                    _buy = ui.Chrome.Button(_rt, "Buy", "BUILD", new Vector2(1, 1), new Vector2(SideX, PriceY), new Vector2(SideWidth, PriceHeight), ButtonKind.Secondary,
                         () => _page.Buy(_info.Id, this), IconId.Coin);
                     _buy.LockedTap += _ => _page.Buy(_info.Id, this);
                 }
@@ -202,15 +232,13 @@ namespace GaliosDen.Game.UI
                 if (_info.Id == BuildingId.Barracks)
                 {
                     int unlocked = family.Manor.UnlockedClasses.Count;
-                    _name.text = $"Barracks  <size=70%><color=#{UiColors.HexOf(TypeKit.Parchment)}>{unlocked} of {HeroClassCatalog.All.Count} classes</color></size>";
+                    _name.text = $"Barracks  <size=76%><color=#{UiColors.HexOf(TypeKit.Parchment)}>{unlocked} of {HeroClassCatalog.All.Count} classes</color></size>";
                     return;
                 }
 
                 var manor = family.Manor;
                 int level = manor.Level(_info.Id);
-                for (int i = 0; i < _pips.Count; i++) _pips[i].color = i < level ? UiColors.Gold : UiColors.Gold.WithAlpha(0.18f);
-                float pipsEnd = 170 + _pips.Count * PipStep(_pips.Count) + 6;
-                _now.rectTransform.anchoredPosition = new Vector2(pipsEnd, -96);
+                PaintSteps(_pips, level);
                 _now.text = level > 0 ? "NOW " + EffectNow(family).ToUpperInvariant() : string.Empty;
 
                 var check = family.CheckBuild(_info.Id);
@@ -228,7 +256,10 @@ namespace GaliosDen.Game.UI
                     _buy.SetLocked(check == BuildCheck.Ok ? null : Lexicon.BuildReason(check, cost, manor, _info.Id));
                 }
 
-                _medallion.SetGlow(UiColors.Gold, check == BuildCheck.Ok ? 0.28f : 0f);
+                // A finished building wears a gold face; one the purse can raise now glows.
+                bool built = check == BuildCheck.Maxed;
+                _medallion.Set(Lexicon.BuildingIcon(_info.Id), built ? UiColors.Picked : Palette.Hex(0x2C2337), UiColors.Gold);
+                _medallion.SetGlow(UiColors.Gold, check == BuildCheck.Ok ? 0.34f : built ? 0.16f : 0f);
             }
 
             /// <summary>What the building gives the family at its current level, in a few words.</summary>
@@ -283,7 +314,7 @@ namespace GaliosDen.Game.UI
             public static ClassSlot Create(ManorPage page, RectTransform row, HeroClassInfo info, Vector2 at)
             {
                 var ui = page.Ui;
-                var rt = UiKit.Rect(row, info.Name, new Vector2(0.5f, 0f), at, new Vector2(170, 210));
+                var rt = UiKit.Rect(row, info.Name, new Vector2(0.5f, 0f), at, new Vector2(184, 210));
                 var slot = rt.gameObject.AddComponent<ClassSlot>();
                 slot._page = page;
                 slot._info = info;
@@ -296,11 +327,17 @@ namespace GaliosDen.Game.UI
                 button.onClick.AddListener(() => page.Unlock(info.Id, slot));
                 slot._medallion = ui.Chrome.Medallion(rt, "Icon", new Vector2(0.5f, 1f), new Vector2(0, -56), 104, Lexicon.ClassIcon(info.Id), Lexicon.ClassColor(info.Id), UiColors.Ivory);
                 slot._lock = ui.Chrome.Icon(rt, "Lock", IconId.Lock, new Vector2(0.5f, 1f), new Vector2(38, -92), 34, UiColors.Ivory);
-                slot._name = ui.Type.Text(rt, "Name", info.Name, TextStyle.BodyStrong, new Vector2(0.5f, 0f), new Vector2(0, 74), new Vector2(170, 36));
-                slot._name.fontSize = 27;
+                slot._name = ui.Type.Text(rt, "Name", info.Name, TextStyle.BodyStrong, new Vector2(0.5f, 0f), new Vector2(0, 74), new Vector2(184, 40));
+                slot._name.enableAutoSizing = true;
+                slot._name.fontSizeMin = 28f;
+                slot._name.fontSizeMax = 32f;
                 slot._name.textWrappingMode = TextWrappingModes.NoWrap;
-                slot._cost = ui.Type.Text(rt, "Cost", "", TextStyle.Label, new Vector2(0.5f, 0f), new Vector2(0, 40), new Vector2(170, 30));
-                slot._cost.fontSize = 21;
+                slot._cost = ui.Type.Text(rt, "Cost", "", TextStyle.Label, new Vector2(0.5f, 0f), new Vector2(0, 34), new Vector2(214, 38));
+                slot._cost.characterSpacing = 0f;
+                slot._cost.enableAutoSizing = true;
+                slot._cost.fontSizeMin = 28f;
+                slot._cost.fontSizeMax = UiSpace.MinText;
+                slot._cost.textWrappingMode = TextWrappingModes.NoWrap;
                 return slot;
             }
 
@@ -316,12 +353,12 @@ namespace GaliosDen.Game.UI
                 if (unlocked)
                 {
                     _cost.text = _info.StartsUnlocked ? "STARTER" : "UNLOCKED";
-                    _cost.color = UiColors.Heal.WithAlpha(0.85f);
+                    _cost.color = UiColors.Heal;
                 }
                 else
                 {
                     _cost.text = _info.UnlockCost + " GOLD";
-                    _cost.color = check == BuildCheck.Ok ? UiColors.Gold : TypeKit.Faint;
+                    _cost.color = check == BuildCheck.Ok ? UiColors.Gold : TypeKit.Parchment;
                 }
             }
 

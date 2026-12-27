@@ -38,8 +38,6 @@ namespace GaliosDen.Game.UI
 
         private static readonly string[] ShelfNames = { "GEAR", "SHRINE", "PACKS" };
         private static readonly IconId[] ShelfIcons = { IconId.Armory, IconId.Shrine, IconId.Pack };
-        private static readonly Color Picked = Palette.Hex(0x4A3A22);
-        private static readonly Color Unpicked = Palette.Hex(0x2C2337);
 
         private readonly CarvedButton[] _shelfButtons = new CarvedButton[3];
         private readonly RectTransform[] _shelfRoots = new RectTransform[3];
@@ -176,6 +174,8 @@ namespace GaliosDen.Game.UI
                 _shelfRoots[i] = root;
                 _shelfGroups[i] = root.gameObject.AddComponent<CanvasGroup>();
             }
+
+            CarvedButton.SameSize(_shelfButtons);
 
             BuildGear(_shelfRoots[(int)Shelf.Gear]);
             BuildShrine(_shelfRoots[(int)Shelf.Shrine]);
@@ -334,7 +334,7 @@ namespace GaliosDen.Game.UI
         public override void Refresh()
         {
             if (Family == null) return;
-            for (int i = 0; i < _shelfButtons.Length; i++) _shelfButtons[i].SetFace(i == (int)_shelf ? Picked : Unpicked);
+            for (int i = 0; i < _shelfButtons.Length; i++) _shelfButtons[i].SetSelected(i == (int)_shelf);
             RefreshGear();
             RefreshShrine();
             RefreshPacks();
@@ -412,7 +412,7 @@ namespace GaliosDen.Game.UI
             _repairAll.SetLocked(cost <= 0 ? "Nothing worn needs mending" : CheapestRepair() > Family.Wallet ? "Needs " + CheapestRepair() + " gold" : null);
 
             _sort.SetLabel(_byPower ? "BY POWER" : "BY RARITY");
-            for (int i = 0; i < _filters.Length; i++) _filters[i].SetFace(i - 1 == _filter ? Picked : Unpicked);
+            for (int i = 0; i < _filters.Length; i++) _filters[i].SetSelected(i - 1 == _filter);
 
             // The stash: everything owned that is not worn, filtered and sorted. Cards are pooled.
             _stashItems.Clear();

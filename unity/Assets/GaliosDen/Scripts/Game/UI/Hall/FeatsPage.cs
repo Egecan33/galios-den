@@ -18,14 +18,14 @@ namespace GaliosDen.Game.UI
 
         protected override void Build()
         {
-            _count = Ui.Type.Text(Root, "Count", "", TextStyle.BodyStrong, new Vector2(0.5f, 1f), new Vector2(0, -22), new Vector2(900, 40));
-            _count.fontSize = 30;
-            var track = Ui.Chrome.Sprite(Root, "Track", UiArt.Pill, new Vector2(0.5f, 1f), new Vector2(0, -70), new Vector2(760, 16), new Color(1, 1, 1, 0.08f), true);
+            _count = Ui.Type.Text(Root, "Count", "", TextStyle.BodyStrong, new Vector2(0.5f, 1f), new Vector2(0, -24), new Vector2(900, 44));
+            _count.fontSize = 34;
+            var track = Ui.Chrome.Sprite(Root, "Track", UiArt.Pill, new Vector2(0.5f, 1f), new Vector2(0, -70), new Vector2(760, 18), new Color(1, 1, 1, 0.12f), true);
             track.pixelsPerUnitMultiplier = 4f;
-            _bar = Ui.Chrome.Sprite(track.rectTransform, "Bar", UiArt.Pill, new Vector2(0, 0.5f), Vector2.zero, new Vector2(760, 16), UiColors.Gold, true);
+            _bar = Ui.Chrome.Sprite(track.rectTransform, "Bar", UiArt.Pill, new Vector2(0, 0.5f), Vector2.zero, new Vector2(760, 18), UiColors.Gold, true);
             _bar.rectTransform.pivot = new Vector2(0, 0.5f);
             _bar.pixelsPerUnitMultiplier = 4f;
-            UiKit.Scroll(Root, "Feats", new Vector4(0, 0, 0, 100), out _content);
+            ManorPage.SoftEdges(UiKit.Scroll(Root, "Feats", new Vector4(0, 0, 0, 92), out _content));
         }
 
         public override void Refresh()
@@ -35,13 +35,13 @@ namespace GaliosDen.Game.UI
             int earned = book.Earned.Count;
             int total = FeatCatalog.All.Count;
             _count.text = $"{earned} of {total} feats earned";
-            _bar.rectTransform.sizeDelta = new Vector2(Mathf.Max(16f, 760f * earned / Mathf.Max(1, total)), 16f);
+            _bar.rectTransform.sizeDelta = new Vector2(Mathf.Max(16f, 760f * earned / Mathf.Max(1, total)), 18f);
             if (earned == _earned) return;
             _earned = earned;
 
             foreach (var row in _rows) Destroy(row.gameObject);
             _rows.Clear();
-            float y = 4f;
+            float y = ManorPage.FadeEdge;
             // Earned first, then the rest in catalog order.
             for (int pass = 0; pass < 2; pass++)
             {
@@ -52,14 +52,16 @@ namespace GaliosDen.Game.UI
                     var row = EntryRow.Create(Ui, _content, y, has ? CodexShelves.FeatIcon(feat.Id) : IconId.Lock, has ? Palette.Hex(0x4A3A22) : Palette.Hex(0x1A1422),
                         has ? UiColors.Gold : TypeKit.Faint, feat.Name, (has ? "EARNED  ·  " : "") + "+" + feat.RewardGold + " GOLD", feat.Description);
                     row.Title.color = has ? TypeKit.Ivory : TypeKit.Parchment;
-                    row.Kicker.color = has ? UiColors.Gold : TypeKit.Faint;
+                    row.Kicker.color = has ? UiColors.Gold : TypeKit.Parchment;
+                    // Earned: a bright gold line round the row. Waiting: the line barely shows.
+                    CursesPage.Frame(row, UiColors.Gold.WithAlpha(has ? 0.85f : 0.2f));
                     if (has) row.Medallion.SetGlow(UiColors.Gold, 0.2f);
                     _rows.Add(row);
-                    y += row.Height + 10f;
+                    y += row.Height + UiSpace.Gap * 0.75f;
                 }
             }
 
-            _content.sizeDelta = new Vector2(0, y + 16f);
+            _content.sizeDelta = new Vector2(0, y + ManorPage.FadeEdge);
         }
 
         public override void Shown()

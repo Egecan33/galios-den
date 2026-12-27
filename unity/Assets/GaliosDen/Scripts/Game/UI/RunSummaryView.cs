@@ -10,6 +10,7 @@ using GaliosDen.Core.Modes;
 using GaliosDen.Game.Art;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace GaliosDen.Game.UI
@@ -39,7 +40,7 @@ namespace GaliosDen.Game.UI
     /// the numbers rolling up (floor, gold carried, banked, kills), then what
     /// the run earned the family: feats, heirlooms, records, unlocks.
     /// </summary>
-    public sealed class RunSummaryView : MonoBehaviour
+    public sealed class RunSummaryView : MonoBehaviour, IPointerClickHandler
     {
         private UiContext _ui;
         private RectTransform _root;
@@ -57,6 +58,23 @@ namespace GaliosDen.Game.UI
 
         /// <summary>Most lines under the numbers: what fits between them and the live strip above the button at 1080x1920.</summary>
         private const int MaxExtras = 7;
+
+        /// <summary>The height a line takes, and what a line that wraps takes on top.</summary>
+        private const float RowStep = 76f, WrapStep = 22f;
+
+        /// <summary>Where the parts hang under the top edge at 1920 tall; a taller phone lets the whole block down a little.</summary>
+        private const float BannerY = -190f, HeirY = -306f, StoryY = -392f, NumbersY = -636f, ExtrasY = -830f;
+
+        private const float LiveY = 236f + 118f, LiveHeight = 220f;
+
+        private RectTransform _extrasPlate;
+        private CanvasGroup _plateGroup;
+        private readonly List<CanvasGroup> _extraGroups = new List<CanvasGroup>();
+        private readonly List<Vector2> _extraSpots = new List<Vector2>();
+        private float _drop;
+        private float _spare;
+        private float _shownAt;
+        private bool _skipped;
 
         /// <summary>The lines under the numbers, top to bottom, as shown (rich text).</summary>
         public IReadOnlyList<string> Lines => _extraTexts;
@@ -119,39 +137,48 @@ namespace GaliosDen.Game.UI
             _glow = chrome.Sprite(_root, "Glow", UiArt.Glow, new Vector2(0.5f, 1f), new Vector2(0, -300), new Vector2(1500, 700), new Color(1f, 0.75f, 0.3f, 0.25f));
 
             var top = new Vector2(0.5f, 1f);
-            _banner = type.Text(_root, "Banner", "ESCAPED", TextStyle.Title, top, new Vector2(0, -230), new Vector2(1040, 160));
+            _banner = type.Text(_root, "Banner", "ESCAPED", TextStyle.Title, top, new Vector2(0, BannerY), new Vector2(1000, 160));
             _banner.textWrappingMode = TextWrappingModes.NoWrap;
             _banner.enableAutoSizing = true;
             _banner.fontSizeMin = 60;
             _banner.fontSizeMax = 132;
-            _heir = type.Text(_root, "Heir", "", TextStyle.Subheading, top, new Vector2(0, -350), new Vector2(980, 60));
+            _heir = type.Text(_root, "Heir", "", TextStyle.Subheading, top, new Vector2(0, HeirY), new Vector2(1000, 60));
             _heir.textWrappingMode = TextWrappingModes.NoWrap;
             _heir.enableAutoSizing = true;
-            _heir.fontSizeMin = 28;
+            _heir.fontSizeMin = UiSpace.MinText;
             _heir.fontSizeMax = 46;
             _heir.color = TypeKit.Ivory;
-            _story = type.Text(_root, "Story", "", TextStyle.LoreItalic, top, new Vector2(0, -440), new Vector2(940, 110));
+            _story = type.Text(_root, "Story", "", TextStyle.LoreItalic, top, new Vector2(0, StoryY), new Vector2(940, 100));
             _story.color = TypeKit.Parchment;
 
-            _panel = chrome.Panel(_root, "Numbers", top, new Vector2(0, -700), new Vector2(1000, 330));
+            _panel = chrome.Panel(_root, "Numbers", top, new Vector2(0, NumbersY), new Vector2(1000, 340));
+            Rule(_panel, Vector2.zero, 880f, 0f);
+            Rule(_panel, Vector2.zero, 270f, 90f);
             string[] names = { "FLOOR", "GOLD CARRIED", "GOLD BANKED", "KILLS" };
             for (int i = 0; i < 4; i++)
             {
                 float x = (i % 2 == 0 ? -1 : 1) * 245f;
-                float y = i < 2 ? 70f : -86f;
+                float y = i < 2 ? 80f : -76f;
                 var cell = UiKit.Rect(_panel, "Cell", new Vector2(0.5f, 0.5f), new Vector2(x, y), new Vector2(470, 140));
                 _cells[i] = cell;
-                var number = type.Text(cell, "Value", "0", TextStyle.Number, new Vector2(0.5f, 0.5f), new Vector2(0, 18), new Vector2(460, 84));
-                number.fontSize = 72;
+                var number = type.Text(cell, "Value", "0", TextStyle.Number, new Vector2(0.5f, 0.5f), new Vector2(0, 20), new Vector2(460, 90));
+                number.fontSize = 80;
                 number.textWrappingMode = TextWrappingModes.NoWrap;
                 _ui.Type.Gold(number, glow: false);
                 _numbers[i] = RollingNumber.On(number);
-                _labels[i] = type.Text(cell, "Label", names[i], TextStyle.Label, new Vector2(0.5f, 0.5f), new Vector2(0, -48), new Vector2(460, 34));
+                _labels[i] = type.Text(cell, "Label", names[i], TextStyle.Label, new Vector2(0.5f, 0.5f), new Vector2(0, -44), new Vector2(460, 40));
                 _labels[i].color = TypeKit.Parchment;
-                _labels[i].fontSize = 22;
+                _labels[i].fontSize = UiSpace.MinText;
+                _labels[i].characterSpacing = 5f;
             }
 
-            _extras = UiKit.Rect(_root, "Extras", top, new Vector2(0, -900), new Vector2(1000, 600), new Vector2(0.5f, 1f));
+            // One plate carries every line, so none of them is read off the bare room behind the summary.
+            _extrasPlate = chrome.Panel(_root, "ExtrasPlate", top, new Vector2(0, ExtrasY), new Vector2(1000, 200), PanelStyle.Row);
+            _extrasPlate.pivot = new Vector2(0.5f, 1f);
+            _extrasPlate.anchoredPosition = new Vector2(0, ExtrasY);
+            _plateGroup = _extrasPlate.gameObject.AddComponent<CanvasGroup>();
+            _plateGroup.blocksRaycasts = false;
+            _extras = UiKit.Rect(_root, "Extras", top, new Vector2(0, ExtrasY), new Vector2(1000, 600), new Vector2(0.5f, 1f));
             BuildLive();
             _continue = chrome.Button(_root, "Continue", "CONTINUE", new Vector2(0.5f, 0f), new Vector2(0, 150), new Vector2(860, 140), ButtonKind.Primary, () =>
             {
@@ -162,8 +189,8 @@ namespace GaliosDen.Game.UI
 
         public void Show(RunEnd end, RunSummary summary, Heir heir)
         {
+            // It keeps its place in the canvas: lesson cards, toasts and the fade to black are drawn over it.
             _root.gameObject.SetActive(true);
-            _root.SetAsLastSibling();
             _ui.Play(UiCue.Reveal);
 
             _banner.text = end.Escaped ? "ESCAPED" : "FALLEN";
@@ -188,42 +215,114 @@ namespace GaliosDen.Game.UI
             _labels[2].text = summary != null && summary.VaultKept > 0 ? "SENT HOME" : "GOLD BANKED";
             for (int i = 0; i < 4; i++) Motion.Scale(_cells[i], 0.6f, 1f, 0.4f, Ease.OutBack, 0.45f + i * 0.12f);
 
+            // A tall phone has room to spare: the top block comes down a little instead of leaving it all in the middle.
+            float height = _root.rect.height;
+            _drop = Mathf.Clamp(height - 1920f, 0f, 480f) * 0.4f;
+            _banner.rectTransform.anchoredPosition = new Vector2(0, BannerY - _drop);
+            _heir.rectTransform.anchoredPosition = new Vector2(0, HeirY - _drop);
+            _story.rectTransform.anchoredPosition = new Vector2(0, StoryY - _drop);
+            _glow.rectTransform.anchoredPosition = new Vector2(0, -300 - _drop);
+            _extras.anchoredPosition = new Vector2(0, ExtrasY - _drop - 12f);
+            _extrasPlate.anchoredPosition = new Vector2(0, ExtrasY - _drop);
+            float floor = HasLive(summary) ? LiveY + LiveHeight * 0.5f : _continue.Rect.anchoredPosition.y + 70f;
+            _spare = height + ExtrasY - _drop - floor - UiSpace.M - 24f - MaxExtras * RowStep;
+
             BuildExtras(end, summary, heir);
+            _extrasPlate.gameObject.SetActive(_extraRows.Count > 0);
             ShowLive(summary);
+            _shownAt = Time.unscaledTime;
+            _skipped = false;
 
             _continue.SetLabel(summary != null && summary.ChildrenAwait ? "THE FAMILY GROWS" : "BACK TO THE HALL");
             _continue.SetIcon(summary != null && summary.ChildrenAwait ? IconId.Family : IconId.Manor);
             Motion.Fade(_group, 0f, 1f, 0.3f);
             Motion.Scale(_continue.Rect, 0.5f, 1f, 0.4f, Ease.OutBack, 1.3f);
-            Motion.Move(_panel, new Vector2(0, -760), new Vector2(0, -700), 0.45f, Ease.OutBackSoft, 0.35f);
+            Motion.Move(_panel, new Vector2(0, NumbersY - _drop - 60f), new Vector2(0, NumbersY - _drop), 0.45f, Ease.OutBackSoft, 0.35f);
+            Motion.Fade(_plateGroup, 0f, 1f, 0.3f, Ease.OutCubic, 0.85f);
+        }
+
+        /// <summary>A tap anywhere but the button: the lines stop arriving one by one and all stand there.</summary>
+        public void OnPointerClick(PointerEventData eventData) => Skip();
+
+        /// <summary>Ends the entrance at once (a tap while the lines still come in).</summary>
+        public void Skip()
+        {
+            // The tap that ended the fight must not also skip what it earned.
+            if (_skipped || !Visible || Time.unscaledTime - _shownAt < 0.3f) return;
+            _skipped = true;
+            MagicText.On(_banner).Finish();
+            MagicText.On(_story).Finish();
+            foreach (var number in _numbers) number.Set(number.Value, false);
+            foreach (var cell in _cells) Settle(cell, cell.anchoredPosition);
+            Settle(_panel, new Vector2(0, NumbersY - _drop));
+            Settle(_continue.Rect, _continue.Rect.anchoredPosition);
+            Settle(_plateGroup);
+            for (int i = 0; i < _extraGroups.Count; i++)
+            {
+                Settle(_extraGroups[i]);
+                Settle((RectTransform)_extraRows[i].transform, _extraSpots[i]);
+            }
+
+            if (!_live.gameObject.activeSelf) return;
+            Settle(_liveGroup);
+            Settle(_live, new Vector2(0, LiveY));
+        }
+
+        private static void Settle(RectTransform rt, Vector2 spot)
+        {
+            Motion.Kill(rt);
+            rt.localScale = Vector3.one;
+            rt.anchoredPosition = spot;
+        }
+
+        private static void Settle(CanvasGroup group)
+        {
+            Motion.Kill(group);
+            group.alpha = 1f;
+        }
+
+        /// <summary>A hairline that fades out at both ends, between the four numbers.</summary>
+        private void Rule(RectTransform parent, Vector2 at, float length, float degrees)
+        {
+            var line = _ui.Chrome.Sprite(parent, "Rule", UiArt.Highlight, new Vector2(0.5f, 0.5f), at, new Vector2(length, 3f), UiColors.GoldFaint);
+            line.rectTransform.localRotation = Quaternion.Euler(0, 0, degrees);
         }
 
         private void BuildLive()
         {
-            _live = _ui.Chrome.Panel(_root, "Live", new Vector2(0.5f, 0f), new Vector2(0, 236 + 118), new Vector2(1000, 220), PanelStyle.Row);
+            _live = _ui.Chrome.Panel(_root, "Live", new Vector2(0.5f, 0f), new Vector2(0, LiveY), new Vector2(1000, LiveHeight), PanelStyle.Row);
 
             _liveGroup = _live.gameObject.AddComponent<CanvasGroup>();
             _liveGroup.blocksRaycasts = false;
             var left = new Vector2(0, 1);
-            _ui.Chrome.Medallion(_live, "Laurel", left, new Vector2(74, -74), 96, IconId.Laurel, Palette.Hex(0x4A3A22), UiColors.Gold);
-            _renown = _ui.Type.Text(_live, "Renown", "", TextStyle.Number, left, new Vector2(74, -150), new Vector2(140, 40));
-            _renown.fontSize = 28;
+            _ui.Chrome.Medallion(_live, "Laurel", left, new Vector2(82, -82), 104, IconId.Laurel, Palette.Hex(0x4A3A22), UiColors.Gold);
+            _renown = _ui.Type.Text(_live, "Renown", "", TextStyle.Number, left, new Vector2(82, -164), new Vector2(150, 44));
+            _renown.fontSize = 36;
             _renown.color = UiColors.Gold;
-            _rank = _ui.Type.Text(_live, "Rank", "", TextStyle.BodyStrong, left, new Vector2(150 + 200, -40), new Vector2(400, 44), TextAlignmentOptions.Left);
-            _rank.fontSize = 30;
+            _rank = _ui.Type.Text(_live, "Rank", "", TextStyle.BodyStrong, left, new Vector2(164 + 220, -46), new Vector2(440, 48), TextAlignmentOptions.Left);
+            _rank.textWrappingMode = TextWrappingModes.NoWrap;
+            _rank.enableAutoSizing = true;
+            _rank.fontSizeMin = UiSpace.MinText;
+            _rank.fontSizeMax = 36;
             _rank.color = TypeKit.Ivory;
-            _rankBar = FillBar.Create(_ui.Chrome, _live, "RankBar", left, new Vector2(560 + 200, -40), new Vector2(380, 20), UiColors.Gold);
-            _deeds = _ui.Type.Text(_live, "Deeds", "", TextStyle.Caption, left, new Vector2(150 + 400, -100), new Vector2(800, 40), TextAlignmentOptions.Left);
-            _deeds.fontSize = 26;
+            _rankBar = FillBar.Create(_ui.Chrome, _live, "RankBar", left, new Vector2(620 + 174, -46), new Vector2(348, 22), UiColors.Gold);
+            _deeds = _ui.Type.Text(_live, "Deeds", "", TextStyle.Caption, left, new Vector2(164 + 402, -108), new Vector2(804, 44), TextAlignmentOptions.Left);
+            _deeds.fontSize = UiSpace.MinText;
             _deeds.color = TypeKit.Parchment;
             _deeds.textWrappingMode = TextWrappingModes.NoWrap;
             _deeds.overflowMode = TextOverflowModes.Ellipsis;
-            _boardLine = _ui.Type.Text(_live, "Board", "", TextStyle.Caption, left, new Vector2(150 + 400, -154), new Vector2(800, 40), TextAlignmentOptions.Left);
-            _boardLine.fontSize = 26;
+            _boardLine = _ui.Type.Text(_live, "Board", "", TextStyle.Caption, left, new Vector2(164 + 402, -164), new Vector2(804, 44), TextAlignmentOptions.Left);
+            _boardLine.fontSize = UiSpace.MinText;
             _boardLine.color = TypeKit.Parchment;
             _boardLine.textWrappingMode = TextWrappingModes.NoWrap;
             _boardLine.overflowMode = TextOverflowModes.Ellipsis;
             _live.gameObject.SetActive(false);
+        }
+
+        private static bool HasLive(RunSummary summary)
+        {
+            var live = summary?.Live;
+            return live != null && live != LiveRunResult.Empty && (live.Renown > 0 || live.Deeds.Count > 0 || live.Boards.Count > 0);
         }
 
         private void ShowLive(RunSummary summary)
@@ -231,7 +330,7 @@ namespace GaliosDen.Game.UI
             if (_boardWork != null) StopCoroutine(_boardWork);
             _boardWork = null;
             var live = summary?.Live;
-            bool show = live != null && live != LiveRunResult.Empty && (live.Renown > 0 || live.Deeds.Count > 0 || live.Boards.Count > 0);
+            bool show = HasLive(summary);
             _live.gameObject.SetActive(show);
             if (!show) return;
 
@@ -280,7 +379,7 @@ namespace GaliosDen.Game.UI
             else if (live.Boards.Count > 0 && best == null) _boardLine.text = "No new best on the boards this time";
 
             Motion.Fade(_liveGroup, 0f, 1f, 0.3f, Ease.OutCubic, 1.1f);
-            Motion.Move(_live, new Vector2(0, 236 + 118 - 30), new Vector2(0, 236 + 118), 0.35f, Ease.OutBackSoft, 1.1f);
+            Motion.Move(_live, new Vector2(0, LiveY - 30f), new Vector2(0, LiveY), 0.35f, Ease.OutBackSoft, 1.1f);
         }
 
         /// <summary>Works out where the run put the house on its board, a rival a frame, then says it.</summary>
@@ -331,6 +430,8 @@ namespace GaliosDen.Game.UI
         {
             foreach (var go in _extraRows) Destroy(go);
             _extraRows.Clear();
+            _extraGroups.Clear();
+            _extraSpots.Clear();
             _extraTexts.Clear();
             BountyRow = null;
             YearsRow = null;
@@ -482,7 +583,7 @@ namespace GaliosDen.Game.UI
         /// <summary>Where this Daily Den run lands among today's rival houses.</summary>
         private void DailyPlace(ref float y, ref int n, int score)
         {
-            var rivals = DailyBoardView.Rivals(DailyDen.Today(_family?.Clock));
+            var rivals = DailyBoardView.Rivals(_family != null ? _family.Live.Today : DailyDen.Today(null));
             var board = DailyBoard.With(rivals, "You", score, true);
             int place = DailyBoard.PlaceOfPlayer(board);
             Extra(ref y, ref n, IconId.Feats, place <= 3 ? UiColors.Gold : UiColors.Ivory,
@@ -492,24 +593,39 @@ namespace GaliosDen.Game.UI
         private RectTransform Extra(ref float y, ref int n, IconId icon, Color tint, string text)
         {
             if (n >= MaxExtras) return null;
-            var row = UiKit.Rect(_extras, "Extra", new Vector2(0.5f, 1f), new Vector2(0, -y - 36f), new Vector2(940, 68));
+            var row = UiKit.Rect(_extras, "Extra", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(940, 68));
             var group = row.gameObject.AddComponent<CanvasGroup>();
             _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(34, 0), 60, icon, Color.Lerp(tint, Color.black, 0.65f), tint);
-            var label = _ui.Type.Text(row, "Text", text, TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(84 + 420, 0), new Vector2(840, 60), TextAlignmentOptions.Left);
-            label.fontSize = 30;
-            label.textWrappingMode = TextWrappingModes.NoWrap;
-            // A long line (three gear names) shrinks a little before it is cut.
-            label.enableAutoSizing = true;
-            label.fontSizeMax = 30;
-            label.fontSizeMin = 23;
+            var label = _ui.Type.Text(row, "Text", text, TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(84 + 426, 0), new Vector2(852, 60), TextAlignmentOptions.Left);
+            label.fontSize = 32;
             label.overflowMode = TextOverflowModes.Ellipsis;
-            label.color = Color.Lerp(tint, Color.white, 0.5f);
-            Motion.Fade(group, 0f, 1f, 0.25f, Ease.OutCubic, 1.0f + n * 0.12f);
-            Motion.Move(row, new Vector2(-40, -y - 36f), new Vector2(0, -y - 36f), 0.35f, Ease.OutBackSoft, 1.0f + n * 0.12f);
+            label.color = Color.Lerp(tint, Color.white, 0.6f);
+
+            // A long line (three gear names, German) takes a second line while the plate has room for it, then an ellipsis.
+            float height = 68f;
+            bool wraps = TextPipe.Preferred(label, text, 4000f, 60f).x > 848f;
+            if (wraps) label.fontSize = UiSpace.MinText;
+            if (wraps && _spare >= WrapStep)
+            {
+                _spare -= WrapStep;
+                height += WrapStep;
+                label.rectTransform.sizeDelta = new Vector2(852, height);
+                label.lineSpacing = -12f;
+            }
+            else label.textWrappingMode = TextWrappingModes.NoWrap;
+
+            row.sizeDelta = new Vector2(940, height);
+            var spot = new Vector2(0, -y - RowStep * 0.5f - (height - 68f) * 0.5f);
+            row.anchoredPosition = spot;
+            Motion.Fade(group, 0f, 1f, 0.25f, Ease.OutCubic, 0.95f + n * 0.1f);
+            Motion.Move(row, spot + new Vector2(-40, 0), spot, 0.3f, Ease.OutCubic, 0.95f + n * 0.1f);
             _extraRows.Add(row.gameObject);
+            _extraGroups.Add(group);
+            _extraSpots.Add(spot);
             _extraTexts.Add(text);
-            y += 76f;
+            y += RowStep + height - 68f;
             n++;
+            _extrasPlate.sizeDelta = new Vector2(1000, y + 24f);
             return row;
         }
     }

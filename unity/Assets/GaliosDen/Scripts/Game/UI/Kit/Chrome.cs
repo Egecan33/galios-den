@@ -11,9 +11,9 @@ namespace GaliosDen.Game.UI
     /// <summary>The UI's disciplined colours: obsidian and gold for chrome, crest for the family, red only for danger, teal for magic, green only for healing.</summary>
     public static class UiColors
     {
-        public static readonly Color ObsidianTop = Palette.Hex(0x241B2F);
-        public static readonly Color ObsidianBottom = Palette.Hex(0x0D0A13);
-        public static readonly Color ObsidianRow = Palette.Hex(0x1A1422);
+        public static readonly Color ObsidianTop = Palette.Hex(0x2B2139);
+        public static readonly Color ObsidianBottom = Palette.Hex(0x0F0B16);
+        public static readonly Color ObsidianRow = Palette.Hex(0x221A2E);
         public static readonly Color Gold = Palette.Hex(0xE8C467);
         public static readonly Color GoldDeep = Palette.Hex(0xA8781F);
         public static readonly Color GoldFaint = new Color(0.91f, 0.77f, 0.4f, 0.32f);
@@ -27,17 +27,47 @@ namespace GaliosDen.Game.UI
         public static readonly Color Burden = Palette.Hex(0xE5585D);
         public static readonly Color Quirk = Palette.Hex(0xA98BFF);
         public static readonly Color InkDark = Palette.Hex(0x2B1A07);
+
+        /// <summary>The face of a tab, chip or option that is the chosen one, and of its neighbours.</summary>
+        public static readonly Color Picked = Palette.Hex(0x4A3A22);
+        public static readonly Color Unpicked = Palette.Hex(0x2C2337);
+
         public static readonly Color Shadow = new Color(0f, 0f, 0f, 0.6f);
 
         public static string HexOf(Color c) => ColorUtility.ToHtmlStringRGB(c);
     }
 
+    /// <summary>
+    /// The one spacing scale, in canvas units of the 1080 x 1920 reference. Screens
+    /// take their margins, gaps and row heights from here so edges line up.
+    /// </summary>
+    public static class UiSpace
+    {
+        public const float Xs = 8f;
+        public const float S = 16f;
+        public const float M = 24f;
+        public const float L = 40f;
+        public const float Xl = 64f;
+
+        /// <summary>The side margin of every screen.</summary>
+        public const float Edge = 40f;
+
+        /// <summary>The gap between tiles and cards that belong together.</summary>
+        public const float Gap = 16f;
+
+        /// <summary>The smallest thing a thumb is asked to hit, both ways.</summary>
+        public const float Row = 122f;
+
+        /// <summary>The smallest text a player is asked to read.</summary>
+        public const float MinText = 30f;
+    }
+
     public enum PanelStyle
     {
-        /// <summary>Full depth: shadow, obsidian gradient, grain, top highlight, gold trim, ornament corners.</summary>
+        /// <summary>Full depth: shadow, obsidian gradient, grain, top highlight, the carved gold frame.</summary>
         Card,
 
-        /// <summary>Card without the corners: list rows and small cards.</summary>
+        /// <summary>A plain thin trim, a close shadow and no grain: list rows and small cards.</summary>
         Row,
 
         /// <summary>Lighter, translucent: HUD plates over the world.</summary>
@@ -114,30 +144,36 @@ namespace GaliosDen.Game.UI
         public void Dress(RectTransform rt, PanelStyle style)
         {
             bool glass = style == PanelStyle.Glass;
-            var shadow = Layer(rt, "Shadow", UiArt.Shadow, new Color(0, 0, 0, glass ? 0.35f : 0.62f), -46f, true);
+            bool row = style == PanelStyle.Row;
+
+            // A row's shadow stays close to it (half the blur), so a list of rows keeps clean gaps.
+            var shadow = Layer(rt, "Shadow", UiArt.Shadow, new Color(0, 0, 0, glass ? 0.35f : row ? 0.5f : 0.62f), row ? -23f : -46f, true);
+            if (row) shadow.pixelsPerUnitMultiplier = 2f;
             var srt = shadow.rectTransform;
-            srt.offsetMin += new Vector2(0, -12f);
-            srt.offsetMax += new Vector2(0, -12f);
+            var drop = new Vector2(0, row ? -5f : -12f);
+            srt.offsetMin += drop;
+            srt.offsetMax += drop;
 
-            var fill = Layer(rt, "Fill", style == PanelStyle.Row ? UiArt.FillSmall : UiArt.Fill, Color.white, 0f, true);
+            var fill = Layer(rt, "Fill", row ? UiArt.FillSmall : UiArt.Fill, Color.white, 0f, true);
             var gradient = fill.gameObject.AddComponent<VerticalGradient>();
-            var top = style == PanelStyle.Row ? UiColors.ObsidianRow : UiColors.ObsidianTop;
-            gradient.Set(top.WithAlpha(glass ? 0.78f : 0.97f), UiColors.ObsidianBottom.WithAlpha(glass ? 0.7f : 0.97f));
+            var top = row ? UiColors.ObsidianRow : UiColors.ObsidianTop;
+            gradient.Set(top.WithAlpha(glass ? 0.8f : 0.97f), UiColors.ObsidianBottom.WithAlpha(glass ? 0.74f : 0.97f));
 
-            if (!glass)
+            // The grain is its own texture and breaks the batch: big cards only.
+            if (style == PanelStyle.Card)
             {
                 var grain = new GameObject("Grain", typeof(RectTransform)).AddComponent<RawImage>();
                 var grt = grain.rectTransform;
                 grt.SetParent(rt, false);
-                Stretch(grt, 6f);
+                Stretch(grt, 8f);
                 grain.texture = UiArt.Grain;
-                grain.color = new Color(1, 1, 1, 0.12f);
+                grain.color = new Color(1, 1, 1, 0.05f);
                 grain.raycastTarget = false;
                 var tiler = grain.gameObject.AddComponent<GrainTiler>();
                 tiler.Refresh();
             }
 
-            var highlight = Layer(rt, "Highlight", UiArt.Highlight, new Color(1f, 0.95f, 0.85f, glass ? 0.1f : 0.16f), 0f, false);
+            var highlight = Layer(rt, "Highlight", UiArt.Highlight, new Color(1f, 0.95f, 0.85f, glass ? 0.12f : 0.2f), 0f, false);
             var hrt = highlight.rectTransform;
             hrt.anchorMin = new Vector2(0, 1);
             hrt.anchorMax = new Vector2(1, 1);
@@ -145,9 +181,14 @@ namespace GaliosDen.Game.UI
             hrt.offsetMin = new Vector2(30f, -5f);
             hrt.offsetMax = new Vector2(-30f, -1f);
 
-            var trim = Layer(rt, "Trim", style == PanelStyle.Row ? UiArt.TrimSmall : UiArt.Trim, UiColors.Gold.WithAlpha(style == PanelStyle.Card ? 0.5f : 0.3f), 6f, true);
-            if (style == PanelStyle.Card) Corners(rt, 56f, UiColors.Gold.WithAlpha(0.85f));
+            bool card = style == PanelStyle.Card;
+            var trim = Layer(rt, "Trim", card ? UiArt.Trim : UiArt.TrimSmall, UiColors.Gold.WithAlpha(card ? 0.92f : row ? 0.42f : 0.36f), card ? 8f : 5f, true);
+            LitFromAbove(trim);
         }
+
+        /// <summary>Gold catches the light at the top and falls to amber at the bottom.</summary>
+        private static void LitFromAbove(Image trim) =>
+            trim.gameObject.AddComponent<VerticalGradient>().Set(Color.white, new Color(0.82f, 0.68f, 0.52f, 0.85f));
 
         public void Corners(RectTransform rt, float size, Color color)
         {
@@ -256,8 +297,8 @@ namespace GaliosDen.Game.UI
 
             var label = Type.Fill(rt, "Text", text, TextStyle.Label, new Vector4(height * 0.92f, 0, 14f, 0), TextAlignmentOptions.Left);
             label.textWrappingMode = TextWrappingModes.NoWrap;
-            label.fontSize = height * 0.46f;
-            label.characterSpacing = 3f;
+            label.fontSize = Mathf.Min(height * 0.62f, Mathf.Max(UiSpace.MinText, height * 0.46f));
+            label.characterSpacing = 1f;
 
             SetChip(rt, text, icon, tint, width);
             return rt;
@@ -405,15 +446,24 @@ namespace GaliosDen.Game.UI
     }
 
     /// <summary>
-    /// A carved button. The face sinks 6 px onto its lip and the whole button
-    /// dips to 94% on press, then springs back. Locked buttons still take the
-    /// tap: they shake and say why.
+    /// A carved button. The face sinks 6 px onto its lip, darkens and the whole
+    /// button dips to 94% on press, then springs back. Locked buttons lie flat
+    /// and grey but still take the tap: they shake and say why. A chosen one
+    /// (a tab, a filter, an option) wears a bright trim and a diamond.
     /// </summary>
-    public sealed class CarvedButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler, IPointerEnterHandler
+    public sealed class CarvedButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler, IPointerEnterHandler, ICanvasRaycastFilter
     {
         private const float Sink = 6f;
 
-        private Chrome _chrome;
+        /// <summary>How far past its own edge a small button may catch a thumb.</summary>
+        private const float MaxReach = 24f;
+
+        /// <summary>Gold buttons at least this wide glow in the crest's colour.</summary>
+        private const float GlowFrom = 260f;
+
+        private static readonly Color LockedFace = Palette.Hex(0x37323D);
+        private static readonly Color LockedInk = Palette.Hex(0xB4ACB8);
+
         private ButtonKind _kind;
         private Action _onClick;
         private RectTransform _face;
@@ -421,12 +471,21 @@ namespace GaliosDen.Game.UI
         private Image _lip;
         private Image _glow;
         private Image _trim;
+        private Image _highlight;
+        private Image _shadow;
         private Image _icon;
+        private Image _mark;
+        private VerticalGradient _gradient;
+        private Chrome _chrome;
         private Spring _press = new Spring(0f);
         private Spring _hover = new Spring(0f);
         private bool _held;
+        private bool _selected;
+        private bool _wasLocked;
         private string _lockReason;
         private Color _faceColor;
+        private Color _labelInk;
+        private Color _iconInk;
         private float _breath;
 
         public TextMeshProUGUI Label { get; private set; }
@@ -439,6 +498,9 @@ namespace GaliosDen.Game.UI
         public RectTransform Rect => (RectTransform)transform;
 
         public bool Locked => _lockReason != null;
+
+        /// <summary>True while this is the chosen one of its group (<see cref="SetSelected"/>).</summary>
+        public bool Selected => _selected;
 
         /// <summary>Raised when a locked button is tapped, with the reason.</summary>
         public event Action<string> LockedTap;
@@ -453,6 +515,9 @@ namespace GaliosDen.Game.UI
             var hit = gameObject.AddComponent<Image>();
             hit.color = new Color(0, 0, 0, 0);
             hit.raycastTarget = true;
+            float reachX = Mathf.Clamp((UiSpace.Row - size.x) * 0.5f, 0f, MaxReach);
+            float reachY = Mathf.Clamp((UiSpace.Row - size.y) * 0.5f, 0f, MaxReach);
+            hit.raycastPadding = new Vector4(-reachX, -reachY, -reachX, -reachY);
             Button = gameObject.AddComponent<Button>();
             Button.transition = Selectable.Transition.None;
             Button.targetGraphic = hit;
@@ -461,58 +526,80 @@ namespace GaliosDen.Game.UI
             Button.navigation = nav;
             Button.onClick.AddListener(Clicked);
 
-            if (kind == ButtonKind.Primary)
+            bool primary = kind == ButtonKind.Primary;
+            if (primary && size.x >= GlowFrom)
             {
+                // The one big action glows; a small gold plus in a list would only smear its row.
                 _glow = chrome.Sprite(transform, "Glow", UiArt.Glow, new Vector2(0.5f, 0.5f), new Vector2(0, -4), size + new Vector2(200, 150), new Color(1, 1, 1, 0.42f));
                 chrome.RegisterCrestGlow(_glow);
             }
 
             if (kind != ButtonKind.Quiet)
             {
-                var shadow = chrome.Sprite(transform, "Shadow", UiArt.Shadow, new Vector2(0.5f, 0.5f), new Vector2(0, -14), size + new Vector2(70, 70), new Color(0, 0, 0, 0.5f), true);
-                _ = shadow;
+                _shadow = chrome.Sprite(transform, "Shadow", UiArt.Shadow, new Vector2(0.5f, 0.5f), new Vector2(0, -12), size + new Vector2(46, 46), new Color(0, 0, 0, 0.6f), true);
+                _shadow.pixelsPerUnitMultiplier = 2f;
             }
 
-            _faceColor = kind == ButtonKind.Primary ? Palette.Hex(0xE9BC52)
-                : kind == ButtonKind.Danger ? Palette.Hex(0x7A2228)
+            _faceColor = primary ? Palette.Hex(0xF7C95B)
+                : kind == ButtonKind.Danger ? Palette.Hex(0x8E2830)
                 : kind == ButtonKind.Quiet ? new Color(1, 1, 1, 0f)
-                : Palette.Hex(0x2C2337);
+                : Palette.Hex(0x352A43);
 
             _lip = chrome.Sprite(transform, "Lip", UiArt.ButtonFace, new Vector2(0.5f, 0.5f), new Vector2(0, -Sink), size, Darker(_faceColor, 0.42f), true);
             _faceImage = chrome.Sprite(transform, "Face", UiArt.ButtonFace, new Vector2(0.5f, 0.5f), Vector2.zero, size, _faceColor, true);
             _face = _faceImage.rectTransform;
-            var gradient = _faceImage.gameObject.AddComponent<VerticalGradient>();
-            gradient.Set(Color.white, new Color(0.78f, 0.74f, 0.74f, 1f));
+            _gradient = _faceImage.gameObject.AddComponent<VerticalGradient>();
 
             if (kind != ButtonKind.Quiet)
             {
-                _trim = chrome.Sprite(_face, "Trim", UiArt.TrimSmall, new Vector2(0.5f, 0.5f), Vector2.zero, size - new Vector2(10, 10), kind == ButtonKind.Primary ? new Color(1f, 0.95f, 0.75f, 0.55f) : UiColors.Gold.WithAlpha(0.45f), true);
-                var hl = chrome.Sprite(_face, "Highlight", UiArt.Highlight, new Vector2(0.5f, 1f), new Vector2(0, -4), new Vector2(size.x - 40, 4), new Color(1, 1, 1, kind == ButtonKind.Primary ? 0.5f : 0.18f));
-                _ = hl;
+                _trim = chrome.Sprite(_face, "Trim", UiArt.TrimSmall, new Vector2(0.5f, 0.5f), Vector2.zero, size - new Vector2(12, 12), Color.white, true);
+                _highlight = chrome.Sprite(_face, "Highlight", UiArt.Highlight, new Vector2(0.5f, 1f), new Vector2(0, -4), new Vector2(size.x - 40, 4), new Color(1, 1, 1, primary ? 0.6f : 0.2f));
             }
 
-            var ink = kind == ButtonKind.Primary ? UiColors.InkDark : UiColors.Ivory;
+            var ink = primary ? UiColors.InkDark : UiColors.Ivory;
             float iconSize = Mathf.Min(size.y * 0.5f, 64f);
             float textOffset = 0f;
             if (icon.HasValue)
             {
                 bool iconOnly = string.IsNullOrEmpty(label);
-                _icon = chrome.Icon(_face, "Icon", icon.Value, new Vector2(0.5f, 0.5f), Vector2.zero, iconOnly ? Mathf.Min(size.x, size.y) * 0.5f : iconSize, kind == ButtonKind.Primary ? UiColors.InkDark.WithAlpha(0.9f) : UiColors.Gold);
+                _icon = chrome.Icon(_face, "Icon", icon.Value, new Vector2(0.5f, 0.5f), Vector2.zero, iconOnly ? Mathf.Min(size.x, size.y) * 0.5f : iconSize, primary ? UiColors.InkDark.WithAlpha(0.95f) : UiColors.Gold);
                 if (!iconOnly) textOffset = iconSize * 0.5f + 8f;
             }
 
             if (!string.IsNullOrEmpty(label))
             {
-                var style = kind == ButtonKind.Primary ? TextStyle.Subheading : TextStyle.Button;
-                Label = chrome.Type.Text(_face, "Label", label, style, new Vector2(0.5f, 0.5f), new Vector2(textOffset, 2), new Vector2(size.x - 48 - textOffset * 2, size.y - 16));
+                var style = primary ? TextStyle.Subheading : TextStyle.Button;
+                Label = chrome.Type.Text(_face, "Label", label, style, new Vector2(0.5f, 0.5f), new Vector2(textOffset, 2), new Vector2(size.x - SideRoom - textOffset * 2, size.y - 16));
                 Label.color = ink;
-                Label.textWrappingMode = TextWrappingModes.NoWrap;
                 Label.enableAutoSizing = true;
-                Label.fontSizeMax = kind == ButtonKind.Primary ? Mathf.Min(56f, size.y * 0.4f) : Mathf.Min(40f, size.y * 0.38f);
-                Label.fontSizeMin = 22f;
-                if (kind == ButtonKind.Primary) Label.characterSpacing = 3f;
+                Label.fontSizeMax = Mathf.Max(primary ? Mathf.Min(56f, size.y * 0.4f) : Mathf.Min(40f, size.y * 0.38f), Mathf.Min(UiSpace.MinText, size.y * 0.5f));
+                FitLines(label);
+                if (primary) Label.characterSpacing = 3f;
                 if (_icon != null) LayoutIcon();
             }
+
+            ApplyColors();
+        }
+
+        /// <summary>What a label leaves free of the face, both sides together: less on a narrow tab.</summary>
+        private float SideRoom => Mathf.Min(48f, Rect.sizeDelta.x * 0.14f);
+
+        /// <summary>The smallest size at which a label of several words still stays on one line.</summary>
+        private const float OneLineFrom = 32f;
+
+        /// <summary>
+        /// A label of several words on a tall button goes on two lines before it shrinks
+        /// under the reading size; one word, or a low button, may shrink a little further.
+        /// </summary>
+        private void FitLines(string text)
+        {
+            bool lines = Rect.sizeDelta.y >= 96f && !string.IsNullOrEmpty(text) && text.IndexOf(' ') > 0;
+
+            // One line while it fits at a good size: "SEND EDITH DOWN" stays whole.
+            if (lines) lines = TextPipe.Preferred(Label, text).x * OneLineFrom / Mathf.Max(1f, Label.fontSizeMax) > Label.rectTransform.sizeDelta.x;
+            Label.textWrappingMode = lines ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
+            Label.lineSpacing = lines ? -18f : 0f;
+            Label.fontSizeMin = Mathf.Min(lines ? UiSpace.MinText : 24f, Label.fontSizeMax);
         }
 
         /// <summary>The icon beside the label, or null: tests check it never sits on the text.</summary>
@@ -525,16 +612,24 @@ namespace GaliosDen.Game.UI
         /// </summary>
         public void LayoutIcon()
         {
-            if (_icon == null || Label == null) return;
+            if (Label == null) return;
+            if (!_stacked) FitLines(Label.text);
+            EvenOut();
+            if (_icon == null || _stacked)
+            {
+                _layoutPending = false;
+                return;
+            }
 
             // A translated label too long to sit beside its icon even at its smallest size takes the
             // whole button and the icon steps aside, rather than the words running out of the face.
             if (_roomBeside < 0f) _roomBeside = Label.rectTransform.sizeDelta.x;
-            float roomAlone = ((RectTransform)Label.rectTransform.parent).rect.width - 48f;
+            float roomAlone = ((RectTransform)Label.rectTransform.parent).rect.width - SideRoom;
             if (Label.enableAutoSizing && roomAlone > _roomBeside && !string.IsNullOrEmpty(Label.text) && _icon.rectTransform.sizeDelta.x < roomAlone * 0.5f)
             {
                 float atMax = TextPipe.Preferred(Label, Label.text).x;
                 float atMin = atMax * Label.fontSizeMin / Mathf.Max(1f, Label.fontSizeMax);
+                if (Label.textWrappingMode == TextWrappingModes.Normal) atMin *= 0.6f; // two lines
                 bool alone = atMin > _roomBeside + 1f;
                 _icon.enabled = !alone;
                 Label.rectTransform.sizeDelta = new Vector2(alone ? roomAlone : _roomBeside, Label.rectTransform.sizeDelta.y);
@@ -572,12 +667,83 @@ namespace GaliosDen.Game.UI
             Label.rectTransform.anchoredPosition = new Vector2(iconSize * 0.5f + 7f, 2);
         }
 
+        /// <summary>
+        /// Stands the icon above the words instead of beside them, for a row of narrow
+        /// tabs: the words get the button's whole width, so they need not shrink.
+        /// </summary>
+        public void StackIcon(float iconSize = 44f)
+        {
+            if (_icon == null || Label == null) return;
+            _stacked = true;
+            _icon.enabled = true;
+            float height = Rect.sizeDelta.y;
+            float text = Mathf.Min(UiSpace.MinText, height * 0.34f);
+            float line = text * 1.25f;
+            float top = (height - iconSize - line) * 0.5f;
+            _icon.rectTransform.sizeDelta = new Vector2(iconSize, iconSize);
+            _icon.rectTransform.anchoredPosition = new Vector2(0f, height * 0.5f - top - iconSize * 0.5f);
+            Label.rectTransform.sizeDelta = new Vector2(Rect.sizeDelta.x - UiSpace.M, line);
+            Label.characterSpacing = 0f;
+            Label.rectTransform.anchoredPosition = new Vector2(0f, -height * 0.5f + top + line * 0.5f);
+            Label.textWrappingMode = TextWrappingModes.NoWrap;
+            Label.fontSizeMax = text;
+            Label.fontSizeMin = Mathf.Min(24f, text);
+            _fullSize = text;
+            LayoutIcon();
+        }
+
+        /// <summary>
+        /// Makes the words of buttons that stand side by side the same size: the largest
+        /// that fits them all, worked out again when the words or the language change.
+        /// </summary>
+        public static void SameSize(params CarvedButton[] group)
+        {
+            foreach (var button in group)
+            {
+                if (button == null || button.Label == null) continue;
+                button._group = group;
+                button._layoutPending = true;
+            }
+
+            foreach (var button in group)
+            {
+                if (button == null || button.Label == null) continue;
+                button.EvenOut();
+                break;
+            }
+        }
+
+        private void EvenOut()
+        {
+            if (_group == null) return;
+            float size = float.MaxValue;
+            foreach (var b in _group)
+            {
+                if (b == null || b.Label == null || string.IsNullOrEmpty(b.Label.text)) continue;
+                if (b._fullSize < 0f) b._fullSize = b.Label.fontSizeMax;
+                b.Label.fontSizeMax = b._fullSize;
+                float wide = TextPipe.Preferred(b.Label, b.Label.text).x;
+                if (b.Label.textWrappingMode == TextWrappingModes.Normal) wide *= 0.6f; // two lines
+                float room = b.Label.rectTransform.sizeDelta.x;
+                float fits = wide > room ? b._fullSize * room / wide : b._fullSize;
+                size = Mathf.Min(size, Mathf.Max(fits, b.Label.fontSizeMin));
+            }
+
+            foreach (var b in _group)
+            {
+                if (b != null && b.Label != null && b._fullSize > 0f) b.Label.fontSizeMax = Mathf.Min(size, b._fullSize);
+            }
+        }
+
         private bool _layoutPending;
+        private bool _stacked;
         private float _roomBeside = -1f;
+        private float _fullSize = -1f;
+        private CarvedButton[] _group;
 
         private void OnEnable()
         {
-            if (_icon != null && Label != null) _layoutPending = true;
+            if (Label != null && (_icon != null || _group != null)) _layoutPending = true;
         }
 
         private void LateUpdate()
@@ -589,6 +755,7 @@ namespace GaliosDen.Game.UI
         {
             if (Label == null) return;
             Label.text = text;
+            if (!_stacked) FitLines(text);
             LayoutIcon();
         }
 
@@ -606,22 +773,93 @@ namespace GaliosDen.Game.UI
             ApplyColors();
         }
 
+        /// <summary>
+        /// Marks the chosen one of a group (a tab, a filter, an option): a warm face, a bright
+        /// trim and a diamond on its lower edge, so it can be told apart without colour.
+        /// </summary>
+        public void SetSelected(bool selected)
+        {
+            _selected = selected;
+            _faceColor = selected ? UiColors.Picked : UiColors.Unpicked;
+            if (selected && _mark == null)
+            {
+                _mark = _chrome.Sprite(_face, "Mark", UiArt.Diamond, new Vector2(0.5f, 0f), new Vector2(0, 2f), new Vector2(24f, 24f), UiColors.Gold);
+            }
+
+            if (_mark != null) _mark.enabled = selected;
+            ApplyColors();
+        }
+
         public void SetFace(Color color)
         {
             _faceColor = color;
             ApplyColors();
         }
 
+        /// <summary>The padding round a small button never takes a tap that is on another button.</summary>
+        public bool IsRaycastLocationValid(Vector2 screenPoint, Camera eventCamera)
+        {
+            if (RectTransformUtility.RectangleContainsScreenPoint(Rect, screenPoint, eventCamera)) return true;
+            var parent = transform.parent;
+            if (parent == null) return true;
+            for (int i = 0; i < parent.childCount; i++)
+            {
+                var other = parent.GetChild(i);
+                if (other == transform || !other.gameObject.activeInHierarchy || !other.TryGetComponent<Selectable>(out _)) continue;
+                if (RectTransformUtility.RectangleContainsScreenPoint((RectTransform)other, screenPoint, eventCamera)) return false;
+            }
+
+            return true;
+        }
+
         private void ApplyColors()
         {
             if (_faceImage == null) return;
             bool locked = _lockReason != null;
-            var face = locked ? Desaturate(_faceColor, _kind == ButtonKind.Primary ? 0.75f : 0.4f) : _faceColor;
-            _faceImage.color = face;
-            _lip.color = Darker(face, 0.42f);
+            bool primary = _kind == ButtonKind.Primary;
+            bool quiet = _kind == ButtonKind.Quiet;
+
+            _faceImage.sprite = locked ? UiArt.ButtonFlat : UiArt.ButtonFace;
+            _faceImage.color = FaceNow();
+            _gradient.Set(Color.white, locked ? new Color(0.86f, 0.86f, 0.88f, 1f) : primary ? new Color(1f, 0.82f, 0.56f, 1f) : new Color(0.72f, 0.7f, 0.76f, 1f));
+            _lip.color = Darker(_faceColor, 0.42f);
+            _lip.enabled = !locked && _press.Value < 0.85f;
+            _face.anchoredPosition = new Vector2(0, locked ? -Sink : -Sink * Mathf.Clamp01(_press.Value));
             if (_glow != null) _glow.enabled = !locked;
-            if (Label != null) Label.alpha = locked ? 0.55f : 1f;
-            if (_icon != null) _icon.color = _icon.color.WithAlpha(locked ? 0.55f : 0.95f);
+            if (_highlight != null) _highlight.enabled = !locked;
+            if (_shadow != null) _shadow.enabled = !locked;
+            if (_trim != null)
+            {
+                _trim.color = locked ? LockedInk.WithAlpha(0.28f)
+                    : primary ? new Color(1f, 0.97f, 0.8f, 0.8f)
+                    : _selected ? new Color(1f, 0.88f, 0.52f, 1f)
+                    : UiColors.Gold.WithAlpha(0.62f);
+            }
+
+            // A gold button's dark ink would vanish on the grey face, so a locked one borrows
+            // the grey ink and gets its own back. The other kinds keep theirs, a little dimmer.
+            if (locked && !_wasLocked)
+            {
+                if (Label != null) _labelInk = Label.color;
+                if (_icon != null) _iconInk = _icon.color;
+            }
+
+            if (locked || _wasLocked)
+            {
+                if (Label != null) Label.color = !locked ? _labelInk : quiet ? _labelInk.WithAlpha(0.7f) : LockedInk;
+                if (_icon != null) _icon.color = !locked ? _iconInk : quiet ? _iconInk.WithAlpha(0.6f) : LockedInk.WithAlpha(0.85f);
+            }
+
+            _wasLocked = locked;
+        }
+
+        /// <summary>The face's colour for its state right now: locked, under a finger, under a pointer.</summary>
+        private Color FaceNow()
+        {
+            if (_lockReason != null) return _kind == ButtonKind.Quiet ? _faceColor : Color.Lerp(LockedFace, _faceColor.WithAlpha(1f), 0.12f);
+            var c = Color.Lerp(_faceColor, Color.white.WithAlpha(_faceColor.a), 0.12f * Mathf.Clamp01(_hover.Value));
+            if (_kind == ButtonKind.Quiet) return c.WithAlpha(0.1f * Mathf.Clamp01(_press.Value));
+            return Darker(c, 1f - 0.2f * Mathf.Clamp01(_press.Value));
         }
 
         private void Clicked()
@@ -665,8 +903,8 @@ namespace GaliosDen.Game.UI
             _held = false;
             _press.Snap(0f);
             _hover.Snap(0f);
-            if (_face != null) _face.anchoredPosition = Vector2.zero;
             transform.localScale = Vector3.one;
+            ApplyColors();
         }
 
         private void Update()
@@ -676,36 +914,36 @@ namespace GaliosDen.Game.UI
             {
                 _press.Step(dt, 900f, 30f);
                 float p = Mathf.Clamp(_press.Value, -0.4f, 1.2f);
-                _face.anchoredPosition = new Vector2(0, -Sink * Mathf.Clamp01(p));
+                bool locked = _lockReason != null;
+                if (!locked) _face.anchoredPosition = new Vector2(0, -Sink * Mathf.Clamp01(p));
                 float s = 1f - 0.06f * p;
                 transform.localScale = new Vector3(s, s, 1f);
-                _lip.enabled = p < 0.85f;
+                _lip.enabled = !locked && p < 0.85f;
+                _faceImage.color = FaceNow();
             }
 
             if (!_hover.Settled)
             {
                 _hover.Step(dt, 300f, 30f);
-                if (_lockReason == null) _faceImage.color = Color.Lerp(_faceColor, Color.Lerp(_faceColor, Color.white, 0.12f), _hover.Value);
+                _faceImage.color = FaceNow();
             }
 
             if (_glow != null && _glow.enabled)
             {
                 _breath += dt;
-                float a = 0.34f + 0.1f * Mathf.Sin(_breath * 2.2f);
+
+                // In small steps: a colour that changes every frame would re-batch the whole screen every frame.
+                float a = Motion.Reduced ? 0.38f : 0.34f + Mathf.Round(Mathf.Sin(_breath * 2.2f) * 8f) * 0.0125f;
                 var c = _glow.color;
-                c.a = Motion.Reduced ? 0.38f : a;
-                _glow.color = c;
+                if (Mathf.Abs(c.a - a) > 0.004f)
+                {
+                    c.a = a;
+                    _glow.color = c;
+                }
             }
         }
 
         private static Color Darker(Color c, float k) => new Color(c.r * k, c.g * k, c.b * k, c.a);
-
-        private static Color Desaturate(Color c, float amount)
-        {
-            float grey = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
-            var g = new Color(grey, grey, grey, c.a);
-            return Color.Lerp(c, g, amount) * new Color(0.8f, 0.8f, 0.8f, 1f);
-        }
     }
 
     /// <summary>An icon in a round medallion with a gold rim lit from above.</summary>
@@ -761,6 +999,8 @@ namespace GaliosDen.Game.UI
         private Image _head;
         private Image _hair;
         private Image _beard;
+        private Image _features;
+        private Image _fringe;
         private Image _rim;
         private Image _badgeFace;
         private Image _badgeIcon;
@@ -780,6 +1020,8 @@ namespace GaliosDen.Game.UI
             _hair = Add(transform, "HairBack", UiArt.HairLong, size, Vector2.zero, Color.black);
             _head = Add(transform, "Head", UiArt.Head, size, Vector2.zero, Color.white);
             _beard = Add(transform, "Beard", UiArt.Beard, size, Vector2.zero, Color.black);
+            _features = Add(transform, "Features", UiArt.Features, size, Vector2.zero, Color.white);
+            _fringe = Add(transform, "HairFront", UiArt.HairFront, size, Vector2.zero, Color.black);
             _rim = Add(transform, "Rim", UiArt.MedallionRim, size, Vector2.zero, Color.white);
             float badge = size * 0.36f;
             var at = new Vector2(size * 0.34f, -size * 0.34f);
@@ -798,6 +1040,7 @@ namespace GaliosDen.Game.UI
             _hair.sprite = hairStyle <= 1 ? UiArt.HairShort : hairStyle <= 3 ? UiArt.HairLong : UiArt.HairTied;
             _beard.enabled = beard;
             _beard.color = hair;
+            _fringe.color = hair;
             _badgeFace.color = Color.Lerp(classColor, Color.black, 0.2f);
             _badgeIcon.sprite = UiArt.Icon(classIcon);
         }
@@ -833,6 +1076,7 @@ namespace GaliosDen.Game.UI
     {
         private Image _track;
         private RectTransform _knob;
+        private Image _mark;
         private Spring _spring = new Spring(0f);
         private bool _on;
         private Action<bool> _changed;
@@ -850,6 +1094,7 @@ namespace GaliosDen.Game.UI
             view._track.type = Image.Type.Sliced;
             view._track.pixelsPerUnitMultiplier = 64f / 76f;
             view._track.raycastTarget = true;
+            view._track.raycastPadding = new Vector4(-8f, -24f, -8f, -24f);
             var edge = UiKit.Stretch(rt, "Edge").gameObject.AddComponent<Image>();
             edge.sprite = UiArt.TrimPill;
             edge.pixelsPerUnitMultiplier = 64f / 76f;
@@ -861,6 +1106,9 @@ namespace GaliosDen.Game.UI
             knob.sprite = UiArt.MedallionFace;
             knob.color = UiColors.Ivory;
             knob.raycastTarget = false;
+            view._mark = UiKit.Rect(view._knob, "Mark", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(36, 36)).gameObject.AddComponent<Image>();
+            view._mark.sprite = UiArt.Icon(IconId.Check);
+            view._mark.raycastTarget = false;
             view._travel = 32f;
             view.Set(false, true);
             return view;
@@ -894,6 +1142,9 @@ namespace GaliosDen.Game.UI
             float v = _spring.Value;
             _knob.anchoredPosition = new Vector2(Mathf.Lerp(-_travel, _travel, v), 0);
             _track.color = Color.Lerp(Palette.Hex(0x2A2234), Color.Lerp(UiColors.Magic, Color.black, 0.25f), Mathf.Clamp01(v));
+
+            // On is a tick on the knob too, not only a colour and a side.
+            _mark.color = Palette.Hex(0x14504C).WithAlpha(Mathf.Clamp01(v));
         }
     }
 }

@@ -71,6 +71,7 @@ namespace GaliosDen.Game.UI
             sheet._founder = founder;
             sheet.Build();
             root.gameObject.SetActive(false);
+            BackStack.Register(root, () => sheet.Open, sheet.Cancel);
             return sheet;
         }
 
@@ -100,16 +101,16 @@ namespace GaliosDen.Game.UI
             _body.fontSize = 32;
             _body.color = TypeKit.Parchment;
             _body.enableAutoSizing = true;
-            _body.fontSizeMin = 24;
+            _body.fontSizeMin = 30;
             _body.fontSizeMax = 32;
             _body.textWrappingMode = TextWrappingModes.Normal;
 
             var bottom = new Vector2(0.5f, 0f);
-            _keep = _ui.Chrome.Button(_panel, "Keep", "KEEP MY HOUSE", bottom, new Vector2(0, 92), new Vector2(640, 120), ButtonKind.Primary, Cancel, IconId.Shield);
-            _reset = _ui.Chrome.Button(_panel, "Reset", "RESET", bottom, new Vector2(-170, 262), new Vector2(380, 100), ButtonKind.Danger, Advance);
+            _keep = _ui.Chrome.Button(_panel, "Keep", "KEEP MY HOUSE", bottom, new Vector2(0, 114), new Vector2(640, 124), ButtonKind.Primary, Cancel, IconId.Shield);
+            _reset = _ui.Chrome.Button(_panel, "Reset", "RESET", bottom, new Vector2(-130, 268), new Vector2(380, 122), ButtonKind.Danger, Advance);
 
             // The last step: a seal held down while its ring fills.
-            _seal = UiKit.Rect(_panel, "Seal", bottom, new Vector2(0, 330), new Vector2(220, 220));
+            _seal = UiKit.Rect(_panel, "Seal", bottom, new Vector2(0, 352), new Vector2(220, 220));
             var hit = UiKit.Image(_seal, null, new Color(0, 0, 0, 0), raycast: true);
             hit.raycastTarget = true;
             _ui.Chrome.Medallion(_seal, "Face", new Vector2(0.5f, 0.5f), Vector2.zero, 150, IconId.Skull, Palette.Hex(0x2A1218), UiColors.Danger);
@@ -122,7 +123,7 @@ namespace GaliosDen.Game.UI
             _ring.fillOrigin = (int)Image.Origin360.Top;
             _ring.fillClockwise = true;
             _ring.fillAmount = 0f;
-            _sealLabel = _ui.Type.Text(_panel, "SealLabel", "HOLD THE SEAL TO RESET", TextStyle.Caption, bottom, new Vector2(0, 196), new Vector2(760, 40));
+            _sealLabel = _ui.Type.Text(_panel, "SealLabel", "HOLD THE SEAL TO RESET", TextStyle.Caption, bottom, new Vector2(0, 216), new Vector2(760, 40));
             _sealLabel.color = UiColors.Danger;
             _sealLabel.characterSpacing = 3f;
             _hold = hit.gameObject.AddComponent<HoldSensor>();
@@ -200,13 +201,8 @@ namespace GaliosDen.Game.UI
             if (!seal)
             {
                 _reset.SetLabel(step == 1 ? "RESET" : "YES, ALL OF IT");
-                _reset.Rect.anchoredPosition = new Vector2(step == 1 ? -170f : 170f, 262f);
+                _reset.Rect.anchoredPosition = new Vector2(step == 1 ? -130f : 130f, 268f);
             }
-        }
-
-        private void Update()
-        {
-            if (Open && Input.GetKeyDown(KeyCode.Escape) && !Platform.Phone.IsAndroid) Cancel();
         }
 
         /// <summary>Fills while a pointer is held down on it; completes once after <see cref="Seconds"/>; letting go empties it.</summary>
