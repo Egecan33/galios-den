@@ -41,7 +41,7 @@ URL options, useful for demos and testing:
 | `?dev=1` | Developer mode: a seeded old house (several generations, the dead, spouses) with everything open. Its history shows every family choice: matches within the house and with outsiders, a teacher pair that finished and one cut short, a score to settle and a child raised by the house. Every class bought with an adult of each at full might ready to go down, every Manor upgrade at its cap, every boss beaten (the secret one too), so every mode, curse, pack, heirloom and Pact condition and the full Blight are open; every feat, every Codex page, every lesson learned (the Tips switch still works), the best gear of every kind, House Rank 50 and the whole wardrobe; the purse refills to 99,999 so no purchase ever fails. It lives in a save of its own (keys ending `.dev`), so the player's house is never read or written, and a small "DEV" mark stays on screen. It persists between visits and works with the other switches (`lang=`, `gfx=`, `autopilot=`, `seed=` picks another house). Off the web: `-gd-dev` on the desktop build's command line |
 | `?dev=1&fresh` | Builds the developer house again (its own slot only; the player's save is untouched) |
 
-While it runs, the page exposes the game state as `window.galiosDen` (screen, floor, HP, enemy, duel state, FPS, frame time).
+While it runs with any launch parameter (`?seed=3`, `?autopilot=human`, ...), the page exposes the game state as `window.galiosDen` (screen, floor, HP, enemy, duel state, FPS, frame time).
 
 ## Architecture
 
