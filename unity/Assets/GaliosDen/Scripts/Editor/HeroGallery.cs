@@ -76,7 +76,7 @@ namespace GaliosDen.Editor
             catch (Exception e)
             {
                 Debug.LogError("[HeroGallery] failed: " + e);
-                if (Application.isBatchMode) EditorApplication.Exit(1);
+                GalleryArgs.Failed(e);
             }
         }
 
@@ -106,7 +106,7 @@ namespace GaliosDen.Editor
             catch (Exception e)
             {
                 Debug.LogError("[HeroGallery] concept failed: " + e);
-                if (Application.isBatchMode) EditorApplication.Exit(1);
+                GalleryArgs.Failed(e);
             }
         }
 
@@ -283,8 +283,8 @@ namespace GaliosDen.Editor
         private static void Genes(HeroClassId heroClass)
         {
             var genes = (GeneId[])Enum.GetValues(typeof(GeneId));
-            var behind = new Sheet(10, 5, 200, 270);
-            var front = new Sheet(10, 5, 200, 270);
+            var behind = new Sheet(10, (genes.Length + 9) / 10, 200, 270);
+            var front = new Sheet(10, (genes.Length + 9) / 10, 200, 270);
             var single = new GeneId[1];
             for (int i = 0; i < genes.Length; i++)
             {

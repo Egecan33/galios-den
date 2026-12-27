@@ -90,7 +90,7 @@ namespace GaliosDen.Editor
             catch (Exception e)
             {
                 Debug.LogError("[EnemyGallery] failed: " + e);
-                if (Application.isBatchMode) EditorApplication.Exit(1);
+                GalleryArgs.Failed(e);
             }
         }
 
