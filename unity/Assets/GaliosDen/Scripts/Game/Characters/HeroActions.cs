@@ -140,6 +140,10 @@ namespace GaliosDen.Game.Characters
         public Vector3 RiseTo;
         public Vector3 ChopFrom;
         public Vector3 ChopTo;
+
+        /// <summary>The counter's own stroke: a cut from over the shoulder, or the Duelist's thrust.</summary>
+        public Vector3 CounterFrom;
+        public Vector3 CounterTo;
         public Vector3 Flail = new Vector3(-40, 0, 70);
 
         /// <summary>Above 1 swings quicker (rapier), below 1 heavier (axe).</summary>
@@ -158,6 +162,7 @@ namespace GaliosDen.Game.Characters
             CutRightFrom = new Vector3(-10, -110, 90), CutRightTo = new Vector3(-10, 40, 95),
             RiseFrom = new Vector3(25, 0, 20), RiseTo = new Vector3(-150, 0, -10),
             ChopFrom = new Vector3(-170, 0, -15), ChopTo = new Vector3(5, 0, 0),
+            CounterFrom = new Vector3(-165, 0, -38), CounterTo = new Vector3(-22, -38, 34),
             Cast = CastStyle.RaiseShield,
         };
 
@@ -179,6 +184,7 @@ namespace GaliosDen.Game.Characters
             CutRightFrom = new Vector3(-80, -60, 0), CutRightTo = new Vector3(-80, 40, 0),
             RiseFrom = new Vector3(-20, 0, 0), RiseTo = new Vector3(-120, 0, 0),
             ChopFrom = new Vector3(-150, 0, -10), ChopTo = new Vector3(-60, 0, 0),
+            CounterFrom = new Vector3(-28, 32, -14), CounterTo = new Vector3(-64, -8, 0),
             Tempo = 1.35f,
             Lunge = 1.5f,
             Cast = CastStyle.Salute,
@@ -191,6 +197,7 @@ namespace GaliosDen.Game.Characters
             CutRightFrom = new Vector3(-185, 0, -10), CutRightTo = new Vector3(-40, 0, 4),
             RiseFrom = new Vector3(-185, 0, -10), RiseTo = new Vector3(-40, 0, 4),
             ChopFrom = new Vector3(-185, 0, -10), ChopTo = new Vector3(-40, 0, 4),
+            CounterFrom = new Vector3(-190, 0, -14), CounterTo = new Vector3(-38, -10, 8),
             Tempo = 0.7f,
             AlwaysChop = true,
             Lunge = 1.2f,
@@ -204,6 +211,7 @@ namespace GaliosDen.Game.Characters
             CutRightFrom = new Vector3(-30, -100, 80), CutRightTo = new Vector3(-30, 50, 80),
             RiseFrom = new Vector3(10, 0, 10), RiseTo = new Vector3(-140, 0, -10),
             ChopFrom = new Vector3(-160, 0, -10), ChopTo = new Vector3(-20, 0, 0),
+            CounterFrom = new Vector3(-150, 0, -28), CounterTo = new Vector3(-34, -24, 12),
             Cast = CastStyle.Throw,
         };
     }
@@ -211,9 +219,10 @@ namespace GaliosDen.Game.Characters
     /// <summary>
     /// Plays the hero's combat clips on top of the idle: parries, dodges,
     /// counters, slashes, the finisher, flinches and the class ability. Each
-    /// clip is a function of its normalised time, and the result is eased
-    /// toward with a short exponential follow, so a new clip can cut into an
-    /// old one at any moment (five slashes a second) without a pop. Every
+    /// clip is a function of its normalised time, and the body chases it on
+    /// short springs, so a new clip can cut into an old one at any moment
+    /// (five slashes a second) without a pop, and every move overshoots a
+    /// little and settles: hips first, then the arm, the head last. Every
     /// public call returns the clip's length in seconds of game time;
     /// <see cref="Impact"/> says when, after the call, its blow lands.
     /// Nothing here allocates per frame.
@@ -234,8 +243,36 @@ namespace GaliosDen.Game.Characters
             Gesture,
         }
 
-        /// <summary>How fast the output follows the clip: higher is snappier, lower is smoother.</summary>
-        private const float Follow = 34f;
+        /// <summary>How fast weights and turns follow the clip: higher is snappier, lower is smoother.</summary>
+        private const float Follow = 38f;
+
+        // The springs the body chases a clip on (radians per second, damping ratio): below 1 they overshoot and settle.
+        private const float ChaseStep = 1f / 180f;
+        private const float BodySpeed = 58f;
+        private const float BodyDamping = 0.6f;
+        private const float HeadSpeed = 44f;
+        private const float HeadDamping = 0.5f;
+        private const float ArmSpeed = 78f;
+        private const float ArmDamping = 0.7f;
+
+        /// <summary>A value that chases its target on a damped spring.</summary>
+        private struct Chase
+        {
+            public Vector3 Value;
+            private Vector3 _velocity;
+
+            public void Snap(Vector3 value)
+            {
+                Value = value;
+                _velocity = Vector3.zero;
+            }
+
+            public void Step(Vector3 target, float dt, float speed, float damping)
+            {
+                _velocity += ((target - Value) * (speed * speed) - _velocity * (2f * damping * speed)) * dt;
+                Value += _velocity * dt;
+            }
+        }
 
         private readonly HeroMoves _moves;
         private readonly bool _mirrored;
@@ -256,6 +293,16 @@ namespace GaliosDen.Game.Characters
         private RigPose _out;
         private float _propBlend;
         private float _propTarget;
+        private Chase _rootChase;
+        private Chase _bodyChase;
+        private Chase _headChase;
+        private Chase _weaponChase;
+        private Chase _offChase;
+        private Chase _leftChase;
+        private Chase _rightChase;
+        private Chase _crouchChase;
+        private float _guard;
+        private float _tired;
 
         private float _quirkClock;
         private float _nextQuirk = 6f;
@@ -295,6 +342,15 @@ namespace GaliosDen.Game.Characters
         /// (LeftLeg, RightLeg). Written in right-handed terms; mirrored here.
         /// </summary>
         public RigPose Stance;
+
+        /// <summary>
+        /// How worn out the heir is, 0 fresh to 1 on the last legs: while idle
+        /// the shoulders sink, the weapon droops and the breath comes hard.
+        /// </summary>
+        public float Fatigue;
+
+        /// <summary>How strongly the blade draws its arc right now: above 0 only while a stroke runs through.</summary>
+        public float Trail { get; private set; }
 
         /// <summary>Seconds after the last call at which its blow, release or note happens.</summary>
         public float Impact { get; private set; }
@@ -391,6 +447,7 @@ namespace GaliosDen.Game.Characters
         {
             _target = default;
             _propTarget = 0f;
+            Trail = 0f;
             if (_clip != Clip.None)
             {
                 _time += dt;
@@ -402,6 +459,7 @@ namespace GaliosDen.Game.Characters
             }
 
             Quirks(rig, dt);
+            Stand(rig, dt);
             _target.BodyEuler += new Vector3(Stance.BodyEuler.x, Mirror1(Stance.BodyEuler.y), Mirror1(Stance.BodyEuler.z));
             _target.HeadEuler += new Vector3(Stance.HeadEuler.x, Mirror1(Stance.HeadEuler.y), Mirror1(Stance.HeadEuler.z));
             // Legs: the left pivot is always on screen left, so a mirrored stance swaps them.
@@ -410,21 +468,41 @@ namespace GaliosDen.Game.Characters
             _target.LeftLeg += left;
             _target.RightLeg += right;
 
+            // An arm that carried no pose starts from where it hangs, so a stroke never comes in from nowhere.
+            if (_out.WeaponWeight < 0.04f) _weaponChase.Snap(rig.weaponRest);
+            if (_out.OffWeight < 0.04f && _target.OffWeight > 0f) _offChase.Snap(rig.guardWithOffArm ? rig.offArmGuard : _target.Off);
+
             float k = 1f - Mathf.Exp(-dt * Follow);
-            _out.Root = Vector3.Lerp(_out.Root, _target.Root, k);
+            var crouch = new Vector3(_target.Crouch, 0f, 0f);
+            for (float rest = Mathf.Min(dt, 0.25f); rest > 0f; rest -= ChaseStep)
+            {
+                float step = Mathf.Min(rest, ChaseStep);
+                _rootChase.Step(_target.Root, step, BodySpeed, BodyDamping + 0.15f);
+                _bodyChase.Step(_target.BodyEuler, step, BodySpeed, BodyDamping);
+                _crouchChase.Step(crouch, step, BodySpeed, BodyDamping);
+                _headChase.Step(_target.HeadEuler, step, HeadSpeed, HeadDamping);
+                _leftChase.Step(_target.LeftLeg, step, BodySpeed, BodyDamping + 0.1f);
+                _rightChase.Step(_target.RightLeg, step, BodySpeed, BodyDamping + 0.1f);
+                // Poses only move while they carry weight, so a fading pose does not drift.
+                if (_target.WeaponWeight > 0f) _weaponChase.Step(_target.Weapon, step, ArmSpeed, ArmDamping);
+                if (_target.OffWeight > 0f) _offChase.Step(_target.Off, step, ArmSpeed, ArmDamping);
+            }
+
+            // The springs may carry the body past its mark, but never into the floor.
+            _out.Root = _rootChase.Value;
+            _out.Root.y = Mathf.Max(0f, _out.Root.y);
             _out.RootYaw = Mathf.LerpAngle(_out.RootYaw, _target.RootYaw, k);
-            _out.BodyEuler = Vector3.Lerp(_out.BodyEuler, _target.BodyEuler, k);
-            _out.Crouch = Mathf.Lerp(_out.Crouch, _target.Crouch, k);
-            _out.HeadEuler = Vector3.Lerp(_out.HeadEuler, _target.HeadEuler, k);
-            _out.LeftLeg = Vector3.Lerp(_out.LeftLeg, _target.LeftLeg, k);
-            _out.RightLeg = Vector3.Lerp(_out.RightLeg, _target.RightLeg, k);
+            _out.BodyEuler = _bodyChase.Value;
+            _out.Crouch = _crouchChase.Value.x;
+            _out.HeadEuler = _headChase.Value;
+            _out.LeftLeg = _leftChase.Value;
+            _out.RightLeg = _rightChase.Value;
             _out.Windup = Mathf.Lerp(_out.Windup, _target.Windup, k);
             // A tremor is faster than the follow; it goes straight through.
             _out.WeaponAdd = _target.WeaponAdd;
-            // Poses only move while they carry weight, so a fading pose does not drift.
-            if (_target.WeaponWeight > 0f) _out.Weapon = Vector3.Lerp(_out.Weapon, _target.Weapon, k);
+            _out.Weapon = _weaponChase.Value;
             _out.WeaponWeight = Mathf.Lerp(_out.WeaponWeight, _target.WeaponWeight, k);
-            if (_target.OffWeight > 0f) _out.Off = Vector3.Lerp(_out.Off, _target.Off, k);
+            _out.Off = _offChase.Value;
             _out.OffWeight = Mathf.Lerp(_out.OffWeight, _target.OffWeight, k);
             rig.act = _out;
 
@@ -452,26 +530,77 @@ namespace GaliosDen.Game.Characters
             }
         }
 
+        /// <summary>
+        /// The stance between moves. On guard: the off foot leads, the knees
+        /// give a little and the weapon shoulder hangs back. Worn out: the
+        /// shoulders sink, the weapon droops and the breath comes hard.
+        /// Walking and combat clips ease it away.
+        /// </summary>
+        private void Stand(CharacterRig rig, float dt)
+        {
+            float ease = 1f - Mathf.Exp(-dt * 7f);
+            _guard = Mathf.Lerp(_guard, Busy ? 0f : 1f - Mathf.Clamp01(rig.walk), ease);
+            _tired = Mathf.Lerp(_tired, Busy ? 0f : Mathf.Clamp01(Fatigue), 1f - Mathf.Exp(-dt * 4f));
+            if (_guard > 0.001f)
+            {
+                Stride(-7f * _guard, 9f * _guard);
+                _target.Crouch += 0.08f * _guard;
+                _target.BodyEuler += new Vector3(1.5f * _guard, 0, 0);
+            }
+
+            if (_tired > 0.001f)
+            {
+                float pant = Mathf.Sin(_quirkClock * 5.2f);
+                float reel = Mathf.Sin(_quirkClock * 1.1f);
+                _target.BodyEuler += new Vector3((13f + pant * 3f) * _tired, 0, Mirror1((4f + reel * 2f) * _tired));
+                _target.HeadEuler += new Vector3((12f - pant * 2.5f) * _tired, 0, Mirror1(6f * _tired));
+                _target.Root += new Vector3(0, Mathf.Max(0f, pant) * 0.012f * _tired, 0);
+                _target.Crouch += 0.26f * _tired;
+                // The axe already rests by the floor; every other weapon sinks towards it.
+                if (!_moves.AlwaysChop) _target.WeaponAdd += Mirror(new Vector3((13f + pant * 2f) * _tired, 0, 0));
+            }
+        }
+
+        /// <summary>Swings the off-side leg and the weapon-side leg (degrees; negative is forward), whichever hand holds the weapon.</summary>
+        private void Stride(float off, float weapon)
+        {
+            _target.LeftLeg.x += _mirrored ? weapon : off;
+            _target.RightLeg.x += _mirrored ? off : weapon;
+        }
+
+        /// <summary>Turns the upper body and lets the head turn back, so the eyes stay on the foe.</summary>
+        private void Turn(float lean, float twist, float roll)
+        {
+            _target.BodyEuler += new Vector3(lean, Mirror1(twist), Mirror1(roll));
+            _target.HeadEuler += new Vector3(lean * -0.45f, Mirror1(twist * -0.7f), Mirror1(roll * -0.5f));
+        }
+
+        /// <summary>The blow meets the guard at once: the knees brace and the shield punches out, the shock pushes back, then the guard comes down.</summary>
         private void EvaluateParry(float u)
         {
-            float w = Envelope(u, _perfect ? 0.1f : 0.16f, 0.55f);
+            float w = Envelope(u, _perfect ? 0.05f : 0.08f, 0.55f);
+            float punch = Envelope(u, 0.06f, 0.2f);
+            float knock = Bump(u, 0.14f, 0.7f) * (_perfect ? 0.5f : 1f);
+            // A perfect parry throws the blow aside; a plain one soaks it up.
+            float fling = _perfect ? Envelope(u, 0.3f, 0.62f) : 0f;
             if (_moves.ParryWithShield)
             {
-                _target.Off = Mirror(new Vector3(-88, 30, 8));
+                _target.Off = Mirror(Vector3.Lerp(new Vector3(-80, -4, -12), new Vector3(-86, -42, -26), fling));
                 _target.OffWeight = w;
-                _target.Weapon = Mirror(new Vector3(-40, 0, -20));
-                _target.WeaponWeight = w * 0.5f;
+                _target.Weapon = Mirror(new Vector3(18, 0, -30));
+                _target.WeaponWeight = w * 0.6f;
+                Turn(10f * punch - 10f * knock, 12f * w - 26f * fling, 0f);
             }
             else
             {
-                _target.Weapon = Mirror(_moves.Parry);
+                _target.Weapon = Mirror(Vector3.LerpUnclamped(_moves.Parry, _moves.Parry + new Vector3(-14, -26, 6), fling));
                 _target.WeaponWeight = w;
+                Turn(10f * punch - 10f * knock, -14f * w - 12f * fling, 0f);
             }
 
-            float knock = Bump(u, 0.08f, 0.45f);
-            _target.BodyEuler = new Vector3(-7f * knock, 0, 0);
-            _target.Root = new Vector3(0, 0, -0.08f * knock);
-            _target.Crouch = 0.18f * w;
+            _target.Root = new Vector3(0, 0, 0.1f * punch - 0.13f * knock);
+            _target.Crouch = 0.34f * w + 0.16f * knock;
+            Stride(-16f * w, 20f * w);
         }
 
         private void EvaluateDodge(float u)
@@ -482,11 +611,12 @@ namespace GaliosDen.Game.Characters
                 {
                     float air = Window(u, 0.14f, 0.84f);
                     float hop = 4f * air * (1f - air);
+                    float land = Bump(u, 0.8f, 1f);
                     _target.Root = new Vector3(0, 0.72f * hop, 0);
-                    _target.Crouch = 0.45f * (Bump(u, 0f, 0.16f) + Bump(u, 0.82f, 1f));
+                    _target.Crouch = 0.6f * Bump(u, 0f, 0.18f) + 0.6f * land;
                     float tuck = Mathf.Sin(air * Mathf.PI);
-                    _target.LeftLeg = new Vector3(-55f * tuck, 0, 0);
-                    _target.RightLeg = new Vector3(-30f * tuck, 0, 0);
+                    Turn(12f * Bump(u, 0f, 0.2f) - 8f * Bump(u, 0.14f, 0.5f) + 14f * Bump(u, 0.55f, 1f), 0f, 0f);
+                    Stride(-62f * tuck, -24f * tuck);
                     _target.Weapon = Mirror(new Vector3(-100, 0, -40));
                     _target.WeaponWeight = 0.6f * tuck;
                     break;
@@ -494,10 +624,13 @@ namespace GaliosDen.Game.Characters
 
                 case SwipeDirection.Down:
                 {
-                    float duck = Envelope(u, 0.18f, 0.62f);
+                    float duck = Envelope(u, 0.16f, 0.6f);
+                    float peek = Bump(u, 0.45f, 0.95f);
                     _target.Crouch = duck;
-                    _target.BodyEuler = new Vector3(22f * duck, 0, 0);
-                    _target.HeadEuler = new Vector3(12f * duck, 0, 0);
+                    _target.BodyEuler = new Vector3(26f * duck, Mirror1(12f * duck), 0);
+                    _target.HeadEuler = new Vector3(14f * duck - 26f * peek, Mirror1(-8f * duck), 0);
+                    _target.LeftLeg = new Vector3(-10f * duck, 0, -13f * duck);
+                    _target.RightLeg = new Vector3(12f * duck, 0, 13f * duck);
                     _target.Weapon = Mirror(new Vector3(-130, 0, -30));
                     _target.WeaponWeight = 0.5f * duck;
                     break;
@@ -505,71 +638,98 @@ namespace GaliosDen.Game.Characters
 
                 default:
                 {
-                    // Screen directions: the root's X is never mirrored.
+                    // Screen directions: the root's X is never mirrored. The body leans first, the far leg pushes, then the feet go.
                     float side = _direction == SwipeDirection.Left ? -1f : 1f;
-                    float shape = Envelope(u, 0.28f, 0.52f);
-                    float hop = Mathf.Sin(Window(u, 0f, 0.32f) * Mathf.PI);
-                    _target.Root = new Vector3(side * 0.85f * shape, 0.1f * hop, -0.06f * shape);
-                    _target.BodyEuler = new Vector3(4f * shape, 0, -side * 16f * shape);
-                    _target.HeadEuler = new Vector3(0, 0, side * 8f * shape);
-                    _target.Crouch = 0.25f * shape;
-                    _target.LeftLeg = new Vector3(0, 0, -side * 10f * shape);
-                    _target.RightLeg = new Vector3(0, 0, -side * 10f * shape);
+                    float lean = Envelope(u, 0.1f, 0.4f);
+                    float shape = EaseInOut(Window(u, 0.04f, 0.27f)) * (1f - EaseInOut(Window(u, 0.55f, 0.97f)));
+                    float hop = Mathf.Sin(Window(u, 0.06f, 0.3f) * Mathf.PI);
+                    float push = Bump(u, 0f, 0.34f);
+                    float plant = Bump(u, 0.24f, 0.62f);
+                    _target.Root = new Vector3(side * 0.85f * shape, 0.09f * hop, -0.06f * shape);
+                    _target.BodyEuler = new Vector3(6f * lean, -side * 12f * lean, -side * (22f * lean - 9f * plant));
+                    _target.HeadEuler = new Vector3(-2f * lean, side * 10f * lean, side * 12f * lean);
+                    _target.Crouch = 0.3f * Bump(u, 0f, 0.16f) + 0.14f * shape + 0.3f * plant;
+                    var far = new Vector3(0, 0, -side * 24f * push);
+                    var near = new Vector3(0, 0, side * (10f * push + 13f * plant));
+                    _target.LeftLeg = side > 0f ? far : near;
+                    _target.RightLeg = side > 0f ? near : far;
                     break;
                 }
             }
         }
 
+        /// <summary>The answer to a parry: coil on the back foot, then one long lunging stroke that lands at 0.3 and is held there.</summary>
         private void EvaluateCounter(float u)
         {
             const float strike = 0.3f;
-            float wind = u < strike ? Envelope(u / strike, 0.6f, 1f) : 0f;
-            float follow = Envelope(Window(u, strike, 1f), 0.12f, 0.45f);
-            _target.Windup = wind;
-            _target.Crouch = 0.25f * wind + 0.2f * follow;
-            _target.BodyEuler = new Vector3(-9f * wind + 16f * follow, Mirror1(-12f * follow), 0);
-            _target.Root = new Vector3(0, 0, 0.5f * _moves.Lunge * follow);
+            float coil = EaseOutCubic(Window(u, 0f, 0.18f)) * (1f - EaseInOut(Window(u, strike - 0.09f, strike)));
+            float drive = EaseOutCubic(Window(u, strike - 0.1f, strike + 0.02f)) * (1f - EaseInOut(Window(u, 0.6f, 1f)));
+            float arm = EaseOutCubic(Window(u, strike - 0.07f, strike + 0.05f));
+            float hold = Window(u, strike + 0.05f, 0.62f);
+            _target.Weapon = Mirror(Vector3.LerpUnclamped(_moves.CounterFrom, _moves.CounterTo, arm - 0.08f * coil + 0.05f * hold));
+            _target.WeaponWeight = Envelope(u, 0.12f, 0.62f);
+            Trail = u > strike - 0.06f && u < strike + 0.14f ? 1f : 0f;
+            _target.Crouch = 0.3f * coil + 0.34f * drive;
+            Turn(-11f * coil + 17f * drive, 30f * coil - 26f * drive, 0f);
+            _target.Root = new Vector3(0, 0, -0.1f * coil + 0.5f * _moves.Lunge * drive);
+            Stride(10f * coil - 27f * drive, -8f * coil + 30f * drive);
         }
 
+        /// <summary>
+        /// One cut. The hips and shoulders wind first and unwind first, the
+        /// arm is dragged through behind them, the contact pose is held, and
+        /// the springs carry it a little past and back.
+        /// </summary>
         private void EvaluateSlash(float u)
         {
             float a = SlashAnticipation(_heavy);
-            const float stroke = 0.16f;
-            float w = Envelope(Window(u, 0f, 1f), Mathf.Max(0.05f, a * 0.7f), 0.64f);
-            float p = EaseOutCubic(Window(u, a, a + stroke));
+            float contact = a + 0.07f;
+            float w = Envelope(u, Mathf.Max(0.05f, a * 0.55f), 0.66f);
+            float wind = EaseOutCubic(Window(u, 0f, a * 0.8f));
+            float hips = EaseOutCubic(Window(u, a - 0.08f, contact));
+            float arm = EaseOutCubic(Window(u, a - 0.03f, contact + 0.06f));
+            float hold = Window(u, contact + 0.06f, 0.66f);
             Vector3 from;
             Vector3 to;
             float twistFrom = 0f;
             float twistTo = 0f;
             float leanFrom = 0f;
-            float leanTo = 0f;
+            float leanTo = 5f;
+            float roll = 0f;
+            float over = 0.1f;
             switch (_direction)
             {
                 case SwipeDirection.Right:
-                    from = _moves.CutRightFrom; to = _moves.CutRightTo; twistFrom = -20f; twistTo = 22f;
+                    from = _moves.CutRightFrom; to = _moves.CutRightTo; twistFrom = -30f; twistTo = 28f; roll = 5f;
                     break;
                 case SwipeDirection.Up:
-                    from = _moves.RiseFrom; to = _moves.RiseTo; leanFrom = 10f; leanTo = -10f;
+                    from = _moves.RiseFrom; to = _moves.RiseTo; leanFrom = 15f; leanTo = -12f; twistFrom = 14f; twistTo = -12f; over = 0.05f;
                     break;
                 case SwipeDirection.Down:
-                    from = _moves.ChopFrom; to = _moves.ChopTo; leanFrom = -10f; leanTo = 18f;
+                    from = _moves.ChopFrom; to = _moves.ChopTo; leanFrom = -13f; leanTo = 20f; twistFrom = 10f; twistTo = -12f; over = 0.05f;
                     break;
                 default:
-                    from = _moves.CutLeftFrom; to = _moves.CutLeftTo; twistFrom = 20f; twistTo = -22f;
+                    from = _moves.CutLeftFrom; to = _moves.CutLeftTo; twistFrom = 30f; twistTo = -28f; roll = -5f;
                     break;
             }
 
-            float weight = _heavy || _moves.AlwaysChop ? 1.3f : 1f;
-            _target.Weapon = Mirror(Vector3.Lerp(from, to, p));
+            bool big = _heavy || _moves.AlwaysChop;
+            float weight = big ? 1.3f : 1f;
+            float down = _direction == SwipeDirection.Down ? 1f : 0f;
+            _target.Weapon = Mirror(Vector3.LerpUnclamped(from, to, arm - over * wind * (1f - arm) + 0.05f * hold));
             _target.WeaponWeight = w;
-            _target.BodyEuler = new Vector3(Mathf.Lerp(leanFrom, leanTo, p) * w * weight, Mirror1(Mathf.Lerp(twistFrom, twistTo, p) * w), 0);
-            _target.Root = new Vector3(0, 0, (_heavy ? 0.22f : 0.12f) * _moves.Lunge * Bump(u, a, 0.85f));
-            _target.Crouch = (_direction == SwipeDirection.Down ? 0.3f : 0.1f) * weight * Bump(u, a + 0.05f, 0.9f);
+            Trail = u > a - 0.02f && u < contact + 0.13f ? (big ? 1f : 0.8f) : 0f;
+            Turn(Mathf.Lerp(leanFrom * wind, leanTo, hips) * w * weight, Mathf.Lerp(twistFrom * wind, twistTo, hips) * w, roll * hips * w);
+            float reach = hips * w;
+            float load = wind * (1f - hips);
+            _target.Root = new Vector3(0, 0, -0.05f * weight * load + (big ? 0.24f : 0.14f) * _moves.Lunge * reach);
+            _target.Crouch = (0.14f * load + (0.12f + 0.2f * down) * reach) * weight;
+            Stride((5f * load - 17f * reach) * weight, (-6f * load + 18f * reach) * weight);
         }
 
         private void EvaluateFinisher(float u)
         {
-            float crouch = Bump(u, 0f, 0.2f) * 0.55f + Bump(u, 0.62f, 1f) * 0.65f;
+            float crouch = Bump(u, 0f, 0.2f) * 0.7f + Bump(u, 0.62f, 1f) * 0.55f;
             float air = Window(u, 0.18f, 0.66f);
             float spin = EaseInOut(Window(u, 0.2f, 0.58f));
             float slam = EaseOutCubic(Window(u, 0.58f, 0.68f));
@@ -578,25 +738,35 @@ namespace GaliosDen.Game.Characters
             _target.Windup = Bump(u, 0f, 0.22f);
             _target.Root = new Vector3(0, 0.7f * 4f * air * (1f - air), 0.55f * EaseInOut(Window(u, 0.18f, 0.6f)) * (1f - Window(u, 0.78f, 1f)));
             _target.RootYaw = Mirror1(360f * spin);
+            // The blade is held out through the spin, goes up over the head and comes down with the landing.
             var spinPose = _moves.AlwaysChop ? _moves.ChopFrom : _moves.CutLeftTo;
-            var pose = u < 0.58f ? Vector3.Lerp(_moves.ChopFrom, spinPose, spin) : Vector3.Lerp(_moves.ChopFrom, _moves.ChopTo, slam);
+            float raise = EaseInOut(Window(u, 0.43f, 0.56f));
+            var pose = u < 0.58f
+                ? Vector3.Lerp(Vector3.Lerp(_moves.CutLeftFrom, spinPose, EaseInOut(Window(u, 0.14f, 0.3f))), _moves.ChopFrom, raise)
+                : Vector3.LerpUnclamped(_moves.ChopFrom, _moves.ChopTo, slam + 0.05f * Window(u, 0.7f, 0.85f));
+            Trail = (u > 0.24f && u < 0.44f) || (u > 0.59f && u < 0.74f) ? 1f : 0f;
             _target.Weapon = Mirror(pose);
             _target.WeaponWeight = w;
-            _target.BodyEuler = new Vector3(-10f * Bump(u, 0.1f, 0.5f) + 22f * Bump(u, 0.6f, 0.95f), 0, 0);
-            _target.LeftLeg = new Vector3(-40f * Mathf.Sin(air * Mathf.PI), 0, 0);
-            _target.RightLeg = new Vector3(-20f * Mathf.Sin(air * Mathf.PI), 0, 0);
+            float landed = Envelope(Window(u, 0.6f, 1f), 0.12f, 0.45f) * (u > 0.6f ? 1f : 0f);
+            Turn(10f * Bump(u, 0f, 0.2f) - 14f * Bump(u, 0.3f, 0.62f) + 24f * landed, 34f * Bump(u, 0f, 0.26f), 0f);
+            float tuck = Mathf.Sin(air * Mathf.PI);
+            Stride(-52f * tuck - 20f * landed, -16f * tuck + 24f * landed);
         }
 
         private void EvaluateHit(float u)
         {
-            float w = Envelope(u, 0.08f, 0.4f);
-            float size = _heavy ? 1.6f : 1f;
-            _target.BodyEuler = new Vector3(-15f * size * w, 0, Mirror1(6f * w));
-            _target.HeadEuler = new Vector3(-14f * size * w, 0, 0);
-            _target.Root = new Vector3(0, 0, -0.12f * size * w);
+            // The head snaps back first, the body follows, a foot catches it, and the heir comes back up over bent knees.
+            float size = _heavy ? 1.4f : 1f;
+            float whip = Envelope(u, 0.04f, 0.2f);
+            float w = Envelope(u, 0.12f, 0.4f);
+            float back = Bump(u, 0.42f, 0.96f);
+            _target.BodyEuler = new Vector3(-14f * size * w + 8f * back, Mirror1(-9f * size * w), Mirror1(6f * w));
+            _target.HeadEuler = new Vector3(-19f * size * whip + 11f * back, Mirror1(12f * whip), Mirror1(-7f * whip));
+            _target.Root = new Vector3(0, 0, -0.14f * size * w);
             _target.Weapon = Mirror(_moves.Flail);
-            _target.WeaponWeight = 0.45f * w;
-            _target.Crouch = 0.15f * size * w;
+            _target.WeaponWeight = 0.5f * w;
+            _target.Crouch = 0.1f * size * w + 0.26f * back;
+            Stride(-7f * size * w, 20f * size * w);
             if (Squeamish)
             {
                 // Hand over the mouth.
@@ -643,7 +813,9 @@ namespace GaliosDen.Game.Characters
                     float toss = Bump(u, 0.42f, 0.95f);
                     _target.Off = Mirror(u < 0.45f ? new Vector3(45, 0, -25) : new Vector3(-155, 0, 10));
                     _target.OffWeight = Mathf.Max(wind, toss);
-                    _target.BodyEuler = new Vector3(-6f * wind + 10f * toss, Mirror1(22f * wind - 18f * toss), 0);
+                    Turn(-6f * wind + 12f * toss, -24f * wind + 24f * toss, 0f);
+                    _target.Crouch = 0.24f * wind + 0.18f * toss;
+                    Stride(8f * wind + 14f * toss, -8f * wind - 16f * toss);
                     _target.Weapon = Mirror(new Vector3(-30, 0, -10));
                     _target.WeaponWeight = 0.4f * Envelope(u, 0.2f, 0.8f);
                     break;
@@ -670,9 +842,13 @@ namespace GaliosDen.Game.Characters
                     _target.OffWeight = up;
                     _target.Weapon = Mirror(new Vector3(-35, 0, -30));
                     _target.WeaponWeight = 0.6f * up;
-                    _target.BodyEuler = new Vector3(-7f * up, 0, 0);
+                    // Sinks into the knees, then the shield goes up over planted feet.
+                    float sink = Bump(u, 0f, 0.24f);
+                    _target.BodyEuler = new Vector3(12f * sink - 8f * up, Mirror1(10f * up), 0);
                     _target.HeadEuler = new Vector3(-14f * up, 0, 0);
+                    _target.Crouch = 0.45f * sink;
                     _target.Root = new Vector3(0, 0.05f * up, 0);
+                    Stride(-12f * up, 12f * up);
                     break;
                 }
             }
@@ -854,8 +1030,7 @@ namespace GaliosDen.Game.Characters
                 case Clip.Counter:
                     if (Crossed(from, to, 0.3f))
                     {
-                        rig.Swing(1.5f);
-                        rig.Lunge(1.4f * _moves.Lunge);
+                        rig.Lunge(1.1f * _moves.Lunge);
                         rig.Squash(0.35f);
                     }
 
@@ -870,10 +1045,10 @@ namespace GaliosDen.Game.Characters
 
                     break;
                 case Clip.Finisher:
-                    if (Crossed(from, to, 0.18f)) rig.Squash(-0.4f);
+                    if (Crossed(from, to, 0.18f)) rig.Squash(-0.26f);
                     if (Crossed(from, to, 0.66f))
                     {
-                        rig.Squash(0.6f);
+                        rig.Squash(0.3f);
                         rig.Lunge(1.2f);
                         rig.Flash(Palette.Perfect, 0.4f);
                     }
@@ -883,7 +1058,7 @@ namespace GaliosDen.Game.Characters
                     if (Crossed(from, to, 0f))
                     {
                         rig.Recoil(_heavy ? 1.4f : 1f);
-                        rig.Squash(_heavy ? -0.6f : -0.35f);
+                        rig.Squash(_heavy ? -0.24f : -0.16f);
                         rig.Flash(Palette.Miss);
                         rig.Shudder(_heavy ? 0.8f : 0.4f);
                         rig.windup = 0f;

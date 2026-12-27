@@ -243,6 +243,25 @@ namespace GaliosDen.Game.Characters
     {
         private static readonly Vector3 AlongZ = new Vector3(90, 0, 0);
 
+        /// <summary>The metals of all three materials; hide, cloth and wood stay matt.</summary>
+        static HeroGearForge()
+        {
+            HeroKit.Shine(1f, Metal);
+            HeroKit.Shine(1f, MetalDark);
+            HeroKit.Shine(1f, MetalLight);
+            HeroKit.Shine(0.8f, Fitting);
+            HeroKit.Shine(0.8f, MailRing);
+            HeroKit.Shine(0.8f, MailLight);
+            HeroKit.Shine(0.7f, ScaleA);
+            HeroKit.Shine(0.7f, ScaleB);
+            HeroKit.Shine(0.8f, CrownBand);
+            HeroKit.Shine(0.8f, CrownPoint);
+            HeroKit.Shine(0.8f, RingBand);
+            HeroKit.Shine(1f, Flat);
+            HeroKit.Shine(1f, Ground);
+            HeroKit.Shine(1f, Under);
+        }
+
         // Three tones per material; a base's id picks one.
         // Steel, crypt iron and pale brass: all bright enough that metal never reads as leather.
         private static readonly Color[] Metal = { Palette.Hex(0xD3D8E4), Palette.Hex(0xA3ABC0), Palette.Hex(0xDDD0AC) };

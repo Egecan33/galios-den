@@ -835,22 +835,22 @@ namespace GaliosDen.Game.Characters
         private static Vector3 ME(Mount m, Vector3 euler) => (m.Turn * Quaternion.Euler(euler)).eulerAngles;
 
         private static void MBall(Frame f, Mount m, Vector3 p, Vector3 size, Color c, Vector3 euler = default, float emission = 0f) =>
-            f.Kit.Ball(m.Parent, MP(m, p), size * m.Scale, c, ME(m, euler), emission);
+            f.Kit.Ball(m.Parent, MP(m, p), size * m.Scale, Glow(c, emission), ME(m, euler), emission);
 
         private static void MBox(Frame f, Mount m, Vector3 p, Vector3 size, Color c, Vector3 euler = default, float emission = 0f) =>
-            f.Kit.Box(m.Parent, MP(m, p), size * m.Scale, c, ME(m, euler), emission);
+            f.Kit.Box(m.Parent, MP(m, p), size * m.Scale, Glow(c, emission), ME(m, euler), emission);
 
         private static void MPill(Frame f, Mount m, Vector3 p, Vector3 size, Color c, Vector3 euler = default, float emission = 0f) =>
-            f.Kit.Pill(m.Parent, MP(m, p), size * m.Scale, c, ME(m, euler), emission);
+            f.Kit.Pill(m.Parent, MP(m, p), size * m.Scale, Glow(c, emission), ME(m, euler), emission);
 
         private static void MCan(Frame f, Mount m, Vector3 p, Vector3 size, Color c, Vector3 euler = default, float emission = 0f) =>
-            f.Kit.Can(m.Parent, MP(m, p), size * m.Scale, c, ME(m, euler), emission);
+            f.Kit.Can(m.Parent, MP(m, p), size * m.Scale, Glow(c, emission), ME(m, euler), emission);
 
         private static void MCone(Frame f, Mount m, Vector3 p, Vector3 size, Color c, Vector3 euler = default, float emission = 0f) =>
-            f.Kit.Cone(m.Parent, MP(m, p), size * m.Scale, c, ME(m, euler), emission);
+            f.Kit.Cone(m.Parent, MP(m, p), size * m.Scale, Glow(c, emission), ME(m, euler), emission);
 
         private static void MRing(Frame f, Mount m, Vector3 p, Vector3 size, Color c, Vector3 euler = default, float emission = 0f) =>
-            f.Kit.Ring(m.Parent, MP(m, p), size * m.Scale, c, ME(m, euler), emission);
+            f.Kit.Ring(m.Parent, MP(m, p), size * m.Scale, Glow(c, emission), ME(m, euler), emission);
 
         /// <summary>A child pivot at a mount point; shapes added to the returned mount move with it.</summary>
         private static Mount Hang(Frame f, Mount m, string name, Vector3 p, Vector3 euler = default)

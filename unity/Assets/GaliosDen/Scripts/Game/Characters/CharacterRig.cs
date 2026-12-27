@@ -208,6 +208,12 @@ namespace GaliosDen.Game.Characters
         private Vector3 _rightLegBase;
         private bool _ready;
 
+        // How the action layer moved the body over the last frame: what hangs off it lags behind.
+        private Vector3 _dragRoot;
+        private Vector2 _dragTurn;
+        private float _dragPitch;
+        private float _dragRoll;
+
         private const float SpringStep = 1f / 120f;
         private const float SwayStiffness = 70f;
         private const float SwayDamping = 7f;
@@ -342,12 +348,19 @@ namespace GaliosDen.Game.Characters
                 if (sways.Count > 0) StepSways(step);
             }
 
-            if (actions != null) actions.Tick(this, dt);
+            if (actions != null)
+            {
+                actions.Tick(this, dt);
+                if (sways.Count > 0) Drag(dt);
+            }
+
             float windupNow = Mathf.Max(windup, act.Windup);
 
             float bob = Mathf.Sin(_phase * Mathf.PI * 2f) * bobAmplitude * (floating ? 3f : 1f);
             float bounce = Mathf.Abs(Mathf.Sin(_walkTime)) * 0.08f * walk;
             float shift = weightShift > 0f ? Mathf.Sin(_shift * 0.21f * Mathf.PI * 2f) : 0f;
+            // The weight rests on one leg for a while, then goes over to the other.
+            shift *= 1.5f - 0.5f * shift * shift;
 
             if (body != null)
             {
@@ -456,6 +469,21 @@ namespace GaliosDen.Game.Characters
         }
 
         /// <summary>
+        /// Follow-through for a figure with action clips: a dash throws the
+        /// cape back, a sidestep leaves it on the far side, a fall lifts it
+        /// and a spin flares it out.
+        /// </summary>
+        private void Drag(float dt)
+        {
+            var moved = (act.Root - _dragRoot) / dt;
+            float turned = (Mathf.DeltaAngle(_dragTurn.x, act.RootYaw) + act.BodyEuler.y - _dragTurn.y) / dt;
+            _dragRoot = act.Root;
+            _dragTurn = new Vector2(act.RootYaw, act.BodyEuler.y);
+            _dragPitch = Mathf.Clamp(moved.z * 11f + Mathf.Max(0f, -moved.y) * 12f + Mathf.Abs(turned) * 0.035f, -14f, 70f);
+            _dragRoll = Mathf.Clamp(-moved.x * 8f + turned * 0.05f, -65f, 65f);
+        }
+
+        /// <summary>
         /// Each sway bone chases a target made of its own slow idle wave plus
         /// how hard the body is moving: a lunge throws capes back, a recoil
         /// throws them forward, walking keeps them streaming behind.
@@ -463,8 +491,8 @@ namespace GaliosDen.Game.Characters
         private void StepSways(float step)
         {
             float t = _shift;
-            float motion = -_recoil.Velocity * 0.9f + walk * 10f + Mathf.Sin(_walkTime * 2f) * walk * 4f + windup * 6f;
-            float side = -_shake.Velocity * 0.6f + Mathf.Sin(_walkTime) * walk * 5f;
+            float motion = -_recoil.Velocity * 0.9f + walk * 10f + Mathf.Sin(_walkTime * 2f) * walk * 4f + windup * 6f + _dragPitch;
+            float side = -_shake.Velocity * 0.6f + Mathf.Sin(_walkTime) * walk * 5f + _dragRoll;
             for (int i = 0; i < sways.Count; i++)
             {
                 var sway = sways[i];
@@ -558,7 +586,7 @@ namespace GaliosDen.Game.Characters
             {
                 // Shadows, elite outlines and glow halos go with the rig rather than flying as pieces.
                 string part = r.name;
-                if (part == "BlobShadow" || part == "Halo" || part == EliteOutline.HullName || part == EliteOutline.AuraName) continue;
+                if (part == "BlobShadow" || part == "Halo" || part == HeroModel.TrailName || part == EliteOutline.HullName || part == EliteOutline.AuraName) continue;
                 var piece = r.transform;
                 var debris = piece.gameObject.AddComponent<Debris>();
                 var outward = (piece.position - transform.position - Vector3.up * 0.5f).normalized;

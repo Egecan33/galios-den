@@ -32,17 +32,17 @@ namespace GaliosDen.Game.Art
     /// </summary>
     public static class HeroLooks
     {
-        /// <summary>Natural skin tones, light to deep.</summary>
+        /// <summary>Natural skin tones, light to deep. Golden rather than pink: the violet light of the den adds the rest.</summary>
         public static readonly Color[] SkinTones =
         {
-            Palette.Hex(0xF8DCC8), // porcelain
-            Palette.Hex(0xF2C29B), // the original hero's skin
-            Palette.Hex(0xE5AE84),
-            Palette.Hex(0xD19A6A),
-            Palette.Hex(0xB98057),
-            Palette.Hex(0x9A6543),
-            Palette.Hex(0x7A4C31),
-            Palette.Hex(0x5C3824), // deep
+            Palette.Hex(0xF6D2B2), // porcelain
+            Palette.Hex(0xEDB487), // the original hero's skin, a little warmer
+            Palette.Hex(0xE0A270),
+            Palette.Hex(0xCF9058),
+            Palette.Hex(0xBC7E4C),
+            Palette.Hex(0xA0663C),
+            Palette.Hex(0x84512F),
+            Palette.Hex(0x6A4129), // deep
         };
 
         /// <summary>Black, dark brown, brown, auburn, ginger, blond, ash, white.</summary>
@@ -93,7 +93,7 @@ namespace GaliosDen.Game.Art
         /// </summary>
         public static readonly Color[] CrestCloth =
         {
-            Palette.Hex(0x72375F),
+            Palette.Hex(0x8C2A56),
             Palette.Hex(0x4055BD),
             Palette.Hex(0x3E8A5C),
             Palette.Hex(0xAF793F),
@@ -104,7 +104,7 @@ namespace GaliosDen.Game.Art
         };
 
         /// <summary>Eagle Eye's irises: the one eye colour no family is born with.</summary>
-        public static readonly Color GoldenEye = Palette.Hex(0xFFC51F);
+        public static readonly Color GoldenEye = Palette.Hex(0xF2A51E);
 
         /// <summary>Old Soul's hair, before the bloodline's own colour shows through.</summary>
         public static readonly Color GreyHair = Palette.Hex(0xD4CCE0);
@@ -211,7 +211,7 @@ namespace GaliosDen.Game.Art
         /// <summary>How brightly the irises glow (emission) for the genes that light them.</summary>
         public static float EyeGlowFor(IReadOnlyList<GeneId> genes)
         {
-            if (Has(genes, GeneId.EagleEye)) return 0.9f;
+            if (Has(genes, GeneId.EagleEye)) return 0.35f;
             if (Has(genes, GeneId.EmberBlood)) return 1.4f;
             if (Has(genes, GeneId.CursedBlood)) return 0.8f;
             return 0f;

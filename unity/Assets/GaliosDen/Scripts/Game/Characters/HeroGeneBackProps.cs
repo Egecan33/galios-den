@@ -36,17 +36,19 @@ namespace GaliosDen.Game.Characters
                 at.Scale *= 0.62f;
             }
 
-            MCan(f, at, new Vector3(0, 0.06f, 0.13f), new Vector3(0.3f, 0.19f, 0.3f), Wood, new Vector3(0, 0, 90));
-            MBall(f, at, new Vector3(0, 0.06f, 0.13f), new Vector3(0.3f, 0.34f, 0.34f), Wood);
+            // On the back it hangs low on two straps, under the crest.
+            float y = back ? -0.28f : 0.06f;
+            MCan(f, at, new Vector3(0, y, 0.13f), new Vector3(0.3f, 0.19f, 0.3f), Wood, new Vector3(0, 0, 90));
+            MBall(f, at, new Vector3(0, y, 0.13f), new Vector3(0.3f, 0.34f, 0.34f), Wood);
             for (int s = -1; s <= 1; s += 2)
             {
-                MRing(f, at, new Vector3(0.12f * s, 0.06f, 0.13f), new Vector3(0.33f, 0.35f, 0.33f), Iron, new Vector3(0, 0, 90));
-                MCan(f, at, new Vector3(0.19f * s, 0.06f, 0.13f), new Vector3(0.24f, 0.006f, 0.24f), WoodDark, new Vector3(0, 0, 90));
+                MRing(f, at, new Vector3(0.12f * s, y, 0.13f), new Vector3(0.33f, 0.35f, 0.33f), Iron, new Vector3(0, 0, 90));
+                MCan(f, at, new Vector3(0.19f * s, y, 0.13f), new Vector3(0.24f, 0.006f, 0.24f), WoodDark, new Vector3(0, 0, 90));
             }
 
-            MCan(f, at, new Vector3(0.22f, 0.02f, 0.13f), new Vector3(0.05f, 0.04f, 0.05f), Brass, new Vector3(0, 0, 90), 0.3f);
+            MCan(f, at, new Vector3(0.22f, y - 0.04f, 0.13f), new Vector3(0.05f, 0.04f, 0.05f), Brass, new Vector3(0, 0, 90), 0.2f);
             if (!back) return;
-            for (int s = -1; s <= 1; s += 2) MBox(f, at, new Vector3(0.1f * s, 0.2f, 0.03f), new Vector3(0.05f, 0.42f, 0.02f), LeatherDark);
+            for (int s = -1; s <= 1; s += 2) MBox(f, at, new Vector3(0.16f * s, 0.0f, 0.02f), new Vector3(0.05f, 0.52f, 0.025f), LeatherDark);
         }
 
         /// <summary>Squeamish: a feather duster stuck through the back of the belt, its pink head over the shoulder.</summary>
@@ -54,9 +56,11 @@ namespace GaliosDen.Game.Characters
         {
             var duster = m;
             duster.Scale *= 0.85f;
-            var tilt = new Vector3(0, 0, -16f * m.Side);
+            // Up past the crest's bare side on the back of the belt.
+            float side = m.Slot == Slot.BeltBack ? ClearOfCrest(f, 1f) : m.Side;
+            var tilt = new Vector3(0, 0, -16f * side);
             var up = Quaternion.Euler(tilt) * Vector3.up;
-            var root = new Vector3(0, 0.02f, 0.08f);
+            var root = new Vector3(m.Slot == Slot.BeltBack ? 0.13f * side : 0f, 0.02f, 0.08f);
             MCan(f, duster, root + up * 0.28f, new Vector3(0.04f, 0.3f, 0.04f), WoodDark, tilt);
             MCan(f, duster, root + up * 0.03f, new Vector3(0.06f, 0.04f, 0.06f), Gold, tilt, 0.3f);
             var head = root + up * 0.66f;
@@ -73,7 +77,7 @@ namespace GaliosDen.Game.Characters
         /// <summary>Restless: a big hourglass swinging from the belt, always running out.</summary>
         private static void Hourglass(Frame f, Mount m)
         {
-            var glass = Hang(f, m, "Hourglass", new Vector3(0, -0.03f, 0.08f));
+            var glass = Hang(f, m, "Hourglass", new Vector3(0, -0.03f, 0.08f + (m.Slot == Slot.BeltBack ? OverCape(f) : 0f)));
             MBox(f, glass, new Vector3(0, -0.02f, 0), new Vector3(0.03f, 0.06f, 0.03f), LeatherDark);
             MCan(f, glass, new Vector3(0, -0.07f, 0), new Vector3(0.2f, 0.02f, 0.2f), WoodDark);
             MCan(f, glass, new Vector3(0, -0.37f, 0), new Vector3(0.2f, 0.02f, 0.2f), WoodDark);
@@ -92,7 +96,7 @@ namespace GaliosDen.Game.Characters
 
         /// <summary>
         /// Old Soul: a crooked walking cane slung across the back over the cape,
-        /// prayer beads on the crook; tucked upright through the belt at the hip.
+        /// below the crest; at the hip it stands upright with prayer beads on the crook.
         /// </summary>
         private static void Cane(Frame f, Mount m)
         {
@@ -102,14 +106,16 @@ namespace GaliosDen.Game.Characters
             float over = !across ? 0f : f.Spec.HeroClass == HeroClassId.Knight ? 0.12f : f.Spec.HeroClass == HeroClassId.Brute ? 0.08f : 0.03f;
             var tilt = new Vector3(0, 0, (across ? 52f : 14f) * m.Side);
             var up = Quaternion.Euler(tilt) * Vector3.up;
-            var root = across ? new Vector3(0.3f * m.Side, -0.05f, 0.09f + over) : new Vector3(0, -0.22f, 0.09f);
-            MCan(f, cane, root + up * 0.4f, new Vector3(0.05f, 0.44f, 0.05f), Wood, tilt);
-            MCan(f, cane, root - up * 0.02f, new Vector3(0.055f, 0.03f, 0.055f), Iron, tilt);
+            var root = across ? new Vector3(0.32f * m.Side, -0.1f, 0.09f + over) : new Vector3(0, -0.22f, 0.09f);
+            MCan(f, cane, root + up * 0.4f, new Vector3(0.07f, 0.44f, 0.07f), Wood, tilt);
+            MCan(f, cane, root - up * 0.02f, new Vector3(0.08f, 0.04f, 0.08f), Gold, tilt, 0.1f);
+            MCan(f, cane, root + up * 0.72f, new Vector3(0.085f, 0.025f, 0.085f), Gold, tilt, 0.1f);
             var top = root + up * 0.84f;
-            var crook = top + Quaternion.Euler(tilt) * new Vector3(0.08f, 0, 0);
-            MArc(f, cane, crook, new Vector2(0.08f, 0.08f), 0f, 180f, 6, new Vector2(0.05f, 0.05f), Wood, tilt);
+            var crook = top + Quaternion.Euler(tilt) * new Vector3(0.1f, 0, 0);
+            MArc(f, cane, crook, new Vector2(0.1f, 0.1f), -20f, 180f, 8, new Vector2(0.066f, 0.066f), Wood, tilt);
+            if (across) return;
             var beads = cane;
-            beads.Origin = MP(cane, crook + Quaternion.Euler(tilt) * new Vector3(0.08f, -0.02f, 0));
+            beads.Origin = MP(cane, crook + Quaternion.Euler(tilt) * new Vector3(0.1f, -0.03f, 0));
             beads.Scale = cane.Scale * 0.8f;
             CharmBeads(f, beads);
         }
@@ -117,7 +123,7 @@ namespace GaliosDen.Game.Characters
         /// <summary>Early Riser: a brass alarm clock with two bells, hung from the belt.</summary>
         private static void AlarmClock(Frame f, Mount m)
         {
-            var clock = Hang(f, m, "Clock", new Vector3(0, -0.04f, 0.08f));
+            var clock = Hang(f, m, "Clock", new Vector3(0, -0.04f, 0.08f + (m.Slot == Slot.BeltBack ? OverCape(f) * 0.6f : 0f)));
             var face = new Vector3(0, -0.16f, 0);
             MCan(f, clock, face, new Vector3(0.24f, 0.05f, 0.24f), Brass, new Vector3(90, 0, 0), 0.25f);
             MCan(f, clock, face + new Vector3(0, 0, 0.05f), new Vector3(0.19f, 0.005f, 0.19f), Ivory, new Vector3(90, 0, 0));
@@ -149,13 +155,14 @@ namespace GaliosDen.Game.Characters
                 pan.Scale *= 0.6f;
             }
 
-            var disc = new Vector3(0, -0.04f, 0.1f);
+            // Below the crest; the handle passes beside it.
+            var disc = new Vector3(0, back ? -0.3f : -0.04f, 0.1f);
             MCan(f, pan, disc, new Vector3(0.42f, 0.025f, 0.42f), PanIron, new Vector3(90, 0, 0));
             MRing(f, pan, disc + new Vector3(0, 0, 0.02f), new Vector3(0.4f, 0.45f, 0.4f), Iron, new Vector3(90, 0, 0));
             // A fried egg still in it: white and a yolk, for the fight camera.
             MBall(f, pan, disc + new Vector3(0.04f, 0.02f, 0.03f), new Vector3(0.2f, 0.16f, 0.025f), Ivory);
             MBall(f, pan, disc + new Vector3(0.05f, 0.03f, 0.045f), new Vector3(0.08f, 0.08f, 0.03f), Palette.Hex(0xFFB020), emission: 0.3f);
-            var tilt = new Vector3(0, 0, -28f * m.Side);
+            var tilt = new Vector3(0, 0, -30f * (back ? ClearOfCrest(f, 1f) : m.Side));
             var up = Quaternion.Euler(tilt) * Vector3.up;
             MBox(f, pan, disc + up * 0.36f + new Vector3(0, 0, -0.01f), new Vector3(0.05f, 0.3f, 0.035f), WoodDark, tilt);
             MBox(f, pan, disc + up * 0.21f, new Vector3(0.05f, 0.04f, 0.04f), Iron, tilt);
@@ -172,7 +179,8 @@ namespace GaliosDen.Game.Characters
                 ring.Scale *= 0.6f;
             }
 
-            var at = new Vector3(0, -0.04f, 0.1f);
+            // It frames the crest.
+            var at = new Vector3(back && f.Spec.HeroClass == HeroClassId.Duelist ? 0.16f : 0f, back ? 0.03f : -0.04f, 0.1f);
             MRing(f, ring, at, new Vector3(0.44f, 0.6f, 0.44f), BuoyOrange, new Vector3(90, 0, 0));
             for (int i = 0; i < 4; i++)
             {
