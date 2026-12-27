@@ -7483,8 +7483,8 @@ msgid "Max HP +15%, Good and dodge windows -20%"
 msgstr "Max. LP +15 %, Gut- und Ausweichfenster -20 %"
 
 #: Core/Lineage/GeneCatalog.cs:231; catalog: genes
-msgid "Scale 1.35 from the feet, heavier build"
-msgstr "1,35-fach vergrößert ab den Füßen, kräftiger gebaut"
+msgid "A third taller, heavier build"
+msgstr "Ein Drittel größer, kräftiger gebaut"
 
 #: Core/Lineage/GeneCatalog.cs:234; catalog: genes
 msgid "Tiny"
@@ -7499,8 +7499,8 @@ msgid "Max HP -15%; 25% of failed answers whiff past you"
 msgstr "Max. LP -15 %; patzt du, geht der Angriff in 25 % der Fälle trotzdem daneben"
 
 #: Core/Lineage/GeneCatalog.cs:235; catalog: genes
-msgid "Scale 0.65 from the feet, big head"
-msgstr "0,65-fach verkleinert ab den Füßen, großer Kopf"
+msgid "A third shorter, big head"
+msgstr "Ein Drittel kleiner, großer Kopf"
 
 #: catalog: genes
 msgid "Glass Cannon"
@@ -12122,6 +12122,51 @@ msgstr "NEU IN DER FAMILIE"
 msgid "{reward} (owned: {0} Sigils)"
 msgstr "{reward} (besessen: {0} Siegel)"
 
+#. how a rival house plays; small word before its class on a board
+#: Core/Live/RivalFields.cs:70
+msgid "bold"
+msgstr "kühn"
+
+#. how a rival house plays; small word before its class on a board
+#: Core/Live/RivalFields.cs:69
+msgid "careful"
+msgstr "vorsichtig"
+
+#. how a rival house plays; small word before its class on a board
+#: Core/Modes/DailyBoard.cs:82
+msgid "dodger"
+msgstr "wendig"
+
+#. how a rival house plays; small word before its class on a board
+#: Core/Modes/DailyBoard.cs:81
+msgid "greedy"
+msgstr "gierig"
+
+#. how a rival house plays; small word before its class on a board
+#: Core/Live/RivalFields.cs:72
+msgid "green"
+msgstr "unerfahren"
+
+#. how a rival house plays; small word before its class on a board
+#: Core/Live/RivalFields.cs:73
+msgid "reckless"
+msgstr "waghalsig"
+
+#. how a rival house plays; small word before its class on a board
+#: Core/Live/RivalFields.cs:71
+msgid "sharp"
+msgstr "treffsicher"
+
+#. how a rival house plays; small word before its class on a board
+#: Core/Live/RivalFields.cs:75
+msgid "steady"
+msgstr "beständig"
+
+#. how a rival house plays; small word before its class on a board
+#: Core/Live/RivalFields.cs:74
+msgid "timid"
+msgstr "zaghaft"
+
 #. {0}: Renown paid instead of what was capped; one piece of a reward list. Needs the code change in callsites.md
 #: Game/UI/Hall/LiveBoards.cs:69
 msgid "{0} Renown over today's cap"
@@ -12901,6 +12946,31 @@ msgstr "Legendäre Stiefel"
 #: Game/UI/Gear/GearSheet.cs:271
 msgid "Legendary Ring"
 msgstr "Legendärer Ring"
+
+#. rarity line of a shiny item's card, capitals; at most about 18 letters, the item's level follows on the same line
+#: Game/UI/Gear/GearUi.cs:59
+msgid "SHINY COMMON"
+msgstr "GLANZ GEWÖHNLICH"
+
+#. rarity line of a shiny item's card, capitals; at most about 18 letters, the item's level follows on the same line
+#: Game/UI/Gear/GearUi.cs:59
+msgid "SHINY UNCOMMON"
+msgstr "GLANZ UNGEWÖHNLICH"
+
+#. rarity line of a shiny item's card, capitals; at most about 18 letters, the item's level follows on the same line
+#: Game/UI/Gear/GearUi.cs:59
+msgid "SHINY RARE"
+msgstr "GLANZ SELTEN"
+
+#. rarity line of a shiny item's card, capitals; at most about 18 letters, the item's level follows on the same line
+#: Game/UI/Gear/GearUi.cs:59
+msgid "SHINY EPIC"
+msgstr "GLANZ EPISCH"
+
+#. rarity line of a shiny item's card, capitals; at most about 18 letters, the item's level follows on the same line
+#: Game/UI/Gear/GearUi.cs:59
+msgid "SHINY LEGENDARY"
+msgstr "GLANZ LEGENDÄR"
 
 #. {gear}: rarity + slot in capitals (RARE HELM); kicker of a shiny item, capitals; the key is case-sensitive, keep SHINY in capitals
 #: Game/UI/Gear/GearSheet.cs:271
@@ -14099,7 +14169,7 @@ msgstr "GEN {from}–{to}"
 #. Why the picker suggests this heir: under their face, lowercase, keep short
 #: Core/Meta/HeirChoice.cs:74
 msgid "strongest"
-msgstr "am stärksten"
+msgstr "stärkste"
 
 #. Why the picker suggests this heir: a class the house has never sent down
 #: Core/Meta/HeirChoice.cs:75
@@ -14109,17 +14179,17 @@ msgstr "neue Klasse"
 #. Why the picker suggests this heir: a different class from the first suggestion
 #: Core/Meta/HeirChoice.cs:76
 msgid "other class"
-msgstr "andere Klasse"
+msgstr "andere Art"
 
 #. Why the picker suggests this heir: the youngest who may go down
 #: Core/Meta/HeirChoice.cs:77
 msgid "youngest"
-msgstr "am jüngsten"
+msgstr "jüngste"
 
 #. Why the picker suggests this heir: the eldest who may go down, with the least time left
 #: Core/Meta/HeirChoice.cs:78
 msgid "eldest"
-msgstr "am ältesten"
+msgstr "älteste"
 
 #. Why the picker suggests this heir: has been down the most seasons
 #: Core/Meta/HeirChoice.cs:79

@@ -202,7 +202,7 @@ namespace GaliosDen.Game.UI
             chrome.Icon(_gearContent, "ShardIcon", IconId.Shard, top, new Vector2(232, -26), 36, Color.Lerp(UiColors.Magic, Color.white, 0.3f));
             _shards = Ui.Type.Text(_gearContent, "Shards", "0 shards", TextStyle.Label, top, new Vector2(372, -26), new Vector2(232, 34), TextAlignmentOptions.Left);
             _shards.color = Color.Lerp(UiColors.Magic, Color.white, 0.4f);
-            _shards.textWrappingMode = TextWrappingModes.NoWrap;
+            OneLine(_shards, 30f, 22f);
 
             for (int i = 0; i < _worn.Length; i++)
             {
@@ -253,16 +253,15 @@ namespace GaliosDen.Game.UI
             var odds = chrome.Panel(root, "Odds", top, new Vector2(0, -400), new Vector2(960, 210), PanelStyle.Row);
             var oddsTitle = type.Text(odds, "Title", "THE ODDS OF EVERY PULL", TextStyle.Label, new Vector2(0.5f, 1f), new Vector2(0, -34), new Vector2(900, 32));
             oddsTitle.color = UiColors.Gold;
-            oddsTitle.fontSize = 23;
+            oddsTitle.fontSize = 28;
             for (int i = 0; i < GearRarities.Count; i++)
             {
                 var rarity = (GearRarity)i;
                 float x = (i - 2f) * 184f;
                 var colour = Color.Lerp(GearUi.RarityColor(rarity), Color.white, 0.25f);
                 var name = type.Text(odds, "Name" + i, GearUi.RarityName(rarity).ToUpperInvariant(), TextStyle.Label, new Vector2(0.5f, 1f), new Vector2(x, -84), new Vector2(180, 30));
-                name.fontSize = 19;
                 name.color = colour;
-                name.textWrappingMode = TextWrappingModes.NoWrap;
+                OneLine(name, 26f, 20f);
                 _rates[i] = type.Text(odds, "Rate" + i, string.Empty, TextStyle.Number, new Vector2(0.5f, 1f), new Vector2(x, -138), new Vector2(180, 60));
                 _rates[i].color = colour;
                 _rates[i].textWrappingMode = TextWrappingModes.NoWrap;
@@ -272,23 +271,32 @@ namespace GaliosDen.Game.UI
             var pity = chrome.Panel(root, "Pity", top, new Vector2(0, -642), new Vector2(960, 250), PanelStyle.Row);
             var pityTitle = type.Text(pity, "Title", "THE SHRINE'S PROMISES", TextStyle.Label, new Vector2(0.5f, 1f), new Vector2(0, -34), new Vector2(900, 32));
             pityTitle.color = UiColors.Gold;
-            pityTitle.fontSize = 23;
+            pityTitle.fontSize = 28;
             _epicText = PityLine(pity, "Epic", -82f, GearRarity.Epic, out _epicBar);
             _legendText = PityLine(pity, "Legendary", -154f, GearRarity.Legendary, out _legendBar);
             _pulls = type.Text(pity, "Pulls", string.Empty, TextStyle.Caption, new Vector2(0.5f, 0f), new Vector2(0, 30), new Vector2(900, 30));
-            _pulls.fontSize = 22;
+            _pulls.fontSize = 26;
             _pulls.color = UiColors.Faint;
 
             var ten = type.Text(root, "TenNote", Loc.Format("Ten pulls at once cost less and always hold a {rarity} or better. A copy of what you own breaks into shards.",
                 ("rarity", GearUi.Tinted(GearUi.RarityName(ShrineTuning.TenPullFloor), Color.Lerp(GearUi.RarityColor(ShrineTuning.TenPullFloor), Color.white, 0.25f)))),
                 TextStyle.Caption, top, new Vector2(0, -826), new Vector2(920, 80));
-            ten.fontSize = 26;
+            ten.fontSize = 28;
             ten.color = UiColors.Parchment;
 
             _pullOne = chrome.Button(root, "PullOne", "PULL ONCE", top, new Vector2(-244, -950), new Vector2(468, 128), ButtonKind.Secondary, () => Pull(1), IconId.Coin);
             _pullTen = chrome.Button(root, "PullTen", "PULL TEN", top, new Vector2(244, -950), new Vector2(468, 128), ButtonKind.Primary, () => Pull(ShrineTuning.TenPulls), IconId.Coin);
             _pullOne.LockedTap += reason => Ui.Deny(reason);
             _pullTen.LockedTap += reason => Ui.Deny(reason);
+        }
+
+        /// <summary>One line that takes the largest size its box allows, between the two.</summary>
+        private static void OneLine(TextMeshProUGUI label, float most, float least)
+        {
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.enableAutoSizing = true;
+            label.fontSizeMax = most;
+            label.fontSizeMin = least;
         }
 
         private TextMeshProUGUI PityLine(RectTransform parent, string name, float y, GearRarity rarity, out FillBar bar)
@@ -650,7 +658,7 @@ namespace GaliosDen.Game.UI
                 card.LockLine.textWrappingMode = TextWrappingModes.NoWrap;
 
                 var title = type.Text(rt, "OddsTitle", "THE BEST ITEM INSIDE", TextStyle.Label, new Vector2(0.5f, 1f), new Vector2(0, -200), new Vector2(900, 30), TextAlignmentOptions.Left);
-                title.fontSize = 20;
+                title.fontSize = 26;
                 title.color = UiColors.Gold;
                 var best = pack.BestOdds;
                 for (int i = 0; i < GearRarities.Count; i++)
@@ -659,12 +667,11 @@ namespace GaliosDen.Game.UI
                     float x = (i - 2f) * 180f;
                     var colour = Color.Lerp(GearUi.RarityColor(rarity), Color.white, 0.25f);
                     bool possible = best[i] > 0;
-                    var label = type.Text(rt, "Rarity" + i, GearUi.RarityName(rarity).ToUpperInvariant(), TextStyle.Label, new Vector2(0.5f, 1f), new Vector2(x, -240), new Vector2(176, 26));
-                    label.fontSize = 17;
+                    var label = type.Text(rt, "Rarity" + i, GearUi.RarityName(rarity).ToUpperInvariant(), TextStyle.Label, new Vector2(0.5f, 1f), new Vector2(x, -240), new Vector2(172, 32));
                     label.color = possible ? colour : UiColors.Faint;
-                    label.textWrappingMode = TextWrappingModes.NoWrap;
+                    OneLine(label, 25f, 20f);
                     var chance = type.Text(rt, "Chance" + i, possible ? GearUi.Chance(best[i] / 100.0) : "–", TextStyle.BodyStrong, new Vector2(0.5f, 1f), new Vector2(x, -280), new Vector2(176, 44));
-                    chance.fontSize = 34;
+                    chance.fontSize = 36;
                     chance.color = possible ? colour : UiColors.Faint;
                     chance.textWrappingMode = TextWrappingModes.NoWrap;
                 }
@@ -678,12 +685,8 @@ namespace GaliosDen.Game.UI
                 }
 
                 card.Odds = type.Text(rt, "Each", each.ToString(), TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0, -332), new Vector2(900, 32), TextAlignmentOptions.Left);
-                card.Odds.fontSize = 21;
-                card.Odds.color = UiColors.Faint;
-                card.Odds.textWrappingMode = TextWrappingModes.NoWrap;
-                card.Odds.enableAutoSizing = true;
-                card.Odds.fontSizeMax = 21;
-                card.Odds.fontSizeMin = 15;
+                card.Odds.color = UiColors.Parchment;
+                OneLine(card.Odds, 26f, 20f);
                 return card;
             }
 

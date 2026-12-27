@@ -1000,6 +1000,7 @@ namespace GaliosDen.Game.UI
         private Image _hair;
         private Image _beard;
         private Image _features;
+        private Image _irises;
         private Image _fringe;
         private Image _rim;
         private Image _badgeFace;
@@ -1021,6 +1022,7 @@ namespace GaliosDen.Game.UI
             _head = Add(transform, "Head", UiArt.Head, size, Vector2.zero, Color.white);
             _beard = Add(transform, "Beard", UiArt.Beard, size, Vector2.zero, Color.black);
             _features = Add(transform, "Features", UiArt.Features, size, Vector2.zero, Color.white);
+            _irises = Add(transform, "Irises", UiArt.Irises, size, Vector2.zero, Color.black);
             _fringe = Add(transform, "HairFront", UiArt.HairFront, size, Vector2.zero, Color.black);
             _rim = Add(transform, "Rim", UiArt.MedallionRim, size, Vector2.zero, Color.white);
             float badge = size * 0.36f;
@@ -1031,12 +1033,14 @@ namespace GaliosDen.Game.UI
         }
 
         /// <summary>Paints the portrait from an heir's look, class colour and crest.</summary>
-        public void Set(Color classColor, Color crest, Color skin, Color hair, int hairStyle, bool beard, IconId classIcon)
+        public void Set(Color classColor, Color crest, Color skin, Color hair, Color eyes, int hairStyle, bool beard, IconId classIcon)
         {
             _face.color = Color.Lerp(classColor, Color.white, 0.12f);
             _shoulders.color = crest;
             _head.color = skin;
             _hair.color = hair;
+            // The eyes are small here: a lift keeps their colour readable beside the pupil.
+            _irises.color = Color.Lerp(eyes, Color.white, 0.18f);
             _hair.sprite = hairStyle <= 1 ? UiArt.HairShort : hairStyle <= 3 ? UiArt.HairLong : UiArt.HairTied;
             _beard.enabled = beard;
             _beard.color = hair;

@@ -79,7 +79,8 @@ namespace GaliosDen.Core.Locale
         /// <summary>The text in this language; English when nothing fits.</summary>
         public string Translate(string text, string context = null)
         {
-            if (string.IsNullOrEmpty(text) || !HasLetter(text)) return text;
+            if (string.IsNullOrEmpty(text)) return text;
+            if (!HasLetter(text)) return LangRules.Percent(text, Language);
             if (context != null && _context.TryGetValue(LocEntry.Join(context, text), out string withContext)) return withContext;
             if (_cache.TryGetValue(text, out string known)) return known;
 

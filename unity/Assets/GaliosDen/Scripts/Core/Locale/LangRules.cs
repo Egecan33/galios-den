@@ -207,6 +207,30 @@ namespace GaliosDen.Core.Locale
             return fraction.Length > 0 ? whole + "," + fraction : whole;
         }
 
+        /// <summary>
+        /// A percentage that stands alone ("46%", "+3.2%") the language's way:
+        /// "%46" in Turkish, "46 %" in German and Spanish. Any other text comes
+        /// back as it is.
+        /// </summary>
+        public static string Percent(string text, string language)
+        {
+            if (string.IsNullOrEmpty(text) || language == Languages.English || text[text.Length - 1] != '%') return text;
+            int start = text[0] == '+' || text[0] == '-' || text[0] == '\u2212' ? 1 : 0;
+            if (text.Length - start < 2 || !char.IsDigit(text[start])) return text;
+            for (int i = start; i < text.Length - 1; i++)
+                if (!char.IsDigit(text[i]) && text[i] != '.' && text[i] != ',') return text;
+
+            string sign = text.Substring(0, start);
+            string number = Number(text.Substring(start, text.Length - 1 - start), language);
+            switch (language)
+            {
+                case Languages.Turkish: return sign + "%" + number;
+                case Languages.German:
+                case Languages.Spanish: return sign + number + "\u00A0%";
+                default: return text;
+            }
+        }
+
         /// <summary>The value of a number written the English way.</summary>
         public static double Value(string english)
         {

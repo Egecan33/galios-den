@@ -29,7 +29,7 @@ namespace GaliosDen.Game.UI
 
         private UiContext _ui;
         private RectTransform _root;
-        private readonly Image[] _dims = new Image[4];
+        private SpotlightDim _dim;
         private Image _frame;
         private RectTransform _card;
         private TextMeshProUGUI _kicker, _title, _verb, _body, _next;
@@ -239,11 +239,9 @@ namespace GaliosDen.Game.UI
 
         private void Build()
         {
-            for (int i = 0; i < _dims.Length; i++)
-            {
-                var rt = UiKit.Rect(_root, "Dim", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-                _dims[i] = UiKit.Image(rt, null, Dim, false, true);
-            }
+            _dim = UiKit.Rect(_root, "Dim", new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero).gameObject.AddComponent<SpotlightDim>();
+            _dim.color = Dim;
+            _dim.raycastTarget = false; // the tap layer above covers the whole glass
 
             _frame = _ui.Chrome.Sprite(_root, "Spotlight", UiArt.RingThick, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200, 200), UiColors.Gold);
             _frame.raycastTarget = false;
@@ -539,25 +537,19 @@ namespace GaliosDen.Game.UI
             }
         }
 
-        /// <summary>Dims around the spot (a hole with a gold ring) and puts the card in the other half of the screen.</summary>
+        /// <summary>Dims around the spot (a round hole with a gold ring) and puts the card in the other half of the screen.</summary>
         private void Layout(Rect? spot, float cardHeight)
         {
             var size = _root.rect.size;
-            float w = size.x, h = size.y;
+            float h = size.y;
             if (spot.HasValue && ToLocal(spot.Value, out var hole))
             {
-                float l = Mathf.Clamp(hole.xMin, -w / 2, w / 2), r = Mathf.Clamp(hole.xMax, -w / 2, w / 2);
-                float b = Mathf.Clamp(hole.yMin, -h / 2, h / 2), t = Mathf.Clamp(hole.yMax, -h / 2, h / 2);
-                // The outer edges reach past the safe area, so the dim covers the glass under a notch too.
-                const float past = SafeArea.Bleed;
-                Place(_dims[0], -w / 2 - past, t, w / 2 + past, h / 2 + past);   // above
-                Place(_dims[1], -w / 2 - past, -h / 2 - past, w / 2 + past, b);  // below
-                Place(_dims[2], -w / 2 - past, b, l, t);                         // left
-                Place(_dims[3], r, b, w / 2 + past, t);                          // right
                 float d = Mathf.Max(hole.width, hole.height) * 1.08f;
                 _frame.gameObject.SetActive(true);
                 _frame.rectTransform.anchoredPosition = hole.center;
                 _frame.rectTransform.sizeDelta = new Vector2(d, d);
+                // Light up to the inside of the ring; the dark begins under it.
+                _dim.Open(hole.center, d * 0.42f, d * 0.03f);
                 // The card goes to the half of the screen the spotlight is not in, clear of its ring.
                 float y = hole.center.y < 0f
                     ? Mathf.Min(h / 2 - cardHeight / 2 - 180f, hole.center.y + d / 2 + cardHeight / 2 + 40f)
@@ -566,18 +558,10 @@ namespace GaliosDen.Game.UI
             }
             else
             {
-                Place(_dims[0], -w / 2 - SafeArea.Bleed, -h / 2 - SafeArea.Bleed, w / 2 + SafeArea.Bleed, h / 2 + SafeArea.Bleed);
-                for (int i = 1; i < _dims.Length; i++) Place(_dims[i], 0, 0, 0, 0);
+                _dim.Close();
                 _frame.gameObject.SetActive(false);
                 _card.anchoredPosition = new Vector2(0, -h * 0.05f);
             }
-        }
-
-        private static void Place(Image image, float x0, float y0, float x1, float y1)
-        {
-            var rt = image.rectTransform;
-            rt.anchoredPosition = new Vector2((x0 + x1) / 2f, (y0 + y1) / 2f);
-            rt.sizeDelta = new Vector2(Mathf.Max(0f, x1 - x0), Mathf.Max(0f, y1 - y0));
         }
 
         /// <summary>A screen-pixel rect in this overlay's local units (origin at the centre).</summary>

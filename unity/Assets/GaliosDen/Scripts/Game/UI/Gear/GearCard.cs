@@ -111,7 +111,7 @@ namespace GaliosDen.Game.UI
             _name.lineSpacing = -14f;
             _name.overflowMode = TextOverflowModes.Ellipsis;
 
-            _kicker = Line(Rect, "Kicker", TextStyle.Label, new Vector2(159, -114), 286f, 24f, TextAlignmentOptions.Left);
+            _kicker = Line(Rect, "Kicker", TextStyle.Label, new Vector2(159, -114), 290f, 21f, TextAlignmentOptions.Left);
             _kicker.characterSpacing = -1f;
             _power = Line(Rect, "Power", TextStyle.Caption, new Vector2(159, -144), 286f, 26f, TextAlignmentOptions.Left);
             _slot = Line(Rect, "Slot", TextStyle.Label, new Vector2(230, -144), 144f, 22f, TextAlignmentOptions.Right);

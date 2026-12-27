@@ -337,7 +337,10 @@ namespace GaliosDen.Game.UI
             var streakRule = Line(card, $"Every {HearthCalendar.StreakStep}th day of a streak adds {HearthCalendar.StreakSigils} Sigils ({toBonus} to go). One missed day a week is forgiven.", left, new Vector2(30 + 440, -278), 880, 30, TypeKit.Parchment);
             streakRule.textWrappingMode = TextWrappingModes.Normal;
             streakRule.overflowMode = TextOverflowModes.Overflow;
-            streakRule.rectTransform.sizeDelta = new Vector2(920, 78);
+            streakRule.rectTransform.sizeDelta = new Vector2(880, 82);
+            streakRule.enableAutoSizing = true;
+            streakRule.fontSizeMax = 30;
+            streakRule.fontSizeMin = 26;
 
             // The round of 28 gifts.
             for (int i = 0; i < HearthCalendar.Days; i++)

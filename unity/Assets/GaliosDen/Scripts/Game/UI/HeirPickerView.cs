@@ -535,6 +535,9 @@ namespace GaliosDen.Game.UI
             age.fontSize = UiSpace.MinText;
             age.color = TypeKit.Parchment;
             age.textWrappingMode = TextWrappingModes.NoWrap;
+            age.enableAutoSizing = true;
+            age.fontSizeMin = 29;
+            age.fontSizeMax = UiSpace.MinText;
             age.overflowMode = TextOverflowModes.Ellipsis;
             _faceHeads.Add(head);
             _faceRings.Add(chosen);

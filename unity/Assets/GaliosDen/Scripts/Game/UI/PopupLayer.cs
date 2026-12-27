@@ -242,8 +242,8 @@ namespace GaliosDen.Game.UI
             var group = UiKit.Rect(_root, "Banner", new Vector2(0.5f, 0.62f), Vector2.zero, new Vector2(1080, 320));
             var strip = UiKit.Image(UiKit.Rect(group, "Strip", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1500, 420)), UiArt.Glow, new Color(0.03f, 0.02f, 0.06f, 0.88f));
             strip.preserveAspect = false;
-            // As wide as the screen allows: a long title in another language shrinks instead of leaving the stage.
-            float room = _root.rect.width > 0f ? Mathf.Min(1040f, _root.rect.width - 48f) : 1040f;
+            // A long title shrinks before it comes near the screen's edges.
+            float room = _root.rect.width > 0f ? Mathf.Min(960f, _root.rect.width - 130f) : 950f;
             var head = _type.Text(group, "Title", title, TextStyle.Banner, new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(room, 130));
             head.textWrappingMode = TextWrappingModes.NoWrap;
             head.enableAutoSizing = true;

@@ -53,8 +53,12 @@ namespace GaliosDen.Game.UI
         }
 
         /// <summary>"RARE", "RARE +2" once the item has levels, "SHINY RARE" for a shiny.</summary>
-        public static string Kicker(GearItem item) =>
-            Rarity(item).ToUpperInvariant() + (item.Level > 0 ? "  +" + item.Level : string.Empty);
+        public static string Kicker(GearItem item)
+        {
+            string rarity = Rarity(item).ToUpperInvariant();
+            // Joined, so the rarity is translated as the phrase it is and the level stays a number.
+            return item.Level > 0 ? Loc.Join("  ", new[] { rarity, "+" + item.Level }) : rarity;
+        }
 
         /// <summary>The pale gold of every shiny mark.</summary>
         public static Color ShinyColour => ShinyGleam.Colour;

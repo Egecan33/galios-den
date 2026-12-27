@@ -95,6 +95,9 @@ namespace GaliosDen.Game.UI
         /// <summary>Eyes with their whites, brows, nose and mouth in their own colours: they show on every skin and over a beard.</summary>
         public static Sprite Features { get; private set; }
 
+        /// <summary>The two irises of a portrait, tinted with the heir's own eye colour; their pupils and glints are part of the sprite.</summary>
+        public static Sprite Irises { get; private set; }
+
         /// <summary>Tileable film grain (wrap: repeat) for panel fills.</summary>
         public static Texture2D Grain { get; private set; }
 
@@ -208,6 +211,7 @@ namespace GaliosDen.Game.UI
                 return Sdf.Union(Sdf.Subtract(jaw, cheeks), Sdf.RoundBox(f, new Vector2(0, -0.05f), new Vector2(0.11f, 0.028f), 0.026f));
             }, p => Mathf.Lerp(0.95f, 0.75f, Mathf.Clamp01(-Face(p).y * 3f)));
             Features = Draw("features", 160, 160, FeaturePixel, Vector4.zero);
+            Irises = Draw("irises", 160, 160, IrisPixel, Vector4.zero);
         }
 
         /// <summary>From the medallion's frame to the head's own: a little larger and a little lower.</summary>
@@ -228,6 +232,22 @@ namespace GaliosDen.Game.UI
             Over(ref c, new Color(1f, 1f, 1f, 0.95f), Sdf.Circle(f, new Vector2(-0.1f, 0.108f), 0.012f), soft);
             Over(ref c, new Color(1f, 1f, 1f, 0.95f), Sdf.Circle(f, new Vector2(0.124f, 0.108f), 0.012f), soft);
             Over(ref c, new Color(0.16f, 0.08f, 0.06f, 0.9f), Sdf.Segment(m, new Vector2(0.068f, 0.182f), new Vector2(0.172f, 0.176f), 0.015f), soft);
+            return c;
+        }
+
+        /// <summary>The coloured ring of each eye: white where the tint shows, lighter below, dark at the rim and in the pupil.</summary>
+        private static Color IrisPixel(int x, int y)
+        {
+            var f = Face(new Vector2((x + 0.5f) / 80f - 1f, (y + 0.5f) / 80f - 1f));
+            const float soft = 80f * 1.22f;
+            var m = new Vector2(Mathf.Abs(f.x), f.y);
+            var eye = new Vector2(0.112f, 0.092f);
+            var c = new Color(0, 0, 0, 0);
+            float light = Mathf.Lerp(1f, 0.66f, Mathf.Clamp01((m.y - eye.y + 0.03f) / 0.06f));
+            Over(ref c, new Color(light, light, light, 1f), Sdf.Circle(m, eye, 0.03f), soft);
+            Over(ref c, new Color(0.06f, 0.05f, 0.08f, 1f), Sdf.Circle(m, eye, 0.016f), soft);
+            Over(ref c, new Color(1f, 1f, 1f, 1f), Sdf.Circle(f, new Vector2(-0.1f, 0.108f), 0.012f), soft);
+            Over(ref c, new Color(1f, 1f, 1f, 1f), Sdf.Circle(f, new Vector2(0.124f, 0.108f), 0.012f), soft);
             return c;
         }
 
