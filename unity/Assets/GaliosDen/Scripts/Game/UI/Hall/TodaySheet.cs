@@ -487,10 +487,11 @@ namespace GaliosDen.Game.UI
             bool top = rank >= RankCurve.MaxRank;
             Bar(card, left, new Vector2(200 + 300, -112), 600, top ? 1f : into / (float)Math.Max(1, need), UiColors.Gold);
             Line(card, top ? $"Top rank. Every {RankCurve.LaurelRenown} Renown more is a laurel worth {RankCurve.LaurelSigils} Sigils." : $"{into} / {need} Renown to rank {rank + 1}",
-                left, new Vector2(200 + 300, -156), 600, 25, TypeKit.Parchment);
+                left, new Vector2(200 + 360, -156), 720, 25, TypeKit.Parchment);
             Line(card, $"{live.Renown} Renown in all  ·  {live.Sigils} Sigils", left, new Vector2(200 + 300, -198), 600, 25, TypeKit.Parchment);
 
-            Heading(ref y, "NEXT ON THE TRACK", "Paid the moment you reach it");
+            // At the top rank nothing is left on the track, so its heading would stand over nothing.
+            if (!top) Heading(ref y, "NEXT ON THE TRACK", "Paid the moment you reach it");
             int shown = 0;
             for (int r = rank + 1; r <= RankCurve.MaxRank && shown < 6; r++, shown++)
             {

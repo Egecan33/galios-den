@@ -105,7 +105,8 @@ namespace GaliosDen.Game.Characters
             var arm = Arm(f, body, "ShovelArm", new Vector3(-0.36f, 0.56f, 0), coat, 0.17f);
             rig.weaponArm = arm;
             k.Ball(arm, new Vector3(0, -0.5f, 0), Vector3.one * 0.16f, skin);
-            var shovel = Pivot(f, arm, "Shovel", new Vector3(0, -0.5f, 0), new Vector3(-40, 0, 0));
+            // Held a hand's width up the shaft: the blade's tip rests on the floor and does not go through it.
+            var shovel = Pivot(f, arm, "Shovel", new Vector3(0, -0.445f, -0.046f), new Vector3(-40, 0, 0));
             k.Can(shovel, new Vector3(0, -0.1f, 0), new Vector3(0.06f, 0.42f, 0.06f), Hex(0x7A5538));
             k.Ring(shovel, new Vector3(0, 0.38f, 0), new Vector3(0.17f, 0.35f, 0.22f), Hex(0x7A5538), new Vector3(90, 0, 0));
             k.Can(shovel, new Vector3(0, -0.53f, 0), new Vector3(0.085f, 0.06f, 0.085f), Palette.SteelDark);

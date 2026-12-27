@@ -341,7 +341,7 @@ namespace GaliosDen.Game.Flow
             else if (_input.Pause && (_screen == Screen.Playing || _screen == Screen.Gate))
             {
                 if (_paused) Resume();
-                else PauseGame();
+                else if (!LessonCard.AnyShowing) PauseGame();
             }
             else if (_input.Back && _screen == Screen.Growth && _flow == null && _c.Hall.BackFromGrowth())
             {
@@ -2010,7 +2010,8 @@ namespace GaliosDen.Game.Flow
         private void Background()
         {
             if (_c == null) return;
-            if (_autopilot == null) PauseGame();
+            // A lesson card already holds the fight still; a pause sheet would open underneath it.
+            if (_autopilot == null && !LessonCard.AnyShowing) PauseGame();
             if (Phone.IsHandheld) SaveNow();
         }
 

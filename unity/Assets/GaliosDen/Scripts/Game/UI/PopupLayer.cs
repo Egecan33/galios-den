@@ -17,6 +17,10 @@ namespace GaliosDen.Game.UI
         private const float EdgeMargin = 24f;
 
         /// <summary>A banner's grow and its fade; its hold sits between them.</summary>
+        /// <summary>Where a banner's middle stands, as a share of the screen, and how far its title reaches above that.</summary>
+        private const float BannerHeight = 0.62f;
+        private const float BannerRoom = 118f;
+
         private const float BannerGrow = 0.25f;
         private const float BannerFade = 0.25f;
 
@@ -55,6 +59,9 @@ namespace GaliosDen.Game.UI
             public float Hold;
             public Func<bool> Wanted;
             public Action Shown;
+
+            /// <summary>Unscaled time before which it does not appear.</summary>
+            public float From;
         }
 
         public bool ReducedMotion { get; set; }
@@ -102,7 +109,8 @@ namespace GaliosDen.Game.UI
 
         /// <summary>A word or number that pops at a world point and floats up. Labels are pooled.</summary>
         /// <param name="nudge">Canvas pixels added to the start, to set a word beside another one.</param>
-        public void Float(string text, Vector3 world, Color color, float size = 64f, float rise = 140f, float life = 0.85f, Vector2 nudge = default)
+        /// <param name="overBanner">Starts no lower than the top of a banner: a boss speaks while its name is up.</param>
+        public void Float(string text, Vector3 world, Color color, float size = 64f, float rise = 140f, float life = 0.85f, Vector2 nudge = default, bool overBanner = false)
         {
             LastFloat = text;
             ref var f = ref _floats[_next];
@@ -123,7 +131,9 @@ namespace GaliosDen.Game.UI
             label.color = color;
             label.alpha = 1f;
             f.Rise = ReducedMotion ? rise * 0.4f : rise;
-            f.Start = KeepInside(label, WorldToCanvas(world) + nudge + new Vector2(UnityEngine.Random.Range(-30f, 30f), 0), f.Rise);
+            var start = WorldToCanvas(world) + nudge + new Vector2(UnityEngine.Random.Range(-30f, 30f), 0);
+            if (overBanner) start.y = Mathf.Max(start.y, _root.rect.height * BannerHeight + BannerRoom + size * 0.5f);
+            f.Start = KeepInside(label, start, f.Rise);
             f.Life = life;
             f.Time = 0f;
             f.Live = true;
@@ -186,10 +196,11 @@ namespace GaliosDen.Game.UI
         /// </summary>
         /// <param name="wanted">Asked when its turn comes: false drops it (its run is over, its boss already fell).</param>
         /// <param name="shown">Called as it appears, for a sound of its own.</param>
+        /// <param name="delay">Seconds before it may appear: the word of the last blow is read first.</param>
         /// <returns>A ticket for <see cref="BannerGone"/>.</returns>
-        public int Banner(string title, string subtitle, Color color, float hold = 1.2f, Func<bool> wanted = null, Action shown = null)
+        public int Banner(string title, string subtitle, Color color, float hold = 1.2f, Func<bool> wanted = null, Action shown = null, float delay = 0f)
         {
-            var line = new BannerLine { Ticket = ++_bannerTickets, Title = title, Subtitle = subtitle, Color = color, Hold = hold, Wanted = wanted, Shown = shown };
+            var line = new BannerLine { From = Time.unscaledTime + delay, Ticket = ++_bannerTickets, Title = title, Subtitle = subtitle, Color = color, Hold = hold, Wanted = wanted, Shown = shown };
             _bannerLines.Enqueue(line);
             if (_bannerUp == null) NextBanner();
             return line.Ticket;
@@ -197,6 +208,9 @@ namespace GaliosDen.Game.UI
 
         /// <summary>True once the banner with this ticket has faded, or was dropped before its turn.</summary>
         public bool BannerGone(int ticket) => ticket <= _bannersGone;
+
+        /// <summary>A banner is on screen or about to be.</summary>
+        public bool BannerShowing => _bannerUp != null || _bannerLines.Count > 0;
 
         /// <summary>Banners still waiting for their turn (tests read it).</summary>
         public int BannersWaiting => _bannerLines.Count;
@@ -212,6 +226,7 @@ namespace GaliosDen.Game.UI
         {
             while (_bannerLines.Count > 0)
             {
+                if (Time.unscaledTime < _bannerLines.Peek().From) return; // Update asks again.
                 var line = _bannerLines.Dequeue();
                 if (line.Wanted == null || line.Wanted())
                 {
@@ -239,7 +254,7 @@ namespace GaliosDen.Game.UI
             string subtitle = line.Subtitle;
             var color = line.Color;
             LastBanner = title;
-            var group = UiKit.Rect(_root, "Banner", new Vector2(0.5f, 0.62f), Vector2.zero, new Vector2(1080, 320));
+            var group = UiKit.Rect(_root, "Banner", new Vector2(0.5f, BannerHeight), Vector2.zero, new Vector2(1080, 320));
             var strip = UiKit.Image(UiKit.Rect(group, "Strip", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1500, 420)), UiArt.Glow, new Color(0.03f, 0.02f, 0.06f, 0.88f));
             strip.preserveAspect = false;
             // A long title shrinks before it comes near the screen's edges.

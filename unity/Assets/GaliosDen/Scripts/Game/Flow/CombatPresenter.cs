@@ -43,6 +43,9 @@ namespace GaliosDen.Game.Flow
         private const float QuoteAt = 0.15f;
         private const float QuoteLife = 1.35f;
         private const float BossQuoteAt = 0.6f;
+
+        /// <summary>The word of the last blow (FINISHER) is read before the banner says the boss fell: the two never stand on each other.</summary>
+        private const float LastWordSeconds = 0.55f;
         private const float BossQuoteLife = 2.0f;
         private const float NumberSideStep = 90f;
         private const float NumberRise = 260f;
@@ -557,7 +560,7 @@ namespace GaliosDen.Game.Flow
             // A shade whose body still holds gear says so: that is what this fight is for.
             string quote = body != null && body.Count > 0 ? ShadeGearQuote : enemy.Traits.Quote;
             LastQuote = quote;
-            _host.StartCoroutine(Say(quote, quoteAt, quoteLife));
+            _host.StartCoroutine(Say(quote, quoteAt, quoteLife, enemy.IsBoss));
             if (!enemy.IsBoss && !string.IsNullOrEmpty(quote)) Hold(quoteAt + quoteLife);
 
             _c.Hud.Hint(Tutorial ? "Tap to parry, swipe to dodge, then slash on your turn" : null);
@@ -639,12 +642,12 @@ namespace GaliosDen.Game.Flow
             return tag;
         }
 
-        private IEnumerator Say(string quote, float delay, float life)
+        private IEnumerator Say(string quote, float delay, float life, bool boss)
         {
             yield return new WaitForSeconds(delay);
             if (Enemy == null || !Enemy.Alive || string.IsNullOrEmpty(quote)) yield break;
             _c.Sound.Babble(Enemy.VoicePitch, quote.Split(' ').Length, 0.45f);
-            _c.Popups.Float($"“{quote}”", Enemy.Focus + Vector3.up * (0.9f * Enemy.Mover.localScale.y + 0.5f), Palette.InkSoft, 40, 70f, life);
+            _c.Popups.Float($"“{quote}”", Enemy.Focus + Vector3.up * (0.9f * Enemy.Mover.localScale.y + 0.5f), Palette.InkSoft, 40, 70f, life, default, boss || _c.Popups.BannerShowing);
         }
 
         // ---------- The duel's events ----------
@@ -1138,7 +1141,7 @@ namespace GaliosDen.Game.Flow
             {
                 _c.Time.SlowMotion(0.25f, 0.6f);
                 _c.Camera.Shake(0.7f);
-                Banner(BossShortName(encounter) + " FALLS", BossEpitaph(encounter), Palette.Gold, 1.1f);
+                Banner(BossShortName(encounter) + " FALLS", BossEpitaph(encounter), Palette.Gold, 1.1f, LastWordSeconds);
             }
             else if (encounter != null && encounter.IsFallenKin)
             {
@@ -1689,10 +1692,10 @@ namespace GaliosDen.Game.Flow
             return string.IsNullOrEmpty(tell) ? line : tell + "\n" + line;
         }
 
-        private int Banner(string title, string subtitle, Color color, float hold)
+        private int Banner(string title, string subtitle, Color color, float hold, float delay = 0f)
         {
             LastBanner = title;
-            return _c.Popups.Banner(title, subtitle, color, hold);
+            return _c.Popups.Banner(title, subtitle, color, hold, null, null, delay);
         }
 
         private static IEnumerator Later(float seconds, Action action)

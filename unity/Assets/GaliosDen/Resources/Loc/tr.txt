@@ -1200,7 +1200,7 @@ msgstr "TEK YUMRUK KEŞİŞİ"
 
 #: Game/Flow/CombatPresenter.cs:500
 msgid "Tap to parry, swipe to dodge, then slash on your turn"
-msgstr "Dokun, savuştur; kaydır, sıyrıl; sıran gelince kes"
+msgstr "Dokun, savuştur; kaydır, sıyrıl; sıranda kes"
 
 #: Game/Flow/CombatPresenter.cs:545
 msgid "Take back what my body holds."
