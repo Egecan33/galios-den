@@ -124,7 +124,7 @@ namespace GaliosDen.Game.Characters
                 var renderers = k.Bake(_root, _groups, _kit.Art.toonBaked);
                 Collect(renderers);
                 LoosePieces();
-                _model.chains = new GalioChains(_root, _kit.Art.toonBaked, _chainAnchors.ToArray(), 0.22f, Iron, Rust);
+                _model.chains = new GalioChains(_root, _kit.Art.toonBaked, _chainAnchors.ToArray(), 0.33f, Iron, Rust);
                 _model.sprites = new GalioSprites(_root, _kit.Art.glowAdditive, GalioModel.SpriteSlots);
                 _kit.BlobShadow(_root, 1.1f);
 
@@ -377,25 +377,50 @@ namespace GaliosDen.Game.Characters
                 Rune(_plates, new Vector3(0, 0.62f, -0.07f), 0.18f, false);
             }
 
-            /// <summary>Closes one shell section: its vertex range, its pose and the copy of its outer course that orbits once it breaks off.</summary>
+            /// <summary>
+            /// Closes one shell section: its vertex range, its pose and the piece
+            /// that orbits once it breaks off. That piece is masonry, not a card:
+            /// thick stones in courses, none quite straight, with the seam still
+            /// hot in the joints between them.
+            /// </summary>
             private void EndSection(string name, int side, int start, float w, float h, float step, float z, Color color)
             {
                 _shellRanges.Add(new Vector2Int(start, _plateVertices - start));
                 var centre = new Vector3(side * w * 0.5f, h * 0.42f, z);
-                var meshes = new Mesh[3];
-                var poses = new Matrix4x4[3];
-                float[] widths = { w, w - step, w - 2f * step };
-                float[] bottoms = { 0f, h - 2f * step, h - step };
-                float[] heights = { h - 2f * step, step, step };
-                for (int i = 0; i < 3; i++)
+                float low = h - 2f * step;
+                var stone = color == Light ? Light : Stone;
+                var worn = color == Dark ? Deep : Dark;
+                var hot = new Color(Seam.r, Seam.g, Seam.b, SeamGlow);
+                // Each stone: left edge and width as a share of the section, bottom and height, how far it stands proud, its lean, its colour.
+                var stones = new (float x, float width, float y, float height, float proud, float lean, Color color)[]
                 {
-                    // Plain blocks: the copies are re-posed every frame while they orbit, so they stay light.
-                    meshes[i] = MeshFactory.Primitive(PrimitiveType.Cube);
-                    var at = new Vector3(side * widths[i] * 0.5f, bottoms[i] + heights[i] * 0.5f, z) - centre;
-                    poses[i] = Matrix4x4.TRS(at, Quaternion.identity, new Vector3(widths[i], heights[i], 0.06f));
+                    (0f, 1f, 0f, low * 0.27f, 0.012f, 1.5f, stone),
+                    (0f, 0.56f, low * 0.27f, low * 0.3f, -0.01f, -2f, worn),
+                    (0.56f, 0.44f, low * 0.27f, low * 0.3f, 0.016f, 2.5f, stone),
+                    (0f, 0.4f, low * 0.57f, low * 0.43f, 0.014f, 1f, stone),
+                    (0.4f, 0.6f, low * 0.57f, low * 0.43f, -0.006f, -1.5f, stone),
+                    (0f, 1f - step / w, low, step, 0.01f, -1f, worn),
+                    (0f, 1f - 2f * step / w, low + step, step, -0.004f, 2f, stone),
+                };
+                const float joint = 0.02f;
+                const float depth = 0.17f;
+                var meshes = new Mesh[stones.Length + 1];
+                var poses = new Matrix4x4[stones.Length + 1];
+                var colors = new Color[stones.Length + 1];
+
+                // Plain blocks: the pieces are re-posed every frame while they orbit, so they stay light.
+                for (int i = 0; i < meshes.Length; i++) meshes[i] = MeshFactory.Primitive(PrimitiveType.Cube);
+                for (int i = 0; i < stones.Length; i++)
+                {
+                    var part = stones[i];
+                    var at = new Vector3(side * w * (part.x + part.width * 0.5f), part.y + part.height * 0.5f, z - part.proud) - centre;
+                    poses[i] = Matrix4x4.TRS(at, Quaternion.Euler(0f, 0f, part.lean * side), new Vector3(w * part.width - joint, part.height - joint, depth));
+                    colors[i] = new Color(part.color.r, part.color.g, part.color.b, 0f);
                 }
 
-                _shellMeshes.Add(GalioShapes.Combine("GD_GalioShellCube" + name + (side < 0 ? "R" : "L"), meshes, poses));
+                poses[stones.Length] = Matrix4x4.TRS(new Vector3(side * w * 0.48f, low * 0.5f + step * 0.4f, z) - centre, Quaternion.identity, new Vector3(w * 0.8f, low + step * 0.5f, depth * 0.72f));
+                colors[stones.Length] = hot;
+                _shellMeshes.Add(GalioShapes.Combine("GD_GalioShellStone" + name + (side < 0 ? "R" : "L"), meshes, poses, colors));
                 _shellPoses.Add(Matrix4x4.TRS(centre, Quaternion.identity, Vector3.one));
                 _shellColors.Add(color);
             }
@@ -538,14 +563,14 @@ namespace GaliosDen.Game.Characters
                     Block(fore, new Vector3(0, -0.13f, 0), new Vector3(0.46f, 0.28f, 0.5f), Stone);
                     Joint(fore, Vector3.back, new Vector3(-0.07f * s, -0.01f, -0.252f), new Vector3(-0.07f * s, -0.26f, -0.252f));
 
-                    // The cuff: a low eight-sided drum of iron, cracked, riveted.
-                    k.Custom(fore, GalioShapes.Cuff, new Vector3(0, -0.33f, 0), new Vector3(0.62f, 0.15f, 0.62f), Iron);
-                    k.Box(fore, new Vector3(0.06f * s, -0.33f, -0.305f), new Vector3(0.015f, 0.12f, 0.02f), Deep, new Vector3(0, 0, 18f * s));
-                    k.Box(fore, new Vector3(-0.12f * s, -0.31f, -0.3f), new Vector3(0.012f, 0.07f, 0.02f), Deep, new Vector3(0, 0, -25f * s));
+                    // The cuff: a heavy eight-sided drum of iron, cracked, riveted.
+                    k.Custom(fore, GalioShapes.Cuff, new Vector3(0, -0.32f, 0), new Vector3(0.7f, 0.23f, 0.7f), Iron);
+                    k.Box(fore, new Vector3(0.06f * s, -0.32f, -0.344f), new Vector3(0.018f, 0.18f, 0.02f), Deep, new Vector3(0, 0, 18f * s));
+                    k.Box(fore, new Vector3(-0.12f * s, -0.28f, -0.34f), new Vector3(0.014f, 0.1f, 0.02f), Deep, new Vector3(0, 0, -25f * s));
                     for (int i = 0; i < 4; i++)
                     {
                         float a = (i + 0.5f) * Mathf.PI / 2f;
-                        Lump(fore, new Vector3(Mathf.Sin(a) * 0.3f, -0.33f, -Mathf.Cos(a) * 0.3f), Vector3.one * 0.045f, IronLight);
+                        Lump(fore, new Vector3(Mathf.Sin(a) * 0.34f, -0.32f, -Mathf.Cos(a) * 0.34f), Vector3.one * 0.055f, IronLight);
                     }
 
                     // The fist: a palm block, four squared fingers curled under, a thumb.
@@ -557,7 +582,7 @@ namespace GaliosDen.Game.Characters
 
                     Block(fore, new Vector3(-0.2f * s, -0.52f, -0.17f), new Vector3(0.11f, 0.15f, 0.13f), Light);
                     var fist = k.Pivot(fore, "Fist", new Vector3(0, -0.64f, -0.06f));
-                    _chainAnchors.Add(k.Pivot(fore, "ChainAnchor", new Vector3(0.21f * s, -0.39f, -0.2f)));
+                    _chainAnchors.Add(k.Pivot(fore, "ChainAnchor", new Vector3(0.17f * s, -0.36f, -0.35f)));
                     if (weapon)
                     {
                         _rig.weaponArm = arm;

@@ -142,17 +142,20 @@ namespace GaliosDen.Game.Characters
             _ranges[(int)kind] = range;
         }
 
-        /// <summary>Adds one piece with its own shape and pose baked in (a broken plate): call before <see cref="Seal"/>.</summary>
+        /// <summary>
+        /// Adds one piece with its own shape and pose baked in (a broken plate): call before <see cref="Seal"/>.
+        /// A shape that brings its own colours keeps them, glow included; <paramref name="color"/> is for plain ones.
+        /// </summary>
         public void AddShaped(Kind kind, Mesh shape, Matrix4x4 local, Color color)
         {
             var range = _ranges[(int)kind];
             if (range.Count == 0) range.First = _buildPieces.Count;
-            AddShape(kind, shape.vertices, shape.normals, shape.triangles, local, color);
+            AddShape(kind, shape.vertices, shape.normals, shape.triangles, local, color, shape.colors);
             range.Count++;
             _ranges[(int)kind] = range;
         }
 
-        private void AddShape(Kind kind, Vector3[] vertices, Vector3[] normals, int[] triangles, Matrix4x4 local, Color color)
+        private void AddShape(Kind kind, Vector3[] vertices, Vector3[] normals, int[] triangles, Matrix4x4 local, Color color, Color[] own = null)
         {
             int start = _buildVertices.Count;
             var normalMatrix = local.inverse.transpose;
@@ -169,11 +172,15 @@ namespace GaliosDen.Game.Characters
             {
                 _buildVertices.Add(local.MultiplyPoint3x4(vertices[i]));
                 _buildNormals.Add(normalMatrix.MultiplyVector(normals[i]).normalized);
-                // Loose stone never glows: the baked toon material reads alpha as emission.
+                // Loose stone never glows: the baked toon material reads alpha as emission. Only a shape's own seams may.
+                bool painted = own != null && own.Length == vertices.Length;
+                var c = painted ? own[i] : color;
+                float glow = painted ? c.a : 0f;
                 // Dark at the foot and light at the head, so a big flat face reads as stone and not as a card.
                 float up = high - low > 0.15f ? Mathf.InverseLerp(low, high, _buildVertices[_buildVertices.Count - 1].y) : 0.6f;
                 float shade = Mathf.Lerp(0.62f, 1.12f, up) + 0.1f * _buildNormals[_buildNormals.Count - 1].y;
-                _buildColors.Add(new Color(color.r * shade, color.g * shade, color.b * shade, 0f));
+                if (glow > 0f) shade = 1f;
+                _buildColors.Add(new Color(c.r * shade, c.g * shade, c.b * shade, glow));
             }
 
             for (int i = 0; i < triangles.Length; i += 3)
