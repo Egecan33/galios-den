@@ -19,6 +19,9 @@ namespace GaliosDen.Game.Challenges.Views
     {
         private const float DialRadius = 230f;
         private const float SweetRadius = DialRadius - 46f;
+        private const float ZoneWidth = 62f;
+        private const float PinStep = 80f;
+        private const float PickStep = 38f;
         private const int MaxPicks = 4;
 
         private RectTransform _backRoot;
@@ -34,6 +37,8 @@ namespace GaliosDen.Game.Challenges.Views
         private Image _needleBar;
         private Image _needleTip;
         private Image _hub;
+        private Image _tray;
+        private Image _hubCap;
         private PipRow _pins;
         private readonly Image[] _picks = new Image[MaxPicks];
         private RingBursts _bursts;
@@ -61,28 +66,33 @@ namespace GaliosDen.Game.Challenges.Views
             _backRoot = Draw.Group(Back, "Dial");
             _cueRoot = Draw.Group(Cues, "Dial");
 
-            _face = Draw.Image(_backRoot, "Face", ChallengeSprites.Dot, ChallengeTheme.Obsidian, Vector2.zero, Vector2.one * (DialRadius * 2f + 40f));
-            _rim = Draw.Arc(_backRoot, "Rim", DialRadius, 10f, Color.white);
-            _ticks = Draw.Arc(_backRoot, "Ticks", DialRadius - 18f, 12f, Color.white);
+            _face = Draw.Image(_backRoot, "Face", ChallengeSprites.Dot, new Color(0.075f, 0.05f, 0.11f, 0.97f), Vector2.zero, Vector2.one * (DialRadius * 2f + 96f));
+            _rim = Draw.Arc(_backRoot, "Rim", DialRadius, 12f, Color.white);
+            _rim.Halo = 6f;
+            _ticks = Draw.Arc(_backRoot, "Ticks", DialRadius - 20f, 18f, Color.white);
             _ticks.Dashes = 24;
-            _ticks.DashFill = 0.12f;
+            _ticks.DashFill = 0.1f;
             _keyhole = Draw.Image(_backRoot, "Keyhole", ChallengeSprites.Keyhole, Color.white, Vector2.zero, new Vector2(88f, 88f));
-            _pins = new PipRow(_backRoot, "Pin", 6, ChallengeSprites.Keyhole, 54f);
+            _tray = Draw.Sliced(_backRoot, "Tray", ChallengeTheme.Plate, Vector2.zero, new Vector2(300f, 104f));
+            _pins = new PipRow(_backRoot, "Pin", 6, ChallengeSprites.Keyhole, 76f);
             for (int i = 0; i < MaxPicks; i++)
             {
-                _picks[i] = Draw.Sliced(_backRoot, "Pick" + i, Color.white, Vector2.zero, new Vector2(12f, 64f));
+                _picks[i] = Draw.Sliced(_backRoot, "Pick" + i, Color.white, Vector2.zero, new Vector2(14f, 72f));
                 _picks[i].rectTransform.localEulerAngles = new Vector3(0f, 0f, -24f);
             }
 
-            _timer = Draw.Arc(_cueRoot, "Timer", DialRadius + 26f, 9f, Color.white);
-            _good = Draw.Arc(_cueRoot, "Good", SweetRadius, 50f, Color.white);
-            _perfect = Draw.Arc(_cueRoot, "Perfect", SweetRadius, 50f, Color.white);
+            _timer = Draw.Arc(_cueRoot, "Timer", DialRadius + 27f, 14f, Color.white);
+            _timer.Halo = 5f;
+            _good = Draw.Arc(_cueRoot, "Good", SweetRadius, ZoneWidth, Color.white);
+            _good.Halo = 5f;
+            _perfect = Draw.Arc(_cueRoot, "Perfect", SweetRadius, ZoneWidth, Color.white);
             _needle = Draw.Group(_cueRoot, "Needle");
-            _needleBar = Draw.Sliced(_needle, "Bar", Color.white, Vector2.zero, new Vector2(16f, DialRadius - 24f));
+            _needleBar = Draw.Sliced(_needle, "Bar", Color.white, Vector2.zero, new Vector2(18f, DialRadius - 24f));
             _needleBar.rectTransform.pivot = new Vector2(0.5f, 0f);
-            _needleTip = Draw.Image(_needle, "Tip", ChallengeSprites.Diamond, Color.white, new Vector2(0f, DialRadius - 22f), new Vector2(40f, 40f));
-            _hub = Draw.Image(_cueRoot, "Hub", ChallengeSprites.Dot, Color.white, Vector2.zero, new Vector2(52f, 52f));
-            _bursts = new RingBursts(_cueRoot, "Burst", 4);
+            _needleTip = Draw.Image(_needle, "Tip", ChallengeSprites.Diamond, Color.white, new Vector2(0f, DialRadius - 22f), new Vector2(50f, 50f));
+            _hub = Draw.Image(_cueRoot, "Hub", ChallengeSprites.Dot, Color.white, Vector2.zero, new Vector2(70f, 70f));
+            _hubCap = Draw.Image(_cueRoot, "HubCap", ChallengeSprites.Dot, ChallengeTheme.Obsidian, Vector2.zero, new Vector2(26f, 26f));
+            _bursts = new RingBursts(_cueRoot, "Burst", 5);
         }
 
         protected override void OnBind()
@@ -91,7 +101,7 @@ namespace GaliosDen.Game.Challenges.Views
             var room = Room;
             _center = RoomPoint(room != null ? room.Lock : null, new Vector2(0f, 120f));
             _center.x = Mathf.Clamp(_center.x, -ActionSpace.HalfWidth + DialRadius + 40f, ActionSpace.HalfWidth - DialRadius - 40f);
-            _center.y = Mathf.Clamp(_center.y, -560f, 400f);
+            _center.y = Mathf.Clamp(_center.y, -500f, 260f);
             _backRoot.anchoredPosition = _center;
             _cueRoot.anchoredPosition = _center;
 
@@ -102,22 +112,28 @@ namespace GaliosDen.Game.Challenges.Views
             _jab = -1f;
             _bursts.Clear();
 
-            _rim.color = ChallengeTheme.Fade(Theme.Ivory, 0.55f);
-            _ticks.color = ChallengeTheme.Fade(Theme.Ivory, 0.3f);
-            _keyhole.color = ChallengeTheme.Fade(Theme.Gold, 0.55f);
+            _rim.color = Theme.Ivory;
+            _ticks.color = ChallengeTheme.Fade(Theme.Ivory, 0.5f);
+            _keyhole.color = ChallengeTheme.Fade(Theme.Gold, 0.3f);
             _needleBar.color = Theme.Ivory;
             _needleTip.color = Theme.GoldPale;
             _hub.color = Theme.Amber;
 
-            float rowY = -DialRadius - 70f;
-            _pins.Layout(_lock.PinCount, new Vector2(-40f, rowY), 64f);
+            // Pins, then the picks left, centred together on one plate under the dial.
+            float rowY = -DialRadius - 104f;
+            float pinsWide = _lock.PinCount * PinStep;
+            int picks = Mathf.Min(MaxPicks, _lock.PicksLeft);
+            float rowWide = pinsWide + 24f + picks * PickStep;
+            _tray.rectTransform.anchoredPosition = new Vector2(0f, rowY);
+            _tray.rectTransform.sizeDelta = new Vector2(rowWide + 60f, 104f);
+            _pins.Layout(_lock.PinCount, new Vector2((pinsWide - rowWide) * 0.5f, rowY), PinStep);
             _pins.Set(_pinsSet, Theme.Gold, ChallengeTheme.Fade(Theme.Ivory, 0.3f));
-            float picksX = -40f + (_lock.PinCount * 0.5f) * 64f + 48f;
+            float picksX = rowWide * 0.5f - (picks - 0.5f) * PickStep;
             for (int i = 0; i < MaxPicks; i++)
             {
                 bool used = i < _lock.PicksLeft;
                 Draw.Show(_picks[i], used);
-                _picks[i].rectTransform.anchoredPosition = new Vector2(picksX + i * 30f, rowY);
+                _picks[i].rectTransform.anchoredPosition = new Vector2(picksX + i * PickStep, rowY);
                 _picks[i].color = Theme.Ivory;
             }
 
@@ -202,17 +218,17 @@ namespace GaliosDen.Game.Challenges.Views
                     if (k >= 1f) _sweetPop = -1f;
                 }
 
-                _good.Thickness = 50f * pop;
-                _perfect.Thickness = (Sense.EagleEye ? 58f : 50f) * pop;
-                _good.color = ChallengeTheme.Fade(inGood ? Theme.GoldPale : Theme.Ivory, inGood ? 0.6f : 0.32f);
-                _perfect.color = ChallengeTheme.Fade(Theme.Gold, inPerfect ? 1f : Sense.EagleEye ? 0.9f : 0.7f);
+                _good.Thickness = ZoneWidth * pop;
+                _perfect.Thickness = (Sense.EagleEye ? ZoneWidth + 10f : ZoneWidth) * pop;
+                _good.color = ChallengeTheme.Fade(inGood ? Theme.GoldPale : Theme.Ivory, inGood ? 0.75f : 0.4f);
+                _perfect.color = ChallengeTheme.Fade(Theme.Gold, inPerfect ? 1f : Sense.EagleEye ? 0.95f : 0.85f);
                 _needleTip.color = inGood ? Theme.Gold : Theme.GoldPale;
             }
 
             // The time, round the rim.
             float left = _lock.TimeLimit > 0 ? (float)(_lock.TimeLeft / _lock.TimeLimit) : 0f;
             _timer.Sweep = 360f * left;
-            _timer.color = left < 0.25f ? Theme.Danger : ChallengeTheme.Fade(Theme.Ivory, 0.8f);
+            _timer.color = left < 0.25f ? Theme.Danger : ChallengeTheme.Fade(Theme.Ivory, 0.9f);
         }
 
         private void PinSet(int pin)
@@ -220,7 +236,7 @@ namespace GaliosDen.Game.Challenges.Views
             float sweet = (float)_lock.SweetSpots[pin] * Mathf.Deg2Rad;
             var at = new Vector2(Mathf.Sin(sweet), Mathf.Cos(sweet)) * SweetRadius;
             _bursts.Fire(at, 16f, 90f, Theme.Gold, 0.35f, 10f);
-            _bursts.Fire(Vector2.zero, 40f, DialRadius, ChallengeTheme.Fade(Theme.GoldPale, 0.6f), 0.3f, 6f);
+            _bursts.Rays(at, 30f, 120f, Theme.GoldPale, 10, 0.4f, 46f);
             S.Feedback.Play(Sfx.Tink, 0.75f, 1f + 0.08f * pin);
             S.Feedback.Note(2 * (pin + 1), 0.6f);
             var room = Room;
@@ -248,7 +264,8 @@ namespace GaliosDen.Game.Challenges.Views
         {
             base.OnJudged(verdict, index);
             var c = verdict.Judgement == StrikeJudgement.Perfect ? Theme.Gold : verdict.Landed ? Theme.Ivory : Theme.Danger;
-            _bursts.Fire(Vector2.zero, DialRadius * 0.5f, DialRadius * 1.4f, c, 0.45f, 14f);
+            _bursts.Fire(Vector2.zero, DialRadius * 0.5f, DialRadius * 1.4f, c, 0.45f, 16f);
+            if (verdict.Landed) _bursts.Rays(Vector2.zero, DialRadius * 0.9f, DialRadius * 1.7f, Theme.GoldPale, 18, 0.55f, 90f);
         }
 
         protected override void OnUnbind()

@@ -36,6 +36,7 @@ namespace GaliosDen.Game.Challenges
         {
             None,
             Parry,
+            PerfectParry,
             Enemy,
             EnemyHeavy,
             Hero,
@@ -93,7 +94,7 @@ namespace GaliosDen.Game.Challenges
                 _context.Camera?.Shake(0.12f);
             }
 
-            _s.Overlay.Flash(_sense.Theme.GoldPale, 0.35f, 0.3f);
+            _s.Overlay.Flash(_sense.Theme.Amber, 0.28f, 0.26f);
             // Each Perfect in a row climbs the Hicaz scale, an octave up.
             Sound?.Note(Mathf.Min(_perfectStreak, 7), 0.75f, 1);
             Sound?.Play(Sfx.Crit, 0.55f);
@@ -164,7 +165,7 @@ namespace GaliosDen.Game.Challenges
             if (answer == DefenseKind.Parry)
             {
                 hero.Parry(verdict.Judgement == StrikeJudgement.Perfect);
-                Schedule(hero.Impact, Spark.Parry, verdict.Judgement == StrikeJudgement.Perfect ? _sense.Theme.Gold : _sense.Theme.Ivory);
+                ScheduleParry(hero.Impact, verdict.Judgement == StrikeJudgement.Perfect);
             }
             else if (answer == DefenseKind.Dodge)
             {
@@ -186,9 +187,6 @@ namespace GaliosDen.Game.Challenges
             Sound?.Play(Sfx.Swing, 0.45f, heavy ? 0.85f : 1.05f);
             if (!_context.HeroReactions || hero == null || !hero.Alive) return;
             hero.Slash(direction == SwipeDirection.None ? SwipeDirection.Right : direction, heavy);
-            // The wardrobe's blade trail: an arc of the trail's colour off the blade.
-            var trail = GaliosDen.Game.Art.HouseStyle.TrailColor;
-            if (trail.HasValue && _context.Fx != null) _context.Fx.SlashArc(hero.WeaponTip, hero.Mover.rotation, trail.Value);
             if (lands) Schedule(hero.Impact, crit ? Spark.EnemyHeavy : Spark.Enemy, crit ? _sense.Theme.Gold : _sense.Theme.Ivory);
         }
 
@@ -213,7 +211,7 @@ namespace GaliosDen.Game.Challenges
             var hero = _context.Hero;
             if (!_context.HeroReactions || hero == null || !hero.Alive) return;
             hero.Parry(perfect);
-            Schedule(hero.Impact, Spark.Parry, perfect ? _sense.Theme.Gold : _sense.Theme.Ivory);
+            ScheduleParry(hero.Impact, perfect);
         }
 
         public void HeroDodge(SwipeDirection direction)
@@ -255,6 +253,9 @@ namespace GaliosDen.Game.Challenges
             }
         }
 
+        private void ScheduleParry(float delay, bool perfect) =>
+            Schedule(delay, perfect ? Spark.PerfectParry : Spark.Parry, perfect ? _sense.Theme.Gold : _sense.Theme.Ivory);
+
         private void Schedule(float delay, Spark kind, Color color)
         {
             for (int i = 0; i < MaxPending; i++)
@@ -272,7 +273,8 @@ namespace GaliosDen.Game.Challenges
             switch (pending.Kind)
             {
                 case Spark.Parry:
-                    if (hero != null) fx?.Sparks(hero.ParrySpark, pending.Color, 16, 6f);
+                case Spark.PerfectParry:
+                    if (hero != null) fx?.Parry(hero.ParrySpark, pending.Color, pending.Kind == Spark.PerfectParry);
                     Sound?.Play(Sfx.Tink, 0.6f, 1.1f);
                     break;
                 case Spark.Enemy:
@@ -281,7 +283,7 @@ namespace GaliosDen.Game.Challenges
                     if (focus.HasValue)
                     {
                         bool heavy = pending.Kind == Spark.EnemyHeavy;
-                        fx?.Sparks(focus.Value, pending.Color, heavy ? 24 : 12, heavy ? 8f : 5.5f);
+                        fx?.Blow(focus.Value, pending.Color, heavy);
                         if (heavy && !_sense.ReducedMotion) fx?.Shockwave(focus.Value, pending.Color, 2.2f);
                         _context.Enemy?.TakeHit(false, Color.white);
                     }
@@ -289,7 +291,7 @@ namespace GaliosDen.Game.Challenges
                     Sound?.Play(pending.Kind == Spark.EnemyHeavy ? Sfx.Crit : Sfx.Hit, 0.65f);
                     break;
                 case Spark.Hero:
-                    if (hero != null) fx?.Sparks(hero.Focus, pending.Color, 12, 6f);
+                    if (hero != null) fx?.Wound(hero.Focus, pending.Color, false);
                     break;
             }
         }

@@ -29,6 +29,9 @@ namespace GaliosDen.Game.Challenges.Views
         private readonly float[] _tapPop = new float[MaxBeats];
         private readonly double[] _tapTimes = new double[MaxBeats];
         private readonly float[] _demoPop = new float[MaxBeats];
+        private Image _demoPlate;
+        private Image _responsePlate;
+        private Image _captionPlate;
         private Image _demoLine;
         private Image _responseLine;
         private Image _demoHead;
@@ -60,14 +63,18 @@ namespace GaliosDen.Game.Challenges.Views
 
         protected override void OnBuild()
         {
-            _demoLine = Draw.Image(Back, "DemoLine", null, Color.white, Vector2.zero, new Vector2(RowWidth + 60f, 4f));
-            _responseLine = Draw.Image(Back, "ResponseLine", null, Color.white, Vector2.zero, new Vector2(RowWidth + 60f, 4f));
+            _demoPlate = Draw.Sliced(Back, "DemoPlate", ChallengeTheme.Plate, Vector2.zero, new Vector2(RowWidth + 150f, 124f));
+            _responsePlate = Draw.Sliced(Back, "ResponsePlate", ChallengeTheme.Plate, Vector2.zero, new Vector2(RowWidth + 150f, 168f));
+            _captionPlate = Draw.Sliced(Back, "CaptionPlate", ChallengeTheme.Plate, Vector2.zero, new Vector2(260f, 60f));
+            _demoLine = Draw.Image(Back, "DemoLine", null, Color.white, Vector2.zero, new Vector2(RowWidth + 60f, 6f));
+            _responseLine = Draw.Image(Back, "ResponseLine", null, Color.white, Vector2.zero, new Vector2(RowWidth + 60f, 6f));
             _timeBack = Draw.Sliced(Back, "TimeBack", ChallengeTheme.ObsidianSoft, Vector2.zero, new Vector2(RowWidth + 16f, 22f));
             _caption = Draw.Display(S.Ui, Back, "Caption", "LISTEN", 34f, Vector2.zero, new Vector2(RowWidth, 50f));
             _accuracy = Draw.Text(S.Ui, Back, "Accuracy", "", 30f, Color.white, Vector2.zero, new Vector2(RowWidth, 40f), 0.2f);
             for (int i = 0; i < MaxBeats; i++)
             {
-                _targets[i] = Draw.Arc(Back, "Target" + i, 30f, 5f, Color.white);
+                // The dum's place is the wide ring, a tek's the small one: the two strokes differ in shape, not only in colour.
+                _targets[i] = Draw.Arc(Back, "Target" + i, i == 0 ? 40f : 28f, 6f, Color.white);
             }
 
             _timeFill = Draw.Sliced(Cues, "TimeFill", Color.white, Vector2.zero, new Vector2(RowWidth, 14f));
@@ -76,7 +83,7 @@ namespace GaliosDen.Game.Challenges.Views
             _responseHead = Draw.Image(Cues, "ResponseHead", null, Color.white, Vector2.zero, new Vector2(6f, 96f));
             for (int i = 0; i < MaxBeats; i++)
             {
-                _demo[i] = Draw.Image(Cues, "Drum" + i, ChallengeSprites.Drum, Color.white, Vector2.zero, new Vector2(76f, 76f));
+                _demo[i] = Draw.Image(Cues, "Drum" + i, i == 0 ? ChallengeSprites.Drum : ChallengeSprites.Diamond, Color.white, Vector2.zero, i == 0 ? new Vector2(96f, 96f) : new Vector2(58f, 58f));
                 _taps[i] = Draw.Image(Cues, "Tap" + i, ChallengeSprites.Dot, Color.white, Vector2.zero, new Vector2(40f, 40f));
             }
 
@@ -97,14 +104,15 @@ namespace GaliosDen.Game.Challenges.Views
 
             Place(_demoLine.rectTransform, 0f, _demoY);
             Place(_responseLine.rectTransform, 0f, _responseY);
+            Place(_demoPlate.rectTransform, 0f, _demoY);
+            Place(_responsePlate.rectTransform, 0f, _responseY - 26f);
             _demoLine.color = ChallengeTheme.Fade(Theme.Ivory, 0.3f);
             _responseLine.color = ChallengeTheme.Fade(Theme.Ivory, 0.3f);
             Place(_timeBack.rectTransform, 0f, _responseY - 70f);
             _timeFill.rectTransform.anchoredPosition = new Vector2(-RowWidth * 0.5f, _responseY - 70f);
-            Place(_caption.rectTransform, 0f, _demoY + 92f);
-            _caption.text = "LISTEN";
+            Caption("LISTEN", _demoY + 100f);
             Draw.GoldFill(_caption, Theme);
-            Place(_accuracy.rectTransform, 0f, _responseY - 120f);
+            Place(_accuracy.rectTransform, 0f, _responseY - 142f);
             _accuracy.text = string.Empty;
             Draw.Show(_responseHead, false);
             _bursts.Clear();
@@ -125,6 +133,15 @@ namespace GaliosDen.Game.Challenges.Views
                 _targets[i].rectTransform.anchoredPosition = new Vector2(x, _responseY);
                 _targets[i].color = ChallengeTheme.Fade(Theme.Ivory, 0.2f);
             }
+        }
+
+        /// <summary>The line over the row that is played now, on a plate as wide as its words.</summary>
+        private void Caption(string text, float y)
+        {
+            _caption.text = text;
+            Place(_caption.rectTransform, 0f, y);
+            Place(_captionPlate.rectTransform, 0f, y);
+            _captionPlate.rectTransform.sizeDelta = new Vector2(_caption.GetPreferredValues().x + 60f, 58f);
         }
 
         private static void Place(RectTransform rt, float x, float y) => rt.anchoredPosition = new Vector2(x, y);
@@ -192,8 +209,7 @@ namespace GaliosDen.Game.Challenges.Views
         private void BeginResponse()
         {
             _response = true;
-            _caption.text = "YOUR TURN";
-            Place(_caption.rectTransform, 0f, _responseY + 92f);
+            Caption("YOUR TURN", _responseY + 92f);
             for (int i = 0; i < _count; i++) _demo[i].color = ChallengeTheme.Fade(Theme.Ivory, 0.45f);
             _bursts.Fire(_targets[0].rectTransform.anchoredPosition, 20f, 70f, ChallengeTheme.Fade(Theme.Gold, 0.9f), 0.35f, 6f);
         }
@@ -218,8 +234,8 @@ namespace GaliosDen.Game.Challenges.Views
                 bool answered = i < _tapCount;
                 float alpha = !_response ? 0.2f : anchor.HasValue || i == 0 ? (answered ? 0.4f : 0.9f) : 0.35f;
                 Color c = i == 0 && !anchor.HasValue && _response ? Theme.Gold : Theme.Ivory;
-                if (i == 0 && !anchor.HasValue && _response) _targets[i].Thickness = 5f + 2f * Mathf.Abs(Mathf.Sin(Age * 6f));
-                else _targets[i].Thickness = 5f;
+                if (i == 0 && !anchor.HasValue && _response) _targets[i].Thickness = 6f + 3f * Mathf.Abs(Mathf.Sin(Age * 6f));
+                else _targets[i].Thickness = 6f;
                 Draw.Alpha(_targets[i], c, alpha);
             }
 

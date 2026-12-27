@@ -26,6 +26,13 @@ namespace GaliosDen.Game.Challenges.Views
         private const float StartScale = 3f;
         private const float RingThickness = 13f;
 
+        /// <summary>The closing ring swells to this on the impact, so the last beat is felt, not read.</summary>
+        private const float RingThicknessAtImpact = 19f;
+
+        /// <summary>Seconds before the impact in which the ring lights up.</summary>
+        private const float GlowSeconds = 0.15f;
+        private const float SnapSeconds = 0.18f;
+
         private RectTransform _backRoot;
         private RectTransform _cueRoot;
         private Image _shade;
@@ -34,7 +41,8 @@ namespace GaliosDen.Game.Challenges.Views
         private ArcGraphic _perfectBand;
         private ArcGraphic _target;
         private ArcGraphic _closing;
-        private ArcGraphic _under;
+        private ArcGraphic _glow;
+        private ArcGraphic _snap;
         private ArcGraphic _double;
         private ArcGraphic _decoy;
         private ArcGraphic _shatter;
@@ -54,6 +62,10 @@ namespace GaliosDen.Game.Challenges.Views
         private float _shatterAge = -1f;
         private float _shatterRadius;
         private float _decoyPop = -1f;
+        private float _snapAge = -1f;
+        private Color _snapColor;
+        private Color _shatterColor;
+        private bool _cracks;
         private int _answered;
 
         public override InputKind Input => PatternCatalog.Info(_ring.Pattern).Input;
@@ -90,11 +102,13 @@ namespace GaliosDen.Game.Challenges.Views
         {
             _backRoot = Draw.Group(Back, "Ring");
             _cueRoot = Draw.Group(Cues, "Ring");
-            _shade = Draw.Image(_backRoot, "Shade", ChallengeSprites.SoftDot, new Color(0f, 0f, 0f, 0.38f), Vector2.zero, new Vector2(300f, 300f));
+            _shade = Draw.Image(_backRoot, "Shade", ChallengeSprites.SoftDot, new Color(0f, 0f, 0f, 0.2f), Vector2.zero, new Vector2(300f, 300f));
             _dodgeBand = Draw.Arc(_backRoot, "DodgeBand", BaseRadius, 40f, Color.white);
             _goodBand = Draw.Arc(_backRoot, "GoodBand", BaseRadius, 30f, Color.white);
             _perfectBand = Draw.Arc(_backRoot, "PerfectBand", BaseRadius, 16f, Color.white);
+            _perfectBand.Halo = 6f;
             _target = Draw.Arc(_backRoot, "Target", BaseRadius, 4f, Color.white);
+            _target.Halo = 5f;
             _pipPlate = Draw.Sliced(_backRoot, "PipPlate", ChallengeTheme.Obsidian, Vector2.zero, new Vector2(4 * 40f + 26f, 48f));
             _markPlate = Draw.Sliced(_backRoot, "MarkPlate", ChallengeTheme.Obsidian, Vector2.zero, new Vector2(2 * 46f + 30f, 50f));
             for (int i = 0; i < _pips.Length; i++)
@@ -103,10 +117,15 @@ namespace GaliosDen.Game.Challenges.Views
                 _marks[i] = Draw.Image(_backRoot, "Mark" + i, ChallengeSprites.Diamond, Color.white, Vector2.zero, new Vector2(30f, 30f));
 
             _decoy = Draw.Arc(_cueRoot, "Decoy", BaseRadius, RingThickness, Color.white);
-            _under = Draw.Arc(_cueRoot, "Under", BaseRadius, RingThickness + 10f, Color.black);
+            _decoy.Halo = 7f;
+            _glow = Draw.Arc(_cueRoot, "Glow", BaseRadius, RingThickness, Color.white);
             _closing = Draw.Arc(_cueRoot, "Closing", BaseRadius, RingThickness, Color.white);
-            _double = Draw.Arc(_cueRoot, "Double", BaseRadius, 5f, Color.white);
+            _closing.Halo = 8f;
+            _double = Draw.Arc(_cueRoot, "Double", BaseRadius, 6f, Color.white);
+            _double.Halo = 5f;
             _shatter = Draw.Arc(_cueRoot, "Shatter", BaseRadius, RingThickness, Color.white);
+            _shatter.Halo = 5f;
+            _snap = Draw.Arc(_cueRoot, "Snap", BaseRadius, 30f, Color.white);
             _bursts = new RingBursts(_cueRoot, "Burst", 7);
         }
 
@@ -121,10 +140,12 @@ namespace GaliosDen.Game.Challenges.Views
             _pressed = false;
             _shatterAge = -1f;
             _decoyPop = -1f;
+            _snapAge = -1f;
             _shatter.gameObject.SetActive(false);
+            _snap.gameObject.SetActive(false);
             _bursts.Clear();
 
-            _shade.rectTransform.sizeDelta = Vector2.one * (_r0 * 2.6f);
+            _shade.rectTransform.sizeDelta = Vector2.one * (_r0 * 3f);
             _target.Radius = _r0;
 
             bool twin = _ring.StrikeCount > 1;
@@ -148,9 +169,9 @@ namespace GaliosDen.Game.Challenges.Views
             _pipPlate.rectTransform.anchoredPosition = new Vector2(0f, -_r0 - (twin ? 106f : 50f));
 
             StyleClosing(_closing);
-            StyleClosing(_under);
-            _under.Thickness = RingThickness + 10f;
-            _under.SpikeLength = 26f;
+            StyleClosing(_glow);
+            _glow.HaloColor = _ring.Heavy ? Theme.Danger : Theme.Gold;
+            _glow.Halo = 40f;
             StyleClosing(_decoy);
             Draw.Show(_decoy, false);
             Draw.Show(_double, twin);
@@ -162,7 +183,7 @@ namespace GaliosDen.Game.Challenges.Views
         {
             arc.Thickness = RingThickness;
             arc.Spikes = _ring.Heavy ? 18 : 0;
-            arc.SpikeLength = 20f;
+            arc.SpikeLength = 22f;
             arc.Dashes = 0;
             arc.InnerAlpha = 1f;
         }
@@ -189,19 +210,21 @@ namespace GaliosDen.Game.Challenges.Views
             Band(_dodgeBand, dodge.GoodEarly, dodge.GoodLate);
             Band(_goodBand, parry.GoodEarly, parry.GoodLate);
             Band(_perfectBand, parry.PerfectEarly, parry.PerfectLate);
-            _dodgeBand.color = ChallengeTheme.Fade(Theme.Teal, 0.2f);
-            _dodgeBand.InnerAlpha = 0.6f;
             bool parryable = _ring.CanParry;
+            // The dodge band is lit at its rim and clear inside, so the enemy stays in view. On a Heavy Slam it is the only answer: brighter.
+            _dodgeBand.color = ChallengeTheme.Fade(Theme.Teal, parryable ? 0.3f : 0.5f);
+            _dodgeBand.InnerAlpha = parryable ? 0.05f : 0.2f;
             Draw.Show(_goodBand, parryable);
             Draw.Show(_perfectBand, parryable);
-            _goodBand.color = ChallengeTheme.Fade(Theme.Ivory, 0.2f);
-            _perfectBand.color = ChallengeTheme.Fade(Theme.Gold, Sense.EagleEye ? 0.8f : 0.5f);
+            _goodBand.color = ChallengeTheme.Fade(Theme.Ivory, 0.16f);
+            _goodBand.InnerAlpha = 0.5f;
+            _perfectBand.color = ChallengeTheme.Fade(Theme.Gold, Sense.EagleEye ? 1f : 0.78f);
             if (Sense.EagleEye) _perfectBand.Thickness += 2f;
 
             bool fake = _ring.IsFakeRing;
             _closing.color = ClosingColor(fake);
             _closing.Dashes = fake && Sense.FeintTell ? 14 : 0;
-            _under.Dashes = _closing.Dashes;
+            _glow.Dashes = _closing.Dashes;
             _double.color = ChallengeTheme.Fade(_closing.color, 0.6f);
             Draw.Show(_double, _ring.StrikeCount > 1 && index == 0);
             if (_ring.Heavy && index == 0) S.Feedback.Play(Sfx.Roar, 0.35f, 1.1f);
@@ -219,16 +242,35 @@ namespace GaliosDen.Game.Challenges.Views
 
         private void Shatter()
         {
-            _shatterAge = 0f;
-            _shatterRadius = _closing.Radius;
-            _shatter.Radius = _shatterRadius;
-            _shatter.Dashes = 12;
-            _shatter.DashFill = 0.45f;
-            _shatter.Spikes = 0;
-            _shatter.color = Theme.Feint;
-            _shatter.gameObject.SetActive(true);
+            Break(_closing.Radius, Theme.Feint, false);
             S.Feedback.Play(Sfx.Feint, 0.6f);
             S.Popups.Show(JudgementStyle.Info, "FEINT", null, S.EnemyStage + new Vector2(0f, _shatterRadius + 50f), 0.75f);
+        }
+
+        /// <summary>The ring in pieces: flying outward (a Feint letting go), or cracked and sinking (a missed answer).</summary>
+        private void Break(float radius, Color color, bool cracks)
+        {
+            _shatterAge = 0f;
+            _shatterRadius = radius;
+            _shatterColor = color;
+            _cracks = cracks;
+            _shatter.Radius = radius;
+            _shatter.Dashes = cracks ? 7 : 12;
+            _shatter.DashFill = cracks ? 0.86f : 0.45f;
+            _shatter.Spikes = 0;
+            _shatter.color = color;
+            _shatter.rectTransform.anchoredPosition = Vector2.zero;
+            _shatter.gameObject.SetActive(true);
+        }
+
+        private void Snap(Color color, float thickness)
+        {
+            _snapAge = 0f;
+            _snapColor = color;
+            _snap.Radius = _r0;
+            _snap.Thickness = thickness;
+            _snap.color = color;
+            _snap.gameObject.SetActive(true);
         }
 
         private void Place()
@@ -242,6 +284,7 @@ namespace GaliosDen.Game.Challenges.Views
         {
             _bursts.Tick(dt);
             TickShatter(dt);
+            TickSnap(dt);
             if (_ring == null || Challenge == null) return;
             Place();
             if (_ring.RingIndex != _ringIndex) StartRing(_ring.RingIndex);
@@ -254,8 +297,10 @@ namespace GaliosDen.Game.Challenges.Views
             // The closing ring.
             float radius = Mathf.Max(_r0 * 0.3f, _r0 + (_rs - _r0) * (1f - p));
             _closing.Radius = radius;
-            _under.Radius = radius;
-            _double.Radius = radius - 15f;
+            float near = delta >= 0 ? 1f : Mathf.Clamp01(1f + (float)delta / GlowSeconds);
+            _closing.Thickness = Mathf.Lerp(RingThickness, RingThicknessAtImpact, Mathf.Clamp01(p) * Mathf.Clamp01(p) * Mathf.Clamp01(p));
+            _glow.Radius = radius;
+            _double.Radius = radius - 20f;
             float alpha = between ? 0f : Mathf.Clamp01(p * 8f) * Sense.CueAlpha(p);
             if (_ring.HidesAfter.HasValue)
             {
@@ -264,9 +309,11 @@ namespace GaliosDen.Game.Challenges.Views
             }
 
             if (delta > 0) alpha *= Mathf.Clamp01(1f - (float)(delta / _ring.LateLimit) * 0.6f);
-            SetAlpha(_closing, ClosingColor(_ring.IsFakeRing), alpha);
-            SetAlpha(_under, new Color(0.04f, 0.02f, 0.06f, 0.5f), alpha);
-            SetAlpha(_double, ClosingColor(_ring.IsFakeRing), alpha * 0.6f);
+            Color ringColor = ClosingColor(_ring.IsFakeRing);
+            // The glow rides on the ring's own alpha: a hidden Shadow ring gives nothing away.
+            SetAlpha(_glow, ringColor, alpha * near * 0.75f);
+            SetAlpha(_closing, _ring.Heavy ? ringColor : Color.Lerp(ringColor, Theme.GoldPale, near), alpha);
+            SetAlpha(_double, ringColor, alpha * 0.85f);
 
             // The target lights inside the windows, unless the ring is hidden: no glow may give a Shadow's beat away.
             bool hidden = _ring.IsRingHidden;
@@ -277,8 +324,8 @@ namespace GaliosDen.Game.Challenges.Views
                 && delta <= (_ring.CanParry ? _ring.ParryWindows.GoodLate : _ring.DodgeWindows.GoodLate);
             Color target = inPerfect ? Theme.Gold : inGood ? Theme.Ivory : ChallengeTheme.Fade(Theme.Ivory, 0.55f);
             _target.color = target;
-            _target.Thickness = _pressed ? 9f : inPerfect ? 7f : 4f;
-            _shade.color = new Color(0f, 0f, 0f, inGood ? 0.5f : 0.38f);
+            _target.Thickness = _pressed ? 9f : inPerfect ? 8f : 5f;
+            _shade.color = new Color(0f, 0f, 0f, inGood ? 0.34f : 0.2f);
 
             // Eagle Eye: a ping a beat before the moment.
             if (Sense.EagleEye && !_pinged && !between && !_ring.IsFakeRing && delta >= -0.14)
@@ -363,7 +410,7 @@ namespace GaliosDen.Game.Challenges.Views
         {
             if (_shatterAge < 0f) return;
             _shatterAge += dt;
-            float k = _shatterAge / 0.3f;
+            float k = _shatterAge / (_cracks ? 0.42f : 0.3f);
             if (k >= 1f)
             {
                 _shatterAge = -1f;
@@ -371,9 +418,38 @@ namespace GaliosDen.Game.Challenges.Views
                 return;
             }
 
-            _shatter.Radius = _shatterRadius + 50f * Draw.EaseOutCubic(k);
-            _shatter.DashFill = Mathf.Lerp(0.45f, 0.1f, k);
-            SetAlpha(_shatter, Theme.Feint, 1f - k);
+            if (_cracks)
+            {
+                // A miss: the ring splits, sinks a little and goes out.
+                _shatter.Radius = _shatterRadius * (1f - 0.12f * k);
+                _shatter.DashFill = Mathf.Lerp(0.86f, 0.4f, Draw.EaseOutCubic(k));
+                _shatter.rectTransform.anchoredPosition = new Vector2(0f, Sense.ReducedMotion ? 0f : -46f * k * k);
+            }
+            else
+            {
+                _shatter.Radius = _shatterRadius + 50f * Draw.EaseOutCubic(k);
+                _shatter.DashFill = Mathf.Lerp(0.45f, 0.1f, k);
+            }
+
+            SetAlpha(_shatter, _shatterColor, 1f - k);
+        }
+
+        /// <summary>The answered ring locks onto the target: a thick bright band that thins away at once.</summary>
+        private void TickSnap(float dt)
+        {
+            if (_snapAge < 0f) return;
+            _snapAge += dt;
+            float k = _snapAge / SnapSeconds;
+            if (k >= 1f)
+            {
+                _snapAge = -1f;
+                _snap.gameObject.SetActive(false);
+                return;
+            }
+
+            float left = (1f - k) * (1f - k);
+            _snap.Thickness = 6f + 30f * left;
+            SetAlpha(_snap, _snapColor, 1f - k * k);
         }
 
         private static void SetAlpha(ArcGraphic arc, Color color, float alpha)
@@ -393,10 +469,12 @@ namespace GaliosDen.Game.Challenges.Views
         {
             Color c;
             float grow;
+            bool perfect = verdict.Landed && verdict.Judgement == StrikeJudgement.Perfect;
             if (!verdict.Landed)
             {
                 c = Theme.Danger;
                 grow = 0.75f;
+                Break(Mathf.Clamp(_closing.Radius, _r0 * 0.8f, _rs), Theme.Danger, true);
             }
             else if (verdict.Judgement == StrikeJudgement.Perfect)
             {
@@ -409,10 +487,17 @@ namespace GaliosDen.Game.Challenges.Views
                 grow = 1.45f;
             }
 
-            _bursts.Fire(Vector2.zero, _r0, _r0 * grow, c, verdict.Judgement == StrikeJudgement.Perfect ? 0.45f : 0.32f,
-                verdict.Judgement == StrikeJudgement.Perfect ? 16f : 9f);
-            if (verdict.Judgement == StrikeJudgement.Perfect && verdict.Landed)
-                _bursts.Fire(Vector2.zero, _r0 * 0.6f, _r0 * 1.3f, Theme.GoldPale, 0.3f, 6f);
+            if (verdict.Landed)
+            {
+                Snap(perfect ? Theme.GoldPale : c, 36f);
+                _bursts.Fire(Vector2.zero, _r0, _r0 * grow, c, perfect ? 0.45f : 0.32f, perfect ? 18f : 10f);
+            }
+
+            if (perfect)
+            {
+                _bursts.Rays(Vector2.zero, _r0 * 1.25f, _r0 * 2.1f, Theme.GoldPale, 14, 0.4f, 64f);
+                _bursts.Fire(Vector2.zero, _r0 * 0.6f, _r0 * 1.3f, Theme.GoldPale, 0.3f, 7f);
+            }
 
             if (_answered < _marks.Length)
             {
@@ -429,7 +514,9 @@ namespace GaliosDen.Game.Challenges.Views
             _ring = null;
             _bursts.Clear();
             _shatterAge = -1f;
+            _snapAge = -1f;
             _shatter.gameObject.SetActive(false);
+            _snap.gameObject.SetActive(false);
         }
     }
 }

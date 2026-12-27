@@ -19,7 +19,7 @@ namespace GaliosDen.Game.Challenges.Views
     public sealed class RuneDoorView : MinigameView
     {
         private const int Slots = 3;
-        private const float SlotY = 600f;
+        private const float SlotY = 518f;
         private const float SlotSpacing = 150f;
 
         /// <summary>DESIGN: a rune done with 40% of its time left is Perfect.</summary>
@@ -56,8 +56,8 @@ namespace GaliosDen.Game.Challenges.Views
 
         protected override void OnBuild()
         {
-            _plate = Draw.Sliced(Back, "Plate", Color.white, new Vector2(0f, 0f), new Vector2(820f, 960f));
-            _caption = Draw.Text(S.Ui, Back, "Caption", "", 30f, Color.white, new Vector2(0f, SlotY - 112f), new Vector2(700f, 44f));
+            _plate = Draw.Sliced(Back, "Plate", Color.white, new Vector2(0f, -18f), new Vector2(840f, 1190f));
+            _caption = Draw.Text(S.Ui, Back, "Caption", "", 34f, Color.white, new Vector2(0f, SlotY - 88f), new Vector2(700f, 48f));
             for (int i = 0; i < Slots; i++)
             {
                 var at = new Vector2((i - 1) * SlotSpacing, SlotY);
@@ -68,7 +68,8 @@ namespace GaliosDen.Game.Challenges.Views
             }
 
             _glyph = new GlyphDrawer(S.Ui, Cues, "Glyph");
-            _time = new TimeBar(Cues, "Time", new Vector2(0f, -560f), 620f, 20f);
+            _time = new TimeBar(Cues, "Time", new Vector2(0f, -556f), 660f, 26f);
+            for (int i = 0; i < Slots; i++) _slotRings[i].Halo = 4f;
             _bursts = new RingBursts(Cues, "Burst", 8);
         }
 
@@ -78,8 +79,8 @@ namespace GaliosDen.Game.Challenges.Views
             _rune = -1;
             _down = false;
             _bursts.Clear();
-            _plate.color = ChallengeTheme.Fade(ChallengeTheme.Obsidian, 0.5f);
-            _caption.color = ChallengeTheme.Fade(Theme.Ivory, 0.85f);
+            _plate.color = ChallengeTheme.Fade(ChallengeTheme.Obsidian, 0.72f);
+            _caption.color = Theme.Ivory;
             _time.Mark(PerfectShare, Theme.Gold);
             ShowRune(_door.CurrentRune);
         }
@@ -178,6 +179,7 @@ namespace GaliosDen.Game.Challenges.Views
             if (verdict.Landed)
             {
                 for (int i = 0; i < Slots; i++) _bursts.Fire(_slotFills[i].rectTransform.anchoredPosition, 40f, 150f, Theme.Gold, 0.5f, 10f);
+                _bursts.Rays(Vector2.zero, 240f, 520f, Theme.GoldPale, 20, 0.6f, 110f);
             }
             else
             {

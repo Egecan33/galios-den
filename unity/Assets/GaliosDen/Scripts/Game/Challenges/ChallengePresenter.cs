@@ -258,6 +258,7 @@ namespace GaliosDen.Game.Challenges
             if (!e.Injected && _autopilot.Active) return;
             _s.Touch.OnGesture(e);
             _view.Gesture(e);
+            if (e.Lost && Current is Core.Combat.Patterns.ChargeAttack) return; // letting go is the answer: a call must not give it, so the brace holds until the player lets go again
             if (_lead > 0f) return; // the tell is up but the attack has not started: a touch now is nothing
             Current.Handle(_view.MapInput(e));
             CheckEnd();
@@ -410,6 +411,8 @@ namespace GaliosDen.Game.Challenges
             }
 
             if (raised) at.y = Mathf.Min(at.y, ActionSpace.HalfHeight - 210f);
+            // In a fight the pill stays under the enemy's name, bar and trait line.
+            if (_view.Turn != ChallengeTurn.Minigame) at.y = Mathf.Min(at.y, _s.Stage.VisibleHalfHeight - 420f);
 
             // Keep the pill and its rule line on screen when the enemy stands off centre.
             float reach = ActionSpace.HalfWidth - _s.Pill.HalfWidth - 8f;

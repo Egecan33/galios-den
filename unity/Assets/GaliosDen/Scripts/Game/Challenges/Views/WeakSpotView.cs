@@ -66,13 +66,16 @@ namespace GaliosDen.Game.Challenges.Views
             _glow = Draw.Image(_spotRoot, "Glow", ChallengeSprites.SoftDot, Color.white, Vector2.zero, new Vector2(300f, 300f));
             _body = Draw.Arc(_spotRoot, "Body", 50f, 100f, Color.white);
             _body.InnerAlpha = 0.35f;
-            _edge = Draw.Arc(_spotRoot, "Edge", 100f, 6f, Color.white);
+            _edge = Draw.Arc(_spotRoot, "Edge", 100f, 9f, Color.white);
+            _edge.Halo = 7f;
             _core = Draw.Arc(_spotRoot, "Core", 25f, 50f, Color.white);
+            _core.Halo = 5f;
             _coreDot = Draw.Image(_spotRoot, "CoreDot", ChallengeSprites.Sparkle, Color.white, Vector2.zero, new Vector2(56f, 56f));
             _crossH = Draw.Image(_spotRoot, "CrossH", null, Color.white, Vector2.zero, new Vector2(40f, 4f));
             _crossV = Draw.Image(_spotRoot, "CrossV", null, Color.white, Vector2.zero, new Vector2(4f, 40f));
-            _timerTrack = Draw.Arc(_spotRoot, "TimerTrack", 130f, 8f, Color.white);
-            _timer = Draw.Arc(_spotRoot, "Timer", 130f, 8f, Color.white);
+            _timerTrack = Draw.Arc(_spotRoot, "TimerTrack", 130f, 14f, Color.white);
+            _timer = Draw.Arc(_spotRoot, "Timer", 130f, 14f, Color.white);
+            _timer.Halo = 6f;
             _bursts = new RingBursts(Cues, "Burst", 4);
         }
 
@@ -92,7 +95,7 @@ namespace GaliosDen.Game.Challenges.Views
             _crossV.rectTransform.sizeDelta = new Vector2(4f, _outer * 2f + 40f);
             _timerTrack.Radius = _outer + 30f;
             _timer.Radius = _outer + 30f;
-            _timerTrack.color = ChallengeTheme.Fade(Theme.Ivory, 0.18f);
+            _timerTrack.color = new Color(0.05f, 0.02f, 0.08f, 0.5f);
             _spotRoot.localScale = Vector3.one;
             Draw.Show(_spotRoot, true);
 
@@ -125,7 +128,7 @@ namespace GaliosDen.Game.Challenges.Views
 
             float pulse = 0.5f + 0.5f * Mathf.Sin(Age * 7f);
             Draw.Alpha(_glow, Theme.Ember, (Sense.EagleEye ? 0.35f : 0.24f) + 0.12f * pulse);
-            Draw.Alpha(_body, Theme.Ember, 0.55f);
+            Draw.Alpha(_body, Theme.Ember, 0.5f);
             Draw.Alpha(_edge, Theme.GoldPale, 0.9f);
             Draw.Alpha(_core, Theme.Gold, Sense.EagleEye ? 1f : 0.85f);
             Draw.Alpha(_coreDot, Theme.GoldPale, 0.7f + 0.3f * pulse);
@@ -136,7 +139,9 @@ namespace GaliosDen.Game.Challenges.Views
             float left = Mathf.Clamp01(1f - p);
             _timer.Sweep = 360f * left;
             _timer.StartAngle = 360f * (1f - left);
-            _timer.color = left < 0.25f ? Theme.Amber : Theme.Ivory;
+            bool closing = left < 0.3f;
+            _timer.color = closing ? Color.Lerp(Theme.Danger, Theme.GoldPale, pulse) : Theme.Ivory;
+            _timer.Thickness = closing ? 14f + 5f * pulse : 14f;
         }
 
         protected override void OnGesture(in GestureEvent e)
@@ -154,6 +159,7 @@ namespace GaliosDen.Game.Challenges.Views
                 bool perfect = verdict.Judgement == StrikeJudgement.Perfect;
                 _bursts.Fire(at, _coreRadius, _outer * (perfect ? 2.4f : 1.8f), perfect ? Theme.Gold : Theme.Ivory, perfect ? 0.45f : 0.32f, perfect ? 18f : 10f);
                 _bursts.Fire(at, 10f, _outer * 1.2f, Theme.GoldPale, 0.3f, 8f);
+                if (perfect) _bursts.Rays(at, _outer * 0.9f, _outer * 2.3f, Theme.GoldPale, 12, 0.4f, 60f, 15f);
                 S.Feedback.HeroCounter(perfect);
                 return;
             }

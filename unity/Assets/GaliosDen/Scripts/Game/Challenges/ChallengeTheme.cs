@@ -13,6 +13,7 @@ namespace GaliosDen.Game.Challenges
     {
         private static readonly Color GoldBase = new Color(1f, 0.82f, 0.25f);
         private static readonly Color GoldPaleBase = new Color(1f, 0.93f, 0.66f);
+        private static readonly Color GoldDeepBase = new Color(0.96f, 0.62f, 0.16f);
         private static readonly Color AmberBase = new Color(0.88f, 0.55f, 0.13f);
         private static readonly Color IvoryBase = new Color(0.96f, 0.93f, 0.86f);
         private static readonly Color TealBase = new Color(0.31f, 0.89f, 0.82f);
@@ -24,6 +25,24 @@ namespace GaliosDen.Game.Challenges
         public static readonly Color Obsidian = new Color(0.07f, 0.045f, 0.1f, 0.9f);
         public static readonly Color ObsidianSoft = new Color(0.07f, 0.045f, 0.1f, 0.55f);
         public static readonly Color Ink = Color.white;
+
+        /// <summary>Behind captions and rule lines: dark enough for ivory text over a lantern.</summary>
+        public static readonly Color Plate = new Color(0.07f, 0.04f, 0.1f, 0.82f);
+
+        /// <summary>The dark edge along every bright cue line, so it reads over bright stone: draw the line <see cref="HaloPad"/> wider on each side in this first.</summary>
+        public static readonly Color Halo = new Color(0.05f, 0.02f, 0.08f, 0.62f);
+
+        /// <summary>The gold line round pills and plates.</summary>
+        public static readonly Color Rim = new Color(1f, 0.8f, 0.3f, 0.95f);
+
+        /// <summary>Stroke widths in stage units (1 is about 0.36 px on a phone): guides, cue lines, the line that matters now.</summary>
+        public const float StrokeThin = 6f;
+        public const float Stroke = 10f;
+        public const float StrokeBold = 16f;
+        public const float HaloPad = 5f;
+
+        /// <summary>The smallest lettering a challenge draws.</summary>
+        public const float MinText = 30f;
 
         public ChallengeTheme(bool colorblind = false)
         {
@@ -38,6 +57,9 @@ namespace GaliosDen.Game.Challenges
         public Color GoldPale => Pick(GoldPaleBase);
 
         public Color Amber => Pick(AmberBase);
+
+        /// <summary>The foot of the gold lettering.</summary>
+        public Color GoldDeep => Pick(GoldDeepBase);
 
         /// <summary>Good answers and neutral cues.</summary>
         public Color Ivory => Pick(IvoryBase);

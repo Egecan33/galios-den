@@ -34,7 +34,7 @@ namespace GaliosDen.Game.Challenges
             overlay._haze.sprite = ChallengeSprites.Gradient;
             overlay._haze.raycastTarget = false;
             overlay._haze.color = Color.clear;
-            overlay._flash = Stretch(root, "Edge Flash", SpriteFactory.Vignette, Color.clear);
+            overlay._flash = Stretch(root, "Edge Flash", ChallengeSprites.EdgeGlow, Color.clear);
             return overlay;
         }
 

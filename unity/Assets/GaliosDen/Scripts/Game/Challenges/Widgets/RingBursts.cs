@@ -16,6 +16,7 @@ namespace GaliosDen.Game.Challenges
         private readonly float[] _to;
         private readonly float[] _thickness;
         private readonly Color[] _color;
+        private readonly bool[] _rays;
         private int _next;
 
         public RingBursts(Transform parent, string name, int count = 4)
@@ -27,9 +28,11 @@ namespace GaliosDen.Game.Challenges
             _to = new float[count];
             _thickness = new float[count];
             _color = new Color[count];
+            _rays = new bool[count];
             for (int i = 0; i < count; i++)
             {
                 _arcs[i] = Draw.Arc(parent, name + i, 100f, 6f, Color.white);
+                _arcs[i].Halo = 5f;
                 _arcs[i].gameObject.SetActive(false);
                 _age[i] = -1f;
             }
@@ -46,12 +49,28 @@ namespace GaliosDen.Game.Challenges
             _to[i] = toRadius;
             _thickness[i] = thickness;
             _color[i] = color;
+            _rays[i] = false;
             var arc = _arcs[i];
+            arc.Dashes = 0;
+            arc.InnerAlpha = 1f;
             arc.rectTransform.anchoredPosition = at;
             arc.Radius = fromRadius;
             arc.Thickness = thickness;
             arc.color = color;
             arc.gameObject.SetActive(true);
+        }
+
+        /// <summary>Short strokes flying outward from <paramref name="at"/>, evenly spread: the sparks of a Perfect.</summary>
+        public void Rays(Vector2 at, float fromRadius, float toRadius, Color color, int count, float seconds = 0.4f, float length = 60f, float turn = 0f)
+        {
+            Fire(at, fromRadius, toRadius, color, seconds, length);
+            int i = (_next + _arcs.Length - 1) % _arcs.Length;
+            _rays[i] = true;
+            var arc = _arcs[i];
+            arc.StartAngle = turn;
+            arc.Dashes = Mathf.Max(3, count);
+            arc.DashFill = 0.16f;
+            arc.InnerAlpha = 0.15f;
         }
 
         public void Tick(float dt)
@@ -70,7 +89,8 @@ namespace GaliosDen.Game.Challenges
 
                 float e = Draw.EaseOutCubic(k);
                 _arcs[i].Radius = Mathf.Lerp(_from[i], _to[i], e);
-                _arcs[i].Thickness = Mathf.Max(1f, _thickness[i] * (1f - 0.7f * k));
+                _arcs[i].Thickness = Mathf.Max(1f, _thickness[i] * (1f - (_rays[i] ? 0.9f : 0.7f) * k));
+                if (_rays[i]) _arcs[i].DashFill = 0.16f * (1f - 0.6f * k);
                 var c = _color[i];
                 c.a *= 1f - k * k;
                 _arcs[i].color = c;

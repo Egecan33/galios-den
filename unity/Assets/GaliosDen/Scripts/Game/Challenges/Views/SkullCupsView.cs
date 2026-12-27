@@ -29,7 +29,7 @@ namespace GaliosDen.Game.Challenges.Views
         private const float ArcHeight = 62f;
         private const float ArcScale = 0.09f;
         private const float TitleBelow = 190f;
-        private const float PipsY = 600f;
+        private const float PipsY = 566f;
 
         private static readonly Color Bone = new Color(0.93f, 0.88f, 0.76f);
         private static readonly Color Hollow = new Color(0.1f, 0.06f, 0.12f, 0.92f);

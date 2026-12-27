@@ -11,7 +11,8 @@ namespace GaliosDen.Game.Challenges
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class LineGraphic : MaskableGraphic
     {
-        private const float Feather = 1.8f;
+        private const float Feather = 2.4f;
+        private static readonly Color DarkHalo = new Color(0.05f, 0.02f, 0.08f, 0.6f);
 
         private Vector2[] _points = new Vector2[8];
         private int _count;
@@ -19,6 +20,7 @@ namespace GaliosDen.Game.Challenges
         private float _tailAlpha = 1f;
         private float _dash;
         private float _gap;
+        private float _halo;
 
         public int Count => _count;
 
@@ -48,6 +50,13 @@ namespace GaliosDen.Game.Challenges
         {
             get => _gap;
             set { if (!Mathf.Approximately(_gap, value)) { _gap = Mathf.Max(0f, value); SetVerticesDirty(); } }
+        }
+
+        /// <summary>Width of a dark edge fading out on both sides, so a bright line reads over a bright room; 0 for none. For solid, opaque lines.</summary>
+        public float Halo
+        {
+            get => _halo;
+            set { if (!Mathf.Approximately(_halo, value)) { _halo = Mathf.Max(0f, value); SetVerticesDirty(); } }
         }
 
         public void Reserve(int capacity)
@@ -106,6 +115,13 @@ namespace GaliosDen.Game.Challenges
             for (int i = 1; i < _count; i++) total += Vector2.Distance(_points[i - 1], _points[i]);
             if (total <= 0.01f) return;
 
+            if (_dash <= 0f)
+            {
+                if (_halo > 0f) Ribbon(vh, total, _width * 0.5f - 0.5f, _halo, true);
+                Ribbon(vh, total, _width * 0.5f, Feather, false);
+                return;
+            }
+
             float travelled = 0f;
             for (int i = 1; i < _count; i++)
             {
@@ -116,8 +132,72 @@ namespace GaliosDen.Game.Challenges
                 float t0 = travelled / total;
                 travelled += length;
                 float t1 = travelled / total;
-                if (_dash > 0f) Dashes(vh, a, b, travelled - length, t0, t1);
-                else Segment(vh, a, b, t0, t1, true);
+                Dashes(vh, a, b, travelled - length, t0, t1);
+            }
+        }
+
+        /// <summary>
+        /// The whole line as one ribbon: neighbours share their edge at every bend, so a see-through glow shows no
+        /// beads where two pieces overlap and a corner shows no gap.
+        /// </summary>
+        private void Ribbon(VertexHelper vh, float total, float half, float soft, bool dark)
+        {
+            var c = color;
+            if (dark)
+            {
+                float a = c.a;
+                c = DarkHalo;
+                c.a *= a;
+            }
+
+            float travelled = 0f;
+            int row = 0;
+            int first = vh.currentVertCount;
+            var before = Vector2.zero;
+            int previous = -1;
+            for (int i = 0; i < _count; i++)
+            {
+                var p = _points[i];
+                if (previous >= 0)
+                {
+                    float step = Vector2.Distance(_points[previous], p);
+                    if (step < 0.01f) continue;
+                    travelled += step;
+                }
+
+                int next = i + 1;
+                while (next < _count && (_points[next] - p).sqrMagnitude < 0.0001f) next++;
+                var after = next < _count ? (_points[next] - p).normalized : before;
+                if (previous < 0) before = after;
+                var along = before + after;
+                // A hairpin has no shared edge: turn there square to the way in.
+                along = along.sqrMagnitude < 0.05f ? before : along.normalized;
+                var normal = new Vector2(-along.y, along.x);
+                float reach = Mathf.Min(1.7f, 1f / Mathf.Max(0.2f, Vector2.Dot(along, before)));
+                if (previous < 0) p -= after * half * 0.5f;
+                else if (next >= _count) p += before * half * 0.5f;
+
+                var solid = (Color32)c;
+                solid.a = (byte)(255f * Mathf.Clamp01(c.a) * Mathf.Lerp(_tailAlpha, 1f, travelled / total));
+                var clear = solid;
+                clear.a = 0;
+                vh.AddVert(p - normal * ((half + soft) * reach), clear, Vector2.zero);
+                vh.AddVert(p - normal * (half * reach), solid, Vector2.zero);
+                vh.AddVert(p + normal * (half * reach), solid, Vector2.zero);
+                vh.AddVert(p + normal * ((half + soft) * reach), clear, Vector2.zero);
+                if (row > 0)
+                {
+                    int a = first + (row - 1) * 4;
+                    for (int k = 0; k < 3; k++)
+                    {
+                        vh.AddTriangle(a + k, a + 4 + k, a + 5 + k);
+                        vh.AddTriangle(a + k, a + 5 + k, a + k + 1);
+                    }
+                }
+
+                row++;
+                before = after;
+                previous = i;
             }
         }
 
@@ -135,20 +215,18 @@ namespace GaliosDen.Game.Challenges
                 {
                     float k0 = from / length;
                     float k1 = to / length;
-                    Segment(vh, Vector2.Lerp(a, b, k0), Vector2.Lerp(a, b, k1), Mathf.Lerp(t0, t1, k0), Mathf.Lerp(t0, t1, k1), false);
+                    Segment(vh, Vector2.Lerp(a, b, k0), Vector2.Lerp(a, b, k1), Mathf.Lerp(t0, t1, k0), Mathf.Lerp(t0, t1, k1));
                 }
 
                 s += period;
             }
         }
 
-        private void Segment(VertexHelper vh, Vector2 a, Vector2 b, float t0, float t1, bool caps)
+        private void Segment(VertexHelper vh, Vector2 a, Vector2 b, float t0, float t1)
         {
             var dir = (b - a).normalized;
             var normal = new Vector2(-dir.y, dir.x);
             float half = _width * 0.5f;
-            // Overlap the joints a little so a bent trail has no cracks.
-            var ext = caps ? dir * half * 0.5f : Vector2.zero;
             var c = (Color32)color;
             var c0 = c;
             var c1 = c;
@@ -158,8 +236,8 @@ namespace GaliosDen.Game.Challenges
             var z1 = c1;
             z0.a = 0;
             z1.a = 0;
-            var p0 = a - ext;
-            var p1 = b + ext;
+            var p0 = a;
+            var p1 = b;
             int i = vh.currentVertCount;
             float outer = half + Feather;
             vh.AddVert(p0 - normal * outer, z0, Vector2.zero);

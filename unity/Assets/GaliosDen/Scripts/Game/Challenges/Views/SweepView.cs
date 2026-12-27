@@ -2,6 +2,7 @@ using GaliosDen.Core.Combat;
 using GaliosDen.Core.Combat.Patterns;
 using GaliosDen.Game.Audio;
 using GaliosDen.Game.Gestures;
+using GaliosDen.Game.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -29,8 +30,10 @@ namespace GaliosDen.Game.Challenges.Views
         private ArcGraphic _target;
         private ArcGraphic _closing;
         private Image _arrowGlow;
+        private Image _arrowEdge;
         private Image _arrow;
-        private Image _trail;
+        private readonly Image[] _trail = new Image[2];
+        private Image _wordPlate;
         private TextMeshProUGUI _word;
         private RingBursts _bursts;
 
@@ -50,16 +53,22 @@ namespace GaliosDen.Game.Challenges.Views
         {
             _backRoot = Draw.Group(Back, "Sweep");
             _cueRoot = Draw.Group(Cues, "Sweep");
-            _shade = Draw.Image(_backRoot, "Shade", ChallengeSprites.SoftDot, new Color(0f, 0f, 0f, 0.32f), Vector2.zero, new Vector2(320f, 320f));
+            _shade = Draw.Image(_backRoot, "Shade", ChallengeSprites.SoftDot, new Color(0.03f, 0.01f, 0.05f, 0.5f), Vector2.zero, new Vector2(320f, 320f));
             _goodBand = Draw.Arc(_backRoot, "GoodBand", BaseRadius, 40f, Color.white);
             _perfectBand = Draw.Arc(_backRoot, "PerfectBand", BaseRadius, 16f, Color.white);
-            _target = Draw.Arc(_backRoot, "Target", BaseRadius, 4f, Color.white);
-            _word = Draw.Display(S.Ui, _backRoot, "Word", "JUMP", 40f, new Vector2(0f, -BaseRadius - 52f), new Vector2(300f, 60f));
+            _target = Draw.Arc(_backRoot, "Target", BaseRadius, 5f, Color.white);
+            _perfectBand.Halo = 6f;
+            _target.Halo = 5f;
 
-            _closing = Draw.Arc(_cueRoot, "Closing", BaseRadius, 11f, Color.white);
+            _closing = Draw.Arc(_cueRoot, "Closing", BaseRadius, 12f, Color.white);
+            _closing.Halo = 8f;
             _arrowGlow = Draw.Image(_cueRoot, "ArrowGlow", ChallengeSprites.SoftDot, Color.white, Vector2.zero, new Vector2(300f, 300f));
-            _trail = Draw.Image(_cueRoot, "Trail", ChallengeSprites.Chevron, Color.white, Vector2.zero, new Vector2(120f, 120f));
-            _arrow = Draw.Image(_cueRoot, "Arrow", ChallengeSprites.Arrow, Color.white, Vector2.zero, new Vector2(190f, 190f));
+            for (int i = 0; i < _trail.Length; i++) _trail[i] = Draw.Image(_cueRoot, "Trail" + i, ChallengeSprites.Chevron, Color.white, Vector2.zero, new Vector2(128f, 128f));
+            _arrowEdge = Draw.Image(_cueRoot, "ArrowEdge", ChallengeSprites.Arrow, Color.white, Vector2.zero, new Vector2(226f, 226f));
+            _arrow = Draw.Image(_cueRoot, "Arrow", ChallengeSprites.Arrow, Color.white, Vector2.zero, new Vector2(192f, 192f));
+            // On a plate of its own over the rings, so the closing ring passes behind the word and not through it.
+            _wordPlate = Draw.Sliced(_cueRoot, "WordPlate", ChallengeTheme.Plate, Vector2.zero, new Vector2(210f, 62f));
+            _word = Draw.Display(S.Ui, _wordPlate.rectTransform, "Word", "JUMP", 44f, Vector2.zero, new Vector2(300f, 60f));
             _bursts = new RingBursts(_cueRoot, "Burst", 4);
         }
 
@@ -72,27 +81,29 @@ namespace GaliosDen.Game.Challenges.Views
             _pinged = false;
             _bursts.Clear();
 
-            _shade.rectTransform.sizeDelta = Vector2.one * (_r0 * 2.6f);
+            _shade.rectTransform.sizeDelta = Vector2.one * (_r0 * 3.2f);
             _target.Radius = _r0;
             var w = _sweep.Windows;
             Band(_goodBand, w.GoodEarly, w.GoodLate);
             Band(_perfectBand, w.PerfectEarly, w.PerfectLate);
             _goodBand.color = ChallengeTheme.Fade(Theme.Teal, 0.24f);
             _goodBand.InnerAlpha = 0.6f;
-            _perfectBand.color = ChallengeTheme.Fade(Theme.Gold, Sense.EagleEye ? 0.85f : 0.55f);
+            _perfectBand.color = ChallengeTheme.Fade(Theme.Gold, Sense.EagleEye ? 1f : 0.72f);
 
             float angle = Draw.ArrowAngle(_sweep.Shown);
             _arrow.rectTransform.localEulerAngles = new Vector3(0f, 0f, angle);
-            _trail.rectTransform.localEulerAngles = new Vector3(0f, 0f, angle);
+            _arrowEdge.rectTransform.localEulerAngles = _arrow.rectTransform.localEulerAngles;
+            for (int i = 0; i < _trail.Length; i++) _trail[i].rectTransform.localEulerAngles = _arrow.rectTransform.localEulerAngles;
             _heading = GestureInput.Heading(_sweep.Shown);
 
             string word = _sweep.Shown == SwipeDirection.Up ? "JUMP" : _sweep.Shown == SwipeDirection.Down ? "DUCK" : null;
-            Draw.Show(_word, word != null);
+            Draw.Show(_wordPlate, word != null);
             if (word != null)
             {
                 _word.text = word;
                 Draw.GoldFill(_word, Theme);
-                _word.rectTransform.anchoredPosition = new Vector2(0f, -_r0 - 56f);
+                _wordPlate.rectTransform.sizeDelta = new Vector2(TextPipe.Preferred(_word, word).x + 56f, 62f);
+                _wordPlate.rectTransform.anchoredPosition = new Vector2(0f, -_r0 - 74f);
             }
 
             Place();
@@ -137,20 +148,33 @@ namespace GaliosDen.Game.Challenges.Views
             Draw.Alpha(_closing, Theme.Ivory, alpha);
 
             _target.color = inPerfect ? Theme.Gold : inGood ? Theme.Ivory : ChallengeTheme.Fade(Theme.Ivory, 0.55f);
-            _target.Thickness = inPerfect ? 7f : 4f;
+            _target.Thickness = inPerfect ? 9f : 5f;
 
             // The arrow leans the way to go, harder as the blow comes.
             float lean = Sense.ReducedMotion ? 6f : 10f + 16f * Mathf.Clamp01(p);
             float bob = Mathf.Abs(Mathf.Sin(Age * 7f));
             _arrow.rectTransform.anchoredPosition = _heading * (lean * bob);
-            _trail.rectTransform.anchoredPosition = _heading * (-70f - 16f * bob);
+            _arrowEdge.rectTransform.anchoredPosition = _arrow.rectTransform.anchoredPosition;
             float arrowScale = inPerfect ? 1.18f : 1f;
             _arrow.rectTransform.localScale = new Vector3(arrowScale, arrowScale, 1f);
+            _arrowEdge.rectTransform.localScale = _arrow.rectTransform.localScale;
             Color arrowColor = inPerfect ? Theme.Gold : inGood ? Theme.GoldPale : Theme.Ivory;
             Draw.Alpha(_arrow, arrowColor, done ? 0f : reveal);
-            Draw.Alpha(_trail, Theme.Teal, done ? 0f : reveal * (0.35f + 0.35f * bob));
+            Draw.Alpha(_arrowEdge, ChallengeTheme.Obsidian, done ? 0f : reveal);
+            // Chevrons run out past the arrow's head, one after the other: this way, now.
+            for (int i = 0; i < _trail.Length; i++)
+            {
+                float run = Sense.ReducedMotion ? 0.35f + 0.4f * i : Mathf.Repeat(Age * 1.7f + 0.5f * i, 1f);
+                _trail[i].rectTransform.anchoredPosition = _heading * Mathf.Lerp(96f, 236f, run);
+                Draw.Alpha(_trail[i], Theme.Teal, done ? 0f : reveal * Mathf.Sin(run * Mathf.PI) * 0.95f);
+            }
+
             Draw.Alpha(_arrowGlow, inPerfect ? Theme.Gold : Theme.Teal, done ? 0f : reveal * (inGood ? 0.3f : 0.14f));
-            if (_word.gameObject.activeSelf) _word.alpha = done ? 0f : reveal;
+            if (_wordPlate.gameObject.activeSelf)
+            {
+                _word.alpha = done ? 0f : reveal;
+                Draw.Alpha(_wordPlate, ChallengeTheme.Plate, done ? 0f : reveal);
+            }
 
             if (Sense.EagleEye && !_pinged && !done && delta >= -0.14)
             {
@@ -171,7 +195,9 @@ namespace GaliosDen.Game.Challenges.Views
 
             bool perfect = verdict.Judgement == StrikeJudgement.Perfect;
             _bursts.Fire(Vector2.zero, _r0, _r0 * (perfect ? 1.8f : 1.45f), perfect ? Theme.Gold : Theme.Teal, perfect ? 0.45f : 0.32f, perfect ? 16f : 9f);
-            if (perfect) _bursts.Fire(Vector2.zero, _r0 * 0.6f, _r0 * 1.3f, Theme.GoldPale, 0.3f, 6f);
+            if (!perfect) return;
+            _bursts.Fire(Vector2.zero, _r0 * 0.6f, _r0 * 1.3f, Theme.GoldPale, 0.3f, 6f);
+            _bursts.Rays(Vector2.zero, _r0 * 1.2f, _r0 * 2.1f, Theme.GoldPale, 14, 0.4f, 64f);
         }
 
         public override bool Describe(ChallengeVerdict verdict, int index, out JudgementStyle style, out string main, out string sub)

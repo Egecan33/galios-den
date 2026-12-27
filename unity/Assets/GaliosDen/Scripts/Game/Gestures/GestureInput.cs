@@ -33,12 +33,14 @@ namespace GaliosDen.Game.Gestures
         private const int LaneId = -101;
         private const int SideTapId = -102;
         private const int InjectedId = -200;
+        private const int ForgottenId = -300;
 
         /// <summary>After a touch, the simulated mouse events of the same finger are ignored this long.</summary>
         private const float TouchShadowSeconds = 0.6f;
 
         private readonly List<GestureEvent> _pending = new List<GestureEvent>(16);
         private GestureRecognizer _recognizer;
+        private Func<int, bool> _stillDown;
         private RectTransform _stage;
         private Camera _stageCamera;
         private float _lastTouch = -10f;
@@ -53,7 +55,12 @@ namespace GaliosDen.Game.Gestures
 
         public GestureSettings Settings => _recognizer.Settings;
 
-        /// <summary>Real input is read and passed on; off while the autopilot plays or no challenge listens.</summary>
+        /// <summary>
+        /// Real input is read and passed on; off while the autopilot plays, no
+        /// challenge listens or the game is paused. A finger that was down when
+        /// it went off is kept: if it is gone when listening starts again, its
+        /// release is reported then, before the clock moves on.
+        /// </summary>
         public bool Listening { get; set; } = true;
 
         public KeyboardStyle Keyboard { get; set; }
@@ -77,6 +84,7 @@ namespace GaliosDen.Game.Gestures
         private void Awake()
         {
             _recognizer = new GestureRecognizer(_pending);
+            _stillDown = StillDown;
         }
 
         /// <summary>
@@ -141,17 +149,52 @@ namespace GaliosDen.Game.Gestures
 
         private void Update()
         {
-            if (_stage == null || !Listening)
-            {
-                if (_recognizer.AnyDown) _recognizer.Reset();
-                _mouseDown = false;
-                return;
-            }
+            if (_stage == null || !Listening) return;
 
             float now = Time.unscaledTime;
             ReadTouches(now);
             ReadMouse(now);
             ReadKeyboard(now);
+            LetGoOfLostFingers();
+            Flush();
+        }
+
+        /// <summary>
+        /// The device's word on every finger held here. Its up can go by unread
+        /// while the game is paused, or never come at all (a call, the app
+        /// switcher, a mouse let go outside the window); without this the chain
+        /// of a Chain Haul stays pulled with no finger on it.
+        /// </summary>
+        private void LetGoOfLostFingers()
+        {
+            if (!_recognizer.AnyDown) return;
+            _recognizer.ReleaseLost(_stillDown);
+            if (_mouseDown && !UnityEngine.Input.GetMouseButton(0)) _mouseDown = false;
+        }
+
+        private bool StillDown(int id)
+        {
+            switch (id)
+            {
+                case MouseId: return UnityEngine.Input.GetMouseButton(0);
+                case SpaceId: return UnityEngine.Input.GetKey(KeyCode.Space) || UnityEngine.Input.GetKey(KeyCode.J);
+                case LaneId: return true; // the arrow keys' own finger: it stays in its lane until the challenge ends
+                case ForgottenId: return false;
+            }
+
+            for (int i = 0; i < UnityEngine.Input.touchCount; i++)
+            {
+                var touch = UnityEngine.Input.GetTouch(i);
+                if (touch.fingerId == id) return touch.phase != TouchPhase.Ended && touch.phase != TouchPhase.Canceled;
+            }
+
+            return false;
+        }
+
+        /// <summary>Test hook: a finger goes down that the device will not remember when asked, as after a call.</summary>
+        public void SimulateForgottenFinger(Vector2 stage)
+        {
+            _recognizer.Down(ForgottenId, stage, Time.unscaledTime);
             Flush();
         }
 

@@ -7,156 +7,290 @@ namespace GaliosDen.Game.Fx
     /// <summary>
     /// Every particle effect, configured in code. One-shot effects are pooled
     /// per kind; looping ones (torches, rage aura, dust) are handed out once.
+    /// Each thing that can happen in a fight has its own shape: a crescent for a
+    /// blow, a glint for a Perfect, a crossed flash for a parry, falling red
+    /// shards for a wound, solid puffs of smoke for a kill.
     /// </summary>
     public sealed class FxFactory
     {
+        private enum Kind { Sparks, FloorRing, AirRing, Slash, Coins, Poof, Sparkle, Glint, Count }
+
+        /// <summary>Below this height a shockwave belongs to the floor and lies on it.</summary>
+        private const float FloorBand = 0.35f;
+
+        /// <summary>How far in front of a body a flat effect hangs, so the body does not swallow half of it.</summary>
+        private const float InFront = 0.55f;
+
         private readonly GameArt _art;
         private readonly Transform _root;
-        private readonly Dictionary<string, Queue<ParticleSystem>> _pools = new Dictionary<string, Queue<ParticleSystem>>();
-        private readonly Dictionary<ParticleSystem, string> _kinds = new Dictionary<ParticleSystem, string>();
+        private readonly Queue<ParticleSystem>[] _pools = new Queue<ParticleSystem>[(int)Kind.Count];
         private readonly List<ParticleSystem> _busy = new List<ParticleSystem>();
+        private readonly List<Kind> _busyKinds = new List<Kind>();
+        private int _cut;
 
         public FxFactory(GameArt art, Transform root)
         {
             _art = art;
             _root = root;
+            for (int i = 0; i < _pools.Length; i++) _pools[i] = new Queue<ParticleSystem>();
         }
 
         public bool ReducedMotion { get; set; }
 
+        // ---------- What happened ----------
+
+        /// <summary>The hero's blade lands: a crescent in the blow's colour and sparks off the body. Heavy blows add a glint.</summary>
+        public void Blow(Vector3 at, Color color, bool heavy)
+        {
+            // Cuts come from alternating sides, so a chain reads as a chain.
+            _cut++;
+            float roll = (_cut % 3) switch { 0 => -24f, 1 => 28f, _ => 4f };
+            Slash(at, color, heavy ? 2.5f : 1.8f, roll, _cut % 2 == 0);
+            Sparks(at, color, heavy ? 24 : 12, heavy ? 8.5f : 5.5f);
+            if (heavy) Glint(at, color, 1.9f);
+        }
+
+        /// <summary>A guard that holds: a crossed flash at the blade and sparks. A Perfect one is larger and rings.</summary>
+        public void Parry(Vector3 at, Color color, bool perfect)
+        {
+            Glint(at, color, perfect ? 1.7f : 1.0f);
+            Sparks(at, color, perfect ? 20 : 10, perfect ? 7.5f : 5f);
+            if (perfect) Ring(at + Vector3.back * 0.1f, color, 1.7f, Kind.AirRing);
+        }
+
+        /// <summary>The hero is hurt: heavy shards that drop, no glint and no ring, so it never looks like a success.</summary>
+        public void Wound(Vector3 at, Color color, bool heavy) => Sparks(at, color, heavy ? 18 : 10, heavy ? 5f : 3.6f);
+
         // ---------- One-shots ----------
 
+        /// <summary>Thin streaks that fly out along their path, slow in the air and fall.</summary>
         public void Sparks(Vector3 at, Color color, int count = 16, float speed = 6f)
         {
-            var ps = Take("sparks", () => Build("Sparks", additive: true, s =>
-            {
-                var main = s.main;
-                main.startLifetime = new ParticleSystem.MinMaxCurve(0.18f, 0.38f);
-                main.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.22f);
-                main.gravityModifier = 1.2f;
-                var shape = s.shape;
-                shape.shapeType = ParticleSystemShapeType.Sphere;
-                shape.radius = 0.15f;
-                SizeOverLife(s, 1f, 0f);
-                Stretch(s);
-            }));
-            var main2 = ps.main;
-            main2.startColor = color;
-            main2.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.5f, speed);
-            Fire(ps, at, ReducedMotion ? count / 2 : count);
+            var ps = Take(Kind.Sparks);
+            var main = ps.main;
+            // From the colour itself to a deeper one: they add up where they start, so the heart is white by itself.
+            var deep = new Color(color.r * color.r, color.g * color.g, color.b * color.b, color.a * 0.85f);
+            main.startColor = new ParticleSystem.MinMaxGradient(deep, color);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.45f, speed * 1.25f);
+            Fire(ps, Kind.Sparks, at, ReducedMotion ? count / 2 : count);
         }
 
         public void Shockwave(Vector3 at, Color color, float size = 3f)
         {
             if (ReducedMotion) return;
-            var ps = Take("shock", () => Build("Shockwave", additive: true, s =>
-            {
-                var main = s.main;
-                main.startLifetime = 0.28f;
-                main.startSpeed = 0f;
-                main.startSize = 1f;
-                SizeOverLife(s, 0.2f, 1f);
-                FadeOut(s);
-            }));
-            var main2 = ps.main;
-            main2.startColor = color.WithAlpha(0.7f);
-            main2.startSize = size;
-            Fire(ps, at, 1);
+            Ring(at, color, size, at.y < FloorBand ? Kind.FloorRing : Kind.AirRing);
         }
 
-        public void SlashArc(Vector3 at, Quaternion facing, Color color)
+        private void Ring(Vector3 at, Color color, float size, Kind kind)
         {
-            var ps = Take("slash", () => Build("Slash", additive: true, s =>
-            {
-                var main = s.main;
-                main.startLifetime = new ParticleSystem.MinMaxCurve(0.12f, 0.22f);
-                main.startSpeed = 0.6f;
-                main.startSize = new ParticleSystem.MinMaxCurve(0.18f, 0.34f);
-                var shape = s.shape;
-                shape.shapeType = ParticleSystemShapeType.Circle;
-                shape.radius = 1.0f;
-                shape.arc = 150f;
-                shape.radiusThickness = 0f;
-                shape.rotation = new Vector3(0, 0, 0);
-                SizeOverLife(s, 1f, 0.2f);
-                FadeOut(s);
-            }));
-            var main2 = ps.main;
-            main2.startColor = color;
-            ps.transform.rotation = facing * Quaternion.Euler(-60, 0, 25);
-            Fire(ps, at, 26);
+            if (ReducedMotion) return;
+            var ps = Take(kind);
+            var main = ps.main;
+            main.startColor = color.WithAlpha(0.8f);
+            main.startSize = size;
+            Fire(ps, kind, at, 1);
+        }
+
+        /// <summary>One cut in front of <paramref name="at"/>, seen flat on. <paramref name="mirrored"/> sweeps the other way.</summary>
+        public void Slash(Vector3 at, Color color, float size, float roll, bool mirrored)
+        {
+            var ps = Take(Kind.Slash);
+            var main = ps.main;
+            main.startColor = color.WithAlpha(1f);
+            main.startSize = ReducedMotion ? size * 0.7f : size;
+            float tilt = roll * Mathf.Deg2Rad;
+            main.startRotationX = 0f;
+            main.startRotationY = mirrored ? Mathf.PI : 0f;
+            main.startRotationZ = tilt - 0.9f;
+            // The middle of the stroke crosses the body: the circle it runs on is centred well to the side.
+            var way = new Vector3(mirrored ? -Mathf.Cos(tilt) : Mathf.Cos(tilt), Mathf.Sin(tilt), 0f);
+            Fire(ps, Kind.Slash, at + Vector3.back * (InFront * 2.2f) - way * (size * 0.34f), 1);
+        }
+
+        /// <summary>A four-pointed flash that is there and gone.</summary>
+        public void Glint(Vector3 at, Color color, float size)
+        {
+            var ps = Take(Kind.Glint);
+            var main = ps.main;
+            main.startColor = color.WithAlpha(ReducedMotion ? 0.5f : 1f);
+            main.startSize = ReducedMotion ? size * 0.6f : size;
+            Fire(ps, Kind.Glint, at + Vector3.back * InFront, 1);
         }
 
         public void Coins(Vector3 at, int count)
         {
-            var ps = Take("coins", () => Build("Coins", additive: false, s =>
-            {
-                var main = s.main;
-                main.startLifetime = new ParticleSystem.MinMaxCurve(0.6f, 0.9f);
-                main.startSpeed = new ParticleSystem.MinMaxCurve(3f, 6f);
-                main.startSize = new ParticleSystem.MinMaxCurve(0.16f, 0.26f);
-                main.startColor = new ParticleSystem.MinMaxGradient(Palette.Gold, Palette.Ember);
-                main.gravityModifier = 2.2f;
-                var shape = s.shape;
-                shape.shapeType = ParticleSystemShapeType.Cone;
-                shape.angle = 35f;
-                shape.radius = 0.2f;
-                shape.rotation = new Vector3(-90, 0, 0);
-                var collision = s.collision;
-                collision.enabled = true;
-                collision.type = ParticleSystemCollisionType.Planes;
-                collision.dampen = 0.4f;
-                collision.bounce = 0.5f;
-                var plane = new GameObject("CoinFloor").transform;
-                plane.SetParent(s.transform, false);
-                plane.localPosition = Vector3.zero;
-                collision.SetPlane(0, plane);
-                SizeOverLife(s, 1f, 0.6f);
-            }, solid: true));
-            // Keep the bounce plane on the floor wherever the burst happens.
-            var floor = ps.transform.Find("CoinFloor");
-            if (floor != null) floor.position = new Vector3(at.x, 0.02f, at.z);
-            Fire(ps, at, Mathf.Clamp(count, 4, 30));
+            var ps = Take(Kind.Coins);
+            // Keep the bounce plane on the floor wherever the burst happens. It hangs from the emitter, so that moves first.
+            ps.transform.position = at;
+            var floor = ps.transform.GetChild(0);
+            floor.position = new Vector3(at.x, 0.05f, at.z);
+            Fire(ps, Kind.Coins, at, Mathf.Clamp(count, 4, 30));
         }
 
+        /// <summary>Solid puffs of smoke that swell, slow and shrink to nothing.</summary>
         public void Poof(Vector3 at, Color color, float size = 1f)
         {
-            var ps = Take("poof", () => Build("Poof", additive: false, s =>
-            {
-                var main = s.main;
-                main.startLifetime = new ParticleSystem.MinMaxCurve(0.45f, 0.8f);
-                main.startSpeed = new ParticleSystem.MinMaxCurve(0.8f, 2.4f);
-                main.gravityModifier = -0.15f;
-                var shape = s.shape;
-                shape.shapeType = ParticleSystemShapeType.Sphere;
-                shape.radius = 0.4f;
-                SizeOverLife(s, 0.6f, 1.3f);
-                FadeOut(s);
-            }));
-            var main2 = ps.main;
-            main2.startColor = color.WithAlpha(0.7f);
-            main2.startSize = new ParticleSystem.MinMaxCurve(0.5f * size, 1.0f * size);
-            Fire(ps, at, 14);
+            var ps = Take(Kind.Poof);
+            var main = ps.main;
+            // These are lit solids: the alpha is their own light, not how clear they are.
+            main.startColor = new ParticleSystem.MinMaxGradient(color.WithAlpha(0.05f), Color.Lerp(color, Palette.GalioShadow, 0.45f).WithAlpha(0.02f));
+            main.startSize = new ParticleSystem.MinMaxCurve(0.3f * size, 0.72f * size);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(1.2f * size, 3.6f * size);
+            var shape = ps.shape;
+            shape.radius = 0.35f * size;
+            Fire(ps, Kind.Poof, at, ReducedMotion ? 8 : 14);
         }
 
         public void Sparkle(Vector3 at, Color color, float radius = 0.8f, int count = 18)
         {
-            var ps = Take("sparkle", () => Build("Sparkle", additive: true, s =>
-            {
-                var main = s.main;
-                main.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 0.9f);
-                main.startSpeed = new ParticleSystem.MinMaxCurve(0.4f, 1.4f);
-                main.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.18f);
-                main.gravityModifier = -0.6f;
-                SizeOverLife(s, 1f, 0f);
-            }));
-            var main2 = ps.main;
-            main2.startColor = color;
+            var ps = Take(Kind.Sparkle);
+            var main = ps.main;
+            main.startColor = color;
             var shape = ps.shape;
-            shape.shapeType = ParticleSystemShapeType.Circle;
             shape.radius = radius;
-            shape.rotation = new Vector3(90, 0, 0);
-            Fire(ps, at, count);
+            Fire(ps, Kind.Sparkle, at, count);
+        }
+
+        /// <summary>Builds a new system of a kind; only when none is free.</summary>
+        private ParticleSystem Create(Kind kind)
+        {
+            ParticleSystem s;
+            switch (kind)
+            {
+                case Kind.Sparks:
+                {
+                    s = New("Sparks", _art.glowAdditive, true);
+                    var main = s.main;
+                    main.startLifetime = new ParticleSystem.MinMaxCurve(0.2f, 0.46f);
+                    main.startSize = new ParticleSystem.MinMaxCurve(0.045f, 0.1f);
+                    main.gravityModifier = 1.7f;
+                    var shape = s.shape;
+                    shape.shapeType = ParticleSystemShapeType.Sphere;
+                    shape.radius = 0.12f;
+                    Drag(s, 2.2f);
+                    SizeOverLife(s, 1f, 0f);
+                    var renderer = s.GetComponent<ParticleSystemRenderer>();
+                    renderer.renderMode = ParticleSystemRenderMode.Stretch;
+                    renderer.velocityScale = 0.085f;
+                    renderer.lengthScale = 1.6f;
+                    return s;
+                }
+
+                case Kind.FloorRing:
+                case Kind.AirRing:
+                {
+                    s = New(kind == Kind.FloorRing ? "FloorRing" : "AirRing", _art.glowAdditive, true);
+                    var main = s.main;
+                    main.startLifetime = kind == Kind.FloorRing ? 0.42f : 0.28f;
+                    main.startSpeed = 0f;
+                    NoShape(s);
+                    // Out fast, then it coasts.
+                    Curve(s, new Keyframe(0f, 0.15f, 0f, 3.6f), new Keyframe(0.45f, 0.86f, 0.7f, 0.7f), new Keyframe(1f, 1f, 0.1f, 0f));
+                    Fade(s, 0.2f);
+                    Shape(s, FxMeshes.Ring, kind == Kind.FloorRing ? ParticleSystemRenderSpace.World : ParticleSystemRenderSpace.View);
+                    if (kind == Kind.FloorRing) Turned(s, Mathf.PI * 0.5f);
+                    return s;
+                }
+
+                case Kind.Slash:
+                {
+                    s = New("Slash", _art.glowAdditive, true);
+                    var main = s.main;
+                    main.startLifetime = 0.18f;
+                    main.startSpeed = 0f;
+                    NoShape(s);
+                    Shape(s, FxMeshes.Crescent, ParticleSystemRenderSpace.View);
+                    Turned(s, 0f);
+                    // The head runs through the body in the first half; the tail burns out after it.
+                    var spin = s.rotationOverLifetime;
+                    spin.enabled = true;
+                    spin.separateAxes = true;
+                    spin.x = 0f;
+                    spin.y = 0f;
+                    spin.z = new ParticleSystem.MinMaxCurve(18f, new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.5f, 0.55f), new Keyframe(1f, 0.08f)));
+                    Curve(s, new Keyframe(0f, 0.86f), new Keyframe(1f, 1.08f));
+                    Fade(s, 0.4f);
+                    return s;
+                }
+
+                case Kind.Glint:
+                {
+                    s = New("Glint", _art.glowAdditive, true);
+                    var main = s.main;
+                    main.startLifetime = 0.16f;
+                    main.startSpeed = 0f;
+                    NoShape(s);
+                    Shape(s, FxMeshes.Star, ParticleSystemRenderSpace.View);
+                    Turned(s, 0f);
+                    main.startRotationZ = 0.5f;
+                    Curve(s, new Keyframe(0f, 0.45f), new Keyframe(0.25f, 1f), new Keyframe(1f, 0.25f));
+                    Fade(s, 0.45f);
+                    return s;
+                }
+
+                case Kind.Coins:
+                {
+                    // Lit, solid coins: they flash when a face turns through the light.
+                    s = New("Coins", _art.toonBaked, false);
+                    var main = s.main;
+                    main.startLifetime = new ParticleSystem.MinMaxCurve(0.7f, 1.05f);
+                    main.startSpeed = new ParticleSystem.MinMaxCurve(3f, 6f);
+                    main.startSize = new ParticleSystem.MinMaxCurve(0.17f, 0.25f);
+                    main.startColor = new ParticleSystem.MinMaxGradient(Palette.Gold.WithAlpha(0.12f), Color.Lerp(Palette.Gold, Color.white, 0.3f).WithAlpha(0.18f));
+                    main.gravityModifier = 2.2f;
+                    var shape = s.shape;
+                    shape.shapeType = ParticleSystemShapeType.Cone;
+                    shape.angle = 35f;
+                    shape.radius = 0.2f;
+                    shape.rotation = new Vector3(-90, 0, 0);
+                    var collision = s.collision;
+                    collision.enabled = true;
+                    collision.type = ParticleSystemCollisionType.Planes;
+                    collision.dampen = 0.35f;
+                    collision.bounce = 0.5f;
+                    collision.radiusScale = 0.5f;
+                    var plane = new GameObject("CoinFloor").transform;
+                    plane.SetParent(s.transform, false);
+                    collision.SetPlane(0, plane);
+                    Shape(s, FxMeshes.Coin, ParticleSystemRenderSpace.World);
+                    Tumble(s, 9f, 15f);
+                    Curve(s, new Keyframe(0f, 1f, 0f, 0f), new Keyframe(0.75f, 1f, 0f, 0f), new Keyframe(1f, 0f));
+                    return s;
+                }
+
+                case Kind.Poof:
+                {
+                    s = New("Poof", _art.toonBaked, false);
+                    var main = s.main;
+                    main.startLifetime = new ParticleSystem.MinMaxCurve(0.4f, 0.75f);
+                    main.gravityModifier = -0.12f;
+                    var shape = s.shape;
+                    shape.shapeType = ParticleSystemShapeType.Sphere;
+                    Drag(s, 4.5f);
+                    Shape(s, FxMeshes.Puff, ParticleSystemRenderSpace.World);
+                    Tumble(s, 0.5f, 2f);
+                    Curve(s, new Keyframe(0f, 0.35f, 0f, 5f), new Keyframe(0.22f, 1f, 0f, 0f), new Keyframe(1f, 0f, -1.4f, 0f));
+                    return s;
+                }
+
+                default:
+                {
+                    s = New("Sparkle", _art.glowAdditive, true);
+                    var main = s.main;
+                    main.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 0.9f);
+                    main.startSpeed = new ParticleSystem.MinMaxCurve(0.4f, 1.4f);
+                    main.startSize = new ParticleSystem.MinMaxCurve(0.26f, 0.6f);
+                    main.gravityModifier = -0.6f;
+                    var shape = s.shape;
+                    shape.shapeType = ParticleSystemShapeType.Circle;
+                    shape.rotation = new Vector3(90, 0, 0);
+                    Shape(s, FxMeshes.Star, ParticleSystemRenderSpace.View);
+                    Turned(s, 0f);
+                    // Each one twinkles once on its way up.
+                    Curve(s, new Keyframe(0f, 0.1f), new Keyframe(0.3f, 1f), new Keyframe(0.55f, 0.55f), new Keyframe(0.75f, 0.85f), new Keyframe(1f, 0f));
+                    return s;
+                }
+            }
         }
 
         // ---------- Loops ----------
@@ -245,43 +379,116 @@ namespace GaliosDen.Game.Fx
             for (int i = _busy.Count - 1; i >= 0; i--)
             {
                 var ps = _busy[i];
-                if (ps == null)
-                {
-                    _busy.RemoveAt(i);
-                    continue;
-                }
-
-                if (ps.IsAlive(true)) continue;
+                if (ps != null && ps.IsAlive(true)) continue;
+                var kind = _busyKinds[i];
                 _busy.RemoveAt(i);
+                _busyKinds.RemoveAt(i);
+                if (ps == null) continue;
                 ps.gameObject.SetActive(false);
-                _pools[_kinds[ps]].Enqueue(ps);
+                _pools[(int)kind].Enqueue(ps);
             }
         }
 
         // ---------- Plumbing ----------
 
-        private ParticleSystem Take(string kind, System.Func<ParticleSystem> create)
+        private ParticleSystem Take(Kind kind)
         {
-            if (!_pools.TryGetValue(kind, out var pool))
-            {
-                pool = new Queue<ParticleSystem>();
-                _pools[kind] = pool;
-            }
-
-            var ps = pool.Count > 0 ? pool.Dequeue() : create();
-            _kinds[ps] = kind;
+            var pool = _pools[(int)kind];
+            ParticleSystem ps = null;
+            while (ps == null && pool.Count > 0) ps = pool.Dequeue();
+            if (ps == null) ps = Create(kind);
             ps.gameObject.SetActive(true);
             return ps;
         }
 
-        private void Fire(ParticleSystem ps, Vector3 at, int count)
+        private void Fire(ParticleSystem ps, Kind kind, Vector3 at, int count)
         {
             ps.transform.position = at;
             ps.Emit(count);
-            if (!_busy.Contains(ps)) _busy.Add(ps);
+            _busy.Add(ps);
+            _busyKinds.Add(kind);
         }
 
-        private ParticleSystem Build(string name, bool additive, System.Action<ParticleSystem> configure, bool solid = false)
+        private ParticleSystem New(string name, Material material, bool additive)
+        {
+            var ps = Build(name, additive, null);
+            ps.GetComponent<ParticleSystemRenderer>().sharedMaterial = material;
+            return ps;
+        }
+
+        /// <summary>Every particle starts at the emitter itself.</summary>
+        private static void NoShape(ParticleSystem ps)
+        {
+            var shape = ps.shape;
+            shape.enabled = false;
+        }
+
+        private static void Shape(ParticleSystem ps, Mesh mesh, ParticleSystemRenderSpace facing)
+        {
+            var renderer = ps.GetComponent<ParticleSystemRenderer>();
+            renderer.renderMode = ParticleSystemRenderMode.Mesh;
+            renderer.mesh = mesh;
+            renderer.alignment = facing;
+            renderer.enableGPUInstancing = false;
+        }
+
+        private static void Turned(ParticleSystem ps, float x)
+        {
+            var main = ps.main;
+            main.startRotation3D = true;
+            main.startRotationX = x;
+            main.startRotationY = 0f;
+            main.startRotationZ = 0f;
+        }
+
+        /// <summary>Any way up, turning about two axes at <paramref name="slow"/> to <paramref name="fast"/> radians a second.</summary>
+        private static void Tumble(ParticleSystem ps, float slow, float fast)
+        {
+            var main = ps.main;
+            main.startRotation3D = true;
+            var any = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            main.startRotationX = any;
+            main.startRotationY = any;
+            main.startRotationZ = any;
+            var spin = ps.rotationOverLifetime;
+            spin.enabled = true;
+            spin.separateAxes = true;
+            spin.x = new ParticleSystem.MinMaxCurve(slow, fast);
+            spin.y = new ParticleSystem.MinMaxCurve(slow * 0.3f, fast * 0.3f);
+            spin.z = new ParticleSystem.MinMaxCurve(0f, 0f);
+        }
+
+        private static void Drag(ParticleSystem ps, float drag)
+        {
+            var limit = ps.limitVelocityOverLifetime;
+            limit.enabled = true;
+            limit.limit = 100f;
+            limit.dampen = 0f;
+            limit.drag = drag;
+            limit.multiplyDragByParticleSize = false;
+            limit.multiplyDragByParticleVelocity = false;
+        }
+
+        private static void Curve(ParticleSystem ps, params Keyframe[] keys)
+        {
+            var size = ps.sizeOverLifetime;
+            size.enabled = true;
+            size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(keys));
+        }
+
+        /// <summary>Full until <paramref name="hold"/> of its life, then gone by the end.</summary>
+        private static void Fade(ParticleSystem ps, float hold)
+        {
+            var col = ps.colorOverLifetime;
+            col.enabled = true;
+            var g = new Gradient();
+            g.SetKeys(
+                new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
+                new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(1, hold), new GradientAlphaKey(0, 1) });
+            col.color = g;
+        }
+
+        private ParticleSystem Build(string name, bool additive, System.Action<ParticleSystem> configure)
         {
             var go = new GameObject("FX_" + name);
             go.transform.SetParent(_root, false);
@@ -299,13 +506,13 @@ namespace GaliosDen.Game.Fx
             emission.rateOverTime = 0f;
 
             var renderer = go.GetComponent<ParticleSystemRenderer>();
-            renderer.sharedMaterial = solid ? _art.glowAlpha : additive ? _art.glowAdditive : _art.glowAlpha;
+            renderer.sharedMaterial = additive ? _art.glowAdditive : _art.glowAlpha;
             renderer.renderMode = ParticleSystemRenderMode.Billboard;
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             renderer.sortingFudge = additive ? -10 : 0;
 
-            configure(ps);
+            configure?.Invoke(ps);
             return ps;
         }
 
@@ -314,17 +521,6 @@ namespace GaliosDen.Game.Fx
             var size = ps.sizeOverLifetime;
             size.enabled = true;
             size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, start, 1, end));
-        }
-
-        private static void FadeOut(ParticleSystem ps)
-        {
-            var col = ps.colorOverLifetime;
-            col.enabled = true;
-            var g = new Gradient();
-            g.SetKeys(
-                new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
-                new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(0, 1) });
-            col.color = g;
         }
 
         private static void FadeInOut(ParticleSystem ps)
@@ -336,14 +532,6 @@ namespace GaliosDen.Game.Fx
                 new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
                 new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(1, 0.3f), new GradientAlphaKey(1, 0.7f), new GradientAlphaKey(0, 1) });
             col.color = g;
-        }
-
-        private static void Stretch(ParticleSystem ps)
-        {
-            var renderer = ps.GetComponent<ParticleSystemRenderer>();
-            renderer.renderMode = ParticleSystemRenderMode.Stretch;
-            renderer.velocityScale = 0.06f;
-            renderer.lengthScale = 1.2f;
         }
     }
 }

@@ -70,7 +70,11 @@ namespace GaliosDen.Game.Fx
     /// <summary>
     /// Third-person camera behind the hero. Trauma-based shake (Perlin, falls
     /// off quadratically), a field-of-view punch for crits, a wider framing for
-    /// bosses and a slow orbit on the title screen. Shake obeys reduced motion.
+    /// bosses and a slow orbit on the title screen. A punch also leans in and a
+    /// shake jolts back, on one spring, so a hit given and a hit taken feel
+    /// unlike each other. All of it is laid over the framing each frame and
+    /// taken off again before the next, so nothing is left behind. Shake obeys
+    /// reduced motion.
     /// It can also leave the hero for a fixed <see cref="CameraPose"/> (the
     /// Hall, the heir picker, an event room) and come back, each move eased
     /// with smootherstep so it starts and lands softly.
@@ -96,6 +100,19 @@ namespace GaliosDen.Game.Fx
         private float _trauma;
         private float _fovKick;
         private float _fovVelocity;
+        private float _lean;
+        private float _leanVelocity;
+
+        // Where the framing stands without the shake, the lean and the breath laid over it, and with them.
+        private bool _laidOver;
+        private Vector3 _restPosition;
+        private Quaternion _restRotation;
+        private Vector3 _shownPosition;
+
+        /// <summary>Longest step the springs take at once: a dropped frame must not fling the camera.</summary>
+        private const float SpringStep = 1f / 90f;
+        private const float SpringMost = 0.25f;
+
         private float _wide;
         private float _wideTarget;
         private float _fight;
@@ -149,12 +166,17 @@ namespace GaliosDen.Game.Fx
         {
             if (ReducedMotion) return;
             _trauma = Mathf.Clamp01(_trauma + amount);
+            _leanVelocity -= amount * 4.5f;
         }
 
         public void Punch(float degrees)
         {
             if (ReducedMotion) return;
-            _fovVelocity -= degrees * 30f;
+            // Two answers to one blow do not add up: the stronger counts whole, the other a third.
+            float push = degrees * 30f;
+            float now = Mathf.Max(0f, -_fovVelocity);
+            _fovVelocity = -(Mathf.Max(push, now) + Mathf.Min(push, now) / 3f);
+            _leanVelocity = Mathf.Max(_leanVelocity, 0f) * 0.33f + degrees * 0.9f;
         }
 
         /// <summary>0 for a normal fight, 1 to frame a giant.</summary>
@@ -171,7 +193,7 @@ namespace GaliosDen.Game.Fx
         public float Fighting => _fight;
 
         /// <summary>The field of view the follow framing wants before any punch.</summary>
-        private float FollowFov => Mathf.LerpUnclamped(Mathf.Lerp(baseFov, fightFov, _fight), baseFov + 4f, _wide);
+        private float FollowFov => Mathf.LerpUnclamped(Mathf.Lerp(baseFov, fightFov, Mathf.SmoothStep(0f, 1f, _fight)), baseFov + 4f, Mathf.SmoothStep(0f, 1f, _wide));
 
         /// <summary>Eases to a fixed pose. Over a long distance it cuts close to the pose and settles the rest of the way.</summary>
         public void GoTo(CameraPose pose, float seconds = DefaultMoveSeconds)
@@ -207,12 +229,14 @@ namespace GaliosDen.Game.Fx
             _pose = pose;
             _posed = true;
             _move = 1f;
+            _laidOver = false;
             transform.SetPositionAndRotation(pose.Position, pose.Rotation);
             if (_camera != null) _camera.fieldOfView = pose.FovFor(_camera.aspect);
         }
 
         private void BeginMove(Vector3 goalPosition, Quaternion goalRotation, float seconds)
         {
+            TakeOff();
             _fromPosition = transform.position;
             _fromRotation = transform.rotation;
             _fromFov = _camera != null ? _camera.fieldOfView : baseFov;
@@ -238,6 +262,7 @@ namespace GaliosDen.Game.Fx
         public void SnapToTarget()
         {
             if (target == null) return;
+            _laidOver = false;
             transform.position = target.position + offset;
             transform.LookAt(target.position + lookAhead);
         }
@@ -245,6 +270,7 @@ namespace GaliosDen.Game.Fx
         private void LateUpdate()
         {
             float dt = Time.unscaledDeltaTime;
+            TakeOff();
             if (_posed)
             {
                 UpdatePose(dt);
@@ -256,12 +282,14 @@ namespace GaliosDen.Game.Fx
             _wide = Mathf.MoveTowards(_wide, _wideTarget, dt * 1.5f);
             _fight = Mathf.MoveTowards(_fight, _fightTarget, dt * 1.5f);
             // Near framing: the walk's, or the fight's when fighting. Wide framing: the boss's (looking a little lower in a fight).
-            var nearOffset = Vector3.Lerp(offset, fightOffset, _fight);
-            var nearLook = Vector3.Lerp(lookAhead, fightLookAhead, _fight);
+            float fight = Mathf.SmoothStep(0f, 1f, _fight);
+            float wide = Mathf.SmoothStep(0f, 1f, _wide);
+            var nearOffset = Vector3.Lerp(offset, fightOffset, fight);
+            var nearLook = Vector3.Lerp(lookAhead, fightLookAhead, fight);
             var wideOffset = offset + new Vector3(0.2f, 1.3f, -1.8f);
-            var wideLook = lookAhead + new Vector3(0, 0.9f - fightWideDrop * _fight, 1.0f);
-            var desiredOffset = Vector3.LerpUnclamped(nearOffset, wideOffset, _wide);
-            var focus = target.position + Vector3.LerpUnclamped(nearLook, wideLook, _wide);
+            var wideLook = lookAhead + new Vector3(0, 0.9f - fightWideDrop * fight, 1.0f);
+            var desiredOffset = Vector3.LerpUnclamped(nearOffset, wideOffset, wide);
+            var focus = target.position + Vector3.LerpUnclamped(nearLook, wideLook, wide);
 
             if (Showcase)
             {
@@ -290,12 +318,10 @@ namespace GaliosDen.Game.Fx
             }
 
             // Field-of-view spring.
-            float force = -180f * _fovKick - 16f * _fovVelocity;
-            _fovVelocity += force * dt;
-            _fovKick += _fovVelocity * dt;
+            Spring(ref _fovKick, ref _fovVelocity, dt);
             _camera.fieldOfView = FollowFov + _fovKick;
 
-            ApplyShake(dt);
+            LayOver(dt, _move >= 1f && !Showcase);
         }
 
         private void UpdatePose(float dt)
@@ -321,23 +347,71 @@ namespace GaliosDen.Game.Fx
                 transform.position += transform.right * (Mathf.Sin(t * 0.31f) * 0.03f) + transform.up * (Mathf.Sin(t * 0.43f + 1f) * 0.02f);
             }
 
-            ApplyShake(dt);
+            LayOver(dt, false);
         }
 
-        private void ApplyShake(float dt)
+        /// <summary>Pulls a value back to rest with one soft overshoot, the same at any frame rate.</summary>
+        private static void Spring(ref float value, ref float velocity, float dt)
         {
-            if (_trauma > 0)
+            float left = Mathf.Min(dt, SpringMost);
+            while (left > 0f)
             {
+                float step = Mathf.Min(left, SpringStep);
+                velocity += (-180f * value - 16f * velocity) * step;
+                value += velocity * step;
+                left -= step;
+            }
+        }
+
+        /// <summary>Back to the bare framing, unless something else has moved the camera since.</summary>
+        private void TakeOff()
+        {
+            if (!_laidOver) return;
+            _laidOver = false;
+            if ((transform.position - _shownPosition).sqrMagnitude < 1e-8f) transform.SetPositionAndRotation(_restPosition, _restRotation);
+        }
+
+        /// <summary>Lays the shake, the lean and a slow breath over the framing of this frame.</summary>
+        private void LayOver(float dt, bool breathe)
+        {
+            _restPosition = transform.position;
+            _restRotation = transform.rotation;
+            Spring(ref _lean, ref _leanVelocity, dt);
+            if (ReducedMotion)
+            {
+                _trauma = 0f;
+                _lean = 0f;
+                _leanVelocity = 0f;
+                return;
+            }
+
+            var right = _restRotation * Vector3.right;
+            var up = _restRotation * Vector3.up;
+            var position = _restPosition + _restRotation * Vector3.forward * _lean;
+            if (breathe)
+            {
+                float calm = 1f - _trauma;
+                float slow = Time.unscaledTime;
+                position += right * (Mathf.Sin(slow * 0.37f) * 0.014f * calm) + up * (Mathf.Sin(slow * 0.52f + 1f) * 0.01f * calm);
+            }
+
+            var rotation = _restRotation;
+            if (_trauma > 0f)
+            {
+                // Mostly the view that turns, a little the camera that moves: a jolt, not a slide.
                 float shake = _trauma * _trauma;
                 float t = Time.unscaledTime * 22f;
-                var jitter = new Vector3(
-                    Mathf.PerlinNoise(_seed, t) - 0.5f,
-                    Mathf.PerlinNoise(_seed + 1, t) - 0.5f,
-                    Mathf.PerlinNoise(_seed + 2, t) - 0.5f) * 2f;
-                transform.position += transform.right * jitter.x * 0.35f * shake + transform.up * jitter.y * 0.3f * shake;
-                transform.Rotate(0, 0, jitter.z * 4f * shake, Space.Self);
-                _trauma = Mathf.Max(0, _trauma - dt * 1.8f);
+                float x = Mathf.PerlinNoise(_seed, t) * 2f - 1f;
+                float y = Mathf.PerlinNoise(_seed + 11.3f, t) * 2f - 1f;
+                float roll = Mathf.PerlinNoise(_seed + 23.7f, t) * 2f - 1f;
+                position += right * (x * 0.14f * shake) + up * (y * 0.12f * shake);
+                rotation *= Quaternion.Euler(y * 2.4f * shake, x * 2.4f * shake, roll * 3.2f * shake);
+                _trauma = Mathf.Max(0f, _trauma - dt * 1.8f);
             }
+
+            transform.SetPositionAndRotation(position, rotation);
+            _shownPosition = transform.position;
+            _laidOver = true;
         }
     }
 }

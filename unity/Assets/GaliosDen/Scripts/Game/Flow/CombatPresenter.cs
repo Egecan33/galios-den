@@ -83,13 +83,13 @@ namespace GaliosDen.Game.Flow
         private readonly List<BossSpoils> _spoilsToShow = new List<BossSpoils>();
         private int _spoilsHealHeld;
         private float _bannerUntil;
+        private int _bannerTicket;
         private float _clipLock;
         private float _nextNumberAt;
         private float _lastNumberBorn = -10f;
         private int _numberSlot;
         private EliteMark _mark;
         private StandingNotes _standing;
-        private float _noteBannerFree;
 
         public CombatPresenter(GameContext context, MonoBehaviour host)
         {
@@ -200,7 +200,10 @@ namespace GaliosDen.Game.Flow
         public float HoldUntil => _holdUntil;
 
         /// <summary>True while a walk-in, an entrance, a phase shift or a death is still playing, or a phase or room banner is still up.</summary>
-        public bool Holding => Time.time < _holdUntil || Time.unscaledTime < _bannerUntil;
+        public bool Holding => Time.time < _holdUntil || BannerHolds;
+
+        /// <summary>A banner the flow waits for is due, waiting for its turn or up.</summary>
+        private bool BannerHolds => Time.unscaledTime < _bannerUntil || !_c.Popups.BannerGone(_bannerTicket);
 
         /// <summary>Phase banners shown this run (tests and the playtest bridge read it).</summary>
         public int PhaseBanners { get; private set; }
@@ -227,7 +230,8 @@ namespace GaliosDen.Game.Flow
             PhaseBanners = 0;
             LastBanner = null;
             LastNote = null;
-            _noteBannerFree = 0f;
+            _bannerTicket = 0;
+            _c.Popups.ForgetBanners();
             run.Noted += OnRunNote;
             run.EncounterStarted += OnEncounter;
             run.LootDropped += OnLoot;
@@ -272,6 +276,7 @@ namespace GaliosDen.Game.Flow
             _c.Hero.SetHidden(false);
             _drops?.Clear();
             _recovery?.Hide();
+            _c.Popups.ForgetBanners();
         }
 
         /// <summary>Holds the flow for <paramref name="seconds"/> of game time (longer holds win).</summary>
@@ -371,7 +376,7 @@ namespace GaliosDen.Game.Flow
             _encounter = null;
             _holdUntil = 0f;
             _mark = null;
-            if (_standing != null) _standing.Refresh(null);
+            ClearHud();
             DropEnemy();
             Enemy = new EnemyView(_c.Cast, _c.Fx, enemy);
             Enemy.Mover.SetParent(_c.Dungeon.transform.parent, true);
@@ -387,11 +392,27 @@ namespace GaliosDen.Game.Flow
             _c.Hud.ShowEnemy(enemy, "<color=#FFD23F>Sparring partner</color>  No damage, no gold");
             _c.Hud.SetEnemyHp(enemy.Hp, enemy.MaxHp);
             _c.Hud.SetHero(profile.MaxHp, profile.MaxHp);
+            _c.Hero.Tire(1.0);
             _c.Hud.SetFocus(0, 0);
             _c.Hud.SetAbility(null, null, 0f);
             _c.Camera.Frame(FrameFor(Enemy));
             _c.Camera.Fight(true);
             Banner("TRAINING YARD", "Practise what the den has shown you", Palette.Gold, 1.0f);
+        }
+
+        /// <summary>The Training Yard has no run: the last one's gold, potions, satchel, pact, sand and notes leave the HUD.</summary>
+        private void ClearHud()
+        {
+            if (_standing != null) _standing.Refresh(null);
+            _drops?.Clear();
+            _recovery?.Hide();
+            _shownGold = 0;
+            _c.Hud.SetGold(0, false);
+            _c.Hud.SetPotions(0, 0, 0, false);
+            _c.Hud.SetSatchel(0, false);
+            _c.Hud.SetPact(null);
+            _c.Hud.SetSand(null);
+            _c.Hud.Hint(null);
         }
 
         /// <summary>A step is about to play: a boss swings its own clip to meet the attack's impact.</summary>
@@ -508,7 +529,7 @@ namespace GaliosDen.Game.Flow
                 if (encounter.Phase > 1) Enemy.Clips.SetPhase(encounter.Phase);
                 _c.Sound.Play(Sfx.Roar, 0.9f, Enemy.VoicePitch * 0.9f, 0f);
                 _c.Camera.Shake(0.35f);
-                Banner(enemy.Name.ToUpperInvariant(), PactIntro(encounter, enemy.Traits.Tell), EnemyView.AuraColor(enemy.Kind), BossBannerHold);
+                _bannerTicket = Banner(enemy.Name.ToUpperInvariant(), PactIntro(encounter, enemy.Traits.Tell), EnemyView.AuraColor(enemy.Kind), BossBannerHold);
                 // The name banner runs on unscaled time; the first attack waits until it has faded, so its verdict
                 // ("DISPELLED" and the like, printed at the same height) never lands under the name (the Hexmother's quick sigil did).
                 _bannerUntil = Mathf.Max(_bannerUntil, Time.unscaledTime + BossBannerHold + BannerFades);
@@ -654,7 +675,7 @@ namespace GaliosDen.Game.Flow
                     _c.Popups.Float("WHIFFED PAST", _c.Hero.Focus + Vector3.up * 0.7f, Palette.InkSoft, 48, 120f, 0.9f);
                     break;
                 case DuelEventKind.Blocked:
-                    _c.Fx.Sparks(_c.Hero.ParrySpark, UiColors.Magic, 14, 5f);
+                    _c.Fx.Parry(_c.Hero.ParrySpark, UiColors.Magic, false);
                     _c.Sound.Play(Sfx.Tink, 0.7f, 0.9f);
                     _c.Popups.Float("BULWARK", _c.Hero.Focus + Vector3.up * 0.7f, UiColors.Magic, 52, 120f, 0.9f);
                     break;
@@ -753,7 +774,7 @@ namespace GaliosDen.Game.Flow
                     _c.Sound.Play(Sfx.Swear, 0.45f, 1.2f);
                     break;
                 default:
-                    _c.Fx.Sparks(heroAt, Palette.Miss, heavy ? 22 : 12, 6f);
+                    _c.Fx.Wound(heroAt, Palette.Miss, heavy);
                     if (heavy) _c.Fx.Shockwave(hero.Mover.position + Vector3.up * 0.05f, Palette.Heavy, 3.2f);
                     _c.Popups.Float("-" + e.Amount, heroAt + Vector3.left * 0.5f, Palette.Miss, heavy ? 92 : 72, 180f, 0.9f);
                     _c.Fader.Hurt(heavy ? 0.9f : 0.55f);
@@ -958,21 +979,17 @@ namespace GaliosDen.Game.Flow
             _c.Popups.Float(text, at, color, size, 130f, 1.0f);
         }
 
-        /// <summary>A banner for the den's promises. It waits for one already up, so two never print over each other.</summary>
+        /// <summary>A banner for the den's promises, with its sound as it appears. It is dropped if its run is over before its turn.</summary>
         private void Announce(string title, string subtitle, Color color, Sfx sound)
         {
             const float hold = 0.9f;
             LastNote = title;
             var run = _run;
-            float now = Time.unscaledTime;
-            float wait = Mathf.Max(0f, _noteBannerFree - now);
-            _noteBannerFree = now + wait + hold + BannerFades;
-            _host.StartCoroutine(LaterRealtime(wait, () =>
+            _c.Popups.Banner(title, subtitle, color, hold, () => run != null && _run == run, () =>
             {
-                if (_run != run || run == null) return;
-                Banner(title, subtitle, color, hold);
+                LastBanner = title;
                 _c.Sound.Play(sound, 0.7f);
-            }));
+            });
         }
 
         /// <summary>
@@ -1036,7 +1053,8 @@ namespace GaliosDen.Game.Flow
                 _bannerUntil = Mathf.Max(_bannerUntil, Time.unscaledTime + PhaseBannerDelay + PhaseBannerHold + BannerFades);
                 _host.StartCoroutine(LaterRealtime(PhaseBannerDelay, () =>
                 {
-                    if (Enemy == view && view.Enemy.Hp > 0) _c.Popups.Banner(title, subtitle, color, PhaseBannerHold);
+                    bool Standing() => Enemy == view && view.Enemy.Hp > 0;
+                    if (Standing()) _bannerTicket = _c.Popups.Banner(title, subtitle, color, PhaseBannerHold, Standing);
                 }));
             }
 
@@ -1256,13 +1274,12 @@ namespace GaliosDen.Game.Flow
             var at = Enemy != null ? Enemy.Focus : _c.Hero.Focus + Vector3.forward * 2f;
             int coins = Mathf.Clamp(loot.Gold / 10, 4, 14);
             _c.Fx.Coins(at, coins);
-            int gold = _run.Gold;
             int arrived = 0;
             _c.Popups.Fly(SpriteFactory.Coin, at, _c.Hud.GoldTarget, Mathf.Min(coins, 8), () =>
             {
                 arrived++;
                 _c.Sound.Play(arrived == 1 ? Sfx.Coin : Sfx.Tink, arrived == 1 ? 0.6f : 0.3f, 1f + arrived * 0.03f);
-                if (arrived == 1) SetGold(gold);
+                if (arrived == 1) ShowGold();
                 _c.Hud.Bump(_c.Hud.GoldTarget);
             });
             _c.Popups.Float($"+{loot.Gold}", at + Vector3.up * 1.2f, Palette.Gold, 70, 160f, 1f);
@@ -1312,7 +1329,7 @@ namespace GaliosDen.Game.Flow
             if (_drops == null)
             {
                 _drops = GearDropFx.Create(_c.Ui, _c.Popups, _c.Hud.SatchelTarget, _c.Dungeon.transform.parent, (parent, gear) => _c.Cast.Heroes.BuildGearProp(parent, gear));
-                _drops.Paused = () => _c.Time.Paused;
+                _drops.Paused = () => _c.Time.Stopped;
             }
 
             _c.Hud.ShowSatchel();
@@ -1361,8 +1378,11 @@ namespace GaliosDen.Game.Flow
             var colour = best != null ? GearUi.RarityColor(best.Rarity) : UiColors.Gold;
             int rarity = best != null ? (int)best.Rarity : 0;
             _c.Hud.ShowSatchel();
+            var run = _run;
             _host.StartCoroutine(LaterRealtime(RecoveryDelay, () =>
             {
+                // The run was left while the body was being searched: its card must not open in the next one.
+                if (_run != run || _encounter == null) return;
                 _recovery.Show(recovery);
                 _c.Ui.Play(UiCue.GearDrop, rarity);
                 _c.Hud.SetSatchel(Mathf.Max(carried, _c.Hud.SatchelCount), true, colour);
@@ -1413,18 +1433,24 @@ namespace GaliosDen.Game.Flow
             var h = _run.Hero;
             // Spoils not shown yet keep their heal off the bar until their own beat.
             _c.Hud.SetHero(_spoilsHealHeld > 0 ? Math.Max(1, h.Hp - _spoilsHealHeld) : h.Hp, h.MaxHp);
+            _c.Hero.Tire(h.HpShare);
             _c.Hud.SetPotions(h.HealthPotions, h.RagePotions, h.RageCharges, h.Hp < h.MaxHp);
             _c.Hero.SetAura(h.IsRaging, Palette.Rage);
             RefreshFocus();
-            if (_run.Gold != _shownGold) SetGold(_run.Gold);
+            ShowGold();
             if (_standing == null) _standing = StandingNotes.Create(_c.Ui, (RectTransform)_c.Hud.transform);
             _standing.Refresh(_run);
         }
 
-        private void SetGold(int gold)
+        /// <summary>
+        /// The counter always moves to what the heir carries now. Coins land a moment after the kill that threw them,
+        /// and a vow or the Ledger may have paid in between, so an amount remembered at the kill would count backwards.
+        /// </summary>
+        private void ShowGold()
         {
-            _shownGold = gold;
-            _c.Hud.SetGold(gold, true);
+            if (_run == null || _run.Gold == _shownGold) return;
+            _shownGold = _run.Gold;
+            _c.Hud.SetGold(_shownGold, true);
         }
 
         /// <summary>Focus pips and the ability button, from the hero's Focus and the class's ability.</summary>
@@ -1486,12 +1512,12 @@ namespace GaliosDen.Game.Flow
                 _c.Camera.GoTo(rooms.CameraPose, Reduced ? 0.01f : 0.6f);
             }
             var info = room.Info;
-            Banner(info.RoomName.ToUpperInvariant(), info.GameName, Palette.Gold, RoomBannerHold);
+            _bannerTicket = Banner(info.RoomName.ToUpperInvariant(), info.GameName, Palette.Gold, RoomBannerHold);
             _bannerUntil = Mathf.Max(_bannerUntil, Time.unscaledTime + RoomBannerHold + BannerFades);
             _c.Sound.Play(Sfx.Dum, 0.6f, 1.1f);
             yield return new WaitForSeconds(1.2f);
             // The banner runs on unscaled time: at any game speed the minigame waits until it has faded.
-            while (Time.unscaledTime < _bannerUntil) yield return null;
+            while (BannerHolds) yield return null;
             // The stakes stay at the top edge while the minigame plays: what Perfect and Good pay, what a failure costs.
             _c.Hud.Hint(RoomRewards.Stakes(room.Id, room.Floor, _run.Hero.MaxHp), high: true);
         }
@@ -1506,9 +1532,8 @@ namespace GaliosDen.Game.Flow
             float rise = 0f;
             if (result.Gold > 0)
             {
-                int gold = _run.Gold;
                 _c.Fx.Coins(at, Mathf.Clamp(result.Gold / 10, 4, 14));
-                _c.Popups.Fly(SpriteFactory.Coin, at, _c.Hud.GoldTarget, 6, () => { SetGold(gold); _c.Hud.Bump(_c.Hud.GoldTarget); });
+                _c.Popups.Fly(SpriteFactory.Coin, at, _c.Hud.GoldTarget, 6, () => { ShowGold(); _c.Hud.Bump(_c.Hud.GoldTarget); });
                 _c.Popups.Float($"+{result.Gold} GOLD", at, Palette.Gold, 70, 160f, 1.2f);
                 _c.Sound.Play(Sfx.Coin, 0.8f);
                 rise += 0.6f;
@@ -1662,10 +1687,10 @@ namespace GaliosDen.Game.Flow
             return string.IsNullOrEmpty(tell) ? line : tell + "\n" + line;
         }
 
-        private void Banner(string title, string subtitle, Color color, float hold)
+        private int Banner(string title, string subtitle, Color color, float hold)
         {
             LastBanner = title;
-            _c.Popups.Banner(title, subtitle, color, hold);
+            return _c.Popups.Banner(title, subtitle, color, hold);
         }
 
         private static IEnumerator Later(float seconds, Action action)

@@ -27,6 +27,8 @@ namespace GaliosDen.Game.Challenges.Views
         public GlyphDrawer Glyph => _glyph;
 
         private Image _barBack;
+        private Image _namePlate;
+        private Image _reflectPlate;
         private Image _barFill;
         private Image _perfectMark;
         private TextMeshProUGUI _name;
@@ -57,16 +59,19 @@ namespace GaliosDen.Game.Challenges.Views
         protected override void OnBuild()
         {
             _orbRing = Draw.Arc(Cues, "OrbRing", 90f, 8f, Color.white);
+            _orbRing.Halo = 6f;
             _orbRing.Dashes = 7;
             _orbRing.DashFill = 0.55f;
             _orb = Draw.Image(Cues, "Orb", ChallengeSprites.SoftDot, Color.white, Vector2.zero, new Vector2(160f, 160f));
             _orbCore = Draw.Image(Cues, "OrbCore", ChallengeSprites.Dot, Color.white, Vector2.zero, new Vector2(60f, 60f));
 
-            _barBack = Draw.Sliced(Back, "BarBack", ChallengeTheme.Obsidian, new Vector2(0f, BarY), new Vector2(BarWidth + 24f, 44f));
-            _perfectMark = Draw.Image(Back, "PerfectMark", null, Color.white, Vector2.zero, new Vector2(6f, 64f));
-            _name = Draw.Display(S.Ui, Back, "Name", "", 34f, new Vector2(0f, BarY + 58f), new Vector2(BarWidth, 50f));
-            _reflect = Draw.Text(S.Ui, Back, "Reflect", "REFLECT", 28f, Color.white, Vector2.zero, new Vector2(200f, 30f), 0.2f);
-            _barFill = Draw.Sliced(Cues, "BarFill", Color.white, new Vector2(-BarWidth * 0.5f, BarY), new Vector2(BarWidth, 26f));
+            _barBack = Draw.Sliced(Back, "BarBack", ChallengeTheme.Obsidian, new Vector2(0f, BarY), new Vector2(BarWidth + 28f, 52f));
+            _perfectMark = Draw.Image(Back, "PerfectMark", null, Color.white, Vector2.zero, new Vector2(8f, 74f));
+            _namePlate = Draw.Sliced(Back, "NamePlate", ChallengeTheme.Plate, new Vector2(0f, BarY + 66f), new Vector2(200f, 60f));
+            _reflectPlate = Draw.Sliced(Back, "ReflectPlate", ChallengeTheme.Plate, Vector2.zero, new Vector2(180f, 50f));
+            _name = Draw.Display(S.Ui, Back, "Name", "", 34f, new Vector2(0f, BarY + 66f), new Vector2(BarWidth, 50f));
+            _reflect = Draw.Text(S.Ui, Back, "Reflect", "REFLECT", 32f, Color.white, Vector2.zero, new Vector2(BarWidth, 40f), 0.2f);
+            _barFill = Draw.Sliced(Cues, "BarFill", Color.white, new Vector2(-BarWidth * 0.5f, BarY), new Vector2(BarWidth, 30f));
             _barFill.rectTransform.pivot = new Vector2(0f, 0.5f);
             _barFill.rectTransform.anchoredPosition = new Vector2(-BarWidth * 0.5f, BarY);
 
@@ -84,12 +89,17 @@ namespace GaliosDen.Game.Challenges.Views
             _glyph.Show(_sigil.Glyph, _sigil.HitRadius, Theme, Sense);
             _name.text = _sigil.Glyph.Name.ToUpperInvariant();
             Draw.GoldFill(_name, Theme);
+            _namePlate.rectTransform.sizeDelta = new Vector2(_name.GetPreferredValues().x + 60f, 60f);
 
             float perfectShare = (float)(1.0 - _sigil.PerfectBy / _sigil.TimeLimit);
             float markX = -BarWidth * 0.5f + BarWidth * perfectShare;
             _perfectMark.rectTransform.anchoredPosition = new Vector2(markX, BarY);
             _perfectMark.color = Theme.Gold;
-            _reflect.rectTransform.anchoredPosition = new Vector2(markX + 110f, BarY - 54f);
+            // REFLECT hangs under the gold part of the bar, from the mark to the full end.
+            var reflectAt = new Vector2(markX + (BarWidth * 0.5f - markX) * 0.5f, BarY - 62f);
+            _reflect.rectTransform.anchoredPosition = reflectAt;
+            _reflectPlate.rectTransform.anchoredPosition = reflectAt;
+            _reflectPlate.rectTransform.sizeDelta = new Vector2(_reflect.GetPreferredValues().x + 44f, 50f);
             Draw.Plain(_reflect, Theme.Gold);
             _barBack.color = ChallengeTheme.Obsidian;
             _bursts.Clear();
@@ -112,10 +122,13 @@ namespace GaliosDen.Game.Challenges.Views
 
             // The time left.
             float left = _sigil.TimeLimit > 0 ? Mathf.Clamp01((float)(_sigil.TimeLeft / _sigil.TimeLimit)) : 0f;
-            _barFill.rectTransform.sizeDelta = new Vector2(Mathf.Max(26f, BarWidth * left), 26f);
+            _barFill.rectTransform.sizeDelta = new Vector2(Mathf.Max(30f, BarWidth * left), 30f);
             float perfectShare = (float)(1.0 - _sigil.PerfectBy / _sigil.TimeLimit);
             _barFill.color = left >= perfectShare ? Theme.Gold : left > 0.2f ? Theme.Ivory : Theme.Danger;
             Draw.Show(_barFill, left > 0f);
+            // Past the mark the spell can only be dispelled: REFLECT goes dim instead of going away.
+            bool reflects = left >= perfectShare;
+            _reflect.color = reflects ? Theme.Gold : ChallengeTheme.Fade(Theme.Ivory, 0.45f);
 
             TickOrb(dt);
             if (_outcome == 0) S.Feedback.EnemyWindup(Mathf.Clamp01((float)(_sigil.Elapsed / _sigil.TimeLimit)));
@@ -181,7 +194,8 @@ namespace GaliosDen.Game.Challenges.Views
             {
                 _outcome = 1;
                 _glyph.Complete(Theme.Gold);
-                _bursts.Fire(S.EnemyStage, _orbSize * 0.4f, _orbSize * 1.4f, Theme.Gold, 0.45f, 14f);
+                _bursts.Fire(S.EnemyStage, _orbSize * 0.4f, _orbSize * 1.4f, Theme.Gold, 0.45f, 16f);
+                _bursts.Rays(S.EnemyStage, _orbSize * 0.7f, _orbSize * 1.7f, Theme.GoldPale, 14, 0.42f, 70f);
                 S.Feedback.EnemyStrike(0.4f);
                 S.Feedback.HeroCast();
             }

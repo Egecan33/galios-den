@@ -30,7 +30,6 @@ namespace GaliosDen.Game.Flow
     public sealed class SenseWatch : MonoBehaviour
     {
         private readonly List<Func<bool>> _plainWhile = new List<Func<bool>>();
-        private readonly List<LessonCard> _cards = new List<LessonCard>();
         private readonly List<Transform> _labelRoots = new List<Transform>(2);
         private readonly WordScramble _words = new WordScramble();
         private GameDirector _director;
@@ -41,7 +40,6 @@ namespace GaliosDen.Game.Flow
         private bool _reduced;
         private bool _plain;
         private bool _lettersReady;
-        private int _overlayChildren = -1;
 
         /// <summary>The heir whose senses are on, or null.</summary>
         public Heir Subject => _subject;
@@ -96,7 +94,7 @@ namespace GaliosDen.Game.Flow
             _plain = PlainScreenOpen();
             senses.Suspended = _plain;
             // Menus keep their type readable for a Nearsighted heir; the fight keeps the whole blur.
-            senses.InMenu = _director.ScreenName != "Playing";
+            senses.InMenu = !_director.IsPlaying;
 
             if (_c.Sound != null) _c.Sound.Muffle = senses.Muffle;
             Read(senses, challenges);
@@ -132,33 +130,10 @@ namespace GaliosDen.Game.Flow
             if (_c.Hall != null && _c.Hall.Visible && _c.Hall.Tab == HallTab.Codex) return true;
             if (_c.HouseName != null && _c.HouseName.Open) return true;
             if (_c.Credits != null && _c.Credits.Open) return true;
-            if (LessonOpen()) return true;
+            if (LessonCard.AnyShowing) return true;
             for (int i = 0; i < _plainWhile.Count; i++)
             {
                 if (_plainWhile[i]()) return true;
-            }
-
-            return false;
-        }
-
-        /// <summary>
-        /// Lesson cards belong to whoever teaches (the fight, the Hall's pages,
-        /// the event rooms) and each sits on the overlay. The list is read
-        /// again only when the overlay gains or loses a child.
-        /// </summary>
-        private bool LessonOpen()
-        {
-            var overlay = _c.Ui != null ? _c.Ui.Overlay : null;
-            if (overlay == null) return false;
-            if (overlay.childCount != _overlayChildren)
-            {
-                _overlayChildren = overlay.childCount;
-                overlay.GetComponentsInChildren(true, _cards);
-            }
-
-            for (int i = 0; i < _cards.Count; i++)
-            {
-                if (_cards[i] != null && _cards[i].Showing) return true;
             }
 
             return false;

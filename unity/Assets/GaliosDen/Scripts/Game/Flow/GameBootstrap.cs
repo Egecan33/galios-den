@@ -228,6 +228,7 @@ namespace GaliosDen.Game.Flow
             type.Prewarm(Languages.Get(context.Progression.Language).Letters);
             // The challenges' carved lettering (verb pills, judgements, the stagger) in the display face.
             if (type.HasFamilies) Draw.DisplayFont = type.Display;
+            if (type.HasFamilies) Draw.TextFont = type.UiSemi;
             UiArt.Build();
             var chrome = new Chrome(type);
             var root = canvasGo.transform;

@@ -55,6 +55,7 @@ namespace GaliosDen.Game.Challenges
             {
                 _reach[i] = Draw.Arc(_root, "Reach" + i, 60f, 3f, Color.white);
                 _reach[i].InnerAlpha = 0.2f;
+                _reach[i].Halo = 4f;
             }
 
             _path = Draw.Line(_root, "Path", 12f, Color.white, MaxDots);
@@ -62,6 +63,8 @@ namespace GaliosDen.Game.Challenges
             _ink = Draw.Line(_root, "Ink", 13f, Color.white, 128);
             _inkGlow.TailAlpha = 0.1f;
             _ink.TailAlpha = 0.35f;
+            _ink.Halo = 6f;
+            _path.Halo = 5f;
             for (int i = 0; i < MaxDots; i++)
             {
                 _dots[i] = Draw.Image(_root, "Dot" + i, ChallengeSprites.Dot, Color.white, Vector2.zero, new Vector2(62f, 62f));

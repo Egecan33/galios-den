@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GaliosDen.Core.Combat;
 using UnityEngine;
@@ -7,13 +8,14 @@ namespace GaliosDen.Game.Gestures
     /// <summary>One recognised input, with where it happened on the stage for the views' touch feedback.</summary>
     public readonly struct GestureEvent
     {
-        public GestureEvent(PlayerAction action, Vector2 stage, Vector2 from, int pointer, bool injected)
+        public GestureEvent(PlayerAction action, Vector2 stage, Vector2 from, int pointer, bool injected, bool lost = false)
         {
             Action = action;
             Stage = stage;
             From = from;
             Pointer = pointer;
             Injected = injected;
+            Lost = lost;
         }
 
         public PlayerAction Action { get; }
@@ -28,6 +30,9 @@ namespace GaliosDen.Game.Gestures
 
         /// <summary>Played by the autopilot rather than a person.</summary>
         public bool Injected { get; }
+
+        /// <summary>A release nobody made on purpose: the finger left while the game was paused or the app was away.</summary>
+        public bool Lost { get; }
     }
 
     /// <summary>
@@ -136,6 +141,25 @@ namespace GaliosDen.Game.Gestures
             p.Active = false;
             var a = Ax(stage);
             Emit(PlayerAction.Release(a.x, a.y), stage, stage, id);
+        }
+
+        /// <summary>
+        /// Releases, where they were last seen, the fingers that
+        /// <paramref name="stillDown"/> no longer knows: they left while nobody
+        /// was reading (a pause, a call), and whatever they were holding must
+        /// hear of it. No move and no swipe comes with it.
+        /// </summary>
+        public void ReleaseLost(Func<int, bool> stillDown)
+        {
+            for (int i = 0; i < MaxPointers; i++)
+            {
+                var p = _pointers[i];
+                if (!p.Active || stillDown(p.Id)) continue;
+                p.Active = false;
+                if (p.Id == _primary) _primary = int.MinValue;
+                var a = Ax(p.Last);
+                _output.Add(new GestureEvent(PlayerAction.Release(a.x, a.y), p.Last, p.Last, p.Id, false, true));
+            }
         }
 
         /// <summary>Lets go of every finger without reporting anything: a challenge ended under them.</summary>

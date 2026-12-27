@@ -95,6 +95,9 @@ namespace GaliosDen.Game.Audio
         /// <summary>1, or lower while a game listens for the player's ear: the bank's duck (<see cref="SoundBank.Listen"/>), already smoothed.</summary>
         public float Duck { get; set; } = 1f;
 
+        /// <summary>1, or lower for an heir who hears the den dulled: the bank's <see cref="SoundBank.MufflePitch"/>. A track played slower lasts longer.</summary>
+        public float Pitch { get; set; } = 1f;
+
         /// <summary>
         /// Plays <paramref name="key"/> once through, without looping. Until it
         /// ends, ordinary <see cref="Play"/> requests are remembered but do not
@@ -446,6 +449,8 @@ namespace GaliosDen.Game.Audio
             float master = _muted ? 0f : Volume * Mathf.Clamp01(Duck);
             _front.volume = _frontGain * master;
             _back.volume = _backGain * master;
+            if (_front.pitch != Pitch) _front.pitch = Pitch;
+            if (_back.pitch != Pitch) _back.pitch = Pitch;
             if (_backGain <= 0f && _back.isPlaying) _back.Stop();
             if (_onceHolding && Current == _once && _front.clip != null && TickOnce()) return;
 
@@ -502,7 +507,7 @@ namespace GaliosDen.Game.Audio
             else if (_onceStarted) _onceSilentFor += dt;
             else _onceVoiceFor += dt;
 
-            if (sounding || _onceStarted || _onceVoiceFor >= StartGrace) _onceElapsed += dt;
+            if (sounding || _onceStarted || _onceVoiceFor >= StartGrace) _onceElapsed += dt * Pitch;
             float length = OnceLength();
             bool over = length > 0f
                 ? _onceElapsed >= length || (_onceStarted && !sounding && _onceElapsed >= length - 0.4f)

@@ -144,6 +144,9 @@ namespace GaliosDen.Game.Flow
 
         public string ScreenName => _screen.ToString();
 
+        /// <summary>True in the den. Read every frame, so without <see cref="ScreenName"/>'s text.</summary>
+        public bool IsPlaying => _screen == Screen.Playing;
+
         public void Initialise(GameContext context, bool founding)
         {
             _c = context;
@@ -195,7 +198,7 @@ namespace GaliosDen.Game.Flow
             context.Hall.DescendPage.ContinueRun += ContinueWaiting;
             context.Hall.DescendPage.AbandonRun += AbandonWaiting;
             // The page hidden or closed: the family and the descent go to disk (IndexedDB on the web) at once.
-            WebBridge.PageHidden += FlushSaves;
+            WebBridge.PageHidden += OnPageHidden;
             WebBridge.WatchPage();
             context.Hall.ChooseHeir += () => Begin(ToPicker());
             context.Hall.GrowthContinue += () => Begin(ToPicker());
@@ -242,6 +245,7 @@ namespace GaliosDen.Game.Flow
             context.Settings.SoundChanged += on =>
             {
                 family.Muted = !on;
+                _c.Options.Muted = false; // the player's own choice ends ?muted=1
                 ApplySettings();
             };
             // "SOUND ON" on the notice a sound game shows when it starts muted: the same setting.
@@ -284,6 +288,7 @@ namespace GaliosDen.Game.Flow
             context.Events.Chosen += choice => _eventChoice = choice;
             context.Events.Continued += () => _eventContinue = true;
             context.Pause.Resume += Resume;
+            context.Pause.HeirName = () => _runHeir?.Name;
             context.Pause.Abandon += () =>
             {
                 Resume();
@@ -420,6 +425,9 @@ namespace GaliosDen.Game.Flow
             RefreshTrick();
         }
 
+        private int _bargainCost;
+        private string _bargainLabel;
+
         /// <summary>Shows the Gatekey or the bargain on the HUD while the run allows it.</summary>
         private void RefreshTrick()
         {
@@ -430,7 +438,13 @@ namespace GaliosDen.Game.Flow
                 if (_run.CanBargain)
                 {
                     bargain = true;
-                    label = "BARGAIN " + _run.BargainCost;
+                    if (_bargainLabel == null || _run.BargainCost != _bargainCost)
+                    {
+                        _bargainCost = _run.BargainCost;
+                        _bargainLabel = "BARGAIN " + _bargainCost;
+                    }
+
+                    label = _bargainLabel;
                 }
                 else if (_run.CanUseGatekey)
                 {
@@ -453,6 +467,8 @@ namespace GaliosDen.Game.Flow
         private void AutopilotGear()
         {
             if (Family.Gear.Stash.Count == 0) return;
+            // Mend first: the strongest pick passes over broken gear.
+            if (Family.RepairAllCost > 0) Family.RepairWorn();
             Family.EquipBest();
             if (Family.RepairAllCost > 0) Family.RepairWorn();
         }
@@ -511,13 +527,14 @@ namespace GaliosDen.Game.Flow
         /// The Hall framed for the menu, after the key art: between the header
         /// and the Descend card the den's carved face stands large and centred,
         /// the tent on the left, and the heir small at lower right beside the
-        /// fire. Set for 1080x1920; a taller phone keeps the width and shows
+        /// fire: his feet stay over the mode strip and the eyes under the Today
+        /// banner. Set for 1080x1920; a taller phone keeps the width and shows
         /// more sky and ground (see <see cref="CameraPose.FovFor"/>).
         /// </summary>
         public CameraPose MenuPose()
         {
             var hall = _c.Dungeon.Hall.transform;
-            return new CameraPose(hall.TransformPoint(new Vector3(-1.0f, 5.45f, -15.75f)), hall.TransformPoint(new Vector3(-1.2f, 0f, 2.65f)), 40.5f, MenuAspect);
+            return new CameraPose(hall.TransformPoint(new Vector3(-1.0f, 5.45f, -15.75f)), hall.TransformPoint(new Vector3(-1.2f, -0.52f, 2.65f)), 45.9f, MenuAspect);
         }
 
         /// <summary>The screen shape the menu pose is framed for (1080x1920).</summary>
@@ -640,7 +657,7 @@ namespace GaliosDen.Game.Flow
             RunSetup setup = null;
             if (mode == GameModeId.DailyDen)
             {
-                var today = DailyDen.Today(Family.Clock);
+                var today = Family.Live.Today;
                 setup = RunSetup.ForDaily(Family, today.Year, today.Month, today.Day);
                 _runHeir = DailyDen.HeirFor(setup.Seed, Family.Names);
             }
@@ -1355,8 +1372,9 @@ namespace GaliosDen.Game.Flow
                 Resumes = report.Resumes,
             };
             _c.Summary.Show(end, summary, _runHeir);
-            if (summary != null && summary.Bounties.Count > 0) StartCoroutine(TeachBounty());
             if (!fell) _c.Sound.Play(Sfx.Coin, 0.8f, 1.2f);
+            // One lesson at a time: two cards at once would each wait for the other's tap.
+            if (summary != null && summary.Bounties.Count > 0) yield return TeachBounty();
             yield return TeachSummary(summary);
         }
 
@@ -1375,18 +1393,14 @@ namespace GaliosDen.Game.Flow
             if (!teachBody && !teachBroke) yield break;
             yield return new WaitForSecondsRealtime(2.2f);
             if (!_c.Summary.Visible) yield break;
-            // The summary raises itself over everything when it shows; the card must be over the summary to be read and tapped.
-            var overlay = _c.Ui.Overlay;
-            int home = overlay.GetSiblingIndex();
-            overlay.SetAsLastSibling();
             if (teachBody && _c.Summary.BodyRow != null) yield return _presenter.Teach(body, LessonCard.AroundUi(_c.Summary.BodyRow, 10f));
             if (teachBroke && _c.Summary.Visible && _c.Summary.BrokeRow != null) yield return _presenter.Teach(durability, LessonCard.AroundUi(_c.Summary.BrokeRow, 10f));
-            overlay.SetSiblingIndex(home);
         }
 
         /// <summary>The first bounty paid: its lesson, with the summary's bounty line in the spotlight.</summary>
         private IEnumerator TeachBounty()
         {
+            if (!_presenter.LessonsOn || Family.HasLearned(LessonCatalog.For(PactLesson.Bounty))) yield break;
             yield return new WaitForSecondsRealtime(1.8f);
             if (_c.Summary.Visible && _c.Summary.BountyRow != null)
                 yield return _presenter.Teach(LessonCatalog.For(PactLesson.Bounty), LessonCard.AroundUi(_c.Summary.BountyRow, 10f));
@@ -1950,7 +1964,7 @@ namespace GaliosDen.Game.Flow
             _c.Popups.ReducedMotion = reduced;
             Motion.Reduced = reduced;
             MagicText.Reduced = reduced;
-            _c.Sound.SetMuted(Family.Muted);
+            _c.Sound.SetMuted(Family.Muted || _c.Options.Muted);
             _c.Sound.VisualCues = Family.VisualCues;
             Haptics.Enabled = Family.Haptics && _autopilot == null;
         }
@@ -1958,6 +1972,7 @@ namespace GaliosDen.Game.Flow
         private void UnmuteFromFight()
         {
             Family.Muted = false;
+            _c.Options.Muted = false;
             ApplySettings();
         }
 
@@ -1966,7 +1981,7 @@ namespace GaliosDen.Game.Flow
             GaliosDen.Game.Audio.SoundBank.UnmuteRequested -= UnmuteFromFight;
             HouseStyle.Changed -= OnHouseStyle;
             if (_c != null && _c.Hall != null && _c.Hall.CodexPage != null) _c.Hall.CodexPage.SaveWanted -= SaveNow;
-            WebBridge.PageHidden -= FlushSaves;
+            WebBridge.PageHidden -= OnPageHidden;
             if (Current == this) Current = null;
             Haptics.Enabled = false;
             Phone.KeepAwake(false);
@@ -2004,16 +2019,22 @@ namespace GaliosDen.Game.Flow
             if (!_c.Options.Fresh) _c.Saves.Save(Family);
         }
 
+        /// <summary>The browser tab went to the background: pause the fight and write the save.</summary>
+        private void OnPageHidden()
+        {
+            Background();
+            FlushSaves();
+        }
+
         /// <summary>
-        /// The page is hidden or going away: the family is written again and
-        /// PlayerPrefs flushed; the page then syncs IndexedDB. The descent's
+        /// The page is hidden or going away: the family is written again when it
+        /// changed (the store flushes itself); the page then syncs IndexedDB. The descent's
         /// snapshot was already written at its last safe point and stays as it is.
         /// </summary>
         public void FlushSaves()
         {
             if (_c == null || _c.Options.Fresh) return;
             SaveNow();
-            PlayerPrefs.Save();
         }
 
         /// <summary>Back with nothing left to close: save, then hand the screen to the home screen. The app is not killed.</summary>
@@ -2082,9 +2103,13 @@ namespace GaliosDen.Game.Flow
         }
 
         private readonly State _state = new State();
+        private bool? _watched;
 
         private void Publish()
         {
+            // window.galiosDen is for playtests: a plain visit builds none of this text.
+            if (!_watched.HasValue) _watched = Application.isEditor || WebBridge.Parameters().Count > 0;
+            if (!_watched.Value) return;
             var state = _state;
             var bloodline = Family.Bloodline;
             state.screen = _screen.ToString();
