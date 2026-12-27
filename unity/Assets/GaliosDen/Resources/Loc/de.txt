@@ -6444,7 +6444,7 @@ msgstr "+12 % Schaden bei wenig LP"
 
 #: Core/Gear/GearCatalog.cs:91; catalog: gear
 msgid "Bone-Handled Axe"
-msgstr "Knochengriff­axt"
+msgstr "Knochen­griffaxt"
 
 #: Core/Gear/GearCatalog.cs:91; catalog: gear
 msgid "Marrow Cleave"
@@ -6492,7 +6492,7 @@ msgstr "10 % weniger Schaden, wenn verwundet"
 
 #: Core/Gear/GearCatalog.cs:95; catalog: gear
 msgid "Rat-King's Fang"
-msgstr "Rattenkönigs­zahn"
+msgstr "Ratten­königszahn"
 
 #: Core/Gear/GearCatalog.cs:95; catalog: gear
 msgid "Gnaw and Hoard"
@@ -6536,7 +6536,7 @@ msgstr "Tränke fallen 12 % öfter"
 
 #: Core/Gear/GearCatalog.cs:101; catalog: gear
 msgid "Candlewax Vest"
-msgstr "Kerzenwachs­weste"
+msgstr "Kerzen­wachsweste"
 
 #: Core/Gear/GearCatalog.cs:101; catalog: gear
 msgid "Wax Over Wounds"
@@ -6544,7 +6544,7 @@ msgstr "Wachs auf Wunden"
 
 #: Core/Gear/GearCatalog.cs:102; catalog: gear
 msgid "Tombplate Cuirass"
-msgstr "Grabplatten­kürass"
+msgstr "Grab­plattenkürass"
 
 #: Core/Gear/GearCatalog.cs:102; catalog: gear
 msgid "Lid of the Tomb"
@@ -6572,7 +6572,7 @@ msgstr "Fadenscheiniges Glück"
 
 #: Core/Gear/GearCatalog.cs:105; catalog: gear
 msgid "Colossus-Hide Jerkin"
-msgstr "Kolossleder­wams"
+msgstr "Koloss­lederwams"
 
 #: Core/Gear/GearCatalog.cs:105; catalog: gear
 msgid "Bone Deep"
@@ -6652,7 +6652,7 @@ msgstr "Im Takt"
 
 #: Core/Gear/GearCatalog.cs:118; catalog: gear
 msgid "Gravewarden Blade"
-msgstr "Grabwächter­klinge"
+msgstr "Grab­wächterklinge"
 
 #: Core/Gear/GearCatalog.cs:118; catalog: gear
 msgid "Duty Unbroken"
@@ -6740,7 +6740,7 @@ msgstr "Erhellter Pfad"
 
 #: Core/Gear/GearCatalog.cs:133; catalog: gear
 msgid "Gravedigger's Hat"
-msgstr "Totengräber­hut"
+msgstr "Toten­gräberhut"
 
 #: Core/Gear/GearCatalog.cs:133; catalog: gear
 msgid "Shovel Pay"
@@ -6776,7 +6776,7 @@ msgstr "Leise Sohlen"
 
 #: Core/Gear/GearCatalog.cs:140; catalog: gear
 msgid "Ratskin Boots"
-msgstr "Rattenleder­stiefel"
+msgstr "Ratten­lederstiefel"
 
 #: Core/Gear/GearCatalog.cs:140; catalog: gear
 msgid "Scurry"
@@ -6808,7 +6808,7 @@ msgstr "Langer Weg"
 
 #: Core/Gear/GearCatalog.cs:144; catalog: gear
 msgid "Lamplighter's Boots"
-msgstr "Lampenwärter­stiefel"
+msgstr "Lampen­wärterstiefel"
 
 #: Core/Gear/GearCatalog.cs:144; catalog: gear
 msgid "First to the Flame"

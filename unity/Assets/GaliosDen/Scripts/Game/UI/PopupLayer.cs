@@ -150,7 +150,7 @@ namespace GaliosDen.Game.UI
             var screen = _root.rect.size;
             float room = screen.x - 2f * EdgeMargin;
             if (room <= 0f) return start;
-            var size = label.GetPreferredValues(label.text);
+            var size = TextPipe.Preferred(label, label.text);
             if (size.x > room)
             {
                 label.fontSize *= room / size.x;

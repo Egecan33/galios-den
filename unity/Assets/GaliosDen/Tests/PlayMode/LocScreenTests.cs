@@ -205,6 +205,28 @@ namespace GaliosDen.Game.Tests
             c.Progression.Language = Languages.English;
         }
 
+        [UnityTest]
+        public IEnumerator A_longer_word_in_another_language_stays_on_the_screen()
+        {
+            if (Loc.Pinned != null) Assert.Ignore("the run is pinned to " + Loc.Pinned);
+            yield return Boot();
+            var c = UiHarness.Context;
+            c.Progression.Language = Languages.German;
+            yield return null;
+            var root = (RectTransform)c.Popups.transform;
+            foreach (string text in new[] { "ELITE SLAIN", "<size=60%>UNCOMMON BOOTS</size>\nMuddy Boots" })
+            {
+                // Beside the right edge, where a fallen foe stands.
+                c.Popups.Float(text, c.Camera.Camera.ViewportToWorldPoint(new Vector3(0.95f, 0.55f, 5f)), Color.white, 64f, 40f, 1.5f);
+                yield return UiHarness.Wait(0.5f);
+                var label = c.Popups.GetComponentsInChildren<TMP_Text>().First(t => t.text == text);
+                label.ForceMeshUpdate();
+                Assert.That(WordScramble.Shown(label), Is.Not.EqualTo(text), "the word reads in German");
+                float right = root.InverseTransformPoint(label.transform.TransformPoint(label.textBounds.max)).x;
+                Assert.That(right, Is.LessThanOrEqualTo(root.rect.xMax), text + " is cut on the right");
+            }
+        }
+
         // ---------- Helpers ----------
 
         private static IEnumerator Boot()
