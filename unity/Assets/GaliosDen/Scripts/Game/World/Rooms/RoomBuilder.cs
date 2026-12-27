@@ -23,6 +23,7 @@ namespace GaliosDen.Game.World
         private const float LaneWidth = 1f;
         private const float DoorZ = 2.5f;
         private const float WallZ = 2.6f;
+        private const float SealY = 2.45f;
 
         private static readonly Color Oak = Palette.Hex(0x7A4A2A);
         private static readonly Color OakDark = Palette.Hex(0x553220);
@@ -134,14 +135,14 @@ namespace GaliosDen.Game.World
             _motion.Rattle(lid, Vector3.right, 5f, 2.6f, 0.4f);
 
             // The padlock: plate, body, shackle and keyhole.
-            k.Box(body, new Vector3(0, 0.47f, -0.43f), new Vector3(0.36f, 0.36f, 0.04f), Palette.GoldDark, default, 0.2f);
-            k.Box(_static, new Vector3(0, 0.5f, z - 0.49f), new Vector3(0.28f, 0.25f, 0.1f), Palette.Gold, default, 0.35f);
-            k.Ring(_static, new Vector3(0, 0.66f, z - 0.49f), new Vector3(0.22f, 0.6f, 0.22f), Palette.Gold, new Vector3(90f, 0, 0), 0.3f);
+            k.Box(body, new Vector3(0, 0.47f, -0.43f), new Vector3(0.36f, 0.36f, 0.04f), Palette.GoldDark);
+            k.Box(_static, new Vector3(0, 0.5f, z - 0.49f), new Vector3(0.28f, 0.25f, 0.1f), Palette.Gold, default, 0.12f);
+            k.Ring(_static, new Vector3(0, 0.665f, z - 0.485f), new Vector3(0.21f, 0.28f, 0.21f), IronLight, new Vector3(90f, 0, 0), 0.05f);
             k.Ball(_static, new Vector3(0, 0.53f, z - 0.545f), Vector3.one * 0.07f, Palette.Night);
             k.Box(_static, new Vector3(0, 0.47f, z - 0.545f), new Vector3(0.035f, 0.08f, 0.02f), Palette.Night);
             var lockAnchor = Anchor("Lock", new Vector3(0, 0.5f, z - 0.55f));
-            var glint = k.LiveShine(_live, MeshFactory.Quad, new Vector3(0.08f, 0.6f, z - 0.6f), Vector3.one * 0.5f, Palette.Perfect.WithAlpha(0.6f));
-            _motion.Pulse(glint.GetComponent<Renderer>(), Palette.Perfect.WithAlpha(0.6f), 0.8f, 2.4f, 0f);
+            var glint = k.LiveShine(_live, MeshFactory.Quad, new Vector3(0.08f, 0.6f, z - 0.6f), Vector3.one * 0.42f, Palette.Perfect.WithAlpha(0.4f));
+            _motion.Pulse(glint.GetComponent<Renderer>(), Palette.Perfect.WithAlpha(0.4f), 0.8f, 2.4f, 0f);
             Anchor("Chest", new Vector3(0, 0.6f, z));
 
             // Spilled gold and a couple of gems.
@@ -150,7 +151,7 @@ namespace GaliosDen.Game.World
                 var pile = new Vector3(side * 0.85f, 0.15f, z - 0.55f);
                 for (int i = 0; i < 7; i++)
                 {
-                    k.Can(_static, pile + new Vector3(Range(-0.2f, 0.2f), 0.012f + i * 0.022f, Range(-0.2f, 0.2f)), new Vector3(0.16f, 0.012f, 0.16f), Palette.Gold, new Vector3(Range(-8f, 8f), 0, Range(-8f, 8f)), 0.35f);
+                    k.Can(_static, pile + new Vector3(Range(-0.2f, 0.2f), 0.012f + i * 0.022f, Range(-0.2f, 0.2f)), new Vector3(0.16f, 0.012f, 0.16f), Palette.Gold, new Vector3(Range(-8f, 8f), 0, Range(-8f, 8f)), 0.08f);
                 }
             }
 
@@ -223,7 +224,7 @@ namespace GaliosDen.Game.World
                 k.Box(_static, new Vector3(side * 1.55f, 0.12f, LaneLength * 0.5f), new Vector3(0.2f, 0.24f, LaneLength + 0.2f), _t.StoneLight);
             }
 
-            k.Box(_static, new Vector3(0, 0.02f, -0.15f), new Vector3(3.2f, 0.04f, 0.22f), Palette.Heavy, default, 0.4f);
+            k.Box(_static, new Vector3(0, 0.02f, -0.15f), new Vector3(3.2f, 0.04f, 0.16f), Color.Lerp(Palette.Heavy, Palette.Night, 0.25f), default, 0.1f);
             for (int side = -1; side <= 1; side += 2)
             {
                 var post = new Vector3(side * 1.85f, 0, -0.2f);
@@ -269,18 +270,16 @@ namespace GaliosDen.Game.World
             {
                 var leaf = k.Pivot(_live, side < 0 ? "LeafL" : "LeafR", new Vector3(side * 0.8f, 0, DoorZ));
                 leaves[side < 0 ? 0 : 1] = leaf;
-                k.LiveSolid(leaf, MeshFactory.Primitive(PrimitiveType.Cube), new Vector3(0, 2.4f, 0), new Vector3(1.58f, 4.8f, 0.36f), door);
-                k.LiveSolid(leaf, MeshFactory.Primitive(PrimitiveType.Cube), new Vector3(0, 2.4f, -0.17f), new Vector3(1.38f, 4.5f, 0.06f), Color.Lerp(door, Color.white, 0.06f));
-                for (int row = 0; row < 6; row++)
-                {
-                    k.LiveSolid(leaf, MeshFactory.Primitive(PrimitiveType.Sphere), new Vector3(-side * 0.6f, 0.5f + row * 0.78f, -0.2f), Vector3.one * 0.1f, IronLight);
-                }
+                int hand = side;
+                var model = k.Model("Rune Leaf", root => RuneLeaf(root, hand, door));
+                if (model == null) continue;
+                Owned.Add(model);
+                k.Instance(leaf, model, Vector3.zero, Vector3.zero, Vector3.one);
             }
 
             // The seal: a turning rune circle with a soft disc of light behind it.
-            float cy = 2.45f;
+            const float cy = SealY;
             var centre = Anchor("GlyphCenter", new Vector3(0, cy, DoorZ - 0.25f));
-            k.Ring(_static, new Vector3(0, cy, DoorZ - 0.19f), new Vector3(GlyphRadius * 2.15f, 0.5f, GlyphRadius * 2.15f), IronDark, new Vector3(90f, 0, 0));
             var glow = Color.Lerp(_t.Accent, _t.AccentAlt, 0.3f);
             k.Halo(_static, new Vector3(0, cy, DoorZ - 0.21f), GlyphRadius * 2.6f, glow.WithAlpha(0.28f));
             var seal = k.Pivot(_live, "Seal", new Vector3(0, cy, DoorZ - 0.24f), new Vector3(-90f, 0, 0));
@@ -326,6 +325,42 @@ namespace GaliosDen.Game.World
             };
         }
 
+        /// <summary>
+        /// One door leaf round its own middle: a panelled slab with iron straps
+        /// and its half of the stone ring that holds the seal, so the ring
+        /// parts with the doors.
+        /// </summary>
+        private void RuneLeaf(Transform root, int side, Color door)
+        {
+            var k = _k;
+            var edge = Color.Lerp(door, Color.white, 0.1f);
+            k.Box(root, new Vector3(0, 2.4f, 0), new Vector3(1.58f, 4.8f, 0.36f), door);
+            k.Box(root, new Vector3(0, 2.4f, -0.17f), new Vector3(1.38f, 4.5f, 0.06f), edge);
+            k.Box(root, new Vector3(0, 2.4f, -0.19f), new Vector3(1.24f, 4.36f, 0.04f), Color.Lerp(door, Palette.Night, 0.35f));
+            for (int i = 0; i < 2; i++)
+            {
+                float y = i == 0 ? 0.55f : 4.42f;
+                k.Box(root, new Vector3(0, y, -0.22f), new Vector3(1.44f, 0.2f, 0.05f), IronDark);
+                for (int b = 0; b < 4; b++)
+                {
+                    k.Ball(root, new Vector3(-0.54f + b * 0.36f, y, -0.25f), Vector3.one * 0.09f, IronLight);
+                }
+            }
+
+            const int blocks = 7;
+            const float ring = GlyphRadius * 1.15f;
+            float arc = Mathf.PI * ring / blocks;
+            for (int i = 0; i < blocks; i++)
+            {
+                float a = -Mathf.PI * 0.5f + (i + 0.5f) * Mathf.PI / blocks;
+                var at = new Vector3(side * (Mathf.Cos(a) * ring - 0.8f), SealY + Mathf.Sin(a) * ring, -0.24f);
+                float turn = (side > 0 ? a : Mathf.PI - a) * Mathf.Rad2Deg + 90f;
+                var tone = Color.Lerp(_t.StoneLight, _t.StoneDark, (i & 1) == 0 ? 0.12f : 0.34f);
+                k.Box(root, at, new Vector3(arc - 0.03f, 0.27f, 0.12f), tone, new Vector3(0, 0, turn));
+                k.Box(root, at + new Vector3(0, 0, -0.06f), new Vector3(arc - 0.11f, 0.17f, 0.04f), Color.Lerp(tone, Color.white, 0.07f), new Vector3(0, 0, turn));
+            }
+        }
+
         // ---------- Alchemist's Table (Brew) ----------
 
         private Result Brew()
@@ -355,19 +390,19 @@ namespace GaliosDen.Game.World
                 switch (i)
                 {
                     case 0:
-                        k.Ball(_static, at + Vector3.up * 0.19f, Vector3.one * 0.36f, c, default, 0.7f);
+                        k.Ball(_static, at + Vector3.up * 0.19f, Vector3.one * 0.36f, c, default, 0.4f);
                         centreY = 0.19f;
                         break;
                     case 1:
-                        k.Can(_static, at + Vector3.up * 0.2f, new Vector3(0.22f, 0.2f, 0.22f), c, default, 0.7f);
+                        k.Can(_static, at + Vector3.up * 0.2f, new Vector3(0.22f, 0.2f, 0.22f), c, default, 0.4f);
                         centreY = 0.2f;
                         break;
                     case 2:
-                        k.Cone(_static, at + Vector3.up * 0.19f, new Vector3(0.38f, 0.38f, 0.38f), c, default, 0.7f);
+                        k.Cone(_static, at + Vector3.up * 0.19f, new Vector3(0.38f, 0.38f, 0.38f), c, default, 0.4f);
                         centreY = 0.14f;
                         break;
                     default:
-                        k.Box(_static, at + Vector3.up * 0.17f, new Vector3(0.26f, 0.34f, 0.26f), c, new Vector3(0, 20f, 0), 0.7f);
+                        k.Box(_static, at + Vector3.up * 0.17f, new Vector3(0.26f, 0.34f, 0.26f), c, new Vector3(0, 20f, 0), 0.4f);
                         centreY = 0.17f;
                         break;
                 }
@@ -385,16 +420,24 @@ namespace GaliosDen.Game.World
             k.Can(_static, new Vector3(0.82f, top + 0.08f, z + 0.38f), new Vector3(0.2f, 0.08f, 0.2f), _t.StoneLight);
             k.Box(_static, new Vector3(0.86f, top + 0.18f, z + 0.36f), new Vector3(0.04f, 0.26f, 0.04f), _t.StoneLight, new Vector3(0, 0, 25f));
             k.Box(_static, new Vector3(-0.8f, top + 0.04f, z + 0.35f), new Vector3(0.36f, 0.07f, 0.46f), Palette.Hex(0x6E2A2A), new Vector3(0, -15f, 0));
-            k.Can(_static, new Vector3(-0.82f, top + 0.15f, z - 0.42f), new Vector3(0.08f, 0.15f, 0.08f), Wax);
-            FlameAt(new Vector3(-0.82f, top + 0.31f, z - 0.42f), 0.2f, Palette.Torch, Palette.Hex(0xFFF1C2), true);
-            SkullAt(new Vector3(0.84f, top, z - 0.4f), 0.26f, -30f);
+            k.Can(_static, new Vector3(-0.72f, top + 0.15f, z - 0.42f), new Vector3(0.08f, 0.15f, 0.08f), Wax, default, 0.3f);
+            FlameAt(new Vector3(-0.72f, top + 0.31f, z - 0.42f), 0.2f, Palette.Torch, Palette.Hex(0xFFF1C2), true);
+            SkullAt(new Vector3(0.7f, top, z - 0.42f), 0.22f, -30f);
+            k.Pool(_static, new Vector3(-0.72f, top + 0.012f, z - 0.42f), 0.8f, Palette.Torch.WithAlpha(0.22f));
 
             // The cauldron, bubbling on its fire behind the table.
             var pot = new Vector3(0.45f, 0, z + 1.5f);
             var brew = _t.Id == BiomeId.HexLibrary ? _t.Accent : Palette.Good;
             k.Ball(_static, pot + Vector3.up * 0.62f, new Vector3(1.15f, 0.85f, 1.15f), IronDark);
-            k.Ring(_static, pot + Vector3.up * 0.98f, new Vector3(1.0f, 0.5f, 1.0f), IronLight);
-            k.Can(_static, pot + Vector3.up * 0.97f, new Vector3(0.9f, 0.01f, 0.9f), brew, default, 1.6f);
+            k.Can(_static, pot + Vector3.up * 1.0f, new Vector3(1.06f, 0.05f, 1.06f), Color.Lerp(IronDark, IronLight, 0.4f));
+            k.Can(_static, pot + Vector3.up * 1.046f, new Vector3(0.94f, 0.014f, 0.94f), Palette.Night);
+            k.Can(_static, pot + Vector3.up * 1.054f, new Vector3(0.88f, 0.014f, 0.88f), Color.Lerp(brew, Palette.Night, 0.25f), default, 0.6f);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                k.Ring(_static, pot + new Vector3(side * 0.58f, 0.78f, 0), new Vector3(0.2f, 0.3f, 0.2f), IronLight, new Vector3(90f, 0, 0));
+            }
+
+            k.Shadow(_static, pot, 2.2f, 0.55f);
             for (int i = 0; i < 3; i++)
             {
                 float a = (i * 120f + 30f) * Mathf.Deg2Rad;
@@ -457,14 +500,18 @@ namespace GaliosDen.Game.World
             for (int i = 0; i < holes.Length; i++)
             {
                 var h = holes[i];
-                // A black burrow mouth on the face, ringed by a pale gnawed rim.
-                k.Can(_static, h + new Vector3(0, 0, -0.22f), new Vector3(0.66f, 0.02f, 0.56f), Palette.Night, new Vector3(-90f, 0, 0));
-                k.Solid(_static, MeshFactory.Torus, h + new Vector3(0, 0, -0.24f), new Vector3(0.74f, 0.64f, 0.5f), Color.Lerp(_t.StoneLight, Palette.Hex(0xC9B79A), 0.35f), new Vector3(-90f, 0, 0));
-                for (int r = 0; r < 3; r++)
+                // A burrow knocked through the wall: a dark throat in two depths, ringed by rough stones that the paws wore smooth.
+                k.Can(_static, h + new Vector3(0, 0, -0.215f), new Vector3(0.78f, 0.02f, 0.68f), Color.Lerp(_t.StoneDark, Palette.Night, 0.6f), new Vector3(-90f, 0, 0));
+                k.Can(_static, h + new Vector3(0, 0, -0.225f), new Vector3(0.64f, 0.02f, 0.54f), Palette.Night, new Vector3(-90f, 0, 0));
+                const int stones = 9;
+                for (int r = 0; r < stones; r++)
                 {
-                    float a = (0.15f + r * 0.32f) * Mathf.PI * 2f;
-                    var p = h + new Vector3(Mathf.Cos(a) * 0.42f, Mathf.Sin(a) * 0.36f, -0.28f);
-                    k.Rock(_static, r, p, Vector3.one * Range(0.12f, 0.18f), Color.Lerp(_t.StoneDark, _t.StoneLight, Range(0.2f, 0.6f)), new Vector3(Range(0f, 360f), Range(0f, 360f), 0));
+                    float a = (r + Range(-0.12f, 0.12f)) * Mathf.PI * 2f / stones + i * 0.4f;
+                    var p = h + new Vector3(Mathf.Cos(a) * 0.4f, Mathf.Sin(a) * 0.35f, -0.25f);
+                    float turn = Mathf.Atan2(Mathf.Cos(a) * 0.35f, -Mathf.Sin(a) * 0.4f) * Mathf.Rad2Deg;
+                    var tone = Color.Lerp(_t.StoneLight, Palette.Hex(0xB8A088), Range(0.1f, 0.35f));
+                    var size = new Vector3(Range(0.22f, 0.27f), Range(0.12f, 0.17f), Range(0.12f, 0.17f));
+                    k.Box(_static, p, size, Color.Lerp(tone, _t.StoneDark, Range(0.3f, 0.62f)), new Vector3(Range(-6f, 6f), Range(-6f, 6f), turn + Range(-6f, 6f)));
                 }
 
                 Anchor("Hole" + i, h + new Vector3(0, 0, -0.2f));
@@ -491,11 +538,13 @@ namespace GaliosDen.Game.World
             }
 
             var candle = new Vector3(-1.6f, 0, WallZ - 0.55f);
-            k.Can(_static, candle + Vector3.up * 0.2f, new Vector3(0.12f, 0.2f, 0.12f), Wax);
+            k.Can(_static, candle + Vector3.up * 0.2f, new Vector3(0.12f, 0.2f, 0.12f), Wax, default, 0.3f);
+            k.Can(_static, candle + new Vector3(0.14f, 0.11f, -0.08f), new Vector3(0.1f, 0.11f, 0.1f), Wax, default, 0.3f);
+            FlameAt(candle + new Vector3(0.14f, 0.23f, -0.08f), 0.18f, _t.Fire, _t.FireCore, false);
             var lamp = k.Lamp(_live, new Vector3(-0.6f, 1.8f, WallZ - 1.6f), _t.Fire, 6.5f, 1.8f);
             FlameAt(candle + Vector3.up * 0.41f, 0.24f, _t.Fire, _t.FireCore, false, lamp);
-            k.Halo(_static, candle + new Vector3(0, 0.5f, -0.15f), 1.3f, _t.Fire.WithAlpha(0.3f));
-            k.Pool(_static, new Vector3(0, 0.01f, WallZ - 0.8f), 4.5f, _t.Fire.WithAlpha(0.14f));
+            k.Halo(_static, candle + new Vector3(0, 0.62f, 0.2f), 2.2f, _t.Fire.WithAlpha(0.34f));
+            k.Pool(_static, candle + new Vector3(0.2f, 0.01f, -0.2f), 2.4f, _t.Fire.WithAlpha(0.2f));
             k.Shadow(_static, new Vector3(0, 0, WallZ - 0.3f), 5f, 0.4f);
             _fx.Motes(_live, new Vector3(0, 1.4f, WallZ - 1.2f), new Vector3(3f, 2.6f, 1.6f), _t.Mote.WithAlpha(0.35f), 6f, 0.05f);
 
@@ -520,7 +569,7 @@ namespace GaliosDen.Game.World
             var stump = new Vector3(0, 0, z);
             k.Can(_static, stump + Vector3.up * 0.3f, new Vector3(0.95f, 0.3f, 0.95f), Palette.Hex(0x5A3A26));
             k.Can(_static, stump + Vector3.up * 0.605f, new Vector3(0.88f, 0.006f, 0.88f), Palette.Hex(0x9A7552));
-            k.Shadow(_static, stump, 1.8f, 0.5f);
+            k.Shadow(_static, stump, 2.2f, 0.65f);
 
             var iron = Palette.Hex(0x3A3740);
             k.Box(_static, new Vector3(0, 0.7f, z), new Vector3(0.62f, 0.18f, 0.44f), iron);
@@ -552,14 +601,51 @@ namespace GaliosDen.Game.World
 
             // The forge behind: a stone hearth full of coals, a hood and a chimney.
             var hearth = new Vector3(0, 0, z + 2.0f);
-            k.Box(_static, hearth + Vector3.up * 0.5f, new Vector3(2.4f, 1.0f, 1.1f), _t.StoneLight);
-            k.Box(_static, hearth + new Vector3(0, 0.75f, -0.2f), new Vector3(1.6f, 0.5f, 0.8f), Palette.Night);
-            for (int i = 0; i < 9; i++)
+            k.Box(_static, hearth + Vector3.up * 0.5f, new Vector3(2.4f, 1.0f, 1.1f), Color.Lerp(_t.StoneLight, _t.StoneDark, 0.35f));
+            k.Box(_static, hearth + new Vector3(0, 0.06f, -0.1f), new Vector3(2.6f, 0.12f, 1.1f), _t.StoneDark);
+
+            // A kerb of dressed blocks holds the coal bed; the ash door below it shows a red slit.
+            for (int i = 0; i < 5; i++)
             {
-                k.Ball(_static, hearth + new Vector3(Range(-0.65f, 0.65f), 0.98f + Range(0f, 0.08f), Range(-0.45f, 0.1f)), Vector3.one * Range(0.14f, 0.24f), Palette.Flame, default, Range(1.5f, 2.8f));
+                k.Box(_static, hearth + new Vector3(-0.98f + i * 0.49f, 1.06f, -0.5f), new Vector3(0.46f, 0.22f, 0.2f), Color.Lerp(_t.StoneLight, _t.StoneDark, Range(0f, 0.4f)));
             }
 
-            k.Solid(_static, WorldMeshes.Wedge, hearth + new Vector3(0, 2.0f, 0), new Vector3(2.6f, 1.0f, 1.2f), _t.StoneDark);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                k.Box(_static, hearth + new Vector3(side * 1.1f, 1.06f, 0.05f), new Vector3(0.24f, 0.22f, 0.9f), Color.Lerp(_t.StoneLight, _t.StoneDark, 0.2f));
+            }
+
+            k.Box(_static, hearth + new Vector3(0, 0.98f, 0.02f), new Vector3(2.0f, 0.1f, 0.86f), Palette.Hex(0x7A2412), default, 0.8f);
+            k.Box(_static, hearth + new Vector3(0, 0.48f, -0.55f), new Vector3(0.86f, 0.5f, 0.06f), IronDark);
+            k.Box(_static, hearth + new Vector3(0, 0.48f, -0.575f), new Vector3(0.7f, 0.34f, 0.04f), Palette.Night);
+            for (int i = 0; i < 3; i++)
+            {
+                k.Box(_static, hearth + new Vector3(0, 0.38f + i * 0.1f, -0.59f), new Vector3(0.6f, 0.03f, 0.03f), Palette.Flame, default, 0.9f);
+            }
+
+            for (int i = 0; i < 22; i++)
+            {
+                bool hot = i % 3 != 0;
+                k.Rock(_static, i, hearth + new Vector3(Range(-0.86f, 0.86f), 1.03f + Range(0f, 0.05f), Range(-0.32f, 0.36f)), Vector3.one * Range(0.14f, 0.24f),
+                    hot ? Color.Lerp(Palette.Flame, Palette.Hex(0xC23A12), Range(0f, 0.7f)) : Palette.Hex(0x2A1A20), new Vector3(Range(0f, 360f), Range(0f, 360f), 0));
+            }
+
+            // The sooty back of the fire, lit from the coals.
+            k.Box(_static, hearth + new Vector3(0, 1.5f, 0.5f), new Vector3(2.3f, 1.1f, 0.1f), Palette.Hex(0x4A2430));
+            for (int side = -1; side <= 1; side += 2)
+            {
+                k.Box(_static, hearth + new Vector3(side * 1.14f, 1.55f, 0.3f), new Vector3(0.18f, 0.9f, 0.3f), Color.Lerp(_t.StoneLight, _t.StoneDark, 0.45f));
+            }
+
+            // The hood: plate iron with a riveted lip, so it reads as metal over the fire and not as a hole in the picture.
+            var hood = Palette.Hex(0x5A4A58);
+            k.Solid(_static, WorldMeshes.Wedge, hearth + new Vector3(0, 2.0f, 0), new Vector3(2.6f, 1.0f, 1.2f), hood);
+            k.Box(_static, hearth + new Vector3(0, 2.0f, -0.6f), new Vector3(2.7f, 0.14f, 0.08f), IronLight);
+            for (int i = 0; i < 7; i++)
+            {
+                k.Ball(_static, hearth + new Vector3(-1.2f + i * 0.4f, 2.0f, -0.65f), Vector3.one * 0.07f, Palette.Hex(0x9A93A2));
+            }
+
             k.Box(_static, hearth + new Vector3(0, 3.6f, 0.1f), new Vector3(0.8f, 2.6f, 0.8f), _t.StoneDark);
             FlameAt(hearth + new Vector3(-0.3f, 1.05f, -0.2f), 0.6f, Palette.Flame, Palette.Ember, true);
             FlameAt(hearth + new Vector3(0.35f, 1.05f, -0.1f), 0.5f, Palette.Flame, Palette.Ember, false);
@@ -573,13 +659,14 @@ namespace GaliosDen.Game.World
             // A quench barrel and a pair of tongs.
             var barrel = new Vector3(-1.25f, 0, z + 0.4f);
             k.Can(_static, barrel + Vector3.up * 0.45f, new Vector3(0.7f, 0.45f, 0.7f), Palette.Wood);
-            k.Ring(_static, barrel + Vector3.up * 0.2f, new Vector3(0.78f, 0.4f, 0.78f), IronDark);
-            k.Ring(_static, barrel + Vector3.up * 0.7f, new Vector3(0.78f, 0.4f, 0.78f), IronDark);
-            k.Can(_static, barrel + Vector3.up * 0.86f, new Vector3(0.62f, 0.01f, 0.62f), Palette.Hex(0x1E2A38));
+            k.Can(_static, barrel + Vector3.up * 0.2f, new Vector3(0.73f, 0.035f, 0.73f), IronLight);
+            k.Can(_static, barrel + Vector3.up * 0.7f, new Vector3(0.73f, 0.035f, 0.73f), IronLight);
+            k.Shadow(_static, barrel, 1.4f, 0.5f);
+            k.Can(_static, barrel + Vector3.up * 0.9f, new Vector3(0.6f, 0.01f, 0.6f), Palette.Hex(0x1E2A38));
             _fx.Smoke(_live, barrel + Vector3.up * 0.9f, new Color(0.8f, 0.8f, 0.85f, 0.12f), 0.2f, 1.5f, 0.5f);
             k.Box(_static, new Vector3(-0.85f, 0.65f, z - 0.15f), new Vector3(0.04f, 0.04f, 0.6f), IronDark, new Vector3(-40f, 15f, 0));
 
-            k.Pool(_static, new Vector3(0, 0.01f, z + 0.6f), 4.6f, Palette.Flame.WithAlpha(0.2f));
+            k.Pool(_static, new Vector3(0, 0.01f, z + 1.1f), 3.2f, Palette.Flame.WithAlpha(0.16f));
             _fx.Embers(_live, new Vector3(0, 0.6f, z + 1.2f), new Vector3(2.4f, 0.3f, 1.6f), Palette.Flame, 8f);
 
             return new Result
@@ -604,11 +691,13 @@ namespace GaliosDen.Game.World
 
             // A round table on one fat leg. The middle of the felt is kept bare: the cups play there.
             k.Prism(_static, 20, new Vector3(0, top - 0.05f, z), new Vector3(2.0f, 0.1f, 2.0f), Oak);
-            k.Prism(_static, 20, new Vector3(0, top + 0.004f, z), new Vector3(1.8f, 0.012f, 1.8f), felt);
+            k.Prism(_static, 20, new Vector3(0, top + 0.001f, z), new Vector3(1.86f, 0.012f, 1.86f), Palette.GoldDark);
+            k.Prism(_static, 20, new Vector3(0, top + 0.005f, z), new Vector3(1.8f, 0.012f, 1.8f), Color.Lerp(felt, Palette.Night, 0.35f));
+            k.Prism(_static, 20, new Vector3(0, top + 0.009f, z), new Vector3(1.6f, 0.012f, 1.6f), felt);
             k.Prism(_static, 20, new Vector3(0, top - 0.13f, z), new Vector3(2.1f, 0.07f, 2.1f), OakDark);
             k.Can(_static, new Vector3(0, 0.44f, z), new Vector3(0.34f, 0.44f, 0.34f), OakDark);
             k.Prism(_static, 8, new Vector3(0, 0.06f, z), new Vector3(1.1f, 0.12f, 1.1f), OakDark);
-            k.Shadow(_static, new Vector3(0, 0, z), 3.2f, 0.5f);
+            k.Shadow(_static, new Vector3(0, 0, z), 4.4f, 0.7f);
             Anchor("Table", new Vector3(0, top + 0.03f, z - 0.15f));
 
             // The house's side of the table: coin stacks, and a candle at each elbow.
@@ -627,9 +716,10 @@ namespace GaliosDen.Game.World
             for (int side = -1; side <= 1; side += 2)
             {
                 var candle = new Vector3(side * 0.8f, top, z + 0.12f);
-                k.Can(_static, candle + Vector3.up * 0.1f, new Vector3(0.09f, 0.1f, 0.09f), Wax);
+                k.Can(_static, candle + Vector3.up * 0.1f, new Vector3(0.09f, 0.1f, 0.09f), Wax, default, 0.3f);
                 FlameAt(candle + Vector3.up * 0.22f, 0.18f, _t.Fire, _t.FireCore, side < 0);
-                k.Halo(_static, candle + new Vector3(0, 0.3f, -0.1f), 0.8f, _t.Fire.WithAlpha(0.28f));
+                k.Halo(_static, candle + new Vector3(0, 0.29f, 0.06f), 0.54f, _t.Fire.WithAlpha(0.4f));
+                k.Pool(_static, candle + Vector3.up * 0.004f, 1.0f, _t.Fire.WithAlpha(0.3f));
             }
 
             // The player's side: a pair of dice, and three cards somebody left face down.
@@ -653,8 +743,15 @@ namespace GaliosDen.Game.World
 
             for (int side = -1; side <= 1; side += 2)
             {
-                k.Box(_static, new Vector3(side * 0.34f, top + 0.035f, z + 0.8f), new Vector3(0.14f, 0.05f, 0.18f), bone, new Vector3(0, side * -20f, 0));
-                k.Box(_static, new Vector3(side * 0.4f, top + 0.1f, z + 0.94f), new Vector3(0.07f, 0.07f, 0.3f), bone, new Vector3(20f, side * -12f, 0));
+                // Bony fingers spread on the rim, the wrist lost in a wide sleeve.
+                var palm = k.Pivot(_static, "Hand", new Vector3(side * 0.34f, top + 0.045f, z + 0.82f), new Vector3(0, side * -20f, 0));
+                k.Box(palm, Vector3.zero, new Vector3(0.12f, 0.05f, 0.1f), bone);
+                for (int f = 0; f < 4; f++)
+                {
+                    k.Box(palm, new Vector3(-0.054f + f * 0.036f, -0.005f, -0.1f - (f == 1 || f == 2 ? 0.015f : 0f)), new Vector3(0.024f, 0.03f, 0.13f), bone, new Vector3(-6f, (f - 1.5f) * 7f, 0));
+                }
+
+                k.Box(_static, new Vector3(side * 0.4f, top + 0.1f, z + 0.98f), new Vector3(0.18f, 0.16f, 0.26f), Color.Lerp(_t.Cloth, Palette.Night, 0.35f), new Vector3(20f, side * -12f, 0));
             }
 
             var neck = k.Pivot(_live, "Neck", seat + new Vector3(0, 1.26f, -0.1f));
@@ -679,7 +776,7 @@ namespace GaliosDen.Game.World
 
             var lamp = k.Lamp(_live, new Vector3(0, 2.5f, z - 0.4f), Color.Lerp(_t.Fire, Color.white, 0.35f), 6f, 1.3f);
             _motion.Flicker(lamp, 0.08f, 5f);
-            k.Pool(_static, new Vector3(0, 0.01f, z), 4.2f, _t.Fire.WithAlpha(0.14f));
+            k.Pool(_static, new Vector3(0, 0.01f, z), 3.4f, _t.Fire.WithAlpha(0.05f));
             _fx.Motes(_live, new Vector3(0, 1.2f, z + 0.4f), new Vector3(2.4f, 0.5f, 1.6f), _t.Mote.WithAlpha(0.3f), 4f, 0.03f);
 
             return new Result
@@ -723,7 +820,8 @@ namespace GaliosDen.Game.World
             var niche = new Vector3(0, guardY, WallZ - 0.22f);
             k.Prism(_static, 16, niche + new Vector3(0, 0, 0.03f), new Vector3(1.5f, 0.1f, 1.5f), _t.StoneLight, new Vector3(90f, 0, 0));
             k.Prism(_static, 16, niche + new Vector3(0, 0, -0.01f), new Vector3(1.36f, 0.06f, 1.36f), _t.Trim, new Vector3(90f, 0, 0), 0.2f);
-            k.Prism(_static, 16, niche + new Vector3(0, 0, -0.02f), new Vector3(1.28f, 0.06f, 1.28f), Palette.Night, new Vector3(90f, 0, 0));
+            k.Prism(_static, 16, niche + new Vector3(0, 0, -0.02f), new Vector3(1.28f, 0.06f, 1.28f), Color.Lerp(_t.StoneDark, Palette.Night, 0.5f), new Vector3(90f, 0, 0));
+            k.Prism(_static, 16, niche + new Vector3(0, 0, -0.03f), new Vector3(1.12f, 0.06f, 1.12f), Palette.Night, new Vector3(90f, 0, 0));
             var guard = Anchor("Guard", niche + new Vector3(0, 0, -0.1f));
 
             // Four launchers: a slot in each side pillar, one in the beam overhead, one in the floor plate.
@@ -761,15 +859,16 @@ namespace GaliosDen.Game.World
             // A brazier on each side of the niche.
             for (int side = -1; side <= 1; side += 2)
             {
-                var cup = new Vector3(side * 0.68f, guardY + 0.95f, WallZ - 0.35f);
+                var cup = new Vector3(side * 0.86f, guardY + 0.62f, WallZ - 0.36f);
+                k.Box(_static, cup + new Vector3(0, -0.08f, 0.09f), new Vector3(0.05f, 0.2f, 0.12f), IronDark);
                 k.Cone(_static, cup, new Vector3(0.26f, 0.2f, 0.26f), IronDark, new Vector3(180f, 0, 0));
                 FlameAt(cup + Vector3.up * 0.12f, 0.3f, _t.Fire, _t.FireCore, side < 0);
-                k.Halo(_static, cup + new Vector3(0, 0.2f, -0.1f), 1.1f, _t.Fire.WithAlpha(0.3f));
+                k.Halo(_static, cup + new Vector3(0, 0.24f, 0.1f), 1.5f, _t.Fire.WithAlpha(0.36f));
             }
 
             var lamp = k.Lamp(_live, new Vector3(0, guardY + 0.3f, WallZ - 1.6f), Color.Lerp(_t.Accent, Color.white, 0.4f), 6f, 1.5f);
             _motion.Flicker(lamp, 0.08f, 11f);
-            k.Pool(_static, new Vector3(0, 0.01f, WallZ - 1.0f), 4.4f, _t.Fire.WithAlpha(0.14f));
+            k.Pool(_static, new Vector3(0, 0.01f, WallZ - 0.9f), 3f, _t.Fire.WithAlpha(0.07f));
             k.Shadow(_static, new Vector3(0, 0, WallZ - 0.3f), 5f, 0.4f);
             _fx.Motes(_live, new Vector3(0, 1.4f, WallZ - 1.2f), new Vector3(3f, 2.6f, 1.6f), _t.Mote.WithAlpha(0.35f), 6f, 0.05f);
 
@@ -872,7 +971,7 @@ namespace GaliosDen.Game.World
 
             for (int i = 0; i < 4; i++)
             {
-                k.Pool(_static, new Vector3(Range(-1.3f, 1.3f), 0.005f, z - Range(0.9f, 1.5f)), Range(0.5f, 0.9f), water.WithAlpha(0.16f));
+                k.Pool(_static, new Vector3(Range(-1.3f, 1.3f), 0.005f, z - Range(0.9f, 1.5f)), Range(0.5f, 0.9f), water.WithAlpha(0.08f));
             }
 
             var post = new Vector3(-1.02f, 1.55f, z - 0.12f);
@@ -919,9 +1018,13 @@ namespace GaliosDen.Game.World
         /// <summary>A low round platform that sets a centrepiece apart from the corridor floor.</summary>
         private void Dais(Vector3 at, float radius)
         {
-            _k.Prism(_static, 12, at + Vector3.up * 0.07f, new Vector3(radius * 2f, 0.14f, radius * 2f), _t.StoneLight);
+            var foot = Color.Lerp(_t.StoneLight, _t.StoneDark, 0.55f);
+            _k.Prism(_static, 12, at + Vector3.up * 0.035f, new Vector3(radius * 2.24f, 0.07f, radius * 2.24f), foot);
+            _k.Prism(_static, 12, at + Vector3.up * 0.07f, new Vector3(radius * 2f, 0.14f, radius * 2f), Color.Lerp(_t.StoneLight, _t.StoneDark, 0.15f));
             _k.Prism(_static, 12, at + Vector3.up * 0.145f, new Vector3(radius * 1.9f, 0.012f, radius * 1.9f), Color.Lerp(_t.Stone, _t.StoneDark, 0.3f));
-            _k.Ring(_static, at + Vector3.up * 0.1f, new Vector3(radius * 2.05f, 0.5f, radius * 2.05f), Color.Lerp(_t.Trim, _t.StoneDark, 0.5f));
+            _k.Prism(_static, 12, at + Vector3.up * 0.147f, new Vector3(radius * 1.62f, 0.014f, radius * 1.62f), Color.Lerp(_t.Trim, _t.StoneDark, 0.45f));
+            _k.Prism(_static, 12, at + Vector3.up * 0.149f, new Vector3(radius * 1.56f, 0.016f, radius * 1.56f), Color.Lerp(_t.Stone, _t.StoneDark, 0.18f));
+            _k.Shadow(_static, at, radius * 3f, 0.5f);
         }
 
         /// <summary>Candles at the room's front corners, so it reads as a place someone prepared.</summary>

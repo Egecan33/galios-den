@@ -6,25 +6,29 @@ namespace GaliosDen.Game.World
 {
     /// <summary>
     /// Floors 13 and below, after the concept view. A flooded cistern: a dry
-    /// causeway of large bevelled slabs between two low curbs runs down the
-    /// middle, still dark water fills the bays on both sides with a few
-    /// lavender ripples, and thick squared-off violet frames stand over it
-    /// every bay. Oversized rusted rings are bolted to the piers, small amber
-    /// maintenance lanterns hang low in alternating bays with their
-    /// reflections lying on the water, and a carved gate fades into indigo
-    /// haze at the far end. Pieces of every biome above have sunk into the
-    /// water: a tipped bookshelf, a split coffin, a marble stump, bones,
-    /// violet crystal chips. Each floor deeper is darker (see <see cref="BiomeTheme"/>).
+    /// causeway of large cut slabs between two chunky curbs runs down the
+    /// middle, still indigo water lies open on both sides, and a row of square
+    /// piers with heavy feet and capitals carries eight-sided stone frames over
+    /// it. Rusted chains are bolted to the piers, small amber lanterns hang low
+    /// in alternating bays with broken reflections on the water, and a carved
+    /// gate glows through the haze at the far end. Pieces of every biome above
+    /// have sunk into the water. It grows stranger as it goes down: from floor
+    /// 16 violet crystal breaks through the stone and rubble hangs in the air,
+    /// from floor 20 the curbs are broken and teal rings burn under the water.
+    /// Each floor deeper is darker (see <see cref="BiomeTheme"/>).
     /// </summary>
     internal sealed class DeepDresser : BiomeDresser
     {
-        private const float FrameX = 2.5f;
-        private const float FrameWidth = 0.9f;
+        private const float FrameX = 2.92f;
+        private const float FrameWidth = 0.94f;
         private const float FrameDepth = 0.9f;
         private const float FrameInner = FrameX - FrameWidth * 0.5f;
         private const float OpeningTop = 6.0f;
-        private const float Chamfer = 0.6f;
-        private const float CausewayHalf = 1.2f;
+        private const float CapitalTop = 4.5f;
+        private const float CausewayHalf = 1.42f;
+
+        /// <summary>The cistern's own walls, far out in the dark behind the piers.</summary>
+        private const float FarWall = 5.2f;
         private const float WaterY = -0.28f;
         private const float Sink = -0.18f;
 
@@ -33,8 +37,9 @@ namespace GaliosDen.Game.World
             Palette.Hex(0x4A2330), Palette.Hex(0x5A4424), Palette.Hex(0x1F4744), Palette.Hex(0x2A2F4A),
         };
 
-        private static readonly Color Ripple = Palette.Hex(0x7774A6);
-        private static readonly Color Rust = Palette.Hex(0x93634E);
+        private static readonly Color Water = Palette.Hex(0x2C2566);
+        private static readonly Color Ripple = Palette.Hex(0x8E7CC8);
+        private static readonly Color Rust = Palette.Hex(0xA0623F);
         private static readonly Color RustDark = Palette.Hex(0x5A3A34);
         private static readonly Color LanternMetal = Palette.Hex(0x2A2433);
         private static readonly Color LanternGlass = Palette.Hex(0xA8581A);
@@ -64,7 +69,11 @@ namespace GaliosDen.Game.World
 
         public override void Vista(Transform still, Transform live, WorldMotion motion, BiomeTheme theme)
         {
-            CarvedGate(still, theme, theme.Stone, theme.StoneLight, theme.StoneDark, GateEyes, GateDoor, GateEyes);
+            CarvedGate(still, theme, Color.Lerp(theme.Stone, theme.StoneLight, 0.4f), theme.StoneLight, theme.StoneDark, GateEyes, GateDoor, GateEyes);
+            // The haze is thickest here, so the one warm thing down here burns through it on its own.
+            var ember = Warm(theme.Fire);
+            Kit.Halo(still, new Vector3(0, 0.95f, -8f), 1.7f, ember.WithAlpha(0.4f));
+            Kit.Halo(still, new Vector3(0, 1.2f, -8.2f), 5.5f, ember.WithAlpha(0.2f));
         }
 
         public override void Dress(Segment s)
@@ -72,29 +81,30 @@ namespace GaliosDen.Game.World
             var t = s.Theme;
             var k = Kit;
 
-            // Still dark water across the whole bay, the dry causeway raised through it.
-            var water = Color.Lerp(t.StoneDark, Color.black, 0.3f);
-            k.Box(s.Static, new Vector3(0, WaterY - 0.3f, Length * 0.5f), new Vector3(HalfWidth * 2f + 0.2f, 0.6f, Length), water);
-            Causeway(s);
+            // How far from the world above: 0 a drowned cistern, 1 the crystal has got in, 2 the place has stopped obeying.
+            int strange = t.Floor >= 20 ? 2 : t.Floor >= 16 ? 1 : 0;
+
+            // Still indigo water from wall to wall, the dry causeway raised through it. The touch of emission keeps its colour even.
+            var water = Color.Lerp(Color.Lerp(Water, t.StoneDark, 0.3f), Color.black, strange * 0.12f);
+            k.Box(s.Static, new Vector3(0, WaterY - 0.3f, Length * 0.5f), new Vector3(FarWall * 2f + 0.4f, 0.6f, Length + 0.01f), water, default, 0.12f);
+            Causeway(s, strange);
             Ripples(s);
 
-            // Walls: dark basalt with a course at the water line and a pilaster mid-bay; a flat ceiling high above.
-            WallMass(s, OpeningTop + 1.4f, t.StoneDark);
-            var basalt = Color.Lerp(t.StoneDark, t.Stone, 0.35f);
+            // The far walls and the roof are only darkness with an edge; the piers stand clear against them.
+            var gloom = Color.Lerp(t.StoneDark, Color.black, 0.2f);
             for (int side = -1; side <= 1; side += 2)
             {
-                k.Box(s.Static, new Vector3(side * (WallFace - 0.02f), WaterY + 0.25f, Length * 0.5f), new Vector3(0.24f, 0.6f, Length), basalt);
-                k.Box(s.Static, new Vector3(side * (WallFace - 0.12f), 2.4f, 2f), new Vector3(0.44f, 5.4f, 0.7f), basalt);
-                k.Box(s.Static, new Vector3(side * (WallFace - 0.14f), 5.1f, 2f), new Vector3(0.56f, 0.2f, 0.84f), t.Stone);
+                k.Box(s.Static, new Vector3(side * (FarWall + 0.5f), 3.4f, Length * 0.5f), new Vector3(1f, 8f, Length + 0.02f), gloom);
+                k.Box(s.Static, new Vector3(side * (FarWall - 0.1f), 2.6f, 2f), new Vector3(0.5f, 7f, 1.1f), Color.Lerp(gloom, t.Stone, 0.3f));
+                k.Haze(s.Static, MeshFactory.Quad, new Vector3(side * 3.9f, 0.5f, 2.2f), new Vector3(3.6f, 2.6f, 1f), t.Fog.WithAlpha(0.32f));
             }
 
-            k.Box(s.Static, new Vector3(0, OpeningTop + 0.75f, Length * 0.5f), new Vector3(HalfWidth * 2f + 0.4f, 0.5f, Length + 0.02f), Color.Lerp(t.StoneDark, Color.black, 0.3f));
-            Frame(s, 0f);
+            k.Box(s.Static, new Vector3(0, 7.5f, Length * 0.5f), new Vector3(FarWall * 2f + 0.4f, 0.5f, Length + 0.02f), gloom);
+            Frame(s, 0f, strange);
 
-            // A rusted ring on a pier, and a low amber lantern below it; the side alternates by bay.
+            // Chains on one pier, a low amber lantern on the other; the side alternates by bay.
             int side0 = (s.Index & 1) == 0 ? -1 : 1;
-            RustRing(s, side0, 0f);
-            if (s.Variant % 3 == 0) RustRing(s, -side0, 0f);
+            Chain(s, -side0, 0f);
             Lantern(s, side0, (s.Index & 2) == 0);
 
             // Something sunk from above, darkened and half under the water.
@@ -111,44 +121,90 @@ namespace GaliosDen.Game.World
                     MarbleStump(s, side1);
                     break;
                 case 5:
-                    BonePile(s, new Vector3(side1 * 2.05f, Sink, s.Range(1.2f, 2.8f)), 1.0f);
+                    BonePile(s, new Vector3(side1 * 2.15f, Sink, s.Range(1.2f, 2.8f)), 1.0f);
                     break;
             }
 
-            if (s.Variant % 4 == 2) Crystals(s, new Vector3(-side1 * 2.15f, WaterY, s.Range(1.0f, 3.0f)), 3, t.AccentAlt);
-            if (s.Variant % 5 == 0) Shard(s, new Vector3(side1 * s.Range(2.05f, 2.35f), s.Range(2.4f, 3.2f), s.Range(1.2f, 2.8f)));
+            if (strange == 0)
+            {
+                if (s.Variant % 4 == 2) Crystals(s, new Vector3(-side1 * 2.3f, WaterY, s.Range(1.4f, 3.0f)), 3, t.AccentAlt, 0.8f);
+            }
+            else
+            {
+                Crystals(s, new Vector3(side1 * 2.35f, WaterY, s.Range(1.3f, 2.8f)), 4 + strange, t.AccentAlt, 1f + strange * 0.25f);
+                if ((s.Variant & 1) == 0) Crystals(s, new Vector3(-side1 * 3.4f, WaterY, s.Range(1.4f, 2.6f)), 3, t.AccentAlt, 1.5f);
+                HangingRubble(s, strange);
+            }
+
+            if (strange == 2) DrownedRing(s, -side1);
+            if (s.Variant % 5 == 0) Shard(s, new Vector3(side1 * s.Range(2.1f, 2.4f), s.Range(2.4f, 3.2f), s.Range(1.4f, 2.8f)));
         }
 
-        /// <summary>The dry path: large bevelled slabs in running bond on a solid body, a low curb on each edge.</summary>
-        private void Causeway(Segment s)
+        /// <summary>The dry path: a few very large cut slabs on a solid body, and a row of chunky curb stones along each edge.</summary>
+        private void Causeway(Segment s, int strange)
         {
             var t = s.Theme;
             var k = Kit;
-            k.Box(s.Static, new Vector3(0, (WaterY - 0.5f) * 0.5f - 0.1f, Length * 0.5f), new Vector3(CausewayHalf * 2f, 0.3f - WaterY, Length + 0.01f), t.StoneDark);
-            const int rows = 3;
-            float rowLength = Length / rows;
+            k.Box(s.Static, new Vector3(0, -0.46f, Length * 0.5f), new Vector3(CausewayHalf * 2f + 0.3f, 0.56f, Length + 0.01f), t.StoneDark);
+            var mesh = k.Muted ? null : new WorldMeshBuilder();
+            const int rows = 2;
+            float z = 0f;
             for (int r = 0; r < rows; r++)
             {
-                bool offset = ((r + s.Index * rows) & 1) == 1;
-                float split = offset ? s.Range(-0.6f, -0.35f) : 0f;
-                float second = offset ? s.Range(0.35f, 0.6f) : CausewayHalf;
-                float[] edges = offset ? new[] { -CausewayHalf, split, second, CausewayHalf } : new[] { -CausewayHalf, 0f, CausewayHalf };
-                for (int i = 0; i + 1 < edges.Length; i++)
+                float end = r == rows - 1 ? Length : (r + 1) * (Length / rows) + s.Range(-0.3f, 0.3f);
+                bool whole = ((r + s.Index) & 1) == 0 && s.Chance(0.6f);
+                float split = s.Range(0.3f, 0.6f) * s.Side();
+                if (whole)
                 {
-                    float a = edges[i];
-                    float b = edges[i + 1];
-                    var tone = Color.Lerp(t.Ground, t.GroundLight, s.Range(0.1f, 0.9f));
-                    var centre = new Vector3((a + b) * 0.5f, -0.1f, r * rowLength + rowLength * 0.5f);
-                    k.Box(s.Static, centre, new Vector3(b - a - 0.07f, 0.2f, rowLength - 0.07f), tone);
-                    k.Box(s.Static, centre + new Vector3(0, 0.1f, 0), new Vector3(b - a - 0.2f, 0.02f, rowLength - 0.2f), Color.Lerp(tone, Color.white, 0.06f));
+                    Slab(s, mesh, -CausewayHalf, CausewayHalf, z, end, 0.06f, 0.25f, t.Ground, t.GroundLight);
                 }
+                else
+                {
+                    Slab(s, mesh, -CausewayHalf, split, z, end, 0.06f, 0.25f, t.Ground, t.GroundLight);
+                    Slab(s, mesh, split, CausewayHalf, z, end, 0.06f, 0.25f, t.Ground, t.GroundLight);
+                }
+
+                z = end;
             }
+
+            if (mesh != null) k.Solid(s.Static, s.Temporary(mesh.ToMesh("Causeway")), Vector3.zero, Vector3.one, Color.white);
 
             for (int side = -1; side <= 1; side += 2)
             {
-                k.Box(s.Static, new Vector3(side * (CausewayHalf + 0.08f), 0.0f, Length * 0.5f), new Vector3(0.22f, 0.2f, Length + 0.01f), t.StoneLight);
-                k.Box(s.Static, new Vector3(side * (CausewayHalf + 0.1f), (WaterY - 0.1f) * 0.5f - 0.05f, Length * 0.5f), new Vector3(0.24f, 0.4f, Length + 0.01f), t.Stone);
+                float at = 0f;
+                for (int i = 0; i < 3; i++)
+                {
+                    float next = i == 2 ? Length : (i + 1) * (Length / 3f) + s.Range(-0.2f, 0.2f);
+                    float rise = s.Range(-0.02f, 0.03f), turn = s.Range(-1.2f, 1.2f), out0 = s.Range(-0.02f, 0.02f);
+                    bool lost = s.Next() < 0.3f && strange == 2;
+                    var tone = Color.Lerp(t.Stone, t.StoneLight, s.Range(0.35f, 0.75f));
+                    if (lost)
+                    {
+                        // Broken away: what is left of it leans in the water.
+                        rise = -0.3f;
+                        turn *= 9f;
+                        out0 += 0.24f;
+                    }
+
+                    Block(s, s.Static, new Vector3(side * (CausewayHalf + 0.17f + out0), -0.19f + rise, (at + next) * 0.5f), new Vector3(0.36f, 0.62f, next - at - 0.05f),
+                        0.05f, 0.05f, tone, Color.Lerp(tone, Color.white, 0.14f), new Vector3(0, turn, 0));
+                    at = next;
+                }
             }
+
+            // The path's own shadow on the water, so it stands in it and not on it.
+            if (k.Muted) return;
+            var b = new WorldMeshBuilder();
+            Color deep = ShadowTone.WithAlpha(0.6f), clear = ShadowTone.WithAlpha(0f);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var foot = new Vector3(side * (CausewayHalf + 0.3f), WaterY + 0.012f, 0);
+                var far = new Vector3(side * (CausewayHalf + 0.85f), WaterY + 0.012f, 0);
+                var along = new Vector3(0, 0, Length);
+                b.Quad(foot, foot + along, far + along, far, deep, deep, clear, clear);
+            }
+
+            k.Haze(s.Static, s.Temporary(b.ToMesh("Causeway Shadow")), Vector3.zero, Vector3.one, Color.white);
         }
 
         /// <summary>A few flat lavender rings on the water near the causeway edge.</summary>
@@ -159,109 +215,165 @@ namespace GaliosDen.Game.World
             for (int i = 0; i < count; i++)
             {
                 int side = s.Side();
-                float size = s.Range(0.5f, 1.0f);
-                var at = new Vector3(side * s.Range(1.7f, 2.2f), WaterY + 0.01f, s.Range(0.8f, 3.4f));
-                k.Shine(s.Static, WorldMeshes.Annulus(0.86f), at, new Vector3(size, 1f, size), Ripple.WithAlpha(0.32f));
-                k.Shine(s.Static, WorldMeshes.Annulus(0.8f), at, new Vector3(size * 0.55f, 1f, size * 0.55f), Ripple.WithAlpha(0.22f));
+                float size = s.Range(0.7f, 1.25f);
+                var at = new Vector3(side * s.Range(2.1f, 3.0f), WaterY + 0.016f, s.Range(0.9f, 3.4f));
+                k.Shine(s.Static, WorldMeshes.Annulus(0.86f), at, new Vector3(size, 1f, size), Ripple.WithAlpha(0.5f));
+                k.Shine(s.Static, WorldMeshes.Annulus(0.8f), at, new Vector3(size * 0.55f, 1f, size * 0.55f), Ripple.WithAlpha(0.36f));
             }
         }
 
-        /// <summary>A thick squared-off frame over the bay: two piers standing in the water, a lintel, chamfered inner corners.</summary>
-        private void Frame(Segment s, float z)
+        /// <summary>
+        /// One bay's frame: two square piers of stacked blocks standing in the
+        /// water on stepped feet, chunky capitals, and an eight-sided stone arch
+        /// from one to the other with a cut rim.
+        /// </summary>
+        private void Frame(Segment s, float z, int strange)
         {
             var t = s.Theme;
             var k = Kit;
-            float bottom = WaterY - 0.3f;
-            float top = OpeningTop + 0.9f;
-            var edge = Color.Lerp(t.Stone, t.StoneLight, 0.7f);
+            var edge = Color.Lerp(t.StoneLight, Color.white, 0.12f);
+            var pale = Color.Lerp(t.Stone, t.StoneLight, 0.7f);
             for (int side = -1; side <= 1; side += 2)
             {
                 float x = side * FrameX;
-                k.Box(s.Static, new Vector3(x, (bottom + top) * 0.5f, z), new Vector3(FrameWidth, top - bottom, FrameDepth), t.Stone);
-                k.Box(s.Static, new Vector3(x, WaterY + 0.14f, z), new Vector3(FrameWidth + 0.24f, 0.32f, FrameDepth + 0.24f), Color.Lerp(t.Stone, t.StoneDark, 0.35f));
-                k.Box(s.Static, new Vector3(x, 4.3f, z), new Vector3(FrameWidth + 0.12f, 0.18f, FrameDepth + 0.12f), edge);
-                // A paler bevel down the lane-side front edge.
-                k.Box(s.Static, new Vector3(side * (FrameInner + 0.06f), (WaterY + OpeningTop - Chamfer) * 0.5f, z - FrameDepth * 0.5f - 0.01f),
-                    new Vector3(0.12f, OpeningTop - Chamfer - WaterY, 0.04f), edge);
+                Block(s, s.Static, new Vector3(x, 0.02f, z), new Vector3(FrameWidth + 0.42f, 0.84f, FrameDepth + 0.42f), 0.07f, 0.07f, Color.Lerp(t.Stone, t.StoneLight, 0.3f), edge);
+                Block(s, s.Static, new Vector3(x, 0.55f, z), new Vector3(FrameWidth + 0.2f, 0.26f, FrameDepth + 0.2f), 0.09f, 0.12f, Color.Lerp(t.Stone, t.StoneLight, 0.2f), pale);
 
-                // Chamfer across the inner top corner, its face on the line between the lintel and the pier.
-                float c = Chamfer;
-                var mid = new Vector3(side * (FrameInner - c * 0.5f), OpeningTop - c * 0.5f, z);
-                var normal = new Vector3(side, 1f, 0) / Mathf.Sqrt(2f);
-                k.Box(s.Static, mid + normal * 0.25f, new Vector3(c * 1.414f + 0.12f, 0.5f, FrameDepth), t.Stone, new Vector3(0, 0, -side * 45f));
-                k.Box(s.Static, mid + normal * 0.01f + new Vector3(0, 0, -FrameDepth * 0.5f - 0.01f), new Vector3(c * 1.414f, 0.12f, 0.04f), edge, new Vector3(0, 0, -side * 45f));
+                // The shaft: three great blocks, no two of a height, a dark joint between them.
+                k.Box(s.Static, new Vector3(x, 2.3f, z), new Vector3(FrameWidth - 0.08f, 3.6f, FrameDepth - 0.08f), t.StoneDark);
+                float y = 0.66f;
+                for (int i = 0; i < 3; i++)
+                {
+                    float top = i == 2 ? CapitalTop - 0.72f : y + s.Range(0.9f, 1.15f);
+                    var tone = Color.Lerp(t.Stone, t.StoneLight, s.Range(0f, 0.35f));
+                    Masonry.Block(k, s, s.Static, new Vector3(x, (y + top) * 0.5f, z), new Vector3(FrameWidth, top - y - 0.035f, FrameDepth), 0.045f, Color.Lerp(tone, Color.white, 0.14f), 0.84f);
+                    y = top;
+                }
+
+                Block(s, s.Static, new Vector3(x, CapitalTop - 0.6f, z), new Vector3(FrameWidth + 0.14f, 0.24f, FrameDepth + 0.14f), 0.07f, 0.1f, Color.Lerp(t.Stone, t.StoneLight, 0.25f), pale, default, hanging: true);
+                Block(s, s.Static, new Vector3(x, CapitalTop - 0.24f, z), new Vector3(FrameWidth + 0.36f, 0.48f, FrameDepth + 0.36f), 0.06f, 0.06f, Color.Lerp(t.Stone, t.StoneLight, 0.6f), edge);
             }
 
-            k.Box(s.Static, new Vector3(0, OpeningTop + 0.45f, z), new Vector3(FrameInner * 2f, 0.9f, FrameDepth), t.Stone);
-            k.Box(s.Static, new Vector3(0, OpeningTop + 0.06f, z - FrameDepth * 0.5f - 0.01f), new Vector3((FrameInner - Chamfer) * 2f, 0.12f, 0.04f), edge);
-            k.Box(s.Static, new Vector3(0, top - 0.08f, z), new Vector3(FrameX * 2f + FrameWidth + 0.2f, 0.16f, FrameDepth + 0.16f), edge);
+            // The arch in the frame's plane: a short upright, a long slanted stone and a lintel, all of one thickness.
+            Vector3 P(float px, float py) => new Vector3(px, py, z);
+            const float inX = 2.62f, outX = 3.18f, slantFoot = 4.85f, slantFootOut = 5.08f, slantTop = 1.42f, slantTopOut = 1.66f, over = OpeningTop + 0.56f;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var tone = Color.Lerp(edge, t.Stone, s.Range(0.1f, 0.3f));
+                Masonry.Voussoir(k, s, s.Static, P(side * inX, CapitalTop - 0.05f), P(side * inX, slantFoot - 0.02f), P(side * outX, slantFootOut - 0.02f), P(side * outX, CapitalTop - 0.05f), FrameDepth - 0.1f, 0.06f, tone, 0.8f);
+                Masonry.Voussoir(k, s, s.Static, P(side * inX, slantFoot + 0.02f), P(side * (slantTop + 0.03f), OpeningTop), P(side * (slantTopOut + 0.03f), over), P(side * outX, slantFootOut + 0.02f), FrameDepth - 0.1f, 0.06f, tone, 0.8f);
+            }
 
-            // The piers' reflections: soft pale bands lying on the water in front of them.
+            Masonry.Voussoir(k, s, s.Static, P(-slantTop, OpeningTop), P(slantTop, OpeningTop), P(slantTopOut, over), P(-slantTopOut, over), FrameDepth - 0.1f, 0.06f, edge, 0.84f);
+
+            // The piers' reflections: pale bands lying on the water in front of them, and a dark foot.
             if (k.Muted) return;
             var b = new WorldMeshBuilder();
             for (int side = -1; side <= 1; side += 2)
             {
-                float x = side * (FrameX - 0.1f);
-                b.SoftStroke(new Vector3(x, WaterY + 0.015f, z - 0.5f), new Vector3(x, WaterY + 0.015f, z - 2.2f), 0.7f, Ripple.WithAlpha(0.14f), Vector3.up);
+                float x = side * FrameX;
+                var stone = Color.Lerp(t.StoneLight, Ripple, 0.4f);
+                b.Quad(new Vector3(x - 0.5f, WaterY + 0.013f, z - 0.68f), new Vector3(x + 0.5f, WaterY + 0.013f, z - 0.68f), new Vector3(x + 0.42f, WaterY + 0.013f, z - 3f), new Vector3(x - 0.42f, WaterY + 0.013f, z - 3f),
+                    stone.WithAlpha(0.42f), stone.WithAlpha(0.42f), stone.WithAlpha(0f), stone.WithAlpha(0f));
             }
 
-            k.Shine(s.Static, s.Temporary(b.ToMesh("Pier Reflections")), Vector3.zero, Vector3.one, Color.white);
+            k.Haze(s.Static, s.Temporary(b.ToMesh("Pier Reflections")), Vector3.zero, Vector3.one, Color.white);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                FootShadow(s, s.Static, new Vector3(side * FrameX, WaterY - 0.004f, z), FrameWidth + 0.42f, FrameDepth + 0.42f, 0.6f, 0.4f);
+            }
         }
 
-        /// <summary>An oversized rusted ring bolted to the lane face of a pier, one or two links hanging from it.</summary>
-        private void RustRing(Segment s, int side, float z)
+        /// <summary>A rusted plate bolted to the front of a pier with a heavy chain hanging from it, sometimes ending in a great ring.</summary>
+        private void Chain(Segment s, int side, float z)
         {
             var k = Kit;
-            float x = side * (FrameInner - 0.06f);
-            var bolt = new Vector3(x, 4.0f, z);
-            k.Box(s.Static, bolt, new Vector3(0.1f, 0.36f, 0.34f), RustDark);
-            k.Ball(s.Static, bolt + new Vector3(-side * 0.06f, 0.08f, 0), Vector3.one * 0.09f, Rust);
-            // The ring hangs flat against the stone, facing the lane.
-            var ring = bolt + new Vector3(-side * 0.08f, -0.52f, 0);
-            k.Ring(s.Static, ring, new Vector3(0.78f, 0.4f, 0.78f), Rust, new Vector3(0, 0, 90f));
-            int links = 1 + s.Pick(2);
+            float front = z - FrameDepth * 0.5f;
+            float x = side * (FrameInner + 0.2f);
+            Masonry.Block(k, s, s.Static, new Vector3(x, 3.38f, front - 0.05f), new Vector3(0.42f, 0.46f, 0.14f), 0.035f, Rust, 0.8f);
+            k.Ball(s.Static, new Vector3(x, 3.44f, front - 0.14f), Vector3.one * 0.15f, RustDark);
+            int links = 2 + s.Pick(2);
+            float y = 3.16f;
             for (int i = 0; i < links; i++)
             {
-                var euler = (i & 1) == 0 ? new Vector3(90f, 0, 0) : new Vector3(0, 0, 90f);
-                k.Ring(s.Static, ring + new Vector3(-side * 0.02f, -0.48f - i * 0.2f, 0), new Vector3(0.18f, 0.5f, 0.28f), RustDark, euler);
+                // Links lie by turns flat to the pier and edge-on to it.
+                bool flat = (i & 1) == 0;
+                k.Ring(s.Static, new Vector3(x, y, front - 0.15f), new Vector3(0.24f, 0.36f, 0.34f), flat ? Rust : RustDark, flat ? new Vector3(90f, 0, 0) : new Vector3(90f, 90f, 0));
+                y -= 0.25f;
             }
+
+            if (s.Chance(0.6f)) k.Ring(s.Static, new Vector3(x, y - 0.13f, front - 0.14f), new Vector3(0.52f, 0.6f, 0.56f), Rust, new Vector3(90f, 0, 0));
         }
 
-        /// <summary>A small amber maintenance lantern low on the pier, its reflection a short soft band on the water.</summary>
+        /// <summary>A small amber lantern low on the pier, and under it its reflection, broken into bars by the water.</summary>
         private void Lantern(Segment s, int side, bool lit)
         {
             var t = s.Theme;
-            var face = new Vector3(side * FrameInner, 2.75f, -0.3f);
-            var glass = WallLantern(s, face, side, LanternMetal, LanternGlass, LanternGlow, 0.36f, 0.85f, 0.8f);
+            var face = new Vector3(side * FrameInner, 3.05f, -0.1f);
+            var glass = WallLantern(s, face, side, LanternMetal, LanternGlass, LanternGlow, 0.36f, 0.95f, 0.8f, pier: FrameDepth, pierZ: 0f);
             if (lit)
             {
-                var lamp = Kit.Lamp(s.Live, glass + new Vector3(-side * 0.2f, 0, -0.3f), t.Fire, 6.5f, 1.1f);
+                var lamp = Kit.Lamp(s.Live, glass + new Vector3(-side * 0.2f, 0, -0.3f), t.Fire, 5.6f, 1.25f);
                 s.Motion.Flicker(lamp, 0.12f, s.Phase());
             }
 
             if (Kit.Muted) return;
             var b = new WorldMeshBuilder();
-            float x = side * 1.75f;
-            b.SoftStroke(new Vector3(x, WaterY + 0.02f, -0.5f), new Vector3(x, WaterY + 0.02f, -1.7f), 0.22f, LanternGlow.WithAlpha(0.45f), Vector3.up);
-            b.SoftStroke(new Vector3(x + side * 0.02f, WaterY + 0.02f, -0.6f), new Vector3(x + side * 0.02f, WaterY + 0.02f, -1.2f), 0.4f, LanternGlow.WithAlpha(0.12f), Vector3.up);
+            var warm = Warm(LanternGlow);
+            float x = side * 2.08f;
+            for (int i = 0; i < 7; i++)
+            {
+                float z = -0.5f - i * 0.3f;
+                float half = (0.25f - i * 0.016f) * ((i & 1) == 0 ? 1f : 0.72f);
+                float drift = ((i * 5) % 3 - 1) * 0.03f;
+                b.SoftStroke(new Vector3(x + drift - half, WaterY + 0.02f, z), new Vector3(x + drift + half, WaterY + 0.02f, z), 0.28f, warm.WithAlpha(1f - i * 0.12f), Vector3.up);
+            }
+
             Kit.Shine(s.Static, s.Temporary(b.ToMesh("Lantern Reflection")), Vector3.zero, Vector3.one, Color.white);
         }
 
+        /// <summary>Broken stone that never finished falling: lumps hanging still in the dark between the piers.</summary>
+        private void HangingRubble(Segment s, int strange)
+        {
+            var t = s.Theme;
+            for (int i = 0; i < 2 + strange * 2; i++)
+            {
+                int side = (i & 1) == 0 ? -1 : 1;
+                float size = s.Range(0.22f, 0.5f);
+                var at = new Vector3(side * s.Range(2.3f, 4.2f), s.Range(1.5f, 5.2f), s.Range(1.0f, 3.2f));
+                var turn = new Vector3(s.Range(0f, 360f), s.Range(0f, 360f), 0);
+                Kit.Rock(s.Static, s.Pick(WorldMeshes.RockVariants), at, new Vector3(size, size * 1.2f, size), Color.Lerp(t.Stone, t.StoneLight, s.Next()), turn);
+            }
+        }
+
+        /// <summary>A teal sigil ring burning under the water: something below has noticed.</summary>
+        private void DrownedRing(Segment s, int side)
+        {
+            var t = s.Theme;
+            var k = Kit;
+            var at = new Vector3(side * 2.75f, WaterY + 0.02f, s.Range(1.7f, 2.5f));
+            float size = s.Range(1.3f, 1.7f);
+            k.Shine(s.Static, WorldMeshes.RuneCircle, at, new Vector3(size, 1f, size), t.Accent.WithAlpha(0.5f), new Vector3(0, s.Range(0f, 360f), 0));
+            k.Pool(s.Static, at, size * 1.7f, t.Accent.WithAlpha(0.2f));
+            k.Halo(s.Static, at + new Vector3(0, 0.5f, 0), 1.6f, t.Accent.WithAlpha(0.14f));
+        }
+
         /// <summary>A cluster of violet crystal chips at the water's edge.</summary>
-        private void Crystals(Segment s, Vector3 at, int count, Color color)
+        private void Crystals(Segment s, Vector3 at, int count, Color color, float scale)
         {
             var k = Kit;
             for (int i = 0; i < count; i++)
             {
-                float h = i == 0 ? s.Range(0.7f, 1.0f) : s.Range(0.3f, 0.6f);
+                float h = (i == 0 ? s.Range(0.7f, 1.0f) : s.Range(0.3f, 0.6f)) * scale;
                 float w = h * s.Range(0.3f, 0.4f);
-                var p = at + new Vector3(s.Range(-0.25f, 0.25f), -h * 0.1f, s.Range(-0.3f, 0.3f));
+                var p = at + new Vector3(s.Range(-0.25f, 0.25f), -h * 0.1f, s.Range(-0.3f, 0.3f)) * Mathf.Max(1f, scale * 0.9f);
                 var lean = new Vector3(s.Range(-25f, 25f), s.Range(0f, 360f), s.Range(-25f, 25f));
                 // The flame mesh, stretched, is a faceted point: a crystal that catches the light on one side.
                 k.Solid(s.Static, WorldMeshes.Flame, p, new Vector3(w, h, w), Color.Lerp(color, Palette.Night, 0.35f), lean, 0.6f);
             }
 
-            k.Halo(s.Static, at + new Vector3(0, 0.6f, -0.3f), 1.5f, color.WithAlpha(0.25f));
+            k.Halo(s.Static, at + new Vector3(0, 0.45f * scale, 0.2f), 1.5f * scale, color.WithAlpha(0.3f));
+            k.Pool(s.Static, new Vector3(at.x, WaterY, at.z), 1.8f * scale, color.WithAlpha(0.16f));
         }
 
         /// <summary>A shelf from the Hex Library, tipped against the wall and half sunk, a few dark books still on it.</summary>
@@ -269,7 +381,7 @@ namespace GaliosDen.Game.World
         {
             var k = Kit;
             var wood = Palette.Hex(0x2A1C16);
-            var p = k.Pivot(s.Static, "Shelf", new Vector3(side * 2.3f, Sink, s.Range(1.2f, 2.8f)), new Vector3(0, 0, side * 14f));
+            var p = k.Pivot(s.Static, "Shelf", new Vector3(side * 3.1f, Sink - 0.5f, s.Range(1.6f, 2.6f)), new Vector3(0, 0, side * 14f));
             k.Box(p, new Vector3(0, 1.3f, -0.8f), new Vector3(0.45f, 2.6f, 0.08f), wood);
             k.Box(p, new Vector3(0, 1.3f, 0.8f), new Vector3(0.45f, 2.6f, 0.08f), wood);
             for (int i = 0; i < 3; i++)
@@ -288,7 +400,7 @@ namespace GaliosDen.Game.World
         private void SplitCoffin(Segment s, int side)
         {
             var k = Kit;
-            var p = k.Pivot(s.Static, "Coffin", new Vector3(side * 2.15f, Sink, s.Range(1.4f, 2.6f)), new Vector3(0, s.Range(-12f, 12f), side * 6f));
+            var p = k.Pivot(s.Static, "Coffin", new Vector3(side * 2.45f, Sink, s.Range(1.6f, 2.6f)), new Vector3(0, s.Range(-12f, 12f), side * 6f));
             k.Solid(p, WorldMeshes.Coffin, new Vector3(0, 0.18f, 0), new Vector3(0.8f, 0.36f, 1.9f), Palette.Hex(0x2B2024));
             k.Solid(p, WorldMeshes.Coffin, new Vector3(side * 0.4f, 0.12f, -0.2f), new Vector3(0.84f, 0.06f, 1.9f), Palette.Hex(0x352830), new Vector3(0, 0, -side * 70f));
             k.Box(p, new Vector3(0, 0.365f, 0.1f), new Vector3(0.36f, 0.012f, 1.05f), Color.Lerp(s.Theme.AccentAlt, Color.black, 0.3f), default, 0.8f);
@@ -299,8 +411,8 @@ namespace GaliosDen.Game.World
         {
             var t = s.Theme;
             var k = Kit;
-            var at = new Vector3(side * 2.2f, Sink, s.Range(1.4f, 2.6f));
-            var marble = Palette.Hex(0x1C1A24);
+            var at = new Vector3(side * 2.7f, Sink, s.Range(1.7f, 2.6f));
+            var marble = Palette.Hex(0x3A3450);
             k.Prism(s.Static, 8, at + Vector3.up * 0.9f, new Vector3(0.72f, 1.8f, 0.72f), marble);
             k.Prism(s.Static, 8, at + Vector3.up * 0.14f, new Vector3(0.96f, 0.28f, 0.96f), Palette.Hex(0x2A2733));
             k.Prism(s.Static, 8, at + Vector3.up * 0.34f, new Vector3(0.84f, 0.08f, 0.84f), Palette.Hex(0x6B5A2A));
@@ -309,14 +421,13 @@ namespace GaliosDen.Game.World
             k.Halo(s.Static, at + new Vector3(0, 1.2f, -0.4f), 1.4f, t.Accent.WithAlpha(0.1f));
         }
 
-        /// <summary>A rock torn loose and floating over the water, a vein of light through it, turning slowly.</summary>
+        /// <summary>A rock torn loose and hanging over the water, a crystal grown right through it. Baked: a live one costs a pass for every lantern near it.</summary>
         private void Shard(Segment s, Vector3 at)
         {
             var t = s.Theme;
-            var p = Kit.Pivot(s.Live, "Shard", at, new Vector3(s.Range(0f, 360f), s.Range(0f, 360f), 0));
-            Kit.LiveSolid(p, WorldMeshes.Rock(s.Pick(WorldMeshes.RockVariants)), Vector3.zero, new Vector3(0.55f, 0.7f, 0.55f), t.Stone);
-            Kit.LiveSolid(p, WorldMeshes.Prism(6), new Vector3(0, 0.1f, 0), new Vector3(0.1f, 0.75f, 0.1f), t.AccentAlt, new Vector3(20f, 0, 0), 1.2f);
-            s.Motion.Hover(p, 0.15f, 0.7f, s.Phase(), 40f);
+            var p = Kit.Pivot(s.Static, "Shard", at, new Vector3(s.Range(0f, 360f), s.Range(0f, 360f), 0));
+            Kit.Solid(p, WorldMeshes.Rock(s.Pick(WorldMeshes.RockVariants)), Vector3.zero, new Vector3(0.55f, 0.7f, 0.55f), t.Stone);
+            Kit.Solid(p, WorldMeshes.Flame, new Vector3(0, -0.34f, 0), new Vector3(0.26f, 0.95f, 0.26f), Color.Lerp(t.AccentAlt, Palette.Night, 0.25f), new Vector3(8f, 0, 0), 0.7f);
         }
     }
 }

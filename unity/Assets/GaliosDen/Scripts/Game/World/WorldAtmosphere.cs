@@ -15,6 +15,9 @@ namespace GaliosDen.Game.World
         public float KeyIntensity;
         public Quaternion KeyRotation;
 
+        /// <summary>How the room falls off around the fight: x contact dark at the floor, y dim vault, z dark foreground, w dark corners. Zero in the open air of the Hall.</summary>
+        public Vector4 Depth;
+
         public static Atmosphere From(BiomeTheme theme) => new Atmosphere
         {
             Fog = theme.Fog,
@@ -26,6 +29,7 @@ namespace GaliosDen.Game.World
             Key = theme.Key,
             KeyIntensity = theme.KeyIntensity,
             KeyRotation = Quaternion.Euler(theme.KeyEuler),
+            Depth = theme.Depth,
         };
 
         public static Atmosphere Lerp(Atmosphere a, Atmosphere b, float t) => new Atmosphere
@@ -39,6 +43,7 @@ namespace GaliosDen.Game.World
             Key = Color.Lerp(a.Key, b.Key, t),
             KeyIntensity = Mathf.Lerp(a.KeyIntensity, b.KeyIntensity, t),
             KeyRotation = Quaternion.Slerp(a.KeyRotation, b.KeyRotation, t),
+            Depth = Vector4.Lerp(a.Depth, b.Depth, t),
         };
     }
 
@@ -59,6 +64,7 @@ namespace GaliosDen.Game.World
         private static readonly int AmbientTopId = Shader.PropertyToID("_GD_AmbientTop");
         private static readonly int AmbientBottomId = Shader.PropertyToID("_GD_AmbientBottom");
         private static readonly int RimId = Shader.PropertyToID("_GD_RimColor");
+        private static readonly int DepthId = Shader.PropertyToID("_GD_Depth");
 
         private static WorldAtmosphere _current;
 
@@ -144,6 +150,7 @@ namespace GaliosDen.Game.World
             Shader.SetGlobalColor(AmbientTopId, a.AmbientTop);
             Shader.SetGlobalColor(AmbientBottomId, a.AmbientBottom);
             Shader.SetGlobalColor(RimId, a.Rim);
+            Shader.SetGlobalVector(DepthId, a.Depth);
             var camera = Camera.main;
             if (camera != null) camera.backgroundColor = a.Fog;
 

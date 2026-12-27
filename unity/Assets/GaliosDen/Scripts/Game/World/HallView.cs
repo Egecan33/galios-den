@@ -40,12 +40,12 @@ namespace GaliosDen.Game.World
         private static readonly Vector3 DenAt = new Vector3(-1.45f, 0f, 8.8f);
         private static readonly Vector3 TentAt = new Vector3(-2.95f, 0f, 4.3f);
         private static readonly Color Ivory = Palette.Hex(0xE8D9C6);
-        private static readonly Color Canvas = Palette.Hex(0xC9B48A);
-        private static readonly Color Grass = Palette.Hex(0x34402F);
-        private static readonly Color Earth = Palette.Hex(0x5A4636);
+        private static readonly Color Canvas = Palette.Hex(0xD9B294);
+        private static readonly Color Grass = Palette.Hex(0x453252);
+        private static readonly Color Earth = Palette.Hex(0x5E4252);
         private static readonly Color Rock = Palette.Hex(0x575068);
-        private static readonly Color Mountain = Palette.Hex(0x34284A);
-        private static readonly Color Pine = Palette.Hex(0x1F2E2E);
+        private static readonly Color Mountain = Palette.Hex(0x4A3069);
+        private static readonly Color Pine = Palette.Hex(0x2B2146);
 
         private WorldKit _kit;
         private WorldFx _fx;
@@ -56,7 +56,8 @@ namespace GaliosDen.Game.World
         private Atmosphere _atmosphere;
         private Renderer[] _crestParts;
         private Color _crest = Palette.Cape;
-        private Renderer _lining;
+        private Mesh _folds;
+        private Renderer _nearStripe;
         private Transform _glow;
         private Transform[] _decor;
         private int _decorShown = -1;
@@ -123,8 +124,10 @@ namespace GaliosDen.Game.World
         {
             _crest = color;
             if (_crestParts == null) return;
-            foreach (var part in _crestParts) _kit.Tint(part, color);
-            if (_lining != null) _kit.Tint(_lining, Color.Lerp(color, Color.black, 0.3f));
+            // Cloth at dusk: a step darker than the crest on the interface.
+            foreach (var part in _crestParts) _kit.Tint(part, Color.Lerp(color, Palette.Hex(0x4A1838), 0.42f));
+            // The hem beside the fire takes its light full on: darker still, or it burns neon.
+            if (_nearStripe != null) _kit.Tint(_nearStripe, Color.Lerp(color, Palette.Hex(0x2E1026), 0.72f));
         }
 
         /// <summary>
@@ -156,6 +159,7 @@ namespace GaliosDen.Game.World
         {
             if (_baked != null) _baked.Release();
             WorldKit.Discard(_sky);
+            WorldKit.Discard(_folds);
         }
 
         private void RegisterPoses()
@@ -176,18 +180,19 @@ namespace GaliosDen.Game.World
             return t;
         }
 
-        /// <summary>Violet dusk: a cool moon key from the left, a rose horizon in the fog, long sight lines.</summary>
+        /// <summary>Violet dusk after the key art: a rose key from the left, plum shade, a dark foreground round the fire.</summary>
         private static Atmosphere Dusk() => new Atmosphere
         {
-            Fog = Palette.Hex(0x4A3156),
-            FogStart = 20f,
-            FogEnd = 140f,
-            AmbientTop = Palette.Hex(0x5A4A82),
-            AmbientBottom = Palette.Hex(0x2E2238),
+            Fog = Palette.Hex(0x4E2C62),
+            FogStart = 16f,
+            FogEnd = 120f,
+            AmbientTop = Palette.Hex(0x5E4686),
+            AmbientBottom = Palette.Hex(0x3A2344),
             Rim = Palette.Hex(0xFF9A6B),
-            Key = new Color(0.62f, 0.68f, 0.95f),
-            KeyIntensity = 0.55f,
-            KeyRotation = Quaternion.Euler(38f, 30f, 0f),
+            Key = new Color(0.98f, 0.74f, 0.82f),
+            KeyIntensity = 0.66f,
+            KeyRotation = Quaternion.Euler(38f, 42f, 0f),
+            Depth = new Vector4(0.3f, 0f, 0.3f, 0.3f),
         };
 
         // ---------- Building ----------
@@ -213,14 +218,14 @@ namespace GaliosDen.Game.World
             SetCrestColor(_crest);
         }
 
-        /// <summary>A curved band of vertex-coloured sky, indigo overhead to a warm horizon.</summary>
+        /// <summary>A curved band of vertex-coloured sky, plum overhead to a rose horizon.</summary>
         private void Sky(Transform s)
         {
             var b = new WorldMeshBuilder();
             float[] heights = { -6f, 11f, 19f, 29f, 46f };
             Color[] colors =
             {
-                Palette.Hex(0xF08A5D), Palette.Hex(0xE0707A), Palette.Hex(0x9A4F86), Palette.Hex(0x4A3270), Palette.Hex(0x1C1838),
+                Palette.Hex(0xD4627A), Palette.Hex(0xA8437C), Palette.Hex(0x6E2F78), Palette.Hex(0x432562), Palette.Hex(0x22153C),
             };
             const int columns = 14;
             const float arc = 150f;
@@ -243,15 +248,17 @@ namespace GaliosDen.Game.World
 
             // The moon, low over the left shoulder of the cliff, and a few early stars.
             var moon = new Vector3(-13.5f, 12f, 42f);
-            _kit.Kit.Glow(_root, moon, new Vector3(3.2f, 3.2f, 0.2f), Palette.Hex(0xFFF4E0));
-            _kit.LiveShine(_root, MeshFactory.Quad, moon + new Vector3(0, 0, 0.5f), Vector3.one * 11f, Palette.Hex(0xFFE9C9).WithAlpha(0.35f));
+            _kit.Kit.Glow(_root, moon, new Vector3(3.4f, 3.4f, 0.2f), Palette.Hex(0xFFE0BC));
+            _kit.LiveShine(_root, MeshFactory.Quad, moon + new Vector3(0, 0, 0.5f), Vector3.one * 11f, Palette.Hex(0xFFE9C9).WithAlpha(0.3f));
+            // The haze greys the far disc; a second soft one on top gives it back its cream.
+            _kit.LiveShine(_root, MeshFactory.Quad, moon - new Vector3(0, 0, 0.4f), Vector3.one * 4.2f, Palette.Hex(0xFFDDB0).WithAlpha(0.42f));
             var random = new System.Random(77);
             for (int i = 0; i < 16; i++)
             {
                 float x = -16f + 32f * (float)random.NextDouble();
                 float y = 11f + 20f * (float)random.NextDouble();
                 var at = new Vector3(x, y, 43f);
-                var size = Vector3.one * (0.5f + (float)random.NextDouble() * 0.6f);
+                var size = Vector3.one * (0.24f + (float)random.NextDouble() * 0.3f);
                 if (i % 5 != 0)
                 {
                     _kit.Shine(s, MeshFactory.Quad, at, size, Color.white.WithAlpha(0.8f));
@@ -286,17 +293,15 @@ namespace GaliosDen.Game.World
                 for (int t = 0; t < 3; t++)
                 {
                     float w = h * (0.5f - t * 0.12f);
-                    k.Cone(s, at + Vector3.up * (h * (0.45f + t * 0.24f)), new Vector3(w, h * 0.42f, w), Color.Lerp(Pine, Palette.Hex(0x2C4038), t * 0.3f));
+                    k.Cone(s, at + Vector3.up * (h * (0.45f + t * 0.24f)), new Vector3(w, h * 0.42f, w), Color.Lerp(Pine, Palette.Hex(0x4A3A66), t * 0.3f));
                 }
             }
         }
 
         private void Peak(Transform s, Vector3 at, Vector3 size, float light)
         {
-            _kit.Cone(s, at + Vector3.up * size.y * 0.5f, size, Color.Lerp(Mountain, Palette.Hex(0x6A4E7A), light), new Vector3(0, at.x * 7f, 0));
-            // The snow cap is a little wider and a little higher than the peak it sits on:
-            // at exactly the peak's slope the two faces were coplanar and fought for depth.
-            _kit.Cone(s, at + Vector3.up * size.y * 0.87f, new Vector3(size.x * 0.3f, size.y * 0.28f, size.z * 0.3f), Palette.Hex(0xB9AFCF), new Vector3(0, at.x * 7f, 0));
+            // Four flat faces, one of them turned to the rose key, as in the key art.
+            _kit.Solid(s, GalioShapes.Finial, at + Vector3.up * size.y * 0.5f, new Vector3(size.x * 0.78f, size.y, size.z * 0.78f), Color.Lerp(Mountain, Palette.Hex(0x7A4A94), light), new Vector3(0, 28f + at.x * 1.6f, 0));
         }
 
         private void Ground(Transform s)
@@ -316,10 +321,11 @@ namespace GaliosDen.Game.World
             {
                 var at = new Vector3(-5.5f + 11f * (float)random.NextDouble(), 0, -2f + 10f * (float)random.NextDouble());
                 if (Mathf.Abs(at.x - FireAt.x) < 2.2f && Mathf.Abs(at.z - 2.2f) < 2.4f) continue;
+                if (at.z < 0.4f) continue; // so close to the camera a tuft is only dark spikes
                 float h = 0.2f + 0.25f * (float)random.NextDouble();
                 for (int b = 0; b < 3; b++)
                 {
-                    k.Cone(s, at + new Vector3((b - 1) * 0.08f, h * 0.5f, (b & 1) * 0.06f), new Vector3(0.08f, h, 0.08f), Color.Lerp(Grass, Palette.Hex(0x5E7A48), 0.6f), new Vector3((b - 1) * 14f, 0, (b - 1) * 18f));
+                    k.Cone(s, at + new Vector3((b - 1) * 0.08f, h * 0.5f, (b & 1) * 0.06f), new Vector3(0.08f, h, 0.08f), Color.Lerp(Grass, Palette.Hex(0x7A5E86), 0.4f), new Vector3((b - 1) * 14f, 0, (b - 1) * 18f));
                 }
             }
 
@@ -327,7 +333,9 @@ namespace GaliosDen.Game.World
             {
                 var at = new Vector3(-5f + 10f * (float)random.NextDouble(), 0.12f, -1f + 7f * (float)random.NextDouble());
                 if (Mathf.Abs(at.x) < 2.6f && at.z < 5f) at.x += Mathf.Sign(at.x + 0.01f) * 2.6f;
-                k.Rock(s, i, at, new Vector3(0.9f, 0.55f, 0.8f) * (0.6f + (float)random.NextDouble() * 0.8f), Rock, new Vector3(0, i * 53f, 0));
+                float size = 0.6f + (float)random.NextDouble() * 0.8f;
+                k.Rock(s, i, at, new Vector3(0.9f, 0.55f, 0.8f) * size, Rock, new Vector3(0, i * 53f, 0));
+                k.Shadow(s, new Vector3(at.x, 0.02f, at.z), 1.7f * size, 0.6f);
             }
 
             _fx.Motes(_root, new Vector3(0, 1.4f, 3f), new Vector3(9f, 2.4f, 7f), Palette.Hex(0xD8FF7A).WithAlpha(0.7f), 5f, 0.07f);
@@ -355,6 +363,7 @@ namespace GaliosDen.Game.World
             var shade = Palette.GalioShadow;
             var glow = Palette.GalioGlow;
             var teal = Palette.GalioSigil;
+            var amberMetal = Palette.Hex(0xC98A34);
             var d = DenAt;
 
             // Mountain wedges behind the crown, and boulders where the gatehouse meets the hill.
@@ -422,11 +431,14 @@ namespace GaliosDen.Game.World
                 var hang = d + new Vector3(side * 0.8f, 1.86f, -0.3f);
                 k.Solid(s, MeshFactory.Torus, hang, new Vector3(0.15f, 0.15f, 0.15f), Palette.GalioIron, new Vector3(90f, 0, 0));
                 k.Box(s, hang + new Vector3(0, -0.11f, 0), new Vector3(0.03f, 0.12f, 0.03f), Palette.GalioIron);
-                k.Solid(s, GalioShapes.Cuff, hang + new Vector3(0, -0.19f, 0), new Vector3(0.2f, 0.06f, 0.2f), Palette.GalioIron);
-                k.Solid(s, GalioShapes.Lantern, hang + new Vector3(0, -0.4f, 0), new Vector3(0.26f, 0.38f, 0.26f), glow, new Vector3(0, 30f, 0), 1.3f);
-                k.Halo(s, d + new Vector3(side * 0.94f, 1.45f, 0.5f), 0.95f, glow.WithAlpha(0.3f));
-                var flicker = _kit.LiveShine(_root, MeshFactory.Quad, hang + new Vector3(0, -0.4f, -0.12f), new Vector3(0.55f, 0.6f, 1f), Palette.GalioGlowHot.WithAlpha(0.5f));
-                _motion.Pulse(flicker.GetComponent<Renderer>(), Palette.GalioGlowHot.WithAlpha(0.5f), 0.25f, 3.1f, side * 2f);
+                k.Solid(s, GalioShapes.Cuff, hang + new Vector3(0, -0.19f, 0), new Vector3(0.24f, 0.07f, 0.24f), amberMetal, default, 0.15f);
+                k.Solid(s, GalioShapes.Lantern, hang + new Vector3(0, -0.43f, 0), new Vector3(0.34f, 0.46f, 0.34f), Palette.Hex(0xFFB23E), new Vector3(0, 30f, 0), 0.75f);
+                k.Solid(s, GalioShapes.Cuff, hang + new Vector3(0, -0.67f, 0), new Vector3(0.14f, 0.06f, 0.14f), amberMetal, default, 0.15f);
+                k.Halo(s, d + new Vector3(side * 0.94f, 1.4f, 0.45f), 1.3f, Palette.Hex(0xFF9A3C).WithAlpha(0.3f));
+                // Lamplight on the jamb and the jaw beside it.
+                k.Shine(s, MeshFactory.Quad, d + new Vector3(side * 1.3f, 1.42f, -0.24f), new Vector3(0.9f, 1.5f, 1f), Palette.Hex(0xFF8A3C).WithAlpha(0.2f));
+                var flicker = _kit.LiveShine(_root, MeshFactory.Quad, hang + new Vector3(0, -0.43f, -0.2f), new Vector3(0.9f, 1.0f, 1f), Palette.Hex(0xFFA23C).WithAlpha(0.34f));
+                _motion.Pulse(flicker.GetComponent<Renderer>(), Palette.Hex(0xFFA23C).WithAlpha(0.34f), 0.25f, 3.1f, side * 2f);
             }
 
             // Courses across the forehead and the stepped crown: he is laid like the den's own walls.
@@ -441,15 +453,16 @@ namespace GaliosDen.Game.World
             Course(s, d + new Vector3(0, 1.9f, -0.565f), 3.3f);
             for (int i = -2; i <= 2; i++)
             {
-                k.Solid(s, GalioShapes.Fang, d + new Vector3(i * 0.43f, 1.71f, -0.42f), new Vector3(0.3f, 0.38f, 0.16f), Ivory);
+                k.Solid(s, GalioShapes.Finial, d + new Vector3(i * 0.4f, 1.7f, -0.42f), new Vector3(0.36f, 0.46f, 0.3f), Palette.Hex(0xF0CDB8), new Vector3(180f, 45f, 0), 0.22f);
             }
 
             // The mouth: a dark ceiling and back, then two stepped doorways, one inside the other.
             k.Box(s, d + new Vector3(0, 1.95f, 1.0f), new Vector3(2.2f, 0.14f, 1.6f), shade);
             k.Box(s, d + new Vector3(0, 0.95f, 1.75f), new Vector3(2.2f, 1.9f, 0.1f), Palette.Night);
             SteppedDoor(s, d + new Vector3(0, 0, 0.65f), 1.1f, 1.9f, new[] { 0.74f, 0.54f, 0.34f }, new[] { 0.95f, 1.2f, 1.42f }, 0.2f, Color.Lerp(stone, light, 0.25f), 0f);
-            SteppedDoor(s, d + new Vector3(0, 0, 1.08f), 1.1f, 1.9f, new[] { 0.52f, 0.38f, 0.24f }, new[] { 0.72f, 0.92f, 1.1f }, 0.16f, dark, 0.9f);
-            k.Box(s, d + new Vector3(0, 0.6f, 1.4f), new Vector3(1.2f, 1.2f, 0.05f), glow, default, 1.4f);
+            SteppedDoor(s, d + new Vector3(0, 0, 1.08f), 1.1f, 1.9f, new[] { 0.52f, 0.38f, 0.24f }, new[] { 0.72f, 0.92f, 1.1f }, 0.16f, dark, 0.45f);
+            k.Box(s, d + new Vector3(0, 0.6f, 1.4f), new Vector3(1.2f, 1.2f, 0.05f), Palette.Hex(0xD9702A), default, 0.7f);
+            k.Shine(s, MeshFactory.Quad, d + new Vector3(0, 0.55f, 1.36f), new Vector3(1.0f, 1.1f, 1f), Palette.Hex(0xFFA04A).WithAlpha(0.45f));
 
             // Treads rising through both doorways.
             k.Solid(s, GalioShapes.Block, d + new Vector3(0, 0.05f, -0.42f), new Vector3(2.05f, 0.1f, 0.48f), light);
@@ -464,8 +477,10 @@ namespace GaliosDen.Game.World
             Lichen(s, d + new Vector3(2.4f, 2.35f, 0.4f), 0.55f);
 
             // Light from the way down, and a breath of mist on the threshold.
-            k.Halo(s, d + new Vector3(0, 0.9f, 1.2f), 2.6f, glow.WithAlpha(0.32f));
-            k.Pool(s, d + new Vector3(0, 0.04f, -0.9f), 3.2f, glow.WithAlpha(0.2f));
+            k.Halo(s, d + new Vector3(0, 0.9f, 1.2f), 2.8f, Palette.Hex(0xFF9A3C).WithAlpha(0.34f));
+            k.Shine(s, MeshFactory.Quad, d + new Vector3(0, 0.05f, -1.5f), new Vector3(3.0f, 4.0f, 1f), Palette.Hex(0xFF8A3C).WithAlpha(0.3f), new Vector3(90f, 0, 0));
+            // He sits on the hill, and the hill knows it.
+            for (int side = -1; side <= 1; side += 2) k.Shadow(s, d + new Vector3(side * 2.1f, 0.03f, 0.05f), 3.0f, 0.55f);
             var mist = _kit.LiveHaze(_root, MeshFactory.Quad, d + new Vector3(0, 0.45f, -0.7f), new Vector3(3.2f, 1.0f, 1f), glow.WithAlpha(0.16f));
             _motion.Breathe(mist, 0.08f, 0.7f, 0f);
             var lamp = k.Lamp(_root, d + new Vector3(0, 1.0f, -0.2f), glow, 4.5f, 1.4f);
@@ -570,16 +585,19 @@ namespace GaliosDen.Game.World
             k.Can(s, f + new Vector3(0, 0.86f, 0), new Vector3(0.04f, 0.78f, 0.04f), Palette.Wood, new Vector3(0, 0, 90f));
             k.Ball(s, f + new Vector3(0.05f, 0.82f, 0), new Vector3(0.3f, 0.2f, 0.22f), Palette.Hex(0x8A4A2A));
 
-            var light = k.Lamp(_root, f + new Vector3(0.2f, 1.3f, -0.6f), Palette.Flame, 9f, 2.3f);
+            var light = k.Lamp(_root, f + new Vector3(0.2f, 1.3f, -0.6f), Palette.Flame, 9f, 1.8f);
             Flame(f + new Vector3(0, 0.08f, 0), 1.0f, light);
             Flame(f + new Vector3(0.16f, 0.06f, 0.1f), 0.7f, null);
             Flame(f + new Vector3(-0.15f, 0.06f, -0.06f), 0.75f, null);
             _fx.Fire(_root, f + new Vector3(0, 0.15f, 0), Palette.Flame, Palette.Ember, 0.4f, 14f);
             _fx.Sparks(_root, f + new Vector3(0, 0.4f, 0), Palette.Ember, 7f, 0.35f);
             _fx.Smoke(_root, f + new Vector3(0, 1.1f, 0), new Color(0.55f, 0.5f, 0.6f, 0.14f), 0.25f, 2.5f, 0.8f);
-            k.Halo(s, f + new Vector3(0, 0.7f, -0.3f), 3.2f, Palette.Flame.WithAlpha(0.3f));
+            // It ends where the ground begins: a halo that stands in the floor draws a hard line across it.
+            k.Halo(s, f + new Vector3(0, 1.05f, -0.3f), 2.1f, Palette.Flame.WithAlpha(0.36f));
             k.Pool(s, f + new Vector3(0, 0.02f, 0), 5.2f, Palette.Torch.WithAlpha(0.28f));
 
+            k.Shadow(s, f + new Vector3(-1.45f, 0.03f, 0.35f), 1.7f, 0.6f);
+            k.Shadow(s, f + new Vector3(-1.2f, 0.035f, -0.32f), 0.95f, 0.6f);
             // A log to sit on and a pack left against it.
             k.Can(s, f + new Vector3(-1.45f, 0.2f, 0.4f), new Vector3(0.38f, 0.65f, 0.38f), Palette.Wood, new Vector3(0, 30f, 90f));
             k.Box(s, f + new Vector3(-1.2f, 0.25f, -0.3f), new Vector3(0.42f, 0.5f, 0.3f), Palette.Leather, new Vector3(0, 20f, 0));
@@ -601,7 +619,26 @@ namespace GaliosDen.Game.World
                 k.Can(root, new Vector3(0, ridge * 0.5f, side * 1.1f), new Vector3(0.06f, ridge * 0.5f + 0.1f, 0.06f), Palette.Wood);
             }
 
-            k.Box(root, new Vector3(0, 0.75f, 0.9f), new Vector3(1.6f, 1.5f, 0.05f), Palette.Hex(0x3A2A22));
+            // The family's woven diamond on the side turned to the camera.
+            var weave = k.Pivot(root, "Weave", new Vector3(half * 0.5f, ridge * 0.56f, 0.15f), new Vector3(0, 0, tilt));
+            var thread = Palette.Hex(0x8A2A4C);
+            for (int row = -3; row <= 3; row++)
+            {
+                int reach = 3 - Mathf.Abs(row);
+                const float cell = 0.11f;
+                float y = row * cell;
+                if (reach <= 1) k.Box(weave, new Vector3(0.033f, y, 0), new Vector3(0.02f, cell, cell * (reach * 2 + 1)), thread);
+                else
+                {
+                    k.Box(weave, new Vector3(0.033f, y, (reach - 0.25f) * cell), new Vector3(0.02f, cell, cell * 1.5f), thread);
+                    k.Box(weave, new Vector3(0.033f, y, -(reach - 0.25f) * cell), new Vector3(0.02f, cell, cell * 1.5f), thread);
+                }
+            }
+
+            // Both ends closed in the tent's own shape: the near one glows from the lamp inside, the far one is shade.
+            k.Solid(root, WorldMeshes.Wedge, new Vector3(0, 0.02f, 1.02f), new Vector3(half * 1.86f, ridge * 0.95f, 0.05f), Palette.Hex(0x7A4A48));
+            k.Solid(root, WorldMeshes.Wedge, new Vector3(0, 0.02f, -0.7f), new Vector3(half * 1.8f, ridge * 0.92f, 0.05f), Palette.Hex(0xE8903C), default, 0.5f);
+            for (int i = -1; i <= 1; i++) k.Shadow(root, new Vector3(0, 0.03f, i * 0.75f), 3.0f, 0.5f);
             k.Halo(root, new Vector3(0, 0.6f, -1.0f), 1.6f, Palette.Torch.WithAlpha(0.4f));
             k.Pool(root, new Vector3(0, 0.02f, -1.3f), 1.8f, Palette.Torch.WithAlpha(0.2f));
 
@@ -624,7 +661,8 @@ namespace GaliosDen.Game.World
             var slope2 = _kit.Pivot(live, "Diamond", new Vector3(half * 0.5f + 0.04f, ridge * 0.46f, 0.1f), new Vector3(0, 0, tilt));
             var diamond = _kit.LiveSolid(slope2, MeshFactory.Primitive(PrimitiveType.Cube), Vector3.zero, new Vector3(0.03f, 0.4f, 0.4f), _crest, new Vector3(45f, 0, 0));
             _kit.LiveSolid(slope2, MeshFactory.Primitive(PrimitiveType.Cube), new Vector3(0.006f, 0, 0), new Vector3(0.03f, 0.16f, 0.16f), Canvas, new Vector3(45f, 0, 0));
-            AddCrest(stripe, stripe2, flag);
+            AddCrest(stripe, null, flag);
+            _nearStripe = stripe2.GetComponent<Renderer>();
             AddCrest(diamond, null, null);
         }
 
@@ -636,13 +674,11 @@ namespace GaliosDen.Game.World
             k.Box(s, at + new Vector3(0, 3.2f, -0.05f), new Vector3(1.2f, 0.07f, 0.07f), Palette.Wood);
             k.Ball(s, at + Vector3.up * 3.48f, Vector3.one * 0.18f, Palette.Gold, default, 0.4f);
             k.Rock(s, 2, at + new Vector3(0.1f, 0.1f, 0.05f), new Vector3(0.6f, 0.35f, 0.55f), Rock);
+            k.Shadow(s, at + new Vector3(0.1f, 0.02f, 0), 1.5f, 0.6f);
 
             var hang = _kit.Pivot(_root, "Banner", at + new Vector3(0, 3.16f, -0.1f));
-            var cloth = _kit.LiveSolid(hang, WorldMeshes.Pennant, Vector3.zero, new Vector3(1.05f, 1.35f, 1f), _crest);
-            // The darker inner panel stands 4 mm proud of the cloth: at -0.012 its face lay exactly on the
-            // cloth's (both at z -0.03) and the two fought in the depth buffer, a crawling speckle.
-            float panel = FaceSeparation.Enabled ? -0.016f : -0.012f;
-            var lining = _kit.LiveSolid(hang, WorldMeshes.Pennant, new Vector3(0, -0.06f, panel), new Vector3(0.84f, 1.24f, 0.6f), Color.Lerp(_crest, Color.black, 0.3f));
+            if (_folds == null) _folds = Folds();
+            var cloth = _kit.LiveSolid(hang, _folds, Vector3.zero, new Vector3(1.05f, 1.35f, 1f), _crest);
             // The family mark, a ring crossed by a bar, over a band of diamonds.
             _kit.LiveSolid(hang, MeshFactory.Torus, new Vector3(0, -0.62f, -0.03f), new Vector3(0.42f, 0.42f, 0.42f), Palette.Gold, new Vector3(90f, 0, 0), 0.3f);
             _kit.LiveSolid(hang, MeshFactory.Primitive(PrimitiveType.Cube), new Vector3(0, -0.62f, -0.03f), new Vector3(0.08f, 0.34f, 0.02f), Palette.Gold, default, 0.3f);
@@ -656,7 +692,38 @@ namespace GaliosDen.Game.World
             _motion.Sway(hang, Vector3.right, 7f, 0.8f, 0.6f);
             _motion.Sway(hang, Vector3.up, 6f, 0.55f, 2.1f);
             AddCrest(cloth, null, null);
-            _lining = lining.GetComponent<Renderer>();
+        }
+
+        /// <summary>
+        /// Hanging cloth with a swallowtail, one wide and 1.6 long like the pennant: folds painted light on the crest and
+        /// dark in the hollow over white, so the house colour tints it.
+        /// </summary>
+        private static Mesh Folds()
+        {
+            var b = new WorldMeshBuilder();
+            const int across = 14, down = 4;
+            float Foot(float x) => -1.6f + 0.35f * (1f - Mathf.Abs(x) * 2f);
+            float Fold(float x) => Mathf.Cos(x * Mathf.PI * 5f);
+            Vector3 P(float x, float t) => new Vector3(x, Foot(x) * t, -0.012f * Fold(x) * Mathf.Clamp01(t * 2f));
+            Color Tone(float x, float t)
+            {
+                float v = Mathf.Lerp(0.62f, 1f, 0.5f + 0.5f * Fold(x));
+                v *= Mathf.Lerp(0.7f, 1f, Mathf.Clamp01(t * 6f));
+                return new Color(v, v * 0.96f, v, 1f);
+            }
+
+            for (int i = 0; i < across; i++)
+            {
+                float x0 = i / (float)across - 0.5f, x1 = (i + 1) / (float)across - 0.5f;
+                for (int r = 0; r < down; r++)
+                {
+                    float t0 = r / (float)down, t1 = (r + 1) / (float)down;
+                    b.Quad(P(x0, t1), P(x0, t0), P(x1, t0), P(x1, t1), Tone(x0, t1), Tone(x0, t0), Tone(x1, t0), Tone(x1, t1));
+                    b.Quad(P(x0, t0), P(x0, t1), P(x1, t1), P(x1, t0), Tone(x0, t0) * 0.7f, Tone(x0, t1) * 0.7f, Tone(x1, t1) * 0.7f, Tone(x1, t0) * 0.7f);
+                }
+            }
+
+            return b.ToMesh("Hall Banner");
         }
 
         private void AddCrest(Transform a, Transform b, Transform c)
@@ -795,7 +862,9 @@ namespace GaliosDen.Game.World
         {
             var pivot = _kit.Pivot(_root, "Flame", at);
             _kit.Flame(pivot, Vector3.zero, new Vector3(0.45f, 1f, 0.45f) * size, Palette.Flame);
-            _kit.Flame(pivot, new Vector3(0, 0.02f * size, 0), new Vector3(0.24f, 0.6f, 0.24f) * size, Palette.Ember);
+            // The hot core stands a little towards the camera, or the outer flame would hide it.
+            _kit.Flame(pivot, new Vector3(0, 0.02f * size, -0.2f * size), new Vector3(0.28f, 0.62f, 0.2f) * size, Palette.Ember);
+            _kit.Flame(pivot, new Vector3(0, 0.03f * size, -0.31f * size), new Vector3(0.15f, 0.34f, 0.12f) * size, Palette.Hex(0xFFF3CC));
             _motion.Fire(pivot, light, 0.32f, at.x * 2.3f + at.z * 1.1f);
         }
     }

@@ -51,6 +51,9 @@ namespace GaliosDen.Game.World
         public float KeyIntensity { get; private set; }
         public Vector3 KeyEuler { get; private set; }
 
+        /// <summary>Darkness around the fight: x where walls meet the floor, y in the vault, z in the foreground, w in the corners (0 to 1).</summary>
+        public Vector4 Depth { get; private set; }
+
         /// <summary>Colour of real fire light and of flames.</summary>
         public Color Fire { get; private set; }
         public Color FireCore { get; private set; }
@@ -71,30 +74,31 @@ namespace GaliosDen.Game.World
             Subtitle = "Cold stone, and candles nobody lit",
             Floor = 1,
             // Concept 07: a warm, lifted violet, with the far end hazed rather than black.
-            Stone = Palette.Hex(0x5E3C79),
-            StoneLight = Palette.Hex(0x7E5698),
-            StoneDark = Palette.Hex(0x3A2452),
-            Ground = Palette.Hex(0x55396F),
-            GroundLight = Palette.Hex(0x6B4A88),
-            Grout = Palette.Hex(0x1F1230),
+            Stone = Palette.Hex(0x50396A),
+            StoneLight = Palette.Hex(0x6E5486),
+            StoneDark = Palette.Hex(0x322349),
+            Ground = Palette.Hex(0x4F3A69),
+            GroundLight = Palette.Hex(0x644C80),
+            Grout = Palette.Hex(0x1A1029),
             Trim = Palette.Hex(0x8F8AA8),
             Cloth = Palette.Hex(0x4B2E83),
             Accent = Palette.Hex(0xFFB347),
             AccentAlt = Palette.Hex(0xB9A7FF),
-            Fog = Palette.Hex(0x3A2259),
-            FogStart = 9f,
-            FogEnd = 50f,
-            AmbientTop = Palette.Hex(0x6C4E98),
-            AmbientBottom = Palette.Hex(0x2C1C44),
-            Rim = Palette.Hex(0xC9B8FF),
-            Key = new Color(0.86f, 0.74f, 0.96f),
-            KeyIntensity = 0.8f,
+            Fog = Palette.Hex(0x5A4590),
+            FogStart = 10f,
+            FogEnd = 60f,
+            AmbientTop = Palette.Hex(0x665394),
+            AmbientBottom = Palette.Hex(0x2A2148),
+            Rim = Palette.Hex(0xD9CCFF),
+            Key = new Color(0.98f, 0.86f, 0.9f),
+            KeyIntensity = 0.82f,
             KeyEuler = new Vector3(52f, -35f, 0f),
             Fire = Palette.Hex(0xFFB347),
             FireCore = Palette.Hex(0xFFF1C2),
             Mote = Palette.Hex(0xD9CCFF),
             GlowPulse = 0.08f,
             UiTint = Palette.Hex(0xA898FF),
+            Depth = new Vector4(0.35f, 0.2f, 0.36f, 0.28f),
         };
 
         internal static BiomeTheme HexLibrary() => new BiomeTheme
@@ -111,15 +115,15 @@ namespace GaliosDen.Game.World
             GroundLight = Palette.Hex(0x3A4078),
             Grout = Palette.Hex(0x10122A),
             Trim = Palette.Hex(0xE3B341),
-            Cloth = Palette.Hex(0x7A1E45),
+            Cloth = Palette.Hex(0x6A1F3E),
             Accent = Palette.Hex(0x4CFFB0),
             AccentAlt = Palette.Hex(0xFFD36B),
-            Fog = Palette.Hex(0x141535),
-            FogStart = 8f,
-            FogEnd = 40f,
+            Fog = Palette.Hex(0x232650),
+            FogStart = 10f,
+            FogEnd = 46f,
             AmbientTop = Palette.Hex(0x4C4F92),
             AmbientBottom = Palette.Hex(0x15162F),
-            Rim = Palette.Hex(0x9FFFE0),
+            Rim = Palette.Hex(0xBFF5E6),
             Key = new Color(0.96f, 0.9f, 0.78f),
             KeyIntensity = 0.68f,
             KeyEuler = new Vector3(55f, 30f, 0f),
@@ -128,6 +132,7 @@ namespace GaliosDen.Game.World
             Mote = Palette.Hex(0xFFDF8A),
             GlowPulse = 0.12f,
             UiTint = Palette.Hex(0x4FE0C8),
+            Depth = new Vector4(0.3f, 0.18f, 0.28f, 0.26f),
         };
 
         internal static BiomeTheme OssuaryForge() => new BiomeTheme
@@ -137,23 +142,23 @@ namespace GaliosDen.Game.World
             Subtitle = "Bones in the walls, fire in the floor",
             Floor = 7,
             // Concept 07: ember brick and bone over plum iron, lava light from below.
-            Stone = Palette.Hex(0x4A2442),
-            StoneLight = Palette.Hex(0x6B3552),
-            StoneDark = Palette.Hex(0x2A1426),
-            Ground = Palette.Hex(0x553760),
-            GroundLight = Palette.Hex(0x684474),
+            Stone = Palette.Hex(0x4C2836),
+            StoneLight = Palette.Hex(0x6E3D48),
+            StoneDark = Palette.Hex(0x2A1622),
+            Ground = Palette.Hex(0x462E4E),
+            GroundLight = Palette.Hex(0x553A5E),
             Grout = Palette.Hex(0x1A0C16),
             Trim = Palette.Hex(0x6F6A6A),
             Cloth = Palette.Hex(0x5E2A1A),
             Accent = Palette.Hex(0xFF6A1A),
             AccentAlt = Palette.Hex(0xFFD166),
-            Fog = Palette.Hex(0x2C1226),
-            FogStart = 8f,
-            FogEnd = 46f,
-            AmbientTop = Palette.Hex(0x5A3C70),
-            AmbientBottom = Palette.Hex(0x2A1030),
-            Rim = Palette.Hex(0xFFB27A),
-            Key = new Color(0.86f, 0.72f, 0.95f),
+            Fog = Palette.Hex(0x4A2E48),
+            FogStart = 10f,
+            FogEnd = 52f,
+            AmbientTop = Palette.Hex(0x54406A),
+            AmbientBottom = Palette.Hex(0x331630),
+            Rim = Palette.Hex(0xFFC79A),
+            Key = new Color(0.96f, 0.78f, 0.82f),
             KeyIntensity = 0.55f,
             KeyEuler = new Vector3(48f, -20f, 0f),
             Fire = Palette.Hex(0xFF7A1A),
@@ -161,6 +166,7 @@ namespace GaliosDen.Game.World
             Mote = Palette.Hex(0xFF9A3A),
             GlowPulse = 0.22f,
             UiTint = Palette.Hex(0xFF8A3D),
+            Depth = new Vector4(0.3f, 0.18f, 0.42f, 0.3f),
         };
 
         internal static BiomeTheme ShadowCourt() => new BiomeTheme
@@ -170,22 +176,22 @@ namespace GaliosDen.Game.World
             Subtitle = "The moon is the only guest still welcome",
             Floor = 10,
             // Concept 07: indigo marble and a plum runner, gold trim, moonlight from the left.
-            Stone = Palette.Hex(0x332942),
-            StoneLight = Palette.Hex(0x463A5E),
-            StoneDark = Palette.Hex(0x1A1426),
+            Stone = Palette.Hex(0x3A3150),
+            StoneLight = Palette.Hex(0x50466E),
+            StoneDark = Palette.Hex(0x201A30),
             Ground = Palette.Hex(0x51465F),
             GroundLight = Palette.Hex(0x2C2440),
             Grout = Palette.Hex(0x0E0A16),
             Trim = Palette.Hex(0xDBAC55),
-            Cloth = Palette.Hex(0x8C2A4E),
+            Cloth = Palette.Hex(0x7A2448),
             Accent = Palette.Hex(0xDED8F5),
             AccentAlt = Palette.Hex(0xFF6B4A),
-            Fog = Palette.Hex(0x1E1730),
-            FogStart = 9f,
-            FogEnd = 38f,
-            AmbientTop = Palette.Hex(0x4A3C6E),
-            AmbientBottom = Palette.Hex(0x140F20),
-            Rim = Palette.Hex(0xD8CCFF),
+            Fog = Palette.Hex(0x2C2546),
+            FogStart = 10f,
+            FogEnd = 46f,
+            AmbientTop = Palette.Hex(0x524680),
+            AmbientBottom = Palette.Hex(0x1C1830),
+            Rim = Palette.Hex(0xE2DAFF),
             Key = new Color(0.8f, 0.78f, 1f),
             KeyIntensity = 0.85f,
             KeyEuler = new Vector3(58f, 38f, 0f),
@@ -194,6 +200,7 @@ namespace GaliosDen.Game.World
             Mote = Palette.Hex(0xDED8F5),
             GlowPulse = 0.04f,
             UiTint = Palette.Hex(0xE04A5F),
+            Depth = new Vector4(0.3f, 0.15f, 0.24f, 0.24f),
         };
 
         internal static BiomeTheme Deep() => new BiomeTheme
@@ -203,23 +210,23 @@ namespace GaliosDen.Game.World
             Subtitle = "Below the floors that have names",
             Floor = 13,
             // Concept 07: a flooded cistern in violet stone, amber lanterns, indigo haze.
-            Stone = Palette.Hex(0x584473),
-            StoneLight = Palette.Hex(0x6E5A8C),
-            StoneDark = Palette.Hex(0x2C2950),
-            Ground = Palette.Hex(0x5A4878),
-            GroundLight = Palette.Hex(0x6A5888),
+            Stone = Palette.Hex(0x5A4180),
+            StoneLight = Palette.Hex(0x7A5AA2),
+            StoneDark = Palette.Hex(0x2C2450),
+            Ground = Palette.Hex(0x51406F),
+            GroundLight = Palette.Hex(0x625082),
             Grout = Palette.Hex(0x16132A),
             Trim = Palette.Hex(0x93634E),
             Cloth = Palette.Hex(0x4A1830),
             Accent = Palette.Hex(0x5CF2FF),
             AccentAlt = Palette.Hex(0xBA80E6),
-            Fog = Palette.Hex(0x2A2450),
-            FogStart = 8f,
-            FogEnd = 34f,
+            Fog = Palette.Hex(0x4E4290),
+            FogStart = 11f,
+            FogEnd = 54f,
             AmbientTop = Palette.Hex(0x5A4C86),
-            AmbientBottom = Palette.Hex(0x1A1630),
-            Rim = Palette.Hex(0xB8A8FF),
-            Key = new Color(0.78f, 0.74f, 1f),
+            AmbientBottom = Palette.Hex(0x201C3C),
+            Rim = Palette.Hex(0xCFC4FF),
+            Key = new Color(0.86f, 0.8f, 0.96f),
             KeyIntensity = 0.6f,
             KeyEuler = new Vector3(50f, -10f, 0f),
             Fire = Palette.Hex(0xFFAD4A),
@@ -227,6 +234,7 @@ namespace GaliosDen.Game.World
             Mote = Palette.Hex(0xB8A8FF),
             GlowPulse = 0.18f,
             UiTint = Palette.Hex(0x8F6BFF),
+            Depth = new Vector4(0.35f, 0.18f, 0.42f, 0.3f),
         };
 
         /// <summary>
@@ -241,7 +249,7 @@ namespace GaliosDen.Game.World
             int step = Mathf.Max(0, floor - Floor);
             if (Id == BiomeId.Deep)
             {
-                float dark = Mathf.Clamp01(step * BiomeThemes.DeepDarkenPerFloor);
+                float dark = Mathf.Min(step * BiomeThemes.DeepDarkenPerFloor, BiomeThemes.DeepDarkenMax);
                 float vivid = 1f + Mathf.Min(step * BiomeThemes.DeepSaturatePerFloor, BiomeThemes.DeepSaturateMax);
                 t.Fog = Darken(Fog, dark);
                 t.Stone = Darken(Stone, dark * 0.8f);
@@ -293,7 +301,8 @@ namespace GaliosDen.Game.World
     {
         public const int FloorsPerBiome = 3;
         public const int DeepStartsAt = 13;
-        internal const float DeepDarkenPerFloor = 0.07f;
+        internal const float DeepDarkenPerFloor = 0.05f;
+        internal const float DeepDarkenMax = 0.32f;
         internal const float DeepSaturatePerFloor = 0.12f;
         internal const float DeepSaturateMax = 0.8f;
 

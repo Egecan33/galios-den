@@ -20,13 +20,20 @@ namespace GaliosDen.Game.World
         private const float Spring = 4.4f;
         private const float Apex = 6.9f;
         private const float LanternY = 3.15f;
-        private const float NicheStart = 1.3f;
-        private const float NicheEnd = 2.7f;
-        private const float RowHeight = 0.85f;
+        private const float NicheStart = 1.25f;
+        private const float NicheEnd = 2.75f;
+        private const float RowHeight = 1.06f;
+        private const int Rows = 4;
 
-        private static readonly Color CoffinWood = Palette.Hex(0x4A3430);
-        private static readonly Color CoffinLid = Palette.Hex(0x5C423A);
-        private static readonly Color Silver = Palette.Hex(0xB8B4C8);
+        /// <summary>The plane behind the wall stones: what shows in their joints.</summary>
+        private const float JointFace = WallFace + 0.1f;
+        private const float NicheBack = WallFace + 0.62f;
+
+        private static readonly Color CoffinWood = Palette.Hex(0x3E2A2C);
+        private static readonly Color CoffinLid = Palette.Hex(0x4E3634);
+        private static readonly Color Silver = Palette.Hex(0x9A94AE);
+        private static readonly Color DustyBone = Palette.Hex(0xA89AA4);
+        private static readonly Color ChandelierIron = Palette.Hex(0x3A2C3A);
         private static readonly Color LanternGlass = Palette.Hex(0xA8581A);
         private static readonly Color GateEyes = Palette.Hex(0x2A9A9A);
         private static readonly Color GateDoor = Palette.Hex(0xA8601E);
@@ -49,27 +56,35 @@ namespace GaliosDen.Game.World
         {
             _chandelier = Kit.Model("Crypt Chandelier", root =>
             {
-                Kit.Ring(root, Vector3.zero, new Vector3(1.3f, 0.5f, 1.3f), Iron);
+                // A flat iron hoop with a dish under every candle, on three thin chains from one ring.
+                Kit.Ring(root, Vector3.zero, new Vector3(1.34f, 0.5f, 1.34f), ChandelierIron);
+                Kit.Can(root, new Vector3(0, -0.02f, 0), new Vector3(0.2f, 0.05f, 0.2f), ChandelierIron);
+                Kit.Ball(root, new Vector3(0, -0.12f, 0), new Vector3(0.16f, 0.22f, 0.16f), ChandelierIron);
+                for (int i = 0; i < 3; i++)
+                {
+                    float a = i * 60f + 30f;
+                    Kit.Box(root, new Vector3(0, -0.01f, 0), new Vector3(1.24f, 0.035f, 0.045f), ChandelierIron, new Vector3(0, a, 0));
+                }
+
                 for (int i = 0; i < 6; i++)
                 {
                     float a = i * 60f * Mathf.Deg2Rad;
                     var p = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 0.65f;
-                    Kit.Can(root, p + Vector3.up * 0.06f, new Vector3(0.14f, 0.05f, 0.14f), Iron);
-                    Kit.Can(root, p + Vector3.up * 0.2f, new Vector3(0.09f, 0.12f, 0.09f), Wax);
+                    Kit.Can(root, p + Vector3.up * 0.07f, new Vector3(0.2f, 0.025f, 0.2f), ChandelierIron);
+                    Kit.Can(root, p + Vector3.up * 0.2f, new Vector3(0.11f, 0.13f, 0.11f), Wax);
                 }
 
+                var top = new Vector3(0, 1.15f, 0);
                 for (int i = 0; i < 3; i++)
                 {
                     float a = (i * 120f + 30f) * Mathf.Deg2Rad;
-                    var foot = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 0.62f;
-                    var top = new Vector3(0, 1.1f, 0);
-                    var mid = (foot + top) * 0.5f;
+                    var foot = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 0.64f;
                     var dir = top - foot;
-                    Kit.Box(root, mid, new Vector3(0.025f, dir.magnitude, 0.025f), Iron, Quaternion.FromToRotation(Vector3.up, dir).eulerAngles);
+                    Kit.Box(root, (foot + top) * 0.5f, new Vector3(0.022f, dir.magnitude, 0.022f), ChandelierIron, Quaternion.FromToRotation(Vector3.up, dir).eulerAngles);
                 }
 
-                Kit.Box(root, new Vector3(0, 2.2f, 0), new Vector3(0.04f, 2.2f, 0.04f), Iron);
-                Kit.Ball(root, new Vector3(0, -0.12f, 0), new Vector3(0.18f, 0.26f, 0.18f), Iron);
+                Kit.Ball(root, top, Vector3.one * 0.09f, ChandelierIron);
+                Kit.Box(root, new Vector3(0, 2.2f, 0), new Vector3(0.026f, 2.1f, 0.026f), ChandelierIron);
             });
         }
 
@@ -90,36 +105,35 @@ namespace GaliosDen.Game.World
             var t = s.Theme;
             var k = Kit;
 
-            // Floor: big slabs in a grout bed, sometimes a grave slab in the middle.
+            // Floor: big slabs in a grout bed, once in a while a grave slab in the middle.
             Bed(s, t.Grout);
             Slabs(s, 2, 2f, t.Ground, t.GroundLight, 0.09f, 0.5f);
-            if (s.Variant % 3 == 1) GraveSlab(s);
+            if (s.Variant == 7) GraveSlab(s);
             WallShadows(s, 0.35f, 1.3f);
 
-            // Walls: ashlar with burial niches, square piers, a cornice and a ribbed vault.
+            // Walls: a few big blocks per bay with deep joints, darker than the floor; burial niches every other bay.
             bool niche = s.Variant % 2 == 0;
-            WallMass(s, Apex + 1f, t.StoneDark);
-            Bricks(s, 6, RowHeight, t.StoneDark, t.Stone, niche ? 1 << 2 : 0, NicheStart, NicheEnd);
+            Walls(s, niche);
             for (int side = -1; side <= 1; side += 2)
             {
-                SquarePillar(s, side * PillarX, 0f, PierWidth, Spring, t.Stone, t.StoneLight);
-                k.Box(s.Static, new Vector3(side * (PillarX - PierWidth * 0.5f - 0.02f), Spring * 0.5f, 0f), new Vector3(0.05f, Spring - 0.8f, PierWidth * 0.55f),
-                    Color.Lerp(t.Stone, t.StoneDark, 0.35f));
-                k.Box(s.Static, new Vector3(side * (WallFace - 0.1f), Spring - 0.12f, Length * 0.5f), new Vector3(0.4f, 0.24f, Length + 0.02f), t.StoneLight);
+                Pier(s, side);
                 if (niche) Niche(s, side);
             }
 
-            Arch(s, 0f, PillarX, Spring, Apex, 0.62f, 1.0f, 9, t.StoneLight, Color.Lerp(t.StoneLight, Color.white, 0.12f));
-            Vault(s, PillarX, Spring, Apex, 0.4f, 11, t.StoneDark);
+            // The vault: heavy ribs of cut stones over the piers, plain dark slabs between them.
+            Rib(s);
+            Vault(s, PillarX, Spring, Apex, 0.4f, 9, Color.Lerp(t.StoneDark, t.Stone, 0.85f));
 
-            // A lantern on a bracket on each pier; every other segment one of them casts real light.
-            for (int side = -1; side <= 1; side += 2)
+            // Lanterns on every second pair of piers, so the lane runs from one pool of light to the
+            // next; one of each pair casts real light, left and right in turn.
+            if ((s.Index & 1) == 0)
             {
-                var face = new Vector3(side * (PillarX - PierWidth * 0.5f), LanternY, 0f);
-                var glass = WallLantern(s, face, side, Iron, LanternGlass, t.Fire, 0.46f);
                 int lit = ((s.Index >> 1) & 1) == 0 ? -1 : 1;
-                if ((s.Index & 1) == 0 && side == lit)
+                for (int side = -1; side <= 1; side += 2)
                 {
+                    var face = new Vector3(side * (PillarX - PierWidth * 0.5f), LanternY, 0f);
+                    var glass = WallLantern(s, face, side, Iron, LanternGlass, t.Fire, 0.46f, pier: PierWidth);
+                    if (side != lit) continue;
                     var lamp = k.Lamp(s.Live, glass + new Vector3(-side * 0.5f, -0.3f, -0.4f), t.Fire, 7.5f, 1.2f);
                     s.Motion.Flicker(lamp, 0.16f, s.Phase());
                 }
@@ -132,33 +146,34 @@ namespace GaliosDen.Game.World
                     t.AccentAlt.WithAlpha(0.07f), new Vector3(90, s.Range(0f, 180f), 0));
             }
 
-            // Along the walls: a stone coffin on one side, and on the other candles, skulls or the old crypt's things.
+            // Along the walls, one clear thing per side: a stone coffin, and across from it candles on a
+            // plinth, a second coffin with candles on its lid, or what is left of the first crypt.
             int coffin = (s.Index & 1) == 0 ? -1 : 1;
             int other = -coffin;
-            var lid = Color.Lerp(t.StoneLight, t.Trim, 0.15f);
-            StoneCoffin(s, coffin, 2f, t.Stone, lid, Color.Lerp(lid, Color.white, 0.18f), t.StoneDark);
+            StoneCoffin(s, coffin, 2.05f);
             switch (s.Variant % 4)
             {
                 case 0:
-                    CandleBlock(s, new Vector3(other * 1.85f, 0, s.Range(0.9f, 1.3f)), t.Stone, t.StoneLight, 2 + s.Pick(2));
-                    SkullAndBones(s, new Vector3(other * 1.75f, 0, s.Range(2.4f, 2.9f)), 1f, other * 25f);
+                    CandlePlinth(s, new Vector3(other * 1.95f, 0, 0.98f), 0.46f, 2);
+                    SmallSkull(s, new Vector3(other * 2.05f, 0, s.Range(2.5f, 2.9f)), other * 25f);
                     break;
                 case 1:
-                    StoneCoffin(s, other, 2f, t.Stone, lid, Color.Lerp(lid, Color.white, 0.18f), t.StoneDark);
-                    CandleBlock(s, new Vector3(coffin * 1.7f, 0, 3.45f), t.Stone, t.StoneLight, 2);
+                    StoneCoffin(s, other, 2.05f);
+                    Candles(s, new Vector3(other * 2.1f, 0.96f, 2.62f), 3, 0.15f, pool: false, scale: 0.95f);
                     break;
                 case 2:
-                    Sarcophagus(s, other);
+                    CandlePlinth(s, new Vector3(other * 1.95f, 0, 1.02f), 0.62f, 3);
+                    if (s.Chance(0.5f)) Urns(s, new Vector3(other * 2.35f, 0, s.Range(2.1f, 2.5f)));
+                    else SmallSkull(s, new Vector3(other * 1.95f, 0, s.Range(2.3f, 2.7f)), other * -20f);
                     break;
                 default:
-                    if (s.Chance(0.5f)) Coffin(s, other, s.Range(1.5f, 2.5f), lying: false);
-                    else Urns(s, new Vector3(other * 2.3f, 0, s.Range(1.2f, 2.2f)));
-                    BonePile(s, new Vector3(other * 1.85f, 0, s.Range(2.9f, 3.2f)), 0.9f);
+                    if (s.Chance(0.5f)) Coffin(s, other, s.Range(1.6f, 2.4f), lying: false);
+                    else Coffin(s, other, 0.95f, lying: true);
+                    CandlePlinth(s, new Vector3(other * 1.95f, 0, 3.15f), 0.34f, 2);
                     break;
             }
 
-            if (s.Chance(0.45f)) SkullAndBones(s, new Vector3(coffin * s.Range(1.4f, 1.55f), 0, s.Range(0.6f, 0.8f)), 0.85f, s.Range(-30f, 30f));
-            if (s.Variant % 3 == 2) Candles(s, new Vector3(coffin * 2.25f, 0.94f, 2.8f), 2, 0.1f, pool: false, scale: 0.75f);
+            if (s.Variant % 3 == 1) SmallSkull(s, new Vector3(coffin * 1.72f, 0, 0.78f), coffin * 30f);
 
             // A faint cobweb tucked into a pier corner now and then, well below the vault.
             if (s.Variant % 4 == 3)
@@ -182,53 +197,214 @@ namespace GaliosDen.Game.World
                     Flame(s, hang, p, 0.15f, t.Fire, t.FireCore);
                 }
 
+                k.Halo(s.Static, new Vector3(0, Apex + 0.25f + ringY + 0.4f, 1.6f), 2.6f, t.Fire.WithAlpha(0.13f));
                 s.Motion.Sway(hang, Vector3.forward, 1.6f, 0.6f, s.Phase());
             }
         }
 
-        /// <summary>A pale engraved slab let into the floor: somebody is under the fight lane.</summary>
+        /// <summary>
+        /// Both side walls: four courses of big blocks in running bond, each with
+        /// a cut edge, standing proud of a dark plane that shows in the joints.
+        /// The plane is left open where a burial niche goes in.
+        /// </summary>
+        private void Walls(Segment s, bool niche)
+        {
+            var t = s.Theme;
+            var k = Kit;
+            var joint = Color.Lerp(t.StoneDark, t.Grout, 0.65f);
+            float top = Spring + 0.3f;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float mass = side * (JointFace + 0.3f);
+                if (niche)
+                {
+                    float y0 = RowHeight, y1 = RowHeight * 2f;
+                    k.Box(s.Static, new Vector3(mass, y0 * 0.5f, Length * 0.5f), new Vector3(0.6f, y0, Length + 0.02f), joint);
+                    k.Box(s.Static, new Vector3(mass, (y1 + top) * 0.5f, Length * 0.5f), new Vector3(0.6f, top - y1, Length + 0.02f), joint);
+                    k.Box(s.Static, new Vector3(mass, (y0 + y1) * 0.5f, NicheStart * 0.5f - 0.01f), new Vector3(0.6f, y1 - y0, NicheStart + 0.02f), joint);
+                    k.Box(s.Static, new Vector3(mass, (y0 + y1) * 0.5f, (Length + NicheEnd) * 0.5f + 0.01f), new Vector3(0.6f, y1 - y0, Length - NicheEnd + 0.02f), joint);
+                    k.Box(s.Static, new Vector3(side * (NicheBack + 0.1f), (y0 + y1) * 0.5f, (NicheStart + NicheEnd) * 0.5f),
+                        new Vector3(0.2f, y1 - y0 + 0.1f, NicheEnd - NicheStart + 0.1f), t.StoneDark);
+                }
+                else
+                {
+                    k.Box(s.Static, new Vector3(mass, top * 0.5f, Length * 0.5f), new Vector3(0.6f, top, Length + 0.02f), joint);
+                }
+
+                for (int row = 0; row < Rows; row++)
+                {
+                    float z = (row & 1) == 0 ? 0f : -0.95f;
+                    while (z < Length)
+                    {
+                        float length = s.Range(1.55f, 2.1f);
+                        float z0 = Mathf.Max(0f, z);
+                        float z1 = Mathf.Min(Length, z + length);
+                        z += length;
+                        float proud = s.Range(0f, 0.07f);
+                        var tone = Color.Lerp(t.StoneDark, t.Stone, s.Range(0.4f, 1f));
+                        if (niche && row == 1 && z1 > NicheStart && z0 < NicheEnd)
+                        {
+                            // Trim the block to stop at the hole.
+                            if (z0 < NicheStart) z1 = NicheStart;
+                            else if (z1 > NicheEnd) z0 = NicheEnd;
+                            else continue;
+                        }
+
+                        if (z1 - z0 < 0.25f) continue;
+                        Masonry.Block(k, s, s.Static, new Vector3(side * (WallFace - proud + 0.15f), RowHeight * (row + 0.5f), (z0 + z1) * 0.5f),
+                            new Vector3(0.3f, RowHeight - 0.05f, z1 - z0 - 0.05f), 0.05f, Color.Lerp(tone, t.StoneLight, 0.3f), 0.8f);
+                    }
+                }
+
+                // The string course the vault springs from.
+                Masonry.Block(k, s, s.Static, new Vector3(side * (WallFace - 0.04f), Spring - 0.06f, Length * 0.5f), new Vector3(0.44f, 0.26f, Length + 0.02f), 0.04f,
+                    t.Stone, 0.86f, underside: true);
+            }
+        }
+
+        /// <summary>A square pier with cut corners, a stepped foot, a neck band and one heavy cap block.</summary>
+        private void Pier(Segment s, int side)
+        {
+            var t = s.Theme;
+            var k = Kit;
+            float x = side * PillarX;
+            var shaft = Color.Lerp(t.Stone, t.StoneDark, 0.12f);
+            var trim = Color.Lerp(t.Stone, t.StoneLight, 0.7f);
+            Masonry.Block(k, s, s.Static, new Vector3(x, 2.2f, 0f), new Vector3(PierWidth, 3.7f, PierWidth), 0.07f, Color.Lerp(shaft, t.StoneLight, 0.3f), 0.84f);
+            Masonry.Block(k, s, s.Static, new Vector3(x, 0.19f, 0f), new Vector3(PierWidth + 0.3f, 0.38f, PierWidth + 0.3f), 0.06f, trim, 0.8f);
+            Masonry.Block(k, s, s.Static, new Vector3(x, 0.45f, 0f), new Vector3(PierWidth + 0.12f, 0.16f, PierWidth + 0.12f), 0.05f, trim, 0.8f);
+            Masonry.Block(k, s, s.Static, new Vector3(x, Spring - 0.58f, 0f), new Vector3(PierWidth + 0.1f, 0.12f, PierWidth + 0.1f), 0.03f, trim, 0.8f, underside: true);
+            Masonry.Block(k, s, s.Static, new Vector3(x, Spring - 0.26f, 0f), new Vector3(PierWidth + 0.32f, 0.52f, PierWidth + 0.32f), 0.06f, trim, 0.86f, underside: true);
+        }
+
+        /// <summary>One rib of the vault: nine cut stones with dark joints and a keystone that hangs lower than the rest.</summary>
+        private void Rib(Segment s)
+        {
+            var t = s.Theme;
+            var k = Kit;
+            const int stones = 9;
+            const float thickness = 0.66f;
+            const float depth = 1.0f;
+            const float joint = 0.006f;
+            Vector3 On(float a, float lift) => new Vector3(-Mathf.Cos(a) * (PillarX + lift), Spring + Mathf.Sin(a) * (Apex - Spring + lift), 0f);
+            for (int i = 0; i < stones; i++)
+            {
+                float a0 = Mathf.PI * i / stones;
+                float a1 = Mathf.PI * (i + 1) / stones;
+                bool key = i == stones / 2;
+                float drop = key ? -0.12f : 0f;
+                float deep = key ? depth * 1.16f : depth;
+                float gap = key ? -joint : joint;
+
+                // Lower stones catch the lanterns; the crown sinks into the dark.
+                float height = Mathf.Sin((a0 + a1) * 0.5f);
+                var tone = Color.Lerp(t.StoneLight, t.Stone, Mathf.Lerp(0f, 0.45f, height) + s.Range(-0.1f, 0.14f));
+                if (key) tone = Color.Lerp(t.StoneLight, Color.white, 0.06f);
+                Masonry.Voussoir(k, s, s.Static, On(a0 + gap, drop), On(a1 - gap, drop), On(a1 - gap, thickness), On(a0 + gap, thickness), deep, 0.05f, tone, 0.86f);
+
+                // A dark band just behind the faces closes the joints.
+                var dark = Color.Lerp(t.StoneDark, t.Grout, 0.5f);
+                Masonry.Voussoir(k, s, s.Static, On(a0, 0.05f), On(a1, 0.05f), On(a1, thickness - 0.05f), On(a0, thickness - 0.05f), depth - 0.14f, 0.01f, dark, 1f);
+            }
+        }
+
+        /// <summary>An engraved slab let into the floor, level with it: somebody is under the fight lane.</summary>
         private void GraveSlab(Segment s)
         {
             var t = s.Theme;
             var k = Kit;
-            float z = s.Range(1.6f, 2.4f);
-            var slab = Color.Lerp(t.GroundLight, t.Trim, 0.35f);
-            k.Box(s.Static, new Vector3(0, 0.01f, z), new Vector3(1.25f, 0.2f, 2.2f), slab);
-            k.Box(s.Static, new Vector3(0, 0.09f, z), new Vector3(1.05f, 0.06f, 2.0f), Color.Lerp(slab, Color.white, 0.08f));
-            var groove = Color.Lerp(t.Grout, slab, 0.25f);
-            k.Box(s.Static, new Vector3(0, 0.115f, z + 0.15f), new Vector3(0.09f, 0.02f, 1.1f), groove);
-            k.Box(s.Static, new Vector3(0, 0.115f, z + 0.38f), new Vector3(0.56f, 0.02f, 0.09f), groove);
-            for (int i = 0; i < 3; i++)
-            {
-                k.Box(s.Static, new Vector3(0, 0.115f, z - 0.55f - i * 0.14f), new Vector3(0.5f - i * 0.08f, 0.02f, 0.04f), groove);
-            }
+            const float z = 2f;
+            var slab = Color.Lerp(t.Ground, t.GroundLight, 0.6f);
+            k.Box(s.Static, new Vector3(0, -0.06f, z), new Vector3(1.4f, 0.2f, 2.3f), t.Grout);
+            Masonry.Block(k, s, s.Static, new Vector3(0, -0.04f, z), new Vector3(1.26f, 0.2f, 2.16f), 0.03f, Color.Lerp(slab, t.StoneLight, 0.4f), 0.88f);
+            var groove = Color.Lerp(t.Grout, slab, 0.3f);
+            k.Box(s.Static, new Vector3(0, 0.058f, z + 0.15f), new Vector3(0.09f, 0.02f, 1.1f), groove);
+            k.Box(s.Static, new Vector3(0, 0.058f, z + 0.38f), new Vector3(0.56f, 0.02f, 0.09f), groove);
         }
 
-        /// <summary>A loculus: a dark recess in the wall with a skull and a stub of candle.</summary>
+        /// <summary>A loculus: a deep recess in the wall with a skull and a stub of candle that lights its back.</summary>
         private void Niche(Segment s, int side)
         {
             var t = s.Theme;
             var k = Kit;
-            float y0 = RowHeight * 2f;
-            float y1 = RowHeight * 3f;
+            float y0 = RowHeight;
+            float y1 = RowHeight * 2f;
             float zc = (NicheStart + NicheEnd) * 0.5f;
             float length = NicheEnd - NicheStart;
-            k.Box(s.Static, new Vector3(side * (WallFace + 0.45f), (y0 + y1) * 0.5f, zc), new Vector3(0.1f, y1 - y0, length), t.Grout);
-            k.Box(s.Static, new Vector3(side * (WallFace + 0.2f), y0 - 0.06f, zc), new Vector3(0.62f, 0.14f, length + 0.25f), t.StoneLight);
-            k.Box(s.Static, new Vector3(side * (WallFace + 0.2f), y1 + 0.05f, zc), new Vector3(0.62f, 0.16f, length + 0.3f), t.StoneLight);
-            if (s.Chance(0.7f))
+            var trim = Color.Lerp(t.Stone, t.StoneLight, 0.55f);
+            Masonry.Block(k, s, s.Static, new Vector3(side * (WallFace + 0.12f), y0 - 0.03f, zc), new Vector3(0.5f, 0.13f, length + 0.2f), 0.03f, trim);
+            Masonry.Block(k, s, s.Static, new Vector3(side * (WallFace + 0.12f), y1 + 0.02f, zc), new Vector3(0.46f, 0.18f, length + 0.26f), 0.03f, trim, underside: true);
+            float skullZ = zc + s.Range(-0.35f, -0.15f);
+            Skull(s.Static, new Vector3(side * (WallFace + 0.2f), y0 + 0.03f, skullZ), 0.32f, side * -90f + s.Range(-20f, 20f), DustyBone, Palette.Night);
+            var at = new Vector3(side * (WallFace + 0.2f), y0 + 0.03f, zc + 0.35f);
+            float h = s.Range(0.16f, 0.26f);
+            k.Can(s.Static, at + Vector3.up * (h * 0.5f), new Vector3(0.12f, h * 0.5f, 0.12f), Wax);
+            Flame(s, s.Live, at + Vector3.up * (h + 0.01f), 0.17f, t.Fire, t.FireCore);
+            k.Halo(s.Static, at + new Vector3(-side * 0.1f, h + 0.1f, 0), 0.9f, t.Fire.WithAlpha(0.3f));
+        }
+
+        /// <summary>
+        /// A stone coffin along the wall: a dark plinth, a chest divided by raised
+        /// posts, a hipped lid and a pale cross. Darker than the lane, so it
+        /// frames the fight instead of joining it.
+        /// </summary>
+        private void StoneCoffin(Segment s, int side, float z)
+        {
+            var t = s.Theme;
+            var k = Kit;
+            var p = k.Pivot(s.Static, "StoneCoffin", new Vector3(side * 2.1f, 0, z), new Vector3(0, s.Range(-2.5f, 2.5f), 0));
+            var chest = Color.Lerp(t.Stone, t.StoneDark, 0.45f);
+            var post = Color.Lerp(t.Stone, t.StoneLight, 0.12f);
+            var lid = Color.Lerp(t.Stone, t.StoneLight, 0.45f);
+            Masonry.Block(k, s, p, new Vector3(0, 0.07f, 0), new Vector3(1.02f, 0.14f, 2.0f), 0.03f, post, 0.8f);
+            k.Box(p, new Vector3(0, 0.42f, 0), new Vector3(0.8f, 0.6f, 1.78f), chest);
+            for (int i = 0; i < 5; i++)
             {
-                Skull(s.Static, new Vector3(side * (WallFace + 0.25f), y0 + 0.01f, zc + s.Range(-0.3f, 0.3f)), 0.32f, side * -90f + s.Range(-20f, 20f), Bone, Palette.Night);
+                k.Box(p, new Vector3(-side * 0.42f, 0.42f, -0.83f + i * 0.415f), new Vector3(0.07f, 0.58f, 0.12f), post);
             }
 
-            if (s.Chance(0.6f))
+            for (int i = 0; i < 3; i++)
             {
-                var at = new Vector3(side * (WallFace + 0.15f), y0, zc + (s.Chance(0.5f) ? -0.45f : 0.45f));
-                float h = s.Range(0.1f, 0.2f);
-                k.Can(s.Static, at + Vector3.up * (h * 0.5f), new Vector3(0.1f, h * 0.5f, 0.1f), Wax);
-                Flame(s, s.Live, at + Vector3.up * (h + 0.01f), 0.16f, t.Fire, t.FireCore);
-                k.Halo(s.Static, at + new Vector3(-side * 0.1f, h + 0.08f, 0), 0.7f, t.Fire.WithAlpha(0.3f));
+                k.Box(p, new Vector3(-0.36f + i * 0.36f, 0.42f, -0.9f), new Vector3(0.12f, 0.58f, 0.07f), post);
             }
+
+            Masonry.Block(k, s, p, new Vector3(0, 0.77f, 0), new Vector3(1.0f, 0.13f, 1.98f), 0.03f, lid, 0.86f, underside: true);
+            Masonry.Lid(k, s, p, new Vector3(0, 0.83f, 0), new Vector2(0.93f, 1.91f), new Vector2(0.56f, 1.54f), 0.14f, lid, 0.86f);
+            var relief = Color.Lerp(lid, t.Trim, 0.75f);
+            k.Box(p, new Vector3(0, 0.98f, 0.02f), new Vector3(0.09f, 0.035f, 1.1f), relief);
+            k.Box(p, new Vector3(0, 0.98f, 0.27f), new Vector3(0.42f, 0.035f, 0.09f), relief);
+            k.Shadow(s.Static, new Vector3(side * 2.0f, 0, z), 2.7f, 0.4f);
+        }
+
+        /// <summary>A squat cut block at a pier's foot with a few thick candles.</summary>
+        private void CandlePlinth(Segment s, Vector3 at, float height, int candles)
+        {
+            var t = s.Theme;
+            var stone = Color.Lerp(t.Stone, t.StoneLight, 0.3f);
+            Masonry.Block(Kit, s, s.Static, at + Vector3.up * (height * 0.5f), new Vector3(0.66f, height, 0.66f), 0.045f, stone, 0.82f);
+            Kit.Shadow(s.Static, at, 1.3f, 0.4f);
+            Candles(s, at + Vector3.up * height, candles, 0.19f, pool: false, scale: 1.3f);
+            Kit.Pool(s.Static, at + new Vector3(-Mathf.Sign(at.x) * 0.25f, 0, -0.2f), 2.8f, t.Fire.WithAlpha(0.2f));
+        }
+
+        /// <summary>A skull on two crossed bones, small and grey with dust: set dressing, not a target.</summary>
+        private void SmallSkull(Segment s, Vector3 at, float yaw)
+        {
+            var k = Kit;
+            var p = k.Pivot(s.Static, "SkullBones", at, new Vector3(0, yaw, 0));
+            var bone = Color.Lerp(DustyBone, s.Theme.Stone, 0.3f);
+            for (int i = -1; i <= 1; i += 2)
+            {
+                k.Pill(p, new Vector3(0, 0.04f, 0.05f), new Vector3(0.06f, 0.24f, 0.06f), bone, new Vector3(0, i * 38f, 90));
+                for (int end = -1; end <= 1; end += 2)
+                {
+                    var dir = Quaternion.Euler(0, i * 38f, 0) * Vector3.right;
+                    k.Ball(p, new Vector3(0, 0.04f, 0.05f) + dir * (end * 0.23f), Vector3.one * 0.085f, bone);
+                }
+            }
+
+            Skull(p, new Vector3(0, 0.03f, -0.03f), 0.27f, 0f, DustyBone, Palette.Night);
+            k.Shadow(p, Vector3.zero, 0.8f, 0.4f);
         }
 
         /// <summary>A wooden coffin with a silver cross: lying along the wall, or stood up and leaning against it.</summary>
@@ -259,30 +435,11 @@ namespace GaliosDen.Game.World
             }
         }
 
-        /// <summary>A stone sarcophagus with a carved lid and candles burning on it.</summary>
-        private void Sarcophagus(Segment s, int side)
-        {
-            var t = s.Theme;
-            var k = Kit;
-            float z = s.Range(1.4f, 2.6f);
-            var stone = Color.Lerp(t.StoneLight, t.Trim, 0.25f);
-            k.Box(s.Static, new Vector3(side * 2.2f, 0.4f, z), new Vector3(1.05f, 0.8f, 2.1f), stone);
-            k.Box(s.Static, new Vector3(side * 2.2f, 0.06f, z), new Vector3(1.2f, 0.12f, 2.25f), t.StoneDark);
-            k.Box(s.Static, new Vector3(side * 2.2f, 0.86f, z), new Vector3(1.18f, 0.14f, 2.22f), Color.Lerp(stone, Color.white, 0.1f));
-            for (int i = 0; i < 3; i++)
-            {
-                k.Box(s.Static, new Vector3(side * 1.66f, 0.42f, z - 0.6f + i * 0.6f), new Vector3(0.04f, 0.5f, 0.36f), t.StoneDark);
-            }
-
-            Candles(s, new Vector3(side * 2.25f, 0.93f, z - 0.6f), 3, 0.2f, pool: false, scale: 0.8f);
-            k.Shadow(s.Static, new Vector3(side * 2.2f, 0, z), 2.8f, 0.4f);
-        }
-
         /// <summary>Two clay urns, one cracked.</summary>
         private void Urns(Segment s, Vector3 at)
         {
             var k = Kit;
-            var clay = Palette.Hex(0x7A5A6A);
+            var clay = Palette.Hex(0x5E4454);
             for (int i = 0; i < 2; i++)
             {
                 var p = at + new Vector3(s.Range(-0.15f, 0.15f), 0, i * 0.6f);
