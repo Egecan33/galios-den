@@ -1089,15 +1089,18 @@ The words should feel like magic, and the screens should look like a professiona
 
 **Depth in the panels.** Every panel is layered:
 - a soft outer shadow
-- a dark obsidian fill with a subtle vertical gradient and faint grain
-- a 1 px inner highlight along the top edge
-- a thin gold trim
-- ornamental corners
+- a dark obsidian fill with a vertical gradient; only big cards carry grain
+- a light inner edge along the top
+- a thin gold trim that carries its own corner ornaments
 
 Buttons are carved:
 - a bevelled top, a darker lip underneath
-- pressed, they sink 2 px and the lip disappears
-- primary buttons glow faintly in the family's crest colour
+- pressed, they sink 6 units and darken
+- a chosen tab or filter has a small gold diamond under it
+- a locked one is flat and grey
+- primary buttons are gold; one stands on a screen at a time
+
+A lesson darkens the screen and leaves one round, soft-edged hole over what it is about (`SpotlightDim`).
 
 Icons sit in round medallions with a rim light. The HUD floats over a gentle vignette. Colour is disciplined:
 - obsidian and gold for chrome
