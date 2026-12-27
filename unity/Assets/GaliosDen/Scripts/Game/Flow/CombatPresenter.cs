@@ -1518,7 +1518,8 @@ namespace GaliosDen.Game.Flow
                 _c.Camera.GoTo(rooms.CameraPose, Reduced ? 0.01f : 0.6f);
             }
             var info = room.Info;
-            _bannerTicket = Banner(info.RoomName.ToUpperInvariant(), info.GameName, Palette.Gold, RoomBannerHold);
+            // A room named after its game says its name once.
+            _bannerTicket = Banner(info.RoomName.ToUpperInvariant(), info.GameName == info.RoomName ? null : info.GameName, Palette.Gold, RoomBannerHold);
             _bannerUntil = Mathf.Max(_bannerUntil, Time.unscaledTime + RoomBannerHold + BannerFades);
             _c.Sound.Play(Sfx.Dum, 0.6f, 1.1f);
             yield return new WaitForSeconds(1.2f);
