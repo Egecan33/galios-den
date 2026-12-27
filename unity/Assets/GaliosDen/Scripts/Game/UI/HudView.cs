@@ -155,6 +155,9 @@ namespace GaliosDen.Game.UI
         public RectTransform GoldTarget => _goldIcon;
         public RectTransform HealthTarget => (RectTransform)_health.transform;
         public RectTransform RageTarget => (RectTransform)_rage.transform;
+
+        /// <summary>The line on the enemy's rule, under its health bar: up to three lines for a boss in a long language.</summary>
+        public TMP_Text EnemyNoteLabel => _enemyNote;
         public RectTransform AbilityTarget => _ability;
 
         public static HudView Create(UiContext ui, Transform parent)

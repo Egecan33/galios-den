@@ -128,6 +128,27 @@ namespace GaliosDen.Game.Tests
         }
 
         [UnityTest]
+        public IEnumerator A_tall_boss_speaks_under_the_line_on_its_rule()
+        {
+            yield return GearDenTests.Descend(family => family.TutorialDone = true);
+            var c = UiHarness.Context;
+            c.Hud.EnemyNoteLabel.text = "THE FIRST KEEPER  Plated. Every boss's attacks, phase by phase, one after the other\n+75 HP from servants";
+            yield return null;
+            float ceiling = c.Popups.BottomOf(c.Hud.EnemyNoteLabel);
+            Assert.That(ceiling, Is.GreaterThan(0f));
+            const string quote = "“I kept this door before you had a name.”";
+            c.Popups.Float(quote, c.Camera.Camera.ViewportToWorldPoint(new Vector3(0.5f, 0.95f, 5f)), Palette.InkSoft, 40f, 70f, 1.2f, default, true, ceiling);
+            var label = c.Popups.GetComponentsInChildren<TMP_Text>().First(t => t.text == quote);
+            for (float until = Time.realtimeSinceStartup + 1f; Time.realtimeSinceStartup < until && label.isActiveAndEnabled;)
+            {
+                var root = (RectTransform)c.Popups.transform;
+                float top = root.InverseTransformPoint(label.transform.TransformPoint(label.textBounds.max)).y - root.rect.yMin;
+                Assert.That(top, Is.LessThanOrEqualTo(ceiling), "the boss's words run into the line on its rule");
+                yield return null;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator The_training_yard_shows_nothing_of_the_last_run()
         {
             yield return UiHarness.Load(family => family.TutorialDone = true);

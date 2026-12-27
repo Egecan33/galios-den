@@ -92,6 +92,14 @@ namespace GaliosDen.Game.UI
             return local + _root.rect.size * 0.5f;
         }
 
+        /// <summary>How high the lowest line of <paramref name="label"/> stands on the screen, for a word that must stay under it.</summary>
+        public float BottomOf(TMP_Text label)
+        {
+            if (label == null || !label.isActiveAndEnabled || string.IsNullOrEmpty(label.text)) return 0f;
+            var world = label.rectTransform.TransformPoint(label.textBounds.min);
+            return _root.InverseTransformPoint(world).y - _root.rect.yMin;
+        }
+
         private Camera CanvasCamera
         {
             get
@@ -110,7 +118,8 @@ namespace GaliosDen.Game.UI
         /// <summary>A word or number that pops at a world point and floats up. Labels are pooled.</summary>
         /// <param name="nudge">Canvas pixels added to the start, to set a word beside another one.</param>
         /// <param name="overBanner">Starts no lower than the top of a banner: a boss speaks while its name is up.</param>
-        public void Float(string text, Vector3 world, Color color, float size = 64f, float rise = 140f, float life = 0.85f, Vector2 nudge = default, bool overBanner = false)
+        /// <param name="ceiling">Canvas height it never rises past (see <see cref="BottomOf"/>); 0 for none.</param>
+        public void Float(string text, Vector3 world, Color color, float size = 64f, float rise = 140f, float life = 0.85f, Vector2 nudge = default, bool overBanner = false, float ceiling = 0f)
         {
             LastFloat = text;
             ref var f = ref _floats[_next];
@@ -133,6 +142,7 @@ namespace GaliosDen.Game.UI
             f.Rise = ReducedMotion ? rise * 0.4f : rise;
             var start = WorldToCanvas(world) + nudge + new Vector2(UnityEngine.Random.Range(-30f, 30f), 0);
             if (overBanner) start.y = Mathf.Max(start.y, _root.rect.height * BannerHeight + BannerRoom + size * 0.5f);
+            if (ceiling > 0f) start.y = Mathf.Min(start.y, ceiling - f.Rise - size * 0.7f);
             f.Start = KeepInside(label, start, f.Rise);
             f.Life = life;
             f.Time = 0f;

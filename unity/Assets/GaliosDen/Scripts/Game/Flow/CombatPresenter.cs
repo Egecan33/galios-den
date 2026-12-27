@@ -648,7 +648,7 @@ namespace GaliosDen.Game.Flow
             yield return new WaitForSeconds(delay);
             if (Enemy == null || !Enemy.Alive || string.IsNullOrEmpty(quote)) yield break;
             _c.Sound.Babble(Enemy.VoicePitch, quote.Split(' ').Length, 0.45f);
-            _c.Popups.Float($"“{quote}”", Enemy.Focus + Vector3.up * (0.9f * Enemy.Mover.localScale.y + 0.5f), Palette.InkSoft, 40, 70f, life, default, boss || _c.Popups.BannerShowing);
+            _c.Popups.Float($"“{quote}”", Enemy.Focus + Vector3.up * (0.9f * Enemy.Mover.localScale.y + 0.5f), Palette.InkSoft, 40, 70f, life, default, boss || _c.Popups.BannerShowing, _c.Popups.BottomOf(_c.Hud.EnemyNoteLabel));
         }
 
         // ---------- The duel's events ----------
