@@ -31,6 +31,7 @@ namespace GaliosDen.Editor
     /// Run: <c>Unity -batchmode -quit -projectPath unity -executeMethod GaliosDen.Editor.EnemyGallery.Run</c>,
     /// optionally with <c>-enemyOnly crypt,keeper</c> to render a subset while iterating
     /// and <c>-enemyOut concept/after</c> to write into a folder under <c>unity/Gallery/</c>.
+    /// <c>commoners</c> draws the first edition's enemies, family by family.
     /// The concept sheets: <c>roster</c> (each biome's four beside the Knight),
     /// <c>mimic</c> (the elite Coffin Mimic turned round) and <c>bosses</c>
     /// (the Hexmother, the Bone Colossus, the Shade Knight and the First Keeper turned round).
@@ -39,6 +40,9 @@ namespace GaliosDen.Editor
     {
         private const string ArtPath = "Assets/GaliosDen/Resources/GameArt.asset";
         private const int Supersample = 2;
+
+        /// <summary>The share of the screen, from the top, that the enemy's name and health bar take.</summary>
+        private const float HudTop = 0.14f;
         private const float SettleSeconds = 1.3f;
         private const float Step = 1f / 60f;
 
@@ -51,6 +55,17 @@ namespace GaliosDen.Editor
             (BiomeId.OssuaryForge, "forge", new[] { "forge-golem", "ember-bats", "chain-jailer", "slag-slime" }),
             (BiomeId.ShadowCourt, "court", new[] { "masked-courtier", "royal-executioner", "twin-shadows", "crossbow-guard" }),
             (BiomeId.Deep, "deep", new[] { "abyss-eye", "rust-sentinel", "den-leech", "mirror-shade" }),
+        };
+
+        /// <summary>The first edition's commons by family, each in the light of the biome it is met in most.</summary>
+        private static readonly (BiomeId biome, string name, string[] ids)[] Commoners =
+        {
+            (BiomeId.Crypt, "undead", new[] { "skeletons", "zombie", "baby-zombie", "ghoul", "vampire" }),
+            (BiomeId.Crypt, "beasts", new[] { "craving-giant-rat", "silver-rat", "gold-rat", "oversized-spider", "ninja-flamingo", "giant-penguin" }),
+            (BiomeId.Crypt, "spirits", new[] { "wisp", "phantom", "dancing-demons" }),
+            (BiomeId.ShadowCourt, "people", new[] { "raging-warrior", "faceless-assassin", "slasher", "warden", "con-man", "wanderer", "yourself-but-better" }),
+            (BiomeId.HexLibrary, "robes", new[] { "shock-wizard", "earth-wizard", "fire-wizard", "windcaster-wizard", "servant", "monk" }),
+            (BiomeId.OssuaryForge, "brutes", new[] { "hungry-cyclops", "grump", "mutant" }),
         };
 
         private enum View
@@ -76,6 +91,7 @@ namespace GaliosDen.Editor
             {
                 Setup();
                 if (Wanted("biomes")) BiomeSheets();
+                CommonerSheets();
                 if (Wanted("overview")) Overview();
                 if (Wanted("attack")) Attacks();
                 if (Wanted("fight")) Fight();
@@ -299,6 +315,69 @@ namespace GaliosDen.Editor
                 }
 
                 sheet.Save("enemies_" + b.name + ".png");
+            }
+        }
+
+        /// <summary>
+        /// The first edition's commons, a sheet per family (ask for <c>commoners</c>, or one by its name):
+        /// the front, three-quarter, the top of the wind-up, the strike, and the fight at the size a phone shows it.
+        /// </summary>
+        private static void CommonerSheets()
+        {
+            foreach (var family in Commoners)
+            {
+                if (!Wanted("commoners") && !Wanted(family.name)) continue;
+                Lighting(family.biome);
+                var sheet = new Sheet(family.ids.Length, 2, 320, 420);
+                var action = new Sheet(family.ids.Length, 3, 240, 320);
+                var phone = new Sheet(family.ids.Length, 1, 195, 422);
+                for (int i = 0; i < family.ids.Length; i++)
+                {
+                    ClearStage();
+                    var rig = SpawnAny(family.ids[i]);
+                    Frame(View.Front, sheet.Aspect);
+                    sheet.Put(i, 0, Shoot(sheet));
+                    Frame(View.ThreeQuarter, sheet.Aspect);
+                    sheet.Put(i, 1, Shoot(sheet));
+
+                    rig.windup = 1f;
+                    Settle(_stage, 0.5f);
+                    Frame(View.Front, action.Aspect);
+                    action.Put(i, 0, Shoot(action));
+                    rig.windup = 0f;
+                    rig.Swing(1f);
+                    rig.Lunge(0.8f);
+                    Settle(_stage, 0.09f);
+                    action.Put(i, 1, Shoot(action));
+
+                    ClearStage();
+                    var hero = _cast.Heroes.Build(_stage, HeroSpec.Default);
+                    hero.Viewer = _camera;
+                    var foe = SpawnAny(family.ids[i]).transform.parent;
+                    // Where the two stand in a challenge (FightFraming), seen from the game's own fight pose (CameraRig.fightOffset
+                    // and fightLookAhead). The lens is narrowed to this cell's share of a picture 844 points tall: a phone's true size.
+                    foe.localPosition = new Vector3(1.34f, 0, 2.25f);
+                    foe.localEulerAngles = new Vector3(0, 30.8f, 0);
+                    Settle(_stage, 0.1f);
+                    _camera.transform.position = new Vector3(0.7f, 3.75f, -4.65f);
+                    _camera.transform.LookAt(new Vector3(0.95f, 1.0f, 1.9f));
+                    _camera.fieldOfView = 2f * Mathf.Atan(Mathf.Tan(29f * Mathf.Deg2Rad) * action.CellHeight / 844f) * Mathf.Rad2Deg;
+                    _camera.backgroundColor = BiomeThemes.For(family.biome, 1).Fog;
+                    action.Put(i, 2, Shoot(action));
+
+                    // The whole screen at half a phone's size, a line where the enemy's name and health bar end.
+                    _camera.transform.LookAt(new Vector3(0.1f, 1.1f, 3.2f));
+                    _camera.fieldOfView = 58f;
+                    var screen = Shoot(phone);
+                    int line = Mathf.RoundToInt(phone.CellHeight * (1f - HudTop));
+                    for (int x = 0; x < phone.CellWidth; x++) screen[line * phone.CellWidth + x] = new Color32(255, 80, 80, 255);
+                    phone.Put(i, 0, screen);
+                    _camera.backgroundColor = Background;
+                }
+
+                sheet.Save("commoners_" + family.name + ".png");
+                action.Save("commoners_" + family.name + "_action.png");
+                phone.Save("commoners_" + family.name + "_phone.png");
             }
         }
 
@@ -698,6 +777,11 @@ namespace GaliosDen.Editor
             foreach (var b in Biomes)
             {
                 foreach (var id in b.ids) Measure(id, log);
+            }
+
+            foreach (var family in Commoners)
+            {
+                foreach (var id in family.ids) Measure(id, log, FindCommon(id));
             }
 
             Measure(EnemyModels.FirstKeeperId, log);
