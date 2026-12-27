@@ -304,11 +304,11 @@ namespace GaliosDen.Editor
             front.Save("genes_" + name + "_front.png");
         }
 
-        /// <summary>The twelve combos, each on a different class, from behind and the front.</summary>
+        /// <summary>Every combo, each on a different class, from behind and the front.</summary>
         private static void Combos()
         {
-            var sheet = new Sheet(6, 4, 220, 300);
             var combos = GeneComboCatalog.All;
+            var sheet = new Sheet(6, (combos.Count + 5) / 6 * 2, 220, 300);
             for (int i = 0; i < combos.Count; i++)
             {
                 var combo = combos[i];
