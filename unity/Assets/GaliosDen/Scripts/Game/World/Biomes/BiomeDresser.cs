@@ -338,7 +338,9 @@ namespace GaliosDen.Game.World
                 var outward = new Vector3(-along.y, along.x, 0).normalized;
                 float angle = Mathf.Atan2(along.y, along.x) * Mathf.Rad2Deg;
                 var tone = Color.Lerp(color, Color.black, s.Range(0f, 0.15f));
-                Kit.Box(s.Static, (p0 + p1) * 0.5f + outward * 0.2f, new Vector3(along.magnitude + 0.05f, 0.4f, Length + 0.02f), tone, new Vector3(0, 0, angle));
+                // Neighbouring slabs overlap at their joint, so every other one runs a hair longer: their ends share no plane.
+                float run = Length + 0.02f + (i & 1) * 0.005f;
+                Kit.Box(s.Static, (p0 + p1) * 0.5f + outward * 0.2f, new Vector3(along.magnitude + 0.05f, 0.4f, run), tone, new Vector3(0, 0, angle));
             }
         }
 
@@ -639,13 +641,15 @@ namespace GaliosDen.Game.World
             // The head: shoulders behind the doorway, then a crown of steps.
             float[] half = { 2.35f, 1.84f, 1.62f, 1.3f, 0.92f, 0.52f, 0.22f };
             float[] top = { 3.45f, 4.55f, 5.0f, 5.38f, 5.72f, 6.04f, 6.36f };
-            float y0 = 0f;
+            // Everything that stands on the floor goes a little way into it, each part to its own depth.
+            float y0 = -0.09f;
             for (int i = 0; i < half.Length; i++)
             {
                 var tone = (i & 1) == 0 ? body : Color.Lerp(body, light, 0.5f);
                 float z = i == 0 ? -0.24f : -0.44f + i * 0.06f;
                 k.Box(still, new Vector3(0, (y0 + top[i]) * 0.5f, z), new Vector3(half[i] * 2f, top[i] - y0, 0.9f), tone);
-                k.Box(still, new Vector3(0, top[i] - 0.05f, z - 0.02f), new Vector3(half[i] * 2f + 0.1f, 0.1f, 0.96f), pale);
+                // The cap stands a finger above its course: two tops on one height would shimmer.
+                k.Box(still, new Vector3(0, top[i] - 0.035f, z - 0.02f), new Vector3(half[i] * 2f + 0.1f, 0.1f, 0.96f), pale);
                 y0 = top[i];
             }
 
@@ -666,8 +670,8 @@ namespace GaliosDen.Game.World
             // The mouth: two square posts and a lintel.
             for (int side = -1; side <= 1; side += 2)
             {
-                k.Box(still, new Vector3(side * 1.6f, 1.4f, -0.86f), new Vector3(0.44f, 2.8f, 0.34f), body);
-                k.Box(still, new Vector3(side * 1.6f, 0.14f, -0.92f), new Vector3(0.56f, 0.28f, 0.44f), pale);
+                k.Box(still, new Vector3(side * 1.6f, 1.38f, -0.86f), new Vector3(0.44f, 2.84f, 0.34f), body);
+                k.Box(still, new Vector3(side * 1.6f, 0.13f, -0.92f), new Vector3(0.56f, 0.3f, 0.44f), pale);
                 k.Box(still, new Vector3(side * 1.37f, 1.4f, -0.88f), new Vector3(0.05f, 2.7f, 0.32f), Color.Lerp(body, door, 0.6f), default, 0.3f);
             }
 
@@ -679,8 +683,8 @@ namespace GaliosDen.Game.World
             GateArch(still, 1.12f, 1.36f, 0.22f, -0.8f, Color.Lerp(dark, door, 0.42f), 0.1f);
             GateArch(still, 0.92f, 1.26f, 0.18f, -0.88f, Color.Lerp(body, door, 0.75f), 0.7f);
             GateArch(still, 0.76f, 1.18f, 0.16f, -0.94f, Color.Lerp(dark, door, 0.8f), 0.9f);
-            k.Solid(still, DoorGlow, new Vector3(0, 0.3f, -1.008f), new Vector3(1.24f, 1.3f, 1f), door, default, 1.25f);
-            k.Solid(still, DoorGlow, new Vector3(0, 0.3f, -1.004f), new Vector3(0.8f, 1.52f, 1f), door, default, 1.1f);
+            k.Solid(still, DoorGlow, new Vector3(0, 0.3f, -1.024f), new Vector3(1.24f, 1.3f, 1f), door, default, 1.25f);
+            k.Solid(still, DoorGlow, new Vector3(0, 0.3f, -1.017f), new Vector3(0.8f, 1.52f, 1f), door, default, 1.1f);
 
             // A stair out of the light: the upper steps glow, the lower ones are stone again.
             for (int i = 0; i < 4; i++)
@@ -689,7 +693,8 @@ namespace GaliosDen.Game.World
                 float width = 2.5f - i * 0.34f;
                 float height = 0.1f + i * 0.1f;
                 float z = -2.0f + i * 0.27f;
-                k.Box(still, new Vector3(0, height * 0.5f, z), new Vector3(width, height, 0.3f), Color.Lerp(body, door, 0.16f + lit * 0.4f), default, lit * 0.35f);
+                float foot = 0.065f + i * 0.006f;
+                k.Box(still, new Vector3(0, (height - foot) * 0.5f, z), new Vector3(width, height + foot, 0.3f), Color.Lerp(body, door, 0.16f + lit * 0.4f), default, lit * 0.35f);
                 k.Box(still, new Vector3(0, height, z - 0.12f), new Vector3(width, 0.026f, 0.07f), Color.Lerp(pale, door, 0.3f + lit * 0.4f), default, 0.2f + lit * 0.9f);
             }
 
@@ -730,7 +735,8 @@ namespace GaliosDen.Game.World
             for (int i = 0; i < 4; i++)
             {
                 float h = spring + i * step;
-                Kit.Box(still, new Vector3(0, h * 0.5f, z - i * 0.006f), new Vector3((half - i * step * 0.95f) * 2f, h, 0.1f), tone, default, emission);
+                float foot = 0.005f * i - 0.05f * z;
+                Kit.Box(still, new Vector3(0, (h - foot) * 0.5f, z - i * 0.006f), new Vector3((half - i * step * 0.95f) * 2f, h + foot, 0.1f), tone, default, emission);
             }
         }
     }

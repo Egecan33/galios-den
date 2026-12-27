@@ -213,14 +213,16 @@ namespace GaliosDen.Game.World
             var k = Kit;
             var joint = Color.Lerp(t.StoneDark, t.Grout, 0.65f);
             float top = Spring + 0.3f;
+            // The mass ends a hair short of the string course and the vault that meet it, so their ends share no plane.
+            const float Mass = Length + 0.012f;
             for (int side = -1; side <= 1; side += 2)
             {
                 float mass = side * (JointFace + 0.3f);
                 if (niche)
                 {
                     float y0 = RowHeight, y1 = RowHeight * 2f;
-                    k.Box(s.Static, new Vector3(mass, y0 * 0.5f, Length * 0.5f), new Vector3(0.6f, y0, Length + 0.02f), joint);
-                    k.Box(s.Static, new Vector3(mass, (y1 + top) * 0.5f, Length * 0.5f), new Vector3(0.6f, top - y1, Length + 0.02f), joint);
+                    k.Box(s.Static, new Vector3(mass, y0 * 0.5f, Length * 0.5f), new Vector3(0.6f, y0, Mass), joint);
+                    k.Box(s.Static, new Vector3(mass, (y1 + top) * 0.5f, Length * 0.5f), new Vector3(0.6f, top - y1, Mass), joint);
                     k.Box(s.Static, new Vector3(mass, (y0 + y1) * 0.5f, NicheStart * 0.5f - 0.01f), new Vector3(0.6f, y1 - y0, NicheStart + 0.02f), joint);
                     k.Box(s.Static, new Vector3(mass, (y0 + y1) * 0.5f, (Length + NicheEnd) * 0.5f + 0.01f), new Vector3(0.6f, y1 - y0, Length - NicheEnd + 0.02f), joint);
                     k.Box(s.Static, new Vector3(side * (NicheBack + 0.1f), (y0 + y1) * 0.5f, (NicheStart + NicheEnd) * 0.5f),
@@ -228,7 +230,7 @@ namespace GaliosDen.Game.World
                 }
                 else
                 {
-                    k.Box(s.Static, new Vector3(mass, top * 0.5f, Length * 0.5f), new Vector3(0.6f, top, Length + 0.02f), joint);
+                    k.Box(s.Static, new Vector3(mass, top * 0.5f, Length * 0.5f), new Vector3(0.6f, top, Mass), joint);
                 }
 
                 for (int row = 0; row < Rows; row++)
@@ -257,7 +259,7 @@ namespace GaliosDen.Game.World
                 }
 
                 // The string course the vault springs from.
-                Masonry.Block(k, s, s.Static, new Vector3(side * (WallFace - 0.04f), Spring - 0.06f, Length * 0.5f), new Vector3(0.44f, 0.26f, Length + 0.02f), 0.04f,
+                Masonry.Block(k, s, s.Static, new Vector3(side * (WallFace - 0.04f), Spring - 0.06f, Length * 0.5f), new Vector3(0.44f, 0.26f, Length + 0.03f), 0.04f,
                     t.Stone, 0.86f, underside: true);
             }
         }
