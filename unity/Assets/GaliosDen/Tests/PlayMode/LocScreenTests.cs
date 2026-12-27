@@ -31,6 +31,13 @@ namespace GaliosDen.Game.Tests
             UiHarness.Teardown();
         }
 
+        [TestCase("Nur 25 % Gold", "Nur 25\u00A0% Gold")]
+        [TestCase("+15 % und <color=#fff>30</color> %", "+15\u00A0% und <color=#fff>30</color>\u00A0%")]
+        [TestCase("ein % allein", "ein % allein")]
+        [TestCase("% vorn", "% vorn")]
+        public void A_percent_sign_stays_on_the_line_of_its_number(string text, string shown) =>
+            Assert.That(TextPipe.PercentTogether(text), Is.EqualTo(shown));
+
         [UnityTest]
         public IEnumerator The_game_fonts_draw_every_letter_of_every_table()
         {

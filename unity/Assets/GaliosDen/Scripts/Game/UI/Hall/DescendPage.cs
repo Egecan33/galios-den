@@ -755,7 +755,7 @@ namespace GaliosDen.Game.UI
                 card._lit = ui.Chrome.Sprite(rt, "Lit", UiArt.FillSmall, new Vector2(0.5f, 0.5f), Vector2.zero, size - new Vector2(8, 8), Color.white, true);
                 card._lit.gameObject.AddComponent<VerticalGradient>().Set(UiColors.Gold.WithAlpha(0.34f), UiColors.Gold.WithAlpha(0.06f));
                 card._medallion = ui.Chrome.Medallion(rt, "Icon", new Vector2(0.5f, 1f), new Vector2(0, -60), 88, Lexicon.ModeIcon(info.Id), Palette.Hex(0x2C2337), UiColors.Gold);
-                card._name = ui.Type.Text(rt, "Name", info.Name, TextStyle.BodyStrong, new Vector2(0.5f, 0f), new Vector2(0, 36), new Vector2(size.x - 28, 40));
+                card._name = ui.Type.Text(rt, "Name", info.Name, TextStyle.BodyStrong, new Vector2(0.5f, 0f), new Vector2(0, 36), new Vector2(size.x - 14, 44));
                 card._name.enableAutoSizing = true;
                 card._name.fontSizeMin = 25;
                 card._name.fontSizeMax = 32;

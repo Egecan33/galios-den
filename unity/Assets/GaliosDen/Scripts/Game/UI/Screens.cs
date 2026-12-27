@@ -82,7 +82,10 @@ namespace GaliosDen.Game.UI
             Ui.Chrome.Divider(_panel, new Vector2(0.5f, 1), new Vector2(0, -160), 640f, 0.6f);
             _carry = Ui.Type.Text(_panel, "Carry", "", TextStyle.Body, new Vector2(0.5f, 1), new Vector2(0, -214), new Vector2(860, 60));
             _carry.color = TypeKit.Ivory;
-            _warning = Ui.Type.Text(_panel, "Warning", "", TextStyle.LoreItalic, new Vector2(0.5f, 1), new Vector2(0, -296), new Vector2(860, 110));
+            _warning = Ui.Type.Text(_panel, "Warning", "", TextStyle.LoreItalic, new Vector2(0.5f, 1), new Vector2(0, -296), new Vector2(900, 118));
+            _warning.enableAutoSizing = true;
+            _warning.fontSizeMin = UiSpace.MinText;
+            _warning.fontSizeMax = _warning.fontSize;
             _warning.color = TypeKit.Parchment;
             _descend = Ui.Chrome.Button(_panel, "Descend", "DESCEND", new Vector2(0.5f, 0), new Vector2(0, 300), new Vector2(820, 140), ButtonKind.Primary, () => Descend?.Invoke(), IconId.Descend);
             _escape = Ui.Chrome.Button(_panel, "Escape", "ESCAPE", new Vector2(0.5f, 0), new Vector2(0, 130), new Vector2(820, 120), ButtonKind.Secondary, () => Escape?.Invoke(), IconId.Escape);

@@ -6440,7 +6440,7 @@ msgstr "+12 % de daño con pocos PV"
 
 #: Core/Gear/GearCatalog.cs:91; catalog: gear
 msgid "Bone-Handled Axe"
-msgstr "Hacha con mango de hueso"
+msgstr "Hacha de mango óseo"
 
 #: Core/Gear/GearCatalog.cs:91; catalog: gear
 msgid "Marrow Cleave"
@@ -10015,7 +10015,7 @@ msgstr "El hierro olvida que alguna vez fue espada."
 
 #: Core/Meta/Pact.cs:131; catalog: pact conditions
 msgid "Gear gives half its health and attack, and wears out twice as fast"
-msgstr "El equipo da la mitad de vida y ataque, y se desgasta el doble de rápido"
+msgstr "El equipo rinde la mitad y se desgasta el doble de rápido"
 
 #: catalog: pact conditions
 msgid "Stone Skin"
@@ -12697,6 +12697,11 @@ msgstr "{0} % DE ÉXITO"
 #: Game/UI/EventCardView.cs:408; Game/UI/HudView.cs:359
 msgid "FLOOR {0}"
 msgstr "PISO {0}"
+
+#. {0}: number of the fight in the Gauntlet, where the floor number stands in other modes, keep short
+#: Game/UI/HudView.cs
+msgid "FIGHT {0}"
+msgstr "COMBATE {0}"
 
 #. {0}: a gear item's power; card / sheet stat line
 #: Game/UI/Gear/GearCard.cs:159; Game/UI/Gear/GearSheet.cs:275

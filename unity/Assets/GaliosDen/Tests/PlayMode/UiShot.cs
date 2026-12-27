@@ -20,7 +20,7 @@ using UnityEngine.UI;
 namespace GaliosDen.Game.Tests
 {
     /// <summary>
-    /// One screen at a time, at phone size, in English and in Turkish (longer
+    /// One screen at a time, at phone size, in English and in the longer languages (longer
     /// words), with an heir whose eyes are fine so the colours show. Written to
     /// unity/Gallery/ui (gitignored). Run one with a filter such as
     /// <c>UiShot.*summary</c> or <c>UiShot.*summary.*tr-664</c>. A shot fails when a
@@ -40,7 +40,7 @@ namespace GaliosDen.Game.Tests
             [Values("descend", "family", "armory", "shrine", "manor", "codex", "feats", "curses", "gearsheet", "reveal", "codexentry",
                 "heircard", "today", "pact", "settings", "language", "music", "housename", "summary", "escaped", "chronicle", "picker", "match",
                 "pause", "gate", "event", "hud", "lesson", "blind")] string screen,
-            [Values("en-844", "en-664", "tr-664")] string at)
+            [Values("en-844", "en-664", "tr-664", "de-664", "es-664")] string at)
         {
             if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GALIOS_GALLERY"))) Assert.Ignore("Set GALIOS_GALLERY=1 to render the screens.");
             UiHarness.Language = at.Substring(0, 2);
@@ -188,7 +188,17 @@ namespace GaliosDen.Game.Tests
                     break;
                 default:
                     hall.PressDescend();
-                    yield return UiHarness.Wait(2.6f);
+                    yield return UiHarness.Wait(1.8f);
+                    // Between two heirs the family asks who goes down first.
+                    if (c.Picker.Visible)
+                    {
+                        c.Picker.Choose();
+                        yield return UiHarness.Wait(1.8f);
+                        if (!c.Hud.gameObject.activeInHierarchy) hall.PressDescend();
+                    }
+
+                    for (float t = 0f; t < 8f && !c.Hud.gameObject.activeInHierarchy; t += 0.2f) yield return UiHarness.Wait(0.2f);
+                    yield return UiHarness.Wait(2.0f);
                     c.Hud.SetFocus(3, 5);
                     if (screen == "pause") c.Hud.GetComponentsInChildren<CarvedButton>(true).First(b => b.name == "Pause").Press();
                     if (screen == "gate") c.Gate.Show(4, 1260, 64, 120, "The Bone Colossus", 2, 3);

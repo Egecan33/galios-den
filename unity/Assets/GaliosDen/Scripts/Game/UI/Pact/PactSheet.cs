@@ -83,13 +83,13 @@ namespace GaliosDen.Game.UI
             _ui.Type.Gold(_title, glow: false);
             _title.characterSpacing = 6f;
             _sigil = PactVisual.Create(_ui, _panel, top, new Vector2(-330, -196), PactVisual.Extra.Sigil, 150f);
-            _total = _ui.Type.Text(_panel, "Total", "BLIGHT 0", TextStyle.Heading, top, new Vector2(110, -166), new Vector2(660, 70), TextAlignmentOptions.Left);
+            _total = _ui.Type.Text(_panel, "Total", "BLIGHT 0", TextStyle.Heading, top, new Vector2(150, -166), new Vector2(740, 70), TextAlignmentOptions.Left);
             _total.textWrappingMode = TextWrappingModes.NoWrap;
             _number = RollingNumber.On(_total, "BLIGHT {0}");
-            _pays = _ui.Type.Text(_panel, "Pays", "", TextStyle.Caption, top, new Vector2(110, -224), new Vector2(660, 42), TextAlignmentOptions.Left);
+            _pays = _ui.Type.Text(_panel, "Pays", "", TextStyle.Caption, top, new Vector2(150, -224), new Vector2(740, 42), TextAlignmentOptions.Left);
             _pays.color = TypeKit.Parchment;
             _pays.textWrappingMode = TextWrappingModes.NoWrap;
-            _rank = _ui.Type.Text(_panel, "Rank", "", TextStyle.Caption, top, new Vector2(110, -266), new Vector2(660, 42), TextAlignmentOptions.Left);
+            _rank = _ui.Type.Text(_panel, "Rank", "", TextStyle.Caption, top, new Vector2(150, -266), new Vector2(740, 42), TextAlignmentOptions.Left);
             _rank.color = UiColors.Gold;
             _rank.textWrappingMode = TextWrappingModes.NoWrap;
             _bounties = _ui.Type.Text(_panel, "Bounties", "", TextStyle.Caption, top, new Vector2(0, -344), new Vector2(980, 84));

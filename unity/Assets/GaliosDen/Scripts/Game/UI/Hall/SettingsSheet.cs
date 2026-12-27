@@ -102,7 +102,7 @@ namespace GaliosDen.Game.UI
         /// <summary>The same edge every sheet of the Hall keeps: 40 units from the screen's side.</summary>
         private const float CardWidth = 1000f;
         private const float RowWidth = 900f;
-        private const float WordsWidth = 540f;
+        private const float WordsWidth = 600f;
         private const float WordsX = 136f + WordsWidth * 0.5f;
 
         private static float RowY(int index, int group) => FirstRowY - index * RowStep - group * GroupGap;
@@ -154,9 +154,9 @@ namespace GaliosDen.Game.UI
             {
                 var plate = _ui.Chrome.Panel(_card, "Keys", new Vector2(0.5f, 1f), new Vector2(0, RowY(5, 1)), new Vector2(RowWidth, RowHeight), PanelStyle.Row);
                 var keys = _ui.Type.Text(plate, "Words", "Strike: tap, click, SPACE or J  ·  Potions: H and R  ·  Pause: P or ESC", TextStyle.Caption,
-                    new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(840, 90));
+                    new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(860, 96));
                 keys.color = TypeKit.Parchment;
-                keys.fontSize = 25;
+                keys.fontSize = UiSpace.MinText;
             }
 
             _tips = Row(RowY(6, 1), IconId.Candle, "Tips", "First-time cards that explain things", on =>
@@ -195,11 +195,11 @@ namespace GaliosDen.Game.UI
         {
             var row = _ui.Chrome.Panel(_card, "Reset all progress", new Vector2(0.5f, 1f), new Vector2(0, y), new Vector2(RowWidth, RowHeight), PanelStyle.Row);
             _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(70, 0), 80, IconId.Skull, Palette.Hex(0x2A1218), UiColors.Danger);
-            var label = _ui.Type.Text(row, "Name", "Reset all progress", TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(WordsX - 45f, 17), new Vector2(WordsWidth - 90f, 44), TextAlignmentOptions.Left);
+            var label = _ui.Type.Text(row, "Name", "Reset all progress", TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(WordsX - 45f, 21), new Vector2(WordsWidth - 90f, 46), TextAlignmentOptions.Left);
             label.fontSize = 34;
             label.color = UiColors.Danger;
-            var hint = _ui.Type.Text(row, "Hint", "A new house, from nothing", TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(WordsX - 45f, -25), new Vector2(WordsWidth - 90f, 36), TextAlignmentOptions.Left);
-            hint.fontSize = 24;
+            var hint = _ui.Type.Text(row, "Hint", "A new house, from nothing", TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(WordsX - 45f, -25), new Vector2(WordsWidth - 90f, 42), TextAlignmentOptions.Left);
+            hint.fontSize = UiSpace.MinText;
             hint.color = TypeKit.Parchment;
             hint.textWrappingMode = TextWrappingModes.NoWrap;
             hint.overflowMode = TextOverflowModes.Ellipsis;
@@ -227,10 +227,10 @@ namespace GaliosDen.Game.UI
         {
             var row = _ui.Chrome.Panel(_card, "Reset tips", new Vector2(0.5f, 1f), new Vector2(0, y), new Vector2(RowWidth, RowHeight), PanelStyle.Row);
             _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(70, 0), 80, IconId.Reroll, Palette.Hex(0x2C2337), UiColors.Gold);
-            var label = _ui.Type.Text(row, "Name", "Reset tips", TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(WordsX - 45f, 17), new Vector2(WordsWidth - 90f, 44), TextAlignmentOptions.Left);
+            var label = _ui.Type.Text(row, "Name", "Reset tips", TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(WordsX - 45f, 21), new Vector2(WordsWidth - 90f, 46), TextAlignmentOptions.Left);
             label.fontSize = 34;
-            _resetHint = _ui.Type.Text(row, "Hint", ResetHint, TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(WordsX - 45f, -25), new Vector2(WordsWidth - 90f, 36), TextAlignmentOptions.Left);
-            _resetHint.fontSize = 24;
+            _resetHint = _ui.Type.Text(row, "Hint", ResetHint, TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(WordsX - 45f, -25), new Vector2(WordsWidth - 90f, 42), TextAlignmentOptions.Left);
+            _resetHint.fontSize = UiSpace.MinText;
             _resetHint.color = TypeKit.Parchment;
             _resetHint.textWrappingMode = TextWrappingModes.NoWrap;
             _resetHint.overflowMode = TextOverflowModes.Ellipsis;
@@ -321,10 +321,10 @@ namespace GaliosDen.Game.UI
         {
             var row = _ui.Chrome.Panel(_card, name, new Vector2(0.5f, 1f), new Vector2(0, y), new Vector2(RowWidth, RowHeight), PanelStyle.Row);
             _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(70, 0), 80, icon, Palette.Hex(0x2C2337), UiColors.Gold);
-            var label = _ui.Type.Text(row, "Name", name, TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(WordsX, 17), new Vector2(WordsWidth, 44), TextAlignmentOptions.Left);
+            var label = _ui.Type.Text(row, "Name", name, TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(WordsX, 21), new Vector2(WordsWidth, 46), TextAlignmentOptions.Left);
             label.fontSize = 34;
-            var sub = _ui.Type.Text(row, "Hint", hint, TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(WordsX, -25), new Vector2(WordsWidth, 36), TextAlignmentOptions.Left);
-            sub.fontSize = 24;
+            var sub = _ui.Type.Text(row, "Hint", hint, TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(WordsX, -25), new Vector2(WordsWidth, 42), TextAlignmentOptions.Left);
+            sub.fontSize = UiSpace.MinText;
             sub.color = TypeKit.Parchment;
             sub.textWrappingMode = TextWrappingModes.NoWrap;
             sub.overflowMode = TextOverflowModes.Ellipsis;
@@ -359,10 +359,10 @@ namespace GaliosDen.Game.UI
                 tapped();
             });
             _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(70, 0), 80, icon, Palette.Hex(0x2C2337), UiColors.Gold);
-            var label = _ui.Type.Text(row, "Name", title, TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(WordsX, 17), new Vector2(WordsWidth, 44), TextAlignmentOptions.Left);
+            var label = _ui.Type.Text(row, "Name", title, TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(WordsX, 21), new Vector2(WordsWidth, 46), TextAlignmentOptions.Left);
             label.fontSize = 34;
-            var sub = _ui.Type.Text(row, "Hint", hint, TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(WordsX, -25), new Vector2(WordsWidth, 36), TextAlignmentOptions.Left);
-            sub.fontSize = 24;
+            var sub = _ui.Type.Text(row, "Hint", hint, TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(WordsX, -25), new Vector2(WordsWidth, 42), TextAlignmentOptions.Left);
+            sub.fontSize = UiSpace.MinText;
             sub.color = TypeKit.Parchment;
             sub.textWrappingMode = TextWrappingModes.NoWrap;
             sub.overflowMode = TextOverflowModes.Ellipsis;

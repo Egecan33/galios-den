@@ -468,6 +468,19 @@ namespace GaliosDen.Game.UI
         {
             _floor.text = "FLOOR " + floor;
             _biome.text = themeName ?? string.Empty;
+            PaintPips(slot, bossFloor);
+        }
+
+        /// <summary>A mode without floors (the Gauntlet): the number of this fight, and how far it is to the next, harder five.</summary>
+        public void SetFight(int fight, string modeName)
+        {
+            _floor.text = "FIGHT " + fight;
+            _biome.text = modeName ?? string.Empty;
+            PaintPips((Mathf.Max(1, fight) - 1) % _pips.Length + 1, false);
+        }
+
+        private void PaintPips(int slot, bool bossFloor)
+        {
             for (int i = 0; i < _pips.Length; i++)
             {
                 int number = i + 1;

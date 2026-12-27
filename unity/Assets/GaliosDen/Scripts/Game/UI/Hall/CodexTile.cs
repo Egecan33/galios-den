@@ -125,8 +125,8 @@ namespace GaliosDen.Game.UI
             Label = _ui.Type.Text(Rect, "Name", string.Empty, TextStyle.BodyStrong, new Vector2(0.5f, 1f), new Vector2(0f, -nameTop - nameHeight * 0.5f), new Vector2(size.x - 18f, nameHeight));
             Label.textWrappingMode = TextWrappingModes.Normal;
             Label.enableAutoSizing = true;
-            Label.fontSizeMax = 28f;
-            Label.fontSizeMin = 20f;
+            Label.fontSizeMax = UiSpace.MinText;
+            Label.fontSizeMin = 24f;
             Label.overflowMode = TextOverflowModes.Ellipsis;
             Label.lineSpacing = -8f;
             Label.color = TypeKit.Ivory;
@@ -311,12 +311,15 @@ namespace GaliosDen.Game.UI
             var corner = new Vector2(1f, 1f);
             if (mark == CodexMark.New && _newMark == null)
             {
-                _newMark = _ui.Chrome.Sprite(Rect, "New", UiArt.Pill, corner, new Vector2(-38f, -20f), new Vector2(68f, 30f), UiColors.Gold, true).rectTransform;
-                var text = _ui.Type.Text(_newMark, "Label", "NEW", TextStyle.Label, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(66f, 28f));
-                text.fontSize = 19f;
+                _newMark = _ui.Chrome.Sprite(Rect, "New", UiArt.Pill, corner, new Vector2(-52f, -22f), new Vector2(104f, 42f), UiColors.Gold, true).rectTransform;
+                var text = _ui.Type.Text(_newMark, "Label", "NEW", TextStyle.Label, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(98f, 40f));
+                text.fontSize = UiSpace.MinText;
+                text.enableAutoSizing = true;
+                text.fontSizeMin = 22f;
+                text.fontSizeMax = UiSpace.MinText;
                 text.color = UiColors.InkDark;
                 text.textWrappingMode = TextWrappingModes.NoWrap;
-                text.characterSpacing = 2f;
+                text.characterSpacing = 0f;
             }
 
             if (mark == CodexMark.Mastered && _masteredMark == null)

@@ -135,7 +135,7 @@ namespace GaliosDen.Game.UI
         private const float ChipGap = UiSpace.Gap;
 
         /// <summary>LIVING, LINE, ALL and FIND: 948 across with their gaps. LIVING is the long word in every language.</summary>
-        private static readonly float[] ChipWidths = { 266f, 202f, 202f, 230f };
+        private static readonly float[] ChipWidths = { 246f, 196f, 196f, 262f };
 
         /// <summary>The buttons under the tree, as wide together as the chips over it.</summary>
         private const float FootHeight = 112f;

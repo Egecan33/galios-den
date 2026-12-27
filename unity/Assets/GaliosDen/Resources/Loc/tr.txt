@@ -12742,6 +12742,11 @@ msgstr "%{0} ŞANS"
 msgid "FLOOR {0}"
 msgstr "KAT {0}"
 
+#. {0}: number of the fight in the Gauntlet, where the floor number stands in other modes, keep short
+#: Game/UI/HudView.cs
+msgid "FIGHT {0}"
+msgstr "{0}. DÖVÜŞ"
+
 #. {0}: a gear item's power; card / sheet stat line
 #: Game/UI/Gear/GearCard.cs:159; Game/UI/Gear/GearSheet.cs:275
 msgid "Power {0}"

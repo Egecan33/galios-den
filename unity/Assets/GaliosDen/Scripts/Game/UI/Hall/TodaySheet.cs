@@ -95,7 +95,7 @@ namespace GaliosDen.Game.UI
             _ui.Type.Gold(title, glow: false);
             _date = _ui.Type.Text(_panel, "Date", "", TextStyle.Caption, top, new Vector2(0, -164), new Vector2(900, 40));
             _date.color = TypeKit.Parchment;
-            _date.fontSize = 26;
+            _date.fontSize = UiSpace.MinText;
             var close = _ui.Chrome.Button(_panel, "Close", string.Empty, new Vector2(1f, 1f), new Vector2(-76, -76), new Vector2(112, 112), ButtonKind.Quiet, Hide, IconId.Close);
             Buttons["Close"] = close;
 
@@ -248,12 +248,12 @@ namespace GaliosDen.Game.UI
             _rows.Add(rt.gameObject);
             var label = _ui.Type.Text(rt, "Text", text, TextStyle.Label, new Vector2(0, 0.5f), new Vector2(240, 0), new Vector2(480, 44), TextAlignmentOptions.Left);
             label.color = UiColors.Gold;
-            label.fontSize = 26;
+            label.fontSize = UiSpace.MinText;
             if (!string.IsNullOrEmpty(right))
             {
                 var r = _ui.Type.Text(rt, "Right", right, TextStyle.Caption, new Vector2(1, 0.5f), new Vector2(-240, 0), new Vector2(480, 44), TextAlignmentOptions.Right);
                 r.color = TypeKit.Parchment;
-                r.fontSize = 24;
+                r.fontSize = UiSpace.MinText;
             }
 
             y += 60f;

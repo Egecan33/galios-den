@@ -519,7 +519,8 @@ namespace GaliosDen.Game.Flow
             WalkIn(heroTarget, meet);
             _holdUntil = Time.time + WalkSeconds + 0.15f;
 
-            _c.Hud.SetFloor(encounter.Floor, encounter.Slot, IsBossFloor(encounter.Floor), _c.Dungeon.Theme.Name);
+            if (_run != null && _run.Rules.Endless) _c.Hud.SetFight(encounter.Slot, Core.Modes.ModeCatalog.Get(_run.Mode).Name);
+            else _c.Hud.SetFloor(encounter.Floor, encounter.Slot, IsBossFloor(encounter.Floor), _c.Dungeon.Theme.Name);
             var body = encounter.IsFallenKin ? _c.Progression.BodyOf(encounter.Shade.Id) : null;
             _c.Hud.ShowEnemy(enemy, NoteFor(encounter, body));
             _c.Hud.SetEnemyHp(enemy.Hp, enemy.MaxHp);

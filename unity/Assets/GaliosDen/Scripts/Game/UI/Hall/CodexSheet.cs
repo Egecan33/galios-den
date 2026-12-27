@@ -149,8 +149,8 @@ namespace GaliosDen.Game.UI
             _ui.Chrome.Button(_panel, "Close", null, new Vector2(1f, 1f), new Vector2(-70f, -70f), new Vector2(96f, 96f), ButtonKind.Quiet, Close, IconId.Close);
 
             float y = PictureTop + PictureSize + 18f;
-            _position = _ui.Type.Text(_panel, "Position", string.Empty, TextStyle.Label, top, new Vector2(0f, -y - 16f), new Vector2(300f, 38f));
-            _position.fontSize = 28f;
+            _position = _ui.Type.Text(_panel, "Position", string.Empty, TextStyle.Label, top, new Vector2(0f, -y - 16f), new Vector2(300f, 42f));
+            _position.fontSize = UiSpace.MinText;
             _position.color = TypeKit.Parchment;
             _position.textWrappingMode = TextWrappingModes.NoWrap;
             y += 40f;
