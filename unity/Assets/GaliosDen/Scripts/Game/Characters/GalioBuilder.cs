@@ -42,11 +42,12 @@ namespace GaliosDen.Game.Characters
 
         private sealed class Builder
         {
-            private static readonly Color Stone = Palette.GalioStone;
-            private static readonly Color Light = Palette.GalioStoneLight;
-            private static readonly Color Dark = Palette.GalioStoneDark;
-            private static readonly Color Deep = Palette.GalioStoneDeep;
-            private static readonly Color Shadow = Palette.GalioShadow;
+            // His stone stands a step below the den's own (Palette.GalioStone, the Hall's gate), so his lights are the brightest thing in the room.
+            private static readonly Color Stone = Palette.Hex(0x6B5670);
+            private static readonly Color Light = Palette.Hex(0x877089);
+            private static readonly Color Dark = Palette.Hex(0x4D3D57);
+            private static readonly Color Deep = Palette.Hex(0x2C1D30);
+            private static readonly Color Shadow = Palette.Hex(0x3A2840);
             private static readonly Color Lichen = Palette.GalioMoss;
             private static readonly Color LichenDark = Palette.GalioMossDark;
             private static readonly Color Wax = Palette.GalioWax;
@@ -63,9 +64,9 @@ namespace GaliosDen.Game.Characters
             // about 1, the core and the lantern burn past it.
             private const float SeamGlow = 0.7f;
             private const float SigilGlow = 0.6f;
-            private const float EyeGlow = 0.4f;
-            private const float LanternGlow = 1.2f;
-            private const float CoreGlow = 0.85f;
+            private const float EyeGlow = 0.5f;
+            private const float LanternGlow = 0.95f;
+            private const float CoreGlow = 0.7f;
 
             private readonly ModelKit _kit;
             private readonly EnemyKit k = new EnemyKit();
@@ -168,7 +169,14 @@ namespace GaliosDen.Game.Characters
             }
 
             private void Block(Transform t, Vector3 at, Vector3 size, Color color, Vector3 euler = default, float emission = 0f) =>
-                k.Custom(t, GalioShapes.Block, at, size, color, euler, emission);
+                k.Custom(t, GalioShapes.Block, at, size, emission > 0f ? color : Cut(color, at), euler, emission);
+
+            /// <summary>No two stones of a wall are cut from the same block: a small, fixed difference in value, never in hue.</summary>
+            private static Color Cut(Color color, Vector3 at)
+            {
+                float n = Mathf.Sin(at.x * 91.7f + at.y * 47.3f + at.z * 63.1f) * 0.075f;
+                return new Color(color.r * (1f + n), color.g * (1f + n), color.b * (1f + n * 0.8f), color.a);
+            }
 
             private void Worn(Transform t, Vector3 at, Vector3 size, Color color, Vector3 euler = default) =>
                 k.Custom(t, GalioShapes.Worn, at, size, color, euler);
@@ -278,8 +286,17 @@ namespace GaliosDen.Game.Characters
 
                 // The recess behind the arch shell, and in it the core: a round yellow sun in a dark ten-sided collar.
                 Zig(body, 0, 0.37f, 0.74f, 0.075f, new Vector3(0, 0.31f, -0.37f), 0.03f, Shadow, 0f, false);
-                k.Custom(body, GalioShapes.CoreRing, new Vector3(0, 0.57f, -0.395f), new Vector3(0.36f, 0.36f, 0.03f), Iron);
-                Lump(body, new Vector3(0, 0.57f, -0.4f), new Vector3(0.22f, 0.22f, 0.05f), Core, default, CoreGlow);
+                k.Custom(body, GalioShapes.CoreRing, new Vector3(0, 0.57f, -0.395f), new Vector3(0.5f, 0.5f, 0.03f), Dark);
+                k.Custom(body, GalioShapes.CoreRing, new Vector3(0, 0.57f, -0.402f), new Vector3(0.4f, 0.4f, 0.03f), Seam, default, SeamGlow);
+                for (int i = 0; i < 12; i++)
+                {
+                    // Cog stones round the sun, with the fire showing between them.
+                    float turn = i * 30f;
+                    var spoke = Quaternion.Euler(0, 0, turn) * Vector3.up;
+                    k.Box(body, new Vector3(0, 0.57f, -0.408f) + spoke * 0.172f, new Vector3(0.062f, 0.085f, 0.03f), i % 2 == 0 ? Iron : Dark, new Vector3(0, 0, turn));
+                }
+
+                Lump(body, new Vector3(0, 0.57f, -0.4f), new Vector3(0.26f, 0.26f, 0.05f), Core, default, CoreGlow);
                 _model.core = k.Pivot(body, "Core", new Vector3(0, 0.57f, -0.44f));
                 _rig.castOrigin = _model.core;
                 _rig.weakSpot = _model.core;
@@ -393,8 +410,8 @@ namespace GaliosDen.Game.Characters
                     Fallen(stones, new Vector3(0.6f * s, 1.14f, 0.02f), new Vector3(0.5f, 0.24f, 0.64f), Light);
                     Fallen(stones, new Vector3(0.85f * s, 1.0f, 0.02f), new Vector3(0.22f, 0.3f, 0.58f), Stone);
                     Joint(stones, Vector3.back, new Vector3(0.6f * s, 1.03f, -0.305f), new Vector3(0.6f * s, 1.25f, -0.305f));
-                    LichenPad(stones, new Vector3(0.48f * s, 1.265f, 0.14f), 0.2f, 20f * s);
-                    LichenPad(stones, new Vector3(0.9f * s, 1.12f, -0.12f), 0.12f, -30f * s);
+                    LichenPad(stones, new Vector3(0.48f * s, 1.265f, 0.1f), 0.24f, 20f * s);
+                    LichenPad(stones, new Vector3(0.9f * s, 1.15f, -0.14f), 0.17f, -30f * s);
                 }
 
                 // His left shoulder: an ivory cap of old wax, short rounded drips over the edge, a candle.
@@ -457,12 +474,13 @@ namespace GaliosDen.Game.Characters
                 Block(head, new Vector3(0, 0.645f, 0.06f), new Vector3(0.36f, 0.09f, 0.36f), Stone);
                 for (int s = -1; s <= 1; s += 2)
                 {
-                    k.Custom(head, GalioShapes.Finial, new Vector3(0.24f * s, 0.65f, 0.04f), new Vector3(0.11f, 0.1f, 0.11f), Brass, new Vector3(0, 45f, 0));
+                    // Tall enough to read as horns from the fight camera, leaning out over the brow.
+                    k.Custom(head, GalioShapes.Finial, new Vector3(0.265f * s, 0.735f, 0.0f), new Vector3(0.14f, 0.3f, 0.14f), Brass, new Vector3(-6f, 45f, -13f * s));
 
                     // The brow: two lintels sloping down toward the middle, over the eye slots.
-                    Block(head, new Vector3(0.17f * s, 0.43f, -0.29f), new Vector3(0.36f, 0.13f, 0.22f), Light, new Vector3(-8f, 0, 13f * s));
-                    k.Box(head, new Vector3(0.15f * s, 0.34f, -0.29f), new Vector3(0.17f, 0.075f, 0.05f), Deep);
-                    k.Box(head, new Vector3(0.15f * s, 0.34f, -0.31f), new Vector3(0.12f, 0.034f, 0.02f), Sigil, default, EyeGlow);
+                    Block(head, new Vector3(0.18f * s, 0.455f, -0.29f), new Vector3(0.4f, 0.16f, 0.26f), Light, new Vector3(-8f, 0, 16f * s));
+                    k.Box(head, new Vector3(0.15f * s, 0.34f, -0.29f), new Vector3(0.19f, 0.085f, 0.05f), Deep);
+                    k.Box(head, new Vector3(0.15f * s, 0.34f, -0.31f), new Vector3(0.145f, 0.044f, 0.02f), Sigil, default, EyeGlow);
                     var eye = k.Pivot(head, s < 0 ? "EyeRight" : "EyeLeft", new Vector3(0.15f * s, 0.34f, -0.33f));
                     _rig.eyes.Add(eye);
                     if (s < 0) _model.eyeRight = eye;
@@ -480,10 +498,12 @@ namespace GaliosDen.Game.Characters
                 LichenPad(head, new Vector3(-0.15f, 0.61f, -0.1f), 0.14f, -15f);
 
                 // The tiny lantern hanging in his mouth: a ring, a cap, six sides of amber glass.
-                Lump(head, new Vector3(0, 0.155f, -0.315f), new Vector3(0.035f, 0.035f, 0.012f), Iron);
-                k.Custom(head, GalioShapes.Cuff, new Vector3(0, 0.135f, -0.315f), new Vector3(0.085f, 0.02f, 0.085f), Iron);
-                k.Custom(head, GalioShapes.Lantern, new Vector3(0, 0.085f, -0.315f), new Vector3(0.08f, 0.1f, 0.08f), Glow, default, LanternGlow);
-                _model.mouth = k.Pivot(head, "Mouth", new Vector3(0, 0.085f, -0.37f));
+                Lump(head, new Vector3(0, 0.165f, -0.36f), new Vector3(0.045f, 0.045f, 0.014f), Iron);
+                k.Custom(head, GalioShapes.Cuff, new Vector3(0, 0.137f, -0.36f), new Vector3(0.14f, 0.026f, 0.14f), Iron);
+                k.Custom(head, GalioShapes.Lantern, new Vector3(0, 0.068f, -0.36f), new Vector3(0.12f, 0.13f, 0.12f), Glow, default, LanternGlow);
+                k.Custom(head, GalioShapes.Cuff, new Vector3(0, -0.004f, -0.36f), new Vector3(0.12f, 0.022f, 0.12f), Iron);
+                for (int s = -1; s <= 1; s += 2) k.Box(head, new Vector3(0.036f * s, 0.066f, -0.417f), new Vector3(0.011f, 0.13f, 0.011f), Iron);
+                _model.mouth = k.Pivot(head, "Mouth", new Vector3(0, 0.07f, -0.43f));
 
                 Jaw(head);
             }
@@ -565,9 +585,9 @@ namespace GaliosDen.Game.Characters
             /// </summary>
             private void Wings(Transform body)
             {
-                float[] angles = { 42f, 18f, -6f };
-                float[] lengths = { 1.0f, 1.08f, 0.92f };
-                float[] widths = { 0.27f, 0.29f, 0.26f };
+                float[] angles = { 45f, 17f, -11f };
+                float[] lengths = { 1.1f, 1.16f, 1.02f };
+                float[] widths = { 0.33f, 0.35f, 0.32f };
                 for (int s = -1; s <= 1; s += 2)
                 {
                     var wing = Group(body, s < 0 ? "RightWing" : "LeftWing", new Vector3(0.25f * s, 1.02f, 0.4f));
@@ -575,14 +595,14 @@ namespace GaliosDen.Game.Characters
                     for (int i = 0; i < 3; i++)
                     {
                         var dir = new Vector3(Mathf.Cos(angles[i] * Mathf.Deg2Rad) * s, Mathf.Sin(angles[i] * Mathf.Deg2Rad), 0);
-                        var root = new Vector3(0.05f * s, 0.13f - i * 0.14f, 0.02f + i * 0.035f);
+                        var root = new Vector3(0.05f * s, 0.15f - i * 0.16f, 0.02f + i * 0.045f);
                         var turn = Quaternion.FromToRotation(Vector3.right, dir).eulerAngles;
                         float length = lengths[i];
-                        Block(wing, root + dir * (length * 0.5f), new Vector3(length, widths[i], 0.12f), i == 1 ? Stone : Light, turn);
-                        Block(wing, root + dir * (length - 0.07f), new Vector3(0.14f, widths[i] * 1.06f, 0.13f), i == 1 ? Light : Stone, turn);
+                        Block(wing, root + dir * (length * 0.5f), new Vector3(length, widths[i], 0.13f), i == 1 ? Dark : Stone, turn);
+                        Block(wing, root + dir * (length - 0.07f), new Vector3(0.16f, widths[i] * 1.07f, 0.145f), i == 1 ? Stone : Light, turn);
                         var normal = Vector3.back;
                         var across = Vector3.Cross(normal, dir).normalized * (widths[i] * 0.48f);
-                        var at = root + dir * (length * 0.55f) + new Vector3(0, 0, -0.062f);
+                        var at = root + dir * (length * 0.55f) + new Vector3(0, 0, -0.067f);
                         Joint(wing, normal, at - across, at + across);
                     }
 
@@ -592,9 +612,9 @@ namespace GaliosDen.Game.Characters
                 }
 
                 // Bound: tucked up and back behind the shoulders. Open: fanned out wide. Swept: the near wing laid flat and swung forward.
-                _model.wingLeftClosed = Quaternion.Euler(8f, -66f, 38f);
+                _model.wingLeftClosed = Quaternion.Euler(8f, -58f, 36f);
                 _model.wingLeftOpen = Quaternion.Euler(-4f, -12f, 0f);
-                _model.wingRightClosed = Quaternion.Euler(8f, 66f, -38f);
+                _model.wingRightClosed = Quaternion.Euler(8f, 58f, -36f);
                 _model.wingRightOpen = Quaternion.Euler(-4f, 12f, 0f);
                 _model.wingRightSwept = Quaternion.Euler(78f, -40f, 0f);
                 _model.wingFold = 0.72f;

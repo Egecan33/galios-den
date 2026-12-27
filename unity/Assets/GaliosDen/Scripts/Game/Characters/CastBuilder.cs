@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GaliosDen.Core.Model;
 using GaliosDen.Game.Art;
 using UnityEngine;
@@ -180,8 +181,98 @@ namespace GaliosDen.Game.Characters
 
         // ---------- Bipeds ----------
 
+        /// <summary>
+        /// The rank and file of the Crypt: an open ribcage round a dark hollow, long bones with
+        /// knuckled joints and a grinning skull. Same pivots and size as the other undead; the
+        /// shapes merge into one mesh per moving part.
+        /// </summary>
+        private CharacterRig Skeleton(Transform parent)
+        {
+            var bone = Palette.Hex(0xEDE6D3);
+            var shade = Palette.Hex(0xBDB49C);
+            var hollow = Palette.Hex(0x2B1A40);
+            var rag = Palette.Hex(0x6E5A4A);
+            var k = new EnemyKit();
+            var rig = NewRig(parent, "Undead", -1);
+            var root = rig.transform;
+
+            var body = k.Pivot(root, "Body", new Vector3(0, 0.72f, 0));
+            rig.body = body;
+            k.Ball(body, new Vector3(0, 0.43f, 0.02f), new Vector3(0.36f, 0.46f, 0.22f), hollow);
+            for (int i = 0; i < 4; i++)
+            {
+                k.Box(body, new Vector3(0, 0.09f + i * 0.055f, 0.03f), new Vector3(0.12f - i * 0.005f, 0.04f, 0.12f), i % 2 == 0 ? shade : bone);
+            }
+
+            for (int i = 0; i < 4; i++)
+            {
+                var radius = new Vector2(0.25f - i * 0.014f, 0.17f - i * 0.008f);
+                k.Arc(body, new Vector3(0, 0.6f - i * 0.1f, 0.01f), radius, 288f, 612f, 14, new Vector2(0.05f, 0.05f), bone, new Vector3(96, 0, 0));
+            }
+
+            k.Box(body, new Vector3(0, 0.46f, -0.16f), new Vector3(0.075f, 0.34f, 0.045f), shade, new Vector3(-4, 0, 0));
+            k.Box(body, new Vector3(0, 0.66f, 0), new Vector3(0.62f, 0.06f, 0.1f), bone);
+            k.Pill(body, new Vector3(0, 0.7f, 0.03f), new Vector3(0.11f, 0.08f, 0.11f), shade);
+            k.Block(body, new Vector3(0, 0.02f, 0), new Vector3(0.36f, 0.13f, 0.2f), bone);
+            k.Box(body, new Vector3(0.02f, -0.12f, -0.105f), new Vector3(0.2f, 0.24f, 0.035f), rag, new Vector3(4, 0, 3));
+
+            var head = k.Pivot(body, "Head", new Vector3(0, 0.86f, 0));
+            rig.head = head;
+            k.Ball(head, new Vector3(0, 0.1f, 0.01f), new Vector3(0.47f, 0.44f, 0.48f), bone);
+            k.Block(head, new Vector3(0, -0.05f, -0.1f), new Vector3(0.33f, 0.12f, 0.24f), bone);
+            k.Box(head, new Vector3(0, -0.12f, -0.09f), new Vector3(0.25f, 0.08f, 0.22f), Palette.Night);
+            k.Block(head, new Vector3(0, -0.185f, -0.09f), new Vector3(0.27f, 0.07f, 0.25f), shade, new Vector3(5, 0, 0), 0, 0.025f);
+            for (int i = -2; i <= 2; i++)
+            {
+                k.Box(head, new Vector3(i * 0.05f, -0.122f, -0.205f), new Vector3(0.036f, 0.045f, 0.02f), bone);
+            }
+
+            k.Box(head, new Vector3(0, -0.01f, -0.222f), new Vector3(0.045f, 0.055f, 0.02f), Palette.Night, new Vector3(0, 0, 45));
+            for (int side = -1; side <= 1; side += 2)
+            {
+                k.Ball(head, new Vector3(0.105f * side, 0.09f, -0.195f), Vector3.one * 0.155f, Palette.Night);
+                k.Box(head, new Vector3(0.11f * side, 0.18f, -0.2f), new Vector3(0.16f, 0.045f, 0.09f), shade, new Vector3(0, 0, 14 * side));
+                rig.eyes.Add(_kit.Glow(head, new Vector3(0.1f * side, 0.09f, -0.265f), Vector3.one * 0.06f, Palette.Miss));
+            }
+
+            rig.weaponArm = BoneArm(k, body, -1, bone, shade);
+            rig.offArm = BoneArm(k, body, 1, bone, shade);
+            var hand = k.Pivot(rig.weaponArm, "Hand", new Vector3(0, -0.5f, 0));
+            k.Box(hand, new Vector3(0, 0, -0.455f), new Vector3(0.09f, 0.035f, 0.75f), Palette.Hex(0x9C8F7A), emission: 0.1f);
+            k.Box(hand, new Vector3(0, 0, -0.08f), new Vector3(0.24f, 0.05f, 0.05f), Palette.Leather);
+
+            rig.leftLeg = BoneLeg(k, root, -1, bone, shade);
+            rig.rightLeg = BoneLeg(k, root, 1, bone, shade);
+            k.Bake(root, new HashSet<Transform> { body, head, rig.weaponArm, rig.offArm, rig.leftLeg, rig.rightLeg }, _kit.Art.toonBaked);
+            Shadow(rig, 0.55f);
+            rig.focus = _kit.Pivot(root, "Focus", new Vector3(0, 1.2f, 0));
+            return Finish(rig);
+        }
+
+        private static Transform BoneArm(EnemyKit k, Transform body, int side, Color bone, Color shade)
+        {
+            var arm = k.Pivot(body, "Arm", new Vector3(0.38f * side, 0.6f, 0));
+            k.Ball(arm, new Vector3(-0.03f * side, 0.02f, 0), Vector3.one * 0.17f, bone);
+            k.Pill(arm, new Vector3(0, -0.14f, 0), new Vector3(0.09f, 0.14f, 0.09f), bone);
+            k.Ball(arm, new Vector3(0, -0.28f, 0), Vector3.one * 0.13f, shade);
+            k.Pill(arm, new Vector3(0, -0.39f, 0), new Vector3(0.08f, 0.11f, 0.08f), bone);
+            k.Block(arm, new Vector3(0, -0.51f, 0), new Vector3(0.12f, 0.12f, 0.11f), bone);
+            return arm;
+        }
+
+        private static Transform BoneLeg(EnemyKit k, Transform root, int side, Color bone, Color shade)
+        {
+            var leg = k.Pivot(root, "Leg", new Vector3(0.15f * side, 0.72f, 0));
+            k.Pill(leg, new Vector3(0, -0.17f, 0), new Vector3(0.11f, 0.17f, 0.11f), bone);
+            k.Ball(leg, new Vector3(0, -0.35f, -0.01f), Vector3.one * 0.16f, shade);
+            k.Pill(leg, new Vector3(0, -0.51f, 0), new Vector3(0.095f, 0.15f, 0.095f), bone);
+            k.Block(leg, new Vector3(0, -0.665f, -0.05f), new Vector3(0.16f, 0.1f, 0.28f), shade);
+            return leg;
+        }
+
         private CharacterRig Undead(Transform parent, string variant)
         {
+            if (variant == "bone") return Skeleton(parent);
             var k = _kit;
             bool bone = variant == "bone" || variant == "colossus";
             Color skin;

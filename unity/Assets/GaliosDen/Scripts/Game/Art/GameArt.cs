@@ -16,6 +16,29 @@ namespace GaliosDen.Game.Art
         [Tooltip("GaliosDen/Toon reading vertex colours: baked level geometry.")]
         public Material toonBaked;
 
+        private Material _masonry;
+
+        /// <summary>
+        /// <see cref="toonBaked"/> for walls, floors and props: a low rim strength, by which
+        /// the toon shader tells masonry from the cast. One shared copy, made once.
+        /// </summary>
+        public Material Masonry
+        {
+            get
+            {
+                if (_masonry == null && toonBaked != null)
+                {
+                    _masonry = new Material(toonBaked) { name = "Masonry", hideFlags = HideFlags.HideAndDontSave };
+                    _masonry.SetFloat("_RimStrength", MasonryRim);
+                }
+
+                return _masonry;
+            }
+        }
+
+        /// <summary>The rim strength of everything built of stone and wood; the cast is at 0.35 and up.</summary>
+        public const float MasonryRim = 0.15f;
+
         [Tooltip("GaliosDen/Unlit: eyes, flames, runes.")]
         public Material unlit;
 

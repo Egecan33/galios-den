@@ -202,14 +202,18 @@ namespace GaliosDen.Game.Characters
             return eyes;
         }
 
-        /// <summary>A flame on its own pivot that grows from its base, with a halo beside it; it flickers.</summary>
-        private Transform Flame(Frame f, Transform parent, string name, Vector3 position, float size, FlameColors colors, float haloSize, float flicker = 0.22f)
+        /// <summary>A flame on its own pivot that grows from its base, with a halo beside it; it flickers. A hollow one has no bright core, to leave room for a face.</summary>
+        private Transform Flame(Frame f, Transform parent, string name, Vector3 position, float size, FlameColors colors, float haloSize, float flicker = 0.22f, bool hollow = false)
         {
             var flame = Part(f, parent, name, position);
             var k = f.Kit;
-            k.Custom(flame, FlameMesh, Vector3.zero, new Vector3(size * 0.9f, size, size * 0.9f), colors.Outer, emission: 0.9f);
-            k.Custom(flame, FlameMesh, new Vector3(0, 0.02f * size, -0.08f * size), new Vector3(size * 0.62f, size * 0.72f, size * 0.62f), colors.Inner, emission: 1.3f);
-            k.Custom(flame, FlameMesh, new Vector3(0, 0.03f * size, -0.14f * size), new Vector3(size * 0.32f, size * 0.42f, size * 0.32f), colors.Core, emission: 2.6f);
+            k.Fade(flame, FlameMesh, Vector3.zero, new Vector3(size * 0.9f, size, size * 0.9f), colors.Inner, colors.Outer, default, 0.9f, 0.6f);
+            if (!hollow)
+            {
+                k.Custom(flame, FlameMesh, new Vector3(0, 0.02f * size, -0.125f * size), new Vector3(size * 0.62f, size * 0.7f, size * 0.62f), colors.Inner, emission: 1.0f);
+                k.Custom(flame, FlameMesh, new Vector3(0, 0.03f * size, -0.25f * size), new Vector3(size * 0.34f, size * 0.4f, size * 0.34f), colors.Core, emission: 1.4f);
+            }
+
             Renderer halo = null;
             if (haloSize > 0f)
             {

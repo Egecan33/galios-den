@@ -36,15 +36,16 @@ namespace GaliosDen.Game.Art
         public static System.Action<Transform> BeforeBake { get; set; }
 
         /// <summary>Bakes every toon, additive and haze part under the root, removes them, and attaches the result.</summary>
-        public static Baked Bake(Transform root, GameArt art)
+        /// <param name="focus">For open country (the Hall): the box, in the root's frame, that gets baked shade. Places of room size need none.</param>
+        public static Baked Bake(Transform root, GameArt art, Bounds? focus = null)
         {
-            var baked = Collect(root, art);
+            var baked = Collect(root, art, WorldShade.Enabled ? new WorldShade() : null, focus);
             Attach(root, baked, art);
             return baked;
         }
 
         /// <summary>Bakes the parts under the root into meshes without attaching them; the parts are removed.</summary>
-        public static Baked Collect(Transform root, GameArt art)
+        public static Baked Collect(Transform root, GameArt art, WorldShade shade = null, Bounds? focus = null)
         {
             BeforeBake?.Invoke(root);
             var block = new MaterialPropertyBlock();
@@ -54,6 +55,8 @@ namespace GaliosDen.Game.Art
             var doomed = new List<GameObject>();
             var toLocal = root.worldToLocalMatrix;
 
+            var solids = new List<Part>();
+            var reach = new Bounds();
             int order = 0;
             foreach (var filter in root.GetComponentsInChildren<MeshFilter>())
             {
@@ -75,9 +78,21 @@ namespace GaliosDen.Game.Art
                 }
 
                 var matrix = FaceSeparation.Apply(filter.sharedMesh, toLocal * filter.transform.localToWorldMatrix, FaceSeparation.Reach, order++);
-                target.Append(filter.sharedMesh, matrix, color, target != solid);
                 doomed.Add(filter.gameObject);
+                if (target != solid || shade == null)
+                {
+                    target.Append(filter.sharedMesh, matrix, color, target != solid);
+                    if (target == glow && shade != null) solids.Add(new Part { Mesh = filter.sharedMesh, Matrix = matrix, Color = color, Glow = true });
+                    continue;
+                }
+
+                var box = BoundsOf(filter.sharedMesh, matrix);
+                if (reach.size == Vector3.zero) reach = box;
+                else reach.Encapsulate(box);
+                solids.Add(new Part { Mesh = filter.sharedMesh, Matrix = matrix, Color = color, Order = order });
             }
+
+            if (shade != null) Paint(solids, solid, shade, reach, focus);
 
             foreach (var go in doomed) WorldKit.Discard(go);
 
@@ -89,10 +104,54 @@ namespace GaliosDen.Game.Art
             };
         }
 
+        /// <summary>A part waiting for the whole place to be known, so its stone can be shaded by its neighbours.</summary>
+        private struct Part
+        {
+            public Mesh Mesh;
+            public Matrix4x4 Matrix;
+            public Color Color;
+            public int Order;
+            public bool Glow;
+        }
+
+        /// <summary>Appends the solids with their shade, lamplight and block tone in the vertex colours.</summary>
+        private static void Paint(List<Part> parts, WorldMeshBuilder solid, WorldShade shade, Bounds reach, Bounds? focus)
+        {
+            shade.Frame(reach, focus);
+            foreach (var part in parts)
+            {
+                if (part.Glow) shade.Glow(part.Mesh, part.Matrix, part.Color);
+                else if (part.Color.a <= 0.02f) shade.Block(part.Mesh, part.Matrix);
+            }
+
+            shade.Settle();
+            foreach (var part in parts)
+            {
+                if (part.Glow) continue;
+                bool plain = !shade.Ready || part.Color.a > 0.02f || (focus.HasValue && !focus.Value.Contains(part.Matrix.MultiplyPoint3x4(part.Mesh.bounds.center)));
+                if (plain) solid.Append(part.Mesh, part.Matrix, part.Color, false);
+                else solid.AppendShaded(part.Mesh, part.Matrix, part.Color, shade, WorldShade.Tone(part.Mesh, part.Matrix, part.Order));
+            }
+        }
+
+        private static Bounds BoundsOf(Mesh mesh, Matrix4x4 matrix)
+        {
+            var b = mesh.bounds;
+            var e = b.extents;
+            var x = matrix.GetColumn(0) * e.x;
+            var y = matrix.GetColumn(1) * e.y;
+            var z = matrix.GetColumn(2) * e.z;
+            var half = new Vector3(
+                Mathf.Abs(x.x) + Mathf.Abs(y.x) + Mathf.Abs(z.x),
+                Mathf.Abs(x.y) + Mathf.Abs(y.y) + Mathf.Abs(z.y),
+                Mathf.Abs(x.z) + Mathf.Abs(y.z) + Mathf.Abs(z.z));
+            return new Bounds(matrix.MultiplyPoint3x4(b.center), half * 2f);
+        }
+
         /// <summary>Adds renderers for already baked meshes under a root: how a cached segment is reused.</summary>
         public static void Attach(Transform root, Baked baked, GameArt art)
         {
-            if (baked.Solid != null) Renderer(root, "Baked", baked.Solid, art.toonBaked);
+            if (baked.Solid != null) Renderer(root, "Baked", baked.Solid, art.Masonry);
             if (baked.Glow != null) Renderer(root, "BakedGlow", baked.Glow, art.glowAdditive);
             if (baked.Haze != null) Renderer(root, "BakedHaze", baked.Haze, art.glowAlpha);
         }
