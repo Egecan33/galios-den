@@ -53,7 +53,7 @@ namespace GaliosDen.Core.Model
         /// <summary>
         /// The secret sixth boss: Galio woken by the First Keeper's fall
         /// (<see cref="World.BossCatalog.WakesUltimate"/>). The same stone with
-        /// red eyes: faster, armored, twice Galio's HP and a harder hand. His
+        /// red eyes: faster, armored, 1.1 times Galio's HP and attack. His
         /// kind stays <see cref="EnemyKind.Galio"/>, so the fight code and the
         /// den's tables treat him as Galio; the variant tells the view to light him red.
         /// </summary>

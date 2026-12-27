@@ -66,6 +66,8 @@ namespace GaliosDen.Core.Lineage
         {
             var check = HouseName.Clean(typed, out string name, language);
             if (check != HouseNameCheck.Ok) return check;
+            // The first name is the house's own; a later one must not call new suitors.
+            if (!AwaitsName && name != FamilyName) SuitorHouse = SuitorHouse ?? FamilyName;
             FamilyName = name;
             AwaitsName = false;
             return HouseNameCheck.Ok;

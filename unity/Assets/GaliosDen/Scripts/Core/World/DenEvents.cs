@@ -414,7 +414,9 @@ namespace GaliosDen.Core.World
         private readonly bool _enabled;
         private readonly int _percent;
         private SeededRandom _random;
-        private readonly HashSet<DenEventId> _seen = new HashSet<DenEventId>();
+
+        // In the order they were dealt: the last one is the event that may not come next.
+        private readonly List<DenEventId> _seen = new List<DenEventId>();
         private readonly HashSet<DenEventId> _spent = new HashSet<DenEventId>();
         private bool _previousHadEvent = true;
 
@@ -441,7 +443,11 @@ namespace GaliosDen.Core.World
         {
             _random = new SeededRandom(dice);
             _seen.Clear();
-            _seen.UnionWith(seen);
+            foreach (var id in seen)
+            {
+                if (!_seen.Contains(id)) _seen.Add(id);
+            }
+
             _spent.Clear();
             _spent.UnionWith(spent);
             _previousHadEvent = previousHadEvent;
@@ -460,10 +466,13 @@ namespace GaliosDen.Core.World
             var pool = Eligible(floor, bossFloor, escapeAllowed);
             if (pool.Count == 0)
             {
-                // Every event has had its turn: they come round again, except the once-per-run ones.
+                // Every event has had its turn: they come round again, except the once-per-run
+                // ones, and never with the one just met.
+                var last = _seen.Count > 0 ? _seen[_seen.Count - 1] : (DenEventId?)null;
                 _seen.Clear();
                 pool = Eligible(floor, bossFloor, escapeAllowed);
                 if (pool.Count == 0) return null;
+                if (pool.Count > 1) pool.RemoveAll(info => info.Id == last);
             }
 
             int total = 0;

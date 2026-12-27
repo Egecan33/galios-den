@@ -233,7 +233,7 @@ namespace GaliosDen.Core.Lineage
         }
 
         /// <summary>A given name no one living has; when every name is taken, any name.</summary>
-        private static string PickName(NamePack pack, IRandom random, ICollection<string> taken)
+        internal static string PickName(NamePack pack, IRandom random, ICollection<string> taken)
         {
             if (taken != null && taken.Count >= pack.Given.Count / 2)
             {

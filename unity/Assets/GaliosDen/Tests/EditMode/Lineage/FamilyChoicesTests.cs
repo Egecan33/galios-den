@@ -279,6 +279,83 @@ namespace GaliosDen.Core.Tests
             Assert.That(house.History.Last().Kind, Is.EqualTo(ChronicleKind.LessonsCutShort));
         }
 
+        /// <summary>A pupil who went down early and whose teacher the Hexmother then took, years after the lessons.</summary>
+        private static (Bloodline house, Heir teacher, Heir pupil) LeftBeforeTheFall()
+        {
+            var (family, teacher, pupil) = Lessons(5);
+            var house = family.Bloodline;
+            pupil.BirthYear = house.Year - FamilyTuning.ComingOfAge;
+            family.Teach(teacher, pupil);
+            house.PassYears(new SeededRandom(80), null, null, 1);
+            house.Send(pupil);
+            house.EndRun(new HeirEnding(HeirFate.Escaped, 4, null, 100, 100));
+            house.PassYears(new SeededRandom(81), null, pupil, 3);
+            house.Send(teacher);
+            house.EndRun(new HeirEnding(HeirFate.Fell, 6, "The Hexmother", 300, 0));
+            return (house, teacher, pupil);
+        }
+
+        [Test]
+        public void A_teacher_who_falls_after_the_lessons_were_left_leaves_no_score()
+        {
+            var (house, teacher, pupil) = LeftBeforeTheFall();
+            house.PassYears(new SeededRandom(82), null, teacher, 3);
+            Assert.That(teacher.Fate, Is.EqualTo(HeirFate.Fell));
+            Assert.That(house.ScoreOf(pupil), Is.Null, "the lessons had ended years before");
+            Assert.That(house.MarksOf(pupil).Single().Kind, Is.EqualTo(FamilyMarkKind.UnfinishedLessons));
+
+            // The year is kept in the save.
+            var record = SaveMapper.SaveHeir(pupil);
+            Assert.That(SaveMapper.LoadHeir(record).LessonsEnded, Is.EqualTo(pupil.LessonsEnded).And.Not.Null);
+        }
+
+        [Test]
+        public void Lessons_left_in_an_old_save_leave_no_score_when_the_teacher_falls_later()
+        {
+            var (house, teacher, pupil) = LeftBeforeTheFall();
+            pupil.LessonsEnded = null;
+            house.PassYears(new SeededRandom(82), null, teacher, 3);
+            Assert.That(house.ScoreOf(pupil), Is.Null);
+        }
+
+        [Test]
+        public void A_room_that_took_a_parent_leaves_no_score_to_settle()
+        {
+            var family = Grown(9, 2);
+            var house = family.Bloodline;
+            var founder = house.Founder;
+            var child = house.ChildrenOf(founder).OrderByDescending(c => c.BirthYear).First();
+            string room = GaliosDen.Core.Minigames.MinigameCatalog.All[1].RoomName;
+            house.Send(founder);
+            house.EndRun(new HeirEnding(HeirFate.Fell, 3, room, 50, 0));
+            house.PassYears(new SeededRandom(83), null, founder, 3);
+            Assert.That(founder.DeathYear.Value - child.BirthYear, Is.LessThan(FamilyTuning.ComingOfAge));
+            Assert.That(house.ScoreOf(child), Is.Null, "nobody meets a corridor in a duel");
+        }
+
+        [Test]
+        public void The_heir_about_to_go_down_cannot_start_lessons()
+        {
+            var (family, teacher, pupil) = Lessons(5);
+            var house = family.Bloodline;
+            pupil.BirthYear = house.Year - FamilyTuning.ComingOfAge;
+            Assert.That(family.CheckTeach(teacher, pupil), Is.EqualTo(TeachCheck.Ok));
+            house.Send(pupil);
+            Assert.That(family.CheckTeach(teacher, pupil), Is.EqualTo(TeachCheck.PupilNotReady), "chosen for the den: there is no time for lessons");
+        }
+
+        [Test]
+        public void A_pupil_who_dies_frees_the_teacher_and_the_place()
+        {
+            var (family, teacher, pupil) = Lessons(5);
+            var house = family.Bloodline;
+            family.Teach(teacher, pupil);
+            pupil.DieOfAge(house.Year);
+            house.PassYears(new SeededRandom(84), null, null, 1);
+            Assert.That(house.InTraining(), Is.Empty);
+            Assert.That(house.PupilOf(teacher), Is.Null);
+        }
+
         [Test]
         public void A_child_whose_parents_both_died_young_is_raised_by_the_house()
         {

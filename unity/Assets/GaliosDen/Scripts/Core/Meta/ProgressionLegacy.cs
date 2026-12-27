@@ -1,5 +1,6 @@
 using GaliosDen.Core.Model;
 using GaliosDen.Core.Modes;
+using GaliosDen.Core.Runs;
 
 namespace GaliosDen.Core.Meta
 {
@@ -33,6 +34,23 @@ namespace GaliosDen.Core.Meta
         {
             if (legacy != null && ModeCatalog.RulesFor(mode).ManorApplies) legacy.Apply(profile);
             return profile;
+        }
+
+        /// <summary>The boons a saved descent's hero went down with (<see cref="ProfileSourceRecord.legacy"/>).</summary>
+        internal static HeroProfile WithLegacy(this HeroProfile profile, ProfileSourceRecord source, GameModeId mode)
+        {
+            if (!source.hasLegacy) return profile;
+            var book = new LegacyBook();
+            book.Load(source.legacy);
+            return profile.WithLegacy(book, mode);
+        }
+
+        /// <summary>Writes the family's boons into a hero's record, so what is bought later does not reach the den.</summary>
+        internal static ProfileSourceRecord KeepLegacy(this ProfileSourceRecord source, LegacyBook legacy)
+        {
+            source.legacy = legacy.Save();
+            source.hasLegacy = true;
+            return source;
         }
     }
 }

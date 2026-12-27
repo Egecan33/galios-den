@@ -34,7 +34,7 @@ namespace GaliosDen.Core.Combat.Patterns
         private const double RedZoneProgress = 0.65;
 
         /// <summary>DESIGN: a bomb sent back hits the enemy for 0.5x an attack roll.</summary>
-        private const double ReturnDamageScale = 0.5;
+        public const double ReturnDamageScale = 0.5;
 
         /// <summary>DESIGN: a bomb that lands takes 1.4x.</summary>
         private const double LateScale = 1.4;

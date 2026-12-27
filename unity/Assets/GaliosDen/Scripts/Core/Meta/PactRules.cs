@@ -45,7 +45,7 @@ namespace GaliosDen.Core.Meta
 
         // Rewards.
 
-        /// <summary>Gold carried rises 10% per Blight point, up to +35% (Blight 3.5): even a flawless player earns at most a third more.</summary>
+        /// <summary>Gold carried rises 10% per Blight point, up to +35% (reached at Blight 4): even a flawless player earns at most a third more.</summary>
         public const double GoldPerBlight = 0.1;
         public const double GoldBonusCap = 0.35;
 
@@ -165,6 +165,32 @@ namespace GaliosDen.Core.Meta
         /// <summary>Bounties, milestones and records are earned in Bloodline only, where the den pays the family.</summary>
         public static bool PaysBounties(GameModeId mode) => mode == GameModeId.Bloodline;
 
+        /// <summary>
+        /// Whether a condition can do anything under a mode's rules. The Boss Rush and the
+        /// Gauntlet have no gate to leave by and no fourth slot; the Gauntlet has no
+        /// bosses and the Boss Rush nothing but. A condition that cannot act is worth no Blight there.
+        /// </summary>
+        public static bool Acts(PactConditionId id, ModeRules rules)
+        {
+            if (rules == null || !rules.PactApplies) return false;
+            bool rush = rules.BossRushSequence.Count > 0;
+            switch (id)
+            {
+                case PactConditionId.GateToll:
+                case PactConditionId.SealedGate: return rules.EscapeAllowed;
+                case PactConditionId.GildedHost: return !rush && !rules.Endless;
+                case PactConditionId.BloodFury: return !rush;
+                case PactConditionId.WardensWrath: return !rules.Endless;
+                default: return true;
+            }
+        }
+
+        /// <summary>
+        /// The part of a sworn pact that acts in a mode: what the run is played
+        /// under, and the Blight its gold and score are paid for. No condition is free points.
+        /// </summary>
+        public static Pact InMode(Pact pact, ModeRules rules) => (pact ?? new Pact()).Where(id => Acts(id, rules));
+
         // ---------- Unlocks ----------
 
         /// <summary>
@@ -196,8 +222,17 @@ namespace GaliosDen.Core.Meta
             (bossesBeaten != null && Contains(bossesBeaten, OpeningBoss))
             || (book != null && (book.HighestBlight > 0 || book.ClaimedKeys.Count > 0 || book.MilestoneIds.Count > 0 || book.RecordEntries().Count > 0));
 
-        public static bool IsUnlocked(PactConditionId id, IReadOnlyCollection<BossId> bossesBeaten) =>
-            bossesBeaten != null && Contains(bossesBeaten, PactCatalog.Get(id).UnlockedBy);
+        /// <summary>
+        /// A chapter opens with its boss's first fall. The Gatekeeper's opens with the
+        /// pact at the latest: a family that bargained its way past him and felled
+        /// <see cref="OpeningBoss"/> would otherwise hold an open pact with nothing to swear.
+        /// </summary>
+        public static bool IsUnlocked(PactConditionId id, IReadOnlyCollection<BossId> bossesBeaten)
+        {
+            if (bossesBeaten == null) return false;
+            var boss = PactCatalog.Get(id).UnlockedBy;
+            return Contains(bossesBeaten, boss) || (boss == BossId.Galio && Contains(bossesBeaten, OpeningBoss));
+        }
 
         /// <summary>The highest Blight the unlocked conditions reach.</summary>
         public static int MaxBlight(IReadOnlyCollection<BossId> bossesBeaten)
@@ -219,7 +254,7 @@ namespace GaliosDen.Core.Meta
 
         public static double PotionHealScale(Pact pact) => PactTuning.PotionHealScales[R(pact, PactConditionId.BitterDraughts)];
 
-        /// <summary>Health potions the heir starts without (Bitter Draughts 2 and 3).</summary>
+        /// <summary>Health potions the heir starts without (Bitter Draughts, every rank).</summary>
         public static int FewerPotions(Pact pact) => PactTuning.FewerPotions[R(pact, PactConditionId.BitterDraughts)];
 
         public static double MaxHpScale(Pact pact) => 1 - PactTuning.MaxHpPerRank * R(pact, PactConditionId.WitheredHeir);
@@ -239,10 +274,10 @@ namespace GaliosDen.Core.Meta
 
         public static double FalseRingChance(Pact pact) => R(pact, PactConditionId.VeiledDen) >= 1 ? PactTuning.FalseRingChance : 0;
 
-        /// <summary>Multiplies the wear on worn gear.</summary>
         /// <summary>Rust and Rot: gear's flat health and attack come out at half, rounded down.</summary>
         public static int Rusted(Pact pact, int gearStat) => R(pact, PactConditionId.RustAndRot) >= 1 ? gearStat / 2 : gearStat;
 
+        /// <summary>Multiplies the wear on worn gear.</summary>
         public static double WearScale(Pact pact) => R(pact, PactConditionId.RustAndRot) >= 1 ? PactTuning.RustWearScale : 1;
 
         /// <summary>Share of a GOOD blow that lands (on top of the enemy's own armor).</summary>
@@ -329,10 +364,10 @@ namespace GaliosDen.Core.Meta
 
         // ---------- Rewards ----------
 
-        /// <summary>The share of gold carried the Blight adds: 2% a point, at most 30%.</summary>
+        /// <summary>The share of gold carried the Blight adds: 10% a point, at most 35%.</summary>
         public static double GoldBonus(int blight) => Math.Min(PactTuning.GoldBonusCap, PactTuning.GoldPerBlight * Math.Max(0, blight));
 
-        /// <summary>How far gear drops lean rarer: 1.5% a point, at most 30%.</summary>
+        /// <summary>How far gear drops lean rarer: 3% a point, at most 30%.</summary>
         public static double LootShift(int blight) => Math.Min(PactTuning.LootShiftCap, PactTuning.LootShiftPerBlight * Math.Max(0, blight));
 
         /// <summary>

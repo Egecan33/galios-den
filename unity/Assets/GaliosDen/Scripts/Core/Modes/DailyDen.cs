@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Live;
 using GaliosDen.Core.Randomness;
@@ -35,18 +36,39 @@ namespace GaliosDen.Core.Modes
         public static ulong SeedFor(int year, int month, int day) => Mix((ulong)DateKey(year, month, day) ^ DateSalt);
 
         /// <summary>
-        /// Today's date for the Daily Den: the UTC day of <paramref name="clock"/>, the same day
-        /// the live side counts (<see cref="LiveCalendar.DayIndex"/>), so the day's den, its
-        /// board and the deeds all turn over together at UTC midnight, for every player on Earth.
+        /// The UTC day of <paramref name="clock"/> as the device tells it, counted like the live
+        /// side (<see cref="LiveCalendar.DayIndex"/>). A family's den is played on the guarded
+        /// day instead: <see cref="HouseLive.Today"/> and <see cref="HouseLive.TodayKey"/>.
         /// </summary>
         public static DateTime Today(ILiveClock clock) =>
             LiveCalendar.Epoch.AddDays(LiveCalendar.DayIndex((clock ?? SystemClock.Instance).UtcNow));
 
-        /// <summary>Today's key (yyyymmdd, UTC) for the daily bests.</summary>
+        /// <summary>The device's day as yyyymmdd (UTC). A family's is <see cref="HouseLive.TodayKey"/>.</summary>
         public static int TodayKey(ILiveClock clock)
         {
             var today = Today(clock);
             return DateKey(today.Year, today.Month, today.Day);
+        }
+
+        /// <summary>
+        /// Drops the oldest daily bests over <see cref="KeepDays"/>, but never <paramref name="played"/>,
+        /// the date just written: after a clock reset it can be the oldest, and forgetting it would
+        /// pay the day's first run again and again.
+        /// </summary>
+        public static void Prune(SortedDictionary<int, int> bests, int played)
+        {
+            while (bests.Count > KeepDays)
+            {
+                int oldest = played;
+                foreach (int date in bests.Keys)
+                {
+                    if (date == played) continue;
+                    oldest = date;
+                    break;
+                }
+
+                bests.Remove(oldest);
+            }
         }
 
         /// <summary>

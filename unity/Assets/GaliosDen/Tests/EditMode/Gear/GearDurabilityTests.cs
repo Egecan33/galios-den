@@ -233,6 +233,75 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
+        public void Leveling_up_a_broken_item_does_not_mend_it()
+        {
+            var family = Dressed();
+            var axe = family.Gear.Weapon;
+            axe.Durability = 0;
+            while (family.Gear.Shards < axe.NextLevelCost.Value) family.Receive(Item("bone-handled-axe", GearRarity.Rare));
+            Assert.That(family.TryLevelUp(axe), Is.True);
+            Assert.That(axe.Level, Is.EqualTo(1));
+            Assert.That(axe.IsBroken, Is.True, "only gold mends it");
+            Assert.That(axe.RepairCost, Is.EqualTo(GearTuning.RepairCost(GearRarity.Rare, 1, axe.MaxDurability)));
+        }
+
+        [Test]
+        public void Equip_best_and_the_empty_slots_take_a_whole_item_before_a_broken_one()
+        {
+            var family = Progression.NewGame(new SeededRandom(4));
+            var axe = Item("bone-handled-axe", GearRarity.Epic);
+            var whip = Item("hexwire-whip", GearRarity.Rare);
+            axe.Durability = 0;
+            family.Receive(axe);
+            Assert.That(family.Gear.BestFor(GearSlot.Weapon), Is.SameAs(axe), "a broken item is still better than none: it can be mended");
+            family.Receive(whip);
+            Assert.That(axe.Power, Is.GreaterThan(whip.Power));
+
+            Assert.That(family.FillEmptySlots(), Is.EqualTo(1));
+            Assert.That(family.Gear.Weapon, Is.SameAs(whip));
+            Assert.That(family.EquipBest(), Is.EqualTo(0), "the working whip is not swapped for the broken axe");
+            family.Equip(axe);
+            Assert.That(family.EquipBest(), Is.EqualTo(1));
+            Assert.That(family.Gear.Weapon, Is.SameAs(whip));
+
+            axe.Durability = axe.MaxDurability;
+            family.EquipBest();
+            Assert.That(family.Gear.Weapon, Is.SameAs(axe), "mended, it is the best again");
+        }
+
+        [Test]
+        public void A_leveled_item_brought_home_beats_the_plain_copy_the_family_found_meanwhile()
+        {
+            var family = Progression.NewGame(new SeededRandom(4));
+            var plain = Item("bone-handled-axe", GearRarity.Legendary);
+            family.Receive(plain);
+            family.EquipBest();
+
+            // The +5 axe an ancestor lost comes back from the body; it has seen some use.
+            var lost = Item("bone-handled-axe", GearRarity.Legendary, 5);
+            lost.Durability -= 7;
+            int shards = family.Gear.Shards;
+            var report = new RunReport { Outcome = RunOutcome.Escaped, Floor = 4, GoldCarried = 0 };
+            report.Stats.GearFound.Add(lost);
+            var summary = Play(family, report);
+
+            var owned = family.Gear.Find(lost.Key);
+            Assert.That(owned.Level, Is.EqualTo(5), "the levels are kept");
+            Assert.That(owned.MissingDurability, Is.EqualTo(7), "and so is its wear");
+            Assert.That(family.Gear.Weapon, Is.SameAs(owned), "still worn");
+            Assert.That(family.Gear.Stash.Count, Is.EqualTo(1));
+            Assert.That(summary.GearBanked[0].IsDuplicate, Is.True);
+            Assert.That(family.Gear.Shards - shards, Is.EqualTo(GearTuning.DuplicateShards(GearRarity.Legendary)), "the plain copy breaks into shards");
+
+            // The other way round nothing is lost either: a plain copy never lowers a leveled one.
+            var again = new RunReport { Outcome = RunOutcome.Escaped, Floor = 4, GoldCarried = 0 };
+            again.Stats.GearFound.Add(Item("bone-handled-axe", GearRarity.Legendary));
+            Play(family, again);
+            Assert.That(family.Gear.Find(lost.Key).Level, Is.EqualTo(5));
+            Assert.That(family.Gear.Find(lost.Key).MissingDurability, Is.EqualTo(7));
+        }
+
+        [Test]
         public void Worn_gear_keeps_its_wear_through_a_save_and_old_saves_load_whole()
         {
             var family = Dressed();

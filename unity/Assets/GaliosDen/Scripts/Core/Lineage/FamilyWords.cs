@@ -88,6 +88,9 @@ namespace GaliosDen.Core.Lineage
 
         private static string Signed(int value) => value > 0 ? "+" + value : value.ToString();
 
+        /// <summary>"FROM ELIF", the name in its language's capitals ("FROM ELİF" to a Turkish player).</summary>
+        public static string From(string name, string language) => "FROM " + Names.Upper(name, language);
+
         /// <summary>"TRUE-BRED", "FROM ELIF", "INHERITED" or null: where a gene came from.</summary>
         public static string Provenance(Bloodline bloodline, Heir person, GeneId gene)
         {
@@ -96,13 +99,13 @@ namespace GaliosDen.Core.Lineage
             if (person.IsFromOtherParent(gene))
             {
                 var other = bloodline?.OtherParentOf(person);
-                return other != null ? "FROM " + other.Name.ToUpperInvariant() : "FROM THE OTHER PARENT";
+                return other != null ? From(other.Name, Loc.Language) : "FROM THE OTHER PARENT";
             }
 
             if (person.IsInherited(gene))
             {
                 var parent = bloodline?.ParentOf(person);
-                return parent != null ? "FROM " + parent.Name.ToUpperInvariant() : "INHERITED";
+                return parent != null ? From(parent.Name, Loc.Language) : "INHERITED";
             }
 
             return null;
@@ -126,12 +129,15 @@ namespace GaliosDen.Core.Lineage
                 else young.Add(person);
             }
 
-            ready.Sort((a, b) => a.Generation != b.Generation ? a.Generation.CompareTo(b.Generation) : a.BirthYear.CompareTo(b.BirthYear));
-            young.Sort((a, b) => a.BirthYear.CompareTo(b.BirthYear));
+            // List.Sort may swap equals: twins stand in the order they were born.
+            ready.Sort((a, b) => a.Generation != b.Generation ? a.Generation.CompareTo(b.Generation) : Elder(a, b));
+            young.Sort(Elder);
             ready.AddRange(married);
             ready.AddRange(young);
             return ready;
         }
+
+        private static int Elder(Heir a, Heir b) => a.BirthYear != b.BirthYear ? a.BirthYear.CompareTo(b.BirthYear) : a.Id.CompareTo(b.Id);
 
         /// <summary>"23 years old · Of the blood · Might +4% · 2 descents".</summary>
         public static string Who(Bloodline bloodline, Heir person)

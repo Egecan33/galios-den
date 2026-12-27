@@ -271,6 +271,10 @@ namespace GaliosDen.Core.Runs
                 elitesDefeated = stats.ElitesDefeated,
                 roomsWon = stats.RoomsWon,
                 bargains = stats.Bargains,
+                killGold = stats.KillGold,
+                roomGold = stats.RoomGold,
+                potionsFound = stats.PotionsFound,
+                potionsDrunk = stats.PotionsDrunk,
                 seconds = Bits(stats.Seconds),
             };
 
@@ -319,6 +323,10 @@ namespace GaliosDen.Core.Runs
             stats.ElitesDefeated = r.elitesDefeated;
             stats.RoomsWon = r.roomsWon;
             stats.Bargains = r.bargains;
+            stats.KillGold = r.killGold;
+            stats.RoomGold = r.roomGold;
+            stats.PotionsFound = r.potionsFound;
+            stats.PotionsDrunk = r.potionsDrunk;
             stats.Seconds = FromBits(r.seconds);
 
             stats.GearFound.Clear();

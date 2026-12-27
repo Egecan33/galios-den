@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GaliosDen.Core.Locale;
+using GaliosDen.Core.Minigames;
 
 namespace GaliosDen.Core.Lineage
 {
@@ -141,9 +142,10 @@ namespace GaliosDen.Core.Lineage
         public bool CanTeach(Heir person) =>
             person != null && person.IsAlive && person.IsBlood && person.Descents > 0 && AgeOf(person) >= FamilyTuning.ComingOfAge;
 
-        /// <summary>Alive, of the blood, old enough, never down and never taught: may learn.</summary>
+        /// <summary>Alive, of the blood, old enough, never down (nor chosen to go next) and never taught: may learn.</summary>
         public bool CanLearn(Heir person) =>
             person != null && person.IsAlive && person.IsBlood && person.Descents == 0 && person.Training == TrainingState.None
+            && (person != Current || AwaitingChoice)
             && AgeOf(person) >= FamilyTuning.PupilAge;
 
         /// <summary>Starts the lessons. Throws unless <see cref="CheckTeach"/> says yes.</summary>
@@ -172,7 +174,13 @@ namespace GaliosDen.Core.Lineage
             foreach (var pupil in InTraining())
             {
                 var teacher = TeacherOf(pupil);
-                if (!pupil.IsAlive) continue;
+                if (!pupil.IsAlive)
+                {
+                    // The pupil died at home: the teacher and the place are free again, and the death's own line tells it.
+                    EndLessons(pupil, false);
+                    continue;
+                }
+
                 if (teacher == null || !teacher.IsAlive)
                 {
                     _chronicle.Add(EndLessons(pupil, false));
@@ -191,6 +199,7 @@ namespace GaliosDen.Core.Lineage
             int done = Math.Min(FamilyTuning.TrainingSteps, pupil.TrainingDone);
             int full = HeadStartFrom(teacher);
             pupil.Training = finished ? TrainingState.Finished : TrainingState.CutShort;
+            pupil.LessonsEnded = Year;
             pupil.TechniquePercent = finished ? 100 : done * 100 / FamilyTuning.TrainingSteps;
             pupil.TaughtMight = finished ? full : full * done / FamilyTuning.TrainingSteps;
             var names = new[] { ("pupil", (object)pupil.Name), ("teacher", teacher?.Name ?? "?"), ("technique", FamilyChoices.TechniqueName(pupil.TaughtClass)) };
@@ -233,8 +242,7 @@ namespace GaliosDen.Core.Lineage
             }
 
             var teacher = TeacherOf(person);
-            if (teacher != null && person.Training == TrainingState.CutShort && teacher.Fate == HeirFate.Fell && teacher.Killer != null
-                && (took == null || teacher.DeathYear > took.DeathYear))
+            if (FellDuringLessons(teacher, person) && (took == null || teacher.DeathYear > took.DeathYear))
             {
                 took = teacher;
             }
@@ -271,8 +279,41 @@ namespace GaliosDen.Core.Lineage
             return might;
         }
 
+        /// <summary>
+        /// The teacher fell while the lessons still ran. A pupil who left them
+        /// early owes nothing when the teacher falls years later. A save from
+        /// before the year was kept counts every fall it already holds.
+        /// </summary>
+        private static bool FellDuringLessons(Heir teacher, Heir pupil) =>
+            TakenByAFoe(teacher) && pupil.Training == TrainingState.CutShort
+            && (!pupil.LessonsEnded.HasValue || !teacher.DeathYear.HasValue || teacher.DeathYear.Value <= pupil.LessonsEnded.Value);
+
+        /// <summary>Fell to something an heir can meet in a duel. A trap corridor or a chest that bit is no one to settle with.</summary>
+        private static bool TakenByAFoe(Heir fallen)
+        {
+            if (fallen == null || fallen.Fate != HeirFate.Fell || string.IsNullOrEmpty(fallen.Killer)) return false;
+            foreach (var room in MinigameCatalog.All)
+            {
+                if (room.RoomName == fallen.Killer) return false;
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// In a save from before the lessons' end was kept: lessons already over
+        /// when <paramref name="teacher"/> falls ended before this step of years.
+        /// </summary>
+        private void DateOldLessons(Heir teacher, int before)
+        {
+            foreach (var pupil in _heirs)
+            {
+                if (pupil.TeacherId == teacher.Id && pupil.Training == TrainingState.CutShort && !pupil.LessonsEnded.HasValue) pupil.LessonsEnded = before;
+            }
+        }
+
         private static bool FellWhileChild(Heir parent, Heir child) =>
-            parent != null && parent.Fate == HeirFate.Fell && parent.Killer != null && parent.DeathYear.HasValue
+            TakenByAFoe(parent) && parent.DeathYear.HasValue
             && parent.DeathYear.Value >= child.BirthYear && parent.DeathYear.Value - child.BirthYear < FamilyTuning.ComingOfAge;
 
         private static bool DiedBeforeOfAge(Heir parent, Heir child) =>

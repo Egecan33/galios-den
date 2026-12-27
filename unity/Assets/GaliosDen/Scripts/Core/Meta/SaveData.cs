@@ -148,6 +148,9 @@ namespace GaliosDen.Core.Meta
         /// <summary>Times new suitors were called since the years last passed.</summary>
         public int suitorCalls;
 
+        /// <summary>The house's name when the years last passed, if it was renamed since; empty otherwise and in older saves.</summary>
+        public string suitorHouse;
+
         /// <summary>The latest lines of "Meanwhile at the manor", oldest first. Missing in older saves: they load with an empty chronicle.</summary>
         public List<ChronicleRecord> chronicle = new List<ChronicleRecord>();
     }
@@ -232,6 +235,9 @@ namespace GaliosDen.Core.Meta
         public int taughtMight;
         public string taughtClass;
         public int techniquePercent;
+
+        /// <summary>The year the lessons ended; 0 while they run and in older saves.</summary>
+        public int lessonsEnded;
     }
 
     [Serializable]

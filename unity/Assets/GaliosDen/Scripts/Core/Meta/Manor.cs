@@ -61,7 +61,7 @@ namespace GaliosDen.Core.Meta
     }
 
     /// <summary>
-    /// The manor table: costs and what each level does. 25,350 gold in all
+    /// The manor table: costs and what each level does. 40,750 gold in all
     /// (<see cref="TotalCost"/>; unity/DESIGN.md, "Meta-progression: the Manor").
     /// </summary>
     public static class ManorCatalog

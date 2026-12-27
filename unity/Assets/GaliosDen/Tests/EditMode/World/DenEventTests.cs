@@ -118,6 +118,20 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
+        public void No_event_comes_twice_in_a_row_not_even_when_they_come_round_again()
+        {
+            for (ulong seed = 1; seed <= 400; seed++)
+            {
+                DenEventId? last = null;
+                foreach (var dealt in Plan(seed, 60).Where(e => e.HasValue))
+                {
+                    Assert.That(dealt, Is.Not.EqualTo(last), $"seed {seed}: {dealt} was dealt twice in a row");
+                    last = dealt;
+                }
+            }
+        }
+
+        [Test]
         public void The_Shut_Gate_keeps_off_boss_floors_and_out_of_modes_without_an_escape()
         {
             for (ulong seed = 1; seed <= 150; seed++)

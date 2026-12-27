@@ -510,9 +510,10 @@ namespace GaliosDen.Core.Meta
             return new PackResult(pack, grants);
         }
 
-        private GearGrant Grant(GearItem item)
+        private GearGrant Grant(GearItem item, bool fromTheDen = false)
         {
-            var grant = Gear.Add(item);
+            // A piece carried out of the den keeps its level over an owned copy that is lower.
+            var grant = fromTheDen ? Gear.Bank(item) : Gear.Add(item);
             Codex.FindGear(item);
             return grant;
         }
@@ -673,7 +674,7 @@ namespace GaliosDen.Core.Meta
 
         public GearCheck CheckLevelUp(GearItem item) => Gear.CheckLevelUp(item);
 
-        /// <summary>Spends shards to raise an owned item one level (+5 at most).</summary>
+        /// <summary>Spends shards to raise an owned item one level (+8 at most).</summary>
         public bool TryLevelUp(GearItem item)
         {
             if (!Gear.LevelUp(item)) return false;
@@ -952,7 +953,7 @@ namespace GaliosDen.Core.Meta
             foreach (var heirloom in Heirlooms.Owned()) source.heirlooms.Add(heirloom.ToString());
             foreach (var item in Gear.Loadout) source.gear.Add(SaveMapper.SaveItem(item));
             foreach (var curse in Curses.Active) source.curses.Add(curse.ToString());
-            return source;
+            return source.KeepLegacy(Legacy);
         }
 
         /// <summary>
@@ -995,7 +996,8 @@ namespace GaliosDen.Core.Meta
                 .WithRankPerks(source.rank)
                 .WithPact(GaliosDen.Core.Meta.Pact.FromEntries(source.pact ?? new List<string>()))
                 .ForMode(mode)
-                .Build();
+                .Build()
+                .WithLegacy(source, mode);
             if (source.dailyDate > 0)
             {
                 int date = source.dailyDate;
@@ -1071,7 +1073,7 @@ namespace GaliosDen.Core.Meta
                 if (escaped)
                 {
                     var grants = new List<GearGrant>();
-                    foreach (var item in stats.GearFound) grants.Add(Grant(item));
+                    foreach (var item in stats.GearFound) grants.Add(Grant(item, true));
                     summary.GearBanked = grants;
                     foreach (var grant in grants) summary.GearShards += grant.ShardsGained;
                 }
@@ -1370,14 +1372,7 @@ namespace GaliosDen.Core.Meta
                 summary.NewDailyBest = true;
             }
 
-            while (_state.DailyBests.Count > DailyDen.KeepDays)
-            {
-                using (var oldest = _state.DailyBests.Keys.GetEnumerator())
-                {
-                    oldest.MoveNext();
-                    _state.DailyBests.Remove(oldest.Current);
-                }
-            }
+            DailyDen.Prune(_state.DailyBests, report.DailyDate);
         }
 
         private void AwardFeats(RunReport report, ModeRules rules, Heir heir, RunSummary summary)

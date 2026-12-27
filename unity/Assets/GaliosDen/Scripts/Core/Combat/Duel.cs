@@ -80,6 +80,8 @@ namespace GaliosDen.Core.Combat
         // The later genes and elite traits: what is left of each for this fight.
         private int _sleepParries;
         private int _sleepMisses;
+        private DuelStep _sleepStep;
+        private bool _sleepTold;
         private int _heroTurnsDone;
         private bool _blowTaken;
         private bool _grudge;
@@ -336,11 +338,17 @@ namespace GaliosDen.Core.Combat
         private PatternContext AttackContext(bool slow)
         {
             var traits = Foe.Traits;
-            double tempo = Profile.PatternSpeedScale * (slow ? AbilityTuning.LullabySpeedScale : 1);
             double jitter = traits.WindupJitter > 0 ? 1 + (_run.Random.NextDouble() * 2 - 1) * traits.WindupJitter : 1;
-            double windup = Math.Max(Balance.MinSwingSeconds, Balance.WindupSeconds(Depth) * traits.WindupScale * jitter / tempo);
-            double speed = Run.TempoAt(Depth) * tempo / jitter;
-            return new PatternContext(windup, speed, slow ? Lulled(Timing()) : Timing(), Depth);
+            return AttackContext(Profile, traits, Depth, jitter, slow, Timing());
+        }
+
+        /// <summary>The same, for any hero, enemy and depth: <paramref name="jitter"/> is the erratic enemy's roll (1 for a steady one).</summary>
+        internal static PatternContext AttackContext(HeroProfile profile, EnemyTraits traits, int depth, double jitter, bool slow, TimingProfile timing)
+        {
+            double tempo = profile.PatternSpeedScale * (slow ? AbilityTuning.LullabySpeedScale : 1);
+            double windup = Math.Max(Balance.MinSwingSeconds, Balance.WindupSeconds(depth) * traits.WindupScale * jitter / tempo);
+            double speed = Run.TempoAt(depth) * tempo / jitter;
+            return new PatternContext(windup, speed, slow ? Lulled(timing) : timing, depth);
         }
 
         /// <summary>Lullaby slows the whole attack, so its windows and time limits stretch with it.</summary>
@@ -378,24 +386,31 @@ namespace GaliosDen.Core.Combat
         {
             switch (step.Kind)
             {
-                case DuelStepKind.Attack: ApplyDefense(step.Pattern.Value, verdict); break;
+                case DuelStepKind.Attack: ApplyDefense(step, verdict); break;
                 case DuelStepKind.Chain: ApplyChainBeat(verdict); break;
                 case DuelStepKind.WeakSpot: ApplyWeakSpot(verdict); break;
                 case DuelStepKind.Stagger: ApplyStaggerBlow(verdict); break;
             }
         }
 
-        private void ApplyDefense(PatternId pattern, ChallengeVerdict verdict)
+        private void ApplyDefense(DuelStep step, ChallengeVerdict verdict)
         {
-            // Sleepwalker: the first attack of the fight cannot land. Answered badly or not at all, it is parried anyway.
-            if (_sleepParries > 0)
+            var pattern = step.Pattern.Value;
+
+            // Sleepwalker: the first attack of the fight cannot land, both rings of a Twin Strike
+            // included. Answered badly or not at all, it is parried anyway, and told once.
+            if (_sleepParries > 0 && _sleepStep != step)
             {
                 _sleepParries--;
-                if (verdict.Defense == DefenseKind.None || verdict.IncomingScale > 0)
-                {
-                    verdict = ChallengeVerdict.Parried(StrikeJudgement.Good);
-                    Emit(new DuelEvent(DuelEventKind.Noted, note: DuelNote.Sleepwalk));
-                }
+                _sleepStep = step;
+                _sleepTold = false;
+            }
+
+            if (_sleepStep == step && (verdict.Defense == DefenseKind.None || verdict.IncomingScale > 0))
+            {
+                verdict = ChallengeVerdict.Parried(StrikeJudgement.Good, pattern == PatternId.Bomb ? BombAttack.ReturnDamageScale : 1);
+                if (!_sleepTold) Emit(new DuelEvent(DuelEventKind.Noted, note: DuelNote.Sleepwalk));
+                _sleepTold = true;
             }
 
             var judgement = verdict.Judgement;
@@ -522,7 +537,8 @@ namespace GaliosDen.Core.Combat
                 return 0;
             }
 
-            if (ownTurn && _wardUp)
+            // The ward eats a slash. The weak spot is no slash: it is its turn's only blow, and a perfect one must count.
+            if (source == BlowSource.Chain && _wardUp)
             {
                 _wardUp = false;
                 Emit(new DuelEvent(DuelEventKind.Noted, note: DuelNote.Warded));
@@ -631,7 +647,8 @@ namespace GaliosDen.Core.Combat
             int taken = Hero.TakeDamage(damage);
             if (cloakReady && Hero.ShadeCloakUsed) Emit(new DuelEvent(DuelEventKind.ShadeCloak));
             if (windReady && Hero.SecondWindUsed) Emit(new DuelEvent(DuelEventKind.SecondWind, Hero.Hp));
-            _encounter.DamageToHero += taken;
+            // A blow the Second Wind answered may cost no HP, but it landed: the fight is not an untouched one.
+            _encounter.DamageToHero += Math.Max(1, taken);
             Emit(new DuelEvent(DuelEventKind.HeroHit, taken, source, pattern: pattern));
             if (Hero.IsDead)
             {
@@ -788,6 +805,7 @@ namespace GaliosDen.Core.Combat
             Exchange = 1;
             _sleepParries = Profile.SleepwalkParries;
             _sleepMisses = Profile.SleepwalkMisses;
+            _sleepStep = null;
             _heroTurnsDone = 0;
             _blowTaken = false;
             _grudge = false;

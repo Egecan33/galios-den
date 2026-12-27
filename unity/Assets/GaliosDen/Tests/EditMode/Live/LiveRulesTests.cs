@@ -213,6 +213,61 @@ namespace GaliosDen.Core.Tests
             Assert.That(HearthCalendar.GoldPerCycle(), Is.LessThan(1000));
         }
 
+        [Test]
+        public void A_gift_claimed_after_a_clock_reset_is_remembered_even_when_it_is_the_oldest()
+        {
+            var hearth = new Hearth();
+            for (int d = 0; d < Hearth.KeepDays; d++) Assert.That(hearth.Claim(1000 + d), Is.Not.Null);
+            Assert.That(hearth.Claim(500), Is.Not.Null, "a clock far behind is believed");
+            Assert.That(hearth.CanClaim(500), Is.False, "but its day is claimed once");
+            Assert.That(hearth.ClaimedDays.Count, Is.EqualTo(Hearth.KeepDays));
+            Assert.That(hearth.Claim(501), Is.Not.Null);
+            Assert.That(hearth.CanClaim(501), Is.False);
+        }
+
+        // The Daily Den's day
+
+        private static RunReport DailyFall(int date) => new RunReport { Mode = GameModeId.DailyDen, Outcome = RunOutcome.Fallen, Floor = 1, DailyDate = date };
+
+        [Test]
+        public void The_daily_den_plays_the_live_day_even_when_the_clock_goes_back()
+        {
+            var family = Family();
+            var clock = (FixedClock)family.Clock;
+            family.Live.Refresh();
+            Assert.That(family.Live.TodayKey, Is.EqualTo(20261209));
+            Assert.That(family.Live.Today, Is.EqualTo(new DateTime(2026, 12, 9)));
+
+            int first = family.Record(DailyFall(family.Live.TodayKey)).Live.Renown;
+            for (int i = 0; i < 5; i++)
+            {
+                clock.AddDays(-1);
+                Assert.That(family.Live.TodayKey, Is.EqualTo(20261209), "the guard holds the day");
+                Assert.That(Mutators.ForDate(family.Live.Today.Year, family.Live.Today.Month, family.Live.Today.Day).Id, Is.EqualTo(family.Live.Mutator.Id), "the den and the Today sheet agree");
+                Assert.That(family.Record(DailyFall(family.Live.TodayKey)).Live.Renown, Is.EqualTo(first - RenownRules.DailyDenFirst), "the day's first run pays once");
+            }
+
+            clock.UtcNow = new DateTime(2026, 12, 10, 0, 0, 1, DateTimeKind.Utc);
+            Assert.That(family.Live.TodayKey, Is.EqualTo(20261210), "a new den at UTC midnight");
+        }
+
+        [Test]
+        public void The_daily_date_just_played_is_never_the_one_forgotten()
+        {
+            var family = Family();
+            for (int i = 0; i < DailyDen.KeepDays; i++)
+            {
+                var date = new DateTime(2027, 3, 1).AddDays(i);
+                family.Record(DailyFall(DailyDen.DateKey(date.Year, date.Month, date.Day)));
+            }
+
+            int first = family.Record(DailyFall(20261209)).Live.Renown;
+            Assert.That(family.PlayedDaily(20261209), Is.True, "a date older than every kept one is still kept");
+            Assert.That(family.Record(DailyFall(20261209)).Live.Renown, Is.EqualTo(first - RenownRules.DailyDenFirst), "its first run pays once");
+            Assert.That(family.PlayedDaily(20270301), Is.False, "the oldest other date goes");
+            Assert.That(family.ToSaveData().dailyBests, Has.Count.EqualTo(DailyDen.KeepDays));
+        }
+
         // Rotations and seasons
 
         [Test]
@@ -287,6 +342,67 @@ namespace GaliosDen.Core.Tests
             family.Live.Refresh();
             Assert.That(family.Live.SeasonTiersPaid, Is.EqualTo(0), "a new season, a new track");
             Assert.That(family.Live.SeasonRenown, Is.EqualTo(0));
+        }
+
+        /// <summary>A family on the last day of a season, with the Today sheet just opened.</summary>
+        private static Progression OnASeasonsLastDay()
+        {
+            var family = Family();
+            int first = LiveCalendar.FirstDayOfSeason(LiveCalendar.SeasonOf(family.Live.Day) + 1);
+            ((FixedClock)family.Clock).UtcNow = LiveCalendar.DateOf(first - 1).AddHours(23);
+            family.Live.Refresh();
+            return family;
+        }
+
+        [Test]
+        public void A_deed_claimed_after_the_season_turned_pays_the_new_season()
+        {
+            var family = OnASeasonsLastDay();
+            var deed = family.Live.Deeds.Daily[0];
+            family.Record(DeedFiller(deed.Info));
+            Assert.That(deed.CanClaim, Is.True, deed.Info.Id);
+            int season = family.Live.SeasonIndex;
+            int renown = family.Live.Renown;
+
+            // The sheet stayed open over midnight; the claim is the first thing that reads the clock.
+            ((FixedClock)family.Clock).AddDays(1);
+            Assert.That(family.Live.Claim(deed), Is.Not.Null, "a finished deed stays claimable");
+            int paid = family.Live.Renown - renown;
+            Assert.That(paid, Is.GreaterThan(0));
+            Assert.That(family.Live.SeasonIndex, Is.EqualTo(season + 1));
+            Assert.That(family.Live.SeasonRenown, Is.EqualTo(paid));
+            family.Live.Refresh();
+            Assert.That(family.Live.SeasonRenown, Is.EqualTo(paid), "the turn does not take it away");
+            Assert.That(family.Live.Claim(deed), Is.Null, "claimed once");
+            Assert.That(family.Live.Deeds.Daily, Has.No.Member(deed), "the new day has its own deeds");
+        }
+
+        [Test]
+        public void A_hearth_gift_claimed_after_the_season_turned_pays_the_new_season()
+        {
+            var family = OnASeasonsLastDay();
+            var clock = (FixedClock)family.Clock;
+            clock.AddDays(-2);
+            family = Progression.NewGame(new SeededRandom(5));
+            family.Clock = clock;
+            for (int i = 0; i < 2; i++)
+            {
+                family.Live.Refresh();
+                Assert.That(family.Live.ClaimHearth(out _), Is.Not.Null);
+                clock.AddDays(1);
+            }
+
+            family.Live.Refresh();
+            int season = family.Live.SeasonIndex;
+            int renown = family.Live.Renown;
+            Assert.That(family.Live.Hearth.NextGift.Kind, Is.EqualTo(RewardKind.Renown), "the third gift is Renown");
+            clock.AddDays(1);
+            Assert.That(family.Live.ClaimHearth(out _), Is.Not.Null);
+            int paid = family.Live.Renown - renown;
+            Assert.That(paid, Is.GreaterThan(0));
+            Assert.That(family.Live.SeasonIndex, Is.EqualTo(season + 1));
+            family.Live.Refresh();
+            Assert.That(family.Live.SeasonRenown, Is.EqualTo(paid));
         }
     }
 }

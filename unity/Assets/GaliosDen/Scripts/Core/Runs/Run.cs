@@ -415,7 +415,8 @@ namespace GaliosDen.Core.Runs
             {
                 _rushIndex++;
                 Floor = RushFloor(_rushIndex);
-                for (int i = 0; i < Rules.PotionsBetweenBosses; i++) GivePotions(1, 0);
+                // A full belt turns the potion into gold, as everywhere else.
+                for (int i = 0; i < Rules.PotionsBetweenBosses; i++) AddGold(GivePotions(1, 0).Gold);
             }
             else
             {
@@ -494,14 +495,10 @@ namespace GaliosDen.Core.Runs
                 return result;
             }
 
-            Phase = Slot >= LastSlot ? RunPhase.FloorCleared : RunPhase.RoomCleared;
+            bool last = Slot >= LastSlot;
+            Phase = last ? RunPhase.FloorCleared : RunPhase.RoomCleared;
             RoomResolved?.Invoke(result);
-            if (Phase == RunPhase.FloorCleared)
-            {
-                Stats.FloorsCleared++;
-                FloorCleared?.Invoke(Floor);
-            }
-
+            if (last) ClearFloor();
             return result;
         }
 
@@ -806,7 +803,7 @@ namespace GaliosDen.Core.Runs
 
         /// <summary>
         /// Gilded Host: an ordinary fourth slot turns elite on the pact's own
-        /// dice: from floor 2, and so that 60% of fourth slots in all are elites.
+        /// dice: from floor 2, and so that <see cref="PactTuning.ElitePercent"/> of fourth slots in all are elites.
         /// </summary>
         private bool GildedHostCalls()
         {
@@ -927,22 +924,11 @@ namespace GaliosDen.Core.Runs
             LootDropped?.Invoke(loot);
             if (gear != null) GearDropped?.Invoke(gear);
 
-            if (!_legacy && Rules.Endless && Rules.GauntletPotionKills > 0 && Kills % Rules.GauntletPotionKills == 0) GivePotions(1, 0);
+            if (!_legacy && Rules.Endless && Rules.GauntletPotionKills > 0 && Kills % Rules.GauntletPotionKills == 0) AddGold(GivePotions(1, 0).Gold);
             OnFightWon(encounter);
-
-            if (IsBossRush && _rushIndex >= Rules.BossRushSequence.Count - 1)
-            {
-                Phase = RunPhase.FloorCleared;
-                Stats.FloorsCleared++;
-                FloorCleared?.Invoke(Floor);
-                End(RunOutcome.Escaped, null);
-                return;
-            }
-
             AfterSlot();
         }
 
-        /// <summary>Gear from the kill: bosses always (Rare or better), elites often (Uncommon or better), the rest rarely.</summary>
         /// <summary>Laying a shade to rest finds the body: the best item for sure and each other at a chance.</summary>
         private void RecoverGear(Heir fallen)
         {
@@ -957,6 +943,7 @@ namespace GaliosDen.Core.Runs
             GearRecovered?.Invoke(recovery);
         }
 
+        /// <summary>Gear from the kill: bosses always (Rare or better), elites often (Uncommon or better), the rest rarely.</summary>
         private GearItem RollGear(Encounter encounter)
         {
             if (_gearRandom == null) return null;
@@ -970,29 +957,28 @@ namespace GaliosDen.Core.Runs
         /// <summary>The Gatekey and the Bargain: the slot passes with no kill and no loot.</summary>
         private void PassCurrent()
         {
-            if (IsBossRush && _rushIndex >= Rules.BossRushSequence.Count - 1)
-            {
-                Phase = RunPhase.FloorCleared;
-                End(RunOutcome.Escaped, null);
-                return;
-            }
-
+            OnFightPassed();
             AfterSlot();
         }
 
         private void AfterSlot()
         {
-            if (Current.IsLastOnFloor)
-            {
-                OnFloorEnd();
-                Phase = RunPhase.FloorCleared;
-                Stats.FloorsCleared++;
-                FloorCleared?.Invoke(Floor);
-            }
-            else
-            {
-                Phase = RunPhase.EnemyDefeated;
-            }
+            if (Current.IsLastOnFloor) ClearFloor();
+            else Phase = RunPhase.EnemyDefeated;
+        }
+
+        /// <summary>
+        /// The floor's last slot is behind the hero, however it was passed (a kill, a
+        /// Bargain, the Gatekey, a room): the one place a floor is counted. The Boss
+        /// Rush ends here after its last boss.
+        /// </summary>
+        private void ClearFloor()
+        {
+            OnFloorEnd();
+            Phase = RunPhase.FloorCleared;
+            Stats.FloorsCleared++;
+            FloorCleared?.Invoke(Floor);
+            if (IsBossRush && _rushIndex >= Rules.BossRushSequence.Count - 1) End(RunOutcome.Escaped, null);
         }
 
         /// <summary>Kill gold after every scale, a potion roll for each kind (an elite always drops a health potion).</summary>

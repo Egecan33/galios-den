@@ -24,7 +24,7 @@ namespace GaliosDen.Core.World
     /// <summary>
     /// Elites, the floor's mid-point test (unity/DESIGN.md): from floor 4 on,
     /// the fourth slot is an elite 35% of the time. An elite is a common of
-    /// the biome with a gold outline, one extra trait it lacks, +50% HP, one
+    /// the biome with a gold outline, one extra trait it lacks, +60% HP, one
     /// more attack per combo, triple gold and a sure potion.
     /// </summary>
     public static class EliteRules
@@ -123,7 +123,7 @@ namespace GaliosDen.Core.World
             return from[random.Range(0, from.Count - 1)];
         }
 
-        /// <summary>The elite's traits: the base plus the extra trait, and +50% HP over the base's own scale.</summary>
+        /// <summary>The elite's traits: the base plus the extra trait, and +60% HP over the base's own scale.</summary>
         public static EnemyTraits Apply(EnemyTraits traits, EliteTrait extra) =>
             AddTrait(traits, extra).WithStats((traits ?? throw new ArgumentNullException(nameof(traits))).HpScale * HpScale, traits.AttackScale);
 

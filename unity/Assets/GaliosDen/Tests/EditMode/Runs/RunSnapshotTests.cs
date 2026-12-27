@@ -56,6 +56,9 @@ namespace GaliosDen.Core.Tests.Runs
             public BotPolicy Policy;
             public int Blight;
             public bool Gear;
+
+            /// <summary>Some of every legacy boon: more HP and attack, stronger potions, the Second Wind.</summary>
+            public bool Legacy;
             public DenEventId? Forced;
 
             /// <summary>Takes the first choice of every den event (the Carved Hall's vow, the shade bound with blood) instead of the bot's.</summary>
@@ -72,6 +75,7 @@ namespace GaliosDen.Core.Tests.Runs
             yield return new Case { Name = "boss rush with a pact", Mode = GameModeId.BossRush, Seed = 31, Skill = PilotSkill.Perfect, Policy = BotPolicy.Sensible(), Blight = 4, Gear = true };
             yield return new Case { Name = "gauntlet", Mode = GameModeId.Gauntlet, Seed = 41, Skill = PilotSkill.Human, Policy = BotPolicy.Sensible() };
             yield return new Case { Name = "classic", Mode = GameModeId.Classic, Seed = 53, Skill = PilotSkill.Human, Policy = BotPolicy.Pushing(6) };
+            yield return new Case { Name = "bloodline, gear and the legacy", Mode = GameModeId.Bloodline, Seed = 71, Skill = PilotSkill.Human, Policy = BotPolicy.Pushing(8), Gear = true, Legacy = true };
         }
 
         private static Progression Family(Case c)
@@ -83,6 +87,11 @@ namespace GaliosDen.Core.Tests.Runs
                 family.Receive(GearItem.Create("gravemoss-mail", GearRarity.Uncommon, 1));
                 family.Receive(GearItem.Create("apothecarys-locket", GearRarity.Epic));
                 family.EquipBest();
+            }
+
+            if (c.Legacy)
+            {
+                foreach (var boon in LegacyCatalog.All) family.Legacy.Restore(boon.Id, (boon.MaxSteps + 1) / 2);
             }
 
             if (c.Blight > 0) family.PlaytestPact = PactRules.Standard(c.Blight);
@@ -284,6 +293,67 @@ namespace GaliosDen.Core.Tests.Runs
                 var problems = new List<string>();
                 Same("profile", setup.Profile, rebuilt, problems);
                 Assert.That(problems, Is.Empty, c.Name);
+            }
+        }
+
+        [TestCase(GameModeId.Bloodline)]
+        [TestCase(GameModeId.BossRush)]
+        [TestCase(GameModeId.Gauntlet)]
+        [TestCase(GameModeId.Classic)]
+        public void A_continued_descent_keeps_the_familys_legacy(GameModeId mode)
+        {
+            var c = new Case { Name = mode + " with the legacy", Mode = mode, Seed = 61, Skill = PilotSkill.Human, Policy = BotPolicy.Sensible() };
+            var plain = Setup(Family(c), c).Profile;
+            var family = Family(c);
+            foreach (var boon in LegacyCatalog.All) family.Legacy.Restore(boon.Id, boon.MaxSteps);
+            var setup = Setup(family, c);
+            Assert.That(setup.Profile.MaxHp, Is.EqualTo(plain.MaxHp + 5 * LegacyCatalog.VigorHpPerStep), "the legacy counts in this mode");
+
+            var snapshot = Clone(new Run(setup).Snapshot(RunPending.Start));
+            var problems = new List<string>();
+            Same("profile", setup.Profile, RunSetup.Resume(family, snapshot).Profile, problems);
+            Assert.That(problems, Is.Empty);
+        }
+
+        [Test]
+        public void Boons_bought_while_the_heir_waits_below_do_not_reach_the_den()
+        {
+            var c = new Case { Name = "bloodline", Mode = GameModeId.Bloodline, Seed = 62, Skill = PilotSkill.Human, Policy = BotPolicy.Sensible() };
+            var family = Family(c);
+            family.Legacy.Restore(LegacyBoonId.Vigor, 2);
+            var setup = Setup(family, c);
+            var snapshot = Clone(new Run(setup).Snapshot(RunPending.Start));
+
+            family.Legacy.Restore(LegacyBoonId.Vigor, 5);
+            family.Legacy.Restore(LegacyBoonId.SecondWind, 1);
+            var problems = new List<string>();
+            Same("profile", setup.Profile, RunSetup.Resume(family, snapshot).Profile, problems);
+            Assert.That(problems, Is.Empty);
+        }
+
+        [Test]
+        public void A_snapshot_from_before_the_legacy_was_saved_takes_the_familys_book()
+        {
+            var c = new Case { Name = "bloodline", Mode = GameModeId.Bloodline, Seed = 63, Skill = PilotSkill.Human, Policy = BotPolicy.Sensible() };
+            var family = Family(c);
+            foreach (var boon in LegacyCatalog.All) family.Legacy.Restore(boon.Id, boon.MaxSteps);
+            var setup = Setup(family, c);
+
+            // JsonUtility leaves a class field it finds no JSON for as an empty record, not null.
+            foreach (var missing in new[] { new LegacyRecord(), null })
+            {
+                var old = Clone(new Run(setup).Snapshot(RunPending.Start));
+                old.profile.hasLegacy = false;
+                old.profile.legacy = missing;
+                var problems = new List<string>();
+                var resumed = RunSetup.Resume(family, old);
+                Same("profile", setup.Profile, resumed.Profile, problems);
+                Assert.That(problems, Is.Empty);
+
+                // From here on the hero carries the boons, and the next save writes them down.
+                var next = Run.Resume(resumed, old).Snapshot(RunPending.Start);
+                Assert.That(next.profile.hasLegacy, Is.True);
+                Assert.That(next.profile.legacy.steps, Has.Count.EqualTo(LegacyCatalog.All.Count));
             }
         }
 

@@ -382,6 +382,14 @@ namespace GaliosDen.Core.Runs
             NoteDeed(DenDeed.Kill);
         }
 
+        /// <summary>A fight was walked past (the Gatekey, a Bargain): the Ledger's line asked for a win in this one, so it is lost.</summary>
+        private void OnFightPassed()
+        {
+            if (!_trial.HasValue) return;
+            _trial = null;
+            Noted?.Invoke(new RunNote(RunNoteKind.TrialLost));
+        }
+
         /// <summary>The floor is over: a vow still open is broken, and the statues take their due (never the last HP).</summary>
         private void OnFloorEnd()
         {
@@ -572,10 +580,8 @@ namespace GaliosDen.Core.Runs
                     return ShareOfGold(n) > 0 ? "lose " + ShareOfGold(n) + " gold" : "lose " + n + "% of your gold";
                 case DenEffectKind.Heal: return "heal " + HpFor(n) + " HP";
                 case DenEffectKind.Hurt: return "lose " + HpFor(n) + " HP";
-                case DenEffectKind.HealthPotion:
-                    return Profile.NoEventPotions ? "no potion (Magpie)" : n == 1 ? "a health potion" : n + " health potions";
-                case DenEffectKind.RagePotion:
-                    return Profile.NoEventPotions ? "no potion (Magpie)" : n == 1 ? "a rage potion" : n + " rage potions";
+                case DenEffectKind.HealthPotion: return PotionPhrase(n, health: true);
+                case DenEffectKind.RagePotion: return PotionPhrase(n, health: false);
                 case DenEffectKind.Attack: return "+" + n + " attack for the run";
                 case DenEffectKind.Focus: return "start the next fight with " + n + " Focus";
                 case DenEffectKind.FloorGold: return n == 100 ? "kills pay double on this floor" : "kills pay " + n + "% more on this floor";
@@ -592,13 +598,35 @@ namespace GaliosDen.Core.Runs
                             : "{vow} in that order, before this floor ends. Kept: +{0} gold and a health potion. Broken: lose {1} HP",
                         ("vow", card.Vow.Line), ("0", EventGoldFor(DenEventTuning.VowGoldPerFloor, Floor)), ("1", HpFor(DenEventTuning.VowBrokenHurtPercent)));
                 case DenEffectKind.Trial:
+                    bool bottle = !Profile.NoEventPotions && !Profile.NeverDrinksRage;
+                    int prize = EventGoldFor(DenEventTuning.UntouchedGoldPerFloor, Floor);
+                    if (!Profile.NoEventPotions && Profile.NeverDrinksRage) prize += DenEventTuning.UntouchedRagePotions * PotionGold(health: false);
                     return (DenTrialKind)n == DenTrialKind.Untouched
-                        ? "win the next fight without taking a blow: +" + EventGoldFor(DenEventTuning.UntouchedGoldPerFloor, Floor) + " gold"
-                            + (Profile.NoEventPotions ? string.Empty : " and a rage potion")
+                        ? "win the next fight without taking a blow: +" + prize + " gold" + (bottle ? " and a rage potion" : string.Empty)
                         : "land " + DenEventTuning.TrialPerfects + " PERFECTs in the next fight: +" + EventGoldFor(DenEventTuning.PerfectsGoldPerFloor, Floor) + " gold";
                 default: throw new ArgumentOutOfRangeException(nameof(effect), effect.Kind, null);
             }
         }
+
+        /// <summary>
+        /// Potions as this heir gets them: the bottles there is room for, and in
+        /// gold the ones a Teetotaler or a full Glutton trades away (<see cref="GivePotions"/>).
+        /// </summary>
+        private string PotionPhrase(int n, bool health)
+        {
+            if (Profile.NoEventPotions) return "no potion (Magpie)";
+            int kept = !health && Profile.NeverDrinksRage ? 0 : n;
+            if (Profile.PotionCap > 0) kept = Math.Min(kept, Math.Max(0, Profile.PotionCap - (health ? Hero.HealthPotions : Hero.RagePotions)));
+            string bottles = health
+                ? kept == 1 ? "a health potion" : kept + " health potions"
+                : kept == 1 ? "a rage potion" : kept + " rage potions";
+            string gold = "+" + (n - kept) * PotionGold(health) + " gold";
+            return kept == n ? bottles : kept == 0 ? gold : Loc.Join(", ", new[] { bottles, gold });
+        }
+
+        /// <summary>What a potion this heir cannot keep pays on this floor.</summary>
+        private int PotionGold(bool health) =>
+            Scaled((!health && Profile.NeverDrinksRage ? Profile.RagePotionGoldPerFloor : Profile.CappedPotionGoldPerFloor) * Floor, Profile.RunGoldScale);
 
         // ---------- Resolving a choice ----------
 
@@ -723,7 +751,6 @@ namespace GaliosDen.Core.Runs
 
         private int ShadePercent() => _trophyStrong ? DenEventTuning.StrongShadePercent : DenEventTuning.WeakShadePercent;
 
-        /// <summary>Event gold on a floor, through the heir's run-gold scale.</summary>
         /// <summary>
         /// An event's prize: <c>n * floor</c> through the event rooms' scale
         /// (<see cref="DenEventTuning.Gold"/>, the same as a room's

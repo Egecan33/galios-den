@@ -33,7 +33,10 @@ namespace GaliosDen.Core.Combat.Patterns
             Shown = Directions[random.Range(0, Directions.Length - 1)];
             Expected = context.Timing.Expected(Shown);
             ImpactTime = Math.Max(PatternTuning.MinReactionSeconds, context.WindupSeconds * ImpactScale);
-            Windows = TimingWindows.Scaled(context.Timing, PerfectSeconds, GoodEarlySeconds, GoodLateSeconds);
+
+            // Only a dodge answers a sweep, so the hero's dodge windows count here, not the parry's.
+            var timing = context.Timing;
+            Windows = new TimingWindows(PerfectSeconds * timing.PerfectScale, GoodEarlySeconds * timing.DodgeScale, GoodLateSeconds * timing.DodgeScale);
         }
 
         public override string Verb => PatternCatalog.Info(PatternId.Sweep).Verb + " " + Arrow(Shown);
