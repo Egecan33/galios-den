@@ -40,6 +40,21 @@ namespace GaliosDen.Platform.Tests
             Assert.That(again.Dev && again.DevFresh, Is.True);
             Assert.That(again.Fresh, Is.False);
             Assert.That(again.SaveSlot, Is.EqualTo(LaunchOptions.DevSlot));
+            Assert.That(dev.DevPreset, Is.EqualTo(GaliosDen.Core.Meta.DevPreset.Maxed));
+            Assert.That(LaunchOptions.From(WebBridge.ParseQuery("?dev=true")).DevPreset, Is.EqualTo(GaliosDen.Core.Meta.DevPreset.Maxed), "any other value is the full house");
+
+            // ?dev=2: the half-built house, in a slot apart from the player's and from ?dev=1's.
+            var half = LaunchOptions.From(WebBridge.ParseQuery("?dev=2&muted=1"));
+            Assert.That(half.Dev, Is.True);
+            Assert.That(half.DevPreset, Is.EqualTo(GaliosDen.Core.Meta.DevPreset.Half));
+            Assert.That(half.SaveSlot, Is.EqualTo(LaunchOptions.HalfDevSlot));
+            Assert.That(LaunchOptions.HalfDevSlot, Is.Not.EqualTo(LaunchOptions.DevSlot));
+            Assert.That(half.Fresh || half.DevFresh, Is.False);
+            Assert.That(half.Muted, Is.True);
+            var halfAgain = LaunchOptions.From(WebBridge.ParseQuery("?dev=2&fresh"));
+            Assert.That(halfAgain.DevFresh && !halfAgain.Fresh, Is.True, "fresh rebuilds the half house in its own slot");
+            Assert.That(halfAgain.SaveSlot, Is.EqualTo(LaunchOptions.HalfDevSlot));
+            Assert.That(LaunchOptions.From(WebBridge.ParseArguments(new[] { "Gabalio", "-gd-dev", "2" })).SaveSlot, Is.EqualTo(LaunchOptions.HalfDevSlot), "and on the desktop");
 
             Assert.That(LaunchOptions.From(WebBridge.ParseQuery("?dev=0")).Dev, Is.False);
             Assert.That(LaunchOptions.From(WebBridge.ParseQuery("?dev=0")).SaveSlot, Is.Null);

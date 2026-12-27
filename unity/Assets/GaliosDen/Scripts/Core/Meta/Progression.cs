@@ -117,6 +117,9 @@ namespace GaliosDen.Core.Meta
         /// </summary>
         public bool BottomlessPurse { get; set; }
 
+        /// <summary>The half-built developer house's finite purse (<see cref="DevHouse.HalfPurse"/>), set once when it is built.</summary>
+        internal void SetWalletForDevHouse(int gold) => _state.Wallet = Math.Max(0, gold);
+
         public Manor Manor => _state.Manor;
 
         public Bloodline Bloodline => _state.Bloodline;

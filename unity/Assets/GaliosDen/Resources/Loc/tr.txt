@@ -2478,6 +2478,11 @@ msgstr "KADER"
 msgid "Growing up at the manor"
 msgstr "Konakta büyüyor"
 
+#. Heir card, CLASS section: someone who married in has a class the house has not bought.
+#: Game/UI/Hall/HeirCard.cs
+msgid "Their own trade; the house has not opened it."
+msgstr "Kendi zanaatı; hane bu sınıfı henüz açmadı."
+
 #: Game/UI/Hall/HeirCard.cs:116
 msgid "At home, ready to go down"
 msgstr "Evde, inmeye hazır"

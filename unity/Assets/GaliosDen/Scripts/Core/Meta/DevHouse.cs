@@ -16,6 +16,13 @@ using GaliosDen.Core.World;
 
 namespace GaliosDen.Core.Meta
 {
+    /// <summary>Which developer house a launch builds: <c>?dev=1</c> everything open, <c>?dev=2</c> half-built.</summary>
+    public enum DevPreset
+    {
+        Maxed = 1,
+        Half = 2,
+    }
+
     /// <summary>
     /// Developer mode's house (<c>?dev=1</c>, unity/README.md): a seeded, old
     /// family with everything open, kept in a save slot of its own so the
@@ -45,8 +52,30 @@ namespace GaliosDen.Core.Meta
         /// <summary>A bottomless gold count for the den's other currencies (Sigils, shards).</summary>
         public const int Plenty = 99999;
 
-        public static Progression Build(ulong seed = DefaultSeed, string language = null)
+        // ---------- The half-built house (?dev=2) ----------
+
+        /// <summary>Classes the half-built house has open (the first ones of the Barracks).</summary>
+        public const int HalfClasses = 3;
+
+        /// <summary>Descents of the half-built house's history at least, and generations it reaches at least.</summary>
+        public const int HalfMinDescents = 3;
+
+        public const int HalfMinGenerations = 3;
+
+        /// <summary>The deepest floor of the half-built house's history: the Bone Colossus (floor 9) is its wall.</summary>
+        public const int HalfDeepest = 8;
+
+        /// <summary>The bosses the half-built house has beaten: the first two of the rotation.</summary>
+        public static readonly IReadOnlyList<BossId> HalfBosses = new[] { BossId.Galio, BossId.Hexmother };
+
+        /// <summary>The half-built house's purse: finite, so buying still matters.</summary>
+        public const int HalfPurse = 1500;
+
+        public static Progression Build(ulong seed = DefaultSeed, string language = null) => Build(seed, language, DevPreset.Maxed);
+
+        public static Progression Build(ulong seed, string language, DevPreset preset)
         {
+            if (preset == DevPreset.Half) return BuildHalf(seed, language);
             var family = Progression.NewGame(new SeededRandom(seed), language);
             var random = new SeededRandom(seed * 7919UL + 17);
             family.BottomlessPurse = true;
@@ -56,13 +85,141 @@ namespace GaliosDen.Core.Meta
             foreach (var info in HeroClassCatalog.All) family.TryUnlock(info.Id);
             BuildAll(family);
 
-            WriteHistory(family, random);
+            WriteHistory(family, random, History.Maxed);
             GreatEscape(family);
             BuildAll(family);
             OpenEverything(family, random);
             ReadyEveryClass(family, random);
             foreach (var boon in LegacyCatalog.All) family.Legacy.Restore(boon.Id, boon.MaxSteps);
             return family;
+        }
+
+        /// <summary>
+        /// The half-built house (<c>?dev=2</c>): the depth tests' half-built house
+        /// (<see cref="DepthReport.Half"/>) as a family. The Manor of
+        /// <see cref="DepthReport.HalfRaisedManor"/>, <see cref="SimFamilies.MidGear"/> worn,
+        /// <see cref="DepthReport.HalfLegacy"/> bought, <see cref="HalfClasses"/> classes open,
+        /// three generations or more with weddings of both kinds and a teacher pair, the first two
+        /// bosses beaten (their heirlooms come with them), the Codex filled with what the first
+        /// floors hold, their lessons learned, and a finite purse of <see cref="HalfPurse"/>.
+        /// </summary>
+        private static Progression BuildHalf(ulong seed, string language)
+        {
+            var family = Progression.NewGame(new SeededRandom(seed), language);
+            var random = new SeededRandom(seed * 7919UL + 17);
+            family.BottomlessPurse = true;
+            family.RenameHouse(family.SuggestHouseName(random));
+
+            foreach (var info in HeroClassCatalog.All)
+            {
+                if (OpenClasses(family) >= HalfClasses) break;
+                if (!family.Manor.IsUnlocked(info.Id)) family.TryUnlock(info.Id);
+            }
+
+            WriteHistory(family, random, History.Half);
+            HalfEscape(family);
+
+            // The Manor at the half-built house's levels (built straight, as the depth tests' house is).
+            var half = DepthReport.HalfRaisedManor();
+            foreach (var info in ManorCatalog.All)
+            {
+                if (info.Id == BuildingId.Barracks) continue;
+                while (family.Manor.Level(info.Id) < half.Level(info.Id)) family.Manor.Build(info.Id);
+            }
+
+            var legacy = DepthReport.HalfLegacy();
+            foreach (var boon in LegacyCatalog.All) family.Legacy.Restore(boon.Id, legacy.Steps(boon.Id));
+            foreach (var item in SimFamilies.MidGear()) family.Receive(item);
+            family.EquipBest();
+            LearnWhatWasMet(family);
+
+            family.Bloodline.HoneEveryAdult();
+            bool Sound(Heir p) => family.Might(p) == FamilyTuning.MightCap && HeirChoice.Flaws(p) == 0;
+            int clean = family.Candidates.Count(Sound);
+            for (int i = 0; clean < SoundHeirs; i++, clean++)
+            {
+                family.Bloodline.SummonPlainCadet(i % 2 == 0 ? HeroClassId.Knight : HeroClassId.Duelist, random, family.Names);
+            }
+
+            family.Bloodline.HoneEveryAdult();
+            if (family.NeedsHeir) family.SendDown(HeirChoice.Strongest(family));
+            family.BottomlessPurse = false;
+            family.SetWalletForDevHouse(HalfPurse);
+            return family;
+        }
+
+        private static int OpenClasses(Progression family) => HeroClassCatalog.All.Count(c => family.Manor.IsUnlocked(c.Id));
+
+        /// <summary>The enemies of the half-built house's floors (the biome pools down to <see cref="HalfDeepest"/>).</summary>
+        private static IEnumerable<EnemyMoveSet> HalfPools()
+        {
+            for (int floor = 1; floor <= HalfDeepest; floor++)
+            {
+                foreach (var set in BiomeCatalog.PoolFor(floor)) yield return set;
+            }
+        }
+
+        /// <summary>The half-built house's best descent: past the first two bosses, home from floor <see cref="HalfDeepest"/>.</summary>
+        private static void HalfEscape(Progression family)
+        {
+            if (family.NeedsHeir) FamilyBot.SendStrongest(family);
+            var report = new RunReport { Mode = GameModeId.Bloodline, Outcome = RunOutcome.Escaped, Floor = HalfDeepest, GoldCarried = 600 };
+            var stats = report.Stats;
+            foreach (var boss in HalfBosses)
+            {
+                stats.BossesDefeated.Add(boss);
+                stats.EnemiesMet.Add(BossCatalog.Get(boss).EnemyId);
+                stats.EnemiesDefeated.Add(BossCatalog.Get(boss).EnemyId);
+            }
+
+            foreach (var set in HalfPools())
+            {
+                stats.EnemiesMet.Add(set.EnemyId);
+                stats.EnemiesDefeated.Add(set.EnemyId);
+                foreach (var move in set.Moves) stats.PatternsMet.Add(move);
+            }
+
+            stats.FloorsCleared = report.Floor;
+            family.Record(report);
+
+            // The Codex holds what those floors hold, met often enough to know it well; the deeper pages stay closed.
+            var codex = family.Codex;
+            foreach (var id in stats.EnemiesMet)
+            {
+                var enemy = EnemyCatalog.Find(id);
+                if (enemy == null) continue;
+                codex.Meet(id);
+                string key = CodexKnowledge.EnemyKey(id);
+                int needed = CodexKnowledge.Needed(enemy);
+                if (codex.Meetings(key) < needed) codex.AddMeetings(key, needed - codex.Meetings(key));
+            }
+
+            foreach (var move in stats.PatternsMet) codex.See(move);
+        }
+
+        /// <summary>The lessons of what the half-built house has met: the basics, the family, its gear, the moves and bosses it fought.</summary>
+        private static void LearnWhatWasMet(Progression family)
+        {
+            var codex = family.Codex;
+            foreach (var lesson in LessonCatalog.All)
+            {
+                if (lesson.Kind == LessonKind.Basics || lesson.Kind == LessonKind.Family) codex.Learn(lesson.Id);
+            }
+
+            foreach (var gear in new[] { GearLesson.FirstDrop, GearLesson.Equipping, GearLesson.Durability }) codex.Learn(LessonCatalog.For(gear).Id);
+            foreach (var set in HalfPools())
+            {
+                foreach (var move in set.Moves) codex.Learn(LessonCatalog.For(move).Id);
+            }
+
+            foreach (var boss in HalfBosses)
+            {
+                var lesson = LessonCatalog.For(boss);
+                if (lesson != null) codex.Learn(lesson.Id);
+            }
+
+            family.TutorialDone = true;
+            codex.PagesPredateTracking = true;
         }
 
         /// <summary>
@@ -195,24 +352,32 @@ namespace GaliosDen.Core.Meta
         /// choices"): matches of both kinds, a teacher pair that finished and
         /// one cut short, a score to settle and a child raised by the house.
         /// </summary>
-        private static void WriteHistory(Progression family, IRandom years)
+        private static void WriteHistory(Progression family, IRandom years, History history)
         {
-            var killers = EnemyCatalog.AllCommons;
+            var killers = history.Killers();
             var bloodline = family.Bloodline;
-            bool finishedPair = false, cutPair = false, orphaned = false;
+            // The half-built house shows one finished teacher pair and no more: the other scenes count as done from the start.
+            bool finishedPair = false, cutPair = !history.AllScenes, orphaned = !history.AllScenes;
+            bool houseWed = history.AllScenes, outsiderWed = history.AllScenes;
             Heir cutTeacher = null;
             for (int i = 0; i < MaxDescents; i++)
             {
-                if (i >= MinDescents && bloodline.Generations >= MinGenerations && finishedPair && cutPair && orphaned) break;
+                if (i >= history.MinDescents && bloodline.Generations >= history.MinGenerations && finishedPair && cutPair && orphaned && houseWed && outsiderWed) break;
                 bool fell = i % 3 != 2;
                 if (family.NeedsHeir) SendNext(family, fell, ref cutTeacher, ref orphaned);
                 var sent = bloodline.Current;
 
                 // About every third descent an unwed adult weds the house's cousin; the bot never picks one.
-                if (i % 3 == 0) WedTheHouse(family);
-                FamilyBot.ArrangeMatches(family);
+                // The half-built house arranges one match of each kind and leaves the rest to its people, so it stays small.
+                if (history.AllScenes)
+                {
+                    if (i % 3 == 0) WedTheHouse(family);
+                    FamilyBot.ArrangeMatches(family);
+                }
+                else if (!houseWed) houseWed = Wed(family, MatchKind.House);
+                else if (!outsiderWed) outsiderWed = Wed(family, MatchKind.Outsider);
 
-                int floor = 2 + (i * 5) % 12;
+                int floor = 2 + (i * 5) % (history.Deepest - 1);
                 var report = new RunReport
                 {
                     Mode = GameModeId.Bloodline,
@@ -236,7 +401,7 @@ namespace GaliosDen.Core.Meta
                 }
 
                 // Some quiet years at home between two descents, so the tree grows deep in a few of them.
-                bloodline.PassYears(years, family.Names, null, QuietYears);
+                bloodline.PassYears(years, family.Names, null, history.QuietYears);
             }
         }
 
@@ -281,17 +446,22 @@ namespace GaliosDen.Core.Meta
         }
 
         /// <summary>The first unwed adult of the blood weds the house's own suitor, the last one offered.</summary>
-        private static void WedTheHouse(Progression family)
+        private static void WedTheHouse(Progression family) => Wed(family, MatchKind.House);
+
+        /// <summary>The first unwed adult of the blood weds a suitor of <paramref name="kind"/>, the last one offered.</summary>
+        private static bool Wed(Progression family, MatchKind kind)
         {
             foreach (var person in family.Bloodline.Unwed())
             {
                 var suitors = family.Suitors(person);
                 for (int index = suitors.Count - 1; index >= 0; index--)
                 {
-                    if (suitors[index].Match != MatchKind.House) continue;
-                    if (family.CheckMatch(person, index) == MatchCheck.Ok && family.ArrangeMatch(person, index) != null) return;
+                    if (suitors[index].Match != kind) continue;
+                    if (family.CheckMatch(person, index) == MatchCheck.Ok && family.ArrangeMatch(person, index) != null) return true;
                 }
             }
+
+            return false;
         }
 
         /// <summary>Starts lessons between <paramref name="teacher"/> and the youngest who may learn; null when nobody can.</summary>
@@ -453,6 +623,35 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>How many adults without burdens or quirks the developer house keeps ready at full might.</summary>
         public const int SoundHeirs = 2;
+
+        /// <summary>How a developer house's past is written: how long, how deep, and which family scenes it must show.</summary>
+        private sealed class History
+        {
+            public int MinDescents;
+            public int MinGenerations;
+
+            /// <summary>The deepest floor a descent of the history reaches.</summary>
+            public int Deepest;
+
+            /// <summary>Every family scene (both teacher pairs, a score to settle, a child raised by the house), not just one finished pair.</summary>
+            public bool AllScenes;
+
+            /// <summary>Years at home after each descent, on top of the descent's own.</summary>
+            public int QuietYears;
+
+            public static readonly History Maxed = new History { MinDescents = DevHouse.MinDescents, MinGenerations = DevHouse.MinGenerations, Deepest = 13, AllScenes = true, QuietYears = DevHouse.QuietYears };
+
+            public static readonly History Half = new History { MinDescents = HalfMinDescents, MinGenerations = HalfMinGenerations, Deepest = HalfDeepest, AllScenes = false, QuietYears = 1 };
+
+            /// <summary>Who the fallen fell to: any common, or for a shallow history the commons of its own floors.</summary>
+            public IReadOnlyList<EnemyDefinition> Killers()
+            {
+                if (AllScenes) return EnemyCatalog.AllCommons;
+                var ids = new HashSet<string>(HalfPools().Select(s => s.EnemyId));
+                var killers = EnemyCatalog.AllCommons.Where(e => ids.Contains(e.Id)).ToList();
+                return killers.Count > 0 ? killers : EnemyCatalog.AllCommons;
+            }
+        }
 
         // ---------- Catalogs ----------
 

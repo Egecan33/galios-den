@@ -328,6 +328,35 @@ namespace GaliosDen.Core.Tests
             Assert.That(FamilyChoices.TechniqueOf(old), Is.SameAs(HeroModifier.None));
         }
 
+        [Test]
+        public void The_picker_never_offers_a_class_the_house_has_not_opened()
+        {
+            int lockedSpouses = 0, offered = 0;
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var family = Grown(seed, 18);
+                var house = family.Bloodline;
+                family.Record(new GaliosDen.Core.Runs.RunResult(GaliosDen.Core.Runs.RunOutcome.Escaped, 20000, 0, 2, 2, 0, 0));
+                foreach (var adult in house.Living.Where(p => house.CheckMatch(p) == MatchCheck.Ok).ToList())
+                    family.ArrangeMatch(adult, 0);
+                for (int step = 0; step < 3; step++)
+                {
+                    foreach (var person in family.Candidates)
+                    {
+                        offered++;
+                        Assert.That(family.Manor.IsUnlocked(person.Class), Is.True,
+                            $"seed {seed}: {person.Name} ({person.Kin}) is offered as a {person.Class}, a class the house has not opened");
+                    }
+
+                    lockedSpouses += house.Living.Count(p => !p.IsBlood && !family.Manor.IsUnlocked(p.Class));
+                    house.PassYears(new SeededRandom((ulong)(seed * 7 + step)), null, house.Current, 8);
+                }
+            }
+
+            Assert.That(offered, Is.GreaterThan(100), "the picker had people to offer");
+            Assert.That(lockedSpouses, Is.GreaterThan(0), "some who married in brought a class the house has not opened, and were never offered");
+        }
+
         private static bool Differs(GaliosDen.Core.Model.HeroProfile a, GaliosDen.Core.Model.HeroProfile b) =>
             a.OutgoingScale != b.OutgoingScale || a.Timing.PerfectScale != b.Timing.PerfectScale || a.Timing.DodgeScale != b.Timing.DodgeScale
             || a.PotionHealScale != b.PotionHealScale || a.RunGoldScale != b.RunGoldScale;
