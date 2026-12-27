@@ -46,7 +46,7 @@ namespace GaliosDen.Game.Platform
         [DllImport("__Internal")] private static extern void GaliosDen_Publish(string json);
         [DllImport("__Internal")] private static extern int GaliosDen_TouchFirst();
         [DllImport("__Internal")] private static extern string GaliosDen_Prompt(string title, string current);
-        [DllImport("__Internal")] private static extern void GaliosDen_WatchPage(Action callback);
+        [DllImport("__Internal")] private static extern void GaliosDen_WatchPage(Action hidden, Action shown);
         [DllImport("__Internal")] private static extern void GaliosDen_RememberLanguage(string code);
 #endif
 
@@ -66,24 +66,26 @@ namespace GaliosDen.Game.Platform
 
         /// <summary>
         /// Raised when the page is hidden or goes away (visibilitychange to
-        /// hidden, pagehide): write the saves now. The page then flushes them
+        /// hidden, pagehide): pause and write the saves now. The sound is
+        /// already off when it is raised, and the page then flushes the saves
         /// to IndexedDB. Never raised off the web.
         /// </summary>
         public static event Action PageHidden;
 
-        /// <summary>Starts listening for the page going away (once; nothing off the web).</summary>
+        /// <summary>Starts listening for the page going away and coming back (once; nothing off the web).</summary>
         public static void WatchPage()
         {
             if (_watching) return;
             _watching = true;
 #if UNITY_WEBGL && !UNITY_EDITOR
-            GaliosDen_WatchPage(OnPageHidden);
+            GaliosDen_WatchPage(OnPageHidden, OnPageShown);
 #endif
         }
 
         [AOT.MonoPInvokeCallback(typeof(Action))]
         private static void OnPageHidden()
         {
+            Phone.OnPageHidden(true);
             try
             {
                 PageHidden?.Invoke();
@@ -94,8 +96,15 @@ namespace GaliosDen.Game.Platform
             }
         }
 
+        /// <summary>The page is on screen again: the sound comes back. A fight stays on its pause sheet until the player resumes it.</summary>
+        [AOT.MonoPInvokeCallback(typeof(Action))]
+        private static void OnPageShown() => Phone.OnPageHidden(false);
+
         /// <summary>Test hook: what the page does when it is hidden.</summary>
         public static void SimulatePageHidden() => OnPageHidden();
+
+        /// <summary>Test hook: what the page does when it is shown again.</summary>
+        public static void SimulatePageShown() => OnPageShown();
 
         /// <summary>
         /// Test hook: stands in for the page's text prompt. When set,

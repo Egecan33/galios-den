@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Runs;
 using UnityEngine;
@@ -12,19 +13,31 @@ namespace GaliosDen.Game.Platform
     /// write. A v1 save (<see cref="ProgressionSnapshot"/>)
     /// is migrated on load: its upgrades become the manor, its records stay,
     /// a family is founded around them, and the old JSON is kept under a
-    /// backup key. A corrupt or newer save starts a new family instead of
-    /// breaking the Hall (the unreadable JSON is backed up too).
+    /// backup key. The family each session opened with is kept beside the
+    /// save: when the save cannot be read, that one stands in and the
+    /// unreadable JSON is backed up. Only without it does a new family start.
+    /// A save written by a newer version of the game waits under a key of its
+    /// own and comes back when the game can read it. No write throws: without
+    /// room the spare copies go first, and the last whole save stays.
     /// </summary>
     public sealed class SaveService
     {
         public const string Key = "galiosden.save";
         public const string BackupKey = "galiosden.save.backup";
 
+        /// <summary>The last save that was read whole: the family as the session before this one left it.</summary>
+        public const string GoodKey = "galiosden.save.good";
+
+        /// <summary>A save from a newer version of the game (an old page kept by the browser met it), kept until that version is back.</summary>
+        public const string NewerKey = "galiosden.save.newer";
+
         /// <summary>The descent under way, saved at its safe points beside the family (unity/DESIGN.md, "Continuing a descent").</summary>
         public const string RunKey = "galiosden.run";
 
         private readonly string _key;
         private readonly string _backupKey;
+        private readonly string _goodKey;
+        private readonly string _newerKey;
         private readonly string _runKey;
 
         /// <summary>
@@ -50,6 +63,9 @@ namespace GaliosDen.Game.Platform
             Loaded,
             Migrated,
             Unreadable,
+
+            /// <summary>The save could not be read and the last good one stands in.</summary>
+            Recovered,
         }
 
         private readonly ISaveStore _store;
@@ -61,6 +77,8 @@ namespace GaliosDen.Game.Platform
             string suffix = string.IsNullOrEmpty(slot) ? string.Empty : "." + slot;
             _key = Key + suffix;
             _backupKey = BackupKey + suffix;
+            _goodKey = GoodKey + suffix;
+            _newerKey = NewerKey + suffix;
             _runKey = RunKey + suffix;
         }
 
@@ -80,65 +98,161 @@ namespace GaliosDen.Game.Platform
 
         public LoadResult LastLoad { get; private set; }
 
-        /// <summary>The saved family, migrated if needed; null when there is none (or it cannot be read).</summary>
+        /// <summary>
+        /// The saved family, migrated if needed. One that cannot be read is set
+        /// aside and the last good one stands in; null when there is neither.
+        /// </summary>
         public Progression Load()
         {
+            SaveTabs.Watch(_key);
+            TakeBackNewer();
             string json = _store.Read(_key);
-            if (string.IsNullOrEmpty(json))
+            if (!string.IsNullOrEmpty(json))
             {
-                LastLoad = LoadResult.Empty;
-                return null;
-            }
-
-            try
-            {
-                var probe = JsonUtility.FromJson<VersionProbe>(json);
-                int version = probe != null ? probe.version : 0;
-                if (version == SaveData.CurrentVersion)
+                try
                 {
-                    var data = JsonUtility.FromJson<SaveData>(json);
-                    var family = new Progression(data);
-                    LastLoad = LoadResult.Loaded;
-                    return family;
-                }
+                    int version = VersionOf(json);
+                    if (version == SaveData.CurrentVersion)
+                    {
+                        var family = new Progression(JsonUtility.FromJson<SaveData>(json));
+                        LastLoad = LoadResult.Loaded;
+                        if (_store.Read(_goodKey) != json) Keep(_goodKey, json);
+                        return family;
+                    }
 
-                if (version == 1)
+                    if (version == 1)
+                    {
+                        var family = new Progression(JsonUtility.FromJson<ProgressionSnapshot>(json));
+                        Keep(_backupKey, json);
+                        Save(family);
+                        LastLoad = LoadResult.Migrated;
+                        Debug.Log("Galio's Den: the v1 save was migrated to v2.");
+                        return family;
+                    }
+
+                    Keep(version > SaveData.CurrentVersion ? _newerKey : _backupKey, json);
+                }
+                catch (Exception exception)
                 {
-                    var legacy = JsonUtility.FromJson<ProgressionSnapshot>(json);
-                    var family = new Progression(legacy);
-                    _store.Write(_backupKey, json);
-                    Save(family);
-                    LastLoad = LoadResult.Migrated;
-                    Debug.Log("Galio's Den: the v1 save was migrated to v2.");
-                    return family;
+                    Debug.LogWarning("Galio's Den: the save could not be read and was set aside. " + exception.Message);
+                    Keep(_backupKey, json);
                 }
             }
-            catch (Exception exception)
+
+            var spare = LoadGood();
+            if (spare != null)
             {
-                Debug.LogWarning("Galio's Den: the save could not be read and was set aside. " + exception.Message);
+                LastLoad = LoadResult.Recovered;
+                Save(spare);
+                Debug.LogWarning("Galio's Den: the last good save stands in.");
+                return spare;
             }
 
-            _store.Write(_backupKey, json);
-            LastLoad = LoadResult.Unreadable;
+            // A descent of the family that was lost is nobody's now.
+            if (!string.IsNullOrEmpty(json)) ClearRun();
+            LastLoad = string.IsNullOrEmpty(json) ? LoadResult.Empty : LoadResult.Unreadable;
             return null;
         }
 
+        private Progression LoadGood()
+        {
+            string json = _store.Read(_goodKey);
+            if (string.IsNullOrEmpty(json)) return null;
+            try
+            {
+                return VersionOf(json) == SaveData.CurrentVersion ? new Progression(JsonUtility.FromJson<SaveData>(json)) : null;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("Galio's Den: the last good save could not be read either. " + exception.Message);
+                return null;
+            }
+        }
+
+        /// <summary>A family set aside for being newer than the game comes back once the game can read it; the one played meanwhile becomes the backup.</summary>
+        private void TakeBackNewer()
+        {
+            string newer = _store.Read(_newerKey);
+            if (string.IsNullOrEmpty(newer)) return;
+            try
+            {
+                if (VersionOf(newer) != SaveData.CurrentVersion) return;
+            }
+            catch (ArgumentException)
+            {
+                return;
+            }
+
+            string meanwhile = _store.Read(_key);
+            if (!string.IsNullOrEmpty(meanwhile)) Keep(_backupKey, meanwhile);
+            if (!Keep(_key, newer)) return;
+            _store.Delete(_newerKey);
+            // The descent under way was the other family's.
+            ClearRun();
+        }
+
+        private static int VersionOf(string json)
+        {
+            var probe = JsonUtility.FromJson<VersionProbe>(json);
+            return probe != null ? probe.version : 0;
+        }
+
+        /// <summary>Writes the family. A save that already stands as it is is left alone, so a second tab gone quiet never writes over the one in play.</summary>
         public void Save(Progression family)
         {
             if (family == null) throw new ArgumentNullException(nameof(family));
-            _store.Write(_key, JsonUtility.ToJson(family.ToSaveData()));
+            string json = JsonUtility.ToJson(family.ToSaveData());
+            if (_store.Read(_key) != json) Keep(_key, json);
         }
 
         /// <summary>
-        /// Reset all progress: the family's save, its backup and the waiting
+        /// Writes one key. Without room the spare copies make way, and when even
+        /// that is not enough the text that was there stays: a full or forbidden
+        /// store must not stop the game. Nothing is written once another tab
+        /// has saved the same family since: this one's is out of date.
+        /// </summary>
+        private bool Keep(string key, string text)
+        {
+            if (SaveTabs.IsOutdated(_key)) return false;
+            try
+            {
+                try
+                {
+                    _store.Write(key, text);
+                }
+                catch (IOException) when (key == _key || key == _runKey)
+                {
+                    _store.Delete(_goodKey);
+                    _store.Delete(_backupKey);
+                    _store.Write(key, text);
+                }
+            }
+            catch (IOException exception)
+            {
+                Debug.LogWarning("Galio's Den: there was no room to save. " + exception.Message);
+                return false;
+            }
+
+            SaveTabs.Claim(_key);
+            return true;
+        }
+
+        private void Remove(string key)
+        {
+            if (string.IsNullOrEmpty(_store.Read(key)) || SaveTabs.IsOutdated(_key)) return;
+            _store.Delete(key);
+            SaveTabs.Claim(_key);
+        }
+
+        /// <summary>
+        /// Reset all progress: the family's save, its backups and the waiting
         /// descent are deleted (the only keys the game writes). The caller
         /// saves the new family after this.
         /// </summary>
         public void EraseAll()
         {
-            _store.Delete(_key);
+            Clear();
             _store.Delete(_backupKey);
-            _store.Delete(_runKey);
         }
 
         /// <summary>True when anything is stored under this save's keys (tests).</summary>
@@ -150,6 +264,8 @@ namespace GaliosDen.Game.Platform
         public void Clear()
         {
             _store.Delete(_key);
+            _store.Delete(_goodKey);
+            _store.Delete(_newerKey);
             _store.Delete(_runKey);
         }
 
@@ -188,14 +304,11 @@ namespace GaliosDen.Game.Platform
         public void SaveRun(RunSnapshot snapshot)
         {
             if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
-            _store.Write(_runKey, JsonUtility.ToJson(snapshot));
+            Keep(_runKey, JsonUtility.ToJson(snapshot));
         }
 
         /// <summary>The descent is over (recorded, abandoned, or unreadable): nothing waits.</summary>
-        public void ClearRun()
-        {
-            _store.Delete(_runKey);
-        }
+        public void ClearRun() => Remove(_runKey);
 
         /// <summary>The raw text kept for the descent (tests and the playtest bridge).</summary>
         public string RunText => _store.Read(_runKey);

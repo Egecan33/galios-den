@@ -11,6 +11,7 @@ namespace GaliosDen.Game.Platform
         /// <summary>The text under <paramref name="key"/>, or an empty string when there is none.</summary>
         string Read(string key);
 
+        /// <summary>Keeps <paramref name="text"/>. Throws an <see cref="IOException"/> when there is no room for it; what was there before stays.</summary>
         void Write(string key, string text);
 
         void Delete(string key);
@@ -23,7 +24,16 @@ namespace GaliosDen.Game.Platform
 
         public void Write(string key, string text)
         {
-            PlayerPrefs.SetString(key, text);
+            try
+            {
+                PlayerPrefs.SetString(key, text);
+            }
+            catch (PlayerPrefsException exception)
+            {
+                // The web build keeps at most a megabyte for the whole game.
+                throw new IOException(exception.Message, exception);
+            }
+
             PlayerPrefs.Save();
         }
 
@@ -61,12 +71,19 @@ namespace GaliosDen.Game.Platform
         public string Read(string key)
         {
             string path = PathFor(key);
+            string text = ReadFile(path);
+            if (text.Length > 0) return text;
+
+            // The file is gone, empty or locked: where the file system has no atomic replace, a kill between
+            // the two renames leaves only the previous save, and a power cut can leave a file without its text.
+            return ReadFile(path + PreviousSuffix);
+        }
+
+        private static string ReadFile(string path)
+        {
             try
             {
                 if (File.Exists(path)) return File.ReadAllText(path, Utf8);
-
-                // Only where the file system has no atomic replace: a kill between the two renames leaves the previous save alone.
-                if (File.Exists(path + PreviousSuffix)) return File.ReadAllText(path + PreviousSuffix, Utf8);
             }
             catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
             {
@@ -94,8 +111,17 @@ namespace GaliosDen.Game.Platform
             }
             catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
             {
-                // A full disk must not break the game: the old save is still whole.
-                Debug.LogWarning("Galio's Den: the save file could not be written. " + exception.Message);
+                // The old save is still whole. The half-written file goes, and the service hears of it: it makes room and tries again.
+                try
+                {
+                    File.Delete(temp);
+                }
+                catch (Exception leftover) when (leftover is IOException || leftover is UnauthorizedAccessException)
+                {
+                    Debug.LogWarning("Galio's Den: a half-written save could not be removed. " + leftover.Message);
+                }
+
+                throw new IOException("The save file could not be written. " + exception.Message, exception);
             }
         }
 
