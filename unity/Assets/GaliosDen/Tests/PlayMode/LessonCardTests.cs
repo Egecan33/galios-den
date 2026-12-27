@@ -74,6 +74,94 @@ namespace GaliosDen.Game.Tests
             Object.Destroy(host.gameObject);
         }
 
+        [UnityTest]
+        public IEnumerator Closing_a_card_under_the_pause_sheet_leaves_the_fight_paused()
+        {
+            // The card wrote back the pause it had found, so a tap on it ran the fight under the PAUSED sheet, with its stage hidden.
+            UiHarness.Lessons = true;
+            yield return UiHarness.Load(family =>
+            {
+                family.TutorialDone = true;
+                foreach (var lesson in LessonCatalog.All.Where(l => l.Kind == LessonKind.Mode)) family.MarkLearned(lesson);
+            });
+            float until = Time.realtimeSinceStartup + 60f;
+            while (Time.realtimeSinceStartup < until && (GameDirector.Current == null || GameDirector.Current.ScreenName != "Hall")) yield return null;
+            var director = GameDirector.Current;
+            var c = UiHarness.Context;
+            c.Hall.PressDescend();
+            while (Time.realtimeSinceStartup < until && !(director.Presenter.LessonCard != null && director.Presenter.LessonCard.Showing)) yield return null;
+            var card = director.Presenter.LessonCard;
+            Assert.That(card != null && card.Showing, Is.True, "no lesson card in the first fight");
+
+            // The app loses focus (or P is pressed) while the card is up: the pause sheet opens.
+            c.Hud.GetComponentsInChildren<CarvedButton>(true).First(b => b.name == "Pause").Press();
+            yield return null;
+            Assert.That(c.Time.Paused, Is.True, "the pause button did nothing under the card");
+            int shown = card.Shown;
+            yield return Tap(card);
+            Assert.That(card.Showing, Is.False, "the tap did not close the card");
+            yield return new WaitForSecondsRealtime(1.2f);
+            Assert.That(c.Time.Paused, Is.True, "closing the card took the pause away");
+            Assert.That(Time.timeScale, Is.EqualTo(0f), "the fight runs under the pause sheet");
+            Assert.That(director.Challenges.IsPlaying, Is.False, "a challenge started under the pause sheet");
+            Assert.That(card.Shown, Is.EqualTo(shown), "the next card opened over the pause sheet");
+
+            // RESUME: the fight goes on, through whatever cards the step still brings.
+            c.Pause.GetComponentsInChildren<CarvedButton>(true).First(b => b.name == "Resume").Press();
+            until = Time.realtimeSinceStartup + 30f;
+            while (Time.realtimeSinceStartup < until && !director.Challenges.IsPlaying)
+            {
+                if (card.Showing) yield return Tap(card);
+                else yield return null;
+            }
+
+            Assert.That(director.Challenges.IsPlaying, Is.True, "the fight did not go on after RESUME");
+            Assert.That(Time.timeScale, Is.GreaterThan(0f), "the game stayed frozen after RESUME");
+        }
+
+        [UnityTest]
+        public IEnumerator Two_lessons_at_once_come_one_after_the_other_and_let_the_game_go()
+        {
+            // A bounty and a broken blade in one summary: both cards ended on the same tap, and the second wrote "paused" back for good.
+            UiHarness.Lessons = true;
+            yield return UiHarness.Load(family =>
+            {
+                family.TutorialDone = true;
+                family.Tips = true;
+            });
+            var c = UiHarness.Context;
+            var host = new GameObject("CardHost").AddComponent<Host>();
+            var card = LessonCard.Create(c.Ui);
+            var first = LessonCatalog.For(PactLesson.Bounty);
+            var second = LessonCatalog.For(GearLesson.Durability);
+            host.StartCoroutine(card.Read(first, null));
+            yield return WaitOpen(card);
+            Assert.That(card.Showing, Is.True, "the card did not open" + Covering());
+            host.StartCoroutine(card.Show(second, null));
+            yield return new WaitForSecondsRealtime(0.4f);
+            Assert.That(card.LastTitle, Is.EqualTo(first.Title), "the second lesson wrote over the first");
+            yield return Tap(card);
+            yield return WaitOpen(card);
+            Assert.That(card.Showing && card.LastTitle == second.Title, Is.True, "the second lesson never came");
+            Assert.That(Time.timeScale, Is.EqualTo(0f), "the game runs under the second card");
+            yield return Tap(card);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.That(card.Showing || LessonCard.AnyShowing, Is.False, "a card stayed up");
+            Assert.That(c.Time.Stopped, Is.False, "the game stayed frozen after both cards");
+            Assert.That(Time.timeScale, Is.GreaterThan(0f), "the clock did not start again");
+            Object.Destroy(host.gameObject);
+        }
+
+        /// <summary>Reads the card for as long as it must be up, taps it and waits until it is gone.</summary>
+        private static IEnumerator Tap(LessonCard card)
+        {
+            int shown = card.Shown;
+            yield return new WaitForSecondsRealtime(LessonCard.MinRead + 0.3f);
+            card.GetComponentsInChildren<Button>(true).First(b => b.name == "Tap").onClick.Invoke();
+            float close = Time.realtimeSinceStartup + 5f;
+            while (Time.realtimeSinceStartup < close && card.Showing && card.Shown == shown) yield return null;
+        }
+
         /// <summary>A card waits for a sheet that must be answered first (the house naming): give it a moment.</summary>
         private static IEnumerator WaitOpen(LessonCard card)
         {

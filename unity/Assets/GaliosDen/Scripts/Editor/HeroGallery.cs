@@ -68,6 +68,7 @@ namespace GaliosDen.Editor
                 Family();
                 Poses();
                 GenePoses();
+                Motion();
                 Fight();
                 Renderers();
                 Benchmark();
@@ -496,6 +497,59 @@ namespace GaliosDen.Editor
             }
 
             strip.Save("slash_chain.png");
+        }
+
+        /// <summary>
+        /// The clips in time, from behind as the player sees them: one clip a
+        /// row, a picture every 33 ms. Shows the wind-up, the blade's arc, the
+        /// held contact and what the cape does; the last row is a worn-out heir.
+        /// </summary>
+        private static void Motion()
+        {
+            const int frames = 12;
+            var sheet = new Sheet(frames, 9, 176, 200);
+            for (int row = 0; row < 9; row++)
+            {
+                var heroClass = row == 7 ? HeroClassId.Duelist : HeroClassId.Knight;
+                var model = Hero(heroClass, null, HeroLooks.Default, null, 0.6f);
+                var a = model.Actions;
+                float step = 1f / 30f;
+                switch (row)
+                {
+                    case 0: a.Slash(SwipeDirection.Left, false); break;
+                    case 1: a.Slash(SwipeDirection.Right, true); break;
+                    case 2: a.Slash(SwipeDirection.Down, true); break;
+                    case 3: a.Counter(); break;
+                    case 4: a.Parry(false); break;
+                    case 5: a.Dodge(SwipeDirection.Right); break;
+                    case 6: a.Hit(true); break;
+                    case 7: a.Counter(); break;
+                    default: a.Finisher(); step = 1f / 12f; break;
+                }
+
+                for (int i = 0; i < frames; i++)
+                {
+                    if (i > 0) Advance(model, step);
+                    _camera.fieldOfView = 42f;
+                    _camera.transform.position = new Vector3(0.9f, 2.6f, -4.6f);
+                    _camera.transform.LookAt(new Vector3(0.1f, 1.15f, 0.4f));
+                    sheet.Put(i, row, Shoot(sheet));
+                }
+            }
+
+            sheet.Save("motion.png");
+
+            var tired = new Sheet(6, 1, 230, 280);
+            for (int c = 0; c < 6; c++)
+            {
+                var model = Hero(AllClasses[c % AllClasses.Length], null, HeroLooks.Default, null, 0.6f);
+                if (c != 5) model.Actions.Fatigue = 1f;
+                Advance(model, 1.2f);
+                Aim(c == 4 ? View.Side : View.Behind);
+                tired.Put(c, 0, Shoot(tired));
+            }
+
+            tired.Save("motion_tired.png");
         }
 
         /// <summary>

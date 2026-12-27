@@ -13,6 +13,7 @@ namespace GaliosDen.Platform.Tests
             Phone.HandheldOverride = true;
             Phone.OnPause(false);
             Phone.OnFocus(true);
+            Phone.OnPageHidden(false);
             Phone.HandheldOverride = null;
             AudioListener.pause = false;
             Haptics.Enabled = false;
@@ -68,6 +69,22 @@ namespace GaliosDen.Platform.Tests
             Phone.HandheldOverride = false;
             Phone.OnFocus(false);
             Phone.OnPause(true);
+            Assert.That(AudioListener.pause, Is.False);
+        }
+
+        [Test]
+        public void A_hidden_web_page_makes_no_sound_until_it_is_shown_again()
+        {
+            Phone.HandheldOverride = false;
+            WebBridge.SimulatePageHidden();
+            Assert.That(AudioListener.pause, Is.True);
+
+            // The browser also takes and gives back the focus around it; that alone does not bring the sound back.
+            Phone.OnFocus(false);
+            Phone.OnFocus(true);
+            Assert.That(AudioListener.pause, Is.True);
+
+            WebBridge.SimulatePageShown();
             Assert.That(AudioListener.pause, Is.False);
         }
 

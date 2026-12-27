@@ -275,7 +275,7 @@ namespace GaliosDen.Game.Tests
             LessonCard card = null;
             yield return UiHarness.ReadTip(LessonCatalog.For(GearLesson.Body), x => card = x);
             AssertTeaches(card, GearLesson.Body, GearDemo.Kind.Body);
-            // The summary raises itself over everything; the card has to be over the summary to be read and tapped.
+            // The card has to be over the summary to be read and tapped.
             var overlay = card.transform.parent;
             var summaryRoot = UiHarness.Find("RunSummary").transform;
             Assert.That(overlay.parent, Is.SameAs(summaryRoot.parent));

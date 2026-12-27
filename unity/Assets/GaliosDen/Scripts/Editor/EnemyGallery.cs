@@ -8,6 +8,7 @@ using GaliosDen.Core.Model;
 using GaliosDen.Core.World;
 using GaliosDen.Game.Art;
 using GaliosDen.Game.Characters;
+using GaliosDen.Game.Fx;
 using GaliosDen.Game.World;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -84,6 +85,7 @@ namespace GaliosDen.Editor
                 if (Wanted("roster")) Roster();
                 if (Wanted("mimic")) MimicTurnaround();
                 if (Wanted("bosses")) BossTurnaround();
+                if (Wanted("effects")) Effects();
                 if (Wanted("perf")) Benchmark();
                 Debug.Log("[EnemyGallery] done: " + _outDir);
             }
@@ -319,6 +321,48 @@ namespace GaliosDen.Editor
             }
 
             sheet.Save("enemies_overview.png");
+        }
+
+        /// <summary>Every effect of a fight on a body, at four moments of its life.</summary>
+        private static void Effects()
+        {
+            var names = new[] { "blow", "crit", "parry", "wound", "kill", "coins", "floor", "sparkle" };
+            var moments = new[] { 0.03f, 0.08f, 0.15f, 0.32f };
+            var sheet = new Sheet(names.Length, moments.Length, 240, 270);
+            Lighting(BiomeId.Crypt);
+            var at = new Vector3(0, 1.1f, 0);
+            for (int e = 0; e < names.Length; e++)
+            {
+                ClearStage();
+                if (names[e] != "kill" && names[e] != "coins") Spawn("gravedigger");
+                var holder = new GameObject("Fx").transform;
+                holder.SetParent(_stage, false);
+                var fx = new FxFactory(_art, holder);
+                switch (names[e])
+                {
+                    case "blow": fx.Blow(at, Palette.Hex(0xFFE2B8), false); break;
+                    case "crit": fx.Blow(at, Palette.Perfect, true); break;
+                    case "parry": fx.Parry(at + Vector3.back * 0.4f, Palette.Gold, true); break;
+                    case "wound": fx.Wound(at + Vector3.back * 0.5f, Palette.Miss, true); break;
+                    case "kill": fx.Poof(at, Palette.InkSoft, 1.2f); break;
+                    case "coins": fx.Coins(at, 14); break;
+                    case "floor": fx.Shockwave(new Vector3(0, 0.05f, 0), Palette.Heavy, 3.2f); break;
+                    default: fx.Sparkle(at, Palette.Perfect); break;
+                }
+
+                _camera.fieldOfView = 36f;
+                _camera.transform.position = new Vector3(0.6f, 2.3f, -5.4f);
+                _camera.transform.LookAt(new Vector3(0, 0.95f, 0));
+                float now = 0f;
+                for (int m = 0; m < moments.Length; m++)
+                {
+                    foreach (var ps in holder.GetComponentsInChildren<ParticleSystem>()) ps.Simulate(moments[m] - now, true, false);
+                    now = moments[m];
+                    sheet.Put(e, m, Shoot(sheet));
+                }
+            }
+
+            sheet.Save("effects.png");
         }
 
         /// <summary>Each enemy at the top of its wind-up and a beat into its strike.</summary>
@@ -672,7 +716,11 @@ namespace GaliosDen.Editor
         private static void Measure(string id, StringBuilder log, EnemyDefinition boss = null)
         {
             ClearStage();
-            var rig = boss == null ? Spawn(id, null, 0.5f) : SpawnDefinition(boss, 0.5f);
+            // Building one bakes its meshes and shade: that is the hitch when it walks in.
+            var build = Stopwatch.StartNew();
+            var rig = boss == null ? Spawn(id, null, 0f) : SpawnDefinition(boss, 0f);
+            build.Stop();
+            Settle(_stage, 0.5f);
             var life = rig.GetComponent<EnemyLife>();
             var model = rig.GetComponent<HeroModel>();
             int renderers = rig.GetComponentsInChildren<Renderer>(true).Length;
@@ -712,7 +760,7 @@ namespace GaliosDen.Editor
 
             log.Append(id).Append(": ").Append(renderers).Append(" renderers, ").Append(vertices).Append(" verts, ")
                 .Append(life != null ? life.Count : 0).Append(" idle motions, ").Append(micro.ToString("F1")).Append(" us/frame, ")
-                .Append(allocated).Append(" B alloc")
+                .Append(allocated).Append(" B alloc, built in ").Append(build.Elapsed.TotalMilliseconds.ToString("F1")).Append(" ms")
                 .Append(rig.weaponTip != null ? ", tip" : "").Append(rig.castOrigin != null ? ", cast" : "")
                 .Append(rig.weakSpot != null ? ", weak spot" : "").Append('\n');
         }

@@ -4,6 +4,7 @@ using System.Text;
 using GaliosDen.Core.Combat;
 using GaliosDen.Core.Combat.Patterns;
 using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Minigames;
 using GaliosDen.Core.Randomness;
 using GaliosDen.Game.Art;
 using GaliosDen.Game.Challenges;
@@ -156,6 +157,53 @@ namespace GaliosDen.Game.Tests.Challenges
             Assert.That(verdicts[0].Judgement, Is.EqualTo(StrikeJudgement.Perfect));
             Assert.That(verdicts[0].Defense, Is.EqualTo(DefenseKind.Parry));
             Assert.That(_presenter.IsPlaying, Is.False);
+        }
+
+        /// <summary>Holds a finger on the challenge, pauses as the pause sheet does, and comes back without the finger.</summary>
+        private IEnumerator HoldPauseAndComeBackWithoutTheFinger(float hold)
+        {
+            yield return null;
+            _presenter.Gestures.SimulateForgottenFinger(new Vector2(0f, -300f));
+            _presenter.Gestures.Listening = false;
+            _presenter.Step(hold);
+            yield return null;
+            yield return null;
+            _presenter.Gestures.Listening = true;
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator A_chain_held_when_the_game_paused_is_let_go_after_it()
+        {
+            var haul = new ChainHaul(new MinigameContext(1, 1.0, TimingProfile.Default), new SeededRandom(4));
+            _presenter.Paused = true;
+            _presenter.Begin(haul, ChallengeViewContext.Bare());
+            yield return HoldPauseAndComeBackWithoutTheFinger(0.3f);
+
+            Assert.That(haul.IsHolding, Is.False, "Nobody holds the chain after the pause.");
+            double tension = haul.Tension;
+            Assert.That(tension, Is.GreaterThan(0), "The chain was held before it.");
+            _presenter.Step(0.1f);
+            Assert.That(haul.Tension, Is.LessThan(tension));
+        }
+
+        [UnityTest]
+        public IEnumerator A_pause_does_not_answer_a_braced_charge()
+        {
+            var charge = (ChargeAttack)PatternFactory.Create(PatternId.Charge, PatternContext.Basic(1.0), new SeededRandom(6));
+            _presenter.Paused = true;
+            _presenter.Begin(charge, ChallengeViewContext.Bare());
+            yield return HoldPauseAndComeBackWithoutTheFinger(0.3f);
+
+            Assert.That(charge.Verdicts.Count, Is.EqualTo(0), "Letting go is the parry; a call must not make it.");
+            Assert.That(charge.IsHolding, Is.True);
+
+            // The player takes hold again and lets go on the line.
+            _presenter.Step((float)(charge.ImpactTime - charge.Elapsed));
+            _presenter.Gestures.Inject(PlayerAction.Press());
+            _presenter.Gestures.Inject(PlayerAction.Release());
+            Assert.That(charge.Verdicts.Count, Is.EqualTo(1));
+            Assert.That(charge.Verdicts[0].Judgement, Is.EqualTo(StrikeJudgement.Perfect));
         }
 
         [UnityTest]

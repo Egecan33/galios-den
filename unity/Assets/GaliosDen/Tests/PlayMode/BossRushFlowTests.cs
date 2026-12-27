@@ -121,6 +121,7 @@ namespace GaliosDen.Game.Tests
             var abandon = UiHarness.Context.Pause.GetComponentsInChildren<CarvedButton>(true).First(b => b.name == "Abandon");
             director.Autopilot = null;
             abandon.Press();
+            UiHarness.Context.Pause.Question.YesButton.Press();
             while (Time.realtimeSinceStartup < until && director.ScreenName != "Hall") yield return null;
             Assert.That(director.ScreenName, Is.EqualTo("Hall"));
             yield return new WaitForSecondsRealtime(2f);

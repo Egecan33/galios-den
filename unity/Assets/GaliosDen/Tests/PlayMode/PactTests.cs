@@ -111,6 +111,7 @@ namespace GaliosDen.Game.Tests
             page.OpenPact();
             yield return null;
             Assert.That(sheet.Rows.First(r => r.Id == PactConditionId.BitterDraughts).Minus.Locked, Is.False, "the sheet forgot the sworn rank");
+            yield return new WaitForSecondsRealtime(1.4f);
             yield return UiHarness.Capture("pact-sheet");
             sheet.Close();
         }

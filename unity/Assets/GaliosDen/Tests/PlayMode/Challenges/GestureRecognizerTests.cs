@@ -136,6 +136,26 @@ namespace GaliosDen.Game.Tests.Challenges
         }
 
         [Test]
+        public void A_finger_that_left_unseen_is_released_where_it_was_and_the_others_stay()
+        {
+            Stroke(new Vector2(0f, 0f), new Vector2(270f, -480f), 1f, id: 7, lift: false);
+            _recognizer.Down(8, new Vector2(-300f, 0f), 1.1f);
+            _events.Clear();
+
+            _recognizer.ReleaseLost(id => id == 8);
+
+            Assert.That(_events.Count, Is.EqualTo(1), "A release and nothing else: no move, no swipe.");
+            Assert.That(_events[0].Action.Kind, Is.EqualTo(ActionKind.Release));
+            Assert.That(_events[0].Action.X, Is.EqualTo(0.5).Within(1e-3));
+            Assert.That(_events[0].Lost, Is.True);
+            Assert.That(_recognizer.AnyDown, Is.True);
+
+            _recognizer.ReleaseLost(id => false);
+            Assert.That(_events.Count, Is.EqualTo(2));
+            Assert.That(_recognizer.AnyDown, Is.False);
+        }
+
+        [Test]
         public void Directions_follow_the_dominant_axis()
         {
             Assert.That(GestureRecognizer.Direction(new Vector2(3f, 1f)), Is.EqualTo(SwipeDirection.Right));
