@@ -32,6 +32,11 @@ namespace GaliosDen.Game.UI
         private void OnDisable() => All.Remove(this);
     }
 
+    /// <summary>What lies under it (a page's header) is only where the ring starts when the page itself has nothing.</summary>
+    public sealed class FocusLast : MonoBehaviour
+    {
+    }
+
     /// <summary>
     /// A row of tabs that Q and E, or a pad's shoulders, walk through. Put on
     /// the row's own object: it works while that object is on screen and no

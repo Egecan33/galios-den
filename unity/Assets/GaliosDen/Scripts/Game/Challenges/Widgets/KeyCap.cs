@@ -130,12 +130,30 @@ namespace GaliosDen.Game.Challenges
                 TextPipe.On(_label).Verbatim = sign != KeySign.Tap || pad;
                 _label.text = letters;
                 _label.rectTransform.sizeDelta = new Vector2(400f, _height);
-                if (letters.Length > 1) width = Mathf.Max(_height, _label.GetPreferredValues().x + _height * 0.62f);
+                if (letters.Length > 1) width = Mathf.Max(_height, WidthOf(TextPipe.On(_label).Shown(letters)) + _height * 0.62f);
                 _label.rectTransform.sizeDelta = new Vector2(width, _height);
             }
 
             _lip.rectTransform.sizeDelta = _face.rectTransform.sizeDelta = new Vector2(width, _height);
             Width = width;
+        }
+
+        /// <summary>
+        /// How wide the letters are, from the font itself: a label that was made
+        /// under something still switched off cannot measure its own text yet.
+        /// </summary>
+        private float WidthOf(string letters)
+        {
+            var font = _label.font;
+            float scale = _label.fontSize / font.faceInfo.pointSize * font.faceInfo.scale;
+            float width = 0f;
+            foreach (char c in letters)
+            {
+                float advance = font.characterLookupTable.TryGetValue(c, out var known) ? known.glyph.metrics.horizontalAdvance * scale : _label.fontSize * 0.7f;
+                width += advance + font.boldSpacing * 0.01f * _label.fontSize;
+            }
+
+            return width;
         }
 
         private static string KeyLetters(KeySign sign)

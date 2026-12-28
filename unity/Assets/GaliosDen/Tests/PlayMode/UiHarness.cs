@@ -125,7 +125,9 @@ namespace GaliosDen.Game.Tests
             RenderTexture.active = previous;
             string folder = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Gallery"));
             Directory.CreateDirectory(folder);
-            File.WriteAllBytes(Path.Combine(folder, name + ".png"), texture.EncodeToPNG());
+            string file = Path.Combine(folder, name + ".png");
+            Directory.CreateDirectory(Path.GetDirectoryName(file));
+            File.WriteAllBytes(file, texture.EncodeToPNG());
             Object.Destroy(texture);
         }
 

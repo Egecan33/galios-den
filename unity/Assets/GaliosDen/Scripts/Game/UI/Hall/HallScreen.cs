@@ -290,6 +290,7 @@ namespace GaliosDen.Game.UI
         {
             _header = UiKit.Rect(_root, "Header", new Vector2(0.5f, 1f), new Vector2(0, -HeaderHeight * 0.5f), new Vector2(1080, HeaderHeight));
             UiKit.SubCanvas(_header, true);
+            _header.gameObject.AddComponent<FocusLast>();
             var top = new Vector2(0.5f, 1f);
 
             _crest = _ui.Chrome.Medallion(_header, "Crest", new Vector2(0, 1), new Vector2(UiSpace.Edge + UiSpace.Row * 0.5f, -96), UiSpace.Row, IconId.Bloodline, Palette.Cape, UiColors.Ivory);

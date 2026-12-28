@@ -28,7 +28,7 @@ namespace GaliosDen.Game.Challenges
         private readonly RectTransform[] _numbers = new RectTransform[Most];
         private readonly Image[] _plates = new Image[Most];
         private readonly TextMeshProUGUI[] _digits = new TextMeshProUGUI[Most];
-        private Vector2 _ringAt;
+        private Vector2 _behind;
         private int _shown = -1;
 
         public static KeyCursor Create(UiKit ui, RectTransform parent, GestureInput gestures)
@@ -90,13 +90,16 @@ namespace GaliosDen.Game.Challenges
             var targets = _gestures.Targets;
             var to = targets.KeySpot(spot);
             // The ring glides to its new place; the tap goes to the new place at once.
-            _ringAt = _shown < 0 || reducedMotion ? to : Vector2.Lerp(_ringAt, to, 1f - Mathf.Exp(-dt * 30f));
+            // Only the step from one to the next glides: when the camera moves the holes, the ring moves with its own.
+            if (_shown < 0 || reducedMotion) _behind = Vector2.zero;
+            else if (_shown != spot && _shown < targets.KeySpots) _behind += targets.KeySpot(_shown) - to;
+            _behind *= Mathf.Exp(-dt * 30f);
             _shown = spot;
             float radius = targets.KeySpotRadius + 14f + (reducedMotion ? 0f : 4f * Mathf.Sin(Time.unscaledTime * 7f));
             _ringEdge.Radius = _ring.Radius = radius;
             _ringEdge.color = new Color(0.05f, 0.02f, 0.08f, 0.7f);
             _ring.color = theme.GoldPale;
-            _ringEdge.rectTransform.anchoredPosition = _ring.rectTransform.anchoredPosition = _ringAt;
+            _ringEdge.rectTransform.anchoredPosition = _ring.rectTransform.anchoredPosition = to + _behind;
             Numbers(Controls.Last == ControlDevice.Keyboard ? Mathf.Min(Most, targets.KeySpots) : 0);
             for (int i = 0; i < Most && i < targets.KeySpots; i++)
             {

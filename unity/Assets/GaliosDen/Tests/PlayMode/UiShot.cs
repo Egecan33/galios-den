@@ -70,7 +70,8 @@ namespace GaliosDen.Game.Tests
             if (problems.Count > 0) Assert.Fail(problems.Count + " to fix | " + string.Join(" | ", problems.Take(14)));
         }
 
-        private static IEnumerator Open(string screen)
+        /// <summary>Opens one of the screens above on the loaded game (the focus tests walk the same ones).</summary>
+        internal static IEnumerator Open(string screen)
         {
             var c = UiHarness.Context;
             var hall = c.Hall;

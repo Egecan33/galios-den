@@ -239,7 +239,6 @@ namespace GaliosDen.Game.UI
         private void Settle()
         {
             _checkAt = Time.unscaledTime + 0.1f;
-            if (_since < Time.unscaledTime) _since = Time.unscaledTime;
             Gather();
             if (_where != null && _trails.TryGetValue(_where, out var trail))
             {
@@ -249,6 +248,7 @@ namespace GaliosDen.Game.UI
                     if (at < 0 || !Visible(_spots[at]) || !Reaches(_spots[at])) continue;
                     _current = trail[i];
                     _stood = _spots[at].Box.center;
+                    _since = Time.unscaledTime;
                     return;
                 }
             }
@@ -272,6 +272,8 @@ namespace GaliosDen.Game.UI
             if (best < 0) return;
             _current = _spots[best].Target;
             _stood = _spots[best].Box.center;
+            // The grace runs from the moment there was something to press. A card with nothing but itself to tap has its own wait.
+            _since = Time.unscaledTime;
             Remember();
         }
 
@@ -280,6 +282,7 @@ namespace GaliosDen.Game.UI
         {
             float score = spot.Box.center.y / Mathf.Max(1f, _canvas.pixelRect.height) - spot.Box.center.x / Mathf.Max(1f, _canvas.pixelRect.width) * 0.1f;
             if (InTabs(spot.Target)) score -= 6f;
+            else if (spot.Target.GetComponentInParent<FocusLast>() != null) score -= 2f;
             if (spot.Target.TryGetComponent<CarvedButton>(out var carved))
             {
                 if (carved.Kind == ButtonKind.Danger) score -= 8f;
@@ -883,10 +886,10 @@ namespace GaliosDen.Game.UI
 
         public static Sprite Line => _line != null ? _line : _line = Make("focus-line", 40f, (d, y) =>
         {
-            // A 5 px gold line, lighter at the top, between two dark hairlines, so it reads on gold and on obsidian.
+            // A 5 px line of pale gold, almost white at the top, between two dark hairlines, so it reads on a gold button and on obsidian.
             float gold = Mathf.Clamp01(3f - Mathf.Abs(d + 4f));
             float dark = Mathf.Clamp01(5.5f - Mathf.Abs(d + 4f)) * 0.85f;
-            var ink = Color.Lerp(new Color(0.06f, 0.03f, 0.09f), Color.Lerp(new Color(0.91f, 0.66f, 0.22f), new Color(1f, 0.95f, 0.76f), y), gold);
+            var ink = Color.Lerp(new Color(0.06f, 0.03f, 0.09f), Color.Lerp(new Color(1f, 0.87f, 0.5f), new Color(1f, 0.98f, 0.9f), y), gold);
             ink.a = Mathf.Max(gold, dark);
             return ink;
         }, 46f);

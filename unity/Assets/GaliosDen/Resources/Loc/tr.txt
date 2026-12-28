@@ -14838,3 +14838,135 @@ msgstr "ŞU AN iniş başına bir kez"
 
 msgid "NO EFFECT IN THIS MODE"
 msgstr "BU MODDA ETKİSİZ"
+
+# 1.0 pad
+
+#. Director's line when the pad goes away in a fight; short, at the bottom of the pause sheet
+#: Game/Flow/GameDirector.cs
+msgid "Controller disconnected. The fight waits for you."
+msgstr "Kol bağlantısı koptu. Dövüş seni bekliyor."
+
+#. Settings row
+#: Game/UI/Hall/SettingsSheet.cs
+msgid "Controls"
+msgstr "Kontroller"
+
+#. Hint under the Controls row in Settings; 600 units wide
+#: Game/UI/Hall/SettingsSheet.cs
+msgid "Every key and controller button"
+msgstr "Bütün tuşlar ve kol düğmeleri"
+
+#. Title of the Controls sheet
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "CONTROLS"
+msgstr "KONTROLLER"
+
+#. Column head on the Controls sheet, 230 units wide
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "KEYBOARD"
+msgstr "KLAVYE"
+
+#. Column head on the Controls sheet, 230 units wide
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "CONTROLLER"
+msgstr "KOL"
+
+#. Controls sheet: what SPACE does
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Strike, parry and hold"
+msgstr "Vur, savuştur, basılı tut"
+
+#. Controls sheet: what the arrows do in a fight
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Dodge, slash and aim"
+msgstr "Sıyrıl, kes, nişan al"
+
+#. Controls sheet: the gold ring marks the button in focus
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Move the gold ring in menus"
+msgstr "Menülerde altın halkayı gezdir"
+
+#. Controls sheet: ENTER
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Press what the ring is on"
+msgstr "Halkanın üzerindekine bas"
+
+#. Controls sheet: ESC
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Go back or close"
+msgstr "Geri dön ya da kapat"
+
+#. Controls sheet: Q and E
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Change the tab"
+msgstr "Sekme değiştir"
+
+#. Controls sheet: Page Up and Page Down
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Scroll the page"
+msgstr "Sayfayı kaydır"
+
+#. Controls sheet and pause sheet
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Health potion"
+msgstr "Can iksiri"
+
+#. Controls sheet and pause sheet
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Rage potion"
+msgstr "Öfke iksiri"
+
+#. Controls sheet and pause sheet
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Class ability"
+msgstr "Sınıf yeteneği"
+
+#. Controls sheet: the G key uses the Gatekey, or takes the boss's bargain (the HUD's GATEKEY and BARGAIN buttons)
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Gatekey or bargain"
+msgstr "Kapı anahtarı ya da anlaşma"
+
+#. Controls sheet
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Open the satchel"
+msgstr "Heybeyi aç"
+
+#. Controls sheet: the T key opens the list of sworn conditions in a fight
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Read the pact you swore"
+msgstr "Ant içtiğin ahdi oku"
+
+#. Controls sheet
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Pause"
+msgstr "Duraklat"
+
+#. The tip chip while keys or a pad are in use
+#: Game/UI/TipChip.cs
+msgid "NEW TIP"
+msgstr "YENİ İPUCU"
+
+#. Pause sheet, beside the arrow keys; 230 units wide
+#: Game/UI/Screens.cs
+msgid "Dodge, slash"
+msgstr "Sıyrıl, kes"
+
+#. Pause sheet, beside the satchel's key
+#: Game/UI/Screens.cs
+msgid "Satchel"
+msgstr "Heybe"
+
+#. Credits, beside the SPACE key: hold it to hurry the roll
+#: Game/UI/CreditsView.cs
+msgid "Hurry"
+msgstr "Hızlan"
+
+#. Credits, beside the ESC key
+#: Game/UI/CreditsView.cs
+msgid "Leave"
+msgstr "Çık"
+
+#. Printed on a drawn key cap: the space bar, short
+#: Game/Challenges/Widgets/KeyCap.cs
+msgid "SPACE"
+msgstr "BOŞLUK"

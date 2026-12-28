@@ -29,6 +29,8 @@ namespace GaliosDen.Game.Tests.Keys
         private ChallengePresenter _presenter;
         private FakeKeys _keys;
         private FakePad _pad;
+        private int _rate;
+        private int _sync;
 
         [SetUp]
         public void SetUp()
@@ -38,7 +40,10 @@ namespace GaliosDen.Game.Tests.Keys
             var camera = _cameraGo.AddComponent<Camera>();
             camera.clearFlags = CameraClearFlags.SolidColor;
             _presenter = ChallengePresenter.Create(art, camera);
+            _rate = Application.targetFrameRate;
+            _sync = QualitySettings.vSyncCount;
             Application.targetFrameRate = -1;
+            QualitySettings.vSyncCount = 0;
             Controls.Reset();
             _keys = new FakeKeys();
             _pad = new FakePad();
@@ -53,6 +58,8 @@ namespace GaliosDen.Game.Tests.Keys
         public void TearDown()
         {
             Time.captureDeltaTime = 0f;
+            Application.targetFrameRate = _rate;
+            QualitySettings.vSyncCount = _sync;
             Controls.Reset();
             if (_presenter != null) Object.Destroy(_presenter.gameObject);
             if (_cameraGo != null) Object.Destroy(_cameraGo);

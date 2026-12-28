@@ -31,6 +31,7 @@ namespace GaliosDen.Game.UI
         private RectTransform _chip;
         private CanvasGroup _group;
         private TextMeshProUGUI _title;
+        private TextMeshProUGUI _kicker;
         private LessonCard _card;
         private Lesson _lesson;
         private Rect? _spot;
@@ -84,6 +85,7 @@ namespace GaliosDen.Game.UI
         {
             LessonCard.TipOffered -= Offer;
             LessonCard.Opened -= CardOpened;
+            GaliosDen.Game.Gestures.Controls.DeviceChanged -= NameTheTap;
         }
 
         /// <summary>A card took the screen: the chip steps aside (its lesson keeps its tip count; it may come back once).</summary>
@@ -98,7 +100,7 @@ namespace GaliosDen.Game.UI
         {
             _chip = _ui.Chrome.Panel(_root, "Chip", new Vector2(1f, Height), new Vector2(-Size.x * 0.5f - 24f, 0f), Size, PanelStyle.Row);
             _group = _chip.gameObject.AddComponent<CanvasGroup>();
-            var kicker = _ui.Type.Text(_chip, "Kicker", "NEW TIP  ·  TAP TO READ", TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(Size.x - 48f, 34f));
+            var kicker = _kicker = _ui.Type.Text(_chip, "Kicker", "NEW TIP  ·  TAP TO READ", TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(Size.x - 48f, 34f));
             kicker.color = UiColors.Gold;
             kicker.fontSize = UiSpace.MinText;
             _title = _ui.Type.Text(_chip, "Title", "", TextStyle.Label, new Vector2(0.5f, 0f), new Vector2(0f, 38f), new Vector2(Size.x - 48f, 50f));
@@ -114,7 +116,12 @@ namespace GaliosDen.Game.UI
             button.onClick.AddListener(Open);
             _home = _chip.anchoredPosition;
             _chip.gameObject.SetActive(false);
+            GaliosDen.Game.Gestures.Controls.DeviceChanged += NameTheTap;
+            NameTheTap();
         }
+
+        /// <summary>With keys in use the gold ring opens it: nothing says TAP then.</summary>
+        private void NameTheTap() => _kicker.text = GaliosDen.Game.Gestures.Controls.ByKeys ? "NEW TIP" : "NEW TIP  ·  TAP TO READ";
 
         /// <summary>Puts the chip in the lane the screen gives now, or back on its own spot.</summary>
         private void Place()

@@ -152,13 +152,7 @@ namespace GaliosDen.Game.UI
             }
             else
             {
-                var plate = _ui.Chrome.Panel(_card, "Keys", new Vector2(0.5f, 1f), new Vector2(0, RowY(5, 1)), new Vector2(RowWidth, RowHeight), PanelStyle.Row);
-                var keys = _ui.Type.Text(plate, "Words", WebBridge.TouchFirst
-                        ? "Tap to parry, swipe to dodge, then slash on your turn"
-                        : "Strike: tap, click, SPACE or J  ·  Potions: H and R  ·  Pause: P or ESC", TextStyle.Caption,
-                    new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(860, 96));
-                keys.color = TypeKit.Parchment;
-                keys.fontSize = UiSpace.MinText;
+                LinkRow(_card, "Keys", RowY(5, 1), IconId.Controls, "Controls", "Every key and controller button", () => Keys.Show());
             }
 
             _tips = Row(RowY(6, 1), IconId.Candle, "Tips", "First-time cards that explain things", on =>
@@ -179,6 +173,7 @@ namespace GaliosDen.Game.UI
             BuildConfirm();
             Music = MusicSheet.Create(_ui, _root);
             Languages = LanguageSheet.Create(_ui, _root);
+            Keys = ControlsSheet.Create(_ui, _root);
             Languages.Chosen += code =>
             {
                 LanguageChosen?.Invoke(code);
@@ -399,6 +394,7 @@ namespace GaliosDen.Game.UI
             _resetHint.text = ResetHint;
             ShowLanguage();
             if (Languages.Open) Languages.Close();
+            if (Keys.Open) Keys.Close();
             _confirm.gameObject.SetActive(false);
             if (_resetAll.Open) _resetAll.Cancel();
             FitCard();
@@ -430,6 +426,12 @@ namespace GaliosDen.Game.UI
                 return;
             }
 
+            if (Keys.Open)
+            {
+                Keys.Close();
+                return;
+            }
+
             if (Music.Open)
             {
                 Music.Close();
@@ -439,6 +441,9 @@ namespace GaliosDen.Game.UI
             _ui.Play(UiCue.Click);
             Motion.Fade(_group, 1f, 0f, 0.16f, Ease.InCubic, 0f, true);
         }
+
+        /// <summary>The keys and buttons, opened from the Controls row over this sheet.</summary>
+        public ControlsSheet Keys { get; private set; }
 
         /// <summary>The music list, opened from the Music row over this sheet.</summary>
         public MusicSheet Music { get; private set; }
