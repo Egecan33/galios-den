@@ -828,7 +828,7 @@ namespace GaliosDen.Game.UI
                 tab._label = ui.Type.Text(rt, "Label", name, TextStyle.BodyStrong, new Vector2(0.5f, 0.5f), new Vector2(0, -38), new Vector2(size.x - 4, 44));
                 tab._label.enableAutoSizing = true;
                 tab._label.fontSizeMax = LabelSize;
-                tab._label.fontSizeMin = LabelSize - 0.5f; // on a 390x664 phone the canvas is wider than 1080, so 31.5 units are 30 px
+                tab._label.fontSizeMin = 20f; // only scrambled words (Word-Blind) come to that: every language's own fit at 31.5 or more (HomeLayoutTests)
                 tab._label.fontSize = LabelSize;
                 tab._label.textWrappingMode = TextWrappingModes.NoWrap;
                 tab._lock = ui.Chrome.Icon(rt, "Lock", IconId.Lock, new Vector2(0.5f, 0.5f), new Vector2(30, 54), 30, TypeKit.Parchment);
