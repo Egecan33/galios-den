@@ -130,7 +130,7 @@ namespace GaliosDen.Game.Tests
                 Assert.That(c.Hall.Teaching, Is.False, $"{tab}: a lesson started on a page nobody opened");
             }
 
-            Assert.That(UiHarness.Find("Hall/Page Family") == null || !UiHarness.Find("Hall/Page Family").activeInHierarchy, Is.True);
+            Assert.That(c.Hall.GetComponentInChildren<FamilyPage>(true).isActiveAndEnabled, Is.False, "the family tree built ahead stays open");
             Assert.That(c.Hall.ManorPage.isActiveAndEnabled, Is.False, "the page built ahead stays open");
             c.Hall.LessonsOn = false;
             c.Hall.Select(HallTab.Manor);

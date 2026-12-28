@@ -6792,7 +6792,7 @@ msgstr "Kein Staub regt sich"
 
 #: Core/Gear/GearCatalog.cs:142; catalog: gear
 msgid "Ironshod Greaves"
-msgstr "Eisenbeschlagene Beinschienen"
+msgstr "Beschlagene Beinschienen"
 
 #: Core/Gear/GearCatalog.cs:142; catalog: gear
 msgid "Stand Fast"
