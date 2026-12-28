@@ -157,6 +157,82 @@ namespace GaliosDen.Game.Characters
             return arm;
         }
 
+        /// <summary>
+        /// A fist closed round something that points along Z, <paramref name="s"/> across: four fingers rolled under and a thumb
+        /// over them. <paramref name="side"/> is +1 on the arm at +X; <paramref name="euler"/> turns it to what it holds.
+        /// </summary>
+        private static void Fist(EnemyKit k, Transform arm, Vector3 at, float s, Color color, int side, Vector3 euler = default)
+        {
+            var fist = k.Pivot(arm, "Fist", at, euler);
+            var knuckle = Color.Lerp(color, Palette.Hex(0x2A1230), 0.16f);
+            k.Ball(fist, new Vector3(0.05f * side * s, 0.1f * s, 0), new Vector3(0.94f, 1f, 1.08f) * s, color);
+            for (int i = 0; i < 4; i++)
+            {
+                float z = (i - 1.5f) * 0.255f * s;
+                float full = (i == 0 || i == 3 ? 0.27f : 0.3f) * s;
+                k.Stroke(fist, new[]
+                {
+                    new Vector4(0.42f * side * s, 0.06f * s, z, full), new Vector4(0.42f * side * s, -0.3f * s, z, full),
+                    new Vector4(0.06f * side * s, -0.5f * s, z, full), new Vector4(-0.34f * side * s, -0.26f * s, z, full * 0.92f),
+                }, 1f, Vector3.forward, i % 2 == 0 ? color : knuckle, steps: 2);
+            }
+
+            k.Stroke(fist, new[]
+            {
+                new Vector4(-0.1f * side * s, 0.36f * s, -0.42f * s, 0.34f * s), new Vector4(-0.42f * side * s, 0.12f * s, -0.46f * s, 0.32f * s), new Vector4(-0.46f * side * s, -0.16f * s, -0.2f * s, 0.24f * s),
+            }, 1f, Vector3.up, color, steps: 2);
+        }
+
+        /// <summary>An open hand hanging from an arm: long bent fingers that run out in nails, <paramref name="s"/> across the palm.</summary>
+        private static void Claw(EnemyKit k, Transform arm, Vector3 at, float s, Color color, Color nail, int side)
+        {
+            k.Ball(arm, at, new Vector3(0.8f, 0.95f, 0.95f) * s, color);
+            for (int i = 0; i < 4; i++)
+            {
+                float z = (i - 1.6f) * 0.27f * s;
+                float len = (i == 0 || i == 3 ? 0.86f : 1f) * s;
+                k.Stroke(arm, new[]
+                {
+                    new Vector4(at.x + 0.12f * side * s, at.y - 0.2f * s, at.z + z, 0.29f * s), new Vector4(at.x + 0.24f * side * s, at.y - 0.2f * s - len * 0.45f, at.z + z * 1.2f, 0.25f * s),
+                    new Vector4(at.x + 0.06f * side * s, at.y - 0.2f * s - len * 0.85f, at.z + z * 1.25f, 0.17f * s), new Vector4(at.x - 0.14f * side * s, at.y - 0.2f * s - len * 1.12f, at.z + z * 1.2f, 0.02f * s),
+                }, 1f, Vector3.forward, color, nail, steps: 2);
+            }
+
+            k.Stroke(arm, new[]
+            {
+                new Vector4(at.x - 0.05f * side * s, at.y, at.z - 0.4f * s, 0.3f * s), new Vector4(at.x - 0.2f * side * s, at.y - 0.4f * s, at.z - 0.62f * s, 0.23f * s), new Vector4(at.x - 0.25f * side * s, at.y - 0.8f * s, at.z - 0.5f * s, 0.02f * s),
+            }, 1f, Vector3.right, color, nail, steps: 2);
+        }
+
+        /// <summary>A shoulder piece in three plates that lap down the arm: a round cop over two lames, each with a bright rolled edge.</summary>
+        private static void Pauldron(EnemyKit k, Transform pivot, Vector3 at, Vector3 size, int side, Color plate, Color under, Color edge, float tilt = 22f)
+        {
+            var turn = Quaternion.Euler(0, 0, -tilt * side);
+            for (int i = 2; i >= 0; i--)
+            {
+                var step = turn * new Vector3(0.05f * i * size.x * side, -0.27f * i * size.y, 0);
+                var full = Vector3.Scale(size, new Vector3(1f - 0.1f * i, 1f - 0.14f * i, 1f - 0.07f * i));
+                k.Custom(pivot, CopMesh, at + step, full, i == 1 ? under : plate, turn.eulerAngles);
+                k.Custom(pivot, CopEdge, at + step, full, edge, turn.eulerAngles);
+            }
+        }
+
+        /// <summary>A breastplate for a person of the den, one unit each way: broad at the chest, drawn in at the waist.</summary>
+        private static Mesh CuirassMesh => SculptMeshes.Trunk("GD_EnemyCuirass", new[] { 0.36f, 0.37f, 0.43f, 0.5f, 0.52f, 0.46f, 0.33f, 0.18f }, new[] { 0.4f, 0.41f, 0.46f, 0.53f, 0.53f, 0.44f, 0.32f, 0.18f }, 2.5f, 22);
+
+        /// <summary>One lame of a skirt of plates, one unit wide and high.</summary>
+        private static Mesh LameMesh => SculptMeshes.Hoop("GD_EnemyLame", new[] { new Vector2(0.545f, -0.5f), new Vector2(0.515f, 0f), new Vector2(0.48f, 0.5f) }, 0.04f, 22);
+
+        private static Mesh CopMesh => ShapeMeshes.Lathe("GD_PauldronCop", new[]
+        {
+            new Vector2(0.47f, -0.16f), new Vector2(0.5f, 0f), new Vector2(0.475f, 0.2f), new Vector2(0.39f, 0.4f), new Vector2(0.23f, 0.54f), new Vector2(0f, 0.6f),
+        }, 18, false);
+
+        private static Mesh CopEdge => ShapeMeshes.Lathe("GD_PauldronEdge", new[]
+        {
+            new Vector2(0.45f, -0.2f), new Vector2(0.5f, -0.21f), new Vector2(0.525f, -0.15f), new Vector2(0.505f, -0.08f), new Vector2(0.48f, -0.08f),
+        }, 18, false);
+
         /// <summary>A pair of legs from the hips to the floor, driven by the rig's walk.</summary>
         private static void Legs(Frame f, float hipY, float x, float thickness, Color leg, Color boot, Color sole)
         {
@@ -164,13 +240,26 @@ namespace GaliosDen.Game.Characters
             {
                 var pivot = Part(f, f.Root, side < 0 ? "LeftLeg" : "RightLeg", new Vector3(x * side, hipY, 0));
                 float half = hipY * 0.5f;
-                f.Kit.Pill(pivot, new Vector3(0, -half, 0), new Vector3(thickness, half, thickness), leg);
-                f.Kit.Ball(pivot, new Vector3(0, -hipY + 0.08f, -0.05f), new Vector3(thickness * 1.35f, 0.17f, thickness * 1.9f), boot);
-                f.Kit.Box(pivot, new Vector3(0, -hipY + 0.02f, -0.04f), new Vector3(thickness * 1.3f, 0.04f, thickness * 1.85f), sole);
+                // Full at the thigh, a knee, a calf, and a boot with a real toe on a sole that stands proud of it.
+                f.Kit.Stroke(pivot, new[]
+                {
+                    new Vector4(0, 0.03f, 0, thickness * 1.12f), new Vector4(0, -half * 0.45f, -0.008f, thickness * 1.12f), new Vector4(0, -half, -0.012f, thickness * 0.94f),
+                    new Vector4(0, -half * 1.35f, 0.006f, thickness * 0.98f), new Vector4(0, -hipY + 0.06f, 0f, thickness * 0.76f),
+                }, 1f, Vector3.forward, leg, steps: 2, sides: 10);
+                float back = -thickness * 0.3f;
+                f.Kit.Custom(pivot, SculptMeshes.Sole, new Vector3(0, -hipY, back), new Vector3(thickness * 1.42f, 0.042f, thickness * 2f), sole, new Vector3(0, 180, 0));
+                f.Kit.Custom(pivot, SculptMeshes.Shoe, new Vector3(0, -hipY + 0.03f, back), new Vector3(thickness * 1.36f, 0.19f, thickness * 1.92f), boot, new Vector3(0, 180, 0));
+                f.Kit.Custom(pivot, BootTop, new Vector3(0, -hipY + 0.24f, 0), new Vector3(thickness * 1.3f, 0.14f, thickness * 1.3f), boot);
                 if (side < 0) f.Rig.leftLeg = pivot;
                 else f.Rig.rightLeg = pivot;
             }
         }
+
+        /// <summary>The leg of a short boot with its top turned over, one unit wide and high.</summary>
+        private static Mesh BootTop => ShapeMeshes.Lathe("GD_EnemyBootTop", new[]
+        {
+            new Vector2(0.38f, -0.5f), new Vector2(0.43f, -0.3f), new Vector2(0.45f, 0.1f), new Vector2(0.52f, 0.12f), new Vector2(0.535f, 0.3f), new Vector2(0.5f, 0.48f), new Vector2(0.4f, 0.5f),
+        }, 14, false);
 
         /// <summary>Two glowing eyes on a pivot of their own, so the rig can blink them.</summary>
         private static Transform GlowEyes(Frame f, Transform head, Vector3 centre, float spacing, Vector3 size, Color color, float emission, Vector3 euler = default)
@@ -193,9 +282,12 @@ namespace GaliosDen.Game.Characters
             {
                 float x = spacing * s;
                 f.Kit.Ball(eyes, new Vector3(x, 0, 0), new Vector3(size, size * 1.08f, size * 0.8f), EyeWhite);
-                f.Kit.Ball(eyes, new Vector3(x, -size * 0.04f, -size * 0.34f), new Vector3(size * 0.62f, size * 0.68f, size * 0.3f), iris, emission: irisGlow);
-                f.Kit.Ball(eyes, new Vector3(x, -size * 0.04f, -size * 0.45f), new Vector3(size * 0.32f, size * 0.38f, size * 0.14f), Pupil);
-                f.Kit.Ball(eyes, new Vector3(x + size * 0.13f, size * 0.16f, -size * 0.5f), Vector3.one * size * 0.17f, Color.white, emission: 2.5f);
+                // An iris with a dark rim, deep at the top and lit from below, as the heirs have.
+                var face = new Vector3(0, 180, 0);
+                f.Kit.Custom(eyes, HeroFaceMeshes.Dab, new Vector3(x, -size * 0.04f, -size * 0.33f), new Vector3(size * 0.7f, size * 0.76f, size * 0.2f), Color.Lerp(iris, Pupil, 0.6f), face);
+                f.Kit.Custom(eyes, HeroFaceMeshes.Iris, new Vector3(x, -size * 0.04f, -size * 0.37f), new Vector3(size * 0.58f, size * 0.64f, size * 0.18f), iris, face, irisGlow);
+                f.Kit.Custom(eyes, HeroFaceMeshes.Dab, new Vector3(x, -size * 0.04f, -size * 0.42f), new Vector3(size * 0.3f, size * 0.36f, size * 0.12f), Pupil, face);
+                f.Kit.Custom(eyes, HeroFaceMeshes.Dot, new Vector3(x + size * 0.13f, size * 0.14f, -size * 0.46f), new Vector3(0.18f, 0.18f, 0.08f) * size, Color.white, face, 2.5f);
             }
 
             f.Rig.eyes.Add(eyes);
