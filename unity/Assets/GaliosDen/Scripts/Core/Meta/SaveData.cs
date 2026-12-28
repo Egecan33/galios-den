@@ -39,6 +39,23 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>The family's legacy boons. Added with the deep-floor pass: a save without it loads with none bought.</summary>
         public LegacyRecord legacy = new LegacyRecord();
+
+        /// <summary>What the den has said and the ledger pages found. Added in 1.0: a save without it is handed the pages it has earned.</summary>
+        public StoryRecord story = new StoryRecord();
+    }
+
+    /// <summary>The story so far (<see cref="Story.StoryBook"/>).</summary>
+    [Serializable]
+    public sealed class StoryRecord
+    {
+        /// <summary>False in a save from before the story: the pages already earned are found on load.</summary>
+        public bool begun;
+
+        /// <summary>Lines said, by id, with the count at which each was last said.</summary>
+        public List<CountRecord> said = new List<CountRecord>();
+
+        /// <summary>Numbers of the ledger pages found, in the order found.</summary>
+        public List<int> pages = new List<int>();
     }
 
     /// <summary>The pact last sworn ("Id:rank"), bounties claimed ("Boss:threshold"), milestones ("blight-4") and records ("Class:Boss:Blight").</summary>

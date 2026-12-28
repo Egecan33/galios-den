@@ -9,6 +9,7 @@ using GaliosDen.Core.Model;
 using GaliosDen.Core.Modes;
 using GaliosDen.Core.Randomness;
 using GaliosDen.Core.Runs;
+using GaliosDen.Core.Story;
 using GaliosDen.Core.World;
 
 namespace GaliosDen.Core.Meta
@@ -66,6 +67,7 @@ namespace GaliosDen.Core.Meta
             // A save from before open classes came home: each class bought but never in the blood brings its cousin once.
             foreach (var heroClass in Manor.UnlockedClasses) WelcomeClass(heroClass);
             RefreshUnlocks();
+            BeginStory();
         }
 
         /// <summary>
@@ -1098,6 +1100,8 @@ namespace GaliosDen.Core.Meta
 
             if (familyRun)
             {
+                // Read before the run is written into the tree: it speaks of those who fell before.
+                if (rules.EndsHeir) summary.Echo = FamilyEcho.OnSummary(this, heir, report);
                 LayShadesToRest(stats, rules, summary);
                 summary.NewHeirlooms = GrantHeirlooms(stats, heir);
                 if (stats.BeatFirstKeeper && !Bloodline.SagaEnded)
@@ -1142,6 +1146,7 @@ namespace GaliosDen.Core.Meta
 
             if (familyRun) RecordPact(report, heir, beatenBefore, summary);
 
+            if (familyRun) summary.Page = FindPage();
             AwardFeats(report, rules, heir, summary);
             summary.ModesUnlocked = RefreshUnlocks();
             summary.Live = Live.OnRun(report, summary, heir != null && rules.ClassesApply ? heir.Class : (HeroClassId?)null, CodexSize() - codexBefore, firstDaily);
@@ -1269,7 +1274,8 @@ namespace GaliosDen.Core.Meta
         {
             int before = Bloodline.NextId;
             var random = new SeededRandom(unchecked((ulong)(Bloodline.Year * 2654435761L + below.Id * 40503L + Stats.Runs * 2246822519L + before * 3266489917L)));
-            var chronicle = Bloodline.PassYears(random, Names, below);
+            string missed = below.Fate == HeirFate.Fell ? FamilyEcho.ForChronicle(below, FallenBefore(below)) : null;
+            var chronicle = Bloodline.PassYears(random, Names, below, missed: missed);
             foreach (var person in Bloodline.All)
             {
                 if (person.Id >= before) Codex.SeeHeir(person);

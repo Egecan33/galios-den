@@ -253,13 +253,15 @@ namespace GaliosDen.Core.Lineage
         /// (a fall is dated to the step's last year, when the house knows). When no one of the blood is
         /// of age afterwards, more years roll until a child comes of age, or a
         /// cadet cousin answers the summons, so the house never stalls.
-        /// Returns the chronicle, also kept in <see cref="Chronicle"/>.
+        /// Returns the chronicle, also kept in <see cref="Chronicle"/>. When
+        /// <paramref name="below"/> did not come home, <paramref name="missed"/>
+        /// is what the house's chronicle says about it.
         /// </summary>
-        public IReadOnlyList<ChronicleEvent> PassYears(IRandom random, NamePack names = null, Heir below = null, int? years = null)
+        public IReadOnlyList<ChronicleEvent> PassYears(IRandom random, NamePack names = null, Heir below = null, int? years = null, string missed = null)
         {
             if (random == null) throw new ArgumentNullException(nameof(random));
             _chronicle.Clear();
-            Step(random, names, below, years);
+            Step(random, names, below, years, missed);
             for (int wait = 0; Candidates().Count == 0 && wait < FamilyTuning.MostYearsToWait / FamilyTuning.YearsPerDescentMin && HasLivingChild(); wait++)
             {
                 Step(random, names, null, null);
@@ -271,7 +273,7 @@ namespace GaliosDen.Core.Lineage
             return _chronicle;
         }
 
-        private void Step(IRandom random, NamePack names, Heir below, int? years)
+        private void Step(IRandom random, NamePack names, Heir below, int? years, string missed = null)
         {
             int step = years ?? random.Range(FamilyTuning.YearsPerDescentMin, FamilyTuning.YearsPerDescentMax);
             step = Math.Max(1, step);
@@ -287,6 +289,7 @@ namespace GaliosDen.Core.Lineage
 
             _chronicle.Add(new ChronicleEvent(ChronicleKind.YearsPassed, Year, -1, -1,
                 step == 1 ? $"1 year passed. It is Year {Year} of the House." : $"{step} years passed. It is Year {Year} of the House."));
+            if (missed != null && below != null && !below.IsAlive) _chronicle.Add(new ChronicleEvent(ChronicleKind.Missed, Year, below.Id, -1, missed));
 
             var people = new List<Heir>(_heirs);
 

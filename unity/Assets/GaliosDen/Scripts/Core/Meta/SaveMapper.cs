@@ -8,6 +8,7 @@ using GaliosDen.Core.Locale;
 using GaliosDen.Core.Minigames;
 using GaliosDen.Core.Modes;
 using GaliosDen.Core.Randomness;
+using GaliosDen.Core.Story;
 using GaliosDen.Core.World;
 
 namespace GaliosDen.Core.Meta
@@ -38,6 +39,7 @@ namespace GaliosDen.Core.Meta
         public readonly GearLocker Gear = new GearLocker();
         public readonly PactBook Pact = new PactBook();
         public readonly LegacyBook Legacy = new LegacyBook();
+        public readonly StoryBook Story = new StoryBook();
         public readonly HashSet<GameModeId> UnlockedModes = new HashSet<GameModeId>();
         public readonly SortedDictionary<int, int> DailyBests = new SortedDictionary<int, int>();
 
@@ -61,6 +63,7 @@ namespace GaliosDen.Core.Meta
 
             // The founding household's genes are the family's first entries in the codex.
             foreach (var person in state.Bloodline.All) state.Codex.SeeHeir(person);
+            state.Story.Begun = true;
             return state;
         }
     }
@@ -130,6 +133,7 @@ namespace GaliosDen.Core.Meta
             LoadGear(data.gear ?? new GearRecord(), state.Gear);
             LoadPact(data.pact ?? new PactRecord(), state.Pact);
             state.Legacy.Load(data.legacy);
+            LoadStory(data.story ?? new StoryRecord(), state.Story);
             state.Gear.PruneBodies(id => state.Bloodline.TryGet(id, out var fallen) && fallen.Fate == HeirFate.Fell && !fallen.IsLaidToRest);
             LoadCodex(data.codex ?? new CodexRecord(), state.Codex);
             LoadStats(data.stats ?? new StatsRecord(), state.Stats);
@@ -178,6 +182,7 @@ namespace GaliosDen.Core.Meta
                 gear = SaveGear(state.Gear),
                 pact = SavePact(state.Pact),
                 legacy = state.Legacy.Save(),
+                story = SaveStory(state.Story),
             };
 
             foreach (var find in state.Heirlooms.Found)
@@ -187,6 +192,24 @@ namespace GaliosDen.Core.Meta
 
             foreach (var best in state.DailyBests) data.dailyBests.Add(new DailyBestRecord { date = best.Key, score = best.Value });
             return data;
+        }
+
+        private static void LoadStory(StoryRecord record, StoryBook book)
+        {
+            foreach (var line in Items(record.said))
+            {
+                if (line != null) book.Restore(line.id, line.count);
+            }
+
+            foreach (int page in record.pages ?? new List<int>()) book.AddPage(page);
+            book.Begun = record.begun;
+        }
+
+        private static StoryRecord SaveStory(StoryBook book)
+        {
+            var record = new StoryRecord { begun = book.Begun, pages = new List<int>(book.Pages) };
+            foreach (var line in book.Said.OrderBy(l => l.Value)) record.said.Add(new CountRecord { id = line.Key, count = line.Value });
+            return record;
         }
 
         private static void LoadPact(PactRecord record, PactBook book)
