@@ -9,6 +9,7 @@ using GaliosDen.Core.Randomness;
 using GaliosDen.Core.World;
 using GaliosDen.Game.Characters;
 using GaliosDen.Game.Flow;
+using GaliosDen.Game.UI;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -49,6 +50,29 @@ namespace GaliosDen.Game.Tests
             yield return Spar("Galio", () => Boss.Create(EnemyKind.Galio, 3, 0, 0), problems, report);
             Debug.Log("Fight framing at 1080x1920 (pixels from the bottom left):\n" + report);
             Assert.That(problems.Length, Is.EqualTo(0), problems.ToString() + "\n" + report);
+        }
+
+        /// <summary>The very first card says "the enemy's blow": its light must fall on the enemy, not on the hero's helmet.</summary>
+        [UnityTest]
+        public IEnumerator The_first_lesson_shows_the_enemy_beside_the_hero()
+        {
+            UiHarness.Lessons = true;
+            yield return UiHarness.Load(_ => { });
+            float until = Time.realtimeSinceStartup + 60f;
+            while (Time.realtimeSinceStartup < until && (GameDirector.Current == null || GameDirector.Current.ScreenName != "Hall")) yield return null;
+            yield return UiHarness.Resolution(Width, Height);
+            var c = UiHarness.Context;
+            c.Hall.PressDescend();
+            var director = GameDirector.Current;
+            while (Time.realtimeSinceStartup < until && !LessonCard.AnyShowing) yield return null;
+            Assert.That(director.Presenter.LessonCard, Is.Not.Null, "no lesson came");
+            yield return UiHarness.Capture("first-lesson");
+            var camera = c.Camera.Camera;
+            var rig = director.Presenter.Enemy.Rig;
+            var hero = ScreenRect(camera, c.Hero.Mover.GetComponentsInChildren<Renderer>(), null);
+            var head = ScreenRect(camera, rig.head.GetComponentsInChildren<Renderer>(), null);
+            Assert.That(head.width, Is.GreaterThan(0f));
+            Assert.That(head.Overlaps(hero), Is.False, $"the enemy's head {Show(head)} is behind the hero {Show(hero)}");
         }
 
         private static IEnumerator Spar(string name, System.Func<Enemy> partner, StringBuilder problems, StringBuilder report)

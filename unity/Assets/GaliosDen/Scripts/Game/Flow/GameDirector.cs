@@ -934,6 +934,7 @@ namespace GaliosDen.Game.Flow
                 {
                     case RunPhase.Fighting:
                         yield return FightStep();
+                        if (_run.Phase != RunPhase.Fighting) _challenges.StandTogether();
                         break;
                     case RunPhase.EventRoom:
                         yield return PlayRoom();
@@ -1116,6 +1117,7 @@ namespace GaliosDen.Game.Flow
                 yield break;
             }
 
+            _challenges.StandApart(_c.Hero, _presenter.Enemy);
             if (_abilityQueued && step.IsHeroTurn)
             {
                 _abilityQueued = false;
@@ -1131,7 +1133,8 @@ namespace GaliosDen.Game.Flow
             yield return WaitHold();
             if (_run.Phase != RunPhase.Fighting || step.IsComplete) yield break;
 
-            // The first meeting with anything in this step stops the game and explains it.
+            // The first meeting with anything in this step stops the game and explains it, once the enemy stands clear of the hero.
+            if (_presenter.LessonsOn) while (_challenges.SteppingApart) yield return null;
             yield return _presenter.TeachStep(step);
             if (_run.Phase != RunPhase.Fighting || step.IsComplete) yield break;
 

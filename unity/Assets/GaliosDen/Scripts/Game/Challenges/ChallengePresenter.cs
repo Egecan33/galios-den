@@ -213,9 +213,29 @@ namespace GaliosDen.Game.Challenges
         /// <summary>Abandons the current challenge without waiting for it (the fight ended, the player quit).</summary>
         public void Stop()
         {
-            if (Current == null) return;
+            if (Current == null)
+            {
+                _framing.Release(0f);
+                return;
+            }
+
             End(false);
         }
+
+        /// <summary>
+        /// The two have met: they step apart before the first attack starts, so the enemy shows beside the
+        /// hero from the first moment, and the lesson that points at it points at the enemy, not at a helmet.
+        /// </summary>
+        public void StandApart(Characters.Actor hero, Characters.Actor enemy)
+        {
+            if (hero != null && enemy != null && hero.Mover != null && enemy.Mover != null) _framing.Engage(hero.Mover, enemy.Mover);
+        }
+
+        /// <summary>True until the two have finished stepping apart.</summary>
+        public bool SteppingApart => _framing.SteppingOut;
+
+        /// <summary>The fight is over: they step back to the line, also when no attack was ever played (a Gatekey, a bargain).</summary>
+        public void StandTogether() => _framing.Release(FightFraming.HoldSeconds);
 
         /// <summary>Moves the clock by hand while <see cref="Paused"/>: the gallery steps to exact moments.</summary>
         public void Step(float dt)
