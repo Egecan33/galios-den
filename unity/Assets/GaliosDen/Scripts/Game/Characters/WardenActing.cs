@@ -27,6 +27,8 @@ namespace GaliosDen.Game.Characters
         private readonly Renderer[] _glass;
         private readonly Vector3 _offRest;
         private readonly Vector3 _soulScale;
+        private readonly Transform _shadow;
+        private readonly Vector3 _shadowRest;
         private readonly MaterialPropertyBlock _block = new MaterialPropertyBlock();
         private Vector2 _look;
         private float _shown = -1f;
@@ -44,9 +46,13 @@ namespace GaliosDen.Game.Characters
             {
                 var lantern = _light.parent;
                 _glass = lantern.GetComponents<Renderer>();
-                if (_glass.Length == 0) _glass = lantern.GetComponentsInChildren<Renderer>(true);
+                // The haze round the flame is no glass: its own colour is written by the flicker.
+                if (_glass.Length == 0) _glass = System.Array.FindAll(lantern.GetComponentsInChildren<Renderer>(true), r => r.name != "Halo");
             }
 
+            // Its shadow lies under the figure and sinks with it: it has to be lifted back onto the floor.
+            _shadow = rig.transform.Find("BlobShadow");
+            _shadowRest = _shadow != null ? _shadow.localPosition : Vector3.zero;
             rig.actions = this;
         }
 
@@ -65,8 +71,28 @@ namespace GaliosDen.Game.Characters
         /// <summary>Its light, 1 burning to 0 out: the Keeper's lantern, the soul in the Colossus's ribs, every small flame it carries.</summary>
         public float Light { get; set; } = 1f;
 
+        /// <summary>The haze round its flame, 1 as built, less in a close-up.</summary>
+        public float Haze { get; set; } = 1f;
+
         /// <summary>The whole figure sinking into the dark, 0 to 1.</summary>
         public float Dim { get; set; }
+
+        /// <summary>The light behind its eyes: false when nobody is in there any more.</summary>
+        public bool Sees
+        {
+            get => _sees;
+            set
+            {
+                if (_sees == value) return;
+                _sees = value;
+                foreach (var eye in _rig.eyes)
+                {
+                    if (eye != null) eye.gameObject.SetActive(value);
+                }
+            }
+        }
+
+        private bool _sees = true;
 
         /// <summary>Where its light is, in the world.</summary>
         public Vector3 LightPoint => _light != null ? _light.position : _rig.transform.position + Vector3.up;
@@ -108,15 +134,16 @@ namespace GaliosDen.Game.Characters
                     break;
                 case BossId.ShadeKnight:
                     // One knee, the blade's point on the floor: the way the family kneels.
-                    pose.Crouch = 1.05f * k;
+                    pose.Crouch = 1.3f * k;
                     pose.Root = new Vector3(0, -0.08f * k, 0);
-                    pose.RightLeg = new Vector3(-42f * k, 0, 0);
-                    pose.LeftLeg = new Vector3(28f * k, 0, 0);
+                    pose.RightLeg = new Vector3(-64f * k, 0, 0);
+                    pose.LeftLeg = new Vector3(40f * k, 0, 0);
                     pose.BodyEuler = new Vector3(-10f * k, 0, 2f * k);
                     pose.HeadEuler = new Vector3(-18f * k, 0, 0);
-                    pose.Weapon = new Vector3(52f, 0, -14f);
+                    // The arm out before him and the sword straight down from the hand, its point in the floor.
+                    pose.Weapon = new Vector3(0, 112f, 98f);
                     pose.WeaponWeight = k;
-                    pose.Off = new Vector3(18f, 0, 10f);
+                    pose.Off = new Vector3(38f, 0, 8f);
                     pose.OffWeight = k;
                     break;
                 default:
@@ -134,9 +161,16 @@ namespace GaliosDen.Game.Characters
             pose.BodyEuler.x -= Lean;
             pose.HeadEuler += new Vector3(_look.x, _look.y, 0f);
             rig.act = pose;
+            if (_shadow != null)
+            {
+                float scale = Mathf.Max(0.01f, rig.transform.lossyScale.y);
+                _shadow.localPosition = new Vector3(_shadowRest.x, _shadowRest.y - pose.Root.y / scale, _shadowRest.z);
+            }
+
             if (_life != null)
             {
                 _life.Burning = Light;
+                _life.Haze = Haze;
                 _life.Pace = _who == BossId.FirstKeeper ? 1f - 0.7f * k : 1f - 0.4f * k;
             }
 

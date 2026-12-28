@@ -247,6 +247,45 @@ namespace GaliosDen.Game.Tests
             Assert.That(model.Roar(), Is.EqualTo(0f), "A beaten guardian does not roar.");
         }
 
+        /// <summary>Every colour of his stone that gives light.</summary>
+        private static System.Collections.Generic.IEnumerable<Color> Lights(GalioModel model)
+        {
+            var meshes = new System.Collections.Generic.HashSet<Mesh>();
+            foreach (var filter in model.GetComponentsInChildren<MeshFilter>(true)) meshes.Add(filter.sharedMesh);
+            foreach (var skin in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)) meshes.Add(skin.sharedMesh);
+            foreach (var mesh in meshes)
+            {
+                if (mesh == null || !mesh.isReadable) continue;
+                foreach (var c in mesh.colors)
+                {
+                    if (c.a >= 0.1f) yield return c;
+                }
+            }
+        }
+
+        private static bool Cold(Color c) => c.b > c.r + 0.05f;
+
+        [Test]
+        public void The_secret_boss_has_no_teal_left_in_his_stone_and_the_red_leaves_him_for_gold()
+        {
+            var gatekeeper = Build();
+            Run(gatekeeper, 0.2f);
+            Assert.That(System.Linq.Enumerable.Any(Lights(gatekeeper), Cold), Is.True, "the Gatekeeper's eyes and signs are teal");
+
+            var his = GalioModel.Of(_cast.Enemy(_holder, EnemyCatalog.UltimateGalio));
+            Run(his, 0.2f);
+            // The eyes and signs baked into the stone are the same mesh as the Gatekeeper's, and stayed teal under the red glow.
+            Assert.That(System.Linq.Enumerable.Any(Lights(his), Cold), Is.False, "a teal eye or sign on the secret boss");
+
+            Color Eye() => System.Linq.Enumerable.First(System.Linq.Enumerable.OrderBy(Lights(his), c => c.g / Mathf.Max(c.r, 0.01f)));
+            float red = Eye().g;
+            his.KneelAtOnce();
+            his.Peace = 1f;
+            Run(his, 0.2f);
+            Assert.That(Eye().g, Is.GreaterThan(red + 0.15f), "his eyes are still red once he has given up");
+            Assert.That(System.Linq.Enumerable.Any(Lights(his), Cold), Is.False);
+        }
+
         [Test]
         public void Servants_wear_his_gate_mark()
         {

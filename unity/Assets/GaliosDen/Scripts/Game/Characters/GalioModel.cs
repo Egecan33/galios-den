@@ -119,13 +119,18 @@ namespace GaliosDen.Game.Characters
                 float step = Mathf.Max(0.04f, Mathf.Round(Mathf.Clamp01(value) * PeaceSteps) / PeaceSteps);
                 if (step == _douse || Crumbled) return;
                 _douse = step;
+                _statue = true;
                 if (_sealed) Recolour();
             }
         }
 
+        /// <summary>His eyes burn whatever is left of the rest: a shape in the dark that looks at you.</summary>
+        public bool Glares { get; set; }
+
+        private bool _statue;
         private const float PeaceSteps = 24f;
-        private static readonly Color PeaceEye = Palette.Hex(0xFFE0A0);
-        private static readonly Color PeaceGold = Palette.Hex(0xFFC24A);
+        private static readonly Color PeaceEye = Palette.Hex(0xFFB060);
+        private static readonly Color PeaceGold = Palette.Hex(0xFF8E2A);
         private float _peace;
 
         private Color Glow => Wrath ? Color.Lerp(WrathRed, BaseGlow, _peace) : BaseGlow;
@@ -871,6 +876,15 @@ namespace GaliosDen.Game.Characters
                     var lit = warm ? Color.Lerp(own, Hot, heat) : own;
                     float level = warm ? 0.6f + 0.4f * _heat : 1f;
                     lit.a = Mathf.Min(1f, c.a * level * _douse);
+                    if (_statue)
+                    {
+                        // A stone whose light has gone out is dark there too, not pale.
+                        float tone = Mathf.Lerp(0.14f, 1f, _douse);
+                        lit.r *= tone;
+                        lit.g *= tone;
+                        lit.b *= tone;
+                    }
+
                     dst[v] = lit;
                 }
 
@@ -1017,6 +1031,7 @@ namespace GaliosDen.Game.Characters
 
             // Eye slots: pale teal bars, kept soft; the rig's blink squints them.
             float eyes = Mathf.Max(0f, (0.8f + x.Eyes + _flare * 0.5f) * Mathf.Min(g, 1.5f) * (Phase == 3 ? 1.15f : 1f));
+            if (Glares) eyes = Mathf.Max(eyes, 1.6f);
             for (int s = 0; s < 2; s++)
             {
                 var eye = s == 0 ? eyeLeft : eyeRight;

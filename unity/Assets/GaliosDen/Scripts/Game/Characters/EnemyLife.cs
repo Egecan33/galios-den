@@ -60,6 +60,9 @@ namespace GaliosDen.Game.Characters
         /// <summary>1 while its flames burn, 0 when they are out: scales every flickering flame and its halo. The Keeper's lantern in his last scene.</summary>
         public float Burning { get; set; } = 1f;
 
+        /// <summary>The share of the haze round its flames, 1 as built: a camera close to a lantern sees less of it, or it hides the glass.</summary>
+        public float Haze { get; set; } = 1f;
+
         /// <summary>How fast its small motions run: 1 as built, 0 stopped (a statue going still).</summary>
         public float Pace { get; set; } = 1f;
 
@@ -232,7 +235,7 @@ namespace GaliosDen.Game.Characters
 
             halo.rotation = facing;
             e.Renderer.GetPropertyBlock(_block);
-            _block.SetColor(ColorId, e.Color * (e.Level * Burning));
+            _block.SetColor(ColorId, e.Color * (e.Level * Burning * Haze));
             e.Renderer.SetPropertyBlock(_block);
         }
 
