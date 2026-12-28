@@ -16,7 +16,11 @@ namespace GaliosDen.Editor
         public static void BuildWebGL()
         {
             ProjectSetup.Run();
-            string output = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "docs", "play"));
+            // GALIOSDEN_WEB_OUT sends a trial build elsewhere, so the published one stays as it is.
+            string elsewhere = System.Environment.GetEnvironmentVariable("GALIOSDEN_WEB_OUT");
+            string output = string.IsNullOrEmpty(elsewhere)
+                ? Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "docs", "play"))
+                : Path.GetFullPath(elsewhere);
             if (Directory.Exists(output)) Directory.Delete(output, true);
 
             var options = new BuildPlayerOptions
