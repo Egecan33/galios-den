@@ -29,7 +29,7 @@ namespace GaliosDen.Core.Locale
         private static Translator _active;
 
         /// <summary>The languages the game's text is offered in: each has a complete table (a test checks it).</summary>
-        public static readonly string[] Offered = { Languages.English, Languages.Turkish, Languages.German, Languages.Spanish };
+        public static readonly string[] Offered = { Languages.English, Languages.Turkish, Languages.German, Languages.Spanish, Languages.Italian };
 
         /// <summary>Raised after <see cref="Language"/> changes: everything on screen should draw again.</summary>
         public static event Action<string> Changed;
@@ -258,6 +258,7 @@ namespace GaliosDen.Core.Locale
             // Spanish writes "e" for "y" before a word that starts with the sound i ("Fuego e Hielo").
             string last = items[items.Count - 1];
             if (language == Languages.Spanish && StartsWithI(last)) and = " e ";
+            if (language == Languages.Italian) and = StartsWithE(last) ? " ed " : " e ";
             var sb = new StringBuilder();
             for (int i = 0; i < items.Count - 1; i++)
             {
@@ -266,6 +267,13 @@ namespace GaliosDen.Core.Locale
             }
 
             return sb.Append(and).Append(last).ToString();
+        }
+
+        /// <summary>Italian writes "ed" for "e" before a word that starts with an e ("Arma ed Elmo").</summary>
+        private static bool StartsWithE(string word)
+        {
+            string w = Translator.StripTags(word ?? string.Empty).TrimStart().ToLowerInvariant();
+            return w.Length > 0 && "eéè".IndexOf(w[0]) >= 0;
         }
 
         private static bool StartsWithI(string word)

@@ -38,7 +38,7 @@ namespace GaliosDen.Game.Tests
 
         [UnityTest, Timeout(600000)]
         public IEnumerator Every_mark_of_every_glyph_is_numbered_on_screen_and_clear(
-            [Values(Languages.English, Languages.Turkish, Languages.German, Languages.Spanish)] string language)
+            [Values(Languages.English, Languages.Turkish, Languages.German, Languages.Spanish, Languages.Italian)] string language)
         {
             UiHarness.Language = language;
             yield return UiHarness.Load(family =>
