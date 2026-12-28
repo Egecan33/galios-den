@@ -40,16 +40,16 @@ namespace GaliosDen.Game.UI
         private float _listHeight;
 
         /// <summary>The picture (tests and the lesson's light read it).</summary>
-        internal SceneStage Picture => _stage;
+        public SceneStage Picture => _stage;
 
-        internal ManorScene Scene => _scene;
+        public ManorScene Scene => _scene;
 
         /// <summary>The building whose plate is open.</summary>
-        internal BuildingId? Chosen => _chosen;
+        public BuildingId? Chosen => _chosen;
 
-        internal CarvedButton PlateButton => _plateBuy;
+        public CarvedButton PlateButton => _plateBuy;
 
-        internal Button TapOf(BuildingId id) => _taps[id];
+        public Button TapOf(BuildingId id) => _taps[id];
 
         private void BuildPicture()
         {
