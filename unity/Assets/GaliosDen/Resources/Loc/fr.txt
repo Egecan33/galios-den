@@ -1368,7 +1368,7 @@ msgstr "DÉJÀ À TOI"
 
 #: Game/UI/Gear/GearReveal.cs:501
 msgid "NEW"
-msgstr "NOUVEAU"
+msgstr "INÉDIT"
 
 #: Game/UI/Gear/GearSheet.cs:199
 msgid "EQUIP"

@@ -2116,7 +2116,7 @@ msgstr "Contra algo lá embaixo que ninguém da casa encontrou."
 #. Codex and Feats tab kicker of an earned feat, capitals (followed by "  ·  +N GOLD")
 #: Game/UI/Hall/CodexShelves.cs:443; Game/UI/Hall/FeatsPage.cs:53
 msgid "EARNED"
-msgstr "CONQUISTADO"
+msgstr "FEITO"
 
 #: Game/UI/Hall/CodexShelves.cs:454
 msgid "Goal"
@@ -2236,7 +2236,7 @@ msgstr "O dia dela volta com o calendário, igual para todos."
 
 #: Game/UI/Hall/CursesPage.cs:28
 msgid "Curses apply to Bloodline runs. More danger, more gold."
-msgstr "As maldições valem nas descidas de Linhagem. Mais perigo, mais ouro."
+msgstr "Só nas descidas de Linhagem. Mais perigo, mais ouro."
 
 #: Game/UI/Hall/CursesPage.cs:55
 msgid "Not now"
@@ -2420,7 +2420,7 @@ msgstr "Códice"
 
 #: Game/UI/Hall/HallScreen.cs:103
 msgid "Curses"
-msgstr "Maldições"
+msgstr "Maldição"
 
 #: Game/UI/Hall/HallScreen.cs:103
 msgid "Armory"

@@ -2116,7 +2116,7 @@ msgstr "Contro qualcosa, là sotto, che nessuno della casata ha mai incontrato."
 #. Codex and Feats tab kicker of an earned feat, capitals (followed by "  ·  +N GOLD")
 #: Game/UI/Hall/CodexShelves.cs:443; Game/UI/Hall/FeatsPage.cs:53
 msgid "EARNED"
-msgstr "COMPIUTA"
+msgstr "FATTA"
 
 #: Game/UI/Hall/CodexShelves.cs:454
 msgid "Goal"

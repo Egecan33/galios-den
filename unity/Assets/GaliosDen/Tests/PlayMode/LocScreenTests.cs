@@ -78,7 +78,7 @@ namespace GaliosDen.Game.Tests
             yield return Boot();
             var c = UiHarness.Context;
             var hall = UiHarness.Find("Hall").transform;
-            Assert.That(Translated.Count(code => Loc.HasTable(code)), Is.EqualTo(3), "every offered language has its table");
+            Assert.That(Translated.Count(code => Loc.HasTable(code)), Is.EqualTo(Loc.Offered.Length - 1), "every offered language has its table");
 
             // English first: each Hall label shows what it holds.
             Assert.That(Mismatches(hall), Is.Empty);
