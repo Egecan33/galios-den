@@ -2718,7 +2718,7 @@ msgstr "Astuces"
 
 #: Game/UI/Hall/SettingsSheet.cs:150
 msgid "First-time cards that explain things"
-msgstr "Des cartes qui expliquent, la première fois"
+msgstr "Des cartes qui expliquent tout"
 
 #: Game/UI/Hall/SettingsSheet.cs:155
 msgid "Music"
@@ -2798,7 +2798,7 @@ msgstr "C'est fait. Toutes les astuces réapparaîtront."
 
 #: Game/UI/Hall/SettingsSheet.cs:65
 msgid "Show every first-time card again"
-msgstr "Réafficher toutes les cartes de première fois"
+msgstr "Revoir toutes les cartes"
 
 #: Game/UI/Hall/TodayBanner.cs:57
 msgid "TODAY IN GABALIO'S DEN"
@@ -14861,3 +14861,159 @@ msgstr "Gabalio's Den se joue à la verticale."
 
 msgid "The game is paused."
 msgstr "Le jeu est en pause."
+
+msgid "Effects"
+msgstr "Effets"
+
+msgid "Track list"
+msgstr "Liste des morceaux"
+
+msgid "Fights, rooms"
+msgstr "Combats, salles"
+
+msgid "Off"
+msgstr "Coupé"
+
+msgid "MUTE"
+msgstr "MUET"
+
+msgid "The music is turned off. Its slider in Settings turns it up."
+msgstr "La musique est coupée. Son curseur dans les Réglages la remet."
+
+msgid "Save backup"
+msgstr "Sauvegarde"
+
+msgid "Take your house to another device"
+msgstr "Emporte ta maison sur un autre appareil"
+
+msgid "This browser clears it after a week away"
+msgstr "Ce navigateur l'efface après une semaine"
+
+msgid "SAVE BACKUP"
+msgstr "SAUVEGARDE"
+
+msgid "A code holds the whole house: heirs, gold, gear and Codex. It opens on the web, on Android and on a Mac."
+msgstr "Un code contient toute la maison : la famille, l'or, l'équipement et le Codex. Il s'ouvre sur le web, sur Android et sur Mac."
+
+msgid "TAKE THIS HOUSE WITH YOU"
+msgstr "EMPORTER CETTE MAISON"
+
+msgid "COPY CODE"
+msgstr "COPIER LE CODE"
+
+msgid "SAVE FILE"
+msgstr "ENREGISTRER"
+
+msgid "BRING A HOUSE HERE"
+msgstr "AMENER UNE MAISON ICI"
+
+msgid "PASTE CODE"
+msgstr "COLLER LE CODE"
+
+msgid "OPEN FILE"
+msgstr "OUVRIR UN FICHIER"
+
+msgid "The house here before"
+msgstr "La maison d'avant"
+
+msgid "BRING BACK"
+msgstr "RAMENER"
+
+msgid "This browser clears a game's data after a week without a visit. A code brings your house back."
+msgstr "Ce navigateur efface les données d'un jeu après une semaine sans visite. Un code ramène ta maison."
+
+msgid "This is your house's code. Copy all of it."
+msgstr "Voici le code de ta maison. Copie-le en entier."
+
+msgid "The code is copied. Paste it into a note or a message to yourself."
+msgstr "Le code est copié. Colle-le dans une note ou un message à toi-même."
+
+msgid "The code could not be copied."
+msgstr "Le code n'a pas pu être copié."
+
+msgid "The file is saved: {file}"
+msgstr "Le fichier est enregistré : {file}"
+
+msgid "The file could not be saved."
+msgstr "Le fichier n'a pas pu être enregistré."
+
+msgid "Paste the code of the house here."
+msgstr "Colle ici le code de la maison."
+
+msgid "PASTE"
+msgstr "COLLER"
+
+msgid "Choose the file your house was saved in."
+msgstr "Choisis le fichier où ta maison est enregistrée."
+
+msgid "The file could not be opened."
+msgstr "Le fichier n'a pas pu être ouvert."
+
+msgid "REPLACE YOUR HOUSE?"
+msgstr "REMPLACER TA MAISON ?"
+
+msgid "COMES IN"
+msgstr "ARRIVE"
+
+msgid "LEAVES"
+msgstr "S'EN VA"
+
+msgid "REPLACE IT"
+msgstr "REMPLACER"
+
+msgid "Your house is kept as a backup copy and can come back from this page."
+msgstr "Ta maison est gardée en copie et peut revenir depuis cette page."
+
+msgid "Your house is kept as a backup copy and can come back from this page. Its waiting descent ends here."
+msgstr "Ta maison est gardée en copie et peut revenir depuis cette page. Sa descente en attente s'arrête ici."
+
+msgid "There is no room here to keep both houses. Nothing was changed."
+msgstr "Il n'y a pas la place de garder les deux maisons. Rien n'a changé."
+
+msgid "Year {year}  ·  Generation {generation}  ·  {gold} gold"
+msgstr "An {year}  ·  Génération {generation}  ·  {gold} pièces d'or"
+
+msgid "There is no house code in this text."
+msgstr "Il n'y a pas de code de maison dans ce texte."
+
+msgid "The end of this code is missing. Copy all of it and try again."
+msgstr "Il manque la fin de ce code. Copie-le en entier et réessaie."
+
+msgid "Some letters of this code were changed on the way. Copy it again."
+msgstr "Des lettres de ce code ont changé en route. Copie-le de nouveau."
+
+msgid "This code is from a newer version of the game. Update this one first."
+msgstr "Ce code vient d'une version plus récente du jeu. Mets d'abord celle-ci à jour."
+
+msgid "Developer houses and players' houses do not mix."
+msgstr "Les maisons de développeur et celles des joueurs ne se mélangent pas."
+
+msgid "The house in this code cannot be read."
+msgstr "La maison de ce code est illisible."
+
+msgid "SHARE"
+msgstr "PARTAGER"
+
+msgid "SAVE PICTURE"
+msgstr "ENREGISTRER L'IMAGE"
+
+msgid "The picture is ready."
+msgstr "L'image est prête."
+
+msgid "The picture could not be saved."
+msgstr "L'image n'a pas pu être enregistrée."
+
+msgid "The picture is saved: {file}"
+msgstr "L'image est enregistrée : {file}"
+
+msgid "A copy is in the phone's Pictures folder."
+msgstr "Une copie est dans le dossier Images du téléphone."
+
+msgid "Year {year}"
+msgstr "An {year}"
+
+msgid "GOLD"
+msgstr "OR"
+
+msgid "{class}  ·  Generation {generation}"
+msgstr "{class}  ·  Génération {generation}"

@@ -34,7 +34,8 @@ namespace GaliosDen.Editor
 
             // The ?gfx=info line names the build: its commit and time, in a file that lives only for the build.
             string stamp = Path.Combine(Application.dataPath, "GaliosDen", "Resources", "BuildStamp.txt");
-            File.WriteAllText(stamp, Commit() + " " + System.DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm") + "Z");
+            string built = Commit() + " " + System.DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm") + "Z";
+            File.WriteAllText(stamp, built);
             AssetDatabase.ImportAsset("Assets/GaliosDen/Resources/BuildStamp.txt");
             BuildReport report;
             try
@@ -47,6 +48,7 @@ namespace GaliosDen.Editor
             }
 
             var summary = report.summary;
+            if (summary.result == BuildResult.Succeeded) OfflineCopy.Write(output, built);
             Debug.Log($"Galio's Den: WebGL build {summary.result}, {summary.totalSize / (1024f * 1024f):0.0} MB, {summary.totalTime.TotalSeconds:0}s -> {output}");
             if (Application.isBatchMode) EditorApplication.Exit(summary.result == BuildResult.Succeeded ? 0 : 1);
         }

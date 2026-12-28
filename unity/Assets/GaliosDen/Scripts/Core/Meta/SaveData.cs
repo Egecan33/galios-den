@@ -64,6 +64,10 @@ namespace GaliosDen.Core.Meta
         public bool reducedMotion;
         public bool muted;
 
+        /// <summary>How far the Music and Effects sliders are turned down, in percent. Stored as what is taken away, so a save from before the sliders reads as full.</summary>
+        public int musicCut;
+        public int effectsCut;
+
         /// <summary>Stored as "off" so a save from before phones existed reads as haptics on.</summary>
         public bool hapticsOff;
 

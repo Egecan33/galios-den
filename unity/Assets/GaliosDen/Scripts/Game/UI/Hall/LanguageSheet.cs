@@ -17,8 +17,8 @@ namespace GaliosDen.Game.UI
     {
         private const float RowStep = 140f;
 
-        /// <summary>The title, the rows and the button: five languages fit the card as drawn, each one after them adds a row.</summary>
-        public static readonly float CardHeight = Mathf.Max(1080f, 380f + Loc.Offered.Length * RowStep);
+        /// <summary>The title, one row a language, however many are offered, and the button.</summary>
+        public static float CardHeight => 440f + Loc.Offered.Length * RowStep;
 
         private UiContext _ui;
         private RectTransform _root;

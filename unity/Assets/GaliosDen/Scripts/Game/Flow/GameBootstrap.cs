@@ -45,6 +45,7 @@ namespace GaliosDen.Game.Flow
         public GateView Gate;
         public EventCardView Events;
         public PauseView Pause;
+        public ShareSheet Share;
         public Fader Fader;
         public SidewaysCard Sideways;
 
@@ -250,6 +251,7 @@ namespace GaliosDen.Game.Flow
             overlay.SetAsLastSibling();
             UiKit.SubCanvas(overlay, true);
             context.Settings = SettingsSheet.Create(context.Ui);
+            context.Share = ShareSheet.Create(context.Ui);
             context.HouseName = HouseNameSheet.Create(context.Ui);
             context.Fader = Fader.Create(root);
             SideShade.Create(root); // under the vignette and every screen; asleep up to 21:9

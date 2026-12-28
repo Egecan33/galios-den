@@ -14865,3 +14865,192 @@ msgstr "Gabalio's Den dik ekranda oynanır."
 #: Game/UI/SidewaysCard.cs
 msgid "The game is paused."
 msgstr "Oyun duraklatıldı."
+
+#. Settings: the slider for every sound but the music
+msgid "Effects"
+msgstr "Efektler"
+
+#. Settings, under Music: opens the list of tracks
+msgid "Track list"
+msgstr "Parça listesi"
+
+#. Settings, under Effects: what it turns down
+msgid "Fights, rooms"
+msgstr "Dövüşler, odalar"
+
+#. Settings: a sound slider at zero
+msgid "Off"
+msgstr "Kapalı"
+
+#. Pause: silences everything; the other state is SOUND ON
+msgid "MUTE"
+msgstr "SESİ KAPAT"
+
+#. The track list while Music is at zero
+msgid "The music is turned off. Its slider in Settings turns it up."
+msgstr "Müzik kapalı. Ayarlar'daki kaydırıcıyla açabilirsin."
+
+#. Settings: opens the page that takes the house to another device
+msgid "Save backup"
+msgstr "Haneyi yedekle"
+
+#. Settings, under Save backup
+msgid "Take your house to another device"
+msgstr "Haneni başka bir cihaza taşı"
+
+#. Settings, under Save backup, on Safari only
+msgid "This browser clears it after a week away"
+msgstr "Bir hafta girmezsen bu tarayıcı onu siler"
+
+#. The backup page's title
+msgid "SAVE BACKUP"
+msgstr "HANEYİ YEDEKLE"
+
+#. The backup page
+msgid "A code holds the whole house: heirs, gold, gear and Codex. It opens on the web, on Android and on a Mac."
+msgstr "Tek bir kod bütün haneyi taşır: varisler, altın, teçhizat, Defter. Web'de, Android'de ve Mac'te açılır."
+
+#. Backup page, heading over COPY CODE and SAVE FILE
+msgid "TAKE THIS HOUSE WITH YOU"
+msgstr "BU HANEYİ YANINA AL"
+
+msgid "COPY CODE"
+msgstr "KODU KOPYALA"
+
+msgid "SAVE FILE"
+msgstr "DOSYAYA KAYDET"
+
+#. Backup page, heading over PASTE CODE and OPEN FILE
+msgid "BRING A HOUSE HERE"
+msgstr "BURAYA BİR HANE GETİR"
+
+msgid "PASTE CODE"
+msgstr "KOD YAPIŞTIR"
+
+msgid "OPEN FILE"
+msgstr "DOSYA AÇ"
+
+#. Backup page: the house the last replacing sent away
+msgid "The house here before"
+msgstr "Buradaki önceki hane"
+
+msgid "BRING BACK"
+msgstr "GERİ GETİR"
+
+#. Backup page, on Safari only
+msgid "This browser clears a game's data after a week without a visit. A code brings your house back."
+msgstr "Bu tarayıcı, bir hafta girilmeyen oyunun kayıtlarını siler. Kodun varsa haneni geri getirirsin."
+
+#. Over the box with the code
+msgid "This is your house's code. Copy all of it."
+msgstr "Hanenin kodu bu. Tamamını kopyala."
+
+msgid "The code is copied. Paste it into a note or a message to yourself."
+msgstr "Kod kopyalandı. Bir nota ya da kendine attığın bir mesaja yapıştır."
+
+msgid "The code could not be copied."
+msgstr "Kod kopyalanamadı."
+
+#. {file}: its name or place
+msgid "The file is saved: {file}"
+msgstr "Dosya kaydedildi: {file}"
+
+msgid "The file could not be saved."
+msgstr "Dosya kaydedilemedi."
+
+#. Over the empty box
+msgid "Paste the code of the house here."
+msgstr "Hanenin kodunu buraya yapıştır."
+
+msgid "PASTE"
+msgstr "YAPIŞTIR"
+
+#. Over the device's own file window
+msgid "Choose the file your house was saved in."
+msgstr "Haneni kaydettiğin dosyayı seç."
+
+msgid "The file could not be opened."
+msgstr "Dosya açılamadı."
+
+#. The question before a code replaces the house
+msgid "REPLACE YOUR HOUSE?"
+msgstr "HANEN DEĞİŞSİN Mİ?"
+
+#. Over the house in the code
+msgid "COMES IN"
+msgstr "GELEN HANE"
+
+#. Over the house that is here now
+msgid "LEAVES"
+msgstr "GİDEN HANE"
+
+msgid "REPLACE IT"
+msgstr "DEĞİŞTİR"
+
+msgid "Your house is kept as a backup copy and can come back from this page."
+msgstr "Şimdiki hanen yedek olarak saklanır; bu sayfadan geri getirebilirsin."
+
+#. The same, while a descent waits to be continued
+msgid "Your house is kept as a backup copy and can come back from this page. Its waiting descent ends here."
+msgstr "Şimdiki hanen yedek olarak saklanır; bu sayfadan geri getirebilirsin. Yarım kalan inişi ise burada biter."
+
+#. The device has no space left
+msgid "There is no room here to keep both houses. Nothing was changed."
+msgstr "Burada iki haneyi birden saklayacak yer yok. Hiçbir şey değişmedi."
+
+#. A house's line; the generation is a Roman number
+msgid "Year {year}  ·  Generation {generation}  ·  {gold} gold"
+msgstr "{year}. yıl  ·  {generation}. kuşak  ·  {gold} altın"
+
+msgid "There is no house code in this text."
+msgstr "Bu metinde bir hane kodu yok."
+
+msgid "The end of this code is missing. Copy all of it and try again."
+msgstr "Kodun sonu eksik. Tamamını kopyalayıp yeniden dene."
+
+msgid "Some letters of this code were changed on the way. Copy it again."
+msgstr "Kodun bazı harfleri yolda değişmiş. Yeniden kopyala."
+
+msgid "This code is from a newer version of the game. Update this one first."
+msgstr "Bu kod oyunun daha yeni bir sürümünden. Önce buradaki oyunu güncelle."
+
+#. Only in the developer's mode
+msgid "Developer houses and players' houses do not mix."
+msgstr "Geliştirici haneleriyle oyuncu haneleri karışmaz."
+
+msgid "The house in this code cannot be read."
+msgstr "Bu koddaki hane okunamıyor."
+
+#. The run's summary, and the page with its picture
+msgid "SHARE"
+msgstr "PAYLAŞ"
+
+#. Where no share sheet can be opened
+msgid "SAVE PICTURE"
+msgstr "RESMİ KAYDET"
+
+msgid "The picture is ready."
+msgstr "Resim hazır."
+
+msgid "The picture could not be saved."
+msgstr "Resim kaydedilemedi."
+
+#. {file}: its name or place
+msgid "The picture is saved: {file}"
+msgstr "Resim kaydedildi: {file}"
+
+#. Android, beside the share sheet
+msgid "A copy is in the phone's Pictures folder."
+msgstr "Bir kopyası telefonun Resimler klasöründe."
+
+#. On the shared picture, after the house
+msgid "Year {year}"
+msgstr "{year}. yıl"
+
+#. On the shared picture, under the number
+msgid "GOLD"
+msgstr "ALTIN"
+
+#. On the shared picture; the generation is a Roman number (same in German)
+msgid "{class}  ·  Generation {generation}"
+msgstr "{class}  ·  {generation}. kuşak"

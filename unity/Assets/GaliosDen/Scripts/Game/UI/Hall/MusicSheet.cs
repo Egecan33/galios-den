@@ -22,6 +22,8 @@ namespace GaliosDen.Game.UI
     {
         public const float CardHeight = 1600f;
         private const float RowStep = 150f;
+        private const string Hint = "Tap a track to listen. The round mark plays it in the Hall.";
+        private const string SilentHint = "The music is turned off. Its slider in Settings turns it up.";
 
         private UiContext _ui;
         private RectTransform _root;
@@ -30,6 +32,7 @@ namespace GaliosDen.Game.UI
         private RectTransform _content;
         private ScrollRect _scroll;
         private TextMeshProUGUI _empty;
+        private TextMeshProUGUI _hint;
         private Radio _default;
         private Radio _shuffle;
         private MusicPlayer _music;
@@ -89,7 +92,7 @@ namespace GaliosDen.Game.UI
             hallPlays.fontSize = UiSpace.MinText;
             _default = Radio.Create(_ui, _card, "Default", "Default", top, new Vector2(-228, -270), new Vector2(444, 122), () => Choose(string.Empty));
             _shuffle = Radio.Create(_ui, _card, "Shuffle", "Shuffle", top, new Vector2(228, -270), new Vector2(444, 122), () => Choose(MusicKeys.Shuffle));
-            var hint = _ui.Type.Text(_card, "Hint", "Tap a track to listen. The round mark plays it in the Hall.", TextStyle.Caption, top, new Vector2(0, -380), new Vector2(900, 84));
+            var hint = _hint = _ui.Type.Text(_card, "Hint", Hint, TextStyle.Caption, top, new Vector2(0, -380), new Vector2(900, 84));
             hint.color = TypeKit.Parchment;
             hint.fontSize = UiSpace.MinText;
 
@@ -108,6 +111,7 @@ namespace GaliosDen.Game.UI
             _choice = choice ?? string.Empty;
             if (_music != null) _music.IndexRead += Fill;
             Fill();
+            _hint.text = _music != null && _music.TurnedOff ? SilentHint : Hint;
             _root.gameObject.SetActive(true);
             _root.SetAsLastSibling();
             FitCard();

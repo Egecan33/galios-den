@@ -283,7 +283,7 @@ namespace GaliosDen.Game.Tests
 
         [UnityTest] public IEnumerator Settings_fits_at_1080x1920() => SettingsAt(1080, 1920);
 
-        private static readonly string[] Rows = { "Sound", "Reduced motion", "Tips", "Reset tips", "MusicRow", "CreditsRow", "Reset all progress", "Close" };
+        private static readonly string[] Rows = { "Mute", "LanguageRow", "MusicRow", "EffectsRow", "Visual sound cues", "Reduced motion", "Tips", "Reset tips", "BackupRow", "CreditsRow", "Reset all progress", "Close" };
 
         private static IEnumerator SettingsAt(int width, int height)
         {

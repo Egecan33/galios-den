@@ -463,7 +463,7 @@ namespace GaliosDen.Core.Locale
             return value;
         }
 
-        private static bool IsNumber(string value)
+        internal static bool IsNumber(string value)
         {
             if (string.IsNullOrEmpty(value)) return false;
             foreach (char c in value)

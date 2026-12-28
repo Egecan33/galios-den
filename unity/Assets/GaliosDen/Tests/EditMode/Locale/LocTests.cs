@@ -220,6 +220,17 @@ msgstr """"
             Assert.That(LangRules.Number("1.5", "en"), Is.EqualTo("1.5"));
         }
 
+        [TestCase("1,474", "1.474 düşman")]
+        [TestCase("1.5", "1,5 düşman")]
+        [TestCase("12,345.25", "12.345,25 düşman")]
+        [TestCase("12", "12 düşman")]
+        public void ANumberInAFormattedSentenceIsWrittenTheLanguagesWayOnce(string number, string turkish)
+        {
+            string english = Loc.Format("{0} foes", ("0", number));
+            Loc.Use("tr");
+            Assert.That(Loc.Translate(english), Is.EqualTo(turkish));
+        }
+
         [TestCase("46%", "tr", "%46")]
         [TestCase("3.2%", "tr", "%3,2")]
         [TestCase("+15%", "tr", "+%15")]

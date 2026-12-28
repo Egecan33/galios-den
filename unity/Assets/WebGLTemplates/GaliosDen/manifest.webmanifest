@@ -1,0 +1,17 @@
+{
+  "name": "Gabalio's Den",
+  "short_name": "Gabalio's Den",
+  "description": "A timing-duel roguelite in a low-poly den. A family sends its heirs down one at a time.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1b1426",
+  "theme_color": "#1b1426",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

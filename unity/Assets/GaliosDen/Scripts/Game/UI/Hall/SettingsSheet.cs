@@ -18,7 +18,10 @@ namespace GaliosDen.Game.UI
         private RectTransform _root;
         private CanvasGroup _group;
         private RectTransform _card;
-        private SwitchView _sound;
+        private LevelSlider _music;
+        private LevelSlider _effects;
+        private CarvedButton _mute;
+        private bool _soundOn = true;
         private SwitchView _motion;
         private SwitchView _haptics;
         private SwitchView _tips;
@@ -31,7 +34,15 @@ namespace GaliosDen.Game.UI
         private CarvedButton _confirmOnly;
         private bool _syncing;
 
+        /// <summary>The round button beside the title: false mutes everything and leaves both sliders where they are.</summary>
         public event Action<bool> SoundChanged;
+
+        /// <summary>A slider was let go: the level to save. A slider moved while the game is muted unmutes it.</summary>
+        public event Action<int> MusicLevelChanged;
+        public event Action<int> EffectsLevelChanged;
+
+        /// <summary>A slider under a finger: the music and effects levels to be heard now, not yet to be saved.</summary>
+        public event Action<int, int> LevelsMoving;
         public event Action<bool> ReducedMotionChanged;
         public event Action<bool> HapticsChanged;
 
@@ -47,7 +58,7 @@ namespace GaliosDen.Game.UI
         /// <summary>The saved language, for the Language row and sheet.</summary>
         public Func<string> CurrentLanguage { get; set; }
 
-        /// <summary>The Music row was tapped.</summary>
+        /// <summary>The Music row was tapped beside its slider: the track list.</summary>
         public event Action MusicRequested;
 
         /// <summary>The third question of "Reset all progress" was answered yes; the sheet has closed itself.</summary>
@@ -92,12 +103,12 @@ namespace GaliosDen.Game.UI
         }
 
         // Rows top to bottom, in canvas units from the card's top edge; one step apart.
-        private const float RowStep = 134f;
-        private const float RowHeight = 122f;
-        private const float FirstRowY = -190f;
+        private const float RowStep = 126f;
+        private const float RowHeight = 118f;
+        private const float FirstRowY = -188f;
 
         /// <summary>The space between two groups: language and sound, play, the house, and the one dangerous row.</summary>
-        private const float GroupGap = 22f;
+        private const float GroupGap = 18f;
 
         /// <summary>The same edge every sheet of the Hall keeps: 40 units from the screen's side.</summary>
         private const float CardWidth = 1000f;
@@ -107,8 +118,8 @@ namespace GaliosDen.Game.UI
 
         private static float RowY(int index, int group) => FirstRowY - index * RowStep - group * GroupGap;
 
-        /// <summary>The card's height: the ordinary rows, a gap, the dangerous row, then DONE.</summary>
-        public const float CardHeight = 1750f;
+        /// <summary>The card's height: the ordinary rows, a gap, the dangerous row, then DONE. A 390 by 664 page shows it at full size.</summary>
+        public const float CardHeight = 1754f;
 
         private void Build()
         {
@@ -125,15 +136,21 @@ namespace GaliosDen.Game.UI
             _ui.Type.Gold(title, glow: false);
             title.characterSpacing = 6f;
             _ui.Chrome.Divider(_card, new Vector2(0.5f, 1f), new Vector2(0, -106), 600f, 0.6f);
+            _mute = _ui.Chrome.Button(_card, "Mute", null, new Vector2(1, 1), new Vector2(-104, -64), new Vector2(104, 104), ButtonKind.Secondary, () => SoundChanged?.Invoke(!_soundOn), IconId.SoundOn);
 
             // First, so a player who cannot read the current language finds it at once.
             _languageHint = LinkRow(_card, "LanguageRow", RowY(0, 0), IconId.Scroll, "Language", "English", OpenLanguages);
             TextPipe.Keep(_languageHint);
-            _sound = Row(RowY(1, 0), IconId.SoundOn, "Sound", "Music and effects", on =>
+            _music = LevelRow("MusicRow", RowY(1, 0), IconId.Music, "Music", "Track list", () => MusicRequested?.Invoke());
+            _effects = LevelRow("EffectsRow", RowY(2, 0), IconId.SoundOn, "Effects", "Fights, rooms", null);
+            _music.Moving += _ => Heard();
+            _effects.Moving += _ => Heard();
+            _music.Changed += level => MusicLevelChanged?.Invoke(level);
+            _effects.Changed += level =>
             {
-                if (!_syncing) SoundChanged?.Invoke(on);
-            });
-            LinkRow(_card, "MusicRow", RowY(2, 0), IconId.Music, "Music", "Every track, and the Hall's choice", () => MusicRequested?.Invoke());
+                EffectsLevelChanged?.Invoke(level);
+                _ui.Play(UiCue.Toggle); // heard at the level just chosen
+            };
             _visualCues = Row(RowY(3, 0), IconId.Eye, "Visual sound cues", "See the beats you would hear", on =>
             {
                 if (!_syncing) VisualCuesChanged?.Invoke(on);
@@ -166,18 +183,21 @@ namespace GaliosDen.Game.UI
                 if (!_syncing) TipsChanged?.Invoke(on);
             });
             ResetRow(RowY(7, 1));
-            LinkRow(_card, "CreditsRow", RowY(8, 2), IconId.Book, "Credits", "The makers, and your family", () =>
+            LinkRow(_card, "BackupRow", RowY(8, 2), IconId.Manor, "Save backup",
+                DeviceFiles.Current.Forgets ? "This browser clears it after a week away" : "Take your house to another device", () => Backup.Show());
+            LinkRow(_card, "CreditsRow", RowY(9, 2), IconId.Book, "Credits", "The makers, and your family", () =>
             {
                 Close();
                 CreditsRequested?.Invoke();
             });
 
             // Apart from the ordinary rows, in red: the one that cannot be undone.
-            _ui.Chrome.Divider(_card, new Vector2(0.5f, 1f), new Vector2(0, RowY(8, 2) - 88f), 700f, 0.35f);
-            ResetAllRow(RowY(9, 2) - 42f);
+            _ui.Chrome.Divider(_card, new Vector2(0.5f, 1f), new Vector2(0, RowY(9, 2) - 84f), 700f, 0.35f);
+            ResetAllRow(RowY(10, 2) - 36f);
             _ui.Chrome.Button(_card, "Close", "DONE", new Vector2(0.5f, 0f), new Vector2(0, 88), new Vector2(520, 112), ButtonKind.Secondary, Close, IconId.Check);
             BuildConfirm();
             Music = MusicSheet.Create(_ui, _root);
+            Backup = BackupSheet.Create(_ui, _root);
             Languages = LanguageSheet.Create(_ui, _root);
             Languages.Chosen += code =>
             {
@@ -319,6 +339,74 @@ namespace GaliosDen.Game.UI
             _confirm.gameObject.SetActive(false);
         }
 
+        private const float LevelWordsWidth = 230f;
+        private const float LevelWordsX = 136f + LevelWordsWidth * 0.5f;
+
+        /// <summary>A row with a slider for its right part. With <paramref name="tapped"/> the words on the left open something, in gold and with a chevron.</summary>
+        private LevelSlider LevelRow(string name, float y, IconId icon, string title, string hint, Action tapped)
+        {
+            var row = _ui.Chrome.Panel(_card, name, new Vector2(0.5f, 1f), new Vector2(0, y), new Vector2(RowWidth, RowHeight), PanelStyle.Row);
+            _ui.Chrome.Medallion(row, "Icon", new Vector2(0, 0.5f), new Vector2(70, 0), 80, icon, Palette.Hex(0x2C2337), UiColors.Gold);
+            var label = _ui.Type.Text(row, "Name", title, TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(LevelWordsX, 21), new Vector2(LevelWordsWidth, 46), TextAlignmentOptions.Left);
+            label.fontSize = 34;
+            var sub = _ui.Type.Text(row, "Hint", hint, TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(LevelWordsX, -25), new Vector2(LevelWordsWidth, 42), TextAlignmentOptions.Left);
+            sub.fontSize = UiSpace.MinText;
+            sub.color = tapped != null ? UiColors.Gold : TypeKit.Parchment;
+            sub.textWrappingMode = TextWrappingModes.NoWrap;
+            if (tapped != null)
+            {
+                var hit = row.gameObject.AddComponent<Image>();
+                hit.color = new Color(0, 0, 0, 0);
+                var button = row.gameObject.AddComponent<Button>();
+                button.transition = Selectable.Transition.None;
+                button.targetGraphic = hit;
+                button.onClick.AddListener(() =>
+                {
+                    _ui.Play(UiCue.Click);
+                    tapped();
+                });
+                _tracksHint = sub;
+                _tracksChevron = _ui.Chrome.Icon(row, "Chevron", IconId.ChevronRight, new Vector2(0, 0.5f), new Vector2(362, -26), 28, UiColors.Gold).rectTransform;
+            }
+
+            return LevelSlider.Create(_ui, row, "Slider", new Vector2(1, 0.5f), new Vector2(-264, 0), new Vector2(480, RowHeight), 92f);
+        }
+
+        private TextMeshProUGUI _tracksHint;
+        private RectTransform _tracksChevron;
+
+        /// <summary>The chevron stands right behind the words it belongs to, whatever the language.</summary>
+        private void PlaceChevron()
+        {
+            _tracksHint.ForceMeshUpdate();
+            _tracksChevron.anchoredPosition = new Vector2(136f + Mathf.Min(LevelWordsWidth, _tracksHint.textBounds.size.x) + 22f, -26f);
+        }
+
+        /// <summary>A slider moves: both show as on (it unmutes) and the game is heard at the new levels at once.</summary>
+        private void Heard()
+        {
+            ShowLevels(true, _music.Value, _effects.Value);
+            LevelsMoving?.Invoke(_music.Value, _effects.Value);
+        }
+
+        /// <summary>Shows the two levels and the mute button; muted, the levels wait dimmed where they are.</summary>
+        public void ShowLevels(bool soundOn, int music, int effects)
+        {
+            _soundOn = soundOn;
+            _music.Set(music, !soundOn);
+            _effects.Set(effects, !soundOn);
+            _mute.SetIcon(soundOn ? IconId.SoundOn : IconId.SoundOff);
+        }
+
+        /// <summary>The Music slider.</summary>
+        public LevelSlider MusicLevel => _music;
+
+        /// <summary>The Effects slider.</summary>
+        public LevelSlider EffectsLevel => _effects;
+
+        /// <summary>The round sound button beside the title.</summary>
+        public CarvedButton MuteButton => _mute;
+
         private SwitchView Row(float y, IconId icon, string name, string hint, Action<bool> changed)
         {
             var row = _ui.Chrome.Panel(_card, name, new Vector2(0.5f, 1f), new Vector2(0, y), new Vector2(RowWidth, RowHeight), PanelStyle.Row);
@@ -385,12 +473,13 @@ namespace GaliosDen.Game.UI
         {
             string code = LocTables.TextLanguage(CurrentLanguage?.Invoke());
             _languageHint.text = Core.Locale.Languages.Get(code).NativeName;
+            PlaceChevron();
         }
 
-        public void Show(bool soundOn, bool reducedMotion, bool haptics = true, bool tips = true, bool visualCues = false)
+        public void Show(bool soundOn, bool reducedMotion, bool haptics = true, bool tips = true, bool visualCues = false, int music = 100, int effects = 100)
         {
             _syncing = true;
-            _sound.Set(soundOn, true);
+            ShowLevels(soundOn, music, effects);
             _motion.Set(reducedMotion, true);
             if (_haptics != null) _haptics.Set(haptics, true);
             _tips.Set(tips, true);
@@ -436,6 +525,12 @@ namespace GaliosDen.Game.UI
                 return;
             }
 
+            if (Backup.Open)
+            {
+                Backup.Close();
+                return;
+            }
+
             _ui.Play(UiCue.Click);
             Motion.Fade(_group, 1f, 0f, 0.16f, Ease.InCubic, 0f, true);
         }
@@ -443,8 +538,11 @@ namespace GaliosDen.Game.UI
         /// <summary>The music list, opened from the Music row over this sheet.</summary>
         public MusicSheet Music { get; private set; }
 
-        /// <summary>Closes at once, without the fade (the reset is about to rebuild the Hall behind it).</summary>
-        private void CloseNow()
+        /// <summary>"Save backup", opened from its row over this sheet.</summary>
+        public BackupSheet Backup { get; private set; }
+
+        /// <summary>Closes at once, without the fade (the house is about to change and the Hall behind it to be built again).</summary>
+        public void CloseNow()
         {
             _confirm.gameObject.SetActive(false);
             _root.gameObject.SetActive(false);
@@ -453,8 +551,8 @@ namespace GaliosDen.Game.UI
         /// <summary>A short screen (a phone browser with its toolbars) scales the card down so every row stays on screen.</summary>
         private void FitCard()
         {
-            float room = _root.rect.height - 60f;
-            float scale = room > 0f ? Mathf.Min(1f, room / (CardHeight + 60f)) : 1f;
+            float room = _root.rect.height - 30f;
+            float scale = room > 0f ? Mathf.Min(1f, room / (CardHeight + 30f)) : 1f;
             _card.localScale = new Vector3(scale, scale, 1f);
             _cardScale = scale;
         }

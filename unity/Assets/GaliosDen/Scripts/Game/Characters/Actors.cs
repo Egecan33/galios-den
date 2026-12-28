@@ -170,6 +170,9 @@ namespace GaliosDen.Game.Characters
             Rebuild();
         }
 
+        /// <summary>What the heir wears now; null for nothing.</summary>
+        public IReadOnlyList<GearItem> Loadout => _loadout;
+
         /// <summary>
         /// Dresses the heir in <paramref name="loadout"/> (null or empty for
         /// none) and remembers it, so the heir still wears it after every

@@ -106,6 +106,19 @@ namespace GaliosDen.Game.UI
 
         public event Action Continue;
 
+        /// <summary>SHARE pressed: the director draws the picture and opens its sheet.</summary>
+        public event Action ShareRequested;
+
+        /// <summary>The run on show and its heir (null for a run without one).</summary>
+        public RunEnd End { get; private set; }
+
+        public Heir Heir { get; private set; }
+
+        private CarvedButton _share;
+
+        /// <summary>The SHARE button; null where a picture can go nowhere.</summary>
+        public CarvedButton ShareButton => _share;
+
         public bool Visible => _root.gameObject.activeSelf;
         public CarvedButton ContinueButton => _continue;
 
@@ -180,15 +193,30 @@ namespace GaliosDen.Game.UI
             _plateGroup.blocksRaycasts = false;
             _extras = UiKit.Rect(_root, "Extras", top, new Vector2(0, ExtrasY), new Vector2(1000, 600), new Vector2(0.5f, 1f));
             BuildLive();
-            _continue = chrome.Button(_root, "Continue", "CONTINUE", new Vector2(0.5f, 0f), new Vector2(0, 150), new Vector2(860, 140), ButtonKind.Primary, () =>
+            bool shares = GaliosDen.Game.Platform.DeviceFiles.Current.TakesPictures;
+            _continue = chrome.Button(_root, "Continue", "CONTINUE", new Vector2(0.5f, 0f), new Vector2(shares ? -(1000f - ContinueWidth) * 0.5f : 0f, 150),
+                new Vector2(shares ? ContinueWidth : 860f, 140), ButtonKind.Primary, () =>
             {
                 _ui.Play(UiCue.Click);
                 Continue?.Invoke();
             }, IconId.ChevronRight);
+            if (!shares) return;
+            // Beside the way on, smaller and quieter: it is there for who wants it.
+            _share = chrome.Button(_root, "Share", "SHARE", new Vector2(0.5f, 0f), new Vector2((1000f - ShareWidth) * 0.5f, 150), new Vector2(ShareWidth, 140), ButtonKind.Secondary, () =>
+            {
+                _ui.Play(UiCue.Click);
+                ShareRequested?.Invoke();
+            }, IconId.Share);
+            _share.StackIcon(56f);
         }
+
+        /// <summary>The two buttons share the numbers' width.</summary>
+        private const float ShareWidth = 224f, ContinueWidth = 1000f - ShareWidth - 24f;
 
         public void Show(RunEnd end, RunSummary summary, Heir heir)
         {
+            End = end;
+            Heir = heir;
             // It keeps its place in the canvas: lesson cards, toasts and the fade to black are drawn over it.
             _root.gameObject.SetActive(true);
             _ui.Play(UiCue.Reveal);
@@ -237,6 +265,7 @@ namespace GaliosDen.Game.UI
             _continue.SetIcon(summary != null && summary.ChildrenAwait ? IconId.Family : IconId.Manor);
             Motion.Fade(_group, 0f, 1f, 0.3f);
             Motion.Scale(_continue.Rect, 0.5f, 1f, 0.4f, Ease.OutBack, 1.3f);
+            if (_share != null) Motion.Scale(_share.Rect, 0.5f, 1f, 0.4f, Ease.OutBack, 1.4f);
             Motion.Move(_panel, new Vector2(0, NumbersY - _drop - 60f), new Vector2(0, NumbersY - _drop), 0.45f, Ease.OutBackSoft, 0.35f);
             Motion.Fade(_plateGroup, 0f, 1f, 0.3f, Ease.OutCubic, 0.85f);
         }
@@ -256,6 +285,7 @@ namespace GaliosDen.Game.UI
             foreach (var cell in _cells) Settle(cell, cell.anchoredPosition);
             Settle(_panel, new Vector2(0, NumbersY - _drop));
             Settle(_continue.Rect, _continue.Rect.anchoredPosition);
+            if (_share != null) Settle(_share.Rect, _share.Rect.anchoredPosition);
             Settle(_plateGroup);
             for (int i = 0; i < _extraGroups.Count; i++)
             {

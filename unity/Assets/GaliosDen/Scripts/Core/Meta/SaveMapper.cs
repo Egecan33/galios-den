@@ -20,6 +20,8 @@ namespace GaliosDen.Core.Meta
         public bool CreditsSeen;
         public bool ReducedMotion;
         public bool Muted;
+        public int MusicVolume = 100;
+        public int EffectsVolume = 100;
         public bool HapticsOff;
         public bool TipsOff;
         public bool VisualCues;
@@ -99,6 +101,8 @@ namespace GaliosDen.Core.Meta
             state.CreditsSeen = settings.creditsSeen;
             state.ReducedMotion = settings.reducedMotion;
             state.Muted = settings.muted;
+            state.MusicVolume = Percent(100 - settings.musicCut);
+            state.EffectsVolume = Percent(100 - settings.effectsCut);
             state.HapticsOff = settings.hapticsOff;
             state.TipsOff = settings.tipsOff;
             state.VisualCues = settings.visualCues;
@@ -161,6 +165,8 @@ namespace GaliosDen.Core.Meta
                     creditsSeen = state.CreditsSeen,
                     reducedMotion = state.ReducedMotion,
                     muted = state.Muted,
+                    musicCut = 100 - state.MusicVolume,
+                    effectsCut = 100 - state.EffectsVolume,
                     hapticsOff = state.HapticsOff,
                     language = state.Language ?? string.Empty,
                     tipsOff = state.TipsOff,
@@ -188,6 +194,8 @@ namespace GaliosDen.Core.Meta
             foreach (var best in state.DailyBests) data.dailyBests.Add(new DailyBestRecord { date = best.Key, score = best.Value });
             return data;
         }
+
+        internal static int Percent(int value) => Math.Max(0, Math.Min(100, value));
 
         private static void LoadPact(PactRecord record, PactBook book)
         {

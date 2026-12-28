@@ -204,7 +204,7 @@ namespace GaliosDen.Game.Flow
             WebBridge.WatchPage();
             context.Hall.ChooseHeir += () => Begin(ToPicker());
             context.Hall.GrowthContinue += () => Begin(ToPicker());
-            context.Hall.OpenSettings += () => context.Settings.Show(!family.Muted, family.ReducedMotion, family.Haptics, family.Tips, family.VisualCues);
+            context.Hall.OpenSettings += () => context.Settings.Show(!Muted, family.ReducedMotion, family.Haptics, family.Tips, family.VisualCues, family.MusicVolume, family.EffectsVolume);
             context.Settings.TipsChanged += on => family.Tips = on;
             LessonCard.TipsOn = () => family.Tips;
             // Pacing the lessons (DESIGN, "Pacing the lessons"): one budget at the one gate every card passes.
@@ -223,6 +223,12 @@ namespace GaliosDen.Game.Flow
             context.Settings.CurrentLanguage = () => family.Language;
             context.Settings.LanguageChosen += code => family.Language = code;
             context.Settings.ProgressReset += ResetProgress;
+            context.Settings.Backup.Present = () => HouseCard.Of(family);
+            context.Settings.Backup.WriteCode = () => context.Saves.WriteCode(family);
+            context.Settings.Backup.ReadCode = context.Saves.ReadCode;
+            context.Settings.Backup.KeptHouse = context.Saves.KeptHouse;
+            context.Settings.Backup.DescentWaits = () => _waiting != null;
+            context.Settings.Backup.Replace = ReplaceHouse;
             context.Settings.MusicRequested += () => context.Settings.Music.Show(context.Sound.Music, family.HallMusic);
             context.Settings.Music.ChoiceChanged += ChooseHallMusic;
             if (context.Sound.Music != null)
@@ -245,12 +251,16 @@ namespace GaliosDen.Game.Flow
                 if (first) context.Hall.Founding(name, family.Bloodline.Founder.Title);
                 else context.Ui.Toast("The House of " + name, UiColors.Gold);
             };
-            context.Settings.SoundChanged += on =>
+            context.Settings.SoundChanged += SetSound;
+            context.Pause.SoundWanted += SetSound;
+            // A slider is heard while it moves and saved once, when the finger lifts; either way it ends a mute.
+            context.Settings.LevelsMoving += (music, effects) =>
             {
-                family.Muted = !on;
-                _c.Options.Muted = false; // the player's own choice ends ?muted=1
-                ApplySettings();
+                context.Sound.SetLevels(music, effects);
+                context.Sound.SetMuted(false);
             };
+            context.Settings.MusicLevelChanged += level => SetLevel(() => family.MusicVolume = level);
+            context.Settings.EffectsLevelChanged += level => SetLevel(() => family.EffectsVolume = level);
             // "SOUND ON" on the notice a sound game shows when it starts muted: the same setting.
             GaliosDen.Game.Audio.SoundBank.UnmuteRequested += UnmuteFromFight;
             context.Settings.ReducedMotionChanged += on =>
@@ -282,6 +292,7 @@ namespace GaliosDen.Game.Flow
             context.Picker.Chosen += index => Begin(Choose(index));
             context.Picker.Reroll += Reroll;
             context.Summary.Continue += () => ContinueAfter(LastSummary);
+            context.Summary.ShareRequested += ShareRun;
 
             context.Gate.Descend += () => _gateChoice = true;
             context.Gate.Escape += () =>
@@ -854,16 +865,40 @@ namespace GaliosDen.Game.Flow
             if (_screen == Screen.Hall && _flow == null) _c.Sound.Music?.Play(HallTrackKeys(reshuffle: true));
         }
 
-        private void ResetProgress()
+        /// <summary>
+        /// A house from a backup code takes this one's place. The disk first:
+        /// without room for both nothing changes here either, and the answer is
+        /// false. A game that never saves (?fresh=1) takes it for the session.
+        /// </summary>
+        private bool ReplaceHouse(SaveService.BackupHouse house)
         {
-            if (_screen != Screen.Hall || _flow != null || _run != null) return;
+            if (_screen != Screen.Hall || _flow != null || _run != null) return false;
+            if (_c.Options.Fresh) Family.Restore(house.Save);
+            else if (!_c.Saves.Replace(Family, house.Save)) return false;
+            ForgetDescent();
+            _c.Settings.CloseNow();
+            MeetHouse();
+            _c.Ui.Toast(Core.Locale.Loc.Format("The House of {house}", ("house", Family.Bloodline.FamilyName)), UiColors.Gold);
+            HouseReplaced?.Invoke();
+            return true;
+        }
+
+        /// <summary>Raised after a backup code has brought another house in (tests wait for it).</summary>
+        public event Action HouseReplaced;
+
+        /// <summary>Nothing of the descents of the house that goes stays in the game.</summary>
+        private void ForgetDescent()
+        {
             _waiting = null;
             _savedPending = RunPending.None;
             LastSnapshot = null;
             LastReport = null;
             LastSummary = null;
-            if (!_c.Options.Fresh) _c.Saves.EraseAll();
-            Family.StartOver(new SeededRandom(Autopilot.SeedFromClock() ^ 0x0E5E7A11ul));
+        }
+
+        /// <summary>Another family lives here now: the Hall is built again around it.</summary>
+        private void MeetHouse()
+        {
             LessonCard.Pacer = new LessonPacer();
             FlushSaves();
             HouseStyle.Use(Family.Live.Wardrobe);
@@ -871,6 +906,39 @@ namespace GaliosDen.Game.Flow
             EnterHall(instant: true);
             ShowHall(HallTab.Descend);
             _c.Hall.Refresh();
+        }
+
+        /// <summary>SHARE on the run summary: the picture is drawn now, and shown before anything leaves the game.</summary>
+        private void ShareRun()
+        {
+            var end = _c.Summary.End;
+            var heir = _c.Summary.Heir;
+            var facts = new RunPictureFacts
+            {
+                Escaped = end.Escaped,
+                Floor = end.Floor,
+                Gold = end.GoldCarried,
+                Kills = end.Kills,
+                Killer = end.Killer,
+                Heir = heir != null ? heir.Title : ModeCatalog.Get(end.Mode).Name,
+                Class = HeroClassCatalog.Get(_c.Hero.Spec.HeroClass).Name,
+                Generation = heir != null && end.Mode != GameModeId.DailyDen ? heir.Generation : 0, // the Daily Den's guest is of no house
+                House = Family.Bloodline.FamilyName,
+                Year = Family.Year,
+                Crest = HeroLooks.HouseCrest ?? Palette.Cape,
+                Look = _c.Hero.Spec,
+                Loadout = _c.Hero.Loadout,
+            };
+            _c.Share.Show(RunPicture.Draw(_c.Ui, facts), ShareSheet.FileNameOf(facts));
+        }
+
+        private void ResetProgress()
+        {
+            if (_screen != Screen.Hall || _flow != null || _run != null) return;
+            ForgetDescent();
+            if (!_c.Options.Fresh) _c.Saves.EraseAll();
+            Family.StartOver(new SeededRandom(Autopilot.SeedFromClock() ^ 0x0E5E7A11ul));
+            MeetHouse();
             bool naming = Family.AwaitsHouseName && _c.Options.NameHouse && _autopilot == null;
             if (naming) _c.HouseName.Show(Family, _houseNames, founding: true);
             _c.Ui.Toast("The house is forgotten. A new one begins.", UiColors.Gold);
@@ -1438,6 +1506,8 @@ namespace GaliosDen.Game.Flow
             try
             {
                 LastSummary = Family.Record(report);
+                // The house has a past now: the browser is asked to keep it (GaliosDenKeep.jslib asks a player at most once).
+                if (_autopilot == null && !_c.Options.Fresh) DeviceFiles.Current.AskToKeep();
                 SubmitBoards(LastSummary);
             }
             catch (InvalidOperationException exception)
@@ -1976,16 +2046,38 @@ namespace GaliosDen.Game.Flow
             _c.Popups.ReducedMotion = reduced;
             Motion.Reduced = reduced;
             MagicText.Reduced = reduced;
-            _c.Sound.SetMuted(Family.Muted || _c.Options.Muted);
+            _c.Sound.SetLevels(Family.MusicVolume, Family.EffectsVolume);
+            _c.Sound.SetMuted(Muted);
+            _c.Pause.SetSound(!Muted && (Family.MusicVolume > 0 || Family.EffectsVolume > 0));
+            if (_c.Settings.Open) _c.Settings.ShowLevels(!Muted, Family.MusicVolume, Family.EffectsVolume);
             _c.Sound.VisualCues = Family.VisualCues;
             Haptics.Enabled = Family.Haptics && _autopilot == null;
         }
 
-        private void UnmuteFromFight()
+        private bool Muted => Family.Muted || _c.Options.Muted;
+
+        /// <summary>The mute button of Settings and of the pause sheet. On with both sliders at zero would change nothing, so they go back to full.</summary>
+        private void SetSound(bool on)
         {
+            Family.Muted = !on;
+            _c.Options.Muted = false; // the player's own choice ends ?muted=1
+            if (on && Family.MusicVolume == 0 && Family.EffectsVolume == 0) Family.MusicVolume = Family.EffectsVolume = 100;
+            ApplySettings();
+        }
+
+        private void SetLevel(Action set)
+        {
+            set();
             Family.Muted = false;
             _c.Options.Muted = false;
             ApplySettings();
+        }
+
+        /// <summary>"SOUND ON" on a sound game's notice: its beats are effects, so those must be heard.</summary>
+        private void UnmuteFromFight()
+        {
+            if (Family.EffectsVolume == 0) Family.EffectsVolume = 100;
+            SetSound(true);
         }
 
         private void OnDestroy()

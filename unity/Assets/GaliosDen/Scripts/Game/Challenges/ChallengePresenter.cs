@@ -198,10 +198,10 @@ namespace GaliosDen.Game.Challenges
                 _s.Pill.HideNow();
             }
 
-            // A game that speaks by sound, started with the game muted: say so once and offer to turn it on.
+            // A game that speaks by sound, started with the game muted or its effects turned down to nothing: say so once and offer to turn it on.
             // Its cues also show on screen, so it stays playable either way. A Tone-Deaf heir hears no beats anyway.
             var sound = _context.Sound;
-            if (_view.SoundCues && sound != null && sound.Muted && !_sense.ToneDeaf && !_context.Autopilot.HasValue)
+            if (_view.SoundCues && sound != null && sound.EffectsOff && !_sense.ToneDeaf && !_context.Autopilot.HasValue)
                 _s.SoundNotice.Show(sound.RequestUnmute);
             else
                 _s.SoundNotice.HideNow();

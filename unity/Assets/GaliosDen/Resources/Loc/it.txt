@@ -14860,3 +14860,159 @@ msgstr "Gabalio's Den si gioca in verticale."
 
 msgid "The game is paused."
 msgstr "Il gioco è in pausa."
+
+msgid "Effects"
+msgstr "Effetti"
+
+msgid "Track list"
+msgstr "Elenco dei brani"
+
+msgid "Fights, rooms"
+msgstr "Scontri, stanze"
+
+msgid "Off"
+msgstr "Spento"
+
+msgid "MUTE"
+msgstr "MUTO"
+
+msgid "The music is turned off. Its slider in Settings turns it up."
+msgstr "La musica è spenta. Il suo cursore nelle Impostazioni la rialza."
+
+msgid "Save backup"
+msgstr "Copia di sicurezza"
+
+msgid "Take your house to another device"
+msgstr "Porta la tua casata su un altro schermo"
+
+msgid "This browser clears it after a week away"
+msgstr "Questo browser la cancella in 7 giorni"
+
+msgid "SAVE BACKUP"
+msgstr "COPIA DI SICUREZZA"
+
+msgid "A code holds the whole house: heirs, gold, gear and Codex. It opens on the web, on Android and on a Mac."
+msgstr "Un codice contiene tutta la casata: eredi, monete, equipaggiamento e Codex. Si apre sul web, su Android e su Mac."
+
+msgid "TAKE THIS HOUSE WITH YOU"
+msgstr "PORTA CON TE QUESTA CASATA"
+
+msgid "COPY CODE"
+msgstr "COPIA CODICE"
+
+msgid "SAVE FILE"
+msgstr "SALVA FILE"
+
+msgid "BRING A HOUSE HERE"
+msgstr "PORTA QUI UNA CASATA"
+
+msgid "PASTE CODE"
+msgstr "INCOLLA CODICE"
+
+msgid "OPEN FILE"
+msgstr "APRI FILE"
+
+msgid "The house here before"
+msgstr "La casata di prima"
+
+msgid "BRING BACK"
+msgstr "RIPRENDI"
+
+msgid "This browser clears a game's data after a week without a visit. A code brings your house back."
+msgstr "Questo browser cancella i dati di un gioco dopo una settimana senza visite. Un codice riporta la tua casata."
+
+msgid "This is your house's code. Copy all of it."
+msgstr "Questo è il codice della tua casata. Copialo tutto."
+
+msgid "The code is copied. Paste it into a note or a message to yourself."
+msgstr "Il codice è copiato. Incollalo in una nota o in un messaggio a te."
+
+msgid "The code could not be copied."
+msgstr "Non è stato possibile copiare il codice."
+
+msgid "The file is saved: {file}"
+msgstr "Il file è salvato: {file}"
+
+msgid "The file could not be saved."
+msgstr "Non è stato possibile salvare il file."
+
+msgid "Paste the code of the house here."
+msgstr "Incolla qui il codice della casata."
+
+msgid "PASTE"
+msgstr "INCOLLA"
+
+msgid "Choose the file your house was saved in."
+msgstr "Scegli il file in cui è salvata la tua casata."
+
+msgid "The file could not be opened."
+msgstr "Non è stato possibile aprire il file."
+
+msgid "REPLACE YOUR HOUSE?"
+msgstr "SOSTITUIRE LA TUA CASATA?"
+
+msgid "COMES IN"
+msgstr "ARRIVA"
+
+msgid "LEAVES"
+msgstr "SE NE VA"
+
+msgid "REPLACE IT"
+msgstr "SOSTITUISCI"
+
+msgid "Your house is kept as a backup copy and can come back from this page."
+msgstr "La tua casata resta come copia e può tornare da questa pagina."
+
+msgid "Your house is kept as a backup copy and can come back from this page. Its waiting descent ends here."
+msgstr "La tua casata resta come copia e può tornare da questa pagina. La discesa in sospeso finisce qui."
+
+msgid "There is no room here to keep both houses. Nothing was changed."
+msgstr "Qui non c'è spazio per tenere entrambe le casate. Non è cambiato nulla."
+
+msgid "Year {year}  ·  Generation {generation}  ·  {gold} gold"
+msgstr "Anno {year}  ·  Generazione {generation}  ·  {gold} monete"
+
+msgid "There is no house code in this text."
+msgstr "In questo testo non c'è il codice di una casata."
+
+msgid "The end of this code is missing. Copy all of it and try again."
+msgstr "Manca la fine di questo codice. Copialo tutto e riprova."
+
+msgid "Some letters of this code were changed on the way. Copy it again."
+msgstr "Alcune lettere di questo codice sono cambiate per strada. Copialo di nuovo."
+
+msgid "This code is from a newer version of the game. Update this one first."
+msgstr "Questo codice viene da una versione più nuova del gioco. Prima aggiorna questa."
+
+msgid "Developer houses and players' houses do not mix."
+msgstr "Le casate degli sviluppatori e quelle dei giocatori non si mescolano."
+
+msgid "The house in this code cannot be read."
+msgstr "La casata in questo codice non si legge."
+
+msgid "SHARE"
+msgstr "CONDIVIDI"
+
+msgid "SAVE PICTURE"
+msgstr "SALVA IMMAGINE"
+
+msgid "The picture is ready."
+msgstr "L'immagine è pronta."
+
+msgid "The picture could not be saved."
+msgstr "Non è stato possibile salvare l'immagine."
+
+msgid "The picture is saved: {file}"
+msgstr "L'immagine è salvata: {file}"
+
+msgid "A copy is in the phone's Pictures folder."
+msgstr "Una copia è nella cartella Immagini del telefono."
+
+msgid "Year {year}"
+msgstr "Anno {year}"
+
+msgid "GOLD"
+msgstr "MONETE"
+
+msgid "{class}  ·  Generation {generation}"
+msgstr "{class}  ·  Generazione {generation}"
