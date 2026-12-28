@@ -192,7 +192,7 @@ namespace GaliosDen.Game.Challenges
             float cos = turn >= 1f ? -1f : Mathf.Cos(turn * Mathf.PI);
             float sin = turn >= 1f ? 0f : Mathf.Sin(turn * Mathf.PI);
             material.SetVector(SenseId, new Vector4(_grey, mix, _dark * MaxDark, sourceUpsideDown ? 1f : 0f));
-            material.SetVector(TurnId, new Vector4(cos, sin, (float)width / height, 0f));
+            material.SetVector(TurnId, new Vector4(cos, sin, (float)width / height, Sides(width, height)));
             Graphics.Blit(source, destination, material, FinalPass);
 
             if (soft != null)
@@ -201,6 +201,9 @@ namespace GaliosDen.Game.Challenges
                 RenderTexture.ReleaseTemporary(soft);
             }
         }
+
+        /// <summary>How much wider a picture is than the column the interface keeps to; 1 on a phone, however tall.</summary>
+        public static float Sides(float width, float height) => height > 0f ? Mathf.Max(1f, width / height / UI.SafeArea.ColumnAspect) : 1f;
 
         /// <summary>
         /// Puts the senses on a picture that was drawn off screen (the

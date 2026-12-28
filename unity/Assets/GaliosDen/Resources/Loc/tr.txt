@@ -14838,3 +14838,18 @@ msgstr "ŞU AN iniş başına bir kez"
 
 msgid "NO EFFECT IN THIS MODE"
 msgstr "BU MODDA ETKİSİZ"
+
+# 1.0 wide
+
+#. a browser on a phone held sideways: the card over the game, its title and the one line under it
+#: Game/UI/SidewaysCard.cs
+msgid "Turn your phone upright"
+msgstr "Telefonunu dik tut"
+
+#: Game/UI/SidewaysCard.cs
+msgid "Gabalio's Den is played upright."
+msgstr "Gabalio's Den dik ekranda oynanır."
+
+#: Game/UI/SidewaysCard.cs
+msgid "The game is paused."
+msgstr "Oyun duraklatıldı."

@@ -68,7 +68,7 @@ Shader "Hidden/GaliosDen/Senses"
             sampler2D _MainTex;
             sampler2D _BlurTex;
             float4 _Sense; // x: grey, y: share of the blurred copy, z: edge darkness, w: 1 when the copy is stored upside down
-            float4 _Turn;  // x: cos, y: sin of the turn, z: width over height
+            float4 _Turn;  // x: cos, y: sin of the turn, z: width over height, w: the picture's width over that of the 9:16 column the eyes are set for (1 on a phone)
 
             half4 frag (v2f i) : SV_Target
             {
@@ -88,8 +88,9 @@ Shader "Hidden/GaliosDen/Senses"
                 half grey = dot(c.rgb, half3(0.3, 0.59, 0.11));
                 c.rgb = lerp(c.rgb, half3(grey, grey, grey), _Sense.x);
 
-                // The dark is on the screen's edges, whichever way up the picture is.
-                float2 d = (i.uv - 0.5) * float2(1.15, 0.95);
+                // The dark is on the screen's edges, whichever way up the picture is. On a wide window it closes in on
+                // the interface's column as it does on a phone, and the sides are dark: a big screen is no cure.
+                float2 d = (i.uv - 0.5) * float2(1.15 * _Turn.w, 0.95);
                 half rim = smoothstep(0.22, 0.72, length(d));
                 c.rgb *= (1.0 - _Sense.z * rim) * shown;
                 c.a = 1.0;

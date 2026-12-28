@@ -14810,3 +14810,18 @@ msgstr "AHORA una vez por descenso"
 
 msgid "NO EFFECT IN THIS MODE"
 msgstr "SIN EFECTO EN ESTE MODO"
+
+# 1.0 wide
+
+#. a browser on a phone held sideways: the card over the game, its title and the one line under it
+#: Game/UI/SidewaysCard.cs
+msgid "Turn your phone upright"
+msgstr "Pon el móvil en vertical"
+
+#: Game/UI/SidewaysCard.cs
+msgid "Gabalio's Den is played upright."
+msgstr "Gabalio's Den se juega en vertical."
+
+#: Game/UI/SidewaysCard.cs
+msgid "The game is paused."
+msgstr "El juego está en pausa."

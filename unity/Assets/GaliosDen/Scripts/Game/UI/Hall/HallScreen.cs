@@ -210,9 +210,9 @@ namespace GaliosDen.Game.UI
             _scrim = _ui.Chrome.Scrim(_root, "Scrim", 0f, blocks: false);
 
             // Soft darkening at the top and bottom so chrome reads over the dusk sky and fire.
-            var topShade = _ui.Chrome.Sprite(_root, "TopShade", UiArt.Fade, new Vector2(0.5f, 1f), new Vector2(0, -210), new Vector2(4000, 420), new Color(0.02f, 0.01f, 0.04f, 0.78f));
+            var topShade = _ui.Chrome.Sprite(_root, "TopShade", UiArt.Fade, new Vector2(0.5f, 1f), new Vector2(0, -210), new Vector2(SafeArea.Across, 420), new Color(0.02f, 0.01f, 0.04f, 0.78f));
             topShade.rectTransform.localScale = new Vector3(1, -1, 1);
-            var bottomShade = _ui.Chrome.Sprite(_root, "BottomShade", UiArt.Fade, new Vector2(0.5f, 0f), new Vector2(0, 420), new Vector2(4000, 840), new Color(0.02f, 0.01f, 0.04f, 0.82f));
+            var bottomShade = _ui.Chrome.Sprite(_root, "BottomShade", UiArt.Fade, new Vector2(0.5f, 0f), new Vector2(0, 420), new Vector2(SafeArea.Across, 840), new Color(0.02f, 0.01f, 0.04f, 0.82f));
             // Under a notch and a home indicator the shades carry on to the glass's edge.
             SafeArea.EdgeCap(_root, "TopCap", true, topShade.color);
             SafeArea.EdgeCap(_root, "BottomCap", false, bottomShade.color);
@@ -385,8 +385,9 @@ namespace GaliosDen.Game.UI
             _tabBar.sizeDelta = new Vector2(0, TabBarHeight);
             UiKit.SubCanvas(_tabBar, true);
             var plate = UiKit.Stretch(_tabBar, "Plate");
-            plate.offsetMin = new Vector2(-40, -SafeArea.Bleed); // down past the home indicator to the screen's edge
-            plate.offsetMax = new Vector2(40, 0);
+            // Down past the home indicator to the screen's edge, and across a window wider than the interface's column.
+            plate.offsetMin = new Vector2(-SafeArea.SideBleed, -SafeArea.Bleed);
+            plate.offsetMax = new Vector2(SafeArea.SideBleed, 0);
             _ui.Chrome.Dress(plate, PanelStyle.Glass);
 
             // The open tab stands on a lit plate that slides with the gold bar: a shape, not only a colour, says which one it is.

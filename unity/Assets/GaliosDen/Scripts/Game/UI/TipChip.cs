@@ -69,7 +69,12 @@ namespace GaliosDen.Game.UI
         {
             // Beside the overlay and right over it: above every screen and sheet, under the fade to black.
             var root = UiKit.Stretch(ui.Overlay.parent != null ? ui.Overlay.parent : ui.Overlay, "TipChip");
-            if (root.parent == ui.Overlay.parent) root.SetSiblingIndex(ui.Overlay.GetSiblingIndex() + 1);
+            if (root.parent == ui.Overlay.parent)
+            {
+                root.SetSiblingIndex(ui.Overlay.GetSiblingIndex() + 1);
+                SafeAreaFitter.FitColumn(root);
+            }
+
             var chip = root.gameObject.AddComponent<TipChip>();
             chip._ui = ui;
             chip._root = root;

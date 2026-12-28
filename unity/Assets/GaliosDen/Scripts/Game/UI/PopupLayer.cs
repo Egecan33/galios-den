@@ -69,6 +69,7 @@ namespace GaliosDen.Game.UI
         public static PopupLayer Create(UiKit ui, TypeKit type, Transform parent, Camera camera)
         {
             var root = UiKit.Stretch(parent, "Popups");
+            SafeAreaFitter.FitColumn(root); // no word drifts out of the interface's column on a wide window
             UiKit.SubCanvas(root, false);
             var layer = root.gameObject.AddComponent<PopupLayer>();
             layer._ui = ui;

@@ -11,6 +11,7 @@ Shader "Hidden/GaliosDen/Perception"
         _Blur ("Blur radius in pixels", Float) = 0
         _BlurFrom ("Blur starts at screen height", Range(0, 1)) = 0.45
         _Vignette ("Edge darkness", Range(0, 1)) = 0
+        _Sides ("Width over the column's", Float) = 1
     }
 
     SubShader
@@ -30,6 +31,7 @@ Shader "Hidden/GaliosDen/Perception"
             float _Blur;
             float _BlurFrom;
             float _Vignette;
+            float _Sides; // see GaliosDenSenses: a wide window is no cure
 
             fixed4 frag (v2f_img i) : SV_Target
             {
@@ -55,7 +57,7 @@ Shader "Hidden/GaliosDen/Perception"
                 float grey = dot(c.rgb, float3(0.3, 0.59, 0.11));
                 c.rgb = lerp(c.rgb, grey.xxx, _Desaturate);
 
-                float2 d = (uv - 0.5) * float2(1.15, 0.95);
+                float2 d = (uv - 0.5) * float2(1.15 * _Sides, 0.95);
                 float edge = smoothstep(0.22, 0.72, length(d));
                 c.rgb *= 1.0 - _Vignette * edge;
                 return c;
