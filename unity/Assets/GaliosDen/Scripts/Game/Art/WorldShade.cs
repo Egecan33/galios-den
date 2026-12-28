@@ -9,13 +9,21 @@ namespace GaliosDen.Game.Art
     /// the baked halos into a list of small lamps, then paints every vertex:
     /// darker and cooler where stone meets stone (a pillar's foot, the joint
     /// under a coffin, the crook of an arch), warmer near a flame, and each
-    /// block a touch lighter or darker than the next. It costs nothing per
-    /// frame: the result is vertex colour in the mesh the place already draws.
+    /// block a touch lighter or darker than the next. A pillar between a flame
+    /// and a wall throws a soft shadow on it. Molten seams, windows and
+    /// crystals light their surroundings the same way. It costs nothing per
+    /// frame: the result rides on the vertices of the mesh the place already draws.
     /// </summary>
     public sealed class WorldShade
     {
         /// <summary>Faces longer than this (metres) are cut, so shade and light have somewhere to land.</summary>
         public const float MaxEdge = 0.95f;
+
+        /// <summary>Where shade or light changes quickly along an edge, the edge is cut again, down to this length.</summary>
+        public const float MinEdge = 0.46f;
+
+        /// <summary>How far the middle of an edge may lie from the mean of its ends before the edge is cut there.</summary>
+        private const float Step = 0.09f;
 
         /// <summary>A place wider than this is open country (the Hall): shaded only inside a focus box.</summary>
         public const float MaxExtent = 26f;
@@ -30,16 +38,38 @@ namespace GaliosDen.Game.Art
         private struct Lamp
         {
             public Vector3 At;
+
+            /// <summary>Half the size of a glowing part: light leaves from its nearest point, so a long seam lights its whole length.</summary>
+            public Vector3 Half;
             public Vector3 Light;
             public float Range;
         }
 
+        /// <summary>What the bake leaves on one vertex: its paint, the lamplight that reaches it, and how shut in it is (0 open, 1 buried).</summary>
+        public struct Shaded
+        {
+            public Color Paint;
+            public Vector3 Light;
+            public float Shade;
+
+            /// <summary>True when this point, halfway between two others, is lit so unlike their mean that the graphics card should not draw a straight line over it.</summary>
+            public bool OffLine(Shaded a, Shaded b) =>
+                Mathf.Abs(Shade - (a.Shade + b.Shade) * 0.5f) > Step
+                || Mathf.Abs(Light.x - (a.Light.x + b.Light.x) * 0.5f) > Step || Mathf.Abs(Light.y - (a.Light.y + b.Light.y) * 0.5f) > Step || Mathf.Abs(Light.z - (a.Light.z + b.Light.z) * 0.5f) > Step;
+        }
+
         private readonly List<Lamp> _lamps = new List<Lamp>();
+
+        /// <summary>The lamps that reach the part being painted.</summary>
+        private readonly List<Lamp> _around = new List<Lamp>();
         private Vector3 _min;
         private float _cell;
         private int _nx, _ny, _nz;
         private float[] _near;
         private float[] _far;
+
+        /// <summary>The filled cells before they are softened: what stands between a lamp and a wall.</summary>
+        private float[] _solid;
 
         /// <summary>False when the place is too large and no focus was given.</summary>
         public bool Ready => _near != null;
@@ -50,7 +80,7 @@ namespace GaliosDen.Game.Art
         /// <summary>Lays out the grid over the solids' bounds, or over the focus box when one is given.</summary>
         public void Frame(Bounds solids, Bounds? focus)
         {
-            _near = _far = null;
+            _near = _far = _solid = null;
             var b = focus ?? solids;
             float extent = Mathf.Max(b.size.x, Mathf.Max(b.size.y, b.size.z));
             if (extent <= 0.01f || extent > MaxExtent) return;
@@ -122,12 +152,37 @@ namespace GaliosDen.Game.Art
             // Pools lie on the floor and are already light on stone.
             if (Mathf.Abs(normal.y) > 0.7f) return;
             float size = Mathf.Max(((Vector3)matrix.GetColumn(0)).magnitude, ((Vector3)matrix.GetColumn(1)).magnitude);
-            float strength = Mathf.Min(color.a, 0.6f) * 1.5f;
+            float strength = Mathf.Min(color.a * 3.6f, 1.5f);
             _lamps.Add(new Lamp
             {
                 At = matrix.MultiplyPoint3x4(Vector3.zero),
                 Light = new Vector3(color.r, color.g, color.b) * strength,
-                Range = Mathf.Clamp(size * 1.5f, 0.9f, 4.2f),
+                Range = Mathf.Clamp(size * 2f, 1.3f, 5.2f),
+            });
+        }
+
+        /// <summary>A part that glows by itself (a molten seam, a window, a crystal, a furnace mouth) lights the stone near it.</summary>
+        public void Ember(Mesh mesh, Matrix4x4 matrix, Color color)
+        {
+            float glow = color.a * 3f;
+            if (_near == null || glow < 0.35f) return;
+            var bounds = mesh.bounds;
+            var half = new Vector3(
+                Mathf.Abs(matrix.m00) * bounds.extents.x + Mathf.Abs(matrix.m01) * bounds.extents.y + Mathf.Abs(matrix.m02) * bounds.extents.z,
+                Mathf.Abs(matrix.m10) * bounds.extents.x + Mathf.Abs(matrix.m11) * bounds.extents.y + Mathf.Abs(matrix.m12) * bounds.extents.z,
+                Mathf.Abs(matrix.m20) * bounds.extents.x + Mathf.Abs(matrix.m21) * bounds.extents.y + Mathf.Abs(matrix.m22) * bounds.extents.z);
+            float x = half.x * 2f, y = half.y * 2f, z = half.z * 2f;
+            // The glow of a surface grows with its face, the two longest sides together.
+            float face = Mathf.Max(x * y, Mathf.Max(y * z, x * z));
+            if (face < 0.004f) return;
+            float size = Mathf.Sqrt(face);
+            float strength = Mathf.Min(glow, 1.6f) * Mathf.Clamp01(0.35f + size * 0.9f) * 0.95f;
+            _lamps.Add(new Lamp
+            {
+                At = matrix.MultiplyPoint3x4(bounds.center),
+                Half = half,
+                Light = new Vector3(color.r, color.g, color.b) * strength,
+                Range = Mathf.Clamp(0.75f + size * 1.6f, 0.9f, 3.4f),
             });
         }
 
@@ -135,44 +190,90 @@ namespace GaliosDen.Game.Art
         public void Settle()
         {
             if (_near == null) return;
+            _solid = (float[])_near.Clone();
             var scratch = new float[_near.Length];
             Blur(_near, scratch, Mathf.Max(1, Mathf.RoundToInt(0.2f / _cell)));
             _far = (float[])_near.Clone();
             Blur(_far, scratch, Mathf.Max(1, Mathf.RoundToInt(0.55f / _cell)));
         }
 
-        /// <summary>The colour of a vertex once shade, lamplight and the block's own tone are in it.</summary>
-        public Color Paint(Vector3 position, Vector3 normal, Color color, float tone)
+        /// <summary>Picks the lamps that can reach a part, before its vertices are painted.</summary>
+        public void Near(Bounds part)
+        {
+            _around.Clear();
+            for (int i = 0; i < _lamps.Count; i++)
+            {
+                var lamp = _lamps[i];
+                if (new Bounds(lamp.At, (lamp.Half + Vector3.one * lamp.Range) * 2f).Intersects(part)) _around.Add(lamp);
+            }
+        }
+
+        /// <summary>
+        /// Faces no camera in the den ever sees: the ones that look away down
+        /// the corridor, the undersides of what lies on the floor and the
+        /// outsides of the walls. They keep their shape and lose the fine cuts.
+        /// </summary>
+        public static bool Unseen(Vector3 position, Vector3 normal) =>
+            normal.z > 0.6f || (normal.y < -0.7f && position.y < 0.7f) || (normal.x * position.x > 0f && Mathf.Abs(normal.x) > 0.7f && Mathf.Abs(position.x) > 2.9f);
+
+        /// <summary>What shade, lamplight and the block's own tone make of a vertex.</summary>
+        public Shaded Paint(Vector3 position, Vector3 normal, Color color, float tone)
         {
             float near = Sample(_near, position + normal * 0.3f);
             float far = Sample(_far, position + normal * 0.8f);
             float shade = Mathf.Clamp01(near * 1.0f + far * 0.6f);
             shade = shade * shade * (3f - 2f * shade);
 
-            // Shade is cooler than the lit stone, never black: the hue survives.
-            tone *= Lift;
-            float r = color.r * tone * Mathf.Lerp(1f, 0.46f, shade);
-            float g = color.g * tone * Mathf.Lerp(1f, 0.44f, shade);
-            float b = color.b * tone * Mathf.Lerp(1f, 0.56f, shade);
-
             var light = Vector3.zero;
-            for (int i = 0; i < _lamps.Count; i++)
+            for (int i = 0; i < _around.Count; i++)
             {
-                var lamp = _lamps[i];
+                var lamp = _around[i];
                 var to = lamp.At - position;
-                float distance = to.magnitude;
-                if (distance >= lamp.Range) continue;
-                float falloff = 1f - distance / lamp.Range;
+                to.x -= Mathf.Clamp(to.x, -lamp.Half.x, lamp.Half.x);
+                to.y -= Mathf.Clamp(to.y, -lamp.Half.y, lamp.Half.y);
+                to.z -= Mathf.Clamp(to.z, -lamp.Half.z, lamp.Half.z);
+                float square = to.sqrMagnitude;
+                if (square >= lamp.Range * lamp.Range) continue;
+                float distance = Mathf.Sqrt(square);
                 float facing = distance < 1e-3f ? 1f : Vector3.Dot(to, normal) / distance;
-                light += lamp.Light * (falloff * falloff * Mathf.Clamp01(facing * 0.75f + 0.25f));
+                // Light wraps a little past the edge of a stone, the way a big soft flame does.
+                facing = Mathf.Clamp01(facing * 0.72f + 0.28f);
+                if (facing <= 0f) continue;
+                float falloff = 1f - square / (lamp.Range * lamp.Range);
+                falloff *= falloff / (1f + square * 0.7f);
+                float strength = falloff * facing;
+                if (strength < 0.012f) continue;
+                light += lamp.Light * (strength * Clear(position + normal * (_cell * 1.2f), to, distance));
             }
 
-            float grey = color.r * 0.35f + color.g * 0.4f + color.b * 0.25f;
-            float open = 1f - shade * 0.5f;
-            r += light.x * (color.r * 0.55f + grey * 0.75f) * open;
-            g += light.y * (color.g * 0.55f + grey * 0.75f) * open;
-            b += light.z * (color.b * 0.55f + grey * 0.75f) * open;
-            return new Color(Mathf.Clamp01(r), Mathf.Clamp01(g), Mathf.Clamp01(b), color.a);
+            tone *= Lift;
+            return new Shaded
+            {
+                Paint = new Color(Mathf.Clamp01(color.r * tone), Mathf.Clamp01(color.g * tone), Mathf.Clamp01(color.b * tone), color.a),
+                Light = light,
+                Shade = shade,
+            };
+        }
+
+        /// <summary>How much of a lamp's light gets past what stands in between, 0 to 1: soft, because the cells are filled in parts.</summary>
+        private float Clear(Vector3 from, Vector3 to, float distance)
+        {
+            // The last stretch is the lamp's own fitting.
+            float reach = distance - 0.4f;
+            if (reach <= _cell) return 1f;
+            float step = _cell * 1.3f;
+            int steps = Mathf.Min(12, Mathf.CeilToInt(reach / step));
+            var stride = to * (reach / (distance * steps));
+            float blocked = 0f;
+            for (int i = 0; i < steps; i++)
+            {
+                int x = (int)((from.x - _min.x) / _cell), y = (int)((from.y - _min.y) / _cell), z = (int)((from.z - _min.z) / _cell);
+                if (x >= 0 && y >= 0 && z >= 0 && x < _nx && y < _ny && z < _nz) blocked += _solid[x + _nx * (y + _ny * z)];
+                if (blocked >= 1.2f) return 0f;
+                from += stride;
+            }
+
+            return Mathf.Clamp01(1f - blocked / 1.2f);
         }
 
         /// <summary>One block's tone: a few percent either way for stones of some size, none for small parts.</summary>

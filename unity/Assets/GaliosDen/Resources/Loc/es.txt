@@ -14810,3 +14810,17 @@ msgstr "AHORA una vez por descenso"
 
 msgid "NO EFFECT IN THIS MODE"
 msgstr "SIN EFECTO EN ESTE MODO"
+
+# 1.0 light
+
+msgid "Graphics"
+msgstr "Gráficos"
+
+msgid "Auto: what this device runs smoothly"
+msgstr "Automático: lo que va fluido aquí"
+
+msgid "High: real shadows and glow"
+msgstr "Alto: sombras reales y resplandor"
+
+msgid "Light: less work for this device"
+msgstr "Ligero: exige menos al dispositivo"

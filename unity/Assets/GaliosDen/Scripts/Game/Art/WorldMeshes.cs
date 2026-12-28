@@ -14,6 +14,7 @@ namespace GaliosDen.Game.Art
         public const int RockVariants = 6;
 
         private static readonly Dictionary<int, Mesh> Rocks = new Dictionary<int, Mesh>();
+        private static readonly Dictionary<int, Mesh> Boulders = new Dictionary<int, Mesh>();
         private static readonly Dictionary<int, Mesh> Prisms = new Dictionary<int, Mesh>();
         private static readonly Dictionary<int, Mesh> Annuli = new Dictionary<int, Mesh>();
         private static Mesh _flame;
@@ -60,6 +61,59 @@ namespace GaliosDen.Game.Art
 
             mesh = b.ToMesh("GD_Rock" + variant);
             Rocks[variant] = mesh;
+            return mesh;
+        }
+
+        /// <summary>
+        /// A broken rock about one unit across: a rough ball with a few flat pieces split off it, as
+        /// stone breaks along its grain. Broad faces and short sharp edges, 80 triangles.
+        /// </summary>
+        public static Mesh Boulder(int variant)
+        {
+            variant = ((variant % RockVariants) + RockVariants) % RockVariants;
+            if (Boulders.TryGetValue(variant, out var mesh) && mesh != null) return mesh;
+
+            var random = new System.Random(variant * 173 + 29);
+            float Next(float from, float to) => from + (to - from) * (float)random.NextDouble();
+            const int Splits = 8;
+            var normals = new Vector3[Splits];
+            var depths = new float[Splits];
+            for (int i = 0; i < Splits; i++)
+            {
+                // Spread round the ball, so no side stays a ball.
+                float up = 1f - 2f * (i + 0.5f) / Splits + Next(-0.1f, 0.1f);
+                float turn = i * 2.4f + Next(-0.5f, 0.5f);
+                float flat = Mathf.Sqrt(Mathf.Max(0f, 1f - up * up));
+                normals[i] = new Vector3(Mathf.Cos(turn) * flat, up, Mathf.Sin(turn) * flat).normalized;
+                depths[i] = Next(0.29f, 0.42f);
+            }
+
+            Vector3 Split(Vector3 direction)
+            {
+                var p = direction.normalized * 0.53f;
+                for (int i = 0; i < Splits; i++)
+                {
+                    float over = Vector3.Dot(p, normals[i]) - depths[i];
+                    if (over > 0f) p -= normals[i] * over;
+                }
+
+                return p;
+            }
+
+            var ball = Rock(variant).vertices;
+            var b = new WorldMeshBuilder();
+            for (int i = 0; i < ball.Length; i += 3)
+            {
+                Vector3 p = ball[i].normalized, q = ball[i + 1].normalized, r = ball[i + 2].normalized;
+                Vector3 pq = p + q, qr = q + r, rp = r + p;
+                b.TriangleOut(Split(p), Split(pq), Split(rp), Vector3.zero, Color.white);
+                b.TriangleOut(Split(q), Split(qr), Split(pq), Vector3.zero, Color.white);
+                b.TriangleOut(Split(r), Split(rp), Split(qr), Vector3.zero, Color.white);
+                b.TriangleOut(Split(pq), Split(qr), Split(rp), Vector3.zero, Color.white);
+            }
+
+            mesh = b.ToMesh("GD_Boulder" + variant);
+            Boulders[variant] = mesh;
             return mesh;
         }
 

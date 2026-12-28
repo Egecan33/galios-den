@@ -47,6 +47,14 @@ namespace GaliosDen.Game.UI
         /// <summary>The saved language, for the Language row and sheet.</summary>
         public Func<string> CurrentLanguage { get; set; }
 
+        /// <summary>The saved graphics choice, for the Graphics row.</summary>
+        public Func<GraphicsChoice> CurrentGraphics { get; set; }
+
+        /// <summary>The Graphics row was tapped: Auto, High, Light, and round again. It takes effect at once.</summary>
+        public event Action<GraphicsChoice> GraphicsChosen;
+
+        private TextMeshProUGUI _graphicsHint;
+
         /// <summary>The Music row was tapped.</summary>
         public event Action MusicRequested;
 
@@ -92,8 +100,8 @@ namespace GaliosDen.Game.UI
         }
 
         // Rows top to bottom, in canvas units from the card's top edge; one step apart.
-        private const float RowStep = 134f;
-        private const float RowHeight = 122f;
+        private const float RowStep = 122f;
+        private const float RowHeight = 114f;
         private const float FirstRowY = -190f;
 
         /// <summary>The space between two groups: language and sound, play, the house, and the one dangerous row.</summary>
@@ -143,16 +151,18 @@ namespace GaliosDen.Game.UI
                 if (!_syncing) ReducedMotionChanged?.Invoke(on);
             });
 
+            _graphicsHint = LinkRow(_card, "GraphicsRow", RowY(5, 1), IconId.Star, "Graphics", GraphicsHint(GraphicsChoice.Auto), NextGraphics);
+
             if (Phone.IsHandheld)
             {
-                _haptics = Row(RowY(5, 1), IconId.Star, "Haptics", "A tap on a Perfect, a thump on a hit", on =>
+                _haptics = Row(RowY(6, 1), IconId.Star, "Haptics", "A tap on a Perfect, a thump on a hit", on =>
                 {
                     if (!_syncing) HapticsChanged?.Invoke(on);
                 });
             }
             else
             {
-                var plate = _ui.Chrome.Panel(_card, "Keys", new Vector2(0.5f, 1f), new Vector2(0, RowY(5, 1)), new Vector2(RowWidth, RowHeight), PanelStyle.Row);
+                var plate = _ui.Chrome.Panel(_card, "Keys", new Vector2(0.5f, 1f), new Vector2(0, RowY(6, 1)), new Vector2(RowWidth, RowHeight), PanelStyle.Row);
                 var keys = _ui.Type.Text(plate, "Words", WebBridge.TouchFirst
                         ? "Tap to parry, swipe to dodge, then slash on your turn"
                         : "Strike: tap, click, SPACE or J  ·  Potions: H and R  ·  Pause: P or ESC", TextStyle.Caption,
@@ -161,20 +171,20 @@ namespace GaliosDen.Game.UI
                 keys.fontSize = UiSpace.MinText;
             }
 
-            _tips = Row(RowY(6, 1), IconId.Candle, "Tips", "First-time cards that explain things", on =>
+            _tips = Row(RowY(7, 1), IconId.Candle, "Tips", "First-time cards that explain things", on =>
             {
                 if (!_syncing) TipsChanged?.Invoke(on);
             });
-            ResetRow(RowY(7, 1));
-            LinkRow(_card, "CreditsRow", RowY(8, 2), IconId.Book, "Credits", "The makers, and your family", () =>
+            ResetRow(RowY(8, 1));
+            LinkRow(_card, "CreditsRow", RowY(9, 2), IconId.Book, "Credits", "The makers, and your family", () =>
             {
                 Close();
                 CreditsRequested?.Invoke();
             });
 
             // Apart from the ordinary rows, in red: the one that cannot be undone.
-            _ui.Chrome.Divider(_card, new Vector2(0.5f, 1f), new Vector2(0, RowY(8, 2) - 88f), 700f, 0.35f);
-            ResetAllRow(RowY(9, 2) - 42f);
+            _ui.Chrome.Divider(_card, new Vector2(0.5f, 1f), new Vector2(0, RowY(9, 2) - 80f), 700f, 0.35f);
+            ResetAllRow(RowY(10, 2) - 34f);
             _ui.Chrome.Button(_card, "Close", "DONE", new Vector2(0.5f, 0f), new Vector2(0, 88), new Vector2(520, 112), ButtonKind.Secondary, Close, IconId.Check);
             BuildConfirm();
             Music = MusicSheet.Create(_ui, _root);
@@ -372,6 +382,18 @@ namespace GaliosDen.Game.UI
             return sub;
         }
 
+        private static string GraphicsHint(GraphicsChoice choice) =>
+            choice == GraphicsChoice.High ? "High: real shadows and glow"
+            : choice == GraphicsChoice.Light ? "Light: less work for this device"
+            : "Auto: what this device runs smoothly";
+
+        private void NextGraphics()
+        {
+            var next = (GraphicsChoice)(((int)(CurrentGraphics?.Invoke() ?? GraphicsChoice.Auto) + 1) % 3);
+            GraphicsChosen?.Invoke(next);
+            _graphicsHint.text = GraphicsHint(next);
+        }
+
         private TextMeshProUGUI _languageHint;
 
         /// <summary>The language list, opened from the Language row over this sheet.</summary>
@@ -397,6 +419,7 @@ namespace GaliosDen.Game.UI
             _visualCues.Set(visualCues, true);
             _syncing = false;
             _resetHint.text = ResetHint;
+            _graphicsHint.text = GraphicsHint(CurrentGraphics?.Invoke() ?? GraphicsChoice.Auto);
             ShowLanguage();
             if (Languages.Open) Languages.Close();
             _confirm.gameObject.SetActive(false);

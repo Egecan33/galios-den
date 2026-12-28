@@ -50,6 +50,7 @@ namespace GaliosDen.Editor
             {
                 m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
                 m.SetFloat("_DstBlend", (float)BlendMode.One);
+                m.SetFloat("_Falloff", 1f);
             });
             art.glowAlpha = MaterialAsset("GlowAlpha", "GaliosDen/SoftGlow", m =>
             {

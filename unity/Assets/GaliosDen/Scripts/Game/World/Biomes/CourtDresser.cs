@@ -23,6 +23,18 @@ namespace GaliosDen.Game.World
         private const float WindowSpring = 5.3f;
         private const float WindowHalf = 0.92f;
 
+        /// <summary>The plane the moonlight passes through: the inner face of the windows' frames.</summary>
+        private const float WindowPlane = -WallFace + 0.24f;
+
+        /// <summary>
+        /// Where the moon stands, for the toon shader's GdWindows: going one metre back towards the windows, the
+        /// light comes from this much further along z and this much higher. Then the windows' plane and one bay.
+        /// </summary>
+        internal static readonly Vector4 MoonWay = new Vector4(0.34f, 2.3f, WindowPlane, DungeonView.SegmentLength);
+
+        /// <summary>The windows themselves: the middle of the first bay, half a width, the sill, and where the arch springs.</summary>
+        internal static readonly Vector4 Panes = new Vector4(2f, WindowHalf, WindowBottom, WindowSpring);
+
         private static readonly Color StatueStone = Palette.Hex(0x665B80);
         private static readonly Color StatueShade = Palette.Hex(0x4A4062);
         private static readonly Color GlassHigh = Palette.Hex(0xD2CCF6);
@@ -35,6 +47,12 @@ namespace GaliosDen.Game.World
 
         public CourtDresser(WorldKit kit) : base(kit)
         {
+        }
+
+        public override void Paints(BiomeTheme theme)
+        {
+            base.Paints(theme);
+            WorldSurface.Declare(SurfaceKind.Metal, Gold);
         }
 
         public override BiomeId Biome => BiomeId.ShadowCourt;
@@ -175,7 +193,7 @@ namespace GaliosDen.Game.World
 
             // Left: a tall window every bay with the moon on the floor under it, a forked banner on every second column.
             Window(s, 2f);
-            MoonPanes(s, 2f);
+            MoonBeam(s, 2f);
             if ((s.Index & 1) == 1) Banner(s, -1, -0.42f, 5.65f, 0.86f);
 
             // Right: a stone knight on a plinth in each bay, now and then a banner on the wall instead.
@@ -284,54 +302,43 @@ namespace GaliosDen.Game.World
         }
 
         /// <summary>
-        /// The window laid across the floor by the moon: two rows of panes with the shadow of the bars between them,
-        /// soft at every edge, fading as they cross the runner; and the faint beam that carries them.
+        /// The beam under a window. The shader lays the panes themselves on the floor, the runner and whoever
+        /// stands there; this is only the lit air between: upright sheets along the moon's way, bright at the
+        /// glass, gone near the floor, soft at both sides.
         /// </summary>
-        private void MoonPanes(Segment s, float z)
+        private void MoonBeam(Segment s, float z)
         {
             var k = Kit;
             if (k.Muted) return;
-            const float from = -2.62f, to = 1.15f, half = 0.74f, slant = -0.2f, lift = 0.036f;
-            const int panes = 4;
             var b = new WorldMeshBuilder();
-            float[] v = { -1f, -0.82f, -0.12f, -0.03f, 0.03f, 0.12f, 0.82f, 1f };
-            float[] va = { 0f, 1f, 1f, 0.25f, 0.25f, 1f, 1f, 0f };
-            float[] u = { 0f, 0.1f, 0.9f, 1f };
-            float[] ua = { 0.3f, 1f, 1f, 0.3f };
-            float pane = (to - from) / panes;
-            Vector3 At(float x, float across) => new Vector3(x, lift, z + across * half + (x - from) * slant);
-            for (int p = 0; p < panes; p++)
+            const int sheets = 5, steps = 5;
+            float top = WindowSpring + WindowHalf * 0.7f, height = top - WindowBottom;
+            // Along the way the light has gone so far down to the floor, from the middle of the window.
+            float reach = (WindowBottom + height * 0.5f) / MoonWay.y;
+            float[] across = { 0f, 0.22f, 0.78f, 1f };
+            float[] strength = { 0f, 1f, 1f, 0f };
+            for (int i = 0; i < sheets; i++)
             {
-                for (int i = 0; i + 1 < u.Length; i++)
+                float dz = ((i + 0.5f) / sheets - 0.5f) * WindowHalf * 1.8f;
+                for (int n = 0; n < steps; n++)
                 {
-                    float x0 = from + (p + u[i]) * pane, x1 = from + (p + u[i + 1]) * pane;
-                    float a0 = ua[i] * Fade((p + u[i]) / panes), a1 = ua[i + 1] * Fade((p + u[i + 1]) / panes);
-                    for (int j = 0; j + 1 < v.Length; j++)
+                    float r0 = reach * n / steps, r1 = reach * (n + 1) / steps;
+                    float a0 = Mathf.Pow(1f - n / (float)steps, 1.4f), a1 = Mathf.Pow(1f - (n + 1) / (float)steps, 1.4f);
+                    for (int j = 0; j + 1 < across.Length; j++)
                     {
-                        b.Quad(At(x0, v[j]), At(x0, v[j + 1]), At(x1, v[j + 1]), At(x1, v[j]),
-                            Color.white.WithAlpha(a0 * va[j]), Color.white.WithAlpha(a0 * va[j + 1]), Color.white.WithAlpha(a1 * va[j + 1]), Color.white.WithAlpha(a1 * va[j]));
+                        b.Quad(At(r0, across[j]), At(r0, across[j + 1]), At(r1, across[j + 1]), At(r1, across[j]),
+                            Color.white.WithAlpha(a0 * strength[j]), Color.white.WithAlpha(a0 * strength[j + 1]), Color.white.WithAlpha(a1 * strength[j + 1]), Color.white.WithAlpha(a1 * strength[j]));
                     }
                 }
+
+                Vector3 At(float r, float v) => new Vector3(WindowPlane + r, WindowBottom + height * v - MoonWay.y * r, z + dz - MoonWay.x * r);
             }
 
-            k.Shine(s.Static, s.Temporary(b.ToMesh("Moon Panes")), Vector3.zero, Vector3.one, Moonlight.WithAlpha(0.54f));
-
-            var landing = new Vector3(-1.2f, 0.05f, z - 0.2f);
-            var window = new Vector3(-WallFace + 0.2f, 4.7f, z);
-            var along = window - landing;
-            float angle = Mathf.Atan2(-along.x, along.y) * Mathf.Rad2Deg;
-            for (int i = -1; i <= 1; i += 2)
-            {
-                var off = new Vector3(i * 0.34f, 0, i * 0.4f);
-                k.Shine(s.Static, WorldMeshes.Shaft, landing + off, new Vector3(1.15f, along.magnitude, 1f), Moonlight.WithAlpha(0.1f), new Vector3(0, 0, angle));
-            }
+            k.Shine(s.Static, s.Temporary(b.ToMesh("Moon Beam")), Vector3.zero, Vector3.one, Moonlight.WithAlpha(0.085f));
 
             // Polished stone gives a little of the night back on the far side of the runner.
-            k.Shine(s.Static, MeshFactory.Quad, new Vector3(1.95f, 0.02f, z + 0.3f), new Vector3(1.3f, 3.2f, 1f), Moonlight.WithAlpha(0.09f), new Vector3(90f, 0, 0));
+            k.Shine(s.Static, MeshFactory.Quad, new Vector3(1.95f, 0.02f, z + 0.3f), new Vector3(1.3f, 3.2f, 1f), Moonlight.WithAlpha(0.12f), new Vector3(90f, 0, 0));
         }
-
-        /// <summary>How strong the moon still is at this share of the way across the floor.</summary>
-        private static float Fade(float across) => Mathf.Clamp01(across * 9f) * Mathf.Pow(Mathf.Clamp01(1f - across), 0.75f);
 
         /// <summary>A stone knight with a faceted helm and one shield on a gold-trimmed square plinth, sword point down.</summary>
         private void Statue(Segment s, int side, float z)

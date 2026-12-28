@@ -70,6 +70,9 @@ namespace GaliosDen.Core.Meta
         /// <summary>"Visual sound cues": games played by ear show their beats on screen too. Added in v8: an older save reads false.</summary>
         public bool visualCues;
 
+        /// <summary>Graphics: 0 Auto, 1 High, 2 Light. A save from before the setting reads as Auto.</summary>
+        public int graphics;
+
         /// <summary>The game language as a code ("tr"); empty until one is chosen or read from the device.</summary>
         public string language = string.Empty;
 

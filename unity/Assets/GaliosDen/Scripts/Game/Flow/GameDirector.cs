@@ -262,6 +262,12 @@ namespace GaliosDen.Game.Flow
                 family.VisualCues = on;
                 ApplySettings();
             };
+            context.Settings.CurrentGraphics = () => (GraphicsChoice)family.Graphics;
+            context.Settings.GraphicsChosen += choice =>
+            {
+                family.Graphics = (int)choice;
+                GraphicsQuality.Choose(choice);
+            };
             context.Settings.HapticsChanged += on =>
             {
                 family.Haptics = on;
@@ -1971,6 +1977,7 @@ namespace GaliosDen.Game.Flow
             _c.Camera.ReducedMotion = reduced;
             _c.Time.ReducedMotion = reduced;
             _c.Fx.ReducedMotion = reduced;
+            WorldAtmosphere.Calm = SceneGrade.Calm = reduced;
             _c.Popups.ReducedMotion = reduced;
             Motion.Reduced = reduced;
             MagicText.Reduced = reduced;

@@ -61,6 +61,14 @@ namespace GaliosDen.Game.World
         {
         }
 
+        public override void Paints(BiomeTheme theme)
+        {
+            base.Paints(theme);
+            WorldSurface.DeclareMix(SurfaceKind.Wood, Wood, WoodLight);
+            WorldSurface.DeclareMix(SurfaceKind.Wood, Board, BoardEdge);
+            WorldSurface.Declare(SurfaceKind.Metal, Brass, OldGold, Gilt);
+        }
+
         public override BiomeId Biome => BiomeId.HexLibrary;
 
         public override void Release()

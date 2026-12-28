@@ -44,6 +44,13 @@ namespace GaliosDen.Game.World
         {
         }
 
+        public override void Paints(BiomeTheme theme)
+        {
+            base.Paints(theme);
+            WorldSurface.DeclareMix(SurfaceKind.Wood, CoffinWood, CoffinLid);
+            WorldSurface.Declare(SurfaceKind.Metal, Silver, ChandelierIron);
+        }
+
         public override BiomeId Biome => BiomeId.Crypt;
 
         public override void Release()
@@ -200,6 +207,39 @@ namespace GaliosDen.Game.World
                 k.Halo(s.Static, new Vector3(0, Apex + 0.25f + ringY + 0.4f, 1.6f), 2.6f, t.Fire.WithAlpha(0.13f));
                 s.Motion.Sway(hang, Vector3.forward, 1.6f, 0.6f, s.Phase());
             }
+
+            // Water has come through the vault and stands in the hollow of a slab, where the lanterns find it.
+            if (s.Variant % 4 == 1) Puddle(s, new Vector3(coffin * -0.95f, PuddleY, 1.55f), 0.72f);
+            else if (s.Variant % 4 == 2) Puddle(s, new Vector3(coffin * 0.85f, PuddleY, 2.6f), 0.6f);
+        }
+
+        /// <summary>Just over the highest slab.</summary>
+        private const float PuddleY = 0.009f;
+
+        private static readonly Color PuddleWater = Palette.Hex(0x2A2448);
+
+        /// <summary>A shallow puddle: an uneven round whose rim runs out to nothing.</summary>
+        private void Puddle(Segment s, Vector3 at, float radius)
+        {
+            const int Spokes = 18;
+            var phase = new Vector2(s.Phase(), s.Phase());
+            if (Kit.Muted) return;
+            var sheet = new WorldMeshBuilder();
+            Vector3 Rim(int i, float share)
+            {
+                float a = i * Mathf.PI * 2f / Spokes;
+                float r = radius * share * (1f + 0.2f * Mathf.Sin(a * 2f + phase.x) + 0.12f * Mathf.Sin(a * 3f + phase.y));
+                return new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r * 1.35f);
+            }
+
+            Color deep = Color.white, shore = Color.white.WithAlpha(0f);
+            for (int i = 0; i < Spokes; i++)
+            {
+                sheet.Triangle(Vector3.zero, Rim(i + 1, 0.82f), Rim(i, 0.82f), deep);
+                sheet.Quad(Rim(i, 0.82f), Rim(i + 1, 0.82f), Rim(i + 1, 1f), Rim(i, 1f), deep, deep, shore, shore);
+            }
+
+            Kit.Water(s.Static, s.Temporary(sheet.ToMesh("Puddle")), at, Vector3.one, PuddleWater.WithAlpha(0.7f));
         }
 
         /// <summary>

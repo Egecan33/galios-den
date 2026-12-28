@@ -77,7 +77,7 @@ namespace GaliosDen.Game.Flow
             Time.maximumDeltaTime = 0.1f; // a hitch slows the game instead of skipping a timing window
             QualitySettings.pixelLightCount = GfxDiagnostics.PixelLights; // GfxDiagnostics.Apply may lower it again for oldlights
             QualitySettings.shadows = ShadowQuality.Disable;
-            QualitySettings.antiAliasing = 2;
+            QualitySettings.antiAliasing = GraphicsQuality.StandardSamples; // GraphicsQuality raises it on High
 
             if (art == null) art = Resources.Load<GameArt>("GameArt");
             if (art == null)
@@ -138,6 +138,7 @@ namespace GaliosDen.Game.Flow
             if (context.Options.House > 0 && context.Options.Fresh) BigHouse.Grow(context.Progression, context.Options.House, (int)(context.Options.Seed ?? 7));
             if ((founding || resolved || devBuilt) && !context.Options.Fresh) context.Saves.Save(context.Progression);
             PrepareFamily?.Invoke(context.Progression);
+            GraphicsQuality.Choose((GraphicsChoice)context.Progression.Graphics);
             Current = context;
 
             var services = new GameObject("Services");
@@ -188,7 +189,10 @@ namespace GaliosDen.Game.Flow
             go.AddComponent<AudioListener>();
             // Edge smoothing when the scene's target turns out to have no MSAA (added before any sense pass, so it runs first).
             go.AddComponent<Platform.SceneAntialias>();
-            return go.AddComponent<CameraRig>();
+            var rig = go.AddComponent<CameraRig>();
+            // On High: the key light's shadow and the picture's last pass.
+            go.AddComponent<SceneLook>();
+            return rig;
         }
 
         private static void CreateLight()

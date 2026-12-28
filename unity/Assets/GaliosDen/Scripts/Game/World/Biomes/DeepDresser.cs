@@ -29,7 +29,9 @@ namespace GaliosDen.Game.World
 
         /// <summary>The cistern's own walls, far out in the dark behind the piers.</summary>
         private const float FarWall = 5.2f;
-        private const float WaterY = -0.28f;
+        private const float WaterY = WorldAtmosphere.WaterLevel;
+        /// <summary>How much of what lies under it the water hides, seen from straight above.</summary>
+        private const float WaterCover = 0.62f;
         private const float Sink = -0.18f;
 
         private static readonly Color[] SunkenBooks =
@@ -49,6 +51,13 @@ namespace GaliosDen.Game.World
 
         public DeepDresser(WorldKit kit) : base(kit)
         {
+        }
+
+        public override void Paints(BiomeTheme theme)
+        {
+            base.Paints(theme);
+            WorldSurface.DeclareMix(SurfaceKind.Metal, Rust, RustDark);
+            WorldSurface.Declare(SurfaceKind.Metal, LanternMetal);
         }
 
         public override BiomeId Biome => BiomeId.Deep;
@@ -84,9 +93,22 @@ namespace GaliosDen.Game.World
             // How far from the world above: 0 a drowned cistern, 1 the crystal has got in, 2 the place has stopped obeying.
             int strange = t.Floor >= 20 ? 2 : t.Floor >= 16 ? 1 : 0;
 
-            // Still indigo water from wall to wall, the dry causeway raised through it. The touch of emission keeps its colour even.
+            // Still indigo water from wall to wall, the dry causeway raised through it. It is a sheet: the piers, the
+            // lanterns and the vault hang upside down under it.
             var water = Color.Lerp(Color.Lerp(Water, t.StoneDark, 0.3f), Color.black, strange * 0.12f);
-            k.Box(s.Static, new Vector3(0, WaterY - 0.3f, Length * 0.5f), new Vector3(FarWall * 2f + 0.4f, 0.6f, Length + 0.01f), water, default, 0.12f);
+            if (!k.Muted)
+            {
+                var sheet = new WorldMeshBuilder();
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float near = side * CausewayHalf, far = side * (FarWall + 0.2f);
+                    float l = Mathf.Min(near, far), r = Mathf.Max(near, far);
+                    sheet.Quad(new Vector3(l, WaterY, 0), new Vector3(l, WaterY, Length), new Vector3(r, WaterY, Length), new Vector3(r, WaterY, 0), Color.white);
+                }
+
+                k.Water(s.Static, s.Temporary(sheet.ToMesh("Water Sheet")), Vector3.zero, Vector3.one, water.WithAlpha(WaterCover));
+            }
+
             Causeway(s, strange);
             Ripples(s);
 
@@ -266,18 +288,7 @@ namespace GaliosDen.Game.World
 
             Masonry.Voussoir(k, s, s.Static, P(-slantTop, OpeningTop), P(slantTop, OpeningTop), P(slantTopOut, over), P(-slantTopOut, over), FrameDepth - 0.1f, 0.06f, edge, 0.84f);
 
-            // The piers' reflections: pale bands lying on the water in front of them, and a dark foot.
             if (k.Muted) return;
-            var b = new WorldMeshBuilder();
-            for (int side = -1; side <= 1; side += 2)
-            {
-                float x = side * FrameX;
-                var stone = Color.Lerp(t.StoneLight, Ripple, 0.4f);
-                b.Quad(new Vector3(x - 0.5f, WaterY + 0.013f, z - 0.68f), new Vector3(x + 0.5f, WaterY + 0.013f, z - 0.68f), new Vector3(x + 0.42f, WaterY + 0.013f, z - 3f), new Vector3(x - 0.42f, WaterY + 0.013f, z - 3f),
-                    stone.WithAlpha(0.42f), stone.WithAlpha(0.42f), stone.WithAlpha(0f), stone.WithAlpha(0f));
-            }
-
-            k.Haze(s.Static, s.Temporary(b.ToMesh("Pier Reflections")), Vector3.zero, Vector3.one, Color.white);
             for (int side = -1; side <= 1; side += 2)
             {
                 FootShadow(s, s.Static, new Vector3(side * FrameX, WaterY - 0.004f, z), FrameWidth + 0.42f, FrameDepth + 0.42f, 0.6f, 0.4f);
@@ -305,7 +316,7 @@ namespace GaliosDen.Game.World
             if (s.Chance(0.6f)) k.Ring(s.Static, new Vector3(x, y - 0.13f, front - 0.14f), new Vector3(0.52f, 0.6f, 0.56f), Rust, new Vector3(90f, 0, 0));
         }
 
-        /// <summary>A small amber lantern low on the pier, and under it its reflection, broken into bars by the water.</summary>
+        /// <summary>A small amber lantern low on the pier. The water holds its image, and draws a lit one out into a streak.</summary>
         private void Lantern(Segment s, int side, bool lit)
         {
             var t = s.Theme;
@@ -316,20 +327,6 @@ namespace GaliosDen.Game.World
                 var lamp = Kit.Lamp(s.Live, glass + new Vector3(-side * 0.2f, 0, -0.3f), t.Fire, 5.6f, 1.25f);
                 s.Motion.Flicker(lamp, 0.12f, s.Phase());
             }
-
-            if (Kit.Muted) return;
-            var b = new WorldMeshBuilder();
-            var warm = Warm(LanternGlow);
-            float x = side * 2.08f;
-            for (int i = 0; i < 7; i++)
-            {
-                float z = -0.5f - i * 0.3f;
-                float half = (0.25f - i * 0.016f) * ((i & 1) == 0 ? 1f : 0.72f);
-                float drift = ((i * 5) % 3 - 1) * 0.03f;
-                b.SoftStroke(new Vector3(x + drift - half, WaterY + 0.02f, z), new Vector3(x + drift + half, WaterY + 0.02f, z), 0.28f, warm.WithAlpha(1f - i * 0.12f), Vector3.up);
-            }
-
-            Kit.Shine(s.Static, s.Temporary(b.ToMesh("Lantern Reflection")), Vector3.zero, Vector3.one, Color.white);
         }
 
         /// <summary>Broken stone that never finished falling: lumps hanging still in the dark between the piers.</summary>
@@ -426,7 +423,7 @@ namespace GaliosDen.Game.World
         {
             var t = s.Theme;
             var p = Kit.Pivot(s.Static, "Shard", at, new Vector3(s.Range(0f, 360f), s.Range(0f, 360f), 0));
-            Kit.Solid(p, WorldMeshes.Rock(s.Pick(WorldMeshes.RockVariants)), Vector3.zero, new Vector3(0.55f, 0.7f, 0.55f), t.Stone);
+            Kit.Solid(p, WorldMeshes.Boulder(s.Pick(WorldMeshes.RockVariants)), Vector3.zero, new Vector3(0.55f, 0.7f, 0.55f), t.Stone);
             Kit.Solid(p, WorldMeshes.Flame, new Vector3(0, -0.34f, 0), new Vector3(0.26f, 0.95f, 0.26f), Color.Lerp(t.AccentAlt, Palette.Night, 0.25f), new Vector3(8f, 0, 0), 0.7f);
         }
     }

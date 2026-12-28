@@ -14798,3 +14798,17 @@ msgstr "JETZT einmal pro Abstieg"
 
 msgid "NO EFFECT IN THIS MODE"
 msgstr "IN DIESEM MODUS OHNE WIRKUNG"
+
+# 1.0 light
+
+msgid "Graphics"
+msgstr "Grafik"
+
+msgid "Auto: what this device runs smoothly"
+msgstr "Automatisch: was hier flüssig läuft"
+
+msgid "High: real shadows and glow"
+msgstr "Hoch: echte Schatten und Lichtschein"
+
+msgid "Light: less work for this device"
+msgstr "Einfach: schont dieses Gerät"

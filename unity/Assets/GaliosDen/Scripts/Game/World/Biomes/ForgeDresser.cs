@@ -45,6 +45,14 @@ namespace GaliosDen.Game.World
         {
         }
 
+        public override void Paints(BiomeTheme theme)
+        {
+            base.Paints(theme);
+            WorldSurface.DeclareMix(SurfaceKind.Stone, BrickLight, BrickDark);
+            WorldSurface.DeclareMix(SurfaceKind.Metal, Copper, Color.Lerp(Copper, Brick, 0.8f));
+            WorldSurface.Declare(SurfaceKind.Metal, IronDark, IronEdge);
+        }
+
         public override BiomeId Biome => BiomeId.OssuaryForge;
 
         public override void Release()

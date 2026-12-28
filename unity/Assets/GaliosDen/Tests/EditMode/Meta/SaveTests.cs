@@ -97,6 +97,26 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
+        public void The_graphics_choice_starts_on_auto_and_is_saved()
+        {
+            var family = Progression.NewGame(new SeededRandom(3));
+            Assert.That(family.Graphics, Is.EqualTo(0));
+            var old = family.ToSaveData();
+            old.settings = new SettingsRecord();
+            Assert.That(new Progression(old).Graphics, Is.EqualTo(0), "a save from before the setting reads as Auto");
+            old.settings.graphics = 9;
+            Assert.That(new Progression(old).Graphics, Is.EqualTo(0), "a number this version does not know reads as Auto");
+            int changes = 0;
+            family.Changed += () => changes++;
+            family.Graphics = 2;
+            family.Graphics = 2;
+            Assert.That(changes, Is.EqualTo(1));
+            family.Graphics = 7;
+            Assert.That(family.Graphics, Is.EqualTo(2));
+            Assert.That(new Progression(family.ToSaveData()).Graphics, Is.EqualTo(2));
+        }
+
+        [Test]
         public void The_reloaded_family_behaves_like_the_original()
         {
             var original = BusyFamily();

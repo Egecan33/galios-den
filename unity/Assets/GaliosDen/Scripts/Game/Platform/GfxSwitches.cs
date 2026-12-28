@@ -15,7 +15,7 @@ namespace GaliosDen.Game.Platform
         /// <summary><c>nopost</c>: no full-screen pass at all (the senses' screen pass and the camera's perception pass).</summary>
         NoPost = 1,
 
-        /// <summary><c>noadd</c>: no per-pixel added lights, so no shader's ForwardAdd pass ever runs.</summary>
+        /// <summary><c>noadd</c>: no live lamps (they were an added pass each before 1.0; now they are a list the toon pass adds up).</summary>
         NoAdd = 2,
 
         /// <summary><c>noinst</c>: GPU instancing off on every material, later ones included.</summary>
@@ -53,6 +53,24 @@ namespace GaliosDen.Game.Platform
 
         /// <summary><c>oldlights</c>: four per-pixel lights per object, as before (the others then go per vertex, chosen afresh each frame).</summary>
         OldLights = 16384,
+
+        /// <summary><c>high</c>: the High picture on any device, whatever Settings says; late frames do not lower it.</summary>
+        High = 32768,
+
+        /// <summary><c>light</c>: the Standard picture on any device.</summary>
+        Light = 65536,
+
+        /// <summary><c>noshadow</c>: High without the key light's real shadow.</summary>
+        NoShadow = 131072,
+
+        /// <summary><c>nobloom</c>: High without bloom.</summary>
+        NoBloom = 262144,
+
+        /// <summary><c>nograde</c>: High without the colour grade and the vignette.</summary>
+        NoGrade = 524288,
+
+        /// <summary><c>noblur</c>: High without the smear of a heavy blow and a scene's soft focus.</summary>
+        NoBlur = 1048576,
     }
 
     /// <summary>Reads <c>?gfx=nopost,info</c> and holds what this session asked for.</summary>
@@ -93,6 +111,12 @@ namespace GaliosDen.Game.Platform
                     case "oldgfx": result |= GfxSwitch.OldGfx; break;
                     case "nofxaa": result |= GfxSwitch.NoFxaa; break;
                     case "oldlights": result |= GfxSwitch.OldLights; break;
+                    case "high": result |= GfxSwitch.High; break;
+                    case "light": result |= GfxSwitch.Light; break;
+                    case "noshadow": result |= GfxSwitch.NoShadow; break;
+                    case "nobloom": result |= GfxSwitch.NoBloom; break;
+                    case "nograde": result |= GfxSwitch.NoGrade; break;
+                    case "noblur": result |= GfxSwitch.NoBlur; break;
                     case "safe": result |= Safe; break;
                 }
             }
@@ -119,6 +143,12 @@ namespace GaliosDen.Game.Platform
             if ((value & GfxSwitch.OldGfx) != 0) words.Add("oldgfx");
             if ((value & GfxSwitch.NoFxaa) != 0) words.Add("nofxaa");
             if ((value & GfxSwitch.OldLights) != 0) words.Add("oldlights");
+            if ((value & GfxSwitch.High) != 0) words.Add("high");
+            if ((value & GfxSwitch.Light) != 0) words.Add("light");
+            if ((value & GfxSwitch.NoShadow) != 0) words.Add("noshadow");
+            if ((value & GfxSwitch.NoBloom) != 0) words.Add("nobloom");
+            if ((value & GfxSwitch.NoGrade) != 0) words.Add("nograde");
+            if ((value & GfxSwitch.NoBlur) != 0) words.Add("noblur");
             return string.Join(",", words);
         }
     }
