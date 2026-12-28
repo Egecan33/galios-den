@@ -337,9 +337,9 @@ namespace GaliosDen.Game.UI
             if (canClaim && !Motion.Reduced) Motion.Punch((RectTransform)medallion.transform, 0.08f, 0.4f);
             Line(card, "The Hearth", left, new Vector2(190 + 230, -52), 460, 38, TypeKit.Ivory, TextStyle.BodyStrong);
             int streak = hearth.ShownStreak(day);
-            var streakLine = Line(card, streak > 0 ? $"{(streak == 1 ? "Streak 1 day" : $"Streak {streak} days")}  ·  best {hearth.BestStreak}" : "Light it today to start a streak", left, new Vector2(190 + 243, -100), 486, 30, TypeKit.Parchment);
+            var streakLine = Line(card, streak > 0 ? $"{(streak == 1 ? "Streak 1 day" : $"Streak {streak} days")}  ·  best {hearth.BestStreak}" : "Light it today to start a streak", left, new Vector2(190 + 231, -100), 462, 30, TypeKit.Parchment);
             streakLine.enableAutoSizing = true; // the German line is a hair longer than its room
-            streakLine.fontSizeMin = 28f;
+            streakLine.fontSizeMin = 26f;
             streakLine.fontSizeMax = 30f;
 
             // This week's seven days: lit where a gift was taken, ringed for today.

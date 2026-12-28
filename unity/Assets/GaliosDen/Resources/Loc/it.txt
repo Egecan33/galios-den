@@ -16163,3 +16163,6 @@ msgstr "coniuge, †{0}"
 
 msgid "Streak 1 day"
 msgstr "Serie di 1 giorno"
+
+msgid "{0} GOLD"
+msgstr "{0} ORO"
