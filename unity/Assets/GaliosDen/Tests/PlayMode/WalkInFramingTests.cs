@@ -150,8 +150,24 @@ namespace GaliosDen.Game.Tests
             foreach (var id in ids) yield return new StandardEnemy(DenRoster.Find(id), 1, 0, new SeededRandom(1));
         }
 
-        /// <summary>The share of the enemy's head and body that no part of the hero's box covers.</summary>
+        /// <summary>
+        /// The share of the enemy's head and body that no part of the hero's box covers, at the worst end of whatever
+        /// it flaps or waves. Read at the moment itself, the Living Tome's page wings made the same stand show 69 % in
+        /// one run and 86 % in the next, and the walk's worst moment was held against the fight's luckiest.
+        /// </summary>
         private static float Shown(Camera camera, HeroView hero, EnemyView enemy)
+        {
+            var life = enemy.Rig.GetComponentInChildren<EnemyLife>();
+            if (life == null) return ShownNow(camera, hero, enemy);
+            life.Reach(-1f);
+            float one = ShownNow(camera, hero, enemy);
+            life.Reach(1f);
+            float other = ShownNow(camera, hero, enemy);
+            life.Reach(null);
+            return Mathf.Min(one, other);
+        }
+
+        private static float ShownNow(Camera camera, HeroView hero, EnemyView enemy)
         {
             var rig = enemy.Rig;
             var body = Box(camera, (rig.body != null ? rig.body : rig.transform).GetComponentsInChildren<Renderer>());
