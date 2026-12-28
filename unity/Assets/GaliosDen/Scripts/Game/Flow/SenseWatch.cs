@@ -22,7 +22,7 @@ namespace GaliosDen.Game.Flow
     /// <para>
     /// Some screens must always be legible, or a player could get stuck:
     /// Settings (with its questions, such as Reset tips), the pause panel,
-    /// any lesson card, the Codex, the house naming sheet and the credits. While one of them is open, sight, the turn and the words
+    /// any lesson card, the Codex, the house naming sheet, the credits and the story's scenes. While one of them is open, sight, the turn and the words
     /// are put right for the whole screen, and come back when it closes.
     /// </para>
     /// </summary>
@@ -130,6 +130,7 @@ namespace GaliosDen.Game.Flow
             if (_c.Hall != null && _c.Hall.Visible && _c.Hall.Tab == HallTab.Codex) return true;
             if (_c.HouseName != null && _c.HouseName.Open) return true;
             if (_c.Credits != null && _c.Credits.Open) return true;
+            if (_c.Scene != null && _c.Scene.Open) return true;
             if (LessonCard.AnyShowing) return true;
             for (int i = 0; i < _plainWhile.Count; i++)
             {

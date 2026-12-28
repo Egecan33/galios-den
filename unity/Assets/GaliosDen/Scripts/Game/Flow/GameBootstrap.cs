@@ -42,6 +42,7 @@ namespace GaliosDen.Game.Flow
         public SettingsSheet Settings;
         public HouseNameSheet HouseName;
         public CreditsView Credits;
+        public SceneView Scene;
         public GateView Gate;
         public EventCardView Events;
         public PauseView Pause;
@@ -246,6 +247,7 @@ namespace GaliosDen.Game.Flow
             context.Summary = RunSummaryView.Create(context.Ui, root);
             context.Pause = PauseView.Create(context.Ui, root);
             context.Credits = CreditsView.Create(context.Ui, root);
+            context.Scene = SceneView.Create(context.Ui, root);
             overlay.SetAsLastSibling();
             UiKit.SubCanvas(overlay, true);
             context.Settings = SettingsSheet.Create(context.Ui);

@@ -44,6 +44,7 @@ namespace GaliosDen.Game.Flow
             Result,
             Growth,
             Picker,
+            Scene,
         }
 
         /// <summary>The bot gets this many choices (potions, tricks, the ability) between two challenges.</summary>
@@ -86,6 +87,11 @@ namespace GaliosDen.Game.Flow
         private IRandom _nursery;
         private IRandom _houseNames;
         private bool _founding;
+
+        private ScenePlayer _scenes;
+
+        /// <summary>The story's scenes: what plays now, for tests and the gallery.</summary>
+        public ScenePlayer ScenePlayer => _scenes;
 
         private Progression Family => _c.Progression;
 
@@ -160,6 +166,8 @@ namespace GaliosDen.Game.Flow
             _nursery = new SeededRandom((context.Options.Seed ?? Autopilot.SeedFromClock()) ^ 0x5EEDF00Dul);
             // House-name suggestions have their own stream, so pressing "Another" never moves the children's rolls.
             _houseNames = new SeededRandom((context.Options.Seed ?? Autopilot.SeedFromClock()) ^ 0x40B5EFA3E5ul);
+
+            _scenes = new ScenePlayer(context, heir => RebuildHero(heir), MenuPose, () => HallTrackKeys(reshuffle: true));
 
             var family = context.Progression;
             HouseStyle.Use(family.Live.Wardrobe);
@@ -309,13 +317,100 @@ namespace GaliosDen.Game.Flow
             context.Fader.SetBlack(1);
             LoadWaiting();
             EnterHall(instant: true);
+            if (OpeningDue) Begin(OpenWithScene(fromBlack: true));
+            else if (ScenesDue.Count > 0) Begin(OweScenes());
+            else
+            {
+                Settle(founding);
+                StartCoroutine(context.Fader.FadeIn(0.8f));
+            }
+        }
+
+        /// <summary>
+        /// The Hall as the game opens on it. A house that was never named asks the player first; the
+        /// founding banner then plays with the chosen name. The autopilot keeps the rolled name, and the
+        /// launch options can switch the sheet off.
+        /// </summary>
+        private void Settle(bool founding)
+        {
             ShowHall(HallTab.Descend);
-            // A house that was never named asks the player first; the founding banner then plays with the
-            // chosen name. The autopilot keeps the rolled name, and the launch options can switch the sheet off.
-            bool naming = family.AwaitsHouseName && context.Options.NameHouse && _autopilot == null;
-            if (naming) context.HouseName.Show(family, _houseNames, founding: true);
-            else if (founding) context.Hall.Founding(family.Bloodline.FamilyName, family.Bloodline.Founder.Title);
-            StartCoroutine(context.Fader.FadeIn(0.8f));
+            bool naming = Family.AwaitsHouseName && _c.Options.NameHouse && _autopilot == null;
+            if (naming) _c.HouseName.Show(Family, _houseNames, founding: true);
+            else if (founding) _c.Hall.Founding(Family.Bloodline.FamilyName, Family.Bloodline.Founder.Title);
+        }
+
+        // ---------- The scenes ----------
+
+        /// <summary>Scenes play for a player: never for the autopilot, and the launch options can switch them off.</summary>
+        private bool ScenesOn => _autopilot == null && _c.Options.Scenes;
+
+        /// <summary>The opening belongs before the naming sheet of a house that has just been founded, and nowhere else.</summary>
+        private bool OpeningDue => ScenesOn && _c.Options.NameHouse && !_c.Options.Dev && _waiting == null && Scenes.OpeningDue(Family);
+
+        private static readonly SceneId[] NoScenes = new SceneId[0];
+
+        private IReadOnlyList<SceneId> ScenesDue => ScenesOn ? Scenes.Due(Family) : NoScenes;
+
+        /// <summary>The opening, then the naming sheet over the same picture: there is no black between them.</summary>
+        private IEnumerator OpenWithScene(bool fromBlack)
+        {
+            SetScreen(Screen.Scene);
+            if (!fromBlack) yield return _c.Fader.FadeOut(0.4f);
+            _c.Hall.Hide();
+            Family.MarkSeen(SceneId.Opening);
+            yield return _scenes.Play(Scenes.Build(Family, SceneId.Opening));
+            if (!_scenes.HandedOver) EnterHall(instant: true);
+            Settle(founding: false);
+            if (!_scenes.HandedOver) yield return _c.Fader.FadeIn(0.5f);
+        }
+
+        /// <summary>The game was closed on the summary of a run that earned a scene: it plays now, with its credits, before the Hall.</summary>
+        private IEnumerator OweScenes()
+        {
+            yield return PlayDueScenes(null);
+            Settle(founding: false);
+            yield return _c.Fader.FadeIn(0.5f);
+        }
+
+        private readonly List<SceneId> _played = new List<SceneId>(2);
+
+        /// <summary>Behind the black: the scenes the family has earned and not seen, then the credits that belong to them. Ends in the black Hall.</summary>
+        private IEnumerator PlayDueScenes(RunSummary summary)
+        {
+            _played.Clear();
+            var due = ScenesDue;
+            for (int i = 0; i < due.Count; i++)
+            {
+                SetScreen(Screen.Scene);
+                _c.Hall.Hide();
+                // Seen from its first frame: a scene that was closed half-way does not come back uninvited.
+                Family.MarkSeen(due[i]);
+                _played.Add(due[i]);
+                yield return _scenes.Play(Scenes.Build(Family, due[i]));
+            }
+
+            if (_played.Count > 0) EnterHall(instant: true);
+            var credits = CreditsFor(summary, _played);
+            if (credits.HasValue) yield return RollCredits(credits.Value, fromBlack: true);
+        }
+
+        /// <summary>A scene's page in the Codex: the scene again, then the Codex as it was.</summary>
+        public void WatchAgain(SceneId id)
+        {
+            if (_screen != Screen.Hall || _flow != null || !Family.HasSeen(id)) return;
+            Begin(ReplayScene(id));
+        }
+
+        private IEnumerator ReplayScene(SceneId id)
+        {
+            var tab = _c.Hall.Tab;
+            SetScreen(Screen.Scene);
+            yield return _c.Fader.FadeOut(0.35f);
+            _c.Hall.Hide();
+            yield return _scenes.Play(Scenes.Build(Family, id));
+            EnterHall(instant: true);
+            ShowHall(tab);
+            if (!_scenes.HandedOver) yield return _c.Fader.FadeIn(0.4f);
         }
 
         // ---------- Frame ----------
@@ -495,8 +590,8 @@ namespace GaliosDen.Game.Flow
             KeepAwake();
         }
 
-        /// <summary>The phone's screen stays on through a run, and may sleep in the menus and on the pause sheet.</summary>
-        private void KeepAwake() => Phone.KeepAwake(!_paused && (_screen == Screen.Playing || _screen == Screen.Gate));
+        /// <summary>The phone's screen stays on through a run and a scene, and may sleep in the menus and on the pause sheet.</summary>
+        private void KeepAwake() => Phone.KeepAwake(!_paused && (_screen == Screen.Playing || _screen == Screen.Gate || _screen == Screen.Scene));
 
         /// <summary>The Hall in 3D: the heir by the fire, the crest on the banners, the camera on its pose.</summary>
         private void EnterHall(bool instant)
@@ -507,6 +602,7 @@ namespace GaliosDen.Game.Flow
             var bloodline = Family.Bloodline;
             hall.SetCrestColor(HeroLooks.Crest(bloodline.Current.Look));
             hall.SetDecor(HouseStyle.Decor);
+            hall.SetKeyTaken(Family.HoldsTheKey);
             hall.LightChild(-1);
             ClearChildren();
 
@@ -616,7 +712,7 @@ namespace GaliosDen.Game.Flow
         {
             if (_c.Events != null && _c.Events.Visible) return LessonMoment.Fight;
             if (_screen == Screen.Hall) return LessonMoment.Hall;
-            if (_screen == Screen.Result) return LessonMoment.Fight;
+            if (_screen == Screen.Result || _screen == Screen.Scene) return LessonMoment.Fight;
             if (_screen == Screen.Playing && _run != null && (_run.IsOver || _run.Phase == RunPhase.Fighting)) return LessonMoment.Fight;
             return LessonMoment.Calm;
         }
@@ -869,9 +965,17 @@ namespace GaliosDen.Game.Flow
             EnterHall(instant: true);
             ShowHall(HallTab.Descend);
             _c.Hall.Refresh();
-            bool naming = Family.AwaitsHouseName && _c.Options.NameHouse && _autopilot == null;
-            if (naming) _c.HouseName.Show(Family, _houseNames, founding: true);
-            _c.Ui.Toast("The house is forgotten. A new one begins.", UiColors.Gold);
+            if (OpeningDue)
+            {
+                // A new house begins the way the first one did.
+                Begin(OpenWithScene(fromBlack: false));
+            }
+            else
+            {
+                Settle(founding: false);
+                _c.Ui.Toast("The house is forgotten. A new one begins.", UiColors.Gold);
+            }
+
             ProgressWasReset?.Invoke();
         }
 
@@ -1549,8 +1653,7 @@ namespace GaliosDen.Game.Flow
             _run = null;
             _duel = null;
             EnterHall(instant: true);
-            var credits = CreditsFor(summary);
-            if (credits.HasValue) yield return RollCredits(credits.Value, fromBlack: true);
+            yield return PlayDueScenes(summary);
             if (Family.NeedsHeir)
             {
                 SetScreen(Screen.Growth);
@@ -1567,17 +1670,16 @@ namespace GaliosDen.Game.Flow
         // ---------- The credits ----------
 
         /// <summary>
-        /// The credits a finished run calls for, or null for none: the whole
-        /// sequence the first time the saga ends (the First Keeper falls),
-        /// once per save. The autopilot never rolls them, so automated runs
-        /// cannot stall. A later boss (the secret one) asks
-        /// <see cref="Credits.WhenSagaEnds"/> with its own "first time" and the
-        /// short reprise follows through <see cref="RollCredits"/> unchanged.
+        /// The credits a finished run and the scenes just played call for, or
+        /// null for none: the whole sequence the first time the saga ends (the
+        /// First Keeper falls), once per save, and the short reprise when the
+        /// secret boss falls for the first time. The autopilot never rolls
+        /// them, so automated runs cannot stall.
         /// </summary>
-        public CreditsKind? CreditsFor(RunSummary summary)
+        public CreditsKind? CreditsFor(RunSummary summary, IReadOnlyCollection<SceneId> played = null)
         {
-            if (_autopilot != null || summary == null) return null;
-            return Credits.WhenSagaEnds(summary.SagaEnded, Family.CreditsSeen);
+            if (_autopilot != null) return null;
+            return Scenes.CreditsAfter(Family, summary, played);
         }
 
         /// <summary>

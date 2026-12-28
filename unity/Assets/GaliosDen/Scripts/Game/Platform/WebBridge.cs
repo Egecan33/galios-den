@@ -220,7 +220,7 @@ namespace GaliosDen.Game.Platform
     /// <summary>
     /// Launch switches for playtests and the attract mode. URL options:
     /// <c>seed</c>, <c>autopilot</c>, <c>speed</c>, <c>fresh</c>, <c>lang</c>,
-    /// <c>naming</c>, <c>blight</c>, <c>pact</c>, <c>event</c>, <c>genes</c>,
+    /// <c>naming</c>, <c>scenes</c>, <c>blight</c>, <c>pact</c>, <c>event</c>, <c>genes</c>,
     /// <c>hallgenes</c>, <c>mode</c>, <c>menusenses</c>, <c>stock</c>,
     /// <c>lab</c> (with <c>pick</c> and <c>depth</c>), <c>dev</c> (developer
     /// mode in a save of its own, see <see cref="Dev"/>), and
@@ -278,6 +278,15 @@ namespace GaliosDen.Game.Platform
         /// The autopilot never sees the sheet either way.
         /// </summary>
         public bool NameHouse { get; private set; } = true;
+
+        /// <summary>
+        /// The short scenes of the story (the opening, and one after each of
+        /// the two last bosses). On for players (<c>?scenes=0</c> turns them
+        /// off); off for options made by <see cref="Create"/> unless the test
+        /// asks. The autopilot never sees one, and the opening also needs
+        /// <see cref="NameHouse"/>, whose sheet it hands over to.
+        /// </summary>
+        public bool Scenes { get; private set; } = true;
 
         /// <summary>
         /// A separate save for this session, by name (see <see cref="SaveService"/>);
@@ -393,7 +402,7 @@ namespace GaliosDen.Game.Platform
             new LaunchOptions
             {
                 Lab = true, LabPick = pick, LabDepth = Mathf.Max(1, depth), LabGenes = genes, Autopilot = autopilot, Speed = speed, Seed = seed, Fresh = true,
-                UseDeviceLanguage = false, NameHouse = false,
+                UseDeviceLanguage = false, NameHouse = false, Scenes = false,
             };
 
         /// <summary>
@@ -402,13 +411,14 @@ namespace GaliosDen.Game.Platform
         /// <paramref name="language"/> forces the session's language, and
         /// without one the family keeps the classic name pack. With
         /// <paramref name="fresh"/> off the family loads from and saves to
-        /// <paramref name="saveSlot"/>.
+        /// <paramref name="saveSlot"/>. <paramref name="scenes"/> lets the story's
+        /// scenes play when they are due (off by default here).
         /// </summary>
         public static LaunchOptions Create(string autopilot, float speed = 1f, ulong? seed = null, bool fresh = true, bool nameHouse = false, string language = null,
-            string saveSlot = null) =>
+            string saveSlot = null, bool scenes = false) =>
             new LaunchOptions
             {
-                Autopilot = autopilot, Speed = speed, Seed = seed, Fresh = fresh, NameHouse = nameHouse, UseDeviceLanguage = false, SaveSlot = saveSlot,
+                Autopilot = autopilot, Speed = speed, Seed = seed, Fresh = fresh, NameHouse = nameHouse, UseDeviceLanguage = false, SaveSlot = saveSlot, Scenes = scenes,
                 Language = Languages.IsSupported(language) ? Languages.Normalize(language) : null,
             };
 
@@ -430,6 +440,7 @@ namespace GaliosDen.Game.Platform
             options.Fresh = p.ContainsKey("fresh");
             if (p.TryGetValue("lang", out var lang) && Languages.IsSupported(lang)) options.Language = Languages.Normalize(lang);
             if (p.TryGetValue("naming", out var naming) && (naming == "0" || naming == "false")) options.NameHouse = false;
+            if (p.TryGetValue("scenes", out var scenes) && (scenes == "0" || scenes == "false")) options.Scenes = false;
             if (p.TryGetValue("blight", out var blight) && int.TryParse(blight, out var b)) options.Blight = Mathf.Clamp(b, 0, GaliosDen.Core.Meta.PactCatalog.MaxBlight);
             if (p.TryGetValue("pact", out var pact)) options.Pact = pact;
             if (p.TryGetValue("event", out var denEvent)) options.Event = denEvent;
