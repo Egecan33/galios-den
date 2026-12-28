@@ -559,6 +559,7 @@ namespace GaliosDen.Game.World
                 new WorldTerrain.Summit(-12f, 5f, 8f, 8f), new WorldTerrain.Summit(9.5f, 5f, 7.6f, 7.5f), new WorldTerrain.Summit(-24f, 5f, 8f, 9f),
                 new WorldTerrain.Summit(22f, 5f, 8.6f, 9f), new WorldTerrain.Summit(-37f, 5f, 8f, 8f), new WorldTerrain.Summit(36f, 5f, 7f, 8f));
 
+            Beyond(s);
             var random = new System.Random(5);
             for (int i = 0; i < 16; i++)
             {
@@ -573,6 +574,31 @@ namespace GaliosDen.Game.World
                     k.Cone(s, at + Vector3.up * (h * (0.45f + t * 0.24f)), new Vector3(w, h * 0.42f, w), Color.Lerp(Pine, Palette.Hex(0x4A3A66), t * 0.3f));
                 }
             }
+        }
+
+        /// <summary>
+        /// The low hills behind both ranges. The plain ends before the
+        /// mountains do, so between their feet the burning sky showed through
+        /// as orange cracks; these stand in the gap, always under the eye's
+        /// own height and so never on the skyline.
+        /// </summary>
+        private void Beyond(Transform s)
+        {
+            var b = new WorldMeshBuilder();
+            const int count = 40;
+            const float reach = 74f;
+            float Top(int i) => 3.9f + 1.1f * WorldNoise.Hash(i, 7, 119);
+            var foot = Palette.Hex(0x7E4F88);
+            var crest = Palette.Hex(0x6A4280);
+            for (int i = 0; i < count; i++)
+            {
+                float x0 = Mathf.Lerp(-reach, reach, i / (float)count), x1 = Mathf.Lerp(-reach, reach, (i + 1) / (float)count);
+                b.Quad(new Vector3(x0, -4f, 43f), new Vector3(x0, Top(i), 43f), new Vector3(x1, Top(i + 1), 43f), new Vector3(x1, -4f, 43f), foot, crest, crest, foot);
+            }
+
+            var mesh = b.ToMesh("GD_Beyond");
+            _kit.Solid(s, mesh, Vector3.zero, Vector3.one, Color.white);
+            _scratch.Add(mesh);
         }
 
         private void Range(Transform s, Rect area, int columns, int rows, float z, int seed, int drops, float scale, float hold, WorldTerrain.Paints paints, params WorldTerrain.Summit[] summits)

@@ -66,6 +66,37 @@ namespace GaliosDen.Game.Tests
             Assert.That(problems.Length, Is.EqualTo(0), problems.ToString() + "\n" + report);
         }
 
+        [UnityTest]
+        public IEnumerator In_a_wide_window_the_heir_and_the_den_stand_beside_the_cards()
+        {
+            yield return UiHarness.Load(family => family.TutorialDone = true);
+            float until = Time.realtimeSinceStartup + 60f;
+            while (Time.realtimeSinceStartup < until && (GameDirector.Current == null || GameDirector.Current.ScreenName != "Hall")) yield return null;
+            var c = UiHarness.Context;
+            var problems = new StringBuilder();
+            foreach (var shape in new[] { new Vector2Int(1024, 768), new Vector2Int(1440, 900), new Vector2Int(2560, 1080), new Vector2Int(3840, 1080) })
+            {
+                // The window changes under the open Hall: the camera finds its new place by itself.
+                yield return UiHarness.Resolution(shape.x, shape.y);
+                yield return UiHarness.Wait(0.3f);
+                var camera = c.Camera.Camera;
+                float cards = UI.SafeArea.Aside(new Rect(0, 0, shape.x, shape.y), shape).xMin;
+                float bar = shape.y * UI.HallScreen.TabBarHeight / 1920f;
+                var hero = HeroRect(camera, c.Hero.Mover);
+                string where = $"{shape.x}x{shape.y}";
+                if (hero.xMax > cards) problems.AppendLine($"{where}: the heir ({hero.xMax:0}) stands behind the cards ({cards:0})");
+                if (hero.yMin < bar) problems.AppendLine($"{where}: the heir's feet ({hero.yMin:0}) are under the tabs ({bar:0})");
+                if (hero.height < shape.y * 0.18f) problems.AppendLine($"{where}: the heir is small ({hero.height:0} px)");
+                foreach (var corner in new[] { new Vector3(-4.3f, 0f, 8.8f), new Vector3(1.4f, 4.2f, 8.8f) })
+                {
+                    var p = camera.WorldToScreenPoint(c.Dungeon.Hall.transform.TransformPoint(corner));
+                    if (p.x < 0f || p.x > cards || p.y < bar || p.y > shape.y) problems.AppendLine($"{where}: the den's corner {corner} is at {p}, the open ground ends at {cards:0}");
+                }
+            }
+
+            Assert.That(problems.Length, Is.EqualTo(0), problems.ToString());
+        }
+
         /// <summary>Top of the Hall's bottom panel (the mode strip over the heir card), in pixels from the bottom.</summary>
         private static float PanelTop()
         {

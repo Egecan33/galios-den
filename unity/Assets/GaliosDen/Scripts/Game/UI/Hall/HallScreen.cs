@@ -92,7 +92,7 @@ namespace GaliosDen.Game.UI
     public sealed class HallScreen : MonoBehaviour
     {
         private const float HeaderHeight = 300f;
-        private const float TabBarHeight = 196f;
+        public const float TabBarHeight = 196f;
 
         /// <summary>The strip at the top of a page's sheet that holds its heading and divider, above the page's body.</summary>
         private const float TitleStrip = 128f;
@@ -197,7 +197,7 @@ namespace GaliosDen.Game.UI
         public static HallScreen Create(UiContext ui, Transform parent)
         {
             var root = UiKit.Stretch(parent, "Hall");
-            SafeAreaFitter.Fit(root);
+            SafeAreaFitter.FitAside(root);
             var hall = root.gameObject.AddComponent<HallScreen>();
             hall._ui = ui;
             hall._root = root;

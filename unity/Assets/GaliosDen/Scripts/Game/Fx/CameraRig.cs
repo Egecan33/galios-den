@@ -222,11 +222,30 @@ namespace GaliosDen.Game.Fx
         /// <summary>The field of view the follow framing wants before any punch.</summary>
         private float FollowFov => Mathf.LerpUnclamped(Mathf.Lerp(baseFov, fightFov, Mathf.SmoothStep(0f, 1f, _fight)), baseFov + 4f, Mathf.SmoothStep(0f, 1f, _wide));
 
+        private System.Func<CameraPose> _live;
+        private float _liveAspect;
+
+        /// <summary>The same for a pose that depends on the window's shape: it is asked for again when the window changes.</summary>
+        public void GoTo(System.Func<CameraPose> pose, float seconds = DefaultMoveSeconds)
+        {
+            GoTo(pose(), seconds);
+            _live = pose;
+            _liveAspect = _camera.aspect;
+        }
+
+        public void SnapTo(System.Func<CameraPose> pose)
+        {
+            SnapTo(pose());
+            _live = pose;
+            _liveAspect = _camera.aspect;
+        }
+
         /// <summary>Eases to a fixed pose. Over a long distance it cuts close to the pose and settles the rest of the way.</summary>
         public void GoTo(CameraPose pose, float seconds = DefaultMoveSeconds)
         {
             if (!pose.IsSet) return;
             BeginMove(pose.Position, pose.Rotation, seconds);
+            _live = null;
             _pose = pose;
             _posed = true;
         }
@@ -253,6 +272,7 @@ namespace GaliosDen.Game.Fx
         public void SnapTo(CameraPose pose)
         {
             if (!pose.IsSet) return;
+            _live = null;
             _pose = pose;
             _posed = true;
             _move = 1f;
@@ -353,6 +373,12 @@ namespace GaliosDen.Game.Fx
 
         private void UpdatePose(float dt)
         {
+            if (_live != null && !Mathf.Approximately(_liveAspect, _camera.aspect))
+            {
+                _liveAspect = _camera.aspect;
+                _pose = _live();
+            }
+
             if (_move < 1f)
             {
                 _move = Mathf.Min(1f, _move + dt / _moveSeconds);

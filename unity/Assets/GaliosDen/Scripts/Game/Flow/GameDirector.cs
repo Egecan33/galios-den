@@ -715,8 +715,8 @@ namespace GaliosDen.Game.Flow
             }
 
             _c.Camera.Showcase = false;
-            if (instant) _c.Camera.SnapTo(MenuPose());
-            else _c.Camera.GoTo(MenuPose());
+            if (instant) _c.Camera.SnapTo(MenuPose);
+            else _c.Camera.GoTo(MenuPose);
         }
 
         /// <summary>
@@ -730,8 +730,29 @@ namespace GaliosDen.Game.Flow
         public CameraPose MenuPose()
         {
             var hall = _c.Dungeon.Hall.transform;
+            float aspect = _c.Camera.Camera.aspect;
+            if (aspect >= UI.SafeArea.AsideAspect) return WideMenuPose(hall, aspect);
             return new CameraPose(hall.TransformPoint(new Vector3(-1.0f, 5.45f, -15.75f)), hall.TransformPoint(new Vector3(-1.2f, -0.52f, 2.65f)), 45.9f, MenuAspect);
         }
+
+        /// <summary>
+        /// The same place in a window wide enough for the Hall's column to
+        /// step aside: closer and lower, the den, the fire and the heir in
+        /// the middle of the open ground beside it.
+        /// </summary>
+        private static CameraPose WideMenuPose(Transform hall, float aspect)
+        {
+            UI.SafeArea.Open(aspect, out float middle, out float shape);
+            // The open ground of a 16:10 window; a squarer one opens the view until the same width fits.
+            float half = Mathf.Tan(WideFov * 0.5f * Mathf.Deg2Rad) * Mathf.Max(1f, 0.87f / shape);
+            float turn = Mathf.Atan(-middle * half * aspect) * Mathf.Rad2Deg;
+            var look = Quaternion.AngleAxis(turn, Vector3.up) * (WideFocus - WideAt);
+            return new CameraPose(hall.TransformPoint(WideAt), hall.TransformPoint(WideAt + look), 2f * Mathf.Atan(half) * Mathf.Rad2Deg);
+        }
+
+        private static readonly Vector3 WideAt = new Vector3(-0.2f, 2.4f, -7.5f);
+        private static readonly Vector3 WideFocus = new Vector3(-1.1f, 2.0f, 5f);
+        private const float WideFov = 40f;
 
         /// <summary>The screen shape the menu pose is framed for (1080x1920).</summary>
         public const float MenuAspect = 1080f / 1920f;
@@ -1906,11 +1927,11 @@ namespace GaliosDen.Game.Flow
             if (fromBlack)
             {
                 yield return _c.Fader.FadeOut(0.4f);
-                _c.Camera.SnapTo(MenuPose());
+                _c.Camera.SnapTo(MenuPose);
             }
             else
             {
-                _c.Camera.GoTo(MenuPose(), Family.ReducedMotion ? 0.01f : 1.2f);
+                _c.Camera.GoTo(MenuPose, Family.ReducedMotion ? 0.01f : 1.2f);
             }
         }
 

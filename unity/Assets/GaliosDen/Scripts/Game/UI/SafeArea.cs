@@ -26,9 +26,10 @@ namespace GaliosDen.Game.UI
         /// <summary>
         /// The same to the left and right: from the interface's column to the
         /// edges of any window (a 32:9 screen is 6830 units wide, 2880 of them
-        /// on each side of the column).
+        /// on each side of the column, and some 4080 to the left of one that
+        /// stands <see cref="Aside"/>).
         /// </summary>
-        public const float SideBleed = 3200f;
+        public const float SideBleed = 4400f;
 
         /// <summary>The width of a centred band that crosses the whole of any window, for the shades along the top and bottom edges.</summary>
         public const float Across = 1080f + 2f * SideBleed;
@@ -97,6 +98,39 @@ namespace GaliosDen.Game.UI
             if (safe.width <= width + 0.5f) return safe;
             float x = Mathf.Clamp((screen.x - width) * 0.5f, safe.xMin, safe.xMax - width);
             return new Rect(x, safe.y, width, safe.height);
+        }
+
+        /// <summary>Width over height from which the Hall's column steps aside for the scene (a tablet on its side is 1.33).</summary>
+        public const float AsideAspect = 1.25f;
+
+        /// <summary>
+        /// The Hall's column: the same 9:16 strip, but in a window with room
+        /// beside it at the right hand, a little off the edge, so the den, the
+        /// fire and the heir stand in the open and not behind the cards.
+        /// </summary>
+        public static Rect Aside(Rect safe, Vector2 screen)
+        {
+            var column = Column(safe, screen);
+            if (screen.y <= 0f || screen.x / screen.y < AsideAspect) return column;
+            // Past 21:9 the world itself ends in the dark (SideShade): the column stays with it.
+            float seen = Mathf.Min(screen.x, screen.y * SideShade.WidestWorld);
+            float right = (screen.x + seen) * 0.5f - (seen - column.width) * 0.12f;
+            column.x = Mathf.Clamp(right - column.width, column.x, Mathf.Max(column.x, safe.xMax - column.width));
+            return column;
+        }
+
+        /// <summary>
+        /// The ground left open beside the Hall's column, on a window of this
+        /// shape: its middle from the window's middle (-1 at the left edge, 0
+        /// in the middle) and its own width over height.
+        /// </summary>
+        public static void Open(float aspect, out float middle, out float shape)
+        {
+            var screen = new Vector2(aspect, 1f);
+            float left = (aspect - Mathf.Min(aspect, SideShade.WidestWorld)) * 0.5f;
+            float right = Aside(new Rect(0f, 0f, aspect, 1f), screen).xMin;
+            shape = Mathf.Max(0.01f, right - left);
+            middle = (left + right) / aspect - 1f;
         }
 
         /// <summary>
@@ -189,6 +223,7 @@ namespace GaliosDen.Game.UI
         private RectTransform _rect;
         private Canvas _canvas;
         private bool _underCutouts;
+        private bool _aside;
         private Rect _safe;
         private Vector2 _screen;
         private bool _applied;
@@ -206,6 +241,16 @@ namespace GaliosDen.Game.UI
         {
             var fitter = root.gameObject.AddComponent<SafeAreaFitter>();
             fitter._underCutouts = true;
+            fitter._applied = false;
+            fitter.Apply();
+            return fitter;
+        }
+
+        /// <summary>For the Hall: its column steps aside for the scene where the window has room (<see cref="SafeArea.Aside"/>).</summary>
+        public static SafeAreaFitter FitAside(RectTransform root)
+        {
+            var fitter = root.gameObject.AddComponent<SafeAreaFitter>();
+            fitter._aside = true;
             fitter._applied = false;
             fitter.Apply();
             return fitter;
@@ -230,7 +275,7 @@ namespace GaliosDen.Game.UI
             _safe = safe;
             _screen = screen;
             if (_underCutouts) safe = new Rect(0f, 0f, screen.x, screen.y);
-            SafeArea.Anchors(SafeArea.Column(safe, screen), screen, out var min, out var max);
+            SafeArea.Anchors(_aside ? SafeArea.Aside(safe, screen) : SafeArea.Column(safe, screen), screen, out var min, out var max);
             _rect.anchorMin = min;
             _rect.anchorMax = max;
             _rect.offsetMin = Vector2.zero;

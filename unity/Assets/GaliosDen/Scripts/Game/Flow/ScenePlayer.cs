@@ -393,7 +393,7 @@ namespace GaliosDen.Game.Flow
 
             Strike();
             _view.Hide();
-            _c.Camera.SnapTo(_menu());
+            _c.Camera.SnapTo(_menu);
             HandedOver = true;
         }
 

@@ -182,6 +182,37 @@ namespace GaliosDen.Platform.Tests
             Assert.That(rect.width / scale, Is.EqualTo(1080f).Within(0.5f));
         }
 
+        [TestCase(390, 844, 0f)]
+        [TestCase(768, 1024, 0f)]
+        [TestCase(1024, 768, 0.5f)]
+        [TestCase(1440, 900, 0.5f)]
+        [TestCase(2560, 1080, 0.6f)]
+        [TestCase(3840, 1080, 0.3f)]
+        public void The_halls_column_steps_aside_where_the_window_has_room(int width, int height, float open)
+        {
+            var screen = new Vector2(width, height);
+            var whole = new Rect(0, 0, width, height);
+            var column = SafeArea.Column(whole, screen);
+            var aside = SafeArea.Aside(whole, screen);
+            Assert.That(aside.size, Is.EqualTo(column.size), "the same column, elsewhere");
+            if (open <= 0f)
+            {
+                Assert.That(aside, Is.EqualTo(column), "a phone and a tablet held upright keep it in the middle");
+                return;
+            }
+
+            Assert.That(aside.xMax, Is.LessThan(width), "it stands off the window's edge");
+            float left = Mathf.Max(0f, (width - height * SideShade.WidestWorld) * 0.5f);
+            Assert.That((aside.xMin - left) / width, Is.GreaterThan(open), "too little of the scene is in the open");
+            SafeArea.Open(width / (float)height, out float middle, out float shape);
+            Assert.That((middle + 1f) * 0.5f * width, Is.EqualTo((left + aside.xMin) * 0.5f).Within(0.5f), "the middle of the open ground");
+            Assert.That(shape, Is.EqualTo((aside.xMin - left) / height).Within(0.001f));
+
+            // The Hall's dark bands and bar still cross the whole window from there.
+            float unit = height / 1920f;
+            Assert.That(SafeArea.SideBleed * unit, Is.GreaterThanOrEqualTo(aside.xMin));
+        }
+
         [Test]
         public void A_cutout_at_the_side_pushes_the_column_only_when_it_is_in_the_way()
         {

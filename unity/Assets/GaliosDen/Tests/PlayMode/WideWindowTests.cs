@@ -120,7 +120,7 @@ namespace GaliosDen.Game.Tests
             {
                 yield return Shape(shape.x, shape.y);
                 string where = $"{shape.x}x{shape.y}";
-                var column = SafeArea.Column(new Rect(0, 0, shape.x, shape.y), shape);
+                var column = SafeArea.Aside(new Rect(0, 0, shape.x, shape.y), shape); // the Hall's own, beside the scene
                 Assert.That(canvas.rect.height, Is.EqualTo(1920f).Within(1f), where + ": the interface is not at its own size");
                 int pressed = 0;
                 foreach (var button in canvas.GetComponentsInChildren<CarvedButton>().Where(b => b.isActiveAndEnabled))
