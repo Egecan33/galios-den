@@ -9,7 +9,7 @@
 
 [Watch the trailer (72 s)](https://egecan33.github.io/galios-den/trailer/) · [portrait cut](https://egecan33.github.io/galios-den/media/gabalios-den-trailer-portrait.mp4)
 
-**Play it in the browser: <https://egecan33.github.io/galios-den/play/>** (portrait, built for a phone; a desktop window works with the mouse).
+**Play it in the browser: <https://egecan33.github.io/galios-den/play/>** (built for a phone held upright; on a computer it fills the window and plays with the mouse, the keyboard or a controller).
 
 Downloads (web build, a Mac app and an Android APK) are on the [latest release page](https://github.com/Egecan33/galios-den/releases/latest).
 
@@ -21,7 +21,7 @@ The Hall, a stagger, a boss, a den event, two genes that change how the screen l
 
 ## What it is
 
-Gabalio's Den is a roguelite timing duel made in Unity (C#) for the web and phones. You go down a den floor by floor. Each fight is a short exchange of turns: the enemy throws a combo, you answer every attack by tapping or swiping on time, and then you hit back. You play one heir at a time. When an heir falls or escapes, the next one comes from the family, and every person in that family has a class and genes that change both the rules and the way the character looks.
+Gabalio's Den is a roguelite timing duel made in Unity (C#) for the web and phones. You go down a den floor by floor. Each fight is a short exchange of turns: the enemy throws a combo, you answer every attack by tapping or swiping on time, and then you hit back. You play one heir at a time. There is a story behind the den, told in short scenes, by the wardens themselves and on pages found on the stairs. When an heir falls or escapes, the next one comes from the family, and every person in that family has a class and genes that change both the rules and the way the character looks.
 
 It grew out of a Java console game that Egecan Aktan wrote while learning the language. The Java version is still in the repository (see [Origin](#origin-the-java-console-game)).
 
@@ -45,6 +45,11 @@ The full rules and every number are in [`unity/DESIGN.md`](unity/DESIGN.md).
 - **The living family.** The house keeps a calendar ("Year 37"). People age, marry, have children and die of old age. The player arranges matches and pays dowries, and picks who goes down from everyone of the blood who is old enough. People who married in can never be sent down. The family tree shows the house one generation to a row, each person with one mark and one short line (heir, can go down, too young, married in, fell, died at home), in three views: LIVING (the default), LINE (the heir's own forebears and children) and ALL, with FIND for a name; it pans, pinches to zoom and has a fit-all view, and stays readable for a house of 200 people. A chronicle lists what the years brought.
 - **Family choices.** A match can be made within the house (a cousin of the blood: true-bred genes, but hidden flaws doubled) or with an outsider (new genes). Anyone who has been down can take a younger relative as a pupil: two descents of lessons give a might head start and a technique from the teacher's class, and a teacher who falls cuts them short. Deaths leave marks: a child whose parent or teacher fell has a score to settle with that foe, and one who lost both parents young is raised by the house. The choices show on the card, the tree, the picker and in the chronicle.
 
+**The story**
+- **Scenes.** An opening, a short scene where each warden falls for the first time, and two longer ones after the First Keeper and at the true end. They are played by the game's own models in the game's own places, can be skipped, and can be watched again from the Codex.
+- **The wardens talk.** Each boss has lines of its own for the walk-in, for a change of phase, for winning and for losing. They remember the house: who fell to them last, whose child has come, how often you have met. The dead of the family speak too.
+- **The ledger.** 24 pages in the Hexmother's hand turn up one at a time, at milestones, and are kept in order on a Codex shelf. The late ones change what the early ones meant.
+
 **In the den**
 - **Enemies.** 48 common enemies across five biomes (the Crypt, the Hex Library, the Ossuary Forge, the Shadow Court and the Deep), the Servant, the One-Hit Monk, and elites with nine extra traits. The Fallen Kin are shades of the family's own dead heirs, drawn from their class and genes.
 - **Bosses.** Gatekeeper Galio, the Hexmother, the Bone Colossus, the Shade Knight and the First Keeper, plus a secret sixth boss. Bosses change phase and add moves.
@@ -63,8 +68,10 @@ The full rules and every number are in [`unity/DESIGN.md`](unity/DESIGN.md).
 **Teaching and polish**
 - **Lessons.** A rule is taught once, the first time it appears, on a short card with a small moving picture.
 - **Codex.** A picture book with 27 collapsible sections. Creatures, bosses, genes and gear appear as photos of their 3D models, and an entry stays a dark silhouette until the family has met it.
-- **Settings.** Sound, Visual sound cues, Reduced motion and (on phones) haptics; a Tips switch that turns the lesson cards off; a Music list that names every track and lets you choose the Hall's music; and Reset all progress, behind three confirmations.
-- **Languages.** English, Turkish, German and Spanish, switchable at any time (see [Languages](#languages)).
+- **Settings.** Sound, Visual sound cues, Reduced motion, Graphics (Auto, High, Light) and (on phones) haptics; a Tips switch that turns the lesson cards off; a Music list that names every track and lets you choose the Hall's music; and Reset all progress, behind three confirmations.
+- **Keyboard and controller.** The whole game, menus included, can be played without a mouse. The keys show on screen only while they are in use (Settings > Controls lists them).
+- **Keeping a house.** The summary of a run can be saved or shared as a picture. Settings > Backup writes the whole family as a code that can be pasted on another device. The web game keeps a copy for playing offline and can be installed from the browser.
+- **Languages.** English, Turkish, German, Spanish, French, Italian and Portuguese, switchable at any time (see [Languages](#languages)).
 - **Also.** A loading screen, a credits roll of about a minute over the 3D Hall (hold to hurry it) with its own song played once, haptics on phones, graphics diagnostics for odd devices (`?gfx=` switches, below), and a developer house (`?dev=1`: everything open and bought, an old tree that shows every family choice, a purse that never runs dry, kept in its own save).
 
 ## Engineering
@@ -75,8 +82,8 @@ The rules and the presentation are separate assemblies.
 
 | Assembly | Folder | What it holds | Size |
 | --- | --- | --- | --- |
-| `GaliosDen.Core` | `unity/Assets/GaliosDen/Scripts/Core` | Every rule: combat, the 14 attack patterns, the mini-games, heirs and genes, the family, gear, the Manor, the pact, the daily side, the run, the simulator. Plain C# with `noEngineReferences` set, so it cannot touch `UnityEngine`. | 140 files, about 32,000 lines |
-| `GaliosDen.Game` | `unity/Assets/GaliosDen/Scripts/Game` | Presentation: the scene, characters, world, UI, sound, input, platform services. It reads the core's events and draws them. | 206 files, about 70,000 lines |
+| `GaliosDen.Core` | `unity/Assets/GaliosDen/Scripts/Core` | Every rule: combat, the 14 attack patterns, the mini-games, heirs and genes, the family, gear, the Manor, the pact, the daily side, the run, the simulator. Plain C# with `noEngineReferences` set, so it cannot touch `UnityEngine`. | 176 files, about 42,000 lines |
+| `GaliosDen.Game` | `unity/Assets/GaliosDen/Scripts/Game` | Presentation: the scene, characters, world, UI, sound, input, platform services. It reads the core's events and draws them. | 331 files, about 116,000 lines |
 
 Some consequences:
 - A `Challenge` (one attack, one mini-game) runs on its own clock. It takes `PlayerAction`s and returns verdicts, and knows nothing about screens. `Duel` advances only when `Tick(dt)` is called. The same code runs in the game, in tests at any speed, and in the simulator.

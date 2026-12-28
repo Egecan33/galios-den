@@ -27,7 +27,7 @@ URL options, useful for demos and testing:
 | `?autopilot=perfect\|human\|novice` | A pilot plays the real controls: Perfect pushes deep, Human plays and leaves like the balance bot, Novice is sloppy |
 | `?speed=2` | Game speed, 0.25 to 8 |
 | `?fresh` | Ignores and does not touch the saved progress |
-| `?lang=tr` | Draws this session's new names from a language (en, tr, de, fr, es, it, pt) without changing the saved one. Only names change: the game's text is in English |
+| `?lang=tr` | Plays this session in that language (en, tr, de, fr, es, it, pt) without changing the saved one |
 | `?naming=0` | Skips the "Name your house" sheet of a new family and keeps the rolled name |
 | `?lab=1&pick=Sigil&depth=7` | Challenge Lab: plays one attack pattern or minigame on its own |
 | `?event=TitheBowl` | Deals that den event after the first fight of every floor |
@@ -35,6 +35,7 @@ URL options, useful for demos and testing:
 | `?genes=Seasick&hallgenes=1` | The heir by the Hall's fire (and the child highlighted in the picker) wears the `genes` list too, looks and senses (display only) |
 | `?menusenses=fight` | A Nearsighted heir's menus keep a fight's full blur, to compare with the readable menu blur |
 | `?gfx=nopost,noadd,noinst,noaa,nofog,dpr1,info` | Graphics diagnostics for one device's glitch, each word switching one suspect off for the session: full-screen passes, per-pixel added lights, GPU instancing, MSAA, fog, the canvas's high pixel ratio (`safe` = all of them); `info` draws a line of graphics facts (build, GPU, screen, pixel ratio, MSAA, shader precision) on top. Works with the saved game; never saved |
+| `?gfx=high` or `?gfx=light` | Forces the graphics level for the session, whatever Settings says. `noshadow`, `nobloom`, `nograde` and `noblur` switch one part of High off |
 | `?gfx=oldgfx,dpr2,nofxaa,oldlights,unlit,near,nodust` | More graphics A/B words. `oldgfx` brings back the picture before the speckle fix all at once: kit parts baked flush (faces on one plane fought in the depth buffer), the canvas capped at pixel ratio 2, no edge smoothing, four per-pixel lights. `dpr2`, `nofxaa`, `oldlights` bring back one part each. `unlit` draws the toon surfaces in plain colour, `near` moves the camera's near plane to 0.3 m, `nodust` hides particle systems. `info` also shows depth bits, the scene's real MSAA samples, smoothing on or off, canvas ratio and frame rate. Never saved |
 | `?fresh&stock=1` | A fresh family that has been down a while: every boss but the secret one beaten, curses and the pact open, part of the manor built, gear in the satchel |
 | `?fresh&stock=1&autopilot=perfect&mode=BossRush` | The autopilot descends in that mode (BossRush, Gauntlet, DailyDen, Classic) when the family has it |
