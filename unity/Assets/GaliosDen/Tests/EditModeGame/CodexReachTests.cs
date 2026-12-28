@@ -10,6 +10,7 @@ using GaliosDen.Core.Meta;
 using GaliosDen.Core.Minigames;
 using GaliosDen.Core.Model;
 using GaliosDen.Core.Modes;
+using GaliosDen.Core.Story;
 using GaliosDen.Core.World;
 using GaliosDen.Game.UI;
 using NUnit.Framework;
@@ -26,8 +27,8 @@ namespace GaliosDen.Game.EditTests
     /// floors, a gene the breeding roll can draw, a combo of two such genes
     /// that may share a body, an heirloom or pact condition behind a boss
     /// that can be met, an event that can be dealt, a feat whose rule the
-    /// tables can meet, a lesson whose trigger exists, and a scene that comes
-    /// due when its boss falls.
+    /// tables can meet, a lesson whose trigger exists, a scene that comes
+    /// due when its boss falls, and a ledger page that a long-lived house finds.
     /// </summary>
     public sealed class CodexReachTests
     {
@@ -72,6 +73,8 @@ namespace GaliosDen.Game.EditTests
             Assert.That(Reachable("lesson:basics:NoSuchLesson"), Is.False);
             Assert.That(Reachable("nosuch:page"), Is.False);
             Assert.That(Reachable("scene:NoSuchScene"), Is.False);
+            Assert.That(Reachable("ledger:99"), Is.False);
+            Assert.That(LedgerFound(Bosses.Where(b => b != BossId.Colossus)).Contains("ledger:07"), Is.False, "a page about a boss nobody can meet");
         }
 
         private static bool Reachable(string key)
@@ -96,6 +99,7 @@ namespace GaliosDen.Game.EditTests
                 case "pact": return PactReachable(id);
                 case "lesson": return LessonReachable(LessonCatalog.Get(id));
                 case "scene": return Enum.TryParse(id, out SceneId scene) && SceneReachable(scene);
+                case "ledger": return LedgerFound(Bosses).Contains(key);
                 default: return false;
             }
         }
@@ -201,6 +205,32 @@ namespace GaliosDen.Game.EditTests
             if (scene == SceneId.Opening) return Scenes.OpeningDue(new Progression());
             var boss = Scenes.BossOf(scene);
             return boss.HasValue && Bosses.Contains(boss.Value) && Scenes.DueAtFall(new Progression(), GameModeId.Bloodline, boss.Value) == scene;
+        }
+
+        /// <summary>The pages a house finds, one descent at a time, once it has lived long and met and beaten every one of <paramref name="bosses"/>.</summary>
+        private static HashSet<string> LedgerFound(IEnumerable<BossId> bosses)
+        {
+            const int many = 1000;
+            var facts = new LedgerFacts
+            {
+                Descents = many, Fallen = many, Escapes = many, Weddings = many, LaidToRest = many, GoldBanked = many * many,
+                DeepestFloor = Floors, GalioBeaten = many, HexmotherBeaten = many,
+            };
+            foreach (var boss in bosses)
+            {
+                facts.Met.Add(boss);
+                facts.Beaten.Add(boss);
+            }
+
+            var book = new StoryBook();
+            var found = new HashSet<string>();
+            for (var page = LedgerPages.Next(facts, book); page != null && book.AddPage(page.Number); page = LedgerPages.Next(facts, book))
+            {
+                found.Add(page.Key);
+                facts.PagesFound++;
+            }
+
+            return found;
         }
 
         private static bool PactReachable(string id)

@@ -135,6 +135,18 @@ namespace GaliosDen.Core.Tests.Locale
         /// </summary>
         public static List<Item> Missing(LocTable table, IEnumerable<Item> items)
         {
+            // The whole game against one table is asked for by several tests and by the reports.
+            if (!ReferenceEquals(items, _asked)) Answers.Clear();
+            _asked = items;
+            if (!Answers.TryGetValue(table, out var answer)) Answers.Add(table, answer = FindMissing(table, items));
+            return answer;
+        }
+
+        private static IEnumerable<Item> _asked;
+        private static readonly Dictionary<LocTable, List<Item>> Answers = new Dictionary<LocTable, List<Item>>();
+
+        private static List<Item> FindMissing(LocTable table, IEnumerable<Item> items)
+        {
             var keys = new HashSet<string>(StringComparer.Ordinal);
             var folded = new HashSet<string>(StringComparer.Ordinal);
             var all = new List<string>();
@@ -160,7 +172,7 @@ namespace GaliosDen.Core.Tests.Locale
                         break;
                     default:
                         bool glued = item.Kind == Kind.Fragment || (item.Text.Length > 0 && (char.IsWhiteSpace(item.Text[0]) || char.IsPunctuation(item.Text[0])));
-                        ok = Pieces(item.Text).All(piece => all.Any(k => PieceFits(piece, k, glued)));
+                        ok = Pieces(item.Text).All(piece => all.Any(PieceFits(piece, glued)));
                         break;
                 }
 
@@ -189,10 +201,13 @@ namespace GaliosDen.Core.Tests.Locale
             }
         }
 
-        /// <summary>A piece is covered by a key that is the piece with its holes filled by slots, or (for a glued fragment) that holds the piece.</summary>
-        private static bool PieceFits(string piece, string key, bool fragment)
+        /// <summary>
+        /// A piece is covered by a key that is the piece with its holes filled by slots, or (for a glued fragment) that
+        /// holds the piece. Its pattern is made once and then asked of every key.
+        /// </summary>
+        private static Func<string, bool> PieceFits(string piece, bool fragment)
         {
-            if (key.IndexOf(piece.Replace("{…}", string.Empty).Trim(), StringComparison.OrdinalIgnoreCase) >= 0 && piece.IndexOf("{…}", StringComparison.Ordinal) < 0) return true;
+            string whole = piece.IndexOf("{…}", StringComparison.Ordinal) < 0 ? piece.Trim() : null;
             // The sink reads numbers as holes too ("Clear 3 floors" is "Clear {0} floors"), and the piece lost its outer punctuation.
             var pattern = new StringBuilder(@"^[\s\p{P}\p{S}]*");
             string[] bits = piece.Split(new[] { "{…}" }, StringSplitOptions.None);
@@ -204,7 +219,11 @@ namespace GaliosDen.Core.Tests.Locale
 
             pattern.Append(@"[\s\p{P}\p{S}]*$");
             string p = fragment ? pattern.ToString().Trim('^', '$') : pattern.ToString();
-            return Regex.IsMatch(key, p, RegexOptions.IgnoreCase | RegexOptions.Singleline);
+            var fits = new Regex(p, RegexOptions.IgnoreCase | RegexOptions.Singleline);
+            // Only holes and numbers may differ, so a key without the piece's longest run of words cannot match: most keys go here.
+            string run = bits.SelectMany(b => Regex.Split(b, @"\d+")).OrderByDescending(b => b.Length).First();
+            return key => (whole != null && key.IndexOf(whole, StringComparison.OrdinalIgnoreCase) >= 0)
+                || (key.IndexOf(run, StringComparison.OrdinalIgnoreCase) >= 0 && fits.IsMatch(key));
         }
 
         // ---------- The catalogs ----------
