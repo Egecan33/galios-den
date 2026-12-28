@@ -334,7 +334,10 @@ namespace GaliosDen.Game.UI
             if (canClaim && !Motion.Reduced) Motion.Punch((RectTransform)medallion.transform, 0.08f, 0.4f);
             Line(card, "The Hearth", left, new Vector2(190 + 230, -52), 460, 38, TypeKit.Ivory, TextStyle.BodyStrong);
             int streak = hearth.ShownStreak(day);
-            Line(card, streak > 0 ? $"Streak {streak} days  ·  best {hearth.BestStreak}" : "Light it today to start a streak", left, new Vector2(190 + 230, -100), 460, 30, TypeKit.Parchment);
+            var streakLine = Line(card, streak > 0 ? $"Streak {streak} days  ·  best {hearth.BestStreak}" : "Light it today to start a streak", left, new Vector2(190 + 243, -100), 486, 30, TypeKit.Parchment);
+            streakLine.enableAutoSizing = true; // the German line is a hair longer than its room
+            streakLine.fontSizeMin = 28f;
+            streakLine.fontSizeMax = 30f;
 
             // This week's seven days: lit where a gift was taken, ringed for today.
             int first = LiveCalendar.FirstDayOfWeek(live.Week);
@@ -369,7 +372,7 @@ namespace GaliosDen.Game.UI
                     taken ? Palette.Flame.WithAlpha(0.9f) : next ? UiColors.Gold : UiColors.Ivory.WithAlpha(0.16f), true);
             }
 
-            var claim = Action(card, "ClaimGift", canClaim ? "CLAIM" : "TAKEN", new Vector2(1, 1), new Vector2(-150, -96), new Vector2(240, 110),
+            var claim = Action(card, "ClaimGift", canClaim ? "CLAIM" : "TAKEN", new Vector2(1, 1), new Vector2(-164, -96), new Vector2(276, 110),
                 canClaim ? ButtonKind.Primary : ButtonKind.Secondary, ClaimGift, canClaim ? IconId.Flame : IconId.Check);
             if (!canClaim) claim.SetLocked($"Come back in {LiveCalendar.HoursToNextDay(_family.Clock.UtcNow)} h for the next gift");
 

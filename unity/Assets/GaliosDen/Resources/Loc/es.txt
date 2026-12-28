@@ -13191,12 +13191,12 @@ msgstr "SELLADO HASTA QUE CAIGA {boss}"
 #. {0}: loot rarity shift in percent; pact payoff part, lower case
 #: Game/UI/Pact/PactSheet.cs:211
 msgid "loot {0}% rarer"
-msgstr "botín un {0} % más raro"
+msgstr "botín {0} % más raro"
 
 #. {0}: score multiplier (e.g. 1.4); pact payoff part, lower case
 #: Game/UI/Pact/PactSheet.cs:211
 msgid "score ×{0}"
-msgstr "puntuación ×{0}"
+msgstr "puntos ×{0}"
 
 #. {0}: highest Blight the player may swear now; pact sheet line
 #: Game/UI/Pact/PactSheet.cs:212

@@ -95,6 +95,9 @@ namespace GaliosDen.Game.UI
             _pays = _ui.Type.Text(_panel, "Pays", "", TextStyle.Caption, top, new Vector2(150, -224), new Vector2(740, 42), TextAlignmentOptions.Left);
             _pays.color = TypeKit.Parchment;
             _pays.textWrappingMode = TextWrappingModes.NoWrap;
+            _pays.enableAutoSizing = true; // three-digit bonuses in a long language give up a little size, not their end
+            _pays.fontSizeMin = 26f;
+            _pays.fontSizeMax = _pays.fontSize;
             _rank = _ui.Type.Text(_panel, "Rank", "", TextStyle.Caption, top, new Vector2(150, -266), new Vector2(740, 42), TextAlignmentOptions.Left);
             _rank.color = UiColors.Gold;
             _rank.textWrappingMode = TextWrappingModes.NoWrap;
