@@ -66,7 +66,7 @@ namespace GaliosDen.Game.Tests
         [UnityTest]
         public IEnumerator The_match_sheet_and_the_card_show_the_choices_and_fit_in_every_language()
         {
-            foreach (var language in new[] { "en", "tr", "de", "es", "it" })
+            foreach (var language in new[] { "en", "tr", "de", "es", "it", "pt" })
             foreach (var (w, h) in Sizes)
             {
                 UiHarness.Language = language;

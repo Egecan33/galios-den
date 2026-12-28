@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using GaliosDen.Core.Locale;
 using NUnit.Framework;
 
@@ -180,6 +181,7 @@ msgstr """"
             Assert.That(Loc.ListIn("es", new[] { "Agua", "Hierro" }), Is.EqualTo("Agua y Hierro"));
             Assert.That(Loc.ListIn("it", new[] { "Arma", "Elmo", "Anello" }), Is.EqualTo("Arma, Elmo e Anello"));
             Assert.That(Loc.ListIn("it", new[] { "Arma", "Elmo" }), Is.EqualTo("Arma ed Elmo"));
+            Assert.That(Loc.ListIn("pt", new[] { "Elmo", "Anel", "Botas" }), Is.EqualTo("Elmo, Anel e Botas"));
         }
 
         [Test]
@@ -203,6 +205,7 @@ msgstr """"
             Assert.That(LangRules.Plural("tr", 3), Is.EqualTo("other"));
             Assert.That(LangRules.Plural("es", 1), Is.EqualTo("one"));
             Assert.That(LangRules.Plural("it", 0), Is.EqualTo("other"));
+            Assert.That(new[] { 0, 1, 1.5, 2 }.Select(n => LangRules.Plural("pt", n)), Is.EqualTo(new[] { "other", "one", "one", "other" }));
         }
 
         [Test]
@@ -212,6 +215,7 @@ msgstr """"
             Assert.That(LangRules.Number("1.5", "tr"), Is.EqualTo("1,5"));
             Assert.That(LangRules.Number("12,345.25", "es"), Is.EqualTo("12.345,25"));
             Assert.That(LangRules.Number("12,345.25", "it"), Is.EqualTo("12.345,25"));
+            Assert.That(LangRules.Number("12,345.25", "pt"), Is.EqualTo("12.345,25"));
             Assert.That(LangRules.Number("05", "tr"), Is.EqualTo("05"));
             Assert.That(LangRules.Number("1.5", "en"), Is.EqualTo("1.5"));
         }
@@ -222,6 +226,7 @@ msgstr """"
         [TestCase("46%", "de", "46\u00A0%")]
         [TestCase("3.2%", "es", "3,2\u00A0%")]
         [TestCase("3.2%", "it", "3,2%")]
+        [TestCase("+3.2%", "pt", "+3,2%")]
         [TestCase("46%", "en", "46%")]
         [TestCase("1:05", "tr", "1:05")]
         [TestCase("%", "tr", "%")]
@@ -254,6 +259,30 @@ msgstr """"
         {
             var slots = new Dictionary<string, string> { { "name", "Ayşe" }, { "0", "3" } };
             Assert.That(Translator.Render("{name|gen} kılıcı, {0|loc} kırıldı", slots, "tr"), Is.EqualTo("Ayşe'nin kılıcı, 3'te kırıldı"));
+        }
+
+        [TestCase("A Cripta", "da Cripta")]
+        [TestCase("A CRIPTA", "DA CRIPTA")]
+        [TestCase("As Profundezas", "das Profundezas")]
+        [TestCase("o covil", "do covil")]
+        [TestCase("Gabalio", "de Gabalio")]
+        [TestCase("COLOSSO DE OSSOS", "DE COLOSSO DE OSSOS")]
+        [TestCase("Aranha Avantajada", "de Aranha Avantajada")]
+        [TestCase("<color=#FF3300>O Cavaleiro Sombrio</color>", "<color=#FF3300>do Cavaleiro Sombrio</color>")]
+        public void Portuguese_de_joins_the_article_behind_it(string name, string expected)
+        {
+            var slots = new Dictionary<string, string> { { "home", name } };
+            Assert.That(Translator.Render("{home|de}", slots, "pt"), Is.EqualTo(expected));
+        }
+
+        [TestCase("O Guardião Gabalio", "o Guardião Gabalio")]
+        [TestCase("O Guardião Gabalio, a Bruxa-Mãe e O Colosso de Ossos", "o Guardião Gabalio, a Bruxa-Mãe e o Colosso de Ossos")]
+        [TestCase("Gabalio", "Gabalio")]
+        [TestCase("AS PROFUNDEZAS", "AS PROFUNDEZAS")]
+        public void Portuguese_articles_are_small_in_mid_sentence(string name, string expected)
+        {
+            var slots = new Dictionary<string, string> { { "boss", name } };
+            Assert.That(Translator.Render("{boss|mid}", slots, "pt"), Is.EqualTo(expected));
         }
 
         [Test]

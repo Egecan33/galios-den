@@ -455,6 +455,7 @@ namespace GaliosDen.Core.Locale
                 else if (mod == "lower") value = LangRules.Lower(value, language);
                 else if (mod == "cap") value = LangRules.Capitalize(value, language);
                 else if (TurkishSuffix.TryParse(mod, out var kind)) value = TurkishSuffix.Attach(value, kind);
+                else if (language == Languages.Portuguese && PortugueseArticle.TryApply(mod, value, out string bent)) value = bent;
             }
 
             return value;
