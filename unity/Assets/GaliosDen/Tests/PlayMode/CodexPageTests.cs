@@ -11,6 +11,7 @@ using GaliosDen.Core.Model;
 using GaliosDen.Core.Modes;
 using GaliosDen.Core.Randomness;
 using GaliosDen.Core.Runs;
+using GaliosDen.Core.Story;
 using GaliosDen.Core.World;
 using GaliosDen.Game.Flow;
 using GaliosDen.Game.UI;
@@ -480,6 +481,8 @@ namespace GaliosDen.Game.Tests
             {
                 for (int r = 0; r < GearRarities.Count; r++) codex.FindGear(GearItem.KeyOf(info.Id, (GearRarity)r));
             }
+
+            foreach (var page in LedgerPages.All) family.Story.AddPage(page.Number);
 
             // Every den event met, every choice taken.
             foreach (var info in DenEventCatalog.All)

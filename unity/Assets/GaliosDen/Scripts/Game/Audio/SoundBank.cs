@@ -207,8 +207,10 @@ namespace GaliosDen.Game.Audio
             }
         }
 
-        private void Voice(AudioClip clip, float volume, float pitch)
+        private AudioSource Voice(AudioClip clip, float volume, float pitch)
         {
+            // A sentence is never cut short by the fourteenth sound after it.
+            if (_voices[_next] == _speaking && _speaking.isPlaying) _next = (_next + 1) % _voices.Count;
             var voice = _voices[_next];
             _next = (_next + 1) % _voices.Count;
             voice.Stop();
@@ -216,7 +218,39 @@ namespace GaliosDen.Game.Audio
             voice.volume = volume * Room(volume) * _effectsGain;
             voice.pitch = pitch * MufflePitch;
             voice.Play();
+            return voice;
         }
+
+        private AudioSource _speaking;
+        private float _speaksUntil;
+
+        /// <summary>
+        /// Plays a recorded line; the music and the ambience step back while it
+        /// lasts. A new line cuts the last one off. False when there is no
+        /// recording, and then nothing happens.
+        /// </summary>
+        public bool Speak(AudioClip clip, float volume = 1f)
+        {
+            if (clip == null || !isActiveAndEnabled) return false;
+            Hush();
+            _crowd = 0f; // a roar a moment ago does not make the words quiet
+            _speaking = Voice(clip, volume, 1f);
+            _speaksUntil = Time.unscaledTime + clip.length;
+            Listen(this, true);
+            return true;
+        }
+
+        /// <summary>Ends the line that is being spoken, if any.</summary>
+        public void Hush()
+        {
+            if (_speaking == null) return;
+            _speaking.Stop();
+            _speaking = null;
+            Listen(this, false);
+        }
+
+        /// <summary>A recorded line is being spoken.</summary>
+        public bool Speaking => _speaking != null;
 
         private static AudioClip Clip(string name, float[] data)
         {
@@ -266,6 +300,7 @@ namespace GaliosDen.Game.Audio
         /// </summary>
         private void Update()
         {
+            if (_speaking != null && Time.unscaledTime >= _speaksUntil) Hush();
             float duckTarget = Listening ? DuckLevel : 1f;
             float duckRate = Listening ? (1f - DuckLevel) / DuckDownSeconds : (1f - DuckLevel) / DuckUpSeconds;
             _duck = Mathf.MoveTowards(_duck, duckTarget, Time.unscaledDeltaTime * duckRate);

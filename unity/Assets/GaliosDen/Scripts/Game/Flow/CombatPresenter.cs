@@ -98,7 +98,11 @@ namespace GaliosDen.Game.Flow
         {
             _c = context;
             _host = host;
+            Speech = new WardenSpeech(context);
         }
+
+        /// <summary>What the wardens and the family's dead say in this fight.</summary>
+        public WardenSpeech Speech { get; }
 
         public EnemyView Enemy { get; private set; }
 
@@ -203,7 +207,7 @@ namespace GaliosDen.Game.Flow
         public float HoldUntil => _holdUntil;
 
         /// <summary>True while a walk-in, an entrance, a phase shift or a death is still playing, or a phase or room banner is still up.</summary>
-        public bool Holding => Time.time < _holdUntil || BannerHolds;
+        public bool Holding => Time.time < _holdUntil || BannerHolds || Speech.Waits;
 
         /// <summary>A banner the flow waits for is due, waiting for its turn or up.</summary>
         private bool BannerHolds => Time.unscaledTime < _bannerUntil || !_c.Popups.BannerGone(_bannerTicket);
@@ -248,6 +252,7 @@ namespace GaliosDen.Game.Flow
             _recovery?.Hide();
             _c.Hud.SetSatchel(0, false);
             LastQuote = null;
+            Speech.Clear();
             run.HealthPotionDrunk += r => OnPotion(true, r);
             run.RagePotionDrunk += r => OnPotion(false, r);
             _shownGold = 0;
@@ -267,6 +272,7 @@ namespace GaliosDen.Game.Flow
             DropEnemy();
             _encounter = null;
             _c.Dungeon.ClearExit();
+            Speech.Clear();
             _mark = null;
             if (_standing != null) _standing.Refresh(null);
             _c.Ring.Hide();
@@ -421,6 +427,7 @@ namespace GaliosDen.Game.Flow
         /// <summary>A step is about to play: a boss swings its own clip to meet the attack's impact.</summary>
         public void StepStarting(DuelStep step)
         {
+            Speech.Clear();
             var view = Enemy;
             if (view == null || !view.Alive || step.Kind != DuelStepKind.Attack || !step.Pattern.HasValue) return;
             if (view.Clips is RigClips) return; // the views wind a plain rig up and swing it
@@ -560,8 +567,12 @@ namespace GaliosDen.Game.Flow
             float quoteLife = enemy.IsBoss ? BossQuoteLife : QuoteLife;
             // A shade whose body still holds gear says so: that is what this fight is for.
             string quote = body != null && body.Count > 0 ? ShadeGearQuote : enemy.Traits.Quote;
+            // The wardens and the family's dead speak on the plate; everybody else's line floats up as they come.
+            float entrance = enemy.IsBoss ? BossBannerHold + BannerFades : quoteAt + quoteLife;
+            string said = Speech.Greet(_run, _heir, encounter, Enemy, entrance, quote == ShadeGearQuote ? quote : null);
+            if (said != null) quote = said;
+            else _host.StartCoroutine(Say(quote, quoteAt, quoteLife, enemy.IsBoss));
             LastQuote = quote;
-            _host.StartCoroutine(Say(quote, quoteAt, quoteLife, enemy.IsBoss));
             if (!enemy.IsBoss && !string.IsNullOrEmpty(quote)) Hold(quoteAt + quoteLife);
 
             _c.Hud.Hint(Tutorial ? "Tap to parry, swipe to dodge, then slash on your turn" : null);
@@ -576,7 +587,9 @@ namespace GaliosDen.Game.Flow
             if (view.Clips is GalioClips) _galioIntroduced = true;
             float clip = first ? view.Clips.Intro() : view.Clips.Roar();
             Lock(clip);
-            Hold(Mathf.Min(clip, first ? 3.4f : 1.8f));
+            clip = Mathf.Min(clip, first ? 3.4f : 1.8f);
+            Hold(clip);
+            Speech.Entrance(Mathf.Max(clip, _bannerUntil - Time.unscaledTime));
         }
 
         private static HeroSpec ShadeSpec(Heir shade) => new HeroSpec(shade.Class, shade.Genes, shade.Look);
@@ -1062,6 +1075,7 @@ namespace GaliosDen.Game.Flow
                     bool Standing() => Enemy == view && view.Enemy.Hp > 0;
                     if (Standing()) _bannerTicket = _c.Popups.Banner(title, subtitle, color, PhaseBannerHold, Standing);
                 }));
+                Speech.Turn(_run, _heir, _encounter, view, phase, PhaseBannerDelay + PhaseBannerHold + BannerFades);
             }
 
             _c.Sound.Play(Sfx.Roar, 1f, view.VoicePitch * 0.85f, 0f);
@@ -1117,6 +1131,7 @@ namespace GaliosDen.Game.Flow
             var enemy = view.Enemy;
             var encounter = _encounter;
             _c.Hud.HideEnemy();
+            Speech.Beaten(_run, _heir, encounter, view);
             // A boss somebody is about to hear out does not fly apart: it goes down, and the scene takes it from there.
             bool heardOut = enemy.IsBoss && encounter?.Boss != null && SceneFollows != null && SceneFollows(encounter.Boss.Value);
             float clip = !view.Clips.OwnsDeath ? 0f
@@ -1259,7 +1274,11 @@ namespace GaliosDen.Game.Flow
             _c.Camera.Shake(0.8f);
             _c.Ring.Hide();
             _c.Hud.HideEnemy();
+            Speech.Won(_run, _heir, _encounter, Enemy, Reduced ? FallSeconds : FallSeconds + 0.8f * 0.7f);
         }
+
+        /// <summary>What the director gives a fall before the summary; the slow motion stretches it.</summary>
+        public const float FallSeconds = 1.5f;
 
         private void OnEnemyHealed(int amount)
         {

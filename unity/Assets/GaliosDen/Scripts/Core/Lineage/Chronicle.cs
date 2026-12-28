@@ -33,6 +33,9 @@ namespace GaliosDen.Core.Lineage
 
         /// <summary>Lessons stopped: the teacher died, or the pupil went down first.</summary>
         LessonsCutShort,
+
+        /// <summary>Someone went down and did not come home: how the house went on.</summary>
+        Missed,
     }
 
     /// <summary>

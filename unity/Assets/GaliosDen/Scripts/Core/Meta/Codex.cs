@@ -325,6 +325,8 @@ namespace GaliosDen.Core.Meta
             int added = 0;
             foreach (var page in pages)
             {
+                // A ledger page is found after the marks began, however old the family is: it stays new.
+                if (page != null && page.StartsWith(Story.LedgerPage.KeyPrefix, StringComparison.Ordinal)) continue;
                 if (Read(page)) added++;
             }
 

@@ -15201,3 +15201,798 @@ msgstr "Passa onde um chefe do covil cai diante da família pela primeira vez."
 
 msgid "WATCH THE SCENE"
 msgstr "VER A CENA"
+
+msgid "Another one. Wipe your feet."
+msgstr "Mais visita. Limpe os pés."
+
+msgid "The gate is shut. It says so. On the gate."
+msgstr "O portão está fechado. Está escrito. No portão."
+
+msgid "Do you people not have work?"
+msgstr "Vocês não têm trabalho, não?"
+
+msgid "It is always the gold. Nobody ever comes for the view."
+msgstr "É sempre pelo ouro. Ninguém nunca vem pela vista."
+
+msgid "Be quick. I have been on my feet since the gate was wood."
+msgstr "Seja breve. Estou de pé desde que o portão era de madeira."
+
+msgid "That nose again. Whose are you?"
+msgstr "De novo esse nariz. Você é de que família?"
+
+msgid "I know your footsteps now. I did not ask to."
+msgstr "Já conheço os seus passos. Eu não pedi por isso."
+
+msgid "Mind the hinges. I oiled them this morning."
+msgstr "Cuidado com as dobradiças. Passei óleo hoje de manhã."
+
+msgid "{house}. I can spell it now."
+msgstr "{house}. Agora já sei escrever."
+
+msgid "I moved the stone your lot always trips on."
+msgstr "Tirei do lugar a pedra em que vocês sempre tropeçam."
+
+msgid "Nobody else comes back. Only your house."
+msgstr "Ninguém mais volta. Só a sua casa."
+
+msgid "Good evening, {heir}. Yes. I asked."
+msgstr "Boa noite, {heir}. Sim. Eu perguntei."
+
+msgid "I told them below you were coming. Nobody laughed."
+msgstr "Avisei lá embaixo que você vinha. Ninguém riu."
+
+msgid "I hoped it would be one of you."
+msgstr "Eu esperava que fosse alguém de vocês."
+
+msgid "I leave the lamp lit for you. Say nothing of it below."
+msgstr "Deixo a lamparina acesa para você. Não conte lá embaixo."
+
+msgid "If I let anyone through, it would be you. I do not let anyone through."
+msgstr "Se eu deixasse alguém passar, seria você. Eu não deixo ninguém passar."
+
+msgid "Gate's open. Come on. Somebody still has to check."
+msgstr "Está aberto. Vamos. Alguém ainda precisa conferir."
+
+msgid "Evening, cousin."
+msgstr "Boa noite, parente."
+
+msgid "I could just let you by. We would both be ashamed."
+msgstr "Eu podia só deixar você passar. A gente ia ficar com vergonha."
+
+msgid "The key hangs on a nail now. Some days I forget it."
+msgstr "Agora a chave fica num prego. Tem dia que eu esqueço dela."
+
+msgid "There are still people down there. Go and get them. After me."
+msgstr "Ainda tem gente lá embaixo. Vá buscar. Depois de mim."
+
+msgid "The floor is still wet. You could have waited."
+msgstr "O chão ainda está molhado. Você podia ter esperado."
+
+msgid "So soon? Did nobody at home say no?"
+msgstr "Já de volta? Ninguém em casa disse não?"
+
+msgid "The one who raised you stood right there. Lower guard, though."
+msgstr "Quem criou você ficou bem ali. Só que com a guarda mais baixa."
+
+msgid "{kin} fell on that step. I swept it myself."
+msgstr "{kin} caiu naquele degrau. Eu mesmo varri."
+
+msgid "{years} years since {kin}. I still walk round the spot."
+msgstr "{years} anos desde {kin}. Ainda dou a volta naquele ponto."
+
+msgid "Yes, me again. Somebody has to do the nights."
+msgstr "Sim, eu de novo. Alguém tem que fazer as noites."
+
+msgid "Your lot again. I had the gate mended after last time."
+msgstr "Vocês de novo. Mandei consertar o portão depois da última vez."
+
+msgid "Do not look so pleased. I was tired that day."
+msgstr "Tire esse sorriso do rosto. Naquele dia eu estava cansado."
+
+msgid "That is my spare key. I looked everywhere for that."
+msgstr "Essa é a minha chave reserva. Procurei por toda parte."
+
+msgid "Your house has sent me {met}. I count. The nights are long."
+msgstr "Sua casa já me mandou {met}. Eu conto. As noites são longas."
+
+msgid "The light went out below for a while. Nobody tells me anything."
+msgstr "A luz ficou apagada um tempo lá embaixo. Ninguém me conta nada."
+
+msgid "A Bard. Keep it down. People are dead in here."
+msgstr "Música. Mais baixo. Tem gente morta aqui."
+
+msgid "Duck. That arch is older than you are."
+msgstr "Abaixe a cabeça. Esse arco é mais velho que você."
+
+msgid "Where? Oh. Down there."
+msgstr "Onde? Ah. Aí embaixo."
+
+msgid "Right. Sleeves up."
+msgstr "Certo. Mangas arregaçadas."
+
+msgid "That one I felt."
+msgstr "Essa eu senti."
+
+msgid "Stop. You are good. Stop anyway."
+msgstr "Pare. Você luta bem. Pare mesmo assim."
+
+msgid "There it is. Your house always finds that gap."
+msgstr "Pronto. Sua casa sempre acha essa brecha."
+
+msgid "Harder. The hinges can take it."
+msgstr "Mais forte. As dobradiças aguentam."
+
+msgid "The gate stays shut."
+msgstr "O portão continua fechado."
+
+msgid "I will get the broom."
+msgstr "Vou buscar a vassoura."
+
+msgid "They will send another. They always do."
+msgstr "Vão mandar mais alguém. Sempre mandam."
+
+msgid "I am sorry. This is the job."
+msgstr "Sinto muito. É o trabalho."
+
+msgid "Get up. No? No."
+msgstr "Levante. Não? Não."
+
+msgid "Rest a while. I will hold the door."
+msgstr "Descanse um pouco. Eu seguro a porta."
+
+msgid "That was close. I will not tell anyone."
+msgstr "Foi por pouco. Não vou contar a ninguém."
+
+msgid "The same step. I am having that step taken out."
+msgstr "O mesmo degrau. Vou mandar tirar esse degrau."
+
+msgid "Mind the step."
+msgstr "Cuidado com o degrau."
+
+msgid "Go on, then. Before I change my mind."
+msgstr "Vá, então. Antes que eu mude de ideia."
+
+msgid "Nobody saw that."
+msgstr "Ninguém viu isso."
+
+msgid "Take the torch by the stairs. It is dark below."
+msgstr "Leve a tocha perto da escada. Lá embaixo é escuro."
+
+msgid "Well fought. Do not repeat that below."
+msgstr "Bela luta. Não repita isso lá embaixo."
+
+msgid "Still got it. Go on, cousin."
+msgstr "Ainda levo jeito. Pode ir, parente."
+
+msgid "Turn around, little one. The stairs work both ways."
+msgstr "Dê meia-volta, criança. A escada funciona nos dois sentidos."
+
+msgid "You are trembling. Good. Trembling people go home."
+msgstr "Você está tremendo. Que bom. Quem treme volta para casa."
+
+msgid "Say your name slowly. I want to spell it right."
+msgstr "Diga seu nome devagar. Quero escrever direito."
+
+msgid "Have you eaten? No. They never feed you first."
+msgstr "Você comeu? Não. Nunca dão comida a vocês antes."
+
+msgid "I have one clean line left. Please do not need it."
+msgstr "Só me resta uma linha limpa. Por favor, não precise dela."
+
+msgid "I had a son who stood like that."
+msgstr "Eu tinha um filho que ficava de pé assim."
+
+msgid "Come here, let me look at you. Then we will fight."
+msgstr "Venha cá, deixe eu ver você. Depois a gente luta."
+
+msgid "I am rubbing them out. One by one. It takes longer than writing."
+msgstr "Estou apagando os nomes. Um por um. Demora mais do que escrever."
+
+msgid "You did not even wait for the ink to dry."
+msgstr "Você nem esperou a tinta secar."
+
+msgid "I have a page for the one who raised you. Would you like to see it?"
+msgstr "Tenho uma página de quem criou você. Quer ver?"
+
+msgid "{kin}. Third line, blue ink. I took care over it."
+msgstr "{kin}. Terceira linha, tinta azul. Caprichei."
+
+msgid "One of you got past me. I was glad. Do not tell him."
+msgstr "Alguém de vocês passou por mim. Fiquei contente. Não conte a ele."
+
+msgid "That is my thread you are wearing. Hold still, it is coming loose."
+msgstr "Esse fio que você veste é meu. Não se mexa, está soltando."
+
+msgid "I no longer lay a place for him at table."
+msgstr "Já não ponho o prato dele na mesa."
+
+msgid "You are half asleep. Lie down. No. Not here."
+msgstr "Você está dormindo em pé. Deite. Não. Aqui não."
+
+msgid "Still here? Then I must be worse."
+msgstr "Ainda aqui? Então eu preciso ser pior."
+
+msgid "Go home. Go home. Go home."
+msgstr "Vá para casa. Vá para casa. Vá para casa."
+
+msgid "I could do this gently. It would not help you."
+msgstr "Eu podia fazer isso com carinho. Não ia ajudar você."
+
+msgid "Hush. I have your name."
+msgstr "Silêncio. Eu tenho o seu nome."
+
+msgid "There. One more line. I did ask you."
+msgstr "Pronto. Mais uma linha. Eu bem que pedi."
+
+msgid "{heir}. There. A good name to write."
+msgstr "{heir}. Pronto. Um nome bom de escrever."
+
+msgid "I have put you next to the one who raised you."
+msgstr "Seu nome ficou ao lado de quem criou você."
+
+msgid "Good. Good. Leave the page empty."
+msgstr "Bom. Bom. Deixe a página vazia."
+
+msgid "The next one is heavy. Do not stand still."
+msgstr "O próximo é pesado. Saia do lugar."
+
+msgid "You hit like my eldest."
+msgstr "Você bate como o meu mais velho."
+
+msgid "Up the stairs is home. Down is only down."
+msgstr "Subindo a escada é casa. Descendo é só para baixo."
+
+msgid "All I wanted was the gold. A drink of water. To go home."
+msgstr "Eu só queria o ouro. Um gole d'água. Ir para casa."
+
+msgid "That arm was mine. Mine. It was a good arm."
+msgstr "Esse braço era meu. Meu. Era um bom braço."
+
+msgid "There is room. There is not. There is always room."
+msgstr "Tem lugar. Não tem. Sempre tem lugar."
+
+msgid "Come closer. No, run. No. Who said run?"
+msgstr "Chegue mais perto. Não, corra. Não. Quem disse corra?"
+
+msgid "Already? We have not finished putting the last one in."
+msgstr "Já? Ainda nem acabamos de encaixar a última pessoa."
+
+msgid "Look how you have grown. Who said that? I did. I did."
+msgstr "Como você cresceu. Quem disse isso? Eu. Eu."
+
+msgid "{kin} is here. Third rib. Says hello. Says run."
+msgstr "{kin} está aqui. Terceira costela. Manda oi. Manda correr."
+
+msgid "One of us knows you. Let me through. Let me see."
+msgstr "Alguém aqui conhece você. Me deixem passar. Me deixem ver."
+
+msgid "You broke us once. We are better. Worse. We are more."
+msgstr "Você já nos quebrou uma vez. Estamos melhor. Pior. Somos mais."
+
+msgid "That is ours you carry. Keep it. Give it back. Keep it."
+msgstr "É nosso isso que você leva. Fique com ele. Devolva. Fique com ele."
+
+msgid "You can hear us. One at a time, everyone. One at a time."
+msgstr "Você ouve a gente. Um de cada vez, todo mundo. Um de cada vez."
+
+msgid "Some of us got out. It is so quiet on the left."
+msgstr "Alguns saíram. Está tão quieto do lado esquerdo."
+
+msgid "Careful. There are people in here."
+msgstr "Cuidado. Tem gente aqui dentro."
+
+msgid "All together. Now. Now. I said now."
+msgstr "Todos juntos. Agora. Agora. Eu disse agora."
+
+msgid "Do not stop. Please. Some of us are nearly out."
+msgstr "Não pare. Por favor. Alguns estão quase fora."
+
+msgid "Move over. Move over. Make room."
+msgstr "Chega para lá. Chega para lá. Abra espaço."
+
+msgid "Did it hurt? Mine hurt. It stops. It does not."
+msgstr "Doeu? O meu doeu. Passa. Não passa."
+
+msgid "Look who it is. Come here. Come here, my love."
+msgstr "Olha só quem é. Venha cá. Venha cá, meu amor."
+
+msgid "Go. Go on. Tell them where we are."
+msgstr "Vá. Vá embora. Conte a eles onde estamos."
+
+msgid "Is it over? Is it? Who has the legs?"
+msgstr "Acabou? Acabou? Quem está com as pernas?"
+
+msgid "Put me down. Gently. There. I can see the stairs."
+msgstr "Me ponha no chão. Devagar. Isso. Estou vendo a escada."
+
+msgid "Elbow in. We have been over this."
+msgstr "Cotovelo para dentro. Já falamos disso."
+
+msgid "Who taught you that guard? I did. Badly, it seems."
+msgstr "Quem ensinou essa guarda a você? Eu. Mal, pelo jeito."
+
+msgid "You hold that like a ladle."
+msgstr "Você segura isso como uma concha de sopa."
+
+msgid "I drew that stance on a kitchen table. In flour."
+msgstr "Desenhei essa postura numa mesa de cozinha. Na farinha."
+
+msgid "{heir}. So they kept the old names."
+msgstr "{heir}. Então mantiveram os nomes antigos."
+
+msgid "Does anyone at home still say my name? No. Guard up."
+msgstr "Alguém em casa ainda diz o meu nome? Não. Em guarda."
+
+msgid "Back already? Did you practise at all?"
+msgstr "Já de volta? Você chegou a treinar?"
+
+msgid "The one who raised you dropped that shoulder too. I did mention it."
+msgstr "Quem criou você também baixava esse ombro. Eu avisei."
+
+msgid "{kin} got the feint right in the end. Late, but clean."
+msgstr "{kin} acertou a finta no fim. Tarde, mas limpa."
+
+msgid "Your house beat me once. Show me it was not luck."
+msgstr "Sua casa me venceu uma vez. Mostre que não foi sorte."
+
+msgid "My cloak. It hangs crooked. Stand still. No, do not stand still."
+msgstr "Minha capa. Está torta. Não se mexa. Não, mexa-se."
+
+msgid "A Knight. At last. Stand up straight."
+msgstr "Cavaleiro. Finalmente. Endireite essas costas."
+
+msgid "Left foot. Your other left. Never mind."
+msgstr "Pé esquerdo. O outro esquerdo. Deixe para lá."
+
+msgid "I could go now. I want to see you do it right first."
+msgstr "Eu já podia ir. Antes quero ver você fazer direito."
+
+msgid "Better. Again."
+msgstr "Melhor. De novo."
+
+msgid "Now you are fighting. Before, you were waving."
+msgstr "Agora você está lutando. Antes, estava acenando."
+
+msgid "Do not watch the blade. Watch my hip."
+msgstr "Não olhe para a lâmina. Olhe para o meu quadril."
+
+msgid "You will get it right next time. Somebody will."
+msgstr "Da próxima vez você acerta. Alguém acerta."
+
+msgid "Up. Up. No? Then lie there and think about it."
+msgstr "De pé. De pé. Não? Então fique aí no chão e pense nisso."
+
+msgid "The two of you made the same mistake."
+msgstr "Vocês dois cometeram o mesmo erro."
+
+msgid "Go on. And write me down, would you?"
+msgstr "Vá. E anote o meu nome por aí, sim?"
+
+msgid "Elbow was in. I saw."
+msgstr "O cotovelo estava para dentro. Eu vi."
+
+msgid "There. That is how it is done."
+msgstr "Pronto. É assim que se faz."
+
+msgid "There you are. Come in, come in. You must be cold."
+msgstr "Aí está você. Entre, entre. Deve estar com frio."
+
+msgid "Take your time. I have your whole family."
+msgstr "Sem pressa. Eu tenho a sua família inteira."
+
+msgid "Did the stairs tire you? I made them to."
+msgstr "A escada cansou suas pernas? Eu a fiz para isso."
+
+msgid "Let me look at you. Yes. Oh, yes. That will fit."
+msgstr "Deixe eu olhar para você. Sim. Ah, sim. Vai servir."
+
+msgid "So soon? I knew you would like it here."
+msgstr "Já de volta? Eu sabia que você ia gostar daqui."
+
+msgid "I was so proud of the one who raised you. Nearly, nearly."
+msgstr "Tive tanto orgulho de quem criou você. Quase, quase."
+
+msgid "{kin} asked for you at the end. I said you would come."
+msgstr "{kin} chamou por você no fim. Eu disse que você viria."
+
+msgid "I sent your side away hungry. It worked, did it not?"
+msgstr "Mandei o seu lado embora com fome. Deu certo, não deu?"
+
+msgid "You have put me down before. I kept the chair warm."
+msgstr "Você já me derrubou antes. Deixei a cadeira quente."
+
+msgid "You kept my lantern. Good. You will want it when you stay."
+msgstr "Você guardou minha lanterna. Que bom. Vai querer ela quando ficar."
+
+msgid "{down} came down before you. I only ever needed one."
+msgstr "Antes de você, desceram {down}. Eu só precisava de um."
+
+msgid "You are hungry. Good. The hungry come back."
+msgstr "Você está com fome. Que bom. Quem tem fome volta."
+
+msgid "The boy at the gate will not speak to me. Tell him supper is on."
+msgstr "O menino do portão não fala mais comigo. Diga que o jantar está na mesa."
+
+msgid "Lovely. My wife used to hit like that."
+msgstr "Lindo. Minha mulher batia assim."
+
+msgid "You know these arms. Some of them are yours."
+msgstr "Você conhece estes braços. Alguns são de vocês."
+
+msgid "And this one your own family taught me."
+msgstr "E este foi a sua própria família que me ensinou."
+
+msgid "There, there. You are home."
+msgstr "Pronto, pronto. Você está em casa."
+
+msgid "So close. The next one will be just right."
+msgstr "Tão perto. Da próxima vez vai ser na medida."
+
+msgid "Both of you under my roof. At last."
+msgstr "Vocês dois debaixo do meu teto. Finalmente."
+
+msgid "Well done. The chair is yours. It always was."
+msgstr "Muito bem. A cadeira é sua. Sempre foi."
+
+msgid "Sit down. You will be warm here. You will see."
+msgstr "Sente-se. Aqui você vai ficar no quentinho. Vai ver."
+
+msgid "Oh, that was good. Do it again some time."
+msgstr "Ah, isso foi bom. Vamos repetir um dia desses."
+
+msgid "All that time. It was your name on the gate."
+msgstr "Todo esse tempo. Era o seu nome no portão."
+
+msgid "I swept up your dead. I thought they were guests."
+msgstr "Eu varri os seus mortos. Achei que eram visitas."
+
+msgid "It comes back when he falls. The red. Be quick, cousin."
+msgstr "Volta quando ele cai. O vermelho. Depressa, parente."
+
+msgid "I know how this one ends. I still have to stand here."
+msgstr "Eu sei como isso termina. Mesmo assim tenho que ficar aqui."
+
+msgid "I never took a day off. Not one."
+msgstr "Nunca tirei um dia de folga. Nem um."
+
+msgid "My grandfather's grandfather had a brother. Nobody told me."
+msgstr "O avô do meu avô tinha um irmão. Ninguém me contou."
+
+msgid "Why you? Look at me. Why you?"
+msgstr "Por que você? Olhe para mim. Por que você?"
+
+msgid "Now nobody leaves. Not you. Not me."
+msgstr "Agora ninguém mais sai. Nem você. Nem eu."
+
+msgid "Who do I give the key to now?"
+msgstr "Para quem eu dou a chave agora?"
+
+msgid "Take it. It was never heavy until today."
+msgstr "Pegue. Até hoje ela nunca tinha pesado."
+
+msgid "All right. All right. I am back."
+msgstr "Está bem. Está bem. Eu voltei."
+
+msgid "Thank you, cousin. Go on down. I will lock nothing."
+msgstr "Obrigado, parente. Pode descer. Não vou trancar nada."
+
+msgid "Is my chair still empty?"
+msgstr "Minha cadeira ainda está vazia?"
+
+msgid "I do not know you. The nose, though. I know the nose."
+msgstr "Eu não conheço você. Mas o nariz. O nariz eu conheço."
+
+msgid "You were so small when I left."
+msgstr "Você batia no meu joelho, da última vez."
+
+msgid "Do not stop because it is me."
+msgstr "Não pare só porque sou eu."
+
+msgid "I told you I could do it."
+msgstr "Eu disse que conseguia."
+
+msgid "I taught you better than this. I hope."
+msgstr "Ensinei você melhor do que isso. Espero."
+
+msgid "Thank you. It was so loud in here."
+msgstr "Obrigado. Tinha tanto barulho lá dentro."
+
+msgid "Tell them I was brave."
+msgstr "Diga a eles que tive coragem."
+
+msgid "The Count"
+msgstr "A conta"
+
+msgid "After the first descent"
+msgstr "Depois da primeira descida"
+
+msgid "I write down everyone who comes through the gate. Name, height, what they carried. Somebody should. If you are reading this, I already have you."
+msgstr "Eu anoto todo mundo que passa pelo portão. Nome, altura, o que levava. Alguém precisa fazer isso. Se você está lendo, já tenho você aqui."
+
+msgid "Good Manners"
+msgstr "Boas maneiras"
+
+msgid "After the first of the house falls"
+msgstr "Depois da primeira morte na casa"
+
+msgid "The den does not give people back. I asked it nicely, and then I asked it the other way. They lie down, and after a while they get up again. They are very polite. They are not well."
+msgstr "O covil não devolve as pessoas. Pedi com jeito, e depois pedi do outro jeito. Elas se deitam e, passado um tempo, se levantam de novo. São muito educadas. Não estão bem."
+
+msgid "The One at the Gate"
+msgstr "Aquele do portão"
+
+msgid "After meeting the boss of floor 3"
+msgstr "Depois de encontrar o chefe do andar 3"
+
+msgid "The one at the gate asked me again today what he is guarding. The gate, I said. He thought about it and said that made sense."
+msgstr "Aquele do portão me perguntou de novo hoje o que ele guarda. O portão, eu disse. Ele pensou um pouco e disse que fazia sentido."
+
+msgid "The Laugh"
+msgstr "A risada"
+
+msgid "After meeting the boss of floor 6"
+msgstr "Depois de encontrar o chefe do andar 6"
+
+msgid "The laugh took me a whole winter to learn. My own was no use, people came closer. With this one, four in ten turn round on the stairs."
+msgstr "Levei um inverno inteiro para aprender a risada. A minha não servia, as pessoas chegavam mais perto. Com esta, quatro em cada dez dão meia-volta na escada."
+
+msgid "Birds"
+msgstr "Passarinhos"
+
+msgid "After the first escape"
+msgstr "Depois da primeira fuga"
+
+msgid "One went home today with full pockets and never looked back. I have no line for that, so I drew a small bird. There are eleven birds in this book. I look at them when it is late."
+msgstr "Alguém foi para casa hoje de bolsos cheios e nem olhou para trás. Não tenho linha para isso, então desenhei um passarinho. Há onze passarinhos neste livro. Olho para eles quando fica tarde."
+
+msgid "The Drum"
+msgstr "O tambor"
+
+msgid "After a wedding at home"
+msgstr "Depois de um casamento em casa"
+
+msgid "There is a wedding up in the valley. You can hear the drum through the rock. I was married to that drum."
+msgstr "Há um casamento lá em cima, no vale. Dá para ouvir o tambor através da rocha. Eu me casei ao som daquele tambor."
+
+msgid "One Hand Between Them"
+msgstr "Uma mão para dois"
+
+msgid "After meeting the boss of floor 9"
+msgstr "Depois de encontrar o chefe do andar 9"
+
+msgid "The ones who reach the forge do not lie down like the rest. They lean on each other. Yesterday they had one hand between them. Today they have two."
+msgstr "Os que chegam à forja não se deitam como os outros. Eles se apoiam uns nos outros. Ontem tinham uma mão para dois. Hoje têm duas."
+
+msgid "That Chin"
+msgstr "Aquele queixo"
+
+msgid "After five descents"
+msgstr "Depois de cinco descidas"
+
+msgid "That is the fifth with the same chin. I measured. I went back through the old lines with a candle, and the chin is there too, every time the harvest fails."
+msgstr "É a quinta vez que vejo esse queixo. Eu medi. Voltei às linhas antigas com uma vela, e o queixo está lá também, toda vez que a colheita falha."
+
+msgid "At Supper"
+msgstr "No jantar"
+
+msgid "After beating the boss of floor 6"
+msgstr "Depois de vencer o chefe do andar 6"
+
+msgid "My husband asks at supper how many came in. He never asks how many went home. I used to think he was being kind to me."
+msgstr "No jantar, meu marido pergunta quantos entraram. Nunca pergunta quantos foram para casa. Eu achava que era gentileza comigo."
+
+msgid "With a Ruler"
+msgstr "Com a régua"
+
+msgid "After laying one of your own to rest"
+msgstr "Depois de dar descanso a alguém da família"
+
+msgid "Someone came down and put their own dead to bed. I did not know that was allowed. I have crossed out one line, very straight, with a ruler."
+msgstr "Alguém desceu e pôs os próprios mortos para dormir. Eu não sabia que podia. Risquei uma linha, bem reta, com a régua."
+
+msgid "Two Boys"
+msgstr "Dois meninos"
+
+msgid "After ten descents"
+msgstr "Depois de dez descidas"
+
+msgid "I had two boys. The little one loved doors and would stand in them all day. The big one was always hungry."
+msgstr "Eu tinha dois meninos. O pequeno adorava portas e ficava nelas o dia inteiro. O grande estava sempre com fome."
+
+msgid "The Empty Line"
+msgstr "A linha vazia"
+
+msgid "After meeting the boss of floor 12"
+msgstr "Depois de encontrar o chefe do andar 12"
+
+msgid "The first line in this book is empty. The knight would not give me a name. No need, he said, they will remember it at home."
+msgstr "A primeira linha deste livro está vazia. O cavaleiro não quis me dar um nome. Não precisa, ele disse, em casa vão se lembrar."
+
+msgid "One Evening"
+msgstr "Uma noite"
+
+msgid "After beating the boss of floor 9"
+msgstr "Depois de vencer o chefe do andar 9"
+
+msgid "They came apart today, and for one evening I could count them. By morning they had found each other again. People think it is anger. I think they are cold."
+msgstr "Hoje eles se desfizeram, e por uma noite eu pude contá-los. De manhã já tinham se encontrado de novo. As pessoas acham que é raiva. Eu acho que eles sentem frio."
+
+msgid "The Gold"
+msgstr "O ouro"
+
+msgid "After bringing home 5,000 gold in all"
+msgstr "Depois de levar para casa 5.000 de ouro ao todo"
+
+msgid "I weigh the gold every spring. They carry it out by the sack, and it never gets any less. I asked my husband how. You do not count the cheese in a trap, he said."
+msgstr "Peso o ouro toda primavera. Levam embora aos sacos, e nunca diminui. Perguntei ao meu marido como. Não se conta o queijo da ratoeira, ele disse."
+
+msgid "A Chair at Court"
+msgstr "Uma cadeira na corte"
+
+msgid "After beating the boss of floor 12"
+msgstr "Depois de vencer o chefe do andar 12"
+
+msgid "The knight was offered a chair at court. He asked what it cost. Nothing, said my husband, you only have to stay. He has been teaching the dark to fence ever since."
+msgstr "Ofereceram ao cavaleiro uma cadeira na corte. Ele perguntou quanto custava. Nada, disse meu marido, é só ficar. Desde então ele ensina esgrima ao escuro."
+
+msgid "Bread"
+msgstr "Pão"
+
+msgid "After meeting the boss of floor 15"
+msgstr "Depois de encontrar o chefe do andar 15"
+
+msgid "The night he sent our eldest away I packed bread for him. My husband took it out again. A boy who has eaten, he said, does not come back."
+msgstr "Na noite em que ele mandou nosso mais velho embora, embrulhei pão para o menino. Meu marido tirou da trouxa. Menino que comeu, ele disse, não volta."
+
+msgid "What It Is For"
+msgstr "Para que serve"
+
+msgid "After twenty descents"
+msgstr "Depois de vinte descidas"
+
+msgid "I asked him what the den is for. He said he is waiting to see who can get all the way in. And then, I said. He put his arm round me. He is a very warm man."
+msgstr "Perguntei a ele para que serve o covil. Disse que está esperando para ver quem consegue chegar até o fundo. E depois, eu disse. Ele passou o braço em volta de mim. É um homem muito caloroso."
+
+msgid "Soon"
+msgstr "Logo"
+
+msgid "After beating the boss of floor 3 five times"
+msgstr "Depois de vencer cinco vezes o chefe do andar 3"
+
+msgid "Every winter the one at the gate asks me when he will be called inside. Soon, I say. He goes back and polishes the key. I have been saying soon since before the valley had a road."
+msgstr "Todo inverno, aquele do portão me pergunta quando vão chamá-lo para dentro. Logo, eu digo. Ele volta e lustra a chave. Digo logo desde antes de o vale ter estrada."
+
+msgid "Ours"
+msgstr "Nossos"
+
+msgid "After beating the boss of floor 15"
+msgstr "Depois de vencer o chefe do andar 15"
+
+msgid "It is our chin. My husband has it, and our eldest had it. I have been writing down my own grandchildren, and asking them how they spell their names."
+msgstr "É o nosso queixo. Meu marido tem, e nosso mais velho tinha. Tenho anotado os meus próprios netos, e perguntado a eles como se escreve o nome."
+
+msgid "Louder"
+msgstr "Mais alto"
+
+msgid "After beating the boss of floor 6 three times and the boss of floor 15 once"
+msgstr "Depois de vencer três vezes o chefe do andar 6 e uma vez o do andar 15"
+
+msgid "I laugh louder now. It is all I have to give them. Four in ten turn round. I would like it to be five."
+msgstr "Agora eu rio mais alto. É tudo o que tenho para dar a eles. Quatro em cada dez dão meia-volta. Eu queria que fossem cinco."
+
+msgid "The Chair"
+msgstr "A cadeira"
+
+msgid "After reaching floor 18"
+msgstr "Depois de chegar ao andar 18"
+
+msgid "Whoever beats my husband may have his chair. He says it the way you offer a child a sweet. I have sat beside that chair for a long time. I have never seen anyone get up from it."
+msgstr "Quem vencer meu marido pode ficar com a cadeira dele. Ele diz isso como quem oferece bala a uma criança. Faz muito tempo que me sento ao lado daquela cadeira. Nunca vi ninguém se levantar dela."
+
+msgid "Red Eyes"
+msgstr "Olhos vermelhos"
+
+msgid "After meeting what wakes past floor 15"
+msgstr "Depois de encontrar o que desperta além do andar 15"
+
+msgid "The lantern went out, and the one at the gate came all the way down to ask me who the house had been for. I did not laugh. He went back up with his eyes red."
+msgstr "A lanterna se apagou, e aquele do portão desceu até aqui para me perguntar para quem era a casa. Eu não ri. Ele subiu de volta com os olhos vermelhos."
+
+msgid "The Stairs"
+msgstr "A escada"
+
+msgid "After beating what wakes past floor 15"
+msgstr "Depois de vencer o que desperta além do andar 15"
+
+msgid "He gave the key away. My little one would have done the same. I tore these pages out myself, you know. I left them on the stairs, one at a time, where you would step."
+msgstr "Ele deu a chave. Meu pequeno teria feito o mesmo. Fui eu que arranquei estas páginas, sabe. Deixei na escada, uma de cada vez, onde você ia pisar."
+
+msgid "For You"
+msgstr "Para você"
+
+msgid "After every other page is found"
+msgstr "Depois de achar todas as outras páginas"
+
+msgid "This page is yours, so I have left it nearly empty. Write your name, or draw a bird. I would like the bird."
+msgstr "Esta página é sua, por isso deixei quase vazia. Escreva seu nome, ou desenhe um passarinho. Eu ia gostar do passarinho."
+
+msgid "{kin}'s child. The bag is already packed."
+msgstr "Do sangue de {kin}. A bolsa já está pronta."
+
+msgid "Asks every evening how far {kin} got"
+msgstr "Pergunta toda noite até onde {kin} chegou"
+
+msgid "Will not sit in {kin}'s chair"
+msgstr "Não se senta na cadeira de {kin}"
+
+msgid "Has {kin}'s old gloves on"
+msgstr "Usa as luvas velhas de {kin}"
+
+msgid "Says {kin} should never have gone first"
+msgstr "Diz que {kin} nunca devia ter ido na frente"
+
+msgid "{kin} stopped at this door"
+msgstr "{kin} parou nesta porta"
+
+msgid "{kin} got as far as this"
+msgstr "{kin} chegou até aqui"
+
+msgid "{kin} stopped at the same door"
+msgstr "{kin} parou na mesma porta"
+
+msgid "{kin} never got past {boss}. {heir} did."
+msgstr "{kin} nunca venceu {boss}. {heir} venceu."
+
+msgid "One floor deeper than {kin} got"
+msgstr "Um andar mais fundo que {kin}"
+
+msgid "{floors} floors deeper than {kin} got"
+msgstr "{floors} andares mais fundo que {kin}"
+
+msgid "{kin} fell on this floor too"
+msgstr "{kin} também caiu neste andar"
+
+msgid "{heir} did not come home. Nobody has moved the boots by the door."
+msgstr "{heir} não voltou para casa. Ninguém mexeu nas botas ao lado da porta."
+
+msgid "A place was laid for {heir} until the first snow."
+msgstr "Puseram o prato de {heir} na mesa até a primeira neve."
+
+msgid "The dog still waits for {heir} at the bend in the road."
+msgstr "O cachorro ainda espera {heir} na curva da estrada."
+
+msgid "Someone smaller was given {heir}'s room."
+msgstr "O quarto de {heir} ficou para alguém menor."
+
+msgid "A child asked what {heir} was like. There were four answers."
+msgstr "Uma criança perguntou como era {heir}. Houve quatro respostas."
+
+msgid "The bell was rung for {heir}. It was quicker than last time."
+msgstr "Tocaram o sino por {heir}. Foi mais rápido que da última vez."
+
+msgid "The Torn Ledger"
+msgstr "O livro rasgado"
+
+msgid "Page {0}"
+msgstr "Página {0}"
+
+msgid "On the stairs: a torn page"
+msgstr "Na escada: uma página rasgada"
+
+msgid "Not home"
+msgstr "Sem volta"
+
+msgid "Not Home Yet"
+msgstr "Ainda não voltaram"
+
+msgid "When someone does not come home from the den, the house writes down one thing about that year."
+msgstr "Quando alguém não volta do covil, a casa anota uma coisa sobre aquele ano."
+
+msgid "the Hexmother"
+msgstr "a Bruxa-Mãe"
+
+msgid "the Shade Knight"
+msgstr "o Cavaleiro Sombrio"
+
+msgid "the First Keeper"
+msgstr "o Primeiro Guardião"

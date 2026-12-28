@@ -326,6 +326,7 @@ namespace GaliosDen.Core.Lineage
                 case ChronicleKind.ComingOfAge: return "Of age";
                 case ChronicleKind.DeathOfAge: return "A death";
                 case ChronicleKind.CadetSummoned: return "A cousin";
+                case ChronicleKind.Missed: return "Not home";
                 default: return "Years";
             }
         }

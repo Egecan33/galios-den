@@ -375,7 +375,7 @@ namespace GaliosDen.Game.UI
             var house = Family.Live;
             signature += house.Renown * 37 + house.Sigils * 19 + house.Day * 11 + house.Wardrobe.Owned.Count * 3 + house.Hearth.BestStreak * 5
                 + Family.MaxBlight * 13 + Family.Pact.HighestBlight * 23 + Family.Pact.MilestoneIds.Count * 29 + Family.Pact.ClaimedKeys.Count * 41
-                + (Family.PactOpen ? 97 : 0) + codex.FoundGear.Count * 53 + codex.ShinyFound * 1009;
+                + (Family.PactOpen ? 97 : 0) + codex.FoundGear.Count * 53 + codex.ShinyFound * 1009 + Family.Story.Pages.Count * 4447;
             if (signature == _signature) return;
             _signature = signature;
 
@@ -624,6 +624,8 @@ namespace GaliosDen.Game.UI
                 var parent = Hall != null ? (RectTransform)Hall.transform : Root;
                 _sheet = CodexSheet.Create(Ui, parent, EnsurePhotos(), EntryFor);
                 _sheet.Showing += Read;
+                _sheet.Showing += entry => EntryShown?.Invoke(entry);
+                _sheet.Closed += () => EntryShown?.Invoke(null);
                 _sheet.Closed += SaveReadMarks;
                 _sheet.Follow += key => OpenEntry(key);
                 _sheet.Watch += scene => WatchScene?.Invoke(scene);
@@ -666,6 +668,9 @@ namespace GaliosDen.Game.UI
         /// its read marks.
         /// </summary>
         public event Action SaveWanted;
+
+        /// <summary>A page is up, or none any more (null): the director reads the ledger's pages aloud.</summary>
+        public event Action<CodexEntry> EntryShown;
 
         private bool _unsavedReads;
 

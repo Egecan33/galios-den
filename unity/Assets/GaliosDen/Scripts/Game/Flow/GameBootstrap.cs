@@ -45,6 +45,7 @@ namespace GaliosDen.Game.Flow
         public SceneView Scene;
         public GateView Gate;
         public EventCardView Events;
+        public SpeechPlate Speech;
         public PauseView Pause;
         public ShareSheet Share;
         public Fader Fader;
@@ -245,6 +246,8 @@ namespace GaliosDen.Game.Flow
             context.Hall = HallScreen.Create(context.Ui, root);
             context.Gate = GateView.Create(context.Ui, root);
             context.Events = EventCardView.Create(context.Ui, root);
+            context.Speech = SpeechPlate.Create(context.Ui, root);
+            context.Speech.Frozen = () => context.Time.Stopped;
             context.Picker = HeirPickerView.Create(context.Ui, root);
             context.Summary = RunSummaryView.Create(context.Ui, root);
             context.Pause = PauseView.Create(context.Ui, root);

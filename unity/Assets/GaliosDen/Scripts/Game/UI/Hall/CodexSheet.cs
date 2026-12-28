@@ -219,6 +219,7 @@ namespace GaliosDen.Game.UI
             _ui.Play(UiCue.Click);
             int index = (Index + direction + _list.Count) % _list.Count;
             Present(index);
+            if (Paper != null) Motion.Move(_paper.Rect, _paper.Rect.anchoredPosition + new Vector2(direction * 90f, 0f), _paper.Rect.anchoredPosition, 0.22f, Ease.OutCubic);
             Motion.Move(_picture, new Vector2(direction * 90f, -PictureTop - PictureSize * 0.5f), new Vector2(0f, -PictureTop - PictureSize * 0.5f), 0.22f, Ease.OutCubic);
         }
 
@@ -269,7 +270,46 @@ namespace GaliosDen.Game.UI
             float bodyTop = PictureTop + PictureSize + 18f + 40f + 40f + 84f + (verb ? 72f : 8f);
             _body.offsetMax = new Vector2(0f, -bodyTop);
             FillBody(entry);
+            HoldUp(entry.Page, known);
             Showing?.Invoke(entry);
+        }
+
+        private LedgerPaper _paper;
+
+        /// <summary>The leaf itself, while a page of the ledger (or its gap) is open; else null.</summary>
+        public LedgerPaper Paper => _paper != null && _paper.gameObject.activeSelf ? _paper : null;
+
+        /// <summary>
+        /// A page of the ledger is not told about, it is shown: the leaf takes
+        /// the card, title, words, drawing and all, and the arrows wait under it.
+        /// </summary>
+        private void HoldUp(Core.Story.LedgerPage page, bool found)
+        {
+            bool up = page != null;
+            _picture.gameObject.SetActive(!up);
+            _kicker.gameObject.SetActive(!up);
+            _title.gameObject.SetActive(!up);
+            _body.gameObject.SetActive(!up);
+            if (_paper != null) _paper.gameObject.SetActive(up);
+            float side = 84f, y = -PictureTop - PictureSize * 0.5f, count = -PictureTop - PictureSize - 34f;
+            if (up)
+            {
+                if (_paper == null) _paper = LedgerPaper.Create(_ui, _panel, new Vector2(0.5f, 1f));
+                const float over = 128f, under = 170f;
+                var room = _panel.rect;
+                float scale = Mathf.Min(1f, Mathf.Min((room.height - over - under) / LedgerPaper.Height, (room.width - 56f) / LedgerPaper.Width));
+                float high = LedgerPaper.Height * scale;
+                float drop = Mathf.Max(0f, (room.height - over - under - high) * 0.5f);
+                _paper.Rect.localScale = Vector3.one * scale;
+                _paper.Rect.anchoredPosition = new Vector2(0f, -over - drop - high * 0.5f);
+                _paper.Write(page, found);
+                side = room.width * 0.5f - 210f;
+                y = count = -over - drop - high - 84f;
+            }
+
+            _previous.Rect.anchoredPosition = new Vector2(side, y);
+            _next.Rect.anchoredPosition = new Vector2(-side, y);
+            _position.rectTransform.anchoredPosition = new Vector2(0f, count);
         }
 
         private void ShowPicture(CodexPicture picture, bool known)

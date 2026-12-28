@@ -242,6 +242,12 @@ namespace GaliosDen.Core.Meta
         /// <summary>Years that passed at the manor with this descent (0 outside a Bloodline run).</summary>
         public int YearsPassed { get; internal set; }
 
+        /// <summary>One sentence about someone of the house this run settled a score for, or shared a door with; null when there is nothing to say.</summary>
+        public string Echo { get; internal set; }
+
+        /// <summary>The page of the Hexmother's ledger found with this descent; null when none was.</summary>
+        public Story.LedgerPage Page { get; internal set; }
+
         /// <summary>The year of the house once they passed.</summary>
         public int Year { get; internal set; }
 

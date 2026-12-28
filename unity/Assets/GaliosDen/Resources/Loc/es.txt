@@ -15286,3 +15286,1063 @@ msgstr "Se ve donde un jefe de la guarida cae por primera vez ante la familia."
 #: Game/UI/Hall/CodexSheet.cs
 msgid "WATCH THE SCENE"
 msgstr "VER LA ESCENA"
+
+#. Gabalio, as the fight begins; galio.meet.bored.1
+msgid "Another one. Wipe your feet."
+msgstr "Otra visita. Límpiate los pies."
+
+#. Gabalio, as the fight begins; galio.meet.bored.2
+msgid "The gate is shut. It says so. On the gate."
+msgstr "La puerta está cerrada. Lo pone. En la puerta."
+
+#. Gabalio, as the fight begins; galio.meet.bored.3
+msgid "Do you people not have work?"
+msgstr "¿Es que no tenéis trabajo?"
+
+#. Gabalio, as the fight begins; galio.meet.bored.4
+msgid "It is always the gold. Nobody ever comes for the view."
+msgstr "Siempre el oro. Por las vistas no viene nadie."
+
+#. Gabalio, as the fight begins; galio.meet.bored.5
+msgid "Be quick. I have been on my feet since the gate was wood."
+msgstr "Date prisa. Llevo de pie desde que la puerta era de madera."
+
+#. Gabalio, as the fight begins; galio.meet.known.1
+msgid "That nose again. Whose are you?"
+msgstr "Otra vez esa nariz. ¿Tú de quién eres?"
+
+#. Gabalio, as the fight begins; galio.meet.known.2
+msgid "I know your footsteps now. I did not ask to."
+msgstr "Ya reconozco vuestros pasos. Yo no lo pedí."
+
+#. Gabalio, as the fight begins; galio.meet.known.3
+msgid "Mind the hinges. I oiled them this morning."
+msgstr "Cuidado con las bisagras. Las he engrasado esta mañana."
+
+#. Gabalio, as the fight begins; galio.meet.known.4
+msgid "{house}. I can spell it now."
+msgstr "{house}. Ya sé escribirlo."
+
+#. Gabalio, as the fight begins; galio.meet.regard.1
+msgid "I moved the stone your lot always trips on."
+msgstr "He quitado la piedra con la que siempre tropezáis."
+
+#. Gabalio, as the fight begins; galio.meet.regard.2
+msgid "Nobody else comes back. Only your house."
+msgstr "Nadie más vuelve. Solo vuestra casa."
+
+#. Gabalio, as the fight begins; galio.meet.regard.3
+msgid "Good evening, {heir}. Yes. I asked."
+msgstr "Buenas noches, {heir}. Sí. He preguntado."
+
+#. Gabalio, as the fight begins; galio.meet.regard.4
+msgid "I told them below you were coming. Nobody laughed."
+msgstr "Avisé abajo de que venías. No se rió nadie."
+
+#. Gabalio, as the fight begins; galio.meet.honour.1
+msgid "I hoped it would be one of you."
+msgstr "Esperaba que fuera alguien de los vuestros."
+
+#. Gabalio, as the fight begins; galio.meet.honour.2
+msgid "I leave the lamp lit for you. Say nothing of it below."
+msgstr "Os dejo la lámpara encendida. Abajo, ni palabra."
+
+#. Gabalio, as the fight begins; galio.meet.honour.3
+msgid "If I let anyone through, it would be you. I do not let anyone through."
+msgstr "Si dejara pasar a alguien, sería a ti. No dejo pasar a nadie."
+
+#. Gabalio, as the fight begins; galio.meet.cousin.first
+msgid "Gate's open. Come on. Somebody still has to check."
+msgstr "Está abierto. Vamos. Alguien tiene que seguir mirando quién entra."
+
+#. Gabalio, as the fight begins; galio.meet.cousin.1
+msgid "Evening, cousin."
+msgstr "Buenas noches, familia."
+
+#. Gabalio, as the fight begins; galio.meet.cousin.2
+msgid "I could just let you by. We would both be ashamed."
+msgstr "Podría dejarte pasar sin más. Nos daría vergüenza a los dos."
+
+#. Gabalio, as the fight begins; galio.meet.cousin.3
+msgid "The key hangs on a nail now. Some days I forget it."
+msgstr "La llave cuelga ahora de un clavo. Hay días en que la olvido."
+
+#. Gabalio, as the fight begins; galio.meet.cousin.4
+msgid "There are still people down there. Go and get them. After me."
+msgstr "Aún queda gente ahí abajo. Ve a buscarlos. Primero, yo."
+
+#. Gabalio, as the fight begins; galio.meet.back.1
+msgid "The floor is still wet. You could have waited."
+msgstr "El suelo sigue mojado. Podías haber esperado."
+
+#. Gabalio, as the fight begins; galio.meet.back.2
+msgid "So soon? Did nobody at home say no?"
+msgstr "¿Tan pronto? ¿Nadie en casa dijo que no?"
+
+#. Gabalio, as the fight begins; galio.meet.kin.parent
+msgid "The one who raised you stood right there. Lower guard, though."
+msgstr "Quien te crió estuvo justo ahí. Con la guardia más baja."
+
+#. Gabalio, as the fight begins; galio.meet.kin.named
+msgid "{kin} fell on that step. I swept it myself."
+msgstr "{kin} cayó en ese escalón. Lo barrí yo mismo."
+
+#. Gabalio, as the fight begins; galio.meet.kin.years
+msgid "{years} years since {kin}. I still walk round the spot."
+msgstr "{years} años desde lo de {kin}. Aún rodeo ese sitio."
+
+#. Gabalio, as the fight begins; galio.meet.night
+msgid "Yes, me again. Somebody has to do the nights."
+msgstr "Sí, yo otra vez. Alguien tiene que hacer las noches."
+
+#. Gabalio, as the fight begins; galio.meet.beaten.1
+msgid "Your lot again. I had the gate mended after last time."
+msgstr "Vosotros otra vez. Tuve que mandar arreglar la puerta."
+
+#. Gabalio, as the fight begins; galio.meet.beaten.2
+msgid "Do not look so pleased. I was tired that day."
+msgstr "No pongas esa cara. Aquel día yo estaba cansado."
+
+#. Gabalio, as the fight begins; galio.meet.key
+msgid "That is my spare key. I looked everywhere for that."
+msgstr "Esa es mi llave de repuesto. La busqué por todas partes."
+
+#. Gabalio, as the fight begins; galio.meet.crowd
+msgid "Your house has sent me {met}. I count. The nights are long."
+msgstr "Vuestra casa me ha mandado ya a {met}. Los cuento. Las noches son largas."
+
+#. Gabalio, as the fight begins; galio.meet.lantern
+msgid "The light went out below for a while. Nobody tells me anything."
+msgstr "Abajo se apagó la luz un rato. A mí nadie me cuenta nada."
+
+#. Gabalio, as the fight begins; galio.meet.bard
+msgid "A Bard. Keep it down. People are dead in here."
+msgstr "Un bardo. Baja la voz. Aquí dentro hay muertos."
+
+#. Gabalio, as the fight begins; galio.meet.giant
+msgid "Duck. That arch is older than you are."
+msgstr "Agáchate. Ese arco es más viejo que tú."
+
+#. Gabalio, as the fight begins; galio.meet.tiny
+msgid "Where? Oh. Down there."
+msgstr "¿Dónde? Ah. Ahí abajo."
+
+#. Gabalio, mid-fight; galio.phase.1
+msgid "Right. Sleeves up."
+msgstr "Bueno. Arriba las mangas."
+
+#. Gabalio, mid-fight; galio.phase.2
+msgid "That one I felt."
+msgstr "Ese lo he notado."
+
+#. Gabalio, mid-fight; galio.phase.3
+msgid "Stop. You are good. Stop anyway."
+msgstr "Para. Lo haces bien. Para de todos modos."
+
+#. Gabalio, mid-fight; galio.phase.known
+msgid "There it is. Your house always finds that gap."
+msgstr "Ahí está. Vuestra casa siempre encuentra ese hueco."
+
+#. Gabalio, mid-fight; galio.phase.cousin
+msgid "Harder. The hinges can take it."
+msgstr "Más fuerte. Las bisagras aguantan."
+
+#. Gabalio, the hero has just fallen; galio.victory.1
+msgid "The gate stays shut."
+msgstr "La puerta se queda cerrada."
+
+#. Gabalio, the hero has just fallen; galio.victory.2
+msgid "I will get the broom."
+msgstr "Voy por la escoba."
+
+#. Gabalio, the hero has just fallen; galio.victory.3
+msgid "They will send another. They always do."
+msgstr "Mandarán a alguien más. Como siempre."
+
+#. Gabalio, the hero has just fallen; galio.victory.regard
+msgid "I am sorry. This is the job."
+msgstr "Lo siento. Es el trabajo."
+
+#. Gabalio, the hero has just fallen; galio.victory.honour
+msgid "Get up. No? No."
+msgstr "Levanta. ¿No? No."
+
+#. Gabalio, the hero has just fallen; galio.victory.cousin
+msgid "Rest a while. I will hold the door."
+msgstr "Descansa un rato. Yo aguanto la puerta."
+
+#. Gabalio, the hero has just fallen; galio.victory.close
+msgid "That was close. I will not tell anyone."
+msgstr "Por poco. No se lo diré a nadie."
+
+#. Gabalio, the hero has just fallen; galio.victory.kin
+msgid "The same step. I am having that step taken out."
+msgstr "El mismo escalón. Voy a mandar quitarlo."
+
+#. Gabalio, beaten; galio.defeat.first
+msgid "Mind the step."
+msgstr "Cuidado con el escalón."
+
+#. Gabalio, beaten; galio.defeat.1
+msgid "Go on, then. Before I change my mind."
+msgstr "Anda, pasa. Antes de que cambie de idea."
+
+#. Gabalio, beaten; galio.defeat.2
+msgid "Nobody saw that."
+msgstr "Eso no lo ha visto nadie."
+
+#. Gabalio, beaten; galio.defeat.3
+msgid "Take the torch by the stairs. It is dark below."
+msgstr "Coge la antorcha de la escalera. Abajo está oscuro."
+
+#. Gabalio, beaten; galio.defeat.regard
+msgid "Well fought. Do not repeat that below."
+msgstr "Bien peleado. Que quede entre nosotros."
+
+#. Gabalio, beaten; galio.defeat.cousin
+msgid "Still got it. Go on, cousin."
+msgstr "Sigues en forma. Pasa, familia."
+
+#. The Hexmother, as the fight begins; hexmother.meet.1
+msgid "Turn around, little one. The stairs work both ways."
+msgstr "Date la vuelta, criatura. La escalera va en los dos sentidos."
+
+#. The Hexmother, as the fight begins; hexmother.meet.2
+msgid "You are trembling. Good. Trembling people go home."
+msgstr "Estás temblando. Bien. Quien tiembla se vuelve a casa."
+
+#. The Hexmother, as the fight begins; hexmother.meet.3
+msgid "Say your name slowly. I want to spell it right."
+msgstr "Dime tu nombre despacio. Quiero escribirlo bien."
+
+#. The Hexmother, as the fight begins; hexmother.meet.4
+msgid "Have you eaten? No. They never feed you first."
+msgstr "¿Has comido? No. Siempre os mandan en ayunas."
+
+#. The Hexmother, as the fight begins; hexmother.meet.5
+msgid "I have one clean line left. Please do not need it."
+msgstr "Me queda un renglón limpio. Por favor, no lo necesites."
+
+#. The Hexmother, as the fight begins; hexmother.meet.son
+msgid "I had a son who stood like that."
+msgstr "Tuve un hijo que se plantaba así."
+
+#. The Hexmother, as the fight begins; hexmother.meet.after.1
+msgid "Come here, let me look at you. Then we will fight."
+msgstr "Ven, deja que te vea. Luego peleamos."
+
+#. The Hexmother, as the fight begins; hexmother.meet.after.2
+msgid "I am rubbing them out. One by one. It takes longer than writing."
+msgstr "Los estoy borrando. Uno a uno. Se tarda más que en escribirlos."
+
+#. The Hexmother, as the fight begins; hexmother.meet.back
+msgid "You did not even wait for the ink to dry."
+msgstr "Ni siquiera has esperado a que se seque la tinta."
+
+#. The Hexmother, as the fight begins; hexmother.meet.kin.parent
+msgid "I have a page for the one who raised you. Would you like to see it?"
+msgstr "Tengo una página de quien te crió. ¿Quieres verla?"
+
+#. The Hexmother, as the fight begins; hexmother.meet.kin.named
+msgid "{kin}. Third line, blue ink. I took care over it."
+msgstr "{kin}. Tercer renglón, tinta azul. Lo escribí con cuidado."
+
+#. The Hexmother, as the fight begins; hexmother.meet.beaten
+msgid "One of you got past me. I was glad. Do not tell him."
+msgstr "Alguien de los vuestros me pasó. Me alegré. A él no se lo digas."
+
+#. The Hexmother, as the fight begins; hexmother.meet.thread
+msgid "That is my thread you are wearing. Hold still, it is coming loose."
+msgstr "Ese hilo que llevas es mío. No te muevas, se está soltando."
+
+#. The Hexmother, as the fight begins; hexmother.meet.widow
+msgid "I no longer lay a place for him at table."
+msgstr "Ya no le pongo plato en la mesa."
+
+#. The Hexmother, as the fight begins; hexmother.meet.sleepy
+msgid "You are half asleep. Lie down. No. Not here."
+msgstr "Te caes de sueño. Acuéstate. No. Aquí no."
+
+#. The Hexmother, mid-fight; hexmother.phase.1
+msgid "Still here? Then I must be worse."
+msgstr "¿Sigues aquí? Entonces tendré que ser peor."
+
+#. The Hexmother, mid-fight; hexmother.phase.2
+msgid "Go home. Go home. Go home."
+msgstr "Vete a casa. Vete a casa. Vete a casa."
+
+#. The Hexmother, mid-fight; hexmother.phase.3
+msgid "I could do this gently. It would not help you."
+msgstr "Podría hacerlo con cariño. No te ayudaría."
+
+#. The Hexmother, the hero has just fallen; hexmother.victory.1
+msgid "Hush. I have your name."
+msgstr "Chis. Ya tengo tu nombre."
+
+#. The Hexmother, the hero has just fallen; hexmother.victory.2
+msgid "There. One more line. I did ask you."
+msgstr "Ya está. Un renglón más. Te lo pedí."
+
+#. The Hexmother, the hero has just fallen; hexmother.victory.named
+msgid "{heir}. There. A good name to write."
+msgstr "{heir}. Ya está. Da gusto escribir ese nombre."
+
+#. The Hexmother, the hero has just fallen; hexmother.victory.kin
+msgid "I have put you next to the one who raised you."
+msgstr "Te he puesto junto a quien te crió."
+
+#. The Hexmother, beaten; hexmother.defeat.first
+msgid "Good. Good. Leave the page empty."
+msgstr "Bien. Bien. Que la página quede vacía."
+
+#. The Hexmother, beaten; hexmother.defeat.1
+msgid "The next one is heavy. Do not stand still."
+msgstr "El siguiente pesa mucho. No te quedes en el sitio."
+
+#. The Hexmother, beaten; hexmother.defeat.2
+msgid "You hit like my eldest."
+msgstr "Pegas como mi hijo mayor."
+
+#. The Hexmother, beaten; hexmother.defeat.3
+msgid "Up the stairs is home. Down is only down."
+msgstr "Escaleras arriba está tu casa. Abajo solo está abajo."
+
+#. The Bone Colossus, as the fight begins; colossus.meet.1
+msgid "All I wanted was the gold. A drink of water. To go home."
+msgstr "Yo solo quería el oro. Un trago de agua. Volver a casa."
+
+#. The Bone Colossus, as the fight begins; colossus.meet.2
+msgid "That arm was mine. Mine. It was a good arm."
+msgstr "Ese brazo era mío. Mío. Era un buen brazo."
+
+#. The Bone Colossus, as the fight begins; colossus.meet.3
+msgid "There is room. There is not. There is always room."
+msgstr "Hay sitio. No hay. Siempre hay sitio."
+
+#. The Bone Colossus, as the fight begins; colossus.meet.4
+msgid "Come closer. No, run. No. Who said run?"
+msgstr "Acércate. No, corre. No. ¿Quién ha dicho corre?"
+
+#. The Bone Colossus, as the fight begins; colossus.meet.back
+msgid "Already? We have not finished putting the last one in."
+msgstr "¿Ya? Aún no hemos acabado de colocar al último."
+
+#. The Bone Colossus, as the fight begins; colossus.meet.kin.parent
+msgid "Look how you have grown. Who said that? I did. I did."
+msgstr "Cuánto has crecido. ¿Quién ha dicho eso? Yo. He sido yo."
+
+#. The Bone Colossus, as the fight begins; colossus.meet.kin.named
+msgid "{kin} is here. Third rib. Says hello. Says run."
+msgstr "{kin} está aquí. Tercera costilla. Te saluda. Dice que corras."
+
+#. The Bone Colossus, as the fight begins; colossus.meet.kin.any
+msgid "One of us knows you. Let me through. Let me see."
+msgstr "Alguien de aquí te conoce. Dejadme pasar. Dejadme ver."
+
+#. The Bone Colossus, as the fight begins; colossus.meet.beaten
+msgid "You broke us once. We are better. Worse. We are more."
+msgstr "Nos rompisteis una vez. Estamos mejor. Peor. Somos más."
+
+#. The Bone Colossus, as the fight begins; colossus.meet.marrow
+msgid "That is ours you carry. Keep it. Give it back. Keep it."
+msgstr "Eso que llevas es nuestro. Quédatelo. Devuélvelo. Quédatelo."
+
+#. The Bone Colossus, as the fight begins; colossus.meet.haunted
+msgid "You can hear us. One at a time, everyone. One at a time."
+msgstr "Tú nos oyes. De uno en uno, todos. De uno en uno."
+
+#. The Bone Colossus, as the fight begins; colossus.meet.after
+msgid "Some of us got out. It is so quiet on the left."
+msgstr "Algunos salieron. Qué silencio en el lado izquierdo."
+
+#. The Bone Colossus, mid-fight; colossus.phase.1
+msgid "Careful. There are people in here."
+msgstr "Cuidado. Aquí dentro hay gente."
+
+#. The Bone Colossus, mid-fight; colossus.phase.2
+msgid "All together. Now. Now. I said now."
+msgstr "Todos a la vez. Ahora. Ahora. He dicho ahora."
+
+#. The Bone Colossus, mid-fight; colossus.phase.3
+msgid "Do not stop. Please. Some of us are nearly out."
+msgstr "No pares. Por favor. Algunos ya casi estamos fuera."
+
+#. The Bone Colossus, the hero has just fallen; colossus.victory.1
+msgid "Move over. Move over. Make room."
+msgstr "Correos. Correos un poco. Haced sitio."
+
+#. The Bone Colossus, the hero has just fallen; colossus.victory.2
+msgid "Did it hurt? Mine hurt. It stops. It does not."
+msgstr "¿Te ha dolido? A mí me dolió. Se pasa. No se pasa."
+
+#. The Bone Colossus, the hero has just fallen; colossus.victory.kin
+msgid "Look who it is. Come here. Come here, my love."
+msgstr "Mirad quién es. Ven. Ven aquí, mi vida."
+
+#. The Bone Colossus, beaten; colossus.defeat.first
+msgid "Go. Go on. Tell them where we are."
+msgstr "Ve. Vete ya. Diles dónde estamos."
+
+#. The Bone Colossus, beaten; colossus.defeat.1
+msgid "Is it over? Is it? Who has the legs?"
+msgstr "¿Ya está? ¿Ya? ¿Quién tiene las piernas?"
+
+#. The Bone Colossus, beaten; colossus.defeat.2
+msgid "Put me down. Gently. There. I can see the stairs."
+msgstr "Bajadme. Despacio. Así. Veo la escalera."
+
+#. The Shade Knight, as the fight begins; knight.meet.1
+msgid "Elbow in. We have been over this."
+msgstr "El codo adentro. Ya lo hemos hablado."
+
+#. The Shade Knight, as the fight begins; knight.meet.2
+msgid "Who taught you that guard? I did. Badly, it seems."
+msgstr "¿Quién te enseñó esa guardia? Yo. Mal, por lo visto."
+
+#. The Shade Knight, as the fight begins; knight.meet.3
+msgid "You hold that like a ladle."
+msgstr "Coges eso como un cucharón."
+
+#. The Shade Knight, as the fight begins; knight.meet.4
+msgid "I drew that stance on a kitchen table. In flour."
+msgstr "Esa postura la dibujé en una mesa de cocina. Con harina."
+
+#. The Shade Knight, as the fight begins; knight.meet.5
+msgid "{heir}. So they kept the old names."
+msgstr "{heir}. Así que conservan los nombres de antes."
+
+#. The Shade Knight, as the fight begins; knight.meet.name
+msgid "Does anyone at home still say my name? No. Guard up."
+msgstr "¿En casa alguien dice aún mi nombre? No. Sube la guardia."
+
+#. The Shade Knight, as the fight begins; knight.meet.back
+msgid "Back already? Did you practise at all?"
+msgstr "¿Ya de vuelta? ¿Has practicado algo?"
+
+#. The Shade Knight, as the fight begins; knight.meet.kin.parent
+msgid "The one who raised you dropped that shoulder too. I did mention it."
+msgstr "Quien te crió también bajaba ese hombro. Ya se lo dije."
+
+#. The Shade Knight, as the fight begins; knight.meet.kin.named
+msgid "{kin} got the feint right in the end. Late, but clean."
+msgstr "{kin} acabó sacando bien la finta. Tarde, pero limpia."
+
+#. The Shade Knight, as the fight begins; knight.meet.beaten
+msgid "Your house beat me once. Show me it was not luck."
+msgstr "Vuestra casa me venció una vez. Demuéstrame que no fue suerte."
+
+#. The Shade Knight, as the fight begins; knight.meet.cloak
+msgid "My cloak. It hangs crooked. Stand still. No, do not stand still."
+msgstr "Mi capa. Está torcida. Quédate así. No, no te quedes así."
+
+#. The Shade Knight, as the fight begins; knight.meet.knight
+msgid "A Knight. At last. Stand up straight."
+msgstr "Un caballero. Por fin. La espalda recta."
+
+#. The Shade Knight, as the fight begins; knight.meet.mirror
+msgid "Left foot. Your other left. Never mind."
+msgstr "El pie izquierdo. El otro izquierdo. Da igual."
+
+#. The Shade Knight, as the fight begins; knight.meet.after
+msgid "I could go now. I want to see you do it right first."
+msgstr "Ya podría irme. Antes quiero verte hacerlo bien."
+
+#. The Shade Knight, mid-fight; knight.phase.1
+msgid "Better. Again."
+msgstr "Mejor. Otra vez."
+
+#. The Shade Knight, mid-fight; knight.phase.2
+msgid "Now you are fighting. Before, you were waving."
+msgstr "Ahora peleas. Antes saludabas."
+
+#. The Shade Knight, mid-fight; knight.phase.3
+msgid "Do not watch the blade. Watch my hip."
+msgstr "No mires la hoja. Mírame la cadera."
+
+#. The Shade Knight, the hero has just fallen; knight.victory.1
+msgid "You will get it right next time. Somebody will."
+msgstr "La próxima vez saldrá bien. A alguien le saldrá."
+
+#. The Shade Knight, the hero has just fallen; knight.victory.2
+msgid "Up. Up. No? Then lie there and think about it."
+msgstr "Arriba. Arriba. ¿No? Pues quédate ahí y piénsalo."
+
+#. The Shade Knight, the hero has just fallen; knight.victory.kin
+msgid "The two of you made the same mistake."
+msgstr "Los dos habéis cometido el mismo error."
+
+#. The Shade Knight, beaten; knight.defeat.first
+msgid "Go on. And write me down, would you?"
+msgstr "Anda, ve. Y apuntadme en algún sitio, ¿quieres?"
+
+#. The Shade Knight, beaten; knight.defeat.1
+msgid "Elbow was in. I saw."
+msgstr "El codo estaba adentro. Lo he visto."
+
+#. The Shade Knight, beaten; knight.defeat.2
+msgid "There. That is how it is done."
+msgstr "Eso es. Así se hace."
+
+#. The First Keeper, as the fight begins; keeper.meet.1
+msgid "There you are. Come in, come in. You must be cold."
+msgstr "Ya estás aquí. Pasa, pasa. Tendrás frío."
+
+#. The First Keeper, as the fight begins; keeper.meet.2
+msgid "Take your time. I have your whole family."
+msgstr "Sin prisa. Tengo a toda tu familia."
+
+#. The First Keeper, as the fight begins; keeper.meet.3
+msgid "Did the stairs tire you? I made them to."
+msgstr "¿Te han cansado las escaleras? Para eso las hice."
+
+#. The First Keeper, as the fight begins; keeper.meet.4
+msgid "Let me look at you. Yes. Oh, yes. That will fit."
+msgstr "Déjame verte. Sí. Ay, sí. Te quedará bien."
+
+#. The First Keeper, as the fight begins; keeper.meet.back
+msgid "So soon? I knew you would like it here."
+msgstr "¿Tan pronto? Sabía que esto te gustaría."
+
+#. The First Keeper, as the fight begins; keeper.meet.kin.parent
+msgid "I was so proud of the one who raised you. Nearly, nearly."
+msgstr "Qué orgullo me dio quien te crió. Casi, casi."
+
+#. The First Keeper, as the fight begins; keeper.meet.kin.named
+msgid "{kin} asked for you at the end. I said you would come."
+msgstr "{kin} preguntó por ti al final. Le dije que vendrías."
+
+#. The First Keeper, as the fight begins; keeper.meet.elder
+msgid "I sent your side away hungry. It worked, did it not?"
+msgstr "A los vuestros los eché con hambre. Funcionó, ¿verdad?"
+
+#. The First Keeper, as the fight begins; keeper.meet.beaten
+msgid "You have put me down before. I kept the chair warm."
+msgstr "Ya me habéis derribado antes. He mantenido la silla caliente."
+
+#. The First Keeper, as the fight begins; keeper.meet.lantern
+msgid "You kept my lantern. Good. You will want it when you stay."
+msgstr "Guardaste mi farol. Bien. Te hará falta cuando te quedes."
+
+#. The First Keeper, as the fight begins; keeper.meet.crowd
+msgid "{down} came down before you. I only ever needed one."
+msgstr "Antes de ti bajaron {down}. Yo solo necesitaba uno."
+
+#. The First Keeper, as the fight begins; keeper.meet.glutton
+msgid "You are hungry. Good. The hungry come back."
+msgstr "Tienes hambre. Bien. Quien tiene hambre vuelve."
+
+#. The First Keeper, as the fight begins; keeper.meet.after
+msgid "The boy at the gate will not speak to me. Tell him supper is on."
+msgstr "El chico de la puerta no me habla. Dile que la cena está lista."
+
+#. The First Keeper, mid-fight; keeper.phase.2
+msgid "Lovely. My wife used to hit like that."
+msgstr "Precioso. Mi mujer pegaba así."
+
+#. The First Keeper, mid-fight; keeper.phase.3
+msgid "You know these arms. Some of them are yours."
+msgstr "Estos brazos los conoces. Algunos son vuestros."
+
+#. The First Keeper, mid-fight; keeper.phase.4
+msgid "And this one your own family taught me."
+msgstr "Y esto me lo enseñó tu propia familia."
+
+#. The First Keeper, the hero has just fallen; keeper.victory.1
+msgid "There, there. You are home."
+msgstr "Ya está, ya está. Estás en casa."
+
+#. The First Keeper, the hero has just fallen; keeper.victory.2
+msgid "So close. The next one will be just right."
+msgstr "Qué cerca. El siguiente será perfecto."
+
+#. The First Keeper, the hero has just fallen; keeper.victory.kin
+msgid "Both of you under my roof. At last."
+msgstr "Los dos bajo mi techo. Por fin."
+
+#. The First Keeper, beaten; keeper.defeat.first
+msgid "Well done. The chair is yours. It always was."
+msgstr "Muy bien. La silla es tuya. Siempre lo fue."
+
+#. The First Keeper, beaten; keeper.defeat.1
+msgid "Sit down. You will be warm here. You will see."
+msgstr "Siéntate. Aquí no pasarás frío. Ya verás."
+
+#. The First Keeper, beaten; keeper.defeat.2
+msgid "Oh, that was good. Do it again some time."
+msgstr "Ay, qué bien. Repítelo cuando quieras."
+
+#. Ultimate Gabalio, as the fight begins; ultimate.meet.1
+msgid "All that time. It was your name on the gate."
+msgstr "Todo ese tiempo. El nombre de la puerta era el tuyo."
+
+#. Ultimate Gabalio, as the fight begins; ultimate.meet.2
+msgid "I swept up your dead. I thought they were guests."
+msgstr "Barrí a vuestros muertos. Creía que eran invitados."
+
+#. Ultimate Gabalio, as the fight begins; ultimate.meet.after.1
+msgid "It comes back when he falls. The red. Be quick, cousin."
+msgstr "Cuando él cae, vuelve. Lo rojo. Date prisa, familia."
+
+#. Ultimate Gabalio, as the fight begins; ultimate.meet.after.2
+msgid "I know how this one ends. I still have to stand here."
+msgstr "Ya sé cómo acaba esto. Aun así me toca estar aquí."
+
+#. Ultimate Gabalio, mid-fight; ultimate.phase.2
+msgid "I never took a day off. Not one."
+msgstr "No me tomé ni un día libre. Ni uno."
+
+#. Ultimate Gabalio, mid-fight; ultimate.phase.3
+msgid "My grandfather's grandfather had a brother. Nobody told me."
+msgstr "El abuelo de mi abuelo tenía un hermano. Nadie me lo dijo."
+
+#. Ultimate Gabalio, mid-fight; ultimate.phase.4
+msgid "Why you? Look at me. Why you?"
+msgstr "¿Por qué tú? Mírame. ¿Por qué tú?"
+
+#. Ultimate Gabalio, the hero has just fallen; ultimate.victory.1
+msgid "Now nobody leaves. Not you. Not me."
+msgstr "Ahora no sale nadie. Ni tú ni yo."
+
+#. Ultimate Gabalio, the hero has just fallen; ultimate.victory.2
+msgid "Who do I give the key to now?"
+msgstr "¿Y ahora a quién le doy la llave?"
+
+#. Ultimate Gabalio, beaten; ultimate.defeat.first
+msgid "Take it. It was never heavy until today."
+msgstr "Tómala. Hasta hoy nunca me había pesado."
+
+#. Ultimate Gabalio, beaten; ultimate.defeat.1
+msgid "All right. All right. I am back."
+msgstr "Ya. Ya está. He vuelto."
+
+#. Ultimate Gabalio, beaten; ultimate.defeat.2
+msgid "Thank you, cousin. Go on down. I will lock nothing."
+msgstr "Gracias, familia. Baja tranquilamente. No cerraré nada."
+
+#. A fallen relative, as the fight begins; shade.meet.recent
+msgid "Is my chair still empty?"
+msgstr "¿Sigue vacía mi silla?"
+
+#. A fallen relative, as the fight begins; shade.meet.old
+msgid "I do not know you. The nose, though. I know the nose."
+msgstr "A ti no te conozco. Pero esa nariz sí."
+
+#. A fallen relative, as the fight begins; shade.meet.parent.1
+msgid "You were so small when I left."
+msgstr "Abultabas tan poco cuando me fui."
+
+#. A fallen relative, as the fight begins; shade.meet.parent.2
+msgid "Do not stop because it is me."
+msgstr "No pares porque sea yo."
+
+#. A fallen relative, as the fight begins; shade.meet.child
+msgid "I told you I could do it."
+msgstr "Te dije que podía."
+
+#. A fallen relative, as the fight begins; shade.meet.teacher
+msgid "I taught you better than this. I hope."
+msgstr "Te enseñé algo mejor que esto. Espero."
+
+#. A fallen relative, beaten; shade.defeat.1
+msgid "Thank you. It was so loud in here."
+msgstr "Gracias. Había tanto ruido aquí."
+
+#. A fallen relative, beaten; shade.defeat.2
+msgid "Tell them I was brave."
+msgstr "Diles que fui valiente."
+
+#. Title of page 1 of the Hexmother's ledger
+msgid "The Count"
+msgstr "El recuento"
+
+#. What a missing ledger page says on its shelf in the Codex
+msgid "After the first descent"
+msgstr "Tras el primer descenso"
+
+#. The Hexmother's own words, ledger page 1
+msgid "I write down everyone who comes through the gate. Name, height, what they carried. Somebody should. If you are reading this, I already have you."
+msgstr "Apunto a todo el que cruza la puerta. Nombre, estatura, lo que llevaba. Alguien tiene que hacerlo. Si estás leyendo esto, ya te tengo."
+
+#. Title of page 2 of the Hexmother's ledger
+msgid "Good Manners"
+msgstr "Buenos modales"
+
+#. What a missing ledger page says on its shelf in the Codex
+msgid "After the first of the house falls"
+msgstr "Tras la primera caída de la casa"
+
+#. The Hexmother's own words, ledger page 2
+msgid "The den does not give people back. I asked it nicely, and then I asked it the other way. They lie down, and after a while they get up again. They are very polite. They are not well."
+msgstr "La guarida no devuelve a nadie. Primero se lo pedí por las buenas, y luego de la otra manera. Se acuestan, y al cabo de un rato se vuelven a levantar. Son muy educados. No están bien."
+
+#. Title of page 3 of the Hexmother's ledger
+msgid "The One at the Gate"
+msgstr "El de la puerta"
+
+#. What a missing ledger page says on its shelf in the Codex
+msgid "After meeting the boss of floor 3"
+msgstr "Tras conocer al jefe del piso 3"
+
+#. The Hexmother's own words, ledger page 3
+msgid "The one at the gate asked me again today what he is guarding. The gate, I said. He thought about it and said that made sense."
+msgstr "El de la puerta me ha vuelto a preguntar hoy qué es lo que guarda. La puerta, le dije. Se lo pensó y dijo que tenía sentido."
+
+#. Title of page 4 of the Hexmother's ledger
+msgid "The Laugh"
+msgstr "La risa"
+
+#. What a missing ledger page says on its shelf in the Codex
+msgid "After meeting the boss of floor 6"
+msgstr "Tras conocer al jefe del piso 6"
+
+#. The Hexmother's own words, ledger page 4
+msgid "The laugh took me a whole winter to learn. My own was no use, people came closer. With this one, four in ten turn round on the stairs."
+msgstr "La risa me costó un invierno entero. La mía no servía, la gente se acercaba. Con esta, cuatro de cada diez se dan la vuelta en la escalera."
+
+#. Title of page 5 of the Hexmother's ledger
+msgid "Birds"
+msgstr "Pájaros"
+
+#. What a missing ledger page says on its shelf in the Codex
+msgid "After the first escape"
+msgstr "Tras la primera huida"
+
+#. The Hexmother's own words, ledger page 5
+msgid "One went home today with full pockets and never looked back. I have no line for that, so I drew a small bird. There are eleven birds in this book. I look at them when it is late."
+msgstr "Hoy alguien se ha ido a casa con los bolsillos llenos y sin mirar atrás. Para eso no tengo renglón, así que he dibujado un pajarito. En este libro hay once pájaros. Los miro cuando se hace tarde."
+
+#. Title of page 6 of the Hexmother's ledger
+msgid "The Drum"
+msgstr "El tambor"
+
+#. What a missing ledger page says on its shelf in the Codex
+msgid "After a wedding at home"
+msgstr "Tras una boda en casa"
+
+#. The Hexmother's own words, ledger page 6
+msgid "There is a wedding up in the valley. You can hear the drum through the rock. I was married to that drum."
+msgstr "Arriba, en el valle, hay boda. El tambor se oye a través de la roca. Yo me casé al son de ese tambor."
+
+#. Title of page 7 of the Hexmother's ledger
+msgid "One Hand Between Them"
+msgstr "Una mano entre todos"
+
+#. What a missing ledger page says on its shelf in the Codex
+msgid "After meeting the boss of floor 9"
+msgstr "Tras conocer al jefe del piso 9"
+
+#. The Hexmother's own words, ledger page 7
+msgid "The ones who reach the forge do not lie down like the rest. They lean on each other. Yesterday they had one hand between them. Today they have two."
+msgstr "Los que llegan a la forja no se acuestan como los demás. Se apoyan unos en otros. Ayer tenían una mano entre todos. Hoy tienen dos."
+
+#. Title of page 8 of the Hexmother's ledger
+msgid "That Chin"
+msgstr "Esa barbilla"
+
+#. What a missing ledger page says on its shelf in the Codex
+msgid "After five descents"
+msgstr "Tras cinco descensos"
+
+#. The Hexmother's own words, ledger page 8
+msgid "That is the fifth with the same chin. I measured. I went back through the old lines with a candle, and the chin is there too, every time the harvest fails."
+msgstr "Ya van cinco con la misma barbilla. La he medido. He repasado los renglones viejos con una vela, y la barbilla también está ahí, cada vez que se pierde la cosecha."
+
+#. Title of page 9 of the Hexmother's ledger
+msgid "At Supper"
+msgstr "En la cena"
+
+#. What a missing ledger page says on its shelf in the Codex
+msgid "After beating the boss of floor 6"
+msgstr "Tras vencer al jefe del piso 6"
+
+#. The Hexmother's own words, ledger page 9
+msgid "My husband asks at supper how many came in. He never asks how many went home. I used to think he was being kind to me."
+msgstr "Mi marido pregunta en la cena cuántos han entrado. Nunca pregunta cuántos se han ido a casa. Antes creía que lo hacía por no apenarme."
+
+#. Title of page 10 of the Hexmother's ledger
+msgid "With a Ruler"
+msgstr "Con regla"
+
+#. What a missing ledger page says on its shelf in the Codex
+msgid "After laying one of your own to rest"
+msgstr "Tras dar descanso a alguien de los tuyos"
+
+#. The Hexmother's own words, ledger page 10
+msgid "Someone came down and put their own dead to bed. I did not know that was allowed. I have crossed out one line, very straight, with a ruler."
+msgstr "Alguien bajó y acostó a sus propios muertos. No sabía que estuviera permitido. He tachado un renglón, muy recto, con regla."
+
+#. Title of page 11 of the Hexmother's ledger
+msgid "Two Boys"
+msgstr "Dos niños"
+
+#. What a missing ledger page says on its shelf in the Codex
+msgid "After ten descents"
+msgstr "Tras diez descensos"
+
+#. The Hexmother's own words, ledger page 11
+msgid "I had two boys. The little one loved doors and would stand in them all day. The big one was always hungry."
+msgstr "Tuve dos hijos. Al pequeño le encantaban las puertas y se pasaba el día plantado en ellas. El mayor siempre tenía hambre."
+
+#. Title of page 12 of the Hexmother's ledger
+msgid "The Empty Line"
+msgstr "El renglón vacío"
+
+#. What a missing ledger page says on its shelf in the Codex
+msgid "After meeting the boss of floor 12"
+msgstr "Tras conocer al jefe del piso 12"
+
+#. The Hexmother's own words, ledger page 12
+msgid "The first line in this book is empty. The knight would not give me a name. No need, he said, they will remember it at home."
+msgstr "El primer renglón de este libro está vacío. El caballero no quiso darme su nombre. No hace falta, dijo, en casa lo recordarán."
+
+#. Title of page 13 of the Hexmother's ledger
+msgid "One Evening"
+msgstr "Una noche"
+
+#. What a missing ledger page says on its shelf in the Codex
+msgid "After beating the boss of floor 9"
+msgstr "Tras vencer al jefe del piso 9"
+
+#. The Hexmother's own words, ledger page 13
+msgid "They came apart today, and for one evening I could count them. By morning they had found each other again. People think it is anger. I think they are cold."
+msgstr "Hoy se han deshecho, y por una noche he podido contarlos. Por la mañana ya se habían encontrado otra vez. La gente cree que es rabia. Yo creo que tienen frío."
+
+#. Title of page 14 of the Hexmother's ledger
+msgid "The Gold"
+msgstr "El oro"
+
+#. What a missing ledger page says on its shelf in the Codex
+msgid "After bringing home 5,000 gold in all"
+msgstr "Tras llevar a casa 5000 de oro en total"
+
+#. The Hexmother's own words, ledger page 14
+msgid "I weigh the gold every spring. They carry it out by the sack, and it never gets any less. I asked my husband how. You do not count the cheese in a trap, he said."
+msgstr "Cada primavera peso el oro. Se lo llevan a sacos y nunca mengua. Le pregunté a mi marido cómo era posible. El queso de la trampa no se cuenta, me dijo."
+
+#. Title of page 15 of the Hexmother's ledger
+msgid "A Chair at Court"
+msgstr "Una silla en la corte"
+
+#. What a missing ledger page says on its shelf in the Codex
+msgid "After beating the boss of floor 12"
+msgstr "Tras vencer al jefe del piso 12"
+
+#. The Hexmother's own words, ledger page 15
+msgid "The knight was offered a chair at court. He asked what it cost. Nothing, said my husband, you only have to stay. He has been teaching the dark to fence ever since."
+msgstr "Al caballero le ofrecieron una silla en la corte. Preguntó cuánto costaba. Nada, dijo mi marido, solo tienes que quedarte. Desde entonces le enseña esgrima a la oscuridad."
+
+#. Title of page 16 of the Hexmother's ledger
+msgid "Bread"
+msgstr "Pan"
+
+#. What a missing ledger page says on its shelf in the Codex
+msgid "After meeting the boss of floor 15"
+msgstr "Tras conocer al jefe del piso 15"
+
+#. The Hexmother's own words, ledger page 16
+msgid "The night he sent our eldest away I packed bread for him. My husband took it out again. A boy who has eaten, he said, does not come back."
+msgstr "La noche que echó a nuestro hijo mayor le metí pan en la bolsa. Mi marido lo sacó. Un hijo que ha cenado, dijo, no vuelve."
+
+#. Title of page 17 of the Hexmother's ledger
+msgid "What It Is For"
+msgstr "Para qué sirve"
+
+#. What a missing ledger page says on its shelf in the Codex
+msgid "After twenty descents"
+msgstr "Tras veinte descensos"
+
+#. The Hexmother's own words, ledger page 17
+msgid "I asked him what the den is for. He said he is waiting to see who can get all the way in. And then, I said. He put his arm round me. He is a very warm man."
+msgstr "Le pregunté para qué es la guarida. Dijo que espera a ver quién consigue llegar hasta el fondo. ¿Y luego?, dije. Me pasó el brazo por los hombros. Es un hombre muy cálido."
+
+#. Title of page 18 of the Hexmother's ledger
+msgid "Soon"
+msgstr "Pronto"
+
+#. What a missing ledger page says on its shelf in the Codex
+msgid "After beating the boss of floor 3 five times"
+msgstr "Tras vencer cinco veces al jefe del piso 3"
+
+#. The Hexmother's own words, ledger page 18
+msgid "Every winter the one at the gate asks me when he will be called inside. Soon, I say. He goes back and polishes the key. I have been saying soon since before the valley had a road."
+msgstr "Cada invierno el de la puerta me pregunta cuándo lo llamarán adentro. Pronto, le digo. Él vuelve y le saca brillo a la llave. Llevo diciendo pronto desde antes de que el valle tuviera camino."
+
+#. Title of page 19 of the Hexmother's ledger
+msgid "Ours"
+msgstr "Los nuestros"
+
+#. What a missing ledger page says on its shelf in the Codex
+msgid "After beating the boss of floor 15"
+msgstr "Tras vencer al jefe del piso 15"
+
+#. The Hexmother's own words, ledger page 19
+msgid "It is our chin. My husband has it, and our eldest had it. I have been writing down my own grandchildren, and asking them how they spell their names."
+msgstr "Es nuestra barbilla. La de mi marido, la de nuestro hijo mayor. He estado apuntando a mis propios nietos, y preguntándoles cómo se escribe su nombre."
+
+#. Title of page 20 of the Hexmother's ledger
+msgid "Louder"
+msgstr "Más fuerte"
+
+#. What a missing ledger page says on its shelf in the Codex
+msgid "After beating the boss of floor 6 three times and the boss of floor 15 once"
+msgstr "Tras vencer tres veces al jefe del piso 6 y una al del piso 15"
+
+#. The Hexmother's own words, ledger page 20
+msgid "I laugh louder now. It is all I have to give them. Four in ten turn round. I would like it to be five."
+msgstr "Ahora me río más fuerte. Es lo único que puedo darles. Cuatro de cada diez se dan la vuelta. Me gustaría que fueran cinco."
+
+#. Title of page 21 of the Hexmother's ledger
+msgid "The Chair"
+msgstr "La silla"
+
+#. What a missing ledger page says on its shelf in the Codex
+msgid "After reaching floor 18"
+msgstr "Tras llegar al piso 18"
+
+#. The Hexmother's own words, ledger page 21
+msgid "Whoever beats my husband may have his chair. He says it the way you offer a child a sweet. I have sat beside that chair for a long time. I have never seen anyone get up from it."
+msgstr "Quien venza a mi marido puede quedarse con su silla. Lo dice como quien ofrece un caramelo a un niño. Llevo mucho tiempo sentada junto a esa silla. Nunca he visto a nadie levantarse de ella."
+
+#. Title of page 22 of the Hexmother's ledger
+msgid "Red Eyes"
+msgstr "Ojos rojos"
+
+#. What a missing ledger page says on its shelf in the Codex
+msgid "After meeting what wakes past floor 15"
+msgstr "Tras conocer lo que despierta más allá del piso 15"
+
+#. The Hexmother's own words, ledger page 22
+msgid "The lantern went out, and the one at the gate came all the way down to ask me who the house had been for. I did not laugh. He went back up with his eyes red."
+msgstr "Se apagó el farol, y el de la puerta bajó hasta aquí para preguntarme para quién era la casa. No me reí. Volvió a subir con los ojos rojos."
+
+#. Title of page 23 of the Hexmother's ledger
+msgid "The Stairs"
+msgstr "La escalera"
+
+#. What a missing ledger page says on its shelf in the Codex
+msgid "After beating what wakes past floor 15"
+msgstr "Tras vencer lo que despierta más allá del piso 15"
+
+#. The Hexmother's own words, ledger page 23
+msgid "He gave the key away. My little one would have done the same. I tore these pages out myself, you know. I left them on the stairs, one at a time, where you would step."
+msgstr "Ha entregado la llave. Mi pequeño habría hecho lo mismo. Estas páginas las arranqué yo, ¿sabes? Las fui dejando en la escalera, de una en una, donde ibas a pisar."
+
+#. Title of page 24 of the Hexmother's ledger
+msgid "For You"
+msgstr "Para ti"
+
+#. What a missing ledger page says on its shelf in the Codex
+msgid "After every other page is found"
+msgstr "Tras encontrar todas las demás páginas"
+
+#. The Hexmother's own words, ledger page 24
+msgid "This page is yours, so I have left it nearly empty. Write your name, or draw a bird. I would like the bird."
+msgstr "Esta página es tuya, por eso la he dejado casi vacía. Escribe tu nombre o dibuja un pájaro. Yo prefiero el pájaro."
+
+#. One line about the last fall in the family (picker, summary, chronicle)
+msgid "{kin}'s child. The bag is already packed."
+msgstr "De la sangre de {kin}. Ya tiene la bolsa hecha."
+
+#. One line about the last fall in the family (picker, summary, chronicle)
+msgid "Asks every evening how far {kin} got"
+msgstr "Pregunta cada noche hasta dónde llegó {kin}"
+
+#. One line about the last fall in the family (picker, summary, chronicle)
+msgid "Will not sit in {kin}'s chair"
+msgstr "No quiere sentarse en la silla de {kin}"
+
+#. One line about the last fall in the family (picker, summary, chronicle)
+msgid "Has {kin}'s old gloves on"
+msgstr "Lleva puestos los guantes viejos de {kin}"
+
+#. One line about the last fall in the family (picker, summary, chronicle)
+msgid "Says {kin} should never have gone first"
+msgstr "Dice que {kin} nunca debió ir primero"
+
+#. One line about the last fall in the family (picker, summary, chronicle)
+msgid "{kin} stopped at this door"
+msgstr "{kin} se quedó en esta puerta"
+
+#. One line about the last fall in the family (picker, summary, chronicle)
+msgid "{kin} got as far as this"
+msgstr "Hasta aquí llegó {kin}"
+
+#. One line about the last fall in the family (picker, summary, chronicle)
+msgid "{kin} stopped at the same door"
+msgstr "{kin} se quedó en la misma puerta"
+
+#. One line about the last fall in the family (picker, summary, chronicle)
+msgid "{kin} never got past {boss}. {heir} did."
+msgstr "{kin} nunca pudo con {boss}. {heir} sí."
+
+#. One line about the last fall in the family (picker, summary, chronicle)
+msgid "One floor deeper than {kin} got"
+msgstr "Un piso más abajo que {kin}"
+
+#. One line about the last fall in the family (picker, summary, chronicle)
+msgid "{floors} floors deeper than {kin} got"
+msgstr "{floors} pisos más abajo que {kin}"
+
+#. One line about the last fall in the family (picker, summary, chronicle)
+msgid "{kin} fell on this floor too"
+msgstr "{kin} también cayó en este piso"
+
+#. One line about the last fall in the family (picker, summary, chronicle)
+msgid "{heir} did not come home. Nobody has moved the boots by the door."
+msgstr "{heir} no volvió a casa. Nadie ha movido las botas de la puerta."
+
+#. One line about the last fall in the family (picker, summary, chronicle)
+msgid "A place was laid for {heir} until the first snow."
+msgstr "Hasta la primera nevada se puso un plato para {heir}."
+
+#. One line about the last fall in the family (picker, summary, chronicle)
+msgid "The dog still waits for {heir} at the bend in the road."
+msgstr "El perro sigue esperando a {heir} en la curva del camino."
+
+#. One line about the last fall in the family (picker, summary, chronicle)
+msgid "Someone smaller was given {heir}'s room."
+msgstr "La habitación de {heir} es ahora de alguien más pequeño."
+
+#. One line about the last fall in the family (picker, summary, chronicle)
+msgid "A child asked what {heir} was like. There were four answers."
+msgstr "Un niño preguntó cómo era {heir}. Hubo cuatro respuestas."
+
+#. One line about the last fall in the family (picker, summary, chronicle)
+msgid "The bell was rung for {heir}. It was quicker than last time."
+msgstr "Tocaron la campana por {heir}. Duró menos que la última vez."
+
+#. Codex shelf: the pages torn from the Hexmother's ledger
+msgid "The Torn Ledger"
+msgstr "El libro roto"
+
+#. Name of a ledger page not found yet, on its Codex tile
+msgid "Page {0}"
+msgstr "Página {0}"
+
+#. Run summary: this descent turned up a page of the ledger
+msgid "On the stairs: a torn page"
+msgstr "En la escalera: una página suelta"
+
+#. Chronicle: small capitals over the line about someone who fell in the den
+msgid "Not home"
+msgstr "No volvió"
+
+#. Codex page about the chronicle's lines on those who did not come home
+msgid "Not Home Yet"
+msgstr "Aún no ha vuelto"
+
+#. Text of that page
+msgid "When someone does not come home from the den, the house writes down one thing about that year."
+msgstr "Cuando alguien no vuelve de la guarida, la casa anota una sola cosa sobre ese año."
+
+#. The boss's name inside a sentence
+msgid "the Hexmother"
+msgstr "la Madre Bruja"
+
+#. The boss's name inside a sentence
+msgid "the Shade Knight"
+msgstr "el Caballero Sombrío"
+
+#. The boss's name inside a sentence
+msgid "the First Keeper"
+msgstr "el Primer Guardián"

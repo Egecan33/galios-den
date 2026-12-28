@@ -47,6 +47,7 @@ namespace GaliosDen.Game.UI
             Insert(all, CodexBook.Today, new CodexSection(Deeds, "Deeds", IconId.Scroll, UiColors.Gold, DeedEntries));
             Insert(all, Deeds, new CodexSection(DayRules, "Rules of the Day", IconId.Twist, UiColors.Magic, DayRuleEntries));
             Insert(all, CodexBook.Bosses, new CodexSection(CodexSceneShelf.Id, "Scenes", IconId.Eye, UiColors.Gold, CodexSceneShelf.Entries));
+            Insert(all, Biomes, new CodexSection(CodexLedgerShelf.Id, "The Torn Ledger", IconId.Quill, UiColors.Parchment, CodexLedgerShelf.Entries));
             Insert(all, Manor, new CodexSection(CodexLegacyShelf.Id, "The Legacy", IconId.Legacy, UiColors.Gold, CodexLegacyShelf.Entries));
         }
 
@@ -406,6 +407,7 @@ namespace GaliosDen.Game.UI
                     case ChronicleKind.LessonsBegun: name = "A Pupil Taken"; text = "Anyone of the blood who has been down may teach one younger member who never has. The Training Yard keeps one pair per level."; break;
                     case ChronicleKind.LessonsFinished: name = "Lessons Learned"; text = Loc.Format("After {0} descents the pupil keeps a little of the teacher's might and a technique of the teacher's class.", ("0", FamilyTuning.TrainingSteps)); break;
                     case ChronicleKind.LessonsCutShort: name = "Unfinished Lessons"; text = "A teacher who dies early, or a pupil who goes down too soon, ends the lessons. The pupil keeps the part already learned."; break;
+                    case ChronicleKind.Missed: name = "Not Home Yet"; text = "When someone does not come home from the den, the house writes down one thing about that year."; break;
                     default: name = "A Cousin's Summons"; text = "When no one of the blood is of age, a cousin of a cadet branch answers, so the house never ends. A class opened in the Barracks brings a cousin of that class home too."; break;
                 }
 

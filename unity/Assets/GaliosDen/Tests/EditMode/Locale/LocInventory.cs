@@ -15,6 +15,7 @@ using GaliosDen.Core.Meta;
 using GaliosDen.Core.Minigames;
 using GaliosDen.Core.Model;
 using GaliosDen.Core.Modes;
+using GaliosDen.Core.Story;
 using GaliosDen.Core.World;
 
 namespace GaliosDen.Core.Tests.Locale
@@ -214,6 +215,8 @@ namespace GaliosDen.Core.Tests.Locale
             {
                 { "enemies", EnemyCatalog.All().ToList() },
                 { "bosses", BossCatalog.All },
+                { "warden lines", WardenLines.All },
+                { "ledger pages", LedgerPages.All },
                 { "lessons", LessonCatalog.All },
                 { "feats", FeatCatalog.All },
                 { "modes", ModeCatalog.All },

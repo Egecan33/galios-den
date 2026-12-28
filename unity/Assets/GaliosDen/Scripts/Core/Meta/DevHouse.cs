@@ -224,6 +224,7 @@ namespace GaliosDen.Core.Meta
             }
 
             family.TutorialDone = true;
+            family.FindPagesForDevHouse(all: false);
             codex.PagesPredateTracking = true;
         }
 
@@ -238,6 +239,11 @@ namespace GaliosDen.Core.Meta
             foreach (var info in ManorCatalog.All)
             {
                 if (!family.Manor.IsMaxed(info.Id)) closed.Add("manor " + info.Id + " at " + family.Manor.Level(info.Id) + "/" + family.Manor.MaxLevel(info.Id));
+            }
+
+            foreach (var page in Story.LedgerPages.All)
+            {
+                if (!family.Story.HasPage(page.Number)) closed.Add("ledger page " + page.Number + " not found");
             }
 
             foreach (var info in HeroClassCatalog.All)
@@ -592,6 +598,7 @@ namespace GaliosDen.Core.Meta
 
             // Pages known before the read marks: the Codex marks them read on first open instead of a NEW on every one.
             codex.PagesPredateTracking = true;
+            family.FindPagesForDevHouse(all: true);
 
             // The best of every piece of gear, at its top level and shining; the best of them worn; shards to spare.
             foreach (var info in GearCatalog.All) family.Receive(GearItem.Create(info.Id, GearRarity.Legendary, GearTuning.MaxLevel, shiny: true));
