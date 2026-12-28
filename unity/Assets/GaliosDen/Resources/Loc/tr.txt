@@ -14838,3 +14838,130 @@ msgstr "ŞU AN iniş başına bir kez"
 
 msgid "NO EFFECT IN THIS MODE"
 msgstr "BU MODDA ETKİSİZ"
+
+# 1.0 story
+
+#. the opening scene, first line
+#: Core/Meta/Scenes.cs
+msgid "The First Keeper dug a den under the mountain and filled it with the valley's gold."
+msgstr "İlk Bekçi dağın altına bir in kazdı, vadinin bütün altınını oraya doldurdu."
+
+#: Core/Meta/Scenes.cs
+msgid "He left the gate to his own blood. Gabalio has stood at it ever since."
+msgstr "Kapıyı kendi soyuna bıraktı. Gabalio o günden beri başında."
+
+#: Core/Meta/Scenes.cs
+msgid "Many went down for the gold. The den kept most of them."
+msgstr "Altın için çok kişi indi. İn, çoğunu geri vermedi."
+
+#: Core/Meta/Scenes.cs
+msgid "Now it is your family's turn. When one of you falls, the next one goes."
+msgstr "Şimdi sıra senin ailende. Biriniz düşerse sıradaki iner."
+
+#. the First Keeper's scene
+#: Core/Meta/Scenes.cs
+msgid "The First Keeper falls, and his lantern goes out."
+msgstr "İlk Bekçi düşüyor, feneri sönüyor."
+
+#. {heir}: name and epithet; {house}: family name
+#: Core/Meta/Scenes.cs
+msgid "{heir} beat him, for the House of {house}."
+msgstr "Onu {house} Hanesi adına {heir} yendi."
+
+#: Core/Meta/Scenes.cs
+msgid "The House of {house} beat him."
+msgstr "Onu {house} Hanesi yendi."
+
+#. {g}: generations; {d}: descents the family has made
+#: Core/Meta/Scenes.cs
+msgid "It took {g, plural, one {# generation} other {# generations}} and {d, plural, one {# descent} other {# descents}} to get this far."
+msgstr "Buraya varmak {g, plural, one {# kuşak} other {# kuşak}} ve {d, plural, one {# iniş} other {# iniş}} sürdü."
+
+#: Core/Meta/Scenes.cs
+msgid "Far above, at the gate, the stone eyes turn red."
+msgstr "Çok yukarıda, kapının taş gözleri kırmızıya dönüyor."
+
+#. a hint at the secret boss: never name him here
+#: Core/Meta/Scenes.cs
+msgid "Below the Keeper's floor, something else has woken."
+msgstr "Bekçi'nin katının altında başka bir şey uyandı."
+
+#. the secret boss's scene
+#: Core/Meta/Scenes.cs
+msgid "Gabalio goes down on one knee."
+msgstr "Gabalio diz çöküyor."
+
+#: Core/Meta/Scenes.cs
+msgid "The red leaves his eyes. He has kept this gate since the First Keeper left it to him."
+msgstr "Gözlerindeki kırmızı sönüyor. İlk Bekçi kapıyı ona bıraktığından beri nöbetteydi."
+
+#. the gate key
+#: Core/Meta/Scenes.cs
+msgid "He holds out the key."
+msgstr "Anahtarı uzatıyor."
+
+#. it: the key
+#: Core/Meta/Scenes.cs
+msgid "{heir} takes it, for the House of {house}."
+msgstr "Anahtarı {house} Hanesi adına {heir} alıyor."
+
+#. it: the key
+#: Core/Meta/Scenes.cs
+msgid "The House of {house} takes it."
+msgstr "Anahtarı {house} Hanesi alıyor."
+
+#. nobody of the family died in the den
+#: Core/Meta/Scenes.cs
+msgid "Everyone the House of {house} sent down came back."
+msgstr "{house} Hanesi'nden inen herkes geri döndü."
+
+#. exactly one died
+#: Core/Meta/Scenes.cs
+msgid "One of the House of {house} did not come back."
+msgstr "{house} Hanesi'nden bir kişi geri dönmedi."
+
+#. {n}: 2 or more
+#: Core/Meta/Scenes.cs
+msgid "{n} of the House of {house} did not come back."
+msgstr "{house} Hanesi'nden {n} kişi geri dönmedi."
+
+#. nobody of the family died in the den
+#: Core/Meta/Scenes.cs
+msgid "The gate is open now, and the key is yours."
+msgstr "Kapı artık açık, anahtar da senin."
+
+#. it: the den
+#: Core/Meta/Scenes.cs
+msgid "The gate is open now. The one it kept can go home."
+msgstr "Kapı artık açık. İçeride kalan evine dönebilir."
+
+#: Core/Meta/Scenes.cs
+msgid "The gate is open now. The ones it kept can go home."
+msgstr "Kapı artık açık. İçeride kalanlar evlerine dönebilir."
+
+#. title of a scene, on its Codex page
+#: Core/Meta/Scenes.cs
+msgid "The Gate"
+msgstr "Kapı"
+
+#. title of a scene
+#: Core/Meta/Scenes.cs
+msgid "The Lantern Goes Out"
+msgstr "Fener Sönüyor"
+
+#. title of a scene
+#: Core/Meta/Scenes.cs
+msgid "The Key"
+msgstr "Anahtar"
+
+#: Core/Meta/Scenes.cs
+msgid "Who dug the den, who stands at its gate, and why the family goes down."
+msgstr "İni kim kazdı, kapısında kim bekliyor, aile neden iniyor."
+
+#: Core/Meta/Scenes.cs
+msgid "The First Keeper's fall, and what it woke."
+msgstr "İlk Bekçi'nin düşüşü ve uyandırdığı şey."
+
+#: Core/Meta/Scenes.cs
+msgid "Gabalio gives up the key. The stone eyes at the gate are gold since that day, and the key hangs beside them."
+msgstr "Gabalio anahtarı teslim ediyor. O günden beri kapının taş gözleri altın renginde, anahtar da yanlarında asılı."

@@ -14810,3 +14810,130 @@ msgstr "AHORA una vez por descenso"
 
 msgid "NO EFFECT IN THIS MODE"
 msgstr "SIN EFECTO EN ESTE MODO"
+
+# 1.0 story
+
+#. the opening scene, first line
+#: Core/Meta/Scenes.cs
+msgid "The First Keeper dug a den under the mountain and filled it with the valley's gold."
+msgstr "El Primer Guardián cavó una guarida bajo la montaña y la llenó con el oro del valle."
+
+#: Core/Meta/Scenes.cs
+msgid "He left the gate to his own blood. Gabalio has stood at it ever since."
+msgstr "Dejó el portón a los de su sangre. Gabalio lo guarda desde entonces."
+
+#: Core/Meta/Scenes.cs
+msgid "Many went down for the gold. The den kept most of them."
+msgstr "Muchos bajaron por el oro. La guarida se quedó con casi todos."
+
+#: Core/Meta/Scenes.cs
+msgid "Now it is your family's turn. When one of you falls, the next one goes."
+msgstr "Ahora le toca a tu familia. Cuando uno cae, baja el siguiente."
+
+#. the First Keeper's scene
+#: Core/Meta/Scenes.cs
+msgid "The First Keeper falls, and his lantern goes out."
+msgstr "El Primer Guardián cae y su farol se apaga."
+
+#. {heir}: name and epithet; {house}: family name
+#: Core/Meta/Scenes.cs
+msgid "{heir} beat him, for the House of {house}."
+msgstr "{heir} lo venció en nombre de la Casa {house}."
+
+#: Core/Meta/Scenes.cs
+msgid "The House of {house} beat him."
+msgstr "La Casa {house} lo venció."
+
+#. {g}: generations; {d}: descents the family has made
+#: Core/Meta/Scenes.cs
+msgid "It took {g, plural, one {# generation} other {# generations}} and {d, plural, one {# descent} other {# descents}} to get this far."
+msgstr "Llegar hasta aquí costó {g, plural, one {# generación} other {# generaciones}} y {d, plural, one {# descenso} other {# descensos}}."
+
+#: Core/Meta/Scenes.cs
+msgid "Far above, at the gate, the stone eyes turn red."
+msgstr "Muy arriba, en el portón, los ojos de piedra se vuelven rojos."
+
+#. a hint at the secret boss: never name him here
+#: Core/Meta/Scenes.cs
+msgid "Below the Keeper's floor, something else has woken."
+msgstr "Más abajo del piso del Guardián ha despertado algo más."
+
+#. the secret boss's scene
+#: Core/Meta/Scenes.cs
+msgid "Gabalio goes down on one knee."
+msgstr "Gabalio hinca una rodilla."
+
+#: Core/Meta/Scenes.cs
+msgid "The red leaves his eyes. He has kept this gate since the First Keeper left it to him."
+msgstr "El rojo se va de sus ojos. Guarda este portón desde que el Primer Guardián se lo dejó."
+
+#. the gate key
+#: Core/Meta/Scenes.cs
+msgid "He holds out the key."
+msgstr "Tiende la llave."
+
+#. it: the key
+#: Core/Meta/Scenes.cs
+msgid "{heir} takes it, for the House of {house}."
+msgstr "{heir} la toma en nombre de la Casa {house}."
+
+#. it: the key
+#: Core/Meta/Scenes.cs
+msgid "The House of {house} takes it."
+msgstr "La Casa {house} la toma."
+
+#. nobody of the family died in the den
+#: Core/Meta/Scenes.cs
+msgid "Everyone the House of {house} sent down came back."
+msgstr "Todos los que envió la Casa {house} volvieron."
+
+#. exactly one died
+#: Core/Meta/Scenes.cs
+msgid "One of the House of {house} did not come back."
+msgstr "De la Casa {house}, una persona no volvió."
+
+#. {n}: 2 or more
+#: Core/Meta/Scenes.cs
+msgid "{n} of the House of {house} did not come back."
+msgstr "De la Casa {house}, {n} no volvieron."
+
+#. nobody of the family died in the den
+#: Core/Meta/Scenes.cs
+msgid "The gate is open now, and the key is yours."
+msgstr "El portón está abierto, y la llave es tuya."
+
+#. it: the den
+#: Core/Meta/Scenes.cs
+msgid "The gate is open now. The one it kept can go home."
+msgstr "El portón está abierto. Quien se quedó dentro puede volver a casa."
+
+#: Core/Meta/Scenes.cs
+msgid "The gate is open now. The ones it kept can go home."
+msgstr "El portón está abierto. Los que se quedaron dentro pueden volver a casa."
+
+#. title of a scene, on its Codex page
+#: Core/Meta/Scenes.cs
+msgid "The Gate"
+msgstr "El portón"
+
+#. title of a scene
+#: Core/Meta/Scenes.cs
+msgid "The Lantern Goes Out"
+msgstr "Se apaga el farol"
+
+#. title of a scene
+#: Core/Meta/Scenes.cs
+msgid "The Key"
+msgstr "La llave"
+
+#: Core/Meta/Scenes.cs
+msgid "Who dug the den, who stands at its gate, and why the family goes down."
+msgstr "Quién cavó la guarida, quién guarda el portón y por qué baja la familia."
+
+#: Core/Meta/Scenes.cs
+msgid "The First Keeper's fall, and what it woke."
+msgstr "La caída del Primer Guardián y lo que despertó."
+
+#: Core/Meta/Scenes.cs
+msgid "Gabalio gives up the key. The stone eyes at the gate are gold since that day, and the key hangs beside them."
+msgstr "Gabalio entrega la llave. Desde ese día los ojos de piedra del portón son dorados y la llave cuelga a su lado."

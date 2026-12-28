@@ -14798,3 +14798,130 @@ msgstr "JETZT einmal pro Abstieg"
 
 msgid "NO EFFECT IN THIS MODE"
 msgstr "IN DIESEM MODUS OHNE WIRKUNG"
+
+# 1.0 story
+
+#. the opening scene, first line
+#: Core/Meta/Scenes.cs
+msgid "The First Keeper dug a den under the mountain and filled it with the valley's gold."
+msgstr "Der Erste Wächter grub einen Bau unter den Berg und füllte ihn mit dem Gold des Tals."
+
+#: Core/Meta/Scenes.cs
+msgid "He left the gate to his own blood. Gabalio has stood at it ever since."
+msgstr "Das Tor überließ er seinem eigenen Blut. Seitdem steht Gabalio davor."
+
+#: Core/Meta/Scenes.cs
+msgid "Many went down for the gold. The den kept most of them."
+msgstr "Viele stiegen des Goldes wegen hinab. Die meisten behielt der Bau."
+
+#: Core/Meta/Scenes.cs
+msgid "Now it is your family's turn. When one of you falls, the next one goes."
+msgstr "Jetzt ist deine Familie an der Reihe. Fällt einer von euch, geht der Nächste."
+
+#. the First Keeper's scene
+#: Core/Meta/Scenes.cs
+msgid "The First Keeper falls, and his lantern goes out."
+msgstr "Der Erste Wächter fällt, und seine Laterne erlischt."
+
+#. {heir}: name and epithet; {house}: family name
+#: Core/Meta/Scenes.cs
+msgid "{heir} beat him, for the House of {house}."
+msgstr "{heir} hat ihn besiegt, für das Haus {house}."
+
+#: Core/Meta/Scenes.cs
+msgid "The House of {house} beat him."
+msgstr "Das Haus {house} hat ihn besiegt."
+
+#. {g}: generations; {d}: descents the family has made
+#: Core/Meta/Scenes.cs
+msgid "It took {g, plural, one {# generation} other {# generations}} and {d, plural, one {# descent} other {# descents}} to get this far."
+msgstr "So weit zu kommen, hat {g, plural, one {# Generation} other {# Generationen}} und {d, plural, one {# Abstieg} other {# Abstiege}} gebraucht."
+
+#: Core/Meta/Scenes.cs
+msgid "Far above, at the gate, the stone eyes turn red."
+msgstr "Weit oben am Tor färben sich die steinernen Augen rot."
+
+#. a hint at the secret boss: never name him here
+#: Core/Meta/Scenes.cs
+msgid "Below the Keeper's floor, something else has woken."
+msgstr "Unter der Ebene des Wächters ist noch etwas erwacht."
+
+#. the secret boss's scene
+#: Core/Meta/Scenes.cs
+msgid "Gabalio goes down on one knee."
+msgstr "Gabalio sinkt auf ein Knie."
+
+#: Core/Meta/Scenes.cs
+msgid "The red leaves his eyes. He has kept this gate since the First Keeper left it to him."
+msgstr "Das Rot weicht aus seinen Augen. Er hütet dieses Tor, seit der Erste Wächter es ihm überließ."
+
+#. the gate key
+#: Core/Meta/Scenes.cs
+msgid "He holds out the key."
+msgstr "Er streckt den Schlüssel aus."
+
+#. it: the key
+#: Core/Meta/Scenes.cs
+msgid "{heir} takes it, for the House of {house}."
+msgstr "{heir} nimmt ihn, für das Haus {house}."
+
+#. it: the key
+#: Core/Meta/Scenes.cs
+msgid "The House of {house} takes it."
+msgstr "Das Haus {house} nimmt ihn."
+
+#. nobody of the family died in the den
+#: Core/Meta/Scenes.cs
+msgid "Everyone the House of {house} sent down came back."
+msgstr "Alle, die das Haus {house} hinabschickte, kamen zurück."
+
+#. exactly one died
+#: Core/Meta/Scenes.cs
+msgid "One of the House of {house} did not come back."
+msgstr "Aus dem Haus {house} kam eine Person nicht zurück."
+
+#. {n}: 2 or more
+#: Core/Meta/Scenes.cs
+msgid "{n} of the House of {house} did not come back."
+msgstr "Aus dem Haus {house} kamen {n} nicht zurück."
+
+#. nobody of the family died in the den
+#: Core/Meta/Scenes.cs
+msgid "The gate is open now, and the key is yours."
+msgstr "Das Tor steht jetzt offen, und der Schlüssel gehört dir."
+
+#. it: the den
+#: Core/Meta/Scenes.cs
+msgid "The gate is open now. The one it kept can go home."
+msgstr "Das Tor steht jetzt offen. Wen es behielt, der kann heimgehen."
+
+#: Core/Meta/Scenes.cs
+msgid "The gate is open now. The ones it kept can go home."
+msgstr "Das Tor steht jetzt offen. Die es behielt, können heimgehen."
+
+#. title of a scene, on its Codex page
+#: Core/Meta/Scenes.cs
+msgid "The Gate"
+msgstr "Das Tor"
+
+#. title of a scene
+#: Core/Meta/Scenes.cs
+msgid "The Lantern Goes Out"
+msgstr "Die Laterne erlischt"
+
+#. title of a scene
+#: Core/Meta/Scenes.cs
+msgid "The Key"
+msgstr "Der Schlüssel"
+
+#: Core/Meta/Scenes.cs
+msgid "Who dug the den, who stands at its gate, and why the family goes down."
+msgstr "Wer den Bau grub, wer am Tor steht und warum die Familie hinabsteigt."
+
+#: Core/Meta/Scenes.cs
+msgid "The First Keeper's fall, and what it woke."
+msgstr "Der Fall des Ersten Wächters und was er weckte."
+
+#: Core/Meta/Scenes.cs
+msgid "Gabalio gives up the key. The stone eyes at the gate are gold since that day, and the key hangs beside them."
+msgstr "Gabalio gibt den Schlüssel her. Seit jenem Tag sind die steinernen Augen am Tor golden, und der Schlüssel hängt daneben."

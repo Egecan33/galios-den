@@ -61,6 +61,13 @@ namespace GaliosDen.Core.Meta
         public bool tutorialDone;
         /// <summary>The ending credits have rolled once. Added after v2 shipped: an older save reads false.</summary>
         public bool creditsSeen;
+
+        /// <summary>
+        /// Scenes of the story that have played, by name, and whether this save was written by a game that has them.
+        /// Added in 1.0: an older save reads as not kept, and what its family has already done counts as seen.
+        /// </summary>
+        public List<string> scenesSeen = new List<string>();
+        public bool scenesKept;
         public bool reducedMotion;
         public bool muted;
 
@@ -135,6 +142,9 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>Heir who beat the First Keeper; -1 while the saga goes on.</summary>
         public int sagaEndedById = -1;
+
+        /// <summary>Descents the family had made when the First Keeper fell. Added in 1.0: 0 in older saves and until he falls.</summary>
+        public int sagaDescents;
 
         /// <summary>
         /// 1 once the tree is a living family (ages, spouses, the calendar).
