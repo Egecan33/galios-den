@@ -456,6 +456,10 @@ namespace GaliosDen.Game.UI
             shelf.NewMark.sizeDelta = new Vector2(wide, 44f);
             shelf.NewMark.anchoredPosition = new Vector2(-284f - wide * 0.5f, 0f);
             shelf.NewLabel.rectTransform.sizeDelta = new Vector2(wide - 12f, 42f);
+            // A long title shrinks before it runs under the mark.
+            float across = ((RectTransform)shelf.NewMark.parent).rect.width;
+            float room = across > 1f && shelf.New > 0 ? across - 284f - wide - 16f - 120f : 520f;
+            shelf.Title.rectTransform.sizeDelta = new Vector2(Mathf.Min(520f, room), 56f);
         }
 
         private void BindTile(Shelf shelf, int index)
