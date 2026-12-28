@@ -125,6 +125,9 @@ namespace GaliosDen.Game.Characters
         /// </summary>
         public int Layer;
 
+        /// <summary>Shapes whose middle lies lower than this in the root's space are left out of the bake: a picture of a face needs no boots.</summary>
+        public float CutBelow = float.NegativeInfinity;
+
         public Transform Pivot(Transform parent, string name, Vector3 position, Vector3 euler = default)
         {
             var t = new GameObject(name).transform;
@@ -281,7 +284,7 @@ namespace GaliosDen.Game.Characters
                 foreach (var part in _parts)
                 {
                     if (part.Layer > layer && part.Layer < next) next = part.Layer;
-                    if (part.Layer != layer) continue;
+                    if (part.Layer != layer || Cut(root, part)) continue;
                     var group = part.Pivot;
                     while (group != root && !groups.Contains(group)) group = group.parent;
                     if (!buckets.TryGetValue(group, out var bucket))
@@ -310,6 +313,13 @@ namespace GaliosDen.Game.Characters
 
             _parts.Clear();
             return buckets;
+        }
+
+        private bool Cut(Transform root, Part part)
+        {
+            if (float.IsNegativeInfinity(CutBelow)) return false;
+            var middle = part.Local.MultiplyPoint3x4(part.Mesh.bounds.center);
+            return root.InverseTransformPoint(part.Pivot.TransformPoint(middle)).y < CutBelow;
         }
 
         /// <summary>

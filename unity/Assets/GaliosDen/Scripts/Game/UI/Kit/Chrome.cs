@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GaliosDen.Core.Lineage;
 using GaliosDen.Game.Art;
 using TMPro;
 using UnityEngine;
@@ -1014,8 +1015,46 @@ namespace GaliosDen.Game.UI
         private Image _badgeIcon;
         private Image _badgeRim;
         private CanvasGroup _group;
+        private PhotoView _photo;
 
         public Image Glow => _glow;
+
+        /// <summary>The photograph of the heir over the drawn face, once one was asked for.</summary>
+        public PhotoView Photo => _photo;
+
+        /// <summary>From this size on a portrait asks for the large photograph.</summary>
+        private const float LargeFrom = 150f;
+
+        /// <summary>How much of the medallion the round picture fills: the rim lies over its edge.</summary>
+        private const float FaceShare = 0.91f;
+
+        /// <summary>
+        /// Shows the real heir, photographed. The drawn face stands in until the picture is there, and again if it is lost.
+        /// </summary>
+        public void Photograph(Heir heir)
+        {
+            float size = ((RectTransform)transform).sizeDelta.x;
+            if (_photo == null)
+            {
+                _photo = PhotoView.Create(transform, "Photo", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size * FaceShare, size * FaceShare));
+                _photo.transform.SetSiblingIndex(_rim.transform.GetSiblingIndex());
+                _photo.Changed = ShowDrawn;
+            }
+
+            _photo.Show(PhotoSubject.Face(heir, size >= LargeFrom));
+        }
+
+        private void ShowDrawn(bool photographed)
+        {
+            PhotoView.Veil(_face, photographed);
+            PhotoView.Veil(_shoulders, photographed);
+            PhotoView.Veil(_hair, photographed);
+            PhotoView.Veil(_head, photographed);
+            PhotoView.Veil(_beard, photographed);
+            PhotoView.Veil(_features, photographed);
+            PhotoView.Veil(_irises, photographed);
+            PhotoView.Veil(_fringe, photographed);
+        }
 
         internal void Build()
         {

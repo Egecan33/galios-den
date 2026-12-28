@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using GaliosDen.Core.Gear;
 using GaliosDen.Core.Locale;
 using GaliosDen.Game.Art;
+using GaliosDen.Game.World;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,12 +12,15 @@ using UnityEngine.UI;
 namespace GaliosDen.Game.UI
 {
     /// <summary>
-    /// What the shrine and the packs show when they give: a beam that climbs
-    /// through the rarities' colours up to the item's own, a burst, the item's
-    /// card turning in, and a copy of something already owned visibly breaking
-    /// into shards. A ten-pull or a pack reveals its items one after another;
-    /// a tap skips to the summary, which lists everything that came out.
-    /// Reduced Motion shortens every beat and drops the sparks and the shake.
+    /// What the shrine and the packs show when they give, played on their
+    /// models (<see cref="TreasureStage"/>): the shrine takes the gold, a pack
+    /// opens; then the light climbs through the rarities' colours up to the
+    /// item's own, the item rises out of it and turns, its card comes in below,
+    /// and a copy of something already owned visibly breaks into shards. A
+    /// ten-pull or a pack reveals its items one after another, each going to its
+    /// place in the row at the foot of the screen; a tap skips to the summary,
+    /// which lists everything that came out. Reduced Motion shortens every beat
+    /// and drops the flight, the spin, the sparks and the shake.
     /// </summary>
     public sealed class GearReveal : MonoBehaviour
     {
@@ -49,18 +53,29 @@ namespace GaliosDen.Game.UI
         private CanvasGroup _cardGroup;
         private Image _cardTrim;
         private Image _cardGlow;
-        private Image _cardPlate;
         private RarityPips _cardPips;
-        private Image _cardIcon;
         private TextMeshProUGUI _cardRarity;
         private TextMeshProUGUI _cardName;
         private TextMeshProUGUI _cardSlot;
         private TextMeshProUGUI _cardLines;
         private TextMeshProUGUI _cardTag;
         private ShinyGleam _cardGleam;
-        private RectTransform _pack;
-        private Image _packLid;
-        private Image _packBody;
+
+        // The ceremony in 3D, and the row its items go to
+        private RawImage _scene;
+        private TreasureStage _act;
+        private RectTransform _row;
+        private readonly Seat[] _seats = new Seat[MaxTiles];
+        private float _coinHeard;
+
+        /// <summary>The scene's place on the stage, and where the item hangs in it: the bursts start there.</summary>
+        private static readonly Vector2 SceneAt = new Vector2(0, 150);
+        private const float HeartAbove = 40f;
+
+        /// <summary>Below this height of the screen (390 x 664) the scene draws in, so the arch stays clear of the counter.</summary>
+        private const float ShortScreen = 2000f;
+
+        private Vector2 Heart => _scene.rectTransform.anchoredPosition + new Vector2(0, HeartAbove * _scene.rectTransform.localScale.y);
 
         // Summary
         private RectTransform _summary;
@@ -75,7 +90,7 @@ namespace GaliosDen.Game.UI
         private bool _skip;
         private string _totalsText;
         private string _pityText;
-        private bool _isPack;
+        private PackId? _pack;
 
         /// <summary>True from the first beat until DONE is pressed.</summary>
         public bool Showing => _root != null && _root.gameObject.activeSelf;
@@ -100,6 +115,12 @@ namespace GaliosDen.Game.UI
         public string TileName(int index) => _tiles[index].Name.text;
 
         public string TileTag(int index) => _tiles[index].Tag.text;
+
+        /// <summary>The ceremony's models while it plays; null on the summary.</summary>
+        public TreasureStage Act => _act;
+
+        /// <summary>How many places of the row at the foot of the screen are filled.</summary>
+        public int Seated { get; private set; }
 
         public bool TileShown(int index) => _tiles[index].Rect.gameObject.activeSelf;
 
@@ -141,21 +162,23 @@ namespace GaliosDen.Game.UI
 
             _stage = UiKit.Rect(_root, "Stage", centre, new Vector2(0, 40), new Vector2(1080, 1300));
             _beam = chrome.Sprite(_stage, "Beam", UiArt.Glow, centre, Vector2.zero, new Vector2(520, 1900), Color.clear);
-            _ring = chrome.Sprite(_stage, "Ring", UiArt.Ring, centre, Vector2.zero, new Vector2(520, 520), Color.clear);
+            var scene = UiKit.Rect(_stage, "Scene", centre, SceneAt, new Vector2(1000, 1250));
+            _scene = scene.gameObject.AddComponent<RawImage>();
+            _scene.raycastTarget = false;
+            _scene.material = CodexPhotos.CeremonyMaterial;
+            _scene.enabled = false;
+            _ring = chrome.Sprite(_stage, "Ring", UiArt.Ring, centre, Heart, new Vector2(520, 520), Color.clear);
             for (int i = 0; i < SparkCount; i++)
             {
                 _sparks[i] = chrome.Sprite(_stage, "Spark", UiArt.Spark, centre, Vector2.zero, new Vector2(54, 54), Color.clear);
             }
 
-            // The pack: one silhouette in two halves, so the lid can tear away.
-            _pack = UiKit.Rect(_stage, "Pack", centre, Vector2.zero, new Vector2(440, 440));
-            _packBody = PackHalf("Body", Image.OriginVertical.Bottom, 0.66f);
-            _packLid = PackHalf("Lid", Image.OriginVertical.Top, 0.34f);
-            _pack.gameObject.SetActive(false);
-
             BuildCard(chrome, type, centre);
 
-            _flash = chrome.Sprite(_root, "Flash", UiArt.Glow, centre, new Vector2(0, 40), new Vector2(2600, 2600), Color.clear);
+            _row = UiKit.Rect(_root, "Row", new Vector2(0.5f, 0f), new Vector2(0, 334), new Vector2(1040, 110));
+            for (int i = 0; i < MaxTiles; i++) _seats[i] = Seat.Create(chrome, _row, i);
+
+            _flash = chrome.Sprite(_root, "Flash", UiArt.Glow, centre, new Vector2(0, 40) + Heart, new Vector2(2600, 2600), Color.clear);
 
             _hint = type.Text(_root, "Hint", "TAP TO SKIP", TextStyle.Label, new Vector2(0.5f, 0f), new Vector2(0, 250), new Vector2(600, 36));
             _hint.color = UiColors.Faint;
@@ -164,55 +187,42 @@ namespace GaliosDen.Game.UI
             BuildSummary(chrome, type, centre);
         }
 
-        private Image PackHalf(string name, Image.OriginVertical origin, float amount)
-        {
-            var image = _ui.Chrome.Icon(_pack, name, IconId.Pack, new Vector2(0.5f, 0.5f), Vector2.zero, 440, UiColors.Gold);
-            image.type = Image.Type.Filled;
-            image.fillMethod = Image.FillMethod.Vertical;
-            image.fillOrigin = (int)origin;
-            image.fillAmount = amount;
-            return image;
-        }
-
         private void BuildCard(Chrome chrome, TypeKit type, Vector2 centre)
         {
-            var size = new Vector2(600, 760);
-            _card = UiKit.Rect(_stage, "Card", centre, Vector2.zero, size);
+            var size = new Vector2(640, 470);
+            _card = UiKit.Rect(_stage, "Card", centre, new Vector2(0, -330), size);
             _cardGroup = _card.gameObject.AddComponent<CanvasGroup>();
-            _cardGlow = chrome.Sprite(_card, "Glow", UiArt.Glow, centre, Vector2.zero, new Vector2(1200, 1300), Color.clear);
+            _cardGlow = chrome.Sprite(_card, "Glow", UiArt.Glow, centre, Vector2.zero, new Vector2(1160, 940), Color.clear);
             chrome.Sprite(_card, "Shadow", UiArt.Shadow, centre, new Vector2(0, -14), size + new Vector2(70, 70), new Color(0, 0, 0, 0.6f), true);
             var fill = chrome.Sprite(_card, "Fill", UiArt.Fill, centre, Vector2.zero, size, Color.white, true);
             fill.gameObject.AddComponent<VerticalGradient>().Set(UiColors.ObsidianTop, UiColors.ObsidianBottom);
             _cardTrim = chrome.Sprite(_card, "Trim", UiArt.Trim, centre, Vector2.zero, size - new Vector2(12, 12), UiColors.Gold, true);
             var top = new Vector2(0.5f, 1f);
-            _cardRarity = type.Text(_card, "Rarity", string.Empty, TextStyle.Label, top, new Vector2(0, -58), new Vector2(520, 40));
+            _cardRarity = type.Text(_card, "Rarity", string.Empty, TextStyle.Label, top, new Vector2(0, -48), new Vector2(560, 40));
             _cardRarity.fontSize = 30;
             _cardRarity.characterSpacing = 8f;
-            _cardPlate = chrome.Sprite(_card, "Plate", UiArt.Disc, top, new Vector2(0, -230), new Vector2(270, 270), Color.black);
-            chrome.Sprite(_card, "Rim", UiArt.MedallionRim, top, new Vector2(0, -230), new Vector2(290, 290), UiColors.Gold.WithAlpha(0.7f));
-            _cardIcon = chrome.Icon(_card, "Icon", IconId.GearSword, top, new Vector2(0, -230), 184, Color.white);
-            _cardPips = RarityPips.Create(chrome, _card, top, new Vector2(0, -370), 28f);
-            _cardName = type.Text(_card, "Name", string.Empty, TextStyle.Subheading, top, new Vector2(0, -430), new Vector2(540, 110));
+            _cardPips = RarityPips.Create(chrome, _card, top, new Vector2(0, -88), 24f);
+            _cardName = type.Text(_card, "Name", string.Empty, TextStyle.Subheading, top, new Vector2(0, -152), new Vector2(580, 96));
             _cardName.enableAutoSizing = true;
             _cardName.fontSizeMax = 46;
             _cardName.fontSizeMin = 30;
             _cardName.lineSpacing = -16f;
-            _cardSlot = type.Text(_card, "Slot", string.Empty, TextStyle.Label, top, new Vector2(0, -506), new Vector2(540, 40));
+            _cardSlot = type.Text(_card, "Slot", string.Empty, TextStyle.Label, top, new Vector2(0, -218), new Vector2(580, 40));
             _cardSlot.characterSpacing = 2f;
             _cardSlot.textWrappingMode = TextWrappingModes.NoWrap;
             _cardSlot.enableAutoSizing = true;
             _cardSlot.fontSizeMin = 24f;
             _cardSlot.fontSizeMax = UiSpace.MinText;
             _cardSlot.color = UiColors.Parchment;
-            _cardLines = type.Text(_card, "Lines", string.Empty, TextStyle.Caption, top, new Vector2(0, -604), new Vector2(540, 144), TextAlignmentOptions.Top);
+            _cardLines = type.Text(_card, "Lines", string.Empty, TextStyle.Caption, top, new Vector2(0, -314), new Vector2(580, 146), TextAlignmentOptions.Top);
             _cardLines.color = UiColors.Parchment;
             _cardLines.enableAutoSizing = true;
-            _cardLines.fontSizeMax = 32;
+            _cardLines.fontSizeMax = 31;
             _cardLines.fontSizeMin = 24;
-            _cardTag = type.Text(_card, "Tag", string.Empty, TextStyle.BodyStrong, new Vector2(0.5f, 0f), new Vector2(0, 58), new Vector2(540, 50));
+            _cardTag = type.Text(_card, "Tag", string.Empty, TextStyle.BodyStrong, new Vector2(0.5f, 0f), new Vector2(0, 46), new Vector2(560, 50));
             _cardTag.fontSize = 36;
             _cardTag.textWrappingMode = TextWrappingModes.NoWrap;
-            _cardGleam = ShinyGleam.Create(chrome, _card, size - new Vector2(16, 16), new Vector2(-250, 330), 52f);
+            _cardGleam = ShinyGleam.Create(chrome, _card, size - new Vector2(16, 16), new Vector2(-272, 186), 52f);
             _card.gameObject.SetActive(false);
         }
 
@@ -257,7 +267,7 @@ namespace GaliosDen.Game.UI
 
             _totalsText = Totals(result.ShardsGained, result.GoldSpent);
             _pityText = "An Epic within " + Pulls(result.PityAfter.PullsToEpic) + ", a Legendary within " + Pulls(result.PityAfter.PullsToLegendary);
-            Begin(result.Pulls.Count == 1 ? "THE SHRINE ANSWERS" : "THE SHRINE ANSWERS " + result.Pulls.Count + " TIMES", false, done);
+            Begin(result.Pulls.Count == 1 ? "THE SHRINE ANSWERS" : "THE SHRINE ANSWERS " + result.Pulls.Count + " TIMES", null, done);
         }
 
         /// <summary>Tears a pack open and shows what was inside.</summary>
@@ -272,7 +282,17 @@ namespace GaliosDen.Game.UI
 
             _totalsText = Totals(result.ShardsGained, result.GoldSpent);
             _pityText = "Holds " + GearUi.RarityName(result.Pack.GuaranteeFloor) + " or better, every time";
-            Begin(result.Pack.Name.ToUpperInvariant(), true, done);
+            Begin(result.Pack.Name.ToUpperInvariant(), result.Pack.Id, done);
+        }
+
+        /// <summary>Plays the ceremony with chosen items, nothing bought (pictures and tests).</summary>
+        public void Stage(IReadOnlyList<GearItem> items, PackId? pack, Func<int, bool> copy)
+        {
+            _entries.Clear();
+            for (int i = 0; i < items.Count; i++) _entries.Add(new Entry { Item = items[i], Duplicate = copy != null && copy(i), Shards = 10 });
+            _totalsText = Totals(10, 0);
+            _pityText = string.Empty;
+            Begin(pack.HasValue ? PackCatalog.Get(pack.Value).Name.ToUpperInvariant() : "THE SHRINE ANSWERS", pack, null);
         }
 
         /// <summary>Stops the one-by-one reveals and goes straight to the summary.</summary>
@@ -302,13 +322,15 @@ namespace GaliosDen.Game.UI
                 ("0", fresh), ("1", copies), ("2", shards), ("3", gold), ("ink", ink), ("ink2", ink2));
         }
 
-        private void Begin(string title, bool pack, Action done)
+        private void Begin(string title, PackId? pack, Action done)
         {
             _done = done;
-            _isPack = pack;
+            _pack = pack;
             _skip = false;
             InSummary = false;
             Revealed = 0;
+            Seated = 0;
+            bool many = _entries.Count > 1 || pack.HasValue;
             _root.gameObject.SetActive(true);
             SheetOrder.Front(_root, SheetOrder.Layer.Reveal);
             _title.text = title;
@@ -316,13 +338,54 @@ namespace GaliosDen.Game.UI
             _stage.gameObject.SetActive(true);
             _summary.gameObject.SetActive(false);
             _card.gameObject.SetActive(false);
-            _pack.gameObject.SetActive(false);
-            _hint.gameObject.SetActive(_entries.Count > 1 || pack);
-            SkipButton.gameObject.SetActive(_entries.Count > 1 || pack);
+            _hint.gameObject.SetActive(many);
+            SkipButton.gameObject.SetActive(many);
             ClearStage();
+            SetScene();
+            _row.gameObject.SetActive(many);
+            int seats = Mathf.Min(MaxTiles, _entries.Count);
+            for (int i = 0; i < MaxTiles; i++) _seats[i].Clear(i, many ? seats : 0);
+            // Their photographs, for the row and the summary, are taken while the ceremony plays.
+            foreach (var entry in _entries) CodexPhotos.Shared.Request(PhotoSubject.Of(entry.Item));
             Motion.Fade(_group, 0f, 1f, 0.2f);
             if (_routine != null) StopCoroutine(_routine);
             _routine = StartCoroutine(Play());
+        }
+
+        /// <summary>The shrine or the pack goes on the stage.</summary>
+        private void SetScene()
+        {
+            bool low = _root.rect.height < ShortScreen;
+            _scene.rectTransform.localScale = Vector3.one * (low ? 0.88f : 1f);
+            _scene.rectTransform.anchoredPosition = SceneAt - new Vector2(0, low ? 34f : 0f);
+            _ring.rectTransform.anchoredPosition = Heart;
+            _flash.rectTransform.anchoredPosition = _stage.anchoredPosition + Heart;
+            int width = Mathf.Clamp(PhotoView.PixelsOf(_scene.rectTransform) / 64 * 64, 320, 512);
+            _act = CodexPhotos.Shared.Ceremony(_pack, width, width * 5 / 4);
+            _scene.texture = _act != null ? CodexPhotos.Shared.LiveTexture : null;
+            _scene.enabled = _act != null;
+            _scene.color = Color.white;
+            if (_act != null) _act.CoinLanded += OnCoin;
+        }
+
+        private void StrikeScene()
+        {
+            if (_act == null) return;
+            _act = null;
+            var photos = CodexPhotos.Existing;
+            if (photos != null) photos.StopLive(_scene.texture);
+            _scene.texture = null;
+            _scene.enabled = false;
+        }
+
+        private void OnDisable() => StrikeScene();
+
+        /// <summary>Ten coins in a second are heard as a few.</summary>
+        private void OnCoin()
+        {
+            if (Time.unscaledTime - _coinHeard < 0.13f) return;
+            _coinHeard = Time.unscaledTime;
+            _ui.Play(UiCue.Coin);
         }
 
         private void Finish()
@@ -342,11 +405,13 @@ namespace GaliosDen.Game.UI
 
         private IEnumerator Play()
         {
-            if (_isPack) yield return TearPack();
+            bool many = _entries.Count > 1 || _pack.HasValue;
+            if (_pack.HasValue) yield return OpenPack();
+            else yield return Offer();
             for (int i = 0; i < _entries.Count && !_skip; i++)
             {
                 _counter.text = _entries.Count > 1 ? (i + 1) + " OF " + _entries.Count : string.Empty;
-                yield return RevealOne(_entries[i], _entries.Count > 1 || _isPack);
+                yield return RevealOne(_entries[i], many, i);
                 if (!_skip) Revealed = i + 1;
             }
 
@@ -354,41 +419,44 @@ namespace GaliosDen.Game.UI
             _routine = null;
         }
 
-        private IEnumerator TearPack()
+        /// <summary>The shrine takes the gold, a handful for one pull and a rain of it for ten, and its fire answers.</summary>
+        private IEnumerator Offer()
+        {
+            bool ten = _entries.Count > 1;
+            float seconds = ten ? 1.05f : 0.7f;
+            Motion.Scale(_scene.rectTransform, 0.9f, 1f, 0.4f, Ease.OutCubic);
+            _act?.Prepare(_entries[0].Item);
+            _act?.Offer(ten ? 14 : 6, seconds);
+            if (Motion.Reduced) _ui.Play(UiCue.Coin);
+            yield return Hold(seconds + 0.12f);
+        }
+
+        /// <summary>The pack lands, something inside wants out, and the lid goes back.</summary>
+        private IEnumerator OpenPack()
         {
             bool reduced = Motion.Reduced;
-            _pack.gameObject.SetActive(true);
-            _pack.localEulerAngles = Vector3.zero;
-            _packLid.rectTransform.anchoredPosition = Vector2.zero;
-            _packLid.rectTransform.localEulerAngles = Vector3.zero;
-            _packLid.color = UiColors.Gold;
-            _packBody.color = UiColors.Gold;
-            Motion.Scale(_pack, 0.5f, 1f, 0.36f, Ease.OutBack);
+            Motion.Scale(_scene.rectTransform, 0.6f, 1f, 0.36f, Ease.OutBack);
+            _act?.Prepare(_entries[0].Item);
             yield return Hold(0.42f);
             if (!_skip && !reduced)
             {
-                Motion.Shake(_pack, 16f, 0.3f);
+                _act?.Rattle(0.7f);
                 _ui.Play(UiCue.ShrineBuild, 0);
-                yield return Hold(0.34f);
-                Motion.Shake(_pack, 26f, 0.34f);
-                _ui.Play(UiCue.ShrineBuild, 2);
                 yield return Hold(0.36f);
+                _act?.Rattle(1.1f);
+                _ui.Play(UiCue.ShrineBuild, 2);
+                yield return Hold(0.38f);
             }
 
             if (_skip) yield break;
             _ui.Play(UiCue.PackTear);
-            Flash(UiColors.Gold, 0.4f);
-            var lid = _packLid.rectTransform;
-            Motion.Move(lid, Vector2.zero, new Vector2(150, 330), 0.5f, Ease.OutCubic);
-            Motion.Rotate(lid, 0f, -38f, 0.5f, Ease.OutCubic);
-            Motion.Tint(_packLid, UiColors.Gold, UiColors.Gold.WithAlpha(0f), 0.5f, Ease.InCubic);
-            Motion.Tint(_packBody, UiColors.Gold, UiColors.Gold.WithAlpha(0f), 0.4f, Ease.InCubic, 0.2f);
+            Flash(UiColors.Gold, 0.35f);
+            _act?.Open();
             Burst(UiColors.Gold, reduced);
-            yield return Hold(0.55f);
-            _pack.gameObject.SetActive(false);
+            yield return Hold(0.6f);
         }
 
-        private IEnumerator RevealOne(Entry entry, bool quick)
+        private IEnumerator RevealOne(Entry entry, bool quick, int index)
         {
             bool reduced = Motion.Reduced;
             var item = entry.Item;
@@ -398,13 +466,15 @@ namespace GaliosDen.Game.UI
 
             // The build-up climbs through the rarities up to the item's own.
             float step = quick ? 0.13f : 0.2f;
+            _act?.Prepare(item);
             _beam.rectTransform.localScale = new Vector3(0.12f, 1f, 1f);
             for (int r = 0; r <= rarity && !_skip; r++)
             {
                 var c = GearUi.RarityColor((GearRarity)r);
                 float wide = 0.25f + 0.19f * r;
                 Motion.ScaleXY(_beam.rectTransform, _beam.rectTransform.localScale, new Vector2(wide, 1f), step, Ease.OutCubic);
-                Motion.TintTo(_beam, c.WithAlpha(0.4f + 0.1f * r), step);
+                Motion.TintTo(_beam, c.WithAlpha(0.3f + 0.09f * r), step);
+                _act?.Climb((GearRarity)r, c);
                 Motion.Tint(_ring, c.WithAlpha(0.7f), c.WithAlpha(0f), step * 1.6f);
                 Motion.Scale(_ring.rectTransform, 1.5f, 0.5f, step * 1.6f, Ease.InCubic);
                 _ui.Play(UiCue.ShrineBuild, r);
@@ -413,10 +483,11 @@ namespace GaliosDen.Game.UI
 
             if (_skip) yield break;
 
-            // The burst and the card turning in.
+            // The burst, the item rising out of it, and its card coming in below.
             _ui.Play(UiCue.ShrineReveal, rarity);
             Flash(colour, 0.25f + 0.09f * rarity);
             Burst(colour, reduced);
+            _act?.Raise(item);
             Motion.TintTo(_beam, colour.WithAlpha(0.22f), 0.5f);
             PaintCard(entry);
             _card.gameObject.SetActive(true);
@@ -448,14 +519,12 @@ namespace GaliosDen.Game.UI
 
             if (entry.Duplicate && !_skip)
             {
-                // A copy of something owned: the card breaks into shards where the player can see it.
+                // A copy of something owned: the item breaks into shards where the player can see it.
                 _ui.Play(UiCue.Shards);
                 Motion.Punch(_card, 0.1f, 0.24f);
                 if (!reduced) Motion.Shake(_card, 12f, 0.3f);
-                _cardIcon.sprite = UiArt.Icon(IconId.Shard);
-                Motion.Tint(_cardIcon, Color.white, Color.Lerp(UiColors.Magic, Color.white, 0.3f), 0.4f);
+                _act?.Shatter();
                 Motion.TintTo(_cardTrim, UiColors.Magic.WithAlpha(0.9f), 0.3f);
-                Motion.TintTo(_cardPlate, Color.Lerp(UiColors.Magic, Color.black, 0.7f), 0.3f);
                 _cardTag.text = "+" + entry.Shards + " SHARDS";
                 _cardTag.color = Color.Lerp(UiColors.Magic, Color.white, 0.3f);
                 Motion.Scale(_cardTag.rectTransform, 1.5f, 1f, 0.3f, Ease.OutBack);
@@ -464,7 +533,7 @@ namespace GaliosDen.Game.UI
             }
             else
             {
-                yield return Hold(quick ? 0.25f : 0.5f);
+                yield return Hold(quick ? 0.25f : 0.9f);
             }
 
             if (_skip) yield break;
@@ -472,6 +541,13 @@ namespace GaliosDen.Game.UI
             {
                 Motion.Fade(_cardGroup, 1f, 0f, 0.14f, Ease.InCubic);
                 Motion.TintTo(_beam, colour.WithAlpha(0f), 0.14f);
+                _act?.TakeAway(index + 1 < _entries.Count);
+                if (index < MaxTiles)
+                {
+                    _seats[index].Take(entry, _stage.anchoredPosition + Heart);
+                    Seated = index + 1;
+                }
+
                 yield return Hold(0.16f);
             }
         }
@@ -488,9 +564,6 @@ namespace GaliosDen.Game.UI
             var colour = GearUi.RarityColor(item.Rarity);
             _cardTrim.color = colour.WithAlpha(0.95f);
             _cardGlow.color = colour.WithAlpha(0.2f + 0.07f * (int)item.Rarity);
-            _cardPlate.color = Color.Lerp(colour, Color.black, 0.7f);
-            _cardIcon.sprite = UiArt.Icon(GearUi.IconOf(item));
-            _cardIcon.color = Color.Lerp(colour, Color.white, 0.5f);
             _cardRarity.text = GearUi.Rarity(item).ToUpperInvariant();
             _cardRarity.color = item.IsShiny ? ShinyGleam.Colour : Color.Lerp(colour, Color.white, 0.2f);
             _cardRarity.rectTransform.localScale = Vector3.one;
@@ -540,7 +613,7 @@ namespace GaliosDen.Game.UI
                 float angle = (i + UnityEngine.Random.value * 0.6f) * Mathf.PI * 2f / SparkCount;
                 var to = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * UnityEngine.Random.Range(300f, 560f);
                 var tint = Color.Lerp(colour, Color.white, UnityEngine.Random.Range(0.2f, 0.7f));
-                Motion.Move(spark.rectTransform, to * 0.12f, to, 0.6f, Ease.OutCubic);
+                Motion.Move(spark.rectTransform, Heart + to * 0.12f, Heart + to, 0.6f, Ease.OutCubic);
                 Motion.Tint(spark, tint, tint.WithAlpha(0f), 0.6f, Ease.InCubic);
                 Motion.Scale(spark.rectTransform, 1.3f, 0.3f, 0.6f, Ease.OutCubic);
             }
@@ -568,6 +641,8 @@ namespace GaliosDen.Game.UI
             Motion.Kill(_stage);
             _stage.anchoredPosition = new Vector2(0, 40);
             _stage.gameObject.SetActive(false);
+            _row.gameObject.SetActive(false);
+            StrikeScene();
             _hint.gameObject.SetActive(false);
             SkipButton.gameObject.SetActive(false);
             _counter.text = string.Empty;
@@ -598,7 +673,54 @@ namespace GaliosDen.Game.UI
             _ui.Play(UiCue.Reveal);
         }
 
-        /// <summary>One item in the summary: its silhouette in its rarity's colour, its name, and NEW or the shards a copy gave.</summary>
+        /// <summary>One place in the row at the foot of the ceremony: empty and dim, then the item that flew there, or the shards it became.</summary>
+        private sealed class Seat
+        {
+            private RectTransform _rect;
+            private Image _rim;
+            private GearPicture _picture;
+
+            public static Seat Create(Chrome chrome, RectTransform row, int index)
+            {
+                var centre = new Vector2(0.5f, 0.5f);
+                var seat = new Seat { _rect = UiKit.Rect(row, "Seat" + index, centre, Vector2.zero, new Vector2(80, 80)) };
+                chrome.Sprite(seat._rect, "Seat", UiArt.Disc, centre, Vector2.zero, new Vector2(80, 80), new Color(0.07f, 0.05f, 0.1f, 0.9f));
+                seat._rim = chrome.Sprite(seat._rect, "Rim", UiArt.Ring, centre, Vector2.zero, new Vector2(86, 86), UiColors.Gold.WithAlpha(0.25f));
+                seat._picture = GearPicture.Create(chrome, seat._rect, centre, Vector2.zero, 76f);
+                return seat;
+            }
+
+            public void Clear(int index, int count)
+            {
+                bool on = index < count;
+                _rect.gameObject.SetActive(on);
+                if (!on) return;
+                float pitch = count > 6 ? 102f : 128f;
+                _rect.anchoredPosition = new Vector2((index - (count - 1) * 0.5f) * pitch, 0f);
+                _rim.color = UiColors.Gold.WithAlpha(0.25f);
+                _picture.Rect.gameObject.SetActive(false);
+            }
+
+            /// <summary>The item flies here from <paramref name="from"/>, counted from the middle of the screen.</summary>
+            public void Take(Entry entry, Vector2 from)
+            {
+                var colour = GearUi.RarityColor(entry.Item.Rarity);
+                _picture.Rect.gameObject.SetActive(true);
+                if (entry.Duplicate) _picture.ShowIcon(IconId.Shard, UiColors.Magic);
+                else _picture.Show(entry.Item);
+                Motion.Tint(_rim, Color.white, entry.Duplicate ? UiColors.Magic.WithAlpha(0.8f) : colour, 0.5f);
+                Motion.Kill(_picture.Rect);
+                _picture.Rect.anchoredPosition = Vector2.zero;
+                _picture.Rect.localScale = Vector3.one;
+                if (Motion.Reduced) return;
+                var row = (RectTransform)_rect.parent;
+                float up = ((RectTransform)row.parent).rect.height * 0.5f - row.anchoredPosition.y;
+                Motion.Move(_picture.Rect, from + new Vector2(-_rect.anchoredPosition.x, up), Vector2.zero, 0.36f, Ease.InOutCubic);
+                Motion.Scale(_picture.Rect, 4.4f, 1f, 0.36f, Ease.OutCubic);
+            }
+        }
+
+        /// <summary>One item in the summary: its picture in its rarity's colour, its name, and NEW or the shards a copy gave.</summary>
         private sealed class Tile
         {
             public const float PitchX = 250f;
@@ -609,8 +731,7 @@ namespace GaliosDen.Game.UI
             public TextMeshProUGUI Name;
             public TextMeshProUGUI Tag;
             private Image _trim;
-            private Image _plate;
-            private Image _icon;
+            private GearPicture _picture;
             private RarityPips _pips;
 
             public static Tile Create(UiContext ui, RectTransform parent, int index)
@@ -625,9 +746,8 @@ namespace GaliosDen.Game.UI
                 fill.gameObject.AddComponent<VerticalGradient>().Set(UiColors.ObsidianRow, UiColors.ObsidianBottom);
                 tile._trim = chrome.Sprite(tile.Rect, "Trim", UiArt.TrimSmall, centre, Vector2.zero, size - new Vector2(8, 8), UiColors.Gold, true);
                 var top = new Vector2(0.5f, 1f);
-                tile._plate = chrome.Sprite(tile.Rect, "Plate", UiArt.Disc, top, new Vector2(0, -68), new Vector2(104, 104), Color.black);
-                tile._icon = chrome.Icon(tile.Rect, "Icon", IconId.GearSword, top, new Vector2(0, -68), 70, Color.white);
-                tile._pips = RarityPips.Create(chrome, tile.Rect, top, new Vector2(0, -116), 18f);
+                tile._picture = GearPicture.Create(chrome, tile.Rect, top, new Vector2(0, -68), 104f);
+                tile._pips = RarityPips.Create(chrome, tile.Rect, top, new Vector2(0, -122), 16f);
                 tile.Name = ui.Type.Text(tile.Rect, "Name", string.Empty, TextStyle.Caption, top, new Vector2(0, -174), new Vector2(214, 100));
                 tile.Name.enableAutoSizing = true;
                 tile.Name.fontSizeMax = UiSpace.MinText;
@@ -649,9 +769,7 @@ namespace GaliosDen.Game.UI
                 var item = entry.Item;
                 var colour = GearUi.RarityColor(item.Rarity);
                 _trim.color = colour.WithAlpha(0.9f);
-                _plate.color = Color.Lerp(colour, Color.black, 0.7f);
-                _icon.sprite = UiArt.Icon(GearUi.IconOf(item));
-                _icon.color = Color.Lerp(colour, Color.white, 0.45f);
+                _picture.Show(item);
                 _pips.Show(item.Rarity);
                 Name.text = item.IsShiny ? "Shiny " + item.Name : item.Name;
                 Name.color = item.IsShiny ? ShinyGleam.Colour : Color.Lerp(colour, Color.white, 0.55f);

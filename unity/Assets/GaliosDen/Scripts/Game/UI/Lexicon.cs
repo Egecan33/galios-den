@@ -187,8 +187,9 @@ namespace GaliosDen.Game.UI
         public static void Paint(Portrait portrait, Heir heir)
         {
             var look = heir.Look;
-            portrait.Set(ClassColor(heir.Class), HeroLooks.Crest(look), HeroLooks.SkinFor(look, heir.Genes), HeroLooks.HairFor(look, heir.Genes), HeroLooks.EyesFor(look, heir.Genes),
+            portrait.Set(ClassColor(heir.Class), HeroLooks.Crest(look), HeroLooks.SkinFor(look, heir.Genes), HeroLooks.HairFor(look, heir.Genes, HeroLooks.AgeOf(heir)), HeroLooks.EyesFor(look, heir.Genes),
                 look.hairStyle, look.beard > 0, ClassIcon(heir.Class));
+            portrait.Photograph(heir);
         }
 
         /// <summary>"Knight" or "Knight · Shield Wall" for cards.</summary>

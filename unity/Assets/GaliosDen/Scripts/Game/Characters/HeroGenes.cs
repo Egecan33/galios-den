@@ -667,6 +667,7 @@ namespace GaliosDen.Game.Characters
             }
 
             f.Gear = GearFor(f.Spec.HeroClass, f.HatOff);
+            if (f.Bust && f.Gear == Headgear.Helmet) f.Gear = Headgear.None;
             if (HasCombo(f, GeneComboId.SecondSight)) f.LampColor = Palette.Hex(0xC08CFF);
 
             // The mesh budget: about sixteen renderers for a crowded heir, counting the shadow and the unbaked extras.

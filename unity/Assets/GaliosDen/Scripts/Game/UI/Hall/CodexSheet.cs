@@ -152,6 +152,7 @@ namespace GaliosDen.Game.UI
             var liveRect = UiKit.Rect(_picture, "Live", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(PictureSize, PictureSize));
             _live = liveRect.gameObject.AddComponent<RawImage>();
             _live.raycastTarget = false;
+            _live.material = CodexPhotos.LiveMaterial;
 
             _previous = _ui.Chrome.Button(_panel, "Previous", null, new Vector2(0f, 1f), new Vector2(84f, -PictureTop - PictureSize * 0.5f), new Vector2(104f, 104f), ButtonKind.Secondary, () => Step(-1), IconId.ChevronLeft);
             _next = _ui.Chrome.Button(_panel, "Next", null, new Vector2(1f, 1f), new Vector2(-84f, -PictureTop - PictureSize * 0.5f), new Vector2(104f, 104f), ButtonKind.Secondary, () => Step(1), IconId.ChevronRight);
@@ -382,7 +383,7 @@ namespace GaliosDen.Game.UI
                 case CodexPictureKind.Enemy:
                 case CodexPictureKind.Heir:
                 case CodexPictureKind.Gear:
-                    var texture = _photos != null ? _photos.Live(picture) : null;
+                    var texture = _photos != null ? _photos.Live(PhotoSubject.Of(picture), PhotoView.PixelsOf(_live.rectTransform)) : null;
                     if (texture == null)
                     {
                         ShowMedallion(picture.Icon, UiColors.ObsidianRow, known ? picture.Ink : TypeKit.Faint);

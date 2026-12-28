@@ -74,13 +74,21 @@ namespace GaliosDen.Game.Characters
         public HeroModel Build(Transform parent, HeroClassId heroClass, IReadOnlyList<GeneId> genes, Look look, Look? parentLook = null) =>
             Build(parent, new HeroSpec(heroClass, genes, look, parentLook));
 
-        public HeroModel Build(Transform parent, HeroSpec spec)
+        public HeroModel Build(Transform parent, HeroSpec spec) => Build(parent, spec, false);
+
+        /// <summary>
+        /// The same heir for a picture of the face: a helmet that hides it stays off, with all the hair it covered, and
+        /// nothing below the chest is built, which takes a third of the time.
+        /// </summary>
+        public HeroModel BuildBust(Transform parent, HeroSpec spec) => Build(parent, spec, true);
+
+        private HeroModel Build(Transform parent, HeroSpec spec, bool bust)
         {
             var go = new GameObject("Hero_" + spec.HeroClass);
             go.transform.SetParent(parent, false);
             var rig = go.AddComponent<CharacterRig>();
             rig.facing = 1f;
-            var f = new Frame(spec, rig, new HeroKit());
+            var f = new Frame(spec, rig, new HeroKit()) { Bust = bust };
 
             // Every prop finds its place first, so the body and the outfit can make room for it.
             PlaceGenes(f);
@@ -110,6 +118,7 @@ namespace GaliosDen.Game.Characters
             // The Echo Blade's afterimage copies the weapon alone, so the weapon gets its own mesh.
             if (spec.Has(GeneId.EchoBlade) && f.SparkPivot != null) f.Groups.Add(f.SparkPivot.parent);
             int shapes = f.Kit.ShapeCount;
+            if (bust) f.Kit.CutBelow = f.Hip + f.NeckY - 0.62f;
             f.Kit.Bake(rig.transform, f.Groups, _kit.Art.toonBaked, mirrored);
 
             var model = go.AddComponent<HeroModel>();
@@ -231,6 +240,9 @@ namespace GaliosDen.Game.Characters
             public Transform OffArm;
             public Transform WeaponHand;
             public Transform OffHand;
+
+            /// <summary>Built for a picture of the face only (<see cref="BuildBust"/>).</summary>
+            public bool Bust;
 
             // Anchors the class sets for genes and hair.
             public Headgear Gear;

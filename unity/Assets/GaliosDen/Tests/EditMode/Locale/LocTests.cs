@@ -345,6 +345,17 @@ msgstr """"
         }
 
         [Test]
+        public void A_slot_does_not_reach_across_a_line()
+        {
+            var table = new LocTable("tr");
+            table.Add(new LocEntry("{sign}{n} max HP", "Azami can {sign}{n}"));
+            table.Add(new LocEntry("+{0} max HP", "+{0} azami can"));
+            table.Add(new LocEntry("{0}% less damage taken", "Alınan hasar -%{0}"));
+            var t = new Translator(table);
+            Assert.That(t.Translate("0.7% less damage taken\n+1 max HP"), Is.EqualTo("Alınan hasar -%0,7\n+1 azami can"));
+        }
+
+        [Test]
         public void A_name_and_a_rule_with_its_own_colon_cut_once()
         {
             var table = new LocTable("tr");

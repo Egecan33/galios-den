@@ -8,8 +8,8 @@ using UnityEngine.UI;
 namespace GaliosDen.Game.UI
 {
     /// <summary>
-    /// One piece of gear as a card: a frame in the rarity's colour, the
-    /// item's silhouette, its name, level and power, and a durability bar
+    /// One piece of gear as a card: a frame in the rarity's colour, a
+    /// photograph of the item, its name, level and power, and a durability bar
     /// that turns red and stamps BROKEN when the item is spent. The same card
     /// shows an empty slot as a faint silhouette. Cards are pooled: build
     /// once, then <see cref="Show"/> or <see cref="ShowEmpty"/> as the list changes.
@@ -21,9 +21,7 @@ namespace GaliosDen.Game.UI
 
         private UiContext _ui;
         private Image _trim;
-        private Image _glow;
-        private Image _plate;
-        private Image _icon;
+        private GearPicture _picture;
         private TextMeshProUGUI _name;
         private TextMeshProUGUI _kicker;
         private TextMeshProUGUI _power;
@@ -45,6 +43,9 @@ namespace GaliosDen.Game.UI
         public GearSlot Slot { get; private set; }
 
         public bool Empty => Item == null;
+
+        /// <summary>The item's picture: its photograph, or the silhouette standing in for it.</summary>
+        public GearPicture Picture => _picture;
 
         /// <summary>Where the card rests: its entrance rises to here, so a list that re-lays its cards sets it.</summary>
         public Vector2 Home { get; set; }
@@ -96,12 +97,9 @@ namespace GaliosDen.Game.UI
             button.onClick.AddListener(Press);
             Rect.gameObject.AddComponent<PressFeedback>();
 
-            _glow = chrome.Sprite(Rect, "Glow", UiArt.Glow, corner, new Vector2(56, -52), new Vector2(150, 150), Color.clear);
-            _plate = chrome.Sprite(Rect, "Plate", UiArt.Disc, corner, new Vector2(56, -52), new Vector2(84, 84), Color.black);
-            _icon = chrome.Icon(Rect, "Icon", IconId.GearSword, corner, new Vector2(56, -52), 60, Color.white);
             _trim = chrome.Sprite(Rect, "Trim", UiArt.TrimSmall, centre, Vector2.zero, size - new Vector2(8, 8), UiColors.Gold.WithAlpha(0.3f), true);
-
-            _pips = RarityPips.Create(chrome, Rect, corner, new Vector2(56, -85), 14f);
+            _picture = GearPicture.Create(chrome, Rect, corner, new Vector2(58, -52), 84f);
+            _pips = RarityPips.Create(chrome, Rect, corner, new Vector2(58, -91), 13f);
 
             // The name beside the picture; under both, one line for the rarity and one for power and slot.
             _name = _ui.Type.Text(Rect, "Name", string.Empty, TextStyle.BodyStrong, corner, new Vector2(208, -50), new Vector2(198, 78), TextAlignmentOptions.Left);
@@ -162,10 +160,7 @@ namespace GaliosDen.Game.UI
             bool broken = item.IsBroken;
 
             _trim.color = rarity.WithAlpha(broken ? 0.45f : 0.85f);
-            _glow.color = rarity.WithAlpha(broken ? 0.08f : 0.16f + 0.06f * (int)item.Rarity);
-            _plate.color = Color.Lerp(rarity, Color.black, broken ? 0.86f : 0.7f);
-            _icon.sprite = UiArt.Icon(GearUi.IconOf(item));
-            _icon.color = broken ? Color.Lerp(rarity, Color.black, 0.45f).WithAlpha(0.7f) : Color.Lerp(rarity, Color.white, 0.45f);
+            _picture.Show(item);
             _slot.text = GearUi.SlotName(item.Slot).ToUpperInvariant();
             _name.text = item.Name;
             _name.color = broken ? UiColors.Parchment : UiColors.Ivory;
@@ -189,10 +184,7 @@ namespace GaliosDen.Game.UI
             Item = null;
             Slot = slot;
             _trim.color = UiColors.Gold.WithAlpha(0.18f);
-            _glow.color = Color.clear;
-            _plate.color = new Color(0.07f, 0.05f, 0.1f, 0.9f);
-            _icon.sprite = UiArt.Icon(GearUi.SlotIcon(slot));
-            _icon.color = UiColors.Parchment.WithAlpha(0.22f);
+            _picture.ShowEmpty(slot);
             _slot.text = GearUi.SlotName(slot).ToUpperInvariant();
             _name.text = "Empty";
             _name.color = UiColors.Parchment;

@@ -232,6 +232,7 @@ namespace GaliosDen.Game.Flow
             LessonCard.Pacer = new LessonPacer();
             LessonCard.Family = family;
             LessonCard.Moment = LessonMomentNow;
+            CodexPhotos.Busy = FightRuns;
             family.Admit = LessonCard.Admit;
             _tipChip = TipChip.Create(context.Ui, family);
             // Over a Hall page the chip takes the page's heading strip: the pages are cards and buttons to their edges.
@@ -348,6 +349,7 @@ namespace GaliosDen.Game.Flow
             context.Hud.gameObject.SetActive(false);
             context.Fader.SetBlack(1);
             LoadWaiting();
+            if (!Application.isEditor) CodexPhotos.Shared.WarmUp(family.Bloodline.Current, things: !founding);
             EnterHall(instant: true);
             if (OpeningDue) Begin(OpenWithScene(fromBlack: true));
             else if (ScenesDue.Count > 0) Begin(OweScenes());
@@ -790,6 +792,10 @@ namespace GaliosDen.Game.Flow
         public TipChip Tips => _tipChip;
 
         private TipChip _tipChip;
+
+        /// <summary>A fight or a room's game is being played, not paused: the frame is all theirs, so no photograph is taken.</summary>
+        private bool FightRuns() =>
+            _screen == Screen.Playing && !_paused && ((_run != null && !_run.IsOver && _run.Phase == RunPhase.Fighting) || _challenges.IsPlaying);
 
         /// <summary>
         /// Where the player is, for the lesson pacer: a fight on screen, the Hall, or a calm moment between. The run's
@@ -1830,6 +1836,7 @@ namespace GaliosDen.Game.Flow
             _step = null;
             _run = null;
             _duel = null;
+            if (!Application.isEditor) CodexPhotos.Shared.WarmUp(null, things: true);
             EnterHall(instant: true);
             yield return PlayDueScenes(summary);
             if (Family.NeedsHeir)
@@ -2306,7 +2313,11 @@ namespace GaliosDen.Game.Flow
             Controls.PadLost -= OnPadLost;
             if (_c != null && _c.Hall != null && _c.Hall.CodexPage != null) _c.Hall.CodexPage.SaveWanted -= SaveNow;
             WebBridge.PageHidden -= OnPageHidden;
-            if (Current == this) Current = null;
+            if (Current == this)
+            {
+                Current = null;
+                CodexPhotos.Busy = null;
+            }
             Haptics.Enabled = false;
             Phone.KeepAwake(false);
         }

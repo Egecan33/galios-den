@@ -15,6 +15,9 @@ namespace GaliosDen.Game.Characters
         private HeroModelFactory _heroes;
         private EnemyModels _models;
 
+        /// <summary>The kit of shapes and materials everything in the cast is made with.</summary>
+        public ModelKit Kit => _kit;
+
         public CastBuilder(ModelKit kit)
         {
             _kit = kit;

@@ -207,10 +207,10 @@ namespace GaliosDen.Game.UI
             _shownKey = board.Key.GetHashCode();
             string me = _family.Live.PlayerId;
             int n = 0;
-            for (int i = 0; i < top.Entries.Count && n < BoardRows; i++, n++) _boardRows[n].Show(top.Entries[i], top.FirstRank + i, top.Entries[i].PlayerId == me);
+            for (int i = 0; i < top.Entries.Count && n < BoardRows; i++, n++) _boardRows[n].Show(top.Entries[i], top.FirstRank + i, top.Entries[i].PlayerId == me ? _family.Bloodline.Current : null);
             if (around != top && around.Entries.Count > 0 && n < BoardRows)
             {
-                _boardRows[n].Show(around.Entries[0], around.FirstRank, true);
+                _boardRows[n].Show(around.Entries[0], around.FirstRank, _family.Bloodline.Current);
                 n++;
             }
 
@@ -234,6 +234,7 @@ namespace GaliosDen.Game.UI
             private RectTransform _rt;
             private UnityEngine.UI.Image _plate;
             private TextMeshProUGUI _place, _house, _detail, _score;
+            private Portrait _face;
 
             public static BoardRow Create(UiContext ui, RectTransform parent, float y, float width, float height)
             {
@@ -244,11 +245,12 @@ namespace GaliosDen.Game.UI
                 var left = new Vector2(0, 0.5f);
                 row._place = ui.Type.Text(rt, "Place", "", TextStyle.Number, left, new Vector2(48, 0), new Vector2(90, 60));
                 row._place.fontSize = 38;
-                row._house = ui.Type.Text(rt, "House", "", TextStyle.BodyStrong, left, new Vector2(110 + 300, 14), new Vector2(600, 44), TextAlignmentOptions.Left);
+                row._face = ui.Chrome.Portrait(rt, "Face", left, new Vector2(130, 0), 74);
+                row._house = ui.Type.Text(rt, "House", "", TextStyle.BodyStrong, left, new Vector2(182 + 270, 14), new Vector2(540, 44), TextAlignmentOptions.Left);
                 row._house.fontSize = 31;
                 row._house.textWrappingMode = TextWrappingModes.NoWrap;
                 row._house.overflowMode = TextOverflowModes.Ellipsis;
-                row._detail = ui.Type.Text(rt, "Detail", "", TextStyle.Caption, left, new Vector2(110 + 300, -22), new Vector2(600, 34), TextAlignmentOptions.Left);
+                row._detail = ui.Type.Text(rt, "Detail", "", TextStyle.Caption, left, new Vector2(182 + 270, -22), new Vector2(540, 34), TextAlignmentOptions.Left);
                 row._detail.fontSize = 23;
                 row._detail.color = TypeKit.Parchment;
                 row._detail.textWrappingMode = TextWrappingModes.NoWrap;
@@ -258,9 +260,15 @@ namespace GaliosDen.Game.UI
                 return row;
             }
 
-            public void Show(LeaderboardEntry entry, int place, bool mine)
+            public void Show(LeaderboardEntry entry, int place, Heir mine)
             {
                 gameObject.SetActive(true);
+                Lexicon.Paint(_face, mine ?? RivalFace.Of(entry.House, entry.Class));
+                Fill(entry, place, mine != null);
+            }
+
+            private void Fill(LeaderboardEntry entry, int place, bool mine)
+            {
                 _plate.color = mine ? UiColors.Gold.WithAlpha(0.18f) : new Color(1f, 1f, 1f, place % 2 == 1 ? 0.04f : 0f);
                 _place.text = place.ToString();
                 _place.color = place <= 3 ? UiColors.Gold : TypeKit.Parchment;

@@ -131,7 +131,7 @@ namespace GaliosDen.Game.Characters
 
             k.Layer = 0;
             KnightCape(f);
-            Helmet(f);
+            if (f.Gear == Headgear.Helmet) Helmet(f);
 
             // Sword arm: vambrace, couter, gauntlet.
             KnightArm(f, f.WeaponArm);

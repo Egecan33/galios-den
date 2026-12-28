@@ -32,7 +32,7 @@ namespace GaliosDen.Game.UI
         private RectTransform _pictureRoot;
         private Image _plate;
         private Image _glow;
-        private RawImage _photo;
+        private PhotoView _photo;
         private Image _standIn;
         private Medallion _medallion;
         private GestureDemo _gesture;
@@ -48,8 +48,6 @@ namespace GaliosDen.Game.UI
 
         /// <summary>True while the tile wears the gold star of a shiny find.</summary>
         public bool ShowsShiny => _shinyMark != null && _shinyMark.gameObject.activeSelf;
-        private CodexPhotos.Photo _waiting;
-        private int _generation = -1;
         private float _picture;
 
         public RectTransform Rect { get; private set; }
@@ -73,20 +71,20 @@ namespace GaliosDen.Game.UI
 
         /// <summary>True when a picture is up: a medallion, a gesture, a portrait, or a photo (or its stand-in while it is taken).</summary>
         public bool HasPicture =>
-            (_photo != null && _photo.gameObject.activeSelf && (_photo.texture != null || (_standIn != null && _standIn.gameObject.activeSelf)))
+            (_photo != null && _photo.gameObject.activeSelf && (_photo.Arrived || (_standIn != null && _standIn.gameObject.activeSelf)))
             || (_medallion != null && _medallion.gameObject.activeSelf && _medallion.Icon.sprite != null)
             || (_gesture != null && _gesture.gameObject.activeSelf)
             || (_wrath != null && _wrath.gameObject.activeSelf)
             || (_demo != null && _demo.gameObject.activeSelf);
 
         /// <summary>True once the tile shows a finished photo (photo entries only).</summary>
-        public bool PhotoReady => _photo != null && _photo.gameObject.activeSelf && _photo.texture != null && _waiting == null;
+        public bool PhotoReady => _photo != null && _photo.gameObject.activeSelf && _photo.Arrived;
 
         /// <summary>The still picture of a room, a live lesson or a pact page, if the tile shows one.</summary>
         public Behaviour Demo => _demo != null && _demo.gameObject.activeSelf ? _demo : null;
 
         /// <summary>The rendered photo, if the tile shows one.</summary>
-        public RawImage Photo => _photo;
+        public RawImage Photo => _photo != null ? _photo.Image : null;
 
         public static CodexTile Create(UiContext ui, RectTransform parent, Vector2 size, Action<CodexTile> tapped)
         {
@@ -136,7 +134,7 @@ namespace GaliosDen.Game.UI
         public void Bind(CodexEntry entry, CodexMark mark, Color tint, CodexPhotos photos)
         {
             bool same = Entry != null && entry != null && Entry.Key == entry.Key && Entry.Known == entry.Known && Entry.TileLabel == entry.TileLabel
-                && photos != null && _generation == photos.Generation;
+                && photos != null;
             Entry = entry;
             SetMark(mark);
             if (entry.Shiny && _shinyMark == null)
@@ -170,9 +168,6 @@ namespace GaliosDen.Game.UI
         private void ShowPicture(CodexPicture picture, bool known, CodexPhotos photos)
         {
             HideAll();
-            _waiting = null;
-            enabled = false;
-            _generation = photos != null ? photos.Generation : -1;
 
             var kind = picture.Kind;
             if (picture.IsPhoto && photos == null) kind = CodexPictureKind.Icon;
@@ -224,7 +219,7 @@ namespace GaliosDen.Game.UI
                 case CodexPictureKind.Enemy:
                 case CodexPictureKind.Heir:
                 case CodexPictureKind.Gear:
-                    ShowPhoto(picture, known, photos);
+                    ShowPhoto(picture, known);
                     ShowBadge(picture.Badge, known);
                     break;
 
@@ -235,41 +230,23 @@ namespace GaliosDen.Game.UI
             }
         }
 
-        private void ShowPhoto(CodexPicture picture, bool known, CodexPhotos photos)
+        private void ShowPhoto(CodexPicture picture, bool known)
         {
             if (_photo == null)
             {
-                var rt = UiKit.Rect(_pictureRoot, "Photo", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(_picture, _picture));
-                _photo = rt.gameObject.AddComponent<RawImage>();
-                _photo.raycastTarget = false;
                 _standIn = _ui.Chrome.Icon(_pictureRoot, "StandIn", picture.Icon, new Vector2(0.5f, 0.5f), Vector2.zero, _picture * 0.42f, TypeKit.Faint.WithAlpha(0.5f));
+                _photo = PhotoView.Create(_pictureRoot, "Photo", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(_picture, _picture));
+                // A whole Codex fits in the atlas: no tile is photographed twice on the way down and up.
+                _photo.Keeps = true;
+                _photo.Changed = ready => PhotoView.Veil(_standIn, ready);
             }
 
-            var photo = photos.Request(picture);
-            _photo.gameObject.SetActive(true);
-            _photo.texture = photo.Texture;
-            _photo.uvRect = photo.Uv;
-            _photo.color = known ? Color.white : Silhouette;
             _standIn.sprite = UiArt.Icon(picture.Icon);
-            if (photo.Ready && !photo.Failed) return;
+            _photo.Image.color = known ? Color.white : Silhouette;
+            _photo.gameObject.SetActive(true);
+            _photo.Show(PhotoSubject.Of(picture));
             _standIn.gameObject.SetActive(true);
-            if (photo.Failed) return;
-            _waiting = photo;
-            enabled = true;
-        }
-
-        private void Update()
-        {
-            if (_waiting == null)
-            {
-                enabled = false;
-                return;
-            }
-
-            if (!_waiting.Ready) return;
-            if (!_waiting.Failed) _standIn.gameObject.SetActive(false);
-            _waiting = null;
-            enabled = false;
+            PhotoView.Veil(_standIn, _photo.Ready);
         }
 
         private void ShowMedallion(IconId icon, Color face, Color ink)

@@ -39,6 +39,7 @@ namespace GaliosDen.Game.Platform
         private static readonly int UnlitId = Shader.PropertyToID("_GD_Unlit");
 
         private static GfxDiagnostics _live;
+        private string _photos;
 
         private float _nextSweep;
         private string _stamp;
@@ -161,7 +162,16 @@ namespace GaliosDen.Game.Platform
                 }
             }
 
-            if (GfxSwitches.On(GfxSwitch.Info)) Count();
+            if (!GfxSwitches.On(GfxSwitch.Info)) return;
+            Count();
+            // The photographer's figures go to the console, a line whenever they change, so a run can be measured from outside.
+            var p = UI.CodexPhotos.Existing;
+            if (p == null) return;
+            string photos = "taken " + p.Taken + ", waiting " + p.Pending + ", cells " + p.CellsInUse + ", memory " + (p.Bytes / 1048576f).ToString("0.0") + " MB, worst frame "
+                + p.WorstMs.ToString("0.0") + " ms (" + p.WorstKind + (p.WorstBuilt ? " built" : " drawn") + "), all " + p.TotalMs.ToString("0") + " ms" + (UI.CodexPhotos.Busy != null && UI.CodexPhotos.Busy() ? ", resting" : string.Empty);
+            if (photos == _photos) return;
+            _photos = photos;
+            Debug.Log("[Photos] " + photos);
         }
 
         /// <summary>
