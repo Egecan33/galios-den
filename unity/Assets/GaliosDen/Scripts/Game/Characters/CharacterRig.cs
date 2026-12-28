@@ -214,6 +214,24 @@ namespace GaliosDen.Game.Characters
         private float _dragPitch;
         private float _dragRoll;
 
+        // An enemy's blow starts at the hips: the body winds up first and lets go first, the arm comes after it.
+        private float _hips;
+        private float _reach;
+        private float _coilSide;
+        private float _reel;
+        private float _reelTime;
+        private float _reelWeight;
+
+        /// <summary>Degrees the body turns away with the weapon before a blow.</summary>
+        private const float Coil = 15f;
+
+        /// <summary>Seconds in which the hips, then the arm, let a full wind-up go.</summary>
+        private const float HipRelease = 0.06f;
+        private const float ArmRelease = 0.12f;
+
+        /// <summary>The share of a wind-up that passes before the arm follows the hips.</summary>
+        private const float ArmLag = 0.06f;
+
         private const float SpringStep = 1f / 120f;
         private const float SwayStiffness = 70f;
         private const float SwayDamping = 7f;
@@ -265,6 +283,10 @@ namespace GaliosDen.Game.Characters
                 if (sways[i].Bone != null) sways[i].Rest = sways[i].Bone.localRotation;
             }
 
+            FindHem();
+
+            // Only an arm at the side turns the body with it; a jaw or a hinge in the middle does not.
+            _coilSide = weaponArm != null && Mathf.Abs(weaponArm.localPosition.x) > 0.12f ? Mathf.Sign(weaponArm.localPosition.x) * facing : 0f;
             _rootBase = transform.localPosition;
             if (leftLeg != null) _leftLegBase = leftLeg.localPosition;
             if (rightLeg != null) _rightLegBase = rightLeg.localPosition;
@@ -303,7 +325,7 @@ namespace GaliosDen.Game.Characters
         public void Lunge(float amount) => _recoil.Kick(amount * 16f);
 
         /// <summary>Whips the weapon arm through a strike.</summary>
-        public void Swing(float amount = 1f) => _swing.Kick(amount * 40f);
+        public void Swing(float amount = 1f) => _swing.Kick(amount * 28f);
 
         /// <summary>A quick sideways shudder, e.g. for a dodge or a refusal.</summary>
         public void Shudder(float amount = 1f) => _shake.Kick(amount * 30f);
@@ -315,6 +337,25 @@ namespace GaliosDen.Game.Characters
         }
 
         public void Blink() => _blinkTimer = 0.12f;
+
+        /// <summary>Rears up to roar: back and with the arm lifted, held, and down again within <paramref name="seconds"/>.</summary>
+        public void Rear(float seconds) => _rear = _rearLength = Mathf.Max(0.1f, seconds);
+
+        private float _rear;
+        private float _rearLength = 1f;
+
+        /// <summary>
+        /// Staggered: thrown back on its heels with the head circling, for <paramref name="seconds"/> or until it
+        /// winds up again. Hits still knock it about while it reels. Enemies without clips of their own use it.
+        /// </summary>
+        public void Reel(float seconds)
+        {
+            _reel = seconds;
+            _reelTime = 0f;
+        }
+
+        /// <summary>How deep in the reel it is, 0 to 1.</summary>
+        public float Reeling => _reelWeight;
 
         private void Update() => Tick(Time.deltaTime);
 
@@ -355,6 +396,30 @@ namespace GaliosDen.Game.Characters
             }
 
             float windupNow = Mathf.Max(windup, act.Windup);
+            float armNow = windupNow;
+            float coil = 0f;
+            float reelPitch = 0f;
+            float reelRoll = 0f;
+            if (actions == null)
+            {
+                _hips = windup >= _hips ? windup : Mathf.MoveTowards(_hips, windup, dt / HipRelease);
+                _reach = windup >= _reach ? windup : Mathf.MoveTowards(_reach, windup, dt / ArmRelease);
+                // The hips are most of the way round when the arm is half way up, and both arrive together.
+                windupNow = 1f - (1f - _hips) * (1f - _hips);
+                armNow = Mathf.Clamp01((_reach - ArmLag) / (1f - ArmLag));
+                armNow = 1f - Mathf.Pow(1f - armNow, 1.5f) + 0.08f * armNow * Mathf.Sin(armNow * Mathf.PI);
+                coil = _coilSide * (Coil * windupNow - Coil * 0.8f * Mathf.Clamp(_recoil.Value, 0f, 1f));
+                Reeled(dt, out reelPitch, out reelRoll);
+                if (_rear > 0f)
+                {
+                    // Up and back with the arm lifted, held, then down again; a wind-up takes over from it.
+                    _rear -= dt;
+                    float u = 1f - Mathf.Max(0f, _rear) / _rearLength;
+                    float k = Mathf.SmoothStep(0f, 1f, u / 0.3f) * (1f - Mathf.SmoothStep(0f, 1f, (u - 0.65f) / 0.35f)) * (1f - _hips);
+                    reelPitch -= facing * 13f * k;
+                    armNow = Mathf.Max(armNow, 0.7f * k);
+                }
+            }
 
             float bob = Mathf.Sin(_phase * Mathf.PI * 2f) * bobAmplitude * (floating ? 3f : 1f);
             float bounce = Mathf.Abs(Mathf.Sin(_walkTime)) * 0.08f * walk;
@@ -388,7 +453,8 @@ namespace GaliosDen.Game.Characters
                 // into the facing while lunging.
                 float lean = (hunch - windupNow * 14f + _recoil.Value * 8f) * facing;
                 float roll = Mathf.Sin(_walkTime) * 3f * walk + shift * weightShift * 60f;
-                body.localEulerAngles = new Vector3(lean + act.BodyEuler.x, act.BodyEuler.y, roll + act.BodyEuler.z);
+                body.localEulerAngles = new Vector3(lean + reelPitch + act.BodyEuler.x, coil + act.BodyEuler.y, roll + reelRoll + act.BodyEuler.z);
+                if (_keepsHem) RestOnHem();
                 bodyDrive = lean;
             }
 
@@ -404,9 +470,12 @@ namespace GaliosDen.Game.Characters
                 }
             }
 
+            // A spider's body is its head too: the glance has just placed it anew.
+            if (_keepsHem && head == body) RestOnHem();
+
             if (weaponArm != null)
             {
-                var pose = Vector3.Lerp(weaponRest, weaponRaised, EaseOutBack(windupNow));
+                var pose = Vector3.LerpUnclamped(weaponRest, weaponRaised, actions == null ? armNow : EaseOutBack(armNow));
                 pose = Vector3.LerpUnclamped(pose, weaponStruck, Mathf.Clamp(_swing.Value, -0.4f, 1.2f));
                 if (act.WeaponWeight > 0f) pose = Vector3.Lerp(pose, act.Weapon, act.WeaponWeight);
                 weaponArm.localEulerAngles = pose + act.WeaponAdd;
@@ -466,6 +535,90 @@ namespace GaliosDen.Game.Characters
             UpdateBlink(dt);
             _flash = Mathf.MoveTowards(_flash, 0, dt * 7f);
             ApplyFlash();
+        }
+
+        private static readonly List<Vector3> HemPoints = new List<Vector3>(4096);
+
+        private const int HemSides = 8;
+
+        /// <summary>The lean the hem's points are looked for at: the tangent of about 15 degrees.</summary>
+        private const float HemLean = 0.27f;
+
+        private readonly Vector3[] _hem = new Vector3[HemSides];
+        private bool _keepsHem;
+        private float _hemRest;
+
+        /// <summary>
+        /// A robe, a cape or a coat that reaches the floor turns with the body, and its edge would go through the
+        /// floor when the body leans: the points that come lowest as it leans to each of eight sides are kept to
+        /// stand it on. The same holds for a spider's feet and a rat's tail.
+        /// </summary>
+        private void FindHem()
+        {
+            _keepsHem = false;
+            if (actions != null || body == null) return;
+            for (int side = 0; side < HemSides; side++) _hem[side] = Vector3.zero;
+            foreach (var filter in body.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var t = filter.transform;
+                if (filter.sharedMesh == null || Under(t, weaponArm) || Under(t, offArm) || Under(t, leftLeg) || Under(t, rightLeg) || filter.name == "Halo") continue;
+                if (!filter.sharedMesh.isReadable) continue;
+                var into = body.worldToLocalMatrix * t.localToWorldMatrix;
+                filter.sharedMesh.GetVertices(HemPoints);
+                // Every third point is close enough: a figure has thousands.
+                for (int i = 0; i < HemPoints.Count; i += 3)
+                {
+                    var p = into.MultiplyPoint3x4(HemPoints[i]);
+                    if (p.y > 0f) continue;
+                    for (int side = 0; side < HemSides; side++)
+                    {
+                        if (Leaning(p, side) < Leaning(_hem[side], side)) _hem[side] = p;
+                    }
+                }
+            }
+
+            _hemRest = HemHeight();
+            _keepsHem = true;
+        }
+
+        /// <summary>How high a point of the body stands when it leans to one of the eight sides.</summary>
+        private static float Leaning(Vector3 p, int side)
+        {
+            float x = side == 0 || side == 1 || side == 7 ? 1f : side >= 3 && side <= 5 ? -1f : 0f;
+            float z = side >= 1 && side <= 3 ? 1f : side >= 5 ? -1f : 0f;
+            float even = (side & 1) == 0 ? 1f : 0.707f;
+            return p.y - HemLean * even * (x * p.x + z * p.z);
+        }
+
+        private static bool Under(Transform t, Transform root) => root != null && t.IsChildOf(root);
+
+        private float HemHeight()
+        {
+            float low = float.MaxValue;
+            for (int i = 0; i < _hem.Length; i++) low = Mathf.Min(low, (body.localPosition + body.localRotation * Vector3.Scale(body.localScale, _hem[i])).y);
+            return low;
+        }
+
+        /// <summary>Lifts a leaning body until it stands on the edge of its hem.</summary>
+        private void RestOnHem()
+        {
+            float under = Mathf.Min(0f, _hemRest) - HemHeight();
+            if (under > 0f) body.localPosition += new Vector3(0f, under, 0f);
+        }
+
+        /// <summary>Steps the stagger: a lean back off the heels that slowly circles, eased in and out.</summary>
+        private void Reeled(float dt, out float pitch, out float roll)
+        {
+            pitch = 0f;
+            roll = 0f;
+            if (_reel <= 0f && _reelWeight <= 0f) return;
+            _reelTime += dt;
+            if (_reelTime >= _reel - 0.3f || windup > 0.05f) _reel = 0f;
+            _reelWeight = Mathf.MoveTowards(_reelWeight, _reel > 0f ? 1f : 0f, dt * (_reel > 0f ? 8f : 3.4f));
+            float w = _reelWeight * _reelWeight * (3f - 2f * _reelWeight);
+            float turn = _reelTime * Mathf.PI * 2f * 0.85f;
+            pitch = -facing * w * (10f + 3f * Mathf.Cos(turn));
+            roll = w * 7f * Mathf.Sin(turn);
         }
 
         /// <summary>
@@ -574,26 +727,29 @@ namespace GaliosDen.Game.Characters
             }
         }
 
-        /// <summary>Breaks the character into flying pieces that tumble and shrink away.</summary>
-        public void Shatter(Vector3 push, float force = 5f)
+        /// <summary>
+        /// Comes apart: every part flies off on its own into <paramref name="remains"/>, away from the middle and
+        /// along <paramref name="push"/>, and lies about for <paramref name="life"/> seconds. Without remains
+        /// (Reduced motion) the figure is simply gone, and the smoke over it says so.
+        /// </summary>
+        public void Shatter(Vector3 push, float force, Fx.Remains remains, float life = 1.5f)
         {
             if (IsDead) return;
             IsDead = true;
             _flash = 0;
             ApplyFlash();
 
-            foreach (var r in GetComponentsInChildren<MeshRenderer>())
+            if (remains != null)
             {
-                // Shadows, elite outlines and glow halos go with the rig rather than flying as pieces.
-                string part = r.name;
-                if (part == "BlobShadow" || part == "Halo" || part == HeroModel.TrailName || part == EliteOutline.HullName || part == EliteOutline.AuraName) continue;
-                var piece = r.transform;
-                var debris = piece.gameObject.AddComponent<Debris>();
-                var outward = (piece.position - transform.position - Vector3.up * 0.5f).normalized;
-                debris.Launch(
-                    (outward + push.normalized * 0.8f + Vector3.up * 0.9f).normalized * Random.Range(force * 0.6f, force * 1.2f),
-                    Random.insideUnitSphere * 720f);
-                piece.SetParent(null, true);
+                foreach (var r in GetComponentsInChildren<MeshRenderer>())
+                {
+                    // Shadows, elite outlines and glow halos go with the rig rather than flying as pieces.
+                    string part = r.name;
+                    if (!r.enabled || part == "BlobShadow" || part == "Halo" || part == HeroModel.TrailName || part == EliteOutline.HullName || part == EliteOutline.AuraName) continue;
+                    var outward = (r.bounds.center - transform.position - Vector3.up * 0.5f).normalized;
+                    remains.Throw(r, (outward + push.normalized * 0.8f + Vector3.up * 0.9f).normalized * Random.Range(force * 0.6f, force * 1.1f),
+                        Random.insideUnitSphere * 620f, life * Random.Range(0.9f, 1.15f));
+                }
             }
 
             Destroy(gameObject);
@@ -604,41 +760,6 @@ namespace GaliosDen.Game.Characters
             const float c1 = 1.70158f;
             const float c3 = c1 + 1f;
             return 1f + c3 * Mathf.Pow(x - 1f, 3f) + c1 * Mathf.Pow(x - 1f, 2f);
-        }
-    }
-
-    /// <summary>A loose piece of a shattered character: falls, spins, shrinks and is gone.</summary>
-    public sealed class Debris : MonoBehaviour
-    {
-        private Vector3 _velocity;
-        private Vector3 _spin;
-        private Vector3 _scale;
-        private float _life;
-        private const float Lifetime = 0.9f;
-
-        public void Launch(Vector3 velocity, Vector3 spin)
-        {
-            _velocity = velocity;
-            _spin = spin;
-            _scale = transform.lossyScale;
-        }
-
-        private void Update()
-        {
-            float dt = Time.deltaTime;
-            _life += dt;
-            _velocity += Physics.gravity * 1.4f * dt;
-            transform.position += _velocity * dt;
-            if (transform.position.y < 0.05f)
-            {
-                transform.position = new Vector3(transform.position.x, 0.05f, transform.position.z);
-                _velocity = new Vector3(_velocity.x * 0.6f, Mathf.Abs(_velocity.y) * 0.35f, _velocity.z * 0.6f);
-            }
-
-            transform.Rotate(_spin * dt, Space.World);
-            float k = 1f - Mathf.Clamp01((_life - Lifetime * 0.5f) / (Lifetime * 0.5f));
-            transform.localScale = _scale * k;
-            if (_life >= Lifetime) Destroy(gameObject);
         }
     }
 }

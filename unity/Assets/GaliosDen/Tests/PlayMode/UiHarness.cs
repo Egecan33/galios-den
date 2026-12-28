@@ -56,6 +56,9 @@ namespace GaliosDen.Game.Tests
         {
             LaunchOptions.Override = null;
             GameBootstrap.PrepareFamily = null;
+            // A lesson card left open keeps the clock stopped, and the next class would wait on it for ever.
+            if (Context != null && Context.Time != null) Context.Time.enabled = false;
+            Time.timeScale = 1f;
             Lessons = false;
             Language = null;
             if (WorldCamera != null) WorldCamera.targetTexture = null;

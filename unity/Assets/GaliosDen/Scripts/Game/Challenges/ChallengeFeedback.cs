@@ -326,7 +326,7 @@ namespace GaliosDen.Game.Challenges
                         bool heavy = pending.Kind == Spark.EnemyHeavy;
                         fx?.Blow(focus.Value, color, heavy, step);
                         if (heavy && !_sense.ReducedMotion) fx?.Shockwave(focus.Value, color, 2.2f);
-                        _context.Enemy?.TakeHit(false, Color.white);
+                        _context.Enemy?.TakeHit(heavy, Color.white);
                         if (heavy && Juice) _context.Time?.Hitstop(ContactHitstop);
                     }
 

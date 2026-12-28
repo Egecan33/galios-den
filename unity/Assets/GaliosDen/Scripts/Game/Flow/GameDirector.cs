@@ -164,8 +164,8 @@ namespace GaliosDen.Game.Flow
 
             var family = context.Progression;
             HouseStyle.Use(family.Live.Wardrobe);
-            HouseStyle.Changed += OnHouseStyle;
             HeroLooks.Year = () => Family.Bloodline.Year;
+            HouseStyle.Changed += OnHouseStyle;
             // A playtest's pact (?blight=12 or ?pact=...): sworn on every run, never saved.
             family.PlaytestPact = context.Options.PlaytestPact;
             GrantTestShiny(family, context.Options.Shiny);

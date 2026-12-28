@@ -99,7 +99,9 @@ namespace GaliosDen.Game.Characters
         {
             if (!Alive) return;
             Rig.Recoil(heavy ? 1.4f : 1f);
-            Rig.Squash(heavy ? -0.6f : -0.35f);
+            // The blow presses the figure together and its arm flies back; stretched thin it read as a paper cut-out.
+            Rig.Squash(heavy ? 0.26f : 0.15f);
+            Rig.Swing(heavy ? -0.35f : -0.2f);
             Rig.Flash(flash);
             Rig.windup = 0;
         }
@@ -114,11 +116,12 @@ namespace GaliosDen.Game.Characters
             Rig.Squash(0.25f);
         }
 
-        public void Shatter(Vector3 push, float force)
+        /// <summary>Comes apart in its own pieces, which lie about for <paramref name="life"/> seconds.</summary>
+        public void Shatter(Vector3 push, float force, float life = 1.5f)
         {
             if (!Alive) return;
             SetAura(false, default);
-            Rig.Shatter(push, force);
+            Rig.Shatter(push, force, Fx.ReducedMotion ? null : Fx.Remains, life);
         }
 
         public void Destroy()
@@ -339,9 +342,6 @@ namespace GaliosDen.Game.Characters
             }
         }
 
-        public float RingScale => Rig != null ? Rig.ringScale : 1f;
-
-        /// <summary>
         /// <summary>
         /// How far the figure reaches to the right of the line it stands on once it has turned
         /// <paramref name="turn"/> degrees towards the hero on its left, in metres: a skeleton's comrades, a spider's
@@ -371,6 +371,9 @@ namespace GaliosDen.Game.Characters
             return reach;
         }
 
+        public float RingScale => Rig != null ? Rig.ringScale : 1f;
+
+        /// <summary>
         /// Each character's own voice: small creatures squeak, giants rumble,
         /// and a hash of the id keeps two rats from sounding the same.
         /// </summary>

@@ -53,6 +53,12 @@ namespace GaliosDen.Game.Characters
     /// </summary>
     public sealed class RigClips : IBossClips
     {
+        /// <summary>
+        /// How long a staggered enemy stays on its heels: about the length of the opening
+        /// (unity/DESIGN.md, "Stagger"). A wind-up ends it early.
+        /// </summary>
+        private const float ReelSeconds = 2.4f;
+
         private readonly EnemyView _view;
 
         public RigClips(EnemyView view)
@@ -75,7 +81,8 @@ namespace GaliosDen.Game.Characters
             var rig = Rig;
             if (rig == null) return 0f;
             rig.Shudder(1.1f);
-            rig.Squash(0.4f);
+            rig.Squash(0.3f);
+            rig.Rear(1f);
             return 0.6f;
         }
 
@@ -85,7 +92,8 @@ namespace GaliosDen.Game.Characters
             if (rig == null) return 0f;
             rig.Shudder(1.4f);
             rig.Flash(EnemyView.AuraColor(_view.Enemy.Kind), 0.9f);
-            rig.Squash(0.5f);
+            rig.Squash(0.35f);
+            rig.Rear(1.2f);
             return 0.8f;
         }
 
@@ -110,6 +118,7 @@ namespace GaliosDen.Game.Characters
             if (rig == null) return 0f;
             rig.Shudder(1.2f);
             rig.Recoil(1.2f);
+            rig.Reel(ReelSeconds);
             return 0.5f;
         }
 

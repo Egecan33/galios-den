@@ -585,7 +585,7 @@ namespace GaliosDen.Game.Characters
             float fling = _perfect ? Envelope(u, 0.3f, 0.62f) : 0f;
             if (_moves.ParryWithShield)
             {
-                _target.Off = Mirror(Vector3.Lerp(new Vector3(-80, -4, -12), new Vector3(-86, -42, -26), fling));
+                _target.Off = Mirror(Vector3.Lerp(new Vector3(-82, -24, -19), new Vector3(-86, -42, -26), fling));
                 _target.OffWeight = w;
                 _target.Weapon = Mirror(new Vector3(18, 0, -30));
                 _target.WeaponWeight = w * 0.6f;

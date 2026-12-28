@@ -104,7 +104,7 @@ namespace GaliosDen.Game.Characters
             rig.weaponTip = k.Pivot(rig.weaponArm, "Tip", new Vector3(0, -0.5f, -0.08f));
 
             // The tail comes round and up at the side, where the player can see what is on the end of it.
-            var tail = f.Hang(body, "Tail", new Vector3(0.05f, -0.08f, 0.5f), 7f, 0.8f, 0.5f);
+            var tail = f.Hang(body, "Tail", new Vector3(0.05f, -0.08f, 0.5f), 7f, 0.8f, 0.25f);
             var end = variant == "silver" ? new Vector3(0.62f, 0.3f, 0.02f) : new Vector3(0.68f, 0.62f, 0.06f);
             k.Custom(tail, Sweep(variant == "silver" ? "GD_RatTailShort" : "GD_RatTail", variant == "silver"
                 ? new[] { Vector3.zero, new Vector3(0.18f, -0.14f, 0.2f), new Vector3(0.42f, -0.12f, 0.24f), new Vector3(0.58f, 0.06f, 0.13f), end }
