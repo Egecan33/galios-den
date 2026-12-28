@@ -322,7 +322,10 @@ namespace GaliosDen.Game.Art
             for (int r = 0; r <= rows; r++)
             {
                 float v = r / (float)rows;
-                // A tube faces away from its own middle.
+                // A tube faces away from its own middle, the whole ring one way: a hollow side (a drooping vane) must not turn inside out.
+                bool ring = closed && outward == null;
+                int first = vertices.Count;
+                float round = 0f;
                 var middle = Vector3.zero;
                 for (int c = 0; c < columns && outward == null; c++) middle += surface(c / (float)columns, v) / columns;
                 for (int c = 0; c < width; c++)
@@ -335,14 +338,18 @@ namespace GaliosDen.Game.Art
                     // A whole step up and down: a profile's corners come out rounded.
                     float step = 0.5f / rows;
                     var up = surface(u, Mathf.Min(1f, v + step)) - surface(u, Mathf.Max(0f, v - step));
-                    var n = Vector3.Cross(across, up).normalized;
+                    var cross = Vector3.Cross(across, up);
+                    var n = cross.normalized;
                     var facing = outward != null ? outward(p) : p - middle;
                     if (n == Vector3.zero) n = facing.normalized;
-                    if (Vector3.Dot(n, facing) < 0f) n = -n;
+                    else if (ring) round += Vector3.Dot(cross, facing);
+                    else if (Vector3.Dot(n, facing) < 0f) n = -n;
                     vertices.Add(p);
                     normals.Add(n);
                     colors.Add(tint != null ? tint(u, v) : Color.white);
                 }
+
+                for (int i = first; i < vertices.Count && round < 0f; i++) normals[i] = -normals[i];
             }
 
             int skin = vertices.Count;

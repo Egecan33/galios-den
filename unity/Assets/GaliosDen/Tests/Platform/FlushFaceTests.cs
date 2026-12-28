@@ -35,6 +35,27 @@ namespace GaliosDen.Platform.Tests
         }
 
         [Test]
+        public void A_tube_with_a_hollow_side_faces_out_all_round()
+        {
+            // A feather's cross-section: the vane droops below its own underside, so "away from the middle" is wrong there.
+            var mesh = SculptMeshes.Grid("GD_TestGutter", 8, 6, true, (u, v) =>
+            {
+                float a = u * Mathf.PI * 2f;
+                float side = Mathf.Cos(a);
+                return new Vector3(side * 0.1f, v, Mathf.Sin(a) * 0.02f - side * side * 0.04f);
+            }, null, null);
+            // Neighbours that face the same way run along their shared edge in opposite directions.
+            var edges = new HashSet<(int, int)>();
+            var triangles = mesh.triangles;
+            for (int i = 0; i < triangles.Length; i += 3)
+            {
+                for (int e = 0; e < 3; e++) Assert.That(edges.Add((triangles[i + e], triangles[i + (e + 1) % 3])), Is.True, "two neighbours face opposite ways");
+            }
+
+            Object.DestroyImmediate(mesh);
+        }
+
+        [Test]
         public void Off_under_old_graphics_the_matrix_is_left_alone()
         {
             var cube = MeshFactory.Primitive(PrimitiveType.Cube);
