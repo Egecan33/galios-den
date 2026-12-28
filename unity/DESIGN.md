@@ -1148,6 +1148,18 @@ All screens are built in code with `UiKit`, portrait, one-thumb.
   - **Read marks.** Opening a page clears its NEW mark at once; the marks go to disk when the sheet closes or the Codex is left (`CodexPage.SaveWanted`), not with every page turned.
   - **Proof.** `CodexPageTests` fill the Codex completely, open every section and every sheet at 390x844 and 1080x1920, and fail if any label overflows its box (`TMP_Text.isTextOverflowing` for labels that do not cut with an ellipsis) or its glyphs leave the tile, header or card that holds them (sideways only for the scrolling facts). They also test opening and closing, the remembered sections, tap to open, previous and next, the three ways to close, the chips, sealed silhouettes, the secret boss staying hidden, and a picture (and, for a model, a finished photo) on every tile, every photo's model inside its frame with a margin, no known tile's name squeezed to the smallest size, no page that says "Galio" or shows an id where words belong, and read marks saved on close.
 
+### Figures: how heroes, enemies and bosses are built (1.0)
+
+Low-poly toon stays; what changed is the finish. The rules, so new figures keep it:
+
+- **No strings of beads, no planks.** Hair, beards, brows, plumes, straps, horns, claws and smoke are one swept stroke each (`HeroKit.Stroke`, `EnemyKit.Stroke`: points with a width, a thin side, a tip colour). Cloth is a surface with folds (`SculptMeshes`: `Skirt`, `Drape`, `Brim`, `Fur`), torsos and plates are bent round the body (`Trunk`, `Plate`, `Hoop`), feet and bones are `Shoe`, `Sole`, `Bone`, `Skull`. A ball is for round things only.
+- **Paint.** Every shape runs from a cool, darker foot to a warm, lighter top (`FigurePaint`), a fold is shaded in its valley and light on its crest (`SculptMeshes.Fold`, vertex tints that multiply the paint, so family colours and genes recolour the whole cloth), and where shapes meet there is contact shade. No surface is one flat colour.
+- **Metal.** Paints that are steel, gold or iron carry gloss in TEXCOORD3.x: `HeroKit.Shine` for heroes and gear, the `Metals` list in `EnemyKit` for the cast. Cloth, skin and bone carry none. A new metal colour goes into that list.
+- **Size decides detail.** `FigureShape` keeps each mesh welded and gives small balls, pills and cones fewer sides. A figure may not weigh more than 25% over what it weighed in 0.9.1, nor build slower; `FigureSheets` with `GALIOS_FIGURES=stats` prints both, and every sheet for the eye.
+- **Heroes.** The hero is seen from behind, so his back is his face: a cape with weight in folds under the family mark (hems, patches, stripes and rips are cut from the same folds: `FoldedCape`), a neck guard in three lames, a plume that is swept back over the dome (narrow, so the enemy's face stays free), pleats, coat skirts, combed hair. Hands are fists with fingers round what they hold. In front: single-stroke lashes and brows, irises lighter below, cheek plates that leave the face open.
+- **Bosses.** Same scale, anchors and ids as before. One thing each to remember: the Hexmother's drooping nose and scarf, the Colossus's heart in the gap of broken ribs, the Shade Knight's horned shoulders and torn cloak, the First Keeper's cowl and pleated stone robe.
+- **Enemies.** The fourteen named biome enemies that looked weakest beside the rest were rebuilt with the same parts and kept their outline. The common ones share `CastBuilder.Cloth`, which now shades its folds.
+
 ## Architecture
 
 ```text
