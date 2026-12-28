@@ -2,8 +2,10 @@ using System.Collections.Generic;
 using System.Linq;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
+using GaliosDen.Core.Modes;
 using GaliosDen.Core.Randomness;
 using GaliosDen.Core.Runs;
+using GaliosDen.Core.Story;
 using GaliosDen.Core.World;
 using NUnit.Framework;
 
@@ -66,7 +68,7 @@ namespace GaliosDen.Core.Tests.Meta
         }
 
         [Test]
-        public void The_Keepers_scene_names_the_heir_the_house_and_what_it_took()
+        public void The_Keepers_scene_says_what_the_den_was_for_and_names_the_heir_the_house_and_what_it_took()
         {
             var family = NewFamily();
             family.Record(Down(RunOutcome.Fallen, 4));
@@ -74,15 +76,25 @@ namespace GaliosDen.Core.Tests.Meta
             family.Record(Down(RunOutcome.Escaped, 6));
             Next(family, 5);
             var hero = family.Bloodline.Current;
-            family.Record(Down(RunOutcome.Escaped, 15, BossId.FirstKeeper));
 
-            Assert.That(Words(family, SceneId.KeeperFalls, SceneShot.HeirStands), Does.Contain(hero.Title).And.Contain("House of Hartwell"));
-            string took = Words(family, SceneId.KeeperFalls, SceneShot.WayDown);
-            Assert.That(took, Does.Contain(hero.Generation == 1 ? "1 generation " : hero.Generation + " generations").And.Contain("3 descents"));
+            // On the spot, before the run is written down: this descent counts already.
+            var there = Scenes.Build(family, SceneId.KeeperFalls, hero);
+            string took = there.Lines.Single(l => l.Shot == SceneShot.WayDown).Text;
+            Assert.That(took, Does.Contain("House of Hartwell").And.Contain(hero.Generation == 1 ? "1 generation " : hero.Generation + " generations").And.Contain("3 descents"));
+            Assert.That(there.Lines.Single(l => l.Shot == SceneShot.HeirRefuses).Text, Does.Contain(hero.Title));
+            Assert.That(there.Hero, Is.SameAs(hero));
+
+            family.Record(Down(RunOutcome.Escaped, 15, BossId.FirstKeeper));
+            Assert.That(Words(family, SceneId.KeeperFalls, SceneShot.WayDown), Is.EqualTo(took), "told from the save it is the same descent");
             Assert.That(Scenes.Build(family, SceneId.KeeperFalls).Hero, Is.SameAs(hero));
 
+            // He tells of the bait and the two sons before he offers his place.
+            string all = string.Join(" ", there.Lines.Select(l => l.Text));
+            Assert.That(all.IndexOf("bait", System.StringComparison.Ordinal), Is.GreaterThan(0).And.LessThan(all.IndexOf("two sons", System.StringComparison.Ordinal)));
+            Assert.That(all.IndexOf("two sons", System.StringComparison.Ordinal), Is.LessThan(all.IndexOf("Take the lantern", System.StringComparison.Ordinal)));
+
             // The hint at what waits below never gives his name away.
-            foreach (var line in Scenes.Build(family, SceneId.KeeperFalls).Lines) Assert.That(line.Text, Does.Not.Contain("Ultimate").And.Not.Contain("Gabalio").And.Not.Contain("18"));
+            foreach (var line in there.Lines) Assert.That(line.Text, Does.Not.Contain("Ultimate").And.Not.Contain("Gabalio").And.Not.Contain("18"));
 
             // Told again years later, it still tells the same descent.
             Next(family, 6);
@@ -96,8 +108,10 @@ namespace GaliosDen.Core.Tests.Meta
         public void A_founder_who_did_it_on_the_first_descent_reads_in_the_singular()
         {
             var family = NewFamily();
+            Assert.That(Scenes.Build(family, SceneId.KeeperFalls, family.Bloodline.Current).Lines.Single(l => l.Shot == SceneShot.WayDown).Text,
+                Is.EqualTo("It took the House of Hartwell 1 generation and 1 descent to get here."));
             family.Record(Down(RunOutcome.Escaped, 15, BossId.FirstKeeper));
-            Assert.That(Words(family, SceneId.KeeperFalls, SceneShot.WayDown), Is.EqualTo("It took 1 generation and 1 descent to get this far."));
+            Assert.That(Words(family, SceneId.KeeperFalls, SceneShot.WayDown), Is.EqualTo("It took the House of Hartwell 1 generation and 1 descent to get here."));
         }
 
         [Test]
@@ -108,14 +122,15 @@ namespace GaliosDen.Core.Tests.Meta
             var script = Scenes.Build(none, SceneId.UltimateFalls);
             Assert.That(script.Names, Is.Empty);
             Assert.That(script.Unnamed, Is.Zero);
-            Assert.That(Words(none, SceneId.UltimateFalls, SceneShot.NamesRise), Is.EqualTo("Everyone the House of Hartwell sent down came back."));
+            Assert.That(Words(none, SceneId.UltimateFalls, SceneShot.NamesRise), Is.EqualTo("Nobody of the House of Hartwell was down there. Plenty of others were."));
 
             var one = WithFallen(1);
+            script = Scenes.Build(one, SceneId.UltimateFalls, one.Bloodline.Current);
+            Assert.That(script.Names.Select(h => h.Id), Is.EqualTo(new[] { one.Bloodline.Founder.Id }), "on the spot, before the run is written down");
             one.Record(Down(RunOutcome.Escaped, 18, BossId.FirstKeeper, BossId.UltimateGalio));
             script = Scenes.Build(one, SceneId.UltimateFalls);
             Assert.That(script.Names.Select(h => h.Id), Is.EqualTo(new[] { one.Bloodline.Founder.Id }));
-            Assert.That(Words(one, SceneId.UltimateFalls, SceneShot.NamesRise), Is.EqualTo("One of the House of Hartwell did not come back."));
-            Assert.That(Words(one, SceneId.UltimateFalls, SceneShot.GateOpen), Does.Contain("The one it kept"));
+            Assert.That(Words(one, SceneId.UltimateFalls, SceneShot.NamesRise), Is.EqualTo("One of the House of Hartwell goes home tonight."));
 
             var many = WithFallen(60);
             many.Record(Down(RunOutcome.Escaped, 18, BossId.FirstKeeper, BossId.UltimateGalio));
@@ -124,7 +139,49 @@ namespace GaliosDen.Core.Tests.Meta
             Assert.That(script.Unnamed, Is.EqualTo(20), "and counts the rest");
             Assert.That(script.Names.All(h => h.Fate == HeirFate.Fell), Is.True);
             Assert.That(script.Names.Select(h => h.Id), Is.Ordered, "oldest first");
-            Assert.That(Words(many, SceneId.UltimateFalls, SceneShot.NamesRise), Is.EqualTo("60 of the House of Hartwell did not come back."));
+            Assert.That(Words(many, SceneId.UltimateFalls, SceneShot.NamesRise), Is.EqualTo("60 of the House of Hartwell go home tonight."));
+        }
+
+        [Test]
+        public void Every_spoken_line_has_its_own_id_and_a_length_a_voice_can_keep()
+        {
+            var used = new HashSet<string>();
+            foreach (var id in Scenes.All)
+            {
+                foreach (var line in Scenes.Build(NewFamily(), id).Lines)
+                {
+                    if (line.Silent)
+                    {
+                        Assert.That(line.Seconds, Is.InRange(1.5, 4.0), id + " " + line.Shot + ": a picture without words is short");
+                        Assert.That(line.Id, Is.Null);
+                        continue;
+                    }
+
+                    Assert.That(line.Id, Is.Not.Null.And.Not.Empty);
+                    Assert.That(used.Add(line.Id), Is.True, line.Id + " is said twice");
+                    if (line.Voiced) Assert.That(SceneLines.Get(line.Id).Text, Is.EqualTo(line.Text));
+                }
+            }
+
+            foreach (var words in SceneLines.All)
+            {
+                Assert.That(used, Does.Contain(words.Id), "a line no scene says");
+                Assert.That(words.Text, Does.Not.Contain("{").And.Not.Match("[0-9]"), words.Id + " is meant for a voice: no names, no numbers");
+                Assert.That(words.Text.Length, Is.LessThanOrEqualTo(88), words.Id + " has to fit two lines on a phone");
+                double pace = words.Text.Split(' ').Length / words.Seconds;
+                Assert.That(pace, Is.InRange(1.4, 2.9), words.Id + ": words a second");
+            }
+        }
+
+        [Test]
+        public void Only_the_end_says_out_loud_whose_place_it_was()
+        {
+            // What a player learns, and in which order: nobody but the First Keeper explains the bait, nobody but Gabalio says "cousin".
+            foreach (var words in SceneLines.All)
+            {
+                if (!words.Id.StartsWith("keeper.", System.StringComparison.Ordinal)) Assert.That(words.Text, Does.Not.Contain("bait"), words.Id);
+                if (words.Id != "galio.end.3") Assert.That(words.Text, Does.Not.Contain("cousin"), words.Id);
+            }
         }
 
         [Test]
@@ -154,12 +211,58 @@ namespace GaliosDen.Core.Tests.Meta
         }
 
         [Test]
+        public void Each_warden_is_mourned_once_where_he_falls_and_only_on_the_familys_own_descents()
+        {
+            var family = NewFamily();
+            var scenes = new Dictionary<BossId, SceneId>
+            {
+                [BossId.Galio] = SceneId.GalioFalls,
+                [BossId.Hexmother] = SceneId.HexmotherFalls,
+                [BossId.Colossus] = SceneId.ColossusFalls,
+                [BossId.ShadeKnight] = SceneId.ShadeKnightFalls,
+                [BossId.FirstKeeper] = SceneId.KeeperFalls,
+                [BossId.UltimateGalio] = SceneId.UltimateFalls,
+            };
+            foreach (var info in BossCatalog.All)
+            {
+                Assert.That(Scenes.DueAtFall(family, GameModeId.Bloodline, info.Id), Is.EqualTo(scenes[info.Id]));
+                foreach (var mode in new[] { GameModeId.Classic, GameModeId.BossRush, GameModeId.Gauntlet, GameModeId.DailyDen }) Assert.That(Scenes.DueAtFall(family, mode, info.Id), Is.Null, mode + " " + info.Id);
+                family.MarkSeen(scenes[info.Id]);
+                Assert.That(Scenes.DueAtFall(family, GameModeId.Bloodline, info.Id), Is.Null, "once per family");
+                Assert.That(Scenes.DueAtFall(new Progression(family.ToSaveData()), GameModeId.Bloodline, info.Id), Is.Null, "also after a reload");
+            }
+        }
+
+        [Test]
+        public void A_family_that_is_already_far_meets_the_wardens_as_old_acquaintances()
+        {
+            var family = NewFamily();
+            family.Record(Down(RunOutcome.Escaped, 9, BossId.Galio, BossId.Hexmother, BossId.Colossus));
+            var old = Old(family.ToSaveData());
+            Assert.That(Scenes.DueAtFall(old, GameModeId.Bloodline, BossId.Hexmother), Is.Null);
+            Assert.That(Scenes.CanWatch(old, SceneId.HexmotherFalls), Is.True, "her scene is in the Codex");
+            Assert.That(Scenes.Build(old, SceneId.HexmotherFalls).Hero, Is.SameAs(old.Bloodline.Founder), "with the heir who beat her first");
+            Assert.That(Scenes.CanWatch(old, SceneId.ShadeKnightFalls), Is.False);
+            Assert.That(Scenes.DueAtFall(old, GameModeId.Bloodline, BossId.ShadeKnight), Is.EqualTo(SceneId.ShadeKnightFalls), "what is ahead still plays");
+        }
+
+        [Test]
+        public void A_warden_beaten_out_of_the_scenes_sight_waits_in_the_Codex_and_never_plays_in_the_Hall()
+        {
+            var family = NewFamily();
+            family.Record(Down(RunOutcome.Escaped, 6, BossId.Galio, BossId.Hexmother));
+            Assert.That(Scenes.Due(family), Is.Empty);
+            Assert.That(Scenes.CanWatch(family, SceneId.GalioFalls), Is.True);
+            Assert.That(Scenes.CanWatch(family, SceneId.Opening), Is.False, "the opening is on its page once it has played");
+        }
+
+        [Test]
         public void Each_boss_scene_is_due_once_when_its_boss_first_falls()
         {
             var family = NewFamily();
             Assert.That(Scenes.Due(family), Is.Empty);
             family.Record(Down(RunOutcome.Escaped, 12, BossId.Galio, BossId.Hexmother));
-            Assert.That(Scenes.Due(family), Is.Empty, "the other bosses have no scene");
+            Assert.That(Scenes.Due(family), Is.Empty, "the smaller scenes never play in the Hall");
             Next(family, 3);
 
             family.Record(Down(RunOutcome.Escaped, 15, BossId.FirstKeeper));

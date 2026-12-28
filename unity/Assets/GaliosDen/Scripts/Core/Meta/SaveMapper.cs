@@ -211,7 +211,11 @@ namespace GaliosDen.Core.Meta
             if (settings.scenesKept) return;
             state.ScenesSeen.Add(SceneId.Opening);
             if (state.Bloodline.SagaEnded) state.ScenesSeen.Add(SceneId.KeeperFalls);
-            if (state.Stats.HasBeaten(BossId.UltimateGalio)) state.ScenesSeen.Add(SceneId.UltimateFalls);
+            foreach (var scene in Scenes.All)
+            {
+                var boss = Scenes.BossOf(scene);
+                if (boss.HasValue && scene != SceneId.KeeperFalls && state.Stats.HasBeaten(boss.Value)) state.ScenesSeen.Add(scene);
+            }
         }
 
         private static void LoadPact(PactRecord record, PactBook book)

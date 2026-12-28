@@ -145,7 +145,11 @@ namespace GaliosDen.Core.Meta
             if (family.NeedsHeir) family.SendDown(HeirChoice.Strongest(family));
             family.BottomlessPurse = false;
             family.SetWalletForDevHouse(HalfPurse);
-            family.MarkSeen(SceneId.Opening);
+            foreach (var scene in Scenes.All)
+            {
+                if (Scenes.Happened(family, scene)) family.MarkSeen(scene);
+            }
+
             return family;
         }
 
