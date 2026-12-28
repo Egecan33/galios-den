@@ -28,19 +28,27 @@ float4x4 _GD_KeyMatrix;
 float4 _GD_KeyShape;
 
 // How much of the key reaches a point, 0 to 1: sixteen looks, each already smoothed by the card, so the edge is soft.
+// Most of a picture is all light or all shadow: the four outermost looks agree there, and the other twelve are saved.
 float GdKeyShadow(float3 worldPos, float3 n)
 {
     float3 at = mul(_GD_KeyMatrix, float4(worldPos + n * _GD_KeyShape.w, 1.0)).xyz;
     float2 q = abs(at.xy - 0.5) * 2.0;
     float inside = (1.0 - smoothstep(0.8, 0.98, max(q.x, q.y))) * _GD_KeyShape.z;
     if (inside <= 0.0) return 1.0;
-    float sum = 0.0;
     float apart = _GD_KeyShape.x * _GD_KeyShape.y;
-    for (int y = 0; y < 4; y++)
+    float2 far = float2(1.5, -1.5) * apart;
+    float corners = UNITY_SAMPLE_SHADOW(_GD_KeyMap, float3(at.xy + far.xx, at.z)) + UNITY_SAMPLE_SHADOW(_GD_KeyMap, float3(at.xy + far.xy, at.z))
+        + UNITY_SAMPLE_SHADOW(_GD_KeyMap, float3(at.xy + far.yx, at.z)) + UNITY_SAMPLE_SHADOW(_GD_KeyMap, float3(at.xy + far.yy, at.z));
+    float2 agree = step(float2(corners, 3.999), float2(0.001, corners));
+    if (agree.x + agree.y > 0.5) return 1.0 - (1.0 - corners * 0.25) * inside;
+
+    float sum = corners;
+    [unroll] for (int y = 0; y < 4; y++)
     {
-        for (int x = 0; x < 4; x++)
+        [unroll] for (int x = 0; x < 4; x++)
         {
-            sum += UNITY_SAMPLE_SHADOW(_GD_KeyMap, float3(at.xy + (float2(x, y) - 1.5) * apart, at.z));
+            bool corner = (x == 0 || x == 3) && (y == 0 || y == 3);
+            if (!corner) sum += UNITY_SAMPLE_SHADOW(_GD_KeyMap, float3(at.xy + (float2(x, y) - 1.5) * apart, at.z));
         }
     }
 
@@ -67,8 +75,10 @@ struct v2f
     float4 color : COLOR;
     UNITY_FOG_COORDS(2)
     float4 edges : TEXCOORD3;
-    float4 lamplight : TEXCOORD4; // rgb baked lamplight, w shade
+    float4 lamplight : TEXCOORD4; // rgb baked lamplight as it burns now, w shade
     float4 grain : TEXCOORD5;     // xy where on the noise tile, z material, w seed
+    float3 live : TEXCOORD6;      // the live lamps' light
+    float3 liveWay : TEXCOORD7;   // and where it comes from
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
@@ -91,12 +101,17 @@ v2f vert (appdata v)
     #endif
     o.color = v.color;
     o.edges = v.edges;
-    o.lamplight = float4(v.lamplight * 2.0, v.material.y);
+    float kind = v.material.z * 10.2;
+    float actor = GdActor(UNITY_ACCESS_INSTANCED_PROP(Props, _RimStrength));
+    float flicker = 1.0 + _GD_Surface.z * sin(_Time.y * 6.3 + o.worldPos.z * 1.7 + sin(_Time.y * 3.1 + o.worldPos.x));
+    float burning = step(0.5, floor(kind + 0.5)) * (1.0 - actor) * flicker * _GD_Surface.w;
+    o.lamplight = float4(v.lamplight * (2.0 * burning), v.material.y);
+    o.live = GdLamps(o.worldPos.xyz, normalize(o.worldNormal), lerp(0.3, 0.12, actor), o.liveWay);
     // The tile lies on the side of the block this face looks to, in the block's own metres,
     // two to a tile (a corridor segment is four, so the pattern runs on into the next).
     float3 side = abs(v.normal);
     float2 at = side.y > side.x && side.y > side.z ? v.vertex.xz : (side.x > side.z ? v.vertex.zy : v.vertex.xy);
-    o.grain = float4(at * 0.5 + floor(v.material.w * 8.0) * 0.125, v.material.z * 10.2, v.material.w);
+    o.grain = float4(at * 0.5 + floor(v.material.w * 8.0) * 0.125, kind, v.material.w);
     UNITY_TRANSFER_FOG(o, o.pos);
     return o;
 }
@@ -159,7 +174,8 @@ fixed4 frag (v2f i) : SV_Target
     float high = smoothstep(0.36, 0.72, ndl);
     float key = 1.0;
     #ifdef GD_HIGH
-    key = GdKeyShadow(i.worldPos.xyz, n);
+    // What looks away from the key is dark already.
+    if (ndl > -0.04) key = GdKeyShadow(i.worldPos.xyz, n);
     band *= key;
     high *= key;
     #endif
@@ -197,11 +213,12 @@ fixed4 frag (v2f i) : SV_Target
     col = GdSoftClip(col) * place;
 
     // ---------- Lamps: the live ones near the camera and the light the bake left on the stone. ----------
-    float3 glint;
-    float3 lamps = GdLamps(i.worldPos.xyz, n, r, lerp(0.3, 0.12, actor), glint);
+    float3 lamps = i.live;
+    float shine = saturate(dot(r, i.liveWay) * rsqrt(max(dot(i.liveWay, i.liveWay), 0.0001)));
+    shine *= shine; shine *= shine; shine *= shine; shine *= shine;
+    float3 glint = lamps * shine;
     lamps *= 1.0 - shadeIn * 0.45;
-    float flicker = 1.0 + _GD_Surface.z * sin(_Time.y * 6.3 + i.worldPos.z * 1.7 + sin(_Time.y * 3.1 + i.worldPos.x));
-    lamps += i.lamplight.rgb * (solid * flicker * _GD_Surface.w);
+    lamps += i.lamplight.rgb;
     // Beside a lamp the light levels off, so a table under a flame keeps its colour.
     float strong = max(lamps.r, max(lamps.g, lamps.b));
     float3 hue = lamps / max(strong, 0.001);

@@ -104,12 +104,14 @@ float3 GdWindows(float3 worldPos, float3 n)
     return _GD_Moon.rgb * (open * lerp(1.0, bar, 0.75) * facing * step(0.0, reach) / (1.0 + reach * reach * 0.03));
 }
 
-// Every lamp near the camera, added up at this point. Light wraps past the edge of a form, as from a big soft flame.
-// r is the mirrored line of sight: the second result is the glint a polished surface throws back.
-float3 GdLamps(float3 worldPos, float3 n, float3 r, float wrap, out float3 glint)
+// Every lamp near the camera, added up at a vertex. The bake cuts stone finely wherever lamplight bends, so a straight
+// line between two vertices is near enough; walking the list for every pixel cost more than everything else the surface
+// does, and nobody could tell the pictures apart. Light wraps past the edge of a form, as from a big soft flame.
+// way is where the light comes from, for the glint a polished surface throws back.
+float3 GdLamps(float3 worldPos, float3 n, float wrap, out float3 way)
 {
     float3 sum = 0.0;
-    glint = 0.0;
+    way = 0.0;
     int count = (int)min(_GD_LampCount, 8.0);
     for (int i = 0; i < count; i++)
     {
@@ -118,11 +120,9 @@ float3 GdLamps(float3 worldPos, float3 n, float3 r, float wrap, out float3 glint
         float fall = saturate(1.0 - square * _GD_LampPos[i].w);
         fall *= fall / (1.0 + square * 0.12);
         float3 l = to * rsqrt(max(square, 0.0001));
-        float facing = saturate(dot(n, l) * (1.0 - wrap) + wrap);
-        sum += _GD_LampColor[i].rgb * (fall * facing);
-        float shine = saturate(dot(r, l));
-        shine *= shine; shine *= shine; shine *= shine; shine *= shine;
-        glint += _GD_LampColor[i].rgb * (fall * shine);
+        float3 light = _GD_LampColor[i].rgb * (fall * saturate(dot(n, l) * (1.0 - wrap) + wrap));
+        sum += light;
+        way += l * (light.r + light.g + light.b);
     }
 
     return sum;

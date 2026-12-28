@@ -22,6 +22,7 @@ namespace GaliosDen.Game.Tests
         {
             SceneGrade.Calm = false;
             SceneGrade.Clear();
+            WebBridge.TouchFirstOverride = null;
             GfxDiagnostics.Apply(GfxSwitch.None);
             GraphicsQuality.Choose(GraphicsChoice.Auto);
             foreach (var made in _made)
@@ -50,9 +51,22 @@ namespace GaliosDen.Game.Tests
         }
 
         [Test]
+        public void A_phones_browser_is_a_phone()
+        {
+            WebBridge.TouchFirstOverride = true;
+            GraphicsQuality.Choose(GraphicsChoice.Auto);
+            Assert.That(GraphicsQuality.High, Is.False, "Auto on a phone that plays on the web");
+            GraphicsQuality.Choose(GraphicsChoice.High);
+            Assert.That(GraphicsQuality.High, Is.True, "its player may still ask for High");
+            WebBridge.TouchFirstOverride = false;
+            GraphicsQuality.Choose(GraphicsChoice.Auto);
+            Assert.That(GraphicsQuality.High, Is.EqualTo(!Phone.IsHandheld), "a computer's browser");
+        }
+
+        [Test]
         public void Late_frames_lower_auto_once_and_never_a_chosen_high()
         {
-            if (Phone.IsHandheld) Assert.Ignore("Auto is Standard here already.");
+            if (GraphicsQuality.OnPhone) Assert.Ignore("Auto is Standard here already.");
             GraphicsQuality.Choose(GraphicsChoice.Auto);
             Assert.That(GraphicsQuality.High, Is.True);
             Assert.That(QualitySettings.antiAliasing, Is.EqualTo(GraphicsQuality.HighSamples));

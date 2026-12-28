@@ -42,6 +42,12 @@ namespace GaliosDen.Game.Platform
 
         public static bool High => Level == GraphicsLevel.High;
 
+        /// <summary>
+        /// A phone or a tablet: the app on one, or the page in its browser. The app's own check does not
+        /// see the second (to Unity a browser is a browser), and most phones play in one.
+        /// </summary>
+        public static bool OnPhone => Phone.IsHandheld || WebBridge.TouchFirst;
+
         /// <summary>The level changed: Settings, the URL, or late frames.</summary>
         public static event Action Changed;
 
@@ -73,7 +79,7 @@ namespace GaliosDen.Game.Platform
         /// <summary>Works the level out again and puts it in force.</summary>
         public static void Settle()
         {
-            Level = Pick(Choice, Phone.IsHandheld, SteppedDown, GfxSwitches.Current);
+            Level = Pick(Choice, OnPhone, SteppedDown, GfxSwitches.Current);
             if (!GfxSwitches.On(GfxSwitch.NoAntiAliasing)) QualitySettings.antiAliasing = High ? HighSamples : StandardSamples;
             Changed?.Invoke();
         }
