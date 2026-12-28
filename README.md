@@ -11,7 +11,7 @@
 
 **Play it in the browser: <https://egecan33.github.io/galios-den/play/>** (built for a phone held upright; on a computer it fills the window and plays with the mouse, the keyboard or a controller).
 
-Downloads (web build, a Mac app and an Android APK) are on the [latest release page](https://github.com/Egecan33/galios-den/releases/latest).
+Downloads (web build, a Mac app and an Android APK) are on the [latest release page](https://github.com/Egecan33/galios-den/releases/latest). The game's own page is <https://egecan33.github.io/galios-den/>.
 
 <img src="docs/media/hall-wide.jpg" alt="The Hall in a wide window: the heir by the fire, the den's mouth behind them, the cards in a column at the right" width="820">
 
