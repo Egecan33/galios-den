@@ -266,6 +266,21 @@ namespace GaliosDen.Game.Tests
             Assert.That(view.Ready, Is.True, "the photograph asked for in the fight never came");
         }
 
+        [UnityTest]
+        public IEnumerator Warming_up_leaves_the_face_and_nothing_running()
+        {
+            yield return Hall();
+            var photos = CodexPhotos.Shared;
+            var heir = PhotoGallery.Somebody(HeroClassId.Bard, new Look(5, 4, 3, 2, 1, 0));
+            photos.WarmUp(heir, true);
+            Assert.That(photos.Request(PhotoSubject.Face(heir, true)).Ready, Is.True);
+            Assert.That(photos.Pending, Is.EqualTo(0));
+            Assert.That(photos.LiveTexture, Is.Null);
+            int taken = photos.Taken;
+            photos.WarmUp(heir, true);
+            Assert.That(photos.Taken, Is.EqualTo(taken), "the second time there is nothing left to warm");
+        }
+
         // ---------- Helpers ----------
 
         private static IEnumerator Hall(Action<Progression> prepare = null)

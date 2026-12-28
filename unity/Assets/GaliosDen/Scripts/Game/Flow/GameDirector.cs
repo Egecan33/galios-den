@@ -309,6 +309,7 @@ namespace GaliosDen.Game.Flow
             context.Hud.gameObject.SetActive(false);
             context.Fader.SetBlack(1);
             LoadWaiting();
+            if (!Application.isEditor) CodexPhotos.Shared.WarmUp(family.Bloodline.Current, things: !founding);
             EnterHall(instant: true);
             ShowHall(HallTab.Descend);
             // A house that was never named asks the player first; the founding banner then plays with the
@@ -1553,6 +1554,7 @@ namespace GaliosDen.Game.Flow
             _step = null;
             _run = null;
             _duel = null;
+            if (!Application.isEditor) CodexPhotos.Shared.WarmUp(null, things: true);
             EnterHall(instant: true);
             var credits = CreditsFor(summary);
             if (credits.HasValue) yield return RollCredits(credits.Value, fromBlack: true);

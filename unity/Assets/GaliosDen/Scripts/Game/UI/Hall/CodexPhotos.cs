@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using GaliosDen.Core.Gear;
+using GaliosDen.Core.Lineage;
 using GaliosDen.Game.Art;
 using GaliosDen.Game.Characters;
 using GaliosDen.Game.Flow;
@@ -123,6 +125,8 @@ namespace GaliosDen.Game.UI
         private RenderTexture _liveTexture;
         private PhotoSubject _liveSubject;
         private Bounds _liveBounds;
+        private float _liveRadius;
+        private bool _warm;
         private float _liveYaw;
 
         private static CodexPhotos _shared;
@@ -278,6 +282,26 @@ namespace GaliosDen.Game.UI
             }
 
             return photo;
+        }
+
+        /// <summary>
+        /// Under a black screen: the face the Hall is about to show and, with <paramref name="things"/>, an item, the shrine and a
+        /// turning model. A browser compiles what they are drawn with on first use, a quarter of a second each, and nobody sees it here.
+        /// </summary>
+        public void WarmUp(Heir heir, bool things)
+        {
+            if (heir != null) Request(PhotoSubject.Face(heir, true));
+            if (things && !_warm)
+            {
+                _warm = true;
+                var item = PhotoSubject.Of(new GearLook(GearSlot.Weapon, "sword", GearRarity.Legendary, false, 0, true));
+                Request(item);
+                Request(PhotoSubject.Shrine());
+                Live(item, 256);
+                StopLive();
+            }
+
+            Flush();
         }
 
         /// <summary>A view starts to show <paramref name="subject"/>: its picture stays until <see cref="LetGo"/>.</summary>
@@ -757,6 +781,7 @@ namespace GaliosDen.Game.UI
             _live = model;
             _liveSubject = subject;
             _liveBounds = Measure(model);
+            _liveRadius = ReachOf(_liveBounds, model.position);
             _liveYaw = 0f;
             int size = Mathf.Clamp((pixels + 63) / 64 * 64, 192, LiveSize);
             _liveTexture = new RenderTexture(size, size, 16, RenderTextureFormat.ARGB32)
@@ -807,6 +832,14 @@ namespace GaliosDen.Game.UI
             }
         }
 
+        /// <summary>How far the model reaches from the axis it turns about.</summary>
+        private static float ReachOf(Bounds b, Vector3 axis)
+        {
+            float x = Mathf.Max(Mathf.Abs(b.min.x - axis.x), Mathf.Abs(b.max.x - axis.x));
+            float z = Mathf.Max(Mathf.Abs(b.min.z - axis.z), Mathf.Abs(b.max.z - axis.z));
+            return new Vector2(x, z).magnitude;
+        }
+
         private void DrawLive()
         {
             if (!Motion.Reduced) _liveYaw = Mathf.Repeat(_liveYaw + TurnDegreesPerSecond * Time.unscaledDeltaTime, 360f);
@@ -815,10 +848,7 @@ namespace GaliosDen.Game.UI
             // about its own root, so it never breathes in and out of frame nor leaves it.
             var b = _liveBounds;
             var axis = _live.position;
-            float radius = 0f;
-            foreach (var x in new[] { b.min.x, b.max.x })
-                foreach (var z in new[] { b.min.z, b.max.z })
-                    radius = Mathf.Max(radius, new Vector2(x - axis.x, z - axis.z).magnitude);
+            float radius = _liveRadius;
             var aim = new Vector3(axis.x, b.center.y, axis.z);
             _framePoints.Clear();
             for (int i = 0; i < 16; i++)
