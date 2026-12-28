@@ -27,10 +27,8 @@ namespace GaliosDen.Game.UI
 
         private RectTransform _root;
         private CanvasGroup _group;
-        private Image _glow;
-        private Image _plate;
         private Image _rim;
-        private Image _icon;
+        private GearPicture _picture;
         private TextMeshProUGUI _title;
         private TextMeshProUGUI _items;
         private TextMeshProUGUI _left;
@@ -69,10 +67,8 @@ namespace GaliosDen.Game.UI
             var type = ui.Type;
             chrome.Panel(_root, "Panel", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(840, 250), PanelStyle.Glass);
             var left = new Vector2(0f, 0.5f);
-            _glow = chrome.Sprite(_root, "Glow", UiArt.Glow, left, new Vector2(118, 0), new Vector2(300, 300), Color.clear);
-            _plate = chrome.Sprite(_root, "Plate", UiArt.Disc, left, new Vector2(118, 0), new Vector2(150, 150), Color.black);
             _rim = chrome.Sprite(_root, "Rim", UiArt.MedallionRim, left, new Vector2(118, 0), new Vector2(162, 162), UiColors.Gold);
-            _icon = chrome.Icon(_root, "Icon", IconId.GearSword, left, new Vector2(118, 0), 104, Color.white);
+            _picture = GearPicture.Create(chrome, _root, left, new Vector2(118, 0), 150f);
 
             _title = type.Text(_root, "Title", string.Empty, TextStyle.Label, left, new Vector2(510, 78), new Vector2(580, 40), TextAlignmentOptions.Left);
             _title.color = UiColors.Gold;
@@ -101,11 +97,9 @@ namespace GaliosDen.Game.UI
             Last = recovery;
             var best = GearBodyRules.Best(recovery.Items);
             var colour = best != null ? GearUi.RarityColor(best.Rarity) : UiColors.Gold;
-            _glow.color = colour.WithAlpha(0.35f);
-            _plate.color = Color.Lerp(colour, Color.black, 0.72f);
             _rim.color = Color.Lerp(colour, UiColors.Gold, 0.4f);
-            _icon.sprite = UiArt.Icon(best != null ? GearUi.IconOf(best) : IconId.Satchel);
-            _icon.color = Color.Lerp(colour, Color.white, 0.5f);
+            if (best != null) _picture.Show(best);
+            else _picture.ShowIcon(IconId.Satchel, colour);
 
             _title.text = "FROM " + Names.Upper(recovery.Fallen.Name, Loc.Language) + "'S BODY";
             _items.text = Loc.Format("Recovered {items}", ("items", GearUi.List(recovery.Items, 3)));

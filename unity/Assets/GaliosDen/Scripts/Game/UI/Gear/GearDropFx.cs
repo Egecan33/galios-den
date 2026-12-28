@@ -8,7 +8,7 @@ namespace GaliosDen.Game.UI
 {
     /// <summary>
     /// A piece of gear leaving an enemy: its model pops out and turns in a
-    /// beam of its rarity's colour, then flies as an icon to the satchel on
+    /// beam of its rarity's colour, then flies as a picture to the satchel on
     /// the HUD. The rigs are pooled and move on unscaled time without
     /// allocating; only the item's model is built, once, when it drops.
     /// </summary>
@@ -22,7 +22,7 @@ namespace GaliosDen.Game.UI
         /// <summary>The model turning in its beam, long enough to be read.</summary>
         public const float HoverSeconds = 0.8f;
 
-        /// <summary>The icon's flight to the satchel.</summary>
+        /// <summary>The picture's flight to the satchel.</summary>
         public const float FlySeconds = 0.5f;
 
         /// <summary>Reduced Motion plays the same beats in this share of the time, without the spin.</summary>
@@ -41,9 +41,8 @@ namespace GaliosDen.Game.UI
             public Image Core;
             public Image Glow;
             public RectTransform Flyer;
-            public Image Plate;
             public Image Rim;
-            public Image Icon;
+            public GearPicture Picture;
             public GameObject Prop;
             public Vector3 World;
             public Vector2 FlyFrom;
@@ -102,12 +101,9 @@ namespace GaliosDen.Game.UI
                 rig.Core.raycastTarget = false;
 
                 rig.Flyer = UiKit.Rect(root, "Flyer", Vector2.zero, Vector2.zero, new Vector2(96, 96));
-                rig.Plate = chrome.Sprite(rig.Flyer, "Plate", UiArt.Disc, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(96, 96), Color.black);
                 rig.Rim = chrome.Sprite(rig.Flyer, "Rim", UiArt.Ring, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(100, 100), Color.white);
-                rig.Icon = chrome.Icon(rig.Flyer, "Icon", IconId.GearSword, new Vector2(0.5f, 0.5f), Vector2.zero, 66, Color.white);
-                rig.Plate.raycastTarget = false;
                 rig.Rim.raycastTarget = false;
-                rig.Icon.raycastTarget = false;
+                rig.Picture = GearPicture.Create(chrome, rig.Flyer, new Vector2(0.5f, 0.5f), Vector2.zero, 96f);
                 rig.Root.gameObject.SetActive(false);
                 rig.Flyer.gameObject.SetActive(false);
                 fx._rigs[i] = rig;
@@ -141,10 +137,10 @@ namespace GaliosDen.Game.UI
                 rig.Prop.transform.localScale = Vector3.zero;
             }
 
-            rig.Plate.color = Color.Lerp(colour, Color.black, 0.72f);
             rig.Rim.color = colour;
-            rig.Icon.sprite = UiArt.Icon(GearUi.IconOf(item));
-            rig.Icon.color = Color.Lerp(colour, Color.white, 0.55f);
+            rig.Picture.Show(item);
+            // Taken while the model still turns in its beam, so the picture is there when it flies.
+            CodexPhotos.Shared.Request(PhotoSubject.Of(item));
             rig.Beam.color = Color.clear;
             rig.Core.color = Color.clear;
             rig.Glow.color = Color.clear;

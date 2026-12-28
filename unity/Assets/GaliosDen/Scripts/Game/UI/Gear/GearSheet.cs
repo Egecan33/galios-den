@@ -35,10 +35,7 @@ namespace GaliosDen.Game.UI
         private RectTransform _root;
         private RectTransform _card;
         private CanvasGroup _group;
-        private Image _glow;
-        private Image _plate;
-        private Image _icon;
-        private RectTransform _iconRt;
+        private GearPicture _picture;
         private ShinyGleam _gleam;
         private TextMeshProUGUI _name;
         private TextMeshProUGUI _kicker;
@@ -72,6 +69,9 @@ namespace GaliosDen.Game.UI
 
         /// <summary>True while the sheet asks before selling or salvaging.</summary>
         public bool Confirming => _confirm != null && _confirm.gameObject.activeSelf;
+
+        /// <summary>The item's picture: its model, turning slowly while the sheet is open.</summary>
+        public GearPicture Picture => _picture;
 
         /// <summary>The shiny mark beside the medallion: on while the sheet shows a shiny item.</summary>
         public ShinyGleam Gleam => _gleam;
@@ -138,11 +138,8 @@ namespace GaliosDen.Game.UI
 
             CloseButton = chrome.Button(_card, "Close", null, new Vector2(1, 1), new Vector2(-76, -76), new Vector2(100, 100), ButtonKind.Quiet, Close, IconId.Close);
 
-            _glow = chrome.Sprite(_card, "Glow", UiArt.Glow, top, new Vector2(-340, -170), new Vector2(380, 380), Color.clear);
-            _plate = chrome.Sprite(_card, "Plate", UiArt.Disc, top, new Vector2(-340, -170), new Vector2(200, 200), Color.black);
             chrome.Sprite(_card, "Rim", UiArt.MedallionRim, top, new Vector2(-340, -170), new Vector2(216, 216), UiColors.Gold.WithAlpha(0.7f));
-            _icon = chrome.Icon(_card, "Icon", IconId.GearSword, top, new Vector2(-340, -170), 136, Color.white);
-            _iconRt = _icon.rectTransform;
+            _picture = GearPicture.Create(chrome, _card, top, new Vector2(-340, -170), 200f);
             _gleam = ShinyGleam.Create(chrome, _card, new Vector2(-340, CardHeight * 0.5f - 170), new Vector2(230, 230), new Vector2(-436, CardHeight * 0.5f - 78), 44f);
 
             _pips = RarityPips.Create(chrome, _card, top, new Vector2(-340, -272), 26f);
@@ -252,7 +249,7 @@ namespace GaliosDen.Game.UI
             Refresh(true);
             Motion.Fade(_group, 0f, 1f, 0.18f);
             Motion.Scale(_card, 0.92f, 1f, 0.3f, Ease.OutBack);
-            Motion.Scale(_iconRt, 0.6f, 1f, 0.42f, Ease.OutBack, 0.08f);
+            Motion.Scale(_picture.Rect, 0.6f, 1f, 0.42f, Ease.OutBack, 0.08f);
             for (int i = 0; i < LineCount; i++)
             {
                 Motion.Tint(_lineDelta[i], _lineDelta[i].color.WithAlpha(0f), _lineDelta[i].color, 0.25f, Ease.OutCubic, 0.16f + i * 0.06f);
@@ -267,6 +264,9 @@ namespace GaliosDen.Game.UI
             Item = null;
             Motion.Fade(_group, _group.alpha, 0f, 0.14f, Ease.InCubic, 0f, true);
         }
+
+        /// <summary>The model turns as long as the sheet can be seen, its last fade included.</summary>
+        private void OnDisable() => _picture?.Stop();
 
         /// <summary>Re-reads the item after the family changed; closes when the item is gone.</summary>
         public void Refresh() => Refresh(false);
@@ -286,10 +286,8 @@ namespace GaliosDen.Game.UI
             var rarity = GearUi.RarityColor(item.Rarity);
             var compare = GearComparison.Of(item, locker.Equipped(item.Slot));
 
-            _glow.color = rarity.WithAlpha(item.IsBroken ? 0.12f : 0.3f + 0.08f * (int)item.Rarity);
-            _plate.color = Color.Lerp(rarity, Color.black, 0.72f);
-            _icon.sprite = UiArt.Icon(GearUi.IconOf(item));
-            _icon.color = item.IsBroken ? Color.Lerp(rarity, Color.black, 0.4f) : Color.Lerp(rarity, Color.white, 0.5f);
+            // A mended item is another model, so it is built again; everything else leaves it turning.
+            _picture.Turn(item);
             _name.text = item.Name;
             _pips.Show(item.Rarity, item.IsBroken);
             _stamp.gameObject.SetActive(item.IsBroken);
@@ -397,7 +395,7 @@ namespace GaliosDen.Game.UI
             bool done = worn ? _family.Unequip(Item.Slot) : _family.Equip(Item);
             if (!done) return;
             _ui.Play(UiCue.Equip);
-            Motion.Punch(_iconRt, worn ? 0.08f : 0.18f, 0.26f);
+            Motion.Punch(_picture.Rect, worn ? 0.08f : 0.18f, 0.26f);
             Refresh(false);
         }
 
@@ -405,8 +403,8 @@ namespace GaliosDen.Game.UI
         {
             if (Item == null || !_family.TryLevelUp(Item)) return;
             _ui.Play(UiCue.LevelUp);
-            Motion.Punch(_iconRt, 0.22f, 0.3f);
-            Motion.Tint(_glow, Color.white.WithAlpha(0.9f), _glow.color, 0.5f);
+            Motion.Punch(_picture.Rect, 0.22f, 0.3f);
+            Motion.Tint(_picture.Glow, Color.white.WithAlpha(0.9f), _picture.Glow.color, 0.5f);
             Refresh(false);
         }
 
@@ -414,7 +412,7 @@ namespace GaliosDen.Game.UI
         {
             if (Item == null || !_family.Repair(Item)) return;
             _ui.Play(UiCue.Repair);
-            Motion.Punch(_iconRt, 0.12f, 0.26f);
+            Motion.Punch(_picture.Rect, 0.12f, 0.26f);
             Refresh(false);
         }
 
