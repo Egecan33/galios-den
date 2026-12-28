@@ -82,7 +82,7 @@ namespace GaliosDen.Game.UI
 
         private void Build()
         {
-            UiKit.Image(UiKit.Stretch(_root, "Dim"), null, new Color(0.02f, 0.01f, 0.04f, 0.86f), false, true);
+            UiKit.Image(SafeArea.BleedOut(UiKit.Stretch(_root, "Dim")), null, new Color(0.02f, 0.01f, 0.04f, 0.86f), false, true);
             _panel = UiKit.Stretch(_root, "Panel");
             _panel.offsetMin = new Vector2(20, 30);
             _panel.offsetMax = new Vector2(-20, -60);
