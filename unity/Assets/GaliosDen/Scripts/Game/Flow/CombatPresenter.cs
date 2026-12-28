@@ -591,7 +591,7 @@ namespace GaliosDen.Game.Flow
             Hold(Mathf.Min(clip, first ? 3.4f : 1.8f));
         }
 
-        private static HeroSpec ShadeSpec(Heir shade) => new HeroSpec(shade.Class, shade.Genes, shade.Look);
+        private static HeroSpec ShadeSpec(Heir shade) => new HeroSpec(shade.Class, shade.Genes, shade.Look, null, HeroLooks.AgeOf(shade));
 
         /// <summary>The fight's framing: wide for bosses and big enemies, and pulled back for a tall heir so the enemy is never hidden.</summary>
         private float FrameFor(EnemyView view)

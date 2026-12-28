@@ -296,7 +296,7 @@ namespace GaliosDen.Game.Characters
                 Skin = HeroLooks.SkinFor(look, genes);
                 SkinShade = Color.Lerp(Skin, Palette.Hex(0x6B2E2A), 0.18f);
                 Blush = Color.Lerp(Skin, Palette.Hex(0xFF5A6A), 0.32f);
-                Hair = HeroLooks.HairFor(look, genes);
+                Hair = HeroLooks.HairFor(look, genes, spec.Age);
                 Brow = Color.Lerp(Hair, Palette.Hex(0x1A1418), 0.25f);
                 Eyes = HeroLooks.EyesFor(look, genes);
                 Crest = HeroLooks.CrestClothFor(look);

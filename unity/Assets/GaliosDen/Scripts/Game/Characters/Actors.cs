@@ -165,9 +165,9 @@ namespace GaliosDen.Game.Characters
         /// is the parent's look, which a Haunted heir's ghost wears; pass null
         /// for the founder.
         /// </summary>
-        public void Rebuild(HeroClassId heroClass, IReadOnlyList<GeneId> genes, Look look, Look? parentLook = null)
+        public void Rebuild(HeroClassId heroClass, IReadOnlyList<GeneId> genes, Look look, Look? parentLook = null, int age = 0)
         {
-            _spec = new HeroSpec(heroClass, genes, look, parentLook);
+            _spec = new HeroSpec(heroClass, genes, look, parentLook, age);
             Rebuild();
         }
 

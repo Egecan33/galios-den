@@ -12,8 +12,9 @@ namespace GaliosDen.Game.Characters
     {
         private static readonly GeneId[] NoGenes = new GeneId[0];
 
-        public HeroSpec(HeroClassId heroClass, IReadOnlyList<GeneId> genes, Look look, Look? parentLook = null)
+        public HeroSpec(HeroClassId heroClass, IReadOnlyList<GeneId> genes, Look look, Look? parentLook = null, int age = 0)
         {
+            Age = age;
             HeroClass = heroClass;
             // A private copy, so a caller reusing its list cannot change a built hero's description.
             var copy = new GeneId[genes != null ? genes.Count : 0];
@@ -28,6 +29,9 @@ namespace GaliosDen.Game.Characters
         public IReadOnlyList<GeneId> Genes { get; }
 
         public Look Look { get; }
+
+        /// <summary>The heir's years, which grey the hair and line the face; 0 when it does not matter.</summary>
+        public int Age { get; }
 
         /// <summary>The parent's look, for the Haunted ghost; null for the founder.</summary>
         public Look? ParentLook { get; }

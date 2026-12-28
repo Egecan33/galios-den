@@ -395,7 +395,7 @@ Fate: none (alive), Fell(floor, killer), Escaped(floor, gold), Retired (the next
 - *First edition, replaced by the living family below:* when an heir's run ends, three children are offered (four with Nursery 1, five with Nursery 3). The odds below still breed every child; only when and to whom they are born changed.
   - **Class**: the parent's class with 40% chance, otherwise a random unlocked class.
   - **Genes**: 15% none, 55% one, 30% two. Each child has a 50% chance to inherit one of the parent's genes. Inherited genes are marked in the UI: "from Kaan".
-  - **Look**: skin tone from the parent, nudged a little. Hair colour from the parent 60% of the time. Hair style, beard and eyes are rolled.
+  - **Look**: skin tone from the parent, nudged a little. Hair colour from the parent 60% of the time. Hair style, beard and eyes are rolled. Nobody is born grey (the last two hair colours are ash blond and flaxen): the hair greys with the heir's years, from 42 to 68, and the face has lines from 60 (`HeroLooks.HairFor`, `HeroSpec.Age`, `HeroAgeTests`). Old Soul is grey at any age.
 - The children you do not choose stay in the tree as siblings who "stayed home".
 - Names come from a pool of Anatolian names (Aras, Defne, Kaan, Selin, Bora, Ece, …). The epithet comes from the first gene ("Kaan the Giant") or the class ("Ece the Bard").
 

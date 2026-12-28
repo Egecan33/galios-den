@@ -302,7 +302,7 @@ namespace GaliosDen.Game.Characters
                 k.Ball(h, new Vector3(0.22f, 0.2f, 0.12f), new Vector3(0.035f, 0.05f, 0.03f), SweatDrop, emission: 0.9f);
             }
 
-            if ((m & Marks.Wrinkles) != 0)
+            if ((m & Marks.Wrinkles) != 0 || f.Spec.Age >= HeroLooks.LinedAge)
             {
                 for (int i = 0; i < 2; i++) k.Box(h, new Vector3(0, 0.27f + i * 0.03f, 0.205f - i * 0.012f), new Vector3(0.16f, 0.01f, 0.01f), f.SkinShade, new Vector3(-30, 0, 0));
                 for (int s = -1; s <= 1; s += 2)

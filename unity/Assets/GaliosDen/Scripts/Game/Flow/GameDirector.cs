@@ -164,6 +164,7 @@ namespace GaliosDen.Game.Flow
             var family = context.Progression;
             HouseStyle.Use(family.Live.Wardrobe);
             HouseStyle.Changed += OnHouseStyle;
+            HeroLooks.Year = () => Family.Bloodline.Year;
             // A playtest's pact (?blight=12 or ?pact=...): sworn on every run, never saved.
             family.PlaytestPact = context.Options.PlaytestPact;
             GrantTestShiny(family, context.Options.Shiny);
@@ -570,7 +571,7 @@ namespace GaliosDen.Game.Flow
             var parent = Family.Bloodline.TryGet(heir.ParentId, out var p) ? p : null;
             // ?hallgenes=1 dresses the heir at home in the ?genes= list too (display only).
             var genes = _screen == Screen.Hall ? ShownInHall(heir).Genes : heir.Genes;
-            _c.Hero.Rebuild(heir.Class, genes, heir.Look, parent?.Look);
+            _c.Hero.Rebuild(heir.Class, genes, heir.Look, parent?.Look, HeroLooks.AgeOf(heir));
             DressHero(gear);
         }
 
