@@ -170,14 +170,26 @@ namespace GaliosDen.Game.Characters
                 var bat = Part(f, swarm, "Bat" + b, spots[b], new Vector3(0, (b - 1) * 18f, 0));
                 float s = sizes[b];
                 k.Ball(bat, Vector3.zero, new Vector3(0.36f, 0.33f, 0.32f) * s, fur);
+                // Fur down the back in tufts, its tips still glowing: the bat carries the forge's heat with it.
+                for (int i = 0; i < 7; i++)
+                {
+                    float over = i < 3 ? 38f : i < 5 ? 78f : 112f;
+                    float across = (i < 3 ? i - 1f : i < 5 ? i - 3.5f : i - 5.5f) * 46f;
+                    var out1 = Quaternion.Euler(0, across, 0) * (Quaternion.Euler(-over, 0, 0) * Vector3.up);
+                    out1.z = Mathf.Abs(out1.z);
+                    var root = Vector3.Scale(out1, new Vector3(0.155f, 0.14f, 0.135f));
+                    k.Stroke(bat, new[] { Key(root * s, 0.1f * s), Key((Vector3.Scale(out1, new Vector3(0.19f, 0.175f, 0.175f)) + Vector3.down * 0.03f) * s, 0.09f * s), Key((Vector3.Scale(out1, new Vector3(0.22f, 0.2f, 0.225f)) + Vector3.down * 0.095f) * s, 0.008f * s) },
+                        0.55f, out1, Color.Lerp(fur, Palette.Hex(0x6A3A3A), 0.4f), i % 2 == 0 ? Palette.Hex(0xE8541A) : fur, steps: 2);
+                }
+
                 // A pale ruff under the chin and little feet tucked up.
                 k.Ball(bat, new Vector3(0, -0.075f, -0.075f) * s, new Vector3(0.24f, 0.13f, 0.18f) * s, Palette.Hex(0x9A6A5A));
                 for (int t = -1; t <= 1; t += 2) k.Ball(bat, new Vector3(0.055f * t, -0.165f, -0.02f) * s, new Vector3(0.05f, 0.05f, 0.08f) * s, bone);
                 k.Ball(bat, new Vector3(0, 0.035f, -0.12f) * s, new Vector3(0.26f, 0.2f, 0.12f) * s, bone);
                 for (int e = -1; e <= 1; e += 2)
                 {
-                    k.Cone(bat, new Vector3(0.1f * e, 0.21f, 0) * s, new Vector3(0.14f, 0.23f, 0.08f) * s, fur, new Vector3(0, 0, -15 * e));
-                    k.Cone(bat, new Vector3(0.1f * e, 0.2f, -0.025f) * s, new Vector3(0.075f, 0.15f, 0.05f) * s, membrane, new Vector3(0, 0, -15 * e), 0.25f);
+                    k.Stroke(bat, new[] { Key(new Vector3(0.07f * e, 0.1f, 0) * s, 0.09f * s), Key(new Vector3(0.105f * e, 0.2f, 0) * s, 0.13f * s), Key(new Vector3(0.135f * e, 0.29f, 0.012f) * s, 0.075f * s), Key(new Vector3(0.15f * e, 0.35f, 0.03f) * s, 0.006f * s) }, 0.45f, Vector3.back, fur, steps: 2, sides: 7);
+                    k.Stroke(bat, new[] { Key(new Vector3(0.085f * e, 0.14f, -0.026f) * s, 0.04f * s), Key(new Vector3(0.107f * e, 0.205f, -0.03f) * s, 0.07f * s), Key(new Vector3(0.132f * e, 0.29f, -0.01f) * s, 0.006f * s) }, 0.4f, Vector3.back, membrane, emission: 0.25f, steps: 2);
                     k.Ball(bat, new Vector3(0.068f * e, 0.05f, -0.165f) * s, new Vector3(0.088f, 0.08f, 0.05f) * s, EmberHot, new Vector3(0, 0, 14f * e), 1.2f);
                     k.Cone(bat, new Vector3(0.036f * e, -0.05f, -0.172f) * s, new Vector3(0.034f, 0.07f, 0.03f) * s, ForgeBone, new Vector3(180, 0, 0));
                 }
@@ -215,6 +227,12 @@ namespace GaliosDen.Game.Characters
 
         // ---------- Chain Jailer: a hooded brute dragging a chain and hook ----------
 
+        /// <summary>A leather apron bent round the front of a broad belly, a little wider at the hem.</summary>
+        private static Mesh JailerApron => SculptMeshes.Plate("GD_JailerApron", new[]
+        {
+            new Vector2(0.45f, -0.5f), new Vector2(0.485f, -0.25f), new Vector2(0.5f, 0f), new Vector2(0.495f, 0.3f), new Vector2(0.46f, 0.5f),
+        }, new[] { new Vector2(44, 44), new Vector2(42, 42), new Vector2(37, 37), new Vector2(32, 32), new Vector2(29, 29) }, 0.05f, 12);
+
         private CharacterRig ChainJailer(Transform parent)
         {
             var f = Begin(parent, "ChainJailer");
@@ -233,20 +251,26 @@ namespace GaliosDen.Game.Characters
             k.Ring(body, new Vector3(0, 0.08f, 0), new Vector3(0.88f, 0.4f, 0.7f), LeatherDark);
             k.Box(body, new Vector3(0, 0.08f, -0.34f), new Vector3(0.16f, 0.12f, 0.05f), brass);
             // Leather apron, burnt at the hem, rivets down the straps.
-            k.Box(body, new Vector3(0, 0.1f, -0.36f), new Vector3(0.6f, 0.7f, 0.04f), Leather, new Vector3(-4, 0, 0));
+            k.Custom(body, JailerApron, new Vector3(0, 0.1f, 0), new Vector3(0.95f, 0.72f, 0.8f), Leather);
             // Stitching round the edge, a pocket with tongs in it, old scorch marks.
             for (int s = -1; s <= 1; s += 2)
             {
-                for (int i = 0; i < 6; i++) k.Box(body, new Vector3(0.265f * s, 0.36f - i * 0.105f, -0.372f - i * 0.0073f), new Vector3(0.014f, 0.05f, 0.03f), Palette.Hex(0xC79A68), new Vector3(-4, 0, 0));
+                for (int i = 0; i < 6; i++) k.Box(body, new Vector3((0.222f + 0.009f * i) * s, 0.36f - i * 0.105f, -0.347f + i * (i > 3 ? 0.004f : -0.001f)), new Vector3(0.014f, 0.05f, 0.022f), Palette.Hex(0xC79A68), new Vector3(0, -34f * s, 0));
             }
 
-            k.Box(body, new Vector3(0.08f, 0.2f, -0.383f), new Vector3(0.26f, 0.2f, 0.03f), Palette.Hex(0x7A4E32), new Vector3(-4, 0, 0));
-            k.Box(body, new Vector3(0.08f, 0.295f, -0.386f), new Vector3(0.28f, 0.035f, 0.036f), LeatherDark, new Vector3(-4, 0, 0));
-            for (int s = -1; s <= 1; s += 2) k.Can(body, new Vector3(0.08f + 0.03f * s, 0.36f, -0.375f), new Vector3(0.026f, 0.08f, 0.026f), chain, new Vector3(-4, 0, -9f * s));
+            k.Box(body, new Vector3(0.07f, 0.18f, -0.4f), new Vector3(0.24f, 0.2f, 0.035f), Palette.Hex(0x7A4E32), new Vector3(0, -8, 0));
+            k.Box(body, new Vector3(0.07f, 0.275f, -0.403f), new Vector3(0.26f, 0.035f, 0.045f), LeatherDark, new Vector3(0, -8, 0));
+            for (int s = -1; s <= 1; s += 2) k.Can(body, new Vector3(0.07f + 0.03f * s, 0.345f, -0.4f), new Vector3(0.026f, 0.08f, 0.026f), chain, new Vector3(-4, 0, -9f * s));
             // Chest, a belly fold and a scar.
             for (int s = -1; s <= 1; s += 2) k.Ball(body, new Vector3(0.19f * s, 0.58f, -0.24f), new Vector3(0.36f, 0.26f, 0.24f), skin, new Vector3(0, 0, -8f * s));
             Strip(k, body, new Vector3(0.3f, 0.62f, -0.352f), new Vector3(0.18f, 0.5f, -0.372f), Vector3.back, 0.018f, 0.02f, Palette.Hex(0x8A3A34));
-            k.Box(body, new Vector3(0, -0.24f, -0.385f), new Vector3(0.58f, 0.05f, 0.03f), Palette.Hex(0x2A1A12));
+            // Straps cross on the bare back through an iron ring.
+            for (int s = -1; s <= 1; s += 2)
+            {
+                k.Stroke(body, new[] { new Vector4(0.27f * s, 0.78f, 0.1f, 0.085f), new Vector4(0.17f * s, 0.66f, 0.305f, 0.09f), new Vector4(0, 0.45f, 0.375f, 0.09f), new Vector4(-0.2f * s, 0.24f, 0.345f, 0.09f), new Vector4(-0.32f * s, 0.1f, 0.26f, 0.085f) }, 0.28f, Vector3.forward, Leather, LeatherDark, steps: 3, square: 3f);
+            }
+
+            k.Ring(body, new Vector3(0, 0.45f, 0.385f), new Vector3(0.19f, 0.34f, 0.19f), chain, new Vector3(90, 0, 0));
             for (int s = -1; s <= 1; s += 2)
             {
                 k.Box(body, new Vector3(0.2f * s, 0.58f, -0.3f), new Vector3(0.07f, 0.36f, 0.03f), Leather, new Vector3(-20, 0, 12 * s));
@@ -268,8 +292,9 @@ namespace GaliosDen.Game.Characters
             rig.head = head;
             k.Ball(head, new Vector3(0, 0.06f, 0.02f), new Vector3(0.42f, 0.46f, 0.42f), LeatherDark);
             Strip(k, head, new Vector3(0, 0.27f, -0.11f), new Vector3(0, 0.3f, 0.05f), Vector3.up, 0.03f, 0.03f, Leather);
-            k.Cone(head, new Vector3(0, 0.26f, 0.14f), new Vector3(0.26f, 0.28f, 0.24f), LeatherDark, new Vector3(-50, 0, 0));
-            k.Cone(head, new Vector3(0, -0.1f, 0.06f), new Vector3(0.6f, 0.22f, 0.5f), LeatherDark);
+            k.Stroke(head, new[] { new Vector4(0, 0.2f, 0.08f, 0.3f), new Vector4(0, 0.28f, 0.16f, 0.2f), new Vector4(0, 0.31f, 0.25f, 0.11f), new Vector4(0, 0.28f, 0.33f, 0.015f) }, 1f, Vector3.right, LeatherDark, steps: 3, sides: 10);
+            k.Custom(head, CowlMesh, new Vector3(0, -0.1f, 0.05f), new Vector3(0.66f, 0.24f, 0.56f), LeatherDark);
+            Strip(k, head, new Vector3(0, 0.2f, 0.215f), new Vector3(0, -0.02f, 0.235f), Vector3.forward, 0.03f, 0.02f, Leather);
             k.Block(head, new Vector3(0, 0.04f, -0.185f), new Vector3(0.3f, 0.32f, 0.07f), Palette.Hex(0x4C4654), new Vector3(-4, 0, 0), bevel: 0.022f);
             for (int s = -1; s <= 1; s += 2)
             {
@@ -285,9 +310,10 @@ namespace GaliosDen.Game.Characters
 
             // The weapon hand drags a chain that ends in a meat hook.
             var hookArm = Arm(f, body, "HookArm", new Vector3(-0.5f, 0.6f, 0), skin, 0.17f, 0.25f);
-            k.Ring(hookArm, new Vector3(0, -0.36f, 0), new Vector3(0.26f, 0.8f, 0.26f), Leather);
+            k.Custom(hookArm, BossCuff, new Vector3(0, -0.36f, 0), new Vector3(0.275f, 0.17f, 0.275f), Leather);
+            foreach (float y in new[] { -0.29f, -0.43f }) k.Can(hookArm, new Vector3(0, y, 0), new Vector3(0.285f, 0.011f, 0.285f), LeatherDark);
             k.Ball(hookArm, new Vector3(0, -0.36f, -0.155f), Vector3.one * 0.05f, brass);
-            k.Ball(hookArm, new Vector3(0, -0.56f, 0), new Vector3(0.2f, 0.2f, 0.2f), skin);
+            Fist(k, hookArm, new Vector3(0, -0.55f, 0), 0.19f, skin, -1);
             rig.weaponArm = hookArm;
             rig.weaponRest = new Vector3(18, 0, -8);
             // The chain is held short, so the hook swings at hand level instead of trailing on the floor.
@@ -300,9 +326,10 @@ namespace GaliosDen.Game.Characters
             rig.weaponTip = Anchor(f, drag, "Tip", new Vector3(-0.16f, -0.46f, 0));
 
             var coilArm = Arm(f, body, "CoilArm", new Vector3(0.5f, 0.6f, 0), skin, 0.17f, 0.25f, new Vector3(30, 0, 18));
-            k.Ring(coilArm, new Vector3(0, -0.36f, 0), new Vector3(0.26f, 0.8f, 0.26f), Leather);
+            k.Custom(coilArm, BossCuff, new Vector3(0, -0.36f, 0), new Vector3(0.275f, 0.17f, 0.275f), Leather);
+            foreach (float y in new[] { -0.29f, -0.43f }) k.Can(coilArm, new Vector3(0, y, 0), new Vector3(0.285f, 0.011f, 0.285f), LeatherDark);
             k.Ball(coilArm, new Vector3(0, -0.36f, -0.155f), Vector3.one * 0.05f, brass);
-            k.Ball(coilArm, new Vector3(0, -0.56f, 0), new Vector3(0.2f, 0.2f, 0.2f), skin);
+            Fist(k, coilArm, new Vector3(0, -0.55f, 0), 0.19f, skin, 1);
             for (int i = 0; i < 3; i++) k.Ring(coilArm, new Vector3(0, -0.6f - i * 0.05f, 0), new Vector3(0.34f - i * 0.03f, 0.5f, 0.34f), chain, new Vector3(0, i * 25f, 70));
             rig.offArm = coilArm;
 

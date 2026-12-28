@@ -13,11 +13,23 @@ namespace GaliosDen.Game.Characters
 
         // ---------- Gravedigger: hunched, lantern, shovel ----------
 
-        private static Mesh CoatMesh => ShapeMeshes.Lathe("GD_Coat", new[]
+        private static Mesh CoatMesh => SculptMeshes.Skirt("GD_Coat", new[]
         {
-            new Vector2(0.35f, 0f), new Vector2(0.33f, 0.22f), new Vector2(0.3f, 0.48f), new Vector2(0.3f, 0.72f),
-            new Vector2(0.33f, 0.9f), new Vector2(0.29f, 1.0f), new Vector2(0.15f, 1.07f), new Vector2(0.06f, 1.09f),
-        }, 14, false);
+            new Vector2(0.37f, 0f), new Vector2(0.34f, 0.2f), new Vector2(0.305f, 0.44f), new Vector2(0.3f, 0.7f),
+            new Vector2(0.33f, 0.88f), new Vector2(0.29f, 1.0f), new Vector2(0.15f, 1.07f), new Vector2(0.01f, 1.09f),
+        }, 9, 0.1f);
+
+        /// <summary>A fringe of fur round a hem or a cuff, one unit wide.</summary>
+        private static Mesh FurHem => SculptMeshes.Fur("GD_EnemyFurHem", new[]
+        {
+            new Vector2(0.5f, -0.4f), new Vector2(0.53f, -0.1f), new Vector2(0.49f, 0.3f), new Vector2(0.4f, 0.5f),
+        }, 13, 0.42f);
+
+        /// <summary>A soft hat's crown with the dent pressed into its top.</summary>
+        private static Mesh DentedCrown => ShapeMeshes.Lathe("GD_DentedCrown", new[]
+        {
+            new Vector2(0.5f, -0.5f), new Vector2(0.475f, -0.1f), new Vector2(0.465f, 0.25f), new Vector2(0.42f, 0.44f), new Vector2(0.33f, 0.5f), new Vector2(0.2f, 0.36f), new Vector2(0f, 0.28f),
+        }, 22, false);
 
         private static Mesh SpadeMesh => ShapeMeshes.Slab("GD_Spade", new[]
         {
@@ -49,19 +61,17 @@ namespace GaliosDen.Game.Characters
             k.Custom(body, CoatMesh, new Vector3(0, -0.38f, 0), new Vector3(1f, 1f, 0.8f), coat);
             k.Box(body, new Vector3(0, 0.12f, -0.245f), new Vector3(0.07f, 0.92f, 0.02f), coatDark);
             for (int i = 0; i < 4; i++) k.Ball(body, new Vector3(0.062f, 0.42f - i * 0.17f, -0.262f), Vector3.one * 0.05f, Hex(0xD9A441));
-            // Lapels turned out, the coat's two skirts apart at the front, a fur edge along the hem.
+            // Lapels turned out, the edges of the coat parting towards the hem, a fur fringe along it.
             for (int s = -1; s <= 1; s += 2)
             {
-                k.Box(body, new Vector3(0.095f * s, 0.41f, -0.235f), new Vector3(0.1f, 0.3f, 0.03f), coatLight, new Vector3(-6, 0, -17f * s));
-                k.Box(body, new Vector3(0.115f * s, -0.18f, -0.256f), new Vector3(0.15f, 0.34f, 0.03f), coat, new Vector3(-5, 0, 7f * s));
-                k.Box(body, new Vector3(0.045f * s, -0.18f, -0.262f), new Vector3(0.024f, 0.36f, 0.036f), coatLight, new Vector3(-5, 0, 7f * s));
+                k.Stroke(body, new[] { new Vector4(0.07f * s, 0.6f, -0.2f, 0.03f), new Vector4(0.12f * s, 0.49f, -0.246f, 0.11f), new Vector4(0.1f * s, 0.36f, -0.252f, 0.1f), new Vector4(0.045f * s, 0.24f, -0.25f, 0.015f) }, 0.25f, new Vector3(0.3f * s, 0, -1), coatLight, steps: 2, square: 3f);
+                k.Stroke(body, new[] { new Vector4(0.03f * s, 0.22f, -0.25f, 0.026f), new Vector4(0.04f * s, 0f, -0.262f, 0.032f), new Vector4(0.062f * s, -0.18f, -0.285f, 0.034f), new Vector4(0.09f * s, -0.34f, -0.3f, 0.034f) }, 0.9f, Vector3.back, coatLight, steps: 2);
             }
 
-            for (int i = 0; i < 14; i++)
-            {
-                float a = (i + 0.5f) * Mathf.PI * 2f / 14f;
-                k.Ball(body, new Vector3(Mathf.Sin(a) * 0.345f, -0.37f + 0.012f * (i % 2), -Mathf.Cos(a) * 0.276f), new Vector3(0.17f, 0.1f, 0.12f), i % 2 == 0 ? fur : Hex(0x8C6B44), new Vector3(0, -a * Mathf.Rad2Deg, 0));
-            }
+            k.Custom(body, FurHem, new Vector3(0, -0.365f, 0), new Vector3(0.78f, 0.17f, 0.635f), fur);
+            // Behind: the vent of the coat and a half belt on two buttons.
+            k.Stroke(body, new[] { new Vector4(0, 0.16f, 0.245f, 0.012f), new Vector4(0, -0.08f, 0.262f, 0.03f), new Vector4(0, -0.33f, 0.292f, 0.04f) }, 0.7f, Vector3.forward, coatDark, steps: 2);
+            for (int s = -1; s <= 1; s += 2) k.Ball(body, new Vector3(0.12f * s, 0.2f, 0.235f), Vector3.one * 0.05f, Hex(0xD9A441));
             k.Box(body, new Vector3(0.17f, -0.08f, -0.24f), new Vector3(0.14f, 0.13f, 0.02f), patch, new Vector3(0, 0, 12));
             for (int i = 0; i < 3; i++) k.Box(body, new Vector3(0.115f + i * 0.045f, -0.022f + i * 0.01f, -0.252f), new Vector3(0.012f, 0.04f, 0.012f), Hex(0xE0D2B0), new Vector3(0, 0, 12));
             k.Box(body, new Vector3(-0.16f, 0.3f, -0.235f), new Vector3(0.1f, 0.1f, 0.02f), Hex(0x463C58), new Vector3(0, 0, -8));
@@ -73,38 +83,39 @@ namespace GaliosDen.Game.Characters
             k.Box(body, new Vector3(-0.12f, -0.02f, -0.25f), new Vector3(0.05f, 0.18f, 0.04f), fur, new Vector3(0, 0, 10));
             k.Ball(body, new Vector3(-0.11f, 0.07f, -0.27f), new Vector3(0.09f, 0.08f, 0.06f), Hex(0x8C6B44));
             k.Ring(body, new Vector3(0, 0.72f, -0.03f), new Vector3(0.44f, 0.55f, 0.38f), scarf);
-            k.Box(body, new Vector3(0.11f, 0.5f, -0.2f), new Vector3(0.1f, 0.32f, 0.04f), scarf, new Vector3(-12, 0, 8));
-            k.Box(body, new Vector3(0.11f, 0.33f, -0.22f), new Vector3(0.11f, 0.04f, 0.045f), Hex(0x5A1A3C), new Vector3(-12, 0, 8));
+            k.Stroke(body, new[] { new Vector4(0.09f, 0.68f, -0.2f, 0.07f), new Vector4(0.115f, 0.56f, -0.262f, 0.1f), new Vector4(0.12f, 0.42f, -0.285f, 0.105f), new Vector4(0.13f, 0.32f, -0.28f, 0.1f) }, 0.32f, Vector3.back, scarf, Hex(0x6E2046), steps: 2, square: 3f);
+            for (int i = 0; i < 3; i++) k.Stroke(body, new[] { new Vector4(0.094f + 0.036f * i, 0.335f, -0.28f, 0.028f), new Vector4(0.097f + 0.038f * i, 0.255f, -0.276f, 0.01f) }, 0.8f, Vector3.back, Hex(0x5A1A3C), steps: 1);
             k.Ring(body, new Vector3(0, 0.665f, -0.03f), new Vector3(0.5f, 0.36f, 0.42f), Hex(0x6E2046), new Vector3(4, 0, -5));
 
             var head = Part(f, body, "Head", new Vector3(0, 0.86f, -0.1f));
             rig.head = head;
             k.Ball(head, new Vector3(0, 0.1f, 0), new Vector3(0.42f, 0.44f, 0.42f), skin);
             for (int s = -1; s <= 1; s += 2) k.Ball(head, new Vector3(0.21f * s, 0.08f, 0.02f), new Vector3(0.07f, 0.11f, 0.08f), skinShade);
-            // A long hooked nose, a scraggly beard, a squint and a bad tooth.
-            k.Cone(head, new Vector3(0, 0.055f, -0.25f), new Vector3(0.13f, 0.24f, 0.14f), Hex(0xB98F80), new Vector3(-104, 0, 0));
-            k.Ball(head, new Vector3(0, 0.005f, -0.33f), new Vector3(0.095f, 0.085f, 0.095f), Hex(0xC98A7E));
-            k.Cone(head, new Vector3(0, -0.12f, -0.1f), new Vector3(0.28f, 0.3f, 0.2f), grey, new Vector3(188, 0, 0));
-            k.Ball(head, new Vector3(0, -0.02f, -0.12f), new Vector3(0.3f, 0.16f, 0.24f), grey);
-            k.Box(head, new Vector3(0.02f, -0.04f, -0.225f), new Vector3(0.11f, 0.02f, 0.02f), Hex(0x3A2228), new Vector3(0, 0, -8));
-            k.Box(head, new Vector3(0.04f, -0.055f, -0.232f), new Vector3(0.025f, 0.03f, 0.01f), Hex(0xE8DFB0));
-            CartoonEyes(f, head, new Vector3(0, 0.15f, -0.17f), 0.09f, 0.1f, Hex(0x6E7F3A));
+            // A long hooked nose and a squint.
+            k.Stroke(head, new[] { new Vector4(0, 0.15f, -0.185f, 0.05f), new Vector4(0, 0.11f, -0.25f, 0.08f), new Vector4(0, 0.055f, -0.315f, 0.098f), new Vector4(0, -0.005f, -0.332f, 0.075f), new Vector4(0, -0.032f, -0.312f, 0.02f) }, 1f, Vector3.right, Hex(0xB98F80), Hex(0xC98A7E), steps: 2, sides: 8);
+            // The beard hangs in uneven locks from the jaw; the moustache droops over it.
+            for (int i = -2; i <= 2; i++)
+            {
+                float back = 0.014f * i * i;
+                k.Stroke(head, new[] { new Vector4(0.062f * i, -0.01f, -0.165f + back, 0.09f), new Vector4(0.07f * i, -0.11f, -0.19f + back, 0.095f), new Vector4(0.055f * i + 0.01f, -0.2f + 0.02f * i * i, -0.175f + back, 0.06f), new Vector4(0.045f * i + 0.02f, -0.29f + 0.03f * i * i, -0.14f + back, 0.008f) }, 0.7f, Vector3.back, i % 2 == 0 ? grey : Hex(0xC4BFB8), Hex(0x857E86), steps: 2);
+            }
+
+            for (int s = -1; s <= 1; s += 2) k.Stroke(head, new[] { new Vector4(0.012f * s, -0.0f, -0.235f, 0.035f), new Vector4(0.06f * s, -0.012f, -0.238f, 0.055f), new Vector4(0.12f * s, -0.045f, -0.2f, 0.04f), new Vector4(0.15f * s, -0.1f, -0.17f, 0.005f) }, 0.7f, Vector3.back, Hex(0xC4BFB8), grey, steps: 2);
+                        CartoonEyes(f, head, new Vector3(0, 0.15f, -0.17f), 0.09f, 0.1f, Hex(0x6E7F3A));
             k.Ball(head, new Vector3(-0.09f, 0.2f, -0.18f), new Vector3(0.13f, 0.075f, 0.1f), skinShade, new Vector3(0, 0, 8));
-            k.Box(head, new Vector3(-0.09f, 0.23f, -0.2f), new Vector3(0.12f, 0.035f, 0.04f), grey, new Vector3(0, 0, -12));
-            k.Box(head, new Vector3(0.1f, 0.25f, -0.19f), new Vector3(0.12f, 0.035f, 0.04f), grey, new Vector3(0, 0, -22));
-            for (int s = -1; s <= 1; s += 2) k.Ball(head, new Vector3(0.2f * s, 0.2f, 0.06f), new Vector3(0.12f, 0.12f, 0.14f), grey);
+            for (int s = -1; s <= 1; s += 2) k.Stroke(head, new[] { new Vector4(0.035f * s, 0.215f + 0.004f * s, -0.225f, 0.03f), new Vector4(0.09f * s, 0.232f + 0.012f * s, -0.222f, 0.05f), new Vector4(0.155f * s, 0.2f + 0.02f * s, -0.18f, 0.008f) }, 0.8f, Vector3.back, Hex(0xC4BFB8), grey, steps: 2);
+            for (int s = -1; s <= 1; s += 2) for (int i = 0; i < 3; i++) k.Stroke(head, new[] { new Vector4((0.19f - 0.03f * i) * s, 0.27f, 0.03f + 0.08f * i, 0.06f), new Vector4((0.225f - 0.045f * i) * s, 0.17f, 0.045f + 0.085f * i, 0.09f), new Vector4((0.23f - 0.05f * i) * s, 0.06f - 0.02f * i, 0.06f + 0.08f * i, 0.012f) }, 0.6f, new Vector3(s, 0, 0.5f * i), grey, Hex(0x857E86), steps: 2);
             // A floppy wide-brimmed hat, dented, drooping at the front.
-            k.Can(head, new Vector3(0, 0.29f, 0), new Vector3(0.84f, 0.018f, 0.78f), hat, new Vector3(-7, 0, 4));
-            k.Ring(head, new Vector3(0, 0.29f, 0), new Vector3(0.79f, 0.22f, 0.73f), Hex(0x3B3146), new Vector3(-7, 0, 4));
-            k.Can(head, new Vector3(0.01f, 0.39f, 0.01f), new Vector3(0.42f, 0.1f, 0.4f), hat, new Vector3(-7, 0, 4));
-            k.Ball(head, new Vector3(0.01f, 0.48f, 0.02f), new Vector3(0.4f, 0.14f, 0.38f), hat, new Vector3(-7, 0, 10));
+            k.Custom(head, SculptMeshes.Brim("GD_DiggerBrim", new Vector2(0.19f, 0.18f), new Vector2(0.425f, 0.4f), 0.07f, 0.03f, 2, 0.024f), new Vector3(0, 0.3f, 0), Vector3.one, hat, new Vector3(-7, 0, 4));
+            k.Custom(head, DentedCrown, new Vector3(0.01f, 0.41f, 0.015f), new Vector3(0.42f, 0.25f, 0.4f), hat, new Vector3(-7, 0, 9));
             k.Can(head, new Vector3(0.01f, 0.32f, 0.01f), new Vector3(0.44f, 0.036f, 0.42f), scarf, new Vector3(-7, 0, 4));
             k.Box(head, new Vector3(0.12f, 0.335f, -0.185f), new Vector3(0.075f, 0.07f, 0.025f), Hex(0xD9A441), new Vector3(-7, -32, 4));
 
             // Leaning on a shovel: the arm reaches forward, the shovel stands planted before the feet.
             var arm = Arm(f, body, "ShovelArm", new Vector3(-0.36f, 0.56f, 0), coat, 0.17f);
             rig.weaponArm = arm;
-            k.Ball(arm, new Vector3(0, -0.5f, 0), Vector3.one * 0.16f, skin);
+            k.Custom(arm, FurHem, new Vector3(0, -0.4f, 0), new Vector3(0.21f, 0.09f, 0.21f), fur);
+            Fist(k, arm, new Vector3(0, -0.49f, -0.01f), 0.15f, skin, -1, new Vector3(50, 0, 0));
             // Held a hand's width up the shaft: the blade's tip rests on the floor and does not go through it.
             var shovel = Pivot(f, arm, "Shovel", new Vector3(0, -0.445f, -0.046f), new Vector3(-40, 0, 0));
             k.Can(shovel, new Vector3(0, -0.1f, 0), new Vector3(0.06f, 0.42f, 0.06f), Hex(0x7A5538));
@@ -120,7 +131,8 @@ namespace GaliosDen.Game.Characters
             // The lantern hand: held out front, the lantern swinging on its ring.
             var off = Arm(f, body, "LanternArm", new Vector3(0.36f, 0.56f, 0), coat, 0.17f, 0.25f, new Vector3(55, 0, -12));
             rig.offArm = off;
-            k.Ball(off, new Vector3(0, -0.5f, 0), Vector3.one * 0.16f, skin);
+            k.Custom(off, FurHem, new Vector3(0, -0.4f, 0), new Vector3(0.21f, 0.09f, 0.21f), fur);
+            Fist(k, off, new Vector3(0, -0.5f, 0), 0.15f, skin, 1);
             var lantern = Hang(f, off, "Lantern", new Vector3(0, -0.56f, 0), 4f, 0.5f, 0.6f, new Vector3(-35, 0, 12));
             var iron = Hex(0x2E2A34);
             k.Ring(lantern, new Vector3(0, -0.02f, 0), new Vector3(0.1f, 0.3f, 0.1f), iron, new Vector3(90, 0, 0));
@@ -239,6 +251,11 @@ namespace GaliosDen.Game.Characters
             k.Box(body, new Vector3(0, 0.03f, -half - 0.004f), new Vector3(0.47f, 0.036f, 0.03f), rimLight);
             k.Box(body, new Vector3(0, 0.2f, -half - 0.004f), new Vector3(0.53f, 0.06f, 0.028f), iron);
 
+            // The back is planked and banded like the front.
+            for (int i = -1; i <= 1; i += 2) k.Box(body, new Vector3(0.095f * i, 0.33f, half + 0.003f), new Vector3(0.014f, 0.33f, 0.016f), shadow);
+            k.Box(body, new Vector3(0, 0.2f, half + 0.006f), new Vector3(0.56f, 0.06f, 0.028f), iron);
+            for (int s = -1; s <= 1; s += 2) k.Ball(body, new Vector3(0.2f * s, 0.2f, half + 0.024f), Vector3.one * 0.04f, brass);
+
             // Two thick brass barrels carry the lid at the back, on one iron pin.
             k.Can(body, new Vector3(0, CoffinSeam, half + 0.04f), new Vector3(0.04f, 0.3f, 0.04f), shadow, new Vector3(0, 0, 90));
             for (int s = -1; s <= 1; s += 2)
@@ -268,7 +285,17 @@ namespace GaliosDen.Game.Characters
 
             k.Box(jaw, new Vector3(0, 1.152f, -CoffinDepth - 0.006f), new Vector3(0.6f, 0.034f, 0.034f), rimLight);
             k.Box(jaw, new Vector3(0, 0.02f, -CoffinDepth - 0.006f), new Vector3(0.68f, 0.045f, 0.036f), rimLight);
-            k.Box(jaw, new Vector3(0, 0.38f, 0.005f), new Vector3(0.84f, 0.025f, 0.02f), shadow);
+            // The back of the lid: three planks, two iron straps that run on from the sides, and what somebody scratched from inside.
+            for (int i = -1; i <= 1; i += 2) k.Box(jaw, new Vector3(0.125f * i, 0.6f, 0.003f), new Vector3(0.016f, 1.06f, 0.016f), shadow);
+            k.Box(jaw, new Vector3(0, 0.6f, 0.002f), new Vector3(0.2f, 1.02f, 0.012f), Color.Lerp(lid, rimLight, 0.35f));
+            foreach (float y in new[] { 0.5f, 0.93f })
+            {
+                float wide = y < 0.7f ? 0.825f : 0.7f;
+                k.Box(jaw, new Vector3(0, y, 0.006f), new Vector3(wide, 0.075f, 0.032f), iron);
+                for (int i = -1; i <= 1; i++) k.Ball(jaw, new Vector3(i * wide * 0.4f, y, 0.024f), Vector3.one * 0.05f, brass);
+            }
+
+            for (int i = 0; i < 4; i++) k.Stroke(jaw, new[] { new Vector4(-0.05f + 0.033f * i, 0.82f - 0.01f * i, 0.008f, 0.004f), new Vector4(-0.056f + 0.033f * i, 0.74f, 0.01f, 0.014f), new Vector4(-0.07f + 0.033f * i, 0.62f + 0.02f * (i % 2), 0.008f, 0.003f) }, 0.6f, Vector3.forward, shadow, steps: 1);
 
             // The broad gold mark, a small crest pin by the upper corner, brass studs at the head.
             k.Box(jaw, new Vector3(0, 0.6f, -CoffinDepth - 0.024f), new Vector3(0.12f, 0.54f, 0.036f), mark, emission: 0.12f);
@@ -313,12 +340,18 @@ namespace GaliosDen.Game.Characters
 
         // ---------- Candle Wraith: melting wax body, flame head ----------
 
-        private static Mesh WaxMesh => ShapeMeshes.Lathe("GD_Wax", new[]
+        private static Mesh WaxMesh => SculptMeshes.Skirt("GD_Wax", new[]
         {
-            new Vector2(0f, -0.52f), new Vector2(0.09f, -0.46f), new Vector2(0.19f, -0.26f), new Vector2(0.26f, 0.05f),
+            new Vector2(0.02f, -0.52f), new Vector2(0.1f, -0.46f), new Vector2(0.19f, -0.26f), new Vector2(0.26f, 0.05f),
             new Vector2(0.29f, 0.4f), new Vector2(0.32f, 0.62f), new Vector2(0.35f, 0.7f), new Vector2(0.3f, 0.76f),
-            new Vector2(0.12f, 0.78f), new Vector2(0f, 0.78f),
-        }, 16, false);
+            new Vector2(0.01f, 0.78f),
+        }, 7, 0.09f, 0f, 4, true);
+
+        /// <summary>Wax that has run over an edge and set in uneven tongues, one unit wide.</summary>
+        private static Mesh WaxFringe => SculptMeshes.Fur("GD_WaxFringe", new[]
+        {
+            new Vector2(0.485f, -0.5f), new Vector2(0.52f, 0.05f), new Vector2(0.535f, 0.3f), new Vector2(0.47f, 0.5f),
+        }, 9, 0.5f);
 
         private CharacterRig CandleWraith(Transform parent)
         {
@@ -336,7 +369,9 @@ namespace GaliosDen.Game.Characters
             // The pool of melted wax under the flame, lit from above, and the lip it runs over.
             k.Ring(body, new Vector3(0, 0.735f, 0), new Vector3(0.62f, 0.42f, 0.57f), waxWarm, emission: 0.25f);
             k.Can(body, new Vector3(0, 0.772f, 0), new Vector3(0.5f, 0.014f, 0.46f), Hex(0xFFC06A), emission: 0.6f);
-            k.Ring(body, new Vector3(0, 0.1f, 0), new Vector3(0.56f, 0.35f, 0.52f), waxShade);
+            k.Custom(body, WaxFringe, new Vector3(0, 0.09f, 0), new Vector3(0.62f, 0.26f, 0.57f), waxShade);
+            k.Custom(body, WaxFringe, new Vector3(0, -0.13f, 0), new Vector3(0.53f, 0.24f, 0.49f), Hex(0x7E698F), new Vector3(0, 20, 0));
+            k.Custom(body, WaxFringe, new Vector3(0, 0.64f, 0), new Vector3(0.71f, 0.2f, 0.65f), waxWarm, new Vector3(0, 9, 0), 0.1f);
             // Drips over the rim and down the body.
             for (int i = 0; i < 11; i++)
             {
@@ -346,13 +381,6 @@ namespace GaliosDen.Game.Characters
                 var at = new Vector3(Mathf.Sin(a) * r, 0.68f - len * 0.5f, -Mathf.Cos(a) * r * 0.92f);
                 k.Pill(body, at, new Vector3(0.08f, len * 0.5f, 0.08f), i % 3 == 0 ? waxWarm : i % 3 == 1 ? wax : Hex(0xC4AA8C));
                 k.Ball(body, at + Vector3.down * len * 0.45f, Vector3.one * 0.095f, i % 3 == 0 ? waxWarm : wax);
-            }
-
-            for (int i = 0; i < 5; i++)
-            {
-                float a = i * 1.3f + 1f;
-                var at = new Vector3(Mathf.Sin(a) * 0.24f, -0.05f - i * 0.05f, -Mathf.Cos(a) * 0.22f);
-                k.Pill(body, at, new Vector3(0.06f, 0.1f, 0.06f), waxShade);
             }
 
             // Two candle stubs on the shoulders, burning low.
@@ -396,7 +424,7 @@ namespace GaliosDen.Game.Characters
             {
                 var arm = Arm(f, body, side < 0 ? "RightArm" : "LeftArm", new Vector3(0.33f * side, 0.55f, 0), wax, 0.13f, 0.22f, new Vector3(18, 0, 18 * side));
                 k.Ball(arm, new Vector3(0, -0.47f, 0), new Vector3(0.18f, 0.16f, 0.18f), wax);
-                k.Ring(arm, new Vector3(0, -0.37f, 0), new Vector3(0.2f, 0.3f, 0.2f), waxShade, new Vector3(8, 0, 6f * side));
+                k.Custom(arm, WaxFringe, new Vector3(0, -0.38f, 0), new Vector3(0.21f, 0.14f, 0.21f), waxShade, new Vector3(8, 0, 6f * side));
                 k.Pill(arm, new Vector3(0.05f * side, -0.3f, -0.05f), new Vector3(0.05f, 0.08f, 0.05f), waxWarm);
                 for (int t = -1; t <= 1; t++)
                 {
@@ -458,8 +486,13 @@ namespace GaliosDen.Game.Characters
             k.Ball(body, new Vector3(0, -0.05f, 0.0f), new Vector3(0.23f, 0.2f, 0.42f), Hex(0x2B1A40));
             k.Ball(body, new Vector3(0, -0.06f, -0.12f), Vector3.one * 0.17f, Lavender, emission: 1.0f);
             Halo(f, body, new Vector3(0, -0.06f, -0.1f), 0.75f, new Color(0.7f, 0.6f, 1f, 0.45f), 0.25f, 0.7f);
-            k.Box(body, new Vector3(0, 0.08f, 0.44f), new Vector3(0.3f, 0.1f, 0.16f), Bone);
-            for (int s = -1; s <= 1; s += 2) k.Ball(body, new Vector3(0.14f * s, 0.02f, 0.44f), Vector3.one * 0.11f, BoneShade);
+            // Hips and shoulder blades: flat bones that swing out from the spine and carry the legs.
+            for (int s = -1; s <= 1; s += 2)
+            {
+                k.Stroke(body, new[] { new Vector4(0.02f * s, 0.15f, 0.36f, 0.07f), new Vector4(0.1f * s, 0.17f, 0.4f, 0.13f), new Vector4(0.155f * s, 0.09f, 0.44f, 0.1f), new Vector4(0.15f * s, 0.0f, 0.43f, 0.08f) }, 0.45f, new Vector3(0.6f * s, 1, 0.3f), Bone, BoneShade, steps: 2, sides: 7);
+                k.Stroke(body, new[] { new Vector4(0.045f * s, 0.2f, -0.3f, 0.05f), new Vector4(0.125f * s, 0.14f, -0.31f, 0.14f), new Vector4(0.17f * s, 0.03f, -0.32f, 0.1f), new Vector4(0.155f * s, -0.08f, -0.32f, 0.06f) }, 0.32f, new Vector3(s, 0.3f, 0), Bone, BoneShade, steps: 2, sides: 7);
+            }
+
             for (int i = 0; i < 3; i++) k.Ball(body, new Vector3(0, 0.14f + i * 0.04f, -0.42f - i * 0.05f), Vector3.one * 0.085f, Bone);
             // A spiked iron collar with a broken chain.
             k.Ring(body, new Vector3(0, 0.2f, -0.52f), new Vector3(0.24f, 0.4f, 0.24f), iron, new Vector3(70, 0, 0));
@@ -477,7 +510,7 @@ namespace GaliosDen.Game.Characters
             rig.head = head;
             k.Ball(head, new Vector3(0, 0.05f, 0.03f), new Vector3(0.3f, 0.27f, 0.32f), Bone);
             k.Box(head, new Vector3(0, 0.1f, -0.1f), new Vector3(0.26f, 0.05f, 0.1f), BoneShade, new Vector3(-10, 0, 0));
-            k.Box(head, new Vector3(0, -0.02f, -0.21f), new Vector3(0.16f, 0.11f, 0.3f), Bone);
+            k.Stroke(head, new[] { new Vector4(0, 0.03f, -0.04f, 0.2f), new Vector4(0, 0.01f, -0.15f, 0.175f), new Vector4(0, -0.02f, -0.27f, 0.14f), new Vector4(0, -0.024f, -0.35f, 0.125f), new Vector4(0, -0.03f, -0.378f, 0.08f) }, 0.72f, Vector3.up, Bone, steps: 2, sides: 10, square: 2.6f);
             k.Ball(head, new Vector3(0, 0.012f, -0.365f), new Vector3(0.1f, 0.07f, 0.055f), Soot);
             k.Box(head, new Vector3(0, -0.076f, -0.2f), new Vector3(0.13f, 0.02f, 0.28f), Hex(0x3A1424));
             Strip(k, head, new Vector3(0.05f, 0.18f, -0.02f), new Vector3(0.09f, 0.15f, 0.07f), Vector3.up, 0.014f, 0.02f, BoneShade);
@@ -496,7 +529,7 @@ namespace GaliosDen.Game.Characters
             // The jaw bites: open at rest, wide on the wind-up, snapped shut on the strike.
             var jaw = Part(f, head, "Jaw", new Vector3(0, -0.07f, 0.02f));
             rig.weaponArm = jaw;
-            k.Box(jaw, new Vector3(0, -0.035f, -0.17f), new Vector3(0.15f, 0.05f, 0.3f), BoneShade);
+            k.Stroke(jaw, new[] { new Vector4(0, 0.0f, 0.0f, 0.17f), new Vector4(0, -0.035f, -0.1f, 0.16f), new Vector4(0, -0.036f, -0.24f, 0.135f), new Vector4(0, -0.026f, -0.33f, 0.09f) }, 0.4f, Vector3.up, BoneShade, steps: 2, sides: 8, square: 3f);
             for (int s = -1; s <= 1; s += 2)
             {
                 Teeth(k, jaw, new Vector3(0.06f * s, 0f, -0.3f), new Vector3(0.06f * s, 0f, -0.1f), 4, new Vector3(0.025f, 0.05f, 0.025f), Bone, Vector3.up);
@@ -534,9 +567,8 @@ namespace GaliosDen.Game.Characters
         private static void BoneLeg(EnemyKit k, Transform leg, float hip, bool hind)
         {
             float bend = hind ? 1f : -0.4f;
-            k.Pill(leg, new Vector3(0, -hip * 0.25f, -0.04f * bend), new Vector3(0.065f, hip * 0.24f, 0.065f), Bone, new Vector3(-14 * bend, 0, 0));
-            k.Ball(leg, new Vector3(0, -hip * 0.5f, -0.08f * bend), Vector3.one * 0.08f, BoneShade);
-            k.Pill(leg, new Vector3(0, -hip * 0.73f, -0.04f * bend), new Vector3(0.05f, hip * 0.22f, 0.05f), Bone, new Vector3(12 * bend, 0, 0));
+            k.Custom(leg, SculptMeshes.Bone, new Vector3(0, -hip * 0.24f, -0.04f * bend), new Vector3(0.12f, hip * 0.54f, 0.12f), Bone, new Vector3(-14 * bend, 0, 0));
+            k.Custom(leg, SculptMeshes.Bone, new Vector3(0, -hip * 0.72f, -0.04f * bend), new Vector3(0.095f, hip * 0.5f, 0.095f), Bone, new Vector3(12 * bend, 0, 0));
             k.Ball(leg, new Vector3(0, -hip + 0.035f, -0.06f), new Vector3(0.12f, 0.06f, 0.15f), BoneShade);
             for (int t = -1; t <= 1; t++)
             {
