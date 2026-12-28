@@ -17,11 +17,19 @@ namespace GaliosDen.Game.Characters
         private struct Part
         {
             public Transform Pivot;
+            public FigureShape Shape;
+
+            /// <summary>The mesh the shape was read from, when it has one: it settles which of two flush faces is in front.</summary>
             public Mesh Mesh;
+
             public Matrix4x4 Local;
 
             /// <summary>RGB colour; alpha is emission / 3, which is how the baked toon shader reads it.</summary>
             public Color Color;
+
+            /// <summary>The colour a stroke ends in; it runs there along its length.</summary>
+            public Color Tip;
+            public bool Fades;
 
             public int Layer;
 
@@ -49,6 +57,9 @@ namespace GaliosDen.Game.Characters
             public readonly List<Vector2> Gloss = new List<Vector2>();
             public readonly List<int> Triangles = new List<int>();
 
+            /// <summary>The first vertex of every shape: each is painted from its foot to its top on its own.</summary>
+            public readonly List<int> Shapes = new List<int>();
+
             /// <summary>The hideable layers in this mesh, lowest first, and the triangle index each starts at.</summary>
             public List<int> Layers;
             public List<int> Starts;
@@ -66,12 +77,6 @@ namespace GaliosDen.Game.Characters
                 Starts.Add(Triangles.Count);
             }
         }
-
-        /// <summary>Shapes smaller than this use a coarse sphere: nobody counts the facets on a button.</summary>
-        private const float SmallShape = 0.13f;
-
-        /// <summary>Balls and discs larger than this get more segments: heads, domes and the shield are seen as outlines.</summary>
-        private const float LargeShape = 0.34f;
 
         /// <summary>The rounding of an edge in metres, and the most of a thin part it may take.</summary>
         private const float Bevel = 0.013f;
@@ -100,9 +105,6 @@ namespace GaliosDen.Game.Characters
         private static float GlossOf(Color c) => Shines.TryGetValue(Key(c), out float gloss) ? gloss : 0f;
 
         private static readonly Matrix4x4 MirrorX = Matrix4x4.Scale(new Vector3(-1, 1, 1));
-        private static Mesh _smallBall;
-        private static Mesh _smallPill;
-        private static Mesh _largeBall;
 
         private readonly List<Part> _parts = new List<Part>();
 
@@ -136,53 +138,53 @@ namespace GaliosDen.Game.Characters
             Add(pivot, MeshFactory.Primitive(PrimitiveType.Cube), position, scale, euler, color, emission, Form.Box);
 
         public void Ball(Transform pivot, Vector3 position, Vector3 scale, Color color, Vector3 euler = default, float emission = 0) =>
-            Add(pivot, Max(scale) < SmallShape ? SmallBall : Max(scale) > LargeShape ? LargeBall : MeshFactory.Primitive(PrimitiveType.Sphere), position, scale, euler, color, emission);
+            Add(pivot, FigureShape.Round(Max(scale)), null, position, scale, euler, color, emission);
 
         public void Pill(Transform pivot, Vector3 position, Vector3 scale, Color color, Vector3 euler = default, float emission = 0) =>
-            Add(pivot, Max(scale) < SmallShape ? SmallPill : MeshFactory.Primitive(PrimitiveType.Capsule), position, scale, euler, color, emission);
+            Add(pivot, FigureShape.Round(Mathf.Max(scale.x, scale.z), true), null, position, scale, euler, color, emission);
 
         public void Can(Transform pivot, Vector3 position, Vector3 scale, Color color, Vector3 euler = default, float emission = 0) =>
             Add(pivot, MeshFactory.Primitive(PrimitiveType.Cylinder), position, scale, euler, color, emission, Form.Can);
 
         public void Cone(Transform pivot, Vector3 position, Vector3 scale, Color color, Vector3 euler = default, float emission = 0) =>
-            Add(pivot, MeshFactory.Cone, position, scale, euler, color, emission);
+            Add(pivot, FigureShape.Cone(Mathf.Max(scale.x, scale.z)), null, position, scale, euler, color, emission);
 
         public void Ring(Transform pivot, Vector3 position, Vector3 scale, Color color, Vector3 euler = default, float emission = 0) =>
             Add(pivot, MeshFactory.Torus, position, scale, euler, color, emission);
 
         /// <summary>
-        /// Short boxes laid along an elliptical arc in the pivot's XY plane,
-        /// turned by <paramref name="euler"/>: head bands, straps, sashes.
-        /// Angles are degrees from +X towards +Y.
+        /// A band along an elliptical arc in the pivot's XY plane, turned by
+        /// <paramref name="euler"/>: head bands, straps, sashes; a thin one
+        /// tapers like a brush stroke. Angles are degrees from +X towards +Y.
         /// </summary>
         public void Arc(Transform pivot, Vector3 center, Vector2 radius, float fromDeg, float toDeg, int segments,
             Vector2 thickness, Color color, Vector3 euler = default)
         {
-            var turn = Quaternion.Euler(euler);
-            float step = (toDeg - fromDeg) / segments;
-            for (int i = 0; i < segments; i++)
-            {
-                float a0 = (fromDeg + step * i) * Mathf.Deg2Rad;
-                float a1 = (fromDeg + step * (i + 1)) * Mathf.Deg2Rad;
-                var p0 = new Vector3(Mathf.Cos(a0) * radius.x, Mathf.Sin(a0) * radius.y, 0);
-                var p1 = new Vector3(Mathf.Cos(a1) * radius.x, Mathf.Sin(a1) * radius.y, 0);
-                var mid = (p0 + p1) * 0.5f;
-                var along = p1 - p0;
-                float angle = Mathf.Atan2(along.y, along.x) * Mathf.Rad2Deg;
-                var rotation = turn * Quaternion.Euler(0, 0, angle);
-                var size = new Vector3(along.magnitude * 1.12f, thickness.x, thickness.y);
-                var local = Matrix4x4.TRS(center + turn * mid, rotation, size);
-                var tinted = Filter != null ? Filter(color) : color;
-                tinted.a = 0f;
-                _parts.Add(new Part { Pivot = pivot, Mesh = MeshFactory.Primitive(PrimitiveType.Cube), Local = local, Color = tinted, Layer = Layer, Gloss = GlossOf(color), Form = Form.Box, Size = size });
-            }
+            Add(pivot, FigureShape.Band(radius, fromDeg, toDeg, segments, thickness), null, center, Vector3.one, euler, color, 0f);
+        }
+
+        /// <summary>
+        /// A rounded stroke through <paramref name="keys"/> (xyz, and w its width there), as thick as
+        /// <paramref name="depth"/> of its width along <paramref name="facing"/>: brows, locks of hair, plumes, straps.
+        /// </summary>
+        public void Stroke(Transform pivot, Vector4[] keys, float depth, Vector3 facing, Color color, float emission = 0, int steps = 3, int sides = 6, float square = 2f) =>
+            Add(pivot, FigureShape.Stroke(keys, depth, facing, steps, sides, square), null, Vector3.zero, Vector3.one, default, color, emission);
+
+        /// <summary>The same stroke running from one colour to another along its length.</summary>
+        public void Fade(Transform pivot, Vector4[] keys, float depth, Vector3 facing, Color color, Color tip, float emission = 0, int steps = 3, int sides = 6)
+        {
+            Stroke(pivot, keys, depth, facing, color, emission, steps, sides);
+            var part = _parts[_parts.Count - 1];
+            part.Tip = Filter != null ? Filter(tip) : tip;
+            part.Tip.a = part.Color.a;
+            part.Fades = true;
+            _parts[_parts.Count - 1] = part;
         }
 
         /// <summary>
         /// Reflects every pivot under <paramref name="root"/> across its YZ
-        /// plane. Shapes follow at bake time. Every primitive is symmetric in X,
-        /// so the mirrored hero is built from the same meshes with no negative
-        /// scales, and the rig still animates it with ordinary rotations.
+        /// plane. Shapes follow at bake time, so the mirrored hero has no negative
+        /// scales and the rig still animates it with ordinary rotations.
         /// </summary>
         public static void MirrorPivots(Transform root)
         {
@@ -257,7 +259,7 @@ namespace GaliosDen.Game.Characters
             var paint = new FigurePaint();
             foreach (var pair in buckets)
             {
-                paint.Add(pair.Value.Vertices, pair.Value.Normals, pair.Value.Colors, pair.Value.Triangles, root.worldToLocalMatrix * pair.Key.localToWorldMatrix);
+                paint.Add(pair.Value.Vertices, pair.Value.Normals, pair.Value.Colors, pair.Value.Triangles, pair.Value.Shapes, root.worldToLocalMatrix * pair.Key.localToWorldMatrix);
             }
 
             paint.Apply(contact, floor);
@@ -289,14 +291,16 @@ namespace GaliosDen.Game.Characters
                     }
 
                     if (layer > 0) bucket.Mark(layer);
-                    var local = mirrored ? MirrorX * part.Local * MirrorX : part.Local;
+                    // Boxes and cans are the same on both sides; anything else is reflected whole and its faces are turned back out.
+                    var local = !mirrored ? part.Local : part.Form == Form.Mesh ? MirrorX * part.Local : MirrorX * part.Local * MirrorX;
                     var matrix = group.worldToLocalMatrix * part.Pivot.localToWorldMatrix * local;
                     // Two flush faces of one hero would fight in the depth buffer, as in the enemies' and the rooms' bakes.
                     matrix = FaceSeparation.Apply(part.Mesh, matrix, FaceSeparation.CharacterReach, order++);
                     int start = bucket.Vertices.Count;
+                    bucket.Shapes.Add(start);
                     if (part.Form == Form.Box) AppendBox(bucket, matrix, part.Size, part.Color);
                     else if (part.Form == Form.Can) AppendCan(bucket, matrix, part.Size, part.Color);
-                    else Append(bucket, part.Mesh, matrix, part.Color);
+                    else Append(bucket, part, matrix);
                     for (int v = start; v < bucket.Vertices.Count; v++) bucket.Gloss.Add(new Vector2(part.Gloss, 0f));
                 }
 
@@ -322,7 +326,7 @@ namespace GaliosDen.Game.Characters
             {
                 var matrix = root.worldToLocalMatrix * part.Pivot.localToWorldMatrix * part.Local;
                 int start = bucket.Vertices.Count;
-                Append(bucket, part.Mesh, matrix, part.Color);
+                Append(bucket, part, matrix);
                 for (int i = start; i < bucket.Vertices.Count; i++)
                 {
                     float lit = 0.62f + 0.38f * Mathf.Max(0f, Vector3.Dot(bucket.Normals[i], light));
@@ -338,7 +342,10 @@ namespace GaliosDen.Game.Characters
             return Emit(root, bucket, material, uv);
         }
 
-        private void Add(Transform pivot, Mesh mesh, Vector3 position, Vector3 scale, Vector3 euler, Color color, float emission, Form form = Form.Mesh)
+        private void Add(Transform pivot, Mesh mesh, Vector3 position, Vector3 scale, Vector3 euler, Color color, float emission, Form form = Form.Mesh) =>
+            Add(pivot, FigureShape.Of(mesh), mesh, position, scale, euler, color, emission, form);
+
+        private void Add(Transform pivot, FigureShape shape, Mesh mesh, Vector3 position, Vector3 scale, Vector3 euler, Color color, float emission, Form form = Form.Mesh)
         {
             // A thin needle or a flat sheet has no size to round off.
             if (Mathf.Min(Mathf.Abs(scale.x), Mathf.Min(Mathf.Abs(scale.y), Mathf.Abs(scale.z))) < 0.0005f) form = Form.Mesh;
@@ -353,6 +360,7 @@ namespace GaliosDen.Game.Characters
             _parts.Add(new Part
             {
                 Pivot = pivot,
+                Shape = shape,
                 Mesh = mesh,
                 Local = Matrix4x4.TRS(position, Quaternion.Euler(euler), scale),
                 Color = color,
@@ -363,35 +371,40 @@ namespace GaliosDen.Game.Characters
             });
         }
 
-        /// <summary>
-        /// Any other mesh (see <see cref="ShapeMeshes"/>). A mirrored hero
-        /// reflects it across X, so it must be the same on both sides of its YZ plane.
-        /// </summary>
+        /// <summary>Any other mesh that is built once and kept (see <see cref="ShapeMeshes"/>).</summary>
         public void Custom(Transform pivot, Mesh mesh, Vector3 position, Vector3 scale, Color color, Vector3 euler = default, float emission = 0) =>
             Add(pivot, mesh, position, scale, euler, color, emission);
 
         /// <summary>For see-through shapes: colour alpha is opacity, not emission.</summary>
         public void Shape(Transform pivot, PrimitiveType type, Vector3 position, Vector3 scale, Color color, Vector3 euler = default)
         {
-            var mesh = type == PrimitiveType.Sphere && Max(scale) < SmallShape ? SmallBall : MeshFactory.Primitive(type);
-            _parts.Add(new Part { Pivot = pivot, Mesh = mesh, Local = Matrix4x4.TRS(position, Quaternion.Euler(euler), scale), Color = color, Layer = Layer });
+            var shape = type == PrimitiveType.Sphere ? FigureShape.Round(Max(scale)) : FigureShape.Of(MeshFactory.Primitive(type));
+            _parts.Add(new Part { Pivot = pivot, Shape = shape, Local = Matrix4x4.TRS(position, Quaternion.Euler(euler), scale), Color = color, Layer = Layer });
         }
 
-        private static void Append(Bucket bucket, Mesh mesh, Matrix4x4 matrix, Color color)
+        private static void Append(Bucket bucket, in Part part, Matrix4x4 matrix)
         {
+            var shape = part.Shape;
             var normalMatrix = matrix.inverse.transpose;
+            bool flip = matrix.determinant < 0f;
+            bool fades = part.Fades && shape.Along != null;
             int start = bucket.Vertices.Count;
-            var vertices = mesh.vertices;
-            var normals = mesh.normals;
+            var vertices = shape.Vertices;
+            var normals = shape.Normals;
             for (int i = 0; i < vertices.Length; i++)
             {
                 bucket.Vertices.Add(matrix.MultiplyPoint3x4(vertices[i]));
                 bucket.Normals.Add(normalMatrix.MultiplyVector(normals[i]).normalized);
-                bucket.Colors.Add(color);
+                bucket.Colors.Add(fades ? Color.Lerp(part.Color, part.Tip, shape.Along[i]) : part.Color);
             }
 
-            var triangles = mesh.triangles;
-            for (int i = 0; i < triangles.Length; i++) bucket.Triangles.Add(start + triangles[i]);
+            var triangles = shape.Triangles;
+            for (int i = 0; i < triangles.Length; i += 3)
+            {
+                bucket.Triangles.Add(start + triangles[i]);
+                bucket.Triangles.Add(start + triangles[flip ? i + 2 : i + 1]);
+                bucket.Triangles.Add(start + triangles[flip ? i + 1 : i + 2]);
+            }
         }
 
         /// <summary>The 44 triangles of a box with cut edges: per face four corners, then the edges and the corners between them.</summary>
@@ -504,7 +517,7 @@ namespace GaliosDen.Game.Characters
                 bucket.Colors.Add(color);
             }
 
-            for (int s = 0; s <= segments; s++)
+            for (int s = 0; s < segments; s++)
             {
                 float theta = 2f * Mathf.PI * s / segments;
                 float x = Mathf.Cos(theta);
@@ -523,7 +536,7 @@ namespace GaliosDen.Game.Characters
             for (int s = 0; s < segments; s++)
             {
                 int a = start + s * 4;
-                int b = a + 4;
+                int b = start + (s + 1) % segments * 4;
                 for (int ring = 0; ring < 3; ring++)
                 {
                     t.Add(a + ring);
@@ -572,57 +585,6 @@ namespace GaliosDen.Game.Characters
         }
 
         private static float Max(Vector3 v) => Mathf.Max(v.x, Mathf.Max(v.y, v.z));
-
-        private static Mesh SmallBall => _smallBall != null ? _smallBall : _smallBall = Lathe("GD_SmallBall", 0f);
-
-        private static Mesh LargeBall => _largeBall != null ? _largeBall : _largeBall = Lathe("GD_LargeBall", 0f, 24, 15);
-
-        private static Mesh SmallPill => _smallPill != null ? _smallPill : _smallPill = Lathe("GD_SmallPill", 0.5f);
-
-        /// <summary>A sphere or capsule with the same size as the kit's own, coarser or finer.</summary>
-        private static Mesh Lathe(string name, float halfHeight, int segments = 10, int rings = 7)
-        {
-            // An odd ring count keeps a ring off the equator, so a capsule's straight middle stays straight.
-            var vertices = new List<Vector3>();
-            var normals = new List<Vector3>();
-            var triangles = new List<int>();
-            for (int r = 0; r <= rings; r++)
-            {
-                float phi = Mathf.PI * r / rings;
-                float y = Mathf.Cos(phi);
-                float ring = Mathf.Sin(phi);
-                float offset = y > 0 ? halfHeight : -halfHeight;
-                for (int s = 0; s <= segments; s++)
-                {
-                    float theta = 2 * Mathf.PI * s / segments;
-                    var n = new Vector3(Mathf.Cos(theta) * ring, y, Mathf.Sin(theta) * ring);
-                    vertices.Add(n * 0.5f + Vector3.up * offset);
-                    normals.Add(n);
-                }
-            }
-
-            for (int r = 0; r < rings; r++)
-            {
-                for (int s = 0; s < segments; s++)
-                {
-                    int a = r * (segments + 1) + s;
-                    int b = a + segments + 1;
-                    triangles.Add(a);
-                    triangles.Add(a + 1);
-                    triangles.Add(b);
-                    triangles.Add(b);
-                    triangles.Add(a + 1);
-                    triangles.Add(b + 1);
-                }
-            }
-
-            var mesh = new Mesh { name = name };
-            mesh.SetVertices(vertices);
-            mesh.SetNormals(normals);
-            mesh.SetTriangles(triangles, 0);
-            mesh.RecalculateBounds();
-            return mesh;
-        }
     }
 
     /// <summary>

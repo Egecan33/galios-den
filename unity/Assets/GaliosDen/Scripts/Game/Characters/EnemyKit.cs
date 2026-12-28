@@ -19,6 +19,7 @@ namespace GaliosDen.Game.Characters
         private struct Part
         {
             public Transform Pivot;
+            public FigureShape Shape;
             public Mesh Mesh;
             public Matrix4x4 Local;
             public Color Color;
@@ -37,16 +38,14 @@ namespace GaliosDen.Game.Characters
             public readonly List<Vector3> Normals = new List<Vector3>();
             public readonly List<Color> Colors = new List<Color>();
             public readonly List<int> Triangles = new List<int>();
-        }
 
-        /// <summary>Balls and pills smaller than this use a coarse mesh: nobody counts the facets on a rivet.</summary>
-        private const float SmallShape = 0.13f;
+            /// <summary>The first vertex of every shape: each is painted from its foot to its top on its own.</summary>
+            public readonly List<int> Shapes = new List<int>();
+        }
 
         /// <summary>The edge of an ordinary box, in metres, and the thinnest box that gets one.</summary>
         private const float MaxBevel = 0.016f;
         private const float ThinBox = 0.035f;
-
-        private static Mesh _smallBall;
 
         private readonly List<Part> _parts = new List<Part>();
 
@@ -81,16 +80,16 @@ namespace GaliosDen.Game.Characters
         }
 
         public void Ball(Transform pivot, Vector3 position, Vector3 scale, Color color, Vector3 euler = default, float emission = 0) =>
-            Add(pivot, Max(scale) < SmallShape ? SmallBall : MeshFactory.Primitive(PrimitiveType.Sphere), position, scale, euler, color, emission);
+            Add(pivot, FigureShape.Round(Max(scale)), null, position, scale, euler, color, emission);
 
         public void Pill(Transform pivot, Vector3 position, Vector3 scale, Color color, Vector3 euler = default, float emission = 0) =>
-            Add(pivot, MeshFactory.Primitive(PrimitiveType.Capsule), position, scale, euler, color, emission);
+            Add(pivot, FigureShape.Round(Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z)), true), null, position, scale, euler, color, emission);
 
         public void Can(Transform pivot, Vector3 position, Vector3 scale, Color color, Vector3 euler = default, float emission = 0) =>
             Add(pivot, MeshFactory.Primitive(PrimitiveType.Cylinder), position, scale, euler, color, emission);
 
         public void Cone(Transform pivot, Vector3 position, Vector3 scale, Color color, Vector3 euler = default, float emission = 0) =>
-            Add(pivot, MeshFactory.Cone, position, scale, euler, color, emission);
+            Add(pivot, FigureShape.Cone(Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z))), null, position, scale, euler, color, emission);
 
         public void Ring(Transform pivot, Vector3 position, Vector3 scale, Color color, Vector3 euler = default, float emission = 0) =>
             Add(pivot, MeshFactory.Torus, position, scale, euler, color, emission);
@@ -111,28 +110,30 @@ namespace GaliosDen.Game.Characters
         }
 
         /// <summary>
-        /// Short boxes laid along an elliptical arc in the pivot's XY plane,
-        /// turned by <paramref name="euler"/>: ribs, hooks, bows, bands.
+        /// A band along an elliptical arc in the pivot's XY plane, turned by
+        /// <paramref name="euler"/>: ribs, hooks, bows, rings; a thin one tapers like a brush stroke.
         /// Angles are degrees from +X towards +Y.
         /// </summary>
         public void Arc(Transform pivot, Vector3 centre, Vector2 radius, float fromDeg, float toDeg, int segments,
             Vector2 thickness, Color color, Vector3 euler = default, float emission = 0)
         {
-            var turn = Quaternion.Euler(euler);
-            float step = (toDeg - fromDeg) / segments;
-            color.a = Mathf.Clamp01(emission / 3f);
-            for (int i = 0; i < segments; i++)
-            {
-                float a0 = (fromDeg + step * i) * Mathf.Deg2Rad;
-                float a1 = (fromDeg + step * (i + 1)) * Mathf.Deg2Rad;
-                var p0 = new Vector3(Mathf.Cos(a0) * radius.x, Mathf.Sin(a0) * radius.y, 0);
-                var p1 = new Vector3(Mathf.Cos(a1) * radius.x, Mathf.Sin(a1) * radius.y, 0);
-                var along = p1 - p0;
-                float angle = Mathf.Atan2(along.y, along.x) * Mathf.Rad2Deg;
-                var local = Matrix4x4.TRS(centre + turn * ((p0 + p1) * 0.5f), turn * Quaternion.Euler(0, 0, angle),
-                    new Vector3(along.magnitude * 1.12f, thickness.x, thickness.y));
-                _parts.Add(new Part { Pivot = pivot, Mesh = MeshFactory.Primitive(PrimitiveType.Cube), Local = local, Color = color });
-            }
+            Add(pivot, FigureShape.Band(radius, fromDeg, toDeg, segments, thickness), null, centre, Vector3.one, euler, color, emission);
+        }
+
+        /// <summary>
+        /// A rounded stroke through <paramref name="keys"/> (xyz, and w its width there), as thick as
+        /// <paramref name="depth"/> of its width along <paramref name="facing"/>, ending in <paramref name="tip"/>:
+        /// horns, tentacles, folds, straps, brows.
+        /// </summary>
+        public void Stroke(Transform pivot, Vector4[] keys, float depth, Vector3 facing, Color color, Color? tip = null, float emission = 0, int steps = 3, int sides = 6, float square = 2f)
+        {
+            Add(pivot, FigureShape.Stroke(keys, depth, facing, steps, sides, square), null, Vector3.zero, Vector3.one, default, color, emission);
+            if (!tip.HasValue) return;
+            var part = _parts[_parts.Count - 1];
+            part.Fades = true;
+            part.Tip = tip.Value;
+            part.Tip.a = part.Color.a;
+            _parts[_parts.Count - 1] = part;
         }
 
         /// <summary>
@@ -158,8 +159,9 @@ namespace GaliosDen.Game.Characters
                 }
 
                 var matrix = FaceSeparation.Apply(part.Mesh, group.worldToLocalMatrix * part.Pivot.localToWorldMatrix * part.Local, FaceSeparation.CharacterReach, partIndex++);
+                bucket.Shapes.Add(bucket.Vertices.Count);
                 if (part.Bevel > 0f) AppendBevelled(bucket, matrix, part.Color, part.Bevel);
-                else Append(bucket, part.Mesh, matrix, part.Color, part.Fades ? part.Tip : part.Color);
+                else Append(bucket, part.Shape, matrix, part.Color, part.Fades ? part.Tip : part.Color);
             }
 
             _parts.Clear();
@@ -167,7 +169,7 @@ namespace GaliosDen.Game.Characters
             foreach (var group in order)
             {
                 var bucket = buckets[group];
-                paint.Add(bucket.Vertices, bucket.Normals, bucket.Colors, bucket.Triangles, root.worldToLocalMatrix * group.localToWorldMatrix);
+                paint.Add(bucket.Vertices, bucket.Normals, bucket.Colors, bucket.Triangles, bucket.Shapes, root.worldToLocalMatrix * group.localToWorldMatrix);
             }
 
             paint.Apply();
@@ -176,36 +178,38 @@ namespace GaliosDen.Game.Characters
             return renderers;
         }
 
-        private void Add(Transform pivot, Mesh mesh, Vector3 position, Vector3 scale, Vector3 euler, Color color, float emission)
+        private void Add(Transform pivot, Mesh mesh, Vector3 position, Vector3 scale, Vector3 euler, Color color, float emission) =>
+            Add(pivot, FigureShape.Of(mesh), mesh, position, scale, euler, color, emission);
+
+        private void Add(Transform pivot, FigureShape shape, Mesh mesh, Vector3 position, Vector3 scale, Vector3 euler, Color color, float emission)
         {
             color.a = Mathf.Clamp01(emission / 3f);
             _parts.Add(new Part
             {
                 Pivot = pivot,
+                Shape = shape,
                 Mesh = mesh,
                 Local = Matrix4x4.TRS(position, Quaternion.Euler(euler), scale),
                 Color = color,
             });
         }
 
-        private static void Append(Bucket bucket, Mesh mesh, Matrix4x4 matrix, Color color, Color tip)
+        private static void Append(Bucket bucket, FigureShape shape, Matrix4x4 matrix, Color color, Color tip)
         {
             var normalMatrix = matrix.inverse.transpose;
             bool flip = matrix.determinant < 0f;
             int start = bucket.Vertices.Count;
-            var vertices = mesh.vertices;
-            var normals = mesh.normals;
-            float foot = mesh.bounds.min.y;
-            float top = mesh.bounds.max.y;
-            bool fades = color != tip && top > foot;
+            var vertices = shape.Vertices;
+            var normals = shape.Normals;
+            bool fades = color != tip && shape.Top > shape.Foot;
             for (int i = 0; i < vertices.Length; i++)
             {
                 bucket.Vertices.Add(matrix.MultiplyPoint3x4(vertices[i]));
                 bucket.Normals.Add(normalMatrix.MultiplyVector(normals[i]).normalized);
-                bucket.Colors.Add(fades ? Color.Lerp(color, tip, Mathf.InverseLerp(foot, top, vertices[i].y)) : color);
+                bucket.Colors.Add(fades ? Color.Lerp(color, tip, shape.Along != null ? shape.Along[i] : Mathf.InverseLerp(shape.Foot, shape.Top, vertices[i].y)) : color);
             }
 
-            var triangles = mesh.triangles;
+            var triangles = shape.Triangles;
             for (int i = 0; i < triangles.Length; i += 3)
             {
                 // A mirrored shape (negative scale) turns inside out unless its winding flips too.
@@ -313,23 +317,6 @@ namespace GaliosDen.Game.Characters
         }
 
         private static float Max(Vector3 v) => Mathf.Max(Mathf.Abs(v.x), Mathf.Max(Mathf.Abs(v.y), Mathf.Abs(v.z)));
-
-        private static Mesh SmallBall => _smallBall != null
-            ? _smallBall
-            : _smallBall = ShapeMeshes.Lathe("GD_EnemySmallBall", SmallBallProfile(), 10, false);
-
-        private static Vector2[] SmallBallProfile()
-        {
-            const int rings = 7;
-            var profile = new Vector2[rings + 1];
-            for (int r = 0; r <= rings; r++)
-            {
-                float phi = Mathf.PI * r / rings;
-                profile[r] = new Vector2(Mathf.Sin(phi) * 0.5f, -Mathf.Cos(phi) * 0.5f);
-            }
-
-            return profile;
-        }
     }
 
     /// <summary>
