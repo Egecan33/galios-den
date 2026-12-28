@@ -243,8 +243,8 @@ namespace GaliosDen.Game.UI
             var top = new Vector2(0.5f, 1f);
 
             _shrineGlow = chrome.Sprite(root, "Glow", UiArt.Glow, top, new Vector2(0, -130), new Vector2(520, 420), UiColors.Gold.WithAlpha(0.22f));
-            var icon = chrome.Icon(root, "Shrine", IconId.Shrine, top, new Vector2(0, -122), 196, UiColors.Gold);
-            _shrineIcon = icon.rectTransform;
+            _shrineIcon = UiKit.Rect(root, "Shrine", top, new Vector2(0, -114), new Vector2(256, 256));
+            Pictured(chrome, _shrineIcon, IconId.Shrine, 196, UiColors.Gold, PhotoSubject.Shrine());
             var say = type.Text(root, "GoldOnly", ShrineNote, TextStyle.LoreItalic, top, new Vector2(0, -258), new Vector2(920, 48));
             say.color = UiColors.Parchment;
             say.fontSize = 32;
@@ -290,6 +290,18 @@ namespace GaliosDen.Game.UI
             _pullTen = chrome.Button(root, "PullTen", "PULL TEN", top, new Vector2(244, -950), new Vector2(468, 128), ButtonKind.Primary, () => Pull(ShrineTuning.TenPulls), IconId.Coin);
             _pullOne.LockedTap += reason => Ui.Deny(reason);
             _pullTen.LockedTap += reason => Ui.Deny(reason);
+        }
+
+        /// <summary>Fills <paramref name="rt"/> with a photograph; the drawn icon stands there until it is taken.</summary>
+        private static PhotoView Pictured(Chrome chrome, RectTransform rt, IconId standIn, float size, Color colour, PhotoSubject subject)
+        {
+            var centre = new Vector2(0.5f, 0.5f);
+            var icon = chrome.Icon(rt, "Icon", standIn, centre, Vector2.zero, size, colour);
+            var photo = PhotoView.Create(rt, "Photo", centre, Vector2.zero, rt.sizeDelta);
+            photo.Changed = photographed => PhotoView.Veil(icon, photographed);
+            photo.Show(subject);
+            PhotoView.Veil(icon, photo.Ready);
+            return photo;
         }
 
         /// <summary>One line that takes the largest size its box allows, between the two.</summary>
@@ -623,7 +635,8 @@ namespace GaliosDen.Game.UI
             public TextMeshProUGUI LockLine;
             public TextMeshProUGUI Odds;
             private PackInfo _pack;
-            private Medallion _medallion;
+            private PhotoView _picture;
+            private Image _glow;
             private Image _lock;
             private float _y;
 
@@ -642,7 +655,9 @@ namespace GaliosDen.Game.UI
                 card.Group = rt.gameObject.AddComponent<CanvasGroup>();
                 var left = new Vector2(0, 1);
 
-                card._medallion = chrome.Medallion(rt, "Icon", left, new Vector2(72, -72), 104, IconId.Pack, Color.Lerp(GearUi.RarityColor(pack.GuaranteeFloor), Color.black, 0.6f), UiColors.Ivory);
+                card._glow = chrome.Sprite(rt, "Glow", UiArt.Glow, left, new Vector2(74, -74), new Vector2(210, 210), Color.clear);
+                var picture = UiKit.Rect(rt, "Picture", left, new Vector2(74, -74), new Vector2(138, 138));
+                card._picture = Pictured(chrome, picture, IconId.Pack, 88, UiColors.Ivory.WithAlpha(0.5f), PhotoSubject.Of(pack));
                 card._lock = chrome.Icon(rt, "Lock", IconId.Lock, left, new Vector2(108, -106), 40, UiColors.Ivory);
 
                 var name = type.Text(rt, "Name", pack.Name, TextStyle.Subheading, left, new Vector2(140 + 250, -44), new Vector2(500, 54), TextAlignmentOptions.Left);
@@ -699,7 +714,9 @@ namespace GaliosDen.Game.UI
                 string boss = BossCatalog.Get(_pack.RequiredBoss).Name;
                 var floor = Color.Lerp(GearUi.RarityColor(_pack.GuaranteeFloor), Color.white, 0.25f);
                 _lock.enabled = locked;
-                _medallion.Set(IconId.Pack, Color.Lerp(GearUi.RarityColor(_pack.GuaranteeFloor), Color.black, locked ? 0.82f : 0.6f), locked ? UiColors.Faint : UiColors.Ivory);
+                // A locked pack stands in the dark behind its padlock.
+                _picture.Image.color = locked ? new Color(0.3f, 0.27f, 0.36f) : Color.white;
+                _glow.color = GearUi.RarityColor(_pack.GuaranteeFloor).WithAlpha(locked ? 0.05f : 0.3f);
                 LockLine.text = locked
                     ? GearUi.Tinted("Locked: beat " + boss + " to open it", Color.Lerp(UiColors.Danger, Color.white, 0.35f))
                     : Loc.Format(Article(_pack.GuaranteeFloor) == "an" ? "Always holds an {rarity} or better" : "Always holds a {rarity} or better",
