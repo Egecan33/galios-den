@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Linq;
 using System.Reflection;
+using GaliosDen.Core.Combat;
 using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
@@ -84,6 +85,24 @@ namespace GaliosDen.Game.Tests
         }
 
         // ---------- The drop and the satchel ----------
+
+        [UnityTest]
+        public IEnumerator A_drops_name_waits_for_the_killing_blows_word()
+        {
+            yield return Descend(family => family.TutorialDone = true);
+            var c = UiHarness.Context;
+            var run = Director.Run;
+            var hit = typeof(CombatPresenter).GetMethod("OnEnemyHit", BindingFlags.Instance | BindingFlags.NonPublic);
+            hit.Invoke(Director.Presenter, new object[] { new DuelEvent(DuelEventKind.EnemyHit, 1, source: BlowSource.Finisher) });
+            var mail = ArmoryTests.Item("gravemoss-mail", GearRarity.Epic);
+            run.Stats.GearFound.Add(mail);
+            Raise(run, nameof(Run.GearDropped), mail);
+            yield return null;
+            Assert.That(Director.Presenter.Drops.Playing, Is.EqualTo(1), "the item itself does not wait");
+            Assert.That(c.Popups.LastFloat ?? string.Empty, Does.Not.Contain(mail.Name), "the item's name comes up under FINISHER");
+            yield return UiHarness.Wait(1.1f);
+            Assert.That(c.Popups.LastFloat, Does.Contain(mail.Name), "the name comes once the word has gone");
+        }
 
         [UnityTest]
         public IEnumerator A_drop_shows_its_item_and_the_satchel_counts_it()

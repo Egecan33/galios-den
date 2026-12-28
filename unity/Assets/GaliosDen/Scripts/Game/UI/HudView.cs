@@ -59,6 +59,8 @@ namespace GaliosDen.Game.UI
         private CanvasGroup _enemyGroup;
         private TextMeshProUGUI _enemyName;
         private FillBar _enemyBar;
+        private RectTransform _heart;
+        private float _heartBeat;
         private TextMeshProUGUI _enemyNote;
 
         private Medallion _crest;
@@ -262,8 +264,7 @@ namespace GaliosDen.Game.UI
             _heir.overflowMode = TextOverflowModes.Ellipsis;
             type.Shaded(_heir);
 
-            var heart = chrome.Sprite(_root, "Heart", SpriteFactory.Heart, bottom, new Vector2(-230, 160), new Vector2(60, 60), Color.white);
-            _ = heart;
+            _heart = chrome.Sprite(_root, "Heart", SpriteFactory.Heart, bottom, new Vector2(-230, 160), new Vector2(60, 60), Color.white).rectTransform;
             _heroBar = FillBar.Create(chrome, _root, "HeroBar", bottom, new Vector2(30, 160), new Vector2(BarWidth, 46), HpHigh);
             _heroHp = type.Text(_root, "HeroHp", "100 / 100", TextStyle.Number, bottom, new Vector2(30, 161), new Vector2(BarWidth, 46));
             _heroHp.fontSize = 36;
@@ -566,6 +567,8 @@ namespace GaliosDen.Game.UI
 
             _enemyBar.FillColor = enemy.IsBoss ? Palette.GalioGlow : Palette.Miss;
             _enemyBar.Set(1, instant: true);
+            _enemyBar.gameObject.SetActive(!HideEnemyHealth);
+            _enemyNote.rectTransform.anchoredPosition = new Vector2(0f, HideEnemyHealth ? NoteTop + 42f : NoteTop);
             _enemyNote.rectTransform.sizeDelta = new Vector2(_sand.gameObject.activeSelf ? NoteWidthBesideSand : NoteWidth, 160);
             _enemyNote.text = note ?? string.Empty;
             Motion.Fade(_enemyGroup, 0f, 1f, 0.2f);
@@ -576,11 +579,25 @@ namespace GaliosDen.Game.UI
 
         public void HideEnemy() => _enemyPanel.gameObject.SetActive(false);
 
+        /// <summary>A Squeamish heir does not look at the enemy's wounds: no bar over it.</summary>
+        public bool HideEnemyHealth { get; set; }
+
+        /// <summary>An Optimist's bar always looks full; only the heart beside it tells.</summary>
+        public bool AlwaysLooksFull { get; set; }
+
+        /// <summary>Beats a second of the heart beside the bar: none above half health, faster in the last quarter.</summary>
+        public float HeartRate => _heartRate;
+
+        private float _heartRate;
+
         /// <summary>The health the bar shows now (tests read it).</summary>
         public int ShownHp { get; private set; }
 
         public void SetHero(int hp, int max)
         {
+            float real = max <= 0 ? 0 : hp / (float)max;
+            _heartRate = real > 0.5f || real <= 0f ? 0f : real > 0.25f ? 1.1f : 1.9f;
+            if (AlwaysLooksFull) hp = max;
             ShownHp = hp;
             float f = max <= 0 ? 0 : hp / (float)max;
             _heroBar.Set(f);
@@ -892,8 +909,21 @@ namespace GaliosDen.Game.UI
             for (int i = 0; i < _plates.Count; i++) _plates[i].Refresh();
         }
 
+        /// <summary>Two soft knocks and a rest, as a heart does; still while the heir is well.</summary>
+        private void BeatHeart()
+        {
+            if (_heartRate <= 0f && _heartBeat <= 0f) return;
+            _heartBeat += Time.deltaTime * Mathf.Max(_heartRate, 1f);
+            if (_heartBeat >= 1f) _heartBeat = _heartRate > 0f ? _heartBeat - 1f : 0f;
+            float first = Mathf.Clamp01(1f - Mathf.Abs(_heartBeat - 0.12f) / 0.12f);
+            float second = Mathf.Clamp01(1f - Mathf.Abs(_heartBeat - 0.36f) / 0.12f);
+            float s = 1f + 0.2f * first + 0.13f * second;
+            _heart.localScale = new Vector3(s, s, 1f);
+        }
+
         private void Update()
         {
+            BeatHeart();
             if (_goldT < 1f)
             {
                 _goldT = Mathf.Min(1f, _goldT + Time.unscaledDeltaTime / 0.35f);

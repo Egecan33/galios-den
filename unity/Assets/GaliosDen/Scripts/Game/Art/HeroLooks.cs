@@ -45,7 +45,11 @@ namespace GaliosDen.Game.Art
             Palette.Hex(0x6A4129), // deep
         };
 
-        /// <summary>Black, dark brown, brown, auburn, ginger, blond, ash, white.</summary>
+        /// <summary>
+        /// Black, dark brown, brown, auburn, ginger, blond, ash blond, flaxen. No family is born grey: an heir of
+        /// twenty with stone-coloured hair read as an old one. Grey comes with the years (<see cref="Greying"/>) and
+        /// with Old Soul.
+        /// </summary>
         public static readonly Color[] HairColors =
         {
             Palette.Hex(0x2A2329), // black, lifted a touch so it does not vanish in the dark
@@ -54,11 +58,9 @@ namespace GaliosDen.Game.Art
             Palette.Hex(0x8E3424),
             Palette.Hex(0xD9702A),
             Palette.Hex(0xEEC765),
-            Palette.Hex(0xB3AB9C),
-            Palette.Hex(0xF1EEE8),
+            Palette.Hex(0xB4966A),
+            Palette.Hex(0xF6E3B4),
         };
-
-        public static readonly string[] HairColorNames = { "black", "dark brown", "brown", "auburn", "ginger", "blond", "ash", "white" };
 
         /// <summary>Brown, hazel, green, blue, grey.</summary>
         public static readonly Color[] EyeColors =
@@ -192,12 +194,28 @@ namespace GaliosDen.Game.Art
             return skin;
         }
 
-        /// <summary>Old Soul turns the hair silver but keeps a trace of the family colour, so a parent's line still reads.</summary>
-        public static Color HairFor(Look look, IReadOnlyList<GeneId> genes)
+        /// <summary>Old Soul turns the hair silver but keeps a trace of the family colour, so a parent's line still reads. Years do the same, slowly.</summary>
+        public static Color HairFor(Look look, IReadOnlyList<GeneId> genes, int age = 0)
         {
-            var hair = Hair(look);
-            return Has(genes, GeneId.OldSoul) ? Color.Lerp(hair, GreyHair, 0.8f) : hair;
+            float grey = Has(genes, GeneId.OldSoul) ? 0.8f : Greying(age);
+            return grey > 0f ? Color.Lerp(Hair(look), GreyHair, grey) : Hair(look);
         }
+
+        /// <summary>The first grey shows after this age, and the hair is as grey as it gets at <see cref="GreyAge"/>.</summary>
+        public const int FirstGreyAge = 42;
+        public const int GreyAge = 68;
+
+        /// <summary>From this age the face has lines.</summary>
+        public const int LinedAge = 60;
+
+        /// <summary>How grey <paramref name="age"/> has made the hair, 0 to 0.8.</summary>
+        public static float Greying(int age) => 0.8f * Mathf.Clamp01((age - FirstGreyAge) / (float)(GreyAge - FirstGreyAge));
+
+        /// <summary>The family's year, for the age an heir shows. Set by the flow; without it nobody ages.</summary>
+        public static System.Func<int> Year { get; internal set; }
+
+        /// <summary>An heir's years as their face shows them; those who died keep the age they died at.</summary>
+        public static int AgeOf(Heir heir) => heir == null || Year == null ? 0 : Mathf.Max(0, heir.AgeIn(Year()));
 
         /// <summary>Eagle Eye gilds the eyes; Ember Blood and Cursed Blood light them from inside.</summary>
         public static Color EyesFor(Look look, IReadOnlyList<GeneId> genes)

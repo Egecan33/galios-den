@@ -83,7 +83,8 @@ namespace GaliosDen.Game.Challenges.Views
 
             _catches = new PipRow(Back, "Catch", RatChase.CatchesNeeded, ChallengeSprites.Dot, 46f);
             _goodMark = Draw.Image(Back, "GoodMark", ChallengeSprites.Diamond, Color.white, Vector2.zero, new Vector2(22f, 22f));
-            _time = new TimeBar(Cues, "Time", new Vector2(0f, 490f), 350f, 18f);
+            // As wide as the gap between the stone rims of the two top burrows.
+            _time = new TimeBar(Cues, "Time", new Vector2(0f, 490f), 264f, 18f);
             _bursts = new RingBursts(Cues, "Burst", 6);
         }
 

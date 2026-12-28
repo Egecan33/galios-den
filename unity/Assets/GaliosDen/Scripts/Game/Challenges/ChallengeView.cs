@@ -142,6 +142,15 @@ namespace GaliosDen.Game.Challenges
         /// </summary>
         public virtual PlayerAction MapInput(in GestureEvent e) => e.Action;
 
+        /// <summary>
+        /// Whether the run counts this verdict in its Perfects in a row: every
+        /// answer in a fight, and an event room's first and only one.
+        /// </summary>
+        public virtual bool CountsInRow(int index) => Turn != ChallengeTurn.Minigame || index == 0;
+
+        /// <summary>True while the attack on screen cannot be answered yet: a touch now is nothing, and the presenter says so.</summary>
+        public virtual bool NotYet => false;
+
         /// <summary>Whether this verdict calls for a heavy flinch.</summary>
         public virtual bool HeavyHit(ChallengeVerdict verdict) => verdict.IncomingScale >= 1.35;
 

@@ -27,7 +27,7 @@ namespace GaliosDen.Game.Challenges
         private readonly Pending[] _pending = new Pending[MaxPending];
         private ChallengeViewContext _context = new ChallengeViewContext();
         private PerceptionState _sense = new PerceptionState();
-        private int _perfectStreak;
+        private int _row;
         private float _clock;
 
         public ChallengeFeedback(ChallengeServices services)
@@ -54,6 +54,18 @@ namespace GaliosDen.Game.Challenges
             Listen(false);
             _context = context ?? new ChallengeViewContext();
             _sense = sense ?? new PerceptionState();
+            // The run's own count; without a run (the Training Yard, the Lab) the row goes on from the last challenge.
+            if (_context.PerfectsInARow.HasValue) _row = _context.PerfectsInARow.Value;
+            Warm();
+        }
+
+        /// <summary>Perfects in a row so far, this challenge's included (tests read it).</summary>
+        public int PerfectsInARow => _row;
+
+        /// <summary>The blade's arc shows how long the row is.</summary>
+        private void Warm()
+        {
+            if (_context.Hero != null) _context.Hero.Heat = PerfectRow.StepOf(_row);
         }
 
         /// <summary>
@@ -74,13 +86,23 @@ namespace GaliosDen.Game.Challenges
         /// <summary>The words, the juice and the hero's answer for one verdict.</summary>
         public void Verdict(ChallengeView view, ChallengeVerdict verdict, int index)
         {
+            bool counted = view.CountsInRow(index);
+            int before = _row;
+            if (counted) _row = PerfectRow.After(_row, verdict.Judgement);
+            bool broke = _row == 0 && PerfectRow.StepOf(before) > 0;
+            Warm();
+
             if (view.Describe(verdict, index, out var style, out var main, out var sub))
             {
-                _s.Popups.Show(style, main, sub, view.JudgeAnchor, view.Turn == ChallengeTurn.Offense && verdict.Judgement != StrikeJudgement.Perfect ? 0.85f : 1f);
+                int shown = broke ? before : counted && PerfectRow.StepOf(_row) > 0 ? _row : 0;
+                _s.Popups.Show(style, main, sub, view.JudgeAnchor, view.Turn == ChallengeTurn.Offense && verdict.Judgement != StrikeJudgement.Perfect ? 0.85f : 1f, shown, broke);
             }
 
+            // The end of a row is heard too: a low tek, and the oud below starts from its tonic again.
+            if (broke && Juice) Sound?.Play(Sfx.Tek, 0.4f, 0.7f);
+
             bool perfect = verdict.Judgement == StrikeJudgement.Perfect && verdict.Landed;
-            if (perfect) Perfect(BladeFollows(view, verdict));
+            if (perfect) Perfect(BladeFollows(view, verdict), counted ? _row - 1 : _row);
             else if (verdict.Landed) Good(view.Turn);
             else Fail(view.Turn, verdict, view.HeavyHit(verdict));
 
@@ -95,7 +117,8 @@ namespace GaliosDen.Game.Challenges
             return view.Turn == ChallengeTurn.Offense || (view.Turn == ChallengeTurn.Defense && view.HeroAnswer(verdict) == DefenseKind.Parry);
         }
 
-        public void Perfect(bool bladeFollows = false)
+        /// <param name="degree">How far up the scale its note is: the Perfects in a row before this one.</param>
+        public void Perfect(bool bladeFollows = false, int degree = 0)
         {
             if (!Juice) return;
             _context.Time?.Hitstop(bladeFollows ? JudgedHitstop : PerfectHitstop);
@@ -107,22 +130,20 @@ namespace GaliosDen.Game.Challenges
 
             _s.Overlay.Flash(_sense.Theme.Amber, 0.28f, 0.26f);
             // Each Perfect in a row climbs the Hicaz scale, an octave up.
-            Sound?.Note(Mathf.Min(_perfectStreak, 7), 0.75f, 1);
+            Sound?.Note(Mathf.Min(degree, 7), 0.75f, 1);
             if (!bladeFollows) Sound?.Play(Sfx.Crit, 0.55f);
             Haptics.Light();
-            _perfectStreak++;
         }
 
         private void Good(ChallengeTurn turn)
         {
             if (!Juice) return;
             Sound?.Play(turn == ChallengeTurn.Offense ? Sfx.Hit : Sfx.Tink, 0.6f);
-            if (turn != ChallengeTurn.Minigame) Sound?.Note(Mathf.Min(_perfectStreak, 7), 0.5f);
+            if (turn != ChallengeTurn.Minigame) Sound?.Note(Mathf.Min(_row, 7), 0.5f);
         }
 
         private void Fail(ChallengeTurn turn, ChallengeVerdict verdict, bool heavy)
         {
-            _perfectStreak = 0;
             if (!Juice) return;
             bool hurts = verdict.IncomingScale > 0 && turn == ChallengeTurn.Defense;
             _s.Overlay.Flash(_sense.Theme.Danger, hurts ? (heavy ? 0.78f : 0.58f) : 0.34f, 0.32f);
@@ -281,11 +302,14 @@ namespace GaliosDen.Game.Challenges
         {
             var fx = _context.Fx;
             var hero = _context.Hero;
+            // A run of Perfects warms the blows and makes them larger, a step at a time.
+            int step = PerfectRow.StepOf(_row);
+            var color = Color.Lerp(pending.Color, _sense.Theme.Ember, 0.2f * step);
             switch (pending.Kind)
             {
                 case Spark.Parry:
                 case Spark.PerfectParry:
-                    if (hero != null) fx?.Parry(hero.ParrySpark, pending.Color, pending.Kind == Spark.PerfectParry);
+                    if (hero != null) fx?.Parry(hero.ParrySpark, color, pending.Kind == Spark.PerfectParry, step);
                     if (pending.Kind == Spark.PerfectParry)
                     {
                         if (Juice) _context.Time?.Hitstop(ContactHitstop);
@@ -300,9 +324,9 @@ namespace GaliosDen.Game.Challenges
                     if (focus.HasValue)
                     {
                         bool heavy = pending.Kind == Spark.EnemyHeavy;
-                        fx?.Blow(focus.Value, pending.Color, heavy);
-                        if (heavy && !_sense.ReducedMotion) fx?.Shockwave(focus.Value, pending.Color, 2.2f);
-                        _context.Enemy?.TakeHit(false, Color.white);
+                        fx?.Blow(focus.Value, color, heavy, step);
+                        if (heavy && !_sense.ReducedMotion) fx?.Shockwave(focus.Value, color, 2.2f);
+                        _context.Enemy?.TakeHit(heavy, Color.white);
                         if (heavy && Juice) _context.Time?.Hitstop(ContactHitstop);
                     }
 

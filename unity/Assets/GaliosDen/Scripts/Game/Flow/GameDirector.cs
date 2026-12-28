@@ -174,6 +174,8 @@ namespace GaliosDen.Game.Flow
 
             var family = context.Progression;
             HouseStyle.Use(family.Live.Wardrobe);
+            _presenter.WalkingIn = _challenges.StandApart;
+            HeroLooks.Year = () => Family.Bloodline.Year;
             HouseStyle.Changed += OnHouseStyle;
             // A playtest's pact (?blight=12 or ?pact=...): sworn on every run, never saved.
             family.PlaytestPact = context.Options.PlaytestPact;
@@ -737,7 +739,7 @@ namespace GaliosDen.Game.Flow
             var parent = Family.Bloodline.TryGet(heir.ParentId, out var p) ? p : null;
             // ?hallgenes=1 dresses the heir at home in the ?genes= list too (display only).
             var genes = _screen == Screen.Hall ? ShownInHall(heir).Genes : heir.Genes;
-            _c.Hero.Rebuild(heir.Class, genes, heir.Look, parent?.Look);
+            _c.Hero.Rebuild(heir.Class, genes, heir.Look, parent?.Look, HeroLooks.AgeOf(heir));
             DressHero(gear);
         }
 
@@ -1292,6 +1294,8 @@ namespace GaliosDen.Game.Flow
         {
             _c.Dungeon.Hall.Hide(true);
             _c.Hero.Mover.gameObject.SetActive(true);
+            // Back from the Hall, which stands far off to the side: a walk only moves along the corridor.
+            _c.Hero.Place(_c.Hero.Z);
             _c.Hero.Mover.rotation = Quaternion.identity;
             // Worn gear shows in the modes where it counts; the yard, the daily den and the like set it aside.
             RebuildHero(_runHeir, ModeCatalog.RulesFor(_mode).GearApplies);
@@ -1370,8 +1374,11 @@ namespace GaliosDen.Game.Flow
                 }
             }
 
+            // While the enemy squares up a finger is already heard: a tap before the attack gets a word instead of silence.
+            if (step.Kind == DuelStepKind.Attack && _autopilot == null) _challenges.HearEarly(true, _c.Hero, _presenter.Enemy);
             if (step.LeadIn > 0 && step.Resolved == 0) yield return new WaitForSeconds((float)step.LeadIn);
             yield return WaitHold();
+            _challenges.HearEarly(false, null, null);
             if (_run.Phase != RunPhase.Fighting || step.IsComplete) yield break;
 
             // The first meeting with anything in this step stops the game and explains it, once the enemy stands clear of the hero.
@@ -2231,6 +2238,7 @@ namespace GaliosDen.Game.Flow
             _c.Fx.ReducedMotion = reduced;
             _c.Popups.ReducedMotion = reduced;
             _c.Speech.ReducedMotion = reduced;
+            _c.Popups.Damage.ReducedMotion = reduced;
             Motion.Reduced = reduced;
             MagicText.Reduced = reduced;
             _c.Sound.SetLevels(Family.MusicVolume, Family.EffectsVolume);

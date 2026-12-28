@@ -15983,3 +15983,9 @@ msgstr "le Chevalier de l'Ombre"
 
 msgid "the First Keeper"
 msgstr "le Premier Gardien"
+
+msgid "TOO SOON"
+msgstr "TROP TÔT"
+
+msgid "TOTAL"
+msgstr "TOTAL"

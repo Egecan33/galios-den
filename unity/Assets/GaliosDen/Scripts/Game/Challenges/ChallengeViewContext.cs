@@ -46,6 +46,12 @@ namespace GaliosDen.Game.Challenges
 
         public bool ReducedMotion;
 
+        /// <summary>The run's Perfects in a row as this challenge starts; null to go on from the last challenge played here.</summary>
+        public int? PerfectsInARow;
+
+        /// <summary>Seconds every tell shows before its attack starts: the Paranoid gene's and the worn gear's together.</summary>
+        public float TellLead;
+
         // ---------- Services ----------
 
         public SoundBank Sound;

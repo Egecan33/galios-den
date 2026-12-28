@@ -47,9 +47,8 @@ namespace GaliosDen.Game.Flow
         /// <summary>The word of the last blow (FINISHER) is read before the banner says the boss fell: the two never stand on each other.</summary>
         private const float LastWordSeconds = 0.55f;
         private const float BossQuoteLife = 2.0f;
-        private const float NumberSideStep = 90f;
-        private const float NumberRise = 260f;
-        private const float NumberRiseStep = 56f;
+
+        /// <summary>Numbers closer together than this are one flurry: only its first says RAGE.</summary>
         private const float NumberSettle = 0.45f;
         private const float PhaseBannerHold = 1.8f;
         private const float RoomBannerHold = 0.9f;
@@ -79,7 +78,6 @@ namespace GaliosDen.Game.Flow
         private Duel _duel;
         private Heir _heir;
         private Encounter _encounter;
-        private int _streak;
         private int _shownGold;
         private bool _galioIntroduced;
         private float _holdUntil;
@@ -90,7 +88,7 @@ namespace GaliosDen.Game.Flow
         private float _clipLock;
         private float _nextNumberAt;
         private float _lastNumberBorn = -10f;
-        private int _numberSlot;
+        private bool _squeamish;
         private EliteMark _mark;
         private StandingNotes _standing;
 
@@ -99,6 +97,7 @@ namespace GaliosDen.Game.Flow
             _c = context;
             _host = host;
             Speech = new WardenSpeech(context);
+            _c.Fx.Remains.Landed += OnPieceLanded;
         }
 
         /// <summary>What the wardens and the family's dead say in this fight.</summary>
@@ -227,8 +226,8 @@ namespace GaliosDen.Game.Flow
             _heir = heir;
             _duel = null;
             _encounter = null;
-            _streak = 0;
             _galioIntroduced = false;
+            See(run.Profile);
             _spoilsToShow.Clear();
             _spoilsHealHeld = 0;
             _holdUntil = 0f;
@@ -271,6 +270,7 @@ namespace GaliosDen.Game.Flow
         {
             DropEnemy();
             _encounter = null;
+            _c.Fx.Remains.Clear();
             _c.Dungeon.ClearExit();
             Speech.Clear();
             _mark = null;
@@ -328,6 +328,8 @@ namespace GaliosDen.Game.Flow
                 Autopilot = pilot,
                 AutopilotRandom = pilotRandom,
                 RuleLine = rule,
+                PerfectsInARow = _run.PerfectsInARow,
+                TellLead = (float)_run.Profile.TellLeadSeconds,
                 FrameFight = true,
             };
         }
@@ -350,6 +352,8 @@ namespace GaliosDen.Game.Flow
                 Autopilot = pilot,
                 AutopilotRandom = pilotRandom,
                 RuleLine = room.Info.RuleLine,
+                PerfectsInARow = _run.PerfectsInARow,
+                TellLead = (float)_run.Profile.TellLeadSeconds,
                 FrameFight = false,
             };
         }
@@ -371,6 +375,7 @@ namespace GaliosDen.Game.Flow
                 Fx = _c.Fx,
                 Autopilot = pilot,
                 AutopilotRandom = pilotRandom,
+                TellLead = (float)profile.TellLeadSeconds,
                 RuleLine = pattern.HasValue ? PatternCatalog.Info(pattern.Value).HowTo : "Your turn: slash along each arrow",
                 FrameFight = true,
             };
@@ -385,6 +390,7 @@ namespace GaliosDen.Game.Flow
             _encounter = null;
             _holdUntil = 0f;
             _mark = null;
+            See(profile);
             ClearHud();
             DropEnemy();
             Enemy = new EnemyView(_c.Cast, _c.Fx, enemy);
@@ -404,9 +410,16 @@ namespace GaliosDen.Game.Flow
             _c.Hero.Tire(1.0);
             _c.Hud.SetFocus(0, 0);
             _c.Hud.SetAbility(null, null, 0f);
-            _c.Camera.Frame(FrameFor(Enemy));
             _c.Camera.Fight(true);
             Banner("TRAINING YARD", "Practise what the den has shown you", Palette.Gold, 1.0f);
+        }
+
+        /// <summary>What the heir does not see: a Squeamish one no damage and no enemy health, an Optimist no wound of their own.</summary>
+        private void See(HeroProfile profile)
+        {
+            _squeamish = profile.Perceives(Perception.Squeamish);
+            _c.Hud.HideEnemyHealth = _squeamish;
+            _c.Hud.AlwaysLooksFull = profile.Perceives(Perception.Optimist);
         }
 
         /// <summary>The Training Yard has no run: the last one's gold, potions, satchel, pact, sand and notes leave the HUD.</summary>
@@ -428,6 +441,7 @@ namespace GaliosDen.Game.Flow
         public void StepStarting(DuelStep step)
         {
             Speech.Clear();
+            if (step.Kind == DuelStepKind.Stagger && step.Resolved == 0) _c.Popups.Damage.BeginRow();
             var view = Enemy;
             if (view == null || !view.Alive || step.Kind != DuelStepKind.Attack || !step.Pattern.HasValue) return;
             if (view.Clips is RigClips) return; // the views wind a plain rig up and swing it
@@ -473,6 +487,9 @@ namespace GaliosDen.Game.Flow
         private Coroutine _heroWalk;
         private Coroutine _enemyWalk;
 
+        /// <summary>A foe starts to walk in: the director has the two framed apart from their first step.</summary>
+        public Action<HeroView, EnemyView> WalkingIn { get; set; }
+
         /// <summary>
         /// Hero and foe walk to meet. The walks run beside the flow, so they are kept: whatever takes the foe away
         /// (the next foe, a room, a gatekey, the run left or abandoned) stops them first (see <see cref="DropEnemy"/>).
@@ -480,6 +497,8 @@ namespace GaliosDen.Game.Flow
         private void WalkIn(float heroTarget, float meet)
         {
             StopWalks();
+            _c.Camera.Frame(FrameFor(Enemy));
+            WalkingIn?.Invoke(_c.Hero, Enemy);
             _heroWalk = _host.StartCoroutine(_c.Hero.Walk(heroTarget, WalkSeconds));
             _enemyWalk = _host.StartCoroutine(Enemy.Walk(meet, WalkSeconds));
         }
@@ -509,7 +528,6 @@ namespace GaliosDen.Game.Flow
         {
             DropEnemy();
             _encounter = encounter;
-            _streak = 0;
             _clipLock = 0f;
             var enemy = encounter.Enemy;
             Enemy = encounter.IsFallenKin
@@ -531,7 +549,6 @@ namespace GaliosDen.Game.Flow
             var body = encounter.IsFallenKin ? _c.Progression.BodyOf(encounter.Shade.Id) : null;
             _c.Hud.ShowEnemy(enemy, NoteFor(encounter, body));
             _c.Hud.SetEnemyHp(enemy.Hp, enemy.MaxHp);
-            _c.Camera.Frame(FrameFor(Enemy));
             _c.Camera.Fight(true);
 
             if (enemy.IsBoss)
@@ -592,14 +609,14 @@ namespace GaliosDen.Game.Flow
             Speech.Entrance(Mathf.Max(clip, _bannerUntil - Time.unscaledTime));
         }
 
-        private static HeroSpec ShadeSpec(Heir shade) => new HeroSpec(shade.Class, shade.Genes, shade.Look);
+        private static HeroSpec ShadeSpec(Heir shade) => new HeroSpec(shade.Class, shade.Genes, shade.Look, null, HeroLooks.AgeOf(shade));
 
         /// <summary>The fight's framing: wide for bosses and big enemies, and pulled back for a tall heir so the enemy is never hidden.</summary>
         private float FrameFor(EnemyView view)
         {
             float wide = view.Enemy.IsBoss ? 1f : view.Gap > 2.4f ? 0.45f : 0f;
             if (TallHero(_c.Hero)) wide = Mathf.Max(wide, TallHeroFrame);
-            return wide;
+            return FightFraming.WideFor(view, _c.Camera, wide);
         }
 
         /// <summary>The Giant gene, or any heir whose model stands well above the rest.</summary>
@@ -671,8 +688,7 @@ namespace GaliosDen.Game.Flow
             switch (e.Kind)
             {
                 case DuelEventKind.ComboStarted:
-                    _streak = 0;
-                    if (e.Amount > 1 && Enemy != null && Enemy.Alive)
+                            if (e.Amount > 1 && Enemy != null && Enemy.Alive)
                     {
                         _c.Popups.Float($"COMBO x{e.Amount}", Enemy.Focus + Vector3.up * 1.5f + Vector3.left * 0.6f, Palette.Heavy, 48, 90f, 1.0f);
                     }
@@ -681,9 +697,6 @@ namespace GaliosDen.Game.Flow
                 case DuelEventKind.EnemyRegenerated:
                 case DuelEventKind.Drained:
                     OnEnemyHealed(e.Amount);
-                    break;
-                case DuelEventKind.Parried:
-                    _streak++;
                     break;
                 case DuelEventKind.HeroHit:
                     OnHeroHit(e);
@@ -776,24 +789,24 @@ namespace GaliosDen.Game.Flow
                 case BlowSource.Thorns:
                     // Thorns: a Good hit on a spiky enemy pricks back.
                     hero.Hit(false);
-                    _c.Popups.Float($"-{e.Amount} THORNS", heroAt + Vector3.left * 0.5f, Palette.Miss, 56, 150f, 0.9f);
+                    if (!_squeamish) _c.Popups.Float($"-{e.Amount} THORNS", heroAt + Vector3.left * 0.5f, Palette.Miss, 56, 150f, 0.9f);
                     _c.Fader.Hurt(0.3f);
                     _c.Sound.Play(Sfx.Hurt, 0.6f, 1.2f);
                     break;
                 case BlowSource.Chip:
-                    _c.Popups.Float("-" + e.Amount, heroAt + Vector3.left * 0.5f, Palette.Miss, 56, 150f, 0.8f);
+                    if (!_squeamish) _c.Popups.Float("-" + e.Amount, heroAt + Vector3.left * 0.5f, Palette.Miss, 56, 150f, 0.8f);
                     _c.Fader.Hurt(0.3f);
                     break;
                 case BlowSource.Sand:
                     // Sands of the Floor: the floor ran long, and every exchange now costs.
-                    _c.Popups.Float($"-{e.Amount} SAND", heroAt + Vector3.left * 0.5f + Vector3.up * 0.4f, UiColors.Gold, 52, 130f, 0.9f);
+                    if (!_squeamish) _c.Popups.Float($"-{e.Amount} SAND", heroAt + Vector3.left * 0.5f + Vector3.up * 0.4f, UiColors.Gold, 52, 130f, 0.9f);
                     _c.Fader.Hurt(0.25f);
                     _c.Sound.Play(Sfx.Swear, 0.45f, 1.2f);
                     break;
                 default:
                     _c.Fx.Wound(heroAt, Palette.Miss, heavy);
                     if (heavy) _c.Fx.Shockwave(hero.Mover.position + Vector3.up * 0.05f, Palette.Heavy, 3.2f);
-                    _c.Popups.Float("-" + e.Amount, heroAt + Vector3.left * 0.5f, Palette.Miss, heavy ? 92 : 72, 180f, 0.9f);
+                    if (!_squeamish) _c.Popups.Float("-" + e.Amount, heroAt + Vector3.left * 0.5f, Palette.Miss, heavy ? 92 : 72, 180f, 0.9f);
                     _c.Fader.Hurt(heavy ? 0.9f : 0.55f);
                     break;
             }
@@ -807,6 +820,7 @@ namespace GaliosDen.Game.Flow
                 || e.Source == BlowSource.WeakSpot || e.Source == BlowSource.Echo;
             bool raged = heroBlow && _duel != null && _duel.Current != null && _duel.Current.Raged;
             float delay = heroBlow ? Mathf.Clamp(_c.Hero.Impact, 0f, 0.4f) : 0f;
+            if (heroBlow) _wordsUntil = Time.unscaledTime + LastWordSeconds + delay;
             _host.StartCoroutine(Later(delay, () => ShowEnemyHit(view, e, heroBlow, raged)));
         }
 
@@ -818,7 +832,9 @@ namespace GaliosDen.Game.Flow
             string suffix = SourceLabel(e.Source);
             string number = e.Amount + (raged ? string.Empty : suffix);
             var color = raged ? Palette.Rage : crit ? Palette.Perfect : e.Source == BlowSource.Haunt || e.Source == BlowSource.Shade ? Palette.MonkOnly : Palette.Ink;
-            ShowNumber(number, at + Vector3.right * 0.7f, color, crit ? 96 : 72, raged ? "  RAGE" : string.Empty);
+            bool big = e.Source == BlowSource.Finisher || e.Source == BlowSource.WeakSpot;
+            float size = DamageNumbers.SizeOf(e.Amount, view.Enemy.MaxHp, heroBlow, crit, big);
+            ShowDamage(e.Source, e.Amount, number, at + Vector3.right * 0.7f, color, size, raged ? "  RAGE" : string.Empty);
             if (view.Alive)
             {
                 bool heavy = crit || e.Source == BlowSource.Finisher || e.Source == BlowSource.Quake;
@@ -1033,25 +1049,29 @@ namespace GaliosDen.Game.Flow
 
         /// <summary>
         /// Several blows can land in one verdict (a finisher's beats, an echo).
-        /// Their numbers come one after another, a beat apart, on alternate
-        /// sides, and each later one rises a little less than the one before,
-        /// so no two print on the same spot or meet at the top of their rise.
+        /// Their numbers come one after another, a beat apart, each on the lowest
+        /// lane (<see cref="DamageNumbers"/>). A stagger's slashes wait for the
+        /// finisher, which adds them up.
         /// </summary>
         /// <param name="opening">Said by the first number of a flurry only; the ones that follow share its colour.</param>
-        private void ShowNumber(string number, Vector3 at, Color color, float size, string opening = "")
+        private void ShowDamage(BlowSource source, int amount, string number, Vector3 at, Color color, float size, string opening = "")
         {
+            if (_squeamish) return;
             float now = Time.unscaledTime;
             float wait = Mathf.Max(0f, _nextNumberAt - now);
             float born = now + wait;
-            // While the last number is still low on its rise the next one takes the next slot; after five it starts over.
-            _numberSlot = born - _lastNumberBorn < NumberSettle ? (_numberSlot + 1) % 5 : 0;
+            if (born - _lastNumberBorn >= NumberSettle) number += opening;
             _lastNumberBorn = born;
-            if (_numberSlot == 0) number += opening;
             _nextNumberAt = born + NumberSpacing;
-            var nudge = new Vector2(_numberSlot % 2 == 0 ? 0f : -NumberSideStep, 0f);
-            float rise = Mathf.Max(NumberRise - NumberRiseStep * _numberSlot, NumberRiseStep);
-            if (wait <= 0f) _c.Popups.Float(number, at, color, size, rise, 0.9f, nudge);
-            else _host.StartCoroutine(LaterRealtime(wait, () => _c.Popups.Float(number, at, color, size, rise, 0.9f, nudge)));
+            if (wait <= 0f) Print();
+            else _host.StartCoroutine(LaterRealtime(wait, Print));
+
+            void Print()
+            {
+                var damage = _c.Popups.Damage;
+                if (source == BlowSource.Finisher) damage.Finish(number, amount, at, color, size);
+                else damage.Show(number, amount, at, color, size, source == BlowSource.Slash);
+            }
         }
 
         private void OnPhase(int phase)
@@ -1137,6 +1157,7 @@ namespace GaliosDen.Game.Flow
             float clip = !view.Clips.OwnsDeath ? 0f
                 : heardOut && encounter.Boss == BossId.UltimateGalio ? view.Clips.Stagger()
                 : view.Clips.Death();
+            float fallsAfter = LastWordSeconds;
             if (heardOut && !view.Clips.OwnsDeath)
             {
                 _host.StartCoroutine(SinkDown(view, encounter.Boss.Value));
@@ -1148,6 +1169,18 @@ namespace GaliosDen.Game.Flow
                 // Galio crumbles himself: the key falls onto the heap.
                 _c.Sound.Play(Sfx.Shatter, 0.8f, 0.7f);
                 Hold(clip + 0.2f);
+                _c.Time.SlowMotion(0.25f, 0.6f);
+                _c.Camera.Shake(0.7f);
+                _host.StartCoroutine(Crumble(view, clip, view.Clips.Impact));
+                _spillAt = Time.time + Mathf.Min(view.Clips.Impact, clip);
+            }
+            else if (enemy.IsBoss)
+            {
+                float impact = Mathf.Clamp(_c.Hero.Impact, 0f, 0.4f);
+                _host.StartCoroutine(FallApart(view, impact));
+                Hold(impact + BossFallSeconds + BossRestSeconds);
+                _spillAt = Time.time + impact + BossFallSeconds;
+                fallsAfter = impact + BossFallSeconds + (Reduced ? 0f : SlowFallSeconds * 0.75f);
             }
             else
             {
@@ -1155,18 +1188,16 @@ namespace GaliosDen.Game.Flow
                 {
                     if (!view.Alive) return;
                     var at = view.Focus;
-                    view.Shatter(Vector3.forward, enemy.IsBoss ? 7f : 5f);
+                    view.Shatter(Vector3.forward, 5f);
                     _c.Sound.Play(Sfx.Shatter, 1f);
-                    _c.Fx.Poof(at, Palette.InkSoft, enemy.IsBoss ? 2.2f : 1.2f);
+                    _c.Fx.Poof(at, Palette.InkSoft, 0.8f);
                 }));
-                Hold(enemy.IsBoss ? 1.4f : 0.5f);
+                Hold(0.5f);
             }
 
             if (enemy.IsBoss)
             {
-                _c.Time.SlowMotion(0.25f, 0.6f);
-                _c.Camera.Shake(0.7f);
-                Banner(BossShortName(encounter) + " FALLS", BossEpitaph(encounter), Palette.Gold, 1.1f, LastWordSeconds);
+                Banner(BossShortName(encounter) + " FALLS", BossEpitaph(encounter), Palette.Gold, 1.1f, fallsAfter);
             }
             else if (encounter != null && encounter.IsFallenKin)
             {
@@ -1362,9 +1393,112 @@ namespace GaliosDen.Game.Flow
             }
         }
 
+        /// <summary>Seconds of game time from the killing blow to a boss's bursting.</summary>
+        private const float BossFallSeconds = 0.55f;
+
+        /// <summary>Seconds after that in which its pieces settle and its spoils reach the heir.</summary>
+        private const float BossRestSeconds = 1.7f;
+
+        /// <summary>Real seconds of the slow motion the killing blow starts.</summary>
+        private const float SlowFallSeconds = 0.7f;
+
+        /// <summary>Sparks that carry a boss's spoils.</summary>
+        private const int SpoilsSparks = 14;
+
+        /// <summary>
+        /// A boss without a death clip of its own: time slows on the killing blow, it reels while light breaks out
+        /// of it, bursts into its own pieces, and what it leaves flies to the heir.
+        /// </summary>
+        private IEnumerator FallApart(EnemyView view, float impact)
+        {
+            if (impact > 0f) yield return new WaitForSeconds(impact);
+            if (!view.Alive) yield break;
+            var glow = EnemyView.AuraColor(view.Enemy.Kind);
+            _c.Time.SlowMotion(0.25f, SlowFallSeconds);
+            _c.Camera.Shake(0.5f);
+            view.Rig.Reel(BossFallSeconds + 1f);
+            const int leaks = 4;
+            for (int i = 0; i < leaks; i++)
+            {
+                view.Rig.Flash(glow, 0.5f);
+                view.Rig.Shudder(0.7f + 0.2f * i);
+                _c.Fx.Leak(view.Focus + new Vector3(((i & 1) == 0 ? -0.35f : 0.35f), 0.3f * (i - 1), 0f), glow);
+                _c.Sound.Play(Sfx.Tink, 0.35f, 0.7f + 0.1f * i);
+                yield return new WaitForSeconds(BossFallSeconds / leaks);
+                if (!view.Alive) yield break;
+            }
+
+            var at = view.Focus;
+            view.Shatter(Vector3.forward, 7f, BossRestSeconds);
+            _c.Sound.Play(Sfx.Shatter, 1f, 0.85f);
+            _c.Fx.Burst(at, glow);
+            _c.Camera.Shake(0.7f);
+            yield return new WaitForSeconds(0.2f);
+            SendSpoils(at);
+        }
+
+        /// <summary>Galio's own death: a flash as he collapses, then his spoils leave the heap.</summary>
+        private IEnumerator Crumble(EnemyView view, float clip, float collapse)
+        {
+            yield return new WaitForSeconds(Mathf.Min(collapse, clip));
+            if (Enemy != view) yield break;
+            _c.Fx.Burst(view.Focus, EnemyView.AuraColor(view.Enemy.Kind));
+            _c.Camera.Shake(0.7f);
+            yield return new WaitForSeconds(Mathf.Max(0f, clip - collapse - Fx.SpoilsFlight.SecondsFor(SpoilsSparks)));
+            if (Enemy == view) SendSpoils(view.Focus);
+        }
+
+        /// <summary>The spoils fly into the heir as light; their beat and the attack they give come after (<see cref="ShowSpoils"/>).</summary>
+        private void SendSpoils(Vector3 at)
+        {
+            if (Reduced || _spoilsToShow.Count == 0 || !_c.Hero.Alive) return;
+            _c.Fx.Spoils.Send(at, _c.Hero.Mover, Palette.Gold, SpoilsSparks, arrived =>
+            {
+                _c.Sound.Play(Sfx.Tink, 0.22f, 0.9f + 0.04f * arrived);
+                if (arrived == SpoilsSparks) _c.Fx.Sparkle(_c.Hero.Focus, Palette.Gold, 0.7f, 14);
+            });
+        }
+
+        private float _landedAt;
+
+        /// <summary>Pieces of the fallen knock on the floor: softly, the harder the lower, and never two at once.</summary>
+        private void OnPieceLanded(Vector3 at, float speed)
+        {
+            if (speed < 2.2f || Time.time - _landedAt < 0.08f) return;
+            _landedAt = Time.time;
+            _c.Sound.Play(Sfx.Tink, Mathf.Clamp(speed * 0.025f, 0.05f, 0.14f), Mathf.Lerp(0.75f, 0.5f, speed / 8f));
+        }
+
+        /// <summary>When a felled boss comes apart, in game time: its coins, potions and gear spill then, not while it still stands.</summary>
+        private float _spillAt;
+
+        /// <summary>Until when a hero's blow keeps its judgement word over the enemy, in real time.</summary>
+        private float _wordsUntil;
+
+        private void Spill(Action show)
+        {
+            float wait = _spillAt - Time.time;
+            if (wait <= 0.01f)
+            {
+                show();
+                return;
+            }
+
+            var run = _run;
+            _host.StartCoroutine(Later(wait, () =>
+            {
+                if (_run == run) show();
+            }));
+        }
+
         private void OnLoot(LootDrop loot)
         {
             var at = Enemy != null ? Enemy.Focus : _c.Hero.Focus + Vector3.forward * 2f;
+            Spill(() => ShowLoot(loot, at));
+        }
+
+        private void ShowLoot(LootDrop loot, Vector3 at)
+        {
             int coins = Mathf.Clamp(loot.Gold / 10, 4, 14);
             _c.Fx.Coins(at, coins);
             int arrived = 0;
@@ -1416,6 +1550,11 @@ namespace GaliosDen.Game.Flow
         private void OnGear(GearItem item)
         {
             var at = Enemy != null ? Enemy.Focus : _c.Hero.Focus + Vector3.forward * 2f;
+            Spill(() => ShowGear(item, at));
+        }
+
+        private void ShowGear(GearItem item, Vector3 at)
+        {
             var colour = GearUi.RarityColor(item.Rarity);
             int rarity = (int)item.Rarity;
             int carried = _run.Stats.GearFound.Count;
@@ -1445,7 +1584,11 @@ namespace GaliosDen.Game.Flow
             }
 
             string kind = (GearUi.Rarity(item) + " " + GearUi.SlotName(item.Slot)).ToUpperInvariant();
-            _c.Popups.Float("<size=60%>" + GearUi.Tinted(kind, colour) + "</size>\n" + item.Name, at + Vector3.up * 2.1f, Color.Lerp(colour, Color.white, 0.25f), 46, 40f, 1.7f);
+            // The killing blow's own word stands where the name comes up: the name waits until it has gone.
+            float words = Mathf.Max(0f, _wordsUntil - Time.unscaledTime);
+            if (words > 0f) _host.StartCoroutine(LaterRealtime(words, Name));
+            else Name();
+            void Name() => _c.Popups.Float("<size=60%>" + GearUi.Tinted(kind, colour) + "</size>\n" + item.Name, at + Vector3.up * 2.1f, Color.Lerp(colour, Color.white, 0.25f), 46, 40f, 1.7f);
             _drops.Drop(item, at, () =>
             {
                 _c.Hud.SetSatchel(carried, true, colour);

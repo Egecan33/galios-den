@@ -62,6 +62,9 @@ namespace GaliosDen.Game.Challenges.Views
         /// <summary>The STAGGER slam already names the moment; the pill says what to do.</summary>
         public override string Verb => "SLASH";
 
+        /// <summary>The free slashes are not judged: they neither add to the Perfects in a row nor end them.</summary>
+        public override bool CountsInRow(int index) => false;
+
         protected override float RetireSeconds => 0.45f;
 
         protected override void OnBuild()

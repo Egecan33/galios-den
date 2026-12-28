@@ -53,7 +53,7 @@ namespace GaliosDen.Game.Characters
         /// <summary>Bakes the shapes, lays the shadow, places the focus and wakes the rig.</summary>
         private CharacterRig Finish(Figure f, float shadow, Vector3 focus, float scale = 1f)
         {
-            f.Kit.Bake(f.Root, f.Moving, _kit.Art.toonBaked);
+            f.Kit.Bake(f.Root, f.Moving, _kit.Art.toonBaked, FigureCache.Building);
             Shadow(f.Rig, shadow);
             f.Rig.focus = f.Kit.Pivot(f.Root, "Focus", focus);
             if (!Mathf.Approximately(scale, 1f)) f.Root.localScale = Vector3.one * scale;

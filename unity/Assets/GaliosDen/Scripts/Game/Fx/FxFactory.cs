@@ -9,11 +9,14 @@ namespace GaliosDen.Game.Fx
     /// per kind; looping ones (torches, rage aura, dust) are handed out once.
     /// Each thing that can happen in a fight has its own shape: a crescent for a
     /// blow, a glint for a Perfect, a crossed flash for a parry, falling red
-    /// shards for a wound, solid puffs of smoke for a kill.
+    /// shards for a wound, solid puffs of smoke for a kill. A blow that lands is
+    /// built in layers, each on its own clock: a white core (0.07 s), the shape
+    /// (0.18 s), the light it throws (0.28 s), sparks (up to 0.46 s) and embers
+    /// that drift on after it (up to 0.95 s).
     /// </summary>
     public sealed class FxFactory
     {
-        private enum Kind { Sparks, FloorRing, AirRing, Slash, Coins, Poof, Sparkle, Glint, Count }
+        private enum Kind { Sparks, FloorRing, AirRing, Slash, Coins, Poof, Sparkle, Glint, Flash, Count }
 
         /// <summary>Below this height a shockwave belongs to the floor and lies on it.</summary>
         private const float FloorBand = 0.35f;
@@ -33,35 +36,118 @@ namespace GaliosDen.Game.Fx
             _art = art;
             _root = root;
             for (int i = 0; i < _pools.Length; i++) _pools[i] = new Queue<ParticleSystem>();
+            Remains = new GameObject("Remains").AddComponent<Remains>();
+            Remains.transform.SetParent(root, false);
         }
 
         public bool ReducedMotion { get; set; }
 
+        /// <summary>The pieces of felled figures.</summary>
+        public Remains Remains { get; }
+
+        // ---------- The heaviest blows, for whoever answers one ----------
+
+        /// <summary>A heavy blow landed: where, and how hard (0 to 1; a finisher and a boss's fall are 1). The High picture's smear listens here.</summary>
+        public event System.Action<Vector3, float> HeavyBlow;
+
+        /// <summary>When the last heavy blow landed, in <see cref="Time.unscaledTime"/>; far in the past before the first.</summary>
+        public float HeavyBlowAt { get; private set; } = -100f;
+
+        /// <summary>How hard the last heavy blow was, 0 to 1.</summary>
+        public float HeavyBlowPower { get; private set; }
+
+        /// <summary>Says that a heavy blow landed just now.</summary>
+        public void Heavy(Vector3 at, float power)
+        {
+            HeavyBlowAt = Time.unscaledTime;
+            HeavyBlowPower = Mathf.Clamp01(power);
+            HeavyBlow?.Invoke(at, HeavyBlowPower);
+        }
+
         // ---------- What happened ----------
 
-        /// <summary>The hero's blade lands: a crescent in the blow's colour and sparks off the body. Heavy blows add a glint.</summary>
-        public void Blow(Vector3 at, Color color, bool heavy)
+        /// <summary>
+        /// The hero's blade lands: a crescent in the blow's colour and sparks off the body. Heavy blows add a glint.
+        /// Each <paramref name="step"/> of a run of Perfects (0 to 3) makes all of it larger, with nothing new to draw.
+        /// </summary>
+        public void Blow(Vector3 at, Color color, bool heavy, int step = 0)
         {
+            float grown = 1f + 0.12f * step;
             // Cuts come from alternating sides, so a chain reads as a chain.
             _cut++;
             float roll = (_cut % 3) switch { 0 => -24f, 1 => 28f, _ => 4f };
-            Slash(at, color, heavy ? 2.5f : 1.8f, roll, _cut % 2 == 0);
-            Sparks(at, color, heavy ? 24 : 12, heavy ? 8.5f : 5.5f);
-            if (heavy) Glint(at, color, 1.9f);
+            Slash(at, color, (heavy ? 2.5f : 1.8f) * grown, roll, _cut % 2 == 0);
+            Sparks(at, color, (heavy ? 24 : 12) + 5 * step, (heavy ? 8.5f : 5.5f) * grown);
+            Flash(at, color, (heavy ? 1.15f : 0.7f) * grown, heavy ? 7 : 3);
+            if (!heavy) return;
+            Glint(at, color, 1.9f * grown);
+            Heavy(at, 0.6f + 0.1f * step);
         }
 
         /// <summary>A guard that holds: a crossed flash at the blade and sparks. A Perfect one is larger and rings.</summary>
-        public void Parry(Vector3 at, Color color, bool perfect)
+        public void Parry(Vector3 at, Color color, bool perfect, int step = 0)
         {
-            Glint(at, color, perfect ? 1.7f : 1.0f);
-            Sparks(at, color, perfect ? 20 : 10, perfect ? 7.5f : 5f);
-            if (perfect) Ring(at + Vector3.back * 0.1f, color, 1.7f, Kind.AirRing);
+            float grown = 1f + 0.12f * step;
+            Glint(at, color, (perfect ? 1.7f : 1.0f) * grown);
+            Sparks(at, color, (perfect ? 20 : 10) + 5 * step, (perfect ? 7.5f : 5f) * grown);
+            if (perfect) Flash(at, color, 0.75f * grown, 4);
+            if (perfect) Ring(at + Vector3.back * 0.1f, color, 1.7f * grown, Kind.AirRing);
         }
 
         /// <summary>The hero is hurt: heavy shards that drop, no glint and no ring, so it never looks like a success.</summary>
         public void Wound(Vector3 at, Color color, bool heavy) => Sparks(at, color, heavy ? 18 : 10, heavy ? 5f : 3.6f);
 
+        /// <summary>Light breaks out of something that is about to fall.</summary>
+        public void Leak(Vector3 at, Color color)
+        {
+            Flash(at, color, 0.55f, 4);
+            Sparks(at, color, 8, 4.5f);
+        }
+
+        /// <summary>A boss bursts: all the layers of a blow at their largest, a ring on the floor and smoke.</summary>
+        public void Burst(Vector3 at, Color color)
+        {
+            Flash(at, color, 2.4f, 16);
+            Glint(at, Color.Lerp(color, Color.white, 0.5f), 3.2f);
+            Sparks(at, color, 40, 10f);
+            Shockwave(new Vector3(at.x, 0.06f, at.z), color, 5f);
+            Poof(at, Palette.InkSoft, 1.3f);
+            Heavy(at, 1f);
+        }
+
         // ---------- One-shots ----------
+
+        /// <summary>
+        /// The layers of a blow that are only light: the white core, the glow it throws on what stands round it and
+        /// the embers it leaves. One system, so all three are one draw.
+        /// </summary>
+        private void Flash(Vector3 at, Color color, float size, int embers)
+        {
+            var ps = Take(Kind.Flash);
+            float bright = ReducedMotion ? 0.4f : 1f;
+            var p = new ParticleSystem.EmitParams { position = at + Vector3.back * InFront, velocity = Vector3.zero };
+            p.startColor = color.WithAlpha(0.32f * bright);
+            p.startSize = size * 2.9f;
+            p.startLifetime = 0.28f;
+            ps.Emit(p, 1);
+            p.startColor = Color.white.WithAlpha(0.9f * bright);
+            p.startSize = size * 0.8f;
+            p.startLifetime = 0.07f;
+            ps.Emit(p, 1);
+            if (ReducedMotion) embers /= 2;
+            for (int i = 0; i < embers; i++)
+            {
+                p.position = at + Random.insideUnitSphere * (0.3f * size);
+                p.velocity = Random.insideUnitSphere * 1.1f + Vector3.up * 0.5f;
+                p.startColor = color;
+                p.startSize = Random.Range(0.05f, 0.1f);
+                p.startLifetime = Random.Range(0.5f, 0.95f);
+                ps.Emit(p, 1);
+            }
+
+            _busy.Add(ps);
+            _busyKinds.Add(Kind.Flash);
+        }
 
         /// <summary>Thin streaks that fly out along their path, slow in the air and fall.</summary>
         public void Sparks(Vector3 at, Color color, int count = 16, float speed = 6f)
@@ -246,6 +332,15 @@ namespace GaliosDen.Game.Fx
                     return s;
                 }
 
+                case Kind.Flash:
+                {
+                    s = New("Flash", _art.glowAdditive, true);
+                    NoShape(s);
+                    Drag(s, 1.6f);
+                    Curve(s, new Keyframe(0f, 0.7f), new Keyframe(0.18f, 1f), new Keyframe(1f, 0f));
+                    return s;
+                }
+
                 case Kind.Coins:
                 {
                     // Lit, solid coins: they flash when a face turns through the light.
@@ -308,6 +403,24 @@ namespace GaliosDen.Game.Fx
                     Curve(s, new Keyframe(0f, 0.1f), new Keyframe(0.3f, 1f), new Keyframe(0.55f, 0.55f), new Keyframe(0.75f, 0.85f), new Keyframe(1f, 0f));
                     return s;
                 }
+            }
+        }
+
+        private SpoilsFlight _flight;
+
+        /// <summary>The sparks that carry a boss's spoils to the heir; made for the first boss.</summary>
+        public SpoilsFlight Spoils
+        {
+            get
+            {
+                if (_flight != null) return _flight;
+                var system = New("Spoils", _art.glowAdditive, true);
+                NoShape(system);
+                var renderer = system.GetComponent<ParticleSystemRenderer>();
+                renderer.renderMode = ParticleSystemRenderMode.Stretch;
+                renderer.velocityScale = 0.035f;
+                renderer.lengthScale = 1.3f;
+                return _flight = SpoilsFlight.Create(system);
             }
         }
 

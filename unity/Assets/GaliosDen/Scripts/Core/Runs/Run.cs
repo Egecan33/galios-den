@@ -549,17 +549,14 @@ namespace GaliosDen.Core.Runs
         /// <summary>Counts a verdict toward the Perfect streak and the Perfect count.</summary>
         internal void CountJudgement(StrikeJudgement judgement)
         {
-            if (judgement == StrikeJudgement.Perfect)
-            {
-                Stats.Perfects++;
-                _perfectStreak++;
-                Stats.LongestPerfectStreak = Math.Max(Stats.LongestPerfectStreak, _perfectStreak);
-            }
-            else
-            {
-                _perfectStreak = 0;
-            }
+            _perfectStreak = PerfectRow.After(_perfectStreak, judgement);
+            if (judgement != StrikeJudgement.Perfect) return;
+            Stats.Perfects++;
+            Stats.LongestPerfectStreak = Math.Max(Stats.LongestPerfectStreak, _perfectStreak);
         }
+
+        /// <summary>Perfects in a row as this run counts them now; the fight shows the row from it (<see cref="PerfectRow"/>).</summary>
+        public int PerfectsInARow => _perfectStreak;
 
         /// <summary>
         /// Puts found potions in the bag. Teetotaler's rage potions and

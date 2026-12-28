@@ -16334,3 +16334,9 @@ msgstr "der Schattenritter"
 #. The boss's name inside a sentence
 msgid "the First Keeper"
 msgstr "der Erste Wächter"
+
+msgid "TOO SOON"
+msgstr "NOCH NICHT"
+
+msgid "TOTAL"
+msgstr "GESAMT"

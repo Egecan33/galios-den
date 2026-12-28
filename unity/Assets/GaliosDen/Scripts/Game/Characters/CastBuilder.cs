@@ -135,6 +135,19 @@ namespace GaliosDen.Game.Characters
 
         public CharacterRig Enemy(Transform parent, EnemyDefinition definition)
         {
+            FigureCache.Building = definition.Id;
+            try
+            {
+                return Make(parent, definition);
+            }
+            finally
+            {
+                FigureCache.Building = null;
+            }
+        }
+
+        private CharacterRig Make(Transform parent, EnemyDefinition definition)
+        {
             // Newer enemies are keyed by id, so a catalogue entry needs no archetype or variant to get its model.
             if (EnemyModels.Has(definition.Id)) return Models.Build(parent, definition.Id);
 

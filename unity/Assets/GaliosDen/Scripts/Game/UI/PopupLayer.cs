@@ -66,6 +66,9 @@ namespace GaliosDen.Game.UI
 
         public bool ReducedMotion { get; set; }
 
+        /// <summary>The damage an enemy takes, in lanes of its own.</summary>
+        public DamageNumbers Damage { get; private set; }
+
         public static PopupLayer Create(UiKit ui, TypeKit type, Transform parent, Camera camera)
         {
             var root = UiKit.Stretch(parent, "Popups");
@@ -76,6 +79,7 @@ namespace GaliosDen.Game.UI
             layer._type = type;
             layer._root = root;
             layer._camera = camera;
+            layer.Damage = DamageNumbers.Create(type, layer, root);
             return layer;
         }
 

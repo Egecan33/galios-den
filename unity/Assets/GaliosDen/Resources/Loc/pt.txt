@@ -15996,3 +15996,9 @@ msgstr "o Cavaleiro Sombrio"
 
 msgid "the First Keeper"
 msgstr "o Primeiro Guardião"
+
+msgid "TOO SOON"
+msgstr "CEDO DEMAIS"
+
+msgid "TOTAL"
+msgstr "TOTAL"

@@ -73,6 +73,9 @@ namespace GaliosDen.Game.Challenges
         }
 
         private Entry[] _entries;
+        private RowMark _row;
+        private Entry _rowOf;
+        private Entry _note;
         private RectTransform _stage;
         private ChallengeTheme _theme = new ChallengeTheme();
         private int _next;
@@ -86,6 +89,7 @@ namespace GaliosDen.Game.Challenges
             popups._entries = new Entry[PoolSize];
             popups._stage = parent;
             for (int i = 0; i < PoolSize; i++) popups._entries[i] = new Entry(ui, root, i);
+            popups._row = new RowMark(ui, root);
             return popups;
         }
 
@@ -106,7 +110,15 @@ namespace GaliosDen.Game.Challenges
         /// <summary>How many judgement words have been shown.</summary>
         public int Shown { get; private set; }
 
-        public void Show(JudgementStyle style, string main, string sub, Vector2 at, float scale = 1f)
+        /// <summary>The count of Perfects in a row on screen now (a broken one included), 0 when none shows.</summary>
+        public int RowShown => _row.Count;
+
+        /// <summary>The count on screen is one that has just broken.</summary>
+        public bool RowBroken => _row.Broken;
+
+        /// <param name="row">Perfects in a row to show beside the word, 0 for none.</param>
+        /// <param name="rowBroke">This word ended that row: its count cracks and falls.</param>
+        public void Show(JudgementStyle style, string main, string sub, Vector2 at, float scale = 1f, int row = 0, bool rowBroke = false)
         {
             LastWord = main;
             LastSub = sub;
@@ -114,10 +126,37 @@ namespace GaliosDen.Game.Challenges
             var entry = _entries[_next];
             _next = (_next + 1) % _entries.Length;
             entry.Stop();
+            if (entry == _note)
+            {
+                _note = null;
+                NoteShown = null;
+            }
+
             // The big slams own the screen's middle; the other words stay by what they judge.
             if (style == JudgementStyle.Slam) at.x = 0f;
             entry.Begin(style, main, sub, at, scale, _theme, ReducedMotion);
+            if (row > 0)
+            {
+                entry.Beside = RowMark.Width * scale;
+                _rowOf = entry;
+                _row.Show(row, rowBroke, _theme, ReducedMotion);
+            }
+            else if (_rowOf == entry || style != JudgementStyle.Info)
+            {
+                // A new verdict without a run takes the last count down; a small note leaves it.
+                _rowOf = null;
+                _row.Hide();
+            }
+
             Settle(entry);
+            TickRow(0f);
+        }
+
+        private void TickRow(float dt)
+        {
+            if (_rowOf == null) return;
+            _row.Tick(dt, _rowOf.BesideAt, _rowOf.Scale, _rowOf.Alpha);
+            if (_row.Count == 0) _rowOf = null;
         }
 
         /// <summary>Where each word on screen sits, start to end of its rise (for the overlap checks).</summary>
@@ -183,21 +222,52 @@ namespace GaliosDen.Game.Challenges
             }
         }
 
+        /// <summary>A small note about the attack that is coming (TOO SOON): it stays through the start of the challenge.</summary>
+        public void Note(string main, Vector2 at, float scale)
+        {
+            Show(JudgementStyle.Info, main, null, at, scale);
+            _note = _entries[(_next + _entries.Length - 1) % _entries.Length];
+            NoteShown = main;
+        }
+
+        /// <summary>The note on screen now, or null.</summary>
+        public string NoteShown { get; private set; }
+
         /// <summary>A new challenge is starting: words left from the last one fade out quickly instead of lingering under its pill.</summary>
         public void FadeAll()
         {
-            for (int i = 0; i < _entries.Length; i++) _entries[i].FadeOut();
+            for (int i = 0; i < _entries.Length; i++)
+            {
+                if (_entries[i] != _note) _entries[i].FadeOut();
+            }
+        }
+
+        /// <summary>The pill has just come up: a note still on screen makes room for it.</summary>
+        public void MakeRoom()
+        {
+            if (_note != null && _note.Showing) Settle(_note);
         }
 
         public void Clear()
         {
             for (int i = 0; i < _entries.Length; i++) _entries[i].Stop();
+            _rowOf = null;
+            _row.Hide();
+            _note = null;
+            NoteShown = null;
         }
 
         private void Update()
         {
             float dt = Time.unscaledDeltaTime;
+            if (_note != null && !_note.Showing)
+            {
+                _note = null;
+                NoteShown = null;
+            }
+
             for (int i = 0; i < _entries.Length; i++) _entries[i].Tick(dt);
+            TickRow(dt);
         }
 
         private sealed class Entry
@@ -221,6 +291,7 @@ namespace GaliosDen.Game.Challenges
             private bool _reduced;
             private float _cut = -1f;
             private float _halfWidth;
+            private float _wordHalf;
             private Color _burst;
             private float _burstSize;
 
@@ -239,8 +310,19 @@ namespace GaliosDen.Game.Challenges
             /// <summary>Extent below its centre, the sub line included.</summary>
             public float Below { get; private set; }
 
+            /// <summary>Room kept to the right of the word for the count of Perfects in a row; 0 without one.</summary>
+            public float Beside { get; set; }
+
+            /// <summary>Where that count stands now: level with the word, right of its widest letters.</summary>
+            public Vector2 BesideAt => _root.anchoredPosition + new Vector2(_wordHalf * _root.localScale.x + Beside * 0.55f, 0f);
+
+            /// <summary>The word's size and how clearly it shows, this frame.</summary>
+            public float Scale => _root.localScale.x;
+
+            public float Alpha => _age >= 0f ? _main.alpha : 0f;
+
             /// <summary>The box the word covers from where it pops to the top of its rise.</summary>
-            public Rect Path => Rect.MinMaxRect(_start.x - _halfWidth, _start.y - Below, _start.x + _halfWidth, _start.y + Above + Rise);
+            public Rect Path => Rect.MinMaxRect(_start.x - _halfWidth, _start.y - Below, _start.x + _halfWidth + Beside, _start.y + Above + Rise);
 
             public void MoveTo(float y)
             {
@@ -252,21 +334,23 @@ namespace GaliosDen.Game.Challenges
             public void KeepInside(float half)
             {
                 // A word wider than the stage (ATURDIDO, PERFEKT at slam size) shrinks until it fits.
-                if (_halfWidth > half && _halfWidth > 0f)
+                float most = half - Beside * 0.5f;
+                if (_halfWidth > most && _halfWidth > 0f)
                 {
-                    float k = half / _halfWidth;
+                    float k = most / _halfWidth;
                     _main.fontSize *= k;
                     _ghostA.fontSize = _main.fontSize;
                     _ghostB.fontSize = _main.fontSize;
                     _sub.fontSize *= k;
                     _sub.rectTransform.anchoredPosition *= k;
-                    _halfWidth = half;
+                    _halfWidth = most;
+                    _wordHalf *= k;
                     Above *= k;
                     Below *= k;
                 }
 
                 float room = Mathf.Max(0f, half - _halfWidth);
-                float x = Mathf.Clamp(_start.x, -room, room);
+                float x = Mathf.Clamp(_start.x, -room, room - Beside);
                 if (x == _start.x) return;
                 _start.x = x;
                 _root.anchoredPosition = _start;
@@ -324,6 +408,8 @@ namespace GaliosDen.Game.Challenges
                 float width = TextPipe.Preferred(_main, main).x;
                 if (!string.IsNullOrEmpty(sub)) width = Mathf.Max(width, TextPipe.Preferred(_sub, sub).x);
                 _halfWidth = width * 0.5f * overshoot;
+                _wordHalf = TextPipe.Preferred(_main, main).x * 0.5f;
+                Beside = 0f;
                 Above = size * 0.42f * overshoot;
                 Below = (string.IsNullOrEmpty(sub) ? size * 0.42f : size * 0.72f + 24f) * overshoot;
 

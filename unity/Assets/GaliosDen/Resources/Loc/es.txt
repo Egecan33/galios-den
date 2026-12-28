@@ -16346,3 +16346,9 @@ msgstr "el Caballero Sombrío"
 #. The boss's name inside a sentence
 msgid "the First Keeper"
 msgstr "el Primer Guardián"
+
+msgid "TOO SOON"
+msgstr "AÚN NO"
+
+msgid "TOTAL"
+msgstr "TOTAL"

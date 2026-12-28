@@ -167,7 +167,7 @@ namespace GaliosDen.Game.Characters
             var genes = new List<GeneId>();
             if (subject.Genes != null) genes.AddRange(subject.Genes);
             if (!genes.Remove(GeneId.MirrorHanded)) genes.Add(GeneId.MirrorHanded);
-            var reflected = new HeroSpec(subject.HeroClass, genes, subject.Look, subject.ParentLook);
+            var reflected = new HeroSpec(subject.HeroClass, genes, subject.Look, subject.ParentLook, subject.Age);
 
             var model = _cast.Heroes.BuildShade(parent, reflected);
             var rig = model.Rig;

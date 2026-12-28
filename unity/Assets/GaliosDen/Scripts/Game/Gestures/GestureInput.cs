@@ -198,6 +198,15 @@ namespace GaliosDen.Game.Gestures
             Flush();
         }
 
+        /// <summary>Test hook: a real finger's tap, down and up at once.</summary>
+        public void SimulateTap(Vector2 stage)
+        {
+            if (!Listening) return;
+            _recognizer.Down(ForgottenId, stage, Time.unscaledTime);
+            _recognizer.Up(ForgottenId, stage, Time.unscaledTime);
+            Flush();
+        }
+
         private void ReadTouches(float now)
         {
             int count = UnityEngine.Input.touchCount;

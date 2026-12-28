@@ -39,6 +39,9 @@ namespace GaliosDen.Game.Characters
 
         public void Place(float z) => Mover.position = new Vector3(0, 0, z);
 
+        /// <summary>A step of a walk: along the corridor only, so whoever framed the two apart keeps them apart.</summary>
+        private void Advance(float z) => Mover.position = new Vector3(Mover.position.x, 0, z);
+
         /// <summary>True while <see cref="SetHidden"/> keeps the actor off screen.</summary>
         public bool Hidden { get; private set; }
 
@@ -69,11 +72,11 @@ namespace GaliosDen.Game.Characters
                 t += Time.deltaTime;
                 float k = Mathf.Clamp01(t / seconds);
                 k = k * k * (3f - 2f * k);
-                Place(Mathf.Lerp(from, toZ, k));
+                Advance(Mathf.Lerp(from, toZ, k));
                 yield return null;
             }
 
-            Place(toZ);
+            Advance(toZ);
             if (Rig != null) Rig.walk = 0f;
         }
 
@@ -96,7 +99,9 @@ namespace GaliosDen.Game.Characters
         {
             if (!Alive) return;
             Rig.Recoil(heavy ? 1.4f : 1f);
-            Rig.Squash(heavy ? -0.6f : -0.35f);
+            // The blow presses the figure together and its arm flies back; stretched thin it read as a paper cut-out.
+            Rig.Squash(heavy ? 0.26f : 0.15f);
+            Rig.Swing(heavy ? -0.35f : -0.2f);
             Rig.Flash(flash);
             Rig.windup = 0;
         }
@@ -111,11 +116,12 @@ namespace GaliosDen.Game.Characters
             Rig.Squash(0.25f);
         }
 
-        public void Shatter(Vector3 push, float force)
+        /// <summary>Comes apart in its own pieces, which lie about for <paramref name="life"/> seconds.</summary>
+        public void Shatter(Vector3 push, float force, float life = 1.5f)
         {
             if (!Alive) return;
             SetAura(false, default);
-            Rig.Shatter(push, force);
+            Rig.Shatter(push, force, Fx.ReducedMotion ? null : Fx.Remains, life);
         }
 
         public void Destroy()
@@ -155,6 +161,7 @@ namespace GaliosDen.Game.Characters
             Model = _cast.Heroes.Build(Mover, _spec);
             Rig = Model.Rig;
             if (_loadout != null) Model.Wear(_loadout);
+            Model.TrailHeat = _heat;
             // A Mirror Shade met from now on reflects this heir.
             _cast.MirrorSubject = _spec;
         }
@@ -164,9 +171,9 @@ namespace GaliosDen.Game.Characters
         /// is the parent's look, which a Haunted heir's ghost wears; pass null
         /// for the founder.
         /// </summary>
-        public void Rebuild(HeroClassId heroClass, IReadOnlyList<GeneId> genes, Look look, Look? parentLook = null)
+        public void Rebuild(HeroClassId heroClass, IReadOnlyList<GeneId> genes, Look look, Look? parentLook = null, int age = 0)
         {
-            _spec = new HeroSpec(heroClass, genes, look, parentLook);
+            _spec = new HeroSpec(heroClass, genes, look, parentLook, age);
             Rebuild();
         }
 
@@ -191,6 +198,19 @@ namespace GaliosDen.Game.Characters
             }
 
             if (Model != null) Model.Wear(_loadout);
+        }
+
+        private int _heat;
+
+        /// <summary>0 to 3: how far a run of Perfects has warmed the blade's arc (<see cref="Core.Combat.PerfectRow"/>).</summary>
+        public int Heat
+        {
+            get => _heat;
+            set
+            {
+                _heat = value;
+                if (Model != null) Model.TrailHeat = value;
+            }
         }
 
         private HeroActions Clips => Alive && Model != null ? Model.Actions : null;
@@ -322,6 +342,52 @@ namespace GaliosDen.Game.Characters
             {
                 float scale = Rig != null ? Rig.transform.localScale.x : 1f;
                 return 2.25f + Mathf.Max(0, scale - 1f) * 1.1f;
+            }
+        }
+
+        /// <summary>
+        /// How far the figure reaches to the right of the line it stands on once it has turned
+        /// <paramref name="turn"/> degrees towards the hero on its left, in metres: a skeleton's comrades, a spider's
+        /// legs. <paramref name="behind"/> is how far behind its own middle that widest point lies, negative when it
+        /// comes towards the hero. Measured on the figure as it stands, so ask when it walks in; what it waves counts
+        /// at both ends of the wave (<see cref="EnemyLife.Reach"/>).
+        /// </summary>
+        public float ReachRight(float turn, out float behind)
+        {
+            float reach = 0f;
+            behind = 0f;
+            if (Rig == null) return reach;
+            var parts = Rig.GetComponentsInChildren<Renderer>();
+            var life = Rig.GetComponent<EnemyLife>();
+            if (life == null)
+            {
+                Widest(parts, turn, ref reach, ref behind);
+                return reach;
+            }
+
+            life.Reach(-1f);
+            Widest(parts, turn, ref reach, ref behind);
+            life.Reach(1f);
+            Widest(parts, turn, ref reach, ref behind);
+            life.Reach(null);
+            return reach;
+        }
+
+        private void Widest(Renderer[] parts, float turn, ref float reach, ref float behind)
+        {
+            float cos = Mathf.Cos(turn * Mathf.Deg2Rad);
+            float sin = Mathf.Sin(turn * Mathf.Deg2Rad);
+            foreach (var r in parts)
+            {
+                if (!r.enabled || r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer || r.bounds.size.y < 0.03f) continue;
+                var middle = r.bounds.center - Mover.position;
+                var half = r.bounds.extents;
+                // The part taken as an oval of its box's size: the corners of a box are empty in every figure we have.
+                float wide = Mathf.Max(0.001f, Mathf.Sqrt(half.x * cos * (half.x * cos) + half.z * sin * (half.z * sin)));
+                float right = middle.x * cos + middle.z * sin + wide;
+                if (right <= reach) continue;
+                reach = right;
+                behind = middle.z * cos - middle.x * sin + (half.z * half.z - half.x * half.x) * sin * cos / wide;
             }
         }
 

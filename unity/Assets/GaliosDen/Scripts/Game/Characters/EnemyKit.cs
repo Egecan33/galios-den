@@ -181,8 +181,9 @@ namespace GaliosDen.Game.Characters
         /// the nearest pivot above it that is in <paramref name="groups"/>, or
         /// the root. Returns the renderers it made.
         /// </summary>
-        public List<Renderer> Bake(Transform root, HashSet<Transform> groups, Material material)
+        public List<Renderer> Bake(Transform root, HashSet<Transform> groups, Material material, string keep = null)
         {
+            if (keep != null && Wear(keep, root, groups, material, out var worn)) return worn;
             var buckets = new Dictionary<Transform, Bucket>();
             var order = new List<Transform>();
             int partIndex = 0;
@@ -218,6 +219,7 @@ namespace GaliosDen.Game.Characters
             paint.Apply();
             var renderers = new List<Renderer>(order.Count);
             foreach (var group in order) renderers.Add(Emit(group, buckets[group], material));
+            FigureCache.Keep(keep, renderers);
             return renderers;
         }
 
@@ -301,6 +303,33 @@ namespace GaliosDen.Game.Characters
             }
         }
 
+        /// <summary>Dresses the recorded figure in the meshes kept from the last one of its name (<see cref="FigureCache"/>); false when there are none.</summary>
+        private bool Wear(string name, Transform root, HashSet<Transform> groups, Material material, out List<Renderer> worn)
+        {
+            worn = null;
+            var order = new List<Transform>();
+            foreach (var part in _parts)
+            {
+                var group = part.Pivot;
+                while (group != root && group != null && !groups.Contains(group)) group = group.parent;
+                if (group == null) group = root;
+                if (!order.Contains(group)) order.Add(group);
+            }
+
+            var kept = FigureCache.Find(name, order.Count);
+            if (kept == null) return false;
+            _parts.Clear();
+            worn = new List<Renderer>(order.Count);
+            for (int i = 0; i < order.Count; i++)
+            {
+                var renderer = Emit(order[i], kept.Meshes[i], material);
+                renderer.gameObject.AddComponent<SharedFigure>().Wear(kept);
+                worn.Add(renderer);
+            }
+
+            return true;
+        }
+
         /// <summary>A corner of the unit cube on the face <paramref name="flush"/>, pulled in along the other two axes.</summary>
         private static Vector3 Corner(Matrix4x4 matrix, Vector3 inset, int a, int signA, int b, int signB, int c, int signC, int flush)
         {
@@ -347,11 +376,16 @@ namespace GaliosDen.Game.Characters
             mesh.SetTriangles(bucket.Triangles, 0);
             mesh.RecalculateBounds();
             mesh.UploadMeshData(false);
+            var renderer = Emit(parent, mesh, material);
+            renderer.gameObject.AddComponent<OwnedMesh>().Mesh = mesh;
+            return renderer;
+        }
 
+        private static Renderer Emit(Transform parent, Mesh mesh, Material material)
+        {
             var go = new GameObject("Baked");
             go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            go.AddComponent<OwnedMesh>().Mesh = mesh;
             var renderer = go.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
             renderer.shadowCastingMode = ShadowCastingMode.Off;

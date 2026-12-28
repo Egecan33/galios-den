@@ -116,10 +116,10 @@ namespace GaliosDen.Game.Characters
             rig.weaponArm = arm;
             k.Custom(arm, FurHem, new Vector3(0, -0.4f, 0), new Vector3(0.21f, 0.09f, 0.21f), fur);
             Fist(k, arm, new Vector3(0, -0.49f, -0.01f), 0.15f, skin, -1, new Vector3(50, 0, 0));
-            // Held a hand's width up the shaft: the blade's tip rests on the floor and does not go through it.
-            var shovel = Pivot(f, arm, "Shovel", new Vector3(0, -0.445f, -0.046f), new Vector3(-40, 0, 0));
-            k.Can(shovel, new Vector3(0, -0.1f, 0), new Vector3(0.06f, 0.42f, 0.06f), Hex(0x7A5538));
-            k.Ring(shovel, new Vector3(0, 0.38f, 0), new Vector3(0.17f, 0.35f, 0.22f), Hex(0x7A5538), new Vector3(90, 0, 0));
+            // Held low on the shaft: the blade's tip rests on the floor and does not go through it (EnemyMotionTests).
+            var shovel = Pivot(f, arm, "Shovel", new Vector3(0, -0.21f, -0.243f), new Vector3(-40, 0, 0));
+            k.Can(shovel, new Vector3(0, -0.19f, 0), new Vector3(0.06f, 0.33f, 0.06f), Hex(0x7A5538));
+            k.Ring(shovel, new Vector3(0, 0.2f, 0), new Vector3(0.17f, 0.35f, 0.22f), Hex(0x7A5538), new Vector3(90, 0, 0));
             k.Can(shovel, new Vector3(0, -0.53f, 0), new Vector3(0.085f, 0.06f, 0.085f), Palette.SteelDark);
             k.Custom(shovel, SpadeMesh, new Vector3(0, -0.72f, 0), new Vector3(1.06f, 1.05f, 0.03f), Hex(0xB9BECC));
             k.Custom(shovel, SpadeMesh, new Vector3(0, -0.705f, 0), new Vector3(0.82f, 0.84f, 0.05f), Hex(0x737A8E));
