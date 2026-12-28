@@ -71,7 +71,10 @@ namespace GaliosDen.Game.Characters
         public static void Release(Entry entry)
         {
             entry.Worn--;
-            if (entry.Worn <= 0 && !(Entries.TryGetValue(entry.Name, out var kept) && kept == entry)) Drop(entry);
+            if (entry.Worn > 0) return;
+            // Many kinds worn at once go over the limit; it is kept again as they leave, not only when a new kind comes.
+            if (Entries.TryGetValue(entry.Name, out var kept) && kept == entry) Trim();
+            else Drop(entry);
         }
 
         private static void Trim()

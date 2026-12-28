@@ -31,8 +31,11 @@ namespace GaliosDen.Game.Challenges
         /// <summary>With less room than this the camera stands back a little (<see cref="WideFor"/>).</summary>
         public const float GoodEnemyStep = 0.55f;
 
-        /// <summary>Metres kept free between a wide enemy and the edge of the screen.</summary>
-        public const float EdgeRoom = 0.11f;
+        /// <summary>
+        /// Metres kept free between a wide enemy and the edge of the screen. A third of it is used up by a big
+        /// enemy's breathing and by shoulders fuller than the ovals its width is measured with.
+        /// </summary>
+        public const float EdgeRoom = 0.16f;
 
         /// <summary>
         /// The share of the angle between them that the hero's whole figure

@@ -104,6 +104,7 @@ namespace GaliosDen.Game.UI
         private float _arrived;
         private int _heldWay = -1;
         private float _repeatAt;
+        private bool _repeating;
         private Component _pressed;
         private float _releaseAt;
         private bool _holding;
@@ -336,6 +337,7 @@ namespace GaliosDen.Game.UI
         private void Walk(bool woke)
         {
             int way = -1;
+            int steps = 1;
             for (int i = 0; i < Ways.Length; i++)
             {
                 if (Controls.Typing && i > 1) break; // left and right move the caret
@@ -344,6 +346,7 @@ namespace GaliosDen.Game.UI
                     way = i;
                     _heldWay = i;
                     _repeatAt = Time.unscaledTime + RepeatAfter;
+                    _repeating = false;
                 }
             }
 
@@ -353,13 +356,21 @@ namespace GaliosDen.Game.UI
                 else if (Time.unscaledTime >= _repeatAt)
                 {
                     way = _heldWay;
-                    _repeatAt = Time.unscaledTime + RepeatEvery;
+                    // The ring keeps its pace over slow frames: the steps that came due since the last one are all made,
+                    // up to three. The first repeat is always one step, so a tap during a hitch does not run away.
+                    float late = Time.unscaledTime - _repeatAt;
+                    if (_repeating) steps = Mathf.Min(3, 1 + (int)(late / RepeatEvery));
+                    _repeating = true;
+                    _repeatAt = Mathf.Max(_repeatAt + steps * RepeatEvery, Time.unscaledTime);
                 }
             }
 
             if (way < 0 || woke) return; // the first key only shows where the ring is
             StopTyping();
-            Move(way == 0 ? Vector2.up : way == 1 ? Vector2.down : way == 2 ? Vector2.left : Vector2.right);
+            var to = way == 0 ? Vector2.up : way == 1 ? Vector2.down : way == 2 ? Vector2.left : Vector2.right;
+            while (steps-- > 0 && Move(to))
+            {
+            }
         }
 
         /// <summary>Moves the ring one control that way, scrolling the page along. False when nothing lies there.</summary>
