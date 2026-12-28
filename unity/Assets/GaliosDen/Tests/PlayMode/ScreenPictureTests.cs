@@ -118,6 +118,27 @@ namespace GaliosDen.Game.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator Building_a_page_ahead_teaches_nothing_and_leaves_the_Hall_as_it_was()
+        {
+            yield return Home();
+            var c = UiHarness.Context;
+            c.Hall.LessonsOn = true;
+            foreach (var tab in new[] { HallTab.Family, HallTab.Manor })
+            {
+                c.Hall.Warm(tab);
+                Assert.That(c.Hall.Teaching, Is.False, $"{tab}: a lesson started on a page nobody opened");
+            }
+
+            Assert.That(UiHarness.Find("Hall/Page Family") == null || !UiHarness.Find("Hall/Page Family").activeInHierarchy, Is.True);
+            Assert.That(c.Hall.ManorPage.isActiveAndEnabled, Is.False, "the page built ahead stays open");
+            c.Hall.LessonsOn = false;
+            c.Hall.Select(HallTab.Manor);
+            yield return UiHarness.Wait(0.8f);
+            Assert.That(c.Hall.ManorPage.Picture.Built, Is.True, "the picture built ahead is missing");
+            Assert.That(c.Hall.ManorPage.TapOf(BuildingId.Forge).gameObject.activeSelf, Is.True);
+        }
+
         // ---------- Pictures and their cost ----------
 
         [UnityTest]

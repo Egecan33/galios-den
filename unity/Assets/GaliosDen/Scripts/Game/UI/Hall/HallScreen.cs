@@ -59,6 +59,11 @@ namespace GaliosDen.Game.UI
         {
         }
 
+        /// <summary>What the page builds only when it is first seen, built ahead (the page is awake, and nobody sees it).</summary>
+        public virtual void Warm()
+        {
+        }
+
         private LessonCard _pageLesson;
 
         /// <summary>The card a page's own lesson is shown on, or null before the page first teaches.</summary>
@@ -628,6 +633,24 @@ namespace GaliosDen.Game.UI
             Chronicle?.Dismiss();
             if (!_root.gameObject.activeSelf) return;
             _root.gameObject.SetActive(false);
+        }
+
+        /// <summary>
+        /// Builds a page's words and picture before its first opening, behind the black the game starts with:
+        /// on a phone the first tap on the tree or the Manor would stand still for a third of a second.
+        /// </summary>
+        public void Warm(HallTab tab)
+        {
+            var sheet = _sheets[(int)tab];
+            if (_family == null || sheet.gameObject.activeSelf) return;
+            bool up = _root.gameObject.activeSelf;
+            _pages[(int)tab].Refresh(); // asleep: nothing is taught and nothing sounds
+            _root.gameObject.SetActive(true);
+            sheet.gameObject.SetActive(true);
+            _pages[(int)tab].Warm();
+            Canvas.ForceUpdateCanvases();
+            sheet.gameObject.SetActive(false);
+            _root.gameObject.SetActive(up);
         }
 
         public void Select(HallTab tab, bool force = false)

@@ -361,6 +361,12 @@ namespace GaliosDen.Game.Flow
             LoadWaiting();
             if (!Application.isEditor) CodexPhotos.Shared.WarmUp(family.Bloodline.Current, things: !founding);
             EnterHall(instant: true);
+            if (!Application.isEditor)
+            {
+                _c.Hall.Warm(HallTab.Family);
+                _c.Hall.Warm(HallTab.Manor);
+            }
+
             if (OpeningDue) Begin(OpenWithScene(fromBlack: true));
             else if (ScenesDue.Count > 0) Begin(OweScenes());
             else

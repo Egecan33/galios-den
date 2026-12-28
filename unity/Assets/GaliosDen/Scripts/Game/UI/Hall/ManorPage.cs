@@ -123,6 +123,8 @@ namespace GaliosDen.Game.UI
 
         internal static float PipSize(int count) => count > 5 ? 21f : 26f;
 
+        public override void Warm() => ShowPicture();
+
         public override void Shown()
         {
             _content.anchoredPosition = Vector2.zero;
