@@ -178,6 +178,8 @@ msgstr """"
             Assert.That(Loc.ListIn("es", new[] { "Agua", "Hilo" }), Is.EqualTo("Agua e Hilo"));
             Assert.That(Loc.ListIn("es", new[] { "Fuego", "Iras" }), Is.EqualTo("Fuego e Iras"));
             Assert.That(Loc.ListIn("es", new[] { "Agua", "Hierro" }), Is.EqualTo("Agua y Hierro"));
+            Assert.That(Loc.ListIn("it", new[] { "Arma", "Elmo", "Anello" }), Is.EqualTo("Arma, Elmo e Anello"));
+            Assert.That(Loc.ListIn("it", new[] { "Arma", "Elmo" }), Is.EqualTo("Arma ed Elmo"));
         }
 
         [Test]
@@ -200,6 +202,7 @@ msgstr """"
             Assert.That(Translator.Render(de, slots, "de"), Is.EqualTo("1.500 Feinde"));
             Assert.That(LangRules.Plural("tr", 3), Is.EqualTo("other"));
             Assert.That(LangRules.Plural("es", 1), Is.EqualTo("one"));
+            Assert.That(LangRules.Plural("it", 0), Is.EqualTo("other"));
         }
 
         [Test]
@@ -208,6 +211,7 @@ msgstr """"
             Assert.That(LangRules.Number("1,200", "de"), Is.EqualTo("1.200"));
             Assert.That(LangRules.Number("1.5", "tr"), Is.EqualTo("1,5"));
             Assert.That(LangRules.Number("12,345.25", "es"), Is.EqualTo("12.345,25"));
+            Assert.That(LangRules.Number("12,345.25", "it"), Is.EqualTo("12.345,25"));
             Assert.That(LangRules.Number("05", "tr"), Is.EqualTo("05"));
             Assert.That(LangRules.Number("1.5", "en"), Is.EqualTo("1.5"));
         }
@@ -217,6 +221,7 @@ msgstr """"
         [TestCase("+15%", "tr", "+%15")]
         [TestCase("46%", "de", "46\u00A0%")]
         [TestCase("3.2%", "es", "3,2\u00A0%")]
+        [TestCase("3.2%", "it", "3,2%")]
         [TestCase("46%", "en", "46%")]
         [TestCase("1:05", "tr", "1:05")]
         [TestCase("%", "tr", "%")]

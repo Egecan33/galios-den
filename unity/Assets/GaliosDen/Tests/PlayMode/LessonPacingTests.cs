@@ -62,7 +62,7 @@ namespace GaliosDen.Game.Tests
 
         [UnityTest, Timeout(600000)]
         public IEnumerator The_tip_chip_keeps_clear_of_the_Halls_tabs_and_header(
-            [Values(Languages.English, Languages.Turkish, Languages.German, Languages.Spanish)] string language, [Values(664, 844)] int height)
+            [Values(Languages.English, Languages.Turkish, Languages.German, Languages.Spanish, Languages.Italian)] string language, [Values(664, 844)] int height)
         {
             var lesson = LessonCatalog.For(DiscoveryLesson.Feats);
             // Every other lesson read, so no page's first-meeting card covers the pages; a few generations, so the pages are full.
@@ -120,7 +120,7 @@ namespace GaliosDen.Game.Tests
         /// </summary>
         [UnityTest]
         public IEnumerator The_tip_chip_keeps_clear_of_the_dens_cards(
-            [Values(Languages.English, Languages.Turkish, Languages.German, Languages.Spanish)] string language, [Values(664, 844)] int height)
+            [Values(Languages.English, Languages.Turkish, Languages.German, Languages.Spanish, Languages.Italian)] string language, [Values(664, 844)] int height)
         {
             var lesson = LessonCatalog.For(DiscoveryLesson.Feats);
             UiHarness.Lessons = true;

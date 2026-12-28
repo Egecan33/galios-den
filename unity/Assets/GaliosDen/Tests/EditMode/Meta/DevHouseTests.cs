@@ -310,7 +310,7 @@ namespace GaliosDen.Core.Tests.Meta
         }
 
         [Test]
-        public void The_half_house_opens_on_a_sound_heir_in_any_seed_and_language([Values(1UL, 7UL, 77UL, DevHouse.DefaultSeed)] ulong seed, [Values("en", "tr", "de", "es")] string language)
+        public void The_half_house_opens_on_a_sound_heir_in_any_seed_and_language([Values(1UL, 7UL, 77UL, DevHouse.DefaultSeed)] ulong seed, [Values("en", "tr", "de", "es", "it")] string language)
         {
             var family = DevHouse.Build(seed, language, DevPreset.Half);
             var heir = family.Bloodline.Current;

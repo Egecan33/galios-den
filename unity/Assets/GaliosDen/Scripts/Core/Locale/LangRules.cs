@@ -23,6 +23,7 @@ namespace GaliosDen.Core.Locale
                 case Languages.Turkish:
                 case Languages.German:
                 case Languages.Spanish:
+                case Languages.Italian:
                 case Languages.English:
                 default:
                     return n == 1 ? "one" : "other";
@@ -227,6 +228,7 @@ namespace GaliosDen.Core.Locale
                 case Languages.Turkish: return sign + "%" + number;
                 case Languages.German:
                 case Languages.Spanish: return sign + number + "\u00A0%";
+                case Languages.Italian: return sign + number + "%";
                 default: return text;
             }
         }

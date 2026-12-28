@@ -22,7 +22,7 @@ namespace GaliosDen.Game.Tests
     /// </summary>
     public sealed class LocScreenTests
     {
-        private static readonly string[] Translated = { Languages.Turkish, Languages.German, Languages.Spanish };
+        private static readonly string[] Translated = { Languages.Turkish, Languages.German, Languages.Spanish, Languages.Italian };
 
         [TearDown]
         public void TearDown()
