@@ -76,12 +76,23 @@ self.addEventListener("fetch", event => {
   if (KEPT.has(path)) event.respondWith(answer(path, request)); // the music is not kept: it plays from the network
 });
 
-// A page that has just opened asks this build in. Not while a second window plays the old one.
+/** The game's own windows, open now. */
+async function playing() {
+  const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+  return windows.filter(w => new URL(w.url).pathname.startsWith(ROOT)).length;
+}
+
 self.addEventListener("message", event => {
-  if (event.data !== "take over") return;
-  event.waitUntil((async () => {
-    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    if (windows.filter(w => new URL(w.url).pathname.startsWith(ROOT)).length <= 1) await self.skipWaiting();
-    else event.source.postMessage("wait");
+  // A page asks who answers it: a new build can step in while the page is still on its way.
+  if (event.data === "which build") event.source.postMessage({ build: BUILD.stamp });
+  // A page that has just opened asks this build in. Not while a second window plays the old one;
+  // a window that is only closing is gone after a moment.
+  if (event.data === "take over") event.waitUntil((async () => {
+    for (let i = 0; i < 6; i++) {
+      if (await playing() <= 1) return self.skipWaiting();
+      await new Promise(r => setTimeout(r, 200));
+    }
+
+    event.source.postMessage("wait");
   })());
 });

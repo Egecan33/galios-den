@@ -9,7 +9,7 @@ namespace GaliosDen.Editor
     /// <summary>
     /// Tells a finished web build's service worker (<c>sw.js</c>, from the
     /// page's template) which build it belongs to and which files that is,
-    /// each with its hash. The music stays out: it plays from the network.
+    /// each with its hash, and the page which build it is. The music stays out: it plays from the network.
     /// The folder has to be published as it is; a file changed afterwards no
     /// longer fits its hash, and the offline copy is then not taken.
     /// </summary>
@@ -17,12 +17,20 @@ namespace GaliosDen.Editor
     {
         public const string Worker = "sw.js";
         private const string Empty = "{ stamp: \"\", files: [] }";
+        private const string Page = "index.html";
+        private const string PageBuild = "<meta name=\"den-build\" content=\"";
 
         public static void Write(string folder, string stamp)
         {
             string worker = Path.Combine(folder, Worker);
             string code = File.ReadAllText(worker);
             if (!code.Contains(Empty)) throw new InvalidOperationException("sw.js has no empty build line to write into.");
+
+            // First the page's own stamp, for the list holds the page's hash.
+            string page = Path.Combine(folder, Page);
+            string html = File.ReadAllText(page);
+            if (!html.Contains(PageBuild + "\"")) throw new InvalidOperationException("index.html has no empty den-build line to write into.");
+            File.WriteAllText(page, html.Replace(PageBuild + "\"", PageBuild + stamp + "\""));
 
             var list = new StringBuilder("{ stamp: \"" + stamp + "\", files: [");
             foreach (string path in Files(folder))

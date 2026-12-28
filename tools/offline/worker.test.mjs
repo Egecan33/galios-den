@@ -59,7 +59,7 @@ function worker(world, code, scope = PLAY) {
     skipWaiting: async () => { self.skipped = true; },
     location: new URL(ORIGIN + scope + 'sw.js'),
   };
-  const context = vm.createContext({ self, caches: world.caches, fetch: (...a) => world.fetch(...a), crypto: webcrypto, URL, Response, Headers, Uint8Array, Set, Map, Promise, Error, console, location: self.location });
+  const context = vm.createContext({ self, caches: world.caches, fetch: (...a) => world.fetch(...a), crypto: webcrypto, URL, Response, Headers, Uint8Array, Set, Map, Promise, Error, console, setTimeout: f => setTimeout(f, 0), location: self.location });
   vm.runInContext(code, context);
   const wait = async (name, event = {}) => { const all = []; heard[name]({ waitUntil: p => all.push(p), ...event }); await Promise.all(all); };
   return {
@@ -197,12 +197,31 @@ test('it takes over when asked, unless a second window is playing', async () => 
   assert.ok(w.self.skipped);
 });
 
-/** The page's half, with a stand-in navigator. */
-function page({ href = ORIGIN + PLAY, controlled = false, waiting = false, support = true, saveData = false } = {}) {
-  const told = { registered: [], messages: [], reloads: 0, went: 0, removed: 0, heard: {}, deleted: [] };
+test('a window that is just closing does not hold the new build back', async () => {
+  const world = browser();
+  const w = worker(world, build('one', 'wasm one').code);
+  let asked = 0;
+  w.self.clients.matchAll = async () => (++asked < 3 ? [{ url: ORIGIN + PLAY }, { url: ORIGIN + PLAY }] : [{ url: ORIGIN + PLAY }]);
+  const said = [];
+  await w.message('take over', said);
+  assert.ok(w.self.skipped);
+  assert.deepEqual(said, []);
+});
+
+test('a worker says which build it answers with', async () => {
+  const w = worker(browser(), build('one', 'wasm one').code);
+  const said = [];
+  await w.message('which build', said);
+  assert.equal(said.length, 1);
+  assert.equal(said[0].build, 'one');
+});
+
+/** The page's half, with a stand-in navigator. "worker" is the build that answers it, "mine" the page's own. */
+function page({ href = ORIGIN + PLAY, controlled = false, waiting = false, support = true, saveData = false, mine = 'one', worker = 'one', session = new Map() } = {}) {
+  const told = { registered: [], messages: [], reloads: 0, went: 0, removed: 0, heard: {}, deleted: [], asked: [] };
   const registration = { scope: ORIGIN + PLAY, waiting: waiting ? { postMessage: m => told.messages.push(m) } : null, unregister: async () => { told.removed++; } };
   const container = {
-    controller: controlled ? {} : null,
+    controller: controlled ? { postMessage: m => { told.asked.push(m); if (worker) setTimeout(() => told.heard.message({ data: { build: worker } }), 0); } } : null,
     addEventListener: (name, f) => { told.heard[name] = f; },
     getRegistration: async () => (controlled || waiting ? registration : undefined),
     register: async (url, options) => { told.registered.push([url, options.updateViaCache]); return registration; },
@@ -210,6 +229,8 @@ function page({ href = ORIGIN + PLAY, controlled = false, waiting = false, suppo
   const url = new URL(href);
   const window = { navigator: support ? { serviceWorker: container, connection: { saveData } } : {}, location: { protocol: url.protocol, hostname: url.hostname, search: url.search, pathname: url.pathname, reload: () => { told.reloads++; } } };
   window.window = window;
+  window.document = { querySelector: () => ({ content: mine }) };
+  window.sessionStorage = { getItem: k => session.get(k) ?? null, setItem: (k, v) => session.set(k, v) };
   const store = ['gabalios-den /galios-den/play/ one', 'gabalios-den /galios-den/next/ one'];
   window.caches = { keys: async () => store, delete: async name => { told.deleted.push(name); } };
   vm.runInContext(pageCode, vm.createContext(Object.assign(window, { URLSearchParams, URL, Promise, setTimeout, clearTimeout })));
@@ -234,6 +255,31 @@ test('the page: a build that waits is let in before the game loads, once', async
   p.told.heard.controllerchange();
   assert.equal(p.told.reloads, 1);
   assert.equal(p.told.went, 0);
+});
+
+test('the page: files of another build are never loaded into it', async () => {
+  // The new worker stepped in while this page was on its way: too early for the page to hear of it.
+  const session = new Map();
+  const p = page({ controlled: true, mine: 'one', worker: 'two', session });
+  await p.start();
+  assert.deepEqual(p.told.asked, ['which build']);
+  assert.equal(p.told.went, 0, 'the old page loaded the new files');
+  assert.equal(p.told.reloads, 1);
+
+  const second = page({ controlled: true, mine: 'two', worker: 'two', session });
+  await second.start();
+  assert.equal(second.told.went, 1);
+  assert.equal(second.told.reloads, 0);
+});
+
+test('the page: a mismatch that a new start does not mend does not go round for ever', async () => {
+  const session = new Map();
+  await page({ controlled: true, mine: 'one', worker: 'two', session }).start();
+  const again = page({ controlled: true, mine: 'one', worker: 'two', session });
+  await again.start();
+  assert.equal(again.told.reloads, 0);
+  assert.equal(again.told.went, 1);
+  assert.equal(again.told.removed, 1, 'the copy goes, the network answers');
 });
 
 test('the page: with a second window open the old build plays on', async () => {

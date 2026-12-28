@@ -1,8 +1,9 @@
 // One real browser, one finished web build: installs, starts without a network, updates.
 //   node tools/offline/browser.mjs BUILD_FOLDER [port=8154] [pictures folder]
 // Headless Chrome with a profile of its own. The server answers like GitHub Pages: every file may be
-// kept for ten minutes, under a name that never changes. The second build is the first one with a
-// marked page and a marked loader, so a mixed start would show.
+// kept for ten minutes, under a name that never changes. Later builds are the first one with a
+// marked page and a marked loader, so a mixed start would show. Ten of them follow each other in
+// the end, each opened the moment it waits: a new worker may step in at any point of a page's start.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -15,11 +16,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg' };
 const read = p => fs.readFileSync(path.join(folder, p));
 
-function second() {
-  const page = Buffer.from(read('index.html').toString().replace('<head>', '<head><script>window.denPage="two"</script>'));
-  const loader = Buffer.concat([read('Build/' + loaderName), Buffer.from('\n;window.denLoader="two";')]);
+function later(name) {
+  const page = Buffer.from(read('index.html').toString().replace('<head>', `<head><script>window.denPage="${name}"</script>`).replace(/(name="den-build" content=")[^"]*/, '$1build ' + name));
+  const loader = Buffer.concat([read('Build/' + loaderName), Buffer.from(`\n;window.denLoader="${name}";`)]);
   const changed = { 'index.html': page, ['Build/' + loaderName]: loader };
-  let worker = read('sw.js').toString().replace(/stamp: "[^"]*"/, 'stamp: "the second build"');
+  let worker = read('sw.js').toString().replace(/stamp: "[^"]*"/, 'stamp: "build ' + name + '"');
   for (const [p, body] of Object.entries(changed)) {
     const at = worker.indexOf(`path: "${p}", sha256: "`) + `path: "${p}", sha256: "`.length;
     worker = worker.slice(0, at) + createHash('sha256').update(body).digest('hex') + worker.slice(at + 64);
@@ -69,7 +70,8 @@ async function open() { asked = []; const t = Date.now(); await S('Page.navigate
 async function shot(name) { if (!pictures) return; fs.mkdirSync(pictures, { recursive: true }); await sleep(3500); const r = await S('Page.captureScreenshot', { format: 'jpeg', quality: 86 }); fs.writeFileSync(path.join(pictures, name + '.jpg'), Buffer.from(r.data, 'base64')); }
 const which = () => ev('(window.denPage||"one")+"/"+(window.denLoader||"one")');
 const state = () => ev('navigator.serviceWorker.getRegistration().then(r=>r?[r.installing,r.waiting,r.active].map(w=>w?w.state:"-").join(" "):"none")');
-const copies = () => ev('caches.keys().then(k=>k.join(" | "))');
+// Unity's loader keeps a store of its own beside the copies; it asks again at every start, so it is not counted.
+const copies = () => ev('caches.keys().then(k=>k.filter(n=>n.startsWith("gabalios-den ")).join(" | "))');
 const ACTIVE = 'navigator.serviceWorker.getRegistration().then(r=>!!r&&!!r.active&&!r.installing)';
 
 try {
@@ -85,9 +87,9 @@ try {
   run = await open();
   check('opens with the server gone', run.opened, run.ms + ' ms');
   await shot('offline-start');
-  check('the hall is drawn offline', await ev('document.getElementById("loader")===null'));
+  check('the hall is drawn offline', await until('document.getElementById("loader")===null', 15000));
 
-  changed = second(); broken = 'Build/' + loaderName;
+  changed = later('two'); broken = 'Build/' + loaderName;
   await up();
   run = await open();
   check('a new build is out: the old one still opens', run.opened && (await which()) === 'one/one', await which());
@@ -102,12 +104,30 @@ try {
   check('the new build waits, whole', await until('navigator.serviceWorker.getRegistration().then(r=>!!r.waiting)'), await state());
   run = await open();
   check('the next start is the new build, whole', run.opened && (await until('window.denPage==="two"&&window.denLoader==="two"', 20000)), await which());
-  check('only its copy is left', (await copies()).split('|').length === 1 && (await copies()).includes('second'), await copies());
+  check('only its copy is left', (await copies()).split('|').length === 1 && (await copies()).includes('build two'), await copies());
 
   await down();
   run = await open();
   check('and it opens with the server gone', run.opened && (await which()) === 'two/two', await which());
   await shot('offline-second');
+
+  await up();
+  let mixed = [], stuck = 0;
+  for (let i = 3; i < 13; i++) {
+    changed = later('n' + i);
+    await open();
+    await until(`navigator.serviceWorker.getRegistration().then(r=>!!r.waiting||(!!r.active&&!r.installing&&caches.has(${JSON.stringify('gabalios-den / build n')}+${i})))`);
+    for (let again = 0; again < 2; again++) {
+      const { opened } = await open();
+      if (!opened) stuck++;
+      const [page, loader] = (await which()).split('/');
+      if (page !== loader) mixed.push(page + '/' + loader);
+    }
+  }
+  check('ten more builds, twenty starts: never two builds in one', mixed.length === 0, mixed.join(' '));
+  check('and every start opened', stuck === 0, String(stuck));
+  await open();
+  check('the last of them is the one that plays', await until('window.denPage==="n12"&&window.denLoader==="n12"', 20000), await which());
 } catch (e) { check('no error', false, e.message); }
 
 chrome.kill();

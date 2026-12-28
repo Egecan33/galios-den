@@ -17,7 +17,7 @@ namespace GaliosDen.Platform.Tests
         public void SetUp()
         {
             _folder = Path.Combine(Path.GetTempPath(), "den-offline-" + System.Guid.NewGuid().ToString("N"));
-            Put("index.html", "the page");
+            Put("index.html", "<meta name=\"den-build\" content=\"\"> the page");
             Put("Build/play.wasm.unityweb", "abc");
             Put("StreamingAssets/Music/hall.mp3", "a long song");
             Put("StreamingAssets/Music/tracks.txt", "hall|The Hall|10");
@@ -41,6 +41,7 @@ namespace GaliosDen.Platform.Tests
             OfflineCopy.Write(_folder, "1234567 2026-12-28 18:00Z");
             string worker = File.ReadAllText(Path.Combine(_folder, "sw.js"));
             Assert.That(worker, Does.Contain("stamp: \"1234567 2026-12-28 18:00Z\""));
+            Assert.That(File.ReadAllText(Path.Combine(_folder, "index.html")), Does.Contain("<meta name=\"den-build\" content=\"1234567 2026-12-28 18:00Z\">"), "the page knows its build");
             var paths = Regex.Matches(worker, "path: \"([^\"]+)\"").Cast<Match>().Select(m => m.Groups[1].Value).ToArray();
             Assert.That(paths, Is.EqualTo(new[] { "Build/play.wasm.unityweb", "StreamingAssets/Music/tracks.txt", "index.html" }));
             Assert.That(worker, Does.Contain("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"), "the hash of abc");
@@ -68,7 +69,7 @@ namespace GaliosDen.Platform.Tests
             }
 
             Assert.That(File.Exists(Path.Combine(Template, "icons/icon-180.png")), Is.True, "the iPhone's own");
-            Assert.That(File.ReadAllText(Path.Combine(Template, "index.html")), Does.Contain("manifest.webmanifest").And.Contain("icons/icon-180.png").And.Contain("offline.js"));
+            Assert.That(File.ReadAllText(Path.Combine(Template, "index.html")), Does.Contain("manifest.webmanifest").And.Contain("icons/icon-180.png").And.Contain("offline.js").And.Contain("<meta name=\"den-build\" content=\"\">"));
         }
     }
 }
