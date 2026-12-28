@@ -29,7 +29,7 @@ namespace GaliosDen.Core.Meta
     /// </summary>
     public sealed partial class Progression
     {
-        // Replaced whole only by StartOver (reset all progress); everything else changes it in place.
+        // Replaced whole only by StartOver (reset all progress) and Restore (a backup code); everything else changes it in place.
         private ProgressionState _state;
 
         // A language for this session only (the lang= launch option); never saved.
@@ -166,6 +166,28 @@ namespace GaliosDen.Core.Meta
         {
             get => _state.Muted;
             set => Set(ref _state.Muted, value);
+        }
+
+        /// <summary>The Music slider of Settings, 0 to 100. A device preference; <see cref="Muted"/> silences it without moving it.</summary>
+        public int MusicVolume
+        {
+            get => _state.MusicVolume;
+            set => SetPercent(ref _state.MusicVolume, value);
+        }
+
+        /// <summary>The Effects slider of Settings, 0 to 100: every sound that is not a music track. A device preference.</summary>
+        public int EffectsVolume
+        {
+            get => _state.EffectsVolume;
+            set => SetPercent(ref _state.EffectsVolume, value);
+        }
+
+        private void SetPercent(ref int field, int value)
+        {
+            value = SaveMapper.Percent(value);
+            if (field == value) return;
+            field = value;
+            Changed?.Invoke();
         }
 
         /// <summary>
@@ -870,10 +892,31 @@ namespace GaliosDen.Core.Meta
         public void StartOver(IRandom random)
         {
             if (random == null) throw new ArgumentNullException(nameof(random));
+            Become(ProgressionState.NewGame(random, _state.Language), () => random);
+        }
+
+        /// <summary>
+        /// Another house takes this one's place (a backup code read back): its
+        /// family and everything it owns, in place like <see cref="StartOver"/>.
+        /// The device's preferences stay as they are here. Throws, with nothing
+        /// changed, when <paramref name="save"/> cannot be read.
+        /// </summary>
+        public void Restore(SaveData save)
+        {
+            // Read whole once first: a family that cannot be read must fail before anything here changes.
+            var read = new Progression(save).ToSaveData();
+            Become(SaveMapper.Load(read), ClockRandom);
+        }
+
+        /// <summary>Takes on another family, keeping what belongs to the device: sound, reduced motion, haptics, language, the Tips switch and the Hall's music.</summary>
+        private void Become(ProgressionState fresh, Func<IRandom> random)
+        {
             var old = _state;
-            var fresh = ProgressionState.NewGame(random, old.Language);
+            fresh.Language = old.Language;
             fresh.ReducedMotion = old.ReducedMotion;
             fresh.Muted = old.Muted;
+            fresh.MusicVolume = old.MusicVolume;
+            fresh.EffectsVolume = old.EffectsVolume;
             fresh.HapticsOff = old.HapticsOff;
             fresh.TipsOff = old.TipsOff;
             fresh.VisualCues = old.VisualCues;
@@ -881,7 +924,8 @@ namespace GaliosDen.Core.Meta
             _state = fresh;
             InTheDen = false;
             Live = new HouseLive(this);
-            LiveMapper.Load(null, Live, () => random);
+            LiveMapper.Load(fresh.LiveRecord, Live, random);
+            fresh.LiveRecord = null;
             RefreshUnlocks();
             Changed?.Invoke();
         }
