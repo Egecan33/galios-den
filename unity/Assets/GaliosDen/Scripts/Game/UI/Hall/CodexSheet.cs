@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GaliosDen.Core.Meta;
 using GaliosDen.Game.Art;
 using GaliosDen.Game.Platform;
 using TMPro;
@@ -48,6 +49,7 @@ namespace GaliosDen.Game.UI
         private RectTransform _content;
         private CarvedButton _previous;
         private CarvedButton _next;
+        private CarvedButton _watch;
         private readonly List<TextMeshProUGUI> _facts = new List<TextMeshProUGUI>();
         private readonly List<Chip> _chips = new List<Chip>();
         private TextMeshProUGUI _related;
@@ -94,6 +96,12 @@ namespace GaliosDen.Game.UI
         public event Action<string> Follow;
 
         public event Action Closed;
+
+        /// <summary>Raised when a scene's page is asked to play it.</summary>
+        public event Action<SceneId> Watch;
+
+        /// <summary>The button that plays the scene, while the page of one is open; else null.</summary>
+        public CarvedButton WatchButton => _watch != null && _watch.gameObject.activeSelf ? _watch : null;
 
         /// <summary>The keys of the chips shown now, in order.</summary>
         public IReadOnlyList<string> ChipKeys
@@ -378,6 +386,22 @@ namespace GaliosDen.Game.UI
             }
 
             for (int i = used; i < _facts.Count; i++) _facts[i].gameObject.SetActive(false);
+
+            if (_watch != null) _watch.gameObject.SetActive(entry.Scene.HasValue);
+            if (entry.Scene.HasValue)
+            {
+                if (_watch == null)
+                {
+                    _watch = _ui.Chrome.Button(_content, "Watch", "WATCH THE SCENE", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(620f, 124f), ButtonKind.Primary, () =>
+                    {
+                        if (Entry != null && Entry.Scene.HasValue) Watch?.Invoke(Entry.Scene.Value);
+                    });
+                }
+
+                _watch.gameObject.SetActive(true);
+                ((RectTransform)_watch.transform).anchoredPosition = new Vector2(0f, -y - 76f);
+                y += 160f;
+            }
 
             // Related pages: chips that flow in rows, each opening its entry.
             int chips = 0;

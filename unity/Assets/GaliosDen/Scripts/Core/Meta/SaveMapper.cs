@@ -18,6 +18,8 @@ namespace GaliosDen.Core.Meta
         public int Wallet;
         public bool TutorialDone;
         public bool CreditsSeen;
+        public readonly HashSet<SceneId> ScenesSeen = new HashSet<SceneId>();
+        public int SagaDescents;
         public bool ReducedMotion;
         public bool Muted;
         public int MusicVolume = 100;
@@ -137,6 +139,8 @@ namespace GaliosDen.Core.Meta
             state.Gear.PruneBodies(id => state.Bloodline.TryGet(id, out var fallen) && fallen.Fate == HeirFate.Fell && !fallen.IsLaidToRest);
             LoadCodex(data.codex ?? new CodexRecord(), state.Codex);
             LoadStats(data.stats ?? new StatsRecord(), state.Stats);
+            LoadScenes(settings, state);
+            state.SagaDescents = Math.Max(0, data.bloodline?.sagaDescents ?? 0);
             var pactRecord = data.pact ?? new PactRecord();
             state.Pact.Opened = pactRecord.opened == 0 ? PactRules.OpenForOldSave(state.Stats.BossesBeaten, state.Pact) : pactRecord.opened == 2;
 
@@ -163,6 +167,8 @@ namespace GaliosDen.Core.Meta
                 {
                     tutorialDone = state.TutorialDone,
                     creditsSeen = state.CreditsSeen,
+                    scenesSeen = Names(Sorted(state.ScenesSeen)),
+                    scenesKept = true,
                     reducedMotion = state.ReducedMotion,
                     muted = state.Muted,
                     musicCut = 100 - state.MusicVolume,
@@ -186,6 +192,7 @@ namespace GaliosDen.Core.Meta
                 legacy = state.Legacy.Save(),
             };
 
+            data.bloodline.sagaDescents = state.SagaDescents;
             foreach (var find in state.Heirlooms.Found)
             {
                 data.heirlooms.Add(new HeirloomRecord { heirloom = find.Heirloom.ToString(), foundBy = find.HeirId });
@@ -196,6 +203,28 @@ namespace GaliosDen.Core.Meta
         }
 
         internal static int Percent(int value) => Math.Max(0, Math.Min(100, value));
+
+        /// <summary>
+        /// A save from before the scenes has its past behind it: the opening
+        /// and whatever its family has already done count as seen, so nothing
+        /// plays out of place and every scene it has earned is in the Codex.
+        /// </summary>
+        private static void LoadScenes(SettingsRecord settings, ProgressionState state)
+        {
+            foreach (var name in Items(settings.scenesSeen))
+            {
+                if (TryParse(name, out SceneId scene)) state.ScenesSeen.Add(scene);
+            }
+
+            if (settings.scenesKept) return;
+            state.ScenesSeen.Add(SceneId.Opening);
+            if (state.Bloodline.SagaEnded) state.ScenesSeen.Add(SceneId.KeeperFalls);
+            foreach (var scene in Scenes.All)
+            {
+                var boss = Scenes.BossOf(scene);
+                if (boss.HasValue && scene != SceneId.KeeperFalls && state.Stats.HasBeaten(boss.Value)) state.ScenesSeen.Add(scene);
+            }
+        }
 
         private static void LoadPact(PactRecord record, PactBook book)
         {

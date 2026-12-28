@@ -26,7 +26,8 @@ namespace GaliosDen.Game.EditTests
     /// floors, a gene the breeding roll can draw, a combo of two such genes
     /// that may share a body, an heirloom or pact condition behind a boss
     /// that can be met, an event that can be dealt, a feat whose rule the
-    /// tables can meet, and a lesson whose trigger exists.
+    /// tables can meet, a lesson whose trigger exists, and a scene that comes
+    /// due when its boss falls.
     /// </summary>
     public sealed class CodexReachTests
     {
@@ -70,6 +71,7 @@ namespace GaliosDen.Game.EditTests
             Assert.That(Reachable("enemy:no-such-enemy"), Is.False);
             Assert.That(Reachable("lesson:basics:NoSuchLesson"), Is.False);
             Assert.That(Reachable("nosuch:page"), Is.False);
+            Assert.That(Reachable("scene:NoSuchScene"), Is.False);
         }
 
         private static bool Reachable(string key)
@@ -93,6 +95,7 @@ namespace GaliosDen.Game.EditTests
                 case "feat": return Enum.TryParse(id, out FeatId feat) && FeatReachable(feat);
                 case "pact": return PactReachable(id);
                 case "lesson": return LessonReachable(LessonCatalog.Get(id));
+                case "scene": return Enum.TryParse(id, out SceneId scene) && SceneReachable(scene);
                 default: return false;
             }
         }
@@ -190,6 +193,14 @@ namespace GaliosDen.Game.EditTests
                 // Counters with no ceiling: generations, streaks, gold carried out, bargains.
                 default: return true;
             }
+        }
+
+        /// <summary>The opening comes to a family that has never gone down; every other scene comes when its boss falls to a family for the first time.</summary>
+        private static bool SceneReachable(SceneId scene)
+        {
+            if (scene == SceneId.Opening) return Scenes.OpeningDue(new Progression());
+            var boss = Scenes.BossOf(scene);
+            return boss.HasValue && Bosses.Contains(boss.Value) && Scenes.DueAtFall(new Progression(), GameModeId.Bloodline, boss.Value) == scene;
         }
 
         private static bool PactReachable(string id)

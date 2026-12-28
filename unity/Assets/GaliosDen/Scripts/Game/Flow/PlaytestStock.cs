@@ -39,6 +39,12 @@ namespace GaliosDen.Game.Flow
             }
 
             family.Record(past);
+            // This family's story was never played, so its scenes are not owed: they wait in the Codex.
+            foreach (var scene in Scenes.All)
+            {
+                if (Scenes.Happened(family, scene)) family.MarkSeen(scene);
+            }
+
             family.OfferChildren(random);
             family.ChooseHeir(0);
 

@@ -145,6 +145,11 @@ namespace GaliosDen.Core.Meta
             if (family.NeedsHeir) family.SendDown(HeirChoice.Strongest(family));
             family.BottomlessPurse = false;
             family.SetWalletForDevHouse(HalfPurse);
+            foreach (var scene in Scenes.All)
+            {
+                if (Scenes.Happened(family, scene)) family.MarkSeen(scene);
+            }
+
             return family;
         }
 
@@ -580,6 +585,10 @@ namespace GaliosDen.Core.Meta
             foreach (var lesson in LessonCatalog.All.Concat(LessonCatalog.Secrets)) codex.Learn(lesson.Id);
             family.TutorialDone = true;
             family.CreditsSeen = true;
+            foreach (var scene in Scenes.All)
+            {
+                if (Scenes.Happened(family, scene)) family.MarkSeen(scene);
+            }
 
             // Pages known before the read marks: the Codex marks them read on first open instead of a NEW on every one.
             codex.PagesPredateTracking = true;

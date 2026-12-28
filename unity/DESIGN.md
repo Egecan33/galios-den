@@ -1190,6 +1190,69 @@ Low-poly toon stays; what changed is the finish. The rules, so new figures keep 
 - **Bosses.** Same scale, anchors and ids as before. One thing each to remember: the Hexmother's drooping nose and scarf, the Colossus's heart in the gap of broken ribs, the Shade Knight's horned shoulders and torn cloak, the First Keeper's cowl and pleated stone robe.
 - **Enemies.** The fourteen named biome enemies that looked weakest beside the rest were rebuilt with the same parts and kept their outline. The common ones share `CastBuilder.Cloth`, which now shades its folds. Bent things (tails, horns, hats, straws) run on a curve unless `Sweep` is told they are kinked, and a cape's lining has the folds of its outside.
 
+## Scenes
+
+Seven short scenes tell the story of the den (what everyone says at the gate, one thing from each warden, what the den was for from the First Keeper, whose place it was at the end). They are played by the real models in the real Hall and the real corridor; nothing is a video.
+
+- **Who owns what.** Words, order and "when" are Core: `Core/Story/SceneLines.cs` (every spoken line: id, speaker, seconds, English) and `Core/Meta/Scenes.cs` (`Build` puts them on shots from the save, as `Credits.Build` does). Pictures are `Game/Flow/ScenePlayer*.cs` (one method that sets a shot up, one that runs it), bars and text `Game/UI/SceneView.cs`, acting `HeirActing`, `WardenActing`, `GalioModel`.
+- **When.** The opening: first launch, before the house is named, and it hands over to the naming sheet over the same picture, with no black between. A boss's scene: the first time the family beats it on its own descent (Bloodline mode), on the spot, after the finisher's words and before the spoils and the gate. Never for the autopilot, with `scenes=0`, for a boss met in another mode; the opening also never with `naming=0` or `dev`. A scene is marked seen on its first frame, so one that was closed half-way does not come back uninvited. The First Keeper's and Ultimate Gabalio's scenes are owed: a family that missed one (a win outside a descent, scenes off) gets it on the way back to the Hall. The credits stay where they were, after the summary; the secret boss's first fall now calls the reprise.
+- **The run knows nothing of it.** Nothing in a scene is rolled, paid or saved in the run. The run is saved before the scene, and behind the scene's last black the corridor, the heir's place, the camera, the music and the HUD are put back.
+- **Old saves** count the opening and every fall they already have as seen, quietly. All can be watched.
+- **Codex: Scenes.** A page for each scene, sealed until seen or earned, with WATCH THE SCENE. The true end is not listed before it happened, like his own page. The opening is open to any family that has gone down once.
+- **Control.** A tap (Space, Enter) is the next line; holding, or Back, leaves. Every shot says where everything stands when it begins, so tapping fast or leaving at any moment never leaves a lantern out, a night in the Hall or the heir with closed eyes (`SceneFlowTests` leaves every scene in every line, twice).
+- **Text.** One line at a time, two rows at most, in the lower bar, never over a face, still while it is read. It stays for the longer of reading time (a moment, then 14 letters a second, 3 to 9 seconds) and its spoken length. Words come 0.3 s after a cut: one looks first, then reads. A character's line has the name over it, the narrator's has none.
+- **Voices.** A line meant for a voice has no name and no number in it; lines that have one ("It took the House of ...") are only read. A recording is `Resources/Voice/<language>/<id>` or `Resources/Voice/<id>`; none is no mistake (a warden then murmurs as in a fight). The scene waits for a longer one and cuts it with a tap.
+- **Camera.** The heir stands on one side of the line and the warden on the other, and the camera stays on one side of it: the heir looks to the right of the picture, the warden to the left. A move is slow, eased and has one reason; a cut comes on a movement or a sound. Close-ups are framed on the real eyes of the model (`On`), not on a guessed height. The bars slide in over the fight's last picture and out again over the run. Every shot says where the eye belongs (`ScenePlayer.Focused`: a point, the metres round it that stay sharp, how soft the rest, seconds), a close-up its face, and three shots pull it: to what gets up behind the heir, to the lantern, to the key. A graphics level with a blur follows it; the light alone says the same on the others.
+- **Light.** One idea a scene, and it changes once: the lanterns catch; the statue's eyes light; the page goes dry; the lights leave the bones; the court empties; the lantern goes out; the red goes out of his eyes.
+- **Reduced motion.** Every shot is a still picture as the line leaves it, with a short black between; no shake, no drift.
+- **The mark.** Since he gave up the key (`Progression.HoldsTheKey`, which is the record of his fall, nothing new in the save) the stone face in the Hall has gold eyes and the key hangs on the right of the gate. It follows Reset all progress.
+
+**Shot list.** Lens is the vertical angle on a phone; length is the line's, or as given.
+
+| Scene, shot | What it says | Frame and move | Light, sound |
+| --- | --- | --- | --- |
+| **Opening** DenAtNight | a mountain, and something carved in it | wide, 46, slow push from the valley | night, all lights out; wind |
+| LanternsCatch | somebody keeps this gate | medium on the mouth, push | left lantern, then right; two soft strikes |
+| MouthLights | it is warm inside | low before the steps, creeping in | the glow comes up between the teeth |
+| EyesOpen | it is a face, and it looks at you | tilt up from the mouth to the eyes | the eyes last, on "your family's turn" |
+| Title | the menu's own framing | glides into it, bars open | as the Hall is |
+| **Gabalio, floor 3** PastTheStatue | a statue again | over the heir's shoulder, 41, push | dark; his eyes light just before he speaks |
+| BehindYou | it is behind you | the heir's face, he rises out of focus behind | torch on the heir, embers behind |
+| StoneGetsUp (2.4 s) | he does nothing. That is the joke | reverse, low, 47 | one dum |
+| **Hexmother** PagesFall | the pages of names come down | wide, she kneels in them | cold, slow paper |
+| SheLooksUp | she had two sons | her face | her own light on it |
+| TheOtherOne | the heir does not know who is meant | the heir's face, looking down at her | pages pass |
+| **Bone Colossus** WhatItIsMadeOf | those are people | slow pan over the ribs | forge light from below |
+| TheyLeave | they go | medium; his head lifts | lights leave the bones, his eyes go out with the last |
+| OneStops | one of them knows the heir | the heir's face, one light stays beside it | only that light |
+| **Shade Knight** SameStance | the same stance, twice | two-shot from the side, both kneel to the sword | moon through dust |
+| UnderTheHelmet | there is somebody in there | his helmet, 36 | amber eyes |
+| NeverHeard | the heir has never heard of him | the heir's face, the eyes go down | |
+| CourtEmpties (3 s) | nobody else ever will | wide from behind the heir | he goes in motes |
+| **First Keeper** KeeperStands | he is not angry | wide, the lantern the only light | |
+| KeeperFace | the gold was bait | from the lock on his chest up to the face | lantern |
+| HeirListens | this is about us | the heir's face | lantern from below |
+| KeeperLeans | he is ashamed, a little | he leans in, over the heir's shoulder | |
+| LanternOffered | take my place | the lantern between them, the heir reaches | the lantern grows |
+| HeirRefuses | no | the heir's face, the hand comes back | |
+| LanternGoesOut (3 s) | that was all that kept him | close on the glass | gutters twice, out; the last chain |
+| WayDown | what it cost | wide, the heir small before him, his eyes dark | nothing left but the corridor |
+| GateHears | far above | the stone face at night | teal eyes |
+| EyesTurnRed (2.6 s) | he heard | closer | teal goes out, red comes; one low note |
+| LeavesTheGate | he walks away from it | from outside, low, into the mouth | a shape with two red eyes; it turns, the key on its back, and the gold and the lanterns go out after it |
+| **True end** Kneels (3.6 s) | he goes down on one knee | low wide, the ground answers | red |
+| HeadBowed | he has been tired a long time | his head, going down | red |
+| RedLeaves | it was never for me | his face, coming up | the red goes out, gold comes; the only light that changes |
+| KeyOffered | here, cousin | the heir in front, the key toward us | gold |
+| KeyTaken | the heir has it | the heir's face, the key comes in upright | torch |
+| KeyInTheStone (2.6 s) | it fits | the sign beside the gate, close | the key turns; the sign lights |
+| KeyTurns | the gate wakes for somebody new | the heir from the side, the face above | mouth, lanterns, eyes, gold |
+| NamesRise | the ones who did not come back | up over the mountain with them | one small light and a name for each fallen heir (40 at most, then a count, as in the credits); they rise in four lanes so no two names cross, and a light leaves its lane when its name has gone |
+| GateOpen | the key hangs where anybody can reach it | from the sign and the lantern to the key and the eye above | gold |
+| BackDown | and there is more | the heir on the steps, going down | the mouth's light |
+
+**How a scene is looked at.** `SCENE_FILM="KeeperFalls@390x844-en" python3 tools/u10.py play <checkout> SceneFilm` writes a picture every twelfth of a second of the scene's own time, and `python3 tools/scene_film.py KeeperFalls` makes the strip and the video. `SceneGallery` takes two pictures a line at the sizes the game must work at and holds the text to the text rule.
+
 ## Architecture
 
 ```text

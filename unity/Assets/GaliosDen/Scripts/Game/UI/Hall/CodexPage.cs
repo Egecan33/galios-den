@@ -165,6 +165,9 @@ namespace GaliosDen.Game.UI
 
         public CodexSheet Sheet => _sheet;
 
+        /// <summary>Raised when a scene's page is asked to play it.</summary>
+        public event System.Action<SceneId> WatchScene;
+
         public bool SheetOpen => _sheet != null && _sheet.Open;
 
         public CodexPhotos Photos => _photos;
@@ -623,6 +626,7 @@ namespace GaliosDen.Game.UI
                 _sheet.Showing += Read;
                 _sheet.Closed += SaveReadMarks;
                 _sheet.Follow += key => OpenEntry(key);
+                _sheet.Watch += scene => WatchScene?.Invoke(scene);
             }
 
             _sheet.Show(shelf.Entries, index, shelf.Section.Tint);

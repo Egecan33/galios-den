@@ -75,14 +75,70 @@ namespace GaliosDen.Game.Characters
         private static readonly Color WrathEye = Palette.Hex(0xFF3B2E);
 
         /// <summary>Ultimate Galio: red glowing eyes, red runes, a red core and lantern.</summary>
-        public bool Wrath { get; set; }
+        public bool Wrath
+        {
+            get => _wrath;
+            set
+            {
+                if (_wrath == value) return;
+                _wrath = value;
+                // The light in his stone is baked before anyone knows which of the two he is.
+                if (_sealed) Recolour();
+            }
+        }
 
-        private Color Glow => Wrath ? WrathRed : BaseGlow;
-        private Color Hot => Wrath ? WrathHot : BaseHot;
-        private Color Deep => Wrath ? WrathDeep : BaseDeep;
-        private Color CoreLight => Wrath ? WrathHot : BaseCoreLight;
-        private Color Teal => Wrath ? WrathRed : BaseTeal;
-        private Color EyeLight => Wrath ? WrathEye : BaseEyeLight;
+        private bool _wrath;
+
+        /// <summary>
+        /// The red leaving him, 0 to 1: his light goes from the wrath's red back
+        /// to amber, and his eyes to a warm gold they never had before. Only the
+        /// last scene moves it (unity/DESIGN.md, "Scenes"); in a fight it is 0.
+        /// </summary>
+        public float Peace
+        {
+            get => _peace;
+            set
+            {
+                float step = Mathf.Round(Mathf.Clamp01(value) * PeaceSteps) / PeaceSteps;
+                if (step == _peace) return;
+                _peace = step;
+                // The light baked into his stone is rewritten once a step, never per frame.
+                if (_sealed) Recolour();
+            }
+        }
+
+        /// <summary>
+        /// How much light is left in him, 1 as he fights down to almost none:
+        /// a statue again, until something wakes him. Only the scenes move it.
+        /// </summary>
+        public float Embers
+        {
+            get => _douse;
+            set
+            {
+                float step = Mathf.Max(0.04f, Mathf.Round(Mathf.Clamp01(value) * PeaceSteps) / PeaceSteps);
+                if (step == _douse || Crumbled) return;
+                _douse = step;
+                _statue = true;
+                if (_sealed) Recolour();
+            }
+        }
+
+        /// <summary>His eyes burn whatever is left of the rest: a shape in the dark that looks at you.</summary>
+        public bool Glares { get; set; }
+
+        private bool _statue;
+        private const float PeaceSteps = 24f;
+        private static readonly Color PeaceEye = Palette.Hex(0xFFB060);
+        private static readonly Color PeaceGold = Palette.Hex(0xFF8E2A);
+        private float _peace;
+
+        private Color Glow => Wrath ? Color.Lerp(WrathRed, BaseGlow, _peace) : BaseGlow;
+        private Color Hot => Wrath ? Color.Lerp(WrathHot, BaseHot, _peace) : BaseHot;
+        private Color Deep => Wrath ? Color.Lerp(WrathDeep, BaseDeep, _peace) : BaseDeep;
+        private Color CoreLight => Wrath ? Color.Lerp(WrathHot, BaseCoreLight, _peace) : BaseCoreLight;
+        private Color Teal => Wrath ? Color.Lerp(WrathRed, PeaceGold, _peace) : BaseTeal;
+        private Color EyeLight => Wrath ? Color.Lerp(WrathEye, PeaceEye, _peace) : BaseEyeLight;
 
         // Where each arch section goes when the shell breaks: ring height, angle (degrees; -90 is in front of him), radius, speed.
         // Sections in build order: outer right, outer left, inner right, inner left, door right, door left.
@@ -321,6 +377,41 @@ namespace GaliosDen.Game.Characters
 
         /// <summary>A last flare, then down on one knee: the lantern fades, the shoulder stones fall, the key slides out and plants itself in the floor. Impact: the fall.</summary>
         public float Death() => Crumbled ? 0f : _actions.Death();
+
+        /// <summary>Goes down on one knee and stays there (the last scene). See <see cref="Offer"/>.</summary>
+        public float Kneel() => Crumbled ? 0f : _actions.Kneel();
+
+        /// <summary>The same, already done when the picture opens.</summary>
+        public void KneelAtOnce()
+        {
+            if (!Crumbled) _actions.KneelAtOnce();
+        }
+
+        /// <summary>The gate key down his back: hidden once it is in his hand.</summary>
+        public void ShowKey(bool shown)
+        {
+            if (key != null) key.gameObject.SetActive(shown);
+        }
+
+        /// <summary>While kneeling: how far his left hand is held out, 0 to 1.</summary>
+        public float Offer
+        {
+            get => _actions != null ? _actions.Offer : 0f;
+            set { if (_actions != null) _actions.Offer = value; }
+        }
+
+        /// <summary>Where he looks, in degrees over what his clip asks: x lifts his head, y turns it.</summary>
+        public Vector2 Look
+        {
+            get => _actions != null ? _actions.Look : default;
+            set { if (_actions != null) _actions.Look = value; }
+        }
+
+        /// <summary>Gets up off his knee.</summary>
+        public void Stand() => _actions?.Stand();
+
+        /// <summary>His left hand: what he holds out hangs here.</summary>
+        public Transform OpenHand => fistLeft;
 
         /// <summary>Jumps to a phase's look without a clip (a fight that starts late).</summary>
         public void SetPhase(int phase)
@@ -759,7 +850,7 @@ namespace GaliosDen.Game.Characters
 
         /// <summary>
         /// Recolours the baked light: the amber seams run toward white-hot with
-        /// the phase (the teal sigils and eye slots stay teal), and everything
+        /// the phase (the teal sigils and eye slots stay teal, or red on the secret boss), and everything
         /// dims as he goes dark. Once per change, never per frame.
         /// </summary>
         private void Recolour()
@@ -779,9 +870,21 @@ namespace GaliosDen.Game.Characters
                     }
 
                     bool warm = c.r > c.b + 0.1f;
-                    var lit = warm ? Color.Lerp(c, Hot, heat) : c;
+                    var own = c;
+                    // The secret boss: eyes and runes are red, core and lantern burn down to embers, until the last scene.
+                    if (_wrath) own = Color.Lerp(warm ? Color.Lerp(c, WrathHot, 0.6f) : WrathRed, warm ? c : PeaceGold, _peace);
+                    var lit = warm ? Color.Lerp(own, Hot, heat) : own;
                     float level = warm ? 0.6f + 0.4f * _heat : 1f;
                     lit.a = Mathf.Min(1f, c.a * level * _douse);
+                    if (_statue)
+                    {
+                        // A stone whose light has gone out is dark there too, not pale.
+                        float tone = Mathf.Lerp(0.14f, 1f, _douse);
+                        lit.r *= tone;
+                        lit.g *= tone;
+                        lit.b *= tone;
+                    }
+
                     dst[v] = lit;
                 }
 
@@ -928,6 +1031,7 @@ namespace GaliosDen.Game.Characters
 
             // Eye slots: pale teal bars, kept soft; the rig's blink squints them.
             float eyes = Mathf.Max(0f, (0.8f + x.Eyes + _flare * 0.5f) * Mathf.Min(g, 1.5f) * (Phase == 3 ? 1.15f : 1f));
+            if (Glares) eyes = Mathf.Max(eyes, 1.6f);
             for (int s = 0; s < 2; s++)
             {
                 var eye = s == 0 ? eyeLeft : eyeRight;

@@ -154,6 +154,9 @@ namespace GaliosDen.Game.Characters
         /// </summary>
         [System.NonSerialized] public float gaze;
 
+        /// <summary>How far the eyes are closed, 0 open to 1 shut: a statue asleep, a glance lowered. A blink still goes over it. Set by the scenes.</summary>
+        [System.NonSerialized] public float eyelids;
+
         private bool _gazing;
 
         [Tooltip("Metres of slow side-to-side weight shift; 0 stands still.")]
@@ -544,7 +547,7 @@ namespace GaliosDen.Game.Characters
             }
 
             _blinkTimer -= dt;
-            float open = _blinkTimer > 0 ? 0.12f : 1f;
+            float open = Mathf.Min(_blinkTimer > 0 ? 0.12f : 1f, Mathf.Lerp(1f, 0.04f, eyelids));
             foreach (var eye in eyes)
             {
                 if (eye == null) continue;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using GaliosDen.Core.Combat.Patterns;
 using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
@@ -155,6 +156,30 @@ namespace GaliosDen.Core.Meta
             get => _state.CreditsSeen;
             set => Set(ref _state.CreditsSeen, value);
         }
+
+        /// <summary>
+        /// Whether a scene of the story has played for this family (or, in a
+        /// save from before the scenes, was already behind it). Each plays by
+        /// itself once; its Codex page plays it again.
+        /// </summary>
+        public bool HasSeen(SceneId scene) => _state.ScenesSeen.Contains(scene);
+
+        /// <summary>Marks a scene as seen; a second time changes nothing.</summary>
+        public void MarkSeen(SceneId scene)
+        {
+            if (_state.ScenesSeen.Add(scene)) Changed?.Invoke();
+        }
+
+        /// <summary>Descents the family had made when the First Keeper fell, that one included; 0 until then and in a save from before it was written down.</summary>
+        public int SagaDescents => _state.SagaDescents;
+
+        /// <summary>
+        /// The secret boss gave up his key: from then on the stone eyes at the
+        /// gate are gold and the key hangs beside them. Read from the family's
+        /// record, so an older save that beat him has it at once, and Reset all
+        /// progress takes it away with everything else.
+        /// </summary>
+        public bool HoldsTheKey => Stats.HasBeaten(BossId.UltimateGalio);
 
         public bool ReducedMotion
         {
@@ -1147,6 +1172,8 @@ namespace GaliosDen.Core.Meta
                 if (stats.BeatFirstKeeper && !Bloodline.SagaEnded)
                 {
                     Bloodline.EndSaga();
+                    // The descent being recorded counts: its heir's own tally is only raised below.
+                    _state.SagaDescents = 1 + Bloodline.All.Sum(h => h.Descents);
                     summary.SagaEnded = true;
                 }
 
@@ -1175,6 +1202,7 @@ namespace GaliosDen.Core.Meta
             bool firstDaily = report.Mode == GameModeId.DailyDen && report.DailyDate > 0 && !PlayedDaily(report.DailyDate);
             Codex.Absorb(stats);
             RecordStats(report, rules, heir, summary);
+            summary.FirstFalls = Stats.BossesBeaten.Where(b => !beatenBefore.Contains(b)).ToList();
             RecordDaily(report, summary);
 
             if (stats.BossesDefeated.Contains(BossId.ShadeKnight)) summary.CursesUnlocked = Curses.Unlock();

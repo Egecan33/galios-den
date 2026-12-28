@@ -15014,3 +15014,263 @@ msgstr "GOLD"
 #. On the shared picture; the generation is a Roman number (same in German)
 msgid "{class}  ·  Generation {generation}"
 msgstr "{class}  ·  Generation {generation}"
+
+#. the opening: what everyone in the valley says
+#: Core/Story/SceneLines.cs
+msgid "The First Keeper dug a den under the mountain and filled it with the valley's gold."
+msgstr "Der Erste Wächter grub einen Bau unter den Berg und füllte ihn mit dem Gold des Tals."
+
+#: Core/Story/SceneLines.cs
+msgid "He left the gate to his own blood. Gabalio has stood at it ever since."
+msgstr "Das Tor überließ er seinem eigenen Blut. Seitdem steht Gabalio davor."
+
+#: Core/Story/SceneLines.cs
+msgid "Many went down for the gold. The den kept most of them."
+msgstr "Viele stiegen des Goldes wegen hinab. Die meisten behielt der Bau."
+
+#: Core/Story/SceneLines.cs
+msgid "Now it is your family's turn. When one of you falls, the next one goes."
+msgstr "Jetzt ist deine Familie an der Reihe. Fällt einer von euch, geht der Nächste."
+
+#. Gabalio, a statue on one knee, to the heir who walks past him
+#: Core/Story/SceneLines.cs
+msgid "Go on, then. Stone gets up again. You people don't."
+msgstr "Na, geh schon. Stein steht wieder auf. Ihr nicht."
+
+#. 'he' is the First Keeper; the heir does not know that yet
+#: Core/Story/SceneLines.cs
+msgid "You stand the way he stood. Has nobody told you?"
+msgstr "Du stehst da wie er damals. Hat dir das keiner gesagt?"
+
+#. the Hexmother; dry: the ink on the name
+#: Core/Story/SceneLines.cs
+msgid "I write down every name that comes through that gate. Yours is already dry."
+msgstr "Ich schreibe jeden Namen auf, der durch dieses Tor kommt. Deiner ist schon trocken."
+
+#: Core/Story/SceneLines.cs
+msgid "I had two sons. One was given the gate."
+msgstr "Ich hatte zwei Söhne. Einer bekam das Tor."
+
+#. the heir comes from the other one
+#: Core/Story/SceneLines.cs
+msgid "Nobody ever asks about the other one."
+msgstr "Nach dem anderen fragt nie jemand."
+
+#. the dead the Bone Colossus is built from
+#: Core/Story/SceneLines.cs
+msgid "The forge was as far as they got. Somebody found a use for them."
+msgstr "Bis zur Schmiede haben sie es geschafft. Irgendwer fand Verwendung für sie."
+
+#. the Bone Colossus, with many dead inside it
+#: Core/Story/SceneLines.cs
+msgid "Thank you. It was getting crowded in here."
+msgstr "Danke. Es wurde langsam eng hier drin."
+
+#. some of the dead in the Colossus
+#: Core/Story/SceneLines.cs
+msgid "Some of them were family."
+msgstr "Einige gehörten zur Familie."
+
+#. the Shade Knight, the first of the player's own house who went down
+#: Core/Story/SceneLines.cs
+msgid "You fight the way I did. I taught it at home, before anyone wrote the family down."
+msgstr "Du kämpfst wie ich. Ich habe es zu Hause gelehrt, bevor jemand die Familie aufschrieb."
+
+#: Core/Story/SceneLines.cs
+msgid "They offered me a place here. I took it, so that somebody would remember me."
+msgstr "Man bot mir hier einen Platz an. Ich nahm ihn, damit sich jemand an mich erinnert."
+
+#: Core/Story/SceneLines.cs
+msgid "You have never heard of me. No. I can see that."
+msgstr "Du hast nie von mir gehört. Nein. Das sehe ich."
+
+#. the First Keeper
+#: Core/Story/SceneLines.cs
+msgid "So it was you. Good. I was beginning to think nobody was left."
+msgstr "Du also. Gut. Ich dachte schon, es wäre keiner mehr übrig."
+
+#: Core/Story/SceneLines.cs
+msgid "The gold was bait. I had to get you down here somehow."
+msgstr "Das Gold war der Köder. Irgendwie musste ich euch ja herunterholen."
+
+#: Core/Story/SceneLines.cs
+msgid "I had two sons. The younger got the gate."
+msgstr "Ich hatte zwei Söhne. Der jüngere bekam das Tor."
+
+#: Core/Story/SceneLines.cs
+msgid "The elder got nothing. I wanted his children hungry enough to come back."
+msgstr "Der ältere bekam nichts. Seine Kinder sollten hungrig genug sein, um zurückzukommen."
+
+#: Core/Story/SceneLines.cs
+msgid "And here you are. Take the lantern. This place is yours now."
+msgstr "Und da bist du. Nimm die Laterne. Das hier gehört jetzt dir."
+
+#. never name Gabalio here
+#: Core/Story/SceneLines.cs
+msgid "Far above, the one at the gate heard every word."
+msgstr "Weit oben hat der am Tor jedes Wort gehört."
+
+#. it: the gate
+#: Core/Story/SceneLines.cs
+msgid "For the first time since he was put there, he walks away from it."
+msgstr "Zum ersten Mal, seit man ihn dort hingestellt hat, geht er weg."
+
+#. Gabalio's end
+#: Core/Story/SceneLines.cs
+msgid "I have stood at that gate longer than your family has had a name."
+msgstr "Ich stehe an diesem Tor, seit eure Familie noch keinen Namen hatte."
+
+#. it: the den, the Keeper's place; he: the First Keeper
+#: Core/Story/SceneLines.cs
+msgid "It was never for me. He could have said so."
+msgstr "Es war nie für mich. Er hätte es sagen können."
+
+#. he holds out the key
+#: Core/Story/SceneLines.cs
+msgid "Here, cousin. I am tired of saying no."
+msgstr "Hier, Vetter. Ich bin es leid, Nein zu sagen."
+
+#. it: the key of the gate
+#: Core/Story/SceneLines.cs
+msgid "No keeper ever used it to let anybody out."
+msgstr "Kein Wächter hat damit je einen hinausgelassen."
+
+#: Core/Story/SceneLines.cs
+msgid "The gate stays open. There are still people down there."
+msgstr "Das Tor bleibt offen. Da unten sind noch Menschen."
+
+#: Core/Story/SceneLines.cs
+msgid "And the den is deeper than anyone ever wrote down."
+msgstr "Und der Bau ist tiefer, als je einer aufgeschrieben hat."
+
+#. {heir}: name and epithet; it: the First Keeper's lantern
+#: Core/Meta/Scenes.cs
+msgid "{heir} leaves it in his hand."
+msgstr "{heir} lässt sie in seiner Hand."
+
+#. the same when the save does not say who it was
+#: Core/Meta/Scenes.cs
+msgid "The lantern stays in his hand."
+msgstr "Die Laterne bleibt in seiner Hand."
+
+#. {g}: generations; {d}: descents the family has made
+#: Core/Meta/Scenes.cs
+msgid "It took the House of {house} {g, plural, one {# generation} other {# generations}} and {d, plural, one {# descent} other {# descents}} to get here."
+msgstr "Das Haus {house} hat dafür {g, plural, one {# Generation} other {# Generationen}} und {d, plural, one {# Abstieg} other {# Abstiege}} gebraucht."
+
+#. the gate key
+#: Core/Meta/Scenes.cs
+msgid "{heir} takes the key, for the House of {house}."
+msgstr "{heir} nimmt den Schlüssel, für das Haus {house}."
+
+#: Core/Meta/Scenes.cs
+msgid "The House of {house} takes the key."
+msgstr "Das Haus {house} nimmt den Schlüssel."
+
+#. the den lets its dead go; nobody of this family died there
+#: Core/Meta/Scenes.cs
+msgid "Nobody of the House of {house} was down there. Plenty of others were."
+msgstr "Aus dem Haus {house} war niemand dort unten. Von den anderen viele."
+
+#. exactly one died
+#: Core/Meta/Scenes.cs
+msgid "One of the House of {house} goes home tonight."
+msgstr "Aus dem Haus {house} geht heute Nacht jemand heim."
+
+#. {n}: 2 or more
+#: Core/Meta/Scenes.cs
+msgid "{n} of the House of {house} go home tonight."
+msgstr "Aus dem Haus {house} gehen heute Nacht {n} heim."
+
+#. titles of the scenes, on their Codex pages
+#: Core/Meta/Scenes.cs
+msgid "The Gate"
+msgstr "Das Tor"
+
+#: Core/Meta/Scenes.cs
+msgid "Past the Statue"
+msgstr "An der Statue vorbei"
+
+#. the ink on a name
+#: Core/Meta/Scenes.cs
+msgid "Dry Ink"
+msgstr "Trockene Tinte"
+
+#. it is crowded inside the Bone Colossus
+#: Core/Meta/Scenes.cs
+msgid "Crowded"
+msgstr "Es wird eng"
+
+#: Core/Meta/Scenes.cs
+msgid "The First to Go Down"
+msgstr "Der erste Abstieg"
+
+#: Core/Meta/Scenes.cs
+msgid "The Lantern Goes Out"
+msgstr "Die Laterne erlischt"
+
+#: Core/Meta/Scenes.cs
+msgid "The Key"
+msgstr "Der Schlüssel"
+
+#. one line on each page
+#: Core/Meta/Scenes.cs
+msgid "Who dug the den, who stands at its gate, and why the family goes down."
+msgstr "Wer den Bau grub, wer am Tor steht und warum die Familie hinabsteigt."
+
+#: Core/Meta/Scenes.cs
+msgid "Gabalio falls for the first time, and does not stay down."
+msgstr "Gabalio fällt zum ersten Mal und bleibt nicht liegen."
+
+#: Core/Meta/Scenes.cs
+msgid "The Hexmother has a name to write and a son nobody asks about."
+msgstr "Die Hexenmutter hat einen Namen zu schreiben und einen Sohn, nach dem niemand fragt."
+
+#: Core/Meta/Scenes.cs
+msgid "The Bone Colossus comes apart, and the ones inside it leave."
+msgstr "Der Knochenkoloss zerfällt, und die in ihm gehen fort."
+
+#: Core/Meta/Scenes.cs
+msgid "The Shade Knight tells whose house he came from."
+msgstr "Der Schattenritter verrät, aus wessen Haus er kam."
+
+#: Core/Meta/Scenes.cs
+msgid "The First Keeper says what the den was for. Somebody else hears it too."
+msgstr "Der Erste Wächter sagt, wozu der Bau da war. Noch jemand hört es."
+
+#: Core/Meta/Scenes.cs
+msgid "Gabalio gives up the key. The stone eyes at the gate are gold since that day, and the key hangs beside them."
+msgstr "Gabalio gibt den Schlüssel her. Seit jenem Tag sind die steinernen Augen am Tor golden, und der Schlüssel hängt daneben."
+
+#. over a scene
+#: Game/UI/SceneView.cs
+msgid "Tap for the next line  ·  hold to skip"
+msgstr "Tippen: nächster Satz  ·  Halten: überspringen"
+
+#. the Codex shelf of the scenes
+#: Game/UI/Hall/CodexSceneShelf.cs
+msgid "Scenes"
+msgstr "Szenen"
+
+#. small capitals over the title of a scene's page
+#: Game/UI/Hall/CodexSceneShelf.cs
+msgid "SCENE"
+msgstr "SZENE"
+
+#. the page of a scene the family has not seen
+#: Game/UI/Hall/CodexSceneShelf.cs
+msgid "Not seen yet"
+msgstr "Noch nicht gesehen"
+
+#: Game/UI/Hall/CodexSceneShelf.cs
+msgid "It plays before a new family's first descent."
+msgstr "Sie läuft vor dem ersten Abstieg einer neuen Familie."
+
+#: Game/UI/Hall/CodexSceneShelf.cs
+msgid "It plays where a boss of the den falls to the family for the first time."
+msgstr "Sie läuft dort, wo ein Boss des Baus der Familie zum ersten Mal unterliegt."
+
+#. button on a scene's page
+#: Game/UI/Hall/CodexSheet.cs
+msgid "WATCH THE SCENE"
+msgstr "SZENE ANSEHEN"

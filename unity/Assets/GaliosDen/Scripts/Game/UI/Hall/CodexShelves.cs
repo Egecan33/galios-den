@@ -46,6 +46,7 @@ namespace GaliosDen.Game.UI
             Insert(all, Curses, new CodexSection(Feats, "Feats", IconId.Feats, UiColors.Gold, FeatEntries));
             Insert(all, CodexBook.Today, new CodexSection(Deeds, "Deeds", IconId.Scroll, UiColors.Gold, DeedEntries));
             Insert(all, Deeds, new CodexSection(DayRules, "Rules of the Day", IconId.Twist, UiColors.Magic, DayRuleEntries));
+            Insert(all, CodexBook.Bosses, new CodexSection(CodexSceneShelf.Id, "Scenes", IconId.Eye, UiColors.Gold, CodexSceneShelf.Entries));
             Insert(all, Manor, new CodexSection(CodexLegacyShelf.Id, "The Legacy", IconId.Legacy, UiColors.Gold, CodexLegacyShelf.Entries));
         }
 

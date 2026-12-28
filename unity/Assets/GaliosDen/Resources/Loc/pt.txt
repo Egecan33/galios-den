@@ -15030,3 +15030,174 @@ msgstr "OURO"
 
 msgid "{class}  ·  Generation {generation}"
 msgstr "{class}  ·  Geração {generation}"
+
+msgid "The First Keeper dug a den under the mountain and filled it with the valley's gold."
+msgstr "O Primeiro Guardião cavou um covil sob a montanha e o encheu com o ouro do vale."
+
+msgid "He left the gate to his own blood. Gabalio has stood at it ever since."
+msgstr "Deixou o portão para o próprio sangue. Desde então, Gabalio está nele."
+
+msgid "Many went down for the gold. The den kept most of them."
+msgstr "Muita gente desceu pelo ouro. O covil ficou com quase todos."
+
+msgid "Now it is your family's turn. When one of you falls, the next one goes."
+msgstr "Agora é a vez da sua família. Quando um de vocês cai, o próximo desce."
+
+msgid "Go on, then. Stone gets up again. You people don't."
+msgstr "Vá, então. A pedra se levanta de novo. Vocês, não."
+
+msgid "You stand the way he stood. Has nobody told you?"
+msgstr "Você fica de pé como ele ficava. Ninguém lhe contou?"
+
+msgid "I write down every name that comes through that gate. Yours is already dry."
+msgstr "Eu anoto cada nome que passa por aquele portão. A tinta do seu já secou."
+
+msgid "I had two sons. One was given the gate."
+msgstr "Eu tinha dois filhos. Um deles recebeu o portão."
+
+msgid "Nobody ever asks about the other one."
+msgstr "Do outro, ninguém nunca pergunta."
+
+msgid "The forge was as far as they got. Somebody found a use for them."
+msgstr "Só chegaram até a forja. Alguém achou um uso para eles."
+
+msgid "Thank you. It was getting crowded in here."
+msgstr "Obrigado. Já estava ficando apertado aqui dentro."
+
+msgid "Some of them were family."
+msgstr "Alguns eram da família."
+
+msgid "You fight the way I did. I taught it at home, before anyone wrote the family down."
+msgstr "Você luta como eu lutava. Eu ensinava isso em casa, antes de alguém escrever sobre a família."
+
+msgid "They offered me a place here. I took it, so that somebody would remember me."
+msgstr "Me ofereceram um lugar aqui. Aceitei, para que alguém se lembrasse de mim."
+
+msgid "You have never heard of me. No. I can see that."
+msgstr "Você nunca ouviu falar de mim. Não. Dá para ver."
+
+msgid "So it was you. Good. I was beginning to think nobody was left."
+msgstr "Então era você. Que bom. Eu já achava que não tinha sobrado ninguém."
+
+msgid "The gold was bait. I had to get you down here somehow."
+msgstr "O ouro era isca. Eu precisava trazer vocês até aqui de algum jeito."
+
+msgid "I had two sons. The younger got the gate."
+msgstr "Eu tinha dois filhos. O mais novo ficou com o portão."
+
+msgid "The elder got nothing. I wanted his children hungry enough to come back."
+msgstr "O mais velho não ficou com nada. Eu queria os filhos dele com fome bastante para voltar."
+
+msgid "And here you are. Take the lantern. This place is yours now."
+msgstr "E aqui está você. Pegue a lanterna. Este lugar agora é seu."
+
+msgid "Far above, the one at the gate heard every word."
+msgstr "Lá em cima, aquele do portão ouviu cada palavra."
+
+msgid "For the first time since he was put there, he walks away from it."
+msgstr "Pela primeira vez desde que o puseram ali, ele se afasta do portão."
+
+msgid "I have stood at that gate longer than your family has had a name."
+msgstr "Eu já guardava aquele portão quando sua família ainda não tinha nome."
+
+msgid "It was never for me. He could have said so."
+msgstr "Nunca foi para mim. Ele podia ter dito."
+
+msgid "Here, cousin. I am tired of saying no."
+msgstr "Tome, você é da família. Cansei de dizer não."
+
+msgid "No keeper ever used it to let anybody out."
+msgstr "Nenhum guardião jamais a usou para deixar alguém sair."
+
+msgid "The gate stays open. There are still people down there."
+msgstr "O portão fica aberto. Ainda tem gente lá embaixo."
+
+msgid "And the den is deeper than anyone ever wrote down."
+msgstr "E o covil é mais fundo do que qualquer um já escreveu."
+
+msgid "{heir} leaves it in his hand."
+msgstr "{heir} deixa a lanterna com ele."
+
+msgid "The lantern stays in his hand."
+msgstr "A lanterna fica na mão dele."
+
+msgid "It took the House of {house} {g, plural, one {# generation} other {# generations}} and {d, plural, one {# descent} other {# descents}} to get here."
+msgstr "A Casa {house} levou {g, plural, one {# geração} other {# gerações}} e {d, plural, one {# descida} other {# descidas}} para chegar até aqui."
+
+msgid "{heir} takes the key, for the House of {house}."
+msgstr "{heir} pega a chave, em nome da Casa {house}."
+
+msgid "The House of {house} takes the key."
+msgstr "A Casa {house} pega a chave."
+
+msgid "Nobody of the House of {house} was down there. Plenty of others were."
+msgstr "Não havia ninguém da Casa {house} lá embaixo. Dos outros, havia muitos."
+
+msgid "One of the House of {house} goes home tonight."
+msgstr "Uma pessoa da Casa {house} volta para casa esta noite."
+
+msgid "{n} of the House of {house} go home tonight."
+msgstr "{n} da Casa {house} voltam para casa esta noite."
+
+msgid "The Gate"
+msgstr "O Portão"
+
+msgid "Past the Statue"
+msgstr "Passando a estátua"
+
+msgid "Dry Ink"
+msgstr "Tinta seca"
+
+msgid "Crowded"
+msgstr "Apertado"
+
+msgid "The First to Go Down"
+msgstr "O primeiro a descer"
+
+msgid "The Lantern Goes Out"
+msgstr "A lanterna se apaga"
+
+msgid "The Key"
+msgstr "A Chave"
+
+msgid "Who dug the den, who stands at its gate, and why the family goes down."
+msgstr "Quem cavou o covil, quem fica no portão e por que a família desce."
+
+msgid "Gabalio falls for the first time, and does not stay down."
+msgstr "Gabalio cai pela primeira vez, e não fica no chão."
+
+msgid "The Hexmother has a name to write and a son nobody asks about."
+msgstr "A Bruxa-Mãe tem um nome para escrever e um filho de quem ninguém pergunta."
+
+msgid "The Bone Colossus comes apart, and the ones inside it leave."
+msgstr "O Colosso de Ossos se desfaz, e quem estava dentro dele vai embora."
+
+msgid "The Shade Knight tells whose house he came from."
+msgstr "O Cavaleiro Sombrio conta de que casa ele veio."
+
+msgid "The First Keeper says what the den was for. Somebody else hears it too."
+msgstr "O Primeiro Guardião conta para que servia o covil. Mais alguém também ouve."
+
+msgid "Gabalio gives up the key. The stone eyes at the gate are gold since that day, and the key hangs beside them."
+msgstr "Gabalio entrega a chave. Desde aquele dia, os olhos de pedra do portão são dourados, e a chave fica pendurada ao lado."
+
+msgid "Tap for the next line  ·  hold to skip"
+msgstr "Toque para a próxima fala  ·  segure para pular"
+
+msgid "Scenes"
+msgstr "Cenas"
+
+msgid "SCENE"
+msgstr "CENA"
+
+msgid "Not seen yet"
+msgstr "Ainda não vista"
+
+msgid "It plays before a new family's first descent."
+msgstr "Passa antes da primeira descida de uma família nova."
+
+msgid "It plays where a boss of the den falls to the family for the first time."
+msgstr "Passa onde um chefe do covil cai diante da família pela primeira vez."
+
+msgid "WATCH THE SCENE"
+msgstr "VER A CENA"

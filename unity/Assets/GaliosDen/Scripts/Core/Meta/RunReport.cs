@@ -261,6 +261,9 @@ namespace GaliosDen.Core.Meta
         /// <summary>This run beat the First Keeper for the first time and ended the family's saga.</summary>
         public bool SagaEnded { get; internal set; }
 
+        /// <summary>Bosses this run beat for the first time in the family's history.</summary>
+        public IReadOnlyList<BossId> FirstFalls { get; internal set; } = Array.Empty<BossId>();
+
         /// <summary>Gear that reached the stash (an escape); duplicates are in here too, flagged, already turned into shards.</summary>
         public IReadOnlyList<GearGrant> GearBanked { get; internal set; } = Array.Empty<GearGrant>();
 

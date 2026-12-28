@@ -333,6 +333,23 @@ namespace GaliosDen.Game.Characters
         public bool Sleepy;
         public bool Squeamish;
 
+        /// <summary>
+        /// Standing quietly: no yawn, no flourish, no swaying or nodding. The
+        /// scenes ask for it, where the heir listens to somebody; the tremor
+        /// and the breath stay, they are the heir's own.
+        /// </summary>
+        public bool Calm
+        {
+            get => _still;
+            set
+            {
+                _still = value;
+                if (value && (_clip == Clip.Yawn || _clip == Clip.Gesture)) _clip = Clip.None;
+            }
+        }
+
+        private bool _still;
+
         /// <summary>The genes' idle motion: sway, bounce, tremor, darting looks, nodding, gestures.</summary>
         public HeroIdle Idle;
 
@@ -1102,6 +1119,7 @@ namespace GaliosDen.Game.Characters
                 _target.WeaponAdd = Mirror(new Vector3(_tremor, 0, _tremor * 0.6f));
             }
 
+            if (_still) return;
             bool calm = _clip == Clip.None || _clip == Clip.Yawn || _clip == Clip.Gesture;
             if (calm)
             {

@@ -54,6 +54,9 @@ namespace GaliosDen.Game.World
             public float Speed;
             public float Phase;
             public float Base;
+
+            /// <summary>How much of a light is left: 1 as built, 0 put out (<see cref="SetLevel"/>).</summary>
+            public float Level;
         }
 
         private readonly List<Entry> _entries = new List<Entry>(16);
@@ -78,15 +81,15 @@ namespace GaliosDen.Game.World
             Add(new Entry { Kind = Kind.Sway, Target = target, Axis = axis.normalized, Amount = degrees, Speed = speed, Phase = phase });
 
         /// <summary>A flame that stretches and leans on noise, with its light breathing slower on noise of its own.</summary>
-        public void Fire(Transform flame, Light light, float amount, float seed) =>
+        public int Fire(Transform flame, Light light, float amount, float seed) =>
             Add(new Entry { Kind = Kind.Fire, Target = flame, Light = light, Amount = amount, Phase = seed, Base = light != null ? light.intensity : 0f });
 
         /// <summary>A light whose intensity breathes on noise, with no flame of its own.</summary>
-        public void Flicker(Light light, float amount, float seed) =>
+        public int Flicker(Light light, float amount, float seed) =>
             Add(new Entry { Kind = Kind.Flicker, Light = light, Amount = amount, Phase = seed, Base = light.intensity });
 
         /// <summary>Brightens and dims an additive or unlit renderer's colour: lava, runes, halos.</summary>
-        public void Pulse(Renderer renderer, Color color, float amount, float speed, float phase) =>
+        public int Pulse(Renderer renderer, Color color, float amount, float speed, float phase) =>
             Add(new Entry { Kind = Kind.Pulse, Renderer = renderer, Color = color, Amount = amount, Speed = speed, Phase = phase });
 
         /// <summary>A toon part that glows, cools over a period and flares again: a blade fresh from the forge.</summary>
@@ -112,8 +115,31 @@ namespace GaliosDen.Game.World
         /// <summary>Forgets every motion: used when a place is rebuilt.</summary>
         public void Clear() => _entries.Clear();
 
-        private void Add(Entry entry)
+        /// <summary>
+        /// Turns one light down (0: out) or back up (1: as built): a flame with
+        /// its lamp, a lamp alone, or a pulsing glow. <paramref name="entry"/>
+        /// is what <see cref="Fire"/>, <see cref="Flicker"/> or <see cref="Pulse"/> returned.
+        /// </summary>
+        public void SetLevel(int entry, float level)
         {
+            if (entry < 0 || entry >= _entries.Count) return;
+            var e = _entries[entry];
+            e.Level = Mathf.Max(0f, level);
+            _entries[entry] = e;
+        }
+
+        /// <summary>Gives a pulsing glow another colour.</summary>
+        public void SetColor(int entry, Color color)
+        {
+            if (entry < 0 || entry >= _entries.Count) return;
+            var e = _entries[entry];
+            e.Color = color;
+            _entries[entry] = e;
+        }
+
+        private int Add(Entry entry)
+        {
+            entry.Level = 1f;
             if (entry.Target != null)
             {
                 entry.Position = entry.Target.localPosition;
@@ -122,6 +148,7 @@ namespace GaliosDen.Game.World
             }
 
             _entries.Add(entry);
+            return _entries.Count - 1;
         }
 
         private void Update() => Sample(Time.time);
@@ -172,18 +199,18 @@ namespace GaliosDen.Game.World
                         {
                             float stretch = 1f + (n - 0.5f) * 2f * e.Amount;
                             float squeeze = 1f - (n - 0.5f) * e.Amount * 0.6f;
-                            e.Target.localScale = new Vector3(e.Scale.x * squeeze, e.Scale.y * stretch, e.Scale.z * squeeze);
+                            e.Target.localScale = new Vector3(e.Scale.x * squeeze, e.Scale.y * stretch, e.Scale.z * squeeze) * e.Level;
                             float lean = (Mathf.PerlinNoise(e.Phase + 31f, time * 2.1f) - 0.5f) * 16f * e.Amount;
                             e.Target.localRotation = e.Rotation * Quaternion.Euler(lean * 0.5f, 0, lean);
                         }
 
-                        if (e.Light != null) e.Light.intensity = e.Base * (1f + LightNoise(e.Phase, time) * 1.4f * e.Amount);
+                        if (e.Light != null) e.Light.intensity = e.Base * e.Level * (1f + LightNoise(e.Phase, time) * 1.4f * e.Amount);
                         break;
                     }
 
                     case Kind.Flicker:
                         if (e.Light == null) break;
-                        e.Light.intensity = e.Base * (1f + LightNoise(e.Phase, time) * 2f * e.Amount);
+                        e.Light.intensity = e.Base * e.Level * (1f + LightNoise(e.Phase, time) * 2f * e.Amount);
                         break;
 
                     case Kind.Pulse:
@@ -191,7 +218,7 @@ namespace GaliosDen.Game.World
                         if (e.Renderer == null) break;
                         float s = time * e.Speed + e.Phase;
                         float wave = Mathf.Sin(s) * 0.65f + (Mathf.PerlinNoise(e.Phase, time * 0.9f) - 0.5f) * 0.7f;
-                        float k = Mathf.Max(0f, 1f + wave * e.Amount);
+                        float k = Mathf.Max(0f, 1f + wave * e.Amount) * e.Level;
                         _block.Clear();
                         _block.SetColor(ColorId, new Color(e.Color.r * k, e.Color.g * k, e.Color.b * k, e.Color.a));
                         e.Renderer.SetPropertyBlock(_block);

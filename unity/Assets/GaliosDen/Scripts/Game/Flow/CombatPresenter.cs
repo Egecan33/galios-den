@@ -1117,8 +1117,17 @@ namespace GaliosDen.Game.Flow
             var enemy = view.Enemy;
             var encounter = _encounter;
             _c.Hud.HideEnemy();
-            float clip = view.Clips.OwnsDeath ? view.Clips.Death() : 0f;
-            if (clip > 0f)
+            // A boss somebody is about to hear out does not fly apart: it goes down, and the scene takes it from there.
+            bool heardOut = enemy.IsBoss && encounter?.Boss != null && SceneFollows != null && SceneFollows(encounter.Boss.Value);
+            float clip = !view.Clips.OwnsDeath ? 0f
+                : heardOut && encounter.Boss == BossId.UltimateGalio ? view.Clips.Stagger()
+                : view.Clips.Death();
+            if (heardOut && !view.Clips.OwnsDeath)
+            {
+                _host.StartCoroutine(SinkDown(view, encounter.Boss.Value));
+                Hold(SinkSeconds + 0.7f);
+            }
+            else if (clip > 0f)
             {
                 Lock(clip);
                 // Galio crumbles himself: the key falls onto the heap.
@@ -1152,6 +1161,65 @@ namespace GaliosDen.Game.Flow
             {
                 _c.Popups.Float("ELITE SLAIN", view.Focus + Vector3.up * 1.3f, Palette.Gold, 64, 150f, 1.0f);
             }
+        }
+
+        /// <summary>
+        /// Asked as a boss falls: true when a scene of its fall plays before
+        /// anything else (unity/DESIGN.md, "Scenes"), so the model must still be
+        /// whole. Null while nothing plays scenes.
+        /// </summary>
+        public Func<BossId, bool> SceneFollows { get; set; }
+
+        private const float SinkSeconds = 1.2f;
+
+        /// <summary>A warden goes down in its own way (<see cref="WardenActing"/>) instead of shattering.</summary>
+        private IEnumerator SinkDown(EnemyView view, BossId boss)
+        {
+            float wait = Mathf.Clamp(_c.Hero.Impact, 0f, 0.4f);
+            while (wait > 0f)
+            {
+                wait -= Time.deltaTime;
+                yield return null;
+            }
+
+            if (!view.Alive) yield break;
+            var acting = new WardenActing(view.Rig, boss);
+            _c.Sound.Play(Sfx.Slam, 0.9f, 0.6f);
+            bool landed = false;
+            for (float t = 0f; t < SinkSeconds && view.Alive; t += Time.deltaTime)
+            {
+                // It holds for a moment, and then all at once it does not.
+                float u = t / SinkSeconds;
+                acting.Fall = u * u * u * (4f - 3f * u);
+                if (!landed && u > 0.72f)
+                {
+                    landed = true;
+                    _c.Sound.Play(Sfx.Slam, 0.8f, 0.45f);
+                    _c.Fx.Poof(view.Mover.position + Vector3.up * 0.15f, Palette.InkSoft, 1.6f);
+                    _c.Camera.Shake(0.35f);
+                }
+
+                yield return null;
+            }
+
+            acting.Fall = 1f;
+        }
+
+        /// <summary>Behind the first black of a scene: the fallen boss and the fight's marks leave the floor to the scene's own set.</summary>
+        public void MakeRoomForScene()
+        {
+            DropEnemy();
+            _c.Ring.Hide();
+            _c.Popups.ForgetBanners();
+            _drops?.Clear();
+        }
+
+        /// <summary>The run has its floor back after a scene: its music, and the camera on the heir.</summary>
+        public void ComeBackFromScene()
+        {
+            _c.Camera.Frame(0);
+            _c.Camera.Fight(false);
+            FloorMusic();
         }
 
         /// <summary>Each boss falls under its own name, not Galio's.</summary>
