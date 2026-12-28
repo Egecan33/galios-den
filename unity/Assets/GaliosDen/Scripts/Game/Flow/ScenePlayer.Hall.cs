@@ -19,8 +19,8 @@ namespace GaliosDen.Game.Flow
         /// <summary>Seconds a rising name takes from the gate to its place in the sky.</summary>
         private const float RiseSeconds = 5.4f;
 
-        /// <summary>Seconds a name stays readable.</summary>
-        private const float NameSeconds = 3.6f;
+        /// <summary>Seconds after its light leaves the gate until a name fades: less in a full sky, or names would meet.</summary>
+        private float NameSeconds => _view.NamesGiven < 4 ? 60f : Mathf.Clamp(_nameStagger * 9f, 3.6f, 4.2f);
 
         /// <summary>Lights without a name are shown one for one up to this many.</summary>
         private const int MaxUnnamedLights = 80;
@@ -384,6 +384,7 @@ namespace GaliosDen.Game.Flow
         }
 
         private const float NamesLead = 0.9f;
+        private const float NameAfter = 0.9f;
 
         private void RaiseNames(float t)
         {
@@ -427,11 +428,16 @@ namespace GaliosDen.Game.Flow
         /// <summary>Where a light is <paramref name="age"/> seconds after it left the gate, and how strongly it and its name show.</summary>
         private void PlaceName(int i, float age, float share, Camera camera, Vector3 from, out Vector2 at, out float strength, out float name)
         {
-            // Four lanes, so two names on their way up never cross; its place in the sky is the light's own.
+            // Four lanes as wide as a name, so no two names that can be read ever cross. Once a name has gone, its light
+            // drifts out of the lane to a place of its own: a sky, not four columns.
             float aspect = camera.aspect;
             float half = Mathf.Min(0.34f, 0.24f / Mathf.Max(0.1f, aspect));
             int lane = i % 4;
-            float across = (lane == 0 ? -0.72f : lane == 1 ? 0.62f : lane == 2 ? -0.22f : 1f) + (Fraction(i * 0.7548f) - 0.5f) * 0.3f;
+            float hold = NameSeconds;
+            float free = i >= _view.NamesGiven ? 1f : _view.NamesGiven < 4 ? 0f : Smooth((age - hold - 0.4f) / 3f);
+            float across = Mathf.Lerp(
+                (lane == 0 ? -1f : lane == 1 ? 0.33f : lane == 2 ? -0.33f : 1f) + (Fraction(i * 0.7548f) - 0.5f) * 0.12f,
+                Mathf.Lerp(-1.15f, 1.15f, Fraction(i * 0.7548f + 0.2f)), free);
             float up = Mathf.Lerp(0.66f, 0.88f, Fraction(i * 0.5698f + 0.31f));
             if (_still)
             {
@@ -450,7 +456,7 @@ namespace GaliosDen.Game.Flow
             {
                 float k = Mathf.Clamp01(age / RiseSeconds);
                 float rise = 1f - (1f - k) * (1f - k);
-                float side = Smooth(k * 1.5f);
+                float side = Smooth(k * 2.5f);
                 at = new Vector2(
                     Mathf.Lerp(from.x, place.x, side) + Mathf.Sin(age * 1.1f + i * 1.9f) * 0.008f * (1f - k * 0.6f),
                     Mathf.Lerp(from.y, place.y, rise));
@@ -458,8 +464,8 @@ namespace GaliosDen.Game.Flow
                 strength = Mathf.Clamp01(age / 0.5f) * Mathf.Lerp(1f, 0.72f, k) * twinkle * share;
             }
 
-            float hold = _view.NamesGiven < 4 ? 60f : NameSeconds;
-            name = Smooth((age - 0.45f) / 0.6f) * (1f - Smooth((age - hold) / 0.8f));
+            // The name comes when its light has found its lane.
+            name = Smooth((age - NameAfter) / 0.6f) * (1f - Smooth((age - hold) / 0.8f));
         }
 
         /// <summary>The notes the names rise on: up and down the first steps of the scale, softly.</summary>

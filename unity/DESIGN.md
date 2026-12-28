@@ -1205,7 +1205,7 @@ Seven short scenes tell the story of the den (what everyone says at the gate, on
 | KeyTaken | the heir has it | the heir's face, the key comes in upright | torch |
 | KeyInTheStone (2.6 s) | it fits | the sign beside the gate, close | the key turns; the sign lights |
 | KeyTurns | the gate wakes for somebody new | the heir from the side, the face above | mouth, lanterns, eyes, gold |
-| NamesRise | the ones who did not come back | up over the mountain with them | one small light and a name for each fallen heir (40 at most, then a count, as in the credits) |
+| NamesRise | the ones who did not come back | up over the mountain with them | one small light and a name for each fallen heir (40 at most, then a count, as in the credits); they rise in four lanes so no two names cross, and a light leaves its lane when its name has gone |
 | GateOpen | the key hangs where anybody can reach it | from the sign and the lantern to the key and the eye above | gold |
 | BackDown | and there is more | the heir on the steps, going down | the mouth's light |
 

@@ -130,7 +130,8 @@ namespace GaliosDen.Game.Tests
                     Time.timeScale = 0f;
                     System.IO.Directory.CreateDirectory(System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Gallery", "scenes")));
                     yield return UiHarness.Capture(shot + mark);
-                    Assert.That(UiHarness.TextProblems(c.Scene.transform, w < h ? 26f : 20f), Is.Empty, shot);
+                    // The rule counts pixels at 1080 wide: 26 on a phone is 9 CSS px; in a 1440x900 window 12 is 16 CSS px.
+                    Assert.That(UiHarness.TextProblems(c.Scene.transform, w < h ? 26f : 12f), Is.Empty, shot);
                     Time.timeScale = 2f;
                     player.SpeedUp = 2f;
                 }
