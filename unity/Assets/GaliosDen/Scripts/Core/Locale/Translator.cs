@@ -533,7 +533,8 @@ namespace GaliosDen.Core.Locale
                     string name = m.Groups[1].Value;
                     if (char.IsDigit(name[0])) sb.Append("(?<n").Append(name).Append(">[-+]?\\d[\\d,]*(?:\\.\\d+)?)");
                     // A slot never swallows a " · " the key does not have: "GENERATION I  ·  BAYRAK" is two parts, not one generation.
-                    else if (!_names.Contains(name)) sb.Append("(?<").Append(name).Append(key.IndexOf('\u00B7') >= 0 ? ">.+?)" : ">[^\u00B7]+?)");
+                    // Nor a new line: "0.7% less damage taken\n+1 max HP" is two lines of an item, not one number with a long sign.
+                    else if (!_names.Contains(name)) sb.Append("(?<").Append(name).Append(Reach(key));
                     else sb.Append("\\k<").Append(name).Append('>');
                     if (!_names.Contains(name)) _names.Add(name);
                     at = m.Index + m.Length;
@@ -547,6 +548,13 @@ namespace GaliosDen.Core.Locale
                 _pattern = new Regex(sb.ToString(), RegexOptions.CultureInvariant | RegexOptions.Singleline);
                 _folded = new Regex(sb.ToString(), RegexOptions.CultureInvariant | RegexOptions.Singleline | RegexOptions.IgnoreCase);
                 Key = key;
+            }
+
+            /// <summary>What a named slot may hold: anything but the separators its key does not have itself.</summary>
+            private static string Reach(string key)
+            {
+                string not = (key.IndexOf('\u00B7') >= 0 ? string.Empty : "\u00B7") + (key.IndexOf('\n') >= 0 ? string.Empty : "\\n");
+                return not.Length == 0 ? ">.+?)" : ">[^" + not + "]+?)";
             }
 
             /// <summary>How many fixed characters the key has: more means more specific.</summary>
