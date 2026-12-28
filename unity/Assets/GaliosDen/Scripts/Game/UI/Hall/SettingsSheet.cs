@@ -103,8 +103,8 @@ namespace GaliosDen.Game.UI
         }
 
         // Rows top to bottom, in canvas units from the card's top edge; one step apart.
-        private const float RowStep = 130f;
-        private const float RowHeight = 122f;
+        private const float RowStep = 126f;
+        private const float RowHeight = 118f;
         private const float FirstRowY = -188f;
 
         /// <summary>The space between two groups: language and sound, play, the house, and the one dangerous row.</summary>
@@ -118,8 +118,8 @@ namespace GaliosDen.Game.UI
 
         private static float RowY(int index, int group) => FirstRowY - index * RowStep - group * GroupGap;
 
-        /// <summary>The card's height: the ordinary rows, a gap, the dangerous row, then DONE.</summary>
-        public const float CardHeight = 1800f;
+        /// <summary>The card's height: the ordinary rows, a gap, the dangerous row, then DONE. A 390 by 664 page shows it at full size.</summary>
+        public const float CardHeight = 1754f;
 
         private void Build()
         {
@@ -551,8 +551,8 @@ namespace GaliosDen.Game.UI
         /// <summary>A short screen (a phone browser with its toolbars) scales the card down so every row stays on screen.</summary>
         private void FitCard()
         {
-            float room = _root.rect.height - 60f;
-            float scale = room > 0f ? Mathf.Min(1f, room / (CardHeight + 60f)) : 1f;
+            float room = _root.rect.height - 30f;
+            float scale = room > 0f ? Mathf.Min(1f, room / (CardHeight + 30f)) : 1f;
             _card.localScale = new Vector3(scale, scale, 1f);
             _cardScale = scale;
         }

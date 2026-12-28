@@ -15,8 +15,10 @@ namespace GaliosDen.Game.UI
     /// </summary>
     public sealed class LanguageSheet : MonoBehaviour
     {
-        public const float CardHeight = 1080f;
         private const float RowStep = 140f;
+
+        /// <summary>One row a language, however many are offered.</summary>
+        public static float CardHeight => 520f + Loc.Offered.Length * RowStep;
 
         private UiContext _ui;
         private RectTransform _root;
