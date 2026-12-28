@@ -429,7 +429,12 @@ namespace GaliosDen.Game.Flow
                 if (_input.Rage) DrinkRage();
                 if (_input.Ability) RequestAbility();
                 if (_input.Trick) RequestTrick();
-                if (_input.Satchel) OpenSatchel();
+            }
+
+            if (_autopilot == null)
+            {
+                // Keys for two buttons of the HUD: like the buttons, there only when there is something to read.
+                if (_input.Satchel && _c.Hud.SatchelShown) OpenSatchel();
                 if (_input.Pact) _c.Hud.TogglePactList();
             }
 

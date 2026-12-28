@@ -280,5 +280,6 @@ Pad 7
 Pad
 KeyHint
 Keys
-Buttons
+KeyboardHead
+ControllerHead
 Hall growth

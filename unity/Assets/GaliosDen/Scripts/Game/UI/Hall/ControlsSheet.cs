@@ -77,8 +77,8 @@ namespace GaliosDen.Game.UI
             var finger = _ui.Type.Text(_card, "Finger", "Tap to parry, swipe to dodge, then slash on your turn", TextStyle.Caption, top, new Vector2(0, -172), new Vector2(880, 84));
             finger.fontSize = UiSpace.MinText;
             finger.color = TypeKit.Parchment;
-            Head("Keys", "KEYBOARD", KeyX);
-            Head("Buttons", "CONTROLLER", PadX);
+            Head("KeyboardHead", "KEYBOARD", KeyX);
+            Head("ControllerHead", "CONTROLLER", PadX);
 
             for (int i = 0; i < Rows.Length; i++)
             {

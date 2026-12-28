@@ -146,6 +146,39 @@ namespace GaliosDen.Game.Tests.Keys
         }
 
         [UnityTest, Timeout(120000)]
+        public IEnumerator The_satchel_key_works_when_the_satchel_is_there_and_Escape_closes_it()
+        {
+            yield return UiHarness.Load(family =>
+            {
+                family.TutorialDone = true;
+                UiHarness.SeedHistory(family, 3, false, UiShot.SeedWithGoodEyes());
+                UiShot.SendSomebody(family);
+            }, 3);
+            yield return UiHarness.Resolution(780, 1688);
+            yield return UiShot.Open("hud");
+            var director = GameDirector.Current;
+            var hud = UiHarness.Context.Hud;
+            Assert.That(hud.SatchelShown, Is.False);
+            _keys.Tap(KeyCode.I);
+            yield return UiHarness.Wait(0.4f);
+            Assert.That(director.Satchel == null || !BackStack.AnyOpen, Is.True, "nothing is carried: there is nothing to open");
+
+            hud.SetSatchel(1, false);
+            _keys.Tap(KeyCode.I);
+            yield return UiHarness.Wait(0.6f);
+            Assert.That(director.Satchel, Is.Not.Null);
+            Assert.That(BackStack.AnyOpen, Is.True, "the I key opened the satchel");
+            _keys.Tap(KeyCode.DownArrow);
+            yield return UiHarness.Wait(0.3f);
+            Assert.That(Focus.RingShown && Focus.Focused != null, Is.True, "and the ring is on it");
+            yield return UiHarness.Capture("focus/satchel");
+            _keys.Tap(KeyCode.Escape);
+            yield return UiHarness.Wait(0.5f);
+            Assert.That(BackStack.AnyOpen, Is.False);
+            Assert.That(UiHarness.Context.Pause.gameObject.activeInHierarchy, Is.False, "the same Escape did not pause the fight");
+        }
+
+        [UnityTest, Timeout(120000)]
         public IEnumerator A_pad_that_goes_away_in_a_fight_pauses_it()
         {
             yield return UiHarness.Load(family =>
