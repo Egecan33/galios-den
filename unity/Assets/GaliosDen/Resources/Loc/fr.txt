@@ -2742,7 +2742,7 @@ msgstr "Effacer toute la progression"
 
 #: Game/UI/Hall/SettingsSheet.cs:190
 msgid "A new house, from nothing"
-msgstr "Une nouvelle maison, à partir de rien"
+msgstr "Une maison toute neuve"
 
 #: Game/UI/Hall/SettingsSheet.cs:195
 msgid "ERASE"
@@ -14893,7 +14893,7 @@ msgid "SAVE BACKUP"
 msgstr "SAUVEGARDE"
 
 msgid "A code holds the whole house: heirs, gold, gear and Codex. It opens on the web, on Android and on a Mac."
-msgstr "Un code contient toute la maison : la famille, l'or, l'équipement et le Codex. Il s'ouvre sur le web, sur Android et sur Mac."
+msgstr "Un code contient toute la maison : la famille, l'or, l'équipement et le Codex. Il s'ouvre sur le web, sur Android et sur Mac."
 
 msgid "TAKE THIS HOUSE WITH YOU"
 msgstr "EMPORTER CETTE MAISON"
@@ -14932,7 +14932,7 @@ msgid "The code could not be copied."
 msgstr "Le code n'a pas pu être copié."
 
 msgid "The file is saved: {file}"
-msgstr "Le fichier est enregistré : {file}"
+msgstr "Le fichier est enregistré : {file}"
 
 msgid "The file could not be saved."
 msgstr "Le fichier n'a pas pu être enregistré."
@@ -14950,7 +14950,7 @@ msgid "The file could not be opened."
 msgstr "Le fichier n'a pas pu être ouvert."
 
 msgid "REPLACE YOUR HOUSE?"
-msgstr "REMPLACER TA MAISON ?"
+msgstr "REMPLACER TA MAISON ?"
 
 msgid "COMES IN"
 msgstr "ARRIVE"
@@ -15004,7 +15004,7 @@ msgid "The picture could not be saved."
 msgstr "L'image n'a pas pu être enregistrée."
 
 msgid "The picture is saved: {file}"
-msgstr "L'image est enregistrée : {file}"
+msgstr "L'image est enregistrée : {file}"
 
 msgid "A copy is in the phone's Pictures folder."
 msgstr "Une copie est dans le dossier Images du téléphone."

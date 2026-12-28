@@ -79,6 +79,7 @@ namespace GaliosDen.Game.Tests
             var c = UiHarness.Context;
             var hall = UiHarness.Find("Hall").transform;
             Assert.That(Translated.Count(code => Loc.HasTable(code)), Is.EqualTo(Loc.Offered.Length - 1), "every offered language has its table");
+            var wrong = new List<string>();
 
             // English first: each Hall label shows what it holds.
             Assert.That(Mismatches(hall), Is.Empty);
@@ -96,7 +97,7 @@ namespace GaliosDen.Game.Tests
                 Assert.That(c.Progression.Language, Is.EqualTo(code), "the choice is the family's saved language");
                 Assert.That(Loc.Language, Is.EqualTo(code));
                 var root = c.Settings.transform.root;
-                Assert.That(Mismatches(root), Is.Empty, code + ": every label redrawn in the new language");
+                wrong.AddRange(Mismatches(root).Select(m => code + " " + m));
                 if (code != Languages.English)
                 {
                     Assert.That(Translations(hall), Is.GreaterThan(5), code + ": the Hall reads in the new language");
@@ -108,6 +109,7 @@ namespace GaliosDen.Game.Tests
 
             c.Settings.Languages.Close();
             c.Settings.Close();
+            Assert.That(wrong, Is.Empty, "every label redrawn in each new language");
         }
 
         [UnityTest]
