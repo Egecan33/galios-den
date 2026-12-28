@@ -512,7 +512,7 @@ namespace GaliosDen.Core.Lineage
                     return Descents > 0 ? "Came home from the den." : "Stayed home.";
                 default:
                     if (!IsBlood) return House != null ? $"Married in from House {House}." : "Married into the house.";
-                    return Descents > 0 ? "Came home from the den." : "Has not yet descended.";
+                    return Descents > 0 ? "Came home from the den." : IsAlive ? "Has not yet descended." : "Never went down to the den.";
             }
         }
 

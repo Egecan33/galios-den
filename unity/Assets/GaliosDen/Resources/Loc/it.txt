@@ -16085,3 +16085,6 @@ msgstr "Leggera: pesa meno sul dispositivo"
 
 msgid "CREDITS"
 msgstr "TITOLI DI CODA"
+
+msgid "Never went down to the den."
+msgstr "Non ha mai visto la tana."

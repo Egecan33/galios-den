@@ -80,7 +80,7 @@ namespace GaliosDen.Game.Tests
             c.Share.Send();
             Assert.That(device.Picture, Is.Not.Null.And.Length.LessThan(900 * 1024));
             Assert.That((device.Picture[0], device.Picture[1]), Is.EqualTo(((byte)0xFF, (byte)0xD8)), "a JPEG");
-            Assert.That(device.FileName, Is.EqualTo("gabalios-den-hartwell-floor-11-year-" + c.Progression.Year + ".jpg"));
+            Assert.That(device.FileName, Is.EqualTo("gabalios-den-hartwell-floor-11-year-" + (c.Progression.Year - c.Summary.YearsSince) + ".jpg"));
             c.Share.Close();
             yield return null;
             yield return null;

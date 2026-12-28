@@ -16099,3 +16099,6 @@ msgstr "Leve: poupa este aparelho"
 
 msgid "CREDITS"
 msgstr "CRÉDITOS"
+
+msgid "Never went down to the den."
+msgstr "Nunca desceu ao covil."

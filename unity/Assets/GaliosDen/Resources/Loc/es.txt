@@ -16501,3 +16501,6 @@ msgstr "Ligero: exige menos al dispositivo"
 
 msgid "CREDITS"
 msgstr "CRÉDITOS"
+
+msgid "Never went down to the den."
+msgstr "Nunca bajó a la guarida."

@@ -16489,3 +16489,6 @@ msgstr "Einfach: schont dieses Gerät"
 
 msgid "CREDITS"
 msgstr "ABSPANN"
+
+msgid "Never went down to the den."
+msgstr "Ist nie in den Bau hinabgestiegen."

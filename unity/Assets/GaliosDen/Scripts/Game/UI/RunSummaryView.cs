@@ -132,6 +132,9 @@ namespace GaliosDen.Game.UI
 
         public Heir Heir { get; private set; }
 
+        /// <summary>The years that passed at home between the descent and this screen.</summary>
+        public int YearsSince { get; private set; }
+
         private CarvedButton _share;
 
         /// <summary>The SHARE button; null where a picture can go nowhere.</summary>
@@ -247,6 +250,7 @@ namespace GaliosDen.Game.UI
         {
             End = end;
             Heir = heir;
+            YearsSince = summary != null ? summary.YearsPassed : 0;
             // It keeps its place in the canvas: lesson cards, toasts and the fade to black are drawn over it.
             _root.gameObject.SetActive(true);
             _ui.Play(UiCue.Reveal);

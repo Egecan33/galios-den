@@ -127,12 +127,12 @@ The balance report also lists what misses its target. Some gift genes were tuned
 
 ### Languages
 
-The game reads in English, Turkish, German and Spanish, chosen on the naming sheet or under Settings > Language, or with `&lang=tr` in the page address. English stays in the code as the key; each label translates itself when it is drawn, from a PO table per language in `unity/Assets/GaliosDen/Resources/Loc`. A switch is live, even with a sheet open or mid-fight. Tests check that every player-facing string has an entry in every language, that the fonts draw every letter, and that the Hall, the picker and the HUD fit at four phone sizes in each language. How to add a string or a language, the missing report and the glossaries: [`docs/LOCALIZATION.md`](docs/LOCALIZATION.md).
+The game reads in English, Turkish, German, Spanish, French, Italian and Portuguese, chosen on the naming sheet or under Settings > Language, or with `&lang=tr` in the page address. English stays in the code as the key; each label translates itself when it is drawn, from a PO table per language in `unity/Assets/GaliosDen/Resources/Loc`. A switch is live, even with a sheet open or mid-fight. Tests check that every player-facing string has an entry in every language, that the fonts draw every letter, and that the Hall, the picker and the HUD fit at four phone sizes in each language. How to add a string or a language, the missing report and the glossaries: [`docs/LOCALIZATION.md`](docs/LOCALIZATION.md).
 
 ### Limits
 
 - Nothing has been built or run on a real iOS or Android device. The code paths exist (file save, safe area, back button, haptics, app icons, privacy manifest) and are covered by tests; [`docs/MOBILE.md`](docs/MOBILE.md) lists what is still unverified.
-- The German and Spanish text has not been reviewed by a native speaker (Turkish has been written and edited to native standard). French, Italian and Portuguese apply to names and letters only.
+- The German, Spanish, French, Italian and Portuguese text has not been reviewed by a native speaker (Turkish has been written and edited to native standard).
 - The balance of the gift genes was not redone after gear was added.
 
 ## Origin: the Java console game

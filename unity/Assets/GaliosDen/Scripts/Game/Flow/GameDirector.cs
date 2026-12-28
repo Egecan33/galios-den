@@ -1110,7 +1110,8 @@ namespace GaliosDen.Game.Flow
                 Class = HeroClassCatalog.Get(_c.Hero.Spec.HeroClass).Name,
                 Generation = heir != null && end.Mode != GameModeId.DailyDen ? heir.Generation : 0, // the Daily Den's guest is of no house
                 House = Family.Bloodline.FamilyName,
-                Year = Family.Year,
+                // The year of the descent itself, not the one the family has lived on to since.
+                Year = Mathf.Max(1, Family.Year - _c.Summary.YearsSince),
                 Crest = HeroLooks.HouseCrest ?? Palette.Cape,
                 Look = _c.Hero.Spec,
                 Loadout = _c.Hero.Loadout,

@@ -16529,3 +16529,6 @@ msgstr "Hafif: cihazı daha az yorar"
 
 msgid "CREDITS"
 msgstr "EMEĞİ GEÇENLER"
+
+msgid "Never went down to the den."
+msgstr "İne hiç inmedi."

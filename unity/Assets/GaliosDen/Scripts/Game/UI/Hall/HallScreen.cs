@@ -747,6 +747,7 @@ namespace GaliosDen.Game.UI
             Foundings++;
             LastFounding = familyName;
             var banner = UiKit.Rect(_ui.Overlay, "Founding", new Vector2(0.5f, 0.62f), Vector2.zero, new Vector2(1080, 360));
+            banner.SetAsFirstSibling(); // over the Hall, under any sheet that is opened meanwhile
             var group = banner.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
             _ui.Chrome.Sprite(banner, "Glow", UiArt.Glow, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1300, 520), new Color(0.05f, 0.02f, 0.08f, 0.85f));

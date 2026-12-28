@@ -197,7 +197,7 @@ namespace GaliosDen.Game.UI
                 case IconId.Reroll: return RerollShape(p);
                 case IconId.Close: return Union(Segment(p, new Vector2(-0.55f, -0.55f), new Vector2(0.55f, 0.55f), 0.13f), Segment(p, new Vector2(-0.55f, 0.55f), new Vector2(0.55f, -0.55f), 0.13f));
                 case IconId.SoundOn: return Union(SpeakerShape(p), Intersect(Ring(p, new Vector2(0.05f, 0), 0.5f, 0.07f), p.x - 0.3f), Intersect(Ring(p, new Vector2(0.05f, 0), 0.8f, 0.07f), p.x - 0.4f));
-                case IconId.SoundOff: return Union(SpeakerShape(p), Segment(p, new Vector2(0.38f, -0.3f), new Vector2(0.86f, 0.3f), 0.08f), Segment(p, new Vector2(0.38f, 0.3f), new Vector2(0.86f, -0.3f), 0.08f));
+                case IconId.SoundOff: return Union(SpeakerShape(p), Segment(p, new Vector2(0.34f, -0.34f), new Vector2(0.92f, 0.34f), 0.125f), Segment(p, new Vector2(0.34f, 0.34f), new Vector2(0.92f, -0.34f), 0.125f));
                 case IconId.Motion: return MotionShape(p);
                 case IconId.Focus: return Diamond(p, Vector2.zero, 0.86f);
                 case IconId.Heirloom: return GemShape(p);
