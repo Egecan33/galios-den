@@ -39,6 +39,7 @@ namespace GaliosDen.Game.UI
         private const float WideLowerBar = 300f;
         private const float WideUpperBar = 150f;
         private const float LineFade = 0.45f;
+        private const float HintSeconds = 6f;
         private const int LightPool = 128;
         private const int LabelPool = 48;
 
@@ -190,6 +191,8 @@ namespace GaliosDen.Game.UI
             _line.fontSize = LineLargest;
             _line.lineSpacing = 2f;
             _line.color = TypeKit.Ivory;
+            // A number inside a sentence is set in the sentence's own face.
+            TextPipe.On(_line).Lining = false;
             _speaker = _ui.Type.Text(_root, "Speaker", string.Empty, TextStyle.Caption, new Vector2(0.5f, 0f), new Vector2(0, LowerBar - 60f), new Vector2(960f, 46f));
             _speaker.fontSize = 34f;
             _speaker.characterSpacing = 6f;
@@ -409,7 +412,7 @@ namespace GaliosDen.Game.UI
             }
 
             // The hint waits until the first line has been read, and leaves the picture alone after a while.
-            float hint = _clock > 2.2f && _bars > 0.9f ? 1f : 0f;
+            float hint = _clock > 2.2f && _clock < 2.2f + HintSeconds && _bars > 0.9f ? 1f : 0f;
             if (_downAt >= 0f) hint = 1f;
             float shown = Mathf.MoveTowards(_hintAlpha, hint, dt / 0.5f);
             if (shown != _hintAlpha)

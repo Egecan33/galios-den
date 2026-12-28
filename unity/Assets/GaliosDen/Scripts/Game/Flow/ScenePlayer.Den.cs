@@ -32,10 +32,12 @@ namespace GaliosDen.Game.Flow
         private Quaternion _heirTurnBefore;
         private Transform _set;
         private Light _lamp;
+        private CharacterRig _bossRig;
         private WardenActing _warden;
         private GalioModel _galio;
         private Transform _bossPlace;
         private Transform _heldKey;
+        private Transform _shut;
         private HeirActing _heir;
         private ParticleSystem _motes;
 
@@ -43,6 +45,44 @@ namespace GaliosDen.Game.Flow
         private Vector3 At(float x, float y, float z) => new Vector3(x, y, z + _z0);
 
         private CameraPose Den(float x, float y, float z, float lx, float ly, float lz, float fov) => Pose(At(x, y, z), At(lx, ly, lz), fov);
+
+        /// <summary>
+        /// A camera standing <paramref name="off"/> from a subject and turned so
+        /// that the subject lies at (<paramref name="u"/>, <paramref name="v"/>) of
+        /// the framed picture. Between the bars the middle is 0.55 high, and a
+        /// face sits well a little over it.
+        /// </summary>
+        private CameraPose On(Vector3 subject, Vector3 off, float fov, float u = 0.5f, float v = 0.6f)
+        {
+            _subject = subject;
+            float half = Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad) * off.magnitude;
+            var right = Vector3.Cross(Vector3.up, -off).normalized;
+            var up = Vector3.Cross(-off, right).normalized;
+            return Pose(subject + off, subject - right * ((2f * u - 1f) * half * Aspect) - up * ((2f * v - 1f) * half), fov);
+        }
+
+        private static Vector3 HeadOf(Transform who, float height) => who.position + Vector3.up * height;
+
+        /// <summary>Between the eyes of somebody, posed as they were just told to be.</summary>
+        private static Vector3 FaceOf(CharacterRig rig)
+        {
+            rig.Tick(1f / 60f);
+            var sum = Vector3.zero;
+            int eyes = 0;
+            foreach (var eye in rig.eyes)
+            {
+                if (eye == null) continue;
+                sum += eye.position;
+                eyes++;
+            }
+
+            if (eyes > 0) return sum / eyes;
+            return rig.head != null ? rig.head.position + Vector3.up * 0.15f : rig.transform.position + Vector3.up * 1.4f;
+        }
+
+        private Vector3 HeirFace() => FaceOf(_c.Hero.Rig);
+
+        private Vector3 BossFace() => FaceOf(_bossRig);
 
         /// <summary>How far down the corridor each stands from the heir at 0.</summary>
         private static float PlaceOf(BossId boss)
@@ -98,19 +138,22 @@ namespace GaliosDen.Game.Flow
             _bossPlace = new GameObject("Boss").transform;
             _bossPlace.SetParent(_set, false);
             _bossPlace.position = At(0f, 0f, _bossZ);
-            var rig = _c.Cast.Enemy(_bossPlace, EnemyCatalog.BossDefinition(_boss.Value));
-            _galio = GalioModel.Of(rig);
-            if (_galio == null) _warden = new WardenActing(rig, _boss.Value);
+            _bossRig = _c.Cast.Enemy(_bossPlace, EnemyCatalog.BossDefinition(_boss.Value));
+            _galio = GalioModel.Of(_bossRig);
+            if (_galio == null) _warden = new WardenActing(_bossRig, _boss.Value);
             switch (_boss.Value)
             {
                 case BossId.Hexmother:
-                    SceneFx.Pages(_c.Art, _set, At(0f, 4.2f, 1.6f), new Vector3(3.6f, 0.4f, 4.6f));
+                    SceneFx.Pages(_c.Art, _set, At(0f, 4.2f, 3.3f), new Vector3(4f, 0.4f, 2.6f));
                     break;
                 case BossId.ShadeKnight:
                     _motes = SceneFx.Motes(_c.Art, _set, At(0f, 1f, _bossZ), new Vector3(1.1f, 1.7f, 0.8f), Palette.MonkOnly.WithAlpha(0.8f), 46f);
                     break;
                 case BossId.FirstKeeper:
                     BuildShadow();
+                    // His eyes are cut into the face: what goes out in them is covered.
+                    _shut = dungeon.Kit.Solid(_bossRig.head, GalioShapes.Block, new Vector3(0f, 0.072f, -0.268f), new Vector3(0.31f, 0.075f, 0.03f), Palette.Hex(0x0C0910));
+                    _shut.gameObject.SetActive(false);
                     break;
                 case BossId.UltimateGalio:
                     _heldKey = dungeon.Kit.Instance(_set, GateKey.Mesh(dungeon.Kit), Vector3.zero, Vector3.zero, Vector3.one * KeyInHand);
@@ -129,39 +172,44 @@ namespace GaliosDen.Game.Flow
             }
 
             _bossPlace.gameObject.SetActive(true);
+            _bossPlace.SetPositionAndRotation(At(0f, 0f, _bossZ), Quaternion.identity);
+            _bossPlace.localScale = Vector3.one;
             _lamp.gameObject.SetActive(true);
             _c.Hero.Mover.gameObject.SetActive(true);
             HeirAt(0f, 0f, 0f);
             _heir.Rest();
+            Vector3 face, leant;
             switch (shot)
             {
                 // ---------- Floor 3: a statue on one knee ----------
                 case SceneShot.PastTheStatue:
                     // Over the heir's shoulder: it is a statue again, until two eyes light in it.
-                    Statue(embers: 0.1f);
-                    Dark(0.45f, 6f);
-                    Lamp(At(1.5f, 2.2f, 0.4f), Palette.Torch, 6f, 1.5f);
-                    HeirAt(-0.62f, -0.5f, 0f);
-                    Frame(Den(1.05f, 1.55f, -3.9f, 0.05f, 1.75f, 2.7f, 47f), Den(0.8f, 1.6f, -3.2f, 0.05f, 1.95f, 2.7f, 47f));
+                    Statue(embers: 0.04f);
+                    Dark(0.5f, 7f);
+                    Lamp(At(1.5f, 2.2f, 0.4f), Palette.Torch, 6f, 1.4f);
+                    HeirAt(-0.45f, -0.6f, 0f);
+                    Frame(Den(0.85f, 1.6f, -5.4f, -0.1f, 1.55f, 2.7f, 41f), Den(0.65f, 1.6f, -4.5f, -0.1f, 1.65f, 2.7f, 41f));
                     break;
                 case SceneShot.BehindYou:
-                    // The heir has walked on, toward us. Behind, out of the light, something large gets up.
-                    Statue(embers: 0.55f);
-                    Dark(0.6f, 2.4f);
-                    Lamp(At(1.1f, 2.1f, 5.6f), Palette.Torch, 4f, 1.7f);
-                    HeirAt(-0.12f, 3.7f, 0f);
-                    Frame(Den(0.72f, 1.5f, 6.75f, -0.08f, 1.5f, 4.2f, 40f), Den(0.6f, 1.52f, 6.55f, -0.05f, 1.55f, 4.2f, 40f));
+                    // The heir has walked on, toward us. Behind, out of the light, something large has turned round, and gets up.
+                    Statue(embers: 0.3f);
+                    _bossPlace.SetPositionAndRotation(At(-0.05f, 0f, -1.4f), Quaternion.Euler(0f, 180f, 0f));
+                    Dark(0.55f, 4f);
+                    Lamp(At(0.9f, 2.0f, 5.7f), Palette.Torch, 4f, 1.6f);
+                    HeirAt(-0.24f, 3.2f, 0f);
+                    Frame(Den(0.6f, 1.5f, 6.8f, 0.02f, 1.62f, 3.9f, 43f), Den(0.5f, 1.5f, 6.7f, 0.02f, 1.7f, 3.9f, 43f));
                     break;
                 case SceneShot.StoneGetsUp:
                     // Turned round and on his feet. He does nothing. That is the joke.
                     _galio.Stand();
                     _galio.Embers = 1f;
+                    _bossRig.eyelids = 0f;
                     _galio.Look = new Vector2(-12f, 0f);
-                    _bossPlace.rotation = Quaternion.Euler(0f, 180f, 0f);
-                    Dark(0.5f, 5f);
-                    Lamp(At(1.3f, 1.2f, 4.5f), Palette.Torch, 5f, 1.3f);
-                    HeirAt(-0.62f, 4.7f, 180f);
-                    Frame(Den(0.55f, 1.15f, 6.9f, -0.05f, 2.35f, 2.7f, 54f), Den(0.5f, 1.15f, 6.75f, -0.05f, 2.45f, 2.7f, 53f));
+                    _bossPlace.SetPositionAndRotation(At(0.3f, 0f, -1.0f), Quaternion.Euler(0f, 180f, 0f));
+                    Dark(0.45f, 8f);
+                    Lamp(At(1.5f, 1.4f, 1.8f), Palette.Torch, 6f, 1.5f);
+                    HeirAt(-0.35f, 3.3f, 180f);
+                    Frame(Den(0.5f, 1.25f, 6.9f, -0.05f, 1.75f, -1f, 47f), Den(0.45f, 1.25f, 6.7f, -0.05f, 1.8f, -1f, 47f));
                     Sound(Sfx.Dum, 0.9f, 0.62f);
                     break;
 
@@ -172,8 +220,8 @@ namespace GaliosDen.Game.Flow
                     _warden.Settle();
                     Dark(0.4f, 6f);
                     Lamp(At(1.1f, 2.7f, 2.0f), HexLight, 6f, 1.6f);
-                    HeirAt(-0.7f, 0.1f, 0f);
-                    Frame(Den(1.15f, 1.7f, -3.1f, 0f, 1.5f, 3.2f, 46f), Den(0.9f, 1.6f, -2.2f, 0f, 1.5f, 3.2f, 46f));
+                    HeirAt(-0.55f, 0f, 0f);
+                    Frame(Den(1.0f, 1.7f, -3.8f, -0.1f, 1.45f, 3.2f, 43f), Den(0.75f, 1.6f, -3.0f, -0.1f, 1.45f, 3.2f, 43f));
                     break;
                 case SceneShot.SheLooksUp:
                     Fallen(1f);
@@ -182,16 +230,18 @@ namespace GaliosDen.Game.Flow
                     Dark(0.5f, 3.5f);
                     Lamp(At(0.9f, 1.9f, 1.5f), HexLight, 5f, 1.8f);
                     _c.Hero.Mover.gameObject.SetActive(false);
-                    Frame(Den(0.85f, 1.35f, 0.55f, 0.02f, 1.62f, 3.2f, 42f), Den(0.68f, 1.4f, 0.95f, 0.02f, 1.68f, 3.2f, 41f));
+                    face = BossFace();
+                    Frame(On(face, new Vector3(0.75f, -0.25f, -2.4f), 42f), On(face, new Vector3(0.6f, -0.2f, -1.9f), 41f));
                     break;
                 case SceneShot.TheOtherOne:
                     // Her words, the heir's face.
                     Fallen(1f);
                     Dark(0.55f, 2.6f);
                     Lamp(At(0.7f, 1.7f, 1.6f), HexLight, 4f, 1.9f);
-                    _heir.Look = new Vector2(-16f, 14f);
+                    _heir.Look = new Vector2(-9f, 12f);
                     _heir.Settle();
-                    Frame(Den(0.72f, 1.42f, 2.35f, -0.04f, 1.36f, 0f, 37f), Den(0.6f, 1.42f, 2.05f, -0.04f, 1.38f, 0f, 36f));
+                    face = HeirFace();
+                    Frame(On(face, new Vector3(0.75f, 0f, 2.75f), 38f), On(face, new Vector3(0.62f, 0f, 2.35f), 37f));
                     break;
 
                 // ---------- Floor 9: a heap of people ----------
@@ -222,7 +272,8 @@ namespace GaliosDen.Game.Flow
                     _view.PrepareNames(NoNames, SoulsLeaving);
                     _heir.Look = new Vector2(12f, 8f);
                     _heir.Settle();
-                    Frame(Den(0.8f, 1.42f, 2.6f, 0.06f, 1.46f, 0f, 38f), Den(0.66f, 1.42f, 2.3f, 0.06f, 1.5f, 0f, 38f));
+                    face = HeirFace();
+                    Frame(On(face, new Vector3(0.75f, 0f, 2.75f), 38f, 0.56f, 0.58f), On(face, new Vector3(0.64f, 0f, 2.4f), 38f, 0.56f, 0.57f));
                     break;
 
                 // ---------- Floor 12: the first of the house ----------
@@ -230,33 +281,35 @@ namespace GaliosDen.Game.Flow
                     Fallen(1f);
                     Dark(0.4f, 6f);
                     Lamp(At(1.2f, 2.3f, 1.4f), CourtLight, 6f, 1.6f);
-                    HeirAt(-0.66f, -0.2f, 0f);
-                    Frame(Den(1.1f, 1.45f, -3.3f, 0.02f, 1.2f, 2.9f, 44f), Den(0.85f, 1.4f, -2.5f, 0.02f, 1.2f, 2.9f, 44f));
+                    HeirAt(-0.5f, -0.3f, 0f);
+                    Frame(Den(0.95f, 1.45f, -4.0f, -0.12f, 1.05f, 2.9f, 41f), Den(0.72f, 1.35f, -3.2f, -0.12f, 1.05f, 2.9f, 41f));
                     break;
                 case SceneShot.UnderTheHelmet:
                     Fallen(1f);
                     Dark(0.55f, 3f);
                     Lamp(At(0.8f, 1.9f, 1.4f), CourtLight, 4f, 1.7f);
                     _c.Hero.Mover.gameObject.SetActive(false);
-                    Frame(Den(0.72f, 1.05f, 0.75f, 0.02f, 1.35f, 2.9f, 40f), Den(0.55f, 1.12f, 1.1f, 0.02f, 1.42f, 2.9f, 38f));
+                    face = BossFace();
+                    Frame(On(face, new Vector3(0.75f, -0.35f, -2.3f), 41f), On(face, new Vector3(0.58f, -0.28f, -1.9f), 40f));
                     break;
                 case SceneShot.NeverHeard:
                     Fallen(1f);
                     Dark(0.55f, 2.6f);
                     Lamp(At(0.7f, 1.8f, 1.6f), CourtLight, 4f, 1.8f);
-                    _heir.Look = new Vector2(-8f, 10f);
+                    _heir.Look = new Vector2(-4f, 10f);
                     _heir.Settle();
-                    Frame(Den(0.72f, 1.4f, 2.45f, -0.04f, 1.34f, 0f, 38f), Den(0.6f, 1.4f, 2.15f, -0.04f, 1.34f, 0f, 37f));
+                    face = HeirFace();
+                    Frame(On(face, new Vector3(0.75f, -0.05f, 2.75f), 39f), On(face, new Vector3(0.62f, -0.15f, 2.4f), 39f, 0.5f, 0.58f));
                     break;
                 case SceneShot.CourtEmpties:
                     // He goes the way a held breath goes. The heir keeps standing the way he taught them to.
                     Fallen(1f);
                     Dark(0.5f, 6f);
                     Lamp(At(0.9f, 2.3f, 1.4f), CourtLight, 6f, 1.3f);
-                    HeirAt(-0.45f, 0.4f, 0f);
-                    _heir.Bow = 1f;
+                    HeirAt(-0.62f, 0.2f, 0f);
+                    _heir.Bow = 0.5f;
                     _heir.Settle();
-                    Frame(Den(0.9f, 1.6f, -2.6f, 0f, 1.15f, 2.9f, 46f), Den(0.75f, 2.0f, -3.9f, 0f, 1.25f, 2.9f, 46f));
+                    Frame(Den(0.95f, 1.5f, -3.6f, -0.05f, 1.1f, 2.9f, 44f), Den(0.95f, 1.8f, -4.6f, -0.05f, 1.15f, 2.9f, 44f));
                     break;
 
                 // ---------- Floor 15: the First Keeper ----------
@@ -264,26 +317,28 @@ namespace GaliosDen.Game.Flow
                     Fallen(0.35f);
                     Dark(0.35f, 8f);
                     Lamp(_warden.LightPoint, Palette.Torch, 7f, 1.7f);
-                    HeirAt(-0.7f, 0f, 0f);
-                    Frame(Den(1.35f, 1.35f, -4.4f, 0.05f, 2.15f, 4.6f, 47f), Den(1.05f, 1.45f, -3.3f, 0.05f, 2.3f, 4.6f, 47f));
+                    HeirAt(-0.55f, -0.2f, 0f);
+                    Frame(Den(1.2f, 1.35f, -4.9f, -0.1f, 2.05f, 4.6f, 46f), Den(0.95f, 1.45f, -3.9f, -0.1f, 2.15f, 4.6f, 46f));
                     break;
                 case SceneShot.KeeperFace:
-                    // Up from the lantern to the face it lights.
+                    // Up from the lock on his chest to the face.
                     Fallen(0.35f);
                     _warden.Look = new Vector2(8f, 0f);
                     _warden.Settle();
                     Dark(0.5f, 6f);
                     Lamp(_warden.LightPoint, Palette.Torch, 6f, 1.7f);
                     _c.Hero.Mover.gameObject.SetActive(false);
-                    Frame(Den(1.0f, 1.75f, -0.6f, 0.6f, 1.55f, 3.9f, 42f), Den(0.75f, 2.2f, -0.5f, 0.08f, 3.35f, 4.6f, 41f));
+                    face = BossFace();
+                    Frame(On(face - new Vector3(0f, 1.05f, 0.25f), new Vector3(0.9f, -0.35f, -3.5f), 42f, 0.5f, 0.56f), On(face, new Vector3(0.65f, -0.9f, -4.1f), 40f, 0.5f, 0.6f));
                     break;
                 case SceneShot.HeirListens:
                     Fallen(0.35f);
                     Dark(0.55f, 2.8f);
                     Lamp(At(0.85f, 1.75f, 1.7f), Palette.Torch, 4.5f, 2f);
-                    _heir.Look = new Vector2(16f, 6f);
+                    _heir.Look = new Vector2(14f, 6f);
                     _heir.Settle();
-                    Frame(Den(0.85f, 1.36f, 2.6f, -0.04f, 1.36f, 0f, 38f), Den(0.68f, 1.38f, 2.25f, -0.04f, 1.38f, 0f, 37f));
+                    face = HeirFace();
+                    Frame(On(face, new Vector3(0.85f, -0.05f, 2.75f), 38f), On(face, new Vector3(0.68f, -0.02f, 2.4f), 37f));
                     break;
                 case SceneShot.KeeperLeans:
                     Fallen(0.4f);
@@ -292,7 +347,11 @@ namespace GaliosDen.Game.Flow
                     Dark(0.6f, 5f);
                     Lamp(_warden.LightPoint, Palette.Torch, 6f, 1.6f);
                     _c.Hero.Mover.gameObject.SetActive(false);
-                    Frame(Den(0.8f, 2.1f, -0.2f, 0.05f, 3.25f, 4.6f, 41f), Den(0.62f, 2.25f, 0.45f, 0.05f, 3.2f, 4.4f, 41f));
+                    face = BossFace();
+                    _warden.Lean = 9f;
+                    leant = BossFace();
+                    _warden.Lean = 0f;
+                    Frame(On(face, new Vector3(0.75f, -1.0f, -4.3f), 40f), On(leant, new Vector3(0.55f, -0.75f, -3.4f), 40f, 0.5f, 0.62f));
                     break;
                 case SceneShot.LanternOffered:
                     // The lantern comes toward us; his face stays behind it.
@@ -303,30 +362,38 @@ namespace GaliosDen.Game.Flow
                     Dark(0.6f, 6f);
                     Lamp(_warden.LightPoint, Palette.Torch, 7f, 1.9f);
                     HeirAt(-0.75f, 0.2f, 0f);
-                    Frame(Den(1.5f, 1.5f, -2.6f, 0.35f, 2.05f, 4.2f, 47f), Den(1.35f, 1.5f, -1.9f, 0.4f, 2.1f, 4.0f, 47f));
+                    Frame(Den(1.55f, 1.5f, -3.3f, 0.35f, 2.15f, 4.2f, 47f), Den(1.4f, 1.5f, -2.7f, 0.4f, 2.2f, 4.0f, 47f));
                     break;
                 case SceneShot.HeirRefuses:
                     Fallen(0.4f);
                     _warden.Offer = 1f;
                     Dark(0.55f, 2.8f);
                     Lamp(At(0.75f, 1.45f, 1.5f), Palette.Torch, 4f, 2.2f);
-                    _heir.Look = new Vector2(-14f, 16f);
+                    _heir.Look = new Vector2(-12f, 14f);
                     _heir.Settle();
-                    Frame(Den(0.8f, 1.4f, 2.65f, -0.02f, 1.3f, 0f, 40f), Den(0.72f, 1.4f, 2.5f, -0.04f, 1.32f, 0f, 40f));
+                    // His lantern would swing between us and the heir's face.
+                    _bossPlace.gameObject.SetActive(false);
+                    face = HeirFace();
+                    Frame(On(face, new Vector3(0.8f, 0.05f, 2.85f), 40f), On(face, new Vector3(0.72f, 0.05f, 2.65f), 40f));
                     break;
                 case SceneShot.LanternGoesOut:
                     Fallen(0.4f);
                     _warden.Offer = 1f;
                     _warden.Lean = 5f;
                     Dark(0.6f, 5f);
-                    Lamp(_warden.LightPoint, Palette.Torch, 6f, 1.8f);
                     _c.Hero.Mover.gameObject.SetActive(false);
-                    Frame(Den(1.3f, 1.55f, 0.1f, 0.75f, 1.75f, 3.2f, 42f), Den(1.2f, 1.6f, 0.4f, 0.75f, 1.75f, 3.2f, 41f));
+                    _bossRig.Tick(1f / 60f);
+                    face = _warden.LightPoint;
+                    Lamp(face + BeforeTheGlass, Palette.Torch, 4f, 0.6f);
+                    _warden.Light = 0.7f;
+                    _warden.Haze = 0.6f;
+                    Frame(On(face, new Vector3(0.6f, -0.1f, -3.1f), 42f, 0.52f, 0.55f), On(face, new Vector3(0.5f, -0.05f, -2.8f), 41f, 0.52f, 0.55f));
                     break;
                 case SceneShot.WayDown:
                     Fallen(1f);
                     _warden.Light = 0f;
                     _warden.Dim = 0.75f;
+                    _shut.gameObject.SetActive(true);
                     Dark(0.8f, 8f);
                     Lamp(At(0.6f, 1.7f, -1.0f), Palette.Torch, 5f, 1.7f);
                     Frame(Den(0.75f, 1.8f, -3.4f, 0f, 1.75f, 4.6f, 47f), Den(1.0f, 2.7f, -6.6f, 0f, 1.75f, 4.6f, 47f));
@@ -337,23 +404,25 @@ namespace GaliosDen.Game.Flow
                     Galio(peace: 0f, offer: 0f, kneeling: false);
                     Dark(0.3f, 8f);
                     Lamp(At(1.4f, 2.4f, 1.0f), RedLight, 6f, 1.3f);
-                    HeirAt(-0.72f, 0f, 0f);
-                    Frame(Den(1.5f, 1.55f, -4.5f, 0.05f, 2.1f, 4.4f, 49f), Den(1.2f, 1.45f, -3.7f, 0.05f, 1.95f, 4.4f, 49f));
+                    HeirAt(-0.6f, -0.2f, 0f);
+                    Frame(Den(1.3f, 1.55f, -4.9f, -0.05f, 2.0f, 4.4f, 48f), Den(1.05f, 1.45f, -4.1f, -0.05f, 1.85f, 4.4f, 48f));
                     break;
                 case SceneShot.HeadBowed:
                     Galio(peace: 0f, offer: 0f, kneeling: true);
                     Dark(0.45f, 6f);
                     Lamp(At(1.2f, 2.6f, 1.2f), RedLight, 6f, 1.3f);
                     _c.Hero.Mover.gameObject.SetActive(false);
-                    Frame(Den(1.1f, 1.75f, -1.9f, -0.02f, 2.6f, 3.6f, 46f), Den(0.85f, 1.9f, -1.2f, -0.05f, 2.75f, 3.5f, 45f));
+                    face = BossFace();
+                    Frame(On(face, new Vector3(1.05f, -0.95f, -4.7f), 45f, 0.5f, 0.62f), On(face, new Vector3(0.8f, -0.8f, -3.9f), 44f, 0.5f, 0.62f));
                     break;
                 case SceneShot.RedLeaves:
                     Galio(peace: 0f, offer: 0f, kneeling: true);
-                    _galio.Look = new Vector2(20f, 0f);
+                    _galio.Look = new Vector2(16f, 0f);
                     Dark(0.55f, 5f);
                     Lamp(At(0.9f, 2.8f, 1.6f), RedLight, 5f, 1.2f);
                     _c.Hero.Mover.gameObject.SetActive(false);
-                    Frame(Den(0.72f, 2.35f, -0.25f, -0.08f, 3.1f, 3.4f, 40f), Den(0.55f, 2.45f, 0.2f, -0.08f, 3.12f, 3.4f, 39f));
+                    face = BossFace();
+                    Frame(On(face, new Vector3(0.75f, -0.75f, -3.7f), 42f), On(face, new Vector3(0.6f, -0.65f, -3.2f), 42f));
                     break;
                 case SceneShot.KeyOffered:
                     Galio(peace: 1f, offer: 0f, kneeling: true);
@@ -362,16 +431,19 @@ namespace GaliosDen.Game.Flow
                     Lamp(At(1.6f, 2.7f, 0.4f), Palette.Torch, 6f, 1.7f);
                     _c.Hero.Mover.gameObject.SetActive(false);
                     KeyAt(0f);
-                    Frame(Den(1.75f, 1.75f, -2.0f, 0.55f, 2.35f, 2.7f, 47f), Den(1.6f, 1.75f, -1.55f, 0.55f, 2.4f, 2.7f, 47f));
+                    Frame(Den(1.9f, 1.75f, -3.3f, 0.75f, 2.2f, 2.7f, 47f), Den(1.75f, 1.75f, -2.8f, 0.75f, 2.25f, 2.7f, 47f));
                     break;
                 case SceneShot.KeyTaken:
                     Galio(peace: 1f, offer: 1f, kneeling: true);
                     Dark(0.5f, 3.6f);
-                    Lamp(At(1.1f, 2.1f, 1.9f), Palette.Torch, 5f, 2f);
+                    Lamp(At(0.25f, 1.9f, 2.4f), Palette.Torch, 5f, 2.3f);
+                    // He is on our side of the camera now: only the key comes from him.
+                    _bossPlace.gameObject.SetActive(false);
                     KeyAt(0f);
-                    _heir.Look = new Vector2(8f, 10f);
+                    _heir.Look = new Vector2(16f, -10f);
                     _heir.Settle();
-                    Frame(Den(1.05f, 1.45f, 3.35f, -0.02f, 1.08f, 0f, 43f), Den(0.85f, 1.42f, 2.95f, -0.05f, 1.12f, 0f, 43f));
+                    face = HeirFace();
+                    Frame(On(face, new Vector3(0.75f, 0.05f, 3.7f), 43f, 0.4f, 0.64f), On(face, new Vector3(0.6f, 0.02f, 3.3f), 43f, 0.4f, 0.64f));
                     break;
             }
         }
@@ -382,6 +454,9 @@ namespace GaliosDen.Game.Flow
         private static readonly string[] NoNames = new string[0];
         private const int SoulsLeaving = 16;
 
+        /// <summary>Where the lamp hangs that stands in for the lantern's own light: before the glass, so it falls on it and not only on the robe behind.</summary>
+        private static readonly Vector3 BeforeTheGlass = new Vector3(0.3f, 0.25f, -0.9f);
+
         private void RunDen(SceneShot shot, float t)
         {
             switch (shot)
@@ -389,11 +464,12 @@ namespace GaliosDen.Game.Flow
                 case SceneShot.PastTheStatue:
                 {
                     // The eyes come up just before the words: somebody is in there.
-                    _galio.Embers = Mathf.Lerp(0.1f, 0.62f, Ramp(0.5f, 1.1f));
-                    if (Cue(0.55f)) Sound(Sfx.Dum, 0.5f, 0.6f);
+                    _galio.Embers = Mathf.Lerp(0.04f, 0.7f, Ramp(_wordsAt - 0.55f, _wordsAt + 0.15f));
+                    _bossRig.eyelids = 1f - Ramp(_wordsAt - 0.45f, _wordsAt + 0.05f);
+                    if (Cue(_wordsAt - 0.5f)) Sound(Sfx.Dum, 0.5f, 0.6f);
                     // The heir has already started past him.
                     float walk = Ramp(3.0f, 5.6f);
-                    HeirAt(Mathf.Lerp(-0.62f, -1.75f, Smooth(walk * 1.3f)), Mathf.Lerp(-0.5f, 1.9f, walk), Mathf.Lerp(0f, -10f, Bump(t, 3f, 4.2f, 5.6f)));
+                    HeirAt(Mathf.Lerp(-0.45f, -1.75f, Smooth(walk * 1.3f)), Mathf.Lerp(-0.6f, 1.9f, walk), Mathf.Lerp(0f, -10f, Bump(t, 3f, 4.2f, 5.6f)));
                     Walking(t > 3.0f && t < 5.6f, 0.8f);
                     break;
                 }
@@ -401,12 +477,16 @@ namespace GaliosDen.Game.Flow
                 case SceneShot.BehindYou:
                 {
                     float walk = Ramp(0f, 1.15f);
-                    HeirAt(Mathf.Lerp(-0.3f, -0.12f, walk), Mathf.Lerp(3.35f, 4.2f, walk), 0f);
+                    HeirAt(Mathf.Lerp(-0.4f, -0.24f, walk), Mathf.Lerp(3.2f, 4.0f, walk), 0f);
                     Walking(t < 1.1f, 0.8f);
-                    _heir.Look = t > 1.7f || _still ? new Vector2(3f, 52f) : new Vector2(0f, 0f);
-                    _heir.Turn = t > 1.9f || _still ? 16f : 0f;
+                    _heir.Look = t > 2.3f || _still ? new Vector2(3f, 52f) : new Vector2(0f, 0f);
+                    _heir.Turn = t > 2.5f || _still ? 16f : 0f;
+                    // The heir hears it before we look: the focus goes back to what is standing up.
+                    if (Cue(0.1f)) Pull(HeadOf(_c.Hero.Mover, 1.35f), 0.9f, 0.7f, 0.2f);
+                    if (Cue(1.5f)) Pull(HeadOf(_bossPlace, 2.3f), 1.4f, 0.7f, 0.5f);
                     if (Cue(2.0f)) _galio.Stand();
-                    _galio.Embers = Mathf.Lerp(0.55f, 1f, Ramp(2.0f, 3.4f));
+                    _galio.Embers = Mathf.Lerp(0.3f, 1f, Ramp(1.5f, 2.6f));
+                    _bossRig.eyelids = 1f - Ramp(1.45f, 1.7f);
                     if (Cue(2.15f)) Sound(Sfx.Slam, 0.32f, 0.5f);
                     if (Cue(2.9f)) Sound(Sfx.Slam, 0.42f, 0.45f);
                     if (Cue(2.9f)) Quake(0.45f);
@@ -435,6 +515,8 @@ namespace GaliosDen.Game.Flow
                     _warden.Look = new Vector2(4f - 14f * Ramp(2.8f, 4.6f), 0f);
                     SoulsGo(t, 0.9f);
                     if (Cue(0.9f)) Sound(Sfx.Birth, 0.35f, 0.6f);
+                    // The last one out leaves the skull dark.
+                    if (Cue(4.5f) || _still) _warden.Sees = false;
                     break;
                 case SceneShot.OneStops:
                     SoulsPass(t);
@@ -448,8 +530,9 @@ namespace GaliosDen.Game.Flow
                     break;
                 case SceneShot.NeverHeard:
                     // The heir has no answer, and shows it.
-                    if (Cue(1.9f)) _heir.Look = new Vector2(-14f, -10f);
-                    if (Cue(3.0f) || _still) _heir.Bow = 1f;
+                    if (Cue(1.9f)) _heir.Look = new Vector2(-8f, -14f);
+                    if (Cue(3.0f) || _still) _heir.Bow = 0.06f;
+                    _heir.Lids = 0.5f * Ramp(2.7f, 3.2f);
                     break;
                 case SceneShot.CourtEmpties:
                     if (Cue(0.25f))
@@ -459,11 +542,12 @@ namespace GaliosDen.Game.Flow
                     }
 
                     if (_still && _motes.isStopped) _bossPlace.gameObject.SetActive(false);
-                    _warden.Dim = Ramp(0.3f, 1.2f);
-                    _bossPlace.localScale = new Vector3(1f, 1f, 1f) * Mathf.Lerp(1f, 0.9f, Ramp(0.4f, 1.3f));
-                    if (Cue(1.25f))
+                    _warden.Dim = Ramp(0.5f, 1.5f);
+                    if (Cue(1.2f)) _warden.Sees = false;
+                    _bossPlace.localScale = Vector3.one * Mathf.Lerp(1f, 0.92f, Ramp(0.6f, 1.6f));
+                    if (Cue(1.6f))
                     {
-                        _c.Fx.Poof(At(0f, 1f, _bossZ), Palette.InkSoft, 1.5f);
+                        _motes.Emit(70);
                         _bossPlace.gameObject.SetActive(false);
                         _motes.Stop();
                     }
@@ -485,6 +569,7 @@ namespace GaliosDen.Game.Flow
                 case SceneShot.LanternOffered:
                     _warden.Offer = Ramp(0.7f, 2.3f);
                     LampAtLantern(1.9f, t);
+                    if (Cue(1.9f)) Pull(_warden.LightPoint, 1.0f, 0.6f, 0.6f);
                     if (Cue(0.75f)) Sound(Sfx.Ratchet, 0.22f, 0.5f);
                     break;
                 case SceneShot.HeirRefuses:
@@ -501,9 +586,9 @@ namespace GaliosDen.Game.Flow
                 case SceneShot.LanternGoesOut:
                 {
                     float flame = _still ? 0f : Gutter(t);
-                    _warden.Light = flame;
-                    _lamp.transform.position = _warden.LightPoint;
-                    _lamp.intensity = 1.8f * flame;
+                    _warden.Light = 0.7f * flame;
+                    _lamp.transform.position = _warden.LightPoint + BeforeTheGlass;
+                    _lamp.intensity = 0.6f * flame;
                     Dark(Mathf.Lerp(0.95f, 0.6f, flame), 5f);
                     if (Cue(0.45f)) Sound(Sfx.Tek, 0.3f, 0.6f);
                     if (Cue(1.15f)) Sound(Sfx.Tek, 0.35f, 0.55f);
@@ -526,7 +611,7 @@ namespace GaliosDen.Game.Flow
                     {
                         Sound(Sfx.Slam, 0.8f, 0.6f);
                         Quake(1f);
-                        _c.Fx.Poof(At(-0.5f, 0.15f, _bossZ - 0.9f), Palette.InkSoft, 1.7f);
+                        _c.Fx.Poof(At(0.75f, 0.05f, _bossZ - 1.2f), Palette.InkSoft, 0.6f);
                     }
 
                     break;
@@ -538,21 +623,21 @@ namespace GaliosDen.Game.Flow
                     _galio.Peace = Ramp(0.9f, 3.0f);
                     _lamp.color = Color.Lerp(RedLight, Palette.Torch, Ramp(0.9f, 3.0f));
                     // "He could have said so": he looks away.
-                    if (Cue(3.1f)) _galio.Look = new Vector2(5f, 17f);
+                    if (Cue(3.1f)) _galio.Look = new Vector2(4f, 11f);
                     if (Cue(0.9f)) Sound(Sfx.Birth, 0.4f, 0.5f);
                     break;
                 case SceneShot.KeyOffered:
                     _galio.Offer = Ramp(0.15f, 1.7f);
                     KeyAt(0f);
+                    if (Cue(1.6f)) Pull(_galio.OpenHand.position, 1.0f, 0.6f, 0.6f);
                     if (Cue(0.25f)) Sound(Sfx.Ratchet, 0.25f, 0.6f);
                     if (Cue(1.7f)) Sound(Sfx.Tink, 0.35f, 0.6f);
                     break;
                 case SceneShot.KeyTaken:
-                    _heir.Reach = _still ? 1f : Ramp(0.5f, 1.0f);
-                    KeyAt(Ramp(0.9f, 2.2f));
+                    KeyAt(Ramp(0.5f, 2.2f));
                     if (Cue(2.1f)) Sound(Sfx.Equip, 0.6f, 0.75f);
                     if (Cue(2.3f)) Sound(Sfx.ShrineReveal, 0.3f, 0.75f);
-                    if (Cue(2.4f)) _heir.Look = new Vector2(-10f, -14f);
+                    if (Cue(2.4f)) _heir.Look = new Vector2(-10f, -20f);
                     break;
             }
         }
@@ -576,14 +661,17 @@ namespace GaliosDen.Game.Flow
             _warden.Lean = 0f;
             _warden.Light = 1f;
             _warden.Dim = 0f;
+            _warden.Sees = true;
+            _warden.Haze = 1f;
+            if (_shut != null) _shut.gameObject.SetActive(false);
             _warden.Settle();
         }
 
         /// <summary>Gabalio of floor 3: on one knee, dark but for his embers, facing the way the heir came.</summary>
         private void Statue(float embers)
         {
-            _bossPlace.rotation = Quaternion.identity;
             _galio.Look = new Vector2(8f, 0f);
+            _bossRig.eyelids = 1f;
             _galio.Embers = embers;
             _galio.KneelAtOnce();
         }
@@ -608,9 +696,12 @@ namespace GaliosDen.Game.Flow
             // Across his palm, the bow to his left; then on the floor by the heir with the bow at the shoulder.
             var lying = Quaternion.Euler(0f, 12f, 82f);
             var from = hand + new Vector3(0f, 0.34f, -0.12f) - lying * Vector3.up * (GateKey.Length * 0.5f * KeyInHand);
-            var to = _c.Hero.Mover.position + new Vector3(-0.62f, 0.02f, 0.34f);
-            var arc = Vector3.up * (0.35f * Mathf.Sin(given * Mathf.PI));
-            _heldKey.SetPositionAndRotation(Vector3.Lerp(from, to, given) + arc, Quaternion.Slerp(lying, Quaternion.Euler(0f, 0f, 4f), given));
+            var heir = _c.Hero.Mover.position;
+            // In the heir's own shot the giving hand is out of the picture: the key comes in over the camera's shoulder.
+            if (Shot == SceneShot.KeyTaken) from = heir + new Vector3(-1.1f, 2.1f, 0.9f);
+            // Upright on the floor before the heir's shield, the bow beside the chin.
+            var to = heir + new Vector3(-0.17f, -0.1f, 0.74f);
+            _heldKey.SetPositionAndRotation(Vector3.Lerp(from, to, given), Quaternion.Slerp(lying, Quaternion.Euler(0f, 14f, 5f), given));
         }
 
         // ---------- The ones inside the Colossus ----------
@@ -648,20 +739,21 @@ namespace GaliosDen.Game.Flow
                 {
                     float come = Ramp(0.1f, 1.1f);
                     float go = _still ? 0f : Smooth((t - 2.6f) / 1.6f);
-                    at = At(Mathf.Lerp(0.95f, 0.36f, come), Mathf.Lerp(0.9f, 1.52f, come) + 0.02f * Mathf.Sin(t * 3.1f) + 1.7f * go * go, 0.62f - 0.1f * go);
+                    at = At(Mathf.Lerp(1.05f, 0.5f, come), Mathf.Lerp(0.9f, 1.44f, come) + 0.02f * Mathf.Sin(t * 3.1f) + 1.7f * go * go, 0.62f - 0.1f * go);
                     strength = come * (1f - Smooth((t - 3.6f) / 0.7f));
-                    _lamp.transform.position = at + new Vector3(0.1f, 0f, 0.35f);
-                    _lamp.intensity = 1.6f * strength + 0.35f;
+                    _lamp.transform.position = at + new Vector3(0.1f, 0.1f, 0.5f);
+                    _lamp.intensity = 1.0f * strength + 0.4f;
                 }
                 else
                 {
                     float age = (_still ? 1.6f : t) + Fraction(i * 0.755f) * 3.2f;
-                    float side = Fraction(i * 0.618f) * 2.6f - 1.3f;
+                    // Past the heir on both sides, never over the face.
+                    float side = (i % 2 == 0 ? 1f : -1f) * (0.62f + 0.9f * Fraction(i * 0.618f));
                     at = At(side, 0.1f + 0.62f * age, -0.9f - 1.6f * Fraction(i * 0.37f));
                     strength = 0.7f * Mathf.Clamp01(age / 0.5f) * (1f - Smooth((age - 3.4f) / 1.2f));
                 }
 
-                Soul(i, camera, at, strength, i == 0 ? 1.5f : 0.8f);
+                Soul(i, camera, at, i == 0 ? strength : strength * 0.75f, i == 0 ? 0.95f : 0.7f);
             }
         }
 
@@ -733,9 +825,11 @@ namespace GaliosDen.Game.Flow
             _heir?.Release();
             _heir = null;
             _warden = null;
+            _bossRig = null;
             _galio = null;
             _bossPlace = null;
             _heldKey = null;
+            _shut = null;
             _motes = null;
             _lamp = null;
             _shadow = null;

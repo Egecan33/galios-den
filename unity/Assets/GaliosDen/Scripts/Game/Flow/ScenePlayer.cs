@@ -3,7 +3,6 @@ using System.Collections;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Story;
-using GaliosDen.Core.World;
 using GaliosDen.Game.Audio;
 using GaliosDen.Game.Fx;
 using GaliosDen.Game.Platform;
@@ -68,11 +67,13 @@ namespace GaliosDen.Game.Flow
         private float _before;
         private float _dt;
         private float _seconds;
+        private float _wordsAt;
         private float _veil;
         private float _veilGoal;
         private float _veilRate = 1f;
         private float _farBefore;
         private float _quake;
+        private Vector3? _subject;
         private bool _here;
         private Action _back;
         private readonly AudioSource _voice;
@@ -142,6 +143,14 @@ namespace GaliosDen.Game.Flow
 
         /// <summary>The recording being said, or null.</summary>
         public AudioClip Saying { get; private set; }
+
+        /// <summary>
+        /// The scene asks for the eye: a point of the world, the metres round it
+        /// that stay sharp, how soft the rest may get (0 to 1, 0 lets go) and the
+        /// seconds the pull takes. For a picture that has a blur to pull; the
+        /// shots are lit to be read without one.
+        /// </summary>
+        public event Action<Vector3, float, float, float> Focused;
 
         /// <summary>True while the scene plays in the middle of a run, where its boss fell.</summary>
         public bool InRun => Playing && _here;
@@ -217,11 +226,12 @@ namespace GaliosDen.Game.Flow
                 _next = false;
                 _t = _before = 0f;
                 var voice = line.Voiced ? Voices?.Invoke(line.Id) : null;
-                float words = title || line.Silent ? 0f : (i == 0 ? (_here ? 0.7f : Overture) : 0f) + LookFirst;
+                float words = title || line.Silent ? 0f : (i == 0 ? (_here ? 1f : Overture) : 0f) + LookFirst;
                 float stay = line.Silent
                     ? (float)line.Seconds
                     : Mathf.Max(ReadingSeconds(Shown(line.Text)), (voice != null ? voice.length : (float)line.Seconds) + Afterwards);
                 _seconds = words + stay;
+                _wordsAt = words;
                 _heldAt = _at;
                 _heldLook = _look;
                 _heldFov = _fov;
@@ -267,7 +277,7 @@ namespace GaliosDen.Game.Flow
         /// <summary>A line begins: its words, and its voice. A character without a recording murmurs it, as they do in a fight.</summary>
         private void Say(SceneLine line, AudioClip voice)
         {
-            _view.Say(line.Text, SpeakerName(line.Speaker));
+            _view.Say(line.Text, CodexSceneShelf.SpeakerOf(line.Speaker));
             Saying = voice;
             if (voice != null)
             {
@@ -296,20 +306,6 @@ namespace GaliosDen.Game.Flow
             _voice.Stop();
             _voice.clip = null;
             _c.Sound.Listen(this, false);
-        }
-
-        /// <summary>Whose words these are, over the line; nothing for the narrator, or for lines that are only read.</summary>
-        private static string SpeakerName(SceneSpeaker speaker)
-        {
-            switch (speaker)
-            {
-                case SceneSpeaker.Gabalio: return BossCatalog.Get(BossId.Galio).Name;
-                case SceneSpeaker.Hexmother: return BossCatalog.Get(BossId.Hexmother).Name;
-                case SceneSpeaker.Colossus: return BossCatalog.Get(BossId.Colossus).Name;
-                case SceneSpeaker.ShadeKnight: return BossCatalog.Get(BossId.ShadeKnight).Name;
-                case SceneSpeaker.FirstKeeper: return BossCatalog.Get(BossId.FirstKeeper).Name;
-                default: return null;
-            }
         }
 
         private static float Murmur(SceneSpeaker speaker)
@@ -525,9 +521,28 @@ namespace GaliosDen.Game.Flow
         private void Enter(SceneShot shot)
         {
             _quake = 0f;
-            if (AtTheGate(shot)) EnterHall(shot);
-            else EnterDen(shot);
+            _subject = null;
+            if (AtTheGate(shot))
+            {
+                EnterHall(shot);
+                Hall.Settle();
+            }
+            else
+            {
+                EnterDen(shot);
+            }
+
+            // A close-up keeps its face; a wide shot keeps everything.
+            if (_subject.HasValue) Pull(_subject.Value, 1.1f, 0.7f, 0f);
+            else LetGo(0f);
         }
+
+        private void Pull(Vector3 at, float radius, float amount, float seconds)
+        {
+            if (!_still) Focused?.Invoke(at, radius, amount, seconds);
+        }
+
+        private void LetGo(float seconds) => Focused?.Invoke(_look, 4f, 0f, seconds);
 
         /// <summary>The shots at the den's mouth; every other one is below.</summary>
         private static bool AtTheGate(SceneShot shot)
@@ -542,6 +557,7 @@ namespace GaliosDen.Game.Flow
                 case SceneShot.GateHears:
                 case SceneShot.EyesTurnRed:
                 case SceneShot.LeavesTheGate:
+                case SceneShot.KeyInTheStone:
                 case SceneShot.KeyTurns:
                 case SceneShot.NamesRise:
                 case SceneShot.GateOpen:
@@ -570,6 +586,7 @@ namespace GaliosDen.Game.Flow
         /// <summary>Takes everything of the scene's own away and gives the Hall its lights back.</summary>
         private void Strike()
         {
+            LetGo(0f);
             StrikeHall();
             StrikeSet();
             _c.Camera.Camera.farClipPlane = _farBefore;

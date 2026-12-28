@@ -105,7 +105,7 @@ namespace GaliosDen.Game.World
         public Transform Key => _key != null && _key.gameObject.activeSelf ? _key : null;
 
         /// <summary>His eyes since he gave up the key.</summary>
-        public static readonly Color GoldEyes = Palette.Hex(0xFFC24A);
+        public static readonly Color GoldEyes = Palette.Hex(0xFF9A2C);
 
         /// <summary>His eyes while the secret boss is awake below.</summary>
         public static readonly Color RedEyes = Palette.Hex(0xFF2A1F);
@@ -192,6 +192,17 @@ namespace GaliosDen.Game.World
             SetKeyTaken(_kept);
             if (_night > 0f) SetNight(0f, true);
             _lights.Commit();
+        }
+
+        /// <summary>
+        /// Draws every light as it has just been set, in this frame: behind a
+        /// cut there must be no picture of the Hall as it was before it.
+        /// </summary>
+        public void Settle()
+        {
+            if (!_built) return;
+            _lights.Commit();
+            _motion.Sample(Time.time);
         }
 
         public void Hide(bool instant = false)

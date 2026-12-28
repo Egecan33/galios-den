@@ -37,13 +37,19 @@ namespace GaliosDen.Game.Tests
                 Follow(family, random, i % 2);
             }
 
+            BeatBoth(family, random);
+            foreach (var scene in Scenes.All) family.MarkSeen(scene);
+            family.CreditsSeen = true;
+            family.TutorialDone = true;
+        }
+
+        /// <summary>The First Keeper, then the next heir and the secret boss, then the next one.</summary>
+        internal static void BeatBoth(Progression family, IRandom random)
+        {
             Beat(family, BossId.FirstKeeper, 15);
             Follow(family, random, 0);
             Beat(family, BossId.UltimateGalio, 18);
             Follow(family, random, 0);
-            foreach (var scene in Scenes.All) family.MarkSeen(scene);
-            family.CreditsSeen = true;
-            family.TutorialDone = true;
         }
 
         private static void Follow(Progression family, IRandom random, int child)

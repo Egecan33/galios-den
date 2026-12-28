@@ -67,18 +67,18 @@ namespace GaliosDen.Game.Flow
                 InHall = true;
                 _below = false;
                 if (_bossPlace != null) _bossPlace.gameObject.SetActive(false);
-                if (_lamp != null) _lamp.gameObject.SetActive(false);
                 Hall.Show(true);
             }
 
             Hall.Lights.Recolor(HallLight.Mouth, Color.clear, Color.clear);
             // Only the shots after the key is taken show it anywhere.
             Hall.ShowKey(shot == SceneShot.GateOpen || shot == SceneShot.BackDown);
-            if (_heldKey != null) _heldKey.gameObject.SetActive(shot == SceneShot.KeyTurns);
+            if (_heldKey != null) _heldKey.gameObject.SetActive(shot == SceneShot.KeyInTheStone || shot == SceneShot.KeyTurns);
             if (_shadow != null) _shadow.gameObject.SetActive(shot == SceneShot.LeavesTheGate);
             bool heir = shot == SceneShot.EyesOpen || shot == SceneShot.Title || shot == SceneShot.KeyTurns || shot == SceneShot.BackDown;
             _c.Hero.Mover.gameObject.SetActive(heir);
             _heir?.Rest();
+            if (_lamp != null) _lamp.gameObject.SetActive(shot == SceneShot.KeyInTheStone);
             Walking(false, 0f);
             switch (shot)
             {
@@ -130,16 +130,30 @@ namespace GaliosDen.Game.Flow
                     Hall.EyesTo(HallView.RedEyes);
                     Lights(0.8f, 0.8f, 0f, 0f, 1f);
                     PlaceShadow(0f);
-                    Frame(HallPose(-0.85f, 1.05f, 3.4f, -1.45f, 1.15f, 9.2f, 40f), HallPose(-1.05f, 1.0f, 4.6f, -1.45f, 0.95f, 9.4f, 40f));
+                    Frame(HallPose(-0.85f, 0.75f, 3.4f, -1.45f, 1.15f, 9.2f, 38f), HallPose(-1.05f, 0.72f, 4.6f, -1.45f, 0.95f, 9.4f, 38f));
                     break;
 
                 // ---------- The end ----------
+                case SceneShot.KeyInTheStone:
+                    // Everything is out. One small light, the stone with his sign in it, and the key.
+                    Hall.EyesTo(HallView.GoldEyes);
+                    Lights(0f, 0.1f, 0f, 0f, 1f);
+                    KeyInTheStone(0f);
+                    _lamp.color = Palette.Torch;
+                    _lamp.range = 3.6f;
+                    _lamp.intensity = 3.4f;
+                    _lamp.transform.position = Hall.transform.TransformPoint(StoneAt + new Vector3(0.35f, 0.6f, -1.15f));
+                    Frame(On(Hall.transform.TransformPoint(StoneAt + new Vector3(0f, 0f, -0.45f)), new Vector3(1.35f, 0.35f, -1.75f), 38f, 0.5f, 0.56f),
+                        On(Hall.transform.TransformPoint(StoneAt + new Vector3(0f, 0f, -0.3f)), new Vector3(1.2f, 0.3f, -1.5f), 38f, 0.5f, 0.56f));
+                    break;
                 case SceneShot.KeyTurns:
-                    // Everything is out. Only the one who holds the key is here.
+                    // From the side: the heir, the key in its stone, the gate waking up.
                     Hall.EyesTo(HallView.GoldEyes);
                     Lights(0f, 0.1f, 0f, 0.35f, 1f);
-                    KeyInTheGate(0f);
-                    Frame(HallPose(0.35f, 1.65f, 3.6f, -1.3f, 1.35f, 8.8f, 42f), HallPose(0.15f, 1.65f, 3.0f, -1.35f, 1.7f, 8.8f, 44f));
+                    Hall.Lights.Set(HallLight.Sigils, 1f);
+                    KeyInTheStone(9f);
+                    AtTheDarkGate();
+                    Frame(HallPose(1.75f, 1.3f, 3.6f, -1.35f, 1.3f, 7.7f, 42f), HallPose(1.45f, 1.35f, 2.9f, -1.35f, 1.7f, 8.0f, 45f));
                     break;
                 case SceneShot.NamesRise:
                     Hall.EyesTo(HallView.GoldEyes);
@@ -230,18 +244,27 @@ namespace GaliosDen.Game.Flow
                     break;
                 }
 
+                case SceneShot.KeyInTheStone:
+                    KeyInTheStone(t);
+                    if (Cue(0.85f)) Sound(Sfx.Tink, 0.4f, 0.55f);
+                    if (Cue(1.3f)) Sound(Sfx.Ratchet, 0.4f, 0.6f);
+                    if (Cue(1.85f)) Sound(Sfx.Dum, 1f, 0.6f);
+                    lights.Set(HallLight.Sigils, Ramp(1.8f, 2.2f));
+                    break;
+
                 case SceneShot.KeyTurns:
                 {
-                    KeyInTheGate(t);
-                    if (Cue(1.5f)) Sound(Sfx.Ratchet, 0.4f, 0.6f);
-                    if (Cue(2.2f)) Sound(Sfx.Dum, 1f, 0.6f);
-                    if (Cue(2.2f)) Quake(0.5f);
-                    float open = Ramp(2.2f, 3.6f);
+                    float open = Ramp(0.5f, 1.9f);
                     lights.Set(HallLight.Mouth, Mathf.Lerp(0.1f, 1f, open));
-                    lights.Set(HallLight.LanternLeft, Catch(t, 2.5f));
-                    lights.Set(HallLight.LanternRight, Catch(t, 2.8f));
-                    Eyes(Ramp(3.2f, 4.0f));
-                    if (Cue(3.2f)) Sound(Sfx.ShrineReveal, 0.35f, 0.7f);
+                    lights.Set(HallLight.LanternLeft, Catch(t, 1.1f));
+                    lights.Set(HallLight.LanternRight, Catch(t, 1.5f));
+                    if (Cue(0.5f)) Sound(Sfx.Slam, 0.45f, 0.45f);
+                    if (Cue(0.5f)) Quake(0.4f);
+                    if (Cue(1.1f)) Sound(Sfx.Tek, 0.45f, 0.8f);
+                    if (Cue(1.5f)) Sound(Sfx.Tek, 0.45f, 0.92f);
+                    lights.Set(HallLight.Eyes, Ramp(2.5f, 3.4f));
+                    if (Cue(2.5f)) Sound(Sfx.ShrineReveal, 0.35f, 0.7f);
+                    if (Cue(2.7f) || _still) _heir.Look = new Vector2(16f, 0f);
                     break;
                 }
 
@@ -277,12 +300,16 @@ namespace GaliosDen.Game.Flow
         {
             _shadow = new GameObject("AtTheGate").transform;
             _shadow.SetParent(_set, false);
-            _shadow.localScale = Vector3.one * 0.42f;
+            // Small enough to stand under the teeth, so his eyes are seen.
+            _shadow.localScale = Vector3.one * 0.31f;
             _shadowRig = _c.Cast.Enemy(_shadow, EnemyCatalog.Galio);
             _shadowGalio = GalioModel.Of(_shadowRig);
             _shadowGalio.Wrath = true;
             _shadowRig.restFlashColor = ShadowInk;
-            _shadowRig.restFlash = 0.88f;
+            _shadowRig.restFlash = 0.95f;
+            // The light in his stone is out; what is left are two eyes.
+            _shadowGalio.Embers = 0f;
+            _shadowGalio.Glares = true;
             _shadow.gameObject.SetActive(false);
         }
 
@@ -294,28 +321,30 @@ namespace GaliosDen.Game.Flow
             if (_shadow == null) return;
             float turn = _still ? 0f : Ramp(0.8f, 1.9f);
             float walk = _still ? 0f : Mathf.InverseLerp(1.8f, 6f, t);
-            var at = new Vector3(-1.45f, -1.5f * walk * walk, 9.3f + 2.6f * walk);
+            var at = new Vector3(-1.45f, 0.3f - 1.7f * walk * walk, 9.15f + 2.6f * walk);
             _shadow.SetPositionAndRotation(Hall.transform.TransformPoint(at), Quaternion.Euler(0f, 180f * turn, 0f));
             _shadowRig.walk = walk > 0f && walk < 1f ? 0.7f : 0f;
         }
 
-        /// <summary>The heir at the dark gate, the key held level in front of them; it turns once.</summary>
-        private void KeyInTheGate(float t)
+        /// <summary>The stone beside the mouth with his sign cut in it, in the Hall's own measure: where the key goes.</summary>
+        private static readonly Vector3 StoneAt = GateAt + new Vector3(1.38f, 1.12f, -0.24f);
+
+        /// <summary>The key goes into the stone, level, and turns once. The hand is outside the picture.</summary>
+        private void KeyInTheStone(float t)
         {
-            var spot = GateAt + new Vector3(0.12f, 0f, -2.35f);
-            _c.Hero.Mover.SetPositionAndRotation(Hall.transform.TransformPoint(spot), Quaternion.Euler(0f, 0f, 0f));
-            _heir.Reach = 1f;
-            if (t <= 0f) _heir.Settle();
             if (_heldKey == null) return;
             const float size = 0.42f;
-            float push = _still ? 1f : Ramp(0.4f, 1.3f);
-            float turn = _still ? 1f : Smooth((t - 1.5f) / 0.7f);
-            var bow = new Vector3(-0.4f, 1.06f, 0.42f + 0.1f * push);
+            float push = _still ? 1f : Smooth(Mathf.InverseLerp(0.1f, 0.9f, t));
+            float turn = _still ? 1f : Smooth((t - 1.3f) / 0.55f);
             _heldKey.localScale = Vector3.one * size;
             _heldKey.SetPositionAndRotation(
-                Hall.transform.TransformPoint(spot + bow + Vector3.forward * (GateKey.Bow * size)),
+                Hall.transform.TransformPoint(StoneAt + new Vector3(0f, 0f, 0.1f - 0.75f * (1f - push))),
                 Quaternion.Euler(-90f, 0f, 0f) * Quaternion.Euler(0f, 90f * turn, 0f));
         }
+
+        /// <summary>The heir before the mouth, looking into it.</summary>
+        private void AtTheDarkGate() =>
+            _c.Hero.Mover.SetPositionAndRotation(Hall.transform.TransformPoint(GateAt + new Vector3(0.05f, 0f, -1.95f)), Quaternion.identity);
 
         /// <summary>A flame catching: a jump, a dip and then steady.</summary>
         private float Catch(float t, float at)
