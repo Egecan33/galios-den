@@ -15,7 +15,7 @@ namespace GaliosDen.Game.UI
     public sealed class FeatsPage : HallPage
     {
         private const int Columns = 3;
-        private const float CellHeight = 300f, MedalSize = 176f, PlateTop = 96f, PlateHeight = 236f;
+        private const float CellHeight = 312f, MedalSize = 176f, PlateTop = 96f, PlateHeight = 236f;
 
         private sealed class Cell
         {
@@ -140,7 +140,7 @@ namespace GaliosDen.Game.UI
             button.targetGraphic = hit;
             button.onClick.AddListener(() => Pick(feat.Id, true));
 
-            cell.Medal = Medal.Create(Ui, cell.Rect, "Medal", new Vector2(0.5f, 1f), new Vector2(0f, -(MedalSize * 0.5f + 34f)), MedalSize);
+            cell.Medal = Medal.Create(Ui, cell.Rect, "Medal", new Vector2(0.5f, 1f), new Vector2(0f, -(MedalSize * 0.5f + 48f)), MedalSize);
             cell.Medal.Set(CodexShelves.FeatIcon(feat.Id), has ? Medal.MetalOf(feat) : MedalMetal.Iron, Ui.Chrome.Crest);
             cell.Name = Ui.Type.Text(cell.Rect, "Name", feat.Name, TextStyle.BodyStrong, new Vector2(0.5f, 0f), new Vector2(0f, 38f), new Vector2(0f, 72f), TextAlignmentOptions.Center);
             cell.Name.rectTransform.anchorMin = new Vector2(0f, 0f);

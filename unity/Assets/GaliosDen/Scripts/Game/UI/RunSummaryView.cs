@@ -56,6 +56,7 @@ namespace GaliosDen.Game.UI
         private readonly RollingNumber[] _numbers = new RollingNumber[4];
         private readonly TextMeshProUGUI[] _labels = new TextMeshProUGUI[4];
         private readonly RectTransform[] _cells = new RectTransform[4];
+        private readonly RectTransform[] _rules = new RectTransform[3];
         private RectTransform _extras;
         private readonly List<GameObject> _extraRows = new List<GameObject>();
         private readonly List<string> _extraTexts = new List<string>();
@@ -173,7 +174,7 @@ namespace GaliosDen.Game.UI
             for (int i = 0; i < 4; i++)
             {
                 float x = (i - 1.5f) * 240f;
-                if (i > 0) Rule(_panel, new Vector2(x - 120f, 0f), 150f, 90f);
+                if (i > 0) _rules[i - 1] = Rule(_panel, new Vector2(x - 120f, 0f), 150f, 90f);
                 var cell = UiKit.Rect(_panel, "Cell", new Vector2(0.5f, 0.5f), new Vector2(x, 0f), new Vector2(236, NumbersHeight - 20f));
                 _cells[i] = cell;
                 _cellGroups[i] = cell.gameObject.AddComponent<CanvasGroup>();
@@ -228,6 +229,7 @@ namespace GaliosDen.Game.UI
 
             int banked = summary != null ? summary.GoldBanked : end.Escaped ? end.GoldCarried : 0;
             _labels[2].text = summary != null && summary.VaultKept > 0 ? "SENT HOME" : "GOLD BANKED";
+            LayCells();
 
             // The lines come first, the picture takes the height they leave.
             float height = _root.rect.height;
@@ -352,13 +354,46 @@ namespace GaliosDen.Game.UI
         }
 
         /// <summary>A hairline that fades out at both ends, between the four numbers.</summary>
-        private void Rule(RectTransform parent, Vector2 at, float length, float degrees)
+        private RectTransform Rule(RectTransform parent, Vector2 at, float length, float degrees)
         {
             var line = _ui.Chrome.Sprite(parent, "Rule", UiArt.Highlight, new Vector2(0.5f, 0.5f), at, new Vector2(length, 3f), UiColors.GoldFaint);
             line.rectTransform.localRotation = Quaternion.Euler(0, 0, degrees);
+            return line.rectTransform;
+        }
+
+        private const float NumbersWidth = 964f, CellPad = 26f;
+
+        /// <summary>
+        /// Four cells as wide as their words ask for, and what is left over shared between them: a
+        /// long word (HEIMGESCHICKT) takes room from a short neighbour instead of being cut in two.
+        /// </summary>
+        private void LayCells()
+        {
+            var widths = new float[_cells.Length];
+            float sum = 0f;
+            for (int i = 0; i < _cells.Length; i++)
+            {
+                float widest = 170f;
+                foreach (string word in Loc.Translate(_labels[i].text).Split(' ')) widest = Mathf.Max(widest, _labels[i].GetPreferredValues(word).x);
+                sum += widths[i] = widest + CellPad;
+            }
+
+            float spare = (NumbersWidth - sum) / _cells.Length, left = -NumbersWidth * 0.5f;
+            for (int i = 0; i < _cells.Length; i++)
+            {
+                float width = widths[i] + spare;
+                _cells[i].anchoredPosition = new Vector2(left + width * 0.5f, 0f);
+                _cells[i].sizeDelta = new Vector2(width - 4f, _cells[i].sizeDelta.y);
+                _labels[i].rectTransform.sizeDelta = new Vector2(width - 10f, _labels[i].rectTransform.sizeDelta.y);
+                if (i > 0) _rules[i - 1].anchoredPosition = new Vector2(left, 0f);
+                left += width;
+            }
         }
 
         // ---------- The picture ----------
+
+        /// <summary>The words under the four numbers (tests read them).</summary>
+        public IReadOnlyList<TextMeshProUGUI> NumberLabels => _labels;
 
         /// <summary>The picture over the banner (tests read it).</summary>
         public SceneStage Picture => _picture;

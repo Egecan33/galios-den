@@ -18,15 +18,22 @@ namespace GaliosDen.Game.UI
             get
             {
                 if (_lump != null) return _lump;
+                const int wide = Size + 2;
+                var relief = new float[wide * wide];
+                for (int y = 0; y < wide; y++)
+                {
+                    for (int x = 0; x < wide; x++) relief[y * wide + x] = Height((x - 0.5f) / Size * 2f - 1f, (y - 0.5f) / Size * 2f - 1f);
+                }
+
                 var pixels = new Color32[Size * Size];
                 for (int y = 0; y < Size; y++)
                 {
                     for (int x = 0; x < Size; x++)
                     {
                         float px = (x + 0.5f) / Size * 2f - 1f, py = (y + 0.5f) / Size * 2f - 1f;
-                        const float e = 0.012f;
-                        float dx = Height(px + e, py) - Height(px - e, py), dy = Height(px, py + e) - Height(px, py - e);
-                        float shade = 0.62f + (dx * 0.6f - dy * 0.8f) * 6.5f;
+                        int at = (y + 1) * wide + x + 1;
+                        float dx = relief[at + 1] - relief[at - 1], dy = relief[at + wide] - relief[at - wide];
+                        float shade = 0.62f + (dx * 0.6f - dy * 0.8f) * 7.5f;
                         // Wax is wet-looking: a small hard glint on the shoulder that faces the light.
                         float glint = Mathf.Clamp01((shade - 0.94f) * 3f) * 0.35f;
                         byte g = (byte)(Mathf.Clamp(shade + glint, 0.16f, 1f) * 255f);
@@ -70,18 +77,33 @@ namespace GaliosDen.Game.UI
                     }
                 }
 
+                // How far each pixel is from the nearest crack; a crack only looks at the pixels its glow can reach.
+                const float reach = 0.18f;
+                var near = new float[Size * Size];
+                for (int i = 0; i < near.Length; i++) near[i] = 1f;
+                for (int i = 0; i < n; i++)
+                {
+                    int x0 = Pixel(Mathf.Min(from[i].x, to[i].x) - reach), x1 = Pixel(Mathf.Max(from[i].x, to[i].x) + reach);
+                    int y0 = Pixel(Mathf.Min(from[i].y, to[i].y) - reach), y1 = Pixel(Mathf.Max(from[i].y, to[i].y) + reach);
+                    for (int y = y0; y <= y1; y++)
+                    {
+                        for (int x = x0; x <= x1; x++)
+                        {
+                            float d = Segment(new Vector2((x + 0.5f) / Size * 2f - 1f, (y + 0.5f) / Size * 2f - 1f), from[i], to[i]);
+                            if (d < near[y * Size + x]) near[y * Size + x] = d;
+                        }
+                    }
+                }
+
                 var pixels = new Color32[Size * Size];
                 for (int y = 0; y < Size; y++)
                 {
                     for (int x = 0; x < Size; x++)
                     {
-                        var p = new Vector2((x + 0.5f) / Size * 2f - 1f, (y + 0.5f) / Size * 2f - 1f);
-                        float d = 1f;
-                        for (int i = 0; i < n; i++) d = Mathf.Min(d, Segment(p, from[i], to[i]));
-                        float r = p.magnitude;
+                        float px = (x + 0.5f) / Size * 2f - 1f, py = (y + 0.5f) / Size * 2f - 1f, d = near[y * Size + x];
                         float line = Mathf.Clamp01(1f - d / 0.022f);
-                        float bloom = Mathf.Exp(-d * 22f) * 0.42f;
-                        float inside = Mathf.Clamp01((Edge(p.x, p.y) - 0.03f - r) * 14f);
+                        float bloom = Mathf.Max(0f, Mathf.Exp(-d * 22f) - 0.02f) * 0.42f;
+                        float inside = Mathf.Clamp01((Edge(px, py) - 0.03f - Mathf.Sqrt(px * px + py * py)) * 14f);
                         pixels[y * Size + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(line + bloom) * inside * 255f));
                     }
                 }
@@ -89,6 +111,8 @@ namespace GaliosDen.Game.UI
                 return _cracks = Make("WaxCracks", pixels);
             }
         }
+
+        private static int Pixel(float at) => Mathf.Clamp(Mathf.FloorToInt((at + 1f) * 0.5f * Size), 0, Size - 1);
 
         private static Sprite Make(string name, Color32[] pixels)
         {

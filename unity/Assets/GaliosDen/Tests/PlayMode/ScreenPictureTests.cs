@@ -146,6 +146,45 @@ namespace GaliosDen.Game.Tests
             Assert.That(picture.Drawn, Is.EqualTo(drawn), "the manor is drawn while another tab is open");
         }
 
+        [UnityTest]
+        public IEnumerator The_gate_has_a_picture_for_every_boss_and_none_open_or_shut()
+        {
+            yield return Home();
+            var c = UiHarness.Context;
+            c.Hall.Hide();
+            foreach (string boss in new[] { null, "The Bone Colossus", "Gatekeeper Gabalio", "Somebody nobody knows" })
+            {
+                foreach (bool shut in new[] { false, true })
+                {
+                    c.Gate.Show(4, 1260, 64, 120, boss, 2, 3, shut);
+                    yield return UiHarness.Wait(0.2f);
+                    Assert.That(c.Gate.Picture.Built && c.Gate.Picture.Drawn > 0, Is.True, $"no picture for {boss ?? "no boss"}, shut {shut}");
+                    Assert.That(c.Gate.EscapeShut, Is.EqualTo(shut));
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator The_hearth_stands_on_the_first_page_only_and_goes_with_the_sheet()
+        {
+            yield return Home();
+            var c = UiHarness.Context;
+            c.Hall.Select(HallTab.Descend);
+            c.Hall.DescendPage.OpenToday();
+            yield return UiHarness.Wait(0.5f);
+            var sheet = c.Hall.DescendPage.TodaySheet;
+            Assert.That(sheet.Hearth.Built && sheet.Hearth.Drawn > 0, Is.True, "Today has no hearth");
+            sheet.Select(TodaySheet.Page.Deeds);
+            yield return null;
+            Assert.That(sheet.Hearth.gameObject.activeInHierarchy, Is.False, "the hearth stands on another page too");
+            sheet.Select(TodaySheet.Page.Today);
+            yield return UiHarness.Wait(0.2f);
+            Assert.That(sheet.Hearth.gameObject.activeInHierarchy, Is.True);
+            sheet.Hide();
+            yield return UiHarness.Wait(0.5f);
+            Assert.That(sheet.Hearth.Bytes, Is.Zero, "the hearth's texture is kept after the sheet has closed");
+        }
+
         // ---------- Fallen and Escaped ----------
 
         private static void End(GameContext c, bool escaped)
@@ -180,6 +219,32 @@ namespace GaliosDen.Game.Tests
             c.Summary.Hide();
             Assert.That(c.Summary.Picture.Built, Is.False, "the grave is kept after the screen is gone");
             Assert.That(c.Summary.Picture.Bytes, Is.Zero, "the picture's memory is kept after the screen is gone");
+        }
+
+        [UnityTest]
+        public IEnumerator No_word_under_a_number_is_cut_in_two([Values("en", "tr", "de", "es", "it")] string language)
+        {
+            UiHarness.Language = language;
+            yield return Home();
+            var c = UiHarness.Context;
+            foreach (bool escaped in new[] { false, true })
+            {
+                End(c, escaped);
+                yield return UiHarness.Wait(0.3f);
+                foreach (var label in c.Summary.NumberLabels)
+                {
+                    label.ForceMeshUpdate();
+                    var info = label.textInfo;
+                    for (int i = 0; i < info.lineCount - 1; i++)
+                    {
+                        char last = info.characterInfo[info.lineInfo[i].lastCharacterIndex].character;
+                        Assert.That(char.IsLetter(last), Is.False, $"{language}: \"{label.GetParsedText()}\" breaks inside a word");
+                    }
+                }
+
+                c.Summary.Hide();
+                UiShot.SendSomebody(c.Progression);
+            }
         }
 
         [UnityTest]

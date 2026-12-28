@@ -123,6 +123,14 @@ namespace GaliosDen.Game.UI
             {
                 if (_blank != null) return _blank;
                 var texture = new Texture2D(Pixels, Pixels, TextureFormat.RGBA32, true) { name = "Medal", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear };
+                // The relief first, one pixel wider all round; the light then reads its slopes.
+                const int wide = Pixels + 2;
+                var relief = new float[wide * wide];
+                for (int y = 0; y < wide; y++)
+                {
+                    for (int x = 0; x < wide; x++) relief[y * wide + x] = Height((x - 0.5f) / Pixels * 2f - 1f, (y - 0.5f) / Pixels * 2f - 1f);
+                }
+
                 var pixels = new Color32[Pixels * Pixels];
                 for (int y = 0; y < Pixels; y++)
                 {
@@ -130,12 +138,13 @@ namespace GaliosDen.Game.UI
                     {
                         float px = (x + 0.5f) / Pixels * 2f - 1f, py = (y + 0.5f) / Pixels * 2f - 1f;
                         float r = Mathf.Sqrt(px * px + py * py);
-                        const float e = 0.008f;
-                        float dx = Height(px + e, py) - Height(px - e, py), dy = Height(px, py + e) - Height(px, py - e);
+                        int at = (y + 1) * wide + x + 1;
+                        float dx = relief[at + 1] - relief[at - 1], dy = relief[at + wide] - relief[at - wide];
                         // Light over the left shoulder, plus a broad soft one so nothing goes black.
                         float lit = 0.66f + (dx * 0.55f - dy * 0.75f) * 11f;
                         // A band of sheen across the field, as on worn metal.
-                        float band = Mathf.Exp(-Mathf.Pow((px * 0.6f + py * 0.8f - 0.22f) * 3.2f, 2f)) * 0.14f;
+                        float across = (px * 0.6f + py * 0.8f - 0.22f) * 3.2f;
+                        float band = Mathf.Exp(-across * across) * 0.14f;
                         float v = Mathf.Clamp(lit + (r < 0.72f ? band : 0f), 0.2f, 1f);
                         byte g = (byte)(v * 255f);
                         pixels[y * Pixels + x] = new Color32(g, g, g, (byte)(Mathf.Clamp01((0.985f - r) * Pixels * 0.5f) * 255f));

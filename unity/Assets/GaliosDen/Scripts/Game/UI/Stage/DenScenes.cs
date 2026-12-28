@@ -145,8 +145,8 @@ namespace GaliosDen.Game.UI
                 if (i % 2 == 0) continue;
                 for (int side = -1; side <= 1; side += 2)
                 {
-                    k.Prism(down, 6, new Vector3(side * 0.93f, 1.5f - i * 0.15f, z), new Vector3(0.14f, 0.26f, 0.14f), Color.Lerp(glow, Color.white, 0.45f), default, 0.95f);
-                    k.Shine(down, MeshFactory.Quad, new Vector3(side * 0.88f, 1.5f - i * 0.15f, z - 0.1f), Vector3.one * 0.9f, glow.WithAlpha(0.4f));
+                    k.Prism(down, 6, new Vector3(side * 0.93f, 1.5f - i * 0.15f, z), new Vector3(0.07f, 0.13f, 0.07f), Color.Lerp(glow, Color.white, 0.3f), default, 0.9f);
+                    k.Shine(down, MeshFactory.Quad, new Vector3(side * 0.88f, 1.5f - i * 0.15f, z - 0.1f), Vector3.one * 0.7f, glow.WithAlpha(0.3f));
                 }
             }
 

@@ -50,6 +50,10 @@ namespace GaliosDen.Game.UI
         private RectTransform _hearthFrame;
         private SceneStage _hearth;
         private string _hearthOf;
+
+        /// <summary>The hearth over the first page (tests read it).</summary>
+        public SceneStage Hearth => _hearth;
+
         private readonly List<GameObject> _rows = new List<GameObject>();
         private Page _page = Page.Today;
         private LessonCard _lessonCard;

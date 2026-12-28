@@ -123,8 +123,9 @@ namespace GaliosDen.Game.UI
             k.Box(s.Still, at + new Vector3(0f, 0.33f, -0.02f), new Vector3(0.14f, 0.64f, 0.58f), gold, default, 0.2f);
             for (int side = -1; side <= 1; side += 2) k.Ball(s.Still, at + new Vector3(side * 0.13f, 0.74f, 0f), new Vector3(0.26f, 0.15f, 0.12f), gold, new Vector3(0f, 0f, side * 28f), 0.25f);
             k.Ball(s.Still, at + new Vector3(0f, 0.69f, -0.02f), Vector3.one * 0.12f, gold, default, 0.3f);
-            var halo = k.LiveShine(s.Live, MeshFactory.Quad, at + new Vector3(0f, 0.4f, 0.3f), Vector3.one * 2.4f, gold.WithAlpha(0.34f));
-            s.Stage.Moves.Pulse(halo.GetComponent<Renderer>(), gold.WithAlpha(0.34f), 0.4f, 2.2f, 0f);
+            var warm = Palette.Hex(0xFF9A4A).WithAlpha(0.36f);
+            var halo = k.LiveShine(s.Live, MeshFactory.Quad, at + new Vector3(0f, 0.4f, 0.3f), Vector3.one * 2.4f, warm);
+            s.Stage.Moves.Pulse(halo.GetComponent<Renderer>(), warm, 0.4f, 2.2f, 0f);
         }
     }
 }
