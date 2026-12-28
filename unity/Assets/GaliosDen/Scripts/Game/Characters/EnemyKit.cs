@@ -178,33 +178,6 @@ namespace GaliosDen.Game.Characters
             return renderers;
         }
 
-        /// <summary>Dresses the recorded figure in the meshes kept from the last one of its name (<see cref="FigureCache"/>); false when there are none.</summary>
-        private bool Wear(string name, Transform root, HashSet<Transform> groups, Material material, out List<Renderer> worn)
-        {
-            worn = null;
-            var order = new List<Transform>();
-            foreach (var part in _parts)
-            {
-                var group = part.Pivot;
-                while (group != root && group != null && !groups.Contains(group)) group = group.parent;
-                if (group == null) group = root;
-                if (!order.Contains(group)) order.Add(group);
-            }
-
-            var kept = FigureCache.Find(name, order.Count);
-            if (kept == null) return false;
-            _parts.Clear();
-            worn = new List<Renderer>(order.Count);
-            for (int i = 0; i < order.Count; i++)
-            {
-                var renderer = Emit(order[i], kept.Meshes[i], material);
-                renderer.gameObject.AddComponent<SharedFigure>().Wear(kept);
-                worn.Add(renderer);
-            }
-
-            return true;
-        }
-
         private void Add(Transform pivot, Mesh mesh, Vector3 position, Vector3 scale, Vector3 euler, Color color, float emission)
         {
             color.a = Mathf.Clamp01(emission / 3f);
@@ -280,6 +253,33 @@ namespace GaliosDen.Game.Characters
                 Polygon(bucket, centre, edge,
                     Corner(matrix, inset, 0, x, 1, y, 2, z, 0), Corner(matrix, inset, 0, x, 1, y, 2, z, 1), Corner(matrix, inset, 0, x, 1, y, 2, z, 2));
             }
+        }
+
+        /// <summary>Dresses the recorded figure in the meshes kept from the last one of its name (<see cref="FigureCache"/>); false when there are none.</summary>
+        private bool Wear(string name, Transform root, HashSet<Transform> groups, Material material, out List<Renderer> worn)
+        {
+            worn = null;
+            var order = new List<Transform>();
+            foreach (var part in _parts)
+            {
+                var group = part.Pivot;
+                while (group != root && group != null && !groups.Contains(group)) group = group.parent;
+                if (group == null) group = root;
+                if (!order.Contains(group)) order.Add(group);
+            }
+
+            var kept = FigureCache.Find(name, order.Count);
+            if (kept == null) return false;
+            _parts.Clear();
+            worn = new List<Renderer>(order.Count);
+            for (int i = 0; i < order.Count; i++)
+            {
+                var renderer = Emit(order[i], kept.Meshes[i], material);
+                renderer.gameObject.AddComponent<SharedFigure>().Wear(kept);
+                worn.Add(renderer);
+            }
+
+            return true;
         }
 
         /// <summary>A corner of the unit cube on the face <paramref name="flush"/>, pulled in along the other two axes.</summary>

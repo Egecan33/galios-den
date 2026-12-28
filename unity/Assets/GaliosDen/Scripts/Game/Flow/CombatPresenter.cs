@@ -99,16 +99,6 @@ namespace GaliosDen.Game.Flow
             _c.Fx.Remains.Landed += OnPieceLanded;
         }
 
-        private float _landedAt;
-
-        /// <summary>Pieces of the fallen knock on the floor: softly, the harder the lower, and never two at once.</summary>
-        private void OnPieceLanded(Vector3 at, float speed)
-        {
-            if (speed < 2.2f || Time.time - _landedAt < 0.08f) return;
-            _landedAt = Time.time;
-            _c.Sound.Play(Sfx.Tink, Mathf.Clamp(speed * 0.025f, 0.05f, 0.14f), Mathf.Lerp(0.75f, 0.5f, speed / 8f));
-        }
-
         public EnemyView Enemy { get; private set; }
 
         public bool Tutorial { get; set; }
@@ -1195,72 +1185,6 @@ namespace GaliosDen.Game.Flow
             }
         }
 
-        /// <summary>Seconds of game time from the killing blow to a boss's bursting.</summary>
-        private const float BossFallSeconds = 0.55f;
-
-        /// <summary>Seconds after that in which its pieces settle and its spoils reach the heir.</summary>
-        private const float BossRestSeconds = 1.7f;
-
-        /// <summary>Real seconds of the slow motion the killing blow starts.</summary>
-        private const float SlowFallSeconds = 0.7f;
-
-        /// <summary>Sparks that carry a boss's spoils.</summary>
-        private const int SpoilsSparks = 14;
-
-        /// <summary>
-        /// A boss without a death clip of its own: time slows on the killing blow, it reels while light breaks out
-        /// of it, bursts into its own pieces, and what it leaves flies to the heir.
-        /// </summary>
-        private IEnumerator FallApart(EnemyView view, float impact)
-        {
-            if (impact > 0f) yield return new WaitForSeconds(impact);
-            if (!view.Alive) yield break;
-            var glow = EnemyView.AuraColor(view.Enemy.Kind);
-            _c.Time.SlowMotion(0.25f, SlowFallSeconds);
-            _c.Camera.Shake(0.5f);
-            view.Rig.Reel(BossFallSeconds + 1f);
-            const int leaks = 4;
-            for (int i = 0; i < leaks; i++)
-            {
-                view.Rig.Flash(glow, 0.5f);
-                view.Rig.Shudder(0.7f + 0.2f * i);
-                _c.Fx.Leak(view.Focus + new Vector3(((i & 1) == 0 ? -0.35f : 0.35f), 0.3f * (i - 1), 0f), glow);
-                _c.Sound.Play(Sfx.Tink, 0.35f, 0.7f + 0.1f * i);
-                yield return new WaitForSeconds(BossFallSeconds / leaks);
-                if (!view.Alive) yield break;
-            }
-
-            var at = view.Focus;
-            view.Shatter(Vector3.forward, 7f, BossRestSeconds);
-            _c.Sound.Play(Sfx.Shatter, 1f, 0.85f);
-            _c.Fx.Burst(at, glow);
-            _c.Camera.Shake(0.7f);
-            yield return new WaitForSeconds(0.2f);
-            SendSpoils(at);
-        }
-
-        /// <summary>Galio's own death: a flash as he collapses, then his spoils leave the heap.</summary>
-        private IEnumerator Crumble(EnemyView view, float clip, float collapse)
-        {
-            yield return new WaitForSeconds(Mathf.Min(collapse, clip));
-            if (Enemy != view) yield break;
-            _c.Fx.Burst(view.Focus, EnemyView.AuraColor(view.Enemy.Kind));
-            _c.Camera.Shake(0.7f);
-            yield return new WaitForSeconds(Mathf.Max(0f, clip - collapse - Fx.SpoilsFlight.SecondsFor(SpoilsSparks)));
-            if (Enemy == view) SendSpoils(view.Focus);
-        }
-
-        /// <summary>The spoils fly into the heir as light; their beat and the attack they give come after (<see cref="ShowSpoils"/>).</summary>
-        private void SendSpoils(Vector3 at)
-        {
-            if (Reduced || _spoilsToShow.Count == 0 || !_c.Hero.Alive) return;
-            _c.Fx.Spoils.Send(at, _c.Hero.Mover, Palette.Gold, SpoilsSparks, arrived =>
-            {
-                _c.Sound.Play(Sfx.Tink, 0.22f, 0.9f + 0.04f * arrived);
-                if (arrived == SpoilsSparks) _c.Fx.Sparkle(_c.Hero.Focus, Palette.Gold, 0.7f, 14);
-            });
-        }
-
         /// <summary>Each boss falls under its own name, not Galio's.</summary>
         private static string BossShortName(Encounter encounter)
         {
@@ -1380,6 +1304,82 @@ namespace GaliosDen.Game.Flow
                 RefreshHero();
                 yield return new WaitForSecondsRealtime(1.3f);
             }
+        }
+
+        /// <summary>Seconds of game time from the killing blow to a boss's bursting.</summary>
+        private const float BossFallSeconds = 0.55f;
+
+        /// <summary>Seconds after that in which its pieces settle and its spoils reach the heir.</summary>
+        private const float BossRestSeconds = 1.7f;
+
+        /// <summary>Real seconds of the slow motion the killing blow starts.</summary>
+        private const float SlowFallSeconds = 0.7f;
+
+        /// <summary>Sparks that carry a boss's spoils.</summary>
+        private const int SpoilsSparks = 14;
+
+        /// <summary>
+        /// A boss without a death clip of its own: time slows on the killing blow, it reels while light breaks out
+        /// of it, bursts into its own pieces, and what it leaves flies to the heir.
+        /// </summary>
+        private IEnumerator FallApart(EnemyView view, float impact)
+        {
+            if (impact > 0f) yield return new WaitForSeconds(impact);
+            if (!view.Alive) yield break;
+            var glow = EnemyView.AuraColor(view.Enemy.Kind);
+            _c.Time.SlowMotion(0.25f, SlowFallSeconds);
+            _c.Camera.Shake(0.5f);
+            view.Rig.Reel(BossFallSeconds + 1f);
+            const int leaks = 4;
+            for (int i = 0; i < leaks; i++)
+            {
+                view.Rig.Flash(glow, 0.5f);
+                view.Rig.Shudder(0.7f + 0.2f * i);
+                _c.Fx.Leak(view.Focus + new Vector3(((i & 1) == 0 ? -0.35f : 0.35f), 0.3f * (i - 1), 0f), glow);
+                _c.Sound.Play(Sfx.Tink, 0.35f, 0.7f + 0.1f * i);
+                yield return new WaitForSeconds(BossFallSeconds / leaks);
+                if (!view.Alive) yield break;
+            }
+
+            var at = view.Focus;
+            view.Shatter(Vector3.forward, 7f, BossRestSeconds);
+            _c.Sound.Play(Sfx.Shatter, 1f, 0.85f);
+            _c.Fx.Burst(at, glow);
+            _c.Camera.Shake(0.7f);
+            yield return new WaitForSeconds(0.2f);
+            SendSpoils(at);
+        }
+
+        /// <summary>Galio's own death: a flash as he collapses, then his spoils leave the heap.</summary>
+        private IEnumerator Crumble(EnemyView view, float clip, float collapse)
+        {
+            yield return new WaitForSeconds(Mathf.Min(collapse, clip));
+            if (Enemy != view) yield break;
+            _c.Fx.Burst(view.Focus, EnemyView.AuraColor(view.Enemy.Kind));
+            _c.Camera.Shake(0.7f);
+            yield return new WaitForSeconds(Mathf.Max(0f, clip - collapse - Fx.SpoilsFlight.SecondsFor(SpoilsSparks)));
+            if (Enemy == view) SendSpoils(view.Focus);
+        }
+
+        /// <summary>The spoils fly into the heir as light; their beat and the attack they give come after (<see cref="ShowSpoils"/>).</summary>
+        private void SendSpoils(Vector3 at)
+        {
+            if (Reduced || _spoilsToShow.Count == 0 || !_c.Hero.Alive) return;
+            _c.Fx.Spoils.Send(at, _c.Hero.Mover, Palette.Gold, SpoilsSparks, arrived =>
+            {
+                _c.Sound.Play(Sfx.Tink, 0.22f, 0.9f + 0.04f * arrived);
+                if (arrived == SpoilsSparks) _c.Fx.Sparkle(_c.Hero.Focus, Palette.Gold, 0.7f, 14);
+            });
+        }
+
+        private float _landedAt;
+
+        /// <summary>Pieces of the fallen knock on the floor: softly, the harder the lower, and never two at once.</summary>
+        private void OnPieceLanded(Vector3 at, float speed)
+        {
+            if (speed < 2.2f || Time.time - _landedAt < 0.08f) return;
+            _landedAt = Time.time;
+            _c.Sound.Play(Sfx.Tink, Mathf.Clamp(speed * 0.025f, 0.05f, 0.14f), Mathf.Lerp(0.75f, 0.5f, speed / 8f));
         }
 
         /// <summary>When a felled boss comes apart, in game time: its coins, potions and gear spill then, not while it still stands.</summary>

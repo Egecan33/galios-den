@@ -186,16 +186,6 @@ namespace GaliosDen.Game.Fx
         public float Framed => _wideTarget;
 
         /// <summary>
-        /// Eases into the fight framing (or back to the walk's). <see cref="Frame"/>
-        /// still widens from it toward the boss framing, so bosses, big enemies
-        /// and the Giant pull-back keep working on top of it.
-        /// </summary>
-        public void Fight(bool on) => _fightTarget = on ? 1f : 0f;
-
-        /// <summary>0 on the walk's framing, 1 on the fight's.</summary>
-        public float Fighting => _fight;
-
-        /// <summary>
         /// How far to the right of the hero's own line the fight framing sees, <paramref name="ahead"/> metres
         /// before the hero and a metre off the floor: where an enemy would touch the edge of this screen when the
         /// camera stands back by <paramref name="wide"/> (see <see cref="Frame"/>).
@@ -212,6 +202,16 @@ namespace GaliosDen.Game.Fx
             var at = new Vector3(0f, 1f, ahead) - from;
             return (half * Vector3.Dot(at, forward) - Vector3.Dot(at, right)) / Mathf.Max(0.1f, right.x - half * forward.x);
         }
+
+        /// <summary>
+        /// Eases into the fight framing (or back to the walk's). <see cref="Frame"/>
+        /// still widens from it toward the boss framing, so bosses, big enemies
+        /// and the Giant pull-back keep working on top of it.
+        /// </summary>
+        public void Fight(bool on) => _fightTarget = on ? 1f : 0f;
+
+        /// <summary>0 on the walk's framing, 1 on the fight's.</summary>
+        public float Fighting => _fight;
 
         /// <summary>The field of view the follow framing wants before any punch.</summary>
         private float FollowFov => Mathf.LerpUnclamped(Mathf.Lerp(baseFov, fightFov, Mathf.SmoothStep(0f, 1f, _fight)), baseFov + 4f, Mathf.SmoothStep(0f, 1f, _wide));
