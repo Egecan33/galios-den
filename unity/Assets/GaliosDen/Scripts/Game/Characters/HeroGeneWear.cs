@@ -133,6 +133,115 @@ namespace GaliosDen.Game.Characters
         private static float CapeWidth(Frame f) => f.T.Cape == CapeStyle.Grand ? 1.3f : 1f;
 
         /// <summary>
+        /// A folded cape (see <see cref="HeroShapes.Cape"/>) in the composed cape style: the cloth, its darker lining and its lower
+        /// edge. Hems, patches, stripes and burns are cut from the same folds, so they lie on the cloth instead of cutting through it.
+        /// </summary>
+        private static void FoldedCape(Frame f, Transform pivot, Vector3 at, Vector3 size, Vector3 euler, bool split, Color cloth, Color lining)
+        {
+            var k = f.Kit;
+            var turn = Quaternion.Euler(euler);
+            bool torn = f.T.Cape == CapeStyle.Tattered || f.T.Cape == CapeStyle.Torn;
+            k.Custom(pivot, torn ? HeroShapes.CapeTorn(split, false) : HeroShapes.Cape(split), at, size, cloth, euler);
+            k.Custom(pivot, torn ? HeroShapes.CapeTorn(split, true) : HeroShapes.CapeLining(split), at, size, lining, euler);
+
+            Vector3 On(int side, float along, float down, float lift)
+            {
+                var p = HeroShapes.CapePoint(side, along, down, split, out var normal);
+                return at + turn * (Vector3.Scale(p, size) + normal * lift);
+            }
+
+            void Band(float from, float to, Color c, float glow) => k.Custom(pivot, HeroShapes.CapeBand(split, from, to), at, size, c, euler, glow);
+            void Patch(int side, float along, float wide, float down, float tall, Color c) =>
+                k.Custom(pivot, HeroShapes.CapePatch(split, side, along - wide * 0.5f, along + wide * 0.5f, down - tall * 0.5f, down + tall * 0.5f), at, size, c, euler);
+
+            switch (f.T.Cape)
+            {
+                case CapeStyle.Tattered:
+                    k.Ball(pivot, On(1, 0.52f, 0.76f, 0.002f), new Vector3(0.07f, 0.08f, 0.016f), Palette.Night, euler);
+                    k.Ball(pivot, On(-1, 0.4f, 0.62f, 0.002f), new Vector3(0.045f, 0.055f, 0.016f), Palette.Night, euler);
+                    break;
+                case CapeStyle.Torn:
+                    // Berserker: the gold hem is gone, the cloth ripped into long points, one long slash on one side only.
+                    k.Custom(pivot, ShapeMeshes.Wedge, On(1, 0.5f, 0.76f, 0.003f), new Vector3(0.075f, 0.13f, 0.014f), Palette.Night, euler + new Vector3(0, 0, 24f));
+                    break;
+                case CapeStyle.Charred:
+                    Band(0.88f, 1.012f, Soot, 0f);
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        for (int i = 0; i < 4; i++)
+                        {
+                            float along = 0.2f + i * 0.23f;
+                            k.Ball(pivot, On(side, along, 0.885f + (i % 2) * 0.03f, 0.007f), new Vector3(0.05f, 0.034f, 0.024f), Glow(Ember, 2.4f), euler, 2.4f);
+                        }
+                    }
+
+                    break;
+                case CapeStyle.Trimmed:
+                    // Silver Tongue: a silver band, a thin line above it and tassels along the hem.
+                    Band(0.93f, 1.012f, Glow(Silver, 0.45f), 0.45f);
+                    Band(0.865f, 0.885f, Glow(Silver, 0.45f), 0.45f);
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        for (int i = 0; i < 4; i++) k.Cone(pivot, On(side, 0.17f + i * 0.24f, 1.06f, -0.01f), new Vector3(0.045f, 0.08f, 0.035f), Glow(Silver, 0.4f), euler + new Vector3(0, 0, 180), 0.4f);
+                    }
+
+                    break;
+                case CapeStyle.Coins:
+                    // Magpie: coins and odd shiny things sewn all along the hem.
+                    Band(0.95f, 1.012f, Glow(GoldDark, 0.2f), 0.2f);
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        for (int i = 0; i < 5; i++)
+                        {
+                            k.Can(pivot, On(side, 0.14f + i * 0.19f, 0.985f + (i % 2) * 0.05f, 0.016f), new Vector3(0.075f, 0.008f, 0.075f), Glow(i % 3 == 2 ? Silver : Gold, 0.6f), euler + new Vector3(90, 0, 0), 0.6f);
+                        }
+                    }
+
+                    break;
+                case CapeStyle.Patched:
+                    Band(0.93f, 1.012f, Gold, 0.1f);
+                    Patch(-1, 0.6f, 0.42f, 0.74f, 0.15f, Palette.Hex(0xC9A66B));
+                    Patch(1, 0.55f, 0.36f, 0.5f, 0.14f, Palette.Hex(0x5CA0D8));
+                    for (int i = 0; i < 4; i++)
+                    {
+                        k.Box(pivot, On(-1, 0.45f + i * 0.1f, 0.665f, 0.012f), new Vector3(0.008f, 0.034f, 0.008f), Ivory, euler);
+                        k.Box(pivot, On(1, 0.42f + i * 0.085f, 0.43f, 0.012f), new Vector3(0.008f, 0.034f, 0.008f), Ivory, euler);
+                    }
+
+                    break;
+                case CapeStyle.Motley:
+                {
+                    // Colorblind: stripes on one side, dots on the other, picked by brightness rather than hue,
+                    // so the pattern still reads with no colour at all.
+                    var deep = Color.Lerp(Cobalt, Navy, 0.35f);
+                    var pale = Color.Lerp(Ochre, Color.white, 0.35f);
+                    Band(0.93f, 1.012f, deep, 0f);
+                    for (int i = 0; i < 3; i++) Patch(-1, 0.3f + i * 0.27f, 0.15f, 0.71f, 0.42f, i % 2 == 0 ? deep : pale);
+                    for (int i = 0; i < 5; i++)
+                    {
+                        float along = i < 3 ? 0.27f + i * 0.28f : i == 3 ? 0.4f : 0.7f;
+                        k.Ball(pivot, On(1, along, i < 3 ? 0.84f : 0.64f, 0.0f), new Vector3(0.075f, 0.075f, 0.022f), pale, euler);
+                    }
+
+                    break;
+                }
+
+                case CapeStyle.Grand:
+                    Band(0.925f, 1.012f, Glow(Gold, 0.4f), 0.4f);
+                    Band(0.875f, 0.892f, Glow(Gold, 0.4f), 0.4f);
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        for (int i = 0; i < 4; i++) k.Pill(pivot, On(side, 0.17f + i * 0.24f, 1.05f, -0.01f), new Vector3(0.03f, 0.045f, 0.03f), Glow(Gold, 0.35f), euler, 0.35f);
+                    }
+
+                    break;
+                default:
+                    Band(0.93f, 1.012f, Gold, 0.1f);
+                    break;
+            }
+        }
+
+        /// <summary>
         /// Decorates the bottom edge of a hanging panel: <paramref name="at"/>
         /// is the middle of the edge in the pivot's space, <paramref name="width"/>
         /// its width, <paramref name="euler"/> the panel's turn.
@@ -142,14 +251,6 @@ namespace GaliosDen.Game.Characters
             var k = f.Kit;
             var turn = Quaternion.Euler(euler);
             var dark = Color.Lerp(cloth, Palette.Night, 0.3f);
-            // The knight's cape falls in folds: torn cloth grows out from behind its edge, and what is sewn on stands clear of the folds.
-            if (f.Spec.HeroClass == HeroClassId.Knight)
-            {
-                bool torn = f.T.Cape == CapeStyle.Tattered || f.T.Cape == CapeStyle.Torn;
-                bool high = f.T.Cape == CapeStyle.Patched || f.T.Cape == CapeStyle.Motley;
-                at += turn * new Vector3(0, 0, torn ? 0.022f : high ? -0.058f : -0.026f);
-            }
-
             switch (f.T.Cape)
             {
                 case CapeStyle.Tattered:
@@ -167,8 +268,7 @@ namespace GaliosDen.Game.Characters
                     // Berserker: the gold hem is gone, the cloth ripped into long points of uneven length.
                     var points = ShapeMeshes.Wedge;
                     bool right = at.x > 0f;
-                    bool knight = f.Spec.HeroClass == HeroClassId.Knight;
-                    if (!knight) k.Box(pivot, at + turn * new Vector3(0, 0f, -0.014f), new Vector3(width * 1.05f, 0.1f, 0.05f), cloth, euler);
+                    k.Box(pivot, at + turn * new Vector3(0, 0f, -0.014f), new Vector3(width * 1.05f, 0.1f, 0.05f), cloth, euler);
                     for (int i = 0; i < 3; i++)
                     {
                         float x = (i - 1) * width * 0.35f;
@@ -178,7 +278,7 @@ namespace GaliosDen.Game.Characters
                     }
 
                     // One hole, on one side only.
-                    if (right) k.Custom(pivot, points, at + turn * new Vector3(width * 0.05f, 0.17f, knight ? -0.062f : -0.034f), new Vector3(width * 0.24f, 0.11f, 0.02f), Palette.Night, euler + new Vector3(0, 0, 24f));
+                    if (right) k.Custom(pivot, points, at + turn * new Vector3(width * 0.05f, 0.17f, -0.034f), new Vector3(width * 0.24f, 0.11f, 0.02f), Palette.Night, euler + new Vector3(0, 0, 24f));
                 }
 
                     break;
@@ -228,12 +328,6 @@ namespace GaliosDen.Game.Characters
                     bool stripes = at.x < 0.01f;
                     bool dots = at.x > -0.01f;
                     float half = stripes && dots ? 0.5f : 1f;
-                    // The knight's cape narrows toward the shoulders: the pattern keeps to the inside of each panel.
-                    if (f.Spec.HeroClass == HeroClassId.Knight)
-                    {
-                        at.x *= 0.82f;
-                        half = 0.8f;
-                    }
                     if (stripes)
                     {
                         float cx = dots ? -width * 0.25f : 0f;

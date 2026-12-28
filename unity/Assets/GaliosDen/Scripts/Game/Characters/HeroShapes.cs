@@ -32,7 +32,36 @@ namespace GaliosDen.Game.Characters
         public static Mesh CapeLining(bool split) => Sheet(split ? "GD_CapeSplitLining" : "GD_CapeLining", split, 0f, 1f, 0f, 0.02f, false, true);
 
         /// <summary>The band round its lower edge.</summary>
-        public static Mesh CapeHem(bool split) => Sheet(split ? "GD_CapeSplitHem" : "GD_CapeHem", split, 0.93f, 1.012f, 0.007f, 0.034f, true, true);
+        public static Mesh CapeHem(bool split) => CapeBand(split, 0.93f, 1.012f);
+
+        /// <summary>A band across the whole cape between two heights (shares of its length), standing clear of the cloth.</summary>
+        public static Mesh CapeBand(bool split, float from, float to) =>
+            Sheet((split ? "GD_CapeSplitBand" : "GD_CapeBand") + Mathf.RoundToInt(from * 1000f) + "_" + Mathf.RoundToInt(to * 1000f), split, from, to, 0.007f, 0.034f, true, true);
+
+        /// <summary>The same cape with its lower edge ripped into points of uneven length: the outside, or the lining.</summary>
+        public static Mesh CapeTorn(bool split, bool lining) =>
+            Sheet((split ? "GD_CapeSplitTorn" : "GD_CapeTorn") + (lining ? "Lining" : ""), split, 0f, 1f, 0f, 0.02f, !lining, lining, torn: true);
+
+        /// <summary>A piece sewn on one half of a cape (<paramref name="side"/> -1 or 1), cut from the same folds: a patch, a stripe.</summary>
+        public static Mesh CapePatch(bool split, int side, float fromAlong, float toAlong, float from, float to) =>
+            Sheet("GD_CapePatch" + (split ? "S" : "") + side + "_" + Mathf.RoundToInt(fromAlong * 1000f) + "_" + Mathf.RoundToInt(toAlong * 1000f) + "_" + Mathf.RoundToInt(from * 1000f) + "_" + Mathf.RoundToInt(to * 1000f),
+                split, from, to, 0.008f, 0.012f, true, false, fromAlong, toAlong, side);
+
+        /// <summary>A point on the outside of a cape, in the space of its mesh, and the way the cloth faces there.</summary>
+        public static Vector3 CapePoint(int side, float along, float down, bool split, out Vector3 normal)
+        {
+            const float h = 0.02f;
+            normal = Vector3.Cross(At(side, along + h, down, split) - At(side, along - h, down, split), At(side, along, down + h, split) - At(side, along, down - h, split)).normalized;
+            if (normal.z > 0f) normal = -normal;
+            return At(side, along, down, split);
+        }
+
+        /// <summary>How long each strip of a torn cape is, from the middle out, on the left and on the right.</summary>
+        private static readonly float[][] Torn =
+        {
+            new[] { 1.02f, 1.1f, 0.9f, 1.0f, 1.17f, 0.96f, 0.85f, 1.03f, 1.12f, 0.92f, 1.04f, 0.86f },
+            new[] { 0.94f, 1.05f, 1.16f, 0.93f, 0.84f, 0.98f, 1.1f, 0.95f, 1.0f, 1.13f, 0.9f, 1.02f },
+        };
 
         /// <summary>How far out (towards -Z) a cape hangs in the middle, <paramref name="down"/> of its length from the top.</summary>
         public static float CapeDepth(float down) => Hang(0f, down, 1f);
@@ -60,32 +89,36 @@ namespace GaliosDen.Game.Characters
 
         private static float HalfWidth(float down) => 0.5f * Mathf.Lerp(0.78f, 1f, Mathf.Pow(Mathf.Clamp01(down), 0.8f));
 
-        private static Mesh Sheet(string name, bool split, float from, float to, float push, float thick, bool outside, bool inside)
+        private static Mesh Sheet(string name, bool split, float from, float to, float push, float thick, bool outside, bool inside,
+            float fromAlong = 0f, float toAlong = 1f, int only = 0, bool torn = false)
         {
             if (Cache.TryGetValue(name, out var cached) && cached != null) return cached;
             var vertices = new List<Vector3>();
             var normals = new List<Vector3>();
             var triangles = new List<int>();
             var colors = new List<Color>();
-            int rows = to - from < 0.2f ? 1 : Rows;
+            int rows = Mathf.Max(1, Mathf.FloorToInt((to - from) * Rows));
+            int columns = only == 0 ? Columns : Mathf.Max(2, Mathf.CeilToInt((toAlong - fromAlong) * Columns));
             for (int side = -1; side <= 1; side += 2)
             {
-                var front = new Vector3[(rows + 1) * (Columns + 1)];
+                if (only != 0 && side != only) continue;
+                var front = new Vector3[(rows + 1) * (columns + 1)];
                 var back = new Vector3[front.Length];
                 var face = new Vector3[front.Length];
                 var paint = new Color[front.Length];
                 for (int r = 0; r <= rows; r++)
                 {
-                    float v = Mathf.Lerp(from, to, r / (float)rows);
-                    for (int c = 0; c <= Columns; c++)
+                    float t = r / (float)rows;
+                    for (int c = 0; c <= columns; c++)
                     {
-                        float u = c / (float)Columns;
+                        float v = Mathf.Lerp(from, to, t) + (torn ? (Torn[side < 0 ? 0 : 1][c] - 1f) * t * t * t : 0f);
+                        float u = Mathf.Lerp(fromAlong, toAlong, c / (float)columns);
                         const float h = 0.02f;
                         var across = At(side, u + h, v, split) - At(side, u - h, v, split);
                         var down = At(side, u, v + h, split) - At(side, u, v - h, split);
                         var n = Vector3.Cross(across, down).normalized;
                         if (n.z > 0f) n = -n;
-                        int i = r * (Columns + 1) + c;
+                        int i = r * (columns + 1) + c;
                         var p = At(side, u, v, split);
                         face[i] = n;
                         paint[i] = SculptMeshes.Fold(Ridge(Mathf.Abs(p.x) / HalfWidth(v)), 0.35f + 0.65f * v);
@@ -96,19 +129,19 @@ namespace GaliosDen.Game.Characters
 
                 if (outside)
                 {
-                    Grid(vertices, normals, triangles, front, face, rows, 1f);
+                    Grid(vertices, normals, triangles, front, face, rows, columns, 1f);
                     colors.AddRange(paint);
                     // The cut edges: along the split (or the middle), the outer side and the hem.
                     for (int r = 0; r < rows; r++)
                     {
-                        int a = r * (Columns + 1);
-                        int b = a + Columns + 1;
-                        if (split) Quad(vertices, normals, triangles, front[a], front[b], back[b], back[a], new Vector3(-side, 0f, 0f));
-                        Quad(vertices, normals, triangles, front[a + Columns], front[b + Columns], back[b + Columns], back[a + Columns], new Vector3(side, 0f, 0f));
+                        int a = r * (columns + 1);
+                        int b = a + columns + 1;
+                        if (split || fromAlong > 0f) Quad(vertices, normals, triangles, front[a], front[b], back[b], back[a], new Vector3(-side, 0f, 0f));
+                        Quad(vertices, normals, triangles, front[a + columns], front[b + columns], back[b + columns], back[a + columns], new Vector3(side, 0f, 0f));
                     }
 
-                    int last = rows * (Columns + 1);
-                    for (int c = 0; c < Columns; c++)
+                    int last = rows * (columns + 1);
+                    for (int c = 0; c < columns; c++)
                     {
                         Quad(vertices, normals, triangles, front[last + c], front[last + c + 1], back[last + c + 1], back[last + c], Vector3.down);
                         Quad(vertices, normals, triangles, front[c], front[c + 1], back[c + 1], back[c], Vector3.up);
@@ -116,7 +149,7 @@ namespace GaliosDen.Game.Characters
                 }
 
                 while (colors.Count < vertices.Count) colors.Add(Color.white);
-                if (inside) Grid(vertices, normals, triangles, back, face, rows, -1f);
+                if (inside) Grid(vertices, normals, triangles, back, face, rows, columns, -1f);
                 while (colors.Count < vertices.Count) colors.Add(Color.white);
             }
 
@@ -125,7 +158,7 @@ namespace GaliosDen.Game.Characters
             return sheet;
         }
 
-        private static void Grid(List<Vector3> vertices, List<Vector3> normals, List<int> triangles, Vector3[] points, Vector3[] face, int rows, float sign)
+        private static void Grid(List<Vector3> vertices, List<Vector3> normals, List<int> triangles, Vector3[] points, Vector3[] face, int rows, int columns, float sign)
         {
             int start = vertices.Count;
             for (int i = 0; i < points.Length; i++)
@@ -136,10 +169,10 @@ namespace GaliosDen.Game.Characters
 
             for (int r = 0; r < rows; r++)
             {
-                for (int c = 0; c < Columns; c++)
+                for (int c = 0; c < columns; c++)
                 {
-                    int a = start + r * (Columns + 1) + c;
-                    int b = a + Columns + 1;
+                    int a = start + r * (columns + 1) + c;
+                    int b = a + columns + 1;
                     Tri(vertices, triangles, a, a + 1, b, normals[a]);
                     Tri(vertices, triangles, b, a + 1, b + 1, normals[a]);
                 }

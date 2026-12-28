@@ -108,6 +108,7 @@ namespace GaliosDen.Editor
                     case "big": Big(list); break;
                     case "faces": Faces(list); break;
                     case "tiers": Tiers(); break;
+                    case "genes": Genes(list); break;
                     case "roster": Roster(list); break;
                     case "close": Close(list); break;
                     case "bosses": BossSheet(); break;
@@ -346,6 +347,33 @@ namespace GaliosDen.Editor
             }
 
             sheet.Save("faces.png");
+        }
+
+        /// <summary>Every gene on its own, worn by the named classes (the knight without a name): from behind, then from the front.</summary>
+        private static void Genes(string[] classes)
+        {
+            var genes = (GeneId[])Enum.GetValues(typeof(GeneId));
+            const int across = 10;
+            int rows = (genes.Length + across - 1) / across;
+            foreach (string name in classes.Length > 0 ? classes : new[] { nameof(HeroClassId.Knight) })
+            {
+                var heroClass = (HeroClassId)Enum.Parse(typeof(HeroClassId), name.Trim());
+                var look = Folk[Array.IndexOf(Classes, heroClass)];
+                var back = new Sheet(across, rows, 240, 320);
+                var front = new Sheet(across, rows, 240, 320);
+                for (int i = 0; i < genes.Length; i++)
+                {
+                    Clear();
+                    Hero(_stage, heroClass, look, new[] { genes[i] });
+                    Aim(new Vector3(0.7f, 2.35f, -4.0f), new Vector3(0, 1.12f, 0), 36f);
+                    back.Put(i % across, i / across, Shoot(back));
+                    Aim(new Vector3(1.5f, 1.5f, 4.9f), new Vector3(0, 1.12f, 0), 29f);
+                    front.Put(i % across, i / across, Shoot(front));
+                }
+
+                back.Save("genes-" + name.Trim() + "-back.png");
+                front.Save("genes-" + name.Trim() + "-front.png");
+            }
         }
 
         /// <summary>Every class in three tiers of gear, from behind and from the front.</summary>

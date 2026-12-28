@@ -54,18 +54,11 @@ namespace GaliosDen.Game.Characters
             // One cloth, parted in the middle, dark inside, a gold hem; it flares away from the boots.
             var skirt = new Vector3(w * 1.02f, tl, 0.8f);
             var flare = new Vector3(-5, 0, 0);
-            k.Custom(tails, HeroShapes.Cape(true), Vector3.zero, skirt, coat, flare);
-            k.Custom(tails, HeroShapes.CapeLining(true), Vector3.zero, skirt, coatDark, flare);
-            k.Custom(tails, HeroShapes.CapeHem(true), Vector3.zero, skirt, Gold, flare, 0.1f);
+            FoldedCape(f, tails, Vector3.zero, skirt, flare, true, coat, coatDark);
             // Two buttons where the tails are sewn on. They stay when a worn armor hides the rest, so this mesh is never empty.
             k.Layer = 0;
             for (int s = -1; s <= 1; s += 2) k.Ball(tails, new Vector3(0.07f * s, 0.05f, -0.03f), Vector3.one * 0.036f, Gold, emission: 0.2f);
             k.Layer = HideLayer.Shoulders;
-            for (int s = -1; s <= 1; s += 2)
-            {
-                Hem(f, tails, new Vector3(0.12f * s, -tl * 0.95f, -0.05f), 0.2f, new Vector3(-6, 0, -5f * s), coat);
-            }
-
             Sway(f, tails, 2f, 0.4f, 0.7f);
             k.Layer = 0;
 
@@ -81,10 +74,7 @@ namespace GaliosDen.Game.Characters
             k.Ring(cape, new Vector3(0.0f, -0.05f, 0.04f), new Vector3(0.33f * CapeWidth(f), 0.3f, 0.4f), f.CrestShade, new Vector3(0, 0, 6));
             var panel = new Vector3(0.02f, 0.0f, -0.14f);
             var cloth = new Vector3(cw * 1.22f, cl * 1.02f, 1f);
-            k.Custom(cape, HeroShapes.Cape(false), panel, cloth, f.Crest, hang);
-            k.Custom(cape, HeroShapes.CapeLining(false), panel, cloth, f.CrestDark, hang);
-            if (f.T.Cape != CapeStyle.Tattered && f.T.Cape != CapeStyle.Torn) k.Custom(cape, HeroShapes.CapeHem(false), panel, cloth, Gold, hang, 0.12f);
-            Hem(f, cape, panel + hangTurn * new Vector3(0, -cl * 0.99f, HeroShapes.CapeDepth(1f)), cw, hang, f.Crest);
+            FoldedCape(f, cape, panel, cloth, hang, false, f.Crest, f.CrestDark);
             FamilyMark(f, cape, panel + hangTurn * new Vector3(0, -cl * 0.4f, HeroShapes.CapeDepth(0.4f) - 0.014f), 0.85f);
             GrandCollar(f, b, new Vector3(0, f.NeckY - 0.06f, -d * 0.34f));
             k.Ball(cape, new Vector3(0.17f, 0.0f, 0.21f), Vector3.one * 0.06f, Gold, emission: 0.3f);

@@ -210,17 +210,7 @@ namespace GaliosDen.Game.Characters
             // One flaring cloth, parted from the middle down, with a dark lining and a gold hem. Its folds open towards the hem.
             var whole = new Vector3(cw * 1.16f, len, 1f);
             var hang = new Vector3(0, 0.02f, -0.005f);
-            k.Custom(cape, HeroShapes.Cape(true), hang, whole, f.Crest);
-            k.Custom(cape, HeroShapes.CapeLining(true), hang, whole, f.CrestDark);
-            bool ragged = f.T.Cape == CapeStyle.Tattered || f.T.Cape == CapeStyle.Torn;
-            if (!ragged) k.Custom(cape, HeroShapes.CapeHem(true), hang, whole, Gold, default, 0.1f);
-            for (int s = -1; s <= 1; s += 2)
-            {
-                var turn = new Vector3(4, 5f * s, -2.5f * s);
-                float px = (cw * 0.29f + 0.012f) * s;
-                var hem = new Vector3(px, -len + 0.05f, -0.03f - HeroShapes.CapeDepth(1f) * -0.4f);
-                Hem(f, cape, hem, cw * 0.5f, turn, f.Crest);
-            }
+            FoldedCape(f, cape, hang, whole, default, true, f.Crest, f.CrestDark);
 
             // Two gold clasps hold it to the shoulders.
             for (int s = -1; s <= 1; s += 2) k.Ball(cape, new Vector3(cw * 0.44f * s, -0.01f, 0.0f), new Vector3(0.09f, 0.09f, 0.06f), Gold, emission: 0.15f);
