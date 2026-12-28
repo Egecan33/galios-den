@@ -15873,14 +15873,6 @@ msgstr "Kopuk Sayfalar"
 msgid "Page {0}"
 msgstr "{0}. sayfa"
 
-#. Small capitals over a ledger page: 'PAGE 7 OF 24'
-msgid "PAGE {0} OF {1}"
-msgstr "SAYFA {0} / {1}"
-
-#. Label on a ledger page not found yet; the text after it says when it turns up
-msgid "Missing"
-msgstr "Kayıp"
-
 #. Run summary: this descent turned up a page of the ledger
 msgid "On the stairs: a torn page"
 msgstr "Merdivende kopuk bir sayfa"

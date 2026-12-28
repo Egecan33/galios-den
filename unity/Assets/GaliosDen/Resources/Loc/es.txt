@@ -15845,14 +15845,6 @@ msgstr "El libro roto"
 msgid "Page {0}"
 msgstr "Página {0}"
 
-#. Small capitals over a ledger page: 'PAGE 7 OF 24'
-msgid "PAGE {0} OF {1}"
-msgstr "PÁGINA {0} DE {1}"
-
-#. Label on a ledger page not found yet; the text after it says when it turns up
-msgid "Missing"
-msgstr "Falta"
-
 #. Run summary: this descent turned up a page of the ledger
 msgid "On the stairs: a torn page"
 msgstr "En la escalera: una página suelta"

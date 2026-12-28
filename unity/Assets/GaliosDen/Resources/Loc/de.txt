@@ -15787,7 +15787,7 @@ msgstr "{kin} blieb an derselben Tür"
 
 #. One line about the last fall in the family (picker, summary, chronicle)
 msgid "{kin} never got past {boss}. {heir} did."
-msgstr "{boss}: Daran ist {kin} gescheitert. {heir} nicht."
+msgstr "{heir} rächt {kin}: {boss} fällt"
 
 #. One line about the last fall in the family (picker, summary, chronicle)
 msgid "One floor deeper than {kin} got"
@@ -15827,19 +15827,11 @@ msgstr "Für {heir} wurde die Glocke geläutet. Es ging schneller als beim letzt
 
 #. Codex shelf: the pages torn from the Hexmother's ledger
 msgid "The Torn Ledger"
-msgstr "Das zerrissene Buch"
+msgstr "Lose Seiten"
 
 #. Name of a ledger page not found yet, on its Codex tile
 msgid "Page {0}"
 msgstr "Seite {0}"
-
-#. Small capitals over a ledger page: 'PAGE 7 OF 24'
-msgid "PAGE {0} OF {1}"
-msgstr "SEITE {0} VON {1}"
-
-#. Label on a ledger page not found yet; the text after it says when it turns up
-msgid "Missing"
-msgstr "Fehlt"
 
 #. Run summary: this descent turned up a page of the ledger
 msgid "On the stairs: a torn page"

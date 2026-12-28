@@ -252,6 +252,9 @@ namespace GaliosDen.Game.UI
         /// <summary>The gesture, for lessons ("TAP", "SWIPE"); shown in a plate under the title.</summary>
         public string Verb { get; set; }
 
+        /// <summary>The ledger page this is: the sheet holds up the leaf itself, or the gap it left. Null on every other entry.</summary>
+        public Core.Story.LedgerPage Page { get; set; }
+
         public List<CodexFact> Facts { get; } = new List<CodexFact>();
 
         /// <summary>Keys of related entries; the sheet shows them as chips that open their pages.</summary>
