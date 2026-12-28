@@ -184,6 +184,8 @@ namespace GaliosDen.Game.UI
         public DescendPage DescendPage => (DescendPage)_pages[(int)HallTab.Descend];
         public FamilyPage FamilyPage => (FamilyPage)_pages[(int)HallTab.Family];
         public ManorPage ManorPage => (ManorPage)_pages[(int)HallTab.Manor];
+
+        public FeatsPage FeatsPage => (FeatsPage)_pages[(int)HallTab.Feats];
         public CursesPage CursesPage => (CursesPage)_pages[(int)HallTab.Curses];
         public ArmoryPage ArmoryPage => (ArmoryPage)_pages[(int)HallTab.Armory];
         public CodexPage CodexPage => (CodexPage)_pages[(int)HallTab.Codex];

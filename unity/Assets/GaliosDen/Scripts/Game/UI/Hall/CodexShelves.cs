@@ -186,6 +186,12 @@ namespace GaliosDen.Game.UI
                 case FeatId.Gauntlet50Kills: return IconId.Gauntlet;
                 case FeatId.BossRushCleared: return IconId.Crown;
                 case FeatId.ThreeCurses: return IconId.Curses;
+                case FeatId.BeatGalio: return IconId.Escape;
+                case FeatId.BeatHexmother: return IconId.Eye;
+                case FeatId.BeatColossus: return IconId.Skull;
+                case FeatId.BeatShadeKnight: return IconId.Cloak;
+                case FeatId.BeatFirstKeeper: return IconId.Book;
+                case FeatId.BeatMonk: return IconId.GearHood;
                 case FeatId.BeatUltimateGalio: return IconId.Gatekeeper;
                 case FeatId.FirstShiny: return IconId.Shard;
                 case FeatId.ShinyLegendary: return IconId.Heirloom;
