@@ -80,7 +80,8 @@ namespace GaliosDen.Game.UI
             _turning = subject;
             _live.texture = CodexPhotos.Shared.Live(subject, PhotoView.PixelsOf(_live.rectTransform));
             _live.enabled = _live.texture != null;
-            PhotoView.Veil(_icon, _live.texture != null);
+            if (_live.enabled) _photo.Clear();
+            PhotoView.Veil(_icon, _live.enabled);
         }
 
         /// <summary>True while the model turns here.</summary>

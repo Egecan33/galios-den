@@ -81,7 +81,10 @@ namespace GaliosDen.Game.Tests
             yield return Open();
             var sheet = Armory.Sheet;
             Armory.WornCard(GearSlot.Weapon).Press();
-            yield return UiHarness.Wait(0.4f);
+            yield return null;
+            Assert.That(sheet.Picture.Turning, Is.False, "the model is built while the sheet opens");
+            Assert.That(sheet.Picture.Photo.Arrived, Is.True, "the sheet opens without its photograph");
+            yield return Until(() => sheet.Picture.Turning, 3f);
             var photos = CodexPhotos.Shared;
             Assert.That(sheet.Picture.Turning, Is.True, "the sheet shows no model");
             Assert.That(photos.LiveTexture, Is.Not.Null);

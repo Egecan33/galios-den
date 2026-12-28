@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using GaliosDen.Core.Gear;
 using GaliosDen.Core.Locale;
 using GaliosDen.Core.Meta;
@@ -36,6 +37,8 @@ namespace GaliosDen.Game.UI
         private RectTransform _card;
         private CanvasGroup _group;
         private GearPicture _picture;
+        private Coroutine _turn;
+        private const float TurnAfter = 0.6f;
         private ShinyGleam _gleam;
         private TextMeshProUGUI _name;
         private TextMeshProUGUI _kicker;
@@ -246,7 +249,10 @@ namespace GaliosDen.Game.UI
             SheetOrder.Front(_root, SheetOrder.Layer.Sheet);
             _actions.gameObject.SetActive(true);
             _confirm.gameObject.SetActive(false);
+            _picture.Stop();
             Refresh(true);
+            if (_turn != null) StopCoroutine(_turn);
+            _turn = StartCoroutine(TurnSoon());
             Motion.Fade(_group, 0f, 1f, 0.18f);
             Motion.Scale(_card, 0.92f, 1f, 0.3f, Ease.OutBack);
             Motion.Scale(_picture.Rect, 0.6f, 1f, 0.42f, Ease.OutBack, 0.08f);
@@ -263,6 +269,14 @@ namespace GaliosDen.Game.UI
             if (!_root.gameObject.activeSelf) return;
             Item = null;
             Motion.Fade(_group, _group.alpha, 0f, 0.14f, Ease.InCubic, 0f, true);
+        }
+
+        /// <summary>The photograph opens with the sheet; the model that turns is built once the sheet has come to rest, so its opening never stutters.</summary>
+        private IEnumerator TurnSoon()
+        {
+            for (float t = 0f; t < TurnAfter; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f)) yield return null;
+            _turn = null;
+            if (Item != null) _picture.Turn(Item);
         }
 
         /// <summary>The model turns as long as the sheet can be seen, its last fade included.</summary>
@@ -287,7 +301,8 @@ namespace GaliosDen.Game.UI
             var compare = GearComparison.Of(item, locker.Equipped(item.Slot));
 
             // A mended item is another model, so it is built again; everything else leaves it turning.
-            _picture.Turn(item);
+            if (_picture.Turning) _picture.Turn(item);
+            else _picture.Show(item);
             _name.text = item.Name;
             _pips.Show(item.Rarity, item.IsBroken);
             _stamp.gameObject.SetActive(item.IsBroken);
