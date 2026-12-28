@@ -640,7 +640,7 @@ msgstr "FENDENTE PERFETTO"
 
 #: Core/Runs/DenEventRun.cs:110
 msgid "KILL"
-msgstr "UCCISO"
+msgstr "UCCISIONE"
 
 #: Core/Runs/DenEventRun.cs:456
 msgid "something you never saw"
@@ -744,7 +744,7 @@ msgstr "PARENTE CADUTO"
 
 #: Core/World/FallenKin.cs:106
 msgid "You came back for me."
-msgstr "Sei tornato per me."
+msgstr "Sei qui per me, alla fine."
 
 #: Game/Challenges/ChallengeView.cs:297
 msgid "CRIT!"
@@ -1016,7 +1016,7 @@ msgstr "VERSO SBAGLIATO"
 
 #: Game/Challenges/Views/SpikeRunView.cs:61
 msgid "SPIKED"
-msgstr "SULLE PUNTE"
+msgstr "INFILZATO"
 
 #: Game/Challenges/Views/SpikeRunView.cs:62
 msgid "UNTOUCHED"
@@ -1765,7 +1765,7 @@ msgstr "Incontrato"
 
 #: Game/UI/Hall/CodexBook.cs:457
 msgid "Lives"
-msgstr "Vive in"
+msgstr "Dimora"
 
 #: Game/UI/Hall/CodexBook.cs:457
 msgid ", where it guards the floor."
@@ -1938,7 +1938,7 @@ msgstr "Rende"
 
 #: Game/UI/Hall/CodexBook.cs:976
 msgid "Higher Blight pays up to +35% gold, rarer loot and a higher score; past your skill, it costs more than it pays."
-msgstr "Un Flagello più alto rende fino a +35% d'oro, bottino più raro e più punti; oltre la tua bravura, costa più di quanto rende."
+msgstr "Un Flagello più alto rende fino a +35% di oro, bottino più raro e più punti; oltre la tua bravura, costa più di quanto rende."
 
 #: Game/UI/Hall/CodexBook.cs:977
 msgid "Highest"
@@ -2854,7 +2854,7 @@ msgstr "TITOLO"
 
 #: Game/UI/Hall/TodaySheet.Boards.cs:209
 msgid "Escape today's Daily Den with gold to take a place"
-msgstr "Fuggi con dell'oro dalla Tana del giorno di oggi per entrare in classifica"
+msgstr "Fuggi con dell'oro dalla tana di oggi per entrare in classifica"
 
 #: Game/UI/Hall/TodaySheet.Boards.cs:209
 msgid "A Bloodline run puts your house on this board"
@@ -3222,7 +3222,7 @@ msgstr "Ora guida la famiglia"
 
 #: Game/UI/Lexicon.cs:127
 msgid "Waits to be chosen"
-msgstr "Aspetta di essere scelto"
+msgstr "Aspetta il suo turno"
 
 #. who killed an heir when no enemy is named ("Fell to the den on floor 4")
 #: Game/UI/Lexicon.cs:130; Game/UI/RunSummaryView.cs:178
@@ -3231,7 +3231,7 @@ msgstr "la tana"
 
 #: Game/UI/Lexicon.cs:140
 msgid "Retired to the manor"
-msgstr "Si è ritirato al maniero"
+msgstr "Si ritirò al maniero"
 
 #: Game/UI/Lexicon.cs:142
 msgid "Stayed home"
@@ -3368,7 +3368,7 @@ msgstr "CADUTO"
 
 #: Game/UI/RunSummaryView.cs:187
 msgid "SENT HOME"
-msgstr "RIMANDATO A CASA"
+msgstr "ORO SALVATO"
 
 #: Game/UI/RunSummaryView.cs:193
 msgid "THE FAMILY GROWS"
@@ -3808,7 +3808,7 @@ msgstr "Colpo d'ombra (TOCCA), Colpo doppio (TOCCA TOCCA)"
 
 #: catalog: codex facts
 msgid "Against its Shadow Strike: Three sharp teks, then a deep dum: tap on the dum. Trust the sound, not your eyes. It says: “You won't see this coming. Literally.”"
-msgstr "Contro il suo Colpo d'ombra: tre tac secchi, poi un dum profondo: tocca sul dum. Fidati del suono, non degli occhi. Dice: “Non mi vedrai arrivare. Alla lettera.”"
+msgstr "Contro il suo Colpo d'ombra: tre tac secchi, poi un dum profondo: tocca sul dum. Fidati del suono, non degli occhi. Dice: “Non mi vedrai arrivare. Letteralmente.”"
 
 #: catalog: codex facts
 msgid "Slasher, a humanoid of the den."
@@ -4912,7 +4912,7 @@ msgstr "Musica composta da"
 
 #: Core/Meta/Credits.cs:157; catalog: credits
 msgid "Sound"
-msgstr "Suono"
+msgstr "Audio"
 
 #: Core/Meta/Credits.cs:158; catalog: credits
 msgid "Writing"
@@ -4920,7 +4920,7 @@ msgstr "Testi"
 
 #: Core/Meta/Credits.cs:159; catalog: credits
 msgid "Balance"
-msgstr "Equilibrio"
+msgstr "Bilanciamento"
 
 #: Core/Meta/Credits.cs:160; catalog: credits
 msgid "Testing"
@@ -4936,7 +4936,7 @@ msgstr "Fondata da"
 
 #: catalog: credits
 msgid "Alp the Knight"
-msgstr "Alp, Cavaliere"
+msgstr "Alp dello Scudo"
 
 #: Core/Meta/Credits.cs:174; catalog: credits
 msgid "The heirs"
@@ -5040,7 +5040,7 @@ msgstr "La pietra stride alle tue spalle: la via per risalire si sta chiudendo."
 
 #: Core/World/DenEvents.cs:270; catalog: den events
 msgid "The den pays double to those it keeps."
-msgstr "La tana paga il doppio a chi non lascia uscire."
+msgstr "La tana paga il doppio a chi trattiene."
 
 #: Core/World/DenEvents.cs:273; catalog: den events
 msgid "Let it shut"
@@ -5172,7 +5172,7 @@ msgstr "Un grado più in basso"
 
 #: Core/World/DenEvents.cs:316; catalog: den events
 msgid "The air is wrong. These halls are a rank worse"
-msgstr "L'aria non è quella giusta. Queste sale sono di un grado peggiori"
+msgstr "C'è qualcosa che non va nell'aria. Queste sale sono di un grado peggiori"
 
 #: Core/World/DenEvents.cs:316; catalog: den events
 msgid "than the stair promised, and the things here know it."
@@ -5192,7 +5192,7 @@ msgstr "Vai in silenzio"
 
 #: Core/World/DenEvents.cs:321; catalog: den events
 msgid "Not a sound. The floor never learns you were here."
-msgstr "Neanche un rumore. Il piano non saprà mai che sei passato."
+msgstr "Neanche un rumore. Il piano non saprà mai che eri qui."
 
 #: Core/World/DenEvents.cs:322; catalog: den events
 msgid "A buckle rings on stone. They heard."
@@ -5504,7 +5504,7 @@ msgstr "Il cerchio può sparire"
 
 #: Core/Model/EnemyCatalog.cs:84; catalog: enemies
 msgid "You won't see this coming. Literally."
-msgstr "Non mi vedrai arrivare. Alla lettera."
+msgstr "Non mi vedrai arrivare. Letteralmente."
 
 #: Core/Model/EnemyCatalog.cs:85; catalog: enemies
 msgid "Slasher"
@@ -6036,7 +6036,7 @@ msgstr "Picchia fortissimo"
 
 #: Core/World/DenRoster.cs:61; catalog: enemies
 msgid "By royal order: hold still."
-msgstr "Per ordine del re: sta' fermo."
+msgstr "Per ordine del re: non muoverti."
 
 #: Core/World/DenRoster.cs:62; catalog: enemies
 msgid "Twin Shadows"
@@ -6724,7 +6724,7 @@ msgstr "L'ultimo chiodo"
 
 #: Core/Gear/GearCatalog.cs:124; catalog: gear
 msgid "Pallbearer's Coat"
-msgstr "Cappotto del becchino"
+msgstr "Cappotto del necroforo"
 
 #: Core/Gear/GearCatalog.cs:124; catalog: gear
 msgid "Carry the Weight"
@@ -6964,7 +6964,7 @@ msgstr "Nebbia in testa"
 
 #: Core/Lineage/GeneCatalog.cs:470; catalog: gene combos
 msgid "+20% more gold"
-msgstr "+20% d'oro in più"
+msgstr "+20% di oro in più"
 
 #: catalog: gene combos
 msgid "Wildfire"
@@ -7296,7 +7296,7 @@ msgstr "Fascia in fronte, mascella serrata"
 
 #: Core/Lineage/GeneCatalog.cs:184; catalog: genes
 msgid "the Tone-Deaf"
-msgstr "Orecchio di Latta"
+msgstr "Orecchie Foderate"
 
 #: Core/Lineage/GeneCatalog.cs:185; catalog: genes
 msgid "Everything sounds muffled the whole descent, and there are no beat or chant sounds"
@@ -8621,7 +8621,7 @@ msgstr "FLAGELLO"
 
 #: Core/Meta/Lessons.cs:352; catalog: lessons
 msgid "This heir descends under the pact. The sigil at the top shows the Blight: tap it to read what you swore."
-msgstr "Questo erede scende sotto il patto. Il sigillo in alto mostra il Flagello: toccalo per rileggere ciò che hai giurato."
+msgstr "Questo erede scende con un patto giurato. Il sigillo in alto mostra il Flagello: toccalo per rileggere ciò che hai giurato."
 
 #: Core/Meta/Lessons.cs:353; catalog: lessons
 msgid "Every boss felled at a new Blight threshold pays a bounty, once."
@@ -9157,7 +9157,7 @@ msgstr "SEGUI"
 
 #: Core/Minigames/MinigameCatalog.cs:74; catalog: lessons
 msgid "Watch the coin go under a skull cup, follow it through the shuffle, then tap that cup."
-msgstr "Guarda la moneta finire sotto un teschio, seguila mentre li mescolano, poi tocca quel teschio."
+msgstr "Guarda sotto quale teschio finisce la moneta, seguilo mentre si mescolano, poi toccalo."
 
 #: Core/Minigames/MinigameCatalog.cs:75; catalog: lessons
 msgid "Perfect: 80 gold per floor for all three rounds. Good: 40 gold per floor for two. Fail: nothing."
@@ -9503,7 +9503,7 @@ msgstr "Conta i fendenti: il quarto non arriva mai."
 
 #: Core/Meta/DenLessons.cs:53; catalog: lessons
 msgid "The family is paid 20% more gold for the trouble."
-msgstr "La famiglia riceve il 20% d'oro in più per il disturbo."
+msgstr "La famiglia riceve il 20% di oro in più per il disturbo."
 
 #: catalog: lessons
 msgid "Stage Fright"
@@ -9519,7 +9519,7 @@ msgstr "BUONO funziona ancora. Prendi quel che viene."
 
 #: Core/Meta/DenLessons.cs:57; catalog: lessons
 msgid "The family is paid 30% more gold for the trouble."
-msgstr "La famiglia riceve il 30% d'oro in più per il disturbo."
+msgstr "La famiglia riceve il 30% di oro in più per il disturbo."
 
 #: catalog: lessons
 msgid "Sleepwalker"
@@ -9559,7 +9559,7 @@ msgstr "I piani pari sono la tua notte: lì infliggi il 25% di danni in più."
 
 #: Core/Meta/DenLessons.cs:66; catalog: lessons
 msgid "On odd floors you are half asleep and deal 15% less."
-msgstr "Nei piani dispari sei mezzo addormentato e infliggi il 15% in meno."
+msgstr "Nei piani dispari sei nel dormiveglia e infliggi il 15% in meno."
 
 #: catalog: lessons
 msgid "Fanged"
@@ -9611,7 +9611,7 @@ msgstr "Non c'è ritmo né litania che ti dia il tempo. Guarda i cerchi."
 
 #: Core/Meta/DenLessons.cs:81; catalog: lessons
 msgid "The family is paid 25% more gold for the trouble."
-msgstr "La famiglia riceve il 25% d'oro in più per il disturbo."
+msgstr "La famiglia riceve il 25% di oro in più per il disturbo."
 
 #: Core/Lineage/GeneCatalog.cs:186; catalog: lessons
 msgid "Night-Blind"
@@ -9627,7 +9627,7 @@ msgstr "In uno scontro ogni cerchio svanisce a metà strada: il resto contalo tu
 
 #: Core/Meta/DenLessons.cs:85; catalog: lessons
 msgid "The family is paid 45% more gold for the trouble."
-msgstr "La famiglia riceve il 45% d'oro in più per il disturbo."
+msgstr "La famiglia riceve il 45% di oro in più per il disturbo."
 
 #: catalog: lessons
 msgid "Colorblind"
@@ -9647,7 +9647,7 @@ msgstr "Miope"
 
 #: Core/Meta/DenLessons.cs:91; catalog: lessons
 msgid "A rare one. Everything is a blur for this heir, the whole descent."
-msgstr "Uno raro. Per questo erede tutto è una macchia, per tutta la discesa."
+msgstr "Uno raro. Questo erede vede tutto sfocato, per tutta la discesa."
 
 #: Core/Meta/DenLessons.cs:92; catalog: lessons
 msgid "Rings, arrows and markers only show in the last part of a windup."
@@ -9655,7 +9655,7 @@ msgstr "Cerchi, frecce e segni si vedono solo nell'ultima parte della preparazio
 
 #: Core/Meta/DenLessons.cs:93; catalog: lessons
 msgid "The family is paid 40% more gold for the trouble."
-msgstr "La famiglia riceve il 40% d'oro in più per il disturbo."
+msgstr "La famiglia riceve il 40% di oro in più per il disturbo."
 
 #: catalog: lessons
 msgid "Seasick"
@@ -9695,7 +9695,7 @@ msgstr "Gira il telefono e tutto torna a posto. I tocchi girano insieme all'imma
 
 #: Core/Meta/DenLessons.cs:105; catalog: lessons
 msgid "The family is paid 50% more gold for the trouble."
-msgstr "La famiglia riceve il 50% d'oro in più per il disturbo."
+msgstr "La famiglia riceve il 50% di oro in più per il disturbo."
 
 #: Core/Minigames/MinigameCatalog.cs:49; catalog: minigames
 msgid "Lockpick"
@@ -9775,7 +9775,7 @@ msgstr "Nessuna pozione. Il tuo erede ha il 40% di vita in più."
 
 #: Core/Live/Rotations.cs:74; catalog: mutators
 msgid "Foes have 35% more health and drop 30% more gold."
-msgstr "I nemici hanno il 35% di vita in più e lasciano il 30% d'oro in più."
+msgstr "I nemici hanno il 35% di vita in più e lasciano il 30% di oro in più."
 
 #: Core/Live/Rotations.cs:79; catalog: mutators
 msgid "Quick Wind-ups"
@@ -9863,7 +9863,7 @@ msgstr "Ogni cerchio svanisce a metà strada: fidati del tamburo."
 
 #: catalog: packs
 msgid "Crypt Cache"
-msgstr "Nascondiglio della Cripta"
+msgstr "Scrigno di cripta"
 
 #: Core/Gear/Packs.cs:151; catalog: packs
 msgid "3 items, one Uncommon or better"
@@ -9991,7 +9991,7 @@ msgstr "Polso accelerato"
 
 #: Core/Meta/Pact.cs:120; catalog: pact conditions
 msgid "The den's heart beats faster when you are near."
-msgstr "Il cuore della tana batte più forte quando sei vicino."
+msgstr "Il cuore della tana batte più forte quando ti avvicini."
 
 #: Core/Meta/Pact.cs:121; catalog: pact conditions
 msgid "Enemy attacks 3% faster"
@@ -10371,7 +10371,7 @@ msgstr "Ogni piano superato oltre il quinto vale Fama doppia."
 
 #: tracks.txt:2
 msgid "None Shall Pass"
-msgstr "Di qui non si passa"
+msgstr "Nessuno passerà"
 
 #: tracks.txt:3
 msgid "The House Remembers"
@@ -10930,27 +10930,27 @@ msgstr "Bardo, oggi"
 #. leaderboard title: all-time board for Knights, keep short
 #: Core/Live/Leaderboards.cs:129
 msgid "Knight, all time"
-msgstr "Cavaliere, sempre"
+msgstr "Cavaliere, di sempre"
 
 #. leaderboard title, keep short
 #: Core/Live/Leaderboards.cs:129
 msgid "Duelist, all time"
-msgstr "Duellante, sempre"
+msgstr "Duellante, di sempre"
 
 #. leaderboard title, keep short
 #: Core/Live/Leaderboards.cs:129
 msgid "Brute, all time"
-msgstr "Bruto, sempre"
+msgstr "Bruto, di sempre"
 
 #. leaderboard title, keep short
 #: Core/Live/Leaderboards.cs:129
 msgid "Alchemist, all time"
-msgstr "Alchimista, sempre"
+msgstr "Alchimista, di sempre"
 
 #. leaderboard title, keep short
 #: Core/Live/Leaderboards.cs:129
 msgid "Bard, all time"
-msgstr "Bardo, sempre"
+msgstr "Bardo, di sempre"
 
 #. {0}: floor; leaderboard row detail, keep short
 #: Core/Live/Leaderboards.cs:256
@@ -11095,7 +11095,7 @@ msgstr "Contro {move}: {tip} Dice: “{quote}”"
 #. {quote}: the enemy's quote; Codex "Mastery" fact for an enemy with plain strikes
 #: Core/Meta/CodexKnowledge.cs:141
 msgid "Parry on the ring and slash on your turn. It says: “{quote}”"
-msgstr "Para sul cerchio e colpisci di fendente nel tuo turno. Dice: “{quote}”"
+msgstr "Para quando il cerchio si chiude e tira fendenti nel tuo turno. Dice: “{quote}”"
 
 #. {house}: the family name; credits section heading
 #: Core/Meta/Credits.cs:166
@@ -11135,27 +11135,27 @@ msgstr "Generazione {0}, {class}, vive ancora"
 #. {0}: generation; {class}: class name; {1}: floor; credits line for the heir who ended the saga
 #: Core/Meta/Credits.cs:208; Core/Meta/Credits.cs:219
 msgid "Generation {0}, {class}, fell on floor {1}, ended the saga"
-msgstr "Generazione {0}, {class}, cadde al piano {1}, chiuse la saga"
+msgstr "Generazione {0}, {class}, cadde al piano {1} e chiuse la saga"
 
 #. {0}: generation; {class}: class name; {1}: floor; {killer}: enemy or boss name; credits line
 #: Core/Meta/Credits.cs:208; Core/Meta/Credits.cs:219; Core/Meta/Credits.cs:220
 msgid "Generation {0}, {class}, fell on floor {1} to {killer}, ended the saga"
-msgstr "Generazione {0}, {class}, cadde al piano {1} contro {killer}, chiuse la saga"
+msgstr "Generazione {0}, {class}, cadde al piano {1} contro {killer} e chiuse la saga"
 
 #. {0}: generation; {class}: class name; {1}: floor; {2}: gold banked; credits line
 #: Core/Meta/Credits.cs:208; Core/Meta/Credits.cs:222
 msgid "Generation {0}, {class}, escaped from floor {1} with {2} gold, ended the saga"
-msgstr "Generazione {0}, {class}, fuggì dal piano {1} con {2} monete, chiuse la saga"
+msgstr "Generazione {0}, {class}, fuggì dal piano {1} con {2} monete e chiuse la saga"
 
 #. {0}: generation; {class}: class name; credits line
 #: Core/Meta/Credits.cs:208
 msgid "Generation {0}, {class}, stepped aside, ended the saga"
-msgstr "Generazione {0}, {class}, si fece da parte, chiuse la saga"
+msgstr "Generazione {0}, {class}, si fece da parte e chiuse la saga"
 
 #. {0}: generation; {class}: class name; credits line
 #: Core/Meta/Credits.cs:208
 msgid "Generation {0}, {class}, still living, ended the saga"
-msgstr "Generazione {0}, {class}, vive ancora, chiuse la saga"
+msgstr "Generazione {0}, {class}, chiuse la saga e vive ancora"
 
 #. {0}: points per boss; Boss Rush mode lesson
 #: Core/Meta/Lessons.cs:268
@@ -11255,32 +11255,32 @@ msgstr "cominci il prossimo scontro con {0} Focus"
 #. {0}: percent; den event stakes phrase
 #: Core/Runs/DenEventRun.cs:571
 msgid "kills pay {0}% more on this floor"
-msgstr "su questo piano le uccisioni rendono il {0}% in più"
+msgstr "oro per uccisione +{0}% su questo piano"
 
 #. {0}: HP percent; {1}: damage percent (half of {0}); den event stakes phrase
 #: Core/Runs/DenEventRun.cs:572
 msgid "this floor's enemies get +{0}% HP and hit {1}% harder"
-msgstr "i nemici di questo piano hanno +{0}% PV e picchiano il {1}% più forte"
+msgstr "i nemici di questo piano: PV +{0}%, danni +{1}%"
 
 #. {0}: damage percent; den event stakes phrase
 #: Core/Runs/DenEventRun.cs:573
 msgid "this floor's enemies hit {0}% harder"
-msgstr "i nemici di questo piano picchiano il {0}% più forte"
+msgstr "danni dei nemici di questo piano +{0}%"
 
 #. {0}: damage percent; den event stakes phrase
 #: Core/Runs/DenEventRun.cs:575
 msgid "enemies hit {0}% harder until the run ends"
-msgstr "i nemici picchiano il {0}% più forte fino alla fine della discesa"
+msgstr "danni dei nemici +{0}% fino alla fine della discesa"
 
 #. {0}: percent; den event stakes phrase
 #: Core/Runs/DenEventRun.cs:576
 msgid "kills pay {0}% more until the run ends"
-msgstr "le uccisioni rendono il {0}% in più fino alla fine della discesa"
+msgstr "oro per uccisione +{0}% fino alla fine della discesa"
 
 #. {0}: number of fights (3); {1}: percent of enemy HP; den event stakes phrase (the shade)
 #: Core/Runs/DenEventRun.cs:578
 msgid "it opens your next {0} fights with a blow for {1}% of the enemy's HP"
-msgstr "apre i tuoi prossimi {0} scontri con un colpo da {1}% dei PV del nemico"
+msgstr "apre i tuoi prossimi {0} scontri con un colpo che toglie al nemico il {1}% dei PV"
 
 #. {0}: gold reward; den event trial stakes
 #: Core/Runs/DenEventRun.cs:585; Core/Runs/DenEventRun.cs:586
@@ -11495,7 +11495,7 @@ msgstr "Chiuso: batti {boss} per aprirlo"
 #. {boss}: boss name; {pack}: gear pack name (Crypt Cache, Forge Crate...); locked-button reason
 #: Game/UI/Hall/ArmoryPage.cs:702
 msgid "Beat {boss} to unlock the {pack}"
-msgstr "{pack}: batti {boss} per sbloccare"
+msgstr "{pack}: prima batti {boss}"
 
 #. {rarity}: Uncommon or Epic (tinted); gear pack promise line. Needs the code change in callsites.md (article and colour tags)
 #: Game/UI/Hall/ArmoryPage.cs:699
@@ -12625,7 +12625,7 @@ msgstr "LANCIO VINTO  x{0}"
 #. {0}: stolen gold returned to you; floating word, keep short
 #: Game/Flow/CombatPresenter.cs:883
 msgid "+{0} BACK"
-msgstr "+{0} RIPRESI"
+msgstr "ORO RESO +{0}"
 
 #. {0}: vow deeds done; {1}: deeds needed; floating word, keep short
 #: Game/Flow/CombatPresenter.cs:886
@@ -12805,17 +12805,17 @@ msgstr "Leggendario, ogni volta"
 #. Loc.Format template (k3.callsites.md #2); {0}: new items; {1}: gold spent; {ink}: colour code, keep the tags; shrine summary
 #: Game/UI/Gear/GearReveal.cs:291; Game/UI/Gear/GearReveal.cs:293
 msgid "{0} new  ·  <color=#{ink}>{1} gold</color> spent"
-msgstr "Nuovi: {0}  ·  spesi <color=#{ink}>{1} d'oro</color>"
+msgstr "Nuovi: {0}  ·  spese <color=#{ink}>{1} monete</color>"
 
 #. Loc.Format template (k3.callsites.md #2); {0}: new items; {1}: shards from the one duplicate; {2}: gold spent; {ink}, {ink2}: colour codes, keep the tags
 #: Game/UI/Gear/GearReveal.cs:292
 msgid "{0} new, 1 copy broke into <color=#{ink2}>{1} shards</color>  ·  <color=#{ink}>{2} gold</color> spent"
-msgstr "Nuovi: {0}; 1 copia in <color=#{ink2}>{1} schegge</color>  ·  spesi <color=#{ink}>{2} d'oro</color>"
+msgstr "Nuovi: {0}; 1 copia in <color=#{ink2}>{1} schegge</color>  ·  spese <color=#{ink}>{2} monete</color>"
 
 #. Loc.Format template (k3.callsites.md #2); {0}: new items; {1}: duplicates; {2}: shards they gave; {3}: gold spent; {ink}, {ink2}: colour codes, keep the tags
 #: Game/UI/Gear/GearReveal.cs:292
 msgid "{0} new, {1} copies broke into <color=#{ink2}>{2} shards</color>  ·  <color=#{ink}>{3} gold</color> spent"
-msgstr "Nuovi: {0}; {1} copie in <color=#{ink2}>{2} schegge</color>  ·  spesi <color=#{ink}>{3} d'oro</color>"
+msgstr "Nuovi: {0}; {1} copie in <color=#{ink2}>{2} schegge</color>  ·  spese <color=#{ink}>{3} monete</color>"
 
 #. {0}: which item is being revealed; {1}: items in the pull; small counter, capitals
 #: Game/UI/Gear/GearReveal.cs:339
@@ -13745,7 +13745,7 @@ msgstr "{heir} Testa di Mulo"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Tone-Deaf"
-msgstr "{heir} Orecchio di Latta"
+msgstr "{heir} Orecchie Foderate"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -14456,7 +14456,7 @@ msgstr "Danni +{0}%"
 
 #: Core/Lineage/FamilyChoices.cs
 msgid "Potions heal {0}% more"
-msgstr "Le pozioni curano il {0}% in più"
+msgstr "Cura delle pozioni +{0}%"
 
 #: Core/Lineage/FamilyChoices.cs
 msgid "+{0}% gold from every descent"
@@ -14518,7 +14518,7 @@ msgstr "Lezioni di {teacher}: {technique} ({effect}), vigore +{0}."
 
 #: Core/Lineage/FamilyWords.cs
 msgid "Lessons with {teacher} unfinished: {technique} at {0}%, might +{1}."
-msgstr "Lezioni di {teacher} a metà: {technique} al {0}%, vigore +{1}."
+msgstr "Lezioni di {teacher} a metà: {technique} ({0}%), vigore +{1}."
 
 #: Core/Lineage/FamilyWords.cs
 msgid "Teaching {pupil}."
@@ -14608,7 +14608,7 @@ msgstr "RICORDA"
 
 #: Core/Meta/Lessons.cs
 msgid "A parent or teacher who falls while a child is young leaves a score to settle: more damage against that foe."
-msgstr "Un genitore o un maestro che cade quando un figlio è giovane lascia un conto da regolare: più danni contro quel nemico."
+msgstr "Un genitore o un maestro che cade quando un figlio è ancora giovane lascia un conto da regolare: più danni contro quel nemico."
 
 #: Core/Meta/Lessons.cs
 msgid "A child who loses both parents young is raised by the house. Each mark's effect is written on the card."
@@ -14782,7 +14782,7 @@ msgstr "IN OGNI DISCESA"
 #. {0}: attack each boss adds
 #: Game/UI/Hall/CodexLegacyShelf.cs
 msgid "Every boss felled adds {0} attack for the rest of the descent and heals half your health."
-msgstr "Ogni boss abbattuto aggiunge {0} attacco per il resto della discesa e cura metà della vita."
+msgstr "Ogni boss abbattuto dà +{0} attacco per il resto della discesa e cura metà della vita."
 
 #. {0}: the Blight from which a pact takes every spoil
 #: Game/UI/Hall/CodexLegacyShelf.cs
