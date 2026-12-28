@@ -281,7 +281,7 @@ namespace GaliosDen.Game.Tests
                     float y = place.MultiplyPoint3x4(v).y - view.Mover.position.y;
                     if (y >= low) continue;
                     low = y;
-                    part = (filter.transform.parent != null ? filter.transform.parent.name + "/" : "") + filter.name;
+                    part = (filter.transform.parent != null ? filter.transform.parent.name + "/" : "") + filter.name + " at " + v.ToString("0.00");
                 }
             }
 

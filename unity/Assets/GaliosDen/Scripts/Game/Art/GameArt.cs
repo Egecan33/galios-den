@@ -41,7 +41,6 @@ namespace GaliosDen.Game.Art
 
         private Material _water;
         private Material _mirror;
-        private Material _mirrorGlow;
 
         /// <summary>The skin of still water, drawn over whatever lies under it. Made once from the shader in Resources, so old art assets need no change.</summary>
         public Material Water
@@ -75,20 +74,6 @@ namespace GaliosDen.Game.Art
                 _mirror.SetFloat("_UseVertexColor", 1f);
                 _mirror.SetFloat("_RimStrength", MasonryRim);
                 return _mirror;
-            }
-        }
-
-        /// <summary>The lamps' glow in the water: the additive material, drawn before the water's skin.</summary>
-        public Material MirrorGlow
-        {
-            get
-            {
-                if (_mirrorGlow == null && glowAdditive != null)
-                {
-                    _mirrorGlow = new Material(glowAdditive) { name = "MirrorGlow", hideFlags = HideFlags.HideAndDontSave, renderQueue = Water.renderQueue - 10 };
-                }
-
-                return _mirrorGlow;
             }
         }
 

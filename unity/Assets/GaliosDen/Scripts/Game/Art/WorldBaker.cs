@@ -55,6 +55,9 @@ namespace GaliosDen.Game.Art
         /// <summary>Water wider than this (metres) mirrors the place; a puddle only catches the lamps.</summary>
         private const float MirrorWidth = 4f;
 
+        /// <summary>The renderer under a root that shows the place's solids upside down in the water.</summary>
+        public const string ImageName = "Image";
+
         /// <summary>How much of a glow is left in its image: what the water's skin lets through at the angle a corridor is seen from.</summary>
         private const float ImageGlow = 0.6f;
 
@@ -65,15 +68,16 @@ namespace GaliosDen.Game.Art
         /// <param name="focus">For open country (the Hall): the box, in the root's frame, that gets baked shade. Places of room size need none.</param>
         /// <param name="groups">Parts whose vertices should be found again after the bake (<see cref="Baked.Spans"/>), each with its group's number. The meshes come out the same with or without.</param>
         /// <param name="sheet">False when one sheet of water runs through many roots (<see cref="Sheet"/>): then none of them gets its own.</param>
-        public static Baked Bake(Transform root, GameArt art, Bounds? focus = null, IReadOnlyDictionary<Transform, int> groups = null, bool sheet = true)
+        /// <param name="over">The height of the water the root stands over when that water is not its own.</param>
+        public static Baked Bake(Transform root, GameArt art, Bounds? focus = null, IReadOnlyDictionary<Transform, int> groups = null, bool sheet = true, float? over = null)
         {
-            var baked = Collect(root, art, WorldShade.Enabled ? new WorldShade() : null, focus, groups);
+            var baked = Collect(root, art, WorldShade.Enabled ? new WorldShade() : null, focus, groups, over);
             Attach(root, baked, art, sheet);
             return baked;
         }
 
         /// <summary>Bakes the parts under the root into meshes without attaching them; the parts are removed.</summary>
-        public static Baked Collect(Transform root, GameArt art, WorldShade shade = null, Bounds? focus = null, IReadOnlyDictionary<Transform, int> groups = null)
+        public static Baked Collect(Transform root, GameArt art, WorldShade shade = null, Bounds? focus = null, IReadOnlyDictionary<Transform, int> groups = null, float? over = null)
         {
             BeforeBake?.Invoke(root);
             var block = new MaterialPropertyBlock();
@@ -138,9 +142,10 @@ namespace GaliosDen.Game.Art
                 Water = water.VertexCount > 0 ? water.ToMesh(root.name + " (water)") : null,
             };
             baked.Spans.AddRange(spans);
-            if (baked.Water != null && baked.Water.bounds.size.x > MirrorWidth)
+            baked.Mirror = over;
+            if (baked.Water != null && baked.Water.bounds.size.x > MirrorWidth) baked.Mirror = baked.Water.bounds.center.y;
+            if (baked.Mirror.HasValue)
             {
-                baked.Mirror = baked.Water.bounds.center.y;
                 // The lamps' own light in the water goes into the glow mesh, upside down: drawn with it, it costs nothing more.
                 glow.AppendImage(baked.Mirror.Value, ImageGlow);
             }
@@ -204,7 +209,11 @@ namespace GaliosDen.Game.Art
             if (baked.Glow != null) Renderer(root, "BakedGlow", baked.Glow, art.glowAdditive);
             if (baked.Haze != null) Renderer(root, "BakedHaze", baked.Haze, art.glowAlpha);
             if (baked.Water != null && (sheet || !baked.Mirror.HasValue)) Renderer(root, "BakedWater", baked.Water, art.Water);
-            if (baked.Mirror.HasValue) AttachImage(root, baked, art, baked.Mirror.Value, false);
+            if (!baked.Mirror.HasValue || baked.Solid == null) return;
+            // The image of the place hangs under the water, upside down.
+            var image = Renderer(root, ImageName, baked.Solid, art.Mirror).transform;
+            image.localPosition = new Vector3(0, baked.Mirror.Value * 2f, 0);
+            image.localScale = new Vector3(1f, -1f, 1f);
         }
 
         /// <summary>
@@ -216,20 +225,6 @@ namespace GaliosDen.Game.Art
             var sheet = new WorldMeshBuilder();
             for (int i = 1; i <= count; i++) sheet.Append(baked.Water, Matrix4x4.Translate(new Vector3(0, 0, -i * length)), Color.white, true);
             return sheet.ToMesh("Water");
-        }
-
-        /// <summary>Hangs the image of a baked place under the water at <paramref name="level"/> (in the root's frame).</summary>
-        /// <param name="glow">False when the glow mesh holds its own image already.</param>
-        public static void AttachImage(Transform root, Baked baked, GameArt art, float level, bool glow = true)
-        {
-            if (baked.Solid != null) Turn(Renderer(root, "Image", baked.Solid, art.Mirror));
-            if (glow && baked.Glow != null) Turn(Renderer(root, "ImageGlow", baked.Glow, art.MirrorGlow));
-
-            void Turn(Renderer image)
-            {
-                image.transform.localPosition = new Vector3(0, level * 2f, 0);
-                image.transform.localScale = new Vector3(1f, -1f, 1f);
-            }
         }
 
         /// <summary>

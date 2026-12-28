@@ -267,6 +267,10 @@ fixed4 frag (v2f i) : SV_Target
     i.fogCoord.x = lerp(i.fogCoord.x, 1.0, saturate(emission * 0.8) * 0.65);
     #endif
     UNITY_APPLY_FOG_COLOR(i.fogCoord, result, fixed4(GdHaze(i.air.z), 1));
+    #ifdef GD_MIRROR
+    // Far down the corridor the water holds only the haze; beyond its reach nothing is drawn at all (DungeonView).
+    result.rgb = lerp(unity_FogColor.rgb, result.rgb, saturate((_GD_Water.z + _WorldSpaceCameraPos.z - i.worldPos.z) * 0.125));
+    #endif
     return result;
 }
 

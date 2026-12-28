@@ -378,6 +378,8 @@ namespace GaliosDen.Game.Characters
             rig.bobAmplitude = 0.02f;
             rig.breathRate = 0.45f;
             rig.breathDepth = 0.04f;
+            // It lies on the floor: only a breath of sway, or it would sink into the stone.
+            rig.bobAmplitude = 0.012f;
             return Finish(f, 0.6f, new Vector3(0, 0.95f, 0));
         }
     }

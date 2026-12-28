@@ -151,6 +151,9 @@ namespace GaliosDen.Game.World
         /// <summary>The height of the Deep's water.</summary>
         public const float WaterLevel = -0.28f;
 
+        /// <summary>How far down the corridor from the eye the water still holds an image (metres). It thins out over the last eight.</summary>
+        public const float ImageReach = 25f;
+
         /// <summary>Reduced motion: water stands still and baked lamplight does not flicker.</summary>
         public static bool Calm { get; set; }
 
@@ -272,7 +275,7 @@ namespace GaliosDen.Game.World
             Shader.SetGlobalColor(MoonId, a.Moon);
             Shader.SetGlobalVector(MoonWayId, CourtDresser.MoonWay);
             Shader.SetGlobalVector(PanesId, CourtDresser.Panes);
-            Shader.SetGlobalVector(WaterId, new Vector4(WaterLevel, Calm ? 0f : 1f, 0f, 0f));
+            Shader.SetGlobalVector(WaterId, new Vector4(WaterLevel, Calm ? 0f : 1f, ImageReach, 0f));
             WorldSurface.Bind();
             if (camera != null) camera.backgroundColor = a.Fog;
 

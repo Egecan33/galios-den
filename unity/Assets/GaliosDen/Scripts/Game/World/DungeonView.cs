@@ -79,6 +79,9 @@ namespace GaliosDen.Game.World
         /// <summary>How far past the hero the vista stands (the fight camera sits 4.9 behind the hero).</summary>
         public const float VistaAhead = 27f;
 
+        /// <summary>How far the gate's steps and posts stand out from it towards the hero.</summary>
+        private const float VistaDepth = 5f;
+
         private const float CameraBehindHero = 4.9f;
         private const int Behind = 2;
         private const int Ahead = 7;
@@ -120,6 +123,9 @@ namespace GaliosDen.Game.World
         /// <summary>The Deep's water: one sheet as long as the corridor, ending where its last segment ends.</summary>
         private Transform _water;
         private Mesh _waterMesh;
+
+        /// <summary>The upside-down solids in that water, each with how far it reaches towards the eye from its root.</summary>
+        private readonly List<(Renderer Image, float Depth)> _images = new List<(Renderer, float)>();
         private float _followZ;
         private bool _hasExit;
         private float _exitTarget;
@@ -327,6 +333,7 @@ namespace GaliosDen.Game.World
         /// </summary>
         private void LateUpdate()
         {
+            HideFarImages();
             if (_vista == null) return;
             if (_hasExit) _exitZ = Mathf.MoveTowards(_exitZ, _exitTarget, ExitSlide * Time.deltaTime);
             var camera = Camera.main;
@@ -485,10 +492,10 @@ namespace GaliosDen.Game.World
                 return;
             }
 
-            _vistaBaked = WorldBaker.Bake(still, _kit.Art);
-            // The gate stands over the same water as the corridor that leads to it.
-            if (theme.Id == BiomeId.Deep) WorldBaker.AttachImage(still, _vistaBaked, _kit.Art, WorldAtmosphere.WaterLevel);
+            // In the Deep the gate stands over the same water as the corridor that leads to it.
+            _vistaBaked = WorldBaker.Bake(still, _kit.Art, over: theme.Id == BiomeId.Deep ? WorldAtmosphere.WaterLevel : (float?)null);
             _vista = root;
+            KeepImage(still, VistaDepth);
             _vista.localPosition = new Vector3(0, 0, VistaZ(_followZ + VistaAhead));
         }
 
@@ -532,6 +539,7 @@ namespace GaliosDen.Game.World
             if (cached) WorldBaker.Attach(staticRoot, baked, _kit.Art, false);
             else _cache[variant] = baked = WorldBaker.Bake(staticRoot, _kit.Art, sheet: false);
             if (_water == null && baked.Mirror.HasValue) FillWater(baked);
+            KeepImage(staticRoot, 0f);
             foreach (var mesh in segment.Scratch) WorldKit.Discard(mesh);
 
             // The segment's baked glow breathes as one, out of step with its neighbours.
@@ -549,6 +557,26 @@ namespace GaliosDen.Game.World
         {
             _waterMesh = WorldBaker.Sheet(baked, Behind + Ahead + 3, SegmentLength);
             _water = WorldBaker.Renderer(transform, "Water", _waterMesh, _kit.Art.Water).transform;
+        }
+
+        private void KeepImage(Transform still, float depth)
+        {
+            _images.RemoveAll(i => i.Image == null);
+            var image = still.Find(WorldBaker.ImageName);
+            if (image != null) _images.Add((image.GetComponent<Renderer>(), depth));
+        }
+
+        /// <summary>Beyond its reach the water shows only the haze (the shader sees to that), so those images need not be drawn.</summary>
+        private void HideFarImages()
+        {
+            if (_images.Count == 0) return;
+            var camera = Camera.main;
+            if (camera == null) return;
+            float end = camera.transform.position.z + WorldAtmosphere.ImageReach;
+            foreach (var (image, depth) in _images)
+            {
+                if (image != null) image.enabled = image.transform.position.z - depth < end;
+            }
         }
 
         private void DrainWater()

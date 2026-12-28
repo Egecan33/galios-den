@@ -31,7 +31,7 @@ float4 _GD_Moon;
 float4 _GD_MoonWay;
 // The windows: x the middle of the first bay, y half width, z sill, w where the arch springs.
 float4 _GD_Panes;
-// The water: x its height, y how much its image sways (0 with reduced motion).
+// The water: x its height, y how much its image sways (0 with reduced motion), z how far off it still holds an image.
 float4 _GD_Water;
 
 // 1 for hero, enemy and boss parts, 0 for masonry and props.

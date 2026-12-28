@@ -337,7 +337,7 @@ namespace GaliosDen.Game.Characters
                     float a = (i - 1.5f) * 0.9f + Mathf.PI;
                     k.Stroke(twin, new[]
                     {
-                        new Vector4(Mathf.Sin(a) * 0.09f, -0.45f, Mathf.Cos(a) * -0.07f, 0.12f), new Vector4(Mathf.Sin(a) * 0.12f + 0.02f * s, -0.66f, Mathf.Cos(a) * -0.09f, 0.085f), new Vector4(Mathf.Sin(a) * 0.1f + 0.07f * s, -0.82f, Mathf.Cos(a) * -0.07f, 0.045f), new Vector4(Mathf.Sin(a) * 0.12f + 0.13f * s, -0.9f - 0.03f * i, Mathf.Cos(a) * -0.06f, 0.004f),
+                        new Vector4(Mathf.Sin(a) * 0.09f, -0.45f, Mathf.Cos(a) * -0.07f, 0.12f), new Vector4(Mathf.Sin(a) * 0.12f + 0.02f * s, -0.66f, Mathf.Cos(a) * -0.09f, 0.085f), new Vector4(Mathf.Sin(a) * 0.1f + 0.07f * s, -0.82f, Mathf.Cos(a) * -0.07f, 0.045f), new Vector4(Mathf.Sin(a) * 0.12f + 0.13f * s, -0.87f - 0.02f * i, Mathf.Cos(a) * -0.06f, 0.004f),
                     }, 1f, Vector3.forward, shade, shadeSoft, steps: 2);
                 }
 
@@ -395,6 +395,8 @@ namespace GaliosDen.Game.Characters
             Halo(f, pair, new Vector3(0, 0.15f, 0.3f), 2.3f, new Color(0.42f, 0.03f, 0.14f, 0.55f), 0.15f, 0.5f, false);
             rig.ringScale = 1.05f;
             rig.bobSpeed = 1.2f;
+            // Each twin hovers on its own as well: together the two sways must not put the smoke through the floor.
+            rig.bobAmplitude = 0.028f;
             return Finish(f, 0.6f, new Vector3(0, 1.2f, 0));
         }
 
