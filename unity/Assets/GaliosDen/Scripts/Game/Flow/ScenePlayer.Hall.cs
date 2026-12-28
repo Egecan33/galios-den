@@ -1,6 +1,8 @@
 using GaliosDen.Core.Meta;
+using GaliosDen.Core.Model;
 using GaliosDen.Game.Art;
 using GaliosDen.Game.Audio;
+using GaliosDen.Game.Characters;
 using GaliosDen.Game.Fx;
 using GaliosDen.Game.World;
 using UnityEngine;
@@ -61,37 +63,48 @@ namespace GaliosDen.Game.Flow
         {
             if (!InHall)
             {
-                StrikeDen();
+                // Up out of the den: its set goes dark, the family's camp stands under the night.
                 InHall = true;
+                _below = false;
+                if (_bossPlace != null) _bossPlace.gameObject.SetActive(false);
+                if (_lamp != null) _lamp.gameObject.SetActive(false);
                 Hall.Show(true);
             }
 
             Hall.Lights.Recolor(HallLight.Mouth, Color.clear, Color.clear);
-            bool heir = shot == SceneShot.EyesOpen || shot == SceneShot.Title;
+            // Only the shots after the key is taken show it anywhere.
+            Hall.ShowKey(shot == SceneShot.GateOpen || shot == SceneShot.BackDown);
+            if (_heldKey != null) _heldKey.gameObject.SetActive(shot == SceneShot.KeyTurns);
+            if (_shadow != null) _shadow.gameObject.SetActive(shot == SceneShot.LeavesTheGate);
+            bool heir = shot == SceneShot.EyesOpen || shot == SceneShot.Title || shot == SceneShot.KeyTurns || shot == SceneShot.BackDown;
             _c.Hero.Mover.gameObject.SetActive(heir);
+            _heir?.Rest();
+            Walking(false, 0f);
             switch (shot)
             {
+                // ---------- The opening ----------
                 case SceneShot.DenAtNight:
+                    // Down out of the night sky onto a hole in a mountain.
                     Hall.EyesTo(Color.clear);
                     Lights(0f, 0.12f, 0f, 0f, 1f);
-                    Frame(HallPose(-1.9f, 1.5f, -9.5f, -1.45f, 3.4f, 8.8f, 40f), HallPose(-1.7f, 1.7f, -5.2f, -1.45f, 2.7f, 8.8f, 40f));
+                    Frame(HallPose(0.9f, 2.4f, -8.0f, -1.0f, 7.6f, 8.8f, 42f), HallPose(0.6f, 1.75f, -5.0f, -1.45f, 2.7f, 8.8f, 42f));
                     break;
                 case SceneShot.LanternsCatch:
                     Hall.EyesTo(Color.clear);
                     Lights(0f, 0.12f, 0f, 0f, 1f);
-                    Frame(HallPose(-1.55f, 1.7f, -1.6f, -1.45f, 2.15f, 8.8f, 40f), HallPose(-1.45f, 1.75f, 0.1f, -1.45f, 2.2f, 8.8f, 40f), 1.6f);
+                    Frame(HallPose(0.55f, 1.6f, -1.4f, -1.35f, 2.2f, 8.8f, 41f), HallPose(0.25f, 1.7f, 0.2f, -1.35f, 2.25f, 8.8f, 41f));
                     break;
                 case SceneShot.MouthLights:
                     Hall.EyesTo(Color.clear);
                     Lights(1f, 0.12f, 0f, 0f, 1f);
-                    Frame(HallPose(-1.45f, 1.15f, 2.9f, -1.45f, 1.15f, 9.2f, 42f), HallPose(-1.45f, 0.95f, 4.9f, -1.45f, 0.98f, 9.8f, 42f), 1.5f);
+                    Frame(HallPose(-0.95f, 1.15f, 3.0f, -1.45f, 1.15f, 9.2f, 42f), HallPose(-1.3f, 0.98f, 4.9f, -1.45f, 1.0f, 9.8f, 42f));
                     break;
                 case SceneShot.EyesOpen:
+                    // The first time there is anybody in the picture.
                     Hall.EyesTo(Color.clear);
                     Lights(1f, 1f, 0f, 0f, 1f);
-                    Dress();
                     _c.Hero.Mover.SetPositionAndRotation(Hall.HeirSpot.position, FacingGate());
-                    Frame(HallPose(1.75f, 1.45f, -3.3f, -0.8f, 2.05f, 8.8f, 42f), HallPose(1.55f, 1.6f, -4.2f, -0.75f, 2.2f, 8.8f, 42f));
+                    Frame(HallPose(-0.35f, 1.7f, -4.4f, -0.55f, 2.0f, 8.8f, 44f), HallPose(-0.5f, 2.05f, -5.4f, -0.55f, 2.2f, 8.8f, 44f));
                     break;
                 case SceneShot.Title:
                     Hall.EyesTo(Color.clear);
@@ -101,30 +114,49 @@ namespace GaliosDen.Game.Flow
                     _seconds = 4.6f;
                     Frame(_menu(), _menu(), 3.8f);
                     break;
+
+                // ---------- After the First Keeper ----------
+                case SceneShot.GateHears:
+                    Hall.EyesTo(Color.clear);
+                    Lights(1f, 0.6f, 1f, 0f, 1f);
+                    Frame(HallPose(0.7f, 1.6f, -3.8f, -1.35f, 2.2f, 8.8f, 41f), HallPose(0.1f, 1.8f, -0.8f, -1.4f, 2.35f, 8.8f, 41f));
+                    break;
                 case SceneShot.EyesTurnRed:
                     Hall.EyesTo(Color.clear);
-                    Lights(1f, 0.55f, 1f, 0f, 1f);
-                    Frame(HallPose(-1.1f, 1.5f, -3.6f, -1.45f, 2.4f, 8.8f, 40f), HallPose(-1.45f, 2.0f, 1.8f, -1.45f, 2.55f, 8.8f, 40f));
+                    Lights(1f, 0.6f, 1f, 0f, 1f);
+                    Frame(HallPose(-0.75f, 1.95f, 2.6f, -1.45f, 2.75f, 8.8f, 37f), HallPose(-0.95f, 2.1f, 3.5f, -1.45f, 2.8f, 8.8f, 37f));
                     break;
-                case SceneShot.SomethingWoke:
+                case SceneShot.LeavesTheGate:
                     Hall.EyesTo(HallView.RedEyes);
-                    Lights(0.3f, 0.55f, 1f, 0f, 1f);
-                    Hall.Lights.Recolor(HallLight.Mouth, HallView.RedEyes, Color.clear);
-                    Frame(HallPose(-1.45f, 1.3f, 3.2f, -1.45f, 1.5f, 9.4f, 42f), HallPose(-1.45f, 0.95f, 6.6f, -1.45f, 0.9f, 10.2f, 42f), 1.6f);
+                    Lights(0.8f, 0.8f, 0f, 0f, 1f);
+                    PlaceShadow(0f);
+                    Frame(HallPose(-0.85f, 1.05f, 3.4f, -1.45f, 1.15f, 9.2f, 40f), HallPose(-1.05f, 1.0f, 4.6f, -1.45f, 0.95f, 9.4f, 40f));
+                    break;
+
+                // ---------- The end ----------
+                case SceneShot.KeyTurns:
+                    // Everything is out. Only the one who holds the key is here.
+                    Hall.EyesTo(HallView.GoldEyes);
+                    Lights(0f, 0.1f, 0f, 0.35f, 1f);
+                    KeyInTheGate(0f);
+                    Frame(HallPose(0.35f, 1.65f, 3.6f, -1.3f, 1.35f, 8.8f, 42f), HallPose(0.15f, 1.65f, 3.0f, -1.35f, 1.7f, 8.8f, 44f));
                     break;
                 case SceneShot.NamesRise:
                     Hall.EyesTo(HallView.GoldEyes);
                     Lights(1f, 1f, 1f, 0f, 1f);
-                    Frame(HallPose(-1.45f, 1.5f, -5.6f, -1.45f, 4.6f, 8.8f, 50f), HallPose(-1.45f, 1.9f, -8.6f, -1.45f, 5.6f, 8.8f, 50f));
+                    Frame(HallPose(0.2f, 1.5f, -4.2f, -1.1f, 4.4f, 8.8f, 50f), HallPose(0.0f, 1.8f, -7.2f, -1.1f, 5.6f, 8.8f, 50f));
                     PlanNames();
                     _c.Sound.Music?.PlayOnce(MusicKeys.Credits);
                     break;
                 case SceneShot.GateOpen:
                     Hall.EyesTo(HallView.GoldEyes);
-                    Hall.ShowKey(true);
                     Lights(1f, 1f, 1f, 0f, 1f);
-                    _seconds = Mathf.Max(_seconds, 8f);
-                    Frame(HallPose(0.35f, 1.9f, 3.1f, 0.3f, 1.95f, 8.8f, 34f), HallPose(-0.9f, 2.6f, -6.2f, -1.35f, 2.9f, 8.8f, 44f));
+                    Frame(HallPose(1.0f, 1.65f, 3.9f, 0.15f, 1.95f, 8.8f, 36f), HallPose(0.7f, 1.75f, 3.3f, -0.1f, 2.05f, 8.8f, 38f));
+                    break;
+                case SceneShot.BackDown:
+                    Hall.EyesTo(HallView.GoldEyes);
+                    Lights(1f, 1f, 1f, 0.6f, 0.65f);
+                    Frame(HallPose(0.7f, 1.5f, 1.2f, -1.2f, 1.95f, 8.8f, 42f), HallPose(0.35f, 1.95f, -2.2f, -1.2f, 2.3f, 8.8f, 42f));
                     break;
             }
         }
@@ -136,52 +168,80 @@ namespace GaliosDen.Game.Flow
             {
                 case SceneShot.DenAtNight:
                     // The gold far down in the dark: a glint that comes and goes.
-                    lights.Set(HallLight.Mouth, _still ? 0.16f : 0.12f + 0.07f * Mathf.Sin(t * 1.3f));
+                    lights.Set(HallLight.Mouth, _still ? 0.2f : 0.13f + 0.09f * Mathf.Sin(t * 1.3f));
                     break;
                 case SceneShot.LanternsCatch:
-                    lights.Set(HallLight.LanternLeft, Catch(t, 0.9f));
-                    lights.Set(HallLight.LanternRight, Catch(t, 1.9f));
-                    if (Cue(0.9f)) Sound(Sfx.Tek, 0.5f, 0.8f);
-                    if (Cue(1.9f)) Sound(Sfx.Tek, 0.5f, 0.92f);
+                    lights.Set(HallLight.LanternLeft, Catch(t, 0.5f));
+                    lights.Set(HallLight.LanternRight, Catch(t, 1.45f));
+                    if (Cue(0.5f)) Sound(Sfx.Tek, 0.6f, 0.8f);
+                    if (Cue(1.45f)) Sound(Sfx.Tek, 0.6f, 0.92f);
                     break;
                 case SceneShot.MouthLights:
-                    lights.Set(HallLight.Mouth, Mathf.Lerp(0.12f, 1f, Ramp(0.5f, 3f)));
-                    if (Cue(0.5f)) Sound(Sfx.Toll, 0.4f, 0.8f);
+                    lights.Set(HallLight.Mouth, Mathf.Lerp(0.12f, 1f, Ramp(0.4f, 2.8f)));
+                    if (Cue(0.4f)) Sound(Sfx.Toll, 0.4f, 0.8f);
                     break;
                 case SceneShot.EyesOpen:
-                    lights.Set(HallLight.Camp, Catch(t, 0.15f));
-                    Eyes(Ramp(2.3f, 3.3f));
-                    if (Cue(0.15f)) Sound(Sfx.Tek, 0.35f, 0.7f);
-                    if (Cue(2.3f)) Sound(Sfx.Dum, 0.8f, 0.7f);
-                    if (Cue(2.75f)) Sound(Sfx.Dum, 0.45f, 0.62f);
+                    lights.Set(HallLight.Camp, Catch(t, 0.25f));
+                    if (Cue(0.25f)) Sound(Sfx.Tek, 0.35f, 0.7f);
+                    // "When one of you falls": it has been listening.
+                    Eyes(Ramp(2.9f, 3.7f));
+                    if (Cue(2.9f)) Sound(Sfx.Dum, 0.85f, 0.7f);
+                    if (Cue(3.35f)) Sound(Sfx.Dum, 0.45f, 0.62f);
+                    if (Cue(3.0f) || _still) _heir.Look = new Vector2(14f, 0f);
                     break;
                 case SceneShot.Title:
                     Hall.SetNight(1f - Ramp(0.2f, 3.4f), true);
-                    _c.Hero.Mover.rotation = Quaternion.Slerp(FacingGate(), Hall.HeirSpot.rotation, Ramp(0.5f, 2.2f));
+                    _c.Hero.Mover.rotation = Quaternion.Slerp(FacingGate(), Hall.HeirSpot.rotation, Ramp(0.7f, 2.4f));
                     if (Cue(0.1f)) Sound(Sfx.FloorClear, 0.45f, 0.75f);
+                    break;
+
+                case SceneShot.GateHears:
+                    // Nothing moves up here. That is what is wrong with it.
+                    if (Cue(0.5f)) Sound(Sfx.Toll, 0.28f, 0.6f);
                     break;
                 case SceneShot.EyesTurnRed:
                 {
-                    bool red = _still || t >= 2.3f;
+                    bool red = _still || t >= 1.15f;
                     Hall.EyesTo(red ? HallView.RedEyes : Color.clear);
-                    Eyes(red ? Ramp(2.35f, 3f) : 1f - Ramp(1.2f, 2.1f));
-                    float low = Mathf.Lerp(1f, 0.3f, Ramp(1.2f, 2.3f));
+                    Eyes(red ? Ramp(1.15f, 1.4f) : 1f - Mathf.Clamp01((t - 0.35f) / 0.3f));
+                    float low = Mathf.Lerp(1f, 0.55f, Ramp(1.15f, 1.6f));
                     lights.Set(HallLight.LanternLeft, low);
                     lights.Set(HallLight.LanternRight, low);
-                    if (Cue(1.2f)) Sound(Sfx.Toll, 0.4f, 0.7f);
-                    if (Cue(2.35f)) Sound(Sfx.Dum, 0.9f, 0.6f);
-                    if (Cue(2.8f)) Sound(Sfx.Dum, 0.55f, 0.55f);
+                    if (Cue(1.15f)) Sound(Sfx.Dum, 1f, 0.6f);
+                    if (Cue(1.55f)) Sound(Sfx.Dum, 0.6f, 0.55f);
+                    if (Cue(1.15f)) Quake(0.5f);
                     break;
                 }
 
-                case SceneShot.SomethingWoke:
+                case SceneShot.LeavesTheGate:
                 {
-                    // A slow pulse from below, like something breathing.
-                    float breath = _still ? 1f : 0.55f + 0.4f * Mathf.Max(0f, Mathf.Sin((t - 0.6f) * 2.1f));
-                    lights.Set(HallLight.Mouth, breath);
-                    if (Cue(0.9f)) Sound(Sfx.Dum, 0.7f, 0.55f);
-                    if (Cue(1.9f)) Sound(Sfx.Roar, 0.35f, 0.5f);
-                    if (Cue(3.9f)) Sound(Sfx.Dum, 0.6f, 0.5f);
+                    PlaceShadow(t);
+                    // He is between us and the gold, and takes it with him as he goes.
+                    lights.Set(HallLight.Mouth, Mathf.Lerp(0.8f, 0.05f, Ramp(2.4f, 5.4f)));
+                    lights.Set(HallLight.LanternRight, _still ? 0.1f : 0.8f * (1f - Ramp(4.2f, 4.5f)));
+                    lights.Set(HallLight.LanternLeft, _still ? 0.1f : 0.8f * (1f - Ramp(5.1f, 5.4f)));
+                    if (Cue(4.2f)) Sound(Sfx.Tek, 0.35f, 0.6f);
+                    if (Cue(5.1f)) Sound(Sfx.Tek, 0.35f, 0.55f);
+                    for (int i = 0; i < 5; i++)
+                    {
+                        if (Cue(1.9f + i * 0.8f)) Sound(Sfx.Slam, 0.5f - 0.08f * i, 0.5f - 0.02f * i);
+                    }
+
+                    break;
+                }
+
+                case SceneShot.KeyTurns:
+                {
+                    KeyInTheGate(t);
+                    if (Cue(1.5f)) Sound(Sfx.Ratchet, 0.4f, 0.6f);
+                    if (Cue(2.2f)) Sound(Sfx.Dum, 1f, 0.6f);
+                    if (Cue(2.2f)) Quake(0.5f);
+                    float open = Ramp(2.2f, 3.6f);
+                    lights.Set(HallLight.Mouth, Mathf.Lerp(0.1f, 1f, open));
+                    lights.Set(HallLight.LanternLeft, Catch(t, 2.5f));
+                    lights.Set(HallLight.LanternRight, Catch(t, 2.8f));
+                    Eyes(Ramp(3.2f, 4.0f));
+                    if (Cue(3.2f)) Sound(Sfx.ShrineReveal, 0.35f, 0.7f);
                     break;
                 }
 
@@ -189,11 +249,72 @@ namespace GaliosDen.Game.Flow
                     RaiseNames(t);
                     break;
                 case SceneShot.GateOpen:
-                    Hall.SetNight(1f - Ramp(1.6f, 6.4f), true);
-                    if (Cue(0.35f)) Sound(Sfx.Tink, 0.4f, 0.7f);
+                    Hall.SetNight(1f - 0.35f * Ramp(0f, 5f), true);
+                    if (Cue(0.3f)) Sound(Sfx.Tink, 0.45f, 0.7f);
                     SendNamesHome(t);
                     break;
+                case SceneShot.BackDown:
+                {
+                    Hall.SetNight(0.65f - 0.65f * Ramp(0f, 5f), true);
+                    float walk = _still ? 0.35f : Mathf.InverseLerp(0.6f, 5.6f, t);
+                    var from = GateAt + new Vector3(0.45f, 0f, -4.4f);
+                    var to = GateAt + new Vector3(0f, 0f, -0.2f);
+                    _c.Hero.Mover.SetPositionAndRotation(Hall.transform.TransformPoint(Vector3.Lerp(from, to, walk)), Quaternion.LookRotation(to - from));
+                    Walking(walk > 0f && walk < 1f, 0.75f);
+                    break;
+                }
             }
+        }
+
+        // ---------- The one at the gate ----------
+
+        private Transform _shadow;
+        private CharacterRig _shadowRig;
+        private GalioModel _shadowGalio;
+
+        /// <summary>He as he stands in the mouth of the den, seen from outside: a shape against the gold, with two red eyes.</summary>
+        private void BuildShadow()
+        {
+            _shadow = new GameObject("AtTheGate").transform;
+            _shadow.SetParent(_set, false);
+            _shadow.localScale = Vector3.one * 0.42f;
+            _shadowRig = _c.Cast.Enemy(_shadow, EnemyCatalog.Galio);
+            _shadowGalio = GalioModel.Of(_shadowRig);
+            _shadowGalio.Wrath = true;
+            _shadowRig.restFlashColor = ShadowInk;
+            _shadowRig.restFlash = 0.88f;
+            _shadow.gameObject.SetActive(false);
+        }
+
+        private static readonly Color ShadowInk = Palette.Hex(0x120A16);
+
+        /// <summary>He looks out, once; then he turns his back on the gate and goes down.</summary>
+        private void PlaceShadow(float t)
+        {
+            if (_shadow == null) return;
+            float turn = _still ? 0f : Ramp(0.8f, 1.9f);
+            float walk = _still ? 0f : Mathf.InverseLerp(1.8f, 6f, t);
+            var at = new Vector3(-1.45f, -1.5f * walk * walk, 9.3f + 2.6f * walk);
+            _shadow.SetPositionAndRotation(Hall.transform.TransformPoint(at), Quaternion.Euler(0f, 180f * turn, 0f));
+            _shadowRig.walk = walk > 0f && walk < 1f ? 0.7f : 0f;
+        }
+
+        /// <summary>The heir at the dark gate, the key held level in front of them; it turns once.</summary>
+        private void KeyInTheGate(float t)
+        {
+            var spot = GateAt + new Vector3(0.12f, 0f, -2.35f);
+            _c.Hero.Mover.SetPositionAndRotation(Hall.transform.TransformPoint(spot), Quaternion.Euler(0f, 0f, 0f));
+            _heir.Reach = 1f;
+            if (t <= 0f) _heir.Settle();
+            if (_heldKey == null) return;
+            const float size = 0.42f;
+            float push = _still ? 1f : Ramp(0.4f, 1.3f);
+            float turn = _still ? 1f : Smooth((t - 1.5f) / 0.7f);
+            var bow = new Vector3(-0.4f, 1.06f, 0.42f + 0.1f * push);
+            _heldKey.localScale = Vector3.one * size;
+            _heldKey.SetPositionAndRotation(
+                Hall.transform.TransformPoint(spot + bow + Vector3.forward * (GateKey.Bow * size)),
+                Quaternion.Euler(-90f, 0f, 0f) * Quaternion.Euler(0f, 90f * turn, 0f));
         }
 
         /// <summary>A flame catching: a jump, a dip and then steady.</summary>
@@ -263,7 +384,7 @@ namespace GaliosDen.Game.Flow
         {
             var camera = _c.Camera.Camera;
             var from = camera.WorldToViewportPoint(Hall.MouthPoint);
-            float gone = _still ? 1f : Smooth(Mathf.InverseLerp(0.6f, 5.6f, t));
+            float gone = _still ? 1f : Smooth(Mathf.InverseLerp(0f, 3.4f, t));
             for (int i = 0; i < _view.LightCount; i++)
             {
                 PlaceName(i, 99f, 1f, camera, from, out var at, out float strength, out _);
@@ -323,8 +444,7 @@ namespace GaliosDen.Game.Flow
 
         private void StrikeHall()
         {
-            if (Hall.Lights == null) return;
-            Hall.Usual();
+            if (Hall.Lights != null) Hall.Usual();
             InHall = false;
         }
     }

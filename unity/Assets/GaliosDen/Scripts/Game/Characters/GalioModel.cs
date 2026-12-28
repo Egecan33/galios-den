@@ -107,6 +107,22 @@ namespace GaliosDen.Game.Characters
             }
         }
 
+        /// <summary>
+        /// How much light is left in him, 1 as he fights down to almost none:
+        /// a statue again, until something wakes him. Only the scenes move it.
+        /// </summary>
+        public float Embers
+        {
+            get => _douse;
+            set
+            {
+                float step = Mathf.Max(0.04f, Mathf.Round(Mathf.Clamp01(value) * PeaceSteps) / PeaceSteps);
+                if (step == _douse || Crumbled) return;
+                _douse = step;
+                if (_sealed) Recolour();
+            }
+        }
+
         private const float PeaceSteps = 24f;
         private static readonly Color PeaceEye = Palette.Hex(0xFFE0A0);
         private static readonly Color PeaceGold = Palette.Hex(0xFFC24A);
@@ -378,6 +394,16 @@ namespace GaliosDen.Game.Characters
             get => _actions != null ? _actions.Offer : 0f;
             set { if (_actions != null) _actions.Offer = value; }
         }
+
+        /// <summary>Where he looks, in degrees over what his clip asks: x lifts his head, y turns it.</summary>
+        public Vector2 Look
+        {
+            get => _actions != null ? _actions.Look : default;
+            set { if (_actions != null) _actions.Look = value; }
+        }
+
+        /// <summary>Gets up off his knee.</summary>
+        public void Stand() => _actions?.Stand();
 
         /// <summary>His left hand: what he holds out hangs here.</summary>
         public Transform OpenHand => fistLeft;

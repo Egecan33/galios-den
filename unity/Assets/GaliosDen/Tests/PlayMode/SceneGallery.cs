@@ -62,7 +62,7 @@ namespace GaliosDen.Game.Tests
 
         [UnityTest, Timeout(600000)]
         public IEnumerator Every_line_has_its_picture(
-            [Values(SceneId.Opening, SceneId.KeeperFalls, SceneId.UltimateFalls)] SceneId id,
+            [Values] SceneId id,
             [Values("390x844-en", "1440x900-tr")] string look)
         {
             yield return Shoot(id, look, 9, false);
@@ -124,7 +124,7 @@ namespace GaliosDen.Game.Tests
                     Time.timeScale = 0f;
                     System.IO.Directory.CreateDirectory(System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Gallery", "scenes")));
                     yield return UiHarness.Capture(shot + mark);
-                    Assert.That(UiHarness.TextProblems(c.Scene.transform), Is.Empty, shot);
+                    Assert.That(UiHarness.TextProblems(c.Scene.transform, w < h ? 26f : 20f), Is.Empty, shot);
                     Time.timeScale = 2f;
                     player.SpeedUp = 2f;
                 }

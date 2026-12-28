@@ -2,6 +2,8 @@ using System;
 using System.Collections;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
+using GaliosDen.Core.Story;
+using GaliosDen.Core.World;
 using GaliosDen.Game.Audio;
 using GaliosDen.Game.Fx;
 using GaliosDen.Game.Platform;
@@ -12,12 +14,12 @@ using UnityEngine;
 namespace GaliosDen.Game.Flow
 {
     /// <summary>
-    /// Plays a scene (unity/DESIGN.md, "Scenes"): the words and their order come
-    /// from <see cref="Scenes.Build"/>, the picture is the real 3D Hall or the
-    /// real corridor with the real models, and <see cref="SceneView"/> lays the
-    /// bars and the line over it.
+    /// Plays a scene (unity/DESIGN.md, "Scenes", which has the shot lists): the
+    /// words and their order come from <see cref="Scenes.Build"/>, the picture
+    /// is the real 3D Hall or the real corridor with the real models, and
+    /// <see cref="SceneView"/> lays the bars and the line over it.
     /// <para>
-    /// One line is one shot. A shot says where everything stands when it
+    /// A shot carries one line, or none for a moment. It says where everything stands when it
     /// <em>begins</em>, whatever came before it, and what then moves; so a
     /// player who taps through at any speed, or leaves at any moment, never
     /// finds a lantern that forgot to catch. <see cref="Play"/> ends with every
@@ -29,6 +31,11 @@ namespace GaliosDen.Game.Flow
     /// where the shot would have come to rest, the light is already as the
     /// line leaves it, and black fades between them.
     /// </para>
+    /// <para>
+    /// A line stays as long as it takes to read, or to say, whichever is
+    /// longer; when there is a recording for its id (<see cref="SceneVoices"/>)
+    /// it is played and waited for.
+    /// </para>
     /// It runs on unscaled time and allocates only when a shot begins.
     /// </summary>
     public sealed partial class ScenePlayer
@@ -38,6 +45,15 @@ namespace GaliosDen.Game.Flow
 
         /// <summary>Seconds of black (then of the first picture coming up) before the first line.</summary>
         private const float Overture = 1.5f;
+
+        /// <summary>Seconds of picture after a cut before the words come: one looks first, then reads.</summary>
+        private const float LookFirst = 0.3f;
+
+        /// <summary>Seconds a line stays after its last word has been said.</summary>
+        private const float Afterwards = 0.7f;
+
+        /// <summary>How far the camera sees while a scene plays: the Hall's sky is wider than the den is deep.</summary>
+        private const float FarClip = 110f;
 
         private readonly GameContext _c;
         private readonly Action<Heir> _dress;
@@ -55,6 +71,11 @@ namespace GaliosDen.Game.Flow
         private float _veil;
         private float _veilGoal;
         private float _veilRate = 1f;
+        private float _farBefore;
+        private float _quake;
+        private bool _here;
+        private Action _back;
+        private readonly AudioSource _voice;
 
         // The camera: the shot's two ends, and where it stood when the shot began.
         private CameraPose _from;
@@ -74,6 +95,9 @@ namespace GaliosDen.Game.Flow
             _menu = menu;
             _hallMusic = hallMusic;
             _view = context.Scene;
+            _voice = _view.gameObject.AddComponent<AudioSource>();
+            _voice.playOnAwake = false;
+            _voice.spatialBlend = 0f;
             _view.Next += () => Next();
             _view.Leave += () => Left = true;
         }
@@ -104,6 +128,24 @@ namespace GaliosDen.Game.Flow
         /// <summary>Multiplies the scene's clock; tests hurry with it, and stop a picture at 0.</summary>
         public float SpeedUp { get; set; } = 1f;
 
+        /// <summary>Seconds since the last frame; a picture gallery steps it by hand.</summary>
+        public Func<float> Delta
+        {
+            get => _delta;
+            set => _delta = _view.Delta = value;
+        }
+
+        private Func<float> _delta = () => Time.unscaledDeltaTime;
+
+        /// <summary>Finds a line's recording by its id, or null. Tests hand in their own.</summary>
+        public Func<string, AudioClip> Voices { get; set; } = SceneVoices.Find;
+
+        /// <summary>The recording being said, or null.</summary>
+        public AudioClip Saying { get; private set; }
+
+        /// <summary>True while the scene plays in the middle of a run, where its boss fell.</summary>
+        public bool InRun => Playing && _here;
+
         /// <summary>The next line now, as a tap does. The very first moment of a line ignores it, so a double tap does not lose one.</summary>
         public void Next()
         {
@@ -114,21 +156,38 @@ namespace GaliosDen.Game.Flow
         public void Leave() => Left = true;
 
         /// <summary>
-        /// Seconds a line stays: time to read it at an easy pace and to look
-        /// at what it says, never under four and a half. Public so a test can
-        /// hold every language to it.
+        /// Seconds it takes to read a line at an easy pace with an eye left for
+        /// the picture: about fourteen letters a second after a moment to find
+        /// it. Public so a test can hold every language to it.
         /// </summary>
-        public static float ReadingSeconds(string shown) => Mathf.Clamp(2.5f + (shown ?? string.Empty).Length * 0.05f, 4.5f, 8f);
+        public static float ReadingSeconds(string shown) => Mathf.Clamp(1.3f + (shown ?? string.Empty).Length / 14f, 3f, 9f);
 
         /// <summary>
-        /// Plays the whole scene. The screen is black when it is called (the
-        /// director's fader) and black when it returns, except after an opening
-        /// that ran to its end: then the camera stands on the menu's framing
-        /// with the usual dusk, and <see cref="HandedOver"/> is true.
+        /// Plays the whole scene from the Hall. The screen is black when it is
+        /// called (the director's fader) and black when it returns, except
+        /// after an opening that ran to its end: then the camera stands on the
+        /// menu's framing with the usual dusk, and <see cref="HandedOver"/> is true.
         /// </summary>
-        public IEnumerator Play(SceneScript script)
+        public IEnumerator Play(SceneScript script) => Play(script, null, null);
+
+        /// <summary>
+        /// Plays the scene in the middle of a run, where the boss fell: the bars
+        /// close over the live picture, behind the black <paramref name="makeRoom"/>
+        /// clears the fight away, the scene stands on the run's own floor at the
+        /// heir's place, and behind the black at its end <paramref name="back"/>
+        /// gives the run its world again before the bars open.
+        /// </summary>
+        public IEnumerator PlayHere(SceneScript script, Action makeRoom, Action back)
+        {
+            if (back == null) throw new ArgumentNullException(nameof(back));
+            return Play(script, makeRoom, back);
+        }
+
+        private IEnumerator Play(SceneScript script, Action makeRoom, Action back)
         {
             _script = script;
+            _back = back;
+            _here = back != null;
             Id = script.Id;
             Playing = true;
             Left = false;
@@ -137,8 +196,12 @@ namespace GaliosDen.Game.Flow
             _next = false;
             _still = _c.Progression.ReducedMotion;
             _c.Camera.Showcase = false;
-            _view.Show(barsIn: true);
+            _view.Show(barsIn: !_here);
+            if (_here) yield return Close();
             _view.Veil = _veil = 1f;
+            makeRoom?.Invoke();
+            _farBefore = _c.Camera.Camera.farClipPlane;
+            _c.Camera.Camera.farClipPlane = FarClip;
             Stage();
             _c.Fader.SetBlack(0f);
 
@@ -153,36 +216,40 @@ namespace GaliosDen.Game.Flow
                 Shot = line.Shot;
                 _next = false;
                 _t = _before = 0f;
-                float lead = i == 0 ? Overture : 0f;
-                _seconds = lead + ReadingSeconds(Shown(line.Text));
+                var voice = line.Voiced ? Voices?.Invoke(line.Id) : null;
+                float words = title || line.Silent ? 0f : (i == 0 ? (_here ? 0.7f : Overture) : 0f) + LookFirst;
+                float stay = line.Silent
+                    ? (float)line.Seconds
+                    : Mathf.Max(ReadingSeconds(Shown(line.Text)), (voice != null ? voice.length : (float)line.Seconds) + Afterwards);
+                _seconds = words + stay;
                 _heldAt = _at;
                 _heldLook = _look;
                 _heldFov = _fov;
                 _glide = 0f;
+                Hush(line);
                 Enter(line.Shot);
-                if (i == 0) Lift(1.8f);
+                if (i == 0) Lift(_here ? 0.7f : 1.8f);
                 else if (_still) Lift(0.35f);
                 if (title) _view.ShowTitle(line.Text);
-                else if (lead <= 0f) _view.Say(line.Text);
 
-                bool said = lead <= 0f;
+                bool said = title || line.Silent;
                 while (_t < _seconds && !_next && !Left)
                 {
                     Step();
-                    if (!said && _t >= lead)
+                    if (!said && _t >= words)
                     {
                         said = true;
-                        _view.Say(line.Text);
+                        Say(line, voice);
                     }
 
                     yield return null;
                 }
 
-                if (!_next && !Left && !title && i < script.Lines.Count - 1)
+                if (!_next && !Left && !title && !line.Silent && i < script.Lines.Count - 1)
                 {
                     // Out of its own accord: the words go first, then the next picture comes.
                     _view.Quiet();
-                    float gone = _t + 0.4f;
+                    float gone = _t + 0.35f;
                     while (_t < gone && !_next && !Left)
                     {
                         Step();
@@ -191,9 +258,90 @@ namespace GaliosDen.Game.Flow
                 }
             }
 
+            StopSaying();
             if (!Left && script.Id == SceneId.Opening) yield return HandOver();
             else yield return FadeAway(Left ? 0.35f : 1.1f);
             Playing = false;
+        }
+
+        /// <summary>A line begins: its words, and its voice. A character without a recording murmurs it, as they do in a fight.</summary>
+        private void Say(SceneLine line, AudioClip voice)
+        {
+            _view.Say(line.Text, SpeakerName(line.Speaker));
+            Saying = voice;
+            if (voice != null)
+            {
+                _voice.clip = voice;
+                _voice.volume = 1f;
+                _voice.Play();
+                _c.Sound.Listen(this, true);
+                return;
+            }
+
+            float pitch = Murmur(line.Speaker);
+            if (pitch > 0f) _c.Sound.Babble(pitch, Mathf.Clamp(line.Text.Length / 9, 3, 6), 0.2f);
+        }
+
+        /// <summary>The words of the last line go before a shot without any, and a voice never runs into the next line.</summary>
+        private void Hush(SceneLine next)
+        {
+            StopSaying();
+            if (next.Silent || next.Shot == SceneShot.Title) _view.Quiet();
+        }
+
+        private void StopSaying()
+        {
+            if (Saying == null) return;
+            Saying = null;
+            _voice.Stop();
+            _voice.clip = null;
+            _c.Sound.Listen(this, false);
+        }
+
+        /// <summary>Whose words these are, over the line; nothing for the narrator, or for lines that are only read.</summary>
+        private static string SpeakerName(SceneSpeaker speaker)
+        {
+            switch (speaker)
+            {
+                case SceneSpeaker.Gabalio: return BossCatalog.Get(BossId.Galio).Name;
+                case SceneSpeaker.Hexmother: return BossCatalog.Get(BossId.Hexmother).Name;
+                case SceneSpeaker.Colossus: return BossCatalog.Get(BossId.Colossus).Name;
+                case SceneSpeaker.ShadeKnight: return BossCatalog.Get(BossId.ShadeKnight).Name;
+                case SceneSpeaker.FirstKeeper: return BossCatalog.Get(BossId.FirstKeeper).Name;
+                default: return null;
+            }
+        }
+
+        private static float Murmur(SceneSpeaker speaker)
+        {
+            switch (speaker)
+            {
+                case SceneSpeaker.Gabalio: return 0.5f;
+                case SceneSpeaker.Hexmother: return 0.92f;
+                case SceneSpeaker.Colossus: return 0.44f;
+                case SceneSpeaker.ShadeKnight: return 0.66f;
+                case SceneSpeaker.FirstKeeper: return 0.55f;
+                default: return 0f;
+            }
+        }
+
+        /// <summary>The bars close over the fight's last picture, then it goes black.</summary>
+        private IEnumerator Close()
+        {
+            _veil = 0f;
+            _view.Veil = 0f;
+            for (float t = 0f; t < 0.5f && !Left; t += Delta() * Mathf.Max(SpeedUp, 0.01f))
+            {
+                _view.Bars = t / 0.5f;
+                yield return null;
+            }
+
+            _view.Bars = 1f;
+            for (float t = 0f; t < 0.3f && !Left; t += Delta() * Mathf.Max(SpeedUp, 0.01f))
+            {
+                _view.Veil = t / 0.3f;
+                yield return null;
+            }
         }
 
         /// <summary>True when the scene ended on the menu's own framing with the light on: nothing has to be hidden behind black.</summary>
@@ -204,6 +352,7 @@ namespace GaliosDen.Game.Flow
         {
             if (!Playing) return;
             Playing = false;
+            StopSaying();
             Strike();
             _view.Hide();
         }
@@ -211,7 +360,7 @@ namespace GaliosDen.Game.Flow
         /// <summary>One frame of the scene.</summary>
         private void Step()
         {
-            _dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f) * SpeedUp;
+            _dt = Mathf.Min(Delta(), 0.1f) * SpeedUp;
             _before = _t;
             _t += _dt;
             if (_veil != _veilGoal)
@@ -232,7 +381,7 @@ namespace GaliosDen.Game.Flow
             while (t < 0.7f && !Left)
             {
                 Step();
-                t += _dt > 0f ? _dt : Time.unscaledDeltaTime;
+                t += _dt > 0f ? _dt : Delta();
                 _view.Bars = 1f - t / 0.7f;
                 yield return null;
             }
@@ -255,8 +404,24 @@ namespace GaliosDen.Game.Flow
                 yield return null;
             }
 
-            _c.Fader.SetBlack(1f);
+            if (!_here)
+            {
+                _c.Fader.SetBlack(1f);
+                Strike();
+                _view.Hide();
+                yield break;
+            }
+
+            // In a run: its world stands again behind the black, then the dark lifts and the bars open.
             Strike();
+            _back();
+            for (float t = 0f; t < 0.55f; t += Delta() * Mathf.Max(SpeedUp, 0.01f))
+            {
+                _view.Veil = 1f - Smooth(t / 0.4f);
+                _view.Bars = 1f - Mathf.InverseLerp(0.15f, 0.55f, t);
+                yield return null;
+            }
+
             _view.Hide();
         }
 
@@ -331,7 +496,21 @@ namespace GaliosDen.Game.Flow
                 _fov = Mathf.Lerp(_heldFov, _fov, k);
             }
 
-            _c.Camera.SnapTo(new CameraPose(_at, _look, _fov));
+            var shake = Vector3.zero;
+            if (_quake > 0f)
+            {
+                _quake = Mathf.Max(0f, _quake - _dt * 1.7f);
+                float q = _quake * _quake * 0.07f;
+                shake = new Vector3((Mathf.PerlinNoise(_t * 23f, 1.7f) - 0.5f) * q, (Mathf.PerlinNoise(4.1f, _t * 26f) - 0.5f) * 2f * q, 0f);
+            }
+
+            _c.Camera.SnapTo(new CameraPose(_at + shake, _look + shake * 0.6f, _fov));
+        }
+
+        /// <summary>Something heavy lands: the ground answers, once. Not with Reduced motion.</summary>
+        private void Quake(float amount)
+        {
+            if (!_still) _quake = Mathf.Max(_quake, amount);
         }
 
         // ---------- Sound ----------
@@ -345,6 +524,14 @@ namespace GaliosDen.Game.Flow
 
         private void Enter(SceneShot shot)
         {
+            _quake = 0f;
+            if (AtTheGate(shot)) EnterHall(shot);
+            else EnterDen(shot);
+        }
+
+        /// <summary>The shots at the den's mouth; every other one is below.</summary>
+        private static bool AtTheGate(SceneShot shot)
+        {
             switch (shot)
             {
                 case SceneShot.DenAtNight:
@@ -352,15 +539,16 @@ namespace GaliosDen.Game.Flow
                 case SceneShot.MouthLights:
                 case SceneShot.EyesOpen:
                 case SceneShot.Title:
+                case SceneShot.GateHears:
                 case SceneShot.EyesTurnRed:
-                case SceneShot.SomethingWoke:
+                case SceneShot.LeavesTheGate:
+                case SceneShot.KeyTurns:
                 case SceneShot.NamesRise:
                 case SceneShot.GateOpen:
-                    EnterHall(shot);
-                    break;
+                case SceneShot.BackDown:
+                    return true;
                 default:
-                    EnterDen(shot);
-                    break;
+                    return false;
             }
         }
 
@@ -375,14 +563,16 @@ namespace GaliosDen.Game.Flow
         {
             Hush();
             InHall = false;
-            _c.Dungeon.HideStairs();
+            if (!_here) _c.Dungeon.HideStairs();
+            SetThePlace();
         }
 
         /// <summary>Takes everything of the scene's own away and gives the Hall its lights back.</summary>
         private void Strike()
         {
-            StrikeDen();
             StrikeHall();
+            StrikeSet();
+            _c.Camera.Camera.farClipPlane = _farBefore;
         }
     }
 }

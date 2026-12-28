@@ -10,12 +10,13 @@ namespace GaliosDen.Game.UI
 {
     /// <summary>
     /// What lies over the picture while a scene plays (unity/DESIGN.md,
-    /// "Scenes"): two black bars, one line of text in the lower one, the
-    /// family's names as small lights, and the game's title when a scene ends on
+    /// "Scenes"): two black bars, one line of text in the lower one with the
+    /// name of whoever says it over it, the family's names as small lights, and the game's title when a scene ends on
     /// it. A tap or a key asks for the next line, holding or the Back button
     /// leaves. It only draws and listens; what plays, and for how long, is
-    /// the scene player's (<see cref="Flow.ScenePlayer"/>). Unscaled time, and
-    /// nothing is built or allocated per frame.
+    /// the scene player's (<see cref="Flow.ScenePlayer"/>). A line never moves
+    /// once it is there, and is broken into at most two lines of about the same
+    /// length. Unscaled time, and nothing is built or allocated per frame.
     /// </summary>
     public sealed class SceneView : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
     {
@@ -29,6 +30,12 @@ namespace GaliosDen.Game.UI
         public const float LowerBar = 356f;
         public const float UpperBar = 176f;
 
+        /// <summary>The largest and smallest a line is set; the largest at which it fits in two lines is taken.</summary>
+        public const float LineLargest = 58f;
+        public const float LineSmallest = 40f;
+
+        private const float LineWidth = 980f;
+        private const float WideLineWidth = 1500f;
         private const float WideLowerBar = 300f;
         private const float WideUpperBar = 150f;
         private const float LineFade = 0.45f;
@@ -43,6 +50,7 @@ namespace GaliosDen.Game.UI
         private RectTransform _upper;
         private RectTransform _lower;
         private TextMeshProUGUI _line;
+        private TextMeshProUGUI _speaker;
         private TextMeshProUGUI _hint;
         private TextMeshProUGUI _title;
         private Image _hold;
@@ -80,7 +88,13 @@ namespace GaliosDen.Game.UI
 
         public TextMeshProUGUI LineLabel => _line;
 
+        /// <summary>Who says the line, over it; empty for the narrator.</summary>
+        public TextMeshProUGUI SpeakerLabel => _speaker;
+
         public TextMeshProUGUI TitleLabel => _title;
+
+        /// <summary>Seconds since the last frame; a picture gallery steps it by hand.</summary>
+        public Func<float> Delta { get; set; } = () => Time.unscaledDeltaTime;
 
         public TextMeshProUGUI HintLabel => _hint;
 
@@ -147,8 +161,8 @@ namespace GaliosDen.Game.UI
 
             for (int i = 0; i < LabelPool; i++)
             {
-                var label = _ui.Type.Text(_sky, "Name", string.Empty, TextStyle.LoreItalic, centre, Vector2.zero, new Vector2(360, 56));
-                label.fontSize = 40f;
+                var label = _ui.Type.Text(_sky, "Name", string.Empty, TextStyle.LoreItalic, centre, Vector2.zero, new Vector2(420, 70));
+                label.fontSize = 50f;
                 label.color = TypeKit.Ivory;
                 label.textWrappingMode = TextWrappingModes.NoWrap;
                 label.overflowMode = TextOverflowModes.Overflow;
@@ -158,11 +172,11 @@ namespace GaliosDen.Game.UI
                 label.gameObject.SetActive(false);
             }
 
-            _title = _ui.Type.Text(_root, "Title", string.Empty, TextStyle.Title, new Vector2(0.5f, 1f), new Vector2(0, -470), new Vector2(1000, 150));
+            _title = _ui.Type.Text(_root, "Title", string.Empty, TextStyle.Title, new Vector2(0.5f, 1f), new Vector2(0, -470), new Vector2(1000, 160));
             _title.textWrappingMode = TextWrappingModes.NoWrap;
             _title.enableAutoSizing = true;
             _title.fontSizeMin = 60f;
-            _title.fontSizeMax = 118f;
+            _title.fontSizeMax = 108f;
             _title.gameObject.SetActive(false);
 
             _upper = UiKit.Rect(_root, "UpperBar", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(6000f, UpperBar + SafeArea.Bleed), new Vector2(0.5f, 0f));
@@ -172,11 +186,15 @@ namespace GaliosDen.Game.UI
 
             _line = _ui.Type.Text(_root, "Line", string.Empty, TextStyle.Lore, new Vector2(0.5f, 0f), new Vector2(0, LowerBar * 0.5f + 8f), new Vector2(960f, LowerBar - 60f));
             _line.textWrappingMode = TextWrappingModes.Normal;
-            _line.enableAutoSizing = true;
-            _line.fontSizeMin = 40f;
-            _line.fontSizeMax = 56f;
+            _line.enableAutoSizing = false;
+            _line.fontSize = LineLargest;
             _line.lineSpacing = 2f;
             _line.color = TypeKit.Ivory;
+            _speaker = _ui.Type.Text(_root, "Speaker", string.Empty, TextStyle.Caption, new Vector2(0.5f, 0f), new Vector2(0, LowerBar - 60f), new Vector2(960f, 46f));
+            _speaker.fontSize = 34f;
+            _speaker.characterSpacing = 6f;
+            _speaker.color = UiColors.Gold;
+            _speaker.textWrappingMode = TextWrappingModes.NoWrap;
 
             _hint = _ui.Type.Text(_root, "Hint", "Tap for the next line  ·  hold to skip", TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0, -UpperBar * 0.5f), new Vector2(960, 44));
             _hint.fontSize = 30f;
@@ -205,6 +223,8 @@ namespace GaliosDen.Game.UI
             Line = string.Empty;
             _line.text = string.Empty;
             _line.alpha = 0f;
+            _speaker.text = string.Empty;
+            _speaker.alpha = 0f;
             _hint.alpha = 0f;
             _title.gameObject.SetActive(false);
             HideNames();
@@ -231,14 +251,49 @@ namespace GaliosDen.Game.UI
 
         // ---------- Words ----------
 
-        /// <summary>Shows a line; it fades in over the last one's place. An empty line clears it.</summary>
-        public void Say(string line)
+        /// <summary>Shows a line; it fades in over the last one's place, with <paramref name="speaker"/>'s name over it. An empty line clears it.</summary>
+        public void Say(string line, string speaker = null)
         {
             Line = line ?? string.Empty;
             _lineAlpha = 0f;
             _line.alpha = 0f;
             _line.text = Line;
+            // The voice that tells the story is written in italics; somebody who is there speaks upright.
+            _line.font = speaker == null ? _ui.Type.LoreItalic : _ui.Type.Lore;
+            _speaker.text = speaker ?? string.Empty;
+            _speaker.alpha = 0f;
+            SetLine();
             _lineGoal = Line.Length > 0 ? 1f : 0f;
+        }
+
+        /// <summary>
+        /// Sizes and breaks the line: the largest letters at which it takes two
+        /// lines or fewer, and then the narrowest column that still holds it in
+        /// two, so the two are about as long as each other.
+        /// </summary>
+        private void SetLine()
+        {
+            float widest = Mathf.Min(_wide ? WideLineWidth : LineWidth, Mathf.Max(400f, _root.rect.width - 60f));
+            var rt = _line.rectTransform;
+            float height = rt.sizeDelta.y;
+            float size = LineLargest;
+            for (; size > LineSmallest; size -= 2f)
+            {
+                _line.fontSize = size;
+                if (LinesAt(widest) <= 2) break;
+            }
+
+            _line.fontSize = size;
+            int lines = LinesAt(widest);
+            float width = widest;
+            while (lines > 1 && width > widest * 0.5f && LinesAt(width - 30f) <= lines) width -= 30f;
+            rt.sizeDelta = new Vector2(width, height);
+        }
+
+        private int LinesAt(float width)
+        {
+            float one = _line.fontSize * 1.05f;
+            return Mathf.Max(1, Mathf.RoundToInt(TextPipe.Preferred(_line, Line, width, 4000f).y / (one * 1.2f)));
         }
 
         /// <summary>Lets the line fade away before the next one.</summary>
@@ -332,14 +387,14 @@ namespace GaliosDen.Game.UI
 
         private void Update()
         {
-            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+            float dt = Mathf.Min(Delta(), 0.1f);
             _clock += dt;
             Fit(false);
             float line = Mathf.MoveTowards(_lineAlpha, _lineGoal, dt / LineFade);
             if (line != _lineAlpha)
             {
                 _lineAlpha = line;
-                _line.alpha = line * line * (3f - 2f * line);
+                _line.alpha = _speaker.alpha = line * line * (3f - 2f * line);
             }
 
             if (_title.gameObject.activeSelf)
@@ -393,9 +448,10 @@ namespace GaliosDen.Game.UI
             _wide = wide;
             float lower = wide ? WideLowerBar : LowerBar;
             float upper = wide ? WideUpperBar : UpperBar;
-            _line.rectTransform.sizeDelta = new Vector2(wide ? 1700f : 960f, lower - 50f);
-            _line.rectTransform.anchoredPosition = new Vector2(0, lower * 0.5f + 6f);
-            _line.fontSizeMax = wide ? 64f : 56f;
+            _line.rectTransform.sizeDelta = new Vector2(wide ? WideLineWidth : LineWidth, lower - 90f);
+            _line.rectTransform.anchoredPosition = new Vector2(0, lower * 0.5f - 12f);
+            _speaker.rectTransform.anchoredPosition = new Vector2(0, lower - 54f);
+            if (Line.Length > 0) SetLine();
             _hint.rectTransform.anchoredPosition = new Vector2(0, -upper * 0.5f);
             _hold.rectTransform.anchoredPosition = _holdBack.rectTransform.anchoredPosition = new Vector2(0, -upper * 0.5f - 34f);
             _title.rectTransform.anchoredPosition = new Vector2(0, wide ? -330f : -470f);

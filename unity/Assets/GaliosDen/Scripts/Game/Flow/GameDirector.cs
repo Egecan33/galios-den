@@ -158,7 +158,7 @@ namespace GaliosDen.Game.Flow
             _c = context;
             _founding = founding;
             Current = this;
-            _presenter = new CombatPresenter(context, this);
+            _presenter = new CombatPresenter(context, this) { SceneFollows = boss => SceneWhereItFell(boss).HasValue };
             _challenges = ChallengePresenter.Create(context.Art, context.Camera.Camera);
             _challenges.Judged += OnJudged;
             SenseWatch.Attach(this, context); // the heir's senses hold for the whole run, in the Hall and in the picker
@@ -372,6 +372,50 @@ namespace GaliosDen.Game.Flow
             yield return _c.Fader.FadeIn(0.5f);
         }
 
+        // ---------- A scene in the middle of a run ----------
+
+        /// <summary>The scene of <paramref name="boss"/>'s fall, when this run's heir is the first of the family to beat it.</summary>
+        private SceneId? SceneWhereItFell(BossId boss) => ScenesOn ? Scenes.DueAtFall(Family, _mode, boss) : null;
+
+        /// <summary>
+        /// The floor's boss has fallen for the first time: its scene plays on
+        /// the spot, before the spoils and the gate. The run is saved and
+        /// waiting; it knows nothing of the scene, and nothing in it is rolled.
+        /// </summary>
+        private IEnumerator PlaySceneWhereItFell()
+        {
+            if (_run == null || !Balance.IsBossFloor(_run.Floor)) yield break;
+            var beaten = _run.Stats.BossesDefeated;
+            var scene = beaten.Count > 0 ? SceneWhereItFell(beaten[beaten.Count - 1]) : null;
+            if (!scene.HasValue) yield break;
+            // The finisher's words are still up: they are read first.
+            float until = Time.unscaledTime + 3f;
+            while (Time.unscaledTime < until && SpoilsWordsUp()) yield return null;
+            SetScreen(Screen.Scene);
+            // Seen from its first frame: a scene closed half-way does not come back uninvited.
+            Family.MarkSeen(scene.Value);
+            yield return _scenes.PlayHere(Scenes.Build(Family, scene.Value, _runHeir), MakeRoomForScene, BackToTheFloor);
+            SetScreen(Screen.Playing);
+        }
+
+        private void MakeRoomForScene()
+        {
+            _presenter.MakeRoomForScene();
+            _c.Hud.gameObject.SetActive(false);
+        }
+
+        /// <summary>Behind the last black of the scene: the corridor, the camera and the bars of the run as they were.</summary>
+        private void BackToTheFloor()
+        {
+            _c.Dungeon.Hall.Hide(true);
+            _presenter.ComeBackFromScene();
+            _c.Camera.Showcase = false;
+            _c.Camera.FollowTarget(0.01f);
+            _c.Camera.SnapToTarget();
+            _segment = int.MinValue;
+            _c.Hud.gameObject.SetActive(true);
+        }
+
         private readonly List<SceneId> _played = new List<SceneId>(2);
 
         /// <summary>Behind the black: the scenes the family has earned and not seen, then the credits that belong to them. Ends in the black Hall.</summary>
@@ -397,7 +441,7 @@ namespace GaliosDen.Game.Flow
         /// <summary>A scene's page in the Codex: the scene again, then the Codex as it was.</summary>
         public void WatchAgain(SceneId id)
         {
-            if (_screen != Screen.Hall || _flow != null || !Family.HasSeen(id)) return;
+            if (_screen != Screen.Hall || _flow != null || !Scenes.CanWatch(Family, id)) return;
             Begin(ReplayScene(id));
         }
 
@@ -407,6 +451,8 @@ namespace GaliosDen.Game.Flow
             SetScreen(Screen.Scene);
             yield return _c.Fader.FadeOut(0.35f);
             _c.Hall.Hide();
+            // A warden's scene the family missed (an older save) counts as seen once it has been watched.
+            Family.MarkSeen(id);
             yield return _scenes.Play(Scenes.Build(Family, id));
             EnterHall(instant: true);
             ShowHall(tab);
@@ -1069,6 +1115,7 @@ namespace GaliosDen.Game.Flow
                     case RunPhase.FloorCleared:
                         SaveRun(RunPending.None);
                         yield return WaitHold();
+                        yield return PlaySceneWhereItFell();
                         yield return _presenter.ShowSpoils(SpoilsWordsUp);
                         yield return _presenter.TeachGear();
                         yield return FloorGate();

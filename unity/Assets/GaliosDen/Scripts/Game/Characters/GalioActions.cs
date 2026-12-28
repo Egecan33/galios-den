@@ -98,6 +98,7 @@ namespace GaliosDen.Game.Characters
         private float _seed;
         private RigPose _target;
         private RigPose _out;
+        private Vector2 _look;
         private GalioPose _extraTarget;
         private GalioPose _extra;
 
@@ -219,6 +220,9 @@ namespace GaliosDen.Game.Characters
         /// <summary>While he kneels: 0 with his arms at his sides, 1 with his left hand held out and his head raised to whoever stands there.</summary>
         public float Offer { get; set; }
 
+        /// <summary>Degrees his head lifts (x) and turns (y) over whatever the clip asks. The scenes give him somebody to look at.</summary>
+        public Vector2 Look { get; set; }
+
         public float Death()
         {
             Impact = 0.36f * 4.2f;
@@ -270,6 +274,8 @@ namespace GaliosDen.Game.Characters
             if (_target.OffWeight > 0f) _out.Off = Vector3.Lerp(_out.Off, _target.Off, k);
             _out.OffWeight = Mathf.Lerp(_out.OffWeight, _target.OffWeight, k);
             rig.act = Widen(_out, _model.Stance);
+            _look = Vector2.Lerp(_look, Look, k);
+            rig.act.HeadEuler += new Vector3(_look.x, _look.y, 0f);
 
             _extra.Jaw = Mathf.Lerp(_extra.Jaw, _extraTarget.Jaw, k * 1.4f > 1f ? 1f : k * 1.4f);
             _extra.ElbowRight = Mathf.Lerp(_extra.ElbowRight, _extraTarget.ElbowRight, k);
