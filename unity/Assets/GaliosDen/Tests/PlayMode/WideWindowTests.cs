@@ -151,6 +151,56 @@ namespace GaliosDen.Game.Tests
 
         [UnityTest]
         [Timeout(300000)]
+        public IEnumerator The_card_for_a_phone_on_its_side_reads_well([Values("en", "tr", "de", "es")] string language)
+        {
+            UiHarness.Language = language;
+            yield return Hall();
+            var card = UiHarness.Context.Sideways;
+            SidewaysCard.Probe = screen => (true, screen.y / 2f);
+            yield return UiHarness.Resolution(1688, 780);
+            yield return UiHarness.Wait(2f);
+            Assert.That(card.Showing, Is.True);
+            Assert.That(UiHarness.TextProblems(card.transform, 60f * 1080f / 4155f), Is.Empty);
+            var title = card.GetComponentsInChildren<TMPro.TMP_Text>().First(t => t.text == SidewaysCard.Title);
+            title.ForceMeshUpdate();
+            var info = title.textInfo;
+            Assert.That(info.lineCount, Is.LessThanOrEqualTo(2));
+            if (info.lineCount == 2)
+            {
+                float first = info.lineInfo[0].length, second = info.lineInfo[1].length;
+                Assert.That(Mathf.Min(first, second) / Mathf.Max(first, second), Is.GreaterThan(0.4f), "a word stands alone under a long line");
+            }
+
+            if (!string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("GALIOS_GALLERY"))) yield return UiHarness.Capture("sideways-" + language);
+        }
+
+        [UnityTest]
+        [Timeout(300000)]
+        public IEnumerator The_dark_behind_a_sheet_covers_the_sides_too()
+        {
+            yield return Hall();
+            var c = UiHarness.Context;
+            c.Hall.DescendPage.OpenToday();
+            yield return Shape(1440, 900);
+            var canvas = (RectTransform)c.Fader.GetComponentInParent<Canvas>().rootCanvas.transform;
+            var short_ = new List<string>();
+            int covers = 0;
+            foreach (var image in canvas.GetComponentsInChildren<UnityEngine.UI.Image>(true))
+            {
+                // A plain dark sheet as large as the column: a dimmer, whatever it is called.
+                var rt = image.rectTransform;
+                if (image.sprite != null || rt.anchorMin != Vector2.zero || rt.anchorMax != Vector2.one || image.color.maxColorComponent > 0.2f) continue;
+                if (rt.rect.width < 1070f || rt.rect.height < 1900f) continue;
+                covers++;
+                if (rt.rect.width < canvas.rect.width - 1f) short_.Add(rt.parent.name + "/" + rt.name);
+            }
+
+            Assert.That(covers, Is.GreaterThan(10), "the test finds no dimmers");
+            Assert.That(short_, Is.Empty, "dark sheets that end at the column's edge");
+        }
+
+        [UnityTest]
+        [Timeout(300000)]
         public IEnumerator A_window_changes_shape_live()
         {
             yield return Hall();

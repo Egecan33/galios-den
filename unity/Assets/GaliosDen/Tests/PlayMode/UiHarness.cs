@@ -72,6 +72,15 @@ namespace GaliosDen.Game.Tests
         /// <summary>Draws the UI (and the world) into a <paramref name="width"/>x<paramref name="height"/> texture.</summary>
         public static IEnumerator Resolution(int width, int height)
         {
+            // GALIOS_WINDOW=1440x900 draws any gallery in that window instead of its own phone.
+            var window = System.Environment.GetEnvironmentVariable("GALIOS_WINDOW");
+            if (!string.IsNullOrEmpty(window))
+            {
+                var parts = window.Split('x');
+                width = int.Parse(parts[0]);
+                height = int.Parse(parts[1]);
+            }
+
             var canvas = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID).First(c => c.isRootCanvas && c.name == "Canvas");
             if (Target != null)
             {

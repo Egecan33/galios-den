@@ -27,6 +27,7 @@ namespace GaliosDen.Game.UI
         private const int Order = 29000;
 
         private const float Cycle = 3.6f;
+        private const float TextLeft = -330f, TextWidth = 1620f, TitleSize = 172f;
 
         /// <summary>Test hook: stands in for the page. Returns whether fingers are the main pointer and the page's height in its own pixels.</summary>
         public static Func<Vector2, (bool touch, float height)> Probe { get; set; }
@@ -35,7 +36,7 @@ namespace GaliosDen.Game.UI
         private CanvasGroup _group;
         private RectTransform _content;
         private RectTransform _phone;
-        private TextMeshProUGUI _line;
+        private TextMeshProUGUI _title, _line;
         private GameObject _sheet;
         private Vector2 _screen;
         private float _time;
@@ -83,11 +84,10 @@ namespace GaliosDen.Game.UI
             var down = UiKit.Rect(glass, "Down", new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(240f, 240f));
             UiKit.Image(down, UiArt.Icon(IconId.Descend), UiColors.Gold);
 
-            var title = ui.Type.Text(_content, "Title", Title, TextStyle.Heading, new Vector2(0.5f, 0.5f), new Vector2(480f, 130f), new Vector2(1620f, 460f), TextAlignmentOptions.BottomLeft);
-            title.enableAutoSizing = true;
-            title.fontSizeMin = 100f;
-            title.fontSizeMax = 172f;
-            _line = ui.Type.Text(_content, "Line", Reason, TextStyle.Body, new Vector2(0.5f, 0.5f), new Vector2(480f, -250f), new Vector2(1620f, 240f), TextAlignmentOptions.TopLeft);
+            var title = _title = ui.Type.Text(_content, "Title", Title, TextStyle.Heading, new Vector2(0.5f, 0.5f), new Vector2(TextLeft + TextWidth * 0.5f, 130f), new Vector2(TextWidth, 460f), TextAlignmentOptions.BottomLeft);
+            title.enableAutoSizing = false;
+            title.fontSize = TitleSize;
+            _line = ui.Type.Text(_content, "Line", Reason, TextStyle.Body, new Vector2(0.5f, 0.5f), new Vector2(TextLeft + TextWidth * 0.5f, -250f), new Vector2(TextWidth, 240f), TextAlignmentOptions.TopLeft);
             _line.enableAutoSizing = true;
             _line.fontSizeMin = 66f;
             _line.fontSizeMax = 88f;
@@ -150,6 +150,29 @@ namespace GaliosDen.Game.UI
         {
             float width = ((RectTransform)transform).rect.width;
             _content.localScale = Vector3.one * Mathf.Min(1f, width / 2900f);
+            BalanceTitle();
+        }
+
+        /// <summary>Breaks the title where its two lines come out most even, in whatever language it is read: no word stands alone under a long line.</summary>
+        private void BalanceTitle()
+        {
+            string shown = _title.textPreprocessor is TextPipe pipe ? pipe.Shown(Title) : Title;
+            _title.fontSize = TitleSize;
+            float best = float.MaxValue;
+            for (int i = shown.IndexOf(' '); i > 0; i = shown.IndexOf(' ', i + 1))
+            {
+                float longer = Mathf.Max(_title.GetPreferredValues(shown.Substring(0, i)).x, _title.GetPreferredValues(shown.Substring(i + 1)).x);
+                best = Mathf.Min(best, longer * 1.03f);
+            }
+
+            if (best > TextWidth)
+            {
+                _title.fontSize = TitleSize * TextWidth / best;
+                best = TextWidth;
+            }
+
+            _title.rectTransform.sizeDelta = new Vector2(best, _title.rectTransform.sizeDelta.y);
+            _title.rectTransform.anchoredPosition = new Vector2(TextLeft + best * 0.5f, _title.rectTransform.anchoredPosition.y);
         }
     }
 }
