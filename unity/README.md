@@ -103,8 +103,8 @@ This writes each sound and a 24-second `DemoReel.wav` to `unity/SoundPreview/`, 
 
 ## Tests
 
-- **EditMode (NUnit, 1783 tests with the platform tests; 1770 pass and 13 are skipped by design in the last full run).** Rules and formulas, the duel timing windows, every trait, the boss rotation, servant stacking, full seeded runs, and balance simulations. One test checks that a perfect pilot beats all four bosses.
-- **PlayMode (568 tests; 398 pass and 170 only draw pictures or print reports when asked to).** They load the real scene: the human-like autopilot clears floors and reaches the gate and the result screen with no errors logged, and the layout tests check every screen from 360x640 to 1080x1920. `GALIOS_OVERFLOW=1` adds a gallery of every screen at seven sizes with a list of text that spills or is cut.
+- **EditMode (NUnit, 2020 tests with the platform tests; 2006 pass and 14 are skipped by design in the last full run).** Rules and formulas, the duel timing windows, every trait, the boss rotation, servant stacking, full seeded runs, and balance simulations. One test checks that a perfect pilot beats all four bosses.
+- **PlayMode (664 tests pass in the last full run; the others only draw pictures or print reports when asked to).** They load the real scene: the human-like autopilot clears floors and reaches the gate and the result screen with no errors logged, and the layout tests check every screen from 360x640 to 1080x1920. `GALIOS_OVERFLOW=1` adds a gallery of every screen at seven sizes with a list of text that spills or is cut.
 - **Platform tests (EditMode).** [`Tests/Platform`](Assets/GaliosDen/Tests/Platform) covers what a phone needs: the file save and its recovery, launch options without a URL, the safe area on simulated notched screens, the back button, haptics, the mobile player settings, the icon set and the privacy manifest.
 - **CI.** [`unity-core.yml`](../.github/workflows/unity-core.yml) compiles the core and its EditMode tests against .NET 8 through [`CoreTests`](CoreTests), so the rules are tested on every push without a Unity license.
 

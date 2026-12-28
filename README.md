@@ -97,9 +97,9 @@ Some consequences:
 
 | Suite | Count | Where |
 | --- | --- | --- |
-| EditMode (NUnit) | 1770 passed | `unity/Assets/GaliosDen/Tests/EditMode`, `Tests/EditModeGame` and `Tests/Platform` |
-| PlayMode | 398 passed | `unity/Assets/GaliosDen/Tests/PlayMode` |
-| Core rules on plain .NET 8 | 1662 passed | the EditMode suite without the platform tests, compiled against the core by [`unity/CoreTests`](unity/CoreTests) |
+| EditMode (NUnit) | 2006 passed | `unity/Assets/GaliosDen/Tests/EditMode`, `Tests/EditModeGame` and `Tests/Platform` |
+| PlayMode | 664 passed | `unity/Assets/GaliosDen/Tests/PlayMode` |
+| Core rules on plain .NET 8 | 1870 passed | the EditMode suite without the platform tests, compiled against the core by [`unity/CoreTests`](unity/CoreTests) |
 
 These are the counts from the latest full run. The EditMode suite covers rules, formulas, every attack pattern and mini-game, the family and its save migration, gear, the pact, the daily side and balance. The PlayMode suite loads the real scene: the Codex layout (every label checked for overflow at two screen sizes), the Hall and its tabs, the fight views, and an autopilot run. The platform tests cover the phone save file, the safe area on simulated notched screens and the back button.
 
