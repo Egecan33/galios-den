@@ -16514,3 +16514,18 @@ msgstr "Çık"
 #: Game/Challenges/Widgets/KeyCap.cs
 msgid "SPACE"
 msgstr "BOŞLUK"
+
+msgid "Graphics"
+msgstr "Grafik"
+
+msgid "Auto: what this device runs smoothly"
+msgstr "Otomatik: bu cihazda akıcı olan"
+
+msgid "High: real shadows and glow"
+msgstr "Yüksek: gerçek gölgeler ve ışıltı"
+
+msgid "Light: less work for this device"
+msgstr "Hafif: cihazı daha az yorar"
+
+msgid "CREDITS"
+msgstr "EMEĞİ GEÇENLER"

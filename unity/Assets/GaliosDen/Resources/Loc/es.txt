@@ -16486,3 +16486,18 @@ msgstr "Salir"
 #: Game/Challenges/Widgets/KeyCap.cs
 msgid "SPACE"
 msgstr "ESPACIO"
+
+msgid "Graphics"
+msgstr "Gráficos"
+
+msgid "Auto: what this device runs smoothly"
+msgstr "Automático: lo que va fluido aquí"
+
+msgid "High: real shadows and glow"
+msgstr "Alto: sombras reales y resplandor"
+
+msgid "Light: less work for this device"
+msgstr "Ligero: exige menos al dispositivo"
+
+msgid "CREDITS"
+msgstr "CRÉDITOS"

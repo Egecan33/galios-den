@@ -58,6 +58,14 @@ namespace GaliosDen.Game.UI
         /// <summary>The saved language, for the Language row and sheet.</summary>
         public Func<string> CurrentLanguage { get; set; }
 
+        /// <summary>The saved graphics choice, for the Graphics row.</summary>
+        public Func<GraphicsChoice> CurrentGraphics { get; set; }
+
+        /// <summary>The Graphics row was tapped: Auto, High, Light, and round again. It takes effect at once.</summary>
+        public event Action<GraphicsChoice> GraphicsChosen;
+
+        private TextMeshProUGUI _graphicsHint;
+
         /// <summary>The Music row was tapped beside its slider: the track list.</summary>
         public event Action MusicRequested;
 
@@ -103,9 +111,9 @@ namespace GaliosDen.Game.UI
         }
 
         // Rows top to bottom, in canvas units from the card's top edge; one step apart.
-        private const float RowStep = 126f;
-        private const float RowHeight = 118f;
-        private const float FirstRowY = -188f;
+        private const float RowStep = 128f;
+        private const float RowHeight = 122f;
+        private const float FirstRowY = -190f;
 
         /// <summary>The space between two groups: language and sound, play, the house, and the one dangerous row.</summary>
         private const float GroupGap = 18f;
@@ -118,8 +126,8 @@ namespace GaliosDen.Game.UI
 
         private static float RowY(int index, int group) => FirstRowY - index * RowStep - group * GroupGap;
 
-        /// <summary>The card's height: the ordinary rows, a gap, the dangerous row, then DONE. A 390 by 664 page shows it at full size.</summary>
-        public const float CardHeight = 1754f;
+        /// <summary>The card's height: the ordinary rows, a gap, the dangerous row, then CREDITS and DONE. A 390 by 664 page shows it at full size.</summary>
+        public const float CardHeight = 1764f;
 
         private void Build()
         {
@@ -160,35 +168,36 @@ namespace GaliosDen.Game.UI
                 if (!_syncing) ReducedMotionChanged?.Invoke(on);
             });
 
+            _graphicsHint = LinkRow(_card, "GraphicsRow", RowY(5, 1), IconId.Star, "Graphics", GraphicsHint(GraphicsChoice.Auto), NextGraphics);
+
             if (Phone.IsHandheld)
             {
-                _haptics = Row(RowY(5, 1), IconId.Star, "Haptics", "A tap on a Perfect, a thump on a hit", on =>
+                _haptics = Row(RowY(6, 1), IconId.Star, "Haptics", "A tap on a Perfect, a thump on a hit", on =>
                 {
                     if (!_syncing) HapticsChanged?.Invoke(on);
                 });
             }
             else
             {
-                LinkRow(_card, "Keys", RowY(5, 1), IconId.Controls, "Controls", "Every key and controller button", () => Keys.Show());
+                LinkRow(_card, "Keys", RowY(6, 1), IconId.Controls, "Controls", "Every key and controller button", () => Keys.Show());
             }
 
-            _tips = Row(RowY(6, 1), IconId.Candle, "Tips", "First-time cards that explain things", on =>
+            _tips = Row(RowY(7, 1), IconId.Candle, "Tips", "First-time cards that explain things", on =>
             {
                 if (!_syncing) TipsChanged?.Invoke(on);
             });
-            ResetRow(RowY(7, 1));
-            LinkRow(_card, "BackupRow", RowY(8, 2), IconId.Manor, "Save backup",
+            ResetRow(RowY(8, 1));
+            LinkRow(_card, "BackupRow", RowY(9, 2), IconId.Manor, "Save backup",
                 DeviceFiles.Current.Forgets ? "This browser clears it after a week away" : "Take your house to another device", () => Backup.Show());
-            LinkRow(_card, "CreditsRow", RowY(9, 2), IconId.Book, "Credits", "The makers, and your family", () =>
+            // Apart from the ordinary rows, in red: the one that cannot be undone.
+            _ui.Chrome.Divider(_card, new Vector2(0.5f, 1f), new Vector2(0, RowY(9, 2) - 80f), 700f, 0.35f);
+            ResetAllRow(RowY(10, 2) - 34f);
+            _ui.Chrome.Button(_card, "CreditsRow", "CREDITS", new Vector2(0.5f, 0f), new Vector2(-230, 88), new Vector2(440, 112), ButtonKind.Secondary, () =>
             {
                 Close();
                 CreditsRequested?.Invoke();
-            });
-
-            // Apart from the ordinary rows, in red: the one that cannot be undone.
-            _ui.Chrome.Divider(_card, new Vector2(0.5f, 1f), new Vector2(0, RowY(9, 2) - 84f), 700f, 0.35f);
-            ResetAllRow(RowY(10, 2) - 36f);
-            _ui.Chrome.Button(_card, "Close", "DONE", new Vector2(0.5f, 0f), new Vector2(0, 88), new Vector2(520, 112), ButtonKind.Secondary, Close, IconId.Check);
+            }, IconId.Book);
+            _ui.Chrome.Button(_card, "Close", "DONE", new Vector2(0.5f, 0f), new Vector2(230, 88), new Vector2(440, 112), ButtonKind.Secondary, Close, IconId.Check);
             BuildConfirm();
             Music = MusicSheet.Create(_ui, _root);
             Backup = BackupSheet.Create(_ui, _root);
@@ -455,6 +464,18 @@ namespace GaliosDen.Game.UI
             return sub;
         }
 
+        private static string GraphicsHint(GraphicsChoice choice) =>
+            choice == GraphicsChoice.High ? "High: real shadows and glow"
+            : choice == GraphicsChoice.Light ? "Light: less work for this device"
+            : "Auto: what this device runs smoothly";
+
+        private void NextGraphics()
+        {
+            var next = (GraphicsChoice)(((int)(CurrentGraphics?.Invoke() ?? GraphicsChoice.Auto) + 1) % 3);
+            GraphicsChosen?.Invoke(next);
+            _graphicsHint.text = GraphicsHint(next);
+        }
+
         private TextMeshProUGUI _languageHint;
 
         /// <summary>The language list, opened from the Language row over this sheet.</summary>
@@ -481,6 +502,7 @@ namespace GaliosDen.Game.UI
             _visualCues.Set(visualCues, true);
             _syncing = false;
             _resetHint.text = ResetHint;
+            _graphicsHint.text = GraphicsHint(CurrentGraphics?.Invoke() ?? GraphicsChoice.Auto);
             ShowLanguage();
             if (Languages.Open) Languages.Close();
             if (Keys.Open) Keys.Close();

@@ -228,6 +228,18 @@ namespace GaliosDen.Core.Meta
             set => Set(ref _state.VisualCues, value);
         }
 
+        /// <summary>Graphics, as chosen in Settings: 0 Auto, 1 High, 2 Light. A device preference: starting over keeps it.</summary>
+        public int Graphics
+        {
+            get => _state.Graphics;
+            set
+            {
+                if (value < 0 || value > 2 || _state.Graphics == value) return;
+                _state.Graphics = value;
+                Changed?.Invoke();
+            }
+        }
+
         /// <summary>Phone vibration on a Perfect and on a hit taken; on unless the player turns it off.</summary>
         public bool Haptics
         {
@@ -947,6 +959,7 @@ namespace GaliosDen.Core.Meta
             fresh.HapticsOff = old.HapticsOff;
             fresh.TipsOff = old.TipsOff;
             fresh.VisualCues = old.VisualCues;
+            fresh.Graphics = old.Graphics;
             fresh.HallMusic = old.HallMusic;
             _state = fresh;
             InTheDen = false;

@@ -77,6 +77,9 @@ namespace GaliosDen.Game.World
         /// <summary>How bright the light is, 0 to 1.</summary>
         public float Level(HallLight light) => _step[(int)light] / (float)Steps;
 
+        /// <summary>How much of the light that lies on the ground and the cliff burns, 0 to 1: the fire's and the mouth's most of all.</summary>
+        public float Burning => Level(HallLight.Camp) * 0.4f + Level(HallLight.Mouth) * 0.3f + Level(HallLight.LanternLeft) * 0.15f + Level(HallLight.LanternRight) * 0.15f;
+
         /// <summary>The colour the light was given, or clear while it has its own.</summary>
         public Color Tint(HallLight light) => _tint[(int)light];
 

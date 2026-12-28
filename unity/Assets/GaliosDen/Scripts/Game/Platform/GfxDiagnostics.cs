@@ -69,6 +69,7 @@ namespace GaliosDen.Game.Platform
             Art.FaceSeparation.Enabled = !GfxSwitches.On(GfxSwitch.OldGfx);
             QualitySettings.pixelLightCount = GfxSwitches.On(GfxSwitch.OldGfx) || GfxSwitches.On(GfxSwitch.OldLights) ? OldPixelLights : PixelLights;
             Shader.SetGlobalFloat(UnlitId, GfxSwitches.On(GfxSwitch.Unlit) ? 1f : 0f);
+            GraphicsQuality.Settle();
             if (switches == GfxSwitch.None) return;
 
             if (GfxSwitches.On(GfxSwitch.NoAntiAliasing)) QualitySettings.antiAliasing = 0;
@@ -128,7 +129,7 @@ namespace GaliosDen.Game.Platform
                     }
                 }
 
-                // The main directional light is drawn in the base pass; every other light goes per vertex, never through ForwardAdd.
+                // Lamps are already a list the toon pass reads (WorldLamps gives none under this switch); this is for any other light.
                 foreach (var light in lights)
                 {
                     if (light != main && light.renderMode != LightRenderMode.ForceVertex) light.renderMode = LightRenderMode.ForceVertex;
@@ -175,24 +176,13 @@ namespace GaliosDen.Game.Platform
         }
 
         /// <summary>
-        /// What the info line reports so the switches can be checked on the device: the lights that may
-        /// still be drawn per pixel (a ForwardAdd pass each, beyond the main light) and the materials in
-        /// use with instancing on. noadd should leave 0 per-pixel extras, noinst 0 instanced materials.
+        /// What the info line reports so the switches can be checked on the device: the level of the
+        /// picture, the lamps the toon pass was given for this frame and the materials in use with
+        /// instancing on. noadd should leave 0 lamps, noinst 0 instanced materials.
         /// </summary>
         private void Count()
         {
-            int lights = 0, extras = 0;
-            Light main = RenderSettings.sun;
-            foreach (var light in FindObjectsByType<Light>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
-            {
-                if (!light.isActiveAndEnabled) continue;
-                lights++;
-                if (main == null && light.type == LightType.Directional) main = light;
-                // An Important light is always per pixel; an Auto one only while the quality level allows pixel lights.
-                bool perPixel = light.renderMode == LightRenderMode.ForcePixel
-                    || (light.renderMode == LightRenderMode.Auto && QualitySettings.pixelLightCount > 0);
-                if (light != main && perPixel) extras++;
-            }
+            int lights = FindObjectsByType<Light>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).Length;
 
             var seen = new HashSet<Material>();
             int instanced = 0;
@@ -205,8 +195,10 @@ namespace GaliosDen.Game.Platform
                 }
             }
 
-            _counts = "lights " + lights + ", per-pixel extras " + extras
-                + " (pixel light limit " + QualitySettings.pixelLightCount + ") | materials " + seen.Count + ", instanced " + instanced;
+            _counts = "graphics " + GraphicsQuality.Choice + " > " + GraphicsQuality.Level + (GraphicsQuality.SteppedDown ? " (stepped down)" : string.Empty)
+                + ", shadow " + (World.KeyShadow.Drawing ? "on" : "off") + ", grade " + (World.SceneGrade.Active ? "on" : "off")
+                + " | lights " + lights + ", lamps drawn " + World.WorldLamps.Shown + " of " + World.WorldLamps.Limit
+                + " | materials " + seen.Count + ", instanced " + instanced;
         }
 
         private IEnumerator EndOfFrame()
@@ -269,7 +261,6 @@ namespace GaliosDen.Game.Platform
                 + " | MSAA asked " + QualitySettings.antiAliasing
                 + "\nprec v " + Value(_page, "vprec") + " | f " + Value(_page, "fprec")
                 + "\ndepth screen " + Value(_page, "screenbits") + " | scene " + (QualitySettings.antiAliasing > 1 ? "offscreen " : "screen ") + Value(_page, "targetbits")
-                + " | shadows " + (QualitySettings.shadows == ShadowQuality.Disable ? "off" : "on")
                 + "\ncanvas " + Value(_page, "canvas") + " size " + Value(_page, "size") + " | " + Value(_page, "fps") + " fps"
                 + " | MSAA samples " + SceneAntialias.SamplesSeen + ", smoothing " + (SceneAntialias.FxaaOn ? "on" : "off")
                 + " | gfx " + GfxSwitches.Describe(GfxSwitches.Current)

@@ -95,6 +95,9 @@ namespace GaliosDen.Game.World
         private const float ExitOpenSeconds = 0.7f;
         private const float ExitLight = 2.4f;
 
+        /// <summary>The middle of the light in the gate's doorway, above the floor.</summary>
+        private const float FarLightHeight = 1.5f;
+
         private readonly Dictionary<int, GameObject> _segments = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, WorldBaker.Baked> _cache = new Dictionary<int, WorldBaker.Baked>();
         private readonly List<int> _stale = new List<int>();
@@ -306,6 +309,7 @@ namespace GaliosDen.Game.World
 
             _ambience.localPosition = new Vector3(0, 0, z);
             if (_vista != null) _vista.localPosition = new Vector3(0, 0, VistaZ(z + VistaAhead));
+            CarryFarLight();
         }
 
         /// <summary>The vista's root while one is built (for tests and galleries).</summary>
@@ -324,6 +328,13 @@ namespace GaliosDen.Game.World
             if (camera == null) return;
             float z = camera.transform.position.z - transform.position.z + CameraBehindHero + VistaAhead;
             _vista.localPosition = new Vector3(0, 0, VistaZ(z));
+            CarryFarLight();
+        }
+
+        /// <summary>The haze glows around the gate at the far end, wherever that stands.</summary>
+        private void CarryFarLight()
+        {
+            if (_vista != null) _atmosphere.MoveFarLight(_vista.position + new Vector3(0, FarLightHeight, 0));
         }
 
         /// <summary>A glowing stairway down, placed at the end of a cleared floor.</summary>
@@ -469,6 +480,8 @@ namespace GaliosDen.Game.World
             }
 
             _vistaBaked = WorldBaker.Bake(still, _kit.Art);
+            // The gate stands over the same water as the corridor that leads to it.
+            if (theme.Id == BiomeId.Deep) WorldBaker.AttachImage(still, _vistaBaked, _kit.Art, WorldAtmosphere.WaterLevel);
             _vista = root;
             _vista.localPosition = new Vector3(0, 0, VistaZ(_followZ + VistaAhead));
         }
@@ -500,6 +513,7 @@ namespace GaliosDen.Game.World
 
             bool cached = _cache.TryGetValue(variant, out var baked);
             _kit.Muted = cached;
+            if (!cached) _dresser.Paints(_biome);
             try
             {
                 _dresser.Dress(segment);

@@ -16070,3 +16070,18 @@ msgstr "Esci"
 
 msgid "SPACE"
 msgstr "SPAZIO"
+
+msgid "Graphics"
+msgstr "Grafica"
+
+msgid "Auto: what this device runs smoothly"
+msgstr "Auto: ciò che qui scorre fluido"
+
+msgid "High: real shadows and glow"
+msgstr "Alta: ombre vere e bagliori"
+
+msgid "Light: less work for this device"
+msgstr "Leggera: pesa meno sul dispositivo"
+
+msgid "CREDITS"
+msgstr "TITOLI DI CODA"

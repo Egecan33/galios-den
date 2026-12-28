@@ -83,19 +83,9 @@ namespace GaliosDen.Game.World
             }
         }
 
-        /// <summary>Ground out to the sky, the mountains going on, and stars over them.</summary>
+        /// <summary>More stars. The Hall's own ground and mountains (<see cref="HallView"/>) already reach past the widest window.</summary>
         private void Far(Transform s)
         {
-            // Under the Hall's own ground by more than a depth buffer can mix up.
-            _kit.Prism(s, 18, new Vector3(0f, -0.2f, 6f), new Vector3(84f, 0.2f, 84f), Grass);
-
-            Peak(s, new Vector3(-26f, -1f, 26f), new Vector3(17f, 8.6f, 17f), 0.05f);
-            Peak(s, new Vector3(-34f, -1f, 14f), new Vector3(18f, 9.6f, 18f), 0f);
-            Peak(s, new Vector3(-21.5f, -1f, 19f), new Vector3(12f, 5.4f, 12f), 0.32f);
-            Peak(s, new Vector3(28f, -1f, 24f), new Vector3(18f, 9f, 18f), 0.02f);
-            Peak(s, new Vector3(34f, -1f, 12f), new Vector3(17f, 8.6f, 17f), 0.1f);
-            Peak(s, new Vector3(22.5f, -1f, 18f), new Vector3(12f, 5.2f, 12f), 0.34f);
-
             var random = new System.Random(41);
             for (int i = 0; i < 22; i++)
             {
@@ -107,9 +97,6 @@ namespace GaliosDen.Game.World
                 _kit.Shine(s, MeshFactory.Quad, new Vector3(x, y, z), size, Color.white.WithAlpha(0.7f), new Vector3(0f, Mathf.Atan2(x, z) * Mathf.Rad2Deg, 0f));
             }
         }
-
-        private void Peak(Transform s, Vector3 at, Vector3 size, float light) =>
-            _kit.Solid(s, GalioShapes.Finial, at + Vector3.up * size.y * 0.5f, new Vector3(size.x * 0.78f, size.y, size.z * 0.78f), Color.Lerp(Mountain, MountainLit, light), new Vector3(0f, 28f + at.x * 1.6f, 0f));
 
         /// <summary>Two woods closing in on the clearing, thick at the back, a few tall trees at the front to frame it.</summary>
         private void Forest(Transform s)

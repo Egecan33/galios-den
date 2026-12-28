@@ -176,6 +176,8 @@ namespace GaliosDen.Platform.Tests
                 ("unlit", GfxSwitch.Unlit), ("near", GfxSwitch.Near),
                 ("nodust", GfxSwitch.NoDust), ("dpr2", GfxSwitch.Dpr2), ("oldgfx", GfxSwitch.OldGfx),
                 ("nofxaa", GfxSwitch.NoFxaa), ("oldlights", GfxSwitch.OldLights),
+                ("high", GfxSwitch.High), ("light", GfxSwitch.Light), ("noshadow", GfxSwitch.NoShadow),
+                ("nobloom", GfxSwitch.NoBloom), ("nograde", GfxSwitch.NoGrade), ("noblur", GfxSwitch.NoBlur),
             };
             var all = GfxSwitch.None;
             foreach (var (word, value) in words)

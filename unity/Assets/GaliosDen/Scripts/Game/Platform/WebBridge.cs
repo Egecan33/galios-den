@@ -114,6 +114,9 @@ namespace GaliosDen.Game.Platform
         /// </summary>
         public static Func<string, string, string> PromptOverride { get; set; }
 
+        /// <summary>Test hook: what <see cref="TouchFirst"/> answers instead of asking the page.</summary>
+        public static bool? TouchFirstOverride { get; set; }
+
         /// <summary>
         /// True on a touch-first device in a browser (a phone or tablet: a
         /// coarse pointer and no hover). Unity's soft keyboard is unreliable
@@ -123,6 +126,7 @@ namespace GaliosDen.Game.Platform
         {
             get
             {
+                if (TouchFirstOverride.HasValue) return TouchFirstOverride.Value;
 #if UNITY_WEBGL && !UNITY_EDITOR
                 return GaliosDen_TouchFirst() == 1;
 #else

@@ -16084,3 +16084,18 @@ msgstr "Sair"
 
 msgid "SPACE"
 msgstr "ESPAÇO"
+
+msgid "Graphics"
+msgstr "Gráficos"
+
+msgid "Auto: what this device runs smoothly"
+msgstr "Automático: o que roda liso aqui"
+
+msgid "High: real shadows and glow"
+msgstr "Alto: sombras reais e brilho"
+
+msgid "Light: less work for this device"
+msgstr "Leve: poupa este aparelho"
+
+msgid "CREDITS"
+msgstr "CRÉDITOS"

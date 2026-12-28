@@ -39,6 +39,59 @@ namespace GaliosDen.Game.Art
         /// <summary>The rim strength of everything built of stone and wood; the cast is at 0.35 and up.</summary>
         public const float MasonryRim = 0.15f;
 
+        private Material _water;
+        private Material _mirror;
+        private Material _mirrorGlow;
+
+        /// <summary>The skin of still water, drawn over whatever lies under it. Made once from the shader in Resources, so old art assets need no change.</summary>
+        public Material Water
+        {
+            get
+            {
+                if (_water == null) _water = new Material(Resources.Load<Shader>("GaliosDenWater")) { name = "Water", hideFlags = HideFlags.HideAndDontSave };
+                return _water;
+            }
+        }
+
+        private Material _sky;
+
+        /// <summary>The dusk over the Hall and its clouds: vertex colour, drawn first, never fogged.</summary>
+        public Material Sky
+        {
+            get
+            {
+                if (_sky == null) _sky = new Material(Resources.Load<Shader>("GaliosDenSky")) { name = "Sky", hideFlags = HideFlags.HideAndDontSave };
+                return _sky;
+            }
+        }
+
+        /// <summary>The place's image in the water: the baked meshes again, upside down (see GaliosDenMirror).</summary>
+        public Material Mirror
+        {
+            get
+            {
+                if (_mirror != null) return _mirror;
+                _mirror = new Material(Resources.Load<Shader>("GaliosDenMirror")) { name = "Mirror", hideFlags = HideFlags.HideAndDontSave };
+                _mirror.SetFloat("_UseVertexColor", 1f);
+                _mirror.SetFloat("_RimStrength", MasonryRim);
+                return _mirror;
+            }
+        }
+
+        /// <summary>The lamps' glow in the water: the additive material, drawn before the water's skin.</summary>
+        public Material MirrorGlow
+        {
+            get
+            {
+                if (_mirrorGlow == null && glowAdditive != null)
+                {
+                    _mirrorGlow = new Material(glowAdditive) { name = "MirrorGlow", hideFlags = HideFlags.HideAndDontSave, renderQueue = Water.renderQueue - 10 };
+                }
+
+                return _mirrorGlow;
+            }
+        }
+
         [Tooltip("GaliosDen/Unlit: eyes, flames, runes.")]
         public Material unlit;
 

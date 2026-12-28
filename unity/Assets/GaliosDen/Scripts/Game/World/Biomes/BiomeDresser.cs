@@ -78,11 +78,28 @@ namespace GaliosDen.Game.World
         /// <summary>The theme the shared models were made for.</summary>
         protected BiomeTheme Theme { get; private set; }
 
+        /// <summary>
+        /// Says what this floor's paints are made of, before anything of it is baked. Every mix of the
+        /// masonry's tones is stone; a biome adds its wood, its iron and its gold.
+        /// </summary>
+        public virtual void Paints(BiomeTheme theme)
+        {
+            WorldSurface.Begin();
+            WorldSurface.DeclareMix(SurfaceKind.Stone, theme.Ground, theme.GroundLight);
+            WorldSurface.DeclareMix(SurfaceKind.Stone, theme.StoneDark, theme.Stone);
+            WorldSurface.DeclareMix(SurfaceKind.Stone, theme.Stone, theme.StoneLight);
+            WorldSurface.DeclareMix(SurfaceKind.Stone, theme.StoneDark, theme.StoneLight);
+            WorldSurface.DeclareMix(SurfaceKind.Stone, theme.Ground, theme.StoneLight);
+            WorldSurface.DeclareMix(SurfaceKind.Stone, theme.Grout, theme.Stone);
+            WorldSurface.Declare(SurfaceKind.Metal, Iron);
+        }
+
         /// <summary>Builds the biome's shared models (books, chains, banners) for a theme.</summary>
         public void Prepare(BiomeTheme theme)
         {
             Release();
             Theme = theme;
+            Paints(theme);
             BuildModels(theme);
         }
 

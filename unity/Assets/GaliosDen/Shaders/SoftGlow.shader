@@ -1,12 +1,14 @@
 // Particles and glows without a texture: a soft disc computed from the UVs,
 // tinted by vertex colour (the particle system's colour over lifetime).
-// _Additive = 1 for sparks and flames, 0 for smoke and dust.
+// Additive with _Falloff = 1 for sparks and light, alpha-blended without it for
+// smoke, dust and shadows.
 Shader "GaliosDen/SoftGlow"
 {
     Properties
     {
         _Color ("Tint", Color) = (1, 1, 1, 1)
         _Softness ("Softness", Range(0.01, 1)) = 0.6
+        [Toggle] _Falloff ("Fall off like light", Float) = 0
         [Enum(UnityEngine.Rendering.BlendMode)] _SrcBlend ("Src Blend", Float) = 5
         [Enum(UnityEngine.Rendering.BlendMode)] _DstBlend ("Dst Blend", Float) = 1
     }
@@ -28,6 +30,7 @@ Shader "GaliosDen/SoftGlow"
 
             fixed4 _Color;
             float _Softness;
+            float _Falloff;
 
             struct appdata
             {
@@ -58,6 +61,9 @@ Shader "GaliosDen/SoftGlow"
             {
                 float d = length(i.uv - 0.5) * 2.0;
                 float a = 1.0 - smoothstep(1.0 - _Softness, 1.0, d);
+                // Light thins out from its middle and has no edge; dust and shadows are discs with a soft one.
+                float s = d * d;
+                a = lerp(a, exp(-s * 2.3) * saturate(1.0 - s * s), _Falloff);
                 fixed4 col = i.color;
                 col.a *= a;
                 UNITY_APPLY_FOG_COLOR(i.fogCoord, col, fixed4(0, 0, 0, 0));

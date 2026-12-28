@@ -5,7 +5,8 @@ using UnityEngine.Rendering;
 namespace GaliosDen.Game.Art
 {
     /// <summary>
-    /// Folds a built root into at most three draw calls: toon solids into one
+    /// Folds a built root into three draw calls (a flooded place needs three
+    /// more: the water, and the image in it): toon solids into one
     /// vertex-coloured mesh (as <see cref="MeshBaker"/> does), additive glows
     /// into one, and alpha-blended haze into one. Unlike MeshBaker it returns
     /// the meshes, so a corridor segment can be cached and reused, and it is
@@ -22,6 +23,10 @@ namespace GaliosDen.Game.Art
             public Mesh Solid;
             public Mesh Glow;
             public Mesh Haze;
+            public Mesh Water;
+
+            /// <summary>Set when the water is wide enough to hold an image of the place: its height in the root's frame.</summary>
+            public float? Mirror;
 
             /// <summary>The vertices of the parts that were given a group, in the solid or the glow mesh: a light a scene can put out later.</summary>
             public readonly List<Span> Spans = new List<Span>();
@@ -31,7 +36,8 @@ namespace GaliosDen.Game.Art
                 WorldKit.Discard(Solid);
                 WorldKit.Discard(Glow);
                 WorldKit.Discard(Haze);
-                Solid = Glow = Haze = null;
+                WorldKit.Discard(Water);
+                Solid = Glow = Haze = Water = null;
             }
         }
 
@@ -45,6 +51,9 @@ namespace GaliosDen.Game.Art
             public int Start;
             public int Count;
         }
+
+        /// <summary>Water wider than this (metres) mirrors the place; a puddle only catches the lamps.</summary>
+        private const float MirrorWidth = 4f;
 
         /// <summary>Editor audits only: sees each root with its parts still separate, just before they are baked.</summary>
         public static System.Action<Transform> BeforeBake { get; set; }
@@ -67,6 +76,7 @@ namespace GaliosDen.Game.Art
             var solid = new WorldMeshBuilder();
             var glow = new WorldMeshBuilder();
             var haze = new WorldMeshBuilder();
+            var water = new WorldMeshBuilder();
             var doomed = new List<GameObject>();
             var toLocal = root.worldToLocalMatrix;
 
@@ -83,6 +93,7 @@ namespace GaliosDen.Game.Art
                 if (material == art.toon) target = solid;
                 else if (material == art.glowAdditive) target = glow;
                 else if (material == art.glowAlpha) target = haze;
+                else if (renderer.name == "Water" && material == art.Water) target = water;
                 else continue;
 
                 renderer.GetPropertyBlock(block);
@@ -99,7 +110,8 @@ namespace GaliosDen.Game.Art
                 if (target != solid || shade == null)
                 {
                     int first = target.VertexCount;
-                    target.Append(filter.sharedMesh, matrix, color, target != solid);
+                    if (target == solid) solid.AppendSurface(filter.sharedMesh, matrix, color, null, 1f, order);
+                    else target.Append(filter.sharedMesh, matrix, color, true);
                     if (group > 0 && target != haze) spans.Add(new Span { Group = group, Glow = target == glow, Start = first, Count = target.VertexCount - first });
                     if (target == glow && shade != null) solids.Add(new Part { Mesh = filter.sharedMesh, Matrix = matrix, Color = color, Glow = true });
                     continue;
@@ -120,8 +132,10 @@ namespace GaliosDen.Game.Art
                 Solid = solid.VertexCount > 0 ? solid.ToMesh(root.name + " (solid)") : null,
                 Glow = glow.VertexCount > 0 ? glow.ToMesh(root.name + " (glow)") : null,
                 Haze = haze.VertexCount > 0 ? haze.ToMesh(root.name + " (haze)") : null,
+                Water = water.VertexCount > 0 ? water.ToMesh(root.name + " (water)") : null,
             };
             baked.Spans.AddRange(spans);
+            if (baked.Water != null && baked.Water.bounds.size.x > MirrorWidth) baked.Mirror = baked.Water.bounds.center.y;
             return baked;
         }
 
@@ -143,7 +157,8 @@ namespace GaliosDen.Game.Art
             foreach (var part in parts)
             {
                 if (part.Glow) shade.Glow(part.Mesh, part.Matrix, part.Color);
-                else if (part.Color.a <= 0.02f) shade.Block(part.Mesh, part.Matrix);
+                else if (part.Color.a <= WorldSurface.Lit) shade.Block(part.Mesh, part.Matrix);
+                else shade.Ember(part.Mesh, part.Matrix, part.Color);
             }
 
             shade.Settle();
@@ -151,9 +166,9 @@ namespace GaliosDen.Game.Art
             {
                 if (part.Glow) continue;
                 int first = solid.VertexCount;
-                bool plain = !shade.Ready || part.Color.a > 0.02f || (focus.HasValue && !focus.Value.Contains(part.Matrix.MultiplyPoint3x4(part.Mesh.bounds.center)));
-                if (plain) solid.Append(part.Mesh, part.Matrix, part.Color, false);
-                else solid.AppendShaded(part.Mesh, part.Matrix, part.Color, shade, WorldShade.Tone(part.Mesh, part.Matrix, part.Order));
+                bool plain = !shade.Ready || part.Color.a > WorldSurface.Lit || (focus.HasValue && !focus.Value.Contains(part.Matrix.MultiplyPoint3x4(part.Mesh.bounds.center)));
+                float tone = part.Color.a > WorldSurface.Lit ? 1f : WorldShade.Tone(part.Mesh, part.Matrix, part.Order);
+                solid.AppendSurface(part.Mesh, part.Matrix, part.Color, plain ? null : shade, tone, part.Order);
                 if (part.Group > 0) spans.Add(new Span { Group = part.Group, Start = first, Count = solid.VertexCount - first });
             }
         }
@@ -178,6 +193,21 @@ namespace GaliosDen.Game.Art
             if (baked.Solid != null) Renderer(root, "Baked", baked.Solid, art.Masonry);
             if (baked.Glow != null) Renderer(root, "BakedGlow", baked.Glow, art.glowAdditive);
             if (baked.Haze != null) Renderer(root, "BakedHaze", baked.Haze, art.glowAlpha);
+            if (baked.Water != null) Renderer(root, "BakedWater", baked.Water, art.Water);
+            if (baked.Mirror.HasValue) AttachImage(root, baked, art, baked.Mirror.Value);
+        }
+
+        /// <summary>Hangs the image of a baked place under the water at <paramref name="level"/> (in the root's frame).</summary>
+        public static void AttachImage(Transform root, Baked baked, GameArt art, float level)
+        {
+            if (baked.Solid != null) Turn(Renderer(root, "Image", baked.Solid, art.Mirror));
+            if (baked.Glow != null) Turn(Renderer(root, "ImageGlow", baked.Glow, art.MirrorGlow));
+
+            void Turn(Renderer image)
+            {
+                image.transform.localPosition = new Vector3(0, level * 2f, 0);
+                image.transform.localScale = new Vector3(1f, -1f, 1f);
+            }
         }
 
         /// <summary>

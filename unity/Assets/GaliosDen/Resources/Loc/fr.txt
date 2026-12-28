@@ -16071,3 +16071,18 @@ msgstr "Partir"
 
 msgid "SPACE"
 msgstr "ESPACE"
+
+msgid "Graphics"
+msgstr "Graphismes"
+
+msgid "Auto: what this device runs smoothly"
+msgstr "Auto : ce qui reste fluide ici"
+
+msgid "High: real shadows and glow"
+msgstr "Élevés : vraies ombres et lueurs"
+
+msgid "Light: less work for this device"
+msgstr "Légers : ménage cet appareil"
+
+msgid "CREDITS"
+msgstr "GÉNÉRIQUE"

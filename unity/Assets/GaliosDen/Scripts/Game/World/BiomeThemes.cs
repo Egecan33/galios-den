@@ -54,6 +54,25 @@ namespace GaliosDen.Game.World
         /// <summary>Darkness around the fight: x where walls meet the floor, y in the vault, z in the foreground, w in the corners (0 to 1).</summary>
         public Vector4 Depth { get; private set; }
 
+        /// <summary>The colour the shade side of this place leans to (grey one half is neutral); alpha is how far.</summary>
+        public Color Shade { get; private set; }
+
+        /// <summary>The colour of the haze around the far gate; alpha is how strongly it glows.</summary>
+        public Color HazeGlow { get; private set; }
+
+        /// <summary>How wide the haze glows around the gate, in metres.</summary>
+        public float HazeWidth { get; private set; }
+
+        /// <summary>Mist on the floor (alpha is its thickness), and how it lies: x thinning with height, y metres ahead where it begins.</summary>
+        public Color Mist { get; private set; }
+        public Vector2 MistShape { get; private set; }
+
+        /// <summary>The colour finish on High.</summary>
+        public Grade Grade { get; private set; }
+
+        /// <summary>Moonlight through a row of windows; clear where a place has none.</summary>
+        public Color Moon { get; private set; }
+
         /// <summary>Colour of real fire light and of flames.</summary>
         public Color Fire { get; private set; }
         public Color FireCore { get; private set; }
@@ -98,6 +117,16 @@ namespace GaliosDen.Game.World
             Mote = Palette.Hex(0xD9CCFF),
             GlowPulse = 0.08f,
             UiTint = Palette.Hex(0xA898FF),
+            Shade = Palette.Hex(0x6B4C86).WithAlpha(0.85f),
+            HazeGlow = Palette.Hex(0xB07AE0).WithAlpha(0.75f),
+            HazeWidth = 5f,
+            Grade = new Grade
+            {
+                Darks = Palette.Hex(0x6A4C9E).WithAlpha(0.35f), Lights = Palette.Hex(0xA08070).WithAlpha(0.18f),
+                Saturation = 1.06f, Contrast = 1.05f, Bloom = 0.62f, Vignette = 0.22f,
+            },
+            Mist = Palette.Hex(0x6A479E).WithAlpha(0.5f),
+            MistShape = new Vector2(1.1f, 7f),
             Depth = new Vector4(0.35f, 0.2f, 0.36f, 0.28f),
         };
 
@@ -132,6 +161,16 @@ namespace GaliosDen.Game.World
             Mote = Palette.Hex(0xFFDF8A),
             GlowPulse = 0.12f,
             UiTint = Palette.Hex(0x4FE0C8),
+            Shade = Palette.Hex(0x5A5C96).WithAlpha(0.8f),
+            HazeGlow = Palette.Hex(0x3A5FA8).WithAlpha(0.6f),
+            HazeWidth = 5f,
+            Grade = new Grade
+            {
+                Darks = Palette.Hex(0x40549E).WithAlpha(0.38f), Lights = Palette.Hex(0xA0855E).WithAlpha(0.2f),
+                Saturation = 1.08f, Contrast = 1.06f, Bloom = 0.6f, Vignette = 0.24f,
+            },
+            Mist = Palette.Hex(0x2C3A78).WithAlpha(0.35f),
+            MistShape = new Vector2(1.2f, 8f),
             Depth = new Vector4(0.3f, 0.18f, 0.28f, 0.26f),
         };
 
@@ -166,6 +205,16 @@ namespace GaliosDen.Game.World
             Mote = Palette.Hex(0xFF9A3A),
             GlowPulse = 0.22f,
             UiTint = Palette.Hex(0xFF8A3D),
+            Shade = Palette.Hex(0x7A4A5C).WithAlpha(0.85f),
+            HazeGlow = Palette.Hex(0xD8683A).WithAlpha(0.8f),
+            HazeWidth = 5.5f,
+            Grade = new Grade
+            {
+                Darks = Palette.Hex(0x7A405E).WithAlpha(0.35f), Lights = Palette.Hex(0xB0804E).WithAlpha(0.24f),
+                Saturation = 1.06f, Contrast = 1.07f, Bloom = 0.72f, Vignette = 0.24f,
+            },
+            Mist = Palette.Hex(0x7A3038).WithAlpha(0.45f),
+            MistShape = new Vector2(1f, 7f),
             Depth = new Vector4(0.3f, 0.18f, 0.42f, 0.3f),
         };
 
@@ -200,6 +249,17 @@ namespace GaliosDen.Game.World
             Mote = Palette.Hex(0xDED8F5),
             GlowPulse = 0.04f,
             UiTint = Palette.Hex(0xE04A5F),
+            Shade = Palette.Hex(0x5C5490).WithAlpha(0.8f),
+            HazeGlow = Palette.Hex(0x7A62B8).WithAlpha(0.55f),
+            HazeWidth = 5f,
+            Moon = new Color(1f, 0.97f, 1.3f, 1f),
+            Grade = new Grade
+            {
+                Darks = Palette.Hex(0x4A4E9C).WithAlpha(0.36f), Lights = Palette.Hex(0x9A94A8).WithAlpha(0.14f),
+                Saturation = 1.04f, Contrast = 1.06f, Bloom = 0.6f, Vignette = 0.24f,
+            },
+            Mist = Palette.Hex(0x3E3468).WithAlpha(0.35f),
+            MistShape = new Vector2(1.2f, 8f),
             Depth = new Vector4(0.3f, 0.15f, 0.24f, 0.24f),
         };
 
@@ -234,6 +294,16 @@ namespace GaliosDen.Game.World
             Mote = Palette.Hex(0xB8A8FF),
             GlowPulse = 0.18f,
             UiTint = Palette.Hex(0x8F6BFF),
+            Shade = Palette.Hex(0x54509A).WithAlpha(0.85f),
+            HazeGlow = Palette.Hex(0x8A6CE0).WithAlpha(0.75f),
+            HazeWidth = 6f,
+            Grade = new Grade
+            {
+                Darks = Palette.Hex(0x4E48A6).WithAlpha(0.38f), Lights = Palette.Hex(0xA07C86).WithAlpha(0.18f),
+                Saturation = 1.08f, Contrast = 1.06f, Bloom = 0.68f, Vignette = 0.26f,
+            },
+            Mist = Palette.Hex(0x3E3C96).WithAlpha(0.6f),
+            MistShape = new Vector2(0.8f, 6f),
             Depth = new Vector4(0.35f, 0.18f, 0.42f, 0.3f),
         };
 
@@ -252,6 +322,8 @@ namespace GaliosDen.Game.World
                 float dark = Mathf.Min(step * BiomeThemes.DeepDarkenPerFloor, BiomeThemes.DeepDarkenMax);
                 float vivid = 1f + Mathf.Min(step * BiomeThemes.DeepSaturatePerFloor, BiomeThemes.DeepSaturateMax);
                 t.Fog = Darken(Fog, dark);
+                t.Mist = Darken(Mist, dark).WithAlpha(Mist.a);
+                t.HazeGlow = Darken(HazeGlow, dark * 0.5f).WithAlpha(HazeGlow.a);
                 t.Stone = Darken(Stone, dark * 0.8f);
                 t.StoneLight = Darken(StoneLight, dark * 0.8f);
                 t.StoneDark = Darken(StoneDark, dark);

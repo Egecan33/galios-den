@@ -28,6 +28,7 @@ namespace GaliosDen.Core.Meta
         public bool HapticsOff;
         public bool TipsOff;
         public bool VisualCues;
+        public int Graphics;
         public string HallMusic = string.Empty;
         public readonly HashSet<string> SkippedLessons = new HashSet<string>();
 
@@ -111,6 +112,7 @@ namespace GaliosDen.Core.Meta
             state.HapticsOff = settings.hapticsOff;
             state.TipsOff = settings.tipsOff;
             state.VisualCues = settings.visualCues;
+            state.Graphics = settings.graphics >= 0 && settings.graphics <= 2 ? settings.graphics : 0;
             state.HallMusic = settings.hallMusic ?? string.Empty;
             foreach (var id in settings.skippedLessons ?? new List<string>())
             {
@@ -181,6 +183,7 @@ namespace GaliosDen.Core.Meta
                     language = state.Language ?? string.Empty,
                     tipsOff = state.TipsOff,
                     visualCues = state.VisualCues,
+                    graphics = state.Graphics,
                     hallMusic = state.HallMusic ?? string.Empty,
                     skippedLessons = state.SkippedLessons.OrderBy(id => id, StringComparer.Ordinal).ToList(),
                 },

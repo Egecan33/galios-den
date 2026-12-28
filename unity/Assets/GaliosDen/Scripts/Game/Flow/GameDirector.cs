@@ -174,6 +174,9 @@ namespace GaliosDen.Game.Flow
             _houseNames = new SeededRandom((context.Options.Seed ?? Autopilot.SeedFromClock()) ^ 0x40B5EFA3E5ul);
 
             _scenes = new ScenePlayer(context, heir => RebuildHero(heir), MenuPose, () => HallTrackKeys(reshuffle: true));
+            // A scene pulls the eye to who is speaking, and a heavy blow shakes the picture: both live in the last pass.
+            _scenes.Focused += SceneGrade.Focus;
+            context.Fx.HeavyBlow += SceneGrade.Blow;
 
             var family = context.Progression;
             HouseStyle.Use(family.Live.Wardrobe);
@@ -295,6 +298,12 @@ namespace GaliosDen.Game.Flow
             {
                 family.VisualCues = on;
                 ApplySettings();
+            };
+            context.Settings.CurrentGraphics = () => (GraphicsChoice)family.Graphics;
+            context.Settings.GraphicsChosen += choice =>
+            {
+                family.Graphics = (int)choice;
+                GraphicsQuality.Choose(choice);
             };
             context.Settings.HapticsChanged += on =>
             {
@@ -2267,6 +2276,7 @@ namespace GaliosDen.Game.Flow
             _c.Camera.ReducedMotion = reduced;
             _c.Time.ReducedMotion = reduced;
             _c.Fx.ReducedMotion = reduced;
+            WorldAtmosphere.Calm = SceneGrade.Calm = reduced;
             _c.Popups.ReducedMotion = reduced;
             _c.Speech.ReducedMotion = reduced;
             _c.Popups.Damage.ReducedMotion = reduced;

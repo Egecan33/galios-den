@@ -73,7 +73,7 @@ namespace GaliosDen.Game.Art
         }
 
         public Transform Rock(Transform parent, int variant, Vector3 position, Vector3 scale, Color color, Vector3 euler = default) =>
-            Solid(parent, WorldMeshes.Rock(variant), position, scale, color, euler);
+            Solid(parent, WorldMeshes.Boulder(variant), position, scale, color, euler);
 
         public Transform Prism(Transform parent, int sides, Vector3 position, Vector3 scale, Color color, Vector3 euler = default, float emission = 0) =>
             Solid(parent, WorldMeshes.Prism(sides), position, scale, color, euler, emission);
@@ -102,6 +102,23 @@ namespace GaliosDen.Game.Art
         {
             if (Muted) return null;
             var renderer = Part(parent, "Haze", mesh, position, scale, euler, Art.glowAlpha);
+            Tint(renderer, color);
+            return renderer.transform;
+        }
+
+        /// <summary>A piece of sky, in its own vertex colours. Higher <paramref name="layer"/> draws over lower.</summary>
+        public Transform Sky(Transform parent, Mesh mesh, Vector3 position, int layer)
+        {
+            var renderer = Part(parent, "Sky", mesh, position, Vector3.one, Vector3.zero, Art.Sky);
+            renderer.sortingOrder = -100 + layer;
+            return renderer.transform;
+        }
+
+        /// <summary>A sheet of still water. <paramref name="color"/> is the water's own; its alpha is how much it hides what lies below. Bakes into the root's water mesh.</summary>
+        public Transform Water(Transform parent, Mesh mesh, Vector3 position, Vector3 scale, Color color, Vector3 euler = default)
+        {
+            if (Muted) return null;
+            var renderer = Part(parent, "Water", mesh, position, scale, euler, Art.Water);
             Tint(renderer, color);
             return renderer.transform;
         }
@@ -148,7 +165,7 @@ namespace GaliosDen.Game.Art
         public Transform Shadow(Transform parent, Vector3 position, float size, float strength = 0.5f) =>
             Haze(parent, MeshFactory.Quad, position + Vector3.up * 0.01f, new Vector3(size, size, 1), new Color(0, 0, 0, strength), new Vector3(90, 0, 0));
 
-        /// <summary>A real point light without shadows. Kept rare: four pixel lights are all the frame affords.</summary>
+        /// <summary>A live lamp without shadows, for flames that move the light on the cast. Kept rare: the shader adds up at most eight (<see cref="World.WorldLamps"/>).</summary>
         public Light Lamp(Transform parent, Vector3 position, Color color, float range, float intensity)
         {
             var go = new GameObject("Lamp");
@@ -160,7 +177,9 @@ namespace GaliosDen.Game.Art
             light.range = range;
             light.intensity = intensity;
             light.shadows = LightShadows.None;
-            light.renderMode = LightRenderMode.Auto;
+            // The toon shader reads the lamps from World.WorldLamps; per vertex, Unity never draws a pass of its own for them.
+            light.renderMode = LightRenderMode.ForceVertex;
+            go.AddComponent<World.WorldLamp>();
             return light;
         }
 
