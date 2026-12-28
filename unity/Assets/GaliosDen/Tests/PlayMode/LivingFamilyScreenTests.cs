@@ -95,6 +95,8 @@ namespace GaliosDen.Game.Tests
             if (Gallery) { yield return UiHarness.Wait(1.0f); yield return UiHarness.Capture("family-chronicle-sheet"); }
             Assert.That(UiHarness.Problems("ChronicleSheet", new[] { "Card" }), Is.Empty);
             Assert.That(UiHarness.Problems("ChronicleSheet/Card", new[] { "Close" }), Is.Empty, "the button sits inside the card");
+            var card = UiHarness.Find("ChronicleSheet/Card").GetComponent<RectTransform>();
+            Assert.That(card.rect.height, Is.LessThan(summary.Chronicle.Count <= 4 ? 1100f : 1381f), "a few lines do not lie in an empty page");
 
             UiHarness.Find("Hall/MeetChildren").GetComponent<CarvedButton>().Press();
             yield return UiHarness.Wait(1.4f);

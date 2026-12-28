@@ -21,6 +21,12 @@ namespace GaliosDen.Game.UI
     {
         private const float Width = 1000f;
         private const float Height = 1380f;
+
+        /// <summary>The card is as tall as its lines need, between this and <see cref="Height"/>: two lines do not lie in an empty page.</summary>
+        private const float LeastHeight = 720f;
+
+        /// <summary>What the card keeps above the list (picture, title, years) and below it (the button).</summary>
+        private const float HeadRoom = 288f, FootRoom = 176f;
         private const float RowGap = UiSpace.M;
 
         /// <summary>The picture at the left of a line, and where its words begin.</summary>
@@ -101,8 +107,8 @@ namespace GaliosDen.Game.UI
             _ui.Chrome.Divider(_card, top, new Vector2(0, -270), 760f, 0.6f);
 
             var body = UiKit.Stretch(_card, "Body");
-            body.offsetMin = new Vector2(UiSpace.Edge, 176);
-            body.offsetMax = new Vector2(-UiSpace.Edge, -288);
+            body.offsetMin = new Vector2(UiSpace.Edge, FootRoom);
+            body.offsetMax = new Vector2(-UiSpace.Edge, -HeadRoom);
             _scroll = UiKit.Scroll(body, "Scroll", Vector4.zero, out _content);
             // A long chronicle fades out at both ends instead of being cut through a line.
             _scroll.viewport.GetComponent<RectMask2D>().softness = new Vector2Int(0, Soft);
@@ -156,6 +162,7 @@ namespace GaliosDen.Game.UI
 
             Lines = shown;
             _content.sizeDelta = new Vector2(0, y + SoftPad);
+            _card.sizeDelta = new Vector2(Width, Mathf.Clamp(HeadRoom + y + SoftPad + FootRoom, LeastHeight, Height));
             _content.anchoredPosition = Vector2.zero;
             _scroll.velocity = Vector2.zero;
             SheetMotion.Arrive(_root, _group, _card);

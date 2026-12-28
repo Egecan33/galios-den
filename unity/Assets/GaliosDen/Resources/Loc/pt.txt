@@ -16165,3 +16165,6 @@ msgstr "Aperte a seta na direção de cada dardo que vem voando para rebater."
 
 msgid "Beat the four bosses back to back."
 msgstr "Venceu os quatro chefes, um atrás do outro."
+
+msgid "spouse"
+msgstr "cônjuge"

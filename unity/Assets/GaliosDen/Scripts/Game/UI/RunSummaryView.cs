@@ -595,6 +595,9 @@ namespace GaliosDen.Game.UI
             _deeds.fontSize = UiSpace.MinText;
             _deeds.color = TypeKit.Parchment;
             _deeds.textWrappingMode = TextWrappingModes.NoWrap;
+            _deeds.enableAutoSizing = true; // a long deed shrinks a little before its last words are cut
+            _deeds.fontSizeMin = 24f;
+            _deeds.fontSizeMax = UiSpace.MinText;
             _deeds.overflowMode = TextOverflowModes.Ellipsis;
             _boardLine = _ui.Type.Text(_live, "Board", "", TextStyle.Caption, left, new Vector2(164 + 402, -164), new Vector2(804, 44), TextAlignmentOptions.Left);
             _boardLine.fontSize = UiSpace.MinText;

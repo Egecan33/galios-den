@@ -16595,3 +16595,6 @@ msgstr "Uçup gelen her darta doğru oka bas, çelip at."
 
 msgid "Beat the four bosses back to back."
 msgstr "Dört muhafızı art arda devirdi."
+
+msgid "spouse"
+msgstr "eş"

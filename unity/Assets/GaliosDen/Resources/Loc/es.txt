@@ -16567,3 +16567,6 @@ msgstr "Pulsa la flecha hacia cada dardo cuando llegue para apartarlo."
 
 msgid "Beat the four bosses back to back."
 msgstr "Venció a los cuatro jefes seguidos."
+
+msgid "spouse"
+msgstr "cónyuge"

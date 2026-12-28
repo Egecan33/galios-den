@@ -16152,3 +16152,6 @@ msgstr "Appuie sur la flèche vers chaque fléchette qui arrive pour l'écarter.
 
 msgid "Beat the four bosses back to back."
 msgstr "A vaincu les quatre boss à la suite."
+
+msgid "spouse"
+msgstr "conjoint"

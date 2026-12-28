@@ -453,7 +453,7 @@ namespace GaliosDen.Game.UI
                     }
                     else
                     {
-                        _faceAges[i].text = _living ? (person.IsBlood ? family.Bloodline.AgeOf(person).ToString() : "married in") : person.ClassInfo.Name;
+                        _faceAges[i].text = _living ? (person.IsBlood ? family.Bloodline.AgeOf(person).ToString() : "spouse") : person.ClassInfo.Name;
                         _faceAges[i].color = TypeKit.Parchment;
                     }
                 }

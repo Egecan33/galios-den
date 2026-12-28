@@ -16555,3 +16555,6 @@ msgstr "Drück den Pfeil jedem heranfliegenden Wurfpfeil entgegen, um ihn wegzus
 
 msgid "Beat the four bosses back to back."
 msgstr "Hat die vier Bosse nacheinander besiegt."
+
+msgid "spouse"
+msgstr "Ehepartner"
