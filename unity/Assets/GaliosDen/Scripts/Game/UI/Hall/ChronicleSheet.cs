@@ -230,6 +230,7 @@ namespace GaliosDen.Game.UI
                 case ChronicleKind.LessonsBegun: return IconId.Book;
                 case ChronicleKind.LessonsFinished: return IconId.Laurel;
                 case ChronicleKind.LessonsCutShort: return IconId.Scroll;
+                case ChronicleKind.Missed: return IconId.GearBoots;
                 default: return IconId.Quill;
             }
         }

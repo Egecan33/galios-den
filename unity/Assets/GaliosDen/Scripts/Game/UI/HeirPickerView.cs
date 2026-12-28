@@ -5,6 +5,7 @@ using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Model;
 using GaliosDen.Core.Modes;
+using GaliosDen.Core.Story;
 using GaliosDen.Game.Art;
 using TMPro;
 using UnityEngine;
@@ -47,6 +48,7 @@ namespace GaliosDen.Game.UI
         private TextMeshProUGUI _kicker;
         private TextMeshProUGUI _title;
         private TextMeshProUGUI _subtitle;
+        private string _ofAge;
         private ScrollRect _faceScroll;
         private RectTransform _faceContent;
         private readonly List<Portrait> _faces = new List<Portrait>();
@@ -353,6 +355,7 @@ namespace GaliosDen.Game.UI
             _title.text = "Who goes down?";
             int ready = family.Candidates.Count;
             _subtitle.text = ready == 1 ? "One of the blood is of age" : $"{ready} of the blood are of age";
+            _ofAge = _subtitle.text;
             _reroll.gameObject.SetActive(false);
             _match.gameObject.SetActive(true);
             _choose.Rect.anchoredPosition = new Vector2(166, 100);
@@ -605,6 +608,8 @@ namespace GaliosDen.Game.UI
                 _faceNames[i].color = on && free ? UiColors.Gold : TypeKit.Ivory;
             }
 
+            // Someone close to the last to fall: one line about it in place of the count.
+            if (_living) _subtitle.text = FamilyEcho.ForPicker(_family, _offer[index]) ?? _ofAge;
             Fill(_offer[index]);
             TeachChild(_offer[index]);
             if (changed)

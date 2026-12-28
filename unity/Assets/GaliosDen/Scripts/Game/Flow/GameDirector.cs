@@ -12,6 +12,7 @@ using GaliosDen.Core.Randomness;
 using GaliosDen.Core.Rules;
 using GaliosDen.Core.Simulation;
 using GaliosDen.Core.Runs;
+using GaliosDen.Core.Story;
 using GaliosDen.Core.World;
 using GaliosDen.Game.Art;
 using GaliosDen.Game.Audio;
@@ -181,7 +182,13 @@ namespace GaliosDen.Game.Flow
 
             context.Ui.Cue += PlayCue;
             // Codex pages read go to disk when their sheet or the Codex closes (CodexPage.SaveWanted).
-            if (context.Hall.CodexPage != null) context.Hall.CodexPage.SaveWanted += SaveNow;
+            if (context.Hall.CodexPage != null)
+            {
+                context.Hall.CodexPage.SaveWanted += SaveNow;
+                context.Hall.CodexPage.EntryShown += entry => ReadAloud(entry != null && entry.Known ? LedgerPages.WithKey(entry.Key) : null);
+            }
+
+            context.Summary.Reading += ReadOnTheSummary;
             context.Ui.CueAt += PlayCue;
             context.Hall.Bind(family);
             context.Summary.Bind(family);
@@ -324,6 +331,7 @@ namespace GaliosDen.Game.Flow
         {
             _c.Fx.Tick();
             _input.Poll();
+            if (_input.Strike || _input.Confirm) _presenter.Speech.MoveOn();
 
             if (_run != null && !_run.IsOver && _screen == Screen.Playing) _c.Hud.SetSand(_run.SandLeft);
 
@@ -386,7 +394,8 @@ namespace GaliosDen.Game.Flow
                         if (_input.Confirm) _gateChoice = true;
                         break;
                     case Screen.Result:
-                        if (_flow == null && (_input.Confirm || AutopilotWaited(3f))) _c.Summary.ContinueButton.Press();
+                        if (_input.Confirm && _c.Summary.PageSheet != null && _c.Summary.PageSheet.Open) _c.Summary.PageSheet.Close();
+                        else if (_flow == null && (_input.Confirm || AutopilotWaited(3f))) _c.Summary.ContinueButton.Press();
                         break;
                     case Screen.Growth:
                         if (_flow == null && !LessonCard.AnyShowing && (_input.Confirm || AutopilotWaited(2f))) Begin(ToPicker());
@@ -898,6 +907,7 @@ namespace GaliosDen.Game.Flow
             _run.FloorStarted += plan => _presenter.EnterFloor(plan.Floor);
             _presenter.Tutorial = !Family.TutorialDone;
             _presenter.LessonsOn = _autopilot == null || _c.Options.Lessons;
+            _presenter.Speech.Patient = _autopilot == null;
             // The run first, so the encounter's view exists before the duel speaks about it (a Haunted ghost strikes as it starts).
             _presenter.BindRun(_run, _runHeir);
             _duel = new Duel(_run);
@@ -1297,6 +1307,7 @@ namespace GaliosDen.Game.Flow
             bool shut = _run.EventGateShut;
             _c.Gate.Show(_run.Floor, _run.Gold, hero.Hp, hero.MaxHp, NextBossName(), _run.ServantsMet, _run.Stats.GearFound.Count, shut);
             _c.Gate.SetPact(_run.GateToll, _run.GateSealed);
+            RememberAtTheGate();
             while (_gateChoice == null)
             {
                 if (_autopilot != null && !_paused && Time.unscaledTime - _screenSince > 1.2f) _gateChoice = !_autopilot.ShouldEscape(_run) || !_run.CanEscape;
@@ -1306,6 +1317,7 @@ namespace GaliosDen.Game.Flow
             }
 
             _c.Gate.Hide();
+            _presenter.Speech.Clear();
             SetScreen(Screen.Playing);
             if (_gateChoice == true)
             {
@@ -1319,6 +1331,14 @@ namespace GaliosDen.Game.Flow
                 string toll = _run.Report.GateToll > 0 ? $"  ·  the gate took {_run.Report.GateToll}" : string.Empty;
                 _c.Popups.Banner("ESCAPED!", $"{_run.Gold} gold banked{toll}", Palette.Gold, 0.8f);
             }
+        }
+
+        /// <summary>The next floor's boss took a parent of this heir, or the last of the house to fall: one line over the gate's card.</summary>
+        private void RememberAtTheGate()
+        {
+            int next = _run.Floor + 1;
+            if (_run.Rules.HeirSource != HeirSource.CurrentHeir || NextBossName() == null) return;
+            _presenter.Speech.Remember(FamilyEcho.AtTheDoor(Family, _run.WakesUltimate(next) ? BossId.UltimateGalio : BossCatalog.BossFor(next), _runHeir));
         }
 
         /// <summary>Down the stairs: the next floor's theme is set as it starts (<see cref="Run.FloorStarted"/>).</summary>
@@ -1360,7 +1380,7 @@ namespace GaliosDen.Game.Flow
             Family.InTheDen = false;
             var summary = Record(report);
             DropRun();
-            yield return new WaitForSeconds(fell ? 1.5f : 1.0f);
+            yield return new WaitForSeconds(fell ? CombatPresenter.FallSeconds : 1.0f);
             yield return WaitHold();
 
             _lastOutcome = fell ? "fallen" : "escaped";
@@ -1386,6 +1406,20 @@ namespace GaliosDen.Game.Flow
             // One lesson at a time: two cards at once would each wait for the other's tap.
             if (summary != null && summary.Bounties.Count > 0) yield return TeachBounty();
             yield return TeachSummary(summary);
+        }
+
+        /// <summary>The page found with this descent was opened on the summary: it counts as read in the Codex too.</summary>
+        private void ReadOnTheSummary(LedgerPage page)
+        {
+            if (page != null && Family.Codex.Read(page.Key)) SaveNow();
+            ReadAloud(page);
+        }
+
+        /// <summary>A ledger page is up and is read aloud where a recording exists; null hushes it.</summary>
+        private void ReadAloud(LedgerPage page)
+        {
+            _c.Sound.Hush();
+            if (page != null) _c.Sound.Speak(VoiceBank.Clip(page.VoiceId));
         }
 
         /// <summary>
@@ -1972,6 +2006,7 @@ namespace GaliosDen.Game.Flow
             _c.Time.ReducedMotion = reduced;
             _c.Fx.ReducedMotion = reduced;
             _c.Popups.ReducedMotion = reduced;
+            _c.Speech.ReducedMotion = reduced;
             Motion.Reduced = reduced;
             MagicText.Reduced = reduced;
             _c.Sound.SetMuted(Family.Muted || _c.Options.Muted);

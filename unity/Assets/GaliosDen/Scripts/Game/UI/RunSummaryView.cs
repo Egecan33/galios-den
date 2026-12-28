@@ -7,6 +7,7 @@ using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Locale;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Modes;
+using GaliosDen.Core.Story;
 using GaliosDen.Game.Art;
 using TMPro;
 using UnityEngine;
@@ -114,6 +115,15 @@ namespace GaliosDen.Game.UI
 
         /// <summary>The row that says how many years passed at home with this descent; null when none did.</summary>
         public RectTransform YearsRow { get; private set; }
+
+        /// <summary>The row of the ledger page found with this descent; a tap opens it. Null when none was.</summary>
+        public RectTransform PageRow { get; private set; }
+
+        /// <summary>The page itself, held up over the summary; made when one is first read.</summary>
+        public LedgerSheet PageSheet { get; private set; }
+
+        /// <summary>A page of the ledger is being read (null: it was put down again).</summary>
+        public event Action<LedgerPage> Reading;
 
         public static RunSummaryView Create(UiContext ui, Transform parent)
         {
@@ -435,6 +445,7 @@ namespace GaliosDen.Game.UI
             _extraTexts.Clear();
             BountyRow = null;
             YearsRow = null;
+            PageRow = null;
             BodyRow = null;
             BrokeRow = null;
             float y = 0f;
@@ -450,6 +461,7 @@ namespace GaliosDen.Game.UI
                 if (summary.GoldLost > 0 && !end.Escaped) Extra(ref y, ref n, IconId.Coin, UiColors.Danger, $"{summary.GoldLost} gold lost in the den" + (summary.VaultKept > 0 ? $", {summary.VaultKept} still came home" : ""));
                 PactExtras(ref y, ref n, end, summary);
                 GearLines(ref y, ref n, summary, heir);
+                StoryLines(ref y, ref n, summary);
                 if (summary.SagaEnded) Extra(ref y, ref n, IconId.Crown, UiColors.Gold, "The First Keeper falls. The saga is ended.");
                 if (summary.NewBestScore) Extra(ref y, ref n, IconId.Star, UiColors.Gold, $"New best score: {summary.Score}");
                 if (summary.NewDeepestFloor) Extra(ref y, ref n, IconId.Descend, UiColors.Gold, $"Deepest floor yet: {end.Floor}");
@@ -562,6 +574,29 @@ namespace GaliosDen.Game.UI
                     Loc.Format(broke == 1 ? "Broke: {items}. Mend it in the Armory" : "Broke: {items}. Mend them in the Armory",
                         ("items", GearUi.List(GearUi.Sorted(summary.GearBroke, false), broke > 2 ? 1 : 2))));
             }
+        }
+
+        /// <summary>Whom of the house this run was about, and the torn page it turned up. The page never falls off a full plate.</summary>
+        private void StoryLines(ref float y, ref int n, RunSummary summary)
+        {
+            if (summary.Echo != null && n < MaxExtras - (summary.Page != null ? 1 : 0)) Extra(ref y, ref n, IconId.Candle, UiColors.Parchment, summary.Echo);
+            if (summary.Page == null) return;
+            var page = summary.Page;
+            PageRow = Extra(ref y, ref n, IconId.Scroll, UiColors.Gold, "On the stairs: a torn page");
+            if (PageRow != null) LedgerSheet.Offer(_ui, PageRow, () => ReadPage(page));
+        }
+
+        /// <summary>Holds the page up.</summary>
+        public void ReadPage(LedgerPage page)
+        {
+            if (PageSheet == null)
+            {
+                PageSheet = LedgerSheet.Create(_ui, _root);
+                PageSheet.Closed += () => Reading?.Invoke(null);
+            }
+
+            PageSheet.Show(page);
+            Reading?.Invoke(page);
         }
 
         /// <summary>The den events line of the last summary shown, or null when the run met none.</summary>
