@@ -463,6 +463,35 @@ The owner's ask: the ones at home should be how the next generation happens, the
 
 Escape banks all carried gold. A fall sends a fifth of the purse home (the heir's purse, `Manor.VaultKeepPercent` at level 0) and the Family Vault raises that to 30%, 40% and 50%; the rest is lost. The run summary calls it "SENT HOME". (Before the economy pass of December 2026 a fall kept nothing without the Vault: a new player who fell on floors 1 to 3 banked about 7 gold a descent.)
 
+## The story in the runs
+
+Nobody explains the den. The wardens remember the house, the Hexmother's torn pages turn up on the stairs, and the family says one line about whoever did not come home. Tone: dry, short, a little wicked, then suddenly not. No line says what the picture already shows.
+
+### Wardens talk
+
+- **When.** As they walk in, at a change of phase (the First Keeper and Ultimate Gabalio at each; the others once, early for a house that has never beaten them, at the last turn for one that has), over a fallen heir, and when they are beaten. Shades of the family speak too. Every other enemy keeps its floating one-liner, and a shade whose body still holds gear still says that first.
+- **What is said** comes from the save and the run, never from the run's dice (`Core/Story`: `WardenLines` is the table, `StoryFacts` what they can know, `StoryPicker` the choice). The same seed is still the same run.
+  - They know the house by the fights: who fell to them, how long ago, whose child stands there now, how often they were beaten, whether the last descent ended right here, whether they were beaten further up in this very descent, which heirloom of theirs the family wears.
+  - A line said once in the life of a house comes first, then a memory of the family, then something they notice, then small talk. A memory rests for a few meetings, no line comes twice in a row, and of what is left the one said longest ago is next.
+  - Gabalio's lines move with the whole relation (55 of them): a bored doorman, then someone who knows your boots, then the brother at the gate. After the true end he holds the gate open and fights all the same, because it is a gate.
+  - The Daily Den's hero is a guest: no memories, no first meeting, nothing about kin.
+- **Voices.** Each can be told apart without the name: Gabalio a tired doorman with old pride, the Hexmother exact and tender, the Colossus several people finishing one sentence, the Shade Knight a relative who corrects your stance, the First Keeper warm.
+- **The plate** (`SpeechPlate`): one plate low on the screen, over the heir's back and the two round buttons, never over the enemy. Name in the speaker's colour, one line in IM Fell at 48 units, two rows at most and about the same length. Letters appear at 52 a second; with reduced motion the line is simply there. It takes no taps and stands still while the game does.
+- **Time.** A line is shown inside the entrance the fight already has and may keep it at most 1.2 seconds longer (`WardenSpeech.MostWait`). A tap sends it away. It is always gone before the challenge begins. At a phase change it adds nothing; a beaten warden's last word never holds the spoils or the stairs. The autopilot does not wait for lines.
+- **Sound.** Every line has an id, and `VoiceBank` plays `Resources/Voice/en|tr/ID` when that file exists; the music steps back while it does. No recording: the old mumble. Lines with a name or a number in them are never recorded. German and Spanish hear the English voice over their own text.
+- **Scenes.** `WardenSpeech.SceneHasTheWord` is asked as a boss falls. When a scene follows, the warden says nothing here and the scene has the last word.
+
+### The torn ledger
+
+- Twenty-four pages the Hexmother tore from her own book (`LedgerPages`). One is found at the end of a family descent, the earliest that is due; the rest wait for the next ones. Each is due after something the family did (a first fall, a wedding, five wins against Gabalio), and all of it only ever grows, so no page can be missed.
+- The summary says "On the stairs: a torn page" with READ beside it. The page opens as itself: a torn leaf, her words, the small ink drawing she left on it (24 drawings, `LedgerArt`, all strokes in code). That row never falls off a full summary.
+- The Codex shelf shows all twenty-four in order and its sheet holds up the same leaf (`LedgerPaper`), with the arrows under it. A missing page leaves a dark leaf with its number and when it turns up. The late pages change what the early ones meant, so the order matters more than the date.
+- **Old saves** get the pages they have earned at once and quietly, marked new on the shelf. The wardens meet such a house as an old acquaintance: nothing that says "first" is used.
+
+### Family echoes
+
+One line where it matters, about the last to fall and not yet laid to rest: under "Who goes down?" for a child, a brother, a sister or a parent; at the stairs, when the next floor's boss is the one who took a parent or the last of the house; on the summary, when that score was settled or lost again; and one sentence in the chronicle of the year. No gender is ever assumed: "the one who raised you".
+
 ## Meta-progression: the Manor
 
 Gold buys buildings. The whole manor costs 40,750 gold: about 89 runs for a sensible human family with the shrine (73 without it). The first level of every combat building is cheap, so a new player buys something within the first two or three descents; the last levels (Forge and Infirmary 8, Apothecary 4, Training Yard 3, Nursery 3, Family Vault 3, Map Room 3) are the long goals. The five-level Manor (25,350 gold) is still finished after about 65 runs; the raised levels (Forge and Infirmary 6 to 8, Apothecary 4: 15,400 gold, added with the deep-floor pass of December 2026) spend the 290 to 460 gold a descent a finished family used to bank with nothing to buy.
@@ -965,7 +994,7 @@ Five kinds of board: the Daily Den (**fair**), plus class today, class all time,
 
 Every catalog item the player can meet, own, earn or choose has a Codex page, and every mechanic has a lesson.
 
-- **One page per item, with its own picture.** Creatures and bosses, attacks, elite traits, rooms, modes, biomes, classes and their abilities, genes, combos, heirlooms, gear bases, den events, family events, manor buildings, curses, feats, pact conditions, deeds and the rules of the day.
+- **One page per item, with its own picture.** Creatures and bosses, attacks, elite traits, rooms, modes, biomes, classes and their abilities, genes, combos, heirlooms, gear bases, den events, ledger pages, family events, manor buildings, curses, feats, pact conditions, deeds and the rules of the day.
   - Two items of one catalog may share a picture only when they look the same in the game. Today the only case is gear: bases cut from the same model in the same material (five rings, three helms, three boots and a few pairs) are drawn the same on the hero, so their Codex photos match too.
   - Pictures are the thing itself where the game draws it: a photo of the creature, of the heir wearing the gene, of the heir dressed for the class, of the gear model as worn. Otherwise a sketch made for that item (each of the 14 attacks and the rooms without a game of their own have their own `GestureDemo` sketch) or a mark of its own (heirlooms, curses, feats, deeds, rules of the day, buildings, the older elite traits).
   - Guard: `CodexCoverageTests` lists the catalogs. A new item of a listed catalog is checked with no test change; a new catalog must be added to its list.
