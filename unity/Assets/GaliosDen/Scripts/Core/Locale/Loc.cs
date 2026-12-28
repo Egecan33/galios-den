@@ -198,7 +198,7 @@ namespace GaliosDen.Core.Locale
                 {
                     var parts = new List<string>(Parts.Count);
                     foreach (string part in Parts) parts.Add(translator.Slot(part, 0));
-                    return IsList ? ListIn(translator.Language, parts) : string.Join(Separator, parts);
+                    return IsList ? ListIn(translator.Language, parts) : string.Join(Separator == ": " ? LangRules.Colon(translator.Language) + " " : Separator, parts);
                 }
 
                 string target = translator.Lookup(Template);

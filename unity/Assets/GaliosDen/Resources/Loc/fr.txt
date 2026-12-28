@@ -196,7 +196,7 @@ msgstr "Entra dans la maison par alliance."
 
 #: Core/Lineage/Heir.cs:482
 msgid "Has not yet descended."
-msgstr "Attend sa première descente."
+msgstr "Aucune descente à son actif."
 
 #: Core/Lineage/HouseName.cs:109
 msgid "Letters, spaces, hyphens and apostrophes only."
@@ -640,7 +640,7 @@ msgstr "COUP PARFAIT"
 
 #: Core/Runs/DenEventRun.cs:110
 msgid "KILL"
-msgstr "MISE À MORT"
+msgstr "ABATTU"
 
 #: Core/Runs/DenEventRun.cs:456
 msgid "something you never saw"
@@ -868,7 +868,7 @@ msgstr "LA CHAÎNE A CÉDÉ"
 
 #: Game/Challenges/Views/ChainHaulView.cs:87
 msgid "HOLD TO HAUL"
-msgstr "MAINTIENS POUR HISSER"
+msgstr "MAINTIENS ET HISSE"
 
 #: Game/Challenges/Views/ChantView.cs:271
 msgid "off by {0:0} ms"
@@ -876,7 +876,7 @@ msgstr "décalage de {0:0} ms"
 
 #: Game/Challenges/Views/ChantView.cs:286
 msgid "ON THE BEAT"
-msgstr "PILE DANS LE TEMPS"
+msgstr "DANS LE TEMPS"
 
 #: Game/Challenges/Views/ChantView.cs:292
 msgid "IN RHYTHM"
@@ -904,7 +904,7 @@ msgstr "LÂCHE"
 
 #: Game/Challenges/Views/DartHallView.cs:67
 msgid "NOT A SCRATCH"
-msgstr "PAS UNE ÉGRATIGNURE"
+msgstr "PAS UN BLEU"
 
 #: Game/Challenges/Views/DartHallView.cs:67
 msgid "ONE GOT THROUGH"
@@ -1537,11 +1537,11 @@ msgstr "LES PROMESSES DU SANCTUAIRE"
 
 #: Game/UI/Hall/ArmoryPage.cs:287
 msgid "PULL ONCE"
-msgstr "TIRER UNE FOIS"
+msgstr "UN TIRAGE"
 
 #: Game/UI/Hall/ArmoryPage.cs:288
 msgid "PULL TEN"
-msgstr "TIRER DIX FOIS"
+msgstr "DIX TIRAGES"
 
 #: Game/UI/Hall/ArmoryPage.cs:38
 msgid "GEAR"
@@ -1597,7 +1597,7 @@ msgstr "La famille n'a encore rien tiré."
 
 #: Game/UI/Hall/ArmoryPage.cs:651
 msgid "THE BEST ITEM INSIDE"
-msgstr "LE MEILLEUR OBJET DU COFFRET"
+msgstr "LE MEILLEUR OBJET"
 
 #: Game/UI/Hall/ArmoryPage.cs:700
 msgid "LOCKED"
@@ -2095,7 +2095,7 @@ msgstr "Abats le Chevalier de l'Ombre pour débloquer les maléfices de l'antre.
 
 #: Game/UI/Hall/CodexShelves.cs:404
 msgid "Now"
-msgstr "Pour l'instant"
+msgstr "État"
 
 #: Game/UI/Hall/CodexShelves.cs:404
 msgid "Sworn: the next descent is cursed with it."
@@ -2368,7 +2368,7 @@ msgstr "DE PRÈS"
 
 #: Game/UI/Hall/FamilyPage.cs:673
 msgid "As close as it goes."
-msgstr "Impossible d'approcher davantage."
+msgstr "Pas plus près."
 
 #: Game/UI/Hall/FamilyPage.cs:674
 msgid "The whole house is in view."
@@ -2509,7 +2509,7 @@ msgstr "DUOS"
 
 #: Game/UI/Hall/HeirCard.cs:98
 msgid "MARRIED IN  ·  CANNOT GO DOWN"
-msgstr "PAR ALLIANCE  ·  NE PEUT PAS DESCENDRE"
+msgstr "PAR ALLIANCE  ·  NE DESCEND PAS"
 
 #: Game/UI/Hall/HeirCard.cs:98
 msgid "MARRIED IN"
@@ -2622,7 +2622,7 @@ msgstr "Touche un morceau pour l'écouter. La marque ronde le joue dans le Hall.
 
 #: Game/UI/Hall/MusicSheet.cs:97
 msgid "The list is still on its way."
-msgstr "La liste est encore en route."
+msgstr "La liste n'est pas encore là."
 
 #: Game/UI/Hall/ResetProgressSheet.cs:108
 msgid "KEEP MY HOUSE"
@@ -2770,7 +2770,7 @@ msgstr "REVOIR LES ASTUCES"
 
 #: Game/UI/Hall/SettingsSheet.cs:250
 msgid "JUST RESET THEM"
-msgstr "JUSTE LES REMETTRE À ZÉRO"
+msgstr "REMETTRE À ZÉRO"
 
 #: Game/UI/Hall/SettingsSheet.cs:251
 msgid "KEEP THEM"
@@ -2830,7 +2830,7 @@ msgstr "Vraies descentes de Lignée, avec ton manoir, ton équipement et tes rel
 
 #: Game/UI/Hall/TodaySheet.Boards.cs:140
 msgid "Best run ever"
-msgstr "Meilleure descente de tous les temps"
+msgstr "Record absolu"
 
 #: Game/UI/Hall/TodaySheet.Boards.cs:17
 msgid "CREST"
@@ -2938,7 +2938,7 @@ msgstr "LA SAISON"
 
 #: Game/UI/Hall/TodaySheet.cs:365
 msgid "SEASON BOARD"
-msgstr "CLASSEMENT DE LA SAISON"
+msgstr "CLASSEMENT DE SAISON"
 
 #: Game/UI/Hall/TodaySheet.cs:366
 msgid "28 days with its own board and reward track. Every Renown you earn this season counts; the track pays the moment a tier is reached. See RANK."
@@ -3504,7 +3504,7 @@ msgstr "SERMENT"
 
 #: Game/UI/TipChip.cs:84
 msgid "NEW TIP  ·  TAP TO READ"
-msgstr "NOUVELLE ASTUCE  ·  TOUCHE POUR LIRE"
+msgstr "NOUVELLE ASTUCE  ·  À LIRE"
 
 #: catalog: biomes
 msgid "The Crypt"
@@ -3740,7 +3740,7 @@ msgstr "Zombie, mort-vivant de l'antre."
 
 #: catalog: codex facts
 msgid "SHAMBLING: Slow, but hits hard."
-msgstr "TRAÎNE-SAVATES : lent, mais il cogne."
+msgstr "TRAÎNARD : lent, mais il cogne."
 
 #: catalog: codex facts
 msgid "Heavy Slam (SWIPE), Strike (TAP)"
@@ -3824,7 +3824,7 @@ msgstr "Double frappe (TAPE TAPE), Rafale (MARTÈLE)"
 
 #: catalog: codex facts
 msgid "Against its Twin Strike: Answer each one as it closes: tap, then tap again. It says: “One cut is never enough.”"
-msgstr "Contre une double frappe : réponds à chacun quand il se ferme : tape, puis tape encore. Sa devise : « Une seule entaille, ce n'est jamais assez. »"
+msgstr "Contre une double frappe : réponds à chacun quand il se ferme : tape, puis tape encore. Sa devise : « Une entaille n'arrive jamais seule. »"
 
 #: catalog: codex facts
 msgid "Warden, a humanoid of the den."
@@ -3960,7 +3960,7 @@ msgstr "Mage de terre, lanceur de sorts de l'antre."
 
 #: catalog: codex facts
 msgid "BEDROCK: Slow, tough as stone."
-msgstr "SOCLE DE ROCHE : lent, dur comme la pierre."
+msgstr "PUR ROC : lent, dur comme la pierre."
 
 #: catalog: codex facts
 msgid "Heavy Slam (SWIPE), Sigil (TRACE), Weak Spot (HIT THE SPOT)"
@@ -4092,7 +4092,7 @@ msgstr "Cyclope affamé, gros bras de l'antre."
 
 #: catalog: codex facts
 msgid "SMASH: Big red slams."
-msgstr "ÉCRABOUILLEUR : gros coups de massue rouges."
+msgstr "BROYEUR : gros coups de massue rouges."
 
 #: catalog: codex facts
 msgid "Heavy Slam (SWIPE), Grapple (WIGGLE)"
@@ -4140,7 +4140,7 @@ msgstr "Fossoyeur, humanoïde de l'antre."
 
 #: catalog: codex facts
 msgid "DIGGER: Heavy shovel, wide sweeps."
-msgstr "COUPS DE PELLE : pelle lourde, larges balayages."
+msgstr "PELLETEUR : pelle lourde, larges balayages."
 
 #: catalog: codex facts
 msgid "Heavy Slam (SWIPE), Sweep (SWIPE)"
@@ -4368,7 +4368,7 @@ msgstr "Arbalétrier, humanoïde de l'antre."
 
 #: catalog: codex facts
 msgid "SHIELDED: GOOD hits glance off. Armored: GOOD hits glance off its armor and do little."
-msgstr "SOUS BOUCLIER : un simple BIEN ricoche. Blindé : un simple BIEN ricoche sur son armure et ne fait presque rien."
+msgstr "BOUCLIER : un simple BIEN ricoche. Blindé : un simple BIEN ricoche sur son armure et ne fait presque rien."
 
 #: catalog: codex facts
 msgid "Volley (DODGE), Strike (TAP)"
@@ -4780,7 +4780,7 @@ msgstr "Fil d'ombre"
 
 #: Core/Live/Cosmetics.cs:173; catalog: cosmetics
 msgid "Bare Camp"
-msgstr "Camp nu"
+msgstr "Simple bivouac"
 
 #: Core/Live/Cosmetics.cs:173; catalog: cosmetics
 msgid "Only the fire and the tent."
@@ -5432,7 +5432,7 @@ msgstr "Zombie"
 
 #: Core/Model/EnemyCatalog.cs:76; catalog: enemies
 msgid "SHAMBLING"
-msgstr "TRAÎNE-SAVATES"
+msgstr "TRAÎNARD"
 
 #: Core/Model/EnemyCatalog.cs:76; catalog: enemies
 msgid "Slow, but hits hard"
@@ -5520,7 +5520,7 @@ msgstr "Frappe deux fois de suite"
 
 #: Core/Model/EnemyCatalog.cs:86; catalog: enemies
 msgid "One cut is never enough."
-msgstr "Une seule entaille, ce n'est jamais assez."
+msgstr "Une entaille n'arrive jamais seule."
 
 #: Core/Model/EnemyCatalog.cs:87; catalog: enemies
 msgid "Warden"
@@ -5656,7 +5656,7 @@ msgstr "Mage de terre"
 
 #: Core/Model/EnemyCatalog.cs:104; catalog: enemies
 msgid "BEDROCK"
-msgstr "SOCLE DE ROCHE"
+msgstr "PUR ROC"
 
 #: Core/Model/EnemyCatalog.cs:104; catalog: enemies
 msgid "Slow, tough as stone"
@@ -5800,7 +5800,7 @@ msgstr "Cyclope affamé"
 
 #: Core/Model/EnemyCatalog.cs:122; catalog: enemies
 msgid "SMASH"
-msgstr "ÉCRABOUILLEUR"
+msgstr "BROYEUR"
 
 #: Core/Model/EnemyCatalog.cs:122; catalog: enemies
 msgid "Big red slams"
@@ -5848,7 +5848,7 @@ msgstr "Fossoyeur"
 
 #: Core/World/DenRoster.cs:29; catalog: enemies
 msgid "DIGGER"
-msgstr "COUPS DE PELLE"
+msgstr "PELLETEUR"
 
 #: Core/World/DenRoster.cs:29; catalog: enemies
 msgid "Heavy shovel, wide sweeps"
@@ -6056,7 +6056,7 @@ msgstr "Arbalétrier"
 
 #: Core/World/DenRoster.cs:65; catalog: enemies
 msgid "SHIELDED"
-msgstr "SOUS BOUCLIER"
+msgstr "BOUCLIER"
 
 #: Core/World/DenRoster.cs:65; catalog: enemies
 msgid "GOOD hits glance off"
@@ -6848,7 +6848,7 @@ msgstr "Longue route"
 
 #: Core/Gear/GearCatalog.cs:144; catalog: gear
 msgid "Lamplighter's Boots"
-msgstr "Bottes de l'allumeur de réverbères"
+msgstr "Bottes du lampiste"
 
 #: Core/Gear/GearCatalog.cs:144; catalog: gear
 msgid "First to the Flame"
@@ -7840,7 +7840,7 @@ msgstr "Le premier coup reçu à chaque combat est réduit de moitié"
 
 #: Core/Lineage/GeneCatalog.cs:300; catalog: genes
 msgid "Dented pot helm"
-msgstr "Marmite cabossée en guise de casque"
+msgstr "Casque-marmite cabossé"
 
 #: Core/Lineage/GeneCatalog.cs:302; catalog: genes
 msgid "the Grudge-Bearer"
@@ -11450,12 +11450,12 @@ msgstr "La famille a fait {0} tirage."
 #. {0}: gold price of one shrine pull; button, keep short
 #: Game/UI/Hall/ArmoryPage.cs:563
 msgid "PULL ONCE  {0}"
-msgstr "TIRER UNE FOIS  {0}"
+msgstr "UN TIRAGE  {0}"
 
 #. {0}: gold price of ten shrine pulls; button, keep short
 #: Game/UI/Hall/ArmoryPage.cs:564
 msgid "PULL TEN  {0}"
-msgstr "TIRER DIX FOIS  {0}"
+msgstr "DIX TIRAGES  {0}"
 
 #. {0}: gold price of a gear pack; button, keep short
 #: Game/UI/Hall/ArmoryPage.cs:645
@@ -11790,7 +11790,7 @@ msgstr "Fléau le plus haut jusqu'ici : {0}, sur {1} ouverts pour l'instant."
 #. {0}: pact bounties claimed; Codex kicker, capitals
 #: Game/UI/Hall/CodexBook.cs:990
 msgid "{0} CLAIMED"
-msgstr "{0} DÉJÀ PRISES"
+msgstr "{0} PRISES"
 
 #. {0}: pact bounties claimed; Codex fact
 #: Game/UI/Hall/CodexBook.cs:995
@@ -11835,7 +11835,7 @@ msgstr "Étages {0} à {1}. Va jusque-là pour ouvrir cette page."
 #. {0}: first floor of the deepest biome ("and below"); Codex kicker, capitals
 #: Game/UI/Hall/CodexShelves.cs:274
 msgid "FLOOR {0}+"
-msgstr "ÉTAGE {0} ET +"
+msgstr "ÉTAGE {0}+"
 
 #. {0}: first floor; {1}: last floor of the biome; Codex kicker, capitals
 #: Game/UI/Hall/CodexShelves.cs:274
@@ -12040,17 +12040,17 @@ msgstr "{0} générations"
 #. {0}: heirs who fell in the den; {1}: who died at home; Family summary line
 #: Game/UI/Hall/FamilyPage.cs:274
 msgid "{0} fell, {1} died"
-msgstr "Morts : {0} dans l'antre, {1} au manoir"
+msgstr "{0, plural, one {# mort} other {# morts}} en bas, {1} au manoir"
 
 #. {0}: heirs who fell in the den; Family summary line
 #: Game/UI/Hall/FamilyPage.cs:274
 msgid "{0} fell"
-msgstr "Morts : {0} dans l'antre"
+msgstr "{0, plural, one {# mort} other {# morts}} en bas"
 
 #. {0}: family members who died at home; Family summary line
 #: Game/UI/Hall/FamilyPage.cs:274
 msgid "{0} died"
-msgstr "Morts : {0} au manoir"
+msgstr "{0, plural, one {# mort} other {# morts}} au manoir"
 
 #. {0}: year of the house; Family summary line and Hall header ("YEAR 12" in capitals)
 #: Game/UI/Hall/FamilyPage.cs:275; Game/UI/Hall/HallScreen.cs:372
@@ -12080,12 +12080,12 @@ msgstr "GÉN. {gen}"
 #. {0}: year by which this generation was born; family tree row label, capitals
 #: Game/UI/Hall/FamilyPage.cs:418
 msgid "BORN BY {0}"
-msgstr "NÉS JUSQU'EN L'AN {0}"
+msgstr "NÉS JUSQU'EN {0}"
 
 #. {0}: birth year; family tree row label, capitals
 #: Game/UI/Hall/FamilyPage.cs:419
 msgid "BORN {0}"
-msgstr "NÉS EN L'AN {0}"
+msgstr "NÉS EN {0}"
 
 #. {0}: first birth year; {1}: last birth year of the generation; family tree row label, capitals
 #: Game/UI/Hall/FamilyPage.cs:419
@@ -13819,6 +13819,21 @@ msgstr "{heir} la Bougeotte"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
+msgid "{heir} the Haunted"
+msgstr "{heir} au Fantôme"
+
+#. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
+#: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
+msgid "{heir} the Giant"
+msgstr "{heir} Grande Carcasse"
+
+#. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
+#: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
+msgid "{heir} the Tiny"
+msgstr "{heir} Demi-Portion"
+
+#. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
+#: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Glass Cannon"
 msgstr "{heir} Canon de Verre"
 
@@ -14364,7 +14379,7 @@ msgstr "PRÊT"
 #. the held ability button's panel: the Focus bar is not full yet (short, capitals)
 #: Game/UI/HudView.cs
 msgid "NEEDS FOCUS"
-msgstr "IL FAUT DU FOCUS"
+msgstr "FOCUS REQUIS"
 
 #. {teacher}, {pupil}: names; family chronicle line and toast
 #: Core/Lineage/Bloodline.Choices.cs; Game/UI/Hall/HeirCard.cs
@@ -14475,7 +14490,7 @@ msgstr "DU DEHORS  ·  SANG NEUF"
 #. {person}: who would wed; {0}: genes the two share
 #: Core/Lineage/FamilyWords.cs
 msgid "Shares {0} of {person}'s genes: children breed true more often, hidden flaws too"
-msgstr "Gènes en commun avec {person} : {0}. Les enfants en héritent plus souvent, des défauts cachés aussi"
+msgstr "Gènes en commun avec {person} : {0}. Les enfants en héritent plus souvent, et des défauts cachés aussi"
 
 #: Core/Lineage/FamilyWords.cs
 msgid "A cousin of {person}'s blood: nothing new comes in"
@@ -14813,7 +14828,7 @@ msgstr "+{0} % de Focus"
 #. {0}: stronger potions in percent; legacy card
 #: Game/UI/Hall/ManorPageLegacy.cs
 msgid "+{0}% potions"
-msgstr "+{0} % des potions"
+msgstr "+{0} % de soin"
 
 #. Second Wind on the legacy card
 #: Game/UI/Hall/ManorPageLegacy.cs
@@ -14828,7 +14843,7 @@ msgstr "ACTUEL : +{0} % de Focus"
 #. {0}: stronger potions in percent; legacy card, shown in capitals
 #: Game/UI/Hall/ManorPageLegacy.cs
 msgid "NOW +{0}% potions"
-msgstr "ACTUEL : +{0} % des potions"
+msgstr "ACTUEL : +{0} % de soin"
 
 #. Second Wind on the legacy card, shown in capitals
 #: Game/UI/Hall/ManorPageLegacy.cs

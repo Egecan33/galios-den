@@ -1113,6 +1113,8 @@ Icons sit in round medallions with a rim light. The HUD floats over a gentle vig
 
 **Text is short.** One line of rules per card. Numbers carry the meaning, words give the flavour.
 
+**French.** Nothing agrees with a person, because the game never says whether an heir is a man or a woman: titles are noun groups ("Kaan Tête de Mule"), the chronicle is in the passé simple. A new creature, boss, attack, class or mode puts its first word into the gender list of `FrenchWords`; `FrenchTests` fails until it does.
+
 ## Screens
 
 All screens are built in code with `UiKit`, portrait, one-thumb.

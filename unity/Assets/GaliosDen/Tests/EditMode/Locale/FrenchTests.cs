@@ -97,6 +97,23 @@ namespace GaliosDen.Core.Tests.Locale
         [TestCase("No armor in the stash yet", "Pas encore d'armure en réserve")]
         public void Sentences_read_as_French(string english, string french) => Assert.That(_t.Translate(english), Is.EqualTo(french));
 
+        [Test]
+        public void Lists_of_bosses_get_an_article_each()
+        {
+            Loc.Use("fr");
+            try
+            {
+                Assert.That(Loc.Translate(Loc.Format("Beat {bosses}.", ("bosses", Loc.List(new[] { "Gatekeeper Gabalio", "The Hexmother", "Bone Colossus" })))),
+                    Is.EqualTo("A battu Gabalio le Gardien, Mère Maléfice et le Colosse d'os."));
+                Assert.That(Loc.Translate(Loc.Format("Bounty paid for {bosses}: +{0} gold, +{1} shards", ("bosses", Loc.Join(", ", new[] { "Bone Colossus", "The Shade Knight" })), ("0", "1,200"), ("1", 3))),
+                    Is.EqualTo("Prime payée pour le Colosse d'os, le Chevalier de l'Ombre\u00A0: +1\u00A0200 or, +3 éclats"));
+            }
+            finally
+            {
+                Loc.Use(Languages.English);
+            }
+        }
+
         [TestCase("1st", "1re")]
         [TestCase("2nd", "2e")]
         [TestCase("21st", "21e")]
@@ -118,7 +135,15 @@ namespace GaliosDen.Core.Tests.Locale
             Assert.That(LangRules.Uncapitalize("Le Colosse d'os", "fr"), Is.EqualTo("le Colosse d'os"));
             Assert.That(_t.Translate("\u201CMind the pointy bits.\u201D"), Is.EqualTo("\u00AB\u00A0Attention, ça pique.\u00A0\u00BB"));
             Assert.That(_t.Translate("Mastery:"), Is.EqualTo("Maîtrise\u00A0:"));
+            Assert.That(_t.Translate(Loc.Join(": ", new[] { "Armor", "Boots" })), Is.EqualTo("Armure\u00A0: Bottes"));
             Assert.That(_t.Translate("Armor: Boots"), Is.EqualTo("Armure\u00A0: Bottes"));
+        }
+
+        [Test]
+        public void Every_heir_title_is_French()
+        {
+            var english = GeneCatalog.All.Select(g => "Kaan " + g.Epithet).Concat(HeroClassCatalog.All.Select(c => "Kaan the " + c.Name)).Where(t => _t.Translate(t) == t).ToList();
+            Assert.That(english, Is.Empty, string.Join(", ", english));
         }
 
         /// <summary>No plain space before ; : ! ? % or inside « », so a line never starts with a lone mark.</summary>

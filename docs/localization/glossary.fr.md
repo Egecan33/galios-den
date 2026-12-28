@@ -73,6 +73,7 @@ Créatures, boss, lieux, objets, gènes, bâtiments, titres de musique : oui. Ga
 | counter | contre-attaque |
 | slash | trancher / TRANCHE ; nom : coup |
 | slash chain / beat of a chain | enchaînement / coup |
+| enemy combo | assaut |
 | stagger | sonner / SONNÉ |
 | finisher | coup de grâce |
 | tell / wind-up | annonce / élan |
@@ -92,7 +93,7 @@ Créatures, boss, lieux, objets, gènes, bâtiments, titres de musique : oui. Ga
 | broken / durability | cassé / solidité |
 | Common … Legendary | Commun, Peu commun, Rare, Épique, Légendaire |
 | Shiny | Luisant |
-| pack (shrine) / pull | coffret / tirage |
+| pack (shrine) / pull / PULL ONCE, PULL TEN | coffret / tirage / UN TIRAGE, DIX TIRAGES |
 | shrine | sanctuaire |
 | class | classe |
 | Knight / Duelist / Brute / Alchemist / Bard | Chevalier / Duelliste / Brute / Alchimiste / Barde |
@@ -104,11 +105,12 @@ Créatures, boss, lieux, objets, gènes, bâtiments, titres de musique : oui. Ga
 | Manor / the Hall / Hearth | Manoir / Hall / Foyer |
 | Barracks / Forge / Infirmary / Apothecary / Training Yard / Nursery / Family Vault / Map Room | Caserne / Forge / Infirmerie / Apothicaire / Cour d'armes / Nurserie / Caveau familial / Salle des cartes |
 | Codex / lesson / tip | Codex / leçon / astuce |
-| den event / event room | événement de l'antre / salle |
+| den event / event room | événement de l'antre / salle d'événement (SALLE sur une étiquette) |
 | ESCAPE / ESCAPED / FALLEN | SORTIR / EN VIE / MORT |
 | abandon | abandonner |
 | wed / dowry / suitor / match | épouser / dot / prétendant / union |
 | of age | adulte |
+| teach / teacher / pupil / Lessons | enseigner, former / maître / élève / Leçons |
 | cadet branch / of the blood / married in | branche cadette / du sang / par alliance |
 | settings / credits / tips | réglages / générique / astuces |
 | Reduced motion / Haptics | Animations réduites / Vibrations |
@@ -120,6 +122,7 @@ Créatures, boss, lieux, objets, gènes, bâtiments, titres de musique : oui. Ga
 | boss spoils | dépouilles du boss |
 | Second Wind | Second souffle |
 | Might / Power (gear) | Vaillance / Puissance |
+| tier of a House title | niveau (« Niveau II ») |
 
 ## Lieux et boss
 
