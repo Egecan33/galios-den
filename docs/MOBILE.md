@@ -20,7 +20,7 @@ In this order. Steps 1 to 3 cost nothing and can be done today; steps 4 and 5 co
 
 ### 1. Finish the rename first
 
-The game's title is now **Gabalio's Den** (the Hall's title says so). The web page title already says it. Three places still say "Galio's Den" and need changing before a store build: `PlayerSettings.productName` (in `unity/ProjectSettings/ProjectSettings.asset`, `ProjectSetup.cs` and `MobileBuild.cs`), the store listings in `docs/store/`, and the editor menu names. Read [the name risk](#1-the-name) too. The bundle identifier `com.egecanaktan.galiosden` and the store name cannot be changed quietly after the first release, so it is cheap to settle now and expensive later. The identifier is already neutral.
+The game's title is **Gabalio's Den**: the Hall, the web page and, since 1.0.0, the name under the app's icon (`ProjectSetup.ProductName`) all say it. No save depends on that name. The store listings in `docs/store/` and the editor menu names still say "Galio's Den" and need changing before a store build. Read [the name risk](#1-the-name) too. The bundle identifier `com.egecanaktan.galiosden` and the store name cannot be changed quietly after the first release, so it is cheap to settle now and expensive later. The identifier is already neutral.
 
 ### 2. Install a Unity editor that the stores accept, with both modules
 
@@ -134,7 +134,7 @@ The web build behaves as before: every phone-only behaviour above is switched on
 
 | Setting | Value |
 | --- | --- |
-| Product name | `Galio's Den` in `ProjectSettings.asset`, `ProjectSetup.cs` and `MobileBuild.cs`. Still to be changed to the new name |
+| Product name | `Gabalio's Den` (`ProjectSetup.ProductName`), the name under the icon since 1.0.0 |
 | Bundle identifier (iOS) | `com.egecanaktan.galiosden` |
 | Application id (Android) | `com.egecanaktan.gabaliosden` (`MobileBuild.AndroidId`) |
 | Version / build | 1.0.0 / 1 (iOS build number and Android version code) |

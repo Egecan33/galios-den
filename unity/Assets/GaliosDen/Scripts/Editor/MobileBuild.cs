@@ -95,7 +95,7 @@ namespace GaliosDen.Editor
             string build = Environment.GetEnvironmentVariable(BuildNumberVariable);
             int buildNumber = int.TryParse(build, out int parsed) && parsed > 0 ? parsed : BuildNumber;
 
-            PlayerSettings.productName = "Galio's Den";
+            PlayerSettings.productName = ProjectSetup.ProductName;
             PlayerSettings.bundleVersion = string.IsNullOrEmpty(version) ? Version : version;
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, BundleId);
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, AndroidId);

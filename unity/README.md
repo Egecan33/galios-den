@@ -1,4 +1,4 @@
-# Galio's Den: Unity edition
+# Gabalio's Den: Unity edition
 
 A portrait roguelite duel built in Unity 6 (6000.3.30f1) for WebGL and phones, on the shared rules in [`docs/GAME_RULES.md`](../docs/GAME_RULES.md). The **Bloodline** expansion turns each fight into a dance of turns. On the enemy's turn you parry (tap in time) or dodge (swipe) each attack of its combo. Read a whole combo and the enemy staggers for a slash and a finisher. On your turn you swipe a slash chain on the beat. You play one heir at a time. Heirs fall or escape, the family grows, and the next heir is picked from children whose 62 genes change both their rules and their look.
 

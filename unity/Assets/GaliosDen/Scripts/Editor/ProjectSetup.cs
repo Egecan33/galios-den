@@ -143,10 +143,16 @@ namespace GaliosDen.Editor
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
         }
 
+        /// <summary>
+        /// The name under the icon, in the Mac's menu bar and on its window. No save depends on it: the web keeps the
+        /// save under the page's address, the phones and the Mac app under the identifier.
+        /// </summary>
+        public const string ProductName = "Gabalio's Den";
+
         private static void ConfigurePlayer()
         {
             PlayerSettings.companyName = "Egecan Aktan";
-            PlayerSettings.productName = "Galio's Den";
+            PlayerSettings.productName = ProductName;
             PlayerSettings.bundleVersion = MobileBuild.Version;
             PlayerSettings.colorSpace = ColorSpace.Gamma;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
