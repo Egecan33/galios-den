@@ -1168,6 +1168,7 @@ Where the game shows a person or a thing, it shows a photograph of the model it 
 - **Memory.** Six atlas pages of 1152 x 576 at most (15.2 MB), 8 x 4 cells of 144 px, a large picture taking four. A view holds its picture while it can be seen, not while its page is closed or a list has scrolled it away. A picture nobody holds stays until its cell is needed, the one unseen longest going first. With the one live texture (the turning model or the ceremony, never both) every cache together stays under 24 MB.
 - **Time.** A picture is two steps, building the model and drawing it. A frame does what fits in 5 ms, one step at least, and after a slow step it rests one to three frames, so a list goes on scrolling while its faces come in.
 - **Never in a fight.** While a fight or a room's game runs nothing is built or drawn, and the pages nobody shows are freed (`CodexPhotos.Busy`). A picture asked for then waits for the pause or the spoils.
+- **Measured.** `?gfx=info` writes the photographer's figures to the console whenever they change: pictures taken and waiting, memory, the longest frame it has cost.
 - **A lost graphics context** (a phone that slept) empties the pages: what is on screen goes back to its stand-in and is taken again.
 - **Stand-ins are veiled, not switched off** (`PhotoView.Veil`): a list tells its rows they are out of sight while it walks over them, and nothing may be enabled or disabled in that moment.
 

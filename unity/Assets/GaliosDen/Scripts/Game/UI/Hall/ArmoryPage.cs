@@ -715,8 +715,8 @@ namespace GaliosDen.Game.UI
                 var floor = Color.Lerp(GearUi.RarityColor(_pack.GuaranteeFloor), Color.white, 0.25f);
                 _lock.enabled = locked;
                 // A locked pack stands in the dark behind its padlock.
-                _picture.Image.color = locked ? new Color(0.3f, 0.27f, 0.36f) : Color.white;
-                _glow.color = GearUi.RarityColor(_pack.GuaranteeFloor).WithAlpha(locked ? 0.05f : 0.3f);
+                _picture.Image.color = locked ? new Color(0.52f, 0.48f, 0.6f) : Color.white;
+                _glow.color = GearUi.RarityColor(_pack.GuaranteeFloor).WithAlpha(locked ? 0.1f : 0.3f);
                 LockLine.text = locked
                     ? GearUi.Tinted("Locked: beat " + boss + " to open it", Color.Lerp(UiColors.Danger, Color.white, 0.35f))
                     : Loc.Format(Article(_pack.GuaranteeFloor) == "an" ? "Always holds an {rarity} or better" : "Always holds a {rarity} or better",

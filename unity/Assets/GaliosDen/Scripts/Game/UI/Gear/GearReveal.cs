@@ -68,8 +68,14 @@ namespace GaliosDen.Game.UI
         private readonly Seat[] _seats = new Seat[MaxTiles];
         private float _coinHeard;
 
-        /// <summary>Where the item hangs, from the middle of the stage: the bursts start there.</summary>
-        private static readonly Vector2 Heart = new Vector2(0, 190);
+        /// <summary>The scene's place on the stage, and where the item hangs in it: the bursts start there.</summary>
+        private static readonly Vector2 SceneAt = new Vector2(0, 150);
+        private const float HeartAbove = 40f;
+
+        /// <summary>Below this height of the screen (390 x 664) the scene draws in, so the arch stays clear of the counter.</summary>
+        private const float ShortScreen = 2000f;
+
+        private Vector2 Heart => _scene.rectTransform.anchoredPosition + new Vector2(0, HeartAbove * _scene.rectTransform.localScale.y);
 
         // Summary
         private RectTransform _summary;
@@ -156,7 +162,7 @@ namespace GaliosDen.Game.UI
 
             _stage = UiKit.Rect(_root, "Stage", centre, new Vector2(0, 40), new Vector2(1080, 1300));
             _beam = chrome.Sprite(_stage, "Beam", UiArt.Glow, centre, Vector2.zero, new Vector2(520, 1900), Color.clear);
-            var scene = UiKit.Rect(_stage, "Scene", centre, new Vector2(0, 150), new Vector2(1000, 1250));
+            var scene = UiKit.Rect(_stage, "Scene", centre, SceneAt, new Vector2(1000, 1250));
             _scene = scene.gameObject.AddComponent<RawImage>();
             _scene.raycastTarget = false;
             _scene.material = CodexPhotos.CeremonyMaterial;
@@ -349,6 +355,11 @@ namespace GaliosDen.Game.UI
         /// <summary>The shrine or the pack goes on the stage.</summary>
         private void SetScene()
         {
+            bool low = _root.rect.height < ShortScreen;
+            _scene.rectTransform.localScale = Vector3.one * (low ? 0.88f : 1f);
+            _scene.rectTransform.anchoredPosition = SceneAt - new Vector2(0, low ? 34f : 0f);
+            _ring.rectTransform.anchoredPosition = Heart;
+            _flash.rectTransform.anchoredPosition = _stage.anchoredPosition + Heart;
             int width = Mathf.Clamp(PhotoView.PixelsOf(_scene.rectTransform) / 64 * 64, 320, 512);
             _act = CodexPhotos.Shared.Ceremony(_pack, width, width * 5 / 4);
             _scene.texture = _act != null ? CodexPhotos.Shared.LiveTexture : null;
