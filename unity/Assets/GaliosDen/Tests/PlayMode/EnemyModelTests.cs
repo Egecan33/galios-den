@@ -75,6 +75,27 @@ namespace GaliosDen.Game.Tests
         }
 
         [Test]
+        public void Every_point_and_colour_of_the_cast_is_a_number()
+        {
+            var points = new System.Collections.Generic.List<Vector3>();
+            var paint = new System.Collections.Generic.List<Color>();
+            foreach (var definition in EnemyCatalog.All())
+            {
+                foreach (var filter in _cast.Enemy(_holder, definition).GetComponentsInChildren<MeshFilter>(true))
+                {
+                    string where = definition.Id + ": " + filter.transform.parent.name;
+                    filter.sharedMesh.GetVertices(points);
+                    foreach (var p in points) Assert.That(float.IsNaN(p.x + p.y + p.z), Is.False, where + " has a broken point");
+                    filter.sharedMesh.GetNormals(points);
+                    foreach (var n in points) Assert.That(float.IsNaN(n.x + n.y + n.z), Is.False, where + " has a broken normal");
+                    filter.sharedMesh.GetColors(paint);
+                    // Packed into bytes, a colour that was not a number comes out as pure black, which no paint is.
+                    foreach (var c in paint) Assert.That(c.r + c.g + c.b, Is.GreaterThan(0f), where + " has a broken colour");
+                }
+            }
+        }
+
+        [Test]
         public void Iron_on_an_enemy_carries_gloss_and_cloth_and_flesh_do_not()
         {
             Glossy("rust-sentinel", out int metal, out int all);

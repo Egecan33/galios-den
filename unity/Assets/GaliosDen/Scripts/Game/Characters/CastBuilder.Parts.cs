@@ -522,7 +522,7 @@ namespace GaliosDen.Game.Characters
                     // The bottom of a fold lies in shade, more of it towards the hem.
                     float low = 1f - (profile[r].y - foot) / height;
                     float crest = 0.5f + 0.5f * Mathf.Cos(a * folds);
-                    colors.Add(SculptMeshes.Fold(lining ? 1f - crest : crest, 0.15f + 0.7f * Mathf.Sqrt(low)));
+                    colors.Add(SculptMeshes.Fold(lining ? 1f - crest : crest, 0.15f + 0.7f * Mathf.Sqrt(Mathf.Max(0f, low))));
                 }
             }
 
