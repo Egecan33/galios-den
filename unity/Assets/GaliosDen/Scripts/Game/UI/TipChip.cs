@@ -21,7 +21,7 @@ namespace GaliosDen.Game.UI
         public const float Height = 0.6f;
 
         /// <summary>In the den the chip hangs this far below the top edge (to its middle): under the satchel and over the gate's sheet.</summary>
-        public const float DenDrop = 322f;
+        public const float DenDrop = 346f;
 
         /// <summary>True while the den's own header is on screen: the chip then hangs under it, where no card reaches.</summary>
         public System.Func<bool> InDen;
