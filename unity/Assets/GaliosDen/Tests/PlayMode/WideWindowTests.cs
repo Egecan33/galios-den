@@ -9,6 +9,7 @@ using GaliosDen.Core.Randomness;
 using GaliosDen.Core.World;
 using GaliosDen.Game.Challenges;
 using GaliosDen.Game.Flow;
+using GaliosDen.Game.Platform;
 using GaliosDen.Game.UI;
 using GaliosDen.Game.World;
 using NUnit.Framework;
@@ -298,6 +299,38 @@ namespace GaliosDen.Game.Tests
                 Assert.That(Vector2.Distance(frame.anchoredPosition, before), Is.LessThan(1f), "the light moved");
                 Assert.That(Vector2.Distance(frame.anchoredPosition, enemy), Is.LessThan(60f), $"{shape.x}x{shape.y}: the light is not on the enemy");
             }
+        }
+
+        [UnityTest]
+        [Timeout(300000)]
+        public IEnumerator No_verdict_lands_on_the_enemys_name([Values("bone-hound", "gravedigger")] string enemy)
+        {
+            // Seen at 1440x900: PERFECT over a hero in a tall helmet went over the verb plate too, and onto the enemy's name.
+            yield return Hall();
+            var director = GameDirector.Current;
+            var c = UiHarness.Context;
+            yield return Shape(1440, 900);
+            director.Autopilot = Autopilot.Create("perfect", 3);
+            director.NextSparringEnemy = new StandardEnemy(DenRoster.Find(enemy), 4, 0, new SeededRandom(1));
+            c.Hall.DescendPage.Choose(GameModeId.TrainingYard);
+            c.Hall.PressDescend();
+            var stage = director.Challenges.Stage;
+            var words = new Rect[8];
+            float until = Time.realtimeSinceStartup + 45f;
+            int seen = 0, last = 0;
+            while (Time.realtimeSinceStartup < until && seen < 14)
+            {
+                yield return null;
+                var popups = stage.GetComponentInChildren<JudgementPopups>(true);
+                if (popups == null || !director.Challenges.IsPlaying || c.Hud.EnemyFoot <= 0f || popups.Shown == last) continue;
+                last = popups.Shown;
+                seen++;
+                float line = stage.VisibleHalfHeight - c.Hud.EnemyFoot;
+                int n = popups.Active(words);
+                for (int i = 0; i < n; i++) Assert.That(words[i].yMax, Is.LessThan(line), $"{popups.LastWord} {popups.LastSub} reaches the enemy's plate");
+            }
+
+            Assert.That(seen, Is.GreaterThan(3), "no verdicts to look at");
         }
 
         [UnityTest]

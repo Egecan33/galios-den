@@ -112,6 +112,7 @@ namespace GaliosDen.Game.Challenges
             s.Touch = TouchFeedback.Create(stage.Touch);
             s.Pill = VerbPill.Create(ui, stage.Popups);
             s.Popups = JudgementPopups.Create(ui, stage.Popups);
+            s.Popups.Ceiling = presenter.WordCeiling;
             s.Popups.KeepClearOf = s.Pill;
             s.Feedback = new ChallengeFeedback(s);
             s.SoundNotice = SoundNotice.Create(ui, stage.Popups);
@@ -478,6 +479,17 @@ namespace GaliosDen.Game.Challenges
 
         /// <summary>How far under the top edge the HUD's instruction line reaches now (0 for none), so the verb pill never covers it.</summary>
         public System.Func<float> HudFoot { get; set; }
+
+        /// <summary>How far under the top edge the enemy's name, bar and trait line reach now (0 for none), so no verdict lands on them.</summary>
+        public System.Func<float> PlateFoot { get; set; }
+
+        /// <summary>The highest a verdict's word may reach; a room's game has no enemy's plate over it.</summary>
+        private float WordCeiling()
+        {
+            if (_view == null || _view.Turn == ChallengeTurn.Minigame) return float.MaxValue;
+            float foot = Mathf.Max(PlateFoot != null ? PlateFoot() : 0f, HudFoot != null ? HudFoot() : 0f);
+            return foot > 0f ? _s.Stage.VisibleHalfHeight - foot - 8f : float.MaxValue;
+        }
 
         private Vector2 PillPosition()
         {

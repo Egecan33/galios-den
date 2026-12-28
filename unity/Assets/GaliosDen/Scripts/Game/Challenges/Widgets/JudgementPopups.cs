@@ -173,6 +173,12 @@ namespace GaliosDen.Game.Challenges
         }
 
         /// <summary>
+        /// The highest a word may reach (the foot of the enemy's name, bar and trait line), in stage units; null for no such line.
+        /// Only a short screen ever comes near it.
+        /// </summary>
+        public System.Func<float> Ceiling { get; set; }
+
+        /// <summary>
         /// Keeps a new word from landing on text: clear of the pill (judgement
         /// words just under it with a shorter rise, the big slams just over it),
         /// replacing the last word in the same spot (Twin Strike's second ring),
@@ -190,10 +196,18 @@ namespace GaliosDen.Game.Challenges
                 lifted = true;
             }
 
-            // A word lifted over the hero goes over the pill too, with room for the pill following its enemy.
+            // A word lifted over the hero goes over the pill too, with room for the pill following its enemy,
+            // unless that would put it on the enemy's name: then it stays right under the pill.
+            float ceiling = Ceiling != null ? Ceiling() : float.MaxValue;
             if (lifted && KeepClearOf != null && KeepClearOf.TryGetBounds(out var over) && entry.Path.Overlaps(Grow(over, PillDrift)))
             {
-                entry.MoveTo(over.yMax + Gap + PillDrift + entry.Below);
+                float above = over.yMax + Gap + PillDrift + entry.Below;
+                if (above + entry.Above + MinRise <= ceiling) entry.MoveTo(above);
+                else
+                {
+                    entry.Rise = MinRise;
+                    entry.MoveTo(over.yMin - Gap - entry.Above - MinRise);
+                }
             }
             else if (KeepClearOf != null && KeepClearOf.TryGetBounds(out var pill) && entry.Path.Overlaps(pill))
             {
@@ -211,6 +225,15 @@ namespace GaliosDen.Game.Challenges
                         entry.MoveTo(pill.yMin - Gap - entry.Above - MinRise);
                     }
                 }
+            }
+
+            float past = entry.Path.yMax - ceiling;
+            if (past > 0f)
+            {
+                float rise = Mathf.Max(Mathf.Min(entry.Rise, MinRise), entry.Rise - past);
+                past -= entry.Rise - rise;
+                entry.Rise = rise;
+                if (past > 0f) entry.MoveTo(entry.Start.y - past);
             }
 
             for (int i = 0; i < _entries.Length; i++)

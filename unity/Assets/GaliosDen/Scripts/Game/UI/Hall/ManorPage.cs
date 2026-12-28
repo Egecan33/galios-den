@@ -87,6 +87,7 @@ namespace GaliosDen.Game.UI
         {
             var left = new Vector2(0, 1);
             words = ui.Type.Text(row, "Summary", summary, TextStyle.Caption, left, new Vector2(TextX, top), new Vector2(width, width > TextWidth ? 76 : 106), TextAlignmentOptions.TopLeft); // three lines beside a price, two across the row
+            TextPipe.On(words).Tied = true;
             words.rectTransform.pivot = new Vector2(0, 1);
             words.lineSpacing = -8f;
             now = ui.Type.Text(row, "Now", "", TextStyle.Label, left, new Vector2(TextX, -RowHeight + 32f), new Vector2(width, 40), TextAlignmentOptions.Left);

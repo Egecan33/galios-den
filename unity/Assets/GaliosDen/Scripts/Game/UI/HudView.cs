@@ -572,6 +572,8 @@ namespace GaliosDen.Game.UI
             _enemyNote.rectTransform.anchoredPosition = new Vector2(0f, HideEnemyHealth ? NoteTop + 42f : NoteTop);
             _enemyNote.rectTransform.sizeDelta = new Vector2(_sand.gameObject.activeSelf ? NoteWidthBesideSand : NoteWidth, 160);
             _enemyNote.text = note ?? string.Empty;
+            float noteTop = -(_enemyPanel.anchoredPosition.y + _enemyPanel.sizeDelta.y * 0.5f + _enemyNote.rectTransform.anchoredPosition.y);
+            _enemyFoot = noteTop + (_enemyNote.text.Length > 0 ? TextPipe.Preferred(_enemyNote, _enemyNote.text, _enemyNote.rectTransform.sizeDelta.x).y + 6f : 0f);
             Motion.Fade(_enemyGroup, 0f, 1f, 0.2f);
             Motion.Scale(_enemyPanel, 0.7f, 1f, 0.32f, Ease.OutBack);
         }
@@ -638,6 +640,11 @@ namespace GaliosDen.Game.UI
         /// a room's verb pill and instruction take the whole top of a short screen, its foot stays free.</summary>
         private static readonly Vector2 HintSpot = new Vector2(0, -432);
         private static readonly Vector2 HintSpotRoom = new Vector2(0, 294);
+
+        /// <summary>How far under the top edge the enemy's name, bar and trait line reach now, in canvas units; 0 while there is no enemy.</summary>
+        public float EnemyFoot => _enemyPanel.gameObject.activeSelf ? _enemyFoot : 0f;
+
+        private float _enemyFoot;
 
         /// <summary>How far under the top edge the fight hint's plate reaches now, in canvas units; 0 while there is none up there.</summary>
         public float HintFoot { get; private set; }
