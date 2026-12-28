@@ -400,7 +400,27 @@ namespace GaliosDen.Game.World
             _dresser.Prepare(theme);
             BuildAmbience(theme);
             Follow(_followZ);
+            BakeRest();
         }
+
+        /// <summary>
+        /// Bakes the variants the first stretch does not show yet, while the curtain is down: met on a walk each of
+        /// them would cost a long frame (a cached one is only put up).
+        /// </summary>
+        private void BakeRest()
+        {
+            int first = Mathf.FloorToInt(_followZ / SegmentLength);
+            for (int i = first; i < first + Variants; i++)
+            {
+                if (_cache.ContainsKey(((i % Variants) + Variants) % Variants)) continue;
+                var spare = BuildSegment(i);
+                spare.SetActive(false);
+                WorldKit.Discard(spare);
+            }
+        }
+
+        /// <summary>Corridor variants baked and ready.</summary>
+        public int Baked => _cache.Count;
 
         private void BuildAmbience(BiomeTheme theme)
         {

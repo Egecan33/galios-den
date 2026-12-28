@@ -1052,6 +1052,8 @@ A phone kills a backgrounded game and a tab gets closed; a run should not die wi
 The game should feel finished at 120 fps. Small animations everywhere, none of them in the way.
 
 - **Frame rate.** 120 fps in the WebGL build on a recent laptop, and steady 60 on a mid-range phone. Every animation is driven by delta time (unscaled time for UI, so pause and hit-stop do not freeze menus). Springs are substepped. Nothing allocates per frame: no LINQ, closures or new arrays in `Update`. Popups, particles and coins are pooled.
+- **What a fight costs** (`FightCostTests` prints it and holds the limits). Draws of the corridor alone: Crypt 56, Library 73, Forge 81, Court 43, Deep 48 (limits a tenth above, the Deep 57); hero and enemy together at most 53. A blow, a fall and a boss's burst allocate nothing worth counting and cost no long frame.
+- **Nothing is baked twice.** Baking an enemy (merging and painting its shapes) took 12 to 35 ms on a laptop, several frames on a phone, each time one walked in. The meshes of the last 14 kinds are kept (`FigureCache`), so the next of a kind takes under 1 ms. Not kept: Galio, who repaints his, and figures made after an heir (the Mirror Shade, a fallen heir's shade). The corridor's 12 variants are all baked under the curtain when a biome opens (`DungeonView.BakeRest`): two or three of them used to be baked in the middle of a walk, a 47 ms frame each.
 - **One motion language.** A small tween and spring helper is used by every screen: ease-out-back for things that appear, ease-in for things that leave, 120 to 220 ms for UI, springs for anything that follows a finger.
 - **UI micro-animations.**
   - Buttons dip to 94% on press and spring back.

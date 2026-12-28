@@ -135,7 +135,7 @@ namespace GaliosDen.Game.Characters
         /// <summary>Bakes the shapes, adds the shadow and the focus, and wakes the rig and its idle life.</summary>
         private CharacterRig Finish(Frame f, float shadow, Vector3 focus, float scale = 1f)
         {
-            f.Kit.Bake(f.Root, f.Groups, _kit.Art.toonBaked);
+            f.Kit.Bake(f.Root, f.Groups, _kit.Art.toonBaked, FigureCache.Building);
             if (shadow > 0f) _kit.BlobShadow(f.Root, shadow);
             f.Rig.focus = f.Kit.Pivot(f.Root, "Focus", focus);
             if (!Mathf.Approximately(scale, 1f)) f.Root.localScale = Vector3.one * scale;
