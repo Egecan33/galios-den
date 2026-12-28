@@ -1,7 +1,9 @@
 using System;
+using System.Linq;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Locale;
 using GaliosDen.Core.Modes;
+using GaliosDen.Core.Rules;
 using GaliosDen.Core.Runs;
 using GaliosDen.Core.Story;
 using GaliosDen.Core.World;
@@ -58,6 +60,18 @@ namespace GaliosDen.Game.Flow
             _waits = false;
             _c.Speech.Leave();
             _c.Sound.Hush();
+        }
+
+        /// <summary>The recordings of whoever may speak on <paramref name="floor"/> are fetched before they are needed.</summary>
+        public void Expect(Run run, int floor)
+        {
+            if (run == null) return;
+            var rush = run.Rules.BossRushSequence;
+            var speaker = StorySpeaker.Shade;
+            if (run.IsBossRush) speaker = StorySpeakers.Of(rush[Mathf.Clamp(floor - 1, 0, rush.Count - 1)]);
+            else if (!run.Rules.Endless && run.WakesUltimate(floor)) speaker = StorySpeaker.UltimateGalio;
+            else if (!run.Rules.Endless && Balance.IsBossFloor(floor)) speaker = StorySpeakers.Of(BossCatalog.BossFor(floor));
+            VoiceBank.Want(WardenLines.All.Where(l => l.Speaker == speaker && l.Voiced).Select(l => l.Id));
         }
 
         /// <summary>The next challenge begins, or the run is over: nothing is left on the plate.</summary>

@@ -1161,6 +1161,7 @@ namespace GaliosDen.Game.Flow
             LastSnapshot = null;
             Family.InTheDen = true;
             _run.FloorStarted += plan => _presenter.EnterFloor(plan.Floor);
+            _run.FloorStarted += plan => _presenter.Speech.Expect(_run, plan.Floor);
             _presenter.Tutorial = !Family.TutorialDone;
             _presenter.LessonsOn = _autopilot == null || _c.Options.Lessons;
             _presenter.Speech.Patient = _autopilot == null;
@@ -1570,6 +1571,7 @@ namespace GaliosDen.Game.Flow
             _c.Gate.Show(_run.Floor, _run.Gold, hero.Hp, hero.MaxHp, NextBossName(), _run.ServantsMet, _run.Stats.GearFound.Count, shut);
             _c.Gate.SetPact(_run.GateToll, _run.GateSealed);
             RememberAtTheGate();
+            _presenter.Speech.Expect(_run, _run.Floor + 1);
             while (_gateChoice == null)
             {
                 if (_autopilot != null && !_paused && Time.unscaledTime - _screenSince > 1.2f) _gateChoice = !_autopilot.ShouldEscape(_run) || !_run.CanEscape;
@@ -1677,11 +1679,18 @@ namespace GaliosDen.Game.Flow
             ReadAloud(page);
         }
 
+        private LedgerPage _aloud;
+
         /// <summary>A ledger page is up and is read aloud where a recording exists; null hushes it.</summary>
         private void ReadAloud(LedgerPage page)
         {
             _c.Sound.Hush();
-            if (page != null) _c.Sound.Speak(VoiceBank.Clip(page.VoiceId));
+            _aloud = page;
+            if (page == null) return;
+            VoiceBank.When(page.VoiceId, clip =>
+            {
+                if (_aloud == page) _c.Sound.Speak(clip);
+            });
         }
 
         /// <summary>

@@ -149,6 +149,7 @@ namespace GaliosDen.Game.Audio
             _ambienceLevel = AmbienceAlone;
             Music = gameObject.AddComponent<MusicPlayer>();
             Music.Initialise(muted);
+            gameObject.AddComponent<VoiceLoader>();
             Music.Pitch = MufflePitch;
             SetLevels(MusicLevel, EffectsLevel);
             SetMuted(muted);

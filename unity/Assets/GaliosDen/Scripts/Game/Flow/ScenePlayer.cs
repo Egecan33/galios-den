@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Linq;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Story;
@@ -32,7 +33,7 @@ namespace GaliosDen.Game.Flow
     /// </para>
     /// <para>
     /// A line stays as long as it takes to read, or to say, whichever is
-    /// longer; when there is a recording for its id (<see cref="SceneVoices"/>)
+    /// longer; when there is a recording for its id (<see cref="VoiceBank"/>)
     /// it is played and waited for.
     /// </para>
     /// It runs on unscaled time and allocates only when a shot begins.
@@ -139,7 +140,7 @@ namespace GaliosDen.Game.Flow
         private Func<float> _delta = () => Time.unscaledDeltaTime;
 
         /// <summary>Finds a line's recording by its id, or null. Tests hand in their own.</summary>
-        public Func<string, AudioClip> Voices { get; set; } = SceneVoices.Find;
+        public Func<string, AudioClip> Voices { get; set; } = VoiceBank.Clip;
 
         /// <summary>The recording being said, or null.</summary>
         public AudioClip Saying { get; private set; }
@@ -199,6 +200,7 @@ namespace GaliosDen.Game.Flow
             _here = back != null;
             Id = script.Id;
             Playing = true;
+            VoiceBank.Want(script.Lines.Where(l => l.Voiced).Select(l => l.Id));
             Left = false;
             HandedOver = false;
             Line = -1;
@@ -249,6 +251,13 @@ namespace GaliosDen.Game.Flow
                     if (!said && _t >= words)
                     {
                         said = true;
+                        if (voice == null && line.Voiced)
+                        {
+                            // It may have arrived since the picture came up.
+                            voice = Voices?.Invoke(line.Id);
+                            if (voice != null) _seconds = Mathf.Max(_seconds, words + voice.length + Afterwards);
+                        }
+
                         Say(line, voice);
                     }
 
