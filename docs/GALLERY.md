@@ -6,20 +6,22 @@ Screenshots, renders and concept art from the Unity edition. The design is in [`
 
 ## The current build
 
-Taken from the web build at 390 by 844 pixels, with a fresh save, so the gear, the Codex and the family tree are empty or small. The Codex shows its progress counts, and the dark tiles are entries the family has not met.
+Taken from the web build of 1.0.0, at 390 by 844 points and once at 1440 by 900. Most show a house in its 97th year. The grey dot in some of them is the autopilot's finger.
+
+<img src="media/hall-wide.jpg" alt="The Hall in a wide window" width="820">
 
 | | | |
 | --- | --- | --- |
 | <img src="media/hall.jpg" alt="The Hall" width="240"> | <img src="media/fight-swing.jpg" alt="A stagger in the Crypt" width="240"> | <img src="media/boss.jpg" alt="Gatekeeper Galio" width="240"> |
-| The Hall: the den's mouth, the heir by the fire, the Today banner, the Descend card and the seven-tab bar. | A stagger in the Crypt: the combo was parried, the Vampire reels and a finisher of swipe arrows waits. | Gatekeeper Galio on floor 3, with the banner for his second phase. |
+| The Hall: the den's mouth, the heir by the fire, the Today banner, the ways to play, the Descend card and the seven-tab bar. | A stagger in the Crypt: the combo was parried, the Bone Hound reels and a finisher of swipe arrows waits. | Gatekeeper Gabalio on floor 3, with the banner for his second phase. |
 | <img src="media/den-event.jpg" alt="The Tithe Bowl den event" width="240"> | <img src="gallery/minigame-room.jpg" alt="Skull Cups" width="240"> | <img src="gallery/heir-picker-living-family.jpg" alt="Who goes down?" width="240"> |
-| The Tithe Bowl, a den event: three choices with their costs. The first is locked because the heir cannot pay. | Skull Cups at the Gambler's Table: watch the coin go under a cup, follow the shuffle, then tap the cup. | "Who goes down?" in Year 4: the living house, a spouse who married in (locked), and the chosen heir's card. |
+| The Tithe Bowl, a den event: three choices with their costs. | Skull Cups at the Gambler's Table: watch the coin go under a cup, follow the shuffle, then tap the cup. | "Who goes down?" in Year 109: the strongest, another class, the veteran, and everyone else of age by the fire. |
 | <img src="media/family-tree.jpg" alt="The family tree" width="240"> | <img src="media/armory.jpg" alt="The Armory" width="240"> | <img src="media/codex.jpg" alt="The Codex" width="240"> |
-| The family tree of a new house: the founder, a spouse who married in, and two children. | The Armory of a new family: six worn slots, the stash, and the Shrine and Packs tabs. | The Codex: sections with progress counts. Genes is open, with two known photos and sealed tiles. |
+| The family tree: one generation to a row, older ones folded, each person with one mark and one short line. | The Armory: six worn slots, the stash, and the Shrine and Packs tabs. | The Codex: sections with progress counts. Creatures is open; NEW marks a page nobody has opened yet. |
 | <img src="gallery/manor-tab.jpg" alt="The Manor" width="240"> | <img src="gallery/feats-or-curses.jpg" alt="Feats" width="240"> | <img src="gallery/today-sheet.jpg" alt="The Today sheet" width="240"> |
-| The Manor: class unlocks in the Barracks, then the buildings with their gold costs. | Feats: 25 listed, none earned yet. | The Today sheet: the Hearth's daily gift, the rule of the day, the weekly theme and the season. |
-| <img src="gallery/run-summary.jpg" alt="The run summary after an escape" width="240"> | | |
-| The summary after an escape: floor, gold banked, kills, den events, gear banked, feats and House Rank. | | |
+| The Manor: every building is drawn from its level; under it the classes and the prices. | Feats: 27 medals. Bronze, silver and gold say what a feat pays. | The Today sheet: the Hearth's daily gift, the rule of the day, the weekly theme and the season. |
+| <img src="gallery/run-summary.jpg" alt="The run summary after an escape" width="240"> | <img src="media/armory-shiny.jpg" alt="Shiny gear" width="240"> | <img src="media/settings.jpg" alt="Settings" width="240"> |
+| The summary after an escape: floor, gold banked, kills, den events, gear banked, feats and House Rank. | The Armory of the developer house: shiny legendary gear, worn and in the stash. | Settings, with the language, the two volumes, graphics, controls and the save backup. |
 
 ### Genes that change the screen
 
@@ -29,6 +31,17 @@ Seven genes change what the player sees or hears for as long as that heir lives.
 | --- | --- | --- |
 | <img src="media/sense-colorblind.jpg" alt="Colorblind" width="240"> | <img src="media/sense-nearsighted.jpg" alt="Nearsighted" width="240"> | <img src="media/sense-upside-down.jpg" alt="Topsy-Turvy" width="240"> |
 | Colorblind: the den and the interface are grey. Shapes still tell the attacks apart. | Nearsighted: the world and the interface are blurred. | Topsy-Turvy: the whole game is drawn upside down, and touches are turned to match. |
+
+### Bosses in their regions
+
+<p>
+<img src="gallery/boss-crypt.jpg" alt="Gatekeeper Gabalio in the Crypt" width="200">
+<img src="gallery/boss-hex-library.jpg" alt="The Hexmother in the Hex Library" width="200">
+<img src="gallery/boss-ossuary-forge.jpg" alt="The Bone Colossus in the Ossuary Forge" width="200">
+<img src="gallery/boss-shadow-court.jpg" alt="The Shade Knight in the Shadow Court" width="200">
+</p>
+
+Gatekeeper Gabalio in the Crypt, the Hexmother in the Hex Library, the Bone Colossus in the Ossuary Forge and the Shade Knight in the Shadow Court, each with a line of their own as the fight starts.
 
 ## Concept art
 

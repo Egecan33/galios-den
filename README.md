@@ -13,11 +13,13 @@
 
 Downloads (web build, a Mac app and an Android APK) are on the [latest release page](https://github.com/Egecan33/galios-den/releases/latest).
 
-<img src="docs/media/hall.jpg" alt="The Hall: the den's mouth, the heir by the fire, the Today banner, the DESCEND card and the tab bar" width="180"> <img src="docs/media/fight-swing.jpg" alt="A stagger in the Crypt: the finisher arrows over a Vampire" width="180"> <img src="docs/media/boss.jpg" alt="Gatekeeper Galio on floor 3, phase 2" width="180"> <img src="docs/media/den-event.jpg" alt="A den event card: the Tithe Bowl and its three choices" width="180"> <img src="docs/media/sense-colorblind.jpg" alt="The Colorblind gene: the whole den drawn in grey" width="180"> <img src="docs/media/sense-upside-down.jpg" alt="The Topsy-Turvy gene: the whole game drawn upside down" width="180">
+<img src="docs/media/hall-wide.jpg" alt="The Hall in a wide window: the heir by the fire, the den's mouth behind them, the cards in a column at the right" width="820">
 
-<img src="docs/media/family-tree.jpg" alt="The family tree: two generations, the heir marked, the legend and the zoom buttons" width="180"> <img src="docs/media/armory-shiny.jpg" alt="The Armory: worn gear, the stash and a Shiny Epic cleaver beside its plain copy" width="180"> <img src="docs/media/settings.jpg" alt="Settings: sound, visual sound cues, reduced motion, tips, music and credits" width="180">
+<img src="docs/media/hall.jpg" alt="The Hall: the den's mouth, the heir by the fire, the Today banner, the DESCEND card and the tab bar" width="180"> <img src="docs/media/fight-swing.jpg" alt="A stagger in the Crypt: the finisher arrows beside a Bone Hound" width="180"> <img src="docs/media/boss.jpg" alt="Gatekeeper Gabalio on floor 3 as his second phase starts" width="180"> <img src="docs/media/den-event.jpg" alt="A den event: the Tithe Bowl and its three choices" width="180"> <img src="docs/media/sense-colorblind.jpg" alt="The Colorblind gene: the whole den drawn in grey" width="180"> <img src="docs/media/sense-upside-down.jpg" alt="The Topsy-Turvy gene: the whole game drawn upside down" width="180">
 
-The Hall, a stagger, a boss, a den event, two genes that change how the screen looks (Colorblind, Topsy-Turvy), the family tree, a shiny item in the Armory and Settings. More frames are in the [gallery](docs/GALLERY.md).
+<img src="docs/media/family-tree.jpg" alt="The family tree of a house in its 97th year, with the heir marked" width="180"> <img src="docs/media/armory-shiny.jpg" alt="The Armory of a finished house: shiny legendary gear, worn and in the stash" width="180"> <img src="docs/media/settings.jpg" alt="Settings: language, music, effects, graphics, controls and the save backup" width="180"> <img src="docs/gallery/heir-picker-living-family.jpg" alt="Who goes down? Five of the family stand by the fire" width="180"> <img src="docs/gallery/manor-tab.jpg" alt="The Manor on its hill at dusk" width="180"> <img src="docs/gallery/run-summary.jpg" alt="The page after an escape: the heir walks out into the morning" width="180">
+
+The Hall on a computer and on a phone, a stagger, a boss, a den event, two genes that change how the screen looks (Colorblind, Topsy-Turvy), the family tree, the Armory, Settings, the choice of the next heir, the Manor and an escape. More frames are in the [gallery](docs/GALLERY.md).
 
 ## What it is
 
@@ -52,7 +54,7 @@ The full rules and every number are in [`unity/DESIGN.md`](unity/DESIGN.md).
 
 **In the den**
 - **Enemies.** 48 common enemies across five biomes (the Crypt, the Hex Library, the Ossuary Forge, the Shadow Court and the Deep), the Servant, the One-Hit Monk, and elites with nine extra traits. The Fallen Kin are shades of the family's own dead heirs, drawn from their class and genes.
-- **Bosses.** Gatekeeper Galio, the Hexmother, the Bone Colossus, the Shade Knight and the First Keeper, plus a secret sixth boss. Bosses change phase and add moves.
+- **Bosses.** Gatekeeper Gabalio, the Hexmother, the Bone Colossus, the Shade Knight and the First Keeper, plus a secret sixth boss. Bosses change phase and add moves.
 - **Rooms and events.** 9 mini-game rooms (Lockpick, Spike Run, Rune Door, Brew, Rat Chase, Temper, Skull Cups, Dart Gallery, Chain Haul), each played with the same inputs as the fights. The rooms and attacks that are played by ear (Chant, Shadow Strike, Temper, Brew, Chain Haul) have distinct sound cues made to carry on a phone speaker and lower the music while they listen. Their cues also show on screen, so they can be won with the sound off; Shadow Strike stays a game for the ear and shows its beats only when the sound is off, the heir is Tone-Deaf or the Visual sound cues switch is on. A muted player is told so and offered a SOUND ON button. 10 den events are choice cards where each choice states its cost and its prize.
 - **Gear.** Six slots, 54 base items in five rarities, durability and repair, a shrine and four item packs, all paid for in gold. The first kill of every descent drops an item. Any item can come **shiny** (1 in 40): 15% stronger, wearing 25% slower, worth five times as much, and drawn with a gleam on its card, its sheet and on the heir. Gear carried by an heir who falls stays on the body, and a later heir can find it. The Armory tab manages it.
 
@@ -68,9 +70,9 @@ The full rules and every number are in [`unity/DESIGN.md`](unity/DESIGN.md).
 **Teaching and polish**
 - **Lessons.** A rule is taught once, the first time it appears, on a short card with a small moving picture.
 - **Codex.** A picture book with 27 collapsible sections. Creatures, bosses, genes and gear appear as photos of their 3D models, and an entry stays a dark silhouette until the family has met it.
-- **Settings.** Sound, Visual sound cues, Reduced motion, Graphics (Auto, High, Light) and (on phones) haptics; a Tips switch that turns the lesson cards off; a Music list that names every track and lets you choose the Hall's music; and Reset all progress, behind three confirmations.
+- **Settings.** Volume of music and effects, Visual sound cues, Reduced motion, Graphics (Auto, High, Light) and (on phones) haptics; a Tips switch that turns the lesson cards off; a Music list that names every track and lets you choose the Hall's music; and Reset all progress, behind three confirmations.
 - **Keyboard and controller.** The whole game, menus included, can be played without a mouse. The keys show on screen only while they are in use (Settings > Controls lists them).
-- **Keeping a house.** The summary of a run can be saved or shared as a picture. Settings > Backup writes the whole family as a code that can be pasted on another device. The web game keeps a copy for playing offline and can be installed from the browser.
+- **Keeping a house.** The summary of a run can be saved or shared as a picture. Settings > Save backup writes the whole family as a code that can be pasted on another device. The web game keeps a copy for playing offline and can be installed from the browser.
 - **Languages.** English, Turkish, German, Spanish, French, Italian and Portuguese, switchable at any time (see [Languages](#languages)).
 - **Also.** A loading screen, a credits roll of about a minute over the 3D Hall (hold to hurry it) with its own song played once, haptics on phones, graphics diagnostics for odd devices (`?gfx=` switches, below), and a developer house (`?dev=1`: everything open and bought, an old tree that shows every family choice, a purse that never runs dry, kept in its own save).
 
@@ -83,7 +85,7 @@ The rules and the presentation are separate assemblies.
 | Assembly | Folder | What it holds | Size |
 | --- | --- | --- | --- |
 | `GaliosDen.Core` | `unity/Assets/GaliosDen/Scripts/Core` | Every rule: combat, the 14 attack patterns, the mini-games, heirs and genes, the family, gear, the Manor, the pact, the daily side, the run, the simulator. Plain C# with `noEngineReferences` set, so it cannot touch `UnityEngine`. | 176 files, about 42,000 lines |
-| `GaliosDen.Game` | `unity/Assets/GaliosDen/Scripts/Game` | Presentation: the scene, characters, world, UI, sound, input, platform services. It reads the core's events and draws them. | 331 files, about 116,000 lines |
+| `GaliosDen.Game` | `unity/Assets/GaliosDen/Scripts/Game` | Presentation: the scene, characters, world, UI, sound, input, platform services. It reads the core's events and draws them. | 332 files, about 116,000 lines |
 
 Some consequences:
 - A `Challenge` (one attack, one mini-game) runs on its own clock. It takes `PlayerAction`s and returns verdicts, and knows nothing about screens. `Duel` advances only when `Tick(dt)` is called. The same code runs in the game, in tests at any speed, and in the simulator.
