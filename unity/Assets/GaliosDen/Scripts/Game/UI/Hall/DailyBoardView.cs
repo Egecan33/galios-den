@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Modes;
 using GaliosDen.Game.Art;
@@ -116,8 +117,11 @@ namespace GaliosDen.Game.UI
             foreach (var go in _rowObjects) Destroy(go);
             _rowObjects.Clear();
             bool played = family != null && family.PlayedDaily(key);
+            // Every house plays the day's heir, so every face wears the day's class.
+            var today = family != null ? family.Live.Today : default;
+            var day = DailyDen.HeirFor(family != null ? DailyDen.SeedFor(today.Year, today.Month, today.Day) : 0UL);
             var board = DailyBoard.With(rivals, house, family != null ? family.DailyBest(key) : 0, played);
-            for (int i = 0; i < board.Count; i++) _rowObjects.Add(Row(board[i], i, board.Count));
+            for (int i = 0; i < board.Count; i++) _rowObjects.Add(Row(board[i], i, board[i].IsPlayer && family != null ? family.Bloodline.Current : RivalFace.Of(board[i].House, day.Class)));
 
             float rowsHeight = DailyRivals.Count + 1;
             _panel.sizeDelta = new Vector2(Width, 246f + rowsHeight * RowHeight + 120f);
@@ -127,7 +131,7 @@ namespace GaliosDen.Game.UI
             else _footer.text = "Place " + place + " of " + board.Count + ". Tap to close.";
         }
 
-        private GameObject Row(BoardEntry entry, int index, int count)
+        private GameObject Row(BoardEntry entry, int index, Heir face)
         {
             var row = UiKit.Rect(_rows, "Row", new Vector2(0.5f, 1f), new Vector2(0, -RowHeight * (index + 0.5f)), new Vector2(Width - 60f, RowHeight - 8f));
             var plate = UiKit.Image(row, null, entry.IsPlayer ? UiColors.Gold.WithAlpha(0.18f) : new Color(1f, 1f, 1f, index % 2 == 0 ? 0.04f : 0f));
@@ -138,13 +142,14 @@ namespace GaliosDen.Game.UI
             var place = _ui.Type.Text(row, "Place", (index + 1).ToString(), TextStyle.Number, left, new Vector2(44, 0), new Vector2(80, 60));
             place.fontSize = 40;
             place.color = index < 3 ? UiColors.Gold : UiColors.Ivory.WithAlpha(0.7f);
-            var name = _ui.Type.Text(row, "House", entry.IsPlayer ? entry.House + "  (you)" : entry.House, TextStyle.BodyStrong, left, new Vector2(100 + 280, 18), new Vector2(560, 44), TextAlignmentOptions.Left);
+            Lexicon.Paint(_ui.Chrome.Portrait(row, "Face", left, new Vector2(122, 0), 74), face);
+            var name = _ui.Type.Text(row, "House", entry.IsPlayer ? entry.House + "  (you)" : entry.House, TextStyle.BodyStrong, left, new Vector2(172 + 245, 18), new Vector2(490, 44), TextAlignmentOptions.Left);
             name.fontSize = 34;
             name.textWrappingMode = TextWrappingModes.NoWrap;
             name.overflowMode = TextOverflowModes.Ellipsis;
             name.color = entry.IsPlayer ? UiColors.Gold : UiColors.Ivory;
             string detail = entry.IsPlayer ? entry.Detail : entry.Style + "  ·  " + entry.Detail;
-            var line = _ui.Type.Text(row, "Detail", detail, TextStyle.Caption, left, new Vector2(100 + 280, -22), new Vector2(560, 40), TextAlignmentOptions.Left);
+            var line = _ui.Type.Text(row, "Detail", detail, TextStyle.Caption, left, new Vector2(172 + 245, -22), new Vector2(490, 40), TextAlignmentOptions.Left);
             line.textWrappingMode = TextWrappingModes.NoWrap;
             line.enableAutoSizing = true;
             line.fontSizeMin = 26f;
