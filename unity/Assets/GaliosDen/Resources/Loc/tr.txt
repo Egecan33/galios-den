@@ -14838,3 +14838,11 @@ msgstr "ŞU AN iniş başına bir kez"
 
 msgid "NO EFFECT IN THIS MODE"
 msgstr "BU MODDA ETKİSİZ"
+
+# 1.0 feel
+
+msgid "TOO SOON"
+msgstr "HENÜZ DEĞİL"
+
+msgid "TOTAL"
+msgstr "TOPLAM"

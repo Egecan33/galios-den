@@ -193,6 +193,12 @@ namespace GaliosDen.Game.Characters
         /// <summary>Seconds a point of the arc lives; the tail goes first.</summary>
         private const float TrailLife = 0.2f;
 
+        /// <summary>What a long run of Perfects turns the arc towards.</summary>
+        private static readonly Color TrailWarm = new Color(1f, 0.6f, 0.18f, 1f);
+
+        /// <summary>0 to 3: each step of a run of Perfects makes the arc wider, clearer and warmer.</summary>
+        internal int TrailHeat { get; set; }
+
         private GameObject _trail;
         private Mesh _trailMesh;
         private Color _trailColor;
@@ -355,6 +361,9 @@ namespace GaliosDen.Game.Characters
             var home = _trail.transform;
             var viewer = Viewer != null ? Viewer : Camera.main;
             var eye = viewer != null ? viewer.transform.position : home.position + new Vector3(0f, 2f, -5f);
+            float grown = 1f + 0.2f * TrailHeat;
+            var tint = Color.Lerp(_trailTint, TrailWarm, 0.22f * TrailHeat);
+            tint.a = Mathf.Min(1f, _trailTint.a * (1f + 0.18f * TrailHeat));
             for (int i = 0; i < TrailPoints; i++)
             {
                 int at = Mathf.Min(i, Mathf.Max(0, _trailCount - 1));
@@ -369,12 +378,13 @@ namespace GaliosDen.Game.Characters
                 int after = Mathf.Min(_trailCount - 1, at + 1);
                 var across = after > before ? Vector3.Cross(_trailOut[after] - _trailOut[before], eye - edge).normalized : Vector3.zero;
                 if (Vector3.Dot(across, inward) + across.y * -0.35f < 0f) across = -across;
-                var width = inward * (0.8f * belly) + across * (0.2f * belly);
+                var width = inward * (0.8f * belly * Mathf.Min(1.2f, grown)) + across * (0.2f * belly * grown);
                 int v = i * 3;
                 _trailVertices[v] = home.InverseTransformPoint(edge + width);
                 _trailVertices[v + 1] = home.InverseTransformPoint(edge + width * 0.12f);
-                _trailVertices[v + 2] = home.InverseTransformPoint(edge - width * 0.05f - across * 0.012f);
-                var color = _trailTint;
+                // The arc grows outwards past the tip: that is the part that shows from behind the hero.
+                _trailVertices[v + 2] = home.InverseTransformPoint(edge - width * (0.05f + 0.07f * TrailHeat) - across * 0.012f);
+                var color = tint;
                 color.a *= young * (0.35f + 0.65f * young) * _trailStrength[at] * (i < _trailCount ? 1f : 0f);
                 _trailColors[v] = color;
                 _trailColors[v + 1] = color;

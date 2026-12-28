@@ -1136,8 +1136,11 @@ namespace GaliosDen.Game.Flow
                 }
             }
 
+            // While the enemy squares up a finger is already heard: a tap before the attack gets a word instead of silence.
+            if (step.Kind == DuelStepKind.Attack && _autopilot == null) _challenges.HearEarly(true, _c.Hero, _presenter.Enemy);
             if (step.LeadIn > 0 && step.Resolved == 0) yield return new WaitForSeconds((float)step.LeadIn);
             yield return WaitHold();
+            _challenges.HearEarly(false, null, null);
             if (_run.Phase != RunPhase.Fighting || step.IsComplete) yield break;
 
             // The first meeting with anything in this step stops the game and explains it, once the enemy stands clear of the hero.
@@ -1972,6 +1975,7 @@ namespace GaliosDen.Game.Flow
             _c.Time.ReducedMotion = reduced;
             _c.Fx.ReducedMotion = reduced;
             _c.Popups.ReducedMotion = reduced;
+            _c.Popups.Damage.ReducedMotion = reduced;
             Motion.Reduced = reduced;
             MagicText.Reduced = reduced;
             _c.Sound.SetMuted(Family.Muted || _c.Options.Muted);

@@ -70,6 +70,9 @@ namespace GaliosDen.Game.Challenges.Views
 
         public override InputKind Input => PatternCatalog.Info(_ring.Pattern).Input;
 
+        /// <summary>Between a Twin Strike's rings there is nothing to answer.</summary>
+        public override bool NotYet => _ring != null && _ring.IsBetweenRings;
+
         public override Vector2 JudgeAnchor => S.EnemyStage + new Vector2(0f, _r0 + 120f);
 
         public override Vector2? PillAnchor => S.EnemyStage + new Vector2(0f, _r0 * StartScale * 0.55f + 150f);

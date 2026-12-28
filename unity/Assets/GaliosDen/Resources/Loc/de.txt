@@ -14798,3 +14798,11 @@ msgstr "JETZT einmal pro Abstieg"
 
 msgid "NO EFFECT IN THIS MODE"
 msgstr "IN DIESEM MODUS OHNE WIRKUNG"
+
+# 1.0 feel
+
+msgid "TOO SOON"
+msgstr "NOCH NICHT"
+
+msgid "TOTAL"
+msgstr "GESAMT"

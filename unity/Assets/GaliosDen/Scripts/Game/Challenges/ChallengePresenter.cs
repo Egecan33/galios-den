@@ -39,6 +39,12 @@ namespace GaliosDen.Game.Challenges
         private float _lead;
         private int _verdicts;
         private bool _ended;
+        private bool _ahead;
+        private bool _toldTooSoon;
+        private float _judgedAt = -10f;
+
+        /// <summary>For this long after a verdict a touch still belongs to it.</summary>
+        private const float AfterVerdictSeconds = 0.3f;
 
         /// <summary>Raised for every verdict, as it happens: Twin Strike and the slash chain raise it more than once.</summary>
         public event Action<ChallengeVerdict> Judged;
@@ -154,7 +160,10 @@ namespace GaliosDen.Game.Challenges
             Current = challenge;
             _ended = false;
             _verdicts = 0;
-            _lead = _sense.TellLead;
+            _ahead = false;
+            _toldTooSoon = false;
+            // The Paranoid gene's early tell and the worn gear's add up in the profile; without one, the gene's alone.
+            _lead = Mathf.Max(_sense.TellLead, _context.TellLead);
 
             ApplyPerception();
             _s.Feedback.Bind(_context, _sense);
@@ -192,6 +201,7 @@ namespace GaliosDen.Game.Challenges
             {
                 _s.Pill.Show(_view.Verb, _view.Input, _sense.Theme, _sense.MirrorHanded && Mirrors(challenge), _context.RuleLine, _sense.ReducedMotion);
                 _s.Pill.Follow(PillPosition());
+                _s.Popups.MakeRoom();
             }
             else
             {
@@ -213,6 +223,7 @@ namespace GaliosDen.Game.Challenges
         /// <summary>Abandons the current challenge without waiting for it (the fight ended, the player quit).</summary>
         public void Stop()
         {
+            HearEarly(false, null, null);
             if (Current == null)
             {
                 _framing.Release(0f);
@@ -229,6 +240,20 @@ namespace GaliosDen.Game.Challenges
         public void StandApart(Characters.Actor hero, Characters.Actor enemy)
         {
             if (hero != null && enemy != null && hero.Mover != null && enemy.Mover != null) _framing.Engage(hero.Mover, enemy.Mover);
+        }
+
+        /// <summary>
+        /// <paramref name="enemy"/> squares up and nothing can be answered yet. Fingers are heard all the same: one
+        /// that comes now is told so (<see cref="TooSoon"/>) and costs nothing. The attack ends it.
+        /// </summary>
+        public void HearEarly(bool on, HeroView hero, EnemyView enemy)
+        {
+            if (IsPlaying || on == _ahead) return;
+            _ahead = on;
+            _toldTooSoon = false;
+            if (on) _context = new ChallengeViewContext { Hero = hero, Enemy = enemy };
+            Gestures.ResetPointers();
+            Gestures.Listening = on;
         }
 
         /// <summary>True until the two have finished stepping apart.</summary>
@@ -274,18 +299,38 @@ namespace GaliosDen.Game.Challenges
 
         private void OnGesture(GestureEvent e)
         {
-            if (!IsPlaying) return;
+            if (!IsPlaying)
+            {
+                if (!_ahead) return;
+                _s.Touch.OnGesture(e);
+                // The second tap of a hasty parry belongs to that parry: it is not scolded.
+                if (Time.unscaledTime - _judgedAt > AfterVerdictSeconds) TooSoon(e);
+                return;
+            }
+
             if (!e.Injected && _autopilot.Active) return;
             _s.Touch.OnGesture(e);
             _view.Gesture(e);
             if (e.Lost && Current is Core.Combat.Patterns.ChargeAttack) return; // letting go is the answer: a call must not give it, so the brace holds until the player lets go again
+            if (_lead > 0f || _view.NotYet) TooSoon(e);
             if (_lead > 0f) return; // the tell is up but the attack has not started: a touch now is nothing
             Current.Handle(_view.MapInput(e));
             CheckEnd();
         }
 
+        /// <summary>A touch before its time costs nothing, and says so: once for an attack, small, over the enemy.</summary>
+        private void TooSoon(in GestureEvent e)
+        {
+            if (_toldTooSoon || e.Injected || (e.Action.Kind != ActionKind.Press && e.Action.Kind != ActionKind.Swipe)) return;
+            _toldTooSoon = true;
+            UpdateAnchors();
+            _s.Popups.Note("TOO SOON", _s.EnemyAnchored || _view == null ? _s.EnemyStage + new Vector2(0f, 210f) : _view.JudgeAnchor, 0.85f);
+            _s.Feedback.Play(Audio.Sfx.Click, 0.3f, 0.85f);
+        }
+
         private void OnJudged(ChallengeVerdict verdict)
         {
+            _judgedAt = Time.unscaledTime;
             int index = _verdicts++;
             _view.Judge(verdict, index);
             _s.Feedback.Verdict(_view, verdict, index);

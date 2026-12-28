@@ -14810,3 +14810,11 @@ msgstr "AHORA una vez por descenso"
 
 msgid "NO EFFECT IN THIS MODE"
 msgstr "SIN EFECTO EN ESTE MODO"
+
+# 1.0 feel
+
+msgid "TOO SOON"
+msgstr "AÚN NO"
+
+msgid "TOTAL"
+msgstr "TOTAL"

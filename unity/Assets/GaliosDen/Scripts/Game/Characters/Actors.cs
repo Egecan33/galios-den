@@ -155,6 +155,7 @@ namespace GaliosDen.Game.Characters
             Model = _cast.Heroes.Build(Mover, _spec);
             Rig = Model.Rig;
             if (_loadout != null) Model.Wear(_loadout);
+            Model.TrailHeat = _heat;
             // A Mirror Shade met from now on reflects this heir.
             _cast.MirrorSubject = _spec;
         }
@@ -188,6 +189,19 @@ namespace GaliosDen.Game.Characters
             }
 
             if (Model != null) Model.Wear(_loadout);
+        }
+
+        private int _heat;
+
+        /// <summary>0 to 3: how far a run of Perfects has warmed the blade's arc (<see cref="Core.Combat.PerfectRow"/>).</summary>
+        public int Heat
+        {
+            get => _heat;
+            set
+            {
+                _heat = value;
+                if (Model != null) Model.TrailHeat = value;
+            }
         }
 
         private HeroActions Clips => Alive && Model != null ? Model.Actions : null;

@@ -39,23 +39,28 @@ namespace GaliosDen.Game.Fx
 
         // ---------- What happened ----------
 
-        /// <summary>The hero's blade lands: a crescent in the blow's colour and sparks off the body. Heavy blows add a glint.</summary>
-        public void Blow(Vector3 at, Color color, bool heavy)
+        /// <summary>
+        /// The hero's blade lands: a crescent in the blow's colour and sparks off the body. Heavy blows add a glint.
+        /// Each <paramref name="step"/> of a run of Perfects (0 to 3) makes all of it larger, with nothing new to draw.
+        /// </summary>
+        public void Blow(Vector3 at, Color color, bool heavy, int step = 0)
         {
+            float grown = 1f + 0.12f * step;
             // Cuts come from alternating sides, so a chain reads as a chain.
             _cut++;
             float roll = (_cut % 3) switch { 0 => -24f, 1 => 28f, _ => 4f };
-            Slash(at, color, heavy ? 2.5f : 1.8f, roll, _cut % 2 == 0);
-            Sparks(at, color, heavy ? 24 : 12, heavy ? 8.5f : 5.5f);
-            if (heavy) Glint(at, color, 1.9f);
+            Slash(at, color, (heavy ? 2.5f : 1.8f) * grown, roll, _cut % 2 == 0);
+            Sparks(at, color, (heavy ? 24 : 12) + 5 * step, (heavy ? 8.5f : 5.5f) * grown);
+            if (heavy) Glint(at, color, 1.9f * grown);
         }
 
         /// <summary>A guard that holds: a crossed flash at the blade and sparks. A Perfect one is larger and rings.</summary>
-        public void Parry(Vector3 at, Color color, bool perfect)
+        public void Parry(Vector3 at, Color color, bool perfect, int step = 0)
         {
-            Glint(at, color, perfect ? 1.7f : 1.0f);
-            Sparks(at, color, perfect ? 20 : 10, perfect ? 7.5f : 5f);
-            if (perfect) Ring(at + Vector3.back * 0.1f, color, 1.7f, Kind.AirRing);
+            float grown = 1f + 0.12f * step;
+            Glint(at, color, (perfect ? 1.7f : 1.0f) * grown);
+            Sparks(at, color, (perfect ? 20 : 10) + 5 * step, (perfect ? 7.5f : 5f) * grown);
+            if (perfect) Ring(at + Vector3.back * 0.1f, color, 1.7f * grown, Kind.AirRing);
         }
 
         /// <summary>The hero is hurt: heavy shards that drop, no glint and no ring, so it never looks like a success.</summary>
