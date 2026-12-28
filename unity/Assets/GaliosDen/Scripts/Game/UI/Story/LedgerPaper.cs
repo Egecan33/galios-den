@@ -53,9 +53,10 @@ namespace GaliosDen.Game.UI
             _words = ui.Type.Text(Rect, "Words", string.Empty, TextStyle.Lore, top, new Vector2(x, -490f), new Vector2(780f, 590f), TextAlignmentOptions.TopLeft);
             _drawing = ui.Chrome.Sprite(Rect, "Drawing", LedgerArt.Sketch(1), new Vector2(0.5f, 0f), new Vector2(x, 250f), new Vector2(310f, 310f), LedgerArt.Ink);
             // The story's type has no figures of its own: the number is set in the titles'.
-            _number = ui.Type.Text(Rect, "Number", string.Empty, TextStyle.Heading, new Vector2(1f, 0f), new Vector2(-118f, 84f), new Vector2(120f, 54f), TextAlignmentOptions.Right);
+            _number = ui.Type.Text(Rect, "Number", string.Empty, TextStyle.Heading, new Vector2(1f, 0f), new Vector2(-92f, 84f), new Vector2(110f, 66f));
             ui.Type.Solid(_number, LedgerArt.Ink);
             _number.fontSize = 40f;
+            _number.characterSpacing = 0f;
         }
 
         private void Dress(TextMeshProUGUI label, TextStyle style, float size)
