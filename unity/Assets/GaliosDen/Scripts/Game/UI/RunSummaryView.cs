@@ -378,6 +378,17 @@ namespace GaliosDen.Game.UI
                 sum += widths[i] = widest + CellPad;
             }
 
+            // A label that could stand on one line gets the room for it, when the row has room for all of them.
+            var whole = new float[_cells.Length];
+            float wholeSum = 0f;
+            for (int i = 0; i < _cells.Length; i++)
+                wholeSum += whole[i] = Mathf.Max(widths[i], _labels[i].GetPreferredValues(Loc.Translate(_labels[i].text)).x + CellPad + 14f);
+            if (wholeSum <= NumbersWidth)
+            {
+                widths = whole;
+                sum = wholeSum;
+            }
+
             float spare = (NumbersWidth - sum) / _cells.Length, left = -NumbersWidth * 0.5f;
             for (int i = 0; i < _cells.Length; i++)
             {
