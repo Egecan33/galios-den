@@ -189,6 +189,7 @@ namespace GaliosDen.Game.UI
             var look = heir.Look;
             portrait.Set(ClassColor(heir.Class), HeroLooks.Crest(look), HeroLooks.SkinFor(look, heir.Genes), HeroLooks.HairFor(look, heir.Genes), HeroLooks.EyesFor(look, heir.Genes),
                 look.hairStyle, look.beard > 0, ClassIcon(heir.Class));
+            portrait.Photograph(heir);
         }
 
         /// <summary>"Knight" or "Knight · Shield Wall" for cards.</summary>
