@@ -24,9 +24,10 @@ namespace GaliosDen.Game.Tests.Keys
         private FakeKeys _keys;
         private FakePad _pad;
 
-        [SetUp]
-        public void SetUp()
+        [UnitySetUp]
+        public IEnumerator SetUp()
         {
+            yield return NoGame.Left();
             Controls.Reset();
             Controls.Keys = _keys = new FakeKeys();
             Controls.Pad = _pad = new FakePad();

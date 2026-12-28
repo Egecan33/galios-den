@@ -98,6 +98,10 @@ namespace GaliosDen.Game.UI
         private float _checkAt;
         private bool _awake;
         private bool _tabbed;
+
+        /// <summary>The ring was put here by the screen's arrival and may still be put better: a page that slides or fades in shows its controls one after the other.</summary>
+        private bool _arriving;
+        private float _arrived;
         private int _heldWay = -1;
         private float _repeatAt;
         private Component _pressed;
@@ -167,6 +171,7 @@ namespace GaliosDen.Game.UI
         {
             if (target == null) return;
             _current = target;
+            _arriving = false;
             _checkAt = Time.unscaledTime + 0.2f;
             Remember();
             ShowWhole(target);
@@ -198,7 +203,21 @@ namespace GaliosDen.Game.UI
 
             bool woke = !_awake;
             _awake = true;
-            if (Lost()) Settle();
+            if (_arriving && Time.unscaledTime - _arrived >= Grace)
+            {
+                _arriving = false;
+                Remember();
+            }
+
+            if (_arriving && Time.unscaledTime >= _checkAt)
+            {
+                _stood = null;
+                Settle();
+            }
+            else if (Lost())
+            {
+                Settle();
+            }
 
             Walk(woke);
             Tabs();
@@ -213,10 +232,16 @@ namespace GaliosDen.Game.UI
             if (where == _where) return;
             bool first = _where == null;
             _where = where;
-            _since = Time.unscaledTime;
+            _since = _arrived = Time.unscaledTime;
+            _arriving = true;
             _rolling = null;
             // A tab pressed with the ring keeps the ring; E and Q put it on the new page.
-            if (!first && !_tabbed && BackStack.TopName == null && _current is Selectable && InTabs(_current) && Alive(_current)) return;
+            if (!first && !_tabbed && BackStack.TopName == null && _current is Selectable && InTabs(_current) && Alive(_current))
+            {
+                _arriving = false;
+                return;
+            }
+
             _tabbed = false;
             _current = null;
             _stood = null;
@@ -239,6 +264,7 @@ namespace GaliosDen.Game.UI
         private void Settle()
         {
             _checkAt = Time.unscaledTime + 0.1f;
+            var before = _current;
             Gather();
             if (_where != null && _trails.TryGetValue(_where, out var trail))
             {
@@ -248,7 +274,7 @@ namespace GaliosDen.Game.UI
                     if (at < 0 || !Visible(_spots[at]) || !Reaches(_spots[at])) continue;
                     _current = trail[i];
                     _stood = _spots[at].Box.center;
-                    _since = Time.unscaledTime;
+                    if (_current != before) _since = Time.unscaledTime;
                     return;
                 }
             }
@@ -273,8 +299,8 @@ namespace GaliosDen.Game.UI
             _current = _spots[best].Target;
             _stood = _spots[best].Box.center;
             // The grace runs from the moment there was something to press. A card with nothing but itself to tap has its own wait.
-            _since = Time.unscaledTime;
-            Remember();
+            if (_current != before) _since = Time.unscaledTime;
+            if (!_arriving) Remember();
         }
 
         /// <summary>How much a control wants to be the first in focus: the main button before the rest, a dangerous one last.</summary>
@@ -369,6 +395,7 @@ namespace GaliosDen.Game.UI
 
         private bool Take(int index)
         {
+            _arriving = false;
             _current = _spots[index].Target;
             _stood = _spots[index].Box.center;
             _checkAt = Time.unscaledTime + 0.2f;

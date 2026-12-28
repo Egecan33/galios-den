@@ -32,9 +32,10 @@ namespace GaliosDen.Game.Tests.Keys
         private int _rate;
         private int _sync;
 
-        [SetUp]
-        public void SetUp()
+        [UnitySetUp]
+        public IEnumerator SetUp()
         {
+            yield return NoGame.Left();
             var art = Resources.Load<GameArt>("GameArt");
             _cameraGo = new GameObject("TestCamera");
             var camera = _cameraGo.AddComponent<Camera>();

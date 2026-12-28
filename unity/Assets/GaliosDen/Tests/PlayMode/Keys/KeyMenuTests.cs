@@ -222,6 +222,33 @@ namespace GaliosDen.Game.Tests.Keys
         }
 
         [UnityTest, Timeout(120000)]
+        public IEnumerator A_page_that_slides_in_gets_the_ring_on_its_first_control_and_a_pressed_tab_keeps_it()
+        {
+            yield return Load();
+            var family = UiHarness.Context.Progression;
+            family.ReducedMotion = false;
+            Motion.Reduced = false; // the pages slide and the chips pop in
+            var hall = UiHarness.Context.Hall;
+            yield return Tap(KeyCode.DownArrow);
+            yield return Tap(KeyCode.E, 0.7f);
+            Assert.That(hall.Tab, Is.EqualTo(HallTab.Family));
+            Assert.That(Focus.Focused.name, Is.EqualTo("ViewLiving"));
+            yield return Tap(KeyCode.E, 0.7f);
+            Assert.That(hall.Tab, Is.EqualTo(HallTab.Armory));
+            var place = Focus.Focused;
+            Assert.That(place.GetComponentInParent<FocusTabs>(), Is.Null, "on the page, not on the row of tabs");
+
+            // Down to the row of tabs, along it, and Enter: the page changes and the ring stays on the tab.
+            for (int i = 0; i < 40 && Focus.Focused.GetComponentInParent<FocusTabs>() == null; i++) yield return Tap(KeyCode.DownArrow, 0.12f);
+            Assert.That(Focus.Focused.GetComponentInParent<FocusTabs>(), Is.Not.Null, "the arrows reach the tabs");
+            var tab = Focus.Focused.GetComponentInParent<FocusTabs>().GetComponentsInChildren<Button>().First(b => b.name.Contains("Manor"));
+            yield return WalkTo(tab);
+            yield return Tap(KeyCode.Return, 0.8f);
+            Assert.That(hall.Tab, Is.EqualTo(HallTab.Manor));
+            Assert.That(Focus.Focused, Is.EqualTo(tab));
+        }
+
+        [UnityTest, Timeout(120000)]
         public IEnumerator A_switch_is_flipped_once_by_Space_and_a_key_kept_down_walks_on()
         {
             yield return Load();

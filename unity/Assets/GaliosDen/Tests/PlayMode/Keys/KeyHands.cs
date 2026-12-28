@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using GaliosDen.Core.Combat;
 using GaliosDen.Core.Combat.Patterns;
@@ -6,9 +7,30 @@ using GaliosDen.Core.Minigames;
 using GaliosDen.Core.Randomness;
 using GaliosDen.Game.Gestures;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace GaliosDen.Game.Tests.Keys
 {
+    /// <summary>
+    /// Tests that press keys with no game on screen. The game an earlier test
+    /// class left loaded would hear them too: it goes down, pauses, and stops the clock.
+    /// </summary>
+    public static class NoGame
+    {
+        public static IEnumerator Left()
+        {
+            for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
+            {
+                var scene = SceneManager.GetSceneAt(i);
+                if (scene.name != "Main" || !scene.isLoaded) continue;
+                if (SceneManager.sceneCount == 1) SceneManager.SetActiveScene(SceneManager.CreateScene("Nothing " + Time.frameCount));
+                yield return SceneManager.UnloadSceneAsync(scene);
+            }
+
+            Time.timeScale = 1f;
+        }
+    }
+
     /// <summary>A keyboard made of memory: tests press its keys, the game reads it as the real one.</summary>
     internal sealed class FakeKeys : IKeys
     {
