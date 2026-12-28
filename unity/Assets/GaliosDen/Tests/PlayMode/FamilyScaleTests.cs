@@ -166,7 +166,7 @@ namespace GaliosDen.Game.Tests
         [UnityTest]
         public IEnumerator The_picker_of_a_crowded_house_lists_everyone_who_may_go_and_fits_in_every_language()
         {
-            foreach (var language in new[] { "en", "tr", "de", "es", "it", "pt" })
+            foreach (var language in new[] { "en", "tr", "de", "es", "it", "pt", "fr" })
             foreach (var (w, h) in Sizes)
             {
                 UiHarness.Language = language;

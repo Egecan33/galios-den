@@ -14810,3 +14810,18 @@ msgstr "AHORA una vez por descenso"
 
 msgid "NO EFFECT IN THIS MODE"
 msgstr "SIN EFECTO EN ESTE MODO"
+
+#. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
+#: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
+msgid "{heir} the Haunted"
+msgstr "{heir} del Fantasma"
+
+#. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
+#: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
+msgid "{heir} the Giant"
+msgstr "{heir} Gigante"
+
+#. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
+#: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
+msgid "{heir} the Tiny"
+msgstr "{heir} Palmo y Medio"

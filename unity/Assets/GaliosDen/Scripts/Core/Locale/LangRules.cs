@@ -15,6 +15,7 @@ namespace GaliosDen.Core.Locale
         /// German and Spanish say "one" only for exactly 1. Turkish puts no plural
         /// after a number at all ("3 düşman"), so every count is "other" except 1,
         /// and the two forms are written the same.
+        /// French counts 0, 1 and everything below 2 as "one" ("0 mort", "1,5 pièce").
         /// </summary>
         public static string Plural(string language, double n)
         {
@@ -23,6 +24,7 @@ namespace GaliosDen.Core.Locale
                 // Portuguese counts anything from 1 up to 2 as singular ("1,5 ponto"), and 0 as plural.
                 case Languages.Portuguese:
                     return n >= 1 && n < 2 ? "one" : "other";
+                case Languages.French: return n > -2 && n < 2 ? "one" : "other";
                 case Languages.Turkish:
                 case Languages.German:
                 case Languages.Spanish:
@@ -101,6 +103,7 @@ namespace GaliosDen.Core.Locale
         public static string Uncapitalize(string text, string language)
         {
             if (Languages.Normalize(language) == "de" && !OpensWithArticle(text)) return text;
+            if (language == Languages.French && FrenchWords.IsName(text)) return text;
             return ChangeFirst(text, language, false);
         }
 
@@ -181,7 +184,8 @@ namespace GaliosDen.Core.Locale
         /// <summary>
         /// A number as the game's English writes it ("1,200", "1.5", "12") in the
         /// language's own way: German, Spanish and Turkish group thousands with a
-        /// dot and write decimals with a comma. Plain digits keep their exact
+        /// dot and write decimals with a comma, French groups them with a no-break
+        /// space. Plain digits keep their exact
         /// spelling ("05" in a timer stays "05").
         /// </summary>
         public static string Number(string english, string language)
@@ -201,7 +205,7 @@ namespace GaliosDen.Core.Locale
                 if (lead > 0) sb.Append(whole, 0, lead);
                 for (int i = lead; i < whole.Length; i += 3)
                 {
-                    if (sb.Length > 0) sb.Append('.');
+                    if (sb.Length > 0) sb.Append(language == Languages.French ? '\u00A0' : '.');
                     sb.Append(whole, i, 3);
                 }
 
@@ -213,7 +217,7 @@ namespace GaliosDen.Core.Locale
 
         /// <summary>
         /// A percentage that stands alone ("46%", "+3.2%") the language's way:
-        /// "%46" in Turkish, "46 %" in German and Spanish. Any other text comes
+        /// "%46" in Turkish, "46 %" in German, Spanish and French. Any other text comes
         /// back as it is.
         /// </summary>
         public static string Percent(string text, string language)
@@ -230,12 +234,16 @@ namespace GaliosDen.Core.Locale
             {
                 case Languages.Turkish: return sign + "%" + number;
                 case Languages.German:
+                case Languages.French:
                 case Languages.Spanish: return sign + number + "\u00A0%";
                 case Languages.Italian: return sign + number + "%";
                 case Languages.Portuguese: return sign + number + "%";
                 default: return text;
             }
         }
+
+        /// <summary>The colon after a label: French puts a no-break space before it.</summary>
+        public static string Colon(string language) => language == Languages.French ? "\u00A0:" : ":";
 
         /// <summary>The value of a number written the English way.</summary>
         public static double Value(string english)

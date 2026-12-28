@@ -14838,3 +14838,18 @@ msgstr "ŞU AN iniş başına bir kez"
 
 msgid "NO EFFECT IN THIS MODE"
 msgstr "BU MODDA ETKİSİZ"
+
+#. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
+#: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
+msgid "{heir} the Haunted"
+msgstr "Perili {heir}"
+
+#. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
+#: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
+msgid "{heir} the Giant"
+msgstr "Dev {heir}"
+
+#. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
+#: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
+msgid "{heir} the Tiny"
+msgstr "Minik {heir}"

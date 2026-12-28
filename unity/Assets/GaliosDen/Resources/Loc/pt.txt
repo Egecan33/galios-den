@@ -14850,3 +14850,18 @@ msgstr "o chefe secreto"
 #: Game/Challenges/Lab/ChallengeLab.cs:304
 msgid "Play"
 msgstr "Jogar"
+
+#. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
+#: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
+msgid "{heir} the Haunted"
+msgstr "{heir} Assombração"
+
+#. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
+#: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
+msgid "{heir} the Giant"
+msgstr "{heir} Gigante"
+
+#. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
+#: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
+msgid "{heir} the Tiny"
+msgstr "{heir} Tampinha"

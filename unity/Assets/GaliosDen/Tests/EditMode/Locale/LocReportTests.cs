@@ -76,6 +76,16 @@ namespace GaliosDen.Core.Tests.Locale
                 string.Join("\n", missing.Take(60).Select(m => m.Kind + "  " + m.Source + "  " + LocInventory.Escape(m.Text))));
         }
 
+        /// <summary>Heir.Title is put together from the first gene's or the class's epithet, so the string scan cannot see it.</summary>
+        [TestCaseSource(nameof(Translated))]
+        public void Every_heir_title_has_an_entry(string code)
+        {
+            var table = Loc.TableFor(code);
+            var keys = new HashSet<string>(table.Entries.Where(e => e.Translated).Select(e => e.Key));
+            var titles = Lineage.GeneCatalog.All.Select(g => "{heir} " + g.Epithet).Concat(Lineage.HeroClassCatalog.All.Select(c => "{heir} the " + c.Name));
+            Assert.That(titles.Where(k => !keys.Contains(k)), Is.Empty, "titles missing in " + code);
+        }
+
         [TestCaseSource(nameof(Translated))]
         public void Every_entry_is_translated(string code)
         {

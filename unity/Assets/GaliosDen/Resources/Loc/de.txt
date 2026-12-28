@@ -14798,3 +14798,18 @@ msgstr "JETZT einmal pro Abstieg"
 
 msgid "NO EFFECT IN THIS MODE"
 msgstr "IN DIESEM MODUS OHNE WIRKUNG"
+
+#. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
+#: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
+msgid "{heir} the Haunted"
+msgstr "{heir} Geisterkind"
+
+#. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
+#: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
+msgid "{heir} the Giant"
+msgstr "{heir} Riese"
+
+#. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
+#: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
+msgid "{heir} the Tiny"
+msgstr "{heir} Winzling"

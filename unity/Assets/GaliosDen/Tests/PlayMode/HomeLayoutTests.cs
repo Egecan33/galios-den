@@ -82,7 +82,7 @@ namespace GaliosDen.Game.Tests
 
         // ---------- The same screens in every translated language ----------
 
-        private static readonly string[] Translated = { "tr", "de", "es", "it", "pt" };
+        private static readonly string[] Translated = { "tr", "de", "es", "it", "pt", "fr" };
 
         private static readonly int[][] PhoneSizes = { new[] { 780, 1688 }, new[] { 780, 1328 }, new[] { 720, 1280 }, new[] { 1080, 1920 } };
 

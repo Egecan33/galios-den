@@ -73,6 +73,7 @@ namespace GaliosDen.Core.Tests
         [TestCase("es")]
         [TestCase("it")]
         [TestCase("pt")]
+        [TestCase("fr")]
         public void The_developer_house_opens_on_an_heir_who_beats_the_First_Keeper(string language)
         {
             // What the owner meets with ?dev=1 (the house's names follow the device's language, so its people do too):

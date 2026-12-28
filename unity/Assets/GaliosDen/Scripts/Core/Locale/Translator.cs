@@ -152,7 +152,7 @@ namespace GaliosDen.Core.Locale
                 if ((last == '.' || last == ':') && text[text.Length - 2] != '.')
                 {
                     string inner = Whole(text.Substring(0, text.Length - 1), depth + 1);
-                    if (inner != null) return inner.EndsWith(last.ToString(), StringComparison.Ordinal) || inner.EndsWith("!") || inner.EndsWith("?") ? inner : inner + last;
+                    if (inner != null) return inner.EndsWith(last.ToString(), StringComparison.Ordinal) || inner.EndsWith("!") || inner.EndsWith("?") ? inner : inner + (last == ':' ? LangRules.Colon(Language) : ".");
                 }
             }
 
@@ -213,7 +213,7 @@ namespace GaliosDen.Core.Locale
                 bool any = false, all = true;
                 for (int p = 0; p < pieces.Length; p++)
                 {
-                    if (p > 0) sb.Append(separator);
+                    if (p > 0) sb.Append(separator == ": " ? LangRules.Colon(Language) + " " : separator);
                     any |= Part(pieces[p], sb, depth, ref all);
                 }
 
@@ -375,13 +375,14 @@ namespace GaliosDen.Core.Locale
             return ' ';
         }
 
-        /// <summary>A quotation in this language's marks: „…“ in German, «…» in Spanish, “…” elsewhere.</summary>
+        /// <summary>A quotation in this language's marks: „…“ in German, «…» in Spanish, « … » in French, “…” elsewhere.</summary>
         private string Quote(string text)
         {
             switch (Language)
             {
                 case Languages.German: return "\u201E" + text + "\u201C";
                 case Languages.Spanish: return "\u00AB" + text + "\u00BB";
+                case Languages.French: return "\u00AB\u00A0" + text + "\u00A0\u00BB";
                 default: return "\u201C" + text + "\u201D";
             }
         }
@@ -454,6 +455,7 @@ namespace GaliosDen.Core.Locale
                 if (mod == "upper") value = LangRules.Upper(value, language);
                 else if (mod == "lower") value = LangRules.Lower(value, language);
                 else if (mod == "cap") value = LangRules.Capitalize(value, language);
+                else if (language == Languages.French && FrenchWords.TryApply(mod, value, out string french)) value = french;
                 else if (TurkishSuffix.TryParse(mod, out var kind)) value = TurkishSuffix.Attach(value, kind);
                 else if (language == Languages.Portuguese && PortugueseArticle.TryApply(mod, value, out string bent)) value = bent;
             }

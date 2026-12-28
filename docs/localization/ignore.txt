@@ -146,6 +146,7 @@ Icon
 Rim
 Lining
 ÇĞİÖŞÜçğıöşüÄäßÁÉÍÑÓÚáéíñóú¿¡„‚«»
+ÀÂÆÈÊËÎÏÔŒÙÛŸàâæèêëîïôœùûÿ
 UI Chrome
 UI Icons
 UI Grain
