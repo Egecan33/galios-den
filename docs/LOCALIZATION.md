@@ -1,8 +1,8 @@
 # Languages
 
-Gabalio's Den reads in English, Turkish (Türkçe), German (Deutsch) and Spanish (Español). The player picks one on the naming sheet the first time, or later under Settings > Language. The choice is saved with the family, and the switch is live: the Hall, an open sheet and a fight redraw at once. `&lang=tr` (or `de`, `es`, `en`) in the page address picks the language for the web build and its loading screen. On a first launch with nothing saved, the game takes the browser's or the phone's language when it is one of the four, else English.
+Gabalio's Den reads in English, Turkish (Türkçe), German (Deutsch), Spanish (Español) and French (Français). The player picks one on the naming sheet the first time, or later under Settings > Language. The choice is saved with the family, and the switch is live: the Hall, an open sheet and a fight redraw at once. `&lang=tr` (or `de`, `es`, `fr`, `en`) in the page address picks the language for the web build and its loading screen. On a first launch with nothing saved, the game takes the browser's or the phone's language when it is one of those, else English.
 
-Turkish was written and edited to read as a Turkish writer would write it. The German and Spanish tables were written and edited with the same care, but **no native speaker has reviewed them yet**.
+Turkish was written and edited to read as a Turkish writer would write it. The German, Spanish and French tables were written and edited with the same care, but **no native speaker has reviewed them yet**.
 
 ## How it works
 
@@ -10,7 +10,7 @@ Turkish was written and edited to read as a Turkish writer would write it. The G
 - **Translation happens where text is drawn.** Every TextMeshPro label carries a `TextPipe` (a TMP text preprocessor). When the mesh is built, the pipe asks `Loc.Translate` for the label's text in the current language, so `label.text` still holds English and a language switch only redraws. Names, typed text, the `gfx=info` line and developer mode's "DEV" mark are marked `TextPipe.Keep` and never translated (DevHouse.cs and DevMark.cs are skipped by the string scanner, like PlaytestStock.cs).
 - **Numbers are holes.** `Loc.Translate` first tries the exact text, then the text with its numbers taken out (`FLOOR 7` looks up `FLOOR {0}`), then the named templates (`{heir} fell in the den.`) matched backwards, then the text cut at tags, line breaks and ` · ` separators.
 - **Sentences built from parts use `Loc.Format`, `Loc.Join` and `Loc.List`** at the call site, so the translation can reorder them. `Loc.Format("{heir} wed {spouse}.", ("heir", a), ("spouse", b))` returns the English sentence and remembers how it was built; the pipe rebuilds it in the current language.
-- **Templates.** Slots are `{name}` or `{0}`. A slot can carry a modifier: `|upper`, `|lower`, `|cap`, and for Turkish the case endings `|gen |acc |dat |loc |abl |ins`, which attach the right ending with an apostrophe (`{heir|gen}` gives `Ayşe'nin`, `Kaan'ın`), numbers included (`{0|loc}` gives `3'te`). Plurals: `{n, plural, one {# potion} other {# potions}}`; the rules per language are in `LangRules.Plural`.
+- **Templates.** Slots are `{name}` or `{0}`. A slot can carry a modifier: `|upper`, `|lower`, `|cap`, and for Turkish the case endings `|gen |acc |dat |loc |abl |ins`, which attach the right ending with an apostrophe (`{heir|gen}` gives `Ayşe'nin`, `Kaan'ın`), numbers included (`{0|loc}` gives `3'te`). French has `|de |le |un` (articles and elisions, `FrenchWords`). Plurals: `{n, plural, one {# potion} other {# potions}}`; the rules per language are in `LangRules.Plural`.
 - **Language rules in one place** (`Core/Locale/LangRules.cs`): plural categories, Turkish upper and lower case (i/İ, ı/I), German ß, number formatting (dot thousands, comma decimals in tr, de and es), and German nouns keeping their capital when a sentence lowers its first letter.
 - **Fonts.** The game's own faces (Cinzel, Inter, IM Fell English) draw every letter in the tables; a test fails if one does not. Cinzel's small letters are small capitals with a dotless i, so Turkish text in the display face draws each `i` as a small `İ`.
 - **The core stays engine-free.** `Loc`, `Translator`, `LocTable`, `LangRules` and `TurkishSuffix` live in `Core/Locale`; the tables are loaded by `Game/UI/Kit/LocTables.cs` from `Resources/Loc`.
@@ -59,10 +59,11 @@ What the static scan cannot see shows at runtime: run the PlayMode suite with `G
 
 ## Glossaries and style
 
-- [Türkçe](localization/glossary.tr.md), [Deutsch](localization/glossary.de.md) (not native-reviewed), [Español](localization/glossary.es.md) (not native-reviewed).
+- [Türkçe](localization/glossary.tr.md), [Deutsch](localization/glossary.de.md) (not native-reviewed), [Español](localization/glossary.es.md) (not native-reviewed), [Français](localization/glossary.fr.md) (not native-reviewed).
 - The name **Gabalio's Den** is never translated. People's names (heirs, houses, the credits) stay as written.
-- Address the player informally: sen, du, tú.
+- Address the player informally: sen, du, tú, tu.
 - Turkish: no suffix glued to a slot that holds a common noun; use a case marker only on names and numbers. No plural after a number ("3 iksir"). The verb goes last.
 - German: nouns capitalised, compounds or soft hyphens for long words, gender handled by rewording rather than by guessing an article before a slot.
 - Spanish: opening ¿ and ¡, agreement, neutral international vocabulary, no article before a slot of unknown gender.
+- French: articles and elisions before a slot come from `FrenchWords` (`{heir|de}`: "de Kaan", "d'Ayşe"; `{killer|un|de}`: "d'une goule", "du Colosse d'os"), a new creature goes into its word list; a no-break space before ; : ! ? % and inside « »; nothing agrees with a person, whose sex the game does not know.
 - Buttons, tabs and chips must stay short; a lesson that names a button uses the button's own word.
