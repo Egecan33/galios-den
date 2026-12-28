@@ -95,21 +95,23 @@ namespace GaliosDen.Game.UI
             _ui.Type.Gold(title, glow: false);
             _date = _ui.Type.Text(_panel, "Date", "", TextStyle.Caption, top, new Vector2(0, -164), new Vector2(900, 40));
             _date.color = TypeKit.Parchment;
-            _date.fontSize = 26;
+            _date.fontSize = UiSpace.MinText;
             var close = _ui.Chrome.Button(_panel, "Close", string.Empty, new Vector2(1f, 1f), new Vector2(-76, -76), new Vector2(112, 112), ButtonKind.Quiet, Hide, IconId.Close);
             Buttons["Close"] = close;
 
-            // Five tabs across the sheet, as wide as it allows: "BOARDS" beside its icon spilled out of a 192 tab.
-            float tabWidth = 204f;
+            // Five tabs across the sheet, inside its frame: the icon stands over its word, so every word keeps its size.
+            const float tabWidth = 192f;
             for (int i = 0; i < _tabs.Length; i++)
             {
                 var page = (Page)i;
-                _tabs[i] = _ui.Chrome.Button(_panel, "Tab " + PageNames[i], PageNames[i], top, new Vector2((i - 2f) * (tabWidth + 2f), -250), new Vector2(tabWidth, 100),
+                _tabs[i] = _ui.Chrome.Button(_panel, "Tab " + PageNames[i], PageNames[i], top, new Vector2((i - 2f) * (tabWidth + UiSpace.Xs), -250), new Vector2(tabWidth, 112),
                     ButtonKind.Secondary, () => Select(page), PageIcons[i]);
-                _tabs[i].Label.fontSizeMin = 20f;
+                _tabs[i].StackIcon();
             }
 
-            _scroll = UiKit.Scroll(_panel, "Body", new Vector4(26, 26, 26, 316), out _content);
+            CarvedButton.SameSize(_tabs);
+
+            _scroll = UiKit.Scroll(_panel, "Body", new Vector4(26, 26, 26, 322), out _content);
         }
 
         // ---------- Showing ----------
@@ -142,7 +144,7 @@ namespace GaliosDen.Game.UI
             if (_page == Page.Looks && page != Page.Looks) HouseStyle.EndPreview();
             if (_page == Page.Boards && page != Page.Boards) StopBoards();
             _page = page;
-            for (int i = 0; i < _tabs.Length; i++) _tabs[i].SetFace(i == (int)page ? Palette.Hex(0x4A3A22) : Palette.Hex(0x2C2337));
+            for (int i = 0; i < _tabs.Length; i++) _tabs[i].SetSelected(i == (int)page);
             _signature = -1;
             _content.anchoredPosition = Vector2.zero;
             Refresh();
@@ -246,12 +248,12 @@ namespace GaliosDen.Game.UI
             _rows.Add(rt.gameObject);
             var label = _ui.Type.Text(rt, "Text", text, TextStyle.Label, new Vector2(0, 0.5f), new Vector2(240, 0), new Vector2(480, 44), TextAlignmentOptions.Left);
             label.color = UiColors.Gold;
-            label.fontSize = 26;
+            label.fontSize = UiSpace.MinText;
             if (!string.IsNullOrEmpty(right))
             {
                 var r = _ui.Type.Text(rt, "Right", right, TextStyle.Caption, new Vector2(1, 0.5f), new Vector2(-240, 0), new Vector2(480, 44), TextAlignmentOptions.Right);
                 r.color = TypeKit.Parchment;
-                r.fontSize = 24;
+                r.fontSize = UiSpace.MinText;
             }
 
             y += 60f;
@@ -307,14 +309,14 @@ namespace GaliosDen.Game.UI
             int day = live.Day;
             bool canClaim = live.CanClaimHearth;
 
-            var card = Card(ref y, 360f, "Hearth");
+            var card = Card(ref y, 384f, "Hearth");
             var left = new Vector2(0, 1);
             var medallion = _ui.Chrome.Medallion(card, "Flame", left, new Vector2(96, -100), 132, IconId.Flame, Palette.Hex(0x4A2A1A), canClaim ? Palette.Flame : UiColors.Gold);
             medallion.SetGlow(Palette.Flame, canClaim ? 0.45f : 0.12f);
             if (canClaim && !Motion.Reduced) Motion.Punch((RectTransform)medallion.transform, 0.08f, 0.4f);
             Line(card, "The Hearth", left, new Vector2(190 + 230, -52), 460, 38, TypeKit.Ivory, TextStyle.BodyStrong);
             int streak = hearth.ShownStreak(day);
-            Line(card, streak > 0 ? $"Streak {streak} days  ·  best {hearth.BestStreak}" : "Light it today to start a streak", left, new Vector2(190 + 230, -100), 460, 27, TypeKit.Parchment);
+            Line(card, streak > 0 ? $"Streak {streak} days  ·  best {hearth.BestStreak}" : "Light it today to start a streak", left, new Vector2(190 + 230, -100), 460, 30, TypeKit.Parchment);
 
             // This week's seven days: lit where a gift was taken, ringed for today.
             int first = LiveCalendar.FirstDayOfWeek(live.Week);
@@ -332,17 +334,20 @@ namespace GaliosDen.Game.UI
             int toBonus = HearthCalendar.StreakStep - (streak % HearthCalendar.StreakStep);
             Line(card, giftLine, left, new Vector2(30 + 440, -214), 880, 30, canClaim ? UiColors.Gold : TypeKit.Parchment, TextStyle.BodyStrong);
             // Two lines on purpose: on one line the rule was cut to "One missed day a week is..." at 390 wide.
-            var streakRule = Line(card, $"Every {HearthCalendar.StreakStep}th day of a streak adds {HearthCalendar.StreakSigils} Sigils ({toBonus} to go). One missed day a week is forgiven.", left, new Vector2(30 + 440, -262), 880, 24, TypeKit.Parchment);
+            var streakRule = Line(card, $"Every {HearthCalendar.StreakStep}th day of a streak adds {HearthCalendar.StreakSigils} Sigils ({toBonus} to go). One missed day a week is forgiven.", left, new Vector2(30 + 440, -278), 880, 30, TypeKit.Parchment);
             streakRule.textWrappingMode = TextWrappingModes.Normal;
             streakRule.overflowMode = TextOverflowModes.Overflow;
-            streakRule.rectTransform.sizeDelta = new Vector2(880, 64);
+            streakRule.rectTransform.sizeDelta = new Vector2(880, 82);
+            streakRule.enableAutoSizing = true;
+            streakRule.fontSizeMax = 30;
+            streakRule.fontSizeMin = 26;
 
             // The round of 28 gifts.
             for (int i = 0; i < HearthCalendar.Days; i++)
             {
                 bool taken = i < hearth.Slot;
                 bool next = i == hearth.Slot;
-                _ui.Chrome.Sprite(card, "Gift", UiArt.Pill, left, new Vector2(44 + i * 32.5f, -312), new Vector2(26, next ? 22 : 14),
+                _ui.Chrome.Sprite(card, "Gift", UiArt.Pill, left, new Vector2(44 + i * 32.5f, -346), new Vector2(26, next ? 22 : 14),
                     taken ? Palette.Flame.WithAlpha(0.9f) : next ? UiColors.Gold : UiColors.Ivory.WithAlpha(0.16f), true);
             }
 
@@ -358,12 +363,12 @@ namespace GaliosDen.Game.UI
             var tomorrow = Mutators.ForDay(live.Day + 1);
             Keep(EntryRow.Create(_ui, _content, y, IconId.ChevronRight, Palette.Hex(0x1A1422), TypeKit.Faint, tomorrow.Name, "TOMORROW", tomorrow.Rule), ref y);
 
-            Heading(ref y, "THIS WEEK", $"{7 - LiveCalendar.DayOfWeek(day)} days left");
+            Heading(ref y, "THIS WEEK", DaysLeft(7 - LiveCalendar.DayOfWeek(day)));
             var theme = live.Theme;
             IconId themeIcon = theme.Class.HasValue ? Lexicon.ClassIcon(theme.Class.Value) : theme.Kind == ThemeKind.Boss ? IconId.Crown : IconId.Descend;
             Keep(EntryRow.Create(_ui, _content, y, themeIcon, Palette.Hex(0x4A3A22), UiColors.Gold, theme.Name, "WEEKLY THEME", theme.Line), ref y);
 
-            Heading(ref y, "THE SEASON", $"{live.Season.LastDay - day + 1} days left");
+            Heading(ref y, "THE SEASON", DaysLeft(live.Season.LastDay - day + 1));
             Keep(EntryRow.Create(_ui, _content, y, IconId.Star, Palette.Hex(0x2A2240), UiColors.Gold, live.Season.Name, "SEASON BOARD",
                 "28 days with its own board and reward track. Every Renown you earn this season counts; the track pays the moment a tier is reached. See RANK."), ref y);
             return y;
@@ -400,7 +405,7 @@ namespace GaliosDen.Game.UI
             for (int i = 0; i < book.Daily.Count; i++) DeedRow(ref y, book.Daily[i], i, book.CanReroll);
             int week = _family.Live.Week;
             int daysLeft = LiveCalendar.FirstDayOfWeek(week + 1) - _family.Live.Day;
-            Heading(ref y, "THIS WEEK'S DEEDS", $"{daysLeft} days left");
+            Heading(ref y, "THIS WEEK'S DEEDS", DaysLeft(daysLeft));
             for (int i = 0; i < book.Weekly.Count; i++) DeedRow(ref y, book.Weekly[i], i, false);
             var note = UiKit.Rect(_content, "Note", new Vector2(0.5f, 1f), new Vector2(0, -y - 40f), new Vector2(Width - 40, 80));
             _rows.Add(note.gameObject);
@@ -482,10 +487,11 @@ namespace GaliosDen.Game.UI
             bool top = rank >= RankCurve.MaxRank;
             Bar(card, left, new Vector2(200 + 300, -112), 600, top ? 1f : into / (float)Math.Max(1, need), UiColors.Gold);
             Line(card, top ? $"Top rank. Every {RankCurve.LaurelRenown} Renown more is a laurel worth {RankCurve.LaurelSigils} Sigils." : $"{into} / {need} Renown to rank {rank + 1}",
-                left, new Vector2(200 + 300, -156), 600, 25, TypeKit.Parchment);
+                left, new Vector2(200 + 360, -156), 720, 25, TypeKit.Parchment);
             Line(card, $"{live.Renown} Renown in all  ·  {live.Sigils} Sigils", left, new Vector2(200 + 300, -198), 600, 25, TypeKit.Parchment);
 
-            Heading(ref y, "NEXT ON THE TRACK", "Paid the moment you reach it");
+            // At the top rank nothing is left on the track, so its heading would stand over nothing.
+            if (!top) Heading(ref y, "NEXT ON THE TRACK", "Paid the moment you reach it");
             int shown = 0;
             for (int r = rank + 1; r <= RankCurve.MaxRank && shown < 6; r++, shown++)
             {

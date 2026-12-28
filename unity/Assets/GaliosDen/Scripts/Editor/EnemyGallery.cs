@@ -8,6 +8,7 @@ using GaliosDen.Core.Model;
 using GaliosDen.Core.World;
 using GaliosDen.Game.Art;
 using GaliosDen.Game.Characters;
+using GaliosDen.Game.Fx;
 using GaliosDen.Game.World;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -30,6 +31,7 @@ namespace GaliosDen.Editor
     /// Run: <c>Unity -batchmode -quit -projectPath unity -executeMethod GaliosDen.Editor.EnemyGallery.Run</c>,
     /// optionally with <c>-enemyOnly crypt,keeper</c> to render a subset while iterating
     /// and <c>-enemyOut concept/after</c> to write into a folder under <c>unity/Gallery/</c>.
+    /// <c>commoners</c> draws the first edition's enemies, family by family.
     /// The concept sheets: <c>roster</c> (each biome's four beside the Knight),
     /// <c>mimic</c> (the elite Coffin Mimic turned round) and <c>bosses</c>
     /// (the Hexmother, the Bone Colossus, the Shade Knight and the First Keeper turned round).
@@ -38,6 +40,9 @@ namespace GaliosDen.Editor
     {
         private const string ArtPath = "Assets/GaliosDen/Resources/GameArt.asset";
         private const int Supersample = 2;
+
+        /// <summary>The share of the screen, from the top, that the enemy's name and health bar take.</summary>
+        private const float HudTop = 0.14f;
         private const float SettleSeconds = 1.3f;
         private const float Step = 1f / 60f;
 
@@ -50,6 +55,17 @@ namespace GaliosDen.Editor
             (BiomeId.OssuaryForge, "forge", new[] { "forge-golem", "ember-bats", "chain-jailer", "slag-slime" }),
             (BiomeId.ShadowCourt, "court", new[] { "masked-courtier", "royal-executioner", "twin-shadows", "crossbow-guard" }),
             (BiomeId.Deep, "deep", new[] { "abyss-eye", "rust-sentinel", "den-leech", "mirror-shade" }),
+        };
+
+        /// <summary>The first edition's commons by family, each in the light of the biome it is met in most.</summary>
+        private static readonly (BiomeId biome, string name, string[] ids)[] Commoners =
+        {
+            (BiomeId.Crypt, "undead", new[] { "skeletons", "zombie", "baby-zombie", "ghoul", "vampire" }),
+            (BiomeId.Crypt, "beasts", new[] { "craving-giant-rat", "silver-rat", "gold-rat", "oversized-spider", "ninja-flamingo", "giant-penguin" }),
+            (BiomeId.Crypt, "spirits", new[] { "wisp", "phantom", "dancing-demons" }),
+            (BiomeId.ShadowCourt, "people", new[] { "raging-warrior", "faceless-assassin", "slasher", "warden", "con-man", "wanderer", "yourself-but-better" }),
+            (BiomeId.HexLibrary, "robes", new[] { "shock-wizard", "earth-wizard", "fire-wizard", "windcaster-wizard", "servant", "monk" }),
+            (BiomeId.OssuaryForge, "brutes", new[] { "hungry-cyclops", "grump", "mutant" }),
         };
 
         private enum View
@@ -75,6 +91,7 @@ namespace GaliosDen.Editor
             {
                 Setup();
                 if (Wanted("biomes")) BiomeSheets();
+                CommonerSheets();
                 if (Wanted("overview")) Overview();
                 if (Wanted("attack")) Attacks();
                 if (Wanted("fight")) Fight();
@@ -84,13 +101,14 @@ namespace GaliosDen.Editor
                 if (Wanted("roster")) Roster();
                 if (Wanted("mimic")) MimicTurnaround();
                 if (Wanted("bosses")) BossTurnaround();
+                if (Wanted("effects")) Effects();
                 if (Wanted("perf")) Benchmark();
                 Debug.Log("[EnemyGallery] done: " + _outDir);
             }
             catch (Exception e)
             {
                 Debug.LogError("[EnemyGallery] failed: " + e);
-                if (Application.isBatchMode) EditorApplication.Exit(1);
+                GalleryArgs.Failed(e);
             }
         }
 
@@ -300,6 +318,69 @@ namespace GaliosDen.Editor
             }
         }
 
+        /// <summary>
+        /// The first edition's commons, a sheet per family (ask for <c>commoners</c>, or one by its name):
+        /// the front, three-quarter, the top of the wind-up, the strike, and the fight at the size a phone shows it.
+        /// </summary>
+        private static void CommonerSheets()
+        {
+            foreach (var family in Commoners)
+            {
+                if (!Wanted("commoners") && !Wanted(family.name)) continue;
+                Lighting(family.biome);
+                var sheet = new Sheet(family.ids.Length, 2, 320, 420);
+                var action = new Sheet(family.ids.Length, 3, 240, 320);
+                var phone = new Sheet(family.ids.Length, 1, 195, 422);
+                for (int i = 0; i < family.ids.Length; i++)
+                {
+                    ClearStage();
+                    var rig = SpawnAny(family.ids[i]);
+                    Frame(View.Front, sheet.Aspect);
+                    sheet.Put(i, 0, Shoot(sheet));
+                    Frame(View.ThreeQuarter, sheet.Aspect);
+                    sheet.Put(i, 1, Shoot(sheet));
+
+                    rig.windup = 1f;
+                    Settle(_stage, 0.5f);
+                    Frame(View.Front, action.Aspect);
+                    action.Put(i, 0, Shoot(action));
+                    rig.windup = 0f;
+                    rig.Swing(1f);
+                    rig.Lunge(0.8f);
+                    Settle(_stage, 0.09f);
+                    action.Put(i, 1, Shoot(action));
+
+                    ClearStage();
+                    var hero = _cast.Heroes.Build(_stage, HeroSpec.Default);
+                    hero.Viewer = _camera;
+                    var foe = SpawnAny(family.ids[i]).transform.parent;
+                    // Where the two stand in a challenge (FightFraming), seen from the game's own fight pose (CameraRig.fightOffset
+                    // and fightLookAhead). The lens is narrowed to this cell's share of a picture 844 points tall: a phone's true size.
+                    foe.localPosition = new Vector3(1.34f, 0, 2.25f);
+                    foe.localEulerAngles = new Vector3(0, 30.8f, 0);
+                    Settle(_stage, 0.1f);
+                    _camera.transform.position = new Vector3(0.7f, 3.75f, -4.65f);
+                    _camera.transform.LookAt(new Vector3(0.95f, 1.0f, 1.9f));
+                    _camera.fieldOfView = 2f * Mathf.Atan(Mathf.Tan(29f * Mathf.Deg2Rad) * action.CellHeight / 844f) * Mathf.Rad2Deg;
+                    _camera.backgroundColor = BiomeThemes.For(family.biome, 1).Fog;
+                    action.Put(i, 2, Shoot(action));
+
+                    // The whole screen at half a phone's size, a line where the enemy's name and health bar end.
+                    _camera.transform.LookAt(new Vector3(0.1f, 1.1f, 3.2f));
+                    _camera.fieldOfView = 58f;
+                    var screen = Shoot(phone);
+                    int line = Mathf.RoundToInt(phone.CellHeight * (1f - HudTop));
+                    for (int x = 0; x < phone.CellWidth; x++) screen[line * phone.CellWidth + x] = new Color32(255, 80, 80, 255);
+                    phone.Put(i, 0, screen);
+                    _camera.backgroundColor = Background;
+                }
+
+                sheet.Save("commoners_" + family.name + ".png");
+                action.Save("commoners_" + family.name + "_action.png");
+                phone.Save("commoners_" + family.name + "_phone.png");
+            }
+        }
+
         /// <summary>All twenty at one scale in a row of tens: what reads at phone size, and how big each is.</summary>
         private static void Overview()
         {
@@ -319,6 +400,48 @@ namespace GaliosDen.Editor
             }
 
             sheet.Save("enemies_overview.png");
+        }
+
+        /// <summary>Every effect of a fight on a body, at four moments of its life.</summary>
+        private static void Effects()
+        {
+            var names = new[] { "blow", "crit", "parry", "wound", "kill", "coins", "floor", "sparkle" };
+            var moments = new[] { 0.03f, 0.08f, 0.15f, 0.32f };
+            var sheet = new Sheet(names.Length, moments.Length, 240, 270);
+            Lighting(BiomeId.Crypt);
+            var at = new Vector3(0, 1.1f, 0);
+            for (int e = 0; e < names.Length; e++)
+            {
+                ClearStage();
+                if (names[e] != "kill" && names[e] != "coins") Spawn("gravedigger");
+                var holder = new GameObject("Fx").transform;
+                holder.SetParent(_stage, false);
+                var fx = new FxFactory(_art, holder);
+                switch (names[e])
+                {
+                    case "blow": fx.Blow(at, Palette.Hex(0xFFE2B8), false); break;
+                    case "crit": fx.Blow(at, Palette.Perfect, true); break;
+                    case "parry": fx.Parry(at + Vector3.back * 0.4f, Palette.Gold, true); break;
+                    case "wound": fx.Wound(at + Vector3.back * 0.5f, Palette.Miss, true); break;
+                    case "kill": fx.Poof(at, Palette.InkSoft, 1.2f); break;
+                    case "coins": fx.Coins(at, 14); break;
+                    case "floor": fx.Shockwave(new Vector3(0, 0.05f, 0), Palette.Heavy, 3.2f); break;
+                    default: fx.Sparkle(at, Palette.Perfect); break;
+                }
+
+                _camera.fieldOfView = 36f;
+                _camera.transform.position = new Vector3(0.6f, 2.3f, -5.4f);
+                _camera.transform.LookAt(new Vector3(0, 0.95f, 0));
+                float now = 0f;
+                for (int m = 0; m < moments.Length; m++)
+                {
+                    foreach (var ps in holder.GetComponentsInChildren<ParticleSystem>()) ps.Simulate(moments[m] - now, true, false);
+                    now = moments[m];
+                    sheet.Put(e, m, Shoot(sheet));
+                }
+            }
+
+            sheet.Save("effects.png");
         }
 
         /// <summary>Each enemy at the top of its wind-up and a beat into its strike.</summary>
@@ -656,6 +779,11 @@ namespace GaliosDen.Editor
                 foreach (var id in b.ids) Measure(id, log);
             }
 
+            foreach (var family in Commoners)
+            {
+                foreach (var id in family.ids) Measure(id, log, FindCommon(id));
+            }
+
             Measure(EnemyModels.FirstKeeperId, log);
             Measure(EnemyCatalog.Hexmother.Id, log, EnemyCatalog.Hexmother);
             Measure(EnemyCatalog.Colossus.Id, log, EnemyCatalog.Colossus);
@@ -672,7 +800,11 @@ namespace GaliosDen.Editor
         private static void Measure(string id, StringBuilder log, EnemyDefinition boss = null)
         {
             ClearStage();
-            var rig = boss == null ? Spawn(id, null, 0.5f) : SpawnDefinition(boss, 0.5f);
+            // Building one bakes its meshes and shade: that is the hitch when it walks in.
+            var build = Stopwatch.StartNew();
+            var rig = boss == null ? Spawn(id, null, 0f) : SpawnDefinition(boss, 0f);
+            build.Stop();
+            Settle(_stage, 0.5f);
             var life = rig.GetComponent<EnemyLife>();
             var model = rig.GetComponent<HeroModel>();
             int renderers = rig.GetComponentsInChildren<Renderer>(true).Length;
@@ -712,7 +844,7 @@ namespace GaliosDen.Editor
 
             log.Append(id).Append(": ").Append(renderers).Append(" renderers, ").Append(vertices).Append(" verts, ")
                 .Append(life != null ? life.Count : 0).Append(" idle motions, ").Append(micro.ToString("F1")).Append(" us/frame, ")
-                .Append(allocated).Append(" B alloc")
+                .Append(allocated).Append(" B alloc, built in ").Append(build.Elapsed.TotalMilliseconds.ToString("F1")).Append(" ms")
                 .Append(rig.weaponTip != null ? ", tip" : "").Append(rig.castOrigin != null ? ", cast" : "")
                 .Append(rig.weakSpot != null ? ", weak spot" : "").Append('\n');
         }

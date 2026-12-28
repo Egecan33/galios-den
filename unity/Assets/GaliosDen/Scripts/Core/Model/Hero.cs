@@ -156,11 +156,15 @@ namespace GaliosDen.Core.Model
             return Balance.RageMultiplier;
         }
 
-        /// <summary>Takes a hit. A Shade Cloak turns the first lethal one into 1 HP left.</summary>
+        /// <summary>
+        /// Takes a hit and returns the HP lost. A Shade Cloak turns the first lethal one into
+        /// 1 HP left, even for an heir who stood at 1 (a broken vow leaves one there); the Second Wind turns one aside for free: the heir stands at its share of
+        /// max HP, or where they stood if that was higher.
+        /// </summary>
         public int TakeDamage(int amount)
         {
             if (amount < 0) throw new ArgumentOutOfRangeException(nameof(amount));
-            if (amount >= Hp && Hp > 1 && Profile.HasShadeCloak && !ShadeCloakUsed)
+            if (amount >= Hp && Hp > 0 && Profile.HasShadeCloak && !ShadeCloakUsed)
             {
                 ShadeCloakUsed = true;
                 int cut = Hp - 1;
@@ -172,9 +176,8 @@ namespace GaliosDen.Core.Model
             {
                 SecondWindUsed = true;
                 int left = Math.Max(1, (int)Math.Round(MaxHp * Profile.SecondWindShare, MidpointRounding.AwayFromZero));
-                int lost = Math.Max(0, Hp - left);
                 Hp = Math.Max(Hp, left);
-                return lost;
+                return 0;
             }
 
             int applied = Math.Min(amount, Hp);

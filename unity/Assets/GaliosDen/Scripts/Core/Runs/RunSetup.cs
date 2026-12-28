@@ -140,6 +140,9 @@ namespace GaliosDen.Core.Runs
             }
 
             ulong seed = Hex(snapshot.seed);
+
+            // Snapshots written before the legacy was saved with the hero: the family's boons as they stand.
+            if (!source.hasLegacy) source.KeepLegacy(progression.Legacy);
             var profile = Progression.BuildProfile(source);
             var setup = new RunSetup(profile, seed, mode)
             {

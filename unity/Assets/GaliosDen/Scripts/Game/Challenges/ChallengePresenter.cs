@@ -213,9 +213,29 @@ namespace GaliosDen.Game.Challenges
         /// <summary>Abandons the current challenge without waiting for it (the fight ended, the player quit).</summary>
         public void Stop()
         {
-            if (Current == null) return;
+            if (Current == null)
+            {
+                _framing.Release(0f);
+                return;
+            }
+
             End(false);
         }
+
+        /// <summary>
+        /// The two have met: they step apart before the first attack starts, so the enemy shows beside the
+        /// hero from the first moment, and the lesson that points at it points at the enemy, not at a helmet.
+        /// </summary>
+        public void StandApart(Characters.Actor hero, Characters.Actor enemy)
+        {
+            if (hero != null && enemy != null && hero.Mover != null && enemy.Mover != null) _framing.Engage(hero.Mover, enemy.Mover);
+        }
+
+        /// <summary>True until the two have finished stepping apart.</summary>
+        public bool SteppingApart => _framing.SteppingOut;
+
+        /// <summary>The fight is over: they step back to the line, also when no attack was ever played (a Gatekey, a bargain).</summary>
+        public void StandTogether() => _framing.Release(FightFraming.HoldSeconds);
 
         /// <summary>Moves the clock by hand while <see cref="Paused"/>: the gallery steps to exact moments.</summary>
         public void Step(float dt)
@@ -258,6 +278,7 @@ namespace GaliosDen.Game.Challenges
             if (!e.Injected && _autopilot.Active) return;
             _s.Touch.OnGesture(e);
             _view.Gesture(e);
+            if (e.Lost && Current is Core.Combat.Patterns.ChargeAttack) return; // letting go is the answer: a call must not give it, so the brace holds until the player lets go again
             if (_lead > 0f) return; // the tell is up but the attack has not started: a touch now is nothing
             Current.Handle(_view.MapInput(e));
             CheckEnd();
@@ -410,6 +431,8 @@ namespace GaliosDen.Game.Challenges
             }
 
             if (raised) at.y = Mathf.Min(at.y, ActionSpace.HalfHeight - 210f);
+            // In a fight the pill stays under the enemy's name, bar and trait line.
+            if (_view.Turn != ChallengeTurn.Minigame) at.y = Mathf.Min(at.y, _s.Stage.VisibleHalfHeight - 420f);
 
             // Keep the pill and its rule line on screen when the enemy stands off centre.
             float reach = ActionSpace.HalfWidth - _s.Pill.HalfWidth - 8f;

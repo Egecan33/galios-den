@@ -18,6 +18,9 @@ namespace GaliosDen.Game.Challenges
         /// <summary>DESIGN: a Perfect gets 60 ms of hit-stop.</summary>
         public const float PerfectHitstop = 0.06f;
 
+        /// <summary>A Perfect whose blade or shield still has to land: a blink when it is judged, the real stop on contact.</summary>
+        private const float JudgedHitstop = 0.025f, ContactHitstop = 0.055f;
+
         private const int MaxPending = 16;
 
         private readonly ChallengeServices _s;
@@ -36,6 +39,7 @@ namespace GaliosDen.Game.Challenges
         {
             None,
             Parry,
+            PerfectParry,
             Enemy,
             EnemyHeavy,
             Hero,
@@ -76,27 +80,35 @@ namespace GaliosDen.Game.Challenges
             }
 
             bool perfect = verdict.Judgement == StrikeJudgement.Perfect && verdict.Landed;
-            if (perfect) Perfect();
+            if (perfect) Perfect(BladeFollows(view, verdict));
             else if (verdict.Landed) Good(view.Turn);
             else Fail(view.Turn, verdict, view.HeavyHit(verdict));
 
             if (view.Turn == ChallengeTurn.Defense) Defend(view, verdict);
         }
 
-        public void Perfect()
+        /// <summary>A cut or a parry is on its way, so the weight belongs to the moment it lands (<see cref="Fire"/>).</summary>
+        private bool BladeFollows(ChallengeView view, ChallengeVerdict verdict)
+        {
+            var hero = _context.Hero;
+            if (!_context.HeroReactions || hero == null || !hero.Alive) return false;
+            return view.Turn == ChallengeTurn.Offense || (view.Turn == ChallengeTurn.Defense && view.HeroAnswer(verdict) == DefenseKind.Parry);
+        }
+
+        public void Perfect(bool bladeFollows = false)
         {
             if (!Juice) return;
-            _context.Time?.Hitstop(PerfectHitstop);
+            _context.Time?.Hitstop(bladeFollows ? JudgedHitstop : PerfectHitstop);
             if (!_sense.ReducedMotion)
             {
                 _context.Camera?.Punch(2.2f);
                 _context.Camera?.Shake(0.12f);
             }
 
-            _s.Overlay.Flash(_sense.Theme.GoldPale, 0.35f, 0.3f);
+            _s.Overlay.Flash(_sense.Theme.Amber, 0.28f, 0.26f);
             // Each Perfect in a row climbs the Hicaz scale, an octave up.
             Sound?.Note(Mathf.Min(_perfectStreak, 7), 0.75f, 1);
-            Sound?.Play(Sfx.Crit, 0.55f);
+            if (!bladeFollows) Sound?.Play(Sfx.Crit, 0.55f);
             Haptics.Light();
             _perfectStreak++;
         }
@@ -113,7 +125,7 @@ namespace GaliosDen.Game.Challenges
             _perfectStreak = 0;
             if (!Juice) return;
             bool hurts = verdict.IncomingScale > 0 && turn == ChallengeTurn.Defense;
-            _s.Overlay.Flash(_sense.Theme.Danger, hurts ? (heavy ? 1f : 0.75f) : 0.45f, 0.35f);
+            _s.Overlay.Flash(_sense.Theme.Danger, hurts ? (heavy ? 0.78f : 0.58f) : 0.34f, 0.32f);
             if (!_sense.ReducedMotion && turn != ChallengeTurn.Minigame) _context.Camera?.Shake(hurts ? (heavy ? 0.5f : 0.32f) : 0.15f);
             Sound?.Play(verdict.Judgement == StrikeJudgement.Whiff ? Sfx.Whiff : hurts ? Sfx.Hurt : Sfx.Click, 0.7f, hurts && heavy ? 0.8f : 1f);
             if (hurts) Haptics.Heavy();
@@ -164,7 +176,7 @@ namespace GaliosDen.Game.Challenges
             if (answer == DefenseKind.Parry)
             {
                 hero.Parry(verdict.Judgement == StrikeJudgement.Perfect);
-                Schedule(hero.Impact, Spark.Parry, verdict.Judgement == StrikeJudgement.Perfect ? _sense.Theme.Gold : _sense.Theme.Ivory);
+                ScheduleParry(hero.Impact, verdict.Judgement == StrikeJudgement.Perfect);
             }
             else if (answer == DefenseKind.Dodge)
             {
@@ -186,9 +198,6 @@ namespace GaliosDen.Game.Challenges
             Sound?.Play(Sfx.Swing, 0.45f, heavy ? 0.85f : 1.05f);
             if (!_context.HeroReactions || hero == null || !hero.Alive) return;
             hero.Slash(direction == SwipeDirection.None ? SwipeDirection.Right : direction, heavy);
-            // The wardrobe's blade trail: an arc of the trail's colour off the blade.
-            var trail = GaliosDen.Game.Art.HouseStyle.TrailColor;
-            if (trail.HasValue && _context.Fx != null) _context.Fx.SlashArc(hero.WeaponTip, hero.Mover.rotation, trail.Value);
             if (lands) Schedule(hero.Impact, crit ? Spark.EnemyHeavy : Spark.Enemy, crit ? _sense.Theme.Gold : _sense.Theme.Ivory);
         }
 
@@ -213,7 +222,7 @@ namespace GaliosDen.Game.Challenges
             var hero = _context.Hero;
             if (!_context.HeroReactions || hero == null || !hero.Alive) return;
             hero.Parry(perfect);
-            Schedule(hero.Impact, Spark.Parry, perfect ? _sense.Theme.Gold : _sense.Theme.Ivory);
+            ScheduleParry(hero.Impact, perfect);
         }
 
         public void HeroDodge(SwipeDirection direction)
@@ -255,6 +264,9 @@ namespace GaliosDen.Game.Challenges
             }
         }
 
+        private void ScheduleParry(float delay, bool perfect) =>
+            Schedule(delay, perfect ? Spark.PerfectParry : Spark.Parry, perfect ? _sense.Theme.Gold : _sense.Theme.Ivory);
+
         private void Schedule(float delay, Spark kind, Color color)
         {
             for (int i = 0; i < MaxPending; i++)
@@ -272,7 +284,14 @@ namespace GaliosDen.Game.Challenges
             switch (pending.Kind)
             {
                 case Spark.Parry:
-                    if (hero != null) fx?.Sparks(hero.ParrySpark, pending.Color, 16, 6f);
+                case Spark.PerfectParry:
+                    if (hero != null) fx?.Parry(hero.ParrySpark, pending.Color, pending.Kind == Spark.PerfectParry);
+                    if (pending.Kind == Spark.PerfectParry)
+                    {
+                        if (Juice) _context.Time?.Hitstop(ContactHitstop);
+                        Sound?.Play(Sfx.Crit, 0.55f);
+                    }
+
                     Sound?.Play(Sfx.Tink, 0.6f, 1.1f);
                     break;
                 case Spark.Enemy:
@@ -281,15 +300,16 @@ namespace GaliosDen.Game.Challenges
                     if (focus.HasValue)
                     {
                         bool heavy = pending.Kind == Spark.EnemyHeavy;
-                        fx?.Sparks(focus.Value, pending.Color, heavy ? 24 : 12, heavy ? 8f : 5.5f);
+                        fx?.Blow(focus.Value, pending.Color, heavy);
                         if (heavy && !_sense.ReducedMotion) fx?.Shockwave(focus.Value, pending.Color, 2.2f);
                         _context.Enemy?.TakeHit(false, Color.white);
+                        if (heavy && Juice) _context.Time?.Hitstop(ContactHitstop);
                     }
 
                     Sound?.Play(pending.Kind == Spark.EnemyHeavy ? Sfx.Crit : Sfx.Hit, 0.65f);
                     break;
                 case Spark.Hero:
-                    if (hero != null) fx?.Sparks(hero.Focus, pending.Color, 12, 6f);
+                    if (hero != null) fx?.Wound(hero.Focus, pending.Color, false);
                     break;
             }
         }

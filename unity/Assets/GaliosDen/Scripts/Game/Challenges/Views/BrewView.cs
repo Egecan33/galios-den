@@ -35,6 +35,8 @@ namespace GaliosDen.Game.Challenges.Views
         private readonly Vector2[] _at = new Vector2[Flasks];
         private readonly Transform[] _world = new Transform[Flasks];
         private TextMeshProUGUI _title;
+        private Image _titlePlate;
+        private Image _tray;
         private PipRow _pips;
         private TimeBar _time;
         private RingBursts _bursts;
@@ -70,14 +72,17 @@ namespace GaliosDen.Game.Challenges.Views
                 _at[i] = at;
                 _glows[i] = Draw.Image(Cues, "Glow" + i, ChallengeSprites.SoftDot, Color.white, at, new Vector2(300f, 300f));
                 _discs[i] = Draw.Image(Cues, "Disc" + i, ChallengeSprites.Dot, Color.white, at, new Vector2(ButtonSize, ButtonSize));
-                _rings[i] = Draw.Arc(Cues, "Ring" + i, ButtonSize * 0.5f, 7f, Color.white);
+                _rings[i] = Draw.Arc(Cues, "Ring" + i, ButtonSize * 0.5f, 9f, Color.white);
+                _rings[i].Halo = 5f;
                 _rings[i].rectTransform.anchoredPosition = at;
                 _icons[i] = Draw.Image(Cues, "Flask" + i, ChallengeSprites.Flask, Color.white, at, new Vector2(118f, 118f));
             }
 
-            _title = Draw.Display(S.Ui, Cues, "Title", "WATCH", 60f, new Vector2(0f, 230f), new Vector2(800f, 90f));
-            _pips = new PipRow(Back, "Pip", MaxSequence, ChallengeSprites.Diamond, 40f);
-            _time = new TimeBar(Cues, "Time", new Vector2(0f, -380f), 620f, 20f);
+            _tray = Draw.Sliced(Back, "Tray", ChallengeTheme.Plate, new Vector2(0f, -284f), new Vector2(720f, 158f));
+            _titlePlate = Draw.Sliced(Cues, "TitlePlate", ChallengeTheme.Plate, new Vector2(0f, 214f), new Vector2(480f, 92f));
+            _title = Draw.Display(S.Ui, Cues, "Title", "WATCH", 60f, new Vector2(0f, 214f), new Vector2(800f, 90f));
+            _pips = new PipRow(Back, "Pip", MaxSequence, ChallengeSprites.Diamond, 48f);
+            _time = new TimeBar(Cues, "Time", new Vector2(0f, -320f), 640f, 26f);
             _bursts = new RingBursts(Cues, "Burst", 6);
         }
 
@@ -103,9 +108,9 @@ namespace GaliosDen.Game.Challenges.Views
                 _discs[i].color = ChallengeTheme.Obsidian;
             }
 
-            _title.SetText(_open ? "YOUR TURN" : "WATCH");
+            Title(_open ? "YOUR TURN" : "WATCH");
             Draw.GoldFill(_title, Theme);
-            _pips.Layout(Mathf.Min(MaxSequence, _brew.Sequence.Count), new Vector2(0f, -250f), 58f);
+            _pips.Layout(Mathf.Min(MaxSequence, _brew.Sequence.Count), new Vector2(0f, -250f), 64f);
             _pips.Set(0, Theme.Gold, ChallengeTheme.Fade(Theme.Ivory, 0.3f));
             float total = (float)(_brew.InputClosesAt - _brew.InputOpensAt);
             _time.Mark(total > 0f ? 1f - (float)(_brew.PerfectBy - _brew.InputOpensAt) / total : 1f, Theme.Gold);
@@ -188,7 +193,7 @@ namespace GaliosDen.Game.Challenges.Views
             if (!_open && !_brew.IsShowing)
             {
                 _open = true;
-                _title.SetText("YOUR TURN");
+                Title("YOUR TURN");
                 _titlePop = 0f;
                 _pips.Set(0, Theme.Gold, ChallengeTheme.Fade(Theme.Ivory, 0.3f));
                 S.Feedback.Play(Sfx.Click, 0.5f, 1.2f);
@@ -213,6 +218,7 @@ namespace GaliosDen.Game.Challenges.Views
             }
 
             _title.rectTransform.localScale = new Vector3(title, title, 1f);
+            _titlePlate.rectTransform.localScale = new Vector3(title, title, 1f);
 
             if (_open)
             {
@@ -220,6 +226,15 @@ namespace GaliosDen.Game.Challenges.Views
                 float left = total > 0f ? (float)((_brew.InputClosesAt - now) / total) : 0f;
                 _time.Set(left, now <= _brew.PerfectBy ? Theme.Gold : left < 0.2f ? Theme.Danger : Theme.Ivory);
             }
+        }
+
+        /// <summary>WATCH or YOUR TURN, on a plate as wide as its words.</summary>
+        private void Title(string text)
+        {
+            _title.SetText(text);
+            _title.alpha = 1f;
+            _titlePlate.enabled = true;
+            _titlePlate.rectTransform.sizeDelta = new Vector2(_title.GetPreferredValues().x + 80f, 92f);
         }
 
         private void PaintFlask(int i, float dt, bool flashing)
@@ -295,7 +310,11 @@ namespace GaliosDen.Game.Challenges.Views
             base.OnJudged(verdict, index);
             if (verdict.Landed)
             {
+                // The verdict speaks now: the plate steps aside for the rays.
+                _title.alpha = 0f;
+                _titlePlate.enabled = false;
                 for (int i = 0; i < Flasks; i++) _bursts.Fire(_at[i], 40f, ButtonSize, ChallengeTheme.Fade(Theme.Gold, 0.85f), 0.45f, 10f);
+                _bursts.Rays(new Vector2(0f, _at[0].y), 160f, 480f, Theme.GoldPale, 20, 0.6f, 100f);
                 var room = Room;
                 if (room != null) Light(room.Cauldron, Theme.Gold, 1.8f);
             }

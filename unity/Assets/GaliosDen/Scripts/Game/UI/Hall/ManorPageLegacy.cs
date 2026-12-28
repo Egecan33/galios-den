@@ -15,7 +15,7 @@ namespace GaliosDen.Game.UI
     /// </summary>
     public sealed partial class ManorPage
     {
-        private const float LegacyHeadHeight = 150f;
+        private const float LegacyHeadHeight = 176f;
 
         private readonly List<LegacyRow> _legacy = new List<LegacyRow>();
         private TextMeshProUGUI _legacyPoints;
@@ -36,15 +36,14 @@ namespace GaliosDen.Game.UI
             _legacyHead.sizeDelta = new Vector2(0, LegacyHeadHeight);
             var left = new Vector2(0, 1);
             Ui.Chrome.Medallion(_legacyHead, "Icon", left, new Vector2(82, -76), 96, IconId.Legacy, Palette.Hex(0x2C2337), UiColors.Gold);
-            var title = Ui.Type.Text(_legacyHead, "Title", "The Legacy", TextStyle.Subheading, left, new Vector2(150, -30), new Vector2(560, 50), TextAlignmentOptions.Left);
+            var title = Ui.Type.Text(_legacyHead, "Title", "The Legacy", TextStyle.Subheading, left, new Vector2(TextX, -30), new Vector2(760, 50), TextAlignmentOptions.Left);
             title.rectTransform.pivot = new Vector2(0, 1);
             title.fontSize = 40;
             title.textWrappingMode = TextWrappingModes.NoWrap;
             Ui.Type.Gold(title, glow: false);
-            _legacyPoints = Ui.Type.Text(_legacyHead, "Points", "", TextStyle.Caption, left, new Vector2(150, -84), new Vector2(760, 56), TextAlignmentOptions.TopLeft);
+            _legacyPoints = Ui.Type.Text(_legacyHead, "Points", "", TextStyle.Caption, left, new Vector2(TextX, -84), new Vector2(780, 80), TextAlignmentOptions.TopLeft);
             _legacyPoints.rectTransform.pivot = new Vector2(0, 1);
-            _legacyPoints.fontSize = 25;
-            _legacyPoints.color = TypeKit.Parchment;
+            _legacyPoints.lineSpacing = -8f;
             y += LegacyHeadHeight + Gap;
 
             foreach (var info in LegacyCatalog.All)
@@ -118,30 +117,16 @@ namespace GaliosDen.Game.UI
             {
                 var left = new Vector2(0, 1);
                 _medallion = ui.Chrome.Medallion(_rt, "Icon", left, new Vector2(82, -96), 112, CodexLegacyShelf.BoonIcon(_info.Id), Palette.Hex(0x2C2337), UiColors.Gold);
-                var name = ui.Type.Text(_rt, "Name", _info.Name, TextStyle.Subheading, left, new Vector2(160, -26), new Vector2(480, 50), TextAlignmentOptions.Left);
+                var name = ui.Type.Text(_rt, "Name", _info.Name, TextStyle.Subheading, left, new Vector2(TextX, -22), new Vector2(TextWidth, 50), TextAlignmentOptions.Left);
                 name.rectTransform.pivot = new Vector2(0, 1);
-                name.fontSize = 38;
+                name.fontSize = 40;
                 name.textWrappingMode = TextWrappingModes.NoWrap;
                 ui.Type.Gold(name, glow: false);
 
-                for (int i = 0; i < _info.MaxSteps; i++)
-                {
-                    _pips.Add(ui.Chrome.Sprite(_rt, "Pip", UiArt.Diamond, left, new Vector2(170 + i * PipStep(_info.MaxSteps), -96), Vector2.one * PipSize(_info.MaxSteps), UiColors.Gold));
-                }
+                BuildSteps(ui, _rt, _info.MaxSteps, _pips);
+                BuildWords(ui, _rt, _info.Summary, -76f, TextWidth, out _, out _now);
 
-                var summary = ui.Type.Text(_rt, "Summary", _info.Summary, TextStyle.Caption, left, new Vector2(160, -122), new Vector2(520, 60), TextAlignmentOptions.TopLeft);
-                summary.rectTransform.pivot = new Vector2(0, 1);
-                summary.fontSize = 25;
-                summary.color = TypeKit.Parchment;
-                summary.lineSpacing = -6f;
-
-                _now = ui.Type.Text(_rt, "Now", "", TextStyle.Label, left, new Vector2(170 + _info.MaxSteps * PipStep(_info.MaxSteps) + 6, -96), new Vector2(300, 30), TextAlignmentOptions.Left);
-                _now.rectTransform.pivot = new Vector2(0, 0.5f);
-                _now.fontSize = 21;
-                _now.color = UiColors.Heal;
-                _now.textWrappingMode = TextWrappingModes.NoWrap;
-
-                _buy = ui.Chrome.Button(_rt, "Buy", "INHERIT", new Vector2(1, 1), new Vector2(-150, -RowHeight * 0.5f), new Vector2(256, 104), ButtonKind.Secondary,
+                _buy = ui.Chrome.Button(_rt, "Buy", "INHERIT", new Vector2(1, 1), new Vector2(SideX, PriceY), new Vector2(SideWidth, PriceHeight), ButtonKind.Secondary,
                     () => _page.BuyLegacy(_info.Id, this), IconId.Legacy);
                 _buy.LockedTap += _ => _page.BuyLegacy(_info.Id, this);
             }
@@ -149,7 +134,7 @@ namespace GaliosDen.Game.UI
             public void Refresh(Progression family)
             {
                 int steps = family.Legacy.Steps(_info.Id);
-                for (int i = 0; i < _pips.Count; i++) _pips[i].color = i < steps ? UiColors.Gold : UiColors.Gold.WithAlpha(0.18f);
+                PaintSteps(_pips, steps);
                 _now.text = steps > 0 ? "NOW " + EffectNow(family).ToUpperInvariant() : string.Empty;
 
                 var check = family.CheckLegacy(_info.Id);
@@ -167,7 +152,9 @@ namespace GaliosDen.Game.UI
                     _buy.SetLocked(check == LegacyCheck.Ok ? null : Loc.Format("Needs {0} legacy", ("0", cost)));
                 }
 
-                _medallion.SetGlow(UiColors.Gold, check == LegacyCheck.Ok ? 0.28f : 0f);
+                bool whole = check == LegacyCheck.Maxed;
+                _medallion.Set(CodexLegacyShelf.BoonIcon(_info.Id), whole ? UiColors.Picked : Palette.Hex(0x2C2337), UiColors.Gold);
+                _medallion.SetGlow(UiColors.Gold, check == LegacyCheck.Ok ? 0.34f : whole ? 0.16f : 0f);
             }
 
             /// <summary>What the boon gives every heir at its current step, in a few words.</summary>

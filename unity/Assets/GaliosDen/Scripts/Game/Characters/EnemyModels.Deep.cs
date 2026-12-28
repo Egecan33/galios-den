@@ -6,14 +6,17 @@ namespace GaliosDen.Game.Characters
     /// <summary>The Deep's three (and the Mirror Shade): dark crystal and violet light.</summary>
     public sealed partial class EnemyModels
     {
-        private static readonly Color DeepViolet = Palette.Hex(0x2A1840);
-        private static readonly Color DeepVioletSoft = Palette.Hex(0x45286A);
+        private static readonly Color DeepViolet = Palette.Hex(0x32204E);
+        private static readonly Color DeepVioletSoft = Palette.Hex(0x6A3FA0);
         private static readonly Color DeepCrystal = Palette.Hex(0x7A3CFF);
         private static readonly Color DeepCrystalDark = Palette.Hex(0x4A1E9E);
-        private static readonly Color DeepGlow = Palette.Hex(0xB07CFF);
-        private static readonly Color Rust = Palette.Hex(0x8A4A2A);
-        private static readonly Color RustDark = Palette.Hex(0x5E3420);
-        private static readonly Color RustLight = Palette.Hex(0xA8643A);
+        private static readonly Color DeepGlow = Palette.Hex(0xC596FF);
+        private static readonly Color DeepCrystalRoot = Palette.Hex(0x2E1268);
+        private static readonly Color Patina = Palette.Hex(0x5E8C7C);
+        private static readonly Color OldSteel = Palette.Hex(0x8E8A94);
+        private static readonly Color Rust = Palette.Hex(0x9A5430);
+        private static readonly Color RustDark = Palette.Hex(0x4E2A20);
+        private static readonly Color RustLight = Palette.Hex(0xC98250);
 
         // ---------- Abyss Eye: a floating eye in violet lids, trailing tendrils ----------
 
@@ -23,43 +26,61 @@ namespace GaliosDen.Game.Characters
             var k = f.Kit;
             var rig = f.Rig;
             rig.floating = true;
-            var white = Palette.Hex(0xE6DEEE);
+            var white = Palette.Hex(0xD9CBD8);
             var vein = Palette.Hex(0xA0244A);
 
             var body = Part(f, f.Root, "Body", new Vector3(0, 1.3f, 0));
             rig.body = body;
             k.Ball(body, Vector3.zero, Vector3.one * 0.9f, white);
+            // Wet red corners and a dark line where the lids press on the ball.
+            for (int s = -1; s <= 1; s += 2) k.Ball(body, new Vector3(0.31f * s, 0, -0.24f), new Vector3(0.24f, 0.2f, 0.24f), Palette.Hex(0xB0506E));
             // Lids: two shells that leave a slit across the front.
             k.Custom(body, DomeMesh, Vector3.zero, Vector3.one * 0.98f, DeepViolet, new Vector3(36, 0, 0));
             k.Custom(body, DomeMesh, Vector3.zero, Vector3.one * 0.98f, DeepViolet, new Vector3(144, 0, 0));
             // Rims along the front edges of the lids (the arcs lie in the lids' base planes).
-            k.Arc(body, Vector3.zero, new Vector2(0.49f, 0.49f), 180f, 360f, 12, new Vector2(0.04f, 0.05f), DeepVioletSoft, new Vector3(126, 0, 0));
-            k.Arc(body, Vector3.zero, new Vector2(0.49f, 0.49f), 0f, 180f, 12, new Vector2(0.04f, 0.05f), DeepVioletSoft, new Vector3(234, 0, 0));
+            k.Arc(body, Vector3.zero, new Vector2(0.49f, 0.49f), 180f, 360f, 12, new Vector2(0.07f, 0.075f), DeepVioletSoft, new Vector3(126, 0, 0));
+            k.Arc(body, Vector3.zero, new Vector2(0.49f, 0.49f), 0f, 180f, 12, new Vector2(0.07f, 0.075f), DeepVioletSoft, new Vector3(234, 0, 0));
             for (int i = 0; i < 5; i++)
             {
                 float a = (i - 2) * 0.32f;
-                k.Cone(body, new Vector3(Mathf.Sin(a) * 0.4f, 0.32f - Mathf.Abs(i - 2) * 0.04f, -0.24f), new Vector3(0.04f, 0.12f, 0.03f), DeepViolet,
+                k.Cone(body, new Vector3(Mathf.Sin(a) * 0.4f, 0.32f - Mathf.Abs(i - 2) * 0.04f, -0.24f), new Vector3(0.06f, 0.17f, 0.045f), DeepVioletSoft,
                     new Vector3(-50, 0, -a * 50f));
+            }
+
+            // Wrinkles and warts on the lids, so they read as hide.
+            for (int i = 0; i < 9; i++)
+            {
+                float lon = -70f + i * 40f;
+                OnSphere(k, body, DomeMesh, Vector3.zero, Vector3.one * 0.47f, i % 2 == 0 ? 52f : -50f, lon, Vector3.one * (0.12f + 0.03f * (i % 3)), i % 3 == 0 ? DeepVioletSoft : Palette.Hex(0x452C6A), i * 31f);
             }
 
             // Veins running out from the iris to either side.
             foreach (float turn in new[] { 72f, 98f, 262f, 288f })
             {
                 var onFront = (Quaternion.Euler(0, 0, turn) * Quaternion.Euler(0, 90, 0)).eulerAngles;
-                k.Arc(body, Vector3.zero, new Vector2(0.452f, 0.452f), 30f, 52f, 3, new Vector2(0.01f, 0.012f), vein, onFront);
+                k.Arc(body, Vector3.zero, new Vector2(0.452f, 0.452f), 28f, 56f, 5, new Vector2(0.014f, 0.014f), vein, onFront);
+                k.Arc(body, Vector3.zero, new Vector2(0.4515f, 0.4515f), 38f, 54f, 3, new Vector2(0.009f, 0.013f), vein, (Quaternion.Euler(0, 0, turn + (turn > 180f ? -9f : 9f)) * Quaternion.Euler(0, 90, 0)).eulerAngles);
             }
 
             // Crystals grow out of the upper lid.
-            k.Custom(body, ShapeMeshes.Shard, new Vector3(0.04f, 0.5f, 0.12f), new Vector3(0.16f, 0.36f, 0.16f), DeepCrystal, new Vector3(20, 0, -8), 0.6f);
-            k.Custom(body, ShapeMeshes.Shard, new Vector3(-0.2f, 0.43f, 0.14f), new Vector3(0.12f, 0.26f, 0.12f), DeepCrystalDark, new Vector3(20, 0, 30), 0.5f);
-            k.Custom(body, ShapeMeshes.Shard, new Vector3(0.24f, 0.41f, 0.1f), new Vector3(0.1f, 0.22f, 0.1f), DeepGlow, new Vector3(10, 0, -34), 0.7f);
+            k.Fade(body, ShapeMeshes.Shard, new Vector3(0.04f, 0.5f, 0.12f), new Vector3(0.16f, 0.36f, 0.16f), DeepCrystalRoot, DeepCrystal, new Vector3(20, 0, -8), 0f, 0.6f);
+            k.Fade(body, ShapeMeshes.Shard, new Vector3(-0.2f, 0.43f, 0.14f), new Vector3(0.12f, 0.26f, 0.12f), DeepCrystalRoot, DeepCrystalDark, new Vector3(20, 0, 30), 0f, 0.6f);
+            k.Fade(body, ShapeMeshes.Shard, new Vector3(0.24f, 0.41f, 0.1f), new Vector3(0.1f, 0.22f, 0.1f), DeepCrystalRoot, DeepGlow, new Vector3(10, 0, -34), 0f, 0.6f);
 
             // The iris turns about the eyeball's centre, so it rolls across the surface.
             var iris = Part(f, body, "Iris", Vector3.zero);
-            k.Can(iris, new Vector3(0, 0, -0.43f), new Vector3(0.44f, 0.02f, 0.44f), Palette.Hex(0x6A1EC8), new Vector3(90, 0, 0), 0.9f);
-            k.Can(iris, new Vector3(0, 0, -0.44f), new Vector3(0.3f, 0.02f, 0.3f), Palette.Hex(0xC060FF), new Vector3(90, 0, 0), 1.4f);
-            k.Ball(iris, new Vector3(0, 0, -0.45f), new Vector3(0.07f, 0.26f, 0.04f), Palette.Hex(0x08040E));
-            k.Ball(iris, new Vector3(0.07f, 0.08f, -0.455f), Vector3.one * 0.04f, Color.white, emission: 2.5f);
+            k.Can(iris, new Vector3(0, 0, -0.43f), new Vector3(0.5f, 0.018f, 0.5f), Palette.Hex(0x2A0A52), new Vector3(90, 0, 0));
+            k.Can(iris, new Vector3(0, 0, -0.436f), new Vector3(0.43f, 0.018f, 0.43f), Palette.Hex(0x7A2AD8), new Vector3(90, 0, 0), 0.35f);
+            for (int i = 0; i < 12; i++)
+            {
+                // Spokes in the iris, light between dark.
+                var spoke = Quaternion.Euler(0, 0, i * 30f + 15f);
+                k.Box(iris, spoke * new Vector3(0, 0.165f, 0) + new Vector3(0, 0, -0.456f), new Vector3(0.022f, 0.085f, 0.006f), Palette.Hex(0xE09CFF), spoke.eulerAngles, 0.5f);
+            }
+
+            k.Can(iris, new Vector3(0, 0, -0.44f), new Vector3(0.25f, 0.026f, 0.25f), Palette.Hex(0xC060FF), new Vector3(90, 0, 0), 0.7f);
+            k.Ball(iris, new Vector3(0, 0, -0.462f), new Vector3(0.085f, 0.3f, 0.045f), Palette.Hex(0x08040E));
+            k.Ball(iris, new Vector3(0.09f, 0.1f, -0.47f), Vector3.one * 0.06f, Color.white, emission: 1.2f);
             f.Life.Swing(iris, new Vector3(9f, 18f, 0), 0.27f);
             rig.eyes.Add(iris);
             rig.weakSpot = Anchor(f, iris, "Pupil", new Vector3(0, 0, -0.46f));
@@ -75,10 +96,10 @@ namespace GaliosDen.Game.Characters
                 for (int i = 0; i < 4; i++)
                 {
                     float r = 0.1f - i * 0.02f;
-                    k.Pill(tendril, new Vector3(0, -0.12f - i * 0.17f, 0.03f * i * i), new Vector3(r, 0.1f, r), DeepViolet, new Vector3(-8 * i, 0, 0));
+                    k.Pill(tendril, new Vector3(0, -0.12f - i * 0.17f, 0.03f * i * i), new Vector3(r, 0.1f, r), i % 2 == 0 ? DeepViolet : DeepVioletSoft, new Vector3(-8 * i, 0, 0));
                 }
 
-                k.Ball(tendril, new Vector3(0, -0.72f, 0.28f), Vector3.one * 0.06f, DeepGlow, emission: 2f);
+                k.Ball(tendril, new Vector3(0, -0.72f, 0.28f), Vector3.one * 0.07f, DeepGlow, emission: 0.9f);
                 f.Life.Swing(tendril, new Vector3(14f, 0, 10f), 0.7f + t * 0.07f, t * 0.21f);
             }
 
@@ -86,12 +107,12 @@ namespace GaliosDen.Game.Characters
             for (int i = 0; i < 3; i++)
             {
                 float a = i * Mathf.PI * 2f / 3f;
-                k.Custom(orbit, ShapeMeshes.Shard, new Vector3(Mathf.Cos(a) * 0.82f, 0.15f * (i - 1), Mathf.Sin(a) * 0.7f), new Vector3(0.1f, 0.22f, 0.1f),
-                    i == 0 ? DeepGlow : DeepCrystal, new Vector3(i * 30f, 0, 20f - i * 20f), 0.7f);
+                k.Fade(orbit, ShapeMeshes.Shard, new Vector3(Mathf.Cos(a) * 0.82f, 0.15f * (i - 1), Mathf.Sin(a) * 0.7f), new Vector3(0.1f, 0.22f, 0.1f),
+                    DeepCrystalRoot, i == 0 ? DeepGlow : DeepCrystal, new Vector3(i * 30f, 0, 20f - i * 20f), 0f, 0.6f);
             }
 
             f.Life.Spin(orbit, new Vector3(0, -28f, 0));
-            Halo(f, body, new Vector3(0, 0, 0.35f), 2.2f, new Color(0.55f, 0.25f, 1f, 0.45f), 0.25f, 0.45f);
+            Halo(f, body, new Vector3(0, 0, 0.35f), 2.2f, new Color(0.55f, 0.25f, 1f, 0.32f), 0.25f, 0.45f);
             rig.ringScale = 1f;
             rig.bobSpeed = 1.1f;
             return Finish(f, 0.55f, new Vector3(0, 1.3f, 0));
@@ -111,68 +132,92 @@ namespace GaliosDen.Game.Characters
             var body = Part(f, f.Root, "Body", new Vector3(0, 0.66f, 0));
             rig.body = body;
             k.Ball(body, new Vector3(0, 0.42f, 0), new Vector3(0.94f, 0.84f, 0.66f), Rust);
-            k.Box(body, new Vector3(0, 0.44f, -0.3f), new Vector3(0.05f, 0.5f, 0.06f), RustLight);
+            // The breastplate comes to a ridge: worn steel shows on the high places, green in the seams.
+            k.Box(body, new Vector3(0, 0.44f, -0.315f), new Vector3(0.05f, 0.5f, 0.06f), OldSteel);
+            for (int s = -1; s <= 1; s += 2)
+            {
+                k.Block(body, new Vector3(0.19f * s, 0.55f, -0.24f), new Vector3(0.34f, 0.26f, 0.14f), RustLight, new Vector3(-10, -24f * s, 6f * s), bevel: 0.04f);
+                k.Block(body, new Vector3(0.18f * s, 0.31f, -0.265f), new Vector3(0.32f, 0.2f, 0.12f), Rust, new Vector3(8, -22f * s, -5f * s), bevel: 0.035f);
+                Strip(k, body, new Vector3(0.05f * s, 0.425f, -0.342f), new Vector3(0.33f * s, 0.43f, -0.235f), new Vector3(0.4f * s, 0, -1f), 0.03f, 0.03f, Patina);
+                k.Box(body, new Vector3(0.24f * s, 0.62f, -0.292f), new Vector3(0.1f, 0.03f, 0.03f), OldSteel, new Vector3(-10, -24f * s, 24f * s));
+                for (int i = 0; i < 2; i++) k.Ball(body, new Vector3((0.1f + 0.2f * i) * s, 0.665f - 0.02f * i, -0.3f + 0.075f * i), Vector3.one * 0.045f, RustDark);
+                // Knee cops and shin plates on the legs.
+                var leg = s < 0 ? rig.leftLeg : rig.rightLeg;
+                k.Block(leg, new Vector3(0, -0.28f, -0.1f), new Vector3(0.2f, 0.16f, 0.11f), RustLight, bevel: 0.04f);
+                k.Block(leg, new Vector3(0, -0.44f, -0.09f), new Vector3(0.18f, 0.18f, 0.1f), Rust, bevel: 0.03f);
+                k.Box(leg, new Vector3(0, -0.365f, -0.12f), new Vector3(0.19f, 0.024f, 0.08f), Patina);
+            }
+
             k.Ring(body, new Vector3(0, 0.08f, 0), new Vector3(0.86f, 0.3f, 0.66f), RustDark);
             for (int i = 0; i < 3; i++)
             {
                 k.Box(body, new Vector3(0, -0.04f - i * 0.1f, -0.06f), new Vector3(0.84f - i * 0.06f, 0.1f, 0.62f - i * 0.04f), i % 2 == 0 ? Rust : RustDark);
+                k.Box(body, new Vector3(0, -0.085f - i * 0.1f, -0.06f), new Vector3(0.85f - i * 0.06f, 0.018f, 0.63f - i * 0.04f), i == 1 ? Patina : RustLight);
             }
 
             for (int s = -1; s <= 1; s += 2)
             {
-                k.Custom(body, DomeMesh, new Vector3(0.44f * s, 0.66f, 0), new Vector3(0.5f, 0.44f, 0.52f), Rust, new Vector3(0, 0, -24 * s));
+                k.Custom(body, DomeMesh, new Vector3(0.44f * s, 0.66f, 0), new Vector3(0.52f, 0.46f, 0.54f), s < 0 ? RustLight : Rust, new Vector3(0, 0, -24 * s));
+                k.Ring(body, new Vector3(0.465f * s, 0.655f, 0), new Vector3(0.5f, 0.2f, 0.52f), s < 0 ? OldSteel : Patina, new Vector3(0, 0, -26 * s));
                 k.Custom(body, DomeMesh, new Vector3(0.47f * s, 0.6f, 0), new Vector3(0.56f, 0.3f, 0.58f), RustDark, new Vector3(0, 0, -30 * s));
-                for (int r = 0; r < 3; r++) k.Ball(body, new Vector3((0.3f + r * 0.1f) * s, 0.84f - r * 0.07f, -0.22f), Vector3.one * 0.05f, RustLight);
+                for (int r = 0; r < 3; r++) k.Ball(body, new Vector3((0.3f + r * 0.1f) * s, 0.84f - r * 0.07f, -0.22f), Vector3.one * 0.055f, OldSteel);
             }
 
             // Violet crystal bursting from the right shoulder, the chest and the back.
-            k.Custom(body, ShapeMeshes.Shard, new Vector3(-0.5f, 0.92f, 0.06f), new Vector3(0.22f, 0.5f, 0.22f), DeepCrystal, new Vector3(10, 0, 22), 0.55f);
-            k.Custom(body, ShapeMeshes.Shard, new Vector3(-0.38f, 0.96f, 0.16f), new Vector3(0.15f, 0.36f, 0.15f), DeepGlow, new Vector3(25, 0, 6), 0.7f);
-            k.Custom(body, ShapeMeshes.Shard, new Vector3(-0.64f, 0.82f, -0.02f), new Vector3(0.13f, 0.3f, 0.13f), DeepCrystalDark, new Vector3(0, 0, 55), 0.5f);
-            k.Custom(body, ShapeMeshes.Shard, new Vector3(0.18f, 0.3f, -0.32f), new Vector3(0.14f, 0.28f, 0.12f), DeepCrystal, new Vector3(-60, 0, -30), 0.6f);
-            k.Custom(body, ShapeMeshes.Shard, new Vector3(0.1f, 0.24f, -0.3f), new Vector3(0.09f, 0.18f, 0.08f), DeepGlow, new Vector3(-70, 0, 20), 0.7f);
-            k.Custom(body, ShapeMeshes.Shard, new Vector3(0.12f, 0.7f, 0.34f), new Vector3(0.2f, 0.44f, 0.2f), DeepCrystalDark, new Vector3(50, 0, -20), 0.5f);
+            k.Fade(body, ShapeMeshes.Shard, new Vector3(-0.5f, 0.92f, 0.06f), new Vector3(0.22f, 0.5f, 0.22f), DeepCrystalRoot, DeepCrystal, new Vector3(10, 0, 22), 0f, 0.6f);
+            k.Fade(body, ShapeMeshes.Shard, new Vector3(-0.38f, 0.96f, 0.16f), new Vector3(0.15f, 0.36f, 0.15f), DeepCrystalRoot, DeepGlow, new Vector3(25, 0, 6), 0f, 0.6f);
+            k.Fade(body, ShapeMeshes.Shard, new Vector3(-0.64f, 0.82f, -0.02f), new Vector3(0.13f, 0.3f, 0.13f), DeepCrystalRoot, DeepCrystalDark, new Vector3(0, 0, 55), 0f, 0.6f);
+            k.Fade(body, ShapeMeshes.Shard, new Vector3(0.18f, 0.3f, -0.32f), new Vector3(0.14f, 0.28f, 0.12f), DeepCrystalRoot, DeepCrystal, new Vector3(-60, 0, -30), 0f, 0.6f);
+            k.Fade(body, ShapeMeshes.Shard, new Vector3(0.1f, 0.24f, -0.3f), new Vector3(0.09f, 0.18f, 0.08f), DeepCrystalRoot, DeepGlow, new Vector3(-70, 0, 20), 0f, 0.6f);
+            k.Fade(body, ShapeMeshes.Shard, new Vector3(0.12f, 0.7f, 0.34f), new Vector3(0.2f, 0.44f, 0.2f), DeepCrystalRoot, DeepCrystalDark, new Vector3(50, 0, -20), 0f, 0.6f);
 
             // A great helm with a T-shaped visor glowing violet.
             var head = Part(f, body, "Head", new Vector3(0, 0.94f, -0.06f));
             rig.head = head;
             k.Can(head, new Vector3(0, 0.1f, 0), new Vector3(0.38f, 0.17f, 0.36f), Rust);
-            k.Custom(head, DomeMesh, new Vector3(0, 0.25f, 0), new Vector3(0.39f, 0.26f, 0.37f), RustDark);
-            k.Box(head, new Vector3(0, 0.12f, -0.17f), new Vector3(0.06f, 0.34f, 0.05f), RustLight);
-            k.Can(head, new Vector3(0, -0.06f, 0), new Vector3(0.44f, 0.03f, 0.42f), RustDark);
+            k.Custom(head, DomeMesh, new Vector3(0, 0.25f, 0), new Vector3(0.4f, 0.28f, 0.38f), RustLight);
+            k.Can(head, new Vector3(0, 0.25f, 0), new Vector3(0.4f, 0.02f, 0.38f), OldSteel);
+            k.Arc(head, new Vector3(0, 0.24f, 0), new Vector2(0.195f, 0.155f), 10f, 170f, 9, new Vector2(0.035f, 0.05f), OldSteel, new Vector3(0, 90, 0));
+            for (int s = -1; s <= 1; s += 2) for (int i = 0; i < 3; i++) k.Box(head, new Vector3((0.075f + 0.035f * i) * s, 0.0f, -0.172f + 0.017f * i), new Vector3(0.014f, 0.07f, 0.02f), Palette.Hex(0x120A1C));
+            k.Box(head, new Vector3(0, 0.12f, -0.17f), new Vector3(0.06f, 0.3f, 0.05f), OldSteel);
+            k.Can(head, new Vector3(0, -0.06f, 0), new Vector3(0.45f, 0.035f, 0.43f), Patina);
             k.Box(head, new Vector3(0, 0.15f, -0.185f), new Vector3(0.3f, 0.07f, 0.02f), Palette.Hex(0x120A1C));
-            k.Box(head, new Vector3(0, 0.05f, -0.185f), new Vector3(0.08f, 0.16f, 0.02f), Palette.Hex(0x120A1C));
-            k.Custom(head, ShapeMeshes.Shard, new Vector3(0.15f, 0.34f, 0.05f), new Vector3(0.1f, 0.24f, 0.1f), DeepCrystal, new Vector3(0, 0, -30), 0.6f);
-            var visor = Part(f, head, "Eyes", new Vector3(0, 0.12f, -0.19f));
-            k.Box(visor, new Vector3(0, 0.03f, 0), new Vector3(0.26f, 0.04f, 0.02f), Palette.Hex(0x9A5CFF), emission: 1.7f);
-            k.Box(visor, new Vector3(0, -0.06f, 0), new Vector3(0.04f, 0.13f, 0.02f), Palette.Hex(0x9A5CFF), emission: 1.5f);
+            k.Box(head, new Vector3(0, 0.2f, -0.192f), new Vector3(0.34f, 0.03f, 0.04f), OldSteel);
+            k.Box(head, new Vector3(0, 0.05f, -0.19f), new Vector3(0.09f, 0.17f, 0.02f), Palette.Hex(0x120A1C));
+            k.Fade(head, ShapeMeshes.Shard, new Vector3(0.15f, 0.34f, 0.05f), new Vector3(0.1f, 0.24f, 0.1f), DeepCrystalRoot, DeepCrystal, new Vector3(0, 0, -30), 0f, 0.6f);
+            var visor = Part(f, head, "Eyes", new Vector3(0, 0.12f, -0.205f));
+            k.Box(visor, new Vector3(0, 0.03f, 0), new Vector3(0.26f, 0.04f, 0.02f), Palette.Hex(0xB07CFF), emission: 0.7f);
+            k.Box(visor, new Vector3(0, -0.06f, 0), new Vector3(0.04f, 0.13f, 0.02f), Palette.Hex(0xB07CFF), emission: 0.6f);
             rig.eyes.Add(visor);
-            Halo(f, head, new Vector3(0, 0.12f, -0.24f), 0.6f, new Color(0.6f, 0.35f, 1f, 0.5f), 0.3f, 0.9f);
+            Halo(f, head, new Vector3(0, 0.12f, -0.24f), 0.6f, new Color(0.6f, 0.35f, 1f, 0.28f), 0.3f, 0.9f);
 
             // A rusted halberd held upright.
             var arm = Arm(f, body, "HalberdArm", new Vector3(-0.56f, 0.68f, 0), Rust, 0.2f, 0.27f);
-            k.Ring(arm, new Vector3(0, -0.36f, 0), new Vector3(0.28f, 0.5f, 0.28f), RustDark);
-            k.Box(arm, new Vector3(0, -0.6f, 0), new Vector3(0.2f, 0.2f, 0.22f), RustDark);
+            k.Ring(arm, new Vector3(0, -0.36f, 0), new Vector3(0.29f, 0.6f, 0.29f), RustLight);
+            k.Box(arm, new Vector3(0, -0.6f, 0), new Vector3(0.21f, 0.2f, 0.23f), RustDark);
             var halberd = Pivot(f, arm, "Halberd", new Vector3(0, -0.6f, -0.02f), new Vector3(-14, 0, 0));
             k.Can(halberd, new Vector3(0, 0.45f, 0), new Vector3(0.06f, 1.05f, 0.06f), wood);
-            k.Custom(halberd, AxeBladeMesh, new Vector3(-0.04f, 1.22f, 0), new Vector3(0.85f, 0.75f, 0.04f), RustLight, new Vector3(0, 180, 0));
-            k.Cone(halberd, new Vector3(0, 1.62f, 0), new Vector3(0.09f, 0.42f, 0.06f), RustLight);
+            k.Custom(halberd, AxeBladeMesh, new Vector3(-0.04f, 1.22f, 0), new Vector3(0.9f, 0.8f, 0.035f), OldSteel, new Vector3(0, 180, 0));
+            k.Custom(halberd, AxeBladeMesh, new Vector3(-0.035f, 1.22f, 0), new Vector3(0.68f, 0.62f, 0.06f), Rust, new Vector3(0, 180, 0));
+            k.Cone(halberd, new Vector3(0, 1.62f, 0), new Vector3(0.1f, 0.42f, 0.07f), OldSteel);
             k.Cone(halberd, new Vector3(0.14f, 1.22f, 0), new Vector3(0.06f, 0.2f, 0.04f), Rust, new Vector3(0, 0, -100));
-            k.Ring(halberd, new Vector3(0, 1.38f, 0), new Vector3(0.11f, 0.4f, 0.11f), RustDark);
-            k.Custom(halberd, ShapeMeshes.Shard, new Vector3(-0.2f, 1.05f, 0.02f), new Vector3(0.09f, 0.18f, 0.09f), DeepCrystal, new Vector3(0, 0, 30), 0.6f);
+            k.Ring(halberd, new Vector3(0, 1.38f, 0), new Vector3(0.11f, 0.4f, 0.11f), Patina);
+            for (int i = 0; i < 4; i++) k.Ring(halberd, new Vector3(0, -0.12f + i * 0.07f, 0), new Vector3(0.09f, 0.3f, 0.09f), Palette.Hex(0x6A4A34), new Vector3(0, 0, i % 2 == 0 ? 12 : -12));
+            k.Fade(halberd, ShapeMeshes.Shard, new Vector3(-0.2f, 1.05f, 0.02f), new Vector3(0.09f, 0.18f, 0.09f), DeepCrystalRoot, DeepCrystal, new Vector3(0, 0, 30), 0f, 0.6f);
             rig.weaponArm = arm;
             rig.weaponRest = new Vector3(14, 0, 0);
             rig.weaponTip = Anchor(f, halberd, "Tip", new Vector3(0, 1.82f, 0));
 
             var offArm = Arm(f, body, "OffArm", new Vector3(0.56f, 0.68f, 0), Rust, 0.2f, 0.27f, new Vector3(8, 0, 8));
-            k.Ring(offArm, new Vector3(0, -0.36f, 0), new Vector3(0.28f, 0.5f, 0.28f), RustDark);
-            k.Box(offArm, new Vector3(0, -0.6f, 0), new Vector3(0.2f, 0.2f, 0.22f), RustDark);
-            k.Custom(offArm, ShapeMeshes.Shard, new Vector3(0.1f, -0.5f, 0.06f), new Vector3(0.1f, 0.22f, 0.1f), DeepGlow, new Vector3(0, 0, -40), 0.7f);
+            k.Ring(offArm, new Vector3(0, -0.36f, 0), new Vector3(0.29f, 0.6f, 0.29f), RustLight);
+            k.Box(offArm, new Vector3(0, -0.6f, 0), new Vector3(0.21f, 0.2f, 0.23f), RustDark);
+            k.Fade(offArm, ShapeMeshes.Shard, new Vector3(0.1f, -0.5f, 0.06f), new Vector3(0.1f, 0.22f, 0.1f), DeepCrystalRoot, DeepGlow, new Vector3(0, 0, -40), 0f, 0.6f);
             rig.offArm = offArm;
 
             // A tattered violet cloak.
             var cloak = Hang(f, body, "Cloak", new Vector3(0, 0.84f, 0.3f), 6f, 0.7f, 0.5f);
-            k.Box(cloak, new Vector3(0, -0.5f, 0.02f), new Vector3(0.84f, 1.0f, 0.03f), DeepViolet, new Vector3(6, 0, 0));
+            k.Box(cloak, new Vector3(0, -0.5f, 0.02f), new Vector3(0.84f, 1.0f, 0.036f), DeepViolet, new Vector3(6, 0, 0));
+            for (int i = 0; i < 4; i++) k.Box(cloak, new Vector3(-0.3f + i * 0.2f, -0.5f, 0.02f), new Vector3(0.06f, 1.0f, 0.06f), Palette.Hex(0x4C3278), new Vector3(6, 0, 0));
             for (int i = 0; i < 5; i++)
             {
                 float x = -0.34f + i * 0.17f;
@@ -193,10 +238,11 @@ namespace GaliosDen.Game.Characters
             var f = Begin(parent, "DenLeech");
             var k = f.Kit;
             var rig = f.Rig;
-            var hide = Palette.Hex(0x30253C);
-            var belly = Palette.Hex(0x5C4A6E);
-            var throat = Palette.Hex(0xFF3CA0);
-            var lip = Palette.Hex(0x9A3A6A);
+            var hide = Palette.Hex(0x43305A);
+            var band = Palette.Hex(0x2A1C3A);
+            var belly = Palette.Hex(0xA67A9C);
+            var throat = Palette.Hex(0xFF4A9A);
+            var lip = Palette.Hex(0xB2386E);
             var teeth = Palette.Hex(0xEDE4D4);
             var spot = Palette.Hex(0x7AF0FF);
 
@@ -208,17 +254,25 @@ namespace GaliosDen.Game.Characters
                 float a = i * 0.55f;
                 float r = 0.3f - i * 0.03f;
                 var at = new Vector3(Mathf.Sin(a) * 0.32f, r * 0.8f, 0.1f + i * 0.1f + Mathf.Cos(a) * 0.08f);
-                k.Ball(body, at, new Vector3(r * 2f, r * 1.6f, r * 2f), i % 2 == 0 ? hide : Palette.Hex(0x3A2E48));
-                if (i % 2 == 0) k.Ball(body, at + new Vector3(r * 0.8f, r * 0.4f, 0), Vector3.one * 0.045f, spot, emission: 2f);
+                k.Ball(body, at, new Vector3(r * 2f, r * 1.6f, r * 2f), i % 2 == 0 ? hide : Palette.Hex(0x573E72));
+                if (i % 2 == 0) k.Ball(body, at + new Vector3(r * 0.8f, r * 0.4f, 0), Vector3.one * 0.045f, spot, emission: 0.6f);
             }
 
-            k.Ball(body, new Vector3(0, 0.24f, -0.05f), new Vector3(0.66f, 0.5f, 0.62f), hide);
+            k.Ball(body, new Vector3(0, 0.24f, -0.05f), new Vector3(0.68f, 0.5f, 0.64f), hide);
+            k.Ball(body, new Vector3(0, 0.23f, -0.2f), new Vector3(0.46f, 0.38f, 0.38f), belly);
+            k.Ring(body, new Vector3(0, 0.38f, -0.06f), new Vector3(0.58f, 0.36f, 0.55f), band);
+            // Slime where it rests, and wet lights along the back.
+            k.Can(body, new Vector3(0, 0.012f, -0.05f), new Vector3(1.0f, 0.008f, 0.86f), Palette.Hex(0x5A3A78));
+            k.Ball(body, new Vector3(-0.2f, 0.37f, -0.24f), new Vector3(0.12f, 0.05f, 0.05f), Palette.Hex(0xE6C8F0), new Vector3(0, 0, 32), 0.1f);
 
             // The rearing column: each segment sways a little behind the one below.
             var seg = Part(f, body, "Rise", new Vector3(0, 0.36f, -0.08f));
             k.Ball(seg, new Vector3(0, 0.12f, 0), new Vector3(0.56f, 0.42f, 0.52f), hide);
             k.Ball(seg, new Vector3(0, 0.12f, -0.15f), new Vector3(0.4f, 0.32f, 0.26f), belly);
-            for (int s = -1; s <= 1; s += 2) k.Ball(seg, new Vector3(0.25f * s, 0.16f, -0.05f), Vector3.one * 0.05f, spot, emission: 2f);
+            k.Ring(seg, new Vector3(0, 0.285f, 0), new Vector3(0.46f, 0.34f, 0.43f), band);
+            for (int i = 0; i < 2; i++) k.Box(seg, new Vector3(0, 0.07f + 0.09f * i, -0.277f + 0.012f * i), new Vector3(0.26f, 0.016f, 0.03f), Palette.Hex(0x7A4E78));
+            k.Ball(seg, new Vector3(-0.17f, 0.23f, -0.17f), new Vector3(0.1f, 0.045f, 0.05f), Palette.Hex(0xE6C8F0), new Vector3(0, 0, 34), 0.1f);
+            for (int s = -1; s <= 1; s += 2) k.Ball(seg, new Vector3(0.25f * s, 0.16f, -0.05f), Vector3.one * 0.05f, spot, emission: 0.6f);
             f.Life.Swing(seg, new Vector3(4f, 0, 6f), 0.5f);
 
             var neck = Part(f, seg, "Neck", new Vector3(0, 0.3f, 0));
@@ -226,26 +280,39 @@ namespace GaliosDen.Game.Characters
             rig.weaponRest = Vector3.zero;
             rig.weaponRaised = new Vector3(28, 0, 0);
             rig.weaponStruck = new Vector3(-42, 0, 0);
-            k.Ball(neck, new Vector3(0, 0.12f, 0), new Vector3(0.5f, 0.38f, 0.46f), Palette.Hex(0x3A2E48));
+            k.Ball(neck, new Vector3(0, 0.12f, 0), new Vector3(0.5f, 0.38f, 0.46f), Palette.Hex(0x573E72));
             k.Ball(neck, new Vector3(0, 0.12f, -0.14f), new Vector3(0.36f, 0.28f, 0.24f), belly);
             k.Ball(neck, new Vector3(0, 0.36f, -0.02f), new Vector3(0.46f, 0.36f, 0.44f), hide);
             k.Ball(neck, new Vector3(0, 0.36f, -0.14f), new Vector3(0.32f, 0.26f, 0.22f), belly);
+            k.Ring(neck, new Vector3(0, 0.245f, -0.01f), new Vector3(0.42f, 0.32f, 0.4f), band);
+            k.Ring(neck, new Vector3(0, -0.02f, 0), new Vector3(0.42f, 0.3f, 0.4f), band);
+            k.Ball(neck, new Vector3(-0.15f, 0.22f, -0.15f), new Vector3(0.09f, 0.04f, 0.05f), Palette.Hex(0xE6C8F0), new Vector3(0, 0, 34), 0.1f);
+            k.Ball(neck, new Vector3(-0.14f, 0.45f, -0.14f), new Vector3(0.08f, 0.04f, 0.05f), Palette.Hex(0xE6C8F0), new Vector3(0, 0, 34), 0.1f);
             for (int s = -1; s <= 1; s += 2)
             {
-                k.Ball(neck, new Vector3(0.23f * s, 0.14f, -0.04f), Vector3.one * 0.045f, spot, emission: 2f);
-                k.Ball(neck, new Vector3(0.21f * s, 0.38f, -0.04f), Vector3.one * 0.04f, spot, emission: 2f);
+                k.Ball(neck, new Vector3(0.23f * s, 0.14f, -0.04f), Vector3.one * 0.045f, spot, emission: 0.6f);
+                k.Ball(neck, new Vector3(0.21f * s, 0.38f, -0.04f), Vector3.one * 0.04f, spot, emission: 0.6f);
             }
 
             // The head turns to face forward: a round mouth ringed with teeth.
             var head = Part(f, neck, "Head", new Vector3(0, 0.55f, -0.04f), new Vector3(-62, 0, 0));
             rig.head = head;
             k.Pill(head, new Vector3(0, 0.08f, 0), new Vector3(0.48f, 0.16f, 0.44f), hide);
-            k.Ring(head, new Vector3(0, 0.22f, 0), new Vector3(0.62f, 0.9f, 0.62f), lip);
-            k.Can(head, new Vector3(0, 0.2f, 0), new Vector3(0.36f, 0.03f, 0.36f), Palette.Hex(0x4A0A2A));
-            k.Can(head, new Vector3(0, 0.215f, 0), new Vector3(0.18f, 0.02f, 0.18f), throat, emission: 2.4f);
+            k.Ring(head, new Vector3(0, 0.21f, 0), new Vector3(0.63f, 0.9f, 0.63f), lip);
+            k.Ring(head, new Vector3(0, 0.255f, 0), new Vector3(0.56f, 0.42f, 0.56f), Palette.Hex(0xE06A94));
+            for (int i = 0; i < 14; i++)
+            {
+                // Creases in the lip.
+                var crease = Quaternion.Euler(0, i * 360f / 14f, 0);
+                k.Box(head, crease * new Vector3(0, 0.215f, 0.375f), new Vector3(0.024f, 0.12f, 0.03f), Palette.Hex(0x7A1E4C), crease.eulerAngles);
+            }
+
+            k.Can(head, new Vector3(0, 0.2f, 0), new Vector3(0.42f, 0.03f, 0.42f), Palette.Hex(0x3A0620));
+            k.Can(head, new Vector3(0, 0.21f, 0), new Vector3(0.28f, 0.026f, 0.28f), Palette.Hex(0x8E1450), emission: 0.2f);
+            k.Can(head, new Vector3(0, 0.222f, 0), new Vector3(0.15f, 0.02f, 0.15f), throat, emission: 0.9f);
             for (int s = -1; s <= 1; s += 2)
             {
-                for (int i = 0; i < 2; i++) k.Ball(head, new Vector3(0.16f * s + 0.05f * i * s, 0.12f, 0.2f + i * 0.04f), Vector3.one * 0.045f, spot, emission: 2.2f);
+                for (int i = 0; i < 2; i++) k.Ball(head, new Vector3(0.16f * s + 0.05f * i * s, 0.12f, 0.2f + i * 0.04f), Vector3.one * 0.045f, spot, emission: 0.6f);
             }
 
             var outer = Part(f, head, "OuterTeeth", new Vector3(0, 0.24f, 0));
@@ -253,7 +320,7 @@ namespace GaliosDen.Game.Characters
             {
                 float a = i * Mathf.PI * 2f / 12f;
                 var dir = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
-                k.Cone(outer, dir * 0.26f, new Vector3(0.05f, 0.11f, 0.04f), teeth, Quaternion.LookRotation(Vector3.up, -dir).eulerAngles);
+                k.Cone(outer, dir * 0.26f, new Vector3(0.07f, 0.15f, 0.055f), teeth, Quaternion.LookRotation(Vector3.up, -dir).eulerAngles);
             }
 
             f.Life.Spin(outer, new Vector3(0, 22f, 0));
@@ -266,12 +333,12 @@ namespace GaliosDen.Game.Characters
                 {
                     float a = (i + ring * 0.5f) * Mathf.PI * 2f / count;
                     var dir = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
-                    k.Cone(inner, dir * radius, new Vector3(0.035f, 0.08f, 0.03f), teeth, Quaternion.LookRotation(Vector3.up, -dir).eulerAngles);
+                    k.Cone(inner, dir * radius, new Vector3(0.045f, 0.095f, 0.036f), teeth, Quaternion.LookRotation(Vector3.up, -dir).eulerAngles);
                 }
             }
 
             f.Life.Spin(inner, new Vector3(0, -40f, 0));
-            Halo(f, head, new Vector3(0, 0.3f, 0), 0.8f, new Color(1f, 0.25f, 0.65f, 0.55f), 0.3f, 1.1f);
+            Halo(f, head, new Vector3(0, 0.3f, 0), 0.8f, new Color(1f, 0.25f, 0.65f, 0.26f), 0.3f, 1.1f);
             rig.weaponTip = Anchor(f, head, "Tip", new Vector3(0, 0.3f, 0));
             rig.castOrigin = rig.weaponTip;
             rig.ringScale = 1.05f;

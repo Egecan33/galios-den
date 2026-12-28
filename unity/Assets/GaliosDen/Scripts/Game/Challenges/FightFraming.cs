@@ -4,8 +4,8 @@ namespace GaliosDen.Game.Challenges
 {
     /// <summary>
     /// The fight framing nudge. At the follow camera a small enemy stands right
-    /// behind the hero's shoulders and disappears; while a fight challenge plays
-    /// the hero steps a little to the left and the enemy a little to the right,
+    /// behind the hero's shoulders and disappears; from the moment the two have
+    /// met until the last challenge of the fight the hero steps a little to the left and the enemy a little to the right,
     /// so the enemy shows beside the hero. With the raised fight camera
     /// (<c>CameraRig.Fight</c>) the steps keep the enemy's head and body clear
     /// of the hero's whole figure at 1080x1920 (FightFramingTests). The camera follows the hero, so the
@@ -51,6 +51,9 @@ namespace GaliosDen.Game.Challenges
 
         /// <summary>0 on the line, 1 fully stepped apart.</summary>
         public float Amount => _amount;
+
+        /// <summary>On the way out, not there yet.</summary>
+        public bool SteppingOut => _target > 0f && _amount < 1f;
 
         public void Engage(Transform hero, Transform enemy)
         {

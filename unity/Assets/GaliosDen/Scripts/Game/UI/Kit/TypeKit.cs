@@ -68,6 +68,9 @@ namespace GaliosDen.Game.UI
         public static readonly Color Parchment = Palette.Hex(0xC9BCA5);
         public static readonly Color Faint = Palette.Hex(0x8C8272);
 
+        /// <summary>The smallest size a label may be drawn at: 30 of the 1080 units, about 11 px on a 390 px wide phone.</summary>
+        public const float MinSize = 30f;
+
         private enum Preset
         {
             Plain,
@@ -216,7 +219,7 @@ namespace GaliosDen.Game.UI
                     Set(label, Ui, 30, Parchment, Preset.Plain);
                     break;
                 case TextStyle.Label:
-                    Set(label, UiSemi, 28, Parchment, Preset.Plain);
+                    Set(label, UiSemi, MinSize, Parchment, Preset.Plain);
                     label.characterSpacing = 8f;
                     label.fontStyle = FontStyles.UpperCase;
                     break;
@@ -258,6 +261,15 @@ namespace GaliosDen.Game.UI
             label.colorGradient = new VertexGradient(Color.Lerp(color, Color.white, 0.55f), Color.Lerp(color, Color.white, 0.55f),
                 Color.Lerp(color, Color.black, 0.15f), Color.Lerp(color, Color.black, 0.15f));
             if (glow) label.fontSharedMaterial = Material(label.font, Preset.Glow);
+        }
+
+        /// <summary>Shrinks a label from <paramref name="max"/> to fit its box, never under <see cref="MinSize"/>.</summary>
+        public void Fit(TMP_Text label, float max)
+        {
+            label.enableAutoSizing = true;
+            label.fontSizeMin = Mathf.Min(MinSize, max);
+            label.fontSizeMax = max;
+            label.fontSize = max;
         }
 
         /// <summary>Plain colour, no gradient (undoes <see cref="Gold"/>).</summary>
@@ -310,12 +322,16 @@ namespace GaliosDen.Game.UI
 
             switch (preset)
             {
+                // The outline is drawn half inside the letter's edge. Dilating the face by as much puts all of it
+                // outside, so thin strokes keep their body and their colour instead of turning grey.
                 case Preset.Outline:
+                    material.SetFloat(ShaderUtilities.ID_FaceDilate, 0.2f);
                     material.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.2f);
                     material.SetColor(ShaderUtilities.ID_OutlineColor, new Color(0.05f, 0.03f, 0.07f, 1f));
                     material.EnableKeyword("OUTLINE_ON");
                     break;
                 case Preset.Glow:
+                    material.SetFloat(ShaderUtilities.ID_FaceDilate, 0.08f);
                     material.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.12f);
                     material.SetColor(ShaderUtilities.ID_OutlineColor, new Color(0.17f, 0.08f, 0.02f, 1f));
                     material.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(1f, 0.6f, 0.18f, 0.42f));
@@ -327,6 +343,7 @@ namespace GaliosDen.Game.UI
                     material.EnableKeyword("UNDERLAY_ON");
                     break;
                 case Preset.Shade:
+                    material.SetFloat(ShaderUtilities.ID_FaceDilate, 0.18f);
                     material.SetFloat(ShaderUtilities.ID_OutlineWidth, 0.16f);
                     material.SetColor(ShaderUtilities.ID_OutlineColor, new Color(0.04f, 0.02f, 0.06f, 1f));
                     material.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(0f, 0f, 0f, 0.55f));

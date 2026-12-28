@@ -84,35 +84,43 @@ namespace GaliosDen.Game.UI
             var kinds = Card(ref y, 120f, "Kinds");
             string[] names = { "DAILY DEN", "CLASS", "WEEK", "SEASON" };
             BoardKind[] values = { BoardKind.DailyDen, BoardKind.ClassDaily, BoardKind.Weekly, BoardKind.Season };
+            var kindButtons = new CarvedButton[names.Length];
             for (int i = 0; i < names.Length; i++)
             {
                 var kind = values[i];
                 bool on = kind == _boardKind || (kind == BoardKind.ClassDaily && classBoard);
                 var b = Action(kinds, "Board" + names[i], names[i], new Vector2(0.5f, 0.5f), new Vector2((i - 1.5f) * 238f, 0), new Vector2(230, 100), ButtonKind.Secondary,
                     () => { _boardKind = kind == BoardKind.ClassDaily && classBoard ? _boardKind : kind; _signature = -1; _ui.Play(UiCue.Tab); Refresh(); });
-                b.SetFace(on ? Palette.Hex(0x4A3A22) : Palette.Hex(0x2C2337));
+                b.SetSelected(on);
+                kindButtons[i] = b;
             }
+
+            CarvedButton.SameSize(kindButtons);
 
             if (classBoard)
             {
                 var classes = Card(ref y, 230f, "Classes");
                 var mine = _boardClass ?? _family.Bloodline.Current.Class;
                 int i = 0;
+                var classButtons = new CarvedButton[HeroClassCatalog.All.Count];
                 foreach (var info in HeroClassCatalog.All)
                 {
                     var id = info.Id;
                     var b = Action(classes, "Class" + info.Name, info.Name.ToUpperInvariant(), new Vector2(0.5f, 1f), new Vector2((i - 2f) * 190f, -60), new Vector2(184, 100),
                         ButtonKind.Secondary, () => { _boardClass = id; _signature = -1; _ui.Play(UiCue.Tab); Refresh(); }, Lexicon.ClassIcon(id));
-                    b.SetFace(id == mine ? Palette.Hex(0x4A3A22) : Palette.Hex(0x2C2337));
-                    i++;
+                    b.StackIcon();
+                    b.SetSelected(id == mine);
+                    classButtons[i++] = b;
                 }
+
+                CarvedButton.SameSize(classButtons);
 
                 var today = Action(classes, "ClassToday", "TODAY", new Vector2(0.5f, 1f), new Vector2(-160, -170), new Vector2(300, 96), ButtonKind.Secondary,
                     () => { _boardKind = BoardKind.ClassDaily; _signature = -1; _ui.Play(UiCue.Tab); Refresh(); });
                 var ever = Action(classes, "ClassEver", "ALL TIME", new Vector2(0.5f, 1f), new Vector2(160, -170), new Vector2(300, 96), ButtonKind.Secondary,
                     () => { _boardKind = BoardKind.ClassAllTime; _signature = -1; _ui.Play(UiCue.Tab); Refresh(); });
-                today.SetFace(_boardKind == BoardKind.ClassDaily ? Palette.Hex(0x4A3A22) : Palette.Hex(0x2C2337));
-                ever.SetFace(_boardKind == BoardKind.ClassAllTime ? Palette.Hex(0x4A3A22) : Palette.Hex(0x2C2337));
+                today.SetSelected(_boardKind == BoardKind.ClassDaily);
+                ever.SetSelected(_boardKind == BoardKind.ClassAllTime);
             }
 
             // Fair or open, said plainly.
@@ -308,13 +316,17 @@ namespace GaliosDen.Game.UI
             Line(sigils, "Earned in play, never sold. Looks only: nothing here makes a run easier.", new Vector2(0, 0.5f), new Vector2(120 + 400, -22), 800, 23, TypeKit.Parchment);
 
             var tabs = Card(ref y, 120f, "Kinds");
+            var lookButtons = new CarvedButton[LookKinds.Length];
             for (int i = 0; i < LookKinds.Length; i++)
             {
                 var kind = LookKinds[i];
                 var b = Action(tabs, "Look" + LookNames[i], LookNames[i], new Vector2(0.5f, 0.5f), new Vector2((i - 2.5f) * 158f, 0), new Vector2(152, 100), ButtonKind.Secondary,
                     () => { _lookKind = kind; _picked = null; HouseStyle.EndPreview(); _signature = -1; _ui.Play(UiCue.Tab); Refresh(); });
-                b.SetFace(kind == _lookKind ? Palette.Hex(0x4A3A22) : Palette.Hex(0x2C2337));
+                b.SetSelected(kind == _lookKind);
+                lookButtons[i] = b;
             }
+
+            CarvedButton.SameSize(lookButtons);
 
             // The items of the kind, three to a row.
             int col = 0;

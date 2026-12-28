@@ -20,7 +20,7 @@ namespace GaliosDen.Game.UI
     {
         private const float PictureSize = 500f;
         private const float PictureTop = 34f;
-        private const float BodyFont = 32f;
+        private const float BodyFont = 34f;
         private const float ChipHeight = 74f;
 
         private UiContext _ui;
@@ -149,18 +149,18 @@ namespace GaliosDen.Game.UI
             _ui.Chrome.Button(_panel, "Close", null, new Vector2(1f, 1f), new Vector2(-70f, -70f), new Vector2(96f, 96f), ButtonKind.Quiet, Close, IconId.Close);
 
             float y = PictureTop + PictureSize + 18f;
-            _position = _ui.Type.Text(_panel, "Position", string.Empty, TextStyle.Label, top, new Vector2(0f, -y - 16f), new Vector2(300f, 32f));
-            _position.fontSize = 22f;
-            _position.color = TypeKit.Faint;
+            _position = _ui.Type.Text(_panel, "Position", string.Empty, TextStyle.Label, top, new Vector2(0f, -y - 16f), new Vector2(300f, 42f));
+            _position.fontSize = UiSpace.MinText;
+            _position.color = TypeKit.Parchment;
             _position.textWrappingMode = TextWrappingModes.NoWrap;
             y += 40f;
-            _kicker = _ui.Type.Text(_panel, "Kicker", string.Empty, TextStyle.Label, top, new Vector2(0f, -y - 18f), new Vector2(860f, 36f));
+            _kicker = _ui.Type.Text(_panel, "Kicker", string.Empty, TextStyle.Label, top, new Vector2(0f, -y - 18f), new Vector2(860f, 40f));
             _kicker.color = UiColors.Gold;
-            _kicker.fontSize = 24f;
+            _kicker.fontSize = 30f;
             _kicker.textWrappingMode = TextWrappingModes.NoWrap;
             _kicker.enableAutoSizing = true;
-            _kicker.fontSizeMin = 18f;
-            _kicker.fontSizeMax = 24f;
+            _kicker.fontSizeMin = 22f;
+            _kicker.fontSizeMax = 30f;
             _kicker.overflowMode = TextOverflowModes.Ellipsis;
             y += 40f;
             _title = _ui.Type.Text(_panel, "Title", string.Empty, TextStyle.Heading, top, new Vector2(0f, -y - 38f), new Vector2(880f, 76f));
@@ -396,7 +396,7 @@ namespace GaliosDen.Game.UI
                             _related = _ui.Type.Text(_content, "Related", "SEE ALSO", TextStyle.Label, new Vector2(0f, 1f), Vector2.zero, new Vector2(400f, 34f), TextAlignmentOptions.Left);
                             _related.rectTransform.pivot = new Vector2(0f, 1f);
                             _related.color = UiColors.Gold;
-                            _related.fontSize = 24f;
+                            _related.fontSize = 28f;
                             _related.textWrappingMode = TextWrappingModes.NoWrap;
                         }
 

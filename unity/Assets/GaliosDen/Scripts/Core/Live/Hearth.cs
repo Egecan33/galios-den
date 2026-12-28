@@ -188,9 +188,20 @@ namespace GaliosDen.Core.Live
             LastDay = day;
             Claimed++;
             _claimedDays.Add(day);
-            while (_claimedDays.Count > KeepDays) _claimedDays.Remove(_claimedDays.Min);
+            while (_claimedDays.Count > KeepDays) _claimedDays.Remove(OldestBut(day));
             var bonus = Streak % HearthCalendar.StreakStep == 0 ? Reward.Sigils(HearthCalendar.StreakSigils) : null;
             return new HearthClaim(gift, slot, Streak, forgiven, cooled, bonus);
+        }
+
+        /// <summary>The oldest claimed day other than the one just claimed: after a clock reset that one can be the oldest, and forgetting it would give its gift again.</summary>
+        private int OldestBut(int day)
+        {
+            foreach (int d in _claimedDays)
+            {
+                if (d != day) return d;
+            }
+
+            return day;
         }
 
         /// <summary>The flame a returning player sees before claiming: the streak, or half of it when the break was long.</summary>

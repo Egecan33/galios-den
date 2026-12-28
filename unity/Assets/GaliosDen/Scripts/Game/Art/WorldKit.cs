@@ -67,7 +67,7 @@ namespace GaliosDen.Game.Art
             _block.Clear();
             _block.SetColor(ColorId, color);
             _block.SetFloat(EmissionId, emission);
-            _block.SetFloat(RimId, 0.35f);
+            _block.SetFloat(RimId, GameArt.MasonryRim);
             renderer.SetPropertyBlock(_block);
             return renderer.transform;
         }
@@ -167,7 +167,7 @@ namespace GaliosDen.Game.Art
         /// <summary>A renderer that shares a prebaked model mesh, so identical props draw instanced.</summary>
         public Transform Instance(Transform parent, Mesh model, Vector3 position, Vector3 euler, Vector3 scale)
         {
-            var renderer = WorldBaker.Renderer(parent, model.name, model, Art.toonBaked);
+            var renderer = WorldBaker.Renderer(parent, model.name, model, Art.Masonry);
             var t = renderer.transform;
             t.localPosition = position;
             t.localEulerAngles = euler;

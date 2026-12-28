@@ -8,7 +8,7 @@ namespace GaliosDen.Core.Gear
     /// backbone: each stat has a weight in power points (PP), each rarity a
     /// budget of PP, and an item's stat values are its PP divided by the
     /// stat's weight. The Manor's combat levels are worth <see cref="ManorPower"/>
-    /// PP in the same unit, so the cap "a full +5 Legendary loadout adds less
+    /// PP in the same unit, so the cap "a full +8 Legendary loadout adds less
     /// than the full Manor" is arithmetic, and a test keeps it true.
     /// docs/BALANCE.md records how the weights were checked against the simulator.
     /// </summary>

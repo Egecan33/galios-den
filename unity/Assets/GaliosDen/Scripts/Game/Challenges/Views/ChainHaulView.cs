@@ -22,7 +22,7 @@ namespace GaliosDen.Game.Challenges.Views
         private const float DialStart = -120f;
         private const float DialSweep = 240f;
         private const float RedFrom = 0.85f;
-        private const float ZoneOffset = 17f;
+        private const float ZoneOffset = 22f;
         private const float ChestSize = 190f;
         private const int Links = 20;
         private const float LinkGap = 34f;
@@ -100,13 +100,16 @@ namespace GaliosDen.Game.Challenges.Views
             }
 
             _dial = Draw.Group(Back, "Dial");
-            _track = Draw.Arc(_dial, "Track", DialRadius, 10f, Color.white);
+            _track = Draw.Arc(_dial, "Track", DialRadius, 20f, Color.white);
             // The zones run round the outside of the dial, so the tension inside never hides them.
-            _biteBand = Draw.Arc(_dial, "Bite", DialRadius + ZoneOffset, 9f, Color.white);
-            _redBand = Draw.Arc(_dial, "Red", DialRadius + ZoneOffset, 9f, Color.white);
-            _fill = Draw.Arc(_dial, "Fill", DialRadius, 10f, Color.white);
-            _ghost = Draw.Arc(_dial, "Ghost", DialRadius, 6f, Color.white);
-            _needle = Draw.Image(_dial, "Needle", ChallengeSprites.Diamond, Color.white, Vector2.zero, new Vector2(40f, 40f));
+            _biteBand = Draw.Arc(_dial, "Bite", DialRadius + ZoneOffset, 13f, Color.white);
+            _biteBand.Halo = ChallengeTheme.HaloPad;
+            _redBand = Draw.Arc(_dial, "Red", DialRadius + ZoneOffset, 13f, Color.white);
+            _redBand.Halo = ChallengeTheme.HaloPad;
+            _fill = Draw.Arc(_dial, "Fill", DialRadius, 14f, Color.white);
+            _ghost = Draw.Arc(_dial, "Ghost", DialRadius, ChallengeTheme.Stroke, Color.white);
+            _ghost.Halo = 4f;
+            _needle = Draw.Image(_dial, "Needle", ChallengeSprites.Diamond, Color.white, Vector2.zero, new Vector2(50f, 50f));
             Span(_track, 0f, 1f);
             Span(_biteBand, (float)ChainHaul.BiteTension, RedFrom);
             Span(_redBand, RedFrom, 1f);
@@ -116,7 +119,8 @@ namespace GaliosDen.Game.Challenges.Views
                 _slips[i].rectTransform.localEulerAngles = new Vector3(0f, 0f, 90f);
             }
 
-            _tugRing = Draw.Arc(Cues, "Tug", 200f, 5f, Color.white);
+            _tugRing = Draw.Arc(Cues, "Tug", 200f, ChallengeTheme.Stroke, Color.white);
+            _tugRing.Halo = ChallengeTheme.HaloPad;
             for (int i = 0; i < Bubbles; i++)
             {
                 _bubbles[i] = Draw.Image(Cues, "Bubble" + i, ChallengeSprites.Bubble, Color.white, Vector2.zero, new Vector2(34f, 34f));
@@ -128,7 +132,7 @@ namespace GaliosDen.Game.Challenges.Views
             _bands = Draw.Image(_chest, "Bands", ChallengeSprites.ChestBands, Iron, Vector2.zero, new Vector2(ChestSize, ChestSize));
             _lock = Draw.Image(_chest, "Lock", ChallengeSprites.Dot, Color.white, new Vector2(0f, -ChestSize * 0.05f), new Vector2(22f, 22f));
             _hand = Draw.Image(Cues, "Hand", ChallengeSprites.Icon(InputKind.Hold), Color.white, new Vector2(330f, -400f), new Vector2(90f, 90f));
-            _time = new TimeBar(Cues, "Time", new Vector2(0f, 606f), 620f, 16f);
+            _time = new TimeBar(Cues, "Time", new Vector2(0f, 562f), 620f, 18f);
             _bursts = new RingBursts(Cues, "Burst", 6);
         }
 
@@ -162,7 +166,7 @@ namespace GaliosDen.Game.Challenges.Views
             _nextClick = 0.04f;
             _bursts.Clear();
 
-            _track.color = ChallengeTheme.Fade(Theme.Ivory, 0.25f);
+            _track.color = ChallengeTheme.Obsidian;
             _biteBand.color = ChallengeTheme.Fade(Theme.Gold, Sense.EagleEye ? 1f : 0.85f);
             _redBand.color = ChallengeTheme.Fade(Theme.Danger, 0.85f);
             _bands.color = Iron;

@@ -222,7 +222,6 @@ namespace GaliosDen.Game.UI
             _noticeGroup.alpha = 0f;
             SeedEmbers();
             _embers.gameObject.SetActive(!Paged);
-            _root.SetAsLastSibling();
             Apply();
         }
 

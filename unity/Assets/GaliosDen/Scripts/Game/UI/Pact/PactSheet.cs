@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using GaliosDen.Core.Locale;
 using GaliosDen.Core.Meta;
+using GaliosDen.Core.Modes;
 using GaliosDen.Core.World;
 using GaliosDen.Game.Art;
 using TMPro;
@@ -21,8 +22,11 @@ namespace GaliosDen.Game.UI
     /// </summary>
     public sealed class PactSheet : MonoBehaviour
     {
-        public const float Step = 96f;
-        private const float RowHeight = 196f;
+        public const float Step = 122f;
+        private const float RowHeight = 280f;
+
+        /// <summary>The row's text column: from the picture to the steppers.</summary>
+        private const float TextLeft = 176f, TextWidth = 540f, TextMid = TextLeft + TextWidth * 0.5f;
 
         private UiContext _ui;
         private RectTransform _root;
@@ -35,6 +39,7 @@ namespace GaliosDen.Game.UI
         private RollingNumber _number;
         private CarvedButton _clear, _done;
         private Progression _family;
+        private GameModeId _mode = GameModeId.Bloodline;
         private readonly List<Row> _rows = new List<Row>();
 
         /// <summary>The sheet changed the sworn pact (the Hall repaints its control).</summary>
@@ -70,7 +75,7 @@ namespace GaliosDen.Game.UI
         private void Build()
         {
             _group = _root.gameObject.AddComponent<CanvasGroup>();
-            _ui.Chrome.Scrim(_root, "Scrim", 0.86f);
+            _ui.Chrome.Scrim(_root, "Scrim", 0.975f);
             _panel = UiKit.Stretch(_root, "Panel");
 
             var top = new Vector2(0.5f, 1f);
@@ -78,24 +83,21 @@ namespace GaliosDen.Game.UI
             _ui.Type.Gold(_title, glow: false);
             _title.characterSpacing = 6f;
             _sigil = PactVisual.Create(_ui, _panel, top, new Vector2(-330, -196), PactVisual.Extra.Sigil, 150f);
-            _total = _ui.Type.Text(_panel, "Total", "BLIGHT 0", TextStyle.Heading, top, new Vector2(90, -168), new Vector2(620, 70), TextAlignmentOptions.Left);
+            _total = _ui.Type.Text(_panel, "Total", "BLIGHT 0", TextStyle.Heading, top, new Vector2(150, -166), new Vector2(740, 70), TextAlignmentOptions.Left);
             _total.textWrappingMode = TextWrappingModes.NoWrap;
             _number = RollingNumber.On(_total, "BLIGHT {0}");
-            _pays = _ui.Type.Text(_panel, "Pays", "", TextStyle.Caption, top, new Vector2(90, -226), new Vector2(620, 40), TextAlignmentOptions.Left);
-            _pays.fontSize = 26;
+            _pays = _ui.Type.Text(_panel, "Pays", "", TextStyle.Caption, top, new Vector2(150, -224), new Vector2(740, 42), TextAlignmentOptions.Left);
             _pays.color = TypeKit.Parchment;
             _pays.textWrappingMode = TextWrappingModes.NoWrap;
-            _rank = _ui.Type.Text(_panel, "Rank", "", TextStyle.Caption, top, new Vector2(90, -264), new Vector2(620, 36), TextAlignmentOptions.Left);
-            _rank.fontSize = 24;
+            _rank = _ui.Type.Text(_panel, "Rank", "", TextStyle.Caption, top, new Vector2(150, -266), new Vector2(740, 42), TextAlignmentOptions.Left);
             _rank.color = UiColors.Gold;
             _rank.textWrappingMode = TextWrappingModes.NoWrap;
-            _bounties = _ui.Type.Text(_panel, "Bounties", "", TextStyle.Caption, top, new Vector2(0, -330), new Vector2(980, 70));
-            _bounties.fontSize = 25;
+            _bounties = _ui.Type.Text(_panel, "Bounties", "", TextStyle.Caption, top, new Vector2(0, -344), new Vector2(980, 84));
             _bounties.color = TypeKit.Ivory;
-            _ui.Chrome.Divider(_panel, top, new Vector2(0, -376), 860f, 0.5f);
+            _ui.Chrome.Divider(_panel, top, new Vector2(0, -398), 860f, 0.5f);
 
             // The list fills the middle; the buttons sit in the thumb's reach at the foot.
-            _scroll = UiKit.Scroll(_panel, "Conditions", new Vector4(0, 196, 0, 390), out _content);
+            _scroll = UiKit.Scroll(_panel, "Conditions", new Vector4(0, 196, 0, 412), out _content);
 
             var bottom = new Vector2(0.5f, 0f);
             _clear = _ui.Chrome.Button(_panel, "Clear", "CLEAR ALL", bottom, new Vector2(-250, 98), new Vector2(440, 120), ButtonKind.Secondary, ClearAll, IconId.Close);
@@ -103,9 +105,11 @@ namespace GaliosDen.Game.UI
             _done = _ui.Chrome.Button(_panel, "Done", "DONE", bottom, new Vector2(250, 98), new Vector2(440, 120), ButtonKind.Primary, Close, IconId.Check);
         }
 
-        public void Show(Progression family)
+        /// <summary>Opens the sheet for a descent in <paramref name="mode"/>: the Blight and what it pays are that mode's.</summary>
+        public void Show(Progression family, GameModeId mode = GameModeId.Bloodline)
         {
             _family = family;
+            _mode = ModeCatalog.RulesFor(mode).PactApplies ? mode : GameModeId.Bloodline;
             if (family == null) return;
             _root.gameObject.SetActive(true);
             SheetOrder.Front(_root, SheetOrder.Layer.Sheet);
@@ -182,19 +186,22 @@ namespace GaliosDen.Game.UI
             float y = 10f;
             foreach (BossId boss in Enum.GetValues(typeof(BossId)))
             {
-                bool open = _family.Stats.HasBeaten(boss);
+                // The secret boss seals nothing, and its name is not given away here.
+                var chapter = PactCatalog.UnlockedBy(boss);
+                if (chapter.Count == 0) continue;
+                bool open = _family.IsPactUnlocked(chapter[0].Id);
                 var header = _ui.Type.Text(_content, "Chapter", (open ? "SWORN BEFORE " : "SEALED UNTIL ") + PactArt.BossName(boss).ToUpperInvariant() + " FALLS",
-                    TextStyle.Label, new Vector2(0.5f, 1f), new Vector2(0, -y - 26f), new Vector2(980, 40));
-                header.color = PactArt.BossInk(boss).WithAlpha(open ? 1f : 0.55f);
-                header.fontSize = 24;
-                y += 58f;
-                foreach (var condition in PactCatalog.UnlockedBy(boss))
+                    TextStyle.Label, new Vector2(0.5f, 1f), new Vector2(0, -y - 26f), new Vector2(980, 44));
+                header.color = PactArt.BossInk(boss).WithAlpha(open ? 1f : 0.7f);
+                header.fontSize = 30;
+                y += 64f;
+                foreach (var condition in chapter)
                 {
                     _rows.Add(Row.Create(_ui, this, _content, y, condition));
-                    y += RowHeight + 12f;
+                    y += RowHeight + 16f;
                 }
 
-                y += 10f;
+                y += 16f;
             }
 
             _content.sizeDelta = new Vector2(0, y + 20f);
@@ -203,21 +210,35 @@ namespace GaliosDen.Game.UI
         private void Refresh(bool animate)
         {
             var pact = _family.SwornPact;
-            int blight = pact.Blight;
+            var rules = ModeCatalog.RulesFor(_mode);
+            int blight = PactRules.InMode(pact, rules).Blight;
             _number.Set(blight, animate);
             _total.color = PactArt.BlightColor(blight);
             int gold = Mathf.RoundToInt((float)PactRules.GoldBonus(blight) * 100f);
             int loot = Mathf.RoundToInt((float)PactRules.LootShift(blight) * 100f);
-            _pays.text = blight > 0
-                ? $"+{gold}% gold  ·  loot {loot}% rarer  ·  score ×{PactRules.ScoreMultiplier(blight):0.0}"
-                : $"Swear conditions to raise the Blight (up to {_family.MaxBlight} now)";
+            string score = System.FormattableString.Invariant($"score ×{PactRules.ScoreMultiplier(blight):0.0}");
+            _pays.text = blight <= 0 ? $"Swear conditions to raise the Blight (up to {MaxBlight(rules)} now)"
+                // Only what this mode pays: the Gauntlet banks no gold, and gear drops in the den alone.
+                : rules.GearDrops ? $"+{gold}% gold  ·  loot {loot}% rarer  ·  {score}"
+                : rules.PaysWallet ? $"+{gold}% gold  ·  {score}"
+                : score;
             var title = _family.Pact.Title;
             _rank.text = title != null
                 ? $"{title.ToUpperInvariant()}  ·  HIGHEST BLIGHT {_family.Pact.HighestBlight}  ·  {_family.Pact.MilestoneIds.Count} TROPHIES"
                 : _family.Pact.HighestBlight > 0 ? $"HIGHEST BLIGHT {_family.Pact.HighestBlight}" : "Kept for the next descent";
-            var open = _family.Pact.OpenBounties(blight);
+            var open = new List<PactBounty>();
+            foreach (var bounty in _family.Pact.OpenBounties(blight))
+            {
+                // The secret boss's bounty is a surprise until the family has met him.
+                if (!BossCatalog.IsSecret(bounty.Boss) || _family.Codex.HasMet(BossCatalog.Get(bounty.Boss).EnemyId)) open.Add(bounty);
+            }
+
             int threshold = PactRules.ThresholdFor(blight);
-            if (blight <= 1 || threshold == 0)
+            if (!PactRules.PaysBounties(_mode))
+            {
+                _bounties.text = "Fell a boss in a Bloodline run at Blight 2, 4, 6 and on: it pays gold and shards once for each threshold.";
+            }
+            else if (blight <= 1 || threshold == 0)
             {
                 _bounties.text = "Bounties start at Blight 2: each boss pays once per threshold.";
             }
@@ -241,7 +262,19 @@ namespace GaliosDen.Game.UI
             }
 
             _clear.SetLocked(pact.IsEmpty ? "No pact to clear." : null);
-            foreach (var row in _rows) row.Refresh(_family, pact);
+            foreach (var row in _rows) row.Refresh(_family, pact, PactRules.Acts(row.Id, rules));
+        }
+
+        /// <summary>The most Blight the family's open conditions reach in a mode.</summary>
+        private int MaxBlight(ModeRules rules)
+        {
+            int total = 0;
+            foreach (var condition in PactCatalog.All)
+            {
+                if (_family.IsPactUnlocked(condition.Id) && PactRules.Acts(condition.Id, rules)) total += condition.MaxPoints;
+            }
+
+            return total;
         }
 
         /// <summary>One condition: picture, name, rule, rank pips, and the steppers.</summary>
@@ -275,24 +308,21 @@ namespace GaliosDen.Game.UI
                 row.Rect = rt;
                 row.Group = rt.gameObject.AddComponent<CanvasGroup>();
                 var left = new Vector2(0, 0.5f);
-                row._visual = PactVisual.Create(ui, rt, left, new Vector2(84, 6), condition.Id, 124f);
-                row._lock = ui.Chrome.Icon(rt, "Lock", IconId.Lock, left, new Vector2(84, 6), 64, TypeKit.Faint);
-                row._name = ui.Type.Text(rt, "Name", condition.Name, TextStyle.BodyStrong, new Vector2(0, 1), new Vector2(166 + 260, -40), new Vector2(520, 44), TextAlignmentOptions.Left);
-                row._name.fontSize = 33;
+                row._visual = PactVisual.Create(ui, rt, left, new Vector2(92, 0), condition.Id, 128f);
+                row._lock = ui.Chrome.Icon(rt, "Lock", IconId.Lock, left, new Vector2(92, 0), 72, TypeKit.Faint);
+                var top = new Vector2(0, 1);
+                row._name = ui.Type.Text(rt, "Name", condition.Name, TextStyle.BodyStrong, top, new Vector2(TextMid, -42), new Vector2(TextWidth, 48), TextAlignmentOptions.Left);
                 row._name.textWrappingMode = TextWrappingModes.NoWrap;
-                row._points = ui.Type.Text(rt, "Points", "", TextStyle.Label, new Vector2(0, 1), new Vector2(166 + 260, -78), new Vector2(520, 30), TextAlignmentOptions.Left);
-                row._points.fontSize = 21;
-                row._rule = ui.Type.Text(rt, "Rule", "", TextStyle.Caption, new Vector2(0, 1), new Vector2(166 + 260, -122), new Vector2(520, 56), TextAlignmentOptions.TopLeft);
-                row._rule.fontSize = 24;
+                row._points = ui.Type.Text(rt, "Points", "", TextStyle.Label, top, new Vector2(TextMid, -84), new Vector2(TextWidth, 36), TextAlignmentOptions.Left);
+                row._points.textWrappingMode = TextWrappingModes.NoWrap;
+                row._rule = ui.Type.Text(rt, "Rule", "", TextStyle.Caption, top, new Vector2(TextMid, -146), new Vector2(TextWidth, 80), TextAlignmentOptions.TopLeft);
                 row._rule.color = TypeKit.Ivory;
-                row._next = ui.Type.Text(rt, "Next", "", TextStyle.Caption, new Vector2(0, 0), new Vector2(166 + 260, 26), new Vector2(520, 30), TextAlignmentOptions.Left);
-                row._next.fontSize = 21;
+                row._next = ui.Type.Text(rt, "Next", "", TextStyle.Caption, top, new Vector2(TextMid, -228), new Vector2(TextWidth, 80), TextAlignmentOptions.TopLeft);
                 row._next.color = TypeKit.Faint;
-                row._next.textWrappingMode = TextWrappingModes.NoWrap;
                 row._next.overflowMode = TextOverflowModes.Ellipsis;
                 var right = new Vector2(1, 0.5f);
-                row.Minus = ui.Chrome.Button(rt, "Minus", "-", right, new Vector2(-170, 14), new Vector2(Step, Step), ButtonKind.Secondary, () => sheet.Nudge(condition.Id, -1));
-                row.PlusButton = ui.Chrome.Button(rt, "Plus", null, right, new Vector2(-62, 14), new Vector2(Step, Step), ButtonKind.Primary, () => sheet.Nudge(condition.Id, +1), IconId.Plus);
+                row.Minus = ui.Chrome.Button(rt, "Minus", "-", right, new Vector2(-206, 18), new Vector2(Step, Step), ButtonKind.Secondary, () => sheet.Nudge(condition.Id, -1));
+                row.PlusButton = ui.Chrome.Button(rt, "Plus", null, right, new Vector2(-76, 18), new Vector2(Step, Step), ButtonKind.Secondary, () => sheet.Nudge(condition.Id, +1), IconId.Plus);
                 row.Minus.LockedTap += ui.Deny;
                 row.PlusButton.LockedTap += reason =>
                 {
@@ -301,7 +331,7 @@ namespace GaliosDen.Game.UI
                 };
                 for (int i = 0; i < condition.MaxRank; i++)
                 {
-                    var pip = ui.Chrome.Sprite(rt, "Pip", UiArt.Diamond, right, new Vector2(-116 + (i - (condition.MaxRank - 1) * 0.5f) * 30f, -64), new Vector2(20, 20), Color.white);
+                    var pip = ui.Chrome.Sprite(rt, "Pip", UiArt.Diamond, right, new Vector2(-141 + (i - (condition.MaxRank - 1) * 0.5f) * 36f, -76), new Vector2(24, 24), Color.white);
                     pip.raycastTarget = false;
                     row._pips.Add(pip);
                 }
@@ -309,19 +339,21 @@ namespace GaliosDen.Game.UI
                 return row;
             }
 
-            public void Refresh(Progression family, Pact pact)
+            /// <summary>Redraws the row; <paramref name="acts"/> is false for a condition the chosen mode has no use for.</summary>
+            public void Refresh(Progression family, Pact pact, bool acts = true)
             {
                 bool open = family.IsPactUnlocked(Id);
                 int rank = pact.Rank(Id);
                 var ink = PactArt.Ink(Id);
                 _visual.gameObject.SetActive(open);
                 _lock.enabled = !open;
-                Group.alpha = open ? 1f : 0.6f;
+                Group.alpha = open && acts ? 1f : 0.7f;
                 _name.text = open ? _condition.Name : "Sealed condition";
                 _name.color = open ? (rank > 0 ? ink : TypeKit.Ivory) : TypeKit.Faint;
                 string pts = _condition.MaxRank == 1 ? $"{_condition.PointsAt(1)} BLIGHT" : $"{_condition.MaxPoints} BLIGHT IN {_condition.MaxRank} RANKS";
                 _points.text = open ? (rank > 0 ? $"RANK {Lexicon.Roman(rank)} OF {Lexicon.Roman(_condition.MaxRank)}  ·  {pact.Blight - pact.With(Id, 0).Blight} BLIGHT" : pts) : pts;
-                _points.color = rank > 0 ? ink : TypeKit.Parchment;
+                if (open && !acts) _points.text = "NO EFFECT IN THIS MODE";
+                _points.color = rank > 0 && acts ? ink : TypeKit.Parchment;
                 if (!open)
                 {
                     _rule.text = "Fell " + PactArt.BossName(_condition.UnlockedBy) + " to unlock it.";

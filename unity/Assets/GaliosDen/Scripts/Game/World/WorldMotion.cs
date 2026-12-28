@@ -13,7 +13,11 @@ namespace GaliosDen.Game.World
     /// </summary>
     public sealed class WorldMotion : MonoBehaviour
     {
-        private const float FlameNoiseSpeed = 7.5f;
+        private const float FlameNoiseSpeed = 4.6f;
+
+        /// <summary>Light moves slower than the flame that gives it, and in one soft octave: a wall that breathes, never one that strobes.</summary>
+        private const float LightNoiseSpeed = 1.9f;
+
         private const float RattleFrequency = 38f;
 
         private static readonly int ColorId = Shader.PropertyToID("_Color");
@@ -73,7 +77,7 @@ namespace GaliosDen.Game.World
         public void Sway(Transform target, Vector3 axis, float degrees, float speed, float phase) =>
             Add(new Entry { Kind = Kind.Sway, Target = target, Axis = axis.normalized, Amount = degrees, Speed = speed, Phase = phase });
 
-        /// <summary>A flame that stretches and leans on noise, with its light's intensity riding the same noise.</summary>
+        /// <summary>A flame that stretches and leans on noise, with its light breathing slower on noise of its own.</summary>
         public void Fire(Transform flame, Light light, float amount, float seed) =>
             Add(new Entry { Kind = Kind.Fire, Target = flame, Light = light, Amount = amount, Phase = seed, Base = light != null ? light.intensity : 0f });
 
@@ -173,13 +177,13 @@ namespace GaliosDen.Game.World
                             e.Target.localRotation = e.Rotation * Quaternion.Euler(lean * 0.5f, 0, lean);
                         }
 
-                        if (e.Light != null) e.Light.intensity = e.Base * (1f + (n - 0.5f) * 1.6f * e.Amount);
+                        if (e.Light != null) e.Light.intensity = e.Base * (1f + LightNoise(e.Phase, time) * 1.4f * e.Amount);
                         break;
                     }
 
                     case Kind.Flicker:
                         if (e.Light == null) break;
-                        e.Light.intensity = e.Base * (1f + (Noise(e.Phase, time * 4f) - 0.5f) * 2f * e.Amount);
+                        e.Light.intensity = e.Base * (1f + LightNoise(e.Phase, time) * 2f * e.Amount);
                         break;
 
                     case Kind.Pulse:
@@ -244,6 +248,9 @@ namespace GaliosDen.Game.World
                 }
             }
         }
+
+        /// <summary>A lamp's slow breath around 0, about -0.5 to 0.5. The seed also moves it along the noise, so no two lamps breathe together.</summary>
+        private static float LightNoise(float seed, float time) => Mathf.PerlinNoise(seed + 17.7f, time * LightNoiseSpeed + seed * 3.7f) - 0.5f;
 
         /// <summary>Two octaves of Perlin noise in 0..1.</summary>
         private static float Noise(float seed, float t) => Mathf.PerlinNoise(seed, t) * 0.7f + Mathf.PerlinNoise(seed + 9.3f, t * 2.9f) * 0.3f;

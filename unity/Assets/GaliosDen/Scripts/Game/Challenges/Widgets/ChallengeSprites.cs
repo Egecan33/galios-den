@@ -176,6 +176,60 @@ namespace GaliosDen.Game.Challenges
             }
         }
 
+        /// <summary>A soft smear of shade, dense in the middle: stretched wide behind a judgement word.</summary>
+        public static Sprite Smear => Painted("cs-smear", 64, p =>
+        {
+            float k = Mathf.Clamp01(1f - p.sqrMagnitude);
+            return k * k * (3f - 2f * k);
+        });
+
+        /// <summary>A burst of tapered rays, long and short by turns, clear in the middle: behind a Perfect.</summary>
+        public static Sprite Rays => Painted("cs-rays", 192, p =>
+        {
+            float r = p.magnitude;
+            if (r > 1f || r < 0.05f) return 0f;
+            float turn = Mathf.Atan2(p.y, p.x) / (Mathf.PI * 2f) * 16f;
+            float cell = Mathf.Abs(turn - Mathf.Round(turn)) * 2f;
+            bool longer = Mathf.Abs(Mathf.RoundToInt(turn)) % 2 == 0;
+            float reach = longer ? 1f : 0.72f;
+            float width = 0.42f * Mathf.Clamp01(1f - r / reach);
+            float edge = Mathf.Max(0.04f, 0.02f / r);
+            float body = Mathf.Clamp01((width - cell) / edge + 0.5f) * (width > 0f ? 1f : 0f);
+            return body * Mathf.Clamp01((r - 0.12f) / 0.2f) * Mathf.Clamp01(1.25f - r);
+        });
+
+        /// <summary>A glow that hugs the screen's edges and corners and leaves the middle clear: the flash of a failed answer or a Perfect.</summary>
+        public static Sprite EdgeGlow => Painted("cs-edgeglow", 128, p =>
+        {
+            float x = p.x * p.x;
+            float y = p.y * p.y;
+            float d = Mathf.Sqrt(Mathf.Sqrt(x * x + y * y));
+            float k = Mathf.Clamp01((d - 0.66f) / 0.42f);
+            return k * k * (3f - 2f * k);
+        });
+
+        private static Sprite Painted(string key, int size, Func<Vector2, float> alpha)
+        {
+            if (Cache.TryGetValue(key, out var cached)) return cached;
+            var texture = NewTexture(size, TextureWrapMode.Clamp);
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    var p = new Vector2((x + 0.5f) / size * 2 - 1, (y + 0.5f) / size * 2 - 1);
+                    pixels[y * size + x] = new Color(1, 1, 1, Mathf.Clamp01(alpha(p)));
+                }
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            var sprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
+            sprite.name = key;
+            Cache[key] = sprite;
+            return sprite;
+        }
+
         // ---------- Verb icons, one per way of answering ----------
 
         public static Sprite Icon(InputKind input)

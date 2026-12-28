@@ -206,7 +206,7 @@ namespace GaliosDen.Core.Live
     }
 
     /// <summary>
-    /// Every live reward ever granted: the totals by kind and source, today's
+    /// Every live reward ever granted: the totals by kind, today's
     /// capped totals, and the latest lines for the Today sheet. The economy
     /// guard tests read the totals.
     /// </summary>
@@ -217,7 +217,6 @@ namespace GaliosDen.Core.Live
 
         private readonly Dictionary<RewardKind, int> _total = new Dictionary<RewardKind, int>();
         private readonly Dictionary<RewardKind, int> _today = new Dictionary<RewardKind, int>();
-        private readonly Dictionary<RewardSource, int> _goldBySource = new Dictionary<RewardSource, int>();
         private readonly List<LedgerLine> _lines = new List<LedgerLine>();
 
         /// <summary>The day <see cref="Today"/> counts.</summary>
@@ -229,8 +228,6 @@ namespace GaliosDen.Core.Live
 
         /// <summary>Capped currency granted today (repeatable sources only).</summary>
         public int Today(RewardKind kind, int day) => day == Day && _today.TryGetValue(kind, out int n) ? n : 0;
-
-        public int GoldFrom(RewardSource source) => _goldBySource.TryGetValue(source, out int n) ? n : 0;
 
         /// <summary>Room left under today's cap.</summary>
         public int RoomToday(RewardKind kind, int day) => Math.Max(0, RewardCaps.CapFor(kind) - Today(kind, day));
@@ -246,7 +243,6 @@ namespace GaliosDen.Core.Live
 
             _total[kind] = Total(kind) + amount;
             if (capped) _today[kind] = Today(kind, day) + amount;
-            if (kind == RewardKind.Gold) _goldBySource[source] = GoldFrom(source) + amount;
             _lines.Add(new LedgerLine(day, source, kind, amount, id));
             while (_lines.Count > KeepLines) _lines.RemoveAt(0);
         }

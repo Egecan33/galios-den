@@ -25,6 +25,7 @@ namespace GaliosDen.Game.Platform
     {
         private static bool _paused;
         private static bool _unfocused;
+        private static bool _pageHidden;
 
         /// <summary>Set by tests to play a phone (or not) in the editor; null asks the platform.</summary>
         public static bool? HandheldOverride { get; set; }
@@ -54,10 +55,24 @@ namespace GaliosDen.Game.Platform
             ApplyAudio();
         }
 
+        /// <summary>
+        /// The web build's page went out of sight (another tab, a locked phone)
+        /// or came back. A window that only lost focus is still on screen and
+        /// keeps its sound; a hidden one is silent everywhere.
+        /// </summary>
+        public static void OnPageHidden(bool hidden)
+        {
+            if (_pageHidden == hidden) return;
+            _pageHidden = hidden;
+            AudioListener.pause = Silent;
+        }
+
+        private static bool Silent => _pageHidden || (IsHandheld && Backgrounded);
+
         /// <summary>No sound from a game nobody is looking at. Mute is the player's own setting and lives on the volume, not here.</summary>
         private static void ApplyAudio()
         {
-            if (IsHandheld) AudioListener.pause = Backgrounded;
+            if (IsHandheld) AudioListener.pause = Silent;
         }
 
         /// <summary>Keeps the screen on while a duel is being played (a held parry is not a touch the sleep timer counts on every phone).</summary>

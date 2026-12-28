@@ -121,20 +121,80 @@ mergeInto(LibraryManager.library, {
 
   // The tab is hidden or the page is going away (a phone may never give it
   // back): the game writes what it holds, then the saves go to IndexedDB
-  // before the browser can drop them.
-  GaliosDen_WatchPage: function (callback) {
-    var flush = function () {
+  // before the browser can drop them. The game stops drawing in a hidden page
+  // but the browser would play its sound on, so the sound's clock stops too
+  // and goes on when the page is back.
+  GaliosDen_WatchPage: function (hidden, shown) {
+    var away = false;   // the page is out of sight
+    var silent = false; // the game was told so and not yet that it is back
+    var watched = null;
+    var tellShown = function () {
+      if (away || !silent) return;
+      silent = false;
       try {
-        {{{ makeDynCall('v', 'callback') }}}();
+        {{{ makeDynCall('v', 'shown') }}}();
+      } catch (e) {}
+    };
+    // Unity's own audio context, once it has one.
+    var audio = function () {
+      try {
+        var context = typeof WEBAudio !== "undefined" && WEBAudio.audioContext ? WEBAudio.audioContext : null;
+        if (context && context !== watched && context.addEventListener) {
+          watched = context;
+          context.addEventListener("statechange", function () {
+            if (context.state === "running") tellShown();
+          });
+        }
+        return context;
+      } catch (e) {
+        return null;
+      }
+    };
+    var hide = function () {
+      away = true;
+      silent = true;
+      try {
+        {{{ makeDynCall('v', 'hidden') }}}();
+      } catch (e) {}
+      try {
+        var context = audio();
+        if (context && context.state === "running") {
+          var resting = context.suspend();
+          if (resting && resting["catch"]) resting["catch"](function () {});
+        }
       } catch (e) {}
       try {
         if (typeof FS !== "undefined" && FS.syncfs) FS.syncfs(false, function () {});
       } catch (e) {}
     };
+    // The sound's clock first, then the game: a voice taken up before the clock runs would skip what it missed.
+    var wake = function () {
+      if (away || !silent) return;
+      var context = audio();
+      if (!context || context.state === "running" || context.state === "closed") {
+        tellShown();
+        return;
+      }
+      try {
+        var waking = context.resume();
+        if (waking && waking["catch"]) waking["catch"](function () {});
+      } catch (e) {}
+    };
+    var show = function () {
+      if (!away) return;
+      away = false;
+      wake();
+    };
     document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState === "hidden") flush();
+      if (document.visibilityState === "hidden") hide(); else show();
     });
-    window.addEventListener("pagehide", flush);
+    window.addEventListener("pagehide", hide);
+    window.addEventListener("pageshow", function () {
+      if (document.visibilityState !== "hidden") show();
+    });
+    // An iPhone gives the sound back only to a touch after a lock or a call.
+    window.addEventListener("pointerup", wake, true);
+    window.addEventListener("touchend", wake, true);
   },
 
   GaliosDen_Publish: function (json) {

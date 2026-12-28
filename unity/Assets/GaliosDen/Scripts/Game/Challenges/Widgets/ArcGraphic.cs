@@ -13,7 +13,9 @@ namespace GaliosDen.Game.Challenges
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class ArcGraphic : MaskableGraphic
     {
-        private const float Feather = 1.6f;
+        /// <summary>The soft edge in local units: about one pixel on a phone 390 wide.</summary>
+        private const float Feather = 2.4f;
+        private static readonly Color DarkHalo = new Color(0.05f, 0.02f, 0.08f, 0.72f);
 
         private float _radius = 100f;
         private float _thickness = 8f;
@@ -24,6 +26,8 @@ namespace GaliosDen.Game.Challenges
         private int _dashes;
         private float _dashFill = 0.6f;
         private float _innerAlpha = 1f;
+        private float _halo;
+        private Color _haloColor = DarkHalo;
 
         /// <summary>Centre radius of the band, in local units.</summary>
         public float Radius
@@ -85,6 +89,23 @@ namespace GaliosDen.Game.Challenges
             set { if (!Mathf.Approximately(_innerAlpha, value)) { _innerAlpha = Mathf.Clamp01(value); SetVerticesDirty(); } }
         }
 
+        /// <summary>
+        /// Width of the edge that fades away on both sides of the line, 0 for none. Dark by default, so a bright
+        /// line reads over a bright room; give it a bright <see cref="HaloColor"/> and it is a glow.
+        /// </summary>
+        public float Halo
+        {
+            get => _halo;
+            set { if (!Mathf.Approximately(_halo, value)) { _halo = Mathf.Max(0f, value); SetVerticesDirty(); } }
+        }
+
+        /// <summary>The halo's colour; the line's own alpha fades it too.</summary>
+        public Color HaloColor
+        {
+            get => _haloColor;
+            set { if (_haloColor != value) { _haloColor = value; SetVerticesDirty(); } }
+        }
+
         /// <summary>A disc: a band from the centre out to <paramref name="radius"/>.</summary>
         public void SetDisc(float radius)
         {
@@ -114,6 +135,7 @@ namespace GaliosDen.Game.Challenges
             float outer = _radius + _thickness * 0.5f;
             float circumference = 2f * Mathf.PI * outer * (_sweep / 360f);
             int segments = Mathf.Clamp(Mathf.CeilToInt(circumference / 10f), 12, 160);
+            if (_spikes > 0 && _halo > 0f) SpikeRing(vh, outer, _halo, HaloNow(), 0f);
 
             if (_dashes > 0)
             {
@@ -129,11 +151,25 @@ namespace GaliosDen.Game.Challenges
                 Strip(vh, inner, outer, _start, _sweep, segments);
             }
 
-            if (_spikes > 0) SpikeRing(vh, outer);
+            if (_spikes > 0) SpikeRing(vh, outer, 0f, color, Feather);
+        }
+
+        private Color32 HaloNow()
+        {
+            var halo = _haloColor;
+            halo.a *= color.a;
+            return halo;
         }
 
         private void Strip(VertexHelper vh, float inner, float outer, float startDeg, float sweepDeg, int segments)
         {
+            if (_halo > 0f)
+            {
+                var dark = HaloNow();
+                Fade(vh, outer - 0.5f, outer + _halo, dark, startDeg, sweepDeg, segments);
+                if (inner > 0f) Fade(vh, inner + 0.5f, Mathf.Max(0f, inner - _halo), dark, startDeg, sweepDeg, segments);
+            }
+
             var c = (Color32)color;
             var clear = c;
             clear.a = 0;
@@ -161,23 +197,60 @@ namespace GaliosDen.Game.Challenges
             }
         }
 
-        private void SpikeRing(VertexHelper vh, float outer)
+        /// <summary>A strip that is <paramref name="full"/> at one radius and clear at the other.</summary>
+        private static void Fade(VertexHelper vh, float from, float to, Color32 full, float startDeg, float sweepDeg, int segments)
         {
-            var c = (Color32)color;
-            float halfWidth = 180f / _spikes * 0.55f;
+            var clear = full;
+            clear.a = 0;
+            int baseIndex = vh.currentVertCount;
+            for (int i = 0; i <= segments; i++)
+            {
+                float angle = (startDeg + sweepDeg * i / segments) * Mathf.Deg2Rad;
+                var dir = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle));
+                vh.AddVert(dir * from, full, Vector2.zero);
+                vh.AddVert(dir * to, clear, Vector2.zero);
+                if (i == 0) continue;
+                int a = baseIndex + (i - 1) * 2;
+                vh.AddTriangle(a, a + 2, a + 3);
+                vh.AddTriangle(a, a + 3, a + 1);
+            }
+        }
+
+        /// <summary>The spikes, <paramref name="grow"/> units bigger on every side, with a soft edge of <paramref name="feather"/>.</summary>
+        private void SpikeRing(VertexHelper vh, float outer, float grow, Color32 c, float feather)
+        {
+            var clear = c;
+            clear.a = 0;
+            float baseRadius = outer - 1f;
+            float halfWidth = 180f / _spikes * 0.55f + grow / Mathf.Max(1f, baseRadius) * Mathf.Rad2Deg;
+            float tip = outer + _spikeLength + grow * 1.6f;
             for (int i = 0; i < _spikes; i++)
             {
                 float mid = _start + _sweep * (i + 0.5f) / _spikes;
-                float a0 = (mid - halfWidth) * Mathf.Deg2Rad;
-                float a1 = (mid + halfWidth) * Mathf.Deg2Rad;
-                float am = mid * Mathf.Deg2Rad;
+                var left = Direction(mid - halfWidth) * baseRadius;
+                var top = Direction(mid) * tip;
+                var right = Direction(mid + halfWidth) * baseRadius;
                 int index = vh.currentVertCount;
-                float baseRadius = outer - 1f;
-                vh.AddVert(new Vector2(Mathf.Sin(a0), Mathf.Cos(a0)) * baseRadius, c, Vector2.zero);
-                vh.AddVert(new Vector2(Mathf.Sin(am), Mathf.Cos(am)) * (outer + _spikeLength), c, Vector2.zero);
-                vh.AddVert(new Vector2(Mathf.Sin(a1), Mathf.Cos(a1)) * baseRadius, c, Vector2.zero);
+                vh.AddVert(left, c, Vector2.zero);
+                vh.AddVert(top, c, Vector2.zero);
+                vh.AddVert(right, c, Vector2.zero);
                 vh.AddTriangle(index, index + 1, index + 2);
+                if (feather <= 0f) continue;
+                var side = Direction(mid + 90f) * feather;
+                vh.AddVert(left - side, clear, Vector2.zero);
+                vh.AddVert(top + Direction(mid) * feather * 1.5f, clear, Vector2.zero);
+                vh.AddVert(right + side, clear, Vector2.zero);
+                vh.AddTriangle(index, index + 3, index + 4);
+                vh.AddTriangle(index, index + 4, index + 1);
+                vh.AddTriangle(index + 1, index + 4, index + 5);
+                vh.AddTriangle(index + 1, index + 5, index + 2);
             }
+        }
+
+        private static Vector2 Direction(float degrees)
+        {
+            float a = degrees * Mathf.Deg2Rad;
+            return new Vector2(Mathf.Sin(a), Mathf.Cos(a));
         }
     }
 }

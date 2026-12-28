@@ -17,12 +17,13 @@ namespace GaliosDen.Game.UI
     /// </summary>
     public sealed class TodayBanner : MonoBehaviour
     {
-        public const float Height = 136f;
+        public const float Height = 148f;
 
         private UiContext _ui;
         private RectTransform _rt;
         private Medallion _flame;
         private TextMeshProUGUI _streak, _line, _rule;
+        private TextMeshProUGUI[] _lines;
         private Image _dot;
         private bool _waiting;
         private float _age;
@@ -38,7 +39,7 @@ namespace GaliosDen.Game.UI
 
         public static TodayBanner Create(UiContext ui, RectTransform parent)
         {
-            var rt = ui.Chrome.Panel(parent, "TodayBanner", new Vector2(0.5f, 1f), new Vector2(0, -Height * 0.5f - 14f), new Vector2(1000, Height), PanelStyle.Row);
+            var rt = ui.Chrome.Panel(parent, "TodayBanner", new Vector2(0.5f, 1f), new Vector2(0, -Height * 0.5f - 14f), new Vector2(1080f - UiSpace.Edge * 2f, Height), PanelStyle.Row);
             var banner = rt.gameObject.AddComponent<TodayBanner>();
             banner._ui = ui;
             banner._rt = rt;
@@ -50,26 +51,41 @@ namespace GaliosDen.Game.UI
             button.onClick.AddListener(banner.Press);
 
             var left = new Vector2(0, 0.5f);
-            banner._flame = ui.Chrome.Medallion(rt, "Flame", left, new Vector2(74, 0), 104, IconId.Flame, Palette.Hex(0x4A2A1A), Palette.Flame);
-            banner._streak = ui.Type.Text(rt, "Streak", "", TextStyle.Number, left, new Vector2(74, -46), new Vector2(100, 34));
-            banner._streak.fontSize = 24;
-            banner._streak.color = UiColors.Gold;
-            var kicker = ui.Type.Text(rt, "Kicker", "TODAY IN GABALIO'S DEN", TextStyle.Label, left, new Vector2(146 + 330, 38), new Vector2(660, 30), TextAlignmentOptions.Left);
+            banner._flame = ui.Chrome.Medallion(rt, "Flame", left, new Vector2(78, 0), 108, IconId.Flame, Palette.Hex(0x4A2A1A), Palette.Flame);
+            var kicker = Line(rt, "Kicker", ui, TextStyle.Label, 42f, UiSpace.MinText);
+            kicker.text = "TODAY IN GABALIO'S DEN";
             kicker.color = UiColors.Gold;
-            kicker.fontSize = 21;
-            banner._line = ui.Type.Text(rt, "Line", "", TextStyle.BodyStrong, left, new Vector2(146 + 330, 2), new Vector2(660, 40), TextAlignmentOptions.Left);
-            banner._line.fontSize = 29;
-            banner._line.textWrappingMode = TextWrappingModes.NoWrap;
-            banner._line.overflowMode = TextOverflowModes.Ellipsis;
-            banner._rule = ui.Type.Text(rt, "Rule", "", TextStyle.Caption, left, new Vector2(146 + 330, -36), new Vector2(660, 34), TextAlignmentOptions.Left);
-            banner._rule.fontSize = 23;
+            kicker.characterSpacing = 4f;
+            banner._line = Line(rt, "Line", ui, TextStyle.BodyStrong, 0f, 34f);
+            banner._rule = Line(rt, "Rule", ui, TextStyle.Caption, -42f, UiSpace.MinText);
             banner._rule.color = TypeKit.Parchment;
-            banner._rule.textWrappingMode = TextWrappingModes.NoWrap;
-            banner._rule.overflowMode = TextOverflowModes.Ellipsis;
+            banner._lines = new[] { kicker, banner._line, banner._rule };
+            // The streak stands alone at the right, where it can be read, not across the flame.
+            banner._streak = ui.Type.Text(rt, "Streak", "", TextStyle.Label, new Vector2(1, 0.5f), new Vector2(-92, 0), new Vector2(200, 40), TextAlignmentOptions.Right);
+            banner._streak.rectTransform.pivot = new Vector2(1, 0.5f);
+            banner._streak.fontSize = UiSpace.MinText;
+            banner._streak.characterSpacing = 2f;
+            banner._streak.color = UiColors.Gold;
+            banner._streak.textWrappingMode = TextWrappingModes.NoWrap;
             ui.Chrome.Icon(rt, "Open", IconId.ChevronRight, new Vector2(1, 0.5f), new Vector2(-50, 0), 46, UiColors.Gold);
-            banner._dot = ui.Chrome.Sprite(rt, "Dot", UiArt.Disc, new Vector2(0, 0.5f), new Vector2(118, 40), new Vector2(24, 24), UiColors.Gold);
+            banner._dot = ui.Chrome.Sprite(rt, "Dot", UiArt.Disc, new Vector2(0, 0.5f), new Vector2(122, 42), new Vector2(24, 24), UiColors.Gold);
             banner._dot.raycastTarget = false;
             return banner;
+        }
+
+        private const float TextX = 152f;
+
+        private static TextMeshProUGUI Line(RectTransform rt, string name, UiContext ui, TextStyle style, float y, float size)
+        {
+            var text = ui.Type.Text(rt, name, "", style, new Vector2(0, 0.5f), new Vector2(TextX, y), new Vector2(740, 42), TextAlignmentOptions.Left);
+            text.rectTransform.pivot = new Vector2(0, 0.5f);
+            text.fontSize = size;
+            text.enableAutoSizing = true;
+            text.fontSizeMin = UiSpace.MinText;
+            text.fontSizeMax = size;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Ellipsis;
+            return text;
         }
 
         public void Refresh(Progression family)
@@ -94,6 +110,10 @@ namespace GaliosDen.Game.UI
 
             _waiting = gift || claimable > 0;
             _streak.text = streak > 0 ? streak + (streak == 1 ? " DAY" : " DAYS") : string.Empty;
+            float streakWidth = streak > 0 ? Mathf.Ceil(TextPipe.Preferred(_streak, _streak.text).x) + 4f : 0f;
+            _streak.rectTransform.sizeDelta = new Vector2(streakWidth, 40f);
+            float room = _rt.sizeDelta.x - TextX - 92f - (streakWidth > 0f ? streakWidth + UiSpace.M : 0f);
+            foreach (var text in _lines) text.rectTransform.sizeDelta = new Vector2(room, 42f);
             string first = gift ? "Your gift is ready" : claimable > 0 ? (claimable == 1 ? "A deed to claim" : claimable + " deeds to claim") : "House Rank " + live.Rank;
             _line.text = $"{first}  ·  Deeds {done}/{live.Deeds.Daily.Count}";
             _rule.text = "Rule of the day: " + live.Mutator.Name;

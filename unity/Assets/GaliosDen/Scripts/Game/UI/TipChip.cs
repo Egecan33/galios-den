@@ -20,6 +20,12 @@ namespace GaliosDen.Game.UI
         /// <summary>Height of the chip's centre as a share of the screen from the bottom: over the scene, clear of the header, the Hall's tabs and a fight's prompts.</summary>
         public const float Height = 0.6f;
 
+        /// <summary>In the den the chip hangs this far below the top edge (to its middle): under the satchel and over the gate's sheet.</summary>
+        public const float DenDrop = 346f;
+
+        /// <summary>True while the den's own header is on screen: the chip then hangs under it, where no card reaches.</summary>
+        public System.Func<bool> InDen;
+
         private UiContext _ui;
         private RectTransform _root;
         private RectTransform _chip;
@@ -61,8 +67,9 @@ namespace GaliosDen.Game.UI
 
         public static TipChip Create(UiContext ui, Progression family)
         {
-            // Beside the overlay, not in it: raised over everything when it shows (the run summary raises itself over the overlay).
+            // Beside the overlay and right over it: above every screen and sheet, under the fade to black.
             var root = UiKit.Stretch(ui.Overlay.parent != null ? ui.Overlay.parent : ui.Overlay, "TipChip");
+            if (root.parent == ui.Overlay.parent) root.SetSiblingIndex(ui.Overlay.GetSiblingIndex() + 1);
             var chip = root.gameObject.AddComponent<TipChip>();
             chip._ui = ui;
             chip._root = root;
@@ -93,10 +100,11 @@ namespace GaliosDen.Game.UI
             _group = _chip.gameObject.AddComponent<CanvasGroup>();
             var kicker = _ui.Type.Text(_chip, "Kicker", "NEW TIP  ·  TAP TO READ", TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(Size.x - 48f, 34f));
             kicker.color = UiColors.Gold;
+            kicker.fontSize = UiSpace.MinText;
             _title = _ui.Type.Text(_chip, "Title", "", TextStyle.Label, new Vector2(0.5f, 0f), new Vector2(0f, 38f), new Vector2(Size.x - 48f, 50f));
             _title.textWrappingMode = TextWrappingModes.NoWrap;
             _title.enableAutoSizing = true;
-            _title.fontSizeMin = 26f;
+            _title.fontSizeMin = UiSpace.MinText;
             _title.fontSizeMax = _title.fontSize;
             var hit = _chip.GetComponent<Image>();
             if (hit == null) hit = _chip.gameObject.AddComponent<Image>();
@@ -121,7 +129,9 @@ namespace GaliosDen.Game.UI
 
             if (lane == null)
             {
-                _chip.anchoredPosition = _home;
+                bool den = InDen != null && InDen();
+                _chip.anchorMin = _chip.anchorMax = new Vector2(1f, den ? 1f : Height);
+                _chip.anchoredPosition = den ? new Vector2(_home.x, -DenDrop) : _home;
                 return;
             }
 
@@ -168,7 +178,6 @@ namespace GaliosDen.Game.UI
             Opened?.Invoke(lesson);
             _chip.gameObject.SetActive(true);
             Place();
-            _root.SetAsLastSibling();
             StopSlide();
             _slide = StartCoroutine(Slide());
         }
@@ -192,7 +201,7 @@ namespace GaliosDen.Game.UI
             _group.alpha = 1f;
             while (Time.unscaledTime < _until && _lesson != null)
             {
-                // A fight starting under the chip takes it away: tips never share the screen with timing.
+                // A fight starting under the chip takes it away, and so does the summary: tips never share the screen with timing or with the count.
                 if (LessonCard.MomentNow == LessonMoment.Fight) break;
                 yield return null;
             }
@@ -228,41 +237,7 @@ namespace GaliosDen.Game.UI
             _family.Admit = null;
             _family.MarkLearned(lesson);
             _family.Admit = admit;
-            StartCoroutine(ReadOnTop(lesson, spot));
-        }
-
-        /// <summary>The card over whatever is up (the run summary raises itself over the overlay the card lives in).</summary>
-        private IEnumerator ReadOnTop(Lesson lesson, Rect? spot)
-        {
-            var overlay = _ui.Overlay;
-            _restoreTo = overlay.GetSiblingIndex();
-            overlay.SetAsLastSibling();
-            StartCoroutine(KeepOnTop(overlay));
-            yield return _card.Read(lesson, spot);
-            if (overlay != null) overlay.SetSiblingIndex(Mathf.Min(_restoreTo, overlay.parent.childCount - 1));
-        }
-
-        private int _restoreTo;
-
-        /// <summary>
-        /// While the card is up, anything that puts the overlay back (a summary's own lesson step ending, a sheet coming
-        /// forward) is undone, and where it was put is where the overlay goes back after the card.
-        /// </summary>
-        private IEnumerator KeepOnTop(Transform overlay)
-        {
-            yield return null;
-            while (_card != null && _card.Showing && overlay != null)
-            {
-                int last = overlay.parent.childCount - 1;
-                int at = overlay.GetSiblingIndex();
-                if (at != last)
-                {
-                    _restoreTo = at;
-                    overlay.SetAsLastSibling();
-                }
-
-                yield return null;
-            }
+            StartCoroutine(_card.Read(lesson, spot));
         }
 
         /// <summary>Each frame: a queued tip goes out at the next calm moment.</summary>

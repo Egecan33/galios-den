@@ -173,14 +173,16 @@ namespace GaliosDen.Game.Characters
         /// <summary>
         /// Several shapes merged into one mesh (a broken arch section made of
         /// its bars): each (mesh, pose) pair is copied in with its pose baked in.
-        /// Made once per name and cached.
+        /// Made once per name and cached. With <paramref name="colors"/> every
+        /// shape keeps its own colour (alpha: how much it glows).
         /// </summary>
-        public static Mesh Combine(string name, Mesh[] meshes, Matrix4x4[] poses)
+        public static Mesh Combine(string name, Mesh[] meshes, Matrix4x4[] poses, Color[] colors = null)
         {
             if (Cache.TryGetValue(name, out var cached) && cached != null) return cached;
             var vertices = new List<Vector3>();
             var normals = new List<Vector3>();
             var triangles = new List<int>();
+            var paint = new List<Color>();
             for (int m = 0; m < meshes.Length; m++)
             {
                 var pose = poses[m];
@@ -193,6 +195,7 @@ namespace GaliosDen.Game.Characters
                 {
                     vertices.Add(pose.MultiplyPoint3x4(v[i]));
                     normals.Add(normalMatrix.MultiplyVector(n[i]).normalized);
+                    if (colors != null) paint.Add(colors[m]);
                 }
 
                 var t = meshes[m].triangles;
@@ -207,6 +210,7 @@ namespace GaliosDen.Game.Characters
             var mesh = new Mesh { name = name };
             mesh.SetVertices(vertices);
             mesh.SetNormals(normals);
+            if (colors != null) mesh.SetColors(paint);
             mesh.SetTriangles(triangles, 0);
             mesh.RecalculateBounds();
             Cache[name] = mesh;

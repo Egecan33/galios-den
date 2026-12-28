@@ -190,6 +190,7 @@ namespace GaliosDen.Game.Tests
             yield return Until(() => Director.LastSnapshot != null && Director.CurrentRun != null && !Director.CurrentRun.IsOver, 120f, "a run under way");
             Assert.That(new SaveService(Slot).RunText, Is.Not.Empty);
             UiHarness.Find("Pause/Panel/Abandon").GetComponent<CarvedButton>().Press();
+            UiHarness.Find("Pause/Abandon descent/Card/Yes").GetComponent<CarvedButton>().Press();
             yield return Until(() => Director.ScreenName == "Hall" && Director.CurrentRun == null, 20f, "the Hall after ABANDON RUN");
             Assert.That(new SaveService(Slot).RunText, Is.Empty, "the pause menu's abandon left the snapshot");
         }

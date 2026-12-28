@@ -67,6 +67,93 @@ namespace GaliosDen.Game.Tests
             yield return null;
         }
 
+        /// <summary>The pause sheet's ABANDON RUN is one slip below RESUME: it asks, and only a second, other press drops the run.</summary>
+        [UnityTest]
+        public IEnumerator The_pause_sheet_asks_before_it_abandons_and_back_means_no()
+        {
+            yield return Hall();
+            var pause = UiHarness.Context.Pause;
+            int dropped = 0;
+            pause.Abandon += () => dropped++;
+            pause.HeirName = () => "Maximiliana";
+            pause.Show();
+            yield return UiHarness.Wait(0.5f);
+            yield return UiHarness.Capture("pause");
+            var abandon = UiHarness.Find("Pause/Panel/Abandon").GetComponent<CarvedButton>();
+
+            abandon.Press();
+            yield return UiHarness.Wait(0.5f);
+            Assert.That(pause.Question.Asking, Is.True, "ABANDON RUN did not ask first");
+            Assert.That(pause.Question.Body, Does.Contain("Maximiliana"));
+            Assert.That(dropped, Is.Zero, "the first press already dropped the run");
+            Assert.That(UiHarness.TextProblems(pause.Question.transform), Is.Empty);
+            yield return UiHarness.Capture("pause-abandon-question");
+
+            // Back answers no and stays on the pause sheet.
+            Assert.That(BackStack.TopName, Is.EqualTo("Abandon descent"));
+            Assert.That(BackStack.CloseTop(), Is.True);
+            Assert.That(pause.Question.Asking, Is.False, "Back did not answer the question");
+            Assert.That(pause.Visible, Is.True, "Back closed the pause sheet with the question");
+            Assert.That(dropped, Is.Zero, "Back dropped the run");
+
+            // KEEP IT is a no too, and a new pause never opens on an old question.
+            abandon.Press();
+            pause.Question.NoButton.Press();
+            Assert.That(pause.Question.Asking, Is.False);
+            abandon.Press();
+            pause.Hide();
+            Assert.That(BackStack.TopName, Is.Not.EqualTo("Abandon descent"), "a hidden question still takes Back");
+            pause.Show();
+            Assert.That(pause.Question.Asking, Is.False, "the pause opened on the last pause's question");
+            Assert.That(dropped, Is.Zero);
+            pause.Hide();
+        }
+
+        /// <summary>One press of Escape or Back answers one sheet: the question or list on top, not Settings under it as well.</summary>
+        [UnityTest]
+        public IEnumerator Back_closes_only_the_music_list_or_the_reset_question_over_settings()
+        {
+            yield return Hall();
+            var c = UiHarness.Context;
+            var settings = c.Settings;
+            settings.Show(true, false);
+            yield return UiHarness.Wait(0.3f);
+
+            settings.Music.Show(null, string.Empty);
+            Assert.That(BackStack.TopName, Is.EqualTo("Music"), "the music list does not take Back itself");
+            Assert.That(BackStack.CloseTop(), Is.True);
+            Assert.That(settings.Music.Open, Is.False);
+            Assert.That(settings.Open, Is.True, "Back closed Settings under the music list");
+
+            settings.AskResetProgress();
+            settings.ResetAll.Advance();
+            Assert.That(BackStack.TopName, Is.EqualTo("Reset progress"), "the reset question does not take Back itself");
+            Assert.That(BackStack.CloseTop(), Is.True);
+            Assert.That(settings.ResetAll.Open, Is.False);
+            Assert.That(settings.Open, Is.True, "Back closed Settings under the reset question");
+            Assert.That(BackStack.TopName, Is.EqualTo("Settings"));
+            settings.Close();
+            yield return UiHarness.Wait(0.3f);
+        }
+
+        /// <summary>The Hall's "ABANDON THE DESCENT?" takes Back as KEEP IT; before, the press fell through to leaving the app.</summary>
+        [UnityTest]
+        public IEnumerator Back_answers_the_halls_abandon_question_with_keep_it()
+        {
+            yield return Hall();
+            var c = UiHarness.Context;
+            var page = c.Hall.DescendPage;
+            int dropped = 0;
+            page.AbandonRun += () => dropped++;
+            page.SetWaiting(new Run(RunSetup.ForFamily(c.Progression, GaliosDen.Core.Modes.GameModeId.Bloodline, 7)).Snapshot(RunPending.Start), c.Progression.Bloodline.Current);
+            page.AskAbandon();
+            Assert.That(page.AbandonAsking, Is.True);
+            Assert.That(BackStack.CloseTop(), Is.True, "no sheet took Back: on Android the app would close");
+            Assert.That(page.AbandonAsking, Is.False);
+            Assert.That(dropped, Is.Zero, "Back dropped the descent");
+            page.SetWaiting(null, null);
+        }
+
         [UnityTest]
         public IEnumerator A_lesson_card_never_covers_the_first_launch_naming_sheet()
         {

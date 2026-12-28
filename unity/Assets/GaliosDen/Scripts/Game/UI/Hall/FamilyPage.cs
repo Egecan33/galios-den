@@ -42,8 +42,11 @@ namespace GaliosDen.Game.UI
     /// children hang from its middle on square elbows. Every person shows a
     /// mark for their state, their name on at most two lines and one short
     /// line; people who married in are drawn smaller and dimmer than the
-    /// blood, a cousin of a cadet branch carries a small shield. A header sums
-    /// the house up, a legend names the marks.
+    /// blood, a cousin of a cadet branch carries a small shield, everyone of
+    /// the blood their class. The heir stands on a framed plate at the end of
+    /// a thicker gold line, their own descent. A header sums the house up, a
+    /// legend names the marks. Where there is more tree than view it fades
+    /// out at the edges.
     ///
     /// Three views (unity/DESIGN.md, "The family at scale"): LIVING (the
     /// default: the living, the line down to the heir and whoever joins
@@ -72,28 +75,47 @@ namespace GaliosDen.Game.UI
         private const float ZoomStep = 1.3f;
 
         private const float PadX = 128f;
-        private const float PadTop = 16f;
-        public const float FaceSize = 112f;
+        private const float PadTop = 30f;
+
+        /// <summary>Room under the last row, clear of the view's soft edge.</summary>
+        private const float PadBottom = 44f;
+        public const float FaceSize = 120f;
 
         /// <summary>A face of someone who married in: smaller than the blood's.</summary>
-        public const float SpouseFace = 90f;
+        public const float SpouseFace = 98f;
 
-        /// <summary>
-        /// The smallest name and line drawn at life size, in canvas units. The game's reading floor is 26 on a
-        /// 1080-wide screen; a 390x664 phone draws the canvas about 0.96 of that, so 28 still reads as 26.8.
-        /// </summary>
-        public const float NameFloor = 28f;
+        /// <summary>The smallest name and line drawn at life size, in canvas units: the kit's reading size.</summary>
+        public const float NameFloor = UiSpace.MinText;
 
-        public const float LineFloor = 28f;
+        public const float LineFloor = UiSpace.MinText;
 
         /// <summary>A face's centre below its row's top.</summary>
-        private const float FaceY = 116f;
+        private const float FaceY = 118f;
 
         /// <summary>Where the bar over a couple's children runs, below the parents' row top.</summary>
-        private const float BarY = 320f;
+        private const float BarY = 324f;
 
         private const float Line = 6f;
-        public const float NodeHeight = 252f;
+
+        /// <summary>The line of descent down to the heir: thicker than the others, and gold.</summary>
+        private const float SpineLine = 10f;
+
+        // Under a face: a gap, the name on one line (two for a name of two words), then the short line,
+        // which wraps to a second one in the languages that need it.
+        private const float NameTop = FaceSize + 8f;
+        private const float NameLine = 40f;
+        private const float LineLine = 35f;
+        public const float NodeHeight = NameTop + NameLine + LineLine * 2f + 8f;
+
+        /// <summary>How far the tree fades out at the view's edges instead of being cut.</summary>
+        private const int SoftX = 44;
+        private const int SoftY = 72;
+
+        /// <summary>A pinned tag stays this far under the view's top, clear of its soft edge.</summary>
+        private const float LabelInset = 26f;
+
+        /// <summary>The tag with a generation's number and years.</summary>
+        private const float LabelHeight = 46f;
 
         /// <summary>One line of the folded old generations at the top of the tree.</summary>
         private const float StripLine = 62f;
@@ -101,14 +123,23 @@ namespace GaliosDen.Game.UI
         /// <summary>Old generations shown one by one in the strip; older ones share one line.</summary>
         private const int StripRows = 4;
 
+        /// <summary>One row of the legend: three marks a row, two rows.</summary>
+        private const float LegendRow = 44f;
+
         /// <summary>Where the view chips' row sits under the legend (its middle).</summary>
-        private const float ChipsTop = 196f;
+        private const float ChipsTop = 250f;
 
         /// <summary>The view chips' height: 44 pt on a 390-wide phone.</summary>
         // 130 units: 44 pt even at 390x664, where a unit is about 0.344 pt.
         private const float ChipHeight = 130f;
-        private const float ChipWidth = 212f;
-        private const float ChipGap = 10f;
+        private const float ChipGap = UiSpace.Gap;
+
+        /// <summary>LIVING, LINE, ALL and FIND: 948 across with their gaps. LIVING is the long word in every language.</summary>
+        private static readonly float[] ChipWidths = { 246f, 196f, 196f, 262f };
+
+        /// <summary>The buttons under the tree, as wide together as the chips over it.</summary>
+        private const float FootHeight = 112f;
+        private const float FootMiddle = 72f;
 
         /// <summary>The strip is one tap target, never shorter than 44 pt.</summary>
         private const float StripMin = 124f;
@@ -152,8 +183,17 @@ namespace GaliosDen.Game.UI
         private readonly List<Image> _rowMarks = new List<Image>();
         private readonly List<RowLabel> _rowLabels = new List<RowLabel>();
 
-        private static readonly Color Picked = Palette.Hex(0x4A3A22);
-        private static readonly Color Unpicked = Palette.Hex(0x2C2337);
+        /// <summary>Second-rank words on obsidian (the dead, who married in): quieter than parchment, still easy to read.</summary>
+        private static readonly Color Quiet = Palette.Hex(0xB0A48F);
+        private static readonly Color FellInk = Palette.Hex(0xF07A78);
+        private static readonly Color LiveLine = Palette.Hex(0x8C6A32);
+        private static readonly Color DeadLine = Palette.Hex(0x54463A);
+        private static readonly Color SpineGold = Palette.Hex(0xE0A93E);
+
+        private readonly HashSet<int> _forebears = new HashSet<int>();
+        private RectTransform _heirPlate;
+        private RectMask2D _soft;
+        private TextMeshProUGUI _measure;
 
         private struct Segment
         {
@@ -162,12 +202,16 @@ namespace GaliosDen.Game.UI
 
             /// <summary>A couple wed within the house: drawn gold (unity/DESIGN.md, "Family choices").</summary>
             public bool House;
+
+            /// <summary>Part of the line of descent down to the heir, laid over the plain lines.</summary>
+            public bool Spine;
         }
 
         private sealed class RowLabel
         {
             public RectTransform Rect;
             public Image Back;
+            public Image Trim;
             public TextMeshProUGUI Text;
         }
 
@@ -237,7 +281,10 @@ namespace GaliosDen.Game.UI
         {
             get
             {
-                foreach (var segment in _segments) yield return segment.Box;
+                foreach (var segment in _segments)
+                {
+                    if (!segment.Spine) yield return segment.Box;
+                }
             }
         }
 
@@ -247,87 +294,120 @@ namespace GaliosDen.Game.UI
         protected override void Build()
         {
             var top = new Vector2(0.5f, 1f);
-            _summary = Ui.Type.Text(Root, "Summary", "", TextStyle.Caption, top, new Vector2(0, -22), new Vector2(960, 38));
+            _summary = Ui.Type.Text(Root, "Summary", "", TextStyle.Caption, top, new Vector2(0, -20), new Vector2(960, 40));
             _summary.color = TypeKit.Parchment;
-            _summary.fontSize = 27;
+            _summary.fontSize = 30;
             _summary.textWrappingMode = TextWrappingModes.NoWrap;
+            // Only a very old house in a long language shrinks at all.
             _summary.enableAutoSizing = true;
-            _summary.fontSizeMin = 18;
-            _summary.fontSizeMax = 27;
-            _heirLine = Ui.Type.Text(Root, "HeirLine", "", TextStyle.Caption, top, new Vector2(0, -60), new Vector2(960, 36));
+            _summary.fontSizeMin = 26;
+            _summary.fontSizeMax = 30;
+            _heirLine = Ui.Type.Text(Root, "HeirLine", "", TextStyle.BodyStrong, top, new Vector2(0, -61), new Vector2(960, 40));
             _heirLine.color = UiColors.Gold;
-            _heirLine.fontSize = 26;
+            _heirLine.fontSize = 32;
             _heirLine.textWrappingMode = TextWrappingModes.NoWrap;
             _heirLine.enableAutoSizing = true;
-            _heirLine.fontSizeMin = 18;
-            _heirLine.fontSizeMax = 26;
+            _heirLine.fontSizeMin = 28;
+            _heirLine.fontSizeMax = 32;
             BuildLegend();
             BuildChips();
 
-            _scroll = UiKit.Scroll(Root, "Tree", new Vector4(0, 150, 0, ChipsTop + ChipHeight * 0.5f + 6f), out _content);
+            _scroll = UiKit.Scroll(Root, "Tree", new Vector4(0, FootMiddle + FootHeight * 0.5f + UiSpace.S, 0, ChipsTop + ChipHeight * 0.5f + UiSpace.Xs), out _content);
             _scroll.horizontal = true;
             _scroll.vertical = true;
             _viewport = (RectTransform)_scroll.transform;
             _content.anchorMin = _content.anchorMax = new Vector2(0, 1);
             _content.pivot = new Vector2(0, 1);
             _scroll.onValueChanged.AddListener(_ => Cull());
+            // The tree goes on past the view: it fades out at the edges rather than being cut through a face.
+            _soft = _viewport.GetComponent<RectMask2D>();
+            BuildHeirPlate();
             BuildStrip();
+            _measure = Ui.Type.Text(Root, "Measure", "", TextStyle.Caption, top, Vector2.zero, new Vector2(10, 10));
+            _measure.fontSize = LineFloor;
+            _measure.gameObject.SetActive(false);
 
-            var bottom = new Vector2(1f, 0f);
-            _find = Ui.Chrome.Button(Root, "FindHeir", "HEIR", bottom, new Vector2(-130, 76), new Vector2(232, 100), ButtonKind.Secondary, () =>
+            // One row, as wide as the chips: the family record, the zoom, the way back to the heir.
+            var bottom = new Vector2(0.5f, 0f);
+            const float chronicle = 260f, step = 100f, fit = 204f, find = 220f;
+            float left = -(chronicle + step * 2f + fit + find + UiSpace.Gap * 4f) * 0.5f;
+            Vector2 At(float width)
+            {
+                var at = new Vector2(left + width * 0.5f, FootMiddle);
+                left += width + UiSpace.Gap;
+                return at;
+            }
+
+            _chronicleButton = Ui.Chrome.Button(Root, "Chronicle", "CHRONICLE", bottom, At(chronicle), new Vector2(chronicle, FootHeight), ButtonKind.Secondary, () =>
             {
                 Ui.Play(UiCue.Click);
-                FocusOn(Family?.Bloodline.Current, true);
-            }, IconId.Crown);
-            _zoom = Ui.Chrome.Button(Root, "Zoom", "FIT ALL", bottom, new Vector2(-370, 76), new Vector2(232, 100), ButtonKind.Secondary, () =>
-            {
-                Ui.Play(UiCue.Click);
-                SetZoom(!ZoomedOut);
-            }, IconId.Bloodline);
-            _zoomIn = Ui.Chrome.Button(Root, "ZoomIn", "+", bottom, new Vector2(-546, 76), new Vector2(100, 100), ButtonKind.Secondary, () =>
-            {
-                Ui.Play(UiCue.Click);
-                ZoomBy(ZoomStep);
+                ChronicleRequested?.Invoke();
             });
-            _zoomOut = Ui.Chrome.Button(Root, "ZoomOut", "–", bottom, new Vector2(-652, 76), new Vector2(100, 100), ButtonKind.Secondary, () =>
+            _zoomOut = Ui.Chrome.Button(Root, "ZoomOut", "–", bottom, At(step), new Vector2(step, FootHeight), ButtonKind.Secondary, () =>
             {
                 Ui.Play(UiCue.Click);
                 ZoomBy(1f / ZoomStep);
             });
-            _chronicleButton = Ui.Chrome.Button(Root, "Chronicle", "CHRONICLE", new Vector2(0f, 0f), new Vector2(146, 76), new Vector2(252, 100), ButtonKind.Secondary, () =>
+            _zoomIn = Ui.Chrome.Button(Root, "ZoomIn", "+", bottom, At(step), new Vector2(step, FootHeight), ButtonKind.Secondary, () =>
             {
                 Ui.Play(UiCue.Click);
-                ChronicleRequested?.Invoke();
-            }, IconId.Quill);
-
+                ZoomBy(ZoomStep);
+            });
+            _zoom = Ui.Chrome.Button(Root, "Zoom", "FIT ALL", bottom, At(fit), new Vector2(fit, FootHeight), ButtonKind.Secondary, () =>
+            {
+                Ui.Play(UiCue.Click);
+                SetZoom(!ZoomedOut);
+            });
+            _find = Ui.Chrome.Button(Root, "FindHeir", "HEIR", bottom, At(find), new Vector2(find, FootHeight), ButtonKind.Secondary, () =>
+            {
+                Ui.Play(UiCue.Click);
+                FocusOn(Family?.Bloodline.Current, true);
+            }, IconId.Crown);
+            CarvedButton.SameSize(_chronicleButton, _zoom, _find);
             _card = HeirCard.Create(Ui);
             _living = LivingSheet.Create(Ui);
             _built = true;
         }
 
+        /// <summary>The framed plate behind the heir's face and name: the one person the page is about.</summary>
+        private void BuildHeirPlate()
+        {
+            _heirPlate = UiKit.Rect(_content, "HeirPlate", new Vector2(0, 1), Vector2.zero, new Vector2(SlotWidth - 8f, NodeHeight), new Vector2(0.5f, 1f));
+            var mid = new Vector2(0.5f, 0.5f);
+            var fill = Ui.Chrome.Sprite(_heirPlate, "Fill", UiArt.FillSmall, mid, Vector2.zero, Vector2.zero, Palette.Hex(0x4A3A22).WithAlpha(0.55f), true);
+            fill.raycastTarget = false;
+            Chrome.Stretch(fill.rectTransform, 0f);
+            var trim = Ui.Chrome.Sprite(_heirPlate, "Trim", UiArt.TrimSmall, mid, Vector2.zero, Vector2.zero, UiColors.Gold.WithAlpha(0.8f), true);
+            trim.raycastTarget = false;
+            Chrome.Stretch(trim.rectTransform, 4f);
+            _heirPlate.gameObject.SetActive(false);
+        }
+
         /// <summary>LIVING · LINE · ALL on the left, FIND on the right, one row under the legend.</summary>
         private void BuildChips()
         {
-            // Four chips of ChipWidth with ChipGap between them, centred on the page (980 wide): 878 across.
             var top = new Vector2(0.5f, 1f);
             var views = new[] { TreeView.Living, TreeView.Line, TreeView.All };
-            float step = ChipWidth + ChipGap;
-            float first = -1.5f * step;
+            float left = -ChipGap * 1.5f;
+            foreach (float width in ChipWidths) left -= width * 0.5f;
             for (int i = 0; i < views.Length; i++)
             {
                 var view = views[i];
-                _viewChips[i] = Ui.Chrome.Button(Root, "View" + view, ViewWord(view), top, new Vector2(first + i * step, -ChipsTop), new Vector2(ChipWidth, ChipHeight), ButtonKind.Secondary, () =>
+                _viewChips[i] = Ui.Chrome.Button(Root, "View" + view, ViewWord(view), top, new Vector2(left + ChipWidths[i] * 0.5f, -ChipsTop), new Vector2(ChipWidths[i], ChipHeight), ButtonKind.Secondary, () =>
                 {
                     Ui.Play(UiCue.Tab);
                     SetView(view);
                 });
+                left += ChipWidths[i] + ChipGap;
             }
 
-            _findLiving = Ui.Chrome.Button(Root, "FindLiving", "FIND", top, new Vector2(first + 3 * step, -ChipsTop), new Vector2(ChipWidth, ChipHeight), ButtonKind.Secondary, () =>
+            float find = ChipWidths[views.Length];
+            _findLiving = Ui.Chrome.Button(Root, "FindLiving", "FIND", top, new Vector2(left + find * 0.5f, -ChipsTop), new Vector2(find, ChipHeight), ButtonKind.Secondary, () =>
             {
                 Ui.Play(UiCue.Click);
                 OpenFind();
             }, IconId.Eye);
+            CarvedButton.SameSize(_viewChips[0], _viewChips[1], _viewChips[2], _findLiving);
         }
 
         public static string ViewWord(TreeView view)
@@ -340,43 +420,44 @@ namespace GaliosDen.Game.UI
             }
         }
 
-        /// <summary>One row of the marks and their words, centred under the header; scaled down if a narrow screen needs it.</summary>
+        /// <summary>The marks and their words, three to a row in even columns, centred under the header; scaled down if a narrow screen needs it.</summary>
         private void BuildLegend()
         {
-            _legend = UiKit.Rect(Root, "Legend", new Vector2(0.5f, 1f), new Vector2(0, -104), new Vector2(960, 40));
+            const int columns = 3;
+            const float medal = 38f, word = medal + 12f, gap = 48f;
+            _legend = UiKit.Rect(Root, "Legend", new Vector2(0.5f, 1f), new Vector2(0, -132), new Vector2(960, LegendRow * 2f));
             var marks = new[] { TreeMark.Heir, TreeMark.CanGoDown, TreeMark.TooYoung, TreeMark.MarriedIn, TreeMark.Fell, TreeMark.Died };
-            var items = new List<(RectTransform rt, float width)>();
-            foreach (var mark in marks)
+            var items = new List<RectTransform>();
+            var widths = new float[columns];
+            for (int i = 0; i < marks.Length; i++)
             {
-                var item = UiKit.Rect(_legend, "Key " + mark, new Vector2(0, 0.5f), Vector2.zero, new Vector2(10, 40));
-                var (icon, ink) = MarkLook(mark);
-                var medal = Ui.Chrome.Medallion(item, "Mark", new Vector2(0, 0.5f), new Vector2(17, 0), 34, icon, Palette.Hex(0x1A1422), ink);
-                foreach (var graphic in medal.GetComponentsInChildren<Graphic>()) graphic.raycastTarget = false;
-                var word = Ui.Type.Text(item, "Word", MarkWord(mark), TextStyle.Caption, new Vector2(0, 0.5f), Vector2.zero, new Vector2(200, 34), TextAlignmentOptions.Left);
-                word.fontSize = 21;
-                word.color = TypeKit.Parchment;
-                word.textWrappingMode = TextWrappingModes.NoWrap;
-                word.raycastTarget = false;
-                float w = TextPipe.Preferred(word, word.text).x + 2f;
-                word.rectTransform.sizeDelta = new Vector2(w, 34);
-                word.rectTransform.anchoredPosition = new Vector2(40 + w * 0.5f, 0);
-                float total = 40 + w;
-                item.sizeDelta = new Vector2(total, 40);
-                items.Add((item, total));
+                var item = UiKit.Rect(_legend, "Key " + marks[i], new Vector2(0, 1), Vector2.zero, new Vector2(10, LegendRow), new Vector2(0, 1));
+                var (icon, ink) = MarkLook(marks[i]);
+                var disc = Ui.Chrome.Medallion(item, "Mark", new Vector2(0, 0.5f), new Vector2(medal * 0.5f, 0), medal, icon, Palette.Hex(0x1A1422), ink);
+                foreach (var graphic in disc.GetComponentsInChildren<Graphic>()) graphic.raycastTarget = false;
+                var text = Ui.Type.Text(item, "Word", MarkWord(marks[i]), TextStyle.Caption, new Vector2(0, 0.5f), Vector2.zero, new Vector2(200, 40), TextAlignmentOptions.Left);
+                text.fontSize = LineFloor;
+                text.color = TypeKit.Parchment;
+                text.textWrappingMode = TextWrappingModes.NoWrap;
+                text.raycastTarget = false;
+                float w = TextPipe.Preferred(text, text.text).x + 4f;
+                text.rectTransform.sizeDelta = new Vector2(w, 40);
+                text.rectTransform.anchoredPosition = new Vector2(word + w * 0.5f, 0);
+                item.sizeDelta = new Vector2(word + w, LegendRow);
+                widths[i % columns] = Mathf.Max(widths[i % columns], word + w);
+                items.Add(item);
             }
 
-            const float gap = 22f;
-            float sum = -gap;
-            foreach (var item in items) sum += item.width + gap;
-            float x = 0f;
-            foreach (var item in items)
+            for (int i = 0; i < items.Count; i++)
             {
-                item.rt.pivot = new Vector2(0, 0.5f);
-                item.rt.anchoredPosition = new Vector2(x, 0);
-                x += item.width + gap;
+                float x = 0f;
+                for (int c = 0; c < i % columns; c++) x += widths[c] + gap;
+                items[i].anchoredPosition = new Vector2(x, -(i / columns) * LegendRow);
             }
 
-            _legend.sizeDelta = new Vector2(sum, 40);
+            float sum = gap * (columns - 1);
+            foreach (float w in widths) sum += w;
+            _legend.sizeDelta = new Vector2(sum, LegendRow * 2f);
             float fit = 960f / sum;
             if (fit < 1f) _legend.localScale = new Vector3(fit, fit, 1f);
         }
@@ -402,7 +483,7 @@ namespace GaliosDen.Game.UI
             int ready = bloodline.Candidates().Count;
             string heirText = heir != null && heir.IsAlive ? $"Heir: {heir.Name}, {bloodline.AgeOf(heir)}" : "No heir chosen";
             _heirLine.text = heirText + "  ·  " + (ready == 0 ? "no one can go down" : ready == 1 ? "1 can go down" : ready + " can go down");
-            for (int i = 0; i < _viewChips.Length; i++) _viewChips[i].SetFace((TreeView)i == _view ? Picked : Unpicked);
+            for (int i = 0; i < _viewChips.Length; i++) _viewChips[i].SetSelected((TreeView)i == _view);
 
             Relayout();
             if (_layout.FoldedRows.Count > 0 || _layout.PeopleInStubs > 0) TeachOnce(LessonCatalog.For(FamilyLesson.TreeViews), _viewChips[0].Rect);
@@ -453,16 +534,32 @@ namespace GaliosDen.Game.UI
             float height = TreeHeight();
             _content.sizeDelta = new Vector2(width, Mathf.Max(height, view.y / _scale));
             _content.localScale = new Vector3(_scale, _scale, 1f);
+            // Soft edges only where there is more tree past them.
+            bool wide = _content.sizeDelta.x * _scale > view.x + 1f, tall = _content.sizeDelta.y * _scale > view.y + 1f;
+            _soft.softness = new Vector2Int(wide ? SoftX : 0, tall ? SoftY : 0);
             BuildSegments();
             BuildRowMarks();
+            PlaceHeirPlate();
             FillStrip();
             ReleaseAll();
             Cull();
         }
 
+        private const float PlatePad = 16f;
+
+        private void PlaceHeirPlate()
+        {
+            var heir = Family?.Bloodline.Current;
+            var node = heir != null && heir.IsAlive ? _layout.NodeOf(heir.Id) : null;
+            _heirPlate.gameObject.SetActive(node != null);
+            if (node == null) return;
+            _heirPlate.anchoredPosition = NodePosition(node.X, node.Row) + new Vector2(0, FaceSize * 0.5f + PlatePad);
+            _heirPlate.sizeDelta = new Vector2(SlotWidth - 8f, PlatePad + FaceSize * 0.5f + UnderWords(node) + PlatePad * 0.5f);
+        }
+
         private float TreeWidth() => PadX * 2f + (float)Math.Max(0, _layout.Width - 1) * SlotWidth;
 
-        private float TreeHeight() => PadTop + _stripHeight + _layout.Rows * RowHeight + 24f;
+        private float TreeHeight() => PadTop + _stripHeight + _layout.Rows * RowHeight + PadBottom;
 
         // ---------- Views and folds ----------
 
@@ -603,7 +700,11 @@ namespace GaliosDen.Game.UI
         private void BuildSegments()
         {
             _segments.Clear();
+            _forebears.Clear();
+            var heir = Family?.Bloodline.Current;
+            for (var at = heir; at != null && _forebears.Add(at.Id);) at = Family.Bloodline.ParentOf(at);
             var families = new Dictionary<(double, int), (float min, float max, bool alive, bool couple)>();
+            var spine = new Dictionary<(double, int), float>();
             foreach (var link in _layout.Links)
             {
                 var from = NodePosition(link.FromX, link.FromRow);
@@ -622,6 +723,7 @@ namespace GaliosDen.Game.UI
                 float half = child != null && child.IsStub ? StubSize * 0.5f : FaceSize * 0.5f;
                 AddSegment(to.x, bar, to.x, to.y + half, link.Alive);
                 var key = (link.FromX, link.FromRow);
+                if (child != null && !child.IsStub && child.Person != null && _forebears.Contains(child.Person.Id)) spine[key] = to.x;
                 if (families.TryGetValue(key, out var family))
                 {
                     families[key] = (Mathf.Min(family.min, to.x), Mathf.Max(family.max, to.x), family.alive || link.Alive, family.couple || link.FromCouple);
@@ -637,10 +739,40 @@ namespace GaliosDen.Game.UI
                 var from = NodePosition(pair.Key.Item1, pair.Key.Item2);
                 float bar = RowTop(pair.Key.Item2) - BarY;
                 var (min, max, alive, couple) = pair.Value;
-                float stemTop = couple ? from.y : from.y - FaceSize * 0.5f - 112f;
+                float stemTop = couple ? from.y : from.y - UnderWords(ChildAt(pair.Key.Item1, pair.Key.Item2));
                 AddSegment(from.x, stemTop, from.x, bar, alive);
                 AddSegment(Mathf.Min(min, from.x), bar, Mathf.Max(max, from.x), bar, alive);
             }
+
+            // The heir's own descent, gold over the plain lines: stem, along the bar, down to the face.
+            foreach (var pair in spine)
+            {
+                var from = NodePosition(pair.Key.Item1, pair.Key.Item2);
+                float bar = RowTop(pair.Key.Item2) - BarY;
+                float childTop = RowTop(pair.Key.Item2 + 1) - FaceY + FaceSize * 0.5f;
+                float stemTop = families[pair.Key].couple ? from.y : from.y - UnderWords(ChildAt(pair.Key.Item1, pair.Key.Item2));
+                AddSpine(from.x, stemTop, from.x, bar);
+                AddSpine(from.x, bar, pair.Value, bar);
+                AddSpine(pair.Value, bar, pair.Value, childTop);
+            }
+        }
+
+        /// <summary>From a lone parent's face down to clear under their name and line (one line or two).</summary>
+        private float UnderWords(TreeNode node)
+        {
+            float under = FaceSize * 0.5f + NameTop - FaceSize + NameLine + LineLine + 8f;
+            if (node == null || node.IsStub || node.Person == null) return under;
+            string line = LineOf(node.Person, node.MarriedIn, Family.Bloodline);
+            return TextPipe.Preferred(_measure, line).x > SlotWidth - 10f ? under + LineLine : under;
+        }
+
+        private void AddSpine(float x0, float y0, float x1, float y1)
+        {
+            float w = Mathf.Abs(x1 - x0);
+            float h = Mathf.Abs(y1 - y0);
+            if (w < 0.5f && h < 0.5f) return;
+            var box = new Rect(Mathf.Min(x0, x1) - SpineLine * 0.5f, Mathf.Min(y0, y1) - SpineLine * 0.5f, w + SpineLine, h + SpineLine);
+            _segments.Add(new Segment { Box = box, Alive = true, Spine = true });
         }
 
         private TreeNode ChildAt(double x, int row)
@@ -685,19 +817,21 @@ namespace GaliosDen.Game.UI
             {
                 if (row >= _rowLabels.Count)
                 {
-                    var mark = Ui.Chrome.Sprite(_content, "RowLine", UiArt.Pill, new Vector2(0, 1), Vector2.zero, new Vector2(10, 2), UiColors.Gold.WithAlpha(0.12f), true);
+                    var mark = Ui.Chrome.Sprite(_content, "RowLine", UiArt.Pill, new Vector2(0, 1), Vector2.zero, new Vector2(10, 2), UiColors.Gold.WithAlpha(0.2f), true);
                     mark.raycastTarget = false;
                     _rowMarks.Add(mark);
-                    var rt = UiKit.Rect(_content, "Gen", new Vector2(0, 1), Vector2.zero, new Vector2(300, 40), new Vector2(0, 1));
-                    var back = Ui.Chrome.Sprite(rt, "Back", UiArt.Pill, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300, 40), Palette.Hex(0x1A1422).WithAlpha(0.88f), true);
+                    var rt = UiKit.Rect(_content, "Gen", new Vector2(0, 1), Vector2.zero, new Vector2(300, LabelHeight), new Vector2(0, 1));
+                    var back = Ui.Chrome.Sprite(rt, "Back", UiArt.Pill, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300, LabelHeight), Palette.Hex(0x1A1422), true);
                     back.raycastTarget = false;
+                    var trim = Ui.Chrome.Sprite(rt, "Trim", UiArt.TrimPill, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(300, LabelHeight), UiColors.Gold.WithAlpha(0.4f), true);
+                    trim.raycastTarget = false;
                     var text = Ui.Type.Text(rt, "Text", "", TextStyle.Label, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(460, 36));
-                    text.color = UiColors.Gold.WithAlpha(0.85f);
+                    text.color = UiColors.Gold;
                     text.fontSize = LineFloor;
-                    text.characterSpacing = 3f;
+                    text.characterSpacing = 2f;
                     text.textWrappingMode = TextWrappingModes.NoWrap;
                     text.raycastTarget = false;
-                    _rowLabels.Add(new RowLabel { Rect = rt, Back = back, Text = text });
+                    _rowLabels.Add(new RowLabel { Rect = rt, Back = back, Trim = trim, Text = text });
                 }
 
                 bool on = row < _layout.Rows;
@@ -707,12 +841,13 @@ namespace GaliosDen.Game.UI
                 var label = _rowLabels[row];
                 string born = first[row] == int.MaxValue ? string.Empty : "  ·  " + Born(first[row], last[row]);
                 label.Text.text = $"GEN {Lexicon.Roman(_layout.FirstRow + row + 1)}{born}";
-                float w = TextPipe.Preferred(label.Text, label.Text.text).x + 36f;
-                label.Rect.sizeDelta = new Vector2(w, 40);
-                label.Back.rectTransform.sizeDelta = new Vector2(w, 40);
+                float w = TextPipe.Preferred(label.Text, label.Text.text).x + 44f;
+                label.Rect.sizeDelta = new Vector2(w, LabelHeight);
+                label.Back.rectTransform.sizeDelta = new Vector2(w, LabelHeight);
+                label.Trim.rectTransform.sizeDelta = new Vector2(w, LabelHeight);
                 label.Text.rectTransform.sizeDelta = new Vector2(w, 36);
                 _rowMarks[row].rectTransform.pivot = new Vector2(0, 0.5f);
-                _rowMarks[row].rectTransform.anchoredPosition = new Vector2(20f, RowTop(row) - 22f);
+                _rowMarks[row].rectTransform.anchoredPosition = new Vector2(20f, RowTop(row) - 2f - LabelHeight * 0.5f);
                 _rowMarks[row].rectTransform.sizeDelta = new Vector2(_content.sizeDelta.x - 40f, 2f);
             }
         }
@@ -731,14 +866,17 @@ namespace GaliosDen.Game.UI
             if (_layout == null) return;
             float scale = Mathf.Max(0.01f, _scale);
             float left = -_content.anchoredPosition.x / scale;
-            float top = -_content.anchoredPosition.y / scale - 4f / scale;
+            float top = -_content.anchoredPosition.y / scale - LabelInset / scale;
             float counter = Mathf.Min(1f / scale, 2.4f);
             for (int row = 0; row < _layout.Rows && row < _rowLabels.Count; row++)
             {
                 var rt = _rowLabels[row].Rect;
                 rt.localScale = new Vector3(counter, counter, 1f);
-                float y = Mathf.Max(Mathf.Min(RowTop(row) - 2f, top), RowTop(row) - RowHeight + 48f * counter);
-                rt.anchoredPosition = new Vector2(left + 16f / scale, y);
+                float y = Mathf.Max(Mathf.Min(RowTop(row) - 2f, top), RowTop(row) - RowHeight + (LabelHeight + 8f) * counter);
+                rt.anchoredPosition = new Vector2(left + 20f / scale, y);
+                // Pushed up by the next row's tag it would only smear in the soft edge: it steps aside.
+                bool gone = y > top + LabelHeight * 0.3f * counter && row < _layout.Rows - 1;
+                if (rt.gameObject.activeSelf == gone) rt.gameObject.SetActive(!gone);
                 rt.SetAsLastSibling();
             }
 
@@ -831,7 +969,7 @@ namespace GaliosDen.Game.UI
             rt.anchorMin = new Vector2(0, 1);
             rt.anchorMax = new Vector2(1, 1);
             rt.sizeDelta = new Vector2(0, StripLine - 8f);
-            var back = Ui.Chrome.Sprite(rt, "Back", UiArt.Pill, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000, StripLine - 8f), Palette.Hex(0x1A1422).WithAlpha(0.9f), true);
+            var back = Ui.Chrome.Sprite(rt, "Back", UiArt.Pill, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1000, StripLine - 8f), Palette.Hex(0x1A1422), true);
             back.rectTransform.anchorMin = new Vector2(0, 0.5f);
             back.rectTransform.anchorMax = new Vector2(1, 0.5f);
             back.rectTransform.sizeDelta = new Vector2(0, StripLine - 8f);
@@ -841,13 +979,13 @@ namespace GaliosDen.Game.UI
             gen.rectTransform.pivot = new Vector2(0, 0.5f);
             gen.fontSize = LineFloor;
             gen.characterSpacing = 2f;
-            gen.color = UiColors.Gold.WithAlpha(0.85f);
+            gen.color = UiColors.Gold;
             gen.textWrappingMode = TextWrappingModes.NoWrap;
             gen.overflowMode = TextOverflowModes.Ellipsis;
             gen.raycastTarget = false;
             var names = Ui.Type.Text(rt, "Names", "", TextStyle.BodyStrong, mid, new Vector2(280, 0), new Vector2(500, 44), TextAlignmentOptions.Left);
             names.rectTransform.pivot = new Vector2(0, 0.5f);
-            names.fontSize = 28;
+            names.fontSize = 32;
             names.textWrappingMode = TextWrappingModes.NoWrap;
             names.overflowMode = TextOverflowModes.Ellipsis;
             names.raycastTarget = false;
@@ -855,7 +993,7 @@ namespace GaliosDen.Game.UI
             TextPipe.Keep(names);
             var count = Ui.Type.Text(rt, "Count", "", TextStyle.Caption, new Vector2(1, 0.5f), new Vector2(-24, 0), new Vector2(130, 40), TextAlignmentOptions.Right);
             count.rectTransform.pivot = new Vector2(1, 0.5f);
-            count.fontSize = 28;
+            count.fontSize = LineFloor;
             count.color = TypeKit.Parchment;
             count.textWrappingMode = TextWrappingModes.NoWrap;
             count.raycastTarget = false;
@@ -941,19 +1079,33 @@ namespace GaliosDen.Game.UI
                 _freeLines.Add(line);
             }
 
+            bool fresh = false;
             foreach (int index in _visible)
             {
                 if (_shownLines.ContainsKey(index)) continue;
+                fresh = true;
                 var line = TakeLine();
                 var box = _segments[index].Box;
                 line.rectTransform.anchoredPosition = new Vector2(box.xMin, box.yMax);
                 line.rectTransform.sizeDelta = box.size;
                 var segment = _segments[index];
-                line.color = segment.House ? UiColors.Gold.WithAlpha(segment.Alive ? 1f : 0.5f)
-                    : segment.Alive ? Palette.Hex(0x8C6A32) : Palette.Hex(0x4A3B2C);
+                line.color = segment.Spine ? SpineGold : segment.House ? UiColors.Gold.WithAlpha(segment.Alive ? 1f : 0.5f)
+                    : segment.Alive ? LiveLine : DeadLine;
                 line.gameObject.SetActive(true);
                 line.transform.SetAsFirstSibling();
                 _shownLines[index] = line;
+            }
+
+            if (fresh)
+            {
+                // From the back: the generations' hairlines, the heir's plate, the lines with the heir's descent on top, the people.
+                foreach (var pair in _shownLines)
+                {
+                    if (!_segments[pair.Key].Spine) pair.Value.transform.SetAsFirstSibling();
+                }
+
+                _heirPlate.SetAsFirstSibling();
+                foreach (var mark in _rowMarks) mark.transform.SetAsFirstSibling();
             }
 
             PinRowLabels();
@@ -1316,9 +1468,9 @@ namespace GaliosDen.Game.UI
 
                 var top = new Vector2(0.5f, 1f);
                 _portrait = _ui.Chrome.Portrait(_rt, "Portrait", top, new Vector2(0, -FaceSize * 0.5f), FaceSize);
-                _mark = _ui.Chrome.Medallion(_rt, "Mark", top, new Vector2(-46, -FaceSize + 10f), 46, IconId.Skull, Palette.Hex(0x1A1422), UiColors.Danger);
+                _mark = _ui.Chrome.Medallion(_rt, "Mark", top, new Vector2(-44, -FaceSize + 16f), 52, IconId.Skull, Palette.Hex(0x1A1422), UiColors.Danger);
                 // How the person joined the house: a cousin of a cadet branch carries a shield (room for more ways to join).
-                _kin = _ui.Chrome.Medallion(_rt, "Kin", top, new Vector2(46, -14f), 42, IconId.Shield, Palette.Hex(0x1A1422), UiColors.Parchment);
+                _kin = _ui.Chrome.Medallion(_rt, "Kin", top, new Vector2(48, -16f), 46, IconId.Shield, Palette.Hex(0x1A1422), UiColors.Parchment);
                 _disc = _ui.Chrome.Sprite(_rt, "Folded", UiArt.Disc, top, new Vector2(0, -FaceSize * 0.5f), new Vector2(StubSize, StubSize), Palette.Hex(0x2C2337));
                 _disc.raycastTarget = false;
                 _count = _ui.Type.Text(_disc.rectTransform, "Count", "", TextStyle.BodyStrong, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(StubSize, 50));
@@ -1328,22 +1480,25 @@ namespace GaliosDen.Game.UI
                 _count.raycastTarget = false;
                 var ring = _ui.Chrome.Sprite(_disc.rectTransform, "Ring", UiArt.RingThick, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(StubSize, StubSize), Palette.Hex(0x8C6A32));
                 ring.raycastTarget = false;
-                _name = _ui.Type.Text(_rt, "Name", "", TextStyle.BodyStrong, top, new Vector2(0, -FaceSize - 8f - 32f), new Vector2(SlotWidth - 16f, 64), TextAlignmentOptions.Bottom);
-                _name.fontSize = 31;
+                _name = _ui.Type.Text(_rt, "Name", "", TextStyle.Subheading, top, new Vector2(0, -NameTop - NameLine * 0.5f), new Vector2(SlotWidth - 6f, NameLine), TextAlignmentOptions.Center);
+                _name.characterSpacing = 0f;
                 _name.textWrappingMode = TextWrappingModes.Normal;
                 _name.overflowMode = TextOverflowModes.Overflow;
                 _name.enableAutoSizing = true;
                 _name.fontSizeMin = NameFloor;
-                _name.fontSizeMax = 31;
+                _name.fontSizeMax = NameSize;
                 _name.lineSpacing = -16f;
                 _name.raycastTarget = false;
-                _ui.Type.Shaded(_name);
-                _line = _ui.Type.Text(_rt, "Line", "", TextStyle.Caption, top, new Vector2(0, -FaceSize - 8f - 64f - 18f), new Vector2(SlotWidth - 12f, 34));
+                _line = _ui.Type.Text(_rt, "Line", "", TextStyle.Caption, top, Vector2.zero, new Vector2(SlotWidth - 8f, LineLine * 2f + 8f), TextAlignmentOptions.Top);
+                _line.rectTransform.pivot = new Vector2(0.5f, 1f);
                 _line.fontSize = LineFloor;
-                _line.textWrappingMode = TextWrappingModes.NoWrap;
+                _line.lineSpacing = -14f;
+                _line.textWrappingMode = TextWrappingModes.Normal;
                 _line.overflowMode = TextOverflowModes.Ellipsis;
                 _line.raycastTarget = false;
             }
+
+            private const float NameSize = 34f;
 
             public void Bind(TreeNode node, Vector2 centre, Bloodline bloodline)
             {
@@ -1362,13 +1517,12 @@ namespace GaliosDen.Game.UI
                     _kin.gameObject.SetActive(false);
                     _count.text = "+" + node.Folded;
                     _line.text = node.Folded == 1 ? "1 more" : $"{node.Folded} more";
-                    _line.color = TypeKit.Faint;
-                    _line.rectTransform.anchoredPosition = new Vector2(0, -FaceSize * 0.5f - StubSize * 0.5f - 26f);
+                    _line.color = Quiet;
+                    _line.rectTransform.anchoredPosition = new Vector2(0, -FaceSize * 0.5f - StubSize * 0.5f - 10f);
                     return;
                 }
 
                 var person = node.Person;
-                _line.rectTransform.anchoredPosition = new Vector2(0, -FaceSize - 8f - 64f - 18f);
                 Lexicon.Paint(_portrait, person);
                 var mark = MarkOf(person, node.MarriedIn, bloodline);
                 bool heir = mark == TreeMark.Heir;
@@ -1376,22 +1530,26 @@ namespace GaliosDen.Game.UI
                 // Who married in is drawn smaller and dimmer than the blood.
                 _portrait.transform.localScale = Vector3.one * (quiet ? SpouseFace / FaceSize : 1f);
                 _portrait.SetGlow(heir ? UiColors.Gold : HeroLooks.Crest(person.Look), heir ? 0.75f : person.IsAlive && !quiet ? 0.16f : 0f);
-                _portrait.SetDim(person.IsAlive ? (quiet ? 0.7f : 1f) : 0.45f);
-                _portrait.SetBadge(false);
+                _portrait.SetDim(person.IsAlive ? (quiet ? 0.8f : 1f) : 0.55f);
+                _portrait.SetBadge(!quiet);
                 _mark.transform.localScale = Vector3.one * (quiet ? 0.85f : 1f);
 
                 var (icon, ink) = MarkLook(mark);
                 _mark.Set(icon, Palette.Hex(0x1A1422), ink);
-                ShowJoined(person, bloodline);
+                ShowJoined(person, mark, bloodline);
 
-                // At most two lines; a single long word shrinks rather than breaks.
+                // At most two lines (a name of two words); a single long word shrinks rather than breaks.
+                float nameHeight = person.Name.IndexOf(' ') > 0 ? NameLine * 2f - 8f : NameLine;
+                _name.rectTransform.sizeDelta = new Vector2(SlotWidth - 6f, nameHeight);
+                _name.rectTransform.anchoredPosition = new Vector2(0, -NameTop - nameHeight * 0.5f);
+                _line.rectTransform.anchoredPosition = new Vector2(0, -NameTop - nameHeight);
                 _name.text = person.Name;
-                _name.fontSizeMax = quiet ? NameFloor : 31;
+                _name.fontSizeMax = quiet ? NameFloor : NameSize;
                 if (heir) _ui.Type.Gold(_name, glow: false);
                 else _ui.Type.Solid(_name, quiet || !person.IsAlive ? TypeKit.Parchment : TypeKit.Ivory);
 
                 _line.text = LineOf(person, node.MarriedIn, bloodline);
-                _line.color = heir ? UiColors.Gold : mark == TreeMark.Fell ? UiColors.Danger.WithAlpha(0.9f) : person.IsAlive && !quiet ? TypeKit.Parchment : TypeKit.Faint;
+                _line.color = heir ? UiColors.Gold : mark == TreeMark.Fell ? FellInk : person.IsAlive && !quiet ? TypeKit.Parchment : Quiet;
             }
 
             /// <summary>
@@ -1399,13 +1557,14 @@ namespace GaliosDen.Game.UI
             /// who married in (gold for a cousin of the house), the shield for a cadet cousin, a book for a pupil.
             /// Born of the blood and untaught: no mark.
             /// </summary>
-            private void ShowJoined(Heir person, Bloodline bloodline)
+            private void ShowJoined(Heir person, TreeMark mark, Bloodline bloodline)
             {
                 IconId? icon = null;
                 Color ink = UiColors.Parchment;
                 if (!person.IsBlood)
                 {
-                    if (person.Match != MatchKind.Unknown)
+                    // A living outsider's own mark is the rings already; a cousin of the house wears them in gold.
+                    if (person.Match != MatchKind.Unknown && (mark != TreeMark.MarriedIn || person.Match == MatchKind.House))
                     {
                         icon = IconId.Rings;
                         ink = person.Match == MatchKind.House ? UiColors.Gold : UiColors.Parchment;

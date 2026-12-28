@@ -27,7 +27,13 @@ namespace GaliosDen.Game.Tests
         {
             if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GALIOS_GALLERY"))) Assert.Ignore("Set GALIOS_GALLERY=1 to render the gallery.");
 
-            yield return UiHarness.Load(family => UiHarness.SeedHistory(family, 6, false));
+            // An heir who sees colours: a Colorblind one turns every Hall page grey (UiShot has that picture as "blind").
+            ulong seed = UiShot.SeedWithGoodEyes();
+            yield return UiHarness.Load(family =>
+            {
+                UiHarness.SeedHistory(family, 6, false, seed);
+                UiShot.SendSomebody(family);
+            });
             yield return UiHarness.Resolution(1080, 1920);
             yield return UiHarness.Wait(1.4f);
             var c = UiHarness.Context;

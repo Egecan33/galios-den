@@ -47,11 +47,11 @@ namespace GaliosDen.Game.Characters
         private static void HicBubble(Frame f, Mount m)
         {
             var hic = Hang(f, m, "Hic", new Vector3(0.08f * m.Side, -0.12f, 0));
-            var c = Palette.Hex(0xD8F4FF);
+            var c = Palette.Hex(0x93BEDC);
             MBall(f, hic, Vector3.zero, Vector3.one * 0.05f, c, emission: 0.7f);
             MBall(f, hic, new Vector3(0.05f, 0.08f, 0), Vector3.one * 0.08f, c, emission: 0.7f);
             MBall(f, hic, new Vector3(0, 0.2f, 0), Vector3.one * 0.13f, c, emission: 0.7f);
-            MBall(f, hic, new Vector3(-0.025f, 0.225f, -0.045f), Vector3.one * 0.04f, Color.white, emission: 1.4f);
+            MBall(f, hic, new Vector3(-0.03f, 0.23f, -0.045f), Vector3.one * 0.045f, Palette.Hex(0xE4F2F8), emission: 0.4f);
             Float(f, hic.Parent);
         }
 
@@ -108,7 +108,7 @@ namespace GaliosDen.Game.Characters
             var h = f.Head;
             float z = f.BeardStyle >= BeardStyle.Full ? 0.27f : 0.235f;
             for (int s = -1; s <= 1; s += 2)
-                f.Kit.Cone(h, new Vector3(0.05f * s, -0.085f, z), new Vector3(0.032f, 0.07f, 0.032f), Ivory, new Vector3(180, 0, 0), 0.3f);
+                f.Kit.Cone(h, new Vector3(0.05f * s, -0.085f, z), new Vector3(0.032f, 0.07f, 0.032f), Glow(Ivory, 0.3f), new Vector3(180, 0, 0), 0.3f);
         }
 
         /// <summary>A die with the pips the fight camera can see.</summary>

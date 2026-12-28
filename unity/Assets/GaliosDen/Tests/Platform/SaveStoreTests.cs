@@ -88,6 +88,15 @@ namespace GaliosDen.Platform.Tests
         }
 
         [Test]
+        public void The_previous_save_stands_in_for_a_file_left_without_its_text()
+        {
+            _store.Write("slot", "older");
+            _store.Write("slot", "newer");
+            File.WriteAllText(_store.PathFor("slot"), string.Empty);
+            Assert.That(_store.Read("slot"), Is.EqualTo("older"));
+        }
+
+        [Test]
         public void Delete_removes_the_save_and_its_leftovers()
         {
             _store.Write("slot", "one");

@@ -54,6 +54,13 @@ namespace GaliosDen.Core.Lineage
         /// <summary>Times new suitors were called since the years last passed.</summary>
         public int SuitorCallsUsed { get; private set; }
 
+        /// <summary>
+        /// The name the house had when this step of years began, once it has
+        /// been renamed since; null otherwise. The suitors are drawn from it, so
+        /// a new name (free, at any time) never calls new ones.
+        /// </summary>
+        public string SuitorHouse { get; private set; }
+
         /// <summary>What the last step of years brought, for "Meanwhile at the manor". Empty until years pass.</summary>
         public IReadOnlyList<ChronicleEvent> Chronicle => _chronicle;
 
@@ -271,7 +278,13 @@ namespace GaliosDen.Core.Lineage
             int from = Year;
             Year += step;
             SuitorCallsUsed = 0;
-            if (below != null) below.MarkFallen(Year);
+            SuitorHouse = null;
+            if (below != null)
+            {
+                below.MarkFallen(Year);
+                if (!below.IsAlive) DateOldLessons(below, from);
+            }
+
             _chronicle.Add(new ChronicleEvent(ChronicleKind.YearsPassed, Year, -1, -1,
                 step == 1 ? $"1 year passed. It is Year {Year} of the House." : $"{step} years passed. It is Year {Year} of the House."));
 
@@ -469,6 +482,26 @@ namespace GaliosDen.Core.Lineage
             return taken;
         }
 
+        /// <summary>
+        /// The names the suitors of this step of years are drawn against: the
+        /// living as they stood when it began. Whoever came into the house since
+        /// (a spouse wed this year, a cousin come home) is left out, or one
+        /// wedding would give every other suitor in the house a new name.
+        /// </summary>
+        private HashSet<string> NamesWhenTheStepBegan()
+        {
+            var taken = new HashSet<string>();
+            foreach (var heir in _heirs)
+            {
+                if (!heir.IsAlive) continue;
+                if (heir.Kin == Kin.MarriedIn && heir.WedYear == Year) continue;
+                if (heir.Kin == Kin.Cadet && heir.BirthYear == Year - FamilyTuning.CadetAge) continue;
+                taken.Add(heir.Name);
+            }
+
+            return taken;
+        }
+
         /// <summary>"Kaan" for the blood, "Elif of House Merrow" for a spouse.</summary>
         public string Called(Heir person)
         {
@@ -505,18 +538,22 @@ namespace GaliosDen.Core.Lineage
         /// <summary>
         /// The suitors for <paramref name="person"/>: <see cref="FamilyTuning.Suitors"/>
         /// outsiders whose genes, renown and dowry are visible. Stable until the
-        /// years pass or new suitors are called, so leaving the sheet cannot
-        /// reroll them. Empty when no match can be arranged.
+        /// years pass or new suitors are called, so leaving the sheet, another
+        /// wedding or a new name for the house cannot reroll them. Only a suitor
+        /// whose name (or house) someone has taken since goes by another. Empty
+        /// when no match can be arranged.
         /// </summary>
         public IReadOnlyList<Heir> SuitorsFor(Heir person, NamePack names = null)
         {
             if (CheckMatch(person) != MatchCheck.Ok) return Array.Empty<Heir>();
-            var random = new SeededRandom(SuitorSeed(person));
-            var taken = TakenNames();
+            ulong seed = SuitorSeed(person);
+            var random = new SeededRandom(seed);
+            var taken = NamesWhenTheStepBegan();
             var suitors = new List<Heir>(FamilyTuning.Suitors);
             for (int i = 0; i < FamilyTuning.Suitors; i++)
             {
-                var suitor = FamilyBreeding.Outsider(NextId + i, person, Year, FamilyName, random, names, taken);
+                var suitor = FamilyBreeding.Outsider(NextId + i, person, Year, SuitorHouse ?? FamilyName, random, names, taken);
+                if (suitor.House == FamilyName) suitor.TakeHouse((names ?? Names.Classic).PickFamily(new SeededRandom(seed + (ulong)i + 1), FamilyName));
                 suitor.Dowry = FamilyBreeding.DowryOf(suitor);
                 suitor.Match = MatchKind.Outsider;
                 taken.Add(suitor.Name);
@@ -531,6 +568,16 @@ namespace GaliosDen.Core.Lineage
                 cousin.Dowry = FamilyBreeding.DowryOf(cousin);
                 taken.Add(cousin.Name);
                 suitors.Add(cousin);
+            }
+
+            // Two living people never share a name: a suitor yields theirs to whoever came into the house since.
+            var living = TakenNames();
+            for (int i = 0; i < suitors.Count; i++)
+            {
+                if (!living.Contains(suitors[i].Name)) continue;
+                var spoken = new HashSet<string>(living);
+                foreach (var other in suitors) spoken.Add(other.Name);
+                suitors[i].TakeName(FamilyBreeding.PickName(names ?? Names.Classic, new SeededRandom(seed + (ulong)i + 101), spoken));
             }
 
             return suitors;
@@ -576,7 +623,7 @@ namespace GaliosDen.Core.Lineage
             unchecked
             {
                 ulong seed = 1469598103934665603UL;
-                foreach (char c in FamilyName) seed = (seed ^ c) * 1099511628211UL;
+                foreach (char c in SuitorHouse ?? FamilyName) seed = (seed ^ c) * 1099511628211UL;
                 foreach (int value in new[] { person.Id, Year, SuitorCallsUsed, 7177 })
                 {
                     seed = (seed ^ (uint)value) * 1099511628211UL;
@@ -626,9 +673,10 @@ namespace GaliosDen.Core.Lineage
         }
 
         /// <summary>Puts back the calendar and the suitor calls read from a save.</summary>
-        public void ResumeTime(int year, int suitorCallsUsed)
+        public void ResumeTime(int year, int suitorCallsUsed, string suitorHouse = null)
         {
             Year = year;
+            SuitorHouse = string.IsNullOrWhiteSpace(suitorHouse) ? null : suitorHouse;
             SuitorCallsUsed = Math.Max(0, suitorCallsUsed);
         }
 

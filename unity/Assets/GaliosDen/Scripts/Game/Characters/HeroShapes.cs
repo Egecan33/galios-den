@@ -1,0 +1,334 @@
+using System.Collections.Generic;
+using GaliosDen.Game.Art;
+using UnityEngine;
+
+namespace GaliosDen.Game.Characters
+{
+    /// <summary>
+    /// Shapes only heroes wear, built once in code: hanging cloth that flares,
+    /// folds and splits (capes, their lining and hem) and open shells turned
+    /// from a profile (a neck guard, a collar). All are the same on both sides
+    /// of their YZ plane, so a mirrored hero can wear them.
+    /// </summary>
+    internal static class HeroShapes
+    {
+        private const int Rows = 10;
+        private const int Columns = 7;
+
+        /// <summary>Where the split of a parted cape begins, as a share of its length, and its half width at the hem.</summary>
+        private const float SplitFrom = 0.5f;
+        private const float SplitHalf = 0.075f;
+
+        private static readonly Dictionary<string, Mesh> Cache = new Dictionary<string, Mesh>();
+
+        /// <summary>The outside of a cape: one unit wide at the hem, one long, hanging from Y = 0; its folds are in metres along Z.</summary>
+        public static Mesh Cape(bool split) => Sheet(split ? "GD_CapeSplit" : "GD_Cape", split, 0f, 1f, 0f, 0.02f, true, false);
+
+        /// <summary>The inside of the same cape, for a darker cloth.</summary>
+        public static Mesh CapeLining(bool split) => Sheet(split ? "GD_CapeSplitLining" : "GD_CapeLining", split, 0f, 1f, 0f, 0.02f, false, true);
+
+        /// <summary>The band round its lower edge.</summary>
+        public static Mesh CapeHem(bool split) => Sheet(split ? "GD_CapeSplitHem" : "GD_CapeHem", split, 0.93f, 1.012f, 0.007f, 0.034f, true, true);
+
+        /// <summary>How far out (towards -Z) a cape hangs in the middle, <paramref name="down"/> of its length from the top.</summary>
+        public static float CapeDepth(float down) => Hang(0f, down);
+
+        private static float Hang(float across, float down)
+        {
+            // Wrapped forward round the shoulders, blown out over the hips, folds that open towards the hem.
+            float wrap = 0.1f * across * across * across * (1f - 0.55f * down);
+            float belly = 0.045f * Mathf.Sin(Mathf.PI * Mathf.Min(1f, down * 0.95f)) + 0.05f * down;
+            float fold = 0.024f * down * Mathf.Cos(across * Mathf.PI * 3f);
+            return wrap - belly + fold;
+        }
+
+        private static Vector3 At(int side, float along, float down, bool split)
+        {
+            float half = 0.5f * Mathf.Lerp(0.8f, 1f, Mathf.Pow(Mathf.Clamp01(down), 0.8f));
+            float gap = split ? Mathf.Max(0f, (down - SplitFrom) / (1f - SplitFrom)) * SplitHalf : 0f;
+            float x = Mathf.Lerp(gap, half, along);
+            return new Vector3(x * side, -down, Hang(x / half, down));
+        }
+
+        private static Mesh Sheet(string name, bool split, float from, float to, float push, float thick, bool outside, bool inside)
+        {
+            if (Cache.TryGetValue(name, out var cached) && cached != null) return cached;
+            var vertices = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var triangles = new List<int>();
+            int rows = to - from < 0.2f ? 1 : Rows;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var front = new Vector3[(rows + 1) * (Columns + 1)];
+                var back = new Vector3[front.Length];
+                var face = new Vector3[front.Length];
+                for (int r = 0; r <= rows; r++)
+                {
+                    float v = Mathf.Lerp(from, to, r / (float)rows);
+                    for (int c = 0; c <= Columns; c++)
+                    {
+                        float u = c / (float)Columns;
+                        const float h = 0.02f;
+                        var across = At(side, u + h, v, split) - At(side, u - h, v, split);
+                        var down = At(side, u, v + h, split) - At(side, u, v - h, split);
+                        var n = Vector3.Cross(across, down).normalized;
+                        if (n.z > 0f) n = -n;
+                        int i = r * (Columns + 1) + c;
+                        var p = At(side, u, v, split);
+                        face[i] = n;
+                        front[i] = p + n * push;
+                        back[i] = p + n * (push - thick);
+                    }
+                }
+
+                if (outside)
+                {
+                    Grid(vertices, normals, triangles, front, face, rows, 1f);
+                    // The cut edges: along the split (or the middle), the outer side and the hem.
+                    for (int r = 0; r < rows; r++)
+                    {
+                        int a = r * (Columns + 1);
+                        int b = a + Columns + 1;
+                        if (split) Quad(vertices, normals, triangles, front[a], front[b], back[b], back[a], new Vector3(-side, 0f, 0f));
+                        Quad(vertices, normals, triangles, front[a + Columns], front[b + Columns], back[b + Columns], back[a + Columns], new Vector3(side, 0f, 0f));
+                    }
+
+                    int last = rows * (Columns + 1);
+                    for (int c = 0; c < Columns; c++)
+                    {
+                        Quad(vertices, normals, triangles, front[last + c], front[last + c + 1], back[last + c + 1], back[last + c], Vector3.down);
+                        Quad(vertices, normals, triangles, front[c], front[c + 1], back[c + 1], back[c], Vector3.up);
+                    }
+                }
+
+                if (inside) Grid(vertices, normals, triangles, back, face, rows, -1f);
+            }
+
+            return Store(name, vertices, normals, triangles);
+        }
+
+        private static void Grid(List<Vector3> vertices, List<Vector3> normals, List<int> triangles, Vector3[] points, Vector3[] face, int rows, float sign)
+        {
+            int start = vertices.Count;
+            for (int i = 0; i < points.Length; i++)
+            {
+                vertices.Add(points[i]);
+                normals.Add(face[i] * sign);
+            }
+
+            for (int r = 0; r < rows; r++)
+            {
+                for (int c = 0; c < Columns; c++)
+                {
+                    int a = start + r * (Columns + 1) + c;
+                    int b = a + Columns + 1;
+                    Tri(vertices, triangles, a, a + 1, b, normals[a]);
+                    Tri(vertices, triangles, b, a + 1, b + 1, normals[a]);
+                }
+            }
+        }
+
+        /// <summary>
+        /// An open shell: a profile of (radius, height) points, bottom to top,
+        /// turned <paramref name="half"/> degrees to either side of -Z, with a
+        /// thickness inwards and closed edges.
+        /// </summary>
+        public static Mesh Shell(string name, Vector2[] profile, float half, float thick, int sides = 16)
+        {
+            if (Cache.TryGetValue(name, out var cached) && cached != null) return cached;
+            var vertices = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var triangles = new List<int>();
+            int rings = profile.Length;
+            int width = sides + 1;
+            for (int skin = 0; skin < 2; skin++)
+            {
+                int start = vertices.Count;
+                float sign = skin == 0 ? 1f : -1f;
+                for (int i = 0; i < rings; i++)
+                {
+                    var along = profile[Mathf.Min(rings - 1, i + 1)] - profile[Mathf.Max(0, i - 1)];
+                    var n2 = new Vector2(along.y, -along.x).normalized;
+                    for (int s = 0; s <= sides; s++)
+                    {
+                        float a = Mathf.Lerp(-half, half, s / (float)sides) * Mathf.Deg2Rad;
+                        var radial = new Vector3(Mathf.Sin(a), 0f, -Mathf.Cos(a));
+                        var n = (radial * n2.x + Vector3.up * n2.y).normalized;
+                        vertices.Add(radial * profile[i].x + Vector3.up * profile[i].y - n * (skin * thick));
+                        normals.Add(n * sign);
+                    }
+                }
+
+                for (int i = 0; i < rings - 1; i++)
+                {
+                    for (int s = 0; s < sides; s++)
+                    {
+                        int a = start + i * width + s;
+                        int b = a + width;
+                        Tri(vertices, triangles, a, a + 1, b, normals[a]);
+                        Tri(vertices, triangles, b, a + 1, b + 1, normals[a]);
+                    }
+                }
+            }
+
+            int inner = rings * width;
+            for (int s = 0; s < sides; s++)
+            {
+                Quad(vertices, normals, triangles, vertices[s], vertices[s + 1], vertices[inner + s + 1], vertices[inner + s], Vector3.down);
+                int t = (rings - 1) * width + s;
+                Quad(vertices, normals, triangles, vertices[t], vertices[t + 1], vertices[inner + t + 1], vertices[inner + t], Vector3.up);
+            }
+
+            for (int i = 0; i < rings - 1; i++)
+            {
+                for (int end = 0; end <= sides; end += sides)
+                {
+                    int a = i * width + end;
+                    int b = a + width;
+                    float turn = (end == 0 ? -half : half) * Mathf.Deg2Rad;
+                    var facing = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * (end == 0 ? -1f : 1f);
+                    Quad(vertices, normals, triangles, vertices[a], vertices[b], vertices[inner + b], vertices[inner + a], facing);
+                }
+            }
+
+            return Store(name, vertices, normals, triangles);
+        }
+
+        /// <summary>
+        /// A flat outline of (Z, Y) points cut from plate one unit thick along
+        /// X, for blades: unlike a slab it may curve inwards. It is filled in
+        /// strips between point i and point i from the end, so list one long
+        /// side first and then the other one back.
+        /// </summary>
+        public static Mesh Plate(string name, Vector2[] outline)
+        {
+            if (Cache.TryGetValue(name, out var cached) && cached != null) return cached;
+            var vertices = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var triangles = new List<int>();
+            int n = outline.Length;
+            // The outline is listed from one side to its mirror image, so point i faces point n - 1 - i.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                var facing = new Vector3(side, 0f, 0f);
+                for (int i = 0; i < n / 2 - 1; i++)
+                {
+                    Vector3 P(int at) => new Vector3(side * 0.5f, outline[at].y, outline[at].x);
+                    Quad(vertices, normals, triangles, P(i), P(i + 1), P(n - 2 - i), P(n - 1 - i), facing);
+                }
+            }
+
+            float turned = 0f;
+            for (int i = 0; i < n; i++) turned += outline[i].x * outline[(i + 1) % n].y - outline[(i + 1) % n].x * outline[i].y;
+            for (int i = 0; i < n; i++)
+            {
+                var p = outline[i];
+                var q = outline[(i + 1) % n];
+                var along = q - p;
+                var outward = new Vector2(along.y, -along.x).normalized * Mathf.Sign(turned);
+                Quad(vertices, normals, triangles, new Vector3(-0.5f, p.y, p.x), new Vector3(-0.5f, q.y, q.x), new Vector3(0.5f, q.y, q.x), new Vector3(0.5f, p.y, p.x),
+                    new Vector3(0f, outward.y, outward.x));
+            }
+
+            return Store(name, vertices, normals, triangles);
+        }
+
+        /// <summary>
+        /// A long feather, one unit from quill to tip along its curve: it rises
+        /// from the origin and curls over towards -Z, widest a third of the way
+        /// up, with a raised shaft down the middle and two nicks in the vane.
+        /// </summary>
+        public static Mesh Feather
+        {
+            get
+            {
+                const string name = "GD_HeroFeather";
+                if (Cache.TryGetValue(name, out var cached) && cached != null) return cached;
+                const int steps = 14;
+                var vertices = new List<Vector3>();
+                var normals = new List<Vector3>();
+                var triangles = new List<int>();
+                var at = Vector3.zero;
+                var left = new Vector3[steps + 1];
+                var right = new Vector3[steps + 1];
+                var over = new Vector3[steps + 1];
+                var under = new Vector3[steps + 1];
+                var outs = new Vector3[steps + 1];
+                for (int i = 0; i <= steps; i++)
+                {
+                    float t = i / (float)steps;
+                    float lean = Mathf.Lerp(-8f, 158f, Mathf.Pow(t, 1.25f)) * Mathf.Deg2Rad;
+                    var along = new Vector3(0, Mathf.Cos(lean), -Mathf.Sin(lean));
+                    var up = new Vector3(0, Mathf.Sin(lean), Mathf.Cos(lean));
+                    float half = 0.105f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Pow(Mathf.Lerp(0.05f, 1f, t), 0.72f))), 0.75f) + 0.006f;
+                    if (i == 6 || i == 10) half *= 0.78f;
+                    left[i] = at + Vector3.left * half - up * (half * 0.32f);
+                    right[i] = at + Vector3.right * half - up * (half * 0.32f);
+                    over[i] = at + up * 0.02f * (1.1f - t);
+                    under[i] = at - up * 0.026f * (1.1f - t);
+                    outs[i] = up;
+                    at += along / steps;
+                }
+
+                for (int i = 0; i < steps; i++)
+                {
+                    var up = (outs[i] + outs[i + 1]).normalized;
+                    Quad(vertices, normals, triangles, left[i], left[i + 1], over[i + 1], over[i], (up + Vector3.left * 0.45f).normalized);
+                    Quad(vertices, normals, triangles, right[i], right[i + 1], over[i + 1], over[i], (up + Vector3.right * 0.45f).normalized);
+                    Quad(vertices, normals, triangles, left[i], left[i + 1], under[i + 1], under[i], (Vector3.left * 0.25f - up).normalized);
+                    Quad(vertices, normals, triangles, right[i], right[i + 1], under[i + 1], under[i], (Vector3.right * 0.25f - up).normalized);
+                }
+
+                return Store(name, vertices, normals, triangles);
+            }
+        }
+
+        /// <summary>A felt brim, one unit wide and drawn at its true height: it dips a little and lifts at a rolled edge.</summary>
+        public static Mesh HatBrim => ShapeMeshes.Lathe("GD_HeroHatBrim", new[]
+        {
+            new Vector2(0.2f, -0.016f), new Vector2(0.36f, -0.03f), new Vector2(0.455f, -0.018f), new Vector2(0.49f, 0.002f),
+            new Vector2(0.5f, 0.018f), new Vector2(0.49f, 0.03f), new Vector2(0.45f, 0.012f), new Vector2(0.36f, -0.002f), new Vector2(0.2f, 0.016f),
+        }, 32, false);
+
+        /// <summary>A felt crown, one unit wide and high, rounded over with a dent in the top.</summary>
+        public static Mesh HatCrown => ShapeMeshes.Lathe("GD_HeroHatCrown", new[]
+        {
+            new Vector2(0.5f, -0.05f), new Vector2(0.485f, 0.3f), new Vector2(0.45f, 0.62f), new Vector2(0.38f, 0.84f),
+            new Vector2(0.28f, 0.95f), new Vector2(0.16f, 0.93f), new Vector2(0f, 0.86f),
+        }, 22, false);
+
+        private static void Quad(List<Vector3> vertices, List<Vector3> normals, List<int> triangles, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 facing)
+        {
+            int start = vertices.Count;
+            vertices.Add(a);
+            vertices.Add(b);
+            vertices.Add(c);
+            vertices.Add(d);
+            for (int i = 0; i < 4; i++) normals.Add(facing);
+            Tri(vertices, triangles, start, start + 1, start + 2, facing);
+            Tri(vertices, triangles, start, start + 2, start + 3, facing);
+        }
+
+        /// <summary>Adds a triangle wound so Unity draws the side <paramref name="facing"/> points to.</summary>
+        private static void Tri(List<Vector3> vertices, List<int> triangles, int a, int b, int c, Vector3 facing)
+        {
+            var n = Vector3.Cross(vertices[b] - vertices[a], vertices[c] - vertices[a]);
+            if (n.sqrMagnitude < 1e-14f) return;
+            bool turn = Vector3.Dot(n, facing) < 0f;
+            triangles.Add(a);
+            triangles.Add(turn ? c : b);
+            triangles.Add(turn ? b : c);
+        }
+
+        private static Mesh Store(string name, List<Vector3> vertices, List<Vector3> normals, List<int> triangles)
+        {
+            var mesh = new Mesh { name = name };
+            mesh.SetVertices(vertices);
+            mesh.SetNormals(normals);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateBounds();
+            Cache[name] = mesh;
+            return mesh;
+        }
+    }
+}

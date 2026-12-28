@@ -21,7 +21,7 @@ namespace GaliosDen.Game.UI
     {
         private const int MaxLines = 6;
         private const float CardWidth = 980f;
-        private const float CardHeight = 1420f;
+        private const float CardHeight = 1500f;
 
         private enum Pending
         {
@@ -48,6 +48,14 @@ namespace GaliosDen.Game.UI
         private TextMeshProUGUI _compare;
         private readonly TextMeshProUGUI[] _lineText = new TextMeshProUGUI[MaxLines];
         private readonly TextMeshProUGUI[] _lineDelta = new TextMeshProUGUI[MaxLines];
+        private readonly Image[] _lineArrow = new Image[MaxLines];
+        private RarityPips _pips;
+        private RectTransform _stamp;
+        private CarvedButton _equip;
+        private CarvedButton _equipAside;
+        private CarvedButton _repair;
+        private CarvedButton _repairFirst;
+        private bool _broken;
         private RectTransform _perk;
         private TextMeshProUGUI _perkName;
         private TextMeshProUGUI _perkText;
@@ -68,11 +76,11 @@ namespace GaliosDen.Game.UI
         /// <summary>The shiny mark beside the medallion: on while the sheet shows a shiny item.</summary>
         public ShinyGleam Gleam => _gleam;
 
-        public CarvedButton EquipButton { get; private set; }
+        public CarvedButton EquipButton => _broken ? _equipAside : _equip;
 
         public CarvedButton LevelButton { get; private set; }
 
-        public CarvedButton RepairButton { get; private set; }
+        public CarvedButton RepairButton => _broken ? _repairFirst : _repair;
 
         public CarvedButton SellButton { get; private set; }
 
@@ -137,76 +145,90 @@ namespace GaliosDen.Game.UI
             _iconRt = _icon.rectTransform;
             _gleam = ShinyGleam.Create(chrome, _card, new Vector2(-340, CardHeight * 0.5f - 170), new Vector2(230, 230), new Vector2(-436, CardHeight * 0.5f - 78), 44f);
 
-            _name = type.Text(_card, "Name", string.Empty, TextStyle.Heading, top, new Vector2(64, -116), new Vector2(556, 124), TextAlignmentOptions.Left);
+            _pips = RarityPips.Create(chrome, _card, top, new Vector2(-340, -272), 26f);
+
+            // A broken item says so across its picture, on a dark band.
+            _stamp = chrome.Sprite(_card, "BrokenPlate", UiArt.FillSmall, top, new Vector2(-340, -170), new Vector2(228, 58), new Color(0.16f, 0.03f, 0.05f, 0.95f), true).rectTransform;
+            _stamp.localEulerAngles = new Vector3(0, 0, 10f);
+            var broken = type.Text(_stamp, "Broken", "BROKEN", TextStyle.Label, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(212, 48));
+            broken.color = Color.Lerp(UiColors.Danger, Color.white, 0.4f);
+            broken.textWrappingMode = TextWrappingModes.NoWrap;
+            type.Fit(broken, 38f);
+            _stamp.gameObject.SetActive(false);
+
+            _name = type.Text(_card, "Name", string.Empty, TextStyle.Heading, top, new Vector2(64, -112), new Vector2(556, 120), TextAlignmentOptions.Left);
             _name.enableAutoSizing = true;
             _name.fontSizeMax = 56;
             _name.fontSizeMin = 34;
             _name.lineSpacing = -18f;
-            _kicker = type.Text(_card, "Kicker", string.Empty, TextStyle.Label, top, new Vector2(96, -200), new Vector2(620, 34), TextAlignmentOptions.Left);
-            _kicker.textWrappingMode = TextWrappingModes.NoWrap;
-            _kicker.fontSize = 25;
-            _kicker.enableAutoSizing = true;
-            _kicker.fontSizeMax = 25;
-            _kicker.fontSizeMin = 17;
-            _power = type.Text(_card, "Power", string.Empty, TextStyle.BodyStrong, top, new Vector2(96, -246), new Vector2(620, 44), TextAlignmentOptions.Left);
+            _kicker = type.Text(_card, "Kicker", string.Empty, TextStyle.Label, top, new Vector2(96, -212), new Vector2(620, 80), TextAlignmentOptions.Left);
+            _kicker.characterSpacing = 2f;
+            _kicker.lineSpacing = -8f;
+            type.Fit(_kicker, UiSpace.MinText);
+            _power = type.Text(_card, "Power", string.Empty, TextStyle.BodyStrong, top, new Vector2(96, -282), new Vector2(620, 50), TextAlignmentOptions.Left);
             _power.textWrappingMode = TextWrappingModes.NoWrap;
-            _power.fontSize = 32;
+            type.Fit(_power, 38f);
 
-            _durability = type.Text(_card, "DurabilityText", string.Empty, TextStyle.Label, top, new Vector2(0, -322), new Vector2(880, 32), TextAlignmentOptions.Left);
+            _durability = type.Text(_card, "DurabilityText", string.Empty, TextStyle.Label, top, new Vector2(0, -350), new Vector2(880, 42), TextAlignmentOptions.Left);
             _durability.textWrappingMode = TextWrappingModes.NoWrap;
-            _durability.fontSize = 22;
+            _durability.characterSpacing = 1f;
+            _durability.enableAutoSizing = true;
+            _durability.fontSizeMin = 26f;
+            _durability.fontSizeMax = UiSpace.MinText;
             _durability.color = UiColors.Parchment;
-            _bar = FillBar.Create(chrome, _card, "Durability", top, new Vector2(0, -360), new Vector2(880, 20), UiColors.Heal);
-            chrome.Divider(_card, top, new Vector2(0, -402), 760f, 0.6f);
+            _bar = FillBar.Create(chrome, _card, "Durability", top, new Vector2(0, -390), new Vector2(880, 24), UiColors.Heal);
+            chrome.Divider(_card, top, new Vector2(0, -432), 760f, 0.6f);
 
             for (int i = 0; i < MaxLines; i++)
             {
-                float y = -452f - i * 60f;
-                _lineText[i] = type.Text(_card, "Line" + i, string.Empty, TextStyle.Body, top, new Vector2(-110, y), new Vector2(660, 52), TextAlignmentOptions.Left);
+                float y = -482f - i * 58f;
+                _lineText[i] = type.Text(_card, "Line" + i, string.Empty, TextStyle.Body, top, new Vector2(-115, y), new Vector2(650, 52), TextAlignmentOptions.Left);
                 _lineText[i].textWrappingMode = TextWrappingModes.NoWrap;
-                _lineText[i].fontSize = 33;
-                _lineDelta[i] = type.Text(_card, "Change" + i, string.Empty, TextStyle.BodyStrong, top, new Vector2(330, y), new Vector2(220, 52), TextAlignmentOptions.Right);
+                type.Fit(_lineText[i], 36f);
+                _lineDelta[i] = type.Text(_card, "Change" + i, string.Empty, TextStyle.BodyStrong, top, new Vector2(305, y), new Vector2(190, 52), TextAlignmentOptions.Right);
+                _lineArrow[i] = chrome.Icon(_card, "Arrow" + i, IconId.ChevronRight, top, new Vector2(423, y), 34, Color.white);
                 _lineDelta[i].textWrappingMode = TextWrappingModes.NoWrap;
-                _lineDelta[i].fontSize = 33;
+                type.Fit(_lineDelta[i], 36f);
             }
 
-            _compare = type.Text(_card, "Compare", string.Empty, TextStyle.Caption, top, new Vector2(0, -826), new Vector2(880, 40), TextAlignmentOptions.Left);
+            _compare = type.Text(_card, "Compare", string.Empty, TextStyle.Caption, top, new Vector2(0, -836), new Vector2(880, 44), TextAlignmentOptions.Left);
             _compare.textWrappingMode = TextWrappingModes.NoWrap;
-            _compare.fontSize = 26;
-            _compare.color = UiColors.Faint;
+            _compare.color = UiColors.Parchment;
             _compare.overflowMode = TextOverflowModes.Ellipsis;
 
-            _perk = chrome.Panel(_card, "Perk", top, new Vector2(0, -920), new Vector2(900, 124), PanelStyle.Row);
+            _perk = chrome.Panel(_card, "Perk", top, new Vector2(0, -952), new Vector2(900, 160), PanelStyle.Row);
             chrome.Icon(_perk, "Icon", IconId.Star, new Vector2(0, 0.5f), new Vector2(62, 0), 60, GearUi.RarityColor(GearRarity.Legendary));
-            _perkName = type.Text(_perk, "Name", string.Empty, TextStyle.BodyStrong, new Vector2(0.5f, 1f), new Vector2(52, -34), new Vector2(760, 40), TextAlignmentOptions.Left);
-            _perkName.fontSize = 30;
+            _perkName = type.Text(_perk, "Name", string.Empty, TextStyle.BodyStrong, new Vector2(0.5f, 1f), new Vector2(52, -36), new Vector2(760, 44), TextAlignmentOptions.Left);
+            _perkName.fontSize = 34;
             _perkName.textWrappingMode = TextWrappingModes.NoWrap;
             _perkName.color = Color.Lerp(GearUi.RarityColor(GearRarity.Legendary), Color.white, 0.3f);
-            _perkText = type.Text(_perk, "Text", string.Empty, TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(52, -80), new Vector2(760, 40), TextAlignmentOptions.Left);
-            _perkText.fontSize = 26;
+            _perkText = type.Text(_perk, "Text", string.Empty, TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(52, -104), new Vector2(760, 80), TextAlignmentOptions.Left);
+            _perkText.lineSpacing = -8f;
             _perkText.color = UiColors.Parchment;
             _perkText.enableAutoSizing = true;
-            _perkText.fontSizeMax = 26;
-            _perkText.fontSizeMin = 19;
+            _perkText.fontSizeMax = UiSpace.MinText;
+            _perkText.fontSizeMin = 26;
 
             // What can be done with it.
             var bottom = new Vector2(0.5f, 0f);
             _actions = UiKit.Rect(_card, "Actions", bottom, new Vector2(0, 218), new Vector2(900, 380));
             var centre = new Vector2(0.5f, 0.5f);
-            _shards = type.Text(_actions, "Shards", string.Empty, TextStyle.Label, centre, new Vector2(0, 176), new Vector2(880, 30));
-            _shards.fontSize = 22;
+            _shards = type.Text(_actions, "Shards", string.Empty, TextStyle.Label, centre, new Vector2(0, 178), new Vector2(880, 40));
             _shards.textWrappingMode = TextWrappingModes.NoWrap;
             _shards.color = UiColors.Parchment;
-            EquipButton = chrome.Button(_actions, "Equip", "EQUIP", centre, new Vector2(0, 92), new Vector2(900, 116), ButtonKind.Primary, ToggleWorn, IconId.Armory);
+            _equip = chrome.Button(_actions, "Equip", "EQUIP", centre, new Vector2(0, 92), new Vector2(900, 116), ButtonKind.Primary, ToggleWorn, IconId.Armory);
             LevelButton = chrome.Button(_actions, "LevelUp", "LEVEL UP", centre, new Vector2(-228, -32), new Vector2(444, 104), ButtonKind.Secondary, LevelUp, IconId.Shard);
-            RepairButton = chrome.Button(_actions, "Repair", "REPAIR", centre, new Vector2(228, -32), new Vector2(444, 104), ButtonKind.Secondary, Repair, IconId.Forge);
+            _repair = chrome.Button(_actions, "Repair", "REPAIR", centre, new Vector2(228, -32), new Vector2(444, 104), ButtonKind.Secondary, Repair, IconId.Forge);
+            // A broken item gives nothing, so mending it is the gold call and wearing it steps aside.
+            _repairFirst = chrome.Button(_actions, "RepairFirst", "REPAIR", centre, new Vector2(0, 92), new Vector2(900, 116), ButtonKind.Primary, Repair, IconId.Forge);
+            _equipAside = chrome.Button(_actions, "EquipAside", "EQUIP", centre, new Vector2(228, -32), new Vector2(444, 104), ButtonKind.Secondary, ToggleWorn, IconId.Armory);
             SellButton = chrome.Button(_actions, "Sell", "SELL", centre, new Vector2(-228, -146), new Vector2(444, 100), ButtonKind.Secondary, () => Part(Pending.Sell), IconId.Coin);
             SalvageButton = chrome.Button(_actions, "Salvage", "SALVAGE", centre, new Vector2(228, -146), new Vector2(444, 100), ButtonKind.Secondary, () => Part(Pending.Salvage), IconId.Shard);
-            foreach (var button in new[] { EquipButton, LevelButton, RepairButton, SellButton, SalvageButton }) button.LockedTap += reason => _ui.Deny(reason);
+            foreach (var button in new[] { _equip, _equipAside, LevelButton, _repair, _repairFirst, SellButton, SalvageButton }) button.LockedTap += reason => _ui.Deny(reason);
 
             _confirm = chrome.Panel(_card, "Confirm", bottom, new Vector2(0, 218), new Vector2(900, 380), PanelStyle.Row);
             _confirmText = type.Text(_confirm, "Text", string.Empty, TextStyle.Body, centre, new Vector2(0, 76), new Vector2(820, 170));
-            _confirmText.fontSize = 34;
+            _confirmText.fontSize = 38;
             KeepButton = chrome.Button(_confirm, "Keep", "KEEP IT", centre, new Vector2(-214, -100), new Vector2(404, 116), ButtonKind.Secondary, () =>
             {
                 _ui.Play(UiCue.Click);
@@ -269,7 +291,14 @@ namespace GaliosDen.Game.UI
             _icon.sprite = UiArt.Icon(GearUi.IconOf(item));
             _icon.color = item.IsBroken ? Color.Lerp(rarity, Color.black, 0.4f) : Color.Lerp(rarity, Color.white, 0.5f);
             _name.text = item.Name;
-            _kicker.text = (GearUi.Rarity(item) + " " + GearUi.SlotName(item.Slot)).ToUpperInvariant() + "  ·  LEVEL " + item.Level + " OF " + GearTuning.MaxLevel;
+            _pips.Show(item.Rarity, item.IsBroken);
+            _stamp.gameObject.SetActive(item.IsBroken);
+            PutForward(item.IsBroken);
+            _kicker.text = Loc.Join("\n", new[]
+            {
+                (GearUi.Rarity(item) + " " + GearUi.SlotName(item.Slot)).ToUpperInvariant(),
+                "LEVEL " + item.Level + " OF " + GearTuning.MaxLevel,
+            });
             _gleam.Show(item.IsShiny, item.Rarity == GearRarity.Legendary ? 1.5f : 1f);
             _kicker.color = Color.Lerp(rarity, Color.white, 0.2f);
 
@@ -292,12 +321,15 @@ namespace GaliosDen.Game.UI
                 bool on = i < LineCount;
                 _lineText[i].gameObject.SetActive(on);
                 _lineDelta[i].gameObject.SetActive(on);
+                _lineArrow[i].gameObject.SetActive(on && !compare.IsWorn && compare.Lines[i].Sign != 0);
                 if (!on) continue;
                 var line = compare.Lines[i];
                 _lineText[i].text = line.OnItem ? line.Text : line.Text + "  (lost)";
                 _lineText[i].color = line.OnItem ? (line.IsPrimary ? UiColors.Ivory : UiColors.Parchment) : UiColors.Faint;
                 _lineDelta[i].text = compare.IsWorn ? string.Empty : line.Sign == 0 ? "=" : line.ChangeText;
                 _lineDelta[i].color = line.Sign > 0 ? UiColors.Heal : line.Sign < 0 ? UiColors.Danger : UiColors.Faint;
+                _lineArrow[i].color = _lineDelta[i].color;
+                _lineArrow[i].rectTransform.localEulerAngles = new Vector3(0, 0, line.Sign > 0 ? 90f : -90f);
             }
 
             _compare.text = compare.WornLine ?? "You are wearing this.";
@@ -328,6 +360,16 @@ namespace GaliosDen.Game.UI
 
             SellButton.SetLabel("SELL  " + item.SellValue);
             SalvageButton.SetLabel("SALVAGE  " + item.SalvageValue);
+        }
+
+        /// <summary>Which call wears the gold: mending a broken item, else wearing it.</summary>
+        private void PutForward(bool broken)
+        {
+            _broken = broken;
+            _equip.gameObject.SetActive(!broken);
+            _repair.gameObject.SetActive(!broken);
+            _equipAside.gameObject.SetActive(broken);
+            _repairFirst.gameObject.SetActive(broken);
         }
 
         private static string WearLine(GearWear wear)

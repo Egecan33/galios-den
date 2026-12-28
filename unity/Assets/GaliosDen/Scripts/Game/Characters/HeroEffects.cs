@@ -74,10 +74,13 @@ namespace GaliosDen.Game.Characters
                 room++;
             }
 
+            // The blade's arc comes before the glows: every stroke needs it, and it is drawn only while one runs through.
+            bool arc = room-- > 0;
             bool lanternHalo = f.Lantern != null && room-- > 0;
             bool aura = (f.T.AuraColor.HasValue || f.Has(GeneId.GhostTouched)) && room-- > 0;
             bool ghostHalo = haunted && room-- > 0;
 
+            if (arc) model.SetTrail(art.glowAdditive, ArcColor(f.Spec.HeroClass));
             if (haunted) Ghost(f, model, art, mirrored, ghostHalo);
             if (f.Lantern != null) LanternGlow(f, model, art, lanternHalo);
             if (echo) Echo(f, model, art);
@@ -85,6 +88,18 @@ namespace GaliosDen.Game.Characters
             if (still) model.SetStill(StillPuffs(f, art));
             Streams(f, model, art);
             Material(f, model);
+        }
+
+        /// <summary>The arc of a plain blade: thin light in the weapon's own colour. The wardrobe's trails are brighter.</summary>
+        private static Color ArcColor(HeroClassId heroClass)
+        {
+            switch (heroClass)
+            {
+                case HeroClassId.Duelist: return Palette.Hex(0xD6E4FF).WithAlpha(0.85f);
+                case HeroClassId.Brute: return Palette.Hex(0xFFC890).WithAlpha(0.85f);
+                case HeroClassId.Alchemist: return Palette.Hex(0x8FF0E2).WithAlpha(0.8f);
+                default: return Palette.Hex(0xFFE2B8).WithAlpha(0.85f);
+            }
         }
 
         // ---------- Particle streams ----------

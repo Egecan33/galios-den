@@ -125,6 +125,66 @@ namespace GaliosDen.Game.Art
             }
         }
 
+        /// <summary>
+        /// Appends a solid with its shade painted into the vertices. Long faces
+        /// are halved until no edge passes <see cref="WorldShade.MaxEdge"/>;
+        /// the rule looks only at an edge's length, so both triangles along an
+        /// edge cut it at the same point and no crack opens.
+        /// </summary>
+        public void AppendShaded(Mesh mesh, Matrix4x4 matrix, Color tint, WorldShade shade, float tone)
+        {
+            int firstVertex = _vertices.Count;
+            int firstIndex = _triangles.Count;
+            Append(mesh, matrix, tint, false);
+
+            _halves.Clear();
+            _open.Clear();
+            for (int i = firstIndex; i < _triangles.Count; i++) _open.Add(_triangles[i]);
+            _triangles.RemoveRange(firstIndex, _triangles.Count - firstIndex);
+            const float limit = WorldShade.MaxEdge * WorldShade.MaxEdge;
+            while (_open.Count > 0)
+            {
+                int c = _open[_open.Count - 1], b = _open[_open.Count - 2], a = _open[_open.Count - 3];
+                _open.RemoveRange(_open.Count - 3, 3);
+                float ab = (_vertices[a] - _vertices[b]).sqrMagnitude;
+                float bc = (_vertices[b] - _vertices[c]).sqrMagnitude;
+                float ca = (_vertices[c] - _vertices[a]).sqrMagnitude;
+                float longest = Mathf.Max(ab, Mathf.Max(bc, ca));
+                if (longest <= limit)
+                {
+                    _triangles.Add(a);
+                    _triangles.Add(b);
+                    _triangles.Add(c);
+                    continue;
+                }
+
+                // Turn the triangle so its longest edge runs a to b.
+                if (longest == bc) { int t = a; a = b; b = c; c = t; }
+                else if (longest == ca) { int t = a; a = c; c = b; b = t; }
+                int m = Half(a, b);
+                _open.Add(a); _open.Add(m); _open.Add(c);
+                _open.Add(m); _open.Add(b); _open.Add(c);
+            }
+
+            for (int i = firstVertex; i < _vertices.Count; i++)
+            {
+                _colors[i] = shade.Paint(_vertices[i], _normals[i], _colors[i], tone);
+            }
+        }
+
+        private readonly Dictionary<long, int> _halves = new Dictionary<long, int>();
+        private readonly List<int> _open = new List<int>();
+
+        private int Half(int a, int b)
+        {
+            long key = a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a;
+            if (_halves.TryGetValue(key, out int middle)) return middle;
+            middle = _vertices.Count;
+            Add((_vertices[a] + _vertices[b]) * 0.5f, (_normals[a] + _normals[b]).normalized, (_colors[a] + _colors[b]) * 0.5f, SolidUv);
+            _halves[key] = middle;
+            return middle;
+        }
+
         public Mesh ToMesh(string name)
         {
             var mesh = new Mesh { name = name };

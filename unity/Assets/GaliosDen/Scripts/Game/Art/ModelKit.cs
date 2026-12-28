@@ -76,18 +76,52 @@ namespace GaliosDen.Game.Art
             var go = new GameObject("BlobShadow");
             var t = go.transform;
             t.SetParent(parent, false);
-            t.localPosition = new Vector3(0, 0.02f, 0);
+            // Over slabs, carpets and their borders, under the lamps' pools.
+            t.localPosition = new Vector3(0, 0.034f, 0);
             t.localEulerAngles = new Vector3(90, 0, 0);
             t.localScale = new Vector3(radius * 2, radius * 2, 1);
-            go.AddComponent<MeshFilter>().sharedMesh = MeshFactory.Quad;
+            go.AddComponent<MeshFilter>().sharedMesh = Blob;
             var renderer = go.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = _art.glowAlpha;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             _block.Clear();
-            _block.SetColor(ColorId, new Color(0, 0, 0, 0.55f));
+            _block.SetColor(ColorId, new Color(0.05f, 0.02f, 0.09f, 0.82f));
             renderer.SetPropertyBlock(_block);
             return t;
+        }
+
+        private static Mesh _blob;
+
+        /// <summary>
+        /// The shadow under a figure, one unit across in the XY plane: tight and
+        /// dark between the feet, then a wide soft skirt. Two layers in one mesh,
+        /// so it is still a single draw.
+        /// </summary>
+        private static Mesh Blob
+        {
+            get
+            {
+                if (_blob != null) return _blob;
+                float[] radii = { 0f, 0.2f, 0.32f, 0.45f, 0.62f };
+                float[] alpha = { 1f, 0.92f, 0.56f, 0.24f, 0f };
+                const int sides = 20;
+                var b = new WorldMeshBuilder();
+                Vector3 At(int ring, int i)
+                {
+                    float a = i * Mathf.PI * 2f / sides;
+                    return new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0) * radii[ring];
+                }
+
+                for (int ring = 0; ring + 1 < radii.Length; ring++)
+                {
+                    Color inner = new Color(1, 1, 1, alpha[ring]), outer = new Color(1, 1, 1, alpha[ring + 1]);
+                    for (int i = 0; i < sides; i++) b.Quad(At(ring, i), At(ring + 1, i), At(ring + 1, i + 1), At(ring, i + 1), inner, outer, outer, inner);
+                }
+
+                _blob = b.ToMesh("GD_Blob");
+                return _blob;
+            }
         }
 
         public void Recolor(Renderer renderer, Color color, float emission = 0)

@@ -255,6 +255,7 @@ namespace GaliosDen.Core.Meta
                 taughtMight = heir.TaughtMight,
                 taughtClass = heir.Training == TrainingState.None ? string.Empty : heir.TaughtClass.ToString(),
                 techniquePercent = heir.TechniquePercent,
+                lessonsEnded = heir.LessonsEnded ?? 0,
             };
 
         public static Heir LoadHeir(HeirRecord record)
@@ -291,6 +292,7 @@ namespace GaliosDen.Core.Meta
                 heir.TrainingDone = Math.Max(0, Math.Min(FamilyTuning.TrainingSteps, record.trainingDone));
                 heir.TaughtMight = Math.Max(0, Math.Min(FamilyTuning.TaughtMightCap, record.taughtMight));
                 heir.TechniquePercent = Math.Max(0, Math.Min(100, record.techniquePercent));
+                if (record.lessonsEnded > 0) heir.LessonsEnded = record.lessonsEnded;
                 if (TryParse(record.taughtClass, out HeroClassId taught)) heir.TaughtClass = taught;
             }
 
@@ -337,7 +339,7 @@ namespace GaliosDen.Core.Meta
             int? sagaEndedBy = record.sagaEndedById >= 0 ? record.sagaEndedById : (int?)null;
             var bloodline = Bloodline.Restore(manor, family, heirs, record.currentId, offer, record.rerollsUsed, sagaEndedBy,
                 record.namePending || unnamed);
-            if (record.livingVersion >= LivingVersion) bloodline.ResumeTime(record.year, record.suitorCalls);
+            if (record.livingVersion >= LivingVersion) bloodline.ResumeTime(record.year, record.suitorCalls, record.suitorHouse);
             else FamilyMigration.Apply(bloodline, Lineage.Names.For(language));
             bloodline.ResumeChronicle(LoadChronicle(record.chronicle));
             return bloodline;
@@ -396,6 +398,7 @@ namespace GaliosDen.Core.Meta
                 livingVersion = LivingVersion,
                 year = bloodline.Year,
                 suitorCalls = bloodline.SuitorCallsUsed,
+                suitorHouse = bloodline.SuitorHouse ?? string.Empty,
             };
             foreach (var heir in bloodline.All) record.heirs.Add(SaveHeir(heir));
             foreach (var child in bloodline.PendingOffer) record.offer.Add(SaveHeir(child));

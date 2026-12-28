@@ -212,6 +212,19 @@ msgstr """"
             Assert.That(LangRules.Number("1.5", "en"), Is.EqualTo("1.5"));
         }
 
+        [TestCase("46%", "tr", "%46")]
+        [TestCase("3.2%", "tr", "%3,2")]
+        [TestCase("+15%", "tr", "+%15")]
+        [TestCase("46%", "de", "46\u00A0%")]
+        [TestCase("3.2%", "es", "3,2\u00A0%")]
+        [TestCase("46%", "en", "46%")]
+        [TestCase("1:05", "tr", "1:05")]
+        [TestCase("%", "tr", "%")]
+        public void A_percentage_on_its_own_is_written_the_languages_way(string english, string language, string expected)
+        {
+            Assert.That(LangRules.Percent(english, language), Is.EqualTo(expected));
+        }
+
         [TestCase("3", TurkishSuffix.Case.Locative, "3'te")]
         [TestCase("3", TurkishSuffix.Case.Dative, "3'e")]
         [TestCase("6", TurkishSuffix.Case.Dative, "6'ya")]

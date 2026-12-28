@@ -395,6 +395,37 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
+        public void A_ward_eats_a_slash_and_never_the_weak_spot()
+        {
+            // The weak spot is the turn's only blow: under the ward, half the turns against these four could do nothing at all.
+            var fights = Fights(Knight(GeneId.Loudmouth), PilotSkill.Perfect, 60, 5, 2)
+                .Where(f => f.Encounter.EliteTrait == EliteTrait.Warded && f.Encounter.WeakSpotPercent > 0).ToList();
+            Assert.That(fights.Count, Is.GreaterThanOrEqualTo(2), "no Warded elite with a weak spot in the sample");
+            int spots = 0;
+            foreach (var fight in fights)
+            {
+                spots += fight.Events.Count(e => e.Kind == DuelEventKind.EnemyHit && e.Source == BlowSource.WeakSpot);
+                int turns = 0;
+                bool heroTurn = false, landed = false, warded = false;
+                foreach (var e in fight.Events)
+                {
+                    if (e.Kind == DuelEventKind.TurnChanged)
+                    {
+                        if (heroTurn && warded && !landed) turns++;
+                        heroTurn = e.Turn == DuelTurn.Hero;
+                        landed = warded = false;
+                    }
+                    else if (heroTurn && Says(e, DuelNote.Warded)) warded = true;
+                    else if (heroTurn && e.Kind == DuelEventKind.EnemyHit) landed = true;
+                }
+
+                Assert.That(turns, Is.EqualTo(0), $"{fight.Encounter.Enemy.Name}: a perfect turn that did nothing");
+            }
+
+            Assert.That(spots, Is.GreaterThan(0), "no weak spot was ever hit");
+        }
+
+        [Test]
         public void A_Frenzied_elite_hits_harder_under_half_health_and_says_so_once()
         {
             var fights = EliteFights(EliteTrait.Frenzied, PilotSkill.Human);

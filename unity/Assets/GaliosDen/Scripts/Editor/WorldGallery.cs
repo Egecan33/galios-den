@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Minigames;
 using GaliosDen.Core.Model;
 using GaliosDen.Core.World;
@@ -101,6 +102,7 @@ namespace GaliosDen.Editor
             var fx = new FxFactory(art, fxRoot);
             var kit = new ModelKit(art);
             var cast = new CastBuilder(kit);
+            _heroes = new HeroModelFactory(kit);
             var dungeon = new GameObject("Dungeon").AddComponent<DungeonView>();
             dungeon.transform.SetParent(world, false);
             dungeon.Initialise(kit, fx);
@@ -159,7 +161,7 @@ namespace GaliosDen.Editor
                 var hero = new GameObject("Hero").transform;
                 hero.SetParent(world, false);
                 hero.position = new Vector3(0, 0, HeroZ);
-                cast.Knight(hero, CastBuilder.KnightColors.Hero, 1f);
+                Heir(hero, HeroClassId.Knight);
                 Object.DestroyImmediate(Capture(camera, dungeon.Rooms.CameraPose, world, Path.Combine(folder, file + ".png")));
                 Object.DestroyImmediate(hero.gameObject);
                 dungeon.Rooms.Hide();
@@ -174,7 +176,7 @@ namespace GaliosDen.Editor
                 heir.SetParent(dungeon.Hall.transform, false);
                 heir.position = dungeon.Hall.HeirSpot.position;
                 heir.rotation = dungeon.Hall.HeirSpot.rotation;
-                cast.Knight(heir, CastBuilder.KnightColors.Hero, 1f);
+                Heir(heir, HeroClassId.Knight);
                 if (Wanted(only, "hall", "hall"))
                 {
                     Object.DestroyImmediate(Capture(camera, dungeon.Hall.HallPose, world, Path.Combine(folder, "hall.png")));
@@ -185,18 +187,13 @@ namespace GaliosDen.Editor
                 {
                     heir.gameObject.SetActive(false);
                     var children = new List<GameObject>();
-                    var colors = new[]
-                    {
-                        CastBuilder.KnightColors.Hero, CastBuilder.KnightColors.Mirror, CastBuilder.KnightColors.Hero,
-                        CastBuilder.KnightColors.Mirror, CastBuilder.KnightColors.Hero,
-                    };
                     for (int i = 0; i < dungeon.Hall.ChildSpots.Length; i++)
                     {
                         var spot = dungeon.Hall.ChildSpots[i];
                         var child = new GameObject("Child " + i).transform;
                         child.SetParent(dungeon.Hall.transform, false);
                         child.SetPositionAndRotation(spot.position, spot.rotation);
-                        cast.Knight(child, colors[i], 1f);
+                        Heir(child, (HeroClassId)(i % 5));
                         child.localScale = Vector3.one * 0.8f;
                         children.Add(child.gameObject);
                     }
@@ -213,6 +210,11 @@ namespace GaliosDen.Editor
 
             Debug.Log($"World gallery: {written} images in {folder}");
         }
+
+        private static HeroModelFactory _heroes;
+
+        /// <summary>The hero the game draws, so a place is judged with the figure that stands in it.</summary>
+        private static void Heir(Transform at, HeroClassId heroClass) => _heroes.Build(at, heroClass, null, HeroLooks.Default);
 
         internal static Camera CreateCamera()
         {
@@ -256,7 +258,7 @@ namespace GaliosDen.Editor
             var hero = new GameObject("Hero").transform;
             hero.SetParent(root, false);
             hero.position = new Vector3(0, 0, HeroZ);
-            cast.Knight(hero, CastBuilder.KnightColors.Hero, 1f);
+            Heir(hero, HeroClassId.Knight);
 
             EnemyDefinition definition = null;
             foreach (var candidate in EnemyCatalog.Commons)
@@ -284,7 +286,7 @@ namespace GaliosDen.Editor
             var hero = new GameObject("Hero").transform;
             hero.SetParent(root, false);
             hero.position = new Vector3(0, 0, HeroZ);
-            cast.Knight(hero, CastBuilder.KnightColors.Hero, 1f);
+            Heir(hero, HeroClassId.Knight);
             var enemy = new GameObject("Boss").transform;
             enemy.SetParent(root, false);
             var rig = cast.Enemy(enemy, boss);

@@ -19,7 +19,8 @@ namespace GaliosDen.Game.Challenges.Views
     public sealed class SpikeRunView : MinigameView
     {
         private const int RowPool = 6;
-        private const float TopY = 540f;
+        private const float TopY = 460f;
+        private const float HudY = 534f;
         private const float BottomY = -800f;
         private const float AfterSeconds = 0.35f;
 
@@ -30,9 +31,11 @@ namespace GaliosDen.Game.Challenges.Views
         private RectTransform _hero;
         private Image _heroDisc;
         private Image _heroIcon;
+        private ArcGraphic _heroRing;
         private TimeBar _time;
         private TextMeshProUGUI _coinsLabel;
         private Image _coinIcon;
+        private Image _hud;
         private PipRow _hits;
         private RingBursts _bursts;
         private readonly Row[] _rows = new Row[RowPool];
@@ -76,18 +79,21 @@ namespace GaliosDen.Game.Challenges.Views
             }
 
             _heroRow = Draw.Sliced(Back, "HeroRow", Color.white, new Vector2(0f, HeroY), new Vector2(ActionSpace.HalfWidth * 2f - 40f, 12f));
-            _time = new TimeBar(Cues, "Time", new Vector2(0f, 690f), 640f, 16f);
-            _coinIcon = Draw.Image(Back, "CoinIcon", Art.SpriteFactory.Coin, Color.white, new Vector2(-300f, 596f), new Vector2(54f, 54f));
-            _coinsLabel = Draw.Text(S.Ui, Back, "Coins", "0", 40f, Color.white, new Vector2(-200f, 596f), new Vector2(160f, 60f));
+            _time = new TimeBar(Cues, "Time", new Vector2(0f, HudY), 420f, 22f);
+            _hud = Draw.Sliced(Back, "Hud", ChallengeTheme.Plate, new Vector2(0f, HudY), new Vector2(980f, 80f));
+            _coinIcon = Draw.Image(Back, "CoinIcon", Art.SpriteFactory.Coin, Color.white, new Vector2(-436f, HudY), new Vector2(62f, 62f));
+            _coinsLabel = Draw.Text(S.Ui, Back, "Coins", "0", 48f, Color.white, new Vector2(-310f, HudY), new Vector2(160f, 64f));
             _coinsLabel.alignment = TextAlignmentOptions.Left;
-            _hits = new PipRow(Back, "Hit", 3, ChallengeSprites.Spike, 46f);
+            _hits = new PipRow(Back, "Hit", 3, ChallengeSprites.Spike, 56f);
 
             _laneGlow = Draw.Sliced(Cues, "LaneGlow", Color.white, Vector2.zero, new Vector2(laneWidth, 150f));
             for (int i = 0; i < RowPool; i++) _rows[i] = new Row(Cues, i);
             _hero = Draw.Group(Cues, "Hero");
-            _heroDisc = Draw.Image(_hero, "Disc", ChallengeSprites.Dot, Color.white, Vector2.zero, new Vector2(132f, 132f));
+            _heroDisc = Draw.Image(_hero, "Disc", ChallengeSprites.Dot, Color.white, Vector2.zero, new Vector2(140f, 140f));
+            _heroRing = Draw.Arc(_hero, "Ring", 72f, 8f, Color.white);
+            _heroRing.Halo = 5f;
             _heroIcon = Draw.Image(_hero, "Icon", ChallengeSprites.Shield, Color.white, Vector2.zero, new Vector2(78f, 78f));
-            _bursts = new RingBursts(Cues, "Burst", 6);
+            _bursts = new RingBursts(Cues, "Burst", 7);
         }
 
         protected override void OnBind()
@@ -107,9 +113,10 @@ namespace GaliosDen.Game.Challenges.Views
             _heroRow.color = ChallengeTheme.Fade(Theme.Gold, 0.45f);
             _heroDisc.color = ChallengeTheme.Obsidian;
             _heroIcon.color = Theme.Gold;
+            _heroRing.color = Theme.GoldPale;
             _coinsLabel.color = Theme.GoldPale;
-            _hits.Layout(3, new Vector2(240f, 596f), 58f);
-            _hits.Set(0, Theme.Danger, ChallengeTheme.Fade(Theme.Ivory, 0.25f));
+            _hits.Layout(3, new Vector2(360f, HudY), 64f);
+            _hits.Set(0, Theme.Danger, ChallengeTheme.Fade(Theme.Ivory, 0.35f));
             _time.Set(1f, Theme.Ivory);
         }
 
@@ -166,7 +173,7 @@ namespace GaliosDen.Game.Challenges.Views
             if (_run.Hits != _hitsShown)
             {
                 _hitsShown = _run.Hits;
-                _hits.Set(Mathf.Min(_hitsShown, 3), Theme.Danger, ChallengeTheme.Fade(Theme.Ivory, 0.25f));
+                _hits.Set(Mathf.Min(_hitsShown, 3), Theme.Danger, ChallengeTheme.Fade(Theme.Ivory, 0.35f));
             }
 
             float left = _run.Duration > 0 ? 1f - now / (float)_run.Duration : 0f;
@@ -187,7 +194,7 @@ namespace GaliosDen.Game.Challenges.Views
             }
             else if (row.CoinLane == lane)
             {
-                _bursts.Fire(at, 30f, 110f, Theme.Gold, 0.3f, 8f);
+                _bursts.Rays(at, 60f, 150f, Theme.Gold, 10, 0.35f, 40f);
                 S.Feedback.Play(Sfx.Coin, 0.55f, 1f + 0.04f * _run.Coins);
                 LightLane(lane, Theme.Gold);
             }
@@ -208,7 +215,8 @@ namespace GaliosDen.Game.Challenges.Views
         {
             base.OnJudged(verdict, index);
             var c = verdict.Judgement == StrikeJudgement.Perfect ? Theme.Gold : verdict.Landed ? Theme.Ivory : Theme.Danger;
-            _bursts.Fire(new Vector2(_heroX, HeroY), 60f, 260f, c, 0.45f, 14f);
+            _bursts.Fire(new Vector2(_heroX, HeroY), 60f, 260f, c, 0.45f, 16f);
+            if (verdict.Landed) _bursts.Rays(new Vector2(_heroX, HeroY), 100f, 330f, Theme.GoldPale, 16, 0.55f, 80f);
         }
 
         protected override void OnUnbind()
@@ -223,6 +231,8 @@ namespace GaliosDen.Game.Challenges.Views
         private sealed class Row
         {
             private readonly RectTransform _root;
+            private readonly Image[] _pads = new Image[3];
+            private readonly Image[] _shades = new Image[3];
             private readonly Image[] _spikes = new Image[3];
             private readonly Image[] _coins = new Image[3];
             private readonly Image _band;
@@ -237,8 +247,11 @@ namespace GaliosDen.Game.Challenges.Views
                 for (int lane = 0; lane < 3; lane++)
                 {
                     var at = new Vector2(LaneX(lane - 1), 0f);
+                    // A red pad across the lane and a dark edge under the spike: danger reads over any floor.
+                    _pads[lane] = Draw.Sliced(_root, "Pad" + lane, Color.white, at, new Vector2(300f, 96f));
+                    _shades[lane] = Draw.Image(_root, "Shade" + lane, ChallengeSprites.Spike, Color.white, at + new Vector2(0f, 4f), new Vector2(186f, 162f));
                     _spikes[lane] = Draw.Image(_root, "Spike" + lane, ChallengeSprites.Spike, Color.white, at, new Vector2(150f, 130f));
-                    _coins[lane] = Draw.Image(_root, "Coin" + lane, Art.SpriteFactory.Coin, Color.white, at, new Vector2(84f, 84f));
+                    _coins[lane] = Draw.Image(_root, "Coin" + lane, Art.SpriteFactory.Coin, Color.white, at, new Vector2(100f, 100f));
                 }
 
                 _root.gameObject.SetActive(false);
@@ -258,10 +271,18 @@ namespace GaliosDen.Game.Challenges.Views
                     if (fresh || passed)
                     {
                         Draw.Show(_spikes[lane], spike);
+                        Draw.Show(_shades[lane], spike);
+                        Draw.Show(_pads[lane], spike);
                         Draw.Show(_coins[lane], coin);
                     }
 
-                    if (spike) Draw.Alpha(_spikes[lane], theme.Danger, alpha);
+                    if (spike)
+                    {
+                        Draw.Alpha(_spikes[lane], theme.Danger, alpha);
+                        Draw.Alpha(_shades[lane], ChallengeTheme.Halo, alpha);
+                        Draw.Alpha(_pads[lane], theme.Danger, alpha * 0.3f);
+                    }
+
                     if (coin) _coins[lane].color = new Color(1f, 1f, 1f, alpha);
                 }
 

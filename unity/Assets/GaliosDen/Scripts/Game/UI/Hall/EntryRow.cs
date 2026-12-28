@@ -50,26 +50,33 @@ namespace GaliosDen.Game.UI
 
             row.Title = ui.Type.Text(rt, "Title", title, TextStyle.BodyStrong, left, new Vector2(textX, -22), new Vector2(textWidth, 44), TextAlignmentOptions.Left);
             row.Title.rectTransform.pivot = new Vector2(0, 1);
-            row.Title.fontSize = 32;
+            row.Title.enableAutoSizing = true;
+            row.Title.fontSizeMin = UiSpace.MinText;
+            row.Title.fontSizeMax = 36;
             row.Title.textWrappingMode = TextWrappingModes.NoWrap;
             row.Title.overflowMode = TextOverflowModes.Ellipsis;
 
-            row.Kicker = ui.Type.Text(rt, "Kicker", kicker ?? string.Empty, TextStyle.Label, new Vector2(1, 1), new Vector2(-28 - rightInset, -30), new Vector2(360, 30), TextAlignmentOptions.Right);
+            row.Kicker = ui.Type.Text(rt, "Kicker", kicker ?? string.Empty, TextStyle.Label, new Vector2(1, 1), new Vector2(-28 - rightInset, -27), new Vector2(420, 36), TextAlignmentOptions.Right);
             row.Kicker.rectTransform.pivot = new Vector2(1, 1);
-            row.Kicker.fontSize = 21;
+            row.Kicker.fontSize = UiSpace.MinText;
+            row.Kicker.characterSpacing = 2f;
             row.Kicker.color = UiColors.Gold;
             row.Kicker.textWrappingMode = TextWrappingModes.NoWrap;
 
+            // The title takes what the kicker leaves on their shared line, so the two never meet.
+            float kickerWidth = string.IsNullOrEmpty(kicker) ? 0f : TextPipe.Preferred(row.Kicker, kicker).x + UiSpace.M;
+            row.Title.rectTransform.sizeDelta = new Vector2(textWidth - kickerWidth, 44f);
+
             row.Body = ui.Type.Text(rt, "Body", body ?? string.Empty, TextStyle.Caption, left, new Vector2(textX, -72), new Vector2(textWidth, 40), TextAlignmentOptions.TopLeft);
             row.Body.rectTransform.pivot = new Vector2(0, 1);
-            row.Body.fontSize = 27;
+            row.Body.fontSize = UiSpace.MinText;
             row.Body.color = TypeKit.Parchment;
             row.Body.rectTransform.sizeDelta = new Vector2(textWidth, 40f);
             float bodyHeight = 0f;
             if (!string.IsNullOrEmpty(body))
             {
                 row.Body.ForceMeshUpdate(true);
-                bodyHeight = Mathf.Max(row.Body.preferredHeight, row.Body.GetPreferredValues(body, textWidth, 0).y);
+                bodyHeight = Mathf.Max(row.Body.preferredHeight, TextPipe.Preferred(row.Body, body, textWidth).y);
             }
 
             row.Body.rectTransform.sizeDelta = new Vector2(textWidth, bodyHeight);

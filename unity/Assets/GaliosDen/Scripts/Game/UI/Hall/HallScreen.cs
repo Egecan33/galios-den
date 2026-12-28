@@ -125,6 +125,9 @@ namespace GaliosDen.Game.UI
         private Image _quill;
         private Button _renameButton;
         private RollingNumber _wallet;
+        private TextMeshProUGUI _walletText;
+        private RectTransform _walletPill;
+        private RectTransform _generationPill;
         private RectTransform _coin;
         private TextMeshProUGUI _generation;
         private CarvedButton _settings;
@@ -133,6 +136,7 @@ namespace GaliosDen.Game.UI
         private RectTransform _tabBar;
         private readonly TabButton[] _tabs = new TabButton[TabCount];
         private RectTransform _underline;
+        private RectTransform _lit;
         private Spring _underlineX;
         private readonly HallPage[] _pages = new HallPage[TabCount];
         private readonly RectTransform[] _sheets = new RectTransform[TabCount];
@@ -288,15 +292,15 @@ namespace GaliosDen.Game.UI
             UiKit.SubCanvas(_header, true);
             var top = new Vector2(0.5f, 1f);
 
-            _crest = _ui.Chrome.Medallion(_header, "Crest", new Vector2(0, 1), new Vector2(92, -96), 116, IconId.Bloodline, Palette.Cape, UiColors.Ivory);
-            _settings = _ui.Chrome.Button(_header, "Settings", null, new Vector2(1, 1), new Vector2(-92, -96), new Vector2(112, 112), ButtonKind.Secondary,
+            _crest = _ui.Chrome.Medallion(_header, "Crest", new Vector2(0, 1), new Vector2(UiSpace.Edge + UiSpace.Row * 0.5f, -96), UiSpace.Row, IconId.Bloodline, Palette.Cape, UiColors.Ivory);
+            _settings = _ui.Chrome.Button(_header, "Settings", null, new Vector2(1, 1), new Vector2(-UiSpace.Edge - UiSpace.Row * 0.5f, -96), new Vector2(UiSpace.Row, UiSpace.Row), ButtonKind.Secondary,
                 () =>
                 {
                     _ui.Play(UiCue.Click);
                     OpenSettings?.Invoke();
                 }, IconId.Settings);
 
-            _title = _ui.Type.Text(_header, "Title", "GABALIO'S DEN", TextStyle.Title, top, new Vector2(0, -88), new Vector2(740, 124));
+            _title = _ui.Type.Text(_header, "Title", "GABALIO'S DEN", TextStyle.Title, top, new Vector2(0, -88), new Vector2(724, 124));
             // The longer name must stay between the crest and the settings cog: it shrinks to its box.
             _title.enableAutoSizing = true;
             _title.fontSizeMax = 98;
@@ -307,7 +311,8 @@ namespace GaliosDen.Game.UI
 
             // The house line is a button: a tap opens the sheet that renames the house. The quill says so.
             var rename = UiKit.Rect(_header, "RenameHouse", top, new Vector2(0, -170), new Vector2(760, RenameTapHeight));
-            UiKit.Image(rename, null, new Color(0, 0, 0, 0), false, true);
+            // The tap reaches past the line to a thumb's 122 units; nothing else here takes a tap.
+            UiKit.Image(rename, null, new Color(0, 0, 0, 0), false, true).raycastPadding = new Vector4(0, -14, 0, -14);
             _renameButton = rename.gameObject.AddComponent<Button>();
             _renameButton.transition = Selectable.Transition.None;
             var navigation = _renameButton.navigation;
@@ -326,27 +331,50 @@ namespace GaliosDen.Game.UI
             _house.textWrappingMode = TextWrappingModes.NoWrap;
             _house.enableAutoSizing = true;
             _house.fontSizeMax = 42;
-            _house.fontSizeMin = 28;
+            _house.fontSizeMin = UiSpace.MinText;
             _quill = _ui.Chrome.Icon(_header, "Quill", IconId.Quill, top, new Vector2(300, -164), 34, UiColors.Gold.WithAlpha(0.85f));
 
-            var wallet = _ui.Chrome.Panel(_header, "Wallet", top, new Vector2(-176, -246), new Vector2(316, 84), PanelStyle.Row);
-            _coin = UiKit.Rect(wallet, "Coin", new Vector2(0, 0.5f), new Vector2(52, 0), new Vector2(54, 54));
+            // Two pills, each as wide as its words need, centred together under the name (see LayoutPills).
+            _walletPill = _ui.Chrome.Panel(_header, "Wallet", top, new Vector2(-176, PillY), new Vector2(316, PillHeight), PanelStyle.Row);
+            _coin = UiKit.Rect(_walletPill, "Coin", new Vector2(0, 0.5f), new Vector2(50, 0), new Vector2(54, 54));
             UiKit.Image(_coin, SpriteFactory.Coin, Color.white);
-            var walletText = _ui.Type.Text(wallet, "Gold", "0", TextStyle.Number, new Vector2(0, 0.5f), new Vector2(178, 1), new Vector2(190, 70), TextAlignmentOptions.Left);
-            walletText.color = UiColors.Gold;
-            walletText.textWrappingMode = TextWrappingModes.NoWrap;
-            _wallet = RollingNumber.On(walletText);
+            _walletText = _ui.Type.Text(_walletPill, "Gold", "0", TextStyle.Number, new Vector2(0, 0.5f), new Vector2(PillTextX, 1), new Vector2(190, 70), TextAlignmentOptions.Left);
+            _walletText.rectTransform.pivot = new Vector2(0, 0.5f);
+            _walletText.color = UiColors.Gold;
+            _walletText.textWrappingMode = TextWrappingModes.NoWrap;
+            _wallet = RollingNumber.On(_walletText);
 
-            var generation = _ui.Chrome.Panel(_header, "Generation", top, new Vector2(176, -246), new Vector2(316, 84), PanelStyle.Row);
-            _ui.Chrome.Icon(generation, "Icon", IconId.Family, new Vector2(0, 0.5f), new Vector2(50, 0), 46, UiColors.Gold);
-            _generation = _ui.Type.Text(generation, "Text", "GENERATION I", TextStyle.Label, new Vector2(0, 0.5f), new Vector2(196, 0), new Vector2(220, 60), TextAlignmentOptions.Left);
+            _generationPill = _ui.Chrome.Panel(_header, "Generation", top, new Vector2(176, PillY), new Vector2(316, PillHeight), PanelStyle.Row);
+            _ui.Chrome.Icon(_generationPill, "Icon", IconId.Family, new Vector2(0, 0.5f), new Vector2(50, 0), 50, UiColors.Gold);
+            _generation = _ui.Type.Text(_generationPill, "Text", "GENERATION I", TextStyle.Label, new Vector2(0, 0.5f), new Vector2(PillTextX, 0), new Vector2(220, 60), TextAlignmentOptions.Left);
+            _generation.rectTransform.pivot = new Vector2(0, 0.5f);
             _generation.textWrappingMode = TextWrappingModes.NoWrap;
             _generation.color = TypeKit.Ivory;
             _generation.characterSpacing = 3f;
-            _generation.fontSize = 24;
-            _generation.enableAutoSizing = true;
-            _generation.fontSizeMin = 18;
-            _generation.fontSizeMax = 24;
+            _generation.fontSize = UiSpace.MinText;
+        }
+
+        private const float PillY = -246f;
+        private const float PillHeight = 84f;
+
+        /// <summary>Where a pill's words start (after its icon), and the room left after them.</summary>
+        private const float PillTextX = 90f;
+        private const float PillPad = 30f;
+
+        /// <summary>Sizes the two pills to their words, whatever the language, and centres the pair.</summary>
+        private void LayoutPills()
+        {
+            float gold = Mathf.Ceil(TextPipe.Preferred(_walletText, _family.Wallet.ToString()).x) + 6f;
+            float years = Mathf.Ceil(TextPipe.Preferred(_generation, _generation.text).x) + 6f;
+            float wallet = Mathf.Max(260f, PillTextX + gold + PillPad);
+            float generation = Mathf.Max(260f, PillTextX + years + PillPad);
+            float left = -(wallet + UiSpace.Gap + generation) * 0.5f;
+            _walletPill.sizeDelta = new Vector2(wallet, PillHeight);
+            _walletPill.anchoredPosition = new Vector2(left + wallet * 0.5f, PillY);
+            _walletText.rectTransform.sizeDelta = new Vector2(wallet - PillTextX - 12f, 70f);
+            _generationPill.sizeDelta = new Vector2(generation, PillHeight);
+            _generationPill.anchoredPosition = new Vector2(left + wallet + UiSpace.Gap + generation * 0.5f, PillY);
+            _generation.rectTransform.sizeDelta = new Vector2(generation - PillTextX - 12f, 60f);
         }
 
         private void BuildTabBar()
@@ -361,6 +389,10 @@ namespace GaliosDen.Game.UI
             plate.offsetMax = new Vector2(40, 0);
             _ui.Chrome.Dress(plate, PanelStyle.Glass);
 
+            // The open tab stands on a lit plate that slides with the gold bar: a shape, not only a colour, says which one it is.
+            var lit = _ui.Chrome.Sprite(_tabBar, "Lit", UiArt.FillSmall, new Vector2(0.5f, 0.5f), new Vector2(TabX(HallTab.Descend), LitY), new Vector2(TabWidth, TabBarHeight - 28f), Color.white, true);
+            lit.gameObject.AddComponent<VerticalGradient>().Set(UiColors.Gold.WithAlpha(0.3f), UiColors.Gold.WithAlpha(0.04f));
+            _lit = lit.rectTransform;
             var row = UiKit.Rect(_tabBar, "Tabs", new Vector2(0.5f, 0.5f), new Vector2(0, -6), new Vector2(TabWidth * TabCount, TabBarHeight));
             for (int i = 0; i < TabOrder.Length; i++)
             {
@@ -369,12 +401,14 @@ namespace GaliosDen.Game.UI
                 _tabs[index] = TabButton.Create(_ui, row, TabNames[index], TabIcons[index], new Vector2(TabX(tab), 0), new Vector2(TabWidth, TabBarHeight - 20), () => Select(tab));
             }
 
-            _underline = _ui.Chrome.Sprite(row, "Underline", UiArt.Pill, new Vector2(0.5f, 1f), new Vector2(0, -8), new Vector2(92, 8), UiColors.Gold, true).rectTransform;
+            _underline = _ui.Chrome.Sprite(row, "Underline", UiArt.Pill, new Vector2(0.5f, 1f), new Vector2(0, -8), new Vector2(116, 8), UiColors.Gold, true).rectTransform;
             _underline.GetComponent<Image>().pixelsPerUnitMultiplier = 8f;
             _underlineX = new Spring(TabX(HallTab.Descend));
             // A spring born at its target never steps, so the pill is put under DESCEND now, not left in the middle (Manor).
             _underline.anchoredPosition = new Vector2(_underlineX.Value, -8f);
         }
+
+        private const float LitY = -10f;
 
         private static float TabX(HallTab tab) => (Array.IndexOf(TabOrder, tab) - (TabCount - 1) * 0.5f) * TabWidth;
 
@@ -400,6 +434,7 @@ namespace GaliosDen.Game.UI
             _quill.rectTransform.anchoredPosition = new Vector2(nameWidth * 0.5f + QuillSpace * 0.5f - 6f, -160f);
             _generation.text = "YEAR " + bloodline.Year + "  \u00B7  GEN " + Lexicon.Roman(bloodline.Generation);
             _wallet.Set(_family.Wallet, Visible);
+            LayoutPills();
             var crest = HeroLooks.Crest(bloodline.Current.Look);
             _crest.Set(HouseStyle.Device, Color.Lerp(crest, Color.black, 0.25f), UiColors.Ivory);
             _ui.Chrome.SetCrest(crest);
@@ -699,6 +734,7 @@ namespace GaliosDen.Game.UI
             {
                 _underlineX.Step(Time.unscaledDeltaTime, 520f, 34f);
                 _underline.anchoredPosition = new Vector2(_underlineX.Value, -8f);
+                _lit.anchoredPosition = new Vector2(_underlineX.Value, LitY);
             }
         }
 
@@ -707,7 +743,7 @@ namespace GaliosDen.Game.UI
         private sealed class TabButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
         {
             /// <summary>Label size in canvas units (the canvas is 1080 wide); HomeLayoutTests holds a floor under it.</summary>
-            private const float LabelSize = 33f;
+            private const float LabelSize = 32f;
 
             private Image _icon;
             private Image _glow;
@@ -741,12 +777,12 @@ namespace GaliosDen.Game.UI
                 tab._label = ui.Type.Text(rt, "Label", name, TextStyle.BodyStrong, new Vector2(0.5f, 0.5f), new Vector2(0, -38), new Vector2(size.x - 4, 44));
                 tab._label.enableAutoSizing = true;
                 tab._label.fontSizeMax = LabelSize;
-                tab._label.fontSizeMin = LabelSize - 3;
+                tab._label.fontSizeMin = LabelSize - 0.5f; // on a 390x664 phone the canvas is wider than 1080, so 31.5 units are 30 px
                 tab._label.fontSize = LabelSize;
                 tab._label.textWrappingMode = TextWrappingModes.NoWrap;
                 tab._lock = ui.Chrome.Icon(rt, "Lock", IconId.Lock, new Vector2(0.5f, 0.5f), new Vector2(30, 54), 30, TypeKit.Parchment);
                 tab._lock.enabled = false;
-                tab._badge = ui.Chrome.Sprite(rt, "Badge", UiArt.Disc, new Vector2(0.5f, 0.5f), new Vector2(34, 52), new Vector2(18, 18), UiColors.Gold);
+                tab._badge = ui.Chrome.Sprite(rt, "Badge", UiArt.Disc, new Vector2(0.5f, 0.5f), new Vector2(36, 54), new Vector2(22, 22), UiColors.Gold);
                 tab._badge.enabled = false;
                 tab.SetActive(false);
                 return tab;
@@ -758,7 +794,7 @@ namespace GaliosDen.Game.UI
                 // A locked tab is still plainly a tab: dimmer than the others, with its lock, but readable.
                 var ink = _active ? UiColors.Gold : TypeKit.Parchment.WithAlpha(_locked ? 0.6f : 0.9f);
                 Motion.TintTo(_icon, ink, 0.18f);
-                _label.color = _active ? UiColors.Gold : TypeKit.Ivory.WithAlpha(_locked ? 0.7f : 0.95f);
+                _label.color = _active ? UiColors.Gold : TypeKit.Parchment.WithAlpha(_locked ? 0.7f : 1f);
                 Motion.TintTo(_glow, new Color(1f, 0.78f, 0.36f, _active ? 0.28f : 0f), 0.22f);
                 if (_active) Motion.Scale(_iconRt, 0.82f, 1f, 0.3f, Ease.OutBack);
             }

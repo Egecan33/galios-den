@@ -122,6 +122,12 @@ namespace GaliosDen.Core.Live
         /// <summary>The live day: the device's UTC day, or the latest day seen if the clock went back.</summary>
         public int Day => Guard.Today(_family.Clock);
 
+        /// <summary>The live day as a date. The Daily Den plays this one, so a clock set back brings no second den.</summary>
+        public DateTime Today => LiveCalendar.DateOf(Day);
+
+        /// <summary>The live day as yyyymmdd, the key of the Daily Den's bests.</summary>
+        public int TodayKey => LiveCalendar.DateKey(Day);
+
         public int Week => LiveCalendar.WeekOf(Day);
 
         public MutatorInfo Mutator => Mutators.ForDay(Day);
@@ -197,10 +203,15 @@ namespace GaliosDen.Core.Live
             return state;
         }
 
-        /// <summary>Claims a finished deed's rewards. Null when it is not finished or was claimed.</summary>
+        /// <summary>
+        /// Claims a finished deed's rewards. Null when it is not finished or was claimed. The day
+        /// turns first, so Renown claimed from a sheet left open over a season's end counts for
+        /// the new season; the finished deed in hand still pays.
+        /// </summary>
         public List<RewardResult> Claim(DeedState deed)
         {
             if (deed == null || !deed.CanClaim) return null;
+            Turn();
             deed.Claimed = true;
             var source = deed.Weekly ? RewardSource.WeeklyDeed : RewardSource.DailyDeed;
             var results = new List<RewardResult>();
@@ -224,6 +235,8 @@ namespace GaliosDen.Core.Live
         public HearthClaim ClaimHearth(out List<RewardResult> results)
         {
             results = new List<RewardResult>();
+            if (!CanClaimHearth) return null;
+            Turn();
             var claim = Hearth.Claim(Day);
             if (claim == null) return null;
             results.Add(Apply(claim.Gift, RewardSource.Hearth));

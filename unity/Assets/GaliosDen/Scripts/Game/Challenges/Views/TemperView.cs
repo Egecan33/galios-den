@@ -31,6 +31,7 @@ namespace GaliosDen.Game.Challenges.Views
         private static readonly string[] CountWords = { "1", "2" };
 
         private Image _track;
+        private Image _trackRim;
         private RectTransform _line;
         private Image _goodBand;
         private Image _perfectBand;
@@ -71,6 +72,9 @@ namespace GaliosDen.Game.Challenges.Views
 
         protected override void OnBuild()
         {
+            // A gold-lined lane like the slash chain's, and a plate under the score: both stay readable over the fire.
+            _trackRim = Draw.Sliced(Back, "TrackRim", Color.white, new Vector2(85f, TrackY), new Vector2(956f, 146f));
+            Draw.Sliced(Back, "ScorePlate", ChallengeTheme.Plate, new Vector2(0f, -275f), new Vector2(640f, 172f));
             _track = Draw.Sliced(Back, "Track", Color.white, new Vector2(85f, TrackY), new Vector2(950f, 140f));
             _results = new PipRow(Back, "Result", Beats, ChallengeSprites.Diamond, 40f);
             _goodMark = Draw.Image(Back, "GoodMark", ChallengeSprites.Diamond, Color.white, Vector2.zero, new Vector2(24f, 24f));
@@ -103,7 +107,8 @@ namespace GaliosDen.Game.Challenges.Views
             _pinged = 0;
             _bursts.Clear();
 
-            _track.color = ChallengeTheme.Fade(ChallengeTheme.Obsidian, 0.75f);
+            _track.color = ChallengeTheme.Obsidian;
+            _trackRim.color = ChallengeTheme.Fade(Theme.Pick(ChallengeTheme.Rim), 0.55f);
             var w = _temper.Windows;
             float goodWidth = (float)(w.GoodEarly + w.GoodLate) * _speed;
             float perfectWidth = (float)(w.PerfectEarly + w.PerfectLate) * _speed;
@@ -112,8 +117,8 @@ namespace GaliosDen.Game.Challenges.Views
             _goodBand.rectTransform.anchoredPosition = new Vector2((float)(w.GoodEarly - w.GoodLate) * 0.5f * _speed, 0f);
             _perfectBand.rectTransform.sizeDelta = new Vector2(Mathf.Max(8f, perfectWidth), 140f);
             _perfectBand.rectTransform.anchoredPosition = new Vector2((float)(w.PerfectEarly - w.PerfectLate) * 0.5f * _speed, 0f);
-            _goodBand.color = ChallengeTheme.Fade(Theme.Ivory, 0.2f);
-            _perfectBand.color = ChallengeTheme.Fade(Theme.Gold, Sense.EagleEye ? 0.75f : 0.5f);
+            _goodBand.color = ChallengeTheme.Fade(Theme.Ivory, 0.24f);
+            _perfectBand.color = ChallengeTheme.Fade(Theme.Gold, Sense.EagleEye ? 0.8f : 0.62f);
             _hammer.color = Theme.Ivory;
             _hammerPivot.localEulerAngles = new Vector3(0f, 0f, 35f);
 
@@ -214,6 +219,7 @@ namespace GaliosDen.Game.Challenges.Views
         {
             var times = _temper.BeatTimes;
             float late = (float)_temper.Windows.GoodLate * _speed;
+            bool next = true;
             for (int i = 0; i < Beats && i < times.Count; i++)
             {
                 float x = StrikeX + (float)(times[i] - now) * _speed;
@@ -221,9 +227,13 @@ namespace GaliosDen.Game.Challenges.Views
                 Draw.Show(_beats[i], visible);
                 if (!visible) continue;
                 _beats[i].rectTransform.anchoredPosition = new Vector2(x, TrackY);
+                // The beat to answer now is the big one; the ones behind it wait smaller.
+                float size = next ? 1.18f : 0.8f;
+                _beats[i].rectTransform.localScale = new Vector3(size, size, 1f);
                 float edge = Mathf.Clamp01((RightEdge - x) / 80f);
                 float progress = 1f - (x - StrikeX) / (RightEdge - StrikeX);
-                Draw.Alpha(_beats[i], Theme.GoldPale, edge * Sense.CueAlpha(progress));
+                Draw.Alpha(_beats[i], next ? Theme.GoldPale : Theme.Amber, edge * Sense.CueAlpha(progress));
+                next = false;
             }
         }
 

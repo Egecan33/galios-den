@@ -20,6 +20,13 @@ namespace GaliosDen.Game.UI
         private static readonly Color Silhouette = new Color(0.03f, 0.02f, 0.05f, 0.94f);
         private static readonly Color SealedPlate = Palette.Hex(0x120E18);
 
+        /// <summary>Behind a photo: dusk violet with a little of the section's tint, light enough for dark cloth to stand out from it.</summary>
+        private static readonly Color Backdrop = Palette.Hex(0x4C4068);
+
+        /// <summary>Behind an unmet model: its black shape stands before a dim glow instead of before more black.</summary>
+        private static readonly Color UnmetPlate = Palette.Hex(0x2B2440);
+        private static readonly Color UnmetGlow = Palette.Hex(0x7A6AA6);
+
         private UiContext _ui;
         private Action<CodexTile> _tapped;
         private RectTransform _pictureRoot;
@@ -118,8 +125,8 @@ namespace GaliosDen.Game.UI
             Label = _ui.Type.Text(Rect, "Name", string.Empty, TextStyle.BodyStrong, new Vector2(0.5f, 1f), new Vector2(0f, -nameTop - nameHeight * 0.5f), new Vector2(size.x - 18f, nameHeight));
             Label.textWrappingMode = TextWrappingModes.Normal;
             Label.enableAutoSizing = true;
-            Label.fontSizeMax = 28f;
-            Label.fontSizeMin = 20f;
+            Label.fontSizeMax = UiSpace.MinText;
+            Label.fontSizeMin = 24f;
             Label.overflowMode = TextOverflowModes.Ellipsis;
             Label.lineSpacing = -8f;
             Label.color = TypeKit.Ivory;
@@ -145,8 +152,18 @@ namespace GaliosDen.Game.UI
             Label.text = entry.TileLabel;
             Label.color = known ? TypeKit.Ivory : TypeKit.Faint;
             Label.fontStyle = known ? FontStyles.Normal : FontStyles.Italic;
-            _plate.color = known ? Color.Lerp(tint, Color.black, 0.82f) : SealedPlate;
-            _glow.color = known ? tint.WithAlpha(0.16f) : Color.clear;
+            bool photo = entry.Picture.IsPhoto && photos != null;
+            if (photo)
+            {
+                _plate.color = known ? Color.Lerp(Backdrop, tint, 0.16f) : UnmetPlate;
+                _glow.color = known ? Color.Lerp(tint, TypeKit.Parchment, 0.6f).WithAlpha(0.3f) : UnmetGlow.WithAlpha(0.42f);
+            }
+            else
+            {
+                _plate.color = known ? Color.Lerp(tint, Color.black, 0.82f) : SealedPlate;
+                _glow.color = known ? tint.WithAlpha(0.16f) : Color.clear;
+            }
+
             ShowPicture(entry.Picture, known, photos);
         }
 
@@ -294,12 +311,15 @@ namespace GaliosDen.Game.UI
             var corner = new Vector2(1f, 1f);
             if (mark == CodexMark.New && _newMark == null)
             {
-                _newMark = _ui.Chrome.Sprite(Rect, "New", UiArt.Pill, corner, new Vector2(-46f, -24f), new Vector2(76f, 34f), UiColors.Gold, true).rectTransform;
-                var text = _ui.Type.Text(_newMark, "Label", "NEW", TextStyle.Label, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(70f, 30f));
-                text.fontSize = 19f;
+                _newMark = _ui.Chrome.Sprite(Rect, "New", UiArt.Pill, corner, new Vector2(-52f, -22f), new Vector2(104f, 42f), UiColors.Gold, true).rectTransform;
+                var text = _ui.Type.Text(_newMark, "Label", "NEW", TextStyle.Label, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(98f, 40f));
+                text.fontSize = UiSpace.MinText;
+                text.enableAutoSizing = true;
+                text.fontSizeMin = 22f;
+                text.fontSizeMax = UiSpace.MinText;
                 text.color = UiColors.InkDark;
                 text.textWrappingMode = TextWrappingModes.NoWrap;
-                text.characterSpacing = 2f;
+                text.characterSpacing = 0f;
             }
 
             if (mark == CodexMark.Mastered && _masteredMark == null)

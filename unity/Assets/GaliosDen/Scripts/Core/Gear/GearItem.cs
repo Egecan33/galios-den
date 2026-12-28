@@ -28,7 +28,7 @@ namespace GaliosDen.Core.Gear
     }
 
     /// <summary>
-    /// One piece of gear: a base, a rarity and a level from +0 to +5. A
+    /// One piece of gear: a base, a rarity and a level from +0 to +8. A
     /// (base, rarity) pair is one fixed item, so <see cref="Key"/> names it
     /// and a stash never holds two. The level is the only thing that changes.
     /// </summary>
@@ -146,7 +146,7 @@ namespace GaliosDen.Core.Gear
         /// <summary>Shards a second copy of this item turns into (five times as many for a shiny).</summary>
         public int DuplicateShards => GearTuning.DuplicateShards(Rarity) * (IsShiny ? GearTuning.ShinyValueScale : 1);
 
-        /// <summary>Shards the next level costs; null at +5.</summary>
+        /// <summary>Shards the next level costs; null at +8.</summary>
         public int? NextLevelCost => GearTuning.LevelCost(Rarity, Level);
 
         /// <summary>The same item at <paramref name="level"/>, as a new object (for previews).</summary>

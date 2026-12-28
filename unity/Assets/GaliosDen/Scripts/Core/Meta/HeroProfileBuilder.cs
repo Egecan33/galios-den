@@ -110,7 +110,6 @@ namespace GaliosDen.Core.Meta
             return this;
         }
 
-        /// <summary>The parent's name, for a Haunted heir's ghost.</summary>
         /// <summary>
         /// The living family's might in percent (blood and veteran, see
         /// <see cref="Bloodline.MightOf"/>): max HP and damage dealt are both
@@ -122,6 +121,7 @@ namespace GaliosDen.Core.Meta
             return this;
         }
 
+        /// <summary>The parent's name, for a Haunted heir's ghost.</summary>
         public HeroProfileBuilder WithParentName(string parentName)
         {
             _parentName = parentName;
@@ -174,7 +174,7 @@ namespace GaliosDen.Core.Meta
             return this;
         }
 
-        /// <summary>The pact sworn for the run; ignored by modes that take no pact.</summary>
+        /// <summary>The pact sworn for the run; a mode keeps only the conditions that can act in it (<see cref="PactRules.Acts"/>).</summary>
         public HeroProfileBuilder WithPact(Pact pact)
         {
             _pact = pact ?? new Pact();
@@ -197,7 +197,7 @@ namespace GaliosDen.Core.Meta
             var genes = _mode.GenesApply ? _genes.ToArray() : Array.Empty<GeneId>();
             var combos = GeneComboCatalog.CombosFor(genes);
             var manor = _mode.ManorApplies ? _manor : null;
-            var pact = _mode.PactApplies ? _pact : new Pact();
+            var pact = PactRules.InMode(_pact, _mode);
             var heirlooms = _mode.HeirloomsApply && !PactRules.RelicsSleep(pact) ? _heirlooms : new HashSet<HeirloomId>();
             bool manorSleeps = PactRules.ManorSleeps(pact);
             int manorHp = manorSleeps ? 0 : manor?.BonusMaxHp ?? 0;

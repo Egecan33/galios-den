@@ -42,6 +42,8 @@ namespace GaliosDen.Game.Characters
             rig.restFlash = KinVeil;
             rig.restFlashColor = KinVeilColor;
 
+            GraveMarks(rig);
+
             var life = rig.gameObject.AddComponent<EnemyLife>();
             float hip = rig.focus != null ? rig.focus.localPosition.y : 1.1f;
             var aura = Glow(rig.transform, new Vector3(0, hip + 0.05f, -0.3f), 2.4f, new Color(0.55f, 0.6f, 1f, 0.3f), "Halo", false);
@@ -58,6 +60,101 @@ namespace GaliosDen.Game.Characters
             life.Seal();
             rig.RefreshRenderers();
             return rig;
+        }
+
+        /// <summary>
+        /// What tells a dead heir from a pale one: blank eyes burning cold in
+        /// dark sockets and a crack of the same light across the chest. The eyes
+        /// sit on the face's own eye pivot, so they still blink.
+        /// </summary>
+        private void GraveMarks(CharacterRig rig)
+        {
+            var kit = new EnemyKit();
+            var groups = new HashSet<Transform>();
+            var cold = Hex(0x62BEF2);
+            var dark = Hex(0x1A1836);
+            if (rig.eyes.Count > 0 && rig.eyes[0] != null)
+            {
+                var eyes = rig.eyes[0];
+                groups.Add(eyes);
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    var turn = Quaternion.Euler(0, 17f * s, 0);
+                    Vector3 Eye(float z) => new Vector3(0.099f * s, 0, 0.226f) + turn * new Vector3(0, 0, z);
+                    kit.Custom(eyes, HeroFaceMeshes.Dab, Eye(0.03f), new Vector3(0.142f, 0.136f, 0.03f), dark, turn.eulerAngles);
+                    kit.Custom(eyes, HeroFaceMeshes.Dab, Eye(0.04f), new Vector3(0.074f, 0.084f, 0.026f), cold, turn.eulerAngles, 0.75f);
+                }
+            }
+
+            var body = rig.body != null ? rig.body : rig.transform;
+            groups.Add(body);
+            float chest = rig.focus != null ? rig.transform.InverseTransformPoint(rig.focus.position).y : 1.1f;
+
+            // The crack: a jagged line laid on whatever the class wears, found by looking at the body from the front.
+            var skin = BodyTriangles(rig, body);
+            var line = new[]
+            {
+                new Vector2(-0.17f, 0.2f), new Vector2(-0.08f, 0.13f), new Vector2(-0.11f, 0.05f), new Vector2(0.02f, 0f), new Vector2(-0.02f, -0.1f),
+                new Vector2(-0.08f, 0.13f), new Vector2(0.05f, 0.18f), new Vector2(0.02f, 0f), new Vector2(0.12f, -0.03f),
+            };
+            for (int i = 0; i + 1 < line.Length; i++)
+            {
+                // The line has three strokes: down the chest, and two short branches.
+                if (i == 4 || i == 6) continue;
+                for (int half = 0; half < 2; half++)
+                {
+                    var a = Vector2.Lerp(line[i], line[i + 1], half * 0.5f);
+                    var b = Vector2.Lerp(line[i], line[i + 1], half * 0.5f + 0.5f);
+                    if (!Front(skin, a.x, chest + a.y, out var p) || !Front(skin, b.x, chest + b.y, out var q) || Mathf.Abs(p.z - q.z) > 0.12f) continue;
+                    var from = body.InverseTransformPoint(rig.transform.TransformPoint(p));
+                    var to = body.InverseTransformPoint(rig.transform.TransformPoint(q));
+                    var along = to - from;
+                    var euler = Quaternion.FromToRotation(Vector3.up, along).eulerAngles;
+                    kit.Box(body, (from + to) * 0.5f, new Vector3(0.05f, along.magnitude + 0.02f, 0.012f), dark, euler);
+                    kit.Box(body, (from + to) * 0.5f, new Vector3(0.022f, along.magnitude + 0.01f, 0.03f), cold, euler, 0.75f);
+                }
+            }
+
+            kit.Bake(rig.transform, groups, _kit.Art.toonBaked);
+        }
+
+        /// <summary>The body's own triangles (not the head, arms or legs) in the rig's space, three points each.</summary>
+        private static List<Vector3> BodyTriangles(CharacterRig rig, Transform body)
+        {
+            var points = new List<Vector3>();
+            var toRig = rig.transform.worldToLocalMatrix;
+            foreach (var filter in body.GetComponentsInChildren<MeshFilter>())
+            {
+                var t = filter.transform;
+                if (filter.sharedMesh == null || !filter.sharedMesh.isReadable) continue;
+                if (Under(t, rig.head) || Under(t, rig.weaponArm) || Under(t, rig.offArm) || Under(t, rig.leftLeg) || Under(t, rig.rightLeg)) continue;
+                var matrix = toRig * t.localToWorldMatrix;
+                var vertices = filter.sharedMesh.vertices;
+                foreach (int index in filter.sharedMesh.triangles) points.Add(matrix.MultiplyPoint3x4(vertices[index]));
+            }
+
+            return points;
+        }
+
+        private static bool Under(Transform t, Transform limb) => limb != null && t.IsChildOf(limb);
+
+        /// <summary>The frontmost point of the triangles at (x, y), seen from the front.</summary>
+        private static bool Front(List<Vector3> triangles, float x, float y, out Vector3 at)
+        {
+            float best = float.NegativeInfinity;
+            for (int i = 0; i + 2 < triangles.Count; i += 3)
+            {
+                Vector3 a = triangles[i], b = triangles[i + 1], c = triangles[i + 2];
+                float area = (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y);
+                if (Mathf.Abs(area) < 1e-8f) continue;
+                float u = ((x - a.x) * (c.y - a.y) - (c.x - a.x) * (y - a.y)) / area;
+                float v = ((b.x - a.x) * (y - a.y) - (x - a.x) * (b.y - a.y)) / area;
+                if (u < 0f || v < 0f || u + v > 1f) continue;
+                best = Mathf.Max(best, a.z + u * (b.z - a.z) + v * (c.z - a.z));
+            }
+
+            at = new Vector3(x, y, best);
+            return best > float.NegativeInfinity;
         }
 
         /// <summary>

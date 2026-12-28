@@ -134,7 +134,7 @@ namespace GaliosDen.Core.Meta
             new PactCondition(PactConditionId.StoneSkin, "Stone Skin", "Only a true blow finds the flesh beneath.", BossId.Colossus,
                 R(1, "GOOD hits deal 65%"), R(1, "GOOD hits deal 45%")),
             new PactCondition(PactConditionId.GildedHost, "Gilded Host", "The den dresses its servants in your gold.", BossId.Colossus,
-                R(1, "Elites from floor 2, 75% of the time, with no extra loot"), R(1, "Two elites a floor, each with two extra traits")),
+                R(1, "Elites from floor 2, 75% of the time, with no extra loot"), R(1, "Up to two elites a floor, each with two extra traits")),
             new PactCondition(PactConditionId.BloodFury, "Blood Fury", "A wounded thing of the den does not run.", BossId.Colossus,
                 R(1, "Under half health, foes rage: +1 attack, +25% damage"), R(1, "Under half health, foes rage: +1 attack, +50% damage")),
             new PactCondition(PactConditionId.SleepingRelics, "Sleeping Relics", "The heirlooms stay on the mantel, dreaming.", BossId.Colossus,

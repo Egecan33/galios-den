@@ -181,6 +181,210 @@ namespace GaliosDen.Game.Characters
         /// <summary>The genes the hero wears, for tests and the gallery: particle streams, see-through parts.</summary>
         public int FxStreams => _fx != null ? _fx.Length : 0;
 
+        // ---------- The blade's arc ----------
+
+        /// <summary>The name of the object that draws the blade's arc.</summary>
+        public const string TrailName = "BladeArc";
+
+        /// <summary>Points kept along the arc, and how many are filled in between two frames.</summary>
+        private const int TrailPoints = 28;
+        private const int TrailFill = 6;
+
+        /// <summary>Seconds a point of the arc lives; the tail goes first.</summary>
+        private const float TrailLife = 0.2f;
+
+        private GameObject _trail;
+        private Mesh _trailMesh;
+        private Color _trailColor;
+        private Color _trailTint;
+        private bool _trailOn;
+        private bool _trailFresh;
+        private int _trailCount;
+        private Vector3 _trailGrip;
+        private Vector3 _trailTip;
+        private Vector3 _trailPivot;
+        private readonly Vector3[] _trailIn = new Vector3[TrailPoints];
+        private readonly Vector3[] _trailOut = new Vector3[TrailPoints];
+        private readonly float[] _trailAge = new float[TrailPoints];
+        private readonly float[] _trailStrength = new float[TrailPoints];
+        private readonly Vector3[] _trailVertices = new Vector3[TrailPoints * 3];
+        private readonly Color[] _trailColors = new Color[TrailPoints * 3];
+
+        /// <summary>
+        /// Gives the blade its arc: a thin crescent along the path of the
+        /// weapon's tip, drawn only while a stroke runs through.
+        /// </summary>
+        internal void SetTrail(Material material, Color color)
+        {
+            _trailColor = color;
+            _trailMesh = new Mesh { name = TrailName };
+            _trailMesh.MarkDynamic();
+            var uvs = new Vector2[TrailPoints * 3];
+            var triangles = new int[(TrailPoints - 1) * 12];
+            for (int i = 0; i < TrailPoints; i++)
+            {
+                // The glow shader draws a disc in UV space; a line across it is solid at the tip's path and fades to both sides.
+                uvs[i * 3] = new Vector2(0.5f, 1f);
+                uvs[i * 3 + 1] = new Vector2(0.5f, 0.5f);
+                uvs[i * 3 + 2] = new Vector2(0.5f, 0f);
+                if (i == TrailPoints - 1) break;
+                for (int lane = 0; lane < 2; lane++)
+                {
+                    int t = i * 12 + lane * 6;
+                    int v = i * 3 + lane;
+                    triangles[t] = v;
+                    triangles[t + 1] = v + 1;
+                    triangles[t + 2] = v + 3;
+                    triangles[t + 3] = v + 1;
+                    triangles[t + 4] = v + 4;
+                    triangles[t + 5] = v + 3;
+                }
+            }
+
+            _trailMesh.vertices = _trailVertices;
+            _trailMesh.uv = uvs;
+            _trailMesh.colors = _trailColors;
+            _trailMesh.triangles = triangles;
+            _trailMesh.bounds = new Bounds(Vector3.zero, Vector3.one * 12f);
+
+            _trail = new GameObject(TrailName);
+            _trail.transform.SetParent(transform, false);
+            _trail.AddComponent<MeshFilter>().sharedMesh = _trailMesh;
+            var renderer = _trail.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+            renderer.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+            _trail.SetActive(false);
+        }
+
+        private void OnDestroy()
+        {
+            if (_trailMesh == null) return;
+            if (Application.isPlaying) Destroy(_trailMesh);
+            else DestroyImmediate(_trailMesh);
+        }
+
+        // After the rig has posed the arm, so the arc never runs a frame behind the blade.
+        private void LateUpdate() => TickTrail(Time.deltaTime);
+
+        /// <summary>Lays the arc behind the blade. A frozen moment (a hit-stop) leaves it hanging in the air.</summary>
+        private void TickTrail(float dt)
+        {
+            if (_trail == null || dt <= 0f || Rig == null || Rig.IsDead || Actions == null || Tip == null || Spark == null) return;
+            float strength = Actions.Trail;
+            bool drawing = strength > 0f;
+            if (!drawing && !_trailOn) return;
+
+            for (int i = 0; i < _trailCount; i++) _trailAge[i] += dt;
+            while (_trailCount > 0 && _trailAge[_trailCount - 1] >= TrailLife) _trailCount--;
+
+            var pivot = Rig.weaponArm != null ? Rig.weaponArm.position : transform.position;
+            var tip = Tip.position;
+            var grip = Spark.position;
+            if (drawing)
+            {
+                if (!_trailOn)
+                {
+                    _trailOn = true;
+                    _trailCount = 0;
+                    _trailFresh = true;
+                    // The wardrobe's trails are brighter than plain steel's.
+                    var worn = HouseStyle.TrailColor;
+                    _trailTint = worn.HasValue ? worn.Value.WithAlpha(0.8f) : _trailColor;
+                    _trail.SetActive(true);
+                }
+
+                if (_trailFresh || Vector3.Distance(_trailTip, tip) < 0.02f)
+                {
+                    if (_trailFresh) Lay(grip, tip, 0f, strength);
+                    _trailFresh = false;
+                }
+                else
+                {
+                    // Turned about the shoulder between two frames, so a fast stroke is a curve and not a corner.
+                    for (int i = 1; i <= TrailFill; i++)
+                    {
+                        float k = i / (float)TrailFill;
+                        var centre = Vector3.Lerp(_trailPivot, pivot, k);
+                        Lay(centre + Vector3.Slerp(_trailGrip - _trailPivot, grip - pivot, k),
+                            centre + Vector3.Slerp(_trailTip - _trailPivot, tip - pivot, k), dt * (1f - k), strength);
+                    }
+                }
+            }
+            else
+            {
+                _trailFresh = true;
+            }
+
+            _trailPivot = pivot;
+            _trailGrip = grip;
+            _trailTip = tip;
+            if (_trailCount < 2 && !drawing)
+            {
+                _trailOn = false;
+                _trailCount = 0;
+                _trail.SetActive(false);
+                return;
+            }
+
+            DrawTrail();
+        }
+
+        /// <summary>Puts a new point at the head of the arc; the oldest falls off the end.</summary>
+        private void Lay(Vector3 grip, Vector3 tip, float age, float strength)
+        {
+            int last = Mathf.Min(_trailCount, TrailPoints - 1);
+            for (int i = last; i > 0; i--)
+            {
+                _trailIn[i] = _trailIn[i - 1];
+                _trailOut[i] = _trailOut[i - 1];
+                _trailAge[i] = _trailAge[i - 1];
+                _trailStrength[i] = _trailStrength[i - 1];
+            }
+
+            _trailIn[0] = grip;
+            _trailOut[0] = tip;
+            _trailAge[0] = age;
+            _trailStrength[0] = strength;
+            _trailCount = last + 1;
+        }
+
+        private void DrawTrail()
+        {
+            var home = _trail.transform;
+            var viewer = Viewer != null ? Viewer : Camera.main;
+            var eye = viewer != null ? viewer.transform.position : home.position + new Vector3(0f, 2f, -5f);
+            for (int i = 0; i < TrailPoints; i++)
+            {
+                int at = Mathf.Min(i, Mathf.Max(0, _trailCount - 1));
+                float along = _trailCount > 1 ? at / (float)(_trailCount - 1) : 1f;
+                float young = Mathf.Clamp01(1f - _trailAge[at] / TrailLife);
+                // A crescent: a point at the blade, full just behind it, a long thin tail.
+                float belly = Mathf.Sin(Mathf.Pow(1f - along, 1.7f) * Mathf.PI * 0.5f) * Mathf.Clamp01(along * 7f + 0.35f);
+                var edge = _trailOut[at];
+                var inward = _trailIn[at] - edge;
+                // A level cut is seen almost edge-on from behind; part of the width turns to the viewer, so the arc never thins to a line.
+                int before = Mathf.Max(0, at - 1);
+                int after = Mathf.Min(_trailCount - 1, at + 1);
+                var across = after > before ? Vector3.Cross(_trailOut[after] - _trailOut[before], eye - edge).normalized : Vector3.zero;
+                if (Vector3.Dot(across, inward) + across.y * -0.35f < 0f) across = -across;
+                var width = inward * (0.8f * belly) + across * (0.2f * belly);
+                int v = i * 3;
+                _trailVertices[v] = home.InverseTransformPoint(edge + width);
+                _trailVertices[v + 1] = home.InverseTransformPoint(edge + width * 0.12f);
+                _trailVertices[v + 2] = home.InverseTransformPoint(edge - width * 0.05f - across * 0.012f);
+                var color = _trailTint;
+                color.a *= young * (0.35f + 0.65f * young) * _trailStrength[at] * (i < _trailCount ? 1f : 0f);
+                _trailColors[v] = color;
+                _trailColors[v + 1] = color;
+                _trailColors[v + 2] = color;
+            }
+
+            _trailMesh.vertices = _trailVertices;
+            _trailMesh.colors = _trailColors;
+        }
+
         /// <summary>How far behind the weapon the afterimage runs: higher follows tighter.</summary>
         private const float EchoFollow = 10f;
         private const float GhostYaw = 150f;
@@ -326,10 +530,16 @@ namespace GaliosDen.Game.Characters
             _lanternHaloColor = haloColor;
         }
 
-        private void Update() => Tick(Time.deltaTime);
+        private void Update() => TickExtras(Time.deltaTime);
 
         /// <summary>Advances the extras by <paramref name="dt"/> seconds; the gallery steps it by hand.</summary>
         public void Tick(float dt)
+        {
+            TickExtras(dt);
+            TickTrail(dt);
+        }
+
+        private void TickExtras(float dt)
         {
             if (dt <= 0f || Rig == null || Rig.IsDead) return;
             _time += dt;

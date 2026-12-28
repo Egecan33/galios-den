@@ -83,7 +83,7 @@ namespace GaliosDen.Game.Challenges.Views
 
             _catches = new PipRow(Back, "Catch", RatChase.CatchesNeeded, ChallengeSprites.Dot, 46f);
             _goodMark = Draw.Image(Back, "GoodMark", ChallengeSprites.Diamond, Color.white, Vector2.zero, new Vector2(22f, 22f));
-            _time = new TimeBar(Cues, "Time", new Vector2(0f, 670f), 620f, 18f);
+            _time = new TimeBar(Cues, "Time", new Vector2(0f, 490f), 350f, 18f);
             _bursts = new RingBursts(Cues, "Burst", 6);
         }
 
@@ -107,7 +107,7 @@ namespace GaliosDen.Game.Challenges.Views
 
             PlaceHoles();
             for (int i = 0; i < _rats.Length; i++) _rats[i].gameObject.SetActive(false);
-            const float pipsY = 570f;
+            const float pipsY = 562f; // the rule plate with two lines ends at 583; the time bar runs under the pips, between the top burrows
             const float spacing = 62f;
             _catches.Layout(RatChase.CatchesNeeded, new Vector2(0f, pipsY), spacing);
             _catches.Set(_caught, Theme.Gold, ChallengeTheme.Fade(Theme.Ivory, 0.28f));

@@ -25,12 +25,14 @@ namespace GaliosDen.Game.Challenges.Views
         private const float ZoneHeight = 700f;
         private const float ZoneY = -400f;
         private const float BarWidth = 700f;
+        private const float LabelY = 64f;
 
         private RectTransform _backRoot;
         private RectTransform _cueRoot;
         private readonly Image[] _zones = new Image[2];
         private readonly Image[] _edges = new Image[2];
         private readonly Image[] _hands = new Image[2];
+        private readonly Image[] _tapPlates = new Image[2];
         private readonly TextMeshProUGUI[] _taps = new TextMeshProUGUI[2];
         private readonly float[] _pop = { -1f, -1f };
         private readonly float[] _shake = { -1f, -1f };
@@ -51,7 +53,7 @@ namespace GaliosDen.Game.Challenges.Views
 
         public override InputKind Input => InputKind.Wiggle;
 
-        private float BarY => Mathf.Clamp(S.EnemyStage.y - 230f, -40f, 300f);
+        private float BarY => Mathf.Clamp(S.EnemyStage.y - 275f, -80f, 300f);
 
         /// <summary>The bar centres on the enemy (it fits on screen up to here), off the middle of the hero.</summary>
         private float BarX => Mathf.Clamp(S.EnemyStage.x, -140f, 140f);
@@ -72,25 +74,26 @@ namespace GaliosDen.Game.Challenges.Views
                 _edges[i] = Draw.Image(_backRoot, "Edge" + i, null, Color.white, new Vector2(i == 0 ? -20f : 20f, ZoneY), new Vector2(6f, ZoneHeight - 60f));
             }
 
-            _barFrame = Draw.Sliced(_backRoot, "BarFrame", ChallengeTheme.Obsidian, Vector2.zero, new Vector2(BarWidth + 40f, 110f));
+            _barFrame = Draw.Sliced(_backRoot, "BarFrame", ChallengeTheme.Obsidian, Vector2.zero, new Vector2(BarWidth + 44f, 172f));
             _barTrack = Draw.Sliced(_backRoot, "BarTrack", new Color(0.02f, 0.015f, 0.04f, 0.85f), new Vector2(0f, 14f), new Vector2(BarWidth, 46f));
-            _timeTrack = Draw.Image(_backRoot, "TimeTrack", null, Color.white, new Vector2(0f, -30f), new Vector2(BarWidth, 12f));
-            _perfectMark = Draw.Image(_backRoot, "PerfectMark", null, Color.white, new Vector2(0f, -30f), new Vector2(6f, 30f));
-            _label = Draw.Text(S.Ui, _backRoot, "Label", "BREAK FREE", 30f, Color.white, new Vector2(0f, 84f), new Vector2(400f, 44f));
+            _timeTrack = Draw.Image(_backRoot, "TimeTrack", null, Color.white, new Vector2(0f, -30f), new Vector2(BarWidth, 16f));
+            _perfectMark = Draw.Image(_backRoot, "PerfectMark", null, Color.white, new Vector2(0f, -30f), new Vector2(8f, 36f));
+            _label = Draw.Text(S.Ui, _backRoot, "Label", "BREAK FREE", 34f, Color.white, new Vector2(0f, LabelY), new Vector2(BarWidth, 44f));
             _label.fontStyle = FontStyles.Bold;
 
             for (int i = 0; i < 2; i++)
             {
                 float x = HandX(i);
                 _hands[i] = Draw.Image(_cueRoot, "Hand" + i, SpriteFactory.Hand, Color.white, new Vector2(x, ZoneY + 40f), new Vector2(190f, 190f));
+                _tapPlates[i] = Draw.Sliced(_cueRoot, "TapPlate" + i, ChallengeTheme.Plate, new Vector2(x, ZoneY - 120f), new Vector2(180f, 72f));
                 _taps[i] = Draw.Display(S.Ui, _cueRoot, "Tap" + i, "TAP", 44f, new Vector2(x, ZoneY - 120f), new Vector2(240f, 64f));
             }
 
             _barFill = Draw.Sliced(_cueRoot, "BarFill", Color.white, new Vector2(-BarWidth * 0.5f, 14f), new Vector2(0f, 46f));
             _barFill.rectTransform.pivot = new Vector2(0f, 0.5f);
-            _timeLeft = Draw.Image(_cueRoot, "TimeLeft", null, Color.white, new Vector2(-BarWidth * 0.5f, -30f), new Vector2(0f, 12f));
+            _timeLeft = Draw.Image(_cueRoot, "TimeLeft", null, Color.white, new Vector2(-BarWidth * 0.5f, -30f), new Vector2(0f, 16f));
             _timeLeft.rectTransform.pivot = new Vector2(0f, 0.5f);
-            _timePerfect = Draw.Image(_cueRoot, "TimePerfect", null, Color.white, new Vector2(-BarWidth * 0.5f, -30f), new Vector2(0f, 12f));
+            _timePerfect = Draw.Image(_cueRoot, "TimePerfect", null, Color.white, new Vector2(-BarWidth * 0.5f, -30f), new Vector2(0f, 16f));
             _timePerfect.rectTransform.pivot = new Vector2(0f, 0.5f);
             _bursts = new RingBursts(_cueRoot, "Burst", 4);
         }
@@ -111,7 +114,12 @@ namespace GaliosDen.Game.Challenges.Views
             _placedAt = new Vector2(float.NaN, float.NaN);
             _perfectMark.color = Theme.Gold;
             _label.color = Theme.Ivory;
-            for (int i = 0; i < 2; i++) Draw.GoldFill(_taps[i], Theme);
+            for (int i = 0; i < 2; i++)
+            {
+                Draw.GoldFill(_taps[i], Theme);
+                _tapPlates[i].rectTransform.sizeDelta = new Vector2(_taps[i].GetPreferredValues().x + 56f, 72f);
+            }
+
             Place();
         }
 
@@ -121,11 +129,11 @@ namespace GaliosDen.Game.Challenges.Views
             var bar = _barFrame.rectTransform;
             if ((_placedAt - at).sqrMagnitude <= 0.25f) return;
             _placedAt = at;
-            bar.anchoredPosition = at;
+            bar.anchoredPosition = at + new Vector2(0f, 23f);
             _barTrack.rectTransform.anchoredPosition = at + new Vector2(0f, 14f);
             _timeTrack.rectTransform.anchoredPosition = at + new Vector2(0f, -30f);
             _perfectMark.rectTransform.anchoredPosition = new Vector2(at.x + _markX, at.y - 30f);
-            _label.rectTransform.anchoredPosition = at + new Vector2(0f, 84f);
+            _label.rectTransform.anchoredPosition = at + new Vector2(0f, LabelY);
             _barFill.rectTransform.anchoredPosition = new Vector2(at.x - BarWidth * 0.5f, at.y + 14f);
             _timePerfect.rectTransform.anchoredPosition = new Vector2(at.x + _markX, at.y - 30f);
             _timeLeft.rectTransform.anchoredPosition = new Vector2(at.x - BarWidth * 0.5f, at.y - 30f);
@@ -154,8 +162,8 @@ namespace GaliosDen.Game.Challenges.Views
             for (int i = 0; i < 2; i++)
             {
                 bool lit = next == -1 || next == i;
-                Draw.Alpha(_zones[i], lit ? Theme.GoldPale : Theme.Ivory, lit ? 0.12f + 0.06f * pulse : 0.04f);
-                Draw.Alpha(_edges[i], Theme.Ivory, lit ? 0.35f : 0.12f);
+                Draw.Alpha(_zones[i], lit ? Theme.GoldPale : Theme.Ivory, lit ? 0.09f + 0.05f * pulse : 0.03f);
+                Draw.Alpha(_edges[i], lit ? Theme.GoldPale : Theme.Ivory, lit ? 0.7f : 0.15f);
                 float scale = lit ? 1.05f + 0.05f * pulse : 0.85f;
                 float x = HandX(i);
                 if (_pop[i] >= 0f)
@@ -176,7 +184,8 @@ namespace GaliosDen.Game.Challenges.Views
                 hand.anchoredPosition = new Vector2(x, ZoneY + 40f);
                 hand.localScale = new Vector3(i == 1 ? -scale : scale, scale, 1f);
                 Draw.Alpha(_hands[i], lit ? Theme.GoldPale : Theme.Ivory, lit ? 1f : 0.35f);
-                _taps[i].alpha = lit ? 0.6f + 0.4f * pulse : 0f;
+                _taps[i].alpha = lit ? 0.8f + 0.2f * pulse : 0f;
+                Draw.Alpha(_tapPlates[i], ChallengeTheme.Plate, lit ? 1f : 0f);
             }
 
             float progress = (float)_grapple.Progress;
@@ -188,9 +197,9 @@ namespace GaliosDen.Game.Challenges.Views
             float perfectShare = (float)(_grapple.PerfectBy / _grapple.TimeLimit);
             float perfectLeft = Mathf.Max(0f, left - (1f - perfectShare));
             // The time drains from the right; what is left before the Perfect mark is gold.
-            _timePerfect.rectTransform.sizeDelta = new Vector2(BarWidth * perfectLeft, 12f);
+            _timePerfect.rectTransform.sizeDelta = new Vector2(BarWidth * perfectLeft, 16f);
             _timePerfect.color = Theme.Gold;
-            _timeLeft.rectTransform.sizeDelta = new Vector2(BarWidth * left, 12f);
+            _timeLeft.rectTransform.sizeDelta = new Vector2(BarWidth * left, 16f);
             _timeLeft.color = ChallengeTheme.Fade(Theme.Ivory, 0.75f);
 
             if (_grapple.Counted != _shownCount)
@@ -227,6 +236,7 @@ namespace GaliosDen.Game.Challenges.Views
             var at = new Vector2(BarX, BarY + 14f);
             Color c = !verdict.Landed ? Theme.Danger : perfect ? Theme.Gold : Theme.Ivory;
             _bursts.Fire(at, 60f, perfect ? 360f : 260f, c, perfect ? 0.45f : 0.32f, perfect ? 16f : 9f);
+            if (perfect) _bursts.Rays(at, 140f, 420f, Theme.GoldPale, 16, 0.42f, 80f);
             if (verdict.Landed) S.Feedback.Play(Sfx.Shatter, 0.45f, 1.2f);
         }
 

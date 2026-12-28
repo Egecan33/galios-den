@@ -144,11 +144,11 @@ namespace GaliosDen.Game.Audio
                 [Sfx.Dum] = DarbukaDum(),
                 [Sfx.Tek] = Tek(),
                 [Sfx.Ratchet] = Ratchet(),
-                [Sfx.Slam] = Mix(Render(1.0f, t => Dum(t, 52f)), Scale(Jingles(0.8f), 0.25f)),
+                [Sfx.Slam] = Mix(Mix(Render(1.0f, t => Dum(t, 52f) * 0.8f + Knock(t, 520f, 10f) * 0.65f), Slap(0.2f, 1300f, 1.6f)), Scale(Jingles(0.8f), 0.25f)),
                 [Sfx.Swing] = Swish(0.2f, 500f, 2000f),
-                [Sfx.Hit] = Mix(Render(0.45f, t => Blade(t, 880f, 18f) + Dum(t, 120f) * 0.6f), Soft(0.025f, 0.25f)),
-                [Sfx.Crit] = Mix(Render(1.0f, t => Blade(t, 1046f, 11f) + Zil(t, 1760f) * 0.45f + Dum(t, 92f) * 0.8f), Soft(0.03f, 0.3f)),
-                [Sfx.Hurt] = Mix(Render(0.6f, t => Dum(t, 60f)), Scale(Thud(0.2f), 0.6f)),
+                [Sfx.Hit] = Hit(880f, 520f),
+                [Sfx.Crit] = Crit(1046f, 480f),
+                [Sfx.Hurt] = Hurt(620f),
                 [Sfx.Whiff] = Mix(Swish(0.22f, 350f, 900f), Scale(Mix(Repitch(oud, 1f), Repitch(oud, Semitone(1))), 0.35f)),
                 [Sfx.Coin] = Render(1.1f, t => Zil(t, 1650f) + Zil(t, 1653.5f) * 0.7f),
                 [Sfx.Tink] = Render(0.25f, t => Zil(t, 2470f) * Mathf.Exp(-t * 14f)),
@@ -193,6 +193,18 @@ namespace GaliosDen.Game.Audio
             foreach (var key in new List<Sfx>(fx.Keys)) fx[key] = Normalise(fx[key], Peaks[key]);
             return fx;
         }
+
+        /// <summary>
+        /// Second and third takes of the blows a fight repeats most, so a run of them
+        /// does not tire the ear. The blades stay on the scale. Sounds that tell the
+        /// player what to do have one take only: they must always be the same.
+        /// </summary>
+        public Dictionary<Sfx, float[][]> Takes() => new Dictionary<Sfx, float[][]>
+        {
+            [Sfx.Hit] = new[] { Normalise(Hit(784f, 470f), Peaks[Sfx.Hit]), Normalise(Hit(932f, 560f), Peaks[Sfx.Hit]) },
+            [Sfx.Crit] = new[] { Normalise(Crit(1175f, 520f), Peaks[Sfx.Crit]) },
+            [Sfx.Hurt] = new[] { Normalise(Hurt(560f), Peaks[Sfx.Hurt]) },
+        };
 
         public float[][] Syllables()
         {
@@ -239,6 +251,28 @@ namespace GaliosDen.Game.Audio
             float phase = 2f * Mathf.PI * (hz * t + hz * 0.6f / drop * (1f - Mathf.Exp(-t * drop)));
             return Mathf.Sin(phase) * Mathf.Exp(-t * 7f) * Mathf.Min(1f, t * 800f);
         }
+
+        /// <summary>
+        /// The knock of a struck body: a tone that drops a little, with two modes above it that
+        /// die sooner. It is what a phone's speaker plays of a deep blow, whose membrane it cannot.
+        /// </summary>
+        private static float Knock(float t, float hz, float damping) =>
+            (Mathf.Sin(2f * Mathf.PI * (hz * t + hz * 0.12f / 18f * (1f - Mathf.Exp(-t * 18f)))) * Mathf.Exp(-t * damping)
+             + 0.5f * Mathf.Sin(2f * Mathf.PI * hz * 1.61f * t) * Mathf.Exp(-t * damping * 1.6f)
+             + 0.22f * Mathf.Sin(2f * Mathf.PI * hz * 2.87f * t) * Mathf.Exp(-t * damping * 2.7f))
+            * Mathf.Min(1f, t * 1500f);
+
+        /// <summary>A blade landing: the steel, the body it lands on, and a breath of air.</summary>
+        private float[] Hit(float blade, float body) =>
+            Mix(Render(0.45f, t => Blade(t, blade, 18f) + Dum(t, 120f) * 0.42f + Knock(t, body, 26f) * 0.4f), Soft(0.025f, 0.3f));
+
+        /// <summary>The same blow gone home: longer steel, a zil over it, a deeper dum.</summary>
+        private float[] Crit(float blade, float body) =>
+            Mix(Render(1.0f, t => Blade(t, blade, 11f) + Zil(t, 1760f) * 0.4f + Dum(t, 92f) * 0.62f + Knock(t, body, 20f) * 0.4f), Soft(0.03f, 0.35f));
+
+        /// <summary>The hero is struck: no steel in it, a low dull knock.</summary>
+        private float[] Hurt(float body) =>
+            Mix(Mix(Render(0.6f, t => Dum(t, 60f) * 0.7f + Knock(t, body, 15f) * 0.7f), Scale(Thud(0.2f), 0.6f)), Slap(0.12f, 1300f, 1.4f));
 
         /// <summary>
         /// The darbuka "dum" the beat games are played by. Under the 82 Hz
@@ -427,6 +461,20 @@ namespace GaliosDen.Game.Audio
         {
             var data = BandNoise(seconds, 1500f, 0.8f);
             for (int i = 0; i < data.Length; i++) data[i] *= gain * Mathf.Exp(-i / (float)Rate * 120f);
+            return data;
+        }
+
+        /// <summary>
+        /// The palm on the skin: longer than <see cref="Soft"/>, still gone in a twentieth of a second.
+        /// Its noise is its own, so it does not shift the noise the measured cues are made of.
+        /// </summary>
+        private static float[] Slap(float seconds, float hz, float gain)
+        {
+            var noise = new System.Random(31);
+            var data = new float[(int)(seconds * Rate)];
+            for (int i = 0; i < data.Length; i++) data[i] = (float)(noise.NextDouble() * 2 - 1);
+            data = Biquad.BandPass(hz, 1.1f).Run(data);
+            for (int i = 0; i < data.Length; i++) data[i] *= gain * Mathf.Exp(-i / (float)Rate * 55f);
             return data;
         }
 

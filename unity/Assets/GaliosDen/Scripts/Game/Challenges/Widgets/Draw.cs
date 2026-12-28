@@ -15,6 +15,44 @@ namespace GaliosDen.Game.Challenges
         /// </summary>
         public static TMP_FontAsset DisplayFont { get; set; }
 
+        /// <summary>The interface face for rule lines and captions (Inter SemiBold in DESIGN). Null uses the kit's own font.</summary>
+        public static TMP_FontAsset TextFont { get; set; }
+
+        private static Material _displayInk;
+        private static Material _textInk;
+
+        /// <summary>
+        /// The lettering's material: a dark plum outline outside the letters
+        /// (the face is dilated by the outline's width, so thin strokes keep
+        /// their weight) over a soft dark shade. One per font, shared by every label.
+        /// </summary>
+        private static Material Ink(ref Material cached, TMP_FontAsset font, float outline, float shade)
+        {
+            if (cached != null) return cached;
+            var art = Resources.Load<TypeArt>("TypeArt");
+            if (art == null || art.glow == null) return null;
+            var source = font.material;
+            var ink = new Material(art.glow) { name = font.name + "-ink" };
+            ink.SetTexture(ShaderUtilities.ID_MainTex, source.GetTexture(ShaderUtilities.ID_MainTex));
+            ink.SetFloat(ShaderUtilities.ID_TextureWidth, source.GetFloat(ShaderUtilities.ID_TextureWidth));
+            ink.SetFloat(ShaderUtilities.ID_TextureHeight, source.GetFloat(ShaderUtilities.ID_TextureHeight));
+            ink.SetFloat(ShaderUtilities.ID_GradientScale, source.GetFloat(ShaderUtilities.ID_GradientScale));
+            ink.SetFloat(ShaderUtilities.ID_WeightNormal, source.GetFloat(ShaderUtilities.ID_WeightNormal));
+            ink.SetFloat(ShaderUtilities.ID_WeightBold, source.GetFloat(ShaderUtilities.ID_WeightBold));
+            ink.SetFloat(ShaderUtilities.ID_FaceDilate, outline);
+            ink.SetFloat(ShaderUtilities.ID_OutlineWidth, outline);
+            ink.SetColor(ShaderUtilities.ID_OutlineColor, new Color(0.085f, 0.035f, 0.12f, 1f));
+            ink.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(0.03f, 0.01f, 0.05f, shade));
+            ink.SetFloat(ShaderUtilities.ID_UnderlaySoftness, 0.35f);
+            ink.SetFloat(ShaderUtilities.ID_UnderlayDilate, 0.4f);
+            ink.SetFloat(ShaderUtilities.ID_UnderlayOffsetX, 0f);
+            ink.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, -0.5f);
+            ink.EnableKeyword("OUTLINE_ON");
+            ink.EnableKeyword("UNDERLAY_ON");
+            cached = ink;
+            return ink;
+        }
+
         public static RectTransform Group(Transform parent, string name, Vector2 position = default) =>
             UiKit.Rect(parent, name, new Vector2(0.5f, 0.5f), position, Vector2.zero);
 
@@ -65,6 +103,14 @@ namespace GaliosDen.Game.Challenges
             var label = ui.Label(parent, name, text, size, color, new Vector2(0.5f, 0.5f), position, box, outline: outline);
             label.textWrappingMode = TextWrappingModes.NoWrap;
             label.overflowMode = TextOverflowModes.Overflow;
+            if (TextFont != null)
+            {
+                label.font = TextFont;
+                label.fontStyle = FontStyles.Normal;
+                var ink = Ink(ref _textInk, TextFont, 0.16f, 0.6f);
+                if (ink != null) label.fontSharedMaterial = ink;
+            }
+
             return label;
         }
 
@@ -72,7 +118,15 @@ namespace GaliosDen.Game.Challenges
         public static TextMeshProUGUI Display(UiKit ui, Transform parent, string name, string text, float size, Vector2 position, Vector2 box)
         {
             var label = Text(ui, parent, name, text, size, Color.white, position, box, 0.24f);
-            if (DisplayFont != null) label.font = DisplayFont;
+            if (DisplayFont != null)
+            {
+                // Setting a font puts its bare material back, so the outlined one goes on after it.
+                label.font = DisplayFont;
+                label.fontStyle = FontStyles.Bold;
+                var ink = Ink(ref _displayInk, DisplayFont, 0.22f, 0.7f);
+                if (ink != null) label.fontSharedMaterial = ink;
+            }
+
             label.characterSpacing = 4f;
             return label;
         }
@@ -81,7 +135,7 @@ namespace GaliosDen.Game.Challenges
         /// DESIGN's magic lettering: a vertical gradient from pale gold to deep
         /// amber, kept under a dark outline (from the shared outline material).
         /// </summary>
-        public static void GoldFill(TextMeshProUGUI label, ChallengeTheme theme) => Fill(label, theme.GoldPale, theme.Amber);
+        public static void GoldFill(TextMeshProUGUI label, ChallengeTheme theme) => Fill(label, theme.GoldPale, theme.GoldDeep);
 
         public static void Fill(TextMeshProUGUI label, Color top, Color bottom)
         {

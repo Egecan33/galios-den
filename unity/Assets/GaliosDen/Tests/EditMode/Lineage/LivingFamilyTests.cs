@@ -330,6 +330,75 @@ namespace GaliosDen.Core.Tests
             Assert.That(family.CheckMatch(child, 0), Is.EqualTo(MatchCheck.AlreadyWed));
         }
 
+        private static List<string> Sheet(Bloodline house, Heir person) =>
+            house.SuitorsFor(person).Select(s => $"{s.Name} of {s.House}, {s.Class}, {string.Join("+", s.Genes)}, {s.Dowry}").ToList();
+
+        [Test]
+        public void Suitors_stay_who_they_are_when_someone_else_weds_or_comes_home()
+        {
+            int moved = 0;
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var house = NewHouse(seed, new TestNursery(4, 0));
+                var children = house.ChildrenOf(house.Founder);
+                foreach (var child in children) child.BirthYear = house.Year - 20;
+                var before = Sheet(house, children[0]);
+                string wed = house.Match(children[1], 0).Name;
+                house.WelcomeClass(HeroClassId.Bard);
+                var after = Sheet(house, children[0]);
+
+                // Only a suitor who shares a name with someone just come into the house takes another.
+                var names = house.Living.Select(p => p.Name).ToList();
+                Assert.That(names, Has.Member(wed));
+                for (int i = 0; i < before.Count; i++)
+                {
+                    string name = before[i].Substring(0, before[i].IndexOf(" of ", StringComparison.Ordinal));
+                    if (names.Contains(name))
+                    {
+                        moved++;
+                        Assert.That(after[i], Is.Not.EqualTo(before[i]), "no two living people share a name");
+                    }
+                    else
+                    {
+                        Assert.That(after[i], Is.EqualTo(before[i]), $"seed {seed}, suitor {i}");
+                    }
+                }
+            }
+
+            Assert.That(moved, Is.LessThan(20), "a rare case");
+        }
+
+        [Test]
+        public void A_new_name_for_the_house_does_not_call_new_suitors()
+        {
+            var house = NewHouse(4, new TestNursery(3, 0));
+            house.Rename("Lanternreach");
+            var child = house.ChildrenOf(house.Founder)[0];
+            child.BirthYear = house.Year - 20;
+            var before = house.SuitorsFor(child).Take(FamilyTuning.Suitors).Select(s => s.Name + " " + s.House + " " + string.Join("+", s.Genes)).ToList();
+            Assert.That(house.Rename("Tideborn"), Is.EqualTo(HouseNameCheck.Ok));
+            Assert.That(house.SuitorsFor(child).Take(FamilyTuning.Suitors).Select(s => s.Name + " " + s.House + " " + string.Join("+", s.Genes)), Is.EqualTo(before));
+
+            // A suitor's house is never the family's own.
+            house.Rename(house.SuitorsFor(child)[0].House);
+            foreach (var suitor in house.SuitorsFor(child).Take(FamilyTuning.Suitors)) Assert.That(suitor.House, Is.Not.EqualTo(house.FamilyName));
+        }
+
+        [Test]
+        public void Suitors_stay_through_a_new_house_name_and_a_reload()
+        {
+            var family = Progression.NewGame(new SeededRandom(6));
+            var house = family.Bloodline;
+            house.Rename("Lanternreach");
+            var child = house.ChildrenOf(house.Founder)[0];
+            child.BirthYear = house.Year - 20;
+            var before = house.SuitorsFor(child).Take(FamilyTuning.Suitors).Select(s => s.Name + " " + s.House + " " + s.Dowry).ToList();
+            house.Rename("Tideborn");
+            var loaded = new Progression(family.ToSaveData()).Bloodline;
+            Assert.That(loaded.TryGet(child.Id, out var again), Is.True);
+            Assert.That(loaded.SuitorsFor(again).Take(FamilyTuning.Suitors).Select(s => s.Name + " " + s.House + " " + s.Dowry), Is.EqualTo(before));
+        }
+
         [Test]
         public void New_suitors_need_the_nurserys_reroll_and_change_the_sheet_once_between_descents()
         {

@@ -1,4 +1,7 @@
 using System;
+using System.Runtime.ExceptionServices;
+using UnityEditor;
+using UnityEngine;
 
 namespace GaliosDen.Editor
 {
@@ -12,5 +15,15 @@ namespace GaliosDen.Editor
         public static string[] Override;
 
         public static string[] All => Override ?? Environment.GetCommandLineArgs();
+
+        /// <summary>
+        /// What a gallery does with an error it has logged: a batch run of its own ends with code 1;
+        /// under a caller that set <see cref="Override"/> the error goes to that caller and the editor stays open.
+        /// </summary>
+        public static void Failed(Exception error)
+        {
+            if (Override != null) ExceptionDispatchInfo.Capture(error).Throw();
+            if (Application.isBatchMode) EditorApplication.Exit(1);
+        }
     }
 }

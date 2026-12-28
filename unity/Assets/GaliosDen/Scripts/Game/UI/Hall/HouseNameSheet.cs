@@ -27,11 +27,11 @@ namespace GaliosDen.Game.UI
     {
         private const float NameSize = 64f;
 
+        /// <summary>The plate, the language chips and the big button share one pair of edges.</summary>
+        private const float PlateWidth = 1000f - UiSpace.Edge * 2f;
+
         /// <summary>A tap on the big button this soon after a refused name is not taken as "keep the old one".</summary>
         private const float RefusalGuard = 1f;
-
-        private static readonly Color ChipFace = Palette.Hex(0x2C2337);
-        private static readonly Color ChipChosen = Palette.Hex(0x6A5220);
 
         private UiContext _ui;
         private RectTransform _root;
@@ -112,21 +112,21 @@ namespace GaliosDen.Game.UI
             outside.transition = Selectable.Transition.None;
             outside.onClick.AddListener(TapOutside);
 
-            _card = _ui.Chrome.Panel(_root, "Card", new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(960, 1180));
+            _card = _ui.Chrome.Panel(_root, "Card", new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(1000, 1210));
             var block = _card.gameObject.AddComponent<Image>();
             block.color = new Color(0, 0, 0, 0);
             var top = new Vector2(0.5f, 1f);
 
             _kicker = _ui.Type.Text(_card, "Kicker", "A NEW BLOODLINE", TextStyle.Label, top, new Vector2(0, -68), new Vector2(640, 40));
             _kicker.color = UiColors.Gold;
-            _title = _ui.Type.Text(_card, "Title", "NAME YOUR HOUSE", TextStyle.Subheading, top, new Vector2(0, -132), new Vector2(640, 64));
+            _title = _ui.Type.Text(_card, "Title", "NAME YOUR HOUSE", TextStyle.Subheading, top, new Vector2(0, -132), new Vector2(700, 64));
             _ui.Type.Gold(_title, glow: false);
             _title.characterSpacing = 6f;
             _title.textWrappingMode = TextWrappingModes.NoWrap;
             _title.enableAutoSizing = true;
             _title.fontSizeMax = 44;
-            _title.fontSizeMin = 30;
-            _close = _ui.Chrome.Button(_card, "Close", null, new Vector2(1f, 1f), new Vector2(-78, -78), new Vector2(100, 100), ButtonKind.Quiet, Close, IconId.Close);
+            _title.fontSizeMin = UiSpace.MinText;
+            _close = _ui.Chrome.Button(_card, "Close", null, new Vector2(1f, 1f), new Vector2(-UiSpace.S - UiSpace.Row * 0.5f, -UiSpace.S - UiSpace.Row * 0.5f), new Vector2(UiSpace.Row, UiSpace.Row), ButtonKind.Quiet, Close, IconId.Close);
             _ui.Chrome.Divider(_card, top, new Vector2(0, -186), 600f, 0.6f);
 
             var lead = _ui.Type.Text(_card, "Lead", "The House of", TextStyle.LoreItalic, top, new Vector2(0, -252), new Vector2(760, 56));
@@ -134,14 +134,14 @@ namespace GaliosDen.Game.UI
 
             BuildPlate(top);
 
-            _hint = _ui.Type.Text(_card, "Hint", string.Empty, TextStyle.Caption, top, new Vector2(0, -478), new Vector2(860, 40));
-            _hint.fontSize = 28;
+            _hint = _ui.Type.Text(_card, "Hint", string.Empty, TextStyle.Caption, top, new Vector2(0, -480), new Vector2(920, 44));
+            _hint.fontSize = UiSpace.MinText;
             _hint.textWrappingMode = TextWrappingModes.NoWrap;
             _hint.enableAutoSizing = true;
-            _hint.fontSizeMax = 28;
-            _hint.fontSizeMin = 20;
+            _hint.fontSizeMax = UiSpace.MinText;
+            _hint.fontSizeMin = 26;
 
-            AnotherButton = _ui.Chrome.Button(_card, "Another", "ANOTHER", top, new Vector2(0, -574), new Vector2(520, 112), ButtonKind.Secondary, () =>
+            AnotherButton = _ui.Chrome.Button(_card, "Another", "ANOTHER", top, new Vector2(0, -584), new Vector2(560, UiSpace.Row), ButtonKind.Secondary, () =>
             {
                 _ui.Play(UiCue.Click);
                 Another();
@@ -149,13 +149,13 @@ namespace GaliosDen.Game.UI
 
             BuildLanguages(top);
 
-            ConfirmButton = _ui.Chrome.Button(_card, "Confirm", "FOUND THE HOUSE", new Vector2(0.5f, 0f), new Vector2(0, 124), new Vector2(860, 140), ButtonKind.Primary, ConfirmTapped, IconId.Check);
+            ConfirmButton = _ui.Chrome.Button(_card, "Confirm", "FOUND THE HOUSE", new Vector2(0.5f, 0f), new Vector2(0, UiSpace.L + 70f), new Vector2(PlateWidth, 140), ButtonKind.Primary, ConfirmTapped, IconId.Check);
         }
 
         /// <summary>The plate the name is written on: an input field, or on touch-first browsers a button that asks the page.</summary>
         private void BuildPlate(Vector2 top)
         {
-            _plate = _ui.Chrome.Panel(_card, "Plate", top, new Vector2(0, -366), new Vector2(840, 156), PanelStyle.Row);
+            _plate = _ui.Chrome.Panel(_card, "Plate", top, new Vector2(0, -366), new Vector2(PlateWidth, 156), PanelStyle.Row);
             var line = UiKit.Rect(_plate, "Line", new Vector2(0.5f, 0.5f), new Vector2(0, -46), new Vector2(560, 3));
             UiKit.Image(line, null, UiColors.Gold.WithAlpha(0.35f));
             _ui.Chrome.Icon(_plate, "Quill", IconId.Quill, new Vector2(1f, 0.5f), new Vector2(-62, 2), 46, UiColors.Gold.WithAlpha(0.85f));
@@ -227,14 +227,17 @@ namespace GaliosDen.Game.UI
         /// <summary>One chip per language, by its own name: the pack the names come from.</summary>
         private void BuildLanguages(Vector2 top)
         {
-            var label = _ui.Type.Text(_card, "NamesIn", LanguageLabel, TextStyle.Label, top, new Vector2(0, -678), new Vector2(760, 36));
-            label.color = TypeKit.Faint;
-            label.fontSize = 24;
+            var label = _ui.Type.Text(_card, "NamesIn", LanguageLabel, TextStyle.Label, top, new Vector2(0, -696), new Vector2(PlateWidth, 40));
+            label.color = TypeKit.Parchment;
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 26f;
+            label.fontSizeMax = UiSpace.MinText;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
             _namesIn = label;
 
-            const float width = 200f;
-            const float gap = 12f;
             const int firstRow = 4;
+            const float gap = UiSpace.Gap;
+            const float width = (PlateWidth - gap * (firstRow - 1)) / firstRow;
             var all = Languages.All;
             for (int i = 0; i < all.Count; i++)
             {
@@ -243,12 +246,12 @@ namespace GaliosDen.Game.UI
                 int inRow = upper ? firstRow : all.Count - firstRow;
                 int column = upper ? i : i - firstRow;
                 float x = (column - (inRow - 1) * 0.5f) * (width + gap);
-                var chip = _ui.Chrome.Button(_card, "Language " + code, all[i].NativeName, top, new Vector2(x, upper ? -758 : -866), new Vector2(width, 96), ButtonKind.Secondary, () =>
+                var chip = _ui.Chrome.Button(_card, "Language " + code, all[i].NativeName, top, new Vector2(x, upper ? -790f : -790f - UiSpace.Row - gap), new Vector2(width, UiSpace.Row), ButtonKind.Secondary, () =>
                 {
                     _ui.Play(UiCue.Toggle);
                     PickLanguage(code);
                 });
-                chip.Label.fontSizeMax = 30f;
+                chip.Label.fontSizeMax = 34f;
                 TextPipe.Keep(chip.Label); // each language by its own name, whatever the text is in
                 _chips.Add(chip);
                 _chipCodes.Add(code);
@@ -398,7 +401,7 @@ namespace GaliosDen.Game.UI
             bool refused = !string.IsNullOrEmpty(message);
             Message = refused ? message : string.Empty;
             _hint.text = refused ? message : "Tap the name to write your own.";
-            _hint.color = refused ? UiColors.Danger : TypeKit.Faint;
+            _hint.color = refused ? UiColors.Danger : TypeKit.Parchment;
             if (refused) Motion.Punch(_hint.rectTransform, 0.06f, 0.24f);
         }
 
@@ -453,7 +456,7 @@ namespace GaliosDen.Game.UI
             for (int i = 0; i < _chips.Count; i++)
             {
                 bool chosen = _chipCodes[i] == current;
-                _chips[i].SetFace(chosen ? ChipChosen : ChipFace);
+                _chips[i].SetSelected(chosen);
                 _chips[i].Label.color = chosen ? TypeKit.GoldTop : UiColors.Ivory;
             }
         }

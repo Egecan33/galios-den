@@ -229,6 +229,12 @@ namespace GaliosDen.Game.Characters
             Rig.windup = Mathf.Clamp01(progress) * 0.35f;
         }
 
+        /// <summary>Shows how much life is left: under two fifths the heir begins to sag, near the end it stands worn out.</summary>
+        public void Tire(double hpShare)
+        {
+            if (Clips != null) Clips.Fatigue = Mathf.InverseLerp(0.4f, 0.15f, (float)hpShare);
+        }
+
         public void Drink(Color color)
         {
             if (!Alive) return;

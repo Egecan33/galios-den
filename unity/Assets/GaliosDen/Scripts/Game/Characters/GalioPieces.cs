@@ -142,27 +142,45 @@ namespace GaliosDen.Game.Characters
             _ranges[(int)kind] = range;
         }
 
-        /// <summary>Adds one piece with its own shape and pose baked in (a broken plate): call before <see cref="Seal"/>.</summary>
+        /// <summary>
+        /// Adds one piece with its own shape and pose baked in (a broken plate): call before <see cref="Seal"/>.
+        /// A shape that brings its own colours keeps them, glow included; <paramref name="color"/> is for plain ones.
+        /// </summary>
         public void AddShaped(Kind kind, Mesh shape, Matrix4x4 local, Color color)
         {
             var range = _ranges[(int)kind];
             if (range.Count == 0) range.First = _buildPieces.Count;
-            AddShape(kind, shape.vertices, shape.normals, shape.triangles, local, color);
+            AddShape(kind, shape.vertices, shape.normals, shape.triangles, local, color, shape.colors);
             range.Count++;
             _ranges[(int)kind] = range;
         }
 
-        private void AddShape(Kind kind, Vector3[] vertices, Vector3[] normals, int[] triangles, Matrix4x4 local, Color color)
+        private void AddShape(Kind kind, Vector3[] vertices, Vector3[] normals, int[] triangles, Matrix4x4 local, Color color, Color[] own = null)
         {
             int start = _buildVertices.Count;
             var normalMatrix = local.inverse.transpose;
             bool flip = local.determinant < 0f;
+            float low = float.MaxValue, high = float.MinValue;
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                float y = local.MultiplyPoint3x4(vertices[i]).y;
+                low = Mathf.Min(low, y);
+                high = Mathf.Max(high, y);
+            }
+
             for (int i = 0; i < vertices.Length; i++)
             {
                 _buildVertices.Add(local.MultiplyPoint3x4(vertices[i]));
                 _buildNormals.Add(normalMatrix.MultiplyVector(normals[i]).normalized);
-                // Loose stone never glows: the baked toon material reads alpha as emission.
-                _buildColors.Add(new Color(color.r, color.g, color.b, 0f));
+                // Loose stone never glows: the baked toon material reads alpha as emission. Only a shape's own seams may.
+                bool painted = own != null && own.Length == vertices.Length;
+                var c = painted ? own[i] : color;
+                float glow = painted ? c.a : 0f;
+                // Dark at the foot and light at the head, so a big flat face reads as stone and not as a card.
+                float up = high - low > 0.15f ? Mathf.InverseLerp(low, high, _buildVertices[_buildVertices.Count - 1].y) : 0.6f;
+                float shade = Mathf.Lerp(0.62f, 1.12f, up) + 0.1f * _buildNormals[_buildNormals.Count - 1].y;
+                if (glow > 0f) shade = 1f;
+                _buildColors.Add(new Color(c.r * shade, c.g * shade, c.b * shade, glow));
             }
 
             for (int i = 0; i < triangles.Length; i += 3)
@@ -296,6 +314,7 @@ namespace GaliosDen.Game.Characters
             else
             {
                 p.Mode = Mode.Orbit;
+                p.Scale = OrbitScale;
                 p.Position = OrbitPoint(ref p);
                 p.Rotation = Facing(ref p);
             }
@@ -504,6 +523,7 @@ namespace GaliosDen.Game.Characters
                     p.Rotation = p.Face
                         ? Quaternion.Slerp(p.FromRotation, Facing(ref p), e)
                         : Normalised(p.Rotation * Quaternion.Euler(p.Spin * dt));
+                    p.Scale = Mathf.Lerp(1f, OrbitScale, k);
                     if (k >= 1f) p.Mode = Mode.Orbit;
                     p.Dirty = true;
                     break;
@@ -518,11 +538,17 @@ namespace GaliosDen.Game.Characters
             }
         }
 
+        /// <summary>The orbit is flat in front of him: a section passes close to his chest, never as a wall before the camera.</summary>
+        private const float FrontReach = 0.45f;
+
+        /// <summary>The arch sections close up a little once they leave the body.</summary>
+        private const float OrbitScale = 0.8f;
+
         private Vector3 OrbitPoint(ref Piece p)
         {
             float bob = Mathf.Sin(p.Age * 1.3f + p.Radius * 9f) * 0.04f;
             float sin = Mathf.Sin(p.Angle);
-            return OrbitCentre + new Vector3(Mathf.Cos(p.Angle) * p.Radius, p.Height - p.Tilt * sin + bob, sin * p.Radius * 0.8f);
+            return OrbitCentre + new Vector3(Mathf.Cos(p.Angle) * p.Radius, p.Height - p.Tilt * sin + bob, sin * p.Radius * (sin < 0f ? FrontReach : 0.8f));
         }
 
         /// <summary>An orbiting arch section keeps its carved face turned outward, rocking a little as it goes.</summary>

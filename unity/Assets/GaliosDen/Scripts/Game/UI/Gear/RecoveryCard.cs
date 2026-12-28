@@ -1,4 +1,5 @@
 using GaliosDen.Core.Gear;
+using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Locale;
 using GaliosDen.Game.Art;
 using TMPro;
@@ -78,19 +79,18 @@ namespace GaliosDen.Game.UI
             _title.fontSize = 30;
             _title.textWrappingMode = TextWrappingModes.NoWrap;
             _title.enableAutoSizing = true;
-            _title.fontSizeMin = 22;
-            _title.fontSizeMax = 30;
+            _title.fontSizeMin = 26;
+            _title.fontSizeMax = 32;
             _items = type.Text(_root, "Items", string.Empty, TextStyle.BodyStrong, left, new Vector2(510, 8), new Vector2(580, 96), TextAlignmentOptions.Left);
             _items.richText = true;
             _items.enableAutoSizing = true;
-            _items.fontSizeMin = 24;
+            _items.fontSizeMin = 28;
             _items.fontSizeMax = 34;
             _left = type.Text(_root, "Left", string.Empty, TextStyle.Caption, left, new Vector2(510, -78), new Vector2(580, 40), TextAlignmentOptions.Left);
-            _left.fontSize = 26;
             _left.textWrappingMode = TextWrappingModes.NoWrap;
             _left.enableAutoSizing = true;
-            _left.fontSizeMin = 20;
-            _left.fontSizeMax = 26;
+            _left.fontSizeMin = 26;
+            _left.fontSizeMax = UiSpace.MinText;
 
             foreach (var graphic in _root.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget = false;
         }
@@ -107,7 +107,7 @@ namespace GaliosDen.Game.UI
             _icon.sprite = UiArt.Icon(best != null ? GearUi.IconOf(best) : IconId.Satchel);
             _icon.color = Color.Lerp(colour, Color.white, 0.5f);
 
-            _title.text = "FROM " + recovery.Fallen.Name.ToUpperInvariant() + "'S BODY";
+            _title.text = "FROM " + Names.Upper(recovery.Fallen.Name, Loc.Language) + "'S BODY";
             _items.text = Loc.Format("Recovered {items}", ("items", GearUi.List(recovery.Items, 3)));
             int lost = recovery.LeftBehind;
             _left.text = lost <= 0

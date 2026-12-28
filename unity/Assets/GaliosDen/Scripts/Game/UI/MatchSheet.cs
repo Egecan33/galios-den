@@ -21,7 +21,10 @@ namespace GaliosDen.Game.UI
     {
         private const float Width = 1010f;
         private const float Height = 1720f;
-        private const float RowHeight = 456f;
+        private const float TextLeft = 186f;
+
+        /// <summary>The foot of a card: WED and its price on the right, what the match brings on the left.</summary>
+        private const float FootRight = 348f;
 
         private UiContext _ui;
         private RectTransform _root;
@@ -93,7 +96,7 @@ namespace GaliosDen.Game.UI
             _title.fontSizeMax = 54;
             _wallet = _ui.Type.Text(_card, "Wallet", "", TextStyle.LoreItalic, top, new Vector2(0, -250), new Vector2(920, 40));
             _wallet.color = TypeKit.Parchment;
-            _wallet.fontSize = 28;
+            _wallet.fontSize = UiSpace.MinText;
             _ui.Chrome.Divider(_card, top, new Vector2(0, -286), 780f, 0.6f);
 
             var body = UiKit.Stretch(_card, "Body");
@@ -139,7 +142,22 @@ namespace GaliosDen.Game.UI
                 y += HeirCard.Line(_ui, _content, why, TextStyle.BodyStrong, UiColors.Burden, y, width) + 16f;
             }
 
-            for (int i = 0; i < Suitors.Count; i++) y = Row(i, Suitors[i], y, width);
+            // Every card is as tall as the one with the most to say, so they compare side by side.
+            var cards = new RectTransform[Suitors.Count];
+            float tall = 0f;
+            for (int i = 0; i < Suitors.Count; i++)
+            {
+                cards[i] = Row(i, Suitors[i], width, out float height);
+                tall = Mathf.Max(tall, height);
+            }
+
+            for (int i = 0; i < cards.Length; i++)
+            {
+                cards[i].sizeDelta = new Vector2(width, tall);
+                cards[i].anchoredPosition = new Vector2(0, -y);
+                y += tall + UiSpace.Gap;
+            }
+
             _content.sizeDelta = new Vector2(0, y + 16f);
             _content.anchoredPosition = Vector2.zero;
             _scroll.velocity = Vector2.zero;
@@ -150,49 +168,50 @@ namespace GaliosDen.Game.UI
             _reroll.SetLocked(lockReason);
         }
 
-        private float Row(int index, Heir suitor, float y, float width)
+        private RectTransform Row(int index, Heir suitor, float width, out float height)
         {
             var bloodline = _family.Bloodline;
-            var row = _ui.Chrome.Panel(_content, "Suitor" + index, new Vector2(0, 1), Vector2.zero, new Vector2(width, RowHeight), PanelStyle.Row);
+            var row = _ui.Chrome.Panel(_content, "Suitor" + index, new Vector2(0, 1), Vector2.zero, new Vector2(width, 100f), PanelStyle.Row);
             row.pivot = new Vector2(0, 1);
             row.anchorMin = row.anchorMax = new Vector2(0, 1);
-            row.anchoredPosition = new Vector2(0, -y);
             var left = new Vector2(0, 1);
             var portrait = _ui.Chrome.Portrait(row, "Portrait", left, new Vector2(96, -100), 140);
             Lexicon.Paint(portrait, suitor);
             portrait.SetBadge(false);
 
-            var name = _ui.Type.Text(row, "Name", bloodline.Called(suitor), TextStyle.Subheading, left, new Vector2(186, -26), new Vector2(width - 200f, 48), TextAlignmentOptions.TopLeft);
-            name.rectTransform.pivot = new Vector2(0, 1);
-            name.fontSize = 36;
+            float side = width - TextLeft - UiSpace.M;
+            var name = Words(row, "Name", bloodline.Called(suitor), TextStyle.Subheading, new Vector2(TextLeft, -22f), new Vector2(side, 52f), TypeKit.Ivory);
             name.textWrappingMode = TextWrappingModes.NoWrap;
-            name.enableAutoSizing = true;
-            name.fontSizeMin = 24;
-            name.fontSizeMax = 36;
-            _ui.Type.Solid(name, TypeKit.Ivory);
-            var line = _ui.Type.Text(row, "Line", FamilyWords.SuitorLine(bloodline, suitor), TextStyle.Caption, left, new Vector2(186, -76), new Vector2(width - 200f, 32), TextAlignmentOptions.TopLeft);
-            line.rectTransform.pivot = new Vector2(0, 1);
-            line.fontSize = 24;
-            line.color = TypeKit.Parchment;
+            _ui.Type.Fit(name, 42f);
+            var line = Words(row, "Line", FamilyWords.SuitorLine(bloodline, suitor), TextStyle.Caption, new Vector2(TextLeft, -76f), new Vector2(side, 40f), TypeKit.Parchment);
+            float at = 76f + Mathf.Max(40f, Tall(line, side));
 
-            float x = 186f;
+            float x = TextLeft;
+            const float chipHeight = 50f;
             var genes = suitor.Genes;
             for (int i = 0; i < genes.Count && i < 3; i++)
             {
                 var gene = GeneCatalog.Get(genes[i]);
-                var chip = _ui.Chrome.Chip(row, "Gene", gene.Name, Lexicon.KindIcon(gene.Kind), Lexicon.KindColor(gene.Kind), left, new Vector2(x, -130), 42f);
-                chip.pivot = new Vector2(0, 0.5f);
-                chip.anchoredPosition = new Vector2(x, -132);
+                var chip = _ui.Chrome.Chip(row, "Gene", gene.Name, Lexicon.KindIcon(gene.Kind), Lexicon.KindColor(gene.Kind), left, Vector2.zero, chipHeight);
+                if (x > TextLeft && x + chip.sizeDelta.x > width - UiSpace.M)
+                {
+                    x = TextLeft;
+                    at += chipHeight + UiSpace.Xs;
+                }
+
+                chip.pivot = new Vector2(0, 1f);
+                chip.anchoredPosition = new Vector2(x, -at - UiSpace.Xs);
                 x += chip.sizeDelta.x + 10f;
-                if (x > width - 80f) break;
             }
 
             if (genes.Count == 0)
             {
-                var chip = _ui.Chrome.Chip(row, "Gene", "No genes", IconId.Star, TypeKit.Parchment, left, new Vector2(x, -132), 42f);
-                chip.pivot = new Vector2(0, 0.5f);
-                chip.anchoredPosition = new Vector2(x, -132);
+                var chip = _ui.Chrome.Chip(row, "Gene", "No genes", IconId.Star, TypeKit.Parchment, left, Vector2.zero, chipHeight);
+                chip.pivot = new Vector2(0, 1f);
+                chip.anchoredPosition = new Vector2(x, -at - UiSpace.Xs);
             }
+
+            at = Mathf.Max(at + chipHeight + UiSpace.Xs, 172f) + UiSpace.S;
 
             var effects = new System.Text.StringBuilder();
             for (int i = 0; i < genes.Count && i < 3; i++)
@@ -202,45 +221,49 @@ namespace GaliosDen.Game.UI
                 effects.Append("<b>").Append(gene.Name).Append(":</b> ").Append(gene.EffectText);
             }
 
-            var effectText = _ui.Type.Text(row, "Effects", effects.ToString(), TextStyle.Caption, left, new Vector2(30, -166), new Vector2(width - 60f, 90), TextAlignmentOptions.TopLeft);
-            effectText.rectTransform.pivot = new Vector2(0, 1);
-            effectText.fontSize = 22;
-            effectText.color = TypeKit.Ivory;
-            effectText.enableAutoSizing = true;
-            effectText.fontSizeMin = 16;
-            effectText.fontSizeMax = 22;
-
-            var renown = _ui.Type.Text(row, "Renown", FamilyWords.RenownLine(suitor), TextStyle.Caption, left, new Vector2(30, -266), new Vector2(width - 380f, 30), TextAlignmentOptions.TopLeft);
-            renown.rectTransform.pivot = new Vector2(0, 1);
-            renown.fontSize = 22;
-            renown.color = suitor.Renown > 0 ? UiColors.Gold : TypeKit.Faint;
-            renown.textWrappingMode = TextWrappingModes.NoWrap;
-            renown.enableAutoSizing = true;
-            renown.fontSizeMin = 15;
-            renown.fontSizeMax = 22;
+            const float inset = 30f;
+            if (effects.Length > 0)
+            {
+                var effectText = Words(row, "Effects", effects.ToString(), TextStyle.Caption, new Vector2(inset, -at), new Vector2(width - inset * 2f, 40f), TypeKit.Ivory);
+                at += Tall(effectText, width - inset * 2f) + UiSpace.S;
+            }
 
             // True blood or new blood, and what this match brings the children (counts of the genes shown above).
+            float foot = width - inset - FootRight;
             bool home = suitor.Match == MatchKind.House;
-            var kind = _ui.Type.Text(row, "Kind", FamilyWords.MatchKindWord(suitor.Match), TextStyle.Label, left, new Vector2(30, -300), new Vector2(width - 380f, 36), TextAlignmentOptions.TopLeft);
-            kind.rectTransform.pivot = new Vector2(0, 1);
-            kind.fontSize = 28;
-            kind.color = home ? UiColors.Gold : TypeKit.Parchment;
-            kind.textWrappingMode = TextWrappingModes.NoWrap;
-            kind.overflowMode = TextOverflowModes.Ellipsis;
-            var brings = _ui.Type.Text(row, "Brings", FamilyWords.SuitorBrings(_person, suitor), TextStyle.Caption, left, new Vector2(30, -340), new Vector2(width - 380f, 104), TextAlignmentOptions.TopLeft);
-            brings.rectTransform.pivot = new Vector2(0, 1);
-            brings.fontSize = 28;
-            brings.color = TypeKit.Ivory;
-            brings.overflowMode = TextOverflowModes.Ellipsis;
+            var kind = Words(row, "Kind", FamilyWords.MatchKindWord(suitor.Match), TextStyle.Label, new Vector2(inset, -at), new Vector2(foot, 40f), home ? UiColors.Gold : TypeKit.Parchment);
+            at += Tall(kind, foot);
+            var brings = Words(row, "Brings", FamilyWords.SuitorBrings(_person, suitor), TextStyle.Caption, new Vector2(inset, -at), new Vector2(foot, 40f), TypeKit.Ivory);
+            at += Tall(brings, foot);
+            var renown = Words(row, "Renown", FamilyWords.RenownLine(suitor), TextStyle.Caption, new Vector2(inset, -at), new Vector2(foot, 40f), suitor.Renown > 0 ? UiColors.Gold : TypeKit.Parchment);
+            at += Tall(renown, foot);
+            height = at + UiSpace.M;
 
             var check = _family.CheckMatch(_person, index);
             int slot = index;
-            var wed = _ui.Chrome.Button(row, "Wed", suitor.Dowry > 0 ? $"WED  ·  {suitor.Dowry}" : "WED", new Vector2(1f, 0f), new Vector2(-170, 56), new Vector2(300, 92), ButtonKind.Primary, () => Marry(slot), suitor.Dowry > 0 ? IconId.Coin : IconId.Rings);
+            var wed = _ui.Chrome.Button(row, "Wed", suitor.Dowry > 0 ? $"WED  ·  {suitor.Dowry}" : "WED", new Vector2(1f, 0f), new Vector2(-174, 85), new Vector2(300, UiSpace.Row), ButtonKind.Primary, () => Marry(slot), suitor.Dowry > 0 ? IconId.Coin : IconId.Rings);
             wed.SetLocked(FamilyWords.MatchLock(check, suitor.Dowry));
             wed.LockedTap += _ui.Deny;
             _wed.Add(wed);
             Motion.Scale(row, 0.9f, 1f, 0.3f, Ease.OutBack, 0.08f + index * 0.08f);
-            return y + RowHeight + 16f;
+            return row;
+        }
+
+        /// <summary>A line of a card, hung from its top left corner.</summary>
+        private TextMeshProUGUI Words(RectTransform row, string name, string text, TextStyle style, Vector2 at, Vector2 size, Color ink)
+        {
+            var label = _ui.Type.Text(row, name, text, style, new Vector2(0, 1), at, size, TextAlignmentOptions.TopLeft);
+            label.rectTransform.pivot = new Vector2(0, 1);
+            _ui.Type.Solid(label, ink);
+            return label;
+        }
+
+        /// <summary>Gives a wrapped label the height its words need and returns it.</summary>
+        private static float Tall(TextMeshProUGUI label, float width)
+        {
+            float height = Mathf.Ceil(TextPipe.Preferred(label, label.text, width, 2000f).y) + 4f;
+            label.rectTransform.sizeDelta = new Vector2(width, height);
+            return height;
         }
 
         /// <summary>Weds the suitor at <paramref name="index"/> if the house can pay; tests call it.</summary>

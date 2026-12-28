@@ -24,7 +24,7 @@ namespace GaliosDen.Game.Challenges.Views
         private const float GuardRadius = 96f;
         private const float DartLength = 210f;
         private const float FlyOffSeconds = 0.32f;
-        private const float PipsY = 600f;
+        private const float PipsY = 566f;
 
         private static readonly SwipeDirection[] Sides =
             { SwipeDirection.Left, SwipeDirection.Right, SwipeDirection.Up, SwipeDirection.Down };
@@ -78,9 +78,11 @@ namespace GaliosDen.Game.Challenges.Views
                 _slots[s] = Draw.Sliced(_backRoot, "Slot" + s, Color.white, heading * (Reach + 44f), wall ? new Vector2(26f, 130f) : new Vector2(130f, 26f));
             }
 
-            _guard = Draw.Arc(_backRoot, "Guard", GuardRadius, 4f, Color.white);
+            _guard = Draw.Arc(_backRoot, "Guard", GuardRadius, ChallengeTheme.StrokeThin, Color.white);
+            _guard.Halo = ChallengeTheme.HaloPad;
             _shield = Draw.Image(_backRoot, "Shield", ChallengeSprites.Shield, Color.white, Vector2.zero, new Vector2(86f, 86f));
-            _parry = Draw.Arc(_cueRoot, "Parry", GuardRadius + 20f, 12f, Color.white);
+            _parry = Draw.Arc(_cueRoot, "Parry", GuardRadius + 20f, ChallengeTheme.StrokeBold, Color.white);
+            _parry.Halo = ChallengeTheme.HaloPad;
             _parry.Sweep = 96f;
             for (int i = 0; i < MaxDarts; i++)
             {
@@ -115,7 +117,7 @@ namespace GaliosDen.Game.Challenges.Views
             }
 
             _guard.color = ChallengeTheme.Fade(Theme.Ivory, 0.8f);
-            _shield.color = ChallengeTheme.Fade(Theme.Ivory, 0.35f);
+            _shield.color = ChallengeTheme.Fade(Theme.Ivory, 0.6f);
             _pips.Layout(_hall.Darts.Count, new Vector2(0f, PipsY), 52f);
             _pips.Set(0, Theme.Gold, ChallengeTheme.Fade(Theme.Ivory, 0.28f));
         }
@@ -289,7 +291,7 @@ namespace GaliosDen.Game.Challenges.Views
 
             _guard.rectTransform.anchoredPosition = offset;
             _shield.rectTransform.anchoredPosition = offset;
-            _shield.color = ChallengeTheme.Fade(nearest >= 0 ? Theme.GoldPale : Theme.Ivory, nearest >= 0 ? 0.6f : 0.35f);
+            _shield.color = ChallengeTheme.Fade(nearest >= 0 ? Theme.GoldPale : Theme.Ivory, nearest >= 0 ? 0.95f : 0.6f);
 
             if (_parryAge < 0f) return;
             _parryAge += dt;

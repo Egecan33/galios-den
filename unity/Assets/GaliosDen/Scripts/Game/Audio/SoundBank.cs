@@ -12,12 +12,23 @@ namespace GaliosDen.Game.Audio
     public sealed class SoundBank : MonoBehaviour
     {
         private readonly Dictionary<Sfx, AudioClip> _clips = new Dictionary<Sfx, AudioClip>();
+        private readonly Dictionary<Sfx, AudioClip[]> _takes = new Dictionary<Sfx, AudioClip[]>();
+        private readonly Dictionary<Sfx, int> _nextTake = new Dictionary<Sfx, int>();
         private readonly List<AudioSource> _voices = new List<AudioSource>();
         private AudioClip _oud;
         private AudioClip[] _syllables;
         private AudioSource _ambience;
         private int _next;
         private float _muffle;
+
+        // What has just been struck, dying away: the next voice gives way to it so a pile of sounds does not clip.
+        private float _crowd;
+        private float _crowdAt;
+
+        /// <summary>How much voice volume may sound at once before the next one steps back, and how far back it steps at most.</summary>
+        private const float CrowdRoom = 1.7f;
+        private const float CrowdLeast = 0.5f;
+        private const float CrowdFade = 7f;
 
         /// <summary>How loud everything is at full <see cref="Muffle"/>.</summary>
         public const float MuffledVolume = 0.55f;
@@ -55,8 +66,8 @@ namespace GaliosDen.Game.Audio
         /// run at 1. The browser has no low-pass filter, so it is a quieter mix
         /// pitched a little down. The loudness goes through the listener, so it
         /// reaches every source (a music player's too); the pitch is
-        /// <see cref="MufflePitch"/>, which the voices and the ambience take
-        /// here and a music source should multiply in as well.
+        /// <see cref="MufflePitch"/>, which the voices, the ambience and the
+        /// music (<see cref="MusicPlayer.Pitch"/>) all take.
         /// </summary>
         public float Muffle
         {
@@ -68,6 +79,7 @@ namespace GaliosDen.Game.Audio
                 _muffle = value;
                 if (!Muted) AudioListener.volume = MuffleVolume;
                 if (_ambience != null) _ambience.pitch = MufflePitch;
+                if (Music != null) Music.Pitch = MufflePitch;
             }
         }
 
@@ -89,6 +101,14 @@ namespace GaliosDen.Game.Audio
 
             var synth = new SoundSynth();
             foreach (var pair in synth.Effects()) _clips[pair.Key] = Clip(pair.Key.ToString(), pair.Value);
+            foreach (var pair in synth.Takes())
+            {
+                var takes = new AudioClip[pair.Value.Length + 1];
+                takes[0] = _clips[pair.Key];
+                for (int i = 0; i < pair.Value.Length; i++) takes[i + 1] = Clip(pair.Key.ToString() + (i + 2), pair.Value[i]);
+                _takes[pair.Key] = takes;
+            }
+
             _oud = Clip("Oud", synth.Oud);
             var syllables = synth.Syllables();
             _syllables = new AudioClip[syllables.Length];
@@ -101,6 +121,7 @@ namespace GaliosDen.Game.Audio
             _ambienceLevel = AmbienceAlone;
             Music = gameObject.AddComponent<MusicPlayer>();
             Music.Initialise(muted);
+            Music.Pitch = MufflePitch;
             SetMuted(muted);
         }
 
@@ -114,7 +135,26 @@ namespace GaliosDen.Game.Audio
 
         public void Play(Sfx sfx, float volume = 1f, float pitch = 1f, float pitchJitter = 0.03f)
         {
-            if (_clips.TryGetValue(sfx, out var clip)) Voice(clip, volume, pitch * (1f + Random.Range(-pitchJitter, pitchJitter)));
+            if (!_clips.TryGetValue(sfx, out var clip)) return;
+            if (_takes.TryGetValue(sfx, out var takes))
+            {
+                _nextTake.TryGetValue(sfx, out int take);
+                clip = takes[take];
+                _nextTake[sfx] = (take + 1) % takes.Length;
+            }
+
+            Voice(clip, volume, pitch * (1f + Random.Range(-pitchJitter, pitchJitter)));
+        }
+
+        /// <summary>The share of its volume a new voice gets: all of it, unless much has sounded in the last moment.</summary>
+        private float Room(float volume)
+        {
+            float now = Time.unscaledTime;
+            _crowd *= Mathf.Exp(-CrowdFade * Mathf.Max(0f, now - _crowdAt));
+            _crowdAt = now;
+            float share = volume <= 0f ? 1f : Mathf.Clamp((CrowdRoom - _crowd) / volume, CrowdLeast, 1f);
+            _crowd += volume * share;
+            return share;
         }
 
         /// <summary>An oud note on the Hicaz scale; degree 0 is the root, 7 the octave.</summary>
@@ -144,7 +184,7 @@ namespace GaliosDen.Game.Audio
             _next = (_next + 1) % _voices.Count;
             voice.Stop();
             voice.clip = clip;
-            voice.volume = volume;
+            voice.volume = volume * Room(volume);
             voice.pitch = pitch * MufflePitch;
             voice.Play();
         }

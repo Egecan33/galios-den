@@ -38,6 +38,9 @@ namespace GaliosDen.Game.World
 
         private const float FlashSeconds = 0.4f;
 
+        /// <summary>The share of a flash spent coming up: about three frames, so it swells instead of popping on.</summary>
+        private const float FlashRise = 0.12f;
+
         private readonly Dictionary<string, Transform> _anchors = new Dictionary<string, Transform>();
         private DungeonView _dungeon;
         private WorldKit _kit;
@@ -51,6 +54,7 @@ namespace GaliosDen.Game.World
         private Renderer _flashRenderer;
         private Color _flashColor;
         private float _flashAge = -1f;
+        private float _flashSize = 1f;
         private float _resolveAge = -1f;
         private bool _resolvedWell;
 
@@ -147,8 +151,9 @@ namespace GaliosDen.Game.World
             var camera = Camera.main;
             _flash.position = anchor.position + (camera != null ? (camera.transform.position - anchor.position).normalized * 0.25f : Vector3.zero);
             _flash.rotation = camera != null ? Quaternion.LookRotation(_flash.position - camera.transform.position) : Quaternion.identity;
-            _flash.localScale = Vector3.one * size;
+            _flashSize = size;
             _flashColor = color;
+            DrawFlash(0f);
             _flashAge = 0f;
             _flash.gameObject.SetActive(true);
         }
@@ -173,8 +178,7 @@ namespace GaliosDen.Game.World
             if (_flashAge >= 0f && _flash != null)
             {
                 _flashAge += dt;
-                float k = 1f - Mathf.Clamp01(_flashAge / FlashSeconds);
-                _kit.Tint(_flashRenderer, _flashColor.WithAlpha(_flashColor.a * k * k));
+                DrawFlash(Mathf.Clamp01(_flashAge / FlashSeconds));
                 if (_flashAge >= FlashSeconds)
                 {
                     _flashAge = -1f;
@@ -189,6 +193,15 @@ namespace GaliosDen.Game.World
                 _built.Resolve?.Invoke(_resolvedWell, e);
                 if (_resolveAge >= RoomBuilder.ResolveSeconds) _resolveAge = -1f;
             }
+        }
+
+        /// <summary>One moment of the flash, 0 to 1: up at once, then thinning out as it spreads.</summary>
+        private void DrawFlash(float u)
+        {
+            float rise = Mathf.Clamp01(0.35f + 0.65f * u / FlashRise);
+            float k = 1f - Mathf.Clamp01((u - FlashRise) / (1f - FlashRise));
+            _flash.localScale = Vector3.one * (_flashSize * Mathf.Lerp(0.8f, 1.15f, 1f - (1f - u) * (1f - u)));
+            _kit.Tint(_flashRenderer, _flashColor.WithAlpha(_flashColor.a * rise * k * k));
         }
 
         private Transform[] Many(string prefix, int count)

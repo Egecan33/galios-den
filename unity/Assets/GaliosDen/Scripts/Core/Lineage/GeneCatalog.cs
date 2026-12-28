@@ -228,11 +228,11 @@ namespace GaliosDen.Core.Lineage
 
             // Quirks
             new GeneInfo(GeneId.Giant, GeneKind.Quirk, "Giant", "the Giant",
-                "Max HP +15%, Good and dodge windows -20%", "Scale 1.35 from the feet, heavier build",
+                "Max HP +15%, Good and dodge windows -20%", "A third taller, heavier build",
                 new HeroModifier { MaxHpScale = 1.15, GoodScale = 0.8, DodgeWindowScale = 0.8 },
                 modelScale: 1.3),
             new GeneInfo(GeneId.Tiny, GeneKind.Quirk, "Tiny", "the Tiny",
-                "Max HP -15%; 25% of failed answers whiff past you", "Scale 0.65 from the feet, big head",
+                "Max HP -15%; 25% of failed answers whiff past you", "A third shorter, big head",
                 new HeroModifier { MaxHpScale = 0.85, WhiffPercent = GeneTuning.TinyWhiffPercent },
                 modelScale: 0.72),
             Quirk(GeneId.GlassCannon, "Glass Cannon", "the Glass Cannon",

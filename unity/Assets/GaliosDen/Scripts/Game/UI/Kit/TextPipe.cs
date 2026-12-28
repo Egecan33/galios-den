@@ -90,11 +90,24 @@ namespace GaliosDen.Game.UI
             {
                 if ((_label.fontStyle & FontStyles.UpperCase) != 0) shown = LangRules.Upper(shown, language);
                 else if (language == Languages.Turkish && Display != null && _label.font == Display) shown = DottedCapitalI(shown);
+                if (language != Languages.Turkish) shown = PercentTogether(shown);
             }
 
             if (Lining) shown = LiningDigits.Wrap(shown);
             if (senses && Scramble != null && !Unscrambled) shown = Scramble.PreprocessText(shown);
             return shown;
+        }
+
+        /// <summary>German and Spanish write "25 %": the sign never starts a line without its number.</summary>
+        public static string PercentTogether(string text)
+        {
+            int at = text.IndexOf(" %", StringComparison.Ordinal);
+            if (at < 1) return text;
+            Builder.Length = 0;
+            Builder.Append(text);
+            for (; at >= 1; at = text.IndexOf(" %", at + 2, StringComparison.Ordinal))
+                if (char.IsDigit(text[at - 1]) || text[at - 1] == '>') Builder[at] = '\u00A0';
+            return Builder.ToString();
         }
 
         /// <summary>

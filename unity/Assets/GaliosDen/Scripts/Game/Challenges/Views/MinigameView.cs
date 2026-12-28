@@ -22,7 +22,7 @@ namespace GaliosDen.Game.Challenges.Views
 
         public override InputKind Input => MinigameCatalog.Info(Id).Input;
 
-        public override Vector2? PillAnchor => new Vector2(0f, 770f);
+        public override Vector2? PillAnchor => new Vector2(0f, 752f);
 
         public override Vector2 JudgeAnchor => new Vector2(0f, 430f);
 

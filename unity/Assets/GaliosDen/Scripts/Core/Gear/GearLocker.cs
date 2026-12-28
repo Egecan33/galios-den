@@ -141,17 +141,30 @@ namespace GaliosDen.Core.Gear
 
         public bool Owns(GearItem item) => Owned(item) != null;
 
-        /// <summary>The owned item of the slot with the most power, or null. What "equip best" picks.</summary>
+        /// <summary>
+        /// The owned item of the slot with the most power, or null. What "equip
+        /// best" picks. A broken item gives nothing, so it comes after every
+        /// item that is not.
+        /// </summary>
         public GearItem BestFor(GearSlot slot)
         {
             GearItem best = null;
             foreach (var item in _stash)
             {
                 if (item.Slot != slot) continue;
-                if (best == null || item.Power > best.Power || (item.Power == best.Power && Prefers(item, best))) best = item;
+                if (best == null || Beats(item, best)) best = item;
             }
 
             return best;
+        }
+
+        /// <summary>Whole before broken, then by power, then by what the family likes better.</summary>
+        private static bool Beats(GearItem item, GearItem best)
+        {
+            if (item.IsBroken != best.IsBroken) return best.IsBroken;
+            double power = item.Power;
+            double bar = best.Power;
+            return power > bar || (power == bar && Prefers(item, best));
         }
 
         /// <summary>At equal power: the rarer item, then the shiny one.</summary>
@@ -173,6 +186,21 @@ namespace GaliosDen.Core.Gear
 
             _stash.Add(item);
             return new GearGrant(item, false, 0);
+        }
+
+        /// <summary>
+        /// Puts an item brought home from the den in the stash. Unlike a gift it
+        /// can carry levels (an ancestor's gear, found on the body), so of two
+        /// copies the family keeps the one with more levels, wear and all, and
+        /// the other turns into shards.
+        /// </summary>
+        internal GearGrant Bank(GearItem item)
+        {
+            var grant = Add(item);
+            if (grant.IsNew || item.Level <= grant.Item.Level) return grant;
+            grant.Item.Level = item.Level;
+            grant.Item.SetDurability(item.Durability);
+            return grant;
         }
 
         internal bool Equip(GearItem item)
@@ -215,9 +243,11 @@ namespace GaliosDen.Core.Gear
             if (CheckLevelUp(item) != GearCheck.Ok) return false;
             var owned = Owned(item);
             Shards -= owned.NextLevelCost.Value;
+            bool broken = owned.IsBroken;
             int before = owned.MaxDurability;
             owned.Level++;
-            owned.Durability += owned.MaxDurability - before;
+            // A broken item stays broken: only a repair mends it.
+            if (!broken) owned.Durability += owned.MaxDurability - before;
             return true;
         }
 

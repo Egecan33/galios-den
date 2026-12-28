@@ -36,6 +36,7 @@ namespace GaliosDen.Game.UI
             public TextMeshProUGUI Tag;
             public TextMeshProUGUI Stakes;
             public Image Lock;
+            public Image Edge;
             public string LabelText;
             public string StakesText;
             public string Locked;
@@ -128,13 +129,15 @@ namespace GaliosDen.Game.UI
             {
                 float x = (i - (_orderNames.Length - 1) * 0.5f) * (plateWidth + 12f);
                 var plate = chrome.Panel(_orders, "Order" + (i + 1), new Vector2(0.5f, 0.5f), new Vector2(x, 0), new Vector2(plateWidth, 96), PanelStyle.Row);
-                var number = type.Text(plate, "Number", (i + 1).ToString(), TextStyle.Number, new Vector2(0, 0.5f), new Vector2(40, 0), new Vector2(56, 60));
+                var number = type.Text(plate, "Number", (i + 1).ToString(), TextStyle.Number, new Vector2(0, 0.5f), new Vector2(34, 0), new Vector2(48, 60));
                 type.Gold(number, false);
-                _orderNames[i] = type.Text(plate, "Deed", "", TextStyle.Label, new Vector2(0.5f, 0.5f), new Vector2(26, 0), new Vector2(plateWidth - 84, 80));
+                _orderNames[i] = type.Text(plate, "Deed", "", TextStyle.Label, new Vector2(0.5f, 0.5f), new Vector2(25, 0), new Vector2(plateWidth - 66, 84));
                 _orderNames[i].color = TypeKit.Ivory;
                 _orderNames[i].enableAutoSizing = true;
-                _orderNames[i].fontSizeMin = 18;
-                _orderNames[i].fontSizeMax = 28;
+                _orderNames[i].characterSpacing = 0f;
+                _orderNames[i].lineSpacing = -14f;
+                _orderNames[i].fontSizeMin = 26;
+                _orderNames[i].fontSizeMax = UiSpace.MinText;
             }
 
             for (int i = 0; i < MaxChoices; i++) _rows[i] = BuildRow(i);
@@ -175,6 +178,7 @@ namespace GaliosDen.Game.UI
             edge.rectTransform.anchorMax = new Vector2(0, 1);
             edge.rectTransform.offsetMin = new Vector2(6, 14);
             edge.rectTransform.offsetMax = new Vector2(12, -14);
+            row.Edge = edge;
 
             row.Label = type.Text(row.Rect, "Label", "", TextStyle.Subheading, new Vector2(0, 1), new Vector2(RowPad + 240, -50), new Vector2(480, 60), TextAlignmentOptions.Left);
             row.Label.color = TypeKit.Ivory;
@@ -182,11 +186,13 @@ namespace GaliosDen.Game.UI
             row.Label.enableAutoSizing = true;
             row.Label.fontSizeMin = 30;
             row.Label.fontSizeMax = 46;
-            row.Tag = type.Text(row.Rect, "Tag", "", TextStyle.Label, new Vector2(1, 1), new Vector2(-RowPad - TagWidth * 0.5f, -50), new Vector2(TagWidth, 44), TextAlignmentOptions.Right);
-            row.Tag.textWrappingMode = TextWrappingModes.NoWrap;
+            row.Tag = type.Text(row.Rect, "Tag", "", TextStyle.Label, new Vector2(1, 1), new Vector2(-RowPad - TagWidth * 0.5f, -50), new Vector2(TagWidth, 76), TextAlignmentOptions.Right);
+            // The odds or the reason: two short lines rather than one small one.
+            row.Tag.characterSpacing = 1f;
+            row.Tag.lineSpacing = -14f;
             row.Tag.enableAutoSizing = true;
-            row.Tag.fontSizeMin = 18;
-            row.Tag.fontSizeMax = 28;
+            row.Tag.fontSizeMin = 27;
+            row.Tag.fontSizeMax = UiSpace.MinText;
             row.Lock = chrome.Icon(row.Rect, "Lock", IconId.Lock, new Vector2(1, 1), new Vector2(-RowPad - 19, -50), 38f, UiColors.Danger);
             row.Stakes = type.Text(row.Rect, "Stakes", "", TextStyle.Caption, new Vector2(0.5f, 1), Vector2.zero, new Vector2(RowWidth - RowPad * 2f, 40), TextAlignmentOptions.TopLeft);
             row.Stakes.color = TypeKit.Parchment;
@@ -232,7 +238,7 @@ namespace GaliosDen.Game.UI
                 if (locked)
                 {
                     row.Tag.text = option.Locked;
-                    row.Tag.color = UiColors.Danger;
+                    row.Tag.color = Color.Lerp(UiColors.Danger, Color.white, 0.25f);
                 }
                 else if (option.Info.IsRisky)
                 {
@@ -251,7 +257,11 @@ namespace GaliosDen.Game.UI
                 row.Stakes.rectTransform.anchoredPosition = new Vector2(0, -92f - stakes * 0.5f);
                 var at = new Vector2(0, -(y + height * 0.5f));
                 row.Rect.anchoredPosition = at;
-                float alpha = locked ? 0.5f : 1f;
+                // A choice that cannot be taken goes quiet, but its reason stays easy to read.
+                float alpha = locked ? 0.85f : 1f;
+                row.Label.color = locked ? TypeKit.Faint : TypeKit.Ivory;
+                row.Stakes.color = locked ? TypeKit.Faint : TypeKit.Parchment;
+                row.Edge.color = locked ? TypeKit.Faint.WithAlpha(0.35f) : UiColors.Gold.WithAlpha(0.8f);
                 row.Group.alpha = alpha;
                 Motion.Fade(row.Group, 0f, alpha, 0.24f, Ease.OutCubic, 0.12f + i * 0.08f);
                 Motion.Move(row.Rect, at + new Vector2(0, -40f), at, 0.3f, Ease.OutCubic, 0.12f + i * 0.08f);

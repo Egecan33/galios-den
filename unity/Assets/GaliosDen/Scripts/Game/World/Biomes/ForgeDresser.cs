@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using GaliosDen.Core.World;
 using GaliosDen.Game.Art;
 using UnityEngine;
@@ -6,14 +5,15 @@ using UnityEngine;
 namespace GaliosDen.Game.World
 {
     /// <summary>
-    /// Floors 7-9, after the concept view. A forge vaulted with ember-red arches
-    /// of rounded blocks like a spine, each springing from a stacked brick pier;
-    /// riveted plum iron plates underfoot with lava glowing along both edges of
-    /// the lane and through the cracks; copper pipes and a furnace with a
-    /// burning grate in the walls; chains and caged fires swinging overhead;
-    /// skulls, bones and dark rock along the walls; a carved gate with teal
-    /// sigils at the far end. The ossuary bands of skulls and the old bone
-    /// pillars still turn up. Embers rise the whole way.
+    /// Floors 7-9, after the concept view. A dark vault carried like a rib cage:
+    /// slim ember ribs of cut blocks spring from stacked piers and stop short of
+    /// a spine of vertebrae down the crown; big riveted plum iron plates
+    /// underfoot, with lava showing only in short channels either side of the
+    /// lane; pipes from pier to pier, a furnace turned towards the hero, an
+    /// anvil with a blade still glowing on it; chains and amber lanterns
+    /// overhead; skulls, bones and dark rock along the walls; a carved gate
+    /// with teal sigils at the far end. Bands of skulls in the walls name the
+    /// place. Embers rise the whole way.
     /// </summary>
     internal sealed class ForgeDresser : BiomeDresser
     {
@@ -21,22 +21,22 @@ namespace GaliosDen.Game.World
         private const float PierWidth = 0.86f;
         private const float RibBase = 3.4f;
         private const float RibTop = 6.6f;
-        private const float LavaLineX = 1.42f;
+        private const float LavaLineX = 1.46f;
+        private const float ChannelWidth = 0.17f;
 
-        private static readonly Color Lava = Palette.Hex(0xFF4A10);
-        private static readonly Color LavaBed = Palette.Hex(0xB8300A);
-        private static readonly Color LavaHot = Palette.Hex(0xFFC24A);
-        private static readonly Color IronDark = Palette.Hex(0x2A2628);
-        private static readonly Color Brick = Palette.Hex(0xB2564C);
-        private static readonly Color BrickLight = Palette.Hex(0xD8785C);
-        private static readonly Color BrickDark = Palette.Hex(0x6E2C3C);
-        private static readonly Color LavaGlow = Palette.Hex(0xB04A10);
+        private static readonly Color Lava = Palette.Hex(0xFF5A14);
+        private static readonly Color LavaHot = Palette.Hex(0xFFB040);
+        private static readonly Color IronDark = Palette.Hex(0x2A2230);
+        private static readonly Color IronEdge = Palette.Hex(0x54405A);
+        private static readonly Color Brick = Palette.Hex(0xC46553);
+        private static readonly Color BrickLight = Palette.Hex(0xEC8C68);
+        private static readonly Color BrickDark = Palette.Hex(0x88424F);
+        private static readonly Color LavaGlow = Palette.Hex(0xD0500E);
         private static readonly Color Copper = Palette.Hex(0x9A4A30);
-        private static readonly Color Rivet = Palette.Hex(0x2B1A26);
+        private static readonly Color LampGlass = Palette.Hex(0xE8922E);
         private static readonly Color GateEyes = Palette.Hex(0x2A9A9A);
         private static readonly Color GateDoor = Palette.Hex(0xA8581A);
 
-        private readonly List<Vector3> _seams = new List<Vector3>();
         private Mesh _chainLong;
         private Mesh _chainShort;
         private Mesh _cage;
@@ -59,20 +59,21 @@ namespace GaliosDen.Game.World
         {
             _chainLong = Kit.Model("Chain Long", root => Chain(root, 13, true));
             _chainShort = Kit.Model("Chain Short", root => Chain(root, 7, true));
-            _cage = Kit.Model("Cage", root =>
+            _cage = Kit.Model("Forge Lantern", root =>
             {
-                Chain(root, 5, false);
-                Kit.Can(root, new Vector3(0, -0.62f, 0), new Vector3(0.7f, 0.03f, 0.7f), IronDark);
-                Kit.Can(root, new Vector3(0, -1.72f, 0), new Vector3(0.74f, 0.04f, 0.74f), IronDark);
-                for (int i = 0; i < 8; i++)
+                // A heavy six-sided lamp on a chain; the glass glows by itself, so it needs no live flame.
+                Chain(root, 8, false);
+                Kit.Cone(root, new Vector3(0, -1.64f, 0), new Vector3(0.62f, 0.26f, 0.62f), IronDark);
+                Kit.Prism(root, 6, new Vector3(0, -1.79f, 0), new Vector3(0.64f, 0.08f, 0.64f), IronDark);
+                Kit.Prism(root, 6, new Vector3(0, -2.06f, 0), new Vector3(0.46f, 0.5f, 0.46f), LampGlass, default, 0.8f);
+                Kit.Prism(root, 6, new Vector3(0, -2.06f, 0), new Vector3(0.5f, 0.045f, 0.5f), IronDark);
+                Kit.Prism(root, 6, new Vector3(0, -2.34f, 0), new Vector3(0.58f, 0.09f, 0.58f), IronDark);
+                Kit.Cone(root, new Vector3(0, -2.44f, 0), new Vector3(0.3f, 0.14f, 0.3f), IronDark, new Vector3(180f, 0, 0));
+                for (int i = 0; i < 6; i++)
                 {
-                    float a = i * 45f * Mathf.Deg2Rad;
-                    Kit.Box(root, new Vector3(Mathf.Cos(a) * 0.34f, -1.17f, Mathf.Sin(a) * 0.34f), new Vector3(0.035f, 1.1f, 0.035f), IronDark);
+                    float a = (i + 0.5f) * 60f * Mathf.Deg2Rad;
+                    Kit.Box(root, new Vector3(Mathf.Cos(a) * 0.24f, -2.06f, Mathf.Sin(a) * 0.24f), new Vector3(0.045f, 0.54f, 0.045f), IronDark);
                 }
-
-                Kit.Cone(root, new Vector3(0, -0.5f, 0), new Vector3(0.74f, 0.25f, 0.74f), IronDark);
-                Kit.Ball(root, new Vector3(0.05f, -1.55f, 0.05f), new Vector3(0.28f, 0.24f, 0.3f), Bone);
-                Kit.Pill(root, new Vector3(-0.1f, -1.64f, -0.08f), new Vector3(0.06f, 0.2f, 0.06f), BoneShade, new Vector3(0, 30f, 80f));
             });
         }
 
@@ -100,227 +101,289 @@ namespace GaliosDen.Game.World
             var t = s.Theme;
             var k = Kit;
 
-            // Floor: riveted iron plates over lava, glowing through the seams and along both edges of the lane.
-            k.Box(s.Static, new Vector3(0, -0.3f, Length * 0.5f), new Vector3(HalfWidth * 2f + 0.2f, 0.4f, Length), LavaBed, default, 0.7f);
-            _seams.Clear();
-            Slabs(s, 2, 2f, t.Ground, t.GroundLight, 0.1f, 0.4f, _seams);
-            Rivets(s);
-            k.Shine(s.Static, SeamGlow(s, _seams, 0.35f, Lava.WithAlpha(0.1f)), Vector3.zero, Vector3.one, Color.white);
-            LavaLines(s);
-            if (s.Chance(0.45f)) Crack(s);
+            // Floor: big riveted iron plates with dark joints; lava only in a short channel either side of the lane.
+            Bed(s, t.Grout);
+            Plates(s);
+            Channels(s);
+            WallShadows(s, 0.4f, 1.5f);
 
-            // A thin lava seam where floor meets wall, rimmed with rock.
-            for (int side = -1; side <= 1; side += 2)
-            {
-                k.Box(s.Static, new Vector3(side * (WallFace - 0.12f), -0.02f, Length * 0.5f), new Vector3(0.22f, 0.06f, Length + 0.02f), LavaGlow, default, 0.9f);
-                for (int i = 0; i < 3; i++)
-                {
-                    k.Rock(s.Static, s.Pick(WorldMeshes.RockVariants), new Vector3(side * (WallFace - 0.45f), 0.05f, 0.9f + i * 1.2f + s.Range(-0.2f, 0.2f)),
-                        new Vector3(0.5f, 0.3f, 0.6f) * s.Range(0.8f, 1.2f), Color.Lerp(t.StoneDark, t.Stone, s.Next()), new Vector3(0, s.Range(0f, 360f), 0));
-                }
-            }
-
-            // Walls: dark rock behind brick piers, pipes, now and then an ossuary band of skulls.
+            // Walls: dark rock behind stacked piers, pipes between them, now and then an ossuary band of skulls.
+            int furnaceSide = (s.Index & 1) == 0 ? -1 : 1;
+            bool furnace = s.Variant % 3 == 0;
+            bool skulls = s.Variant % 4 == 2;
             WallMass(s, RibTop + 1.5f, t.StoneDark);
             for (int side = -1; side <= 1; side += 2)
             {
                 RockWall(s, side);
-                bool skulls = (s.Variant + (side > 0 ? 1 : 0)) % 3 == 0;
-                if (skulls)
-                {
-                    SkullWall(s, side);
-                    BonePillar(s, side * PillarX, 0f);
-                }
-                else
-                {
-                    Pipes(s, side);
-                    BrickPier(s, side * PillarX, 0f);
-                }
+                Pier(s, side);
+                if (skulls && side == -furnaceSide) SkullWall(s, side);
+                else if (!furnace || side != furnaceSide) Pipes(s, side);
+                Rubble(s, side);
             }
 
-            Arch(s, 0f, PillarX, RibBase, RibTop, 0.6f, 0.9f, 11, Brick, BrickLight);
-            Vault(s, PillarX + 0.2f, RibBase, RibTop + 0.4f, 0.6f, 9, t.StoneDark);
+            Ribs(s);
+            Vault(s, PillarX + 0.2f, RibBase, RibTop + 0.4f, 0.6f, 9, Color.Lerp(t.Ground, t.GroundLight, 0.4f));
 
-            // Props along the walls.
-            int furnaceSide = (s.Index & 1) == 0 ? -1 : 1;
-            bool furnace = s.Variant % 3 == 0;
+            // One clear thing per side: the furnace, and across from it an anvil, a sword or old bones.
             if (furnace) Furnace(s, furnaceSide);
             switch (s.Variant % 4)
             {
                 case 0:
-                    SkullAndBones(s, new Vector3(-furnaceSide * s.Range(1.6f, 1.9f), 0, s.Range(1.4f, 2.6f)), 1.1f, s.Range(-40f, 40f));
+                    SkullAndBones(s, new Vector3(-furnaceSide * s.Range(1.75f, 1.95f), 0, s.Range(1.4f, 2.6f)), 1.1f, s.Range(-40f, 40f));
                     break;
                 case 1:
-                    BonePile(s, new Vector3(-furnaceSide * 1.85f, 0, s.Range(1f, 3f)), 1.2f);
-                    BrokenSword(s, new Vector3(furnaceSide * 1.8f, 0, s.Range(0.9f, 1.4f)));
+                    Anvil(s, new Vector3(-furnaceSide * 2.05f, 0, s.Range(1.7f, 2.3f)));
                     break;
                 case 2:
-                    Brimstone(s, new Vector3(-furnaceSide * 1.95f, 0, s.Range(1f, 3f)));
-                    SkullAndBones(s, new Vector3(furnaceSide * 1.7f, 0, s.Range(2.2f, 3.0f)), 1f, s.Range(-40f, 40f));
+                    SkullAndBones(s, new Vector3(-furnaceSide * 1.8f, 0, s.Range(2.2f, 3.0f)), 1f, s.Range(-40f, 40f));
                     break;
                 default:
-                    SkullTotem(s, new Vector3(-furnaceSide * 1.9f, 0, s.Range(1.2f, 2.8f)));
+                    BonePile(s, new Vector3(-furnaceSide * 1.95f, 0, s.Range(1.2f, 1.8f)), 1.1f);
+                    BrokenSword(s, new Vector3(-furnaceSide * 1.9f, 0, s.Range(2.5f, 3f)));
                     break;
             }
 
-            if (s.Chance(0.4f)) BonePile(s, new Vector3(furnaceSide * s.Range(1.6f, 1.9f), 0, s.Range(2.8f, 3.4f)), 0.7f);
-
-            // Chains and caged fires swinging overhead, always beside the lane.
+            // Chains and lanterns swinging overhead, always beside the lane.
             int chainSide = s.Side();
             HangChain(s, new Vector3(chainSide * s.Range(1.75f, 2.1f), RibTop + 0.6f, s.Range(0.8f, 3.2f)), s.Chance(0.5f) ? _chainLong : _chainShort);
-            if (s.Variant % 2 == 1) CageLantern(s, new Vector3(-chainSide * 1.9f, 5.35f, s.Range(1.6f, 2.4f)));
-            else if (s.Chance(0.5f)) HangChain(s, new Vector3(-chainSide * s.Range(1.8f, 2.2f), RibTop + 0.6f, s.Range(0.8f, 3.2f)), _chainShort);
+            if (s.Variant % 2 == 1) HangLantern(s, new Vector3(-chainSide * 1.95f, 6.6f, s.Range(1.6f, 2.4f)));
 
             // One real light every other segment, low and hot, by the furnace side.
             if ((s.Index & 1) == 0)
             {
-                var lamp = k.Lamp(s.Live, new Vector3(furnaceSide * 2.0f, 1.6f, 2f), t.Fire, 6.5f, 0.75f);
+                var lamp = k.Lamp(s.Live, new Vector3(furnaceSide * 1.7f, 1.5f, 1.6f), t.Fire, 6.5f, 0.75f);
                 s.Motion.Flicker(lamp, 0.22f, s.Phase());
             }
         }
 
-        /// <summary>A pier of stacked ember bricks, each course a little offset, under a capital the arch springs from.</summary>
-        private void BrickPier(Segment s, float x, float z)
+        /// <summary>
+        /// Two rows of iron plates per segment. In the first the middle plate is
+        /// the lane itself, with a lava channel in the joint on each side; the
+        /// second row covers the channels and breaks its joints elsewhere.
+        /// </summary>
+        private void Plates(Segment s)
         {
-            var k = Kit;
-            float y = 0f;
-            int course = 0;
-            while (y < RibBase - 0.3f)
-            {
-                float h = s.Range(0.36f, 0.44f);
-                float shift = (course & 1) == 0 ? 0.04f : -0.04f;
-                var tone = Color.Lerp(BrickDark, Brick, s.Range(0.35f, 1f));
-                k.Box(s.Static, new Vector3(x + shift, y + h * 0.5f, z + shift), new Vector3(PierWidth + s.Range(-0.04f, 0.06f), h - 0.05f, PierWidth), tone);
-                y += h;
-                course++;
-            }
-
-            k.Box(s.Static, new Vector3(x, RibBase - 0.15f, z), new Vector3(PierWidth + 0.24f, 0.3f, PierWidth + 0.24f), BrickLight);
-            k.Box(s.Static, new Vector3(x, 0.12f, z), new Vector3(PierWidth + 0.2f, 0.24f, PierWidth + 0.2f), BrickDark);
+            float middle = s.Range(-0.5f, 0.5f);
+            Plate(s, -HalfWidth, -LavaLineX - ChannelWidth * 0.5f, 0f);
+            Plate(s, -LavaLineX + ChannelWidth * 0.5f, LavaLineX - ChannelWidth * 0.5f, 0f);
+            Plate(s, LavaLineX + ChannelWidth * 0.5f, HalfWidth, 0f);
+            Plate(s, -HalfWidth, middle, 2f);
+            Plate(s, middle, HalfWidth, 2f);
         }
 
-        /// <summary>Two copper pipes along the wall with flanged joints, one now and then bending down into the floor.</summary>
-        private void Pipes(Segment s, int side)
-        {
-            var k = Kit;
-            float x = side * (WallFace - 0.22f);
-            for (int i = 0; i < 2; i++)
-            {
-                float y = 1.35f + i * 0.62f;
-                float r = i == 0 ? 0.3f : 0.22f;
-                k.Can(s.Static, new Vector3(x, y, Length * 0.5f), new Vector3(r, Length * 0.5f, r), Color.Lerp(Copper, BrickDark, i * 0.3f), new Vector3(90f, 0, 0));
-                k.Can(s.Static, new Vector3(x, y, 1.0f + i * 1.6f), new Vector3(r + 0.1f, 0.06f, r + 0.1f), IronDark, new Vector3(90f, 0, 0));
-            }
-
-            if (s.Chance(0.4f))
-            {
-                float z = s.Range(1.3f, 2.7f);
-                k.Can(s.Static, new Vector3(x - side * 0.05f, 0.67f, z), new Vector3(0.24f, 0.68f, 0.24f), Copper);
-                k.Can(s.Static, new Vector3(x - side * 0.05f, 0.1f, z), new Vector3(0.36f, 0.06f, 0.36f), IronDark);
-            }
-        }
-
-        /// <summary>A furnace built into the wall: a stone housing, a hood, and a grate with the fire roaring behind it.</summary>
-        private void Furnace(Segment s, int side)
+        private void Plate(Segment s, float x0, float x1, float z0)
         {
             var t = s.Theme;
-            var k = Kit;
-            float z = 2f;
-            float x = side * (WallFace - 0.6f);
-            k.Box(s.Static, new Vector3(x, 0.85f, z), new Vector3(1.3f, 1.7f, 1.9f), t.StoneLight);
-            k.Box(s.Static, new Vector3(x, 1.78f, z), new Vector3(1.45f, 0.2f, 2.05f), BrickLight);
-            k.Box(s.Static, new Vector3(x + side * 0.15f, 2.4f, z), new Vector3(1.0f, 1.1f, 1.4f), t.Stone);
-            k.Box(s.Static, new Vector3(x - side * 0.66f, 0.88f, z), new Vector3(0.04f, 1.0f, 1.2f), LavaGlow, default, 1.3f);
-            for (int i = 0; i < 6; i++)
+            const float gap = 0.05f, row = 2f;
+            var tone = Color.Lerp(t.GroundLight, t.StoneLight, s.Range(0.05f, 0.4f));
+            float sink = s.Range(0.004f, 0.02f);
+            float width = x1 - x0 - gap;
+            var centre = new Vector3((x0 + x1) * 0.5f, -0.1f - sink, z0 + row * 0.5f);
+            Masonry.Block(Kit, s, s.Static, centre, new Vector3(width, 0.2f, row - gap), 0.03f, Color.Lerp(tone, Color.white, 0.07f), 0.92f);
+            for (int ix = -1; ix <= 1; ix += 2)
             {
-                k.Box(s.Static, new Vector3(x - side * 0.7f, 0.88f, z - 0.5f + i * 0.2f), new Vector3(0.07f, 1.06f, 0.07f), IronDark);
-            }
-
-            k.Box(s.Static, new Vector3(x - side * 0.7f, 1.42f, z), new Vector3(0.1f, 0.12f, 1.3f), IronDark);
-            k.Box(s.Static, new Vector3(x - side * 0.7f, 0.33f, z), new Vector3(0.1f, 0.12f, 1.3f), IronDark);
-            k.Halo(s.Static, new Vector3(x - side * 1.0f, 0.95f, z - 0.2f), 2.6f, Lava.WithAlpha(0.4f));
-            k.Pool(s.Static, new Vector3(x - side * 1.1f, 0, z), 2.6f, Lava.WithAlpha(0.18f));
-        }
-
-        /// <summary>A caged fire hanging on a chain: the cage model with a live flame inside and a halo.</summary>
-        private void CageLantern(Segment s, Vector3 top)
-        {
-            var t = s.Theme;
-            if (_cage == null) return;
-            var hang = Kit.Pivot(s.Live, "Cage", top, new Vector3(0, s.Range(0f, 360f), 0));
-            Kit.Instance(hang, _cage, Vector3.zero, Vector3.zero, Vector3.one);
-            Flame(s, hang, new Vector3(0, -1.66f, 0), 0.4f, t.Fire, t.FireCore);
-            Kit.Halo(s.Static, top + new Vector3(0, -1.2f, -0.2f), 1.6f, t.Fire.WithAlpha(0.2f));
-            s.Motion.Sway(hang, Vector3.forward, 2.5f, 0.6f, s.Phase());
-        }
-
-        /// <summary>Rivets at the corners of every plate.</summary>
-        private void Rivets(Segment s)
-        {
-            for (int r = 0; r <= 2; r++)
-            {
-                for (int i = -1; i <= 1; i++)
+                for (int iz = -1; iz <= 1; iz += 2)
                 {
-                    float x = i * 2f + (((r + s.Index * 2) & 1) == 1 ? 1f : 0f);
-                    if (Mathf.Abs(x) > HalfWidth - 0.2f) continue;
-                    Kit.Prism(s.Static, 6, new Vector3(x - 0.2f, 0.02f, r * 2f + (r == 2 ? -0.2f : 0.2f)), new Vector3(0.1f, 0.05f, 0.1f), Rivet);
-                    Kit.Prism(s.Static, 6, new Vector3(x + 0.2f, 0.02f, r * 2f + (r == 2 ? -0.2f : 0.2f)), new Vector3(0.1f, 0.05f, 0.1f), Rivet);
+                    var at = centre + new Vector3(ix * (width * 0.5f - 0.17f), 0.105f, iz * (row * 0.5f - 0.2f));
+                    Kit.Prism(s.Static, 6, at, new Vector3(0.15f, 0.045f, 0.15f), Color.Lerp(tone, Color.white, 0.05f));
                 }
             }
         }
 
-        /// <summary>Lava glowing up through two long cracks along both edges of the lane, white-hot at the core.</summary>
-        private void LavaLines(Segment s)
+        /// <summary>The lava channels: a dull crust, a bright core running down the middle, and a soft spill of light on the iron.</summary>
+        private void Channels(Segment s)
         {
             var k = Kit;
+            const float z = 1f, length = 1.94f;
             for (int side = -1; side <= 1; side += 2)
             {
-                k.Box(s.Static, new Vector3(side * LavaLineX, 0.01f, Length * 0.5f), new Vector3(0.09f, 0.03f, Length + 0.01f), LavaGlow, default, 0.9f);
+                float x = side * LavaLineX;
+                k.Box(s.Static, new Vector3(x, -0.12f, z), new Vector3(ChannelWidth + 0.04f, 0.14f, length), LavaGlow, default, 0.55f);
+                k.Box(s.Static, new Vector3(x, -0.11f, z), new Vector3(0.085f, 0.14f, length), LavaHot, default, 0.6f);
             }
 
             if (k.Muted) return;
             var glow = new WorldMeshBuilder();
             for (int side = -1; side <= 1; side += 2)
             {
-                glow.SoftStroke(new Vector3(side * LavaLineX, 0.04f, 0), new Vector3(side * LavaLineX, 0.04f, Length), 0.42f, Lava.WithAlpha(0.32f), Vector3.up);
+                float x = side * LavaLineX;
+                glow.SoftStroke(new Vector3(x, 0.03f, 0.1f), new Vector3(x, 0.03f, 1.9f), 0.95f, Warm(Lava).WithAlpha(0.3f), Vector3.up);
             }
 
-            k.Shine(s.Static, s.Temporary(glow.ToMesh("Lava Lines")), Vector3.zero, Vector3.one, Color.white);
+            k.Haze(s.Static, s.Temporary(glow.ToMesh("Channel Glow")), Vector3.zero, Vector3.one, Color.white);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                // Upright and faint: the bake reads it as a lamp and warms the stone around it from below.
+                k.Halo(s.Static, new Vector3(side * (LavaLineX + 0.35f), 0.25f, 0.7f), 1.5f, Lava.WithAlpha(0.13f));
+            }
         }
 
-        /// <summary>A jagged crack across the slabs with a white-hot core and a soft orange spill.</summary>
-        private void Crack(Segment s)
+        /// <summary>A pier of stacked ember blocks, broad and narrow by turns like vertebrae, under a bevelled capital.</summary>
+        private void Pier(Segment s, int side)
         {
             var k = Kit;
-            var points = new List<Vector3>();
-            var p = new Vector3(s.Range(-1.8f, 1.8f), 0.012f, s.Range(0.3f, 1.2f));
-            points.Add(p);
-            int steps = 4 + s.Pick(3);
-            for (int i = 0; i < steps; i++)
+            float x = side * PillarX;
+            const int courses = 7;
+            float top = RibBase - 0.42f;
+            float h = top / courses;
+            for (int i = 0; i < courses; i++)
             {
-                p += new Vector3(s.Range(-0.6f, 0.6f), 0, s.Range(0.35f, 0.6f));
-                p.x = Mathf.Clamp(p.x, -2.1f, 2.1f);
-                p.z = Mathf.Min(p.z, Length - 0.2f);
-                points.Add(p);
+                bool broad = (i & 1) == 0;
+                float width = broad ? PierWidth + 0.06f : PierWidth - 0.14f;
+                var tone = Color.Lerp(BrickLight, BrickDark, i * 0.07f + s.Range(0f, 0.3f));
+                Masonry.Block(k, s, s.Static, new Vector3(x, h * (i + 0.5f), 0f), new Vector3(width, h - 0.02f, width), 0.05f, tone, 0.86f, underside: true);
             }
 
-            for (int i = 0; i + 1 < points.Count; i++)
+            Masonry.Block(k, s, s.Static, new Vector3(x, RibBase - 0.21f, 0f), new Vector3(PierWidth + 0.26f, 0.42f, PierWidth + 0.2f), 0.12f, BrickLight, 0.88f, underside: true);
+            FootShadow(s, s.Static, new Vector3(x, 0, 0), PierWidth, PierWidth, 0.55f, 0.35f);
+
+            // Firelight climbing the pier from the floor, on the face that looks down the corridor.
+            float half = PierWidth * 0.5f + 0.045f;
+            LitFace(s, new Vector3(x - half, 0.02f, -half), Vector3.right, Vector3.up, half * 2f, 1.5f, new Vector3(x - side * 0.5f, 0f, -half - 0.25f), 1.5f, Lava, 0.5f);
+        }
+
+        /// <summary>
+        /// The rib cage: from each pier five cut blocks curve up and stop short
+        /// of the crown, where a spine of vertebrae runs the length of the hall.
+        /// </summary>
+        private void Ribs(Segment s)
+        {
+            var k = Kit;
+            const int stones = 13;
+            const float thickness = 0.44f;
+            Vector3 On(float a, float lift) => new Vector3(-Mathf.Cos(a) * (PillarX + lift - 0.18f), RibBase + Mathf.Sin(a) * (RibTop - RibBase + lift), 0f);
+            for (int i = 0; i < stones; i++)
             {
-                var a = points[i];
-                var b = points[i + 1];
-                var along = b - a;
-                k.Box(s.Static, (a + b) * 0.5f, new Vector3(0.05f, 0.02f, along.magnitude + 0.03f), LavaGlow,
-                    new Vector3(0, Mathf.Atan2(along.x, along.z) * Mathf.Rad2Deg, 0), 1.1f);
+                float a0 = Mathf.PI * i / stones + 0.006f;
+                float a1 = Mathf.PI * (i + 1) / stones - 0.006f;
+                float height = Mathf.Sin((a0 + a1) * 0.5f);
+                var tone = Color.Lerp(BrickLight, BrickDark, height * 0.5f + s.Range(-0.08f, 0.12f));
+                if (i == stones / 2) continue;
+
+                // The last block before the gap tapers like the end of a rib.
+                bool leftEnd = i == stones / 2 - 1, rightEnd = i == stones / 2 + 1;
+                float from = leftEnd ? 0f : rightEnd ? 0.1f : 0f, to = leftEnd ? 0.1f : 0f;
+                Masonry.Voussoir(k, s, s.Static, On(a0, from), On(a1, to), On(a1, thickness - to), On(a0, thickness - from), 0.56f, 0.07f, tone, 0.86f);
             }
 
-            if (k.Muted) return;
-            var glow = new WorldMeshBuilder();
-            for (int i = 0; i + 1 < points.Count; i++)
+            var bone = Color.Lerp(Brick, BrickDark, 0.35f);
+            Masonry.Block(k, s, s.Static, new Vector3(0, RibTop + 0.2f, 0f), new Vector3(0.74f, 0.6f, 0.7f), 0.14f, Color.Lerp(bone, BrickLight, 0.3f), 0.86f, underside: true);
+            for (int i = 0; i < 3; i++)
             {
-                glow.SoftStroke(points[i] + Vector3.up * 0.02f, points[i + 1] + Vector3.up * 0.02f, 0.36f, Lava.WithAlpha(0.3f), Vector3.up);
+                Masonry.Block(k, s, s.Static, new Vector3(0, RibTop + 0.34f, 1f + i), new Vector3(0.5f, 0.42f, 0.62f), 0.1f, bone, 0.86f, underside: true);
+            }
+        }
+
+        /// <summary>Dark faceted rock at the foot of the wall and a few chips on the plates.</summary>
+        private void Rubble(Segment s, int side)
+        {
+            var t = s.Theme;
+            for (int i = 0; i < 2; i++)
+            {
+                float size = s.Range(0.55f, 0.95f);
+                Kit.Rock(s.Static, s.Pick(WorldMeshes.RockVariants), new Vector3(side * (WallFace - 0.28f), size * 0.25f, 1.1f + i * 1.7f + s.Range(-0.3f, 0.3f)),
+                    new Vector3(0.8f, 1f, 1f) * size, Color.Lerp(t.StoneDark, t.Stone, s.Range(0.2f, 0.7f)), new Vector3(s.Range(-20f, 20f), s.Range(0f, 360f), 0));
             }
 
-            k.Shine(s.Static, s.Temporary(glow.ToMesh("Crack")), Vector3.zero, Vector3.one, Color.white);
+            float chip = s.Range(0.2f, 0.34f);
+            Kit.Rock(s.Static, s.Pick(WorldMeshes.RockVariants), new Vector3(side * s.Range(1.75f, 2.1f), 0.03f, s.Range(0.7f, 3.4f)), new Vector3(chip, chip * 0.45f, chip * 0.8f),
+                Color.Lerp(t.StoneDark, t.Stone, 0.5f), new Vector3(0, s.Range(0f, 360f), 0));
+        }
+
+        /// <summary>Two thick pipes from pier to pier, bolted to a plate at each end, with collars between.</summary>
+        private void Pipes(Segment s, int side)
+        {
+            var k = Kit;
+            float x = side * (PillarX + 0.02f);
+            float half = PierWidth * 0.5f;
+            for (int i = 0; i < 2; i++)
+            {
+                float y = 1.5f + i * 0.62f;
+                var tone = Color.Lerp(Copper, Brick, 0.35f + i * 0.2f);
+                k.Can(s.Static, new Vector3(x, y, Length * 0.5f), new Vector3(0.3f, Length * 0.5f, 0.3f), tone, new Vector3(90f, 0, 0));
+                for (int c = 0; c < 3; c++)
+                {
+                    k.Can(s.Static, new Vector3(x, y, 1.15f + c * 0.85f), new Vector3(0.38f, 0.07f, 0.38f), Color.Lerp(tone, BrickDark, 0.35f), new Vector3(90f, 0, 0));
+                }
+            }
+
+            for (int end = 0; end < 2; end++)
+            {
+                Masonry.Block(k, s, s.Static, new Vector3(x, 1.81f, end == 0 ? half + 0.05f : Length - half - 0.05f), new Vector3(0.54f, 1.16f, 0.1f), 0.03f, BrickDark, 0.72f, underside: true);
+            }
+        }
+
+        /// <summary>
+        /// A cast-iron furnace against the wall, turned a little towards the
+        /// hero: a stepped foot, a bevelled body, a cut-cornered frame around a
+        /// grate of white-hot bars, and a hood running up into the dark.
+        /// </summary>
+        private void Furnace(Segment s, int side)
+        {
+            var t = s.Theme;
+            var k = Kit;
+            var p = k.Pivot(s.Static, "Furnace", new Vector3(side * 2.5f, 0, 2.15f), new Vector3(0, side * 32f, 0));
+            var iron = Color.Lerp(IronEdge, t.StoneLight, 0.35f);
+            Masonry.Block(k, s, p, new Vector3(0, 0.14f, 0), new Vector3(1.5f, 0.28f, 1.15f), 0.05f, iron, 0.62f);
+            Masonry.Block(k, s, p, new Vector3(0, 0.94f, 0.02f), new Vector3(1.36f, 1.32f, 1.0f), 0.1f, iron, 0.6f);
+            Masonry.Block(k, s, p, new Vector3(0, 1.68f, 0), new Vector3(1.5f, 0.18f, 1.14f), 0.05f, iron, 0.7f, underside: true);
+            Masonry.Lid(k, s, p, new Vector3(0, 1.77f, 0), new Vector2(1.3f, 0.98f), new Vector2(0.56f, 0.5f), 0.6f, iron, 0.62f);
+            Masonry.Block(k, s, p, new Vector3(0, 3.1f, 0.06f), new Vector3(0.5f, 1.7f, 0.46f), 0.05f, iron, 0.55f);
+            k.Can(s.Static, new Vector3(side * 2.5f, 2.62f, 2.2f), new Vector3(0.66f, 0.05f, 0.66f), IronDark);
+
+            // The mouth: embers behind, bright bars in front, a heavy frame with cut corners.
+            const float front = -0.5f, y = 0.96f;
+            k.Box(p, new Vector3(0, y, front), new Vector3(0.96f, 0.86f, 0.05f), LavaGlow, default, 0.5f);
+            for (int i = 0; i < 5; i++)
+            {
+                k.Can(p, new Vector3(-0.34f + i * 0.17f, y, front - 0.04f), new Vector3(0.085f, 0.42f, 0.085f), LavaHot, default, 0.55f);
+            }
+
+            for (int i = -1; i <= 1; i += 2)
+            {
+                k.Box(p, new Vector3(0, y + i * 0.46f, front - 0.05f), new Vector3(0.84f, 0.13f, 0.16f), IronEdge);
+                k.Box(p, new Vector3(i * 0.5f, y, front - 0.05f), new Vector3(0.13f, 0.7f, 0.16f), IronEdge);
+                for (int j = -1; j <= 1; j += 2)
+                {
+                    k.Box(p, new Vector3(i * 0.44f, y + j * 0.4f, front - 0.055f), new Vector3(0.13f, 0.28f, 0.17f), IronEdge, new Vector3(0, 0, i * j * 45f));
+                }
+            }
+
+            FootShadow(s, p, Vector3.zero, 1.5f, 1.15f, 0.6f, 0.4f);
+            var mouth = p.TransformDirection(Vector3.back);
+            var at = p.localPosition + mouth * 0.85f;
+            k.Halo(s.Static, at + new Vector3(0, y, -0.1f), 2.2f, Lava.WithAlpha(0.26f));
+            FloorPool(s.Static, p.localPosition + mouth * 1.05f, 1.15f, 0.95f, t.Fire, 0.6f);
+        }
+
+        /// <summary>An anvil on a stump with a half-made blade cooling across it.</summary>
+        private void Anvil(Segment s, Vector3 at)
+        {
+            var k = Kit;
+            var p = k.Pivot(s.Static, "Anvil", at, new Vector3(0, s.Range(-25f, 25f), 0));
+            k.Prism(p, 8, new Vector3(0, 0.2f, 0), new Vector3(0.74f, 0.4f, 0.74f), Palette.Hex(0x4A3034));
+            k.Prism(p, 8, new Vector3(0, 0.3f, 0), new Vector3(0.79f, 0.07f, 0.79f), IronDark);
+            var iron = Palette.Hex(0x7A6480);
+            Masonry.Block(k, s, p, new Vector3(0, 0.46f, 0), new Vector3(0.52f, 0.13f, 0.38f), 0.03f, iron, 0.66f);
+            k.Box(p, new Vector3(0, 0.61f, 0), new Vector3(0.28f, 0.2f, 0.24f), IronDark);
+            Masonry.Block(k, s, p, new Vector3(0.06f, 0.8f, 0), new Vector3(0.68f, 0.22f, 0.34f), 0.04f, iron, 0.7f, underside: true);
+            k.Cone(p, new Vector3(-0.46f, 0.82f, 0), new Vector3(0.24f, 0.4f, 0.26f), Color.Lerp(iron, IronDark, 0.35f), new Vector3(0, 0, 90f));
+            k.Box(p, new Vector3(0.08f, 0.93f, -0.06f), new Vector3(0.1f, 0.03f, 0.8f), LavaHot, new Vector3(0, 24f, 0), 0.5f);
+            k.Box(p, new Vector3(0.25f, 0.93f, 0.34f), new Vector3(0.07f, 0.05f, 0.3f), IronDark, new Vector3(0, 24f, 0));
+            k.Halo(s.Static, at + new Vector3(0, 0.98f, -0.3f), 1.0f, Lava.WithAlpha(0.2f));
+            FootShadow(s, p, Vector3.zero, 0.66f, 0.66f, 0.6f, 0.35f);
+        }
+
+        /// <summary>A lantern swinging on its chain: one shared mesh, its glow baked into the segment.</summary>
+        private void HangLantern(Segment s, Vector3 top)
+        {
+            var t = s.Theme;
+            if (_cage == null) return;
+            var hang = Kit.Pivot(s.Live, "Lantern", top, new Vector3(0, s.Range(0f, 360f), 0));
+            Kit.Instance(hang, _cage, Vector3.zero, Vector3.zero, Vector3.one);
+            Kit.Halo(s.Static, top + new Vector3(0, -2.06f, 0.1f), 2.1f, t.Fire.WithAlpha(0.32f));
+            FloorPool(s.Static, new Vector3(top.x, 0, top.z), 1.0f, 0.9f, t.Fire, 0.3f);
+            s.Motion.Sway(hang, Vector3.forward, 2f, 0.6f, s.Phase());
         }
 
         /// <summary>Big faceted boulders stacked against the wall, darker towards the top.</summary>
@@ -332,7 +395,7 @@ namespace GaliosDen.Game.World
                 while (z < Length)
                 {
                     float size = s.Range(1.3f, 1.9f);
-                    var shade = Color.Lerp(s.Theme.StoneDark, Color.black, row * 0.12f);
+                    var shade = Color.Lerp(s.Theme.StoneDark, Color.black, row * 0.08f);
                     var tone = Color.Lerp(shade, s.Theme.Stone, s.Range(0f, 0.7f));
                     Kit.Rock(s.Static, s.Pick(WorldMeshes.RockVariants), new Vector3(side * (WallFace + 0.35f + s.Range(-0.1f, 0.15f)), 0.7f + row * 1.25f, z + size * 0.5f),
                         new Vector3(size * 0.8f, size, size), tone, new Vector3(s.Range(0f, 360f), s.Range(0f, 360f), s.Range(0f, 360f)));
@@ -347,51 +410,17 @@ namespace GaliosDen.Game.World
             var k = Kit;
             const float y0 = 1.3f;
             k.Box(s.Static, new Vector3(side * (WallFace + 0.05f), y0 + 0.65f, Length * 0.5f), new Vector3(0.5f, 1.5f, 2.9f), s.Theme.Grout);
-            k.Box(s.Static, new Vector3(side * (WallFace - 0.05f), y0 - 0.12f, Length * 0.5f), new Vector3(0.6f, 0.16f, 3.1f), BoneShade);
-            k.Box(s.Static, new Vector3(side * (WallFace - 0.05f), y0 + 1.42f, Length * 0.5f), new Vector3(0.6f, 0.16f, 3.1f), BoneShade);
+            k.Box(s.Static, new Vector3(side * (WallFace - 0.05f), y0 - 0.12f, Length * 0.5f), new Vector3(0.6f, 0.16f, 3.1f), Brick);
+            k.Box(s.Static, new Vector3(side * (WallFace - 0.05f), y0 + 1.42f, Length * 0.5f), new Vector3(0.6f, 0.16f, 3.1f), Brick);
             for (int row = 0; row < 3; row++)
             {
                 for (int i = 0; i < 6; i++)
                 {
-                    var c = Color.Lerp(Bone, BoneShade, s.Range(0f, 0.6f));
+                    var c = Color.Lerp(BoneShade, BrickDark, s.Range(0.1f, 0.5f));
                     Skull(s.Static, new Vector3(side * (WallFace - 0.12f), y0 + row * 0.44f, 0.82f + i * 0.47f + (row & 1) * 0.2f), 0.36f,
                         side * -90f + s.Range(-15f, 15f), c, Palette.Night);
                 }
             }
-        }
-
-        /// <summary>A column of stacked vertebrae with a skull on top.</summary>
-        private void BonePillar(Segment s, float x, float z)
-        {
-            var k = Kit;
-            float y = 0;
-            int i = 0;
-            while (y < RibBase - 0.2f)
-            {
-                bool disc = (i & 1) == 0;
-                float h = disc ? 0.28f : 0.12f;
-                var c = disc ? Color.Lerp(Bone, BoneShade, s.Range(0f, 0.4f)) : BoneShade;
-                k.Prism(s.Static, 8, new Vector3(x, y + h * 0.5f, z), new Vector3(disc ? 0.66f : 0.46f, h, disc ? 0.66f : 0.46f), c, new Vector3(0, s.Range(0f, 45f), 0));
-                y += h;
-                i++;
-            }
-
-            Skull(s.Static, new Vector3(x, y, z), 0.5f, x > 0 ? -90f : 90f, Bone, Palette.Night);
-        }
-
-        /// <summary>A pole of stacked skulls whose sockets burn.</summary>
-        private void SkullTotem(Segment s, Vector3 at)
-        {
-            var k = Kit;
-            k.Can(s.Static, at + Vector3.up * 0.9f, new Vector3(0.09f, 0.9f, 0.09f), Palette.Wood);
-            for (int i = 0; i < 3; i++)
-            {
-                var p = at + Vector3.up * (0.6f + i * 0.46f);
-                Skull(s.Static, p, 0.42f, at.x > 0 ? -60f : 60f, Bone, Lava);
-            }
-
-            k.Halo(s.Static, at + new Vector3(0, 1.3f, -0.3f), 1.4f, Lava.WithAlpha(0.25f));
-            k.Shadow(s.Static, at, 1f, 0.4f);
         }
 
         private void BrokenSword(Segment s, Vector3 at)
@@ -401,22 +430,6 @@ namespace GaliosDen.Game.World
             Kit.Box(p, new Vector3(0, 0.78f, 0), new Vector3(0.42f, 0.07f, 0.08f), IronDark);
             Kit.Box(p, new Vector3(0, 0.98f, 0), new Vector3(0.07f, 0.34f, 0.07f), Palette.Leather);
             Kit.Ball(p, new Vector3(0, 1.17f, 0), Vector3.one * 0.1f, IronDark);
-        }
-
-        /// <summary>A heap of rock still glowing from inside.</summary>
-        private void Brimstone(Segment s, Vector3 at)
-        {
-            var k = Kit;
-            for (int i = 0; i < 4; i++)
-            {
-                float size = s.Range(0.35f, 0.7f);
-                var p = at + new Vector3(s.Range(-0.35f, 0.35f), size * 0.3f, s.Range(-0.35f, 0.35f));
-                k.Rock(s.Static, s.Pick(WorldMeshes.RockVariants), p, Vector3.one * size, Color.Lerp(s.Theme.StoneDark, Lava, 0.15f), new Vector3(0, s.Range(0f, 360f), 0));
-                k.Ball(s.Static, p + Vector3.up * size * 0.25f, Vector3.one * size * 0.35f, LavaGlow, default, 1.2f);
-            }
-
-            k.Halo(s.Static, at + new Vector3(0, 0.6f, -0.2f), 1.6f, Lava.WithAlpha(0.3f));
-            k.Pool(s.Static, at, 2.2f, Lava.WithAlpha(0.25f));
         }
 
         private void HangChain(Segment s, Vector3 top, Mesh model)

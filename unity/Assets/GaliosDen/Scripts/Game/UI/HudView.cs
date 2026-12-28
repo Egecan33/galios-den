@@ -24,6 +24,23 @@ namespace GaliosDen.Game.UI
         private const int MaxFocus = 6;
         private const float BarWidth = 460f;
 
+        /// <summary>The smallest thumb target: 122 units are 44 pt on a 390 wide phone.</summary>
+        private const float TouchTarget = 122f;
+
+        // The health bar's own fills: dark enough that the ivory number on them reads (4:1 and up).
+        private static readonly Color HpHigh = Palette.Hex(0x1F7A3F);
+        private static readonly Color HpHalf = Palette.Hex(0x96600F);
+        private static readonly Color HpLow = Palette.Hex(0xA8242E);
+
+        /// <summary>The dark strip behind text that floats over the room.</summary>
+        private static readonly Color PlateInk = new Color(0.045f, 0.025f, 0.075f, 0.68f);
+
+        private const float NoteTop = -112f;
+        private const float NoteWidth = 860f;
+        private const float NoteWidthBesideSand = 610f;
+        private const float PactListWidth = 840f;
+        private const float AbilityHelpWidth = 620f;
+
         private UiContext _ui;
         private RectTransform _root;
 
@@ -55,8 +72,12 @@ namespace GaliosDen.Game.UI
 
         private Button _health;
         private TextMeshProUGUI _healthCount;
+        private Medallion _healthBadge;
+        private bool _healthUsable = true;
         private Button _rage;
         private TextMeshProUGUI _rageCount;
+        private Medallion _rageBadge;
+        private bool _rageUsable = true;
         private CanvasGroup _healthGroup;
         private CanvasGroup _rageGroup;
         private Image[] _rageCharges;
@@ -74,6 +95,7 @@ namespace GaliosDen.Game.UI
         private TextMeshProUGUI _abilityHelpText;
         private bool _abilityRead;
 
+        private RectTransform _hintBox;
         private TextMeshProUGUI _hint;
         private CanvasGroup _hintGroup;
 
@@ -88,8 +110,10 @@ namespace GaliosDen.Game.UI
         private TextMeshProUGUI _sand;
         private RectTransform _pactList;
         private CanvasGroup _pactListGroup;
+        private TextMeshProUGUI _pactListHead;
         private TextMeshProUGUI _pactListBody;
         private int _sandShown = -2;
+        private readonly System.Collections.Generic.List<Plate> _plates = new System.Collections.Generic.List<Plate>(5);
         private RectTransform _satchel;
         private Medallion _satchelMedallion;
         private TextMeshProUGUI _satchelCount;
@@ -131,6 +155,9 @@ namespace GaliosDen.Game.UI
         public RectTransform GoldTarget => _goldIcon;
         public RectTransform HealthTarget => (RectTransform)_health.transform;
         public RectTransform RageTarget => (RectTransform)_rage.transform;
+
+        /// <summary>The line on the enemy's rule, under its health bar: up to three lines for a boss in a long language.</summary>
+        public TMP_Text EnemyNoteLabel => _enemyNote;
         public RectTransform AbilityTarget => _ability;
 
         public static HudView Create(UiContext ui, Transform parent)
@@ -152,10 +179,11 @@ namespace GaliosDen.Game.UI
             var top = new Vector2(0.5f, 1f);
 
             // Top band.
-            var topShade = chrome.Sprite(_root, "TopShade", UiArt.Fade, top, new Vector2(0, -150), new Vector2(4000, 300), new Color(0.02f, 0.01f, 0.04f, 0.7f));
+            var topShade = chrome.Sprite(_root, "TopShade", UiArt.Fade, top, new Vector2(0, -230), new Vector2(4000, 460), new Color(0.02f, 0.01f, 0.04f, 0.8f));
             topShade.rectTransform.localScale = new Vector3(1, -1, 1);
             SafeArea.EdgeCap(_root, "TopCap", true, topShade.color);
-            chrome.Button(_root, "Pause", null, new Vector2(0, 1), new Vector2(86, -90), new Vector2(112, 112), ButtonKind.Secondary, () => PausePressed?.Invoke(), IconId.Pause);
+            var pause = chrome.Button(_root, "Pause", null, new Vector2(0, 1), new Vector2(86, -90), new Vector2(112, 112), ButtonKind.Secondary, () => PausePressed?.Invoke(), IconId.Pause);
+            Reach(pause.Button.targetGraphic);
 
             BuildBlight();
 
@@ -172,7 +200,7 @@ namespace GaliosDen.Game.UI
             _pips = new Image[Balance.FloorSize];
             for (int i = 0; i < _pips.Length; i++)
             {
-                _pips[i] = chrome.Sprite(_pipRow, "Pip", UiArt.Diamond, new Vector2(0.5f, 0.5f), new Vector2((i - (_pips.Length - 1) * 0.5f) * 56, 0), new Vector2(26, 26), UiColors.Gold.WithAlpha(0.25f));
+                _pips[i] = chrome.Sprite(_pipRow, "Pip", UiArt.Diamond, new Vector2(0.5f, 0.5f), new Vector2((i - (_pips.Length - 1) * 0.5f) * 56, 0), new Vector2(26, 26), UiColors.Gold.WithAlpha(0.45f));
             }
 
             var goldBox = chrome.Panel(_root, "Gold", new Vector2(1, 1), new Vector2(-158, -90), new Vector2(256, 92), PanelStyle.Glass);
@@ -189,6 +217,7 @@ namespace GaliosDen.Game.UI
             var satchelButton = _satchel.gameObject.AddComponent<Button>();
             satchelButton.transition = Selectable.Transition.None;
             satchelButton.targetGraphic = satchelHit;
+            Reach(satchelHit);
             satchelButton.onClick.AddListener(() =>
             {
                 Motion.Punch((RectTransform)_satchelMedallion.transform, 0.18f, 0.22f);
@@ -214,29 +243,30 @@ namespace GaliosDen.Game.UI
             _enemyName.fontSizeMax = 46;
             type.Shaded(_enemyName);
             _enemyBar = FillBar.Create(chrome, _enemyPanel, "Bar", new Vector2(0.5f, 1), new Vector2(0, -84), new Vector2(600, 34), Palette.Miss);
-            _enemyNote = type.Text(_enemyPanel, "Note", "", TextStyle.Caption, new Vector2(0.5f, 1), new Vector2(0, -130), new Vector2(760, 40));
-            _enemyNote.color = TypeKit.Parchment;
-            _enemyNote.fontSize = 28;
+            _enemyNote = type.Text(_enemyPanel, "Note", "", TextStyle.BodyStrong, new Vector2(0.5f, 1), new Vector2(0, NoteTop), new Vector2(NoteWidth, 160), TextAlignmentOptions.Top);
+            _enemyNote.rectTransform.pivot = new Vector2(0.5f, 1f); // more lines (an elite's extra trait, a shade's gear) grow downwards
+            _enemyNote.fontSize = 32;
             type.Shaded(_enemyNote);
+            BackWithPlate(_enemyNote, new Vector2(24, 6));
             _enemyPanel.gameObject.SetActive(false);
 
             // Bottom band.
             var bottom = new Vector2(0.5f, 0f);
-            var bottomShade = chrome.Sprite(_root, "BottomShade", UiArt.Fade, bottom, new Vector2(0, 180), new Vector2(4000, 360), new Color(0.02f, 0.01f, 0.04f, 0.72f));
+            var bottomShade = chrome.Sprite(_root, "BottomShade", UiArt.Fade, bottom, new Vector2(0, 235), new Vector2(4000, 470), new Color(0.02f, 0.01f, 0.04f, 0.84f));
             SafeArea.EdgeCap(_root, "BottomCap", false, bottomShade.color);
 
             _crest = chrome.Medallion(_root, "Crest", bottom, new Vector2(-230, 220), 52, IconId.Bloodline, Palette.Cape, UiColors.Ivory);
             _heir = type.Text(_root, "Heir", "", TextStyle.BodyStrong, bottom, new Vector2(30, 218), new Vector2(BarWidth, 40), TextAlignmentOptions.Left);
-            _heir.fontSize = 28;
+            _heir.fontSize = 32;
             _heir.textWrappingMode = TextWrappingModes.NoWrap;
             _heir.overflowMode = TextOverflowModes.Ellipsis;
             type.Shaded(_heir);
 
             var heart = chrome.Sprite(_root, "Heart", SpriteFactory.Heart, bottom, new Vector2(-230, 160), new Vector2(60, 60), Color.white);
             _ = heart;
-            _heroBar = FillBar.Create(chrome, _root, "HeroBar", bottom, new Vector2(30, 160), new Vector2(BarWidth, 46), Palette.Good);
+            _heroBar = FillBar.Create(chrome, _root, "HeroBar", bottom, new Vector2(30, 160), new Vector2(BarWidth, 46), HpHigh);
             _heroHp = type.Text(_root, "HeroHp", "100 / 100", TextStyle.Number, bottom, new Vector2(30, 161), new Vector2(BarWidth, 46));
-            _heroHp.fontSize = 30;
+            _heroHp.fontSize = 36;
             type.Outlined(_heroHp);
 
             _focusRow = UiKit.Rect(_root, "Focus", bottom, new Vector2(30, 108), new Vector2(BarWidth, 24));
@@ -260,8 +290,8 @@ namespace GaliosDen.Game.UI
                 _rageCharges[i].gameObject.SetActive(false);
             }
 
-            _health = PotionButton(_root, "HealthPotion", new Vector2(0, 0), new Vector2(150, 148), SpriteFactory.HealthFlask, Palette.Health, () => HealthPressed?.Invoke(), out _healthCount, out _healthGroup);
-            _rage = PotionButton(_root, "RagePotion", new Vector2(1, 0), new Vector2(-150, 148), SpriteFactory.RageFlask, Palette.Rage, () => RagePressed?.Invoke(), out _rageCount, out _rageGroup);
+            _health = PotionButton(_root, "HealthPotion", new Vector2(0, 0), new Vector2(150, 148), SpriteFactory.HealthFlask, Palette.Health, () => HealthPressed?.Invoke(), out _healthCount, out _healthGroup, out _healthBadge);
+            _rage = PotionButton(_root, "RagePotion", new Vector2(1, 0), new Vector2(-150, 148), SpriteFactory.RageFlask, Palette.Rage, () => RagePressed?.Invoke(), out _rageCount, out _rageGroup, out _rageBadge);
 
             _ability = UiKit.Rect(_root, "Ability", new Vector2(1, 0), new Vector2(-150, 420), new Vector2(150, 190));
             var abilityHit = _ability.gameObject.AddComponent<Image>();
@@ -292,12 +322,8 @@ namespace GaliosDen.Game.UI
             _abilityCharge.fillMethod = Image.FillMethod.Radial360;
             _abilityCharge.fillOrigin = (int)Image.Origin360.Top;
             _abilityMedallion = chrome.Medallion(_ability, "Icon", new Vector2(0.5f, 1f), new Vector2(0, -66), 112, IconId.Knight, Palette.Hex(0x2C2337), UiColors.Ivory);
-            _abilityName = type.Text(_ability, "Name", "", TextStyle.Label, new Vector2(0.5f, 0f), new Vector2(0, 24), new Vector2(220, 32));
-            _abilityName.enableAutoSizing = true;
-            _abilityName.fontSizeMin = 20;
-            _abilityName.fontSizeMax = 28;
-            _abilityName.textWrappingMode = TextWrappingModes.NoWrap;
-            type.Shaded(_abilityName);
+            _abilityName = type.Text(_ability, "Name", "", TextStyle.Label, new Vector2(0.5f, 0f), new Vector2(0, 4), new Vector2(272, 84), TextAlignmentOptions.Top);
+            ButtonLabel(_abilityName);
             BuildAbilityHelp(chrome, type);
             _ability.gameObject.SetActive(false);
 
@@ -315,19 +341,28 @@ namespace GaliosDen.Game.UI
             });
             _trickMedallion = chrome.Medallion(_trick, "Icon", new Vector2(0.5f, 1f), new Vector2(0, -66), 112, IconId.Heirloom, Palette.Hex(0x2C2337), UiColors.Gold);
             _trickMedallion.SetGlow(UiColors.Gold, 0.35f);
-            _trickName = type.Text(_trick, "Name", "", TextStyle.Label, new Vector2(0.5f, 0f), new Vector2(0, 24), new Vector2(220, 32));
-            _trickName.enableAutoSizing = true;
-            _trickName.fontSizeMin = 20;
-            _trickName.fontSizeMax = 28;
-            _trickName.textWrappingMode = TextWrappingModes.NoWrap;
-            type.Shaded(_trickName);
+            _trickName = type.Text(_trick, "Name", "", TextStyle.Label, new Vector2(0.5f, 0f), new Vector2(0, 4), new Vector2(272, 84), TextAlignmentOptions.Top);
+            ButtonLabel(_trickName);
             _trick.gameObject.SetActive(false);
 
-            _hint =type.Text(_root, "Hint", "", TextStyle.BodyStrong, top, new Vector2(0, -432), new Vector2(760, 90));
+            _hintBox = UiKit.Rect(_root, "Hint", top, HintSpot, new Vector2(820, 100));
+            _hintGroup = _hintBox.gameObject.AddComponent<CanvasGroup>();
+            _hintGroup.blocksRaycasts = false;
+            _hint = type.Text(_hintBox, "Text", "", TextStyle.BodyStrong, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(820, 100));
             _hint.fontSize = 36;
-            _hint.color = TypeKit.Ivory;
             type.Shaded(_hint);
-            _hintGroup = _hint.gameObject.AddComponent<CanvasGroup>();
+            BackWithPlate(_hint, new Vector2(28, 8));
+        }
+
+        /// <summary>The name under a round fight button: up to two lines (the Gatekey's name is long in some languages) on a dark strip.</summary>
+        private void ButtonLabel(TextMeshProUGUI label)
+        {
+            _ui.Type.Fit(label, 32f);
+            label.fontSizeMin = 28f; // one German word is wider than its button at 30
+            label.characterSpacing = 2f;
+            label.color = UiColors.Ivory;
+            _ui.Type.Shaded(label);
+            BackWithPlate(label, new Vector2(12, 3));
         }
 
         private Image _focusIcon;
@@ -335,20 +370,26 @@ namespace GaliosDen.Game.UI
         /// <summary>Focus pip height: thick enough to count on a phone.</summary>
         private const float FocusPipHeight = 24f;
 
+        /// <summary>A pip still to earn: a dark teal slot, solid so the room never shows through it.</summary>
+        private static readonly Color FocusEmpty = Palette.Hex(0x173A40);
+
         private Button PotionButton(RectTransform root, string name, Vector2 anchor, Vector2 position, Sprite icon, Color ring,
-            Action onClick, out TextMeshProUGUI count, out CanvasGroup group)
+            Action onClick, out TextMeshProUGUI count, out CanvasGroup group, out Medallion badge)
         {
             var chrome = _ui.Chrome;
             var rt = UiKit.Rect(root, name, anchor, position, new Vector2(184, 184));
-            group = rt.gameObject.AddComponent<CanvasGroup>();
             var hit = rt.gameObject.AddComponent<Image>();
             hit.color = new Color(0, 0, 0, 0);
-            chrome.Sprite(rt, "Shadow", UiArt.Glow, new Vector2(0.5f, 0.5f), new Vector2(0, -10), new Vector2(250, 250), new Color(0, 0, 0, 0.55f));
-            chrome.Sprite(rt, "Face", UiArt.MedallionFace, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(170, 170), Palette.Hex(0x2C2337));
-            chrome.Sprite(rt, "Glow", UiArt.Glow, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200, 200), ring.WithAlpha(0.25f));
-            chrome.Sprite(rt, "Icon", icon, new Vector2(0.5f, 0.5f), new Vector2(0, 4), new Vector2(108, 108), Color.white);
-            chrome.Sprite(rt, "Rim", UiArt.MedallionRim, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(170, 170), Color.white);
-            var badge = chrome.Medallion(rt, "Badge", new Vector2(1, 1), new Vector2(-36, -36), 66, IconId.Plus, ring, ring);
+            // The flask dims when it cannot be drunk; the count on its badge never does.
+            var art = UiKit.Stretch(rt, "Art");
+            group = art.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            chrome.Sprite(art, "Shadow", UiArt.Glow, new Vector2(0.5f, 0.5f), new Vector2(0, -10), new Vector2(250, 250), new Color(0, 0, 0, 0.55f));
+            chrome.Sprite(art, "Face", UiArt.MedallionFace, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(170, 170), Palette.Hex(0x2C2337));
+            chrome.Sprite(art, "Glow", UiArt.Glow, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200, 200), ring.WithAlpha(0.25f));
+            chrome.Sprite(art, "Icon", icon, new Vector2(0.5f, 0.5f), new Vector2(0, 4), new Vector2(108, 108), Color.white);
+            chrome.Sprite(art, "Rim", UiArt.MedallionRim, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(170, 170), Color.white);
+            badge = chrome.Medallion(rt, "Badge", new Vector2(1, 1), new Vector2(-34, -34), 72, IconId.Plus, BadgeFace(ring), ring);
             badge.Icon.enabled = false;
             count = _ui.Type.Text(badge.transform, "Count", "0", TextStyle.Number, new Vector2(0.5f, 0.5f), new Vector2(0, 2), new Vector2(66, 66));
             count.fontSize = 42;
@@ -359,10 +400,69 @@ namespace GaliosDen.Game.UI
             button.targetGraphic = hit;
             button.onClick.AddListener(() =>
             {
-                Motion.Punch(rt, 0.14f, 0.2f);
+                // It always answers: a flask that cannot be drunk shakes its head and the run says why.
+                if (rt == HealthTarget ? _healthUsable : _rageUsable) Motion.Punch(rt, 0.14f, 0.2f);
+                else Motion.Shake(rt, 8f, 0.25f);
                 onClick();
             });
             return button;
+        }
+
+        /// <summary>The count's disc: the potion's colour, deep enough for the ivory number; stone grey when there are none.</summary>
+        private static Color BadgeFace(Color potion, bool any = true) => any ? Color.Lerp(potion, Color.black, 0.38f) : Palette.Hex(0x3A3346);
+
+        /// <summary>Widens a small button's touch area to a thumb's width without changing its picture.</summary>
+        private static void Reach(Graphic hit)
+        {
+            var size = hit.rectTransform.sizeDelta;
+            float x = Mathf.Max(0f, (TouchTarget - size.x) * 0.5f), y = Mathf.Max(0f, (TouchTarget - size.y) * 0.5f);
+            hit.raycastPadding = new Vector4(-x, -y, -x, -y);
+        }
+
+        /// <summary>Puts a dark strip behind <paramref name="label"/> that hugs whatever it says, in any language.</summary>
+        private void BackWithPlate(TextMeshProUGUI label, Vector2 padding)
+        {
+            var image = _ui.Chrome.Sprite(label.transform.parent, label.name + "Plate", UiArt.Pill, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, PlateInk, true);
+            image.pixelsPerUnitMultiplier = 64f / 48f;
+            image.enabled = false;
+            image.transform.SetSiblingIndex(label.transform.GetSiblingIndex());
+            _plates.Add(new Plate(label, image, padding));
+        }
+
+        /// <summary>A label's dark strip. It is measured after the label has drawn itself, never while it does.</summary>
+        private sealed class Plate
+        {
+            private readonly TextMeshProUGUI _label;
+            private readonly Image _image;
+            private readonly Vector2 _padding;
+            private bool _stale = true;
+
+            public Plate(TextMeshProUGUI label, Image image, Vector2 padding)
+            {
+                _label = label;
+                _image = image;
+                _padding = padding;
+                label.OnPreRenderText += _ => _stale = true;
+            }
+
+            public void Refresh()
+            {
+                if (string.IsNullOrEmpty(_label.text))
+                {
+                    if (_image.enabled) _image.enabled = false;
+                    return;
+                }
+
+                if (!_stale || !_label.isActiveAndEnabled) return;
+                _stale = false;
+                var ink = _label.textBounds;
+                bool any = _label.textInfo.characterCount > 0 && ink.size.x > 1f && ink.size.x < 4000f;
+                _image.enabled = any;
+                if (!any) return;
+                var rt = _image.rectTransform;
+                rt.localPosition = _label.rectTransform.localPosition + new Vector3(ink.center.x, ink.center.y, 0f);
+                rt.sizeDelta = new Vector2(ink.size.x, Mathf.Max(ink.size.y, _label.fontSize * 1.2f)) + _padding * 2f;
+            }
         }
 
         // ---------- Hooks the combat presenter calls ----------
@@ -371,6 +471,19 @@ namespace GaliosDen.Game.UI
         {
             _floor.text = "FLOOR " + floor;
             _biome.text = themeName ?? string.Empty;
+            PaintPips(slot, bossFloor);
+        }
+
+        /// <summary>A mode without floors (the Gauntlet): the number of this fight, and how far it is to the next, harder five.</summary>
+        public void SetFight(int fight, string modeName)
+        {
+            _floor.text = "FIGHT " + fight;
+            _biome.text = modeName ?? string.Empty;
+            PaintPips((Mathf.Max(1, fight) - 1) % _pips.Length + 1, false);
+        }
+
+        private void PaintPips(int slot, bool bossFloor)
+        {
             for (int i = 0; i < _pips.Length; i++)
             {
                 int number = i + 1;
@@ -379,8 +492,8 @@ namespace GaliosDen.Game.UI
                 pip.sprite = boss ? UiArt.Icon(IconId.Skull) : UiArt.Diamond;
                 pip.color = number < slot ? UiColors.Gold
                     : number == slot ? UiColors.Ivory
-                    : boss ? UiColors.Danger.WithAlpha(0.85f) : UiColors.Gold.WithAlpha(0.25f);
-                float size = number == slot ? 36 : boss ? 40 : 24;
+                    : boss ? UiColors.Danger : UiColors.Gold.WithAlpha(0.45f);
+                float size = number == slot ? 38 : boss ? 40 : number < slot ? 26 : 20;
                 pip.rectTransform.sizeDelta = new Vector2(size, size);
             }
 
@@ -450,12 +563,8 @@ namespace GaliosDen.Game.UI
 
             _enemyBar.FillColor = enemy.IsBoss ? Palette.GalioGlow : Palette.Miss;
             _enemyBar.Set(1, instant: true);
+            _enemyNote.rectTransform.sizeDelta = new Vector2(_sand.gameObject.activeSelf ? NoteWidthBesideSand : NoteWidth, 160);
             _enemyNote.text = note ?? string.Empty;
-
-            // A second line (an elite's extra trait, a boss's servants) grows downwards, clear of the health bar.
-            int extraLines = 0;
-            if (note != null) foreach (char c in note) if (c == '\n') extraLines++;
-            _enemyNote.rectTransform.anchoredPosition = new Vector2(0, -130 - 17 * extraLines);
             Motion.Fade(_enemyGroup, 0f, 1f, 0.2f);
             Motion.Scale(_enemyPanel, 0.7f, 1f, 0.32f, Ease.OutBack);
         }
@@ -472,7 +581,7 @@ namespace GaliosDen.Game.UI
             ShownHp = hp;
             float f = max <= 0 ? 0 : hp / (float)max;
             _heroBar.Set(f);
-            _heroBar.FillColor = f > 0.5f ? Palette.Good : f > 0.25f ? Palette.Perfect : Palette.Miss;
+            _heroBar.FillColor = f > 0.5f ? HpHigh : f > 0.25f ? HpHalf : HpLow;
             _heroHp.SetText("{0} / {1}", hp, max);
         }
 
@@ -483,6 +592,7 @@ namespace GaliosDen.Game.UI
                 if (_lastHealth >= 0) Motion.Punch(_healthCount.rectTransform, 0.3f, 0.2f);
                 _lastHealth = health;
                 _healthCount.SetText("{0}", health);
+                _healthBadge.Face.color = BadgeFace(Palette.Health, health > 0);
             }
 
             if (rage != _lastRage)
@@ -490,29 +600,32 @@ namespace GaliosDen.Game.UI
                 if (_lastRage >= 0) Motion.Punch(_rageCount.rectTransform, 0.3f, 0.2f);
                 _lastRage = rage;
                 _rageCount.SetText("{0}", rage);
+                _rageBadge.Face.color = BadgeFace(Palette.Rage, rage > 0);
             }
 
-            bool healthOn = health > 0 && healthUsable;
-            _health.interactable = healthOn;
-            _healthGroup.alpha = healthOn ? 1f : 0.45f;
-            _rage.interactable = rage > 0;
-            _rageGroup.alpha = rage > 0 ? 1f : 0.45f;
+            _healthUsable = health > 0 && healthUsable;
+            _healthGroup.alpha = _healthUsable ? 1f : health > 0 ? 0.7f : 0.45f;
+            _rageUsable = rage > 0;
+            _rageGroup.alpha = _rageUsable ? 1f : 0.45f;
             for (int i = 0; i < _rageCharges.Length; i++)
             {
                 _rageCharges[i].gameObject.SetActive(i < Mathf.Min(charges, _rageCharges.Length));
             }
         }
 
-        /// <summary>The fight hint's spot under the enemy bar, and the higher one under the floor header for event rooms,
-        /// whose verb pill sits where the fight hint goes.</summary>
+        /// <summary>The fight hint's spot under the enemy bar, and the one above the hero's bars for event rooms:
+        /// a room's verb pill and instruction take the whole top of a short screen, its foot stays free.</summary>
         private static readonly Vector2 HintSpot = new Vector2(0, -432);
-        private static readonly Vector2 HintSpotHigh = new Vector2(0, -232);
+        private static readonly Vector2 HintSpotRoom = new Vector2(0, 294);
 
         public void Hint(string text) => Hint(text, false);
 
+        /// <summary><paramref name="high"/>: the event room's spot.</summary>
         public void Hint(string text, bool high)
         {
-            _hint.rectTransform.anchoredPosition = high ? HintSpotHigh : HintSpot;
+            _hintBox.anchorMin = _hintBox.anchorMax = new Vector2(0.5f, high ? 0f : 1f);
+            _hintBox.anchoredPosition = high ? HintSpotRoom : HintSpot;
+            _hint.fontSize = high ? 32 : 36;
             bool had = _hint.text.Length > 0;
             _hint.text = text ?? string.Empty;
             if (!had && _hint.text.Length > 0) Motion.Fade(_hintGroup, 0f, 1f, 0.25f);
@@ -532,26 +645,27 @@ namespace GaliosDen.Game.UI
             var button = hit.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
             button.onClick.AddListener(TogglePactList);
+            Reach(hit);
             _blightMedallion = chrome.Medallion(_blight, "Sigil", new Vector2(0.5f, 1f), new Vector2(0, -46), 92, IconId.Blight, PactArt.Face, PactArt.Blight);
             _blightNumber = _ui.Type.Text(_blight, "Number", "0", TextStyle.Number, new Vector2(0.5f, 0f), new Vector2(0, 22), new Vector2(112, 40));
             _blightNumber.fontSize = 32;
-            _sand = _ui.Type.Text(_root, "Sand", "", TextStyle.Label, corner, new Vector2(86, -312), new Vector2(160, 30));
-            _sand.fontSize = 22;
-            _sand.color = TypeKit.Parchment;
+            _sand = _ui.Type.Text(_root, "Sand", "", TextStyle.Label, corner, new Vector2(128, -334), new Vector2(212, 80), TextAlignmentOptions.TopLeft);
+            _ui.Type.Fit(_sand, 30f);
+            _sand.fontSizeMin = 26f;
+            _sand.characterSpacing = 0f;
+            _sand.color = TypeKit.Ivory;
+            _ui.Type.Shaded(_sand);
+            BackWithPlate(_sand, new Vector2(14, 3));
 
-            _pactList = chrome.Panel(_root, "PactList", corner, new Vector2(190 + 330, -240), new Vector2(660, 420), PanelStyle.Glass);
+            _pactList = chrome.Panel(_root, "PactList", corner, new Vector2(620, -240), new Vector2(PactListWidth, 420), PanelStyle.Card);
             _pactListGroup = _pactList.gameObject.AddComponent<CanvasGroup>();
             var close = UiKit.Image(UiKit.Stretch(_pactList, "Tap"), null, new Color(0, 0, 0, 0), false, true).gameObject.AddComponent<Button>();
             close.transition = Selectable.Transition.None;
             close.onClick.AddListener(TogglePactList);
-            var head = _ui.Type.Text(_pactList, "Head", "THE PACT YOU SWORE", TextStyle.Label, new Vector2(0.5f, 1f), new Vector2(0, -36), new Vector2(600, 36));
-            head.color = PactArt.Blight;
-            _pactListBody = _ui.Type.Text(_pactList, "Body", "", TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0, -230), new Vector2(600, 340), TextAlignmentOptions.TopLeft);
-            _pactListBody.fontSize = 22;
+            _pactListHead = _ui.Type.Text(_pactList, "Head", "THE PACT YOU SWORE", TextStyle.Label, new Vector2(0.5f, 1f), new Vector2(0, -44), new Vector2(PactListWidth - 80, 40));
+            _pactListHead.color = PactArt.Blight;
+            _pactListBody = _ui.Type.Text(_pactList, "Body", "", TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0, -230), new Vector2(PactListWidth - 80, 340), TextAlignmentOptions.TopLeft);
             _pactListBody.color = TypeKit.Ivory;
-            _pactListBody.enableAutoSizing = true;
-            _pactListBody.fontSizeMin = 14;
-            _pactListBody.fontSizeMax = 22;
             _pactList.gameObject.SetActive(false);
             _blight.gameObject.SetActive(false);
             _sand.gameObject.SetActive(false);
@@ -595,7 +709,7 @@ namespace GaliosDen.Game.UI
             if (ranOut && _sandShown != 0) Motion.Shake(_sand.rectTransform, 8f, 0.3f);
             _sandShown = Mathf.Max(0, seconds);
             _sand.text = ranOut ? "SAND RAN OUT" : $"SAND {seconds / 60}:{seconds % 60:00}";
-            _sand.color = ranOut ? UiColors.Danger : seconds <= 15 ? UiColors.Gold : TypeKit.Parchment;
+            _sand.color = ranOut ? UiColors.Danger : seconds <= 15 ? UiColors.Gold : TypeKit.Ivory;
         }
 
         /// <summary>Opens or closes the list of sworn conditions beside the sigil.</summary>
@@ -604,7 +718,16 @@ namespace GaliosDen.Game.UI
             bool open = !_pactList.gameObject.activeSelf;
             _ui.Play(UiCue.Click);
             _pactList.gameObject.SetActive(open);
-            if (open) Motion.PopIn(_pactList, _pactListGroup);
+            if (!open) return;
+
+            // As tall as its words need at a size that reads, over everything else on the HUD.
+            _pactList.SetAsLastSibling();
+            float words = TextPipe.Preferred(_pactListBody, _pactListBody.text, PactListWidth - 80f, 4000f).y;
+            _pactListBody.rectTransform.sizeDelta = new Vector2(PactListWidth - 80f, words);
+            _pactListBody.rectTransform.anchoredPosition = new Vector2(0f, -78f - words * 0.5f);
+            _pactList.sizeDelta = new Vector2(PactListWidth, words + 116f);
+            _pactList.anchoredPosition = new Vector2(620f, -170f - (words + 116f) * 0.5f);
+            Motion.PopIn(_pactList, _pactListGroup);
         }
 
         /// <summary>Shows the heir leading this run: name and crest above the HP bar.</summary>
@@ -652,7 +775,7 @@ namespace GaliosDen.Game.UI
             for (int i = 0; i < max; i++)
             {
                 bool lit = i < focus;
-                _focus[i].color = lit ? UiColors.Magic : UiColors.Magic.WithAlpha(0.3f);
+                _focus[i].color = lit ? UiColors.Magic : FocusEmpty;
                 if (lit && i >= _focusNow && _focusNow >= 0) Motion.ScaleXY(_focus[i].rectTransform, new Vector2(1f, 1.8f), Vector2.one, 0.3f, Ease.OutBack);
             }
 
@@ -665,13 +788,14 @@ namespace GaliosDen.Game.UI
         /// </summary>
         private void BuildAbilityHelp(Chrome chrome, TypeKit type)
         {
-            _abilityHelp = chrome.Panel(_ability, "Help", new Vector2(0f, 1f), new Vector2(-250f, -60f), new Vector2(460f, 236f), PanelStyle.Glass);
-            _abilityHelpName = type.Text(_abilityHelp, "Name", "", TextStyle.Label, new Vector2(0.5f, 1f), new Vector2(0, -34f), new Vector2(420f, 34f));
+            _abilityHelp = chrome.Panel(_ability, "Help", new Vector2(0f, 1f), new Vector2(-AbilityHelpWidth * 0.5f - 20f, -60f), new Vector2(AbilityHelpWidth, 236f), PanelStyle.Card);
+            _abilityHelpName = type.Text(_abilityHelp, "Name", "", TextStyle.Label, new Vector2(0.5f, 1f), new Vector2(0, -42f), new Vector2(AbilityHelpWidth - 64f, 40f));
+            type.Fit(_abilityHelpName, 32f);
+            _abilityHelpName.textWrappingMode = TextWrappingModes.NoWrap;
+            _abilityHelpName.characterSpacing = 3f;
             _abilityHelpName.color = UiColors.Gold;
-            _abilityHelpText = type.Text(_abilityHelp, "Text", "", TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0, -136f), new Vector2(416f, 160f));
-            _abilityHelpText.enableAutoSizing = true;
-            _abilityHelpText.fontSizeMin = 20;
-            _abilityHelpText.fontSizeMax = 26;
+            _abilityHelpText = type.Text(_abilityHelp, "Text", "", TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0, -136f), new Vector2(AbilityHelpWidth - 64f, 160f));
+            _abilityHelpText.color = TypeKit.Ivory;
             _abilityHelp.gameObject.SetActive(false);
 
             var hold = _ability.gameObject.AddComponent<ResetProgressSheet.HoldSensor>();
@@ -685,6 +809,10 @@ namespace GaliosDen.Game.UI
             {
                 if (string.IsNullOrEmpty(_abilityHelpText.text)) return;
                 _abilityRead = true;
+                float words = TextPipe.Preferred(_abilityHelpText, _abilityHelpText.text, AbilityHelpWidth - 64f, 2000f).y;
+                _abilityHelpText.rectTransform.sizeDelta = new Vector2(AbilityHelpWidth - 64f, words);
+                _abilityHelpText.rectTransform.anchoredPosition = new Vector2(0f, -72f - words * 0.5f);
+                _abilityHelp.sizeDelta = new Vector2(AbilityHelpWidth, words + 104f);
                 _abilityHelp.gameObject.SetActive(true);
                 Motion.Punch(_abilityHelp, 0.06f, 0.18f);
             };
@@ -717,8 +845,8 @@ namespace GaliosDen.Game.UI
             _abilityMedallion.Set(mark, ready ? Lexicon.ClassColor(heroClass.Value) : Palette.Hex(0x2C2337), ready ? UiColors.Ivory : UiColors.Ivory.WithAlpha(0.5f));
             _abilityMedallion.SetGlow(UiColors.Magic, ready ? 0.45f : 0f);
             _abilityCharge.fillAmount = charge;
-            // Ready reads from the label too: gold when the ability can be used, soft ivory while it charges.
-            _abilityName.color = ready ? UiColors.Gold : UiColors.Ivory.WithAlpha(0.75f);
+            // Ready reads from the label too: gold when the ability can be used, ivory while it charges (its icon is dim then).
+            _abilityName.color = ready ? UiColors.Gold : UiColors.Ivory;
             if (!ReferenceEquals(_abilityShown, name))
             {
                 _abilityShown = name;
@@ -751,6 +879,11 @@ namespace GaliosDen.Game.UI
         }
 
         public bool TrickShown => _trick.gameObject.activeSelf;
+
+        private void LateUpdate()
+        {
+            for (int i = 0; i < _plates.Count; i++) _plates[i].Refresh();
+        }
 
         private void Update()
         {

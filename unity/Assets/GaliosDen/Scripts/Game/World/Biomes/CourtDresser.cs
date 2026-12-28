@@ -7,8 +7,8 @@ namespace GaliosDen.Game.World
     /// <summary>
     /// Floors 10-12, after the concept view. A formal court gallery in indigo
     /// marble: a broad checkerboard floor and a plum runner with narrow gold
-    /// edges, square columns with gold collars paired across the lane, tall
-    /// window strips on the left laying pale bands of moonlight across the
+    /// edges, slender eight-sided columns with gold bands paired across the lane,
+    /// tall arched windows on the left laying the moon's panes across the
     /// floor, forked banners on the left columns, a row of stone knights with
     /// shields on gold-trimmed plinths along the right, and three-candle gold
     /// stands outside the runner. A tall gold-framed door closes the far end,
@@ -16,16 +16,20 @@ namespace GaliosDen.Game.World
     /// </summary>
     internal sealed class CourtDresser : BiomeDresser
     {
-        private const float ColumnX = 2.72f;
-        private const float ColumnWidth = 0.7f;
+        private const float ColumnX = 2.74f;
+        private const float ColumnWidth = 0.56f;
         private const float ColumnHeight = 6.6f;
         private const float WindowBottom = 2.8f;
-        private const float WindowTop = 6.3f;
-        private const float WindowWidth = 1.1f;
+        private const float WindowSpring = 5.3f;
+        private const float WindowHalf = 0.92f;
 
         private static readonly Color StatueStone = Palette.Hex(0x665B80);
         private static readonly Color StatueShade = Palette.Hex(0x4A4062);
-        private static readonly Color Glass = Palette.Hex(0xBDB4E6);
+        private static readonly Color GlassHigh = Palette.Hex(0xD2CCF6);
+        private static readonly Color GlassLow = Palette.Hex(0x8F86CC);
+        private static readonly Color Moonlight = Palette.Hex(0xC4C2FF);
+        private static readonly Color Gold = Palette.Hex(0xE0A53E);
+        private static readonly Color Crimson = Palette.Hex(0xB02556);
 
         private Mesh _banner;
 
@@ -43,21 +47,59 @@ namespace GaliosDen.Game.World
 
         protected override void BuildModels(BiomeTheme theme)
         {
+            var cloth = BannerCloth(Color.Lerp(theme.Cloth, Crimson, 0.6f));
             _banner = Kit.Model("Court Banner", root =>
             {
-                // A forked banner with one gold crown on it, so the aisle reads at phone size.
-                Kit.Solid(root, WorldMeshes.Pennant, new Vector3(0, -0.08f, 0), new Vector3(1f, 1.4f, 1f), theme.Cloth);
-                Kit.Solid(root, WorldMeshes.Pennant, new Vector3(0, -0.08f, -0.012f), new Vector3(0.82f, 1.3f, 0.6f), Color.Lerp(theme.Cloth, Color.black, 0.25f));
-                Kit.Box(root, new Vector3(0, -0.86f, -0.05f), new Vector3(0.44f, 0.08f, 0.02f), theme.Trim, default, 0.3f);
+                // A forked banner in soft folds with a gold hem and the house sign on it: a crown over a bar.
+                Kit.Solid(root, cloth, Vector3.zero, Vector3.one, Color.white);
+                Kit.Box(root, new Vector3(0, -0.86f, -0.1f), new Vector3(0.42f, 0.09f, 0.03f), Gold, default, 0.25f);
                 for (int i = -1; i <= 1; i++)
                 {
-                    Kit.Box(root, new Vector3(i * 0.16f, -0.7f + (i == 0 ? 0.05f : 0f), -0.05f), new Vector3(0.08f, 0.26f, 0.02f), theme.Trim, new Vector3(0, 0, i * -12f), 0.3f);
+                    Kit.Box(root, new Vector3(i * 0.15f, -0.67f + (i == 0 ? 0.05f : 0f), -0.1f), new Vector3(0.085f, 0.32f, 0.03f), Gold, new Vector3(0, 0, i * -10f), 0.25f);
                 }
 
-                Kit.Box(root, new Vector3(0, 0.02f, 0), new Vector3(1.25f, 0.07f, 0.07f), theme.Trim, default, 0.2f);
-                Kit.Ball(root, new Vector3(-0.66f, 0.02f, 0), Vector3.one * 0.12f, theme.Trim, default, 0.2f);
-                Kit.Ball(root, new Vector3(0.66f, 0.02f, 0), Vector3.one * 0.12f, theme.Trim, default, 0.2f);
+                Kit.Box(root, new Vector3(0, -1.22f, -0.1f), new Vector3(0.11f, 0.38f, 0.03f), Gold, default, 0.25f);
+                Kit.Can(root, new Vector3(0, 0.02f, 0), new Vector3(0.075f, 0.62f, 0.075f), Gold, new Vector3(0, 0, 90f), 0.2f);
+                Kit.Ball(root, new Vector3(-0.64f, 0.02f, 0), Vector3.one * 0.13f, Gold, default, 0.2f);
+                Kit.Ball(root, new Vector3(0.64f, 0.02f, 0), Vector3.one * 0.13f, Gold, default, 0.2f);
             });
+            WorldKit.Discard(cloth);
+        }
+
+        /// <summary>
+        /// The banner's cloth, one unit wide, facing -z: five hanging folds painted light on the crest and dark in
+        /// the hollow, darker under the rod, and a gold hem along the swallowtail.
+        /// </summary>
+        private static Mesh BannerCloth(Color cloth)
+        {
+            var b = new WorldMeshBuilder();
+            const int across = 10;
+            const float hem = 0.09f;
+            float[] drop = { 0f, 0.12f, 0.55f, 1f };
+            float Foot(float x) => -2.24f + 0.46f * (1f - Mathf.Abs(x) * 2f);
+            float Fold(float x) => Mathf.Cos(x * Mathf.PI * 5f);
+            Vector3 P(float x, float y) => new Vector3(x, y, -0.025f - 0.012f * Fold(x) * Mathf.Clamp01(-y * 1.5f));
+            Color Tone(float x, float y)
+            {
+                var c = Color.Lerp(cloth, Color.black, 0.36f * (0.5f - 0.5f * Fold(x)));
+                c = Color.Lerp(c, Color.white, 0.08f * Mathf.Max(0f, Fold(x)));
+                return Color.Lerp(c, Color.black, 0.35f * Mathf.Clamp01(1f + y * 5f));
+            }
+
+            for (int i = 0; i < across; i++)
+            {
+                float x0 = i / (float)across - 0.5f, x1 = (i + 1) / (float)across - 0.5f;
+                float f0 = Foot(x0) + hem, f1 = Foot(x1) + hem;
+                for (int r = 0; r + 1 < drop.Length; r++)
+                {
+                    float a0 = f0 * drop[r + 1], a1 = f1 * drop[r + 1], c0 = f0 * drop[r], c1 = f1 * drop[r];
+                    b.Quad(P(x0, a0), P(x0, c0), P(x1, c1), P(x1, a1), Tone(x0, a0), Tone(x0, c0), Tone(x1, c1), Tone(x1, a1));
+                }
+
+                b.Quad(P(x0, f0 - hem), P(x0, f0), P(x1, f1), P(x1, f1 - hem), Gold);
+            }
+
+            return b.ToMesh("Banner Cloth");
         }
 
         public override void Motes(BiomeTheme theme, out Color color, out float rate, out float size)
@@ -104,6 +146,8 @@ namespace GaliosDen.Game.World
             k.Box(still, new Vector3(0, 4.25f, -0.05f), new Vector3(2.7f, 0.18f, 0.2f), t.Trim, default, 0.08f);
             k.Box(still, new Vector3(0, 1.9f, -0.06f), new Vector3(0.05f, 3.6f, 0.06f), t.Trim, default, 0.08f);
             k.Halo(still, new Vector3(0, 4.6f, -0.6f), 3.4f, moon.WithAlpha(0.1f));
+            // The hall ends in pale night air: the farthest thing is the calmest and lightest.
+            k.Halo(still, new Vector3(0, 2.6f, -1.4f), 9f, moon.WithAlpha(0.13f));
             k.Pool(still, new Vector3(0, 0, -2.2f), 4f, moon.WithAlpha(0.12f));
         }
 
@@ -115,7 +159,7 @@ namespace GaliosDen.Game.World
             // Floor: a broad checker of indigo marble, a plum runner with narrow gold edges.
             Bed(s, t.Grout);
             Tiles(s, 1f, t.Ground, t.GroundLight, 0.025f);
-            Runner(s, 1.0f, t.Cloth, t.Trim, 0.07f);
+            Runner(s, 1.0f, Color.Lerp(t.Cloth, Color.black, 0.08f), Gold, 0.08f);
             WallShadows(s, 0.5f, 1.2f);
 
             // Walls: a marble dado, gold trim lines, panels; columns paired across the lane.
@@ -123,16 +167,16 @@ namespace GaliosDen.Game.World
             for (int side = -1; side <= 1; side += 2)
             {
                 k.Box(s.Static, new Vector3(side * (WallFace + 0.05f), 0.55f, Length * 0.5f), new Vector3(0.3f, 1.1f, Length), t.Stone);
-                k.Box(s.Static, new Vector3(side * (WallFace - 0.1f), 1.12f, Length * 0.5f), new Vector3(0.06f, 0.06f, Length), t.Trim, default, 0.3f);
-                k.Box(s.Static, new Vector3(side * (WallFace - 0.05f), 2.6f, Length * 0.5f), new Vector3(0.06f, 0.05f, Length), t.Trim, default, 0.2f);
+                k.Box(s.Static, new Vector3(side * (WallFace - 0.1f), 1.12f, Length * 0.5f), new Vector3(0.06f, 0.06f, Length), Gold, default, 0.2f);
+                k.Box(s.Static, new Vector3(side * (WallFace - 0.05f), 2.6f, Length * 0.5f), new Vector3(0.06f, 0.05f, Length), Gold, default, 0.12f);
                 k.Box(s.Static, new Vector3(side * WallFace, (2.6f + ColumnHeight) * 0.5f, Length * 0.5f), new Vector3(0.12f, ColumnHeight - 2.6f, Length), t.Stone);
                 Column(s, side * ColumnX, 0f);
             }
 
-            // Left: a tall window strip every bay, a forked banner on the column, moonlight on the floor.
-            Window(s, -1, 2f);
-            MoonBand(s, 2f);
-            Banner(s, -1, 0.45f, 5.7f, 0.72f);
+            // Left: a tall window every bay with the moon on the floor under it, a forked banner on every second column.
+            Window(s, 2f);
+            MoonPanes(s, 2f);
+            if ((s.Index & 1) == 1) Banner(s, -1, -0.42f, 5.65f, 0.86f);
 
             // Right: a stone knight on a plinth in each bay, now and then a banner on the wall instead.
             if (s.Variant % 4 == 3) Banner(s, 1, 2f, 5.0f);
@@ -146,57 +190,148 @@ namespace GaliosDen.Game.World
             k.Box(s.Static, new Vector3(0, ColumnHeight + 0.4f, 2f), new Vector3(HalfWidth * 2f + 0.6f, 0.3f, 0.3f), t.StoneDark);
         }
 
-        /// <summary>A square indigo marble column with a gold collar at the base and a gold capital.</summary>
+        /// <summary>A slender eight-sided marble column: a stepped foot, gold bands at the foot and at hand height, a gold capital.</summary>
         private void Column(Segment s, float x, float z)
         {
             var t = s.Theme;
             var k = Kit;
-            k.Box(s.Static, new Vector3(x, ColumnHeight * 0.5f, z), new Vector3(ColumnWidth, ColumnHeight, ColumnWidth), t.Stone);
-            k.Box(s.Static, new Vector3(x, 0.15f, z), new Vector3(ColumnWidth + 0.26f, 0.3f, ColumnWidth + 0.26f), t.StoneLight);
-            k.Box(s.Static, new Vector3(x, 0.36f, z), new Vector3(ColumnWidth + 0.14f, 0.1f, ColumnWidth + 0.14f), t.Trim, default, 0.25f);
-            k.Box(s.Static, new Vector3(x, 1.3f, z), new Vector3(ColumnWidth + 0.06f, 0.07f, ColumnWidth + 0.06f), t.Trim, default, 0.25f);
-            k.Box(s.Static, new Vector3(x, ColumnHeight - 0.15f, z), new Vector3(ColumnWidth + 0.28f, 0.3f, ColumnWidth + 0.28f), t.Trim, default, 0.2f);
-            k.Box(s.Static, new Vector3(x, ColumnHeight - 0.42f, z), new Vector3(ColumnWidth + 0.12f, 0.22f, ColumnWidth + 0.12f), t.StoneLight);
+            void Drum(float y, float height, float width, Color color, float emission = 0f) =>
+                k.Prism(s.Static, 8, new Vector3(x, y, z), new Vector3(width, height, width), color, default, emission);
+            Drum(ColumnHeight * 0.5f, ColumnHeight, ColumnWidth, t.Stone);
+            Drum(0.14f, 0.28f, ColumnWidth + 0.34f, t.StoneLight);
+            Drum(0.33f, 0.1f, ColumnWidth + 0.24f, Color.Lerp(t.StoneLight, Color.white, 0.08f));
+            Drum(0.43f, 0.1f, ColumnWidth + 0.16f, Gold, 0.15f);
+            Drum(1.34f, 0.1f, ColumnWidth + 0.09f, Gold, 0.15f);
+            Drum(ColumnHeight - 0.62f, 0.2f, ColumnWidth + 0.12f, t.StoneLight);
+            Drum(ColumnHeight - 0.47f, 0.1f, ColumnWidth + 0.2f, Color.Lerp(Gold, Color.black, 0.3f), 0.1f);
+            Drum(ColumnHeight - 0.24f, 0.36f, ColumnWidth + 0.32f, Gold, 0.22f);
+            FootShadow(s, s.Static, new Vector3(x, 0, z), ColumnWidth + 0.2f, ColumnWidth + 0.2f, 0.6f, 0.5f);
         }
 
-        /// <summary>A tall window strip of pale glass, mullioned, glowing with the moon outside.</summary>
-        private void Window(Segment s, int side, float z)
+        /// <summary>
+        /// A tall arched window on the left wall: pale glass, brightest at the top, behind stone bars, in a deep
+        /// frame whose edge catches the moon.
+        /// </summary>
+        private void Window(Segment s, float z)
         {
             var t = s.Theme;
             var k = Kit;
-            float x = side * (WallFace - 0.1f);
-            float mid = (WindowBottom + WindowTop) * 0.5f;
-            float height = WindowTop - WindowBottom;
-            k.Box(s.Static, new Vector3(x, mid, z), new Vector3(0.05f, height, WindowWidth), Glass, default, 1.2f);
-            // Pointed head: two leaning slabs of wall closing over the glass.
-            for (int i = -1; i <= 1; i += 2)
+            const float glassX = -WallFace + 0.12f, frameX = -WallFace + 0.24f, band = 0.17f;
+            const int arc = 8;
+            if (!k.Muted)
             {
-                k.Box(s.Static, new Vector3(x - side * 0.02f, WindowTop + 0.05f, z + i * 0.38f), new Vector3(0.1f, 1.0f, 0.62f), t.Stone, new Vector3(i * -32f, 0, 0));
+                var glass = new WorldMeshBuilder();
+                var frame = new WorldMeshBuilder();
+                float top = WindowSpring + WindowHalf;
+                Color Pane(float y) => Color.Lerp(GlassLow, GlassHigh, Mathf.Pow(Mathf.InverseLerp(WindowBottom, top, y), 0.7f));
+                Vector3 G(float dz, float y) => new Vector3(glassX, y, z + dz);
+                Vector3 F(float dz, float y) => new Vector3(frameX, y, z + dz);
+                var face = Color.Lerp(t.StoneLight, Color.white, 0.06f);
+                var lit = Color.Lerp(t.StoneLight, Moonlight, 0.45f);
+                // Seen from the lane (+x) the winding runs up the far side and down the near one.
+                for (int r = 0; r < 3; r++)
+                {
+                    float y0 = Mathf.Lerp(WindowBottom, WindowSpring, r / 3f), y1 = Mathf.Lerp(WindowBottom, WindowSpring, (r + 1) / 3f);
+                    glass.Quad(G(-WindowHalf, y0), G(-WindowHalf, y1), G(WindowHalf, y1), G(WindowHalf, y0), Pane(y0), Pane(y1), Pane(y1), Pane(y0));
+                }
+
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float a = side * WindowHalf, c = side * (WindowHalf + band);
+                    Upright(frame, F(a, WindowBottom), F(a, WindowSpring), F(c, WindowSpring), F(c, WindowBottom), face, Vector3.right);
+                    Upright(frame, G(a, WindowBottom), G(a, WindowSpring), F(a, WindowSpring), F(a, WindowBottom), lit, Vector3.back * side);
+                }
+
+                var centre = G(0, WindowSpring);
+                for (int i = 0; i < arc; i++)
+                {
+                    float a0 = Mathf.PI * i / arc, a1 = Mathf.PI * (i + 1) / arc;
+                    var d0 = new Vector2(Mathf.Cos(a0), Mathf.Sin(a0));
+                    var d1 = new Vector2(Mathf.Cos(a1), Mathf.Sin(a1));
+                    var g0 = G(d0.x * WindowHalf, WindowSpring + d0.y * WindowHalf);
+                    var g1 = G(d1.x * WindowHalf, WindowSpring + d1.y * WindowHalf);
+                    glass.TriangleOut(centre, g0, g1, centre + Vector3.left, Pane(WindowSpring + (d0.y + d1.y) * 0.5f * WindowHalf));
+                    float o = WindowHalf + band;
+                    var f0 = F(d0.x * WindowHalf, WindowSpring + d0.y * WindowHalf);
+                    var f1 = F(d1.x * WindowHalf, WindowSpring + d1.y * WindowHalf);
+                    Upright(frame, f0, F(d0.x * o, WindowSpring + d0.y * o), F(d1.x * o, WindowSpring + d1.y * o), f1, face, Vector3.right);
+                    Upright(frame, g0, f0, f1, g1, lit, new Vector3(0, -(d0.y + d1.y), -(d0.x + d1.x)));
+                }
+
+                k.Solid(s.Static, s.Temporary(glass.ToMesh("Court Glass")), Vector3.zero, Vector3.one, Color.white, default, 0.85f);
+                k.Solid(s.Static, s.Temporary(frame.ToMesh("Court Window")), Vector3.zero, Vector3.one, Color.white);
             }
 
-            k.Box(s.Static, new Vector3(x - side * 0.04f, mid - 0.2f, z), new Vector3(0.06f, height - 0.2f, 0.07f), t.StoneDark);
+            // Stone bars across the glass, the ledge under it.
+            var bar = Color.Lerp(t.Stone, t.StoneLight, 0.6f);
+            k.Box(s.Static, new Vector3(glassX + 0.03f, (WindowBottom + WindowSpring + WindowHalf) * 0.5f, z), new Vector3(0.07f, WindowSpring + WindowHalf - WindowBottom, 0.08f), bar);
             for (int i = 0; i < 3; i++)
             {
-                k.Box(s.Static, new Vector3(x - side * 0.04f, WindowBottom + 0.9f + i * 0.9f, z), new Vector3(0.06f, 0.06f, WindowWidth), t.StoneDark);
+                k.Box(s.Static, new Vector3(glassX + 0.026f, WindowBottom + 0.84f + i * 0.84f, z), new Vector3(0.06f, 0.07f, WindowHalf * 2f), bar);
             }
 
-            k.Box(s.Static, new Vector3(x - side * 0.1f, WindowBottom - 0.06f, z), new Vector3(0.3f, 0.14f, WindowWidth + 0.3f), t.StoneLight);
-            k.Halo(s.Static, new Vector3(x - side * 0.3f, mid, z - 0.4f), 2.8f, t.Accent.WithAlpha(0.12f));
+            k.Box(s.Static, new Vector3(-WallFace + 0.2f, WindowBottom - 0.07f, z), new Vector3(0.42f, 0.15f, WindowHalf * 2f + 0.55f), Color.Lerp(t.StoneLight, Moonlight, 0.2f));
+            k.Box(s.Static, new Vector3(-WallFace + 0.16f, WindowBottom - 0.2f, z), new Vector3(0.3f, 0.12f, WindowHalf * 2f + 0.35f), t.Stone);
+            // The glass blooms on the stone around it.
+            k.Shine(s.Static, MeshFactory.Quad, new Vector3(-WallFace + 0.32f, 4.5f, z), new Vector3(3.4f, 5.4f, 1f), Moonlight.WithAlpha(0.16f), new Vector3(0, -90f, 0));
         }
 
-        /// <summary>A pale band of moonlight laid across the floor from the window, with a faint beam above it.</summary>
-        private void MoonBand(Segment s, float z)
+        /// <summary>A quad turned to face <paramref name="towards"/>.</summary>
+        private static void Upright(WorldMeshBuilder b, Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, Color color, Vector3 towards)
         {
-            var t = s.Theme;
+            if (Vector3.Dot(Vector3.Cross(p1 - p0, p2 - p0), towards) < 0f) b.Quad(p0, p3, p2, p1, color);
+            else b.Quad(p0, p1, p2, p3, color);
+        }
+
+        /// <summary>
+        /// The window laid across the floor by the moon: two rows of panes with the shadow of the bars between them,
+        /// soft at every edge, fading as they cross the runner; and the faint beam that carries them.
+        /// </summary>
+        private void MoonPanes(Segment s, float z)
+        {
             var k = Kit;
-            var moon = Color.Lerp(t.Accent, Color.white, 0.5f);
-            var landing = new Vector3(-1.25f, 0.035f, z + 0.35f);
-            k.Shine(s.Static, MeshFactory.Quad, landing, new Vector3(2.9f, 0.95f, 1f), moon.WithAlpha(0.3f), new Vector3(90f, -14f, 0));
-            var window = new Vector3(-WallFace + 0.1f, (WindowBottom + WindowTop) * 0.5f, z);
+            if (k.Muted) return;
+            const float from = -2.62f, to = 1.15f, half = 0.74f, slant = -0.2f, lift = 0.036f;
+            const int panes = 4;
+            var b = new WorldMeshBuilder();
+            float[] v = { -1f, -0.82f, -0.12f, -0.03f, 0.03f, 0.12f, 0.82f, 1f };
+            float[] va = { 0f, 1f, 1f, 0.25f, 0.25f, 1f, 1f, 0f };
+            float[] u = { 0f, 0.1f, 0.9f, 1f };
+            float[] ua = { 0.3f, 1f, 1f, 0.3f };
+            float pane = (to - from) / panes;
+            Vector3 At(float x, float across) => new Vector3(x, lift, z + across * half + (x - from) * slant);
+            for (int p = 0; p < panes; p++)
+            {
+                for (int i = 0; i + 1 < u.Length; i++)
+                {
+                    float x0 = from + (p + u[i]) * pane, x1 = from + (p + u[i + 1]) * pane;
+                    float a0 = ua[i] * Fade((p + u[i]) / panes), a1 = ua[i + 1] * Fade((p + u[i + 1]) / panes);
+                    for (int j = 0; j + 1 < v.Length; j++)
+                    {
+                        b.Quad(At(x0, v[j]), At(x0, v[j + 1]), At(x1, v[j + 1]), At(x1, v[j]),
+                            Color.white.WithAlpha(a0 * va[j]), Color.white.WithAlpha(a0 * va[j + 1]), Color.white.WithAlpha(a1 * va[j + 1]), Color.white.WithAlpha(a1 * va[j]));
+                    }
+                }
+            }
+
+            k.Shine(s.Static, s.Temporary(b.ToMesh("Moon Panes")), Vector3.zero, Vector3.one, Moonlight.WithAlpha(0.54f));
+
+            var landing = new Vector3(-1.2f, 0.05f, z - 0.2f);
+            var window = new Vector3(-WallFace + 0.2f, 4.7f, z);
             var along = window - landing;
             float angle = Mathf.Atan2(-along.x, along.y) * Mathf.Rad2Deg;
-            k.Shine(s.Static, WorldMeshes.Shaft, landing, new Vector3(1.4f, along.magnitude, 1f), moon.WithAlpha(0.12f), new Vector3(0, 0, angle));
+            for (int i = -1; i <= 1; i += 2)
+            {
+                var off = new Vector3(i * 0.34f, 0, i * 0.4f);
+                k.Shine(s.Static, WorldMeshes.Shaft, landing + off, new Vector3(1.15f, along.magnitude, 1f), Moonlight.WithAlpha(0.1f), new Vector3(0, 0, angle));
+            }
+
+            // Polished stone gives a little of the night back on the far side of the runner.
+            k.Shine(s.Static, MeshFactory.Quad, new Vector3(1.95f, 0.02f, z + 0.3f), new Vector3(1.3f, 3.2f, 1f), Moonlight.WithAlpha(0.09f), new Vector3(90f, 0, 0));
         }
+
+        /// <summary>How strong the moon still is at this share of the way across the floor.</summary>
+        private static float Fade(float across) => Mathf.Clamp01(across * 9f) * Mathf.Pow(Mathf.Clamp01(1f - across), 0.75f);
 
         /// <summary>A stone knight with a faceted helm and one shield on a gold-trimmed square plinth, sword point down.</summary>
         private void Statue(Segment s, int side, float z)
@@ -204,11 +339,12 @@ namespace GaliosDen.Game.World
             var t = s.Theme;
             var k = Kit;
             k.Box(s.Static, new Vector3(side * (WallFace + 0.1f), 2.4f, z), new Vector3(0.3f, 4.8f, 1.6f), t.StoneDark);
-            k.Box(s.Static, new Vector3(side * (WallFace - 0.05f), 4.85f, z), new Vector3(0.4f, 0.2f, 1.8f), t.Trim, default, 0.2f);
+            k.Box(s.Static, new Vector3(side * (WallFace - 0.05f), 4.85f, z), new Vector3(0.4f, 0.2f, 1.8f), t.StoneLight);
             var p = k.Pivot(s.Static, "Statue", new Vector3(side * 2.35f, 0, z), new Vector3(0, side > 0 ? -90f : 90f, 0));
             k.Box(p, new Vector3(0, 0.45f, 0), new Vector3(0.95f, 0.9f, 0.95f), t.StoneLight);
-            k.Box(p, new Vector3(0, 0.93f, 0), new Vector3(1.05f, 0.08f, 1.05f), t.Trim, default, 0.2f);
-            k.Box(p, new Vector3(0, 0.05f, 0), new Vector3(1.05f, 0.1f, 1.05f), t.Trim, default, 0.2f);
+            k.Box(p, new Vector3(0, 0.93f, 0), new Vector3(1.05f, 0.08f, 1.05f), Gold, default, 0.12f);
+            k.Box(p, new Vector3(0, 0.05f, 0), new Vector3(1.05f, 0.1f, 1.05f), Gold, default, 0.12f);
+            FootShadow(s, p, Vector3.zero, 1.05f, 1.05f, 0.6f, 0.45f);
             var body = k.Pivot(p, "Knight", new Vector3(0, 0.97f, 0));
             k.Box(body, new Vector3(-0.16f, 0.4f, 0), new Vector3(0.2f, 0.8f, 0.24f), StatueShade);
             k.Box(body, new Vector3(0.16f, 0.4f, 0), new Vector3(0.2f, 0.8f, 0.24f), StatueShade);
@@ -233,10 +369,11 @@ namespace GaliosDen.Game.World
         private void Banner(Segment s, int side, float z, float top, float scale = 1f)
         {
             if (_banner == null) return;
-            float x = side * (WallFace - 0.08f);
-            if (z < 1f) x = side * (ColumnX - ColumnWidth * 0.5f - 0.08f);
-            var hang = Kit.Pivot(s.Live, "Banner", new Vector3(x, top, z), new Vector3(0, side > 0 ? 90f : -90f, 0));
-            Kit.Instance(hang, _banner, Vector3.zero, Vector3.zero, new Vector3(scale, scale * 1.25f, 1f));
+            // On a wall it lies flat; on a column it hangs in front and turns to whoever comes down the hall.
+            bool column = z < 1f;
+            float x = side * (column ? ColumnX - 0.3f : WallFace - 0.1f);
+            var hang = Kit.Pivot(s.Live, "Banner", new Vector3(x, top, z), new Vector3(0, side * (column ? 32f : 90f), 0));
+            Kit.Instance(hang, _banner, Vector3.zero, Vector3.zero, new Vector3(scale, scale * 1.15f, 1f));
             s.Motion.Sway(hang, Vector3.right, 3.5f, 0.8f, s.Phase());
         }
 
@@ -245,21 +382,23 @@ namespace GaliosDen.Game.World
         {
             var t = s.Theme;
             var k = Kit;
-            k.Can(s.Static, at + Vector3.up * 0.05f, new Vector3(0.45f, 0.05f, 0.45f), t.Trim, default, 0.2f);
-            k.Can(s.Static, at + Vector3.up * 0.95f, new Vector3(0.07f, 0.9f, 0.07f), t.Trim, default, 0.2f);
-            k.Box(s.Static, at + Vector3.up * 1.82f, new Vector3(0.7f, 0.05f, 0.05f), t.Trim, default, 0.2f);
+            k.Can(s.Static, at + Vector3.up * 0.05f, new Vector3(0.45f, 0.05f, 0.45f), Gold, default, 0.15f);
+            k.Can(s.Static, at + Vector3.up * 0.95f, new Vector3(0.07f, 0.9f, 0.07f), Gold, default, 0.15f);
+            k.Box(s.Static, at + Vector3.up * 1.82f, new Vector3(0.7f, 0.05f, 0.05f), Gold, default, 0.15f);
             Light light = lit ? k.Lamp(s.Live, at + new Vector3(0.4f, 2.2f, -0.2f), t.Fire, 5.5f, 1.0f) : null;
             for (int i = -1; i <= 1; i++)
             {
                 var cup = at + new Vector3(i * 0.33f, 1.86f + (i == 0 ? 0.12f : 0f), 0);
-                if (i == 0) k.Box(s.Static, at + Vector3.up * 1.92f, new Vector3(0.05f, 0.16f, 0.05f), t.Trim, default, 0.2f);
+                if (i == 0) k.Box(s.Static, at + Vector3.up * 1.92f, new Vector3(0.05f, 0.16f, 0.05f), Gold, default, 0.15f);
                 k.Can(s.Static, cup + Vector3.up * 0.13f, new Vector3(0.08f, 0.11f, 0.08f), Wax);
                 Flame(s, s.Live, cup + Vector3.up * 0.25f, 0.2f, t.Fire, t.FireCore, i == 0 ? light : null);
             }
 
             k.Halo(s.Static, at + new Vector3(0, 2.1f, -0.2f), 1.5f, t.Fire.WithAlpha(0.22f));
-            k.Pool(s.Static, at, 2.0f, t.Fire.WithAlpha(0.12f));
-            k.Shadow(s.Static, at, 0.9f, 0.5f);
+            FloorPool(s.Static, at, 1.0f, 1.15f, t.Fire, 0.3f);
+            FootShadow(s, s.Static, at, 0.34f, 0.34f, 0.55f, 0.22f);
+            // The three flames once more, long and faint in the polished floor.
+            k.Shine(s.Static, MeshFactory.Quad, at + new Vector3(0, 0.03f, -1.0f), new Vector3(0.8f, 2.4f, 1f), t.Fire.WithAlpha(0.16f), new Vector3(90f, 0, 0));
         }
     }
 }

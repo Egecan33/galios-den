@@ -2638,7 +2638,7 @@ msgstr "MEIN HAUS BEHALTEN"
 
 #: Game/UI/Hall/ResetProgressSheet.cs:109
 msgid "RESET"
-msgstr "ZURÜCKSETZEN"
+msgstr "RESET"
 
 #: Game/UI/Hall/ResetProgressSheet.cs:125
 msgid "HOLD THE SEAL TO RESET"
@@ -2902,11 +2902,11 @@ msgstr "Herd"
 
 #: Game/UI/Hall/TodaySheet.cs:315
 msgid "Light it today to start a streak"
-msgstr "Entzünde ihn heute, um eine Serie zu beginnen"
+msgstr "Heute entzünden, Serie beginnen"
 
 #: Game/UI/Hall/TodaySheet.cs:347
 msgid "CLAIM"
-msgstr "ABHOLEN"
+msgstr "HOLEN"
 
 #: Game/UI/Hall/TodaySheet.cs:347
 msgid "TAKEN"
@@ -2930,7 +2930,7 @@ msgstr "TATEN"
 
 #: Game/UI/Hall/TodaySheet.cs:36
 msgid "LOOKS"
-msgstr "AUSSEHEN"
+msgstr "LOOKS"
 
 #: Game/UI/Hall/TodaySheet.cs:362
 msgid "WEEKLY THEME"
@@ -6444,7 +6444,7 @@ msgstr "+12 % Schaden bei wenig LP"
 
 #: Core/Gear/GearCatalog.cs:91; catalog: gear
 msgid "Bone-Handled Axe"
-msgstr "Knochengriffaxt"
+msgstr "Knochen­griffaxt"
 
 #: Core/Gear/GearCatalog.cs:91; catalog: gear
 msgid "Marrow Cleave"
@@ -6456,11 +6456,11 @@ msgstr "Perfekte Hiebe treffen härter (x2,15)"
 
 #: Core/Gear/GearCatalog.cs:92; catalog: gear
 msgid "Hexwire Whip"
-msgstr "Hexendrahtpeitsche"
+msgstr "Hexendraht­peitsche"
 
 #: Core/Gear/GearCatalog.cs:92; catalog: gear
 msgid "Sigil Lash"
-msgstr "Glyphengeißel"
+msgstr "Glyphen­geißel"
 
 #: Core/Gear/GearCatalog.cs:213; catalog: gear
 msgid "Every tell shows 0.03 s earlier"
@@ -6480,7 +6480,7 @@ msgstr "+8 % Schaden auf den frühen Ebenen"
 
 #: Core/Gear/GearCatalog.cs:94; catalog: gear
 msgid "Crypt-Iron Sabre"
-msgstr "Grufteisensäbel"
+msgstr "Grufteisen­säbel"
 
 #: Core/Gear/GearCatalog.cs:94; catalog: gear
 msgid "Oath of the Crypt"
@@ -6492,7 +6492,7 @@ msgstr "10 % weniger Schaden, wenn verwundet"
 
 #: Core/Gear/GearCatalog.cs:95; catalog: gear
 msgid "Rat-King's Fang"
-msgstr "Rattenkönigszahn"
+msgstr "Ratten­königszahn"
 
 #: Core/Gear/GearCatalog.cs:95; catalog: gear
 msgid "Gnaw and Hoard"
@@ -6504,7 +6504,7 @@ msgstr "Goldratten erscheinen 30 % öfter"
 
 #: Core/Gear/GearCatalog.cs:96; catalog: gear
 msgid "Gatebar Maul"
-msgstr "Torriegelhammer"
+msgstr "Torriegel­hammer"
 
 #: Core/Gear/GearCatalog.cs:96; catalog: gear
 msgid "Wrath of the Latch"
@@ -6536,7 +6536,7 @@ msgstr "Tränke fallen 12 % öfter"
 
 #: Core/Gear/GearCatalog.cs:101; catalog: gear
 msgid "Candlewax Vest"
-msgstr "Kerzenwachsweste"
+msgstr "Kerzen­wachsweste"
 
 #: Core/Gear/GearCatalog.cs:101; catalog: gear
 msgid "Wax Over Wounds"
@@ -6544,7 +6544,7 @@ msgstr "Wachs auf Wunden"
 
 #: Core/Gear/GearCatalog.cs:102; catalog: gear
 msgid "Tombplate Cuirass"
-msgstr "Grabplattenkürass"
+msgstr "Grab­plattenkürass"
 
 #: Core/Gear/GearCatalog.cs:102; catalog: gear
 msgid "Lid of the Tomb"
@@ -6564,7 +6564,7 @@ msgstr "Schritt zwischen Schatten"
 
 #: Core/Gear/GearCatalog.cs:104; catalog: gear
 msgid "Hexweave Robe"
-msgstr "Hexengarnrobe"
+msgstr "Hexengarn­robe"
 
 #: Core/Gear/GearCatalog.cs:104; catalog: gear
 msgid "Threadbare Fortune"
@@ -6572,7 +6572,7 @@ msgstr "Fadenscheiniges Glück"
 
 #: Core/Gear/GearCatalog.cs:105; catalog: gear
 msgid "Colossus-Hide Jerkin"
-msgstr "Kolosslederwams"
+msgstr "Koloss­lederwams"
 
 #: Core/Gear/GearCatalog.cs:105; catalog: gear
 msgid "Bone Deep"
@@ -6580,7 +6580,7 @@ msgstr "Bis auf die Knochen"
 
 #: Core/Gear/GearCatalog.cs:106; catalog: gear
 msgid "Keeper's Plate"
-msgstr "Wächterharnisch"
+msgstr "Wächter­harnisch"
 
 #: Core/Gear/GearCatalog.cs:106; catalog: gear
 msgid "The Long Watch"
@@ -6604,7 +6604,7 @@ msgstr "Glänzendes Zeug"
 
 #: Core/Gear/GearCatalog.cs:111; catalog: gear
 msgid "Apothecary's Locket"
-msgstr "Apothekermedaillon"
+msgstr "Apotheker­medaillon"
 
 #: Core/Gear/GearCatalog.cs:111; catalog: gear
 msgid "Second Draught"
@@ -6612,7 +6612,7 @@ msgstr "Zweiter Schluck"
 
 #: Core/Gear/GearCatalog.cs:112; catalog: gear
 msgid "Thyme Sachet"
-msgstr "Thymiansäckchen"
+msgstr "Thymian­säckchen"
 
 #: Core/Gear/GearCatalog.cs:112; catalog: gear
 msgid "Bitter Comfort"
@@ -6652,7 +6652,7 @@ msgstr "Im Takt"
 
 #: Core/Gear/GearCatalog.cs:118; catalog: gear
 msgid "Gravewarden Blade"
-msgstr "Grabwächterklinge"
+msgstr "Grab­wächterklinge"
 
 #: Core/Gear/GearCatalog.cs:118; catalog: gear
 msgid "Duty Unbroken"
@@ -6660,7 +6660,7 @@ msgstr "Ungebrochene Pflicht"
 
 #: Core/Gear/GearCatalog.cs:119; catalog: gear
 msgid "Barrow Spear"
-msgstr "Hügelgrabspeer"
+msgstr "Hügelgrab­speer"
 
 #: Core/Gear/GearCatalog.cs:119; catalog: gear
 msgid "Long Before the Door"
@@ -6676,7 +6676,7 @@ msgstr "Die Stunde vernähen"
 
 #: Core/Gear/GearCatalog.cs:121; catalog: gear
 msgid "Coffin-Nail Hammer"
-msgstr "Sargnagelhammer"
+msgstr "Sargnagel­hammer"
 
 #: Core/Gear/GearCatalog.cs:121; catalog: gear
 msgid "Last Nail"
@@ -6684,7 +6684,7 @@ msgstr "Der letzte Nagel"
 
 #: Core/Gear/GearCatalog.cs:124; catalog: gear
 msgid "Pallbearer's Coat"
-msgstr "Sargträgermantel"
+msgstr "Sargträger­mantel"
 
 #: Core/Gear/GearCatalog.cs:124; catalog: gear
 msgid "Carry the Weight"
@@ -6692,7 +6692,7 @@ msgstr "Die Last tragen"
 
 #: Core/Gear/GearCatalog.cs:125; catalog: gear
 msgid "Ossuary Scale"
-msgstr "Beinhausschuppen"
+msgstr "Beinhaus­schuppen"
 
 #: Core/Gear/GearCatalog.cs:125; catalog: gear
 msgid "Bones Hold"
@@ -6732,7 +6732,7 @@ msgstr "Rippenkrone"
 
 #: Core/Gear/GearCatalog.cs:132; catalog: gear
 msgid "Lantern Hood"
-msgstr "Laternenkapuze"
+msgstr "Laternen­kapuze"
 
 #: Core/Gear/GearCatalog.cs:132; catalog: gear
 msgid "Lit Path"
@@ -6740,7 +6740,7 @@ msgstr "Erhellter Pfad"
 
 #: Core/Gear/GearCatalog.cs:133; catalog: gear
 msgid "Gravedigger's Hat"
-msgstr "Totengräberhut"
+msgstr "Toten­gräberhut"
 
 #: Core/Gear/GearCatalog.cs:133; catalog: gear
 msgid "Shovel Pay"
@@ -6748,7 +6748,7 @@ msgstr "Schaufellohn"
 
 #: Core/Gear/GearCatalog.cs:134; catalog: gear
 msgid "Tin Pot Helm"
-msgstr "Blechtopfhelm"
+msgstr "Blechtopf­helm"
 
 #: Core/Gear/GearCatalog.cs:134; catalog: gear
 msgid "Better Than Nothing"
@@ -6756,7 +6756,7 @@ msgstr "Besser als nichts"
 
 #: Core/Gear/GearCatalog.cs:135; catalog: gear
 msgid "Keeper's Visor"
-msgstr "Wächtervisier"
+msgstr "Wächter­visier"
 
 #: Core/Gear/GearCatalog.cs:135; catalog: gear
 msgid "Eyes on the Door"
@@ -6764,11 +6764,11 @@ msgstr "Augen auf die Tür"
 
 #: Core/Gear/GearCatalog.cs:138; catalog: gear
 msgid "Mud-Caked Boots"
-msgstr "Schlammstiefel"
+msgstr "Schlamm­stiefel"
 
 #: Core/Gear/GearCatalog.cs:139; catalog: gear
 msgid "Crypt Sandals"
-msgstr "Gruftsandalen"
+msgstr "Gruft­sandalen"
 
 #: Core/Gear/GearCatalog.cs:139; catalog: gear
 msgid "Quiet Feet"
@@ -6776,7 +6776,7 @@ msgstr "Leise Sohlen"
 
 #: Core/Gear/GearCatalog.cs:140; catalog: gear
 msgid "Ratskin Boots"
-msgstr "Rattenlederstiefel"
+msgstr "Ratten­lederstiefel"
 
 #: Core/Gear/GearCatalog.cs:140; catalog: gear
 msgid "Scurry"
@@ -6800,7 +6800,7 @@ msgstr "Standhaft"
 
 #: Core/Gear/GearCatalog.cs:143; catalog: gear
 msgid "Wanderer's Wraps"
-msgstr "Wandererwickel"
+msgstr "Wanderer­wickel"
 
 #: Core/Gear/GearCatalog.cs:143; catalog: gear
 msgid "Long Road"
@@ -6808,7 +6808,7 @@ msgstr "Langer Weg"
 
 #: Core/Gear/GearCatalog.cs:144; catalog: gear
 msgid "Lamplighter's Boots"
-msgstr "Lampenwärterstiefel"
+msgstr "Lampen­wärterstiefel"
 
 #: Core/Gear/GearCatalog.cs:144; catalog: gear
 msgid "First to the Flame"
@@ -6824,7 +6824,7 @@ msgstr "Marsch der Toten"
 
 #: Core/Gear/GearCatalog.cs:148; catalog: gear
 msgid "Signet of Dust"
-msgstr "Staubsiegelring"
+msgstr "Staub­siegelring"
 
 #: Core/Gear/GearCatalog.cs:148; catalog: gear
 msgid "Old Money"
@@ -6840,7 +6840,7 @@ msgstr "Knöchelglück"
 
 #: Core/Gear/GearCatalog.cs:150; catalog: gear
 msgid "Warden's Seal"
-msgstr "Wächtersiegel"
+msgstr "Wächter­siegel"
 
 #: Core/Gear/GearCatalog.cs:150; catalog: gear
 msgid "Sealed Oath"
@@ -6856,7 +6856,7 @@ msgstr "Tropfen für Tropfen"
 
 #: Core/Gear/GearCatalog.cs:152; catalog: gear
 msgid "Hex Loop"
-msgstr "Hexenschlinge"
+msgstr "Hexen­schlinge"
 
 #: Core/Gear/GearCatalog.cs:152; catalog: gear
 msgid "Tied Tongue"
@@ -7483,8 +7483,8 @@ msgid "Max HP +15%, Good and dodge windows -20%"
 msgstr "Max. LP +15 %, Gut- und Ausweichfenster -20 %"
 
 #: Core/Lineage/GeneCatalog.cs:231; catalog: genes
-msgid "Scale 1.35 from the feet, heavier build"
-msgstr "1,35-fach vergrößert ab den Füßen, kräftiger gebaut"
+msgid "A third taller, heavier build"
+msgstr "Ein Drittel größer, kräftiger gebaut"
 
 #: Core/Lineage/GeneCatalog.cs:234; catalog: genes
 msgid "Tiny"
@@ -7499,8 +7499,8 @@ msgid "Max HP -15%; 25% of failed answers whiff past you"
 msgstr "Max. LP -15 %; patzt du, geht der Angriff in 25 % der Fälle trotzdem daneben"
 
 #: Core/Lineage/GeneCatalog.cs:235; catalog: genes
-msgid "Scale 0.65 from the feet, big head"
-msgstr "0,65-fach verkleinert ab den Füßen, großer Kopf"
+msgid "A third shorter, big head"
+msgstr "Ein Drittel kleiner, großer Kopf"
 
 #: catalog: genes
 msgid "Glass Cannon"
@@ -8469,7 +8469,7 @@ msgstr "Drei Taten pro Tag und drei pro Woche, für alle gleich ausgelost."
 
 #: Core/Meta/Lessons.cs:327; catalog: lessons
 msgid "Play real runs to fill them, then tap CLAIM. The Training Yard does not count."
-msgstr "Erfüll sie in echten Abstiegen, dann tipp auf ABHOLEN. Der Übungsplatz zählt nicht."
+msgstr "Erfüll sie in echten Abstiegen, dann tipp auf HOLEN. Der Übungsplatz zählt nicht."
 
 #: Core/Meta/Lessons.cs:328; catalog: lessons
 msgid "Swap one deed a day for free if it does not suit you."
@@ -8521,7 +8521,7 @@ msgstr "Faire und offene Ranglisten"
 
 #: Core/Meta/Lessons.cs:337; catalog: lessons
 msgid "BOARDS"
-msgstr "RANGLISTEN"
+msgstr "LISTEN"
 
 #: Core/Meta/Lessons.cs:338; catalog: lessons
 msgid "FAIR boards use the same heir and the same den for everyone: only skill counts."
@@ -10019,7 +10019,7 @@ msgstr "Eisen vergisst, dass es je eine Klinge war."
 
 #: Core/Meta/Pact.cs:131; catalog: pact conditions
 msgid "Gear gives half its health and attack, and wears out twice as fast"
-msgstr "Ausrüstung gibt nur halbe LP und halben Angriff und nutzt sich doppelt so schnell ab"
+msgstr "Ausrüstung wirkt nur halb und nutzt sich doppelt so schnell ab"
 
 #: catalog: pact conditions
 msgid "Stone Skin"
@@ -10050,8 +10050,8 @@ msgid "Elites from floor 2, 75% of the time, with no extra loot"
 msgstr "Elite-Gegner ab Ebene 2, in 75 % der Fälle, ohne Extrabeute"
 
 #: Core/Meta/Pact.cs:137; catalog: pact conditions
-msgid "Two elites a floor, each with two extra traits"
-msgstr "Zwei Elite-Gegner pro Ebene, jeder mit zwei Eigenschaften extra"
+msgid "Up to two elites a floor, each with two extra traits"
+msgstr "Bis zu zwei Elite-Gegner pro Ebene, jeder mit zwei Eigenschaften extra"
 
 #: catalog: pact conditions
 msgid "Blood Fury"
@@ -12122,6 +12122,51 @@ msgstr "NEU IN DER FAMILIE"
 msgid "{reward} (owned: {0} Sigils)"
 msgstr "{reward} (besessen: {0} Siegel)"
 
+#. how a rival house plays; small word before its class on a board
+#: Core/Live/RivalFields.cs:70
+msgid "bold"
+msgstr "kühn"
+
+#. how a rival house plays; small word before its class on a board
+#: Core/Live/RivalFields.cs:69
+msgid "careful"
+msgstr "vorsichtig"
+
+#. how a rival house plays; small word before its class on a board
+#: Core/Modes/DailyBoard.cs:82
+msgid "dodger"
+msgstr "wendig"
+
+#. how a rival house plays; small word before its class on a board
+#: Core/Modes/DailyBoard.cs:81
+msgid "greedy"
+msgstr "gierig"
+
+#. how a rival house plays; small word before its class on a board
+#: Core/Live/RivalFields.cs:72
+msgid "green"
+msgstr "unerfahren"
+
+#. how a rival house plays; small word before its class on a board
+#: Core/Live/RivalFields.cs:73
+msgid "reckless"
+msgstr "waghalsig"
+
+#. how a rival house plays; small word before its class on a board
+#: Core/Live/RivalFields.cs:71
+msgid "sharp"
+msgstr "treffsicher"
+
+#. how a rival house plays; small word before its class on a board
+#: Core/Live/RivalFields.cs:75
+msgid "steady"
+msgstr "beständig"
+
+#. how a rival house plays; small word before its class on a board
+#: Core/Live/RivalFields.cs:74
+msgid "timid"
+msgstr "zaghaft"
+
 #. {0}: Renown paid instead of what was capped; one piece of a reward list. Needs the code change in callsites.md
 #: Game/UI/Hall/LiveBoards.cs:69
 msgid "{0} Renown over today's cap"
@@ -12657,6 +12702,11 @@ msgstr "{0} % CHANCE"
 msgid "FLOOR {0}"
 msgstr "EBENE {0}"
 
+#. {0}: number of the fight in the Gauntlet, where the floor number stands in other modes, keep short
+#: Game/UI/HudView.cs
+msgid "FIGHT {0}"
+msgstr "KAMPF {0}"
+
 #. {0}: a gear item's power; card / sheet stat line
 #: Game/UI/Gear/GearCard.cs:159; Game/UI/Gear/GearSheet.cs:275
 msgid "Power {0}"
@@ -12901,6 +12951,31 @@ msgstr "Legendäre Stiefel"
 #: Game/UI/Gear/GearSheet.cs:271
 msgid "Legendary Ring"
 msgstr "Legendärer Ring"
+
+#. rarity line of a shiny item's card, capitals; at most about 18 letters, the item's level follows on the same line
+#: Game/UI/Gear/GearUi.cs:59
+msgid "SHINY COMMON"
+msgstr "GLANZ GEWÖHNLICH"
+
+#. rarity line of a shiny item's card, capitals; at most about 18 letters, the item's level follows on the same line
+#: Game/UI/Gear/GearUi.cs:59
+msgid "SHINY UNCOMMON"
+msgstr "GLANZ UNGEWÖHNLICH"
+
+#. rarity line of a shiny item's card, capitals; at most about 18 letters, the item's level follows on the same line
+#: Game/UI/Gear/GearUi.cs:59
+msgid "SHINY RARE"
+msgstr "GLANZ SELTEN"
+
+#. rarity line of a shiny item's card, capitals; at most about 18 letters, the item's level follows on the same line
+#: Game/UI/Gear/GearUi.cs:59
+msgid "SHINY EPIC"
+msgstr "GLANZ EPISCH"
+
+#. rarity line of a shiny item's card, capitals; at most about 18 letters, the item's level follows on the same line
+#: Game/UI/Gear/GearUi.cs:59
+msgid "SHINY LEGENDARY"
+msgstr "GLANZ LEGENDÄR"
 
 #. {gear}: rarity + slot in capitals (RARE HELM); kicker of a shiny item, capitals; the key is case-sensitive, keep SHINY in capitals
 #: Game/UI/Gear/GearSheet.cs:271
@@ -14099,7 +14174,7 @@ msgstr "GEN {from}–{to}"
 #. Why the picker suggests this heir: under their face, lowercase, keep short
 #: Core/Meta/HeirChoice.cs:74
 msgid "strongest"
-msgstr "am stärksten"
+msgstr "stärkste"
 
 #. Why the picker suggests this heir: a class the house has never sent down
 #: Core/Meta/HeirChoice.cs:75
@@ -14109,17 +14184,17 @@ msgstr "neue Klasse"
 #. Why the picker suggests this heir: a different class from the first suggestion
 #: Core/Meta/HeirChoice.cs:76
 msgid "other class"
-msgstr "andere Klasse"
+msgstr "andere Art"
 
 #. Why the picker suggests this heir: the youngest who may go down
 #: Core/Meta/HeirChoice.cs:77
 msgid "youngest"
-msgstr "am jüngsten"
+msgstr "jüngste"
 
 #. Why the picker suggests this heir: the eldest who may go down, with the least time left
 #: Core/Meta/HeirChoice.cs:78
 msgid "eldest"
-msgstr "am ältesten"
+msgstr "älteste"
 
 #. Why the picker suggests this heir: has been down the most seasons
 #: Core/Meta/HeirChoice.cs:79
@@ -14720,3 +14795,6 @@ msgstr "JETZT +{0} % Tränke"
 #: Game/UI/Hall/ManorPageLegacy.cs
 msgid "NOW once a descent"
 msgstr "JETZT einmal pro Abstieg"
+
+msgid "NO EFFECT IN THIS MODE"
+msgstr "IN DIESEM MODUS OHNE WIRKUNG"

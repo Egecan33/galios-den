@@ -323,6 +323,9 @@ namespace GaliosDen.Core.Lineage
         /// <summary>The teacher's class: the technique learned is themed on it.</summary>
         public HeroClassId TaughtClass { get; internal set; }
 
+        /// <summary>The year the lessons ended, finished or not; null while they run, without any, and in a save from before it was kept.</summary>
+        public int? LessonsEnded { get; internal set; }
+
         /// <summary>How much of the technique was learned, 0 to 100.</summary>
         public int TechniquePercent { get; internal set; }
 

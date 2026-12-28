@@ -22,6 +22,13 @@ namespace GaliosDen.Game.Characters
             public Mesh Mesh;
             public Matrix4x4 Local;
             public Color Color;
+
+            /// <summary>Metres taken off the edges of a box; 0 for every other shape.</summary>
+            public float Bevel;
+
+            /// <summary>The colour at the top of the mesh when the part fades from one to another; clear when it does not.</summary>
+            public Color Tip;
+            public bool Fades;
         }
 
         private sealed class Bucket
@@ -34,6 +41,10 @@ namespace GaliosDen.Game.Characters
 
         /// <summary>Balls and pills smaller than this use a coarse mesh: nobody counts the facets on a rivet.</summary>
         private const float SmallShape = 0.13f;
+
+        /// <summary>The edge of an ordinary box, in metres, and the thinnest box that gets one.</summary>
+        private const float MaxBevel = 0.016f;
+        private const float ThinBox = 0.035f;
 
         private static Mesh _smallBall;
 
@@ -51,8 +62,23 @@ namespace GaliosDen.Game.Characters
             return t;
         }
 
+        /// <summary>
+        /// A box with its edges taken off, each edge a shade lighter than the faces, as worn stone,
+        /// planed wood and hammered plate have it. Small and thin boxes keep a finer edge or none.
+        /// </summary>
         public void Box(Transform pivot, Vector3 position, Vector3 scale, Color color, Vector3 euler = default, float emission = 0) =>
+            Block(pivot, position, scale, color, euler, emission, MaxBevel);
+
+        /// <summary>A box with a chosen edge: <paramref name="bevel"/> metres, never more than a third of its thinnest side.</summary>
+        public void Block(Transform pivot, Vector3 position, Vector3 scale, Color color, Vector3 euler = default, float emission = 0, float bevel = 0.04f)
+        {
             Add(pivot, MeshFactory.Primitive(PrimitiveType.Cube), position, scale, euler, color, emission);
+            float thin = Mathf.Min(Mathf.Abs(scale.x), Mathf.Min(Mathf.Abs(scale.y), Mathf.Abs(scale.z)));
+            if (thin < ThinBox) return;
+            var part = _parts[_parts.Count - 1];
+            part.Bevel = Mathf.Min(bevel, thin * (bevel > MaxBevel ? 0.33f : 0.2f));
+            _parts[_parts.Count - 1] = part;
+        }
 
         public void Ball(Transform pivot, Vector3 position, Vector3 scale, Color color, Vector3 euler = default, float emission = 0) =>
             Add(pivot, Max(scale) < SmallShape ? SmallBall : MeshFactory.Primitive(PrimitiveType.Sphere), position, scale, euler, color, emission);
@@ -72,6 +98,17 @@ namespace GaliosDen.Game.Characters
         /// <summary>Any CPU-readable mesh, e.g. from <see cref="ShapeMeshes"/>: slabs, lathes, shards.</summary>
         public void Custom(Transform pivot, Mesh mesh, Vector3 position, Vector3 scale, Color color, Vector3 euler = default, float emission = 0) =>
             Add(pivot, mesh, position, scale, euler, color, emission);
+
+        /// <summary>A mesh whose colour runs from <paramref name="root"/> at its foot to <paramref name="tip"/> at its top: crystals, horns, flames.</summary>
+        public void Fade(Transform pivot, Mesh mesh, Vector3 position, Vector3 scale, Color root, Color tip, Vector3 euler = default, float emission = 0, float tipEmission = 0)
+        {
+            Add(pivot, mesh, position, scale, euler, root, emission);
+            var part = _parts[_parts.Count - 1];
+            part.Fades = true;
+            tip.a = Mathf.Clamp01(tipEmission / 3f);
+            part.Tip = tip;
+            _parts[_parts.Count - 1] = part;
+        }
 
         /// <summary>
         /// Short boxes laid along an elliptical arc in the pivot's XY plane,
@@ -121,10 +158,19 @@ namespace GaliosDen.Game.Characters
                 }
 
                 var matrix = FaceSeparation.Apply(part.Mesh, group.worldToLocalMatrix * part.Pivot.localToWorldMatrix * part.Local, FaceSeparation.CharacterReach, partIndex++);
-                Append(bucket, part.Mesh, matrix, part.Color);
+                if (part.Bevel > 0f) AppendBevelled(bucket, matrix, part.Color, part.Bevel);
+                else Append(bucket, part.Mesh, matrix, part.Color, part.Fades ? part.Tip : part.Color);
             }
 
             _parts.Clear();
+            var paint = new FigurePaint();
+            foreach (var group in order)
+            {
+                var bucket = buckets[group];
+                paint.Add(bucket.Vertices, bucket.Normals, bucket.Colors, bucket.Triangles, root.worldToLocalMatrix * group.localToWorldMatrix);
+            }
+
+            paint.Apply();
             var renderers = new List<Renderer>(order.Count);
             foreach (var group in order) renderers.Add(Emit(group, buckets[group], material));
             return renderers;
@@ -142,18 +188,21 @@ namespace GaliosDen.Game.Characters
             });
         }
 
-        private static void Append(Bucket bucket, Mesh mesh, Matrix4x4 matrix, Color color)
+        private static void Append(Bucket bucket, Mesh mesh, Matrix4x4 matrix, Color color, Color tip)
         {
             var normalMatrix = matrix.inverse.transpose;
             bool flip = matrix.determinant < 0f;
             int start = bucket.Vertices.Count;
             var vertices = mesh.vertices;
             var normals = mesh.normals;
+            float foot = mesh.bounds.min.y;
+            float top = mesh.bounds.max.y;
+            bool fades = color != tip && top > foot;
             for (int i = 0; i < vertices.Length; i++)
             {
                 bucket.Vertices.Add(matrix.MultiplyPoint3x4(vertices[i]));
                 bucket.Normals.Add(normalMatrix.MultiplyVector(normals[i]).normalized);
-                bucket.Colors.Add(color);
+                bucket.Colors.Add(fades ? Color.Lerp(color, tip, Mathf.InverseLerp(foot, top, vertices[i].y)) : color);
             }
 
             var triangles = mesh.triangles;
@@ -164,6 +213,79 @@ namespace GaliosDen.Game.Characters
                 bucket.Triangles.Add(start + triangles[flip ? i + 2 : i + 1]);
                 bucket.Triangles.Add(start + triangles[flip ? i + 1 : i + 2]);
             }
+        }
+
+        /// <summary>The unit cube under <paramref name="matrix"/> with its edges cut back by <paramref name="bevel"/> metres.</summary>
+        private static void AppendBevelled(Bucket bucket, Matrix4x4 matrix, Color color, float bevel)
+        {
+            var inset = Vector3.zero;
+            for (int axis = 0; axis < 3; axis++) inset[axis] = Mathf.Min(0.4f, bevel / Mathf.Max(1e-4f, matrix.GetColumn(axis).magnitude));
+            var edge = new Color(Mathf.Min(1f, color.r * 1.16f + 0.03f), Mathf.Min(1f, color.g * 1.16f + 0.03f), Mathf.Min(1f, color.b * 1.16f + 0.03f), color.a);
+            var centre = matrix.MultiplyPoint3x4(Vector3.zero);
+
+            for (int axis = 0; axis < 3; axis++)
+            {
+                int u = (axis + 1) % 3;
+                int v = (axis + 2) % 3;
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    // The face.
+                    Polygon(bucket, centre, color,
+                        Corner(matrix, inset, axis, s, u, -1, v, -1, axis), Corner(matrix, inset, axis, s, u, 1, v, -1, axis),
+                        Corner(matrix, inset, axis, s, u, 1, v, 1, axis), Corner(matrix, inset, axis, s, u, -1, v, 1, axis));
+                    // The four edges that run along this axis: two here, two on the other pass.
+                    for (int t = -1; t <= 1; t += 2)
+                    {
+                        Polygon(bucket, centre, edge,
+                            Corner(matrix, inset, axis, -1, u, s, v, t, u), Corner(matrix, inset, axis, 1, u, s, v, t, u),
+                            Corner(matrix, inset, axis, 1, u, s, v, t, v), Corner(matrix, inset, axis, -1, u, s, v, t, v));
+                    }
+                }
+            }
+
+            for (int corner = 0; corner < 8; corner++)
+            {
+                int x = (corner & 1) == 0 ? -1 : 1;
+                int y = (corner & 2) == 0 ? -1 : 1;
+                int z = (corner & 4) == 0 ? -1 : 1;
+                Polygon(bucket, centre, edge,
+                    Corner(matrix, inset, 0, x, 1, y, 2, z, 0), Corner(matrix, inset, 0, x, 1, y, 2, z, 1), Corner(matrix, inset, 0, x, 1, y, 2, z, 2));
+            }
+        }
+
+        /// <summary>A corner of the unit cube on the face <paramref name="flush"/>, pulled in along the other two axes.</summary>
+        private static Vector3 Corner(Matrix4x4 matrix, Vector3 inset, int a, int signA, int b, int signB, int c, int signC, int flush)
+        {
+            var p = Vector3.zero;
+            p[a] = signA * (flush == a ? 0.5f : 0.5f - inset[a]);
+            p[b] = signB * (flush == b ? 0.5f : 0.5f - inset[b]);
+            p[c] = signC * (flush == c ? 0.5f : 0.5f - inset[c]);
+            return matrix.MultiplyPoint3x4(p);
+        }
+
+        private static void Polygon(Bucket bucket, Vector3 centre, Color color, Vector3 a, Vector3 b, Vector3 c, Vector3? d = null)
+        {
+            var normal = Vector3.Cross(b - a, c - a).normalized;
+            bool flip = Vector3.Dot(normal, a - centre) < 0f;
+            if (flip) normal = -normal;
+            int start = bucket.Vertices.Count;
+            bucket.Vertices.Add(a);
+            bucket.Vertices.Add(b);
+            bucket.Vertices.Add(c);
+            if (d.HasValue) bucket.Vertices.Add(d.Value);
+            for (int i = start; i < bucket.Vertices.Count; i++)
+            {
+                bucket.Normals.Add(normal);
+                bucket.Colors.Add(color);
+            }
+
+            bucket.Triangles.Add(start);
+            bucket.Triangles.Add(start + (flip ? 2 : 1));
+            bucket.Triangles.Add(start + (flip ? 1 : 2));
+            if (!d.HasValue) return;
+            bucket.Triangles.Add(start);
+            bucket.Triangles.Add(start + (flip ? 3 : 2));
+            bucket.Triangles.Add(start + (flip ? 2 : 3));
         }
 
         private static Renderer Emit(Transform parent, Bucket bucket, Material material)

@@ -177,6 +177,16 @@ namespace GaliosDen.Core.Runs
 
         /// <summary>The Daily Den's date (yyyymmdd), whose mutators apply; 0 elsewhere.</summary>
         public int dailyDate;
+
+        /// <summary>
+        /// True when <see cref="legacy"/> was written with the hero. JsonUtility gives an
+        /// older snapshot an empty record, which reads like a family with no boons, so the
+        /// record alone cannot tell; without the flag the family's book as it stands counts.
+        /// </summary>
+        public bool hasLegacy;
+
+        /// <summary>The boons the family had bought when the descent began.</summary>
+        public LegacyRecord legacy = new LegacyRecord();
     }
 
     /// <summary>A run's <see cref="RunStats"/>, as plain lists.</summary>
@@ -211,6 +221,12 @@ namespace GaliosDen.Core.Runs
         public int elitesDefeated;
         public int roomsWon;
         public int bargains;
+
+        // The economy ledger's counts; older snapshots read 0.
+        public int killGold;
+        public int roomGold;
+        public int potionsFound;
+        public int potionsDrunk;
         public string seconds = string.Empty;
     }
 

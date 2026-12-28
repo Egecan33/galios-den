@@ -48,11 +48,11 @@ namespace GaliosDen.Game.UI
     public sealed class CodexPage : HallPage
     {
         private const float CountHeight = 52f;
-        private const float HeaderHeight = 112f;
+        private const float HeaderHeight = 122f;
         private const float SectionGap = 12f;
         private const float GridPad = 10f;
         private const float TileGap = 12f;
-        private const float NameRoom = 76f;
+        private const float NameRoom = 92f;
         private const float OpenSeconds = 0.24f;
         private const int TilesPerFrame = 12;
 
@@ -221,13 +221,13 @@ namespace GaliosDen.Game.UI
 
         protected override void Build()
         {
-            _count = Ui.Type.Text(Root, "Count", string.Empty, TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0, -CountHeight * 0.5f + 4f), new Vector2(900, 36));
-            _count.fontSize = 25;
+            _count = Ui.Type.Text(Root, "Count", string.Empty, TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0, -CountHeight * 0.5f + 4f), new Vector2(900, 42));
+            _count.fontSize = 30;
             _count.color = TypeKit.Parchment;
             _count.textWrappingMode = TextWrappingModes.NoWrap;
             _count.enableAutoSizing = true;
-            _count.fontSizeMin = 18;
-            _count.fontSizeMax = 25;
+            _count.fontSizeMin = 22;
+            _count.fontSizeMax = 30;
             _count.overflowMode = TextOverflowModes.Ellipsis;
             _scroll = UiKit.Scroll(Root, "Entries", new Vector4(0, 0, 0, CountHeight), out _content);
 
@@ -334,13 +334,10 @@ namespace GaliosDen.Game.UI
             shelf.Progress.overflowMode = TextOverflowModes.Ellipsis;
             shelf.Progress.color = UiColors.Gold;
 
-            shelf.NewMark = Ui.Chrome.Sprite(header, "New", UiArt.Pill, right, new Vector2(-340f, 0f), new Vector2(104f, 38f), UiColors.Gold, true).rectTransform;
-            shelf.NewLabel = Ui.Type.Text(shelf.NewMark, "Label", string.Empty, TextStyle.Label, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(96f, 32f));
-            shelf.NewLabel.fontSize = 19f;
+            shelf.NewMark = Ui.Chrome.Sprite(header, "New", UiArt.Pill, right, new Vector2(-352f, 0f), new Vector2(136f, 44f), UiColors.Gold, true).rectTransform;
+            shelf.NewLabel = Ui.Type.Text(shelf.NewMark, "Label", string.Empty, TextStyle.Label, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(124f, 42f));
+            shelf.NewLabel.fontSize = UiSpace.MinText;
             shelf.NewLabel.textWrappingMode = TextWrappingModes.NoWrap;
-            shelf.NewLabel.enableAutoSizing = true;
-            shelf.NewLabel.fontSizeMin = 14f;
-            shelf.NewLabel.fontSizeMax = 19f;
             shelf.NewLabel.overflowMode = TextOverflowModes.Ellipsis;
             shelf.NewLabel.color = UiColors.InkDark;
             shelf.NewMark.gameObject.SetActive(false);
@@ -452,6 +449,11 @@ namespace GaliosDen.Game.UI
             shelf.Bar.enabled = shelf.Known > 0;
             shelf.NewMark.gameObject.SetActive(shelf.New > 0);
             shelf.NewLabel.text = shelf.New + " NEW";
+            // As wide as its words in this language (counted: a hidden page's label cannot be measured); its right end stays put.
+            float wide = Mathf.Clamp(TextPipe.On(shelf.NewLabel).Shown(shelf.New + " NEW").Length * 20f + 32f, 110f, 220f);
+            shelf.NewMark.sizeDelta = new Vector2(wide, 44f);
+            shelf.NewMark.anchoredPosition = new Vector2(-284f - wide * 0.5f, 0f);
+            shelf.NewLabel.rectTransform.sizeDelta = new Vector2(wide - 12f, 42f);
         }
 
         private void BindTile(Shelf shelf, int index)

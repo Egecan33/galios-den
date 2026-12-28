@@ -17,7 +17,7 @@ namespace GaliosDen.Game.Characters
     public sealed partial class HeroModelFactory
     {
         // The heirs' palette (sRGB material targets): silver-lavender plate, mulberry, cobalt, navy, ochre, copper, gold, magic teal.
-        private static readonly Color Mulberry = Palette.Hex(0x72375F);
+        private static readonly Color Mulberry = Palette.Hex(0x8C2A56);
         private static readonly Color Cobalt = Palette.Hex(0x4055BD);
         private static readonly Color Navy = Palette.Hex(0x282744);
         private static readonly Color Ochre = Palette.Hex(0xAF793F);
@@ -25,9 +25,9 @@ namespace GaliosDen.Game.Characters
         private static readonly Color Teal = Palette.Hex(0x47D6D6);
 
         // Shared materials of the hero kit.
-        private static readonly Color Steel = Palette.Hex(0xAD97BA);
-        private static readonly Color SteelLight = Palette.Hex(0xC9B8D6);
-        private static readonly Color SteelDark = Palette.Hex(0x786985);
+        private static readonly Color Steel = Palette.Hex(0xB4A6BA);
+        private static readonly Color SteelLight = Palette.Hex(0xCEC2D4);
+        private static readonly Color SteelDark = Palette.Hex(0x7A6C84);
         private static readonly Color Blade = Palette.Steel;
         private static readonly Color BladeDark = Palette.SteelDark;
         private static readonly Color Gold = Palette.Hex(0xEDAF44);
@@ -40,6 +40,13 @@ namespace GaliosDen.Game.Characters
         private static readonly Color EyeWhite = Palette.Hex(0xF7F4EE);
         private static readonly Color Pupil = Palette.Hex(0x15101A);
         private static readonly Color Mouth = Palette.Hex(0x5A2630);
+
+        /// <summary>What on a hero is metal: steel shines fully, gold a little less, so it stays a warm colour.</summary>
+        static HeroModelFactory()
+        {
+            HeroKit.Shine(1f, Steel, SteelLight, SteelDark, Blade, BladeDark, Copper);
+            HeroKit.Shine(0.8f, Gold, GoldDark);
+        }
 
         /// <summary>The head's ball: centre height in head space and radius.</summary>
         private const float HeadCentre = 0.12f;

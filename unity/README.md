@@ -41,7 +41,7 @@ URL options, useful for demos and testing:
 | `?dev=1` | Developer mode: a seeded old house (several generations, the dead, spouses) with everything open. Its history shows every family choice: matches within the house and with outsiders, a teacher pair that finished and one cut short, a score to settle and a child raised by the house. Every class bought with an adult of each at full might ready to go down, every Manor upgrade at its cap, every boss beaten (the secret one too), so every mode, curse, pack, heirloom and Pact condition and the full Blight are open; every feat, every Codex page, every lesson learned (the Tips switch still works), the best gear of every kind, House Rank 50 and the whole wardrobe; the purse refills to 99,999 so no purchase ever fails. It lives in a save of its own (keys ending `.dev`), so the player's house is never read or written, and a small "DEV" mark stays on screen. It persists between visits and works with the other switches (`lang=`, `gfx=`, `autopilot=`, `seed=` picks another house). Off the web: `-gd-dev` on the desktop build's command line |
 | `?dev=1&fresh` | Builds the developer house again (its own slot only; the player's save is untouched) |
 
-While it runs, the page exposes the game state as `window.galiosDen` (screen, floor, HP, enemy, duel state, FPS, frame time).
+While it runs with any launch parameter (`?seed=3`, `?autopilot=human`, ...), the page exposes the game state as `window.galiosDen` (screen, floor, HP, enemy, duel state, FPS, frame time).
 
 ## Architecture
 
@@ -102,8 +102,8 @@ This writes each sound and a 24-second `DemoReel.wav` to `unity/SoundPreview/`, 
 
 ## Tests
 
-- **EditMode (NUnit, 1504 tests with the platform tests; 1496 pass and 8 are skipped by design in the last full run).** Rules and formulas, the duel timing windows, every trait, the boss rotation, servant stacking, full seeded runs, and balance simulations. One test checks that a perfect pilot beats all four bosses.
-- **PlayMode (289 tests; 282 pass and 7 are skipped by design).** They load the real scene: the human-like autopilot clears floors and reaches the gate and the result screen with no errors logged, and the layout tests check every screen from 360x640 to 1080x1920. `GALIOS_OVERFLOW=1` adds a gallery of every screen at seven sizes with a list of text that spills or is cut.
+- **EditMode (NUnit, 1783 tests with the platform tests; 1770 pass and 13 are skipped by design in the last full run).** Rules and formulas, the duel timing windows, every trait, the boss rotation, servant stacking, full seeded runs, and balance simulations. One test checks that a perfect pilot beats all four bosses.
+- **PlayMode (568 tests; 398 pass and 170 only draw pictures or print reports when asked to).** They load the real scene: the human-like autopilot clears floors and reaches the gate and the result screen with no errors logged, and the layout tests check every screen from 360x640 to 1080x1920. `GALIOS_OVERFLOW=1` adds a gallery of every screen at seven sizes with a list of text that spills or is cut.
 - **Platform tests (EditMode).** [`Tests/Platform`](Assets/GaliosDen/Tests/Platform) covers what a phone needs: the file save and its recovery, launch options without a URL, the safe area on simulated notched screens, the back button, haptics, the mobile player settings, the icon set and the privacy manifest.
 - **CI.** [`unity-core.yml`](../.github/workflows/unity-core.yml) compiles the core and its EditMode tests against .NET 8 through [`CoreTests`](CoreTests), so the rules are tested on every push without a Unity license.
 

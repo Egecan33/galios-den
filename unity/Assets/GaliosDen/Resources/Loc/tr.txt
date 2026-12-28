@@ -1200,7 +1200,7 @@ msgstr "TEK YUMRUK KEŞİŞİ"
 
 #: Game/Flow/CombatPresenter.cs:500
 msgid "Tap to parry, swipe to dodge, then slash on your turn"
-msgstr "Dokun, savuştur; kaydır, sıyrıl; sıran gelince kes"
+msgstr "Dokun, savuştur; kaydır, sıyrıl; sıranda kes"
 
 #: Game/Flow/CombatPresenter.cs:545
 msgid "Take back what my body holds."
@@ -1525,7 +1525,7 @@ msgstr "SANDIK"
 
 #: Game/UI/Hall/ArmoryPage.cs:224
 msgid "BY RARITY"
-msgstr "NADİRLİĞE GÖRE"
+msgstr "NADİRLİK"
 
 #: Game/UI/Hall/ArmoryPage.cs:253
 msgid "THE ODDS OF EVERY PULL"
@@ -1573,7 +1573,7 @@ msgstr "Kuşandıklarının hiçbiri onarım istemiyor"
 
 #: Game/UI/Hall/ArmoryPage.cs:413
 msgid "BY POWER"
-msgstr "GÜCE GÖRE"
+msgstr "GÜÇ"
 
 #: Game/UI/Hall/ArmoryPage.cs:455
 msgid "No gear yet. Enemies in the den drop it, and the shrine sells it."
@@ -3460,7 +3460,7 @@ msgstr "DURAKLATILDI"
 
 #: Game/UI/Screens.cs:164
 msgid "Tap, swipe and hold as each cue asks\nPotions and the ability are on the buttons\nThe run waits here until you resume"
-msgstr "Her işaret ne isterse onu yap: dokun, kaydır, basılı tut\nİksirler ve yetenek düğmelerde\nSen dönene kadar iniş burada bekler"
+msgstr "İşarete uy: dokun, kaydır, basılı tut\nİksirler ve yetenek düğmelerde\nSen dönene kadar iniş burada bekler"
 
 #: Game/UI/Screens.cs:165
 msgid "Strike: tap, click, SPACE or J\nHealth potion: H  ·  Rage potion: R\nPause: P or ESC"
@@ -7523,8 +7523,8 @@ msgid "Max HP +15%, Good and dodge windows -20%"
 msgstr "Azami can +%15; İyi ve sıyrılış aralıkları -%20"
 
 #: Core/Lineage/GeneCatalog.cs:231; catalog: genes
-msgid "Scale 1.35 from the feet, heavier build"
-msgstr "Boyu 1,35 kat, iri yapılı"
+msgid "A third taller, heavier build"
+msgstr "Boyu üçte bir uzun, iri yapılı"
 
 #: Core/Lineage/GeneCatalog.cs:234; catalog: genes
 msgid "Tiny"
@@ -7539,8 +7539,8 @@ msgid "Max HP -15%; 25% of failed answers whiff past you"
 msgstr "Azami can -%15; kaçırdığın saldırıların %25'i seni ıskalar"
 
 #: Core/Lineage/GeneCatalog.cs:235; catalog: genes
-msgid "Scale 0.65 from the feet, big head"
-msgstr "Boyu 0,65 kat, kocaman kafa"
+msgid "A third shorter, big head"
+msgstr "Boyu üçte bir kısa, kocaman kafa"
 
 #: catalog: genes
 msgid "Glass Cannon"
@@ -10090,8 +10090,8 @@ msgid "Elites from floor 2, 75% of the time, with no extra loot"
 msgstr "2. kattan başlayarak %75 ihtimalle seçkin; ganimet artmaz"
 
 #: Core/Meta/Pact.cs:137; catalog: pact conditions
-msgid "Two elites a floor, each with two extra traits"
-msgstr "Her katta iki seçkin, her birinde fazladan iki özellik"
+msgid "Up to two elites a floor, each with two extra traits"
+msgstr "Her katta en fazla iki seçkin, her birinde fazladan iki özellik"
 
 #: catalog: pact conditions
 msgid "Blood Fury"
@@ -12162,6 +12162,51 @@ msgstr "AİLEDE İLK"
 msgid "{reward} (owned: {0} Sigils)"
 msgstr "{reward} (sende var: {0} Mühür)"
 
+#. how a rival house plays; small word before its class on a board
+#: Core/Live/RivalFields.cs:70
+msgid "bold"
+msgstr "atılgan"
+
+#. how a rival house plays; small word before its class on a board
+#: Core/Live/RivalFields.cs:69
+msgid "careful"
+msgstr "temkinli"
+
+#. how a rival house plays; small word before its class on a board
+#: Core/Modes/DailyBoard.cs:82
+msgid "dodger"
+msgstr "kıvrak"
+
+#. how a rival house plays; small word before its class on a board
+#: Core/Modes/DailyBoard.cs:81
+msgid "greedy"
+msgstr "açgözlü"
+
+#. how a rival house plays; small word before its class on a board
+#: Core/Live/RivalFields.cs:72
+msgid "green"
+msgstr "acemi"
+
+#. how a rival house plays; small word before its class on a board
+#: Core/Live/RivalFields.cs:73
+msgid "reckless"
+msgstr "gözü kara"
+
+#. how a rival house plays; small word before its class on a board
+#: Core/Live/RivalFields.cs:71
+msgid "sharp"
+msgstr "keskin"
+
+#. how a rival house plays; small word before its class on a board
+#: Core/Live/RivalFields.cs:75
+msgid "steady"
+msgstr "istikrarlı"
+
+#. how a rival house plays; small word before its class on a board
+#: Core/Live/RivalFields.cs:74
+msgid "timid"
+msgstr "ürkek"
+
 #. {0}: Renown paid instead of what was capped; one piece of a reward list. Needs the code change in callsites.md
 #: Game/UI/Hall/LiveBoards.cs:69
 msgid "{0} Renown over today's cap"
@@ -12697,6 +12742,11 @@ msgstr "%{0} ŞANS"
 msgid "FLOOR {0}"
 msgstr "KAT {0}"
 
+#. {0}: number of the fight in the Gauntlet, where the floor number stands in other modes, keep short
+#: Game/UI/HudView.cs
+msgid "FIGHT {0}"
+msgstr "{0}. DÖVÜŞ"
+
 #. {0}: a gear item's power; card / sheet stat line
 #: Game/UI/Gear/GearCard.cs:159; Game/UI/Gear/GearSheet.cs:275
 msgid "Power {0}"
@@ -12941,6 +12991,31 @@ msgstr "Efsanevi Çizme"
 #: Game/UI/Gear/GearSheet.cs:271
 msgid "Legendary Ring"
 msgstr "Efsanevi Yüzük"
+
+#. rarity line of a shiny item's card, capitals; at most about 18 letters, the item's level follows on the same line
+#: Game/UI/Gear/GearUi.cs:59
+msgid "SHINY COMMON"
+msgstr "PARILTILI SIRADAN"
+
+#. rarity line of a shiny item's card, capitals; at most about 18 letters, the item's level follows on the same line
+#: Game/UI/Gear/GearUi.cs:59
+msgid "SHINY UNCOMMON"
+msgstr "PARILTILI SEYREK"
+
+#. rarity line of a shiny item's card, capitals; at most about 18 letters, the item's level follows on the same line
+#: Game/UI/Gear/GearUi.cs:59
+msgid "SHINY RARE"
+msgstr "PARILTILI NADİR"
+
+#. rarity line of a shiny item's card, capitals; at most about 18 letters, the item's level follows on the same line
+#: Game/UI/Gear/GearUi.cs:59
+msgid "SHINY EPIC"
+msgstr "PARILTILI DESTANSI"
+
+#. rarity line of a shiny item's card, capitals; at most about 18 letters, the item's level follows on the same line
+#: Game/UI/Gear/GearUi.cs:59
+msgid "SHINY LEGENDARY"
+msgstr "PARILTILI EFSANEVİ"
 
 #. {gear}: rarity + slot in capitals (RARE HELM); kicker of a shiny item, capitals; the key is case-sensitive, keep SHINY in capitals
 #: Game/UI/Gear/GearSheet.cs:271
@@ -14760,3 +14835,6 @@ msgstr "ŞU AN +%{0} iksir"
 #: Game/UI/Hall/ManorPageLegacy.cs
 msgid "NOW once a descent"
 msgstr "ŞU AN iniş başına bir kez"
+
+msgid "NO EFFECT IN THIS MODE"
+msgstr "BU MODDA ETKİSİZ"

@@ -1,3 +1,4 @@
+using GaliosDen.Game.Art;
 using GaliosDen.Game.UI;
 using TMPro;
 using UnityEngine;
@@ -32,8 +33,10 @@ namespace GaliosDen.Game.Challenges
 
     /// <summary>
     /// The pooled judgement words: PERFECT, PARRY, DODGE, GOOD, MISS. Each
-    /// pops with an overshoot, rides up and fades; the big moments get gold
-    /// lettering, a warm glow plate behind the letters and a few sparks.
+    /// pops with an overshoot, holds, then rides up and fades, on a soft smear
+    /// of shade that keeps it readable over a lantern or pale stone. Only a
+    /// Perfect and a Slam get gold letters, turning rays, a ring and sparks,
+    /// so the best answer is told apart by shape and motion, not just colour.
     /// Animated on unscaled time, so hit-stop never freezes a word.
     /// </summary>
     public sealed class JudgementPopups : MonoBehaviour
@@ -48,6 +51,26 @@ namespace GaliosDen.Game.Challenges
         private const float MinRise = 24f;
         private const float CutSeconds = 0.12f;
         private const float EdgeMargin = 24f;
+        private const float SubSize = 42f;
+        private const float PopSeconds = 0.13f;
+        private const float SlamSeconds = 0.11f;
+
+        /// <summary>The share of its life a word stands still to be read before it lifts away.</summary>
+        private const float HoldShare = 0.55f;
+
+        /// <summary>Perfect stands over Parry and Dodge, those over a plain Good and a Miss; notes are small.</summary>
+        private static float SizeOf(JudgementStyle style)
+        {
+            switch (style)
+            {
+                case JudgementStyle.Slam: return 132f;
+                case JudgementStyle.Perfect: return 112f;
+                case JudgementStyle.Parry:
+                case JudgementStyle.Dodge: return 86f;
+                case JudgementStyle.Info: return 56f;
+                default: return 78f;
+            }
+        }
 
         private Entry[] _entries;
         private RectTransform _stage;
@@ -91,6 +114,8 @@ namespace GaliosDen.Game.Challenges
             var entry = _entries[_next];
             _next = (_next + 1) % _entries.Length;
             entry.Stop();
+            // The big slams own the screen's middle; the other words stay by what they judge.
+            if (style == JudgementStyle.Slam) at.x = 0f;
             entry.Begin(style, main, sub, at, scale, _theme, ReducedMotion);
             Settle(entry);
         }
@@ -178,7 +203,9 @@ namespace GaliosDen.Game.Challenges
         private sealed class Entry
         {
             private readonly RectTransform _root;
-            private readonly Image _glow;
+            private readonly Image _smear;
+            private readonly Image _rays;
+            private readonly Image _ring;
             private readonly TextMeshProUGUI _main;
             private readonly TextMeshProUGUI _ghostA;
             private readonly TextMeshProUGUI _ghostB;
@@ -194,6 +221,8 @@ namespace GaliosDen.Game.Challenges
             private bool _reduced;
             private float _cut = -1f;
             private float _halfWidth;
+            private Color _burst;
+            private float _burstSize;
 
             public JudgementStyle Style => _style;
 
@@ -252,11 +281,13 @@ namespace GaliosDen.Game.Challenges
             public Entry(UiKit ui, RectTransform parent, int index)
             {
                 _root = Draw.Group(parent, "Judgement " + index);
-                _glow = Draw.Image(_root, "Glow", ChallengeSprites.SoftDot, Color.clear, new Vector2(0, -4), new Vector2(560, 230));
+                _smear = Draw.Image(_root, "Smear", ChallengeSprites.Smear, Color.clear, Vector2.zero, new Vector2(560, 230));
+                _rays = Draw.Image(_root, "Rays", ChallengeSprites.Rays, Color.clear, Vector2.zero, new Vector2(560, 560));
+                _ring = Draw.Image(_root, "Ring", SpriteFactory.ThinRing, Color.clear, Vector2.zero, new Vector2(400, 400));
                 _ghostA = Draw.Display(ui, _root, "GhostA", "", 96, Vector2.zero, new Vector2(900, 140));
                 _ghostB = Draw.Display(ui, _root, "GhostB", "", 96, Vector2.zero, new Vector2(900, 140));
                 _main = Draw.Display(ui, _root, "Word", "", 96, Vector2.zero, new Vector2(900, 140));
-                _sub = Draw.Display(ui, _root, "Sub", "", 40, new Vector2(0, -74), new Vector2(700, 60));
+                _sub = Draw.Display(ui, _root, "Sub", "", SubSize, new Vector2(0, -74), new Vector2(700, 60));
                 for (int i = 0; i < SparksPer; i++)
                 {
                     _sparks[i] = Draw.Image(_root, "Spark", ChallengeSprites.Sparkle, Color.clear, Vector2.zero, new Vector2(34, 34));
@@ -280,11 +311,11 @@ namespace GaliosDen.Game.Challenges
                 _ghostA.text = style == JudgementStyle.Slam ? main : string.Empty;
                 _ghostB.text = _ghostA.text;
 
-                float size = style == JudgementStyle.Slam ? 132f : style == JudgementStyle.Info ? 58f : style == JudgementStyle.Perfect ? 100f : 84f;
+                float size = SizeOf(style);
                 _main.fontSize = size;
                 _ghostA.fontSize = size;
                 _ghostB.fontSize = size;
-                _sub.fontSize = 40f;
+                _sub.fontSize = SubSize;
                 _sub.rectTransform.anchoredPosition = new Vector2(0, -size * 0.72f);
                 _cut = -1f;
                 Rise = style == JudgementStyle.Slam ? 20f : 70f;
@@ -296,40 +327,41 @@ namespace GaliosDen.Game.Challenges
                 Above = size * 0.42f * overshoot;
                 Below = (string.IsNullOrEmpty(sub) ? size * 0.42f : size * 0.72f + 24f) * overshoot;
 
-                Color glow;
                 switch (style)
                 {
                     case JudgementStyle.Perfect:
                     case JudgementStyle.Slam:
                         Draw.GoldFill(_main, theme);
-                        glow = theme.Amber;
                         break;
                     case JudgementStyle.Parry:
                         Draw.Fill(_main, Color.white, theme.Gold);
-                        glow = theme.Gold;
                         break;
                     case JudgementStyle.Dodge:
                         Draw.Fill(_main, Color.white, theme.Teal);
-                        glow = theme.Teal;
                         break;
                     case JudgementStyle.Miss:
-                        Draw.Fill(_main, theme.Miss, theme.Danger);
-                        glow = theme.Danger;
+                        Draw.Fill(_main, Color.Lerp(theme.Miss, Color.white, 0.35f), theme.Danger);
                         break;
                     default:
                         Draw.Fill(_main, Color.white, theme.Ivory);
-                        glow = theme.Ivory;
                         break;
                 }
 
-                Draw.Plain(_sub, theme.Ivory);
+                Draw.Plain(_sub, style == JudgementStyle.Perfect ? theme.GoldPale : theme.Ivory);
                 Draw.Plain(_ghostA, theme.Pick(new Color(1f, 0.25f, 0.3f, 0.7f)));
                 Draw.Plain(_ghostB, theme.Pick(new Color(0.3f, 0.9f, 1f, 0.7f)));
-                glow.a = style == JudgementStyle.Info ? 0.18f : 0.38f;
-                _glow.color = glow;
-                _glow.rectTransform.sizeDelta = new Vector2(Mathf.Max(360f, main.Length * size * 0.62f + 160f), size * 2.3f);
+                bool big = style == JudgementStyle.Perfect || style == JudgementStyle.Slam;
+                float lower = string.IsNullOrEmpty(sub) ? 0f : size * 0.36f;
+                _smear.rectTransform.sizeDelta = new Vector2(width * 1.3f + 150f, (size + lower) * 2.1f);
+                _smear.rectTransform.anchoredPosition = new Vector2(0f, -lower * 0.5f);
+                _burst = theme.GoldPale;
+                _burstSize = Mathf.Min(width * 0.9f + 220f, 900f);
+                Draw.Show(_rays, big);
+                Draw.Show(_ring, style == JudgementStyle.Perfect);
+                _rays.rectTransform.sizeDelta = new Vector2(_burstSize, _burstSize);
+                _ring.rectTransform.sizeDelta = new Vector2(_burstSize, _burstSize);
 
-                _sparkle = !reduced && (style == JudgementStyle.Perfect || style == JudgementStyle.Slam);
+                _sparkle = !reduced && big;
                 for (int i = 0; i < SparksPer; i++)
                 {
                     float angle = (i / (float)SparksPer) * Mathf.PI * 2f + 0.4f;
@@ -368,36 +400,66 @@ namespace GaliosDen.Game.Challenges
                     return;
                 }
 
-                float pop = _age < 0.18f ? Draw.EaseOutBack(_age / 0.18f) : 1f;
-                float scale = Mathf.LerpUnclamped(0.35f, 1f, pop) * _scale;
-                if (!_reduced && (_style == JudgementStyle.Perfect || _style == JudgementStyle.Slam) && _age > 0.18f)
+                // The word lands at once: a quick pop past its size and back; a slam drops onto the screen instead.
+                float scale;
+                if (_style == JudgementStyle.Slam && !_reduced) scale = Mathf.Lerp(1.45f, 1f, Draw.EaseOutCubic(_age / SlamSeconds));
+                else scale = Mathf.LerpUnclamped(_reduced ? 0.8f : 0.45f, 1f, Draw.EaseOutBack(_age / PopSeconds));
+                if (!_reduced && (_style == JudgementStyle.Perfect || _style == JudgementStyle.Slam) && _age > PopSeconds)
                 {
-                    scale *= 1f + 0.05f * Mathf.Sin((_age - 0.18f) * 18f) * Mathf.Exp(-(_age - 0.18f) * 4f);
+                    scale *= 1f + 0.05f * Mathf.Sin((_age - PopSeconds) * 18f) * Mathf.Exp(-(_age - PopSeconds) * 5f);
                 }
 
-                var position = _start + Vector2.up * Rise * Draw.EaseOutCubic(k);
+                scale *= _scale;
+
+                // It holds still to be read, then lifts away as it fades.
+                float lift = k < HoldShare ? 0.22f * Draw.EaseOutCubic(k / HoldShare) : Mathf.Lerp(0.22f, 1f, Mathf.Pow((k - HoldShare) / (1f - HoldShare), 1.6f));
+                var position = _start + Vector2.up * Rise * lift;
                 if (!_reduced && _style == JudgementStyle.Miss && _age < 0.3f) position.x += Mathf.Sin(_age * 70f) * 12f * (1f - _age / 0.3f);
                 _root.anchoredPosition = position;
                 _root.localScale = new Vector3(scale, scale, 1f);
 
                 float alpha = (k < 0.72f ? 1f : 1f - (k - 0.72f) / 0.28f) * cut;
-                _main.alpha = alpha;
-                _sub.alpha = alpha;
-                var glow = _glow.color;
-                glow.a = Mathf.Min(glow.a, 0.38f * alpha);
-                _glow.color = glow;
+                float arrive = _style == JudgementStyle.Slam ? Mathf.Clamp01(_age / 0.05f) : 1f;
+                _main.alpha = alpha * arrive;
+                _sub.alpha = alpha * Mathf.Clamp01((_age - 0.05f) / 0.08f);
+                _smear.color = new Color(0.05f, 0.02f, 0.08f, (_style == JudgementStyle.Info ? 0.55f : 0.72f) * alpha * Mathf.Clamp01(_age / 0.08f));
+                Burst(alpha);
 
                 if (_style == JudgementStyle.Slam)
                 {
                     // A brief chromatic split as the word lands.
-                    float split = _reduced ? 0f : Mathf.Max(0f, 1f - _age / 0.35f) * 14f;
+                    float split = _reduced ? 0f : Mathf.Max(0f, 1f - _age / 0.3f) * 16f;
                     _ghostA.rectTransform.anchoredPosition = new Vector2(-split, 0);
                     _ghostB.rectTransform.anchoredPosition = new Vector2(split, 0);
                     _ghostA.alpha = alpha * Mathf.Clamp01(split / 6f);
                     _ghostB.alpha = alpha * Mathf.Clamp01(split / 6f);
                 }
 
-                if (!_sparkle) return;
+                if (_sparkle) Sparks();
+            }
+
+            /// <summary>The rays open behind the word and turn slowly; a Perfect also sends one ring out.</summary>
+            private void Burst(float alpha)
+            {
+                if (_style != JudgementStyle.Perfect && _style != JudgementStyle.Slam) return;
+                float open = Draw.EaseOutCubic(_age / 0.22f);
+                float dim = 1f - Mathf.Clamp01((_age - 0.16f) / 0.5f);
+                var ray = _burst;
+                ray.a = (_style == JudgementStyle.Perfect ? 0.6f : 0.42f) * dim * alpha;
+                _rays.color = ray;
+                float s = Mathf.Lerp(0.5f, 1f, open);
+                _rays.rectTransform.localScale = new Vector3(s, s * 0.62f, 1f);
+                if (!_reduced) _rays.rectTransform.localEulerAngles = new Vector3(0f, 0f, _age * 26f);
+                if (_style != JudgementStyle.Perfect) return;
+                float go = Mathf.Clamp01(_age / 0.3f);
+                ray.a = 0.7f * (1f - go) * (1f - go) * alpha;
+                _ring.color = ray;
+                s = Mathf.Lerp(0.3f, 1.05f, Draw.EaseOutCubic(go));
+                _ring.rectTransform.localScale = new Vector3(s, s, 1f);
+            }
+
+            private void Sparks()
+            {
                 for (int i = 0; i < SparksPer; i++)
                 {
                     var spark = _sparks[i];

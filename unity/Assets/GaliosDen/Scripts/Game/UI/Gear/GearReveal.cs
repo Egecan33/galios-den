@@ -50,6 +50,7 @@ namespace GaliosDen.Game.UI
         private Image _cardTrim;
         private Image _cardGlow;
         private Image _cardPlate;
+        private RarityPips _cardPips;
         private Image _cardIcon;
         private TextMeshProUGUI _cardRarity;
         private TextMeshProUGUI _cardName;
@@ -134,7 +135,7 @@ namespace GaliosDen.Game.UI
             _title.textWrappingMode = TextWrappingModes.NoWrap;
             _title.enableAutoSizing = true;
             _title.fontSizeMax = 44;
-            _title.fontSizeMin = 28;
+            _title.fontSizeMin = UiSpace.MinText;
             _counter = type.Text(_root, "Counter", string.Empty, TextStyle.Label, new Vector2(0.5f, 1f), new Vector2(0, -212), new Vector2(600, 36));
             _counter.color = UiColors.Parchment;
 
@@ -190,22 +191,26 @@ namespace GaliosDen.Game.UI
             _cardPlate = chrome.Sprite(_card, "Plate", UiArt.Disc, top, new Vector2(0, -230), new Vector2(270, 270), Color.black);
             chrome.Sprite(_card, "Rim", UiArt.MedallionRim, top, new Vector2(0, -230), new Vector2(290, 290), UiColors.Gold.WithAlpha(0.7f));
             _cardIcon = chrome.Icon(_card, "Icon", IconId.GearSword, top, new Vector2(0, -230), 184, Color.white);
+            _cardPips = RarityPips.Create(chrome, _card, top, new Vector2(0, -370), 28f);
             _cardName = type.Text(_card, "Name", string.Empty, TextStyle.Subheading, top, new Vector2(0, -430), new Vector2(540, 110));
             _cardName.enableAutoSizing = true;
             _cardName.fontSizeMax = 46;
             _cardName.fontSizeMin = 30;
             _cardName.lineSpacing = -16f;
-            _cardSlot = type.Text(_card, "Slot", string.Empty, TextStyle.Label, top, new Vector2(0, -504), new Vector2(520, 32));
-            _cardSlot.fontSize = 22;
-            _cardSlot.color = UiColors.Faint;
-            _cardLines = type.Text(_card, "Lines", string.Empty, TextStyle.Caption, top, new Vector2(0, -590), new Vector2(520, 130), TextAlignmentOptions.Top);
-            _cardLines.fontSize = 28;
+            _cardSlot = type.Text(_card, "Slot", string.Empty, TextStyle.Label, top, new Vector2(0, -506), new Vector2(540, 40));
+            _cardSlot.characterSpacing = 2f;
+            _cardSlot.textWrappingMode = TextWrappingModes.NoWrap;
+            _cardSlot.enableAutoSizing = true;
+            _cardSlot.fontSizeMin = 24f;
+            _cardSlot.fontSizeMax = UiSpace.MinText;
+            _cardSlot.color = UiColors.Parchment;
+            _cardLines = type.Text(_card, "Lines", string.Empty, TextStyle.Caption, top, new Vector2(0, -604), new Vector2(540, 144), TextAlignmentOptions.Top);
             _cardLines.color = UiColors.Parchment;
             _cardLines.enableAutoSizing = true;
-            _cardLines.fontSizeMax = 28;
-            _cardLines.fontSizeMin = 20;
+            _cardLines.fontSizeMax = 32;
+            _cardLines.fontSizeMin = 24;
             _cardTag = type.Text(_card, "Tag", string.Empty, TextStyle.BodyStrong, new Vector2(0.5f, 0f), new Vector2(0, 58), new Vector2(540, 50));
-            _cardTag.fontSize = 32;
+            _cardTag.fontSize = 36;
             _cardTag.textWrappingMode = TextWrappingModes.NoWrap;
             _cardGleam = ShinyGleam.Create(chrome, _card, size - new Vector2(16, 16), new Vector2(-250, 330), 52f);
             _card.gameObject.SetActive(false);
@@ -226,15 +231,14 @@ namespace GaliosDen.Game.UI
             _totals.fontSize = 32;
             _totals.textWrappingMode = TextWrappingModes.NoWrap;
             _totals.enableAutoSizing = true;
-            _totals.fontSizeMax = 32;
-            _totals.fontSizeMin = 22;
+            _totals.fontSizeMax = 34;
+            _totals.fontSizeMin = 26;
             _pity = type.Text(_summary, "Pity", string.Empty, TextStyle.Caption, new Vector2(0.5f, 0f), new Vector2(0, 274), new Vector2(1000, 44));
-            _pity.fontSize = 26;
             _pity.color = UiColors.Parchment;
             _pity.textWrappingMode = TextWrappingModes.NoWrap;
             _pity.enableAutoSizing = true;
-            _pity.fontSizeMax = 26;
-            _pity.fontSizeMin = 19;
+            _pity.fontSizeMax = UiSpace.MinText;
+            _pity.fontSizeMin = 25;
             DoneButton = chrome.Button(_summary, "Done", "DONE", new Vector2(0.5f, 0f), new Vector2(0, 150), new Vector2(640, 124), ButtonKind.Primary, Finish, IconId.Check);
             _summary.gameObject.SetActive(false);
         }
@@ -490,6 +494,7 @@ namespace GaliosDen.Game.UI
             _cardRarity.text = GearUi.Rarity(item).ToUpperInvariant();
             _cardRarity.color = item.IsShiny ? ShinyGleam.Colour : Color.Lerp(colour, Color.white, 0.2f);
             _cardRarity.rectTransform.localScale = Vector3.one;
+            _cardPips.Show(item.Rarity);
             _cardGleam.Show(item.IsShiny, item.Rarity == GearRarity.Legendary ? 1.6f : 1.1f);
             _cardName.text = item.Name;
             _cardSlot.text = GearUi.SlotName(item.Slot).ToUpperInvariant() + GuaranteeNote(entry.Guarantee);
@@ -570,7 +575,7 @@ namespace GaliosDen.Game.UI
             Motion.Fade(_summaryGroup, 0f, 1f, 0.2f);
 
             int count = Mathf.Min(MaxTiles, _entries.Count);
-            int columns = count <= 3 ? count : count <= 4 ? 2 : count <= 6 ? 3 : 5;
+            int columns = count <= 3 ? count : count <= 4 ? 2 : count <= 6 ? 3 : 4;
             int rows = Mathf.CeilToInt(count / (float)Mathf.Max(1, columns));
             for (int i = 0; i < MaxTiles; i++)
             {
@@ -596,8 +601,8 @@ namespace GaliosDen.Game.UI
         /// <summary>One item in the summary: its silhouette in its rarity's colour, its name, and NEW or the shards a copy gave.</summary>
         private sealed class Tile
         {
-            public const float PitchX = 204f;
-            public const float PitchY = 262f;
+            public const float PitchX = 250f;
+            public const float PitchY = 298f;
 
             public RectTransform Rect;
             public CanvasGroup Group;
@@ -606,12 +611,13 @@ namespace GaliosDen.Game.UI
             private Image _trim;
             private Image _plate;
             private Image _icon;
+            private RarityPips _pips;
 
             public static Tile Create(UiContext ui, RectTransform parent, int index)
             {
                 var chrome = ui.Chrome;
                 var centre = new Vector2(0.5f, 0.5f);
-                var size = new Vector2(192, 250);
+                var size = new Vector2(236, 286);
                 var tile = new Tile();
                 tile.Rect = UiKit.Rect(parent, "Tile" + index, centre, Vector2.zero, size);
                 tile.Group = tile.Rect.gameObject.AddComponent<CanvasGroup>();
@@ -621,14 +627,18 @@ namespace GaliosDen.Game.UI
                 var top = new Vector2(0.5f, 1f);
                 tile._plate = chrome.Sprite(tile.Rect, "Plate", UiArt.Disc, top, new Vector2(0, -68), new Vector2(104, 104), Color.black);
                 tile._icon = chrome.Icon(tile.Rect, "Icon", IconId.GearSword, top, new Vector2(0, -68), 70, Color.white);
-                tile.Name = ui.Type.Text(tile.Rect, "Name", string.Empty, TextStyle.Caption, top, new Vector2(0, -160), new Vector2(162, 62));
+                tile._pips = RarityPips.Create(chrome, tile.Rect, top, new Vector2(0, -116), 18f);
+                tile.Name = ui.Type.Text(tile.Rect, "Name", string.Empty, TextStyle.Caption, top, new Vector2(0, -174), new Vector2(214, 100));
                 tile.Name.enableAutoSizing = true;
-                tile.Name.fontSizeMax = 23;
-                tile.Name.fontSizeMin = 16;
+                tile.Name.fontSizeMax = UiSpace.MinText;
+                tile.Name.fontSizeMin = 24;
                 tile.Name.lineSpacing = -14f;
                 tile.Name.overflowMode = TextOverflowModes.Ellipsis;
-                tile.Tag = ui.Type.Text(tile.Rect, "Tag", string.Empty, TextStyle.Label, new Vector2(0.5f, 0f), new Vector2(0, 30), new Vector2(180, 28));
-                tile.Tag.fontSize = 19;
+                tile.Tag = ui.Type.Text(tile.Rect, "Tag", string.Empty, TextStyle.Label, new Vector2(0.5f, 0f), new Vector2(0, 34), new Vector2(222, 40));
+                tile.Tag.characterSpacing = 1f;
+                tile.Tag.enableAutoSizing = true;
+                tile.Tag.fontSizeMin = 24;
+                tile.Tag.fontSizeMax = UiSpace.MinText;
                 tile.Tag.textWrappingMode = TextWrappingModes.NoWrap;
                 tile.Rect.gameObject.SetActive(false);
                 return tile;
@@ -642,6 +652,7 @@ namespace GaliosDen.Game.UI
                 _plate.color = Color.Lerp(colour, Color.black, 0.7f);
                 _icon.sprite = UiArt.Icon(GearUi.IconOf(item));
                 _icon.color = Color.Lerp(colour, Color.white, 0.45f);
+                _pips.Show(item.Rarity);
                 Name.text = item.IsShiny ? "Shiny " + item.Name : item.Name;
                 Name.color = item.IsShiny ? ShinyGleam.Colour : Color.Lerp(colour, Color.white, 0.55f);
                 Tag.text = entry.Duplicate ? "+" + entry.Shards + " SHARDS" : "NEW";
