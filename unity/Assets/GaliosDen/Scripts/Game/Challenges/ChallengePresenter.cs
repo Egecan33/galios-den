@@ -172,7 +172,7 @@ namespace GaliosDen.Game.Challenges
             _s.Popups.ReducedMotion = _sense.ReducedMotion;
             _s.Touch.SetTheme(_sense.Theme);
 
-            if (_context.FrameFight && _context.Enemy != null && _context.Hero != null) _framing.Engage(_context.Hero.Mover, _context.Enemy.Mover);
+            if (_context.FrameFight && _context.Enemy != null && _context.Hero != null) StandApart(_context.Hero, _context.Enemy);
             else _framing.Release(0f);
 
             _view = Rent(challenge);
@@ -234,12 +234,22 @@ namespace GaliosDen.Game.Challenges
         }
 
         /// <summary>
-        /// The two have met: they step apart before the first attack starts, so the enemy shows beside the
-        /// hero from the first moment, and the lesson that points at it points at the enemy, not at a helmet.
+        /// The enemy walks in: the two step apart on the way, so it shows beside the hero from its first step, and
+        /// the lesson that points at it points at the enemy, not at a helmet. A figure too wide for this screen
+        /// steps out less, so none of it is cut off at the edge.
         /// </summary>
-        public void StandApart(Characters.Actor hero, Characters.Actor enemy)
+        public void StandApart(HeroView hero, EnemyView enemy)
         {
-            if (hero != null && enemy != null && hero.Mover != null && enemy.Mover != null) _framing.Engage(hero.Mover, enemy.Mover);
+            if (hero == null || enemy == null || hero.Mover == null || enemy.Mover == null) return;
+            if (_framing.Holds(enemy.Mover))
+            {
+                _framing.Engage(hero.Mover, enemy.Mover);
+                return;
+            }
+
+            var rig = _s.Stage.WorldCamera != null ? _s.Stage.WorldCamera.GetComponent<Fx.CameraRig>() : null;
+            float step = rig != null && !enemy.Enemy.IsBoss ? Mathf.Clamp(FightFraming.Room(enemy, rig, rig.Framed), FightFraming.LeastEnemyStep, FightFraming.EnemyStep) : FightFraming.EnemyStep;
+            _framing.Engage(hero.Mover, enemy.Mover, step);
         }
 
         /// <summary>

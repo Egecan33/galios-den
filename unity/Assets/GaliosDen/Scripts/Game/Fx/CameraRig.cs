@@ -182,6 +182,9 @@ namespace GaliosDen.Game.Fx
         /// <summary>0 for a normal fight, 1 to frame a giant.</summary>
         public void Frame(float wide) => _wideTarget = Mathf.Clamp01(wide);
 
+        /// <summary>How far back it was last asked to stand.</summary>
+        public float Framed => _wideTarget;
+
         /// <summary>
         /// Eases into the fight framing (or back to the walk's). <see cref="Frame"/>
         /// still widens from it toward the boss framing, so bosses, big enemies
@@ -191,6 +194,24 @@ namespace GaliosDen.Game.Fx
 
         /// <summary>0 on the walk's framing, 1 on the fight's.</summary>
         public float Fighting => _fight;
+
+        /// <summary>
+        /// How far to the right of the hero's own line the fight framing sees, <paramref name="ahead"/> metres
+        /// before the hero and a metre off the floor: where an enemy would touch the edge of this screen when the
+        /// camera stands back by <paramref name="wide"/> (see <see cref="Frame"/>).
+        /// </summary>
+        public float FightEdge(float ahead, float wide)
+        {
+            wide = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(wide));
+            var from = Vector3.LerpUnclamped(fightOffset, offset + new Vector3(0.2f, 1.3f, -1.8f), wide);
+            var look = Vector3.LerpUnclamped(fightLookAhead, lookAhead + new Vector3(0, 0.9f - fightWideDrop, 1.0f), wide);
+            float half = Mathf.Tan(Mathf.LerpUnclamped(fightFov, baseFov + 4f, wide) * 0.5f * Mathf.Deg2Rad) * _camera.aspect;
+            var turn = Quaternion.LookRotation(look - from);
+            var forward = turn * Vector3.forward;
+            var right = turn * Vector3.right;
+            var at = new Vector3(0f, 1f, ahead) - from;
+            return (half * Vector3.Dot(at, forward) - Vector3.Dot(at, right)) / Mathf.Max(0.1f, right.x - half * forward.x);
+        }
 
         /// <summary>The field of view the follow framing wants before any punch.</summary>
         private float FollowFov => Mathf.LerpUnclamped(Mathf.Lerp(baseFov, fightFov, Mathf.SmoothStep(0f, 1f, _fight)), baseFov + 4f, Mathf.SmoothStep(0f, 1f, _wide));

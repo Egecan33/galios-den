@@ -155,6 +155,7 @@ namespace GaliosDen.Game.Flow
             _presenter = new CombatPresenter(context, this);
             _challenges = ChallengePresenter.Create(context.Art, context.Camera.Camera);
             _challenges.Judged += OnJudged;
+            _presenter.WalkingIn = _challenges.StandApart;
             SenseWatch.Attach(this, context); // the heir's senses hold for the whole run, in the Hall and in the picker
             _autopilot = Autopilot.Create(context.Options.Autopilot, context.Options.Seed ?? Autopilot.SeedFromClock());
             _nursery = new SeededRandom((context.Options.Seed ?? Autopilot.SeedFromClock()) ^ 0x5EEDF00Dul);
@@ -1059,6 +1060,8 @@ namespace GaliosDen.Game.Flow
         {
             _c.Dungeon.Hall.Hide(true);
             _c.Hero.Mover.gameObject.SetActive(true);
+            // Back from the Hall, which stands far off to the side: a walk only moves along the corridor.
+            _c.Hero.Place(_c.Hero.Z);
             _c.Hero.Mover.rotation = Quaternion.identity;
             // Worn gear shows in the modes where it counts; the yard, the daily den and the like set it aside.
             RebuildHero(_runHeir, ModeCatalog.RulesFor(_mode).GearApplies);

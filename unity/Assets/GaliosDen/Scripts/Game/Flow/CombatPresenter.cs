@@ -402,7 +402,6 @@ namespace GaliosDen.Game.Flow
             _c.Hero.Tire(1.0);
             _c.Hud.SetFocus(0, 0);
             _c.Hud.SetAbility(null, null, 0f);
-            _c.Camera.Frame(FrameFor(Enemy));
             _c.Camera.Fight(true);
             Banner("TRAINING YARD", "Practise what the den has shown you", Palette.Gold, 1.0f);
         }
@@ -491,6 +490,9 @@ namespace GaliosDen.Game.Flow
         }
 
         private void StopWalks()
+        /// <summary>A foe starts to walk in: the director has the two framed apart from their first step.</summary>
+        public Action<HeroView, EnemyView> WalkingIn { get; set; }
+
         {
             if (_heroWalk != null)
             {
@@ -498,6 +500,8 @@ namespace GaliosDen.Game.Flow
                 _c.Hero.StopWalking();
             }
 
+            _c.Camera.Frame(FrameFor(Enemy));
+            WalkingIn?.Invoke(_c.Hero, Enemy);
             if (_enemyWalk != null) _host.StopCoroutine(_enemyWalk);
             _heroWalk = null;
             _enemyWalk = null;
@@ -536,7 +540,6 @@ namespace GaliosDen.Game.Flow
             var body = encounter.IsFallenKin ? _c.Progression.BodyOf(encounter.Shade.Id) : null;
             _c.Hud.ShowEnemy(enemy, NoteFor(encounter, body));
             _c.Hud.SetEnemyHp(enemy.Hp, enemy.MaxHp);
-            _c.Camera.Frame(FrameFor(Enemy));
             _c.Camera.Fight(true);
 
             if (enemy.IsBoss)
@@ -598,7 +601,7 @@ namespace GaliosDen.Game.Flow
         {
             float wide = view.Enemy.IsBoss ? 1f : view.Gap > 2.4f ? 0.45f : 0f;
             if (TallHero(_c.Hero)) wide = Mathf.Max(wide, TallHeroFrame);
-            return wide;
+            return FightFraming.WideFor(view, _c.Camera, wide);
         }
 
         /// <summary>The Giant gene, or any heir whose model stands well above the rest.</summary>

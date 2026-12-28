@@ -39,6 +39,9 @@ namespace GaliosDen.Game.Characters
 
         public void Place(float z) => Mover.position = new Vector3(0, 0, z);
 
+        /// <summary>A step of a walk: along the corridor only, so whoever framed the two apart keeps them apart.</summary>
+        private void Advance(float z) => Mover.position = new Vector3(Mover.position.x, 0, z);
+
         /// <summary>True while <see cref="SetHidden"/> keeps the actor off screen.</summary>
         public bool Hidden { get; private set; }
 
@@ -69,11 +72,11 @@ namespace GaliosDen.Game.Characters
                 t += Time.deltaTime;
                 float k = Mathf.Clamp01(t / seconds);
                 k = k * k * (3f - 2f * k);
-                Place(Mathf.Lerp(from, toZ, k));
+                Advance(Mathf.Lerp(from, toZ, k));
                 yield return null;
             }
 
-            Place(toZ);
+            Advance(toZ);
             if (Rig != null) Rig.walk = 0f;
         }
 
@@ -339,6 +342,35 @@ namespace GaliosDen.Game.Characters
         public float RingScale => Rig != null ? Rig.ringScale : 1f;
 
         /// <summary>
+        /// <summary>
+        /// How far the figure reaches to the right of the line it stands on once it has turned
+        /// <paramref name="turn"/> degrees towards the hero on its left, in metres: a skeleton's comrades, a spider's
+        /// legs. <paramref name="behind"/> is how far behind its own middle that widest point lies, negative when it
+        /// comes towards the hero. Measured on the figure as it stands, so ask when it walks in.
+        /// </summary>
+        public float ReachRight(float turn, out float behind)
+        {
+            float reach = 0f;
+            behind = 0f;
+            if (Rig == null) return reach;
+            float cos = Mathf.Cos(turn * Mathf.Deg2Rad);
+            float sin = Mathf.Sin(turn * Mathf.Deg2Rad);
+            foreach (var r in Rig.GetComponentsInChildren<Renderer>())
+            {
+                if (!r.enabled || r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer || r.bounds.size.y < 0.03f) continue;
+                var middle = r.bounds.center - Mover.position;
+                var half = r.bounds.extents;
+                // The part taken as an oval of its box's size: the corners of a box are empty in every figure we have.
+                float wide = Mathf.Max(0.001f, Mathf.Sqrt(half.x * cos * (half.x * cos) + half.z * sin * (half.z * sin)));
+                float right = middle.x * cos + middle.z * sin + wide;
+                if (right <= reach) continue;
+                reach = right;
+                behind = middle.z * cos - middle.x * sin + (half.z * half.z - half.x * half.x) * sin * cos / wide;
+            }
+
+            return reach;
+        }
+
         /// Each character's own voice: small creatures squeak, giants rumble,
         /// and a hash of the id keeps two rats from sounding the same.
         /// </summary>
