@@ -71,7 +71,6 @@ namespace GaliosDen.Game.UI
         private ScrollRect _scroll;
         private TextMeshProUGUI _count;
         private CodexSheet _sheet;
-        private CodexPhotos _photos;
         private int _signature = int.MinValue;
         private float _width;
         private bool _animating;
@@ -167,7 +166,7 @@ namespace GaliosDen.Game.UI
 
         public bool SheetOpen => _sheet != null && _sheet.Open;
 
-        public CodexPhotos Photos => _photos;
+        public CodexPhotos Photos => CodexPhotos.Shared;
 
         public ScrollRect Scroll => _scroll;
 
@@ -366,7 +365,7 @@ namespace GaliosDen.Game.UI
             int signature = codex.Genes.Count * 1000 + codex.Combos.Count * 100 + Family.Heirlooms.Found.Count * 10 + codex.Enemies.Count
                 + codex.Lessons.Count * 7919 + meetings * 104729 + codex.ReadPages.Count * 31 + codex.Elites.Count * 613
                 + codex.PerfectedPatterns.Count * 2203 + codex.PerfectedMinigames.Count * 3301 + codex.LessonsToShowAgain.Count * 17
-                + _shelves.Count * 7 + (_photos != null ? _photos.Generation * 1299709 : 0)
+                + _shelves.Count * 7
                 + (Family.Tips ? 0 : 15485863); // tips off: every lesson opens, so the lesson pages change
             // The house's and the pact's pages change with the day, the rank, the looks and the Blight.
             var house = Family.Live;
@@ -461,18 +460,7 @@ namespace GaliosDen.Game.UI
             var tile = shelf.Tiles[index];
             tile.Index = index;
             var entry = shelf.Entries[index];
-            tile.Bind(entry, entry.MarkFor(Family.Codex), shelf.Section.Tint, EnsurePhotos());
-        }
-
-        private CodexPhotos EnsurePhotos()
-        {
-            if (_photos == null)
-            {
-                _photos = CodexPhotos.Create();
-                _photos.InUse = () => this != null && Hall != null && Hall.Visible;
-            }
-
-            return _photos;
+            tile.Bind(entry, entry.MarkFor(Family.Codex), shelf.Section.Tint, CodexPhotos.Shared);
         }
 
         // ---------- Opening and closing ----------
@@ -619,7 +607,7 @@ namespace GaliosDen.Game.UI
             if (_sheet == null)
             {
                 var parent = Hall != null ? (RectTransform)Hall.transform : Root;
-                _sheet = CodexSheet.Create(Ui, parent, EnsurePhotos(), EntryFor);
+                _sheet = CodexSheet.Create(Ui, parent, CodexPhotos.Shared, EntryFor);
                 _sheet.Showing += Read;
                 _sheet.Closed += SaveReadMarks;
                 _sheet.Follow += key => OpenEntry(key);
@@ -676,17 +664,6 @@ namespace GaliosDen.Game.UI
         {
             if (_sheet != null && _sheet.Open) _sheet.Close(true);
             SaveReadMarks();
-            // Leaving the Hall for a run frees the photos; switching tabs keeps them.
-            if (_photos != null && (Hall == null || !Hall.Visible))
-            {
-                _photos.Release();
-                _signature = int.MinValue;
-            }
-        }
-
-        private void OnDestroy()
-        {
-            if (_photos != null) Destroy(_photos.gameObject);
         }
     }
 }
