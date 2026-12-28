@@ -96,7 +96,8 @@ namespace GaliosDen.Core.Story
             var parent = FallenParent(family.Bloodline, heir);
             if (parent == null) return null;
             int deeper = report.Floor - parent.FateFloor;
-            if (deeper > 0) return Loc.Format("{floors, plural, one {One floor} other {# floors}} deeper than {kin} got", ("floors", deeper), ("kin", parent.Name));
+            if (deeper == 1) return Loc.Format("One floor deeper than {kin} got", ("kin", parent.Name));
+            if (deeper > 1) return Loc.Format("{floors} floors deeper than {kin} got", ("floors", deeper), ("kin", parent.Name));
             return deeper == 0 && fell ? Loc.Format("{kin} fell on this floor too", ("kin", parent.Name)) : null;
         }
 

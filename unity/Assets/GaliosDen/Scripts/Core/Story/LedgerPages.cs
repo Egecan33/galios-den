@@ -101,6 +101,9 @@ namespace GaliosDen.Core.Story
         /// <summary>"ledger:07": the Codex's key.</summary>
         public string Key => KeyPrefix + Number.ToString("00", System.Globalization.CultureInfo.InvariantCulture);
 
+        /// <summary>"ledger.07": the id of its recording, like every spoken line's.</summary>
+        public string VoiceId => Key.Replace(':', '.');
+
         public bool IsDue(LedgerFacts facts) => _due(facts);
 
         public override string ToString() => Key;
@@ -197,6 +200,14 @@ namespace GaliosDen.Core.Story
 
         /// <summary>The page with this number, or null.</summary>
         public static LedgerPage Find(int number) => number >= 1 && number <= Pages.Length ? Pages[number - 1] : null;
+
+        /// <summary>The page behind a Codex key ("ledger:07"), or null.</summary>
+        public static LedgerPage WithKey(string key)
+        {
+            foreach (var page in Pages)
+                if (page.Key == key) return page;
+            return null;
+        }
 
         /// <summary>The earliest page that is due and not found yet, or null.</summary>
         public static LedgerPage Next(LedgerFacts facts, StoryBook book)

@@ -119,7 +119,7 @@ namespace GaliosDen.Core.Story
             meet.Memory("galio.meet.back.2", 3, "So soon? Did nobody at home say no?", f => f.BackAtOnce);
             meet.Memory("galio.meet.kin.parent", 3, "The one who raised you stood right there. Lower guard, though.", f => f.ParentFell);
             meet.Memory("galio.meet.kin.named", 3, "{kin} fell on that step. I swept it myself.", Recent);
-            meet.Memory("galio.meet.kin.years", 4, "{years, plural, one {One year} other {# years}} since {kin}. I still walk round the spot.", LongAgo);
+            meet.Memory("galio.meet.kin.years", 4, "{years} years since {kin}. I still walk round the spot.", LongAgo);
 
             meet.Notice("galio.meet.night", 4, "Yes, me again. Somebody has to do the nights.", f => f.BeatenThisRun);
             meet.Notice("galio.meet.beaten.1", 4, "Your lot again. I had the gate mended after last time.", f => f.Beaten > 0 && !f.TrueEnd);
