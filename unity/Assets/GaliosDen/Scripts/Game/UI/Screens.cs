@@ -181,8 +181,8 @@ namespace GaliosDen.Game.UI
             var title = ui.Type.Text(panel, "Title", "PAUSED", TextStyle.Banner, new Vector2(0.5f, 1), new Vector2(0, -110), new Vector2(820, 120));
             title.fontSize = 84;
             ui.Chrome.Divider(panel, new Vector2(0.5f, 1), new Vector2(0, -190), 560f, 0.6f);
-            // A phone has no keys: the same three lines say what the fingers do.
-            string help = Phone.IsHandheld
+            // A phone has no keys, in the app or in its browser: the same three lines say what the fingers do.
+            string help = Phone.IsHandheld || WebBridge.TouchFirst
                 ? "Tap, swipe and hold as each cue asks\nPotions and the ability are on the buttons\nThe run waits here until you resume"
                 : "Strike: tap, click, SPACE or J\nHealth potion: H  \u00B7  Rage potion: R\nPause: P or ESC";
             var keys = ui.Type.Text(panel, "Keys", help, TextStyle.Caption,

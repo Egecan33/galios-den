@@ -153,7 +153,9 @@ namespace GaliosDen.Game.UI
             else
             {
                 var plate = _ui.Chrome.Panel(_card, "Keys", new Vector2(0.5f, 1f), new Vector2(0, RowY(5, 1)), new Vector2(RowWidth, RowHeight), PanelStyle.Row);
-                var keys = _ui.Type.Text(plate, "Words", "Strike: tap, click, SPACE or J  ·  Potions: H and R  ·  Pause: P or ESC", TextStyle.Caption,
+                var keys = _ui.Type.Text(plate, "Words", WebBridge.TouchFirst
+                        ? "Tap to parry, swipe to dodge, then slash on your turn"
+                        : "Strike: tap, click, SPACE or J  ·  Potions: H and R  ·  Pause: P or ESC", TextStyle.Caption,
                     new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(860, 96));
                 keys.color = TypeKit.Parchment;
                 keys.fontSize = UiSpace.MinText;
