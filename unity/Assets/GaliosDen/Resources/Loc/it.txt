@@ -7400,7 +7400,7 @@ msgstr "Niente numeri dei danni e niente barra dei PV del nemico"
 
 #: Core/Lineage/GeneCatalog.cs:205; catalog: genes
 msgid "Pale, hand over the mouth when hit"
-msgstr "Pallore, mano sulla bocca quando viene colpito"
+msgstr "Pallore, mano sulla bocca a ogni colpo subito"
 
 #: catalog: genes
 msgid "Clumsy"
@@ -7664,7 +7664,7 @@ msgstr "Acqua Liscia"
 
 #: Core/Lineage/GeneCatalog.cs:265; catalog: genes
 msgid "Never drinks rage; each rage potion found becomes 12 x floor gold"
-msgstr "Non beve mai furia; ogni pozione di furia trovata diventa 12 x l'oro del piano"
+msgstr "Non beve mai furia; ogni pozione di furia trovata diventa 12 monete per piano"
 
 #: Core/Lineage/GeneCatalog.cs:265; catalog: genes
 msgid "Water flask"
@@ -7824,7 +7824,7 @@ msgstr "Cuor Gentile"
 
 #: Core/Lineage/GeneCatalog.cs:295; catalog: genes
 msgid "You never crit (Perfect deals Good damage), enemies hit 25% softer"
-msgstr "Non fai mai critici (Perfetto infligge i danni di Buono), i nemici colpiscono il 25% più piano"
+msgstr "Non fai mai critici (un Perfetto infligge i danni di un Buono), i nemici fanno il 25% di danni in meno"
 
 #: Core/Lineage/GeneCatalog.cs:295; catalog: genes
 msgid "Flower behind the ear"
