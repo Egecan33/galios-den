@@ -2236,7 +2236,7 @@ msgstr "Son jour revient avec le calendrier, le même pour tous."
 
 #: Game/UI/Hall/CursesPage.cs:28
 msgid "Curses apply to Bloodline runs. More danger, more gold."
-msgstr "Les maléfices valent pour les descentes de Lignée. Plus de danger, plus d'or."
+msgstr "Seulement en Lignée. Plus de danger, plus d'or."
 
 #: Game/UI/Hall/CursesPage.cs:55
 msgid "Not now"

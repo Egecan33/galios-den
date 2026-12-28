@@ -2698,7 +2698,7 @@ msgstr "Movimento reduzido"
 
 #: Game/UI/Hall/SettingsSheet.cs:130
 msgid "Calmer camera, no shakes or flashes"
-msgstr "Câmera mais calma, sem tremores nem clarões"
+msgstr "Sem tremores nem clarões"
 
 #: Game/UI/Hall/SettingsSheet.cs:137
 msgid "Haptics"
@@ -14239,7 +14239,7 @@ msgstr "mais idade"
 #. Why the picker suggests this heir: has been down the most seasons
 #: Core/Meta/HeirChoice.cs:79
 msgid "veteran"
-msgstr "mais descidas"
+msgstr "experiente"
 
 #. Sort chip of the heir list: by blood might
 #: Core/Meta/HeirChoice.cs:87

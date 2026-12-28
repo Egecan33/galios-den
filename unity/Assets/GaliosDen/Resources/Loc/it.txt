@@ -2236,7 +2236,7 @@ msgstr "Il suo giorno torna con il calendario, uguale per tutti."
 
 #: Game/UI/Hall/CursesPage.cs:28
 msgid "Curses apply to Bloodline runs. More danger, more gold."
-msgstr "I malefici valgono nelle discese della Stirpe. Più pericolo, più oro."
+msgstr "Solo nelle discese della Stirpe. Più pericolo, più oro."
 
 #: Game/UI/Hall/CursesPage.cs:55
 msgid "Not now"
@@ -2698,7 +2698,7 @@ msgstr "Movimento ridotto"
 
 #: Game/UI/Hall/SettingsSheet.cs:130
 msgid "Calmer camera, no shakes or flashes"
-msgstr "Telecamera calma, niente scosse né lampi"
+msgstr "Niente scosse né lampi"
 
 #: Game/UI/Hall/SettingsSheet.cs:137
 msgid "Haptics"
@@ -3504,7 +3504,7 @@ msgstr "VOTO"
 
 #: Game/UI/TipChip.cs:84
 msgid "NEW TIP  ·  TAP TO READ"
-msgstr "CONSIGLIO  ·  TOCCA PER LEGGERE"
+msgstr "CONSIGLIO  ·  TOCCA E LEGGI"
 
 #: catalog: biomes
 msgid "The Crypt"
