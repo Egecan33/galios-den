@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GaliosDen.Game.Art;
 using GaliosDen.Game.Characters;
 using GaliosDen.Game.Fx;
@@ -52,6 +53,13 @@ namespace GaliosDen.Game.World
         private Transform _root;
         private WorldMotion _motion;
         private WorldBaker.Baked _baked;
+        private HallLights _lights;
+        private readonly Dictionary<Transform, int> _lit = new Dictionary<Transform, int>();
+        private readonly List<LiveLight> _liveLights = new List<LiveLight>();
+        private Renderer _skyBand;
+        private Transform _key;
+        private bool _kept;
+        private float _night;
         private Mesh _sky;
         private Atmosphere _atmosphere;
         private Renderer[] _crestParts;
@@ -81,6 +89,27 @@ namespace GaliosDen.Game.World
 
         public bool Showing => _root != null && _root.gameObject.activeSelf;
 
+        /// <summary>The lights a scene can put out and light again. Null before the Hall is built.</summary>
+        public HallLights Lights => _lights;
+
+        /// <summary>How far the dusk has turned to night, 0 to 1 (<see cref="SetNight"/>).</summary>
+        public float Night => _night;
+
+        /// <summary>The middle of the doorway in his mouth, in the world.</summary>
+        public Vector3 MouthPoint => transform.TransformPoint(DenAt + new Vector3(0f, 0.75f, 0.9f));
+
+        /// <summary>Between the stone eyes, in the world.</summary>
+        public Vector3 EyePoint => transform.TransformPoint(DenAt + new Vector3(0f, 2.86f, -0.1f));
+
+        /// <summary>The key by the gate while it hangs there, else null.</summary>
+        public Transform Key => _key != null && _key.gameObject.activeSelf ? _key : null;
+
+        /// <summary>His eyes since he gave up the key.</summary>
+        public static readonly Color GoldEyes = Palette.Hex(0xFFC24A);
+
+        /// <summary>His eyes while the secret boss is awake below.</summary>
+        public static readonly Color RedEyes = Palette.Hex(0xFF2A1F);
+
         public void Initialise(WorldKit kit, WorldFx fx)
         {
             _kit = kit;
@@ -109,7 +138,60 @@ namespace GaliosDen.Game.World
             if (!_built) Build();
             _root.gameObject.SetActive(true);
             RegisterPoses();
+            Usual();
             WorldAtmosphere.Current.SetOverride(_atmosphere, instant);
+        }
+
+        /// <summary>
+        /// The lasting mark of the last scene: once the family holds the gate
+        /// key, the stone eyes are gold instead of teal and the key hangs on
+        /// the wall beside the gate.
+        /// </summary>
+        public void SetKeyTaken(bool taken)
+        {
+            _kept = taken;
+            if (!_built) return;
+            EyesTo(taken ? GoldEyes : Color.clear);
+            if (taken && _key == null) _key = HangKey();
+            if (_key != null) _key.gameObject.SetActive(taken);
+        }
+
+        /// <summary>Gives the stone eyes and the gate sigils a colour; clear for their own teal.</summary>
+        public void EyesTo(Color color)
+        {
+            if (_lights == null) return;
+            _lights.Recolor(HallLight.Eyes, color, EyeTeal);
+            _lights.Recolor(HallLight.Sigils, color, EyeTeal);
+        }
+
+        /// <summary>Hides the key on its hook while a scene shows it in a hand.</summary>
+        public void ShowKey(bool shown)
+        {
+            if (_key == null && shown) _key = HangKey();
+            if (_key != null) _key.gameObject.SetActive(shown);
+        }
+
+        /// <summary>
+        /// Turns the dusk to night (1) or back (0): the fog, the light and the
+        /// sky band go together. Only the scenes do this.
+        /// </summary>
+        public void SetNight(float night, bool instant = false)
+        {
+            night = Mathf.Clamp01(night);
+            if (!instant && Mathf.Abs(night - _night) < 0.001f) return;
+            _night = night;
+            WorldAtmosphere.Current.SetOverride(Atmosphere.Lerp(_atmosphere, Midnight(), night), instant);
+            if (_skyBand != null) _kit.Tint(_skyBand, Color.Lerp(Color.white, NightSky, night));
+        }
+
+        /// <summary>Every light as the Hall has it between runs, whatever a scene left behind.</summary>
+        public void Usual()
+        {
+            if (!_built) return;
+            _lights.SetAll(1f);
+            SetKeyTaken(_kept);
+            if (_night > 0f) SetNight(0f, true);
+            _lights.Commit();
         }
 
         public void Hide(bool instant = false)
@@ -151,6 +233,7 @@ namespace GaliosDen.Game.World
 
         private void Update()
         {
+            _lights?.Commit();
             if (_glow == null || !_glow.gameObject.activeSelf) return;
             _glow.localPosition = Vector3.Lerp(_glow.localPosition, _glowTarget, 1f - Mathf.Exp(-GlowEase * Time.deltaTime));
         }
@@ -195,7 +278,44 @@ namespace GaliosDen.Game.World
             Depth = new Vector4(0.3f, 0f, 0.3f, 0.3f),
         };
 
+        private static readonly Color EyeTeal = Palette.GalioSigil.WithAlpha(0.42f);
+        private static readonly Color NightSky = new Color(0.2f, 0.24f, 0.5f, 1f);
+
+        /// <summary>The same place after midnight: blue, close and still, the moon the only light that is not ours.</summary>
+        private static Atmosphere Midnight() => new Atmosphere
+        {
+            Fog = Palette.Hex(0x141536),
+            FogStart = 12f,
+            FogEnd = 90f,
+            AmbientTop = Palette.Hex(0x27305E),
+            AmbientBottom = Palette.Hex(0x110F26),
+            Rim = Palette.Hex(0x7E96E6),
+            Key = new Color(0.55f, 0.66f, 1f),
+            KeyIntensity = 0.3f,
+            KeyRotation = Quaternion.Euler(38f, 42f, 0f),
+            Depth = new Vector4(0.3f, 0f, 0.3f, 0.3f),
+        };
+
         // ---------- Building ----------
+
+        /// <summary>A light's moving part, remembered until the switchboard exists.</summary>
+        private struct LiveLight
+        {
+            public HallLight Light;
+            public int Entry;
+            public ParticleSystem Particles;
+        }
+
+        /// <summary>Marks a baked part as belonging to a light.</summary>
+        private Transform Lit(HallLight light, Transform part)
+        {
+            if (part != null) _lit[part] = (int)light;
+            return part;
+        }
+
+        private void Lit(HallLight light, int entry) => _liveLights.Add(new LiveLight { Light = light, Entry = entry });
+
+        private void Lit(HallLight light, ParticleSystem particles) => _liveLights.Add(new LiveLight { Light = light, Entry = -1, Particles = particles });
 
         private void Build()
         {
@@ -214,7 +334,16 @@ namespace GaliosDen.Game.World
             Tent(statics);
             Banner(statics);
             Glow();
-            _baked = WorldBaker.Bake(statics, _kit.Art);
+            _baked = WorldBaker.Bake(statics, _kit.Art, null, _lit);
+            _lit.Clear();
+            _lights = new HallLights(_baked, _motion);
+            foreach (var live in _liveLights)
+            {
+                if (live.Entry >= 0) _lights.Add(live.Light, live.Entry);
+                else _lights.Add(live.Light, live.Particles);
+            }
+
+            _liveLights.Clear();
             SetCrestColor(_crest);
         }
 
@@ -244,7 +373,7 @@ namespace GaliosDen.Game.World
             }
 
             _sky = b.ToMesh("GD_HallSky");
-            _kit.LiveHaze(_root, _sky, new Vector3(0, 0, 2f), Vector3.one, Color.white);
+            _skyBand = _kit.LiveHaze(_root, _sky, new Vector3(0, 0, 2f), Vector3.one, Color.white).GetComponent<Renderer>();
 
             // The moon, low over the left shoulder of the cliff, and a few early stars.
             var moon = new Vector3(-13.5f, 12f, 42f);
@@ -403,9 +532,9 @@ namespace GaliosDen.Game.World
                 // Brow lintels sloping down toward the middle, over the eye slots.
                 k.Solid(s, GalioShapes.Block, d + new Vector3(side * 0.83f, 3.25f, -0.14f), new Vector3(1.56f, 0.44f, 0.62f), light, new Vector3(-6f, 0, 11f * side));
                 k.Box(s, d + new Vector3(side * 0.64f, 2.86f, -0.02f), new Vector3(0.76f, 0.27f, 0.1f), deep);
-                k.Box(s, d + new Vector3(side * 0.64f, 2.86f, -0.08f), new Vector3(0.52f, 0.1f, 0.04f), teal, default, 0.45f);
+                Lit(HallLight.Eyes, k.Box(s, d + new Vector3(side * 0.64f, 2.86f, -0.08f), new Vector3(0.52f, 0.1f, 0.04f), teal, default, 0.45f));
                 var eye = _kit.LiveShine(_root, MeshFactory.Quad, d + new Vector3(side * 0.64f, 2.86f, -0.16f), new Vector3(1.15f, 0.42f, 1f), teal.WithAlpha(0.42f));
-                _motion.Pulse(eye.GetComponent<Renderer>(), teal.WithAlpha(0.42f), 0.3f, 0.8f, side);
+                Lit(HallLight.Eyes, _motion.Pulse(eye.GetComponent<Renderer>(), EyeTeal, 0.3f, 0.8f, side));
 
                 // Cheeks, the corner stones of the forehead, and the stepped walls running down into the hill.
                 k.Solid(s, GalioShapes.Block, d + new Vector3(side * 1.2f, 2.42f, -0.1f), new Vector3(0.86f, 0.42f, 0.36f), stone);
@@ -422,23 +551,24 @@ namespace GaliosDen.Game.World
                 Course(s, d + new Vector3(side * 1.38f, 1.55f, -0.205f), 0.56f);
                 var sigil = d + new Vector3(side * 1.38f, 1.12f, -0.22f);
                 k.Box(s, sigil, new Vector3(0.34f, 0.42f, 0.04f), deep);
-                k.Box(s, sigil + new Vector3(-0.085f, -0.035f, -0.025f), new Vector3(0.05f, 0.25f, 0.03f), teal, default, 0.35f);
-                k.Box(s, sigil + new Vector3(0.085f, -0.035f, -0.025f), new Vector3(0.05f, 0.25f, 0.03f), teal, default, 0.35f);
-                k.Box(s, sigil + new Vector3(0, 0.115f, -0.025f), new Vector3(0.24f, 0.05f, 0.03f), teal, default, 0.35f);
-                k.Halo(s, sigil + new Vector3(0, 0, -0.06f), 0.75f, teal.WithAlpha(0.22f));
+                Lit(HallLight.Sigils, k.Box(s, sigil + new Vector3(-0.085f, -0.035f, -0.025f), new Vector3(0.05f, 0.25f, 0.03f), teal, default, 0.35f));
+                Lit(HallLight.Sigils, k.Box(s, sigil + new Vector3(0.085f, -0.035f, -0.025f), new Vector3(0.05f, 0.25f, 0.03f), teal, default, 0.35f));
+                Lit(HallLight.Sigils, k.Box(s, sigil + new Vector3(0, 0.115f, -0.025f), new Vector3(0.24f, 0.05f, 0.03f), teal, default, 0.35f));
+                Lit(HallLight.Sigils, k.Halo(s, sigil + new Vector3(0, 0, -0.06f), 0.75f, teal.WithAlpha(0.22f)));
 
                 // A lantern on a ring under each corner of the upper jaw; its light stays on the jamb beside it.
                 var hang = d + new Vector3(side * 0.8f, 1.86f, -0.3f);
+                var lantern = side < 0 ? HallLight.LanternLeft : HallLight.LanternRight;
                 k.Solid(s, MeshFactory.Torus, hang, new Vector3(0.15f, 0.15f, 0.15f), Palette.GalioIron, new Vector3(90f, 0, 0));
                 k.Box(s, hang + new Vector3(0, -0.11f, 0), new Vector3(0.03f, 0.12f, 0.03f), Palette.GalioIron);
-                k.Solid(s, GalioShapes.Cuff, hang + new Vector3(0, -0.19f, 0), new Vector3(0.24f, 0.07f, 0.24f), amberMetal, default, 0.15f);
-                k.Solid(s, GalioShapes.Lantern, hang + new Vector3(0, -0.43f, 0), new Vector3(0.34f, 0.46f, 0.34f), Palette.Hex(0xFFB23E), new Vector3(0, 30f, 0), 0.75f);
-                k.Solid(s, GalioShapes.Cuff, hang + new Vector3(0, -0.67f, 0), new Vector3(0.14f, 0.06f, 0.14f), amberMetal, default, 0.15f);
-                k.Halo(s, d + new Vector3(side * 0.94f, 1.4f, 0.45f), 1.3f, Palette.Hex(0xFF9A3C).WithAlpha(0.3f));
+                Lit(lantern, k.Solid(s, GalioShapes.Cuff, hang + new Vector3(0, -0.19f, 0), new Vector3(0.24f, 0.07f, 0.24f), amberMetal, default, 0.15f));
+                Lit(lantern, k.Solid(s, GalioShapes.Lantern, hang + new Vector3(0, -0.43f, 0), new Vector3(0.34f, 0.46f, 0.34f), Palette.Hex(0xFFB23E), new Vector3(0, 30f, 0), 0.75f));
+                Lit(lantern, k.Solid(s, GalioShapes.Cuff, hang + new Vector3(0, -0.67f, 0), new Vector3(0.14f, 0.06f, 0.14f), amberMetal, default, 0.15f));
+                Lit(lantern, k.Halo(s, d + new Vector3(side * 0.94f, 1.4f, 0.45f), 1.3f, Palette.Hex(0xFF9A3C).WithAlpha(0.3f)));
                 // Lamplight on the jamb and the jaw beside it.
-                k.Shine(s, MeshFactory.Quad, d + new Vector3(side * 1.3f, 1.42f, -0.24f), new Vector3(0.9f, 1.5f, 1f), Palette.Hex(0xFF8A3C).WithAlpha(0.2f));
+                Lit(lantern, k.Shine(s, MeshFactory.Quad, d + new Vector3(side * 1.3f, 1.42f, -0.24f), new Vector3(0.9f, 1.5f, 1f), Palette.Hex(0xFF8A3C).WithAlpha(0.2f)));
                 var flicker = _kit.LiveShine(_root, MeshFactory.Quad, hang + new Vector3(0, -0.43f, -0.2f), new Vector3(0.9f, 1.0f, 1f), Palette.Hex(0xFFA23C).WithAlpha(0.34f));
-                _motion.Pulse(flicker.GetComponent<Renderer>(), Palette.Hex(0xFFA23C).WithAlpha(0.34f), 0.25f, 3.1f, side * 2f);
+                Lit(lantern, _motion.Pulse(flicker.GetComponent<Renderer>(), Palette.Hex(0xFFA23C).WithAlpha(0.34f), 0.25f, 3.1f, side * 2f));
             }
 
             // Courses across the forehead and the stepped crown: he is laid like the den's own walls.
@@ -453,7 +583,7 @@ namespace GaliosDen.Game.World
             Course(s, d + new Vector3(0, 1.9f, -0.565f), 3.3f);
             for (int i = -2; i <= 2; i++)
             {
-                k.Solid(s, GalioShapes.Finial, d + new Vector3(i * 0.4f, 1.7f, -0.42f), new Vector3(0.36f, 0.46f, 0.3f), Palette.Hex(0xF0CDB8), new Vector3(180f, 45f, 0), 0.22f);
+                Lit(HallLight.Mouth, k.Solid(s, GalioShapes.Finial, d + new Vector3(i * 0.4f, 1.7f, -0.42f), new Vector3(0.36f, 0.46f, 0.3f), Palette.Hex(0xF0CDB8), new Vector3(180f, 45f, 0), 0.22f));
             }
 
             // The mouth: a dark ceiling and back, then two stepped doorways, one inside the other.
@@ -461,8 +591,8 @@ namespace GaliosDen.Game.World
             k.Box(s, d + new Vector3(0, 0.95f, 1.75f), new Vector3(2.2f, 1.9f, 0.1f), Palette.Night);
             SteppedDoor(s, d + new Vector3(0, 0, 0.65f), 1.1f, 1.9f, new[] { 0.74f, 0.54f, 0.34f }, new[] { 0.95f, 1.2f, 1.42f }, 0.2f, Color.Lerp(stone, light, 0.25f), 0f);
             SteppedDoor(s, d + new Vector3(0, 0, 1.08f), 1.1f, 1.9f, new[] { 0.52f, 0.38f, 0.24f }, new[] { 0.72f, 0.92f, 1.1f }, 0.16f, dark, 0.45f);
-            k.Box(s, d + new Vector3(0, 0.6f, 1.4f), new Vector3(1.2f, 1.2f, 0.05f), Palette.Hex(0xD9702A), default, 0.7f);
-            k.Shine(s, MeshFactory.Quad, d + new Vector3(0, 0.55f, 1.36f), new Vector3(1.0f, 1.1f, 1f), Palette.Hex(0xFFA04A).WithAlpha(0.45f));
+            Lit(HallLight.Mouth, k.Box(s, d + new Vector3(0, 0.6f, 1.4f), new Vector3(1.2f, 1.2f, 0.05f), Palette.Hex(0xD9702A), default, 0.7f));
+            Lit(HallLight.Mouth, k.Shine(s, MeshFactory.Quad, d + new Vector3(0, 0.55f, 1.36f), new Vector3(1.0f, 1.1f, 1f), Palette.Hex(0xFFA04A).WithAlpha(0.45f)));
 
             // Treads rising through both doorways.
             k.Solid(s, GalioShapes.Block, d + new Vector3(0, 0.05f, -0.42f), new Vector3(2.05f, 0.1f, 0.48f), light);
@@ -477,15 +607,32 @@ namespace GaliosDen.Game.World
             Lichen(s, d + new Vector3(2.4f, 2.35f, 0.4f), 0.55f);
 
             // Light from the way down, and a breath of mist on the threshold.
-            k.Halo(s, d + new Vector3(0, 0.9f, 1.2f), 2.8f, Palette.Hex(0xFF9A3C).WithAlpha(0.34f));
-            k.Shine(s, MeshFactory.Quad, d + new Vector3(0, 0.05f, -1.5f), new Vector3(3.0f, 4.0f, 1f), Palette.Hex(0xFF8A3C).WithAlpha(0.3f), new Vector3(90f, 0, 0));
+            Lit(HallLight.Mouth, k.Halo(s, d + new Vector3(0, 0.9f, 1.2f), 2.8f, Palette.Hex(0xFF9A3C).WithAlpha(0.34f)));
+            Lit(HallLight.Mouth, k.Shine(s, MeshFactory.Quad, d + new Vector3(0, 0.05f, -1.5f), new Vector3(3.0f, 4.0f, 1f), Palette.Hex(0xFF8A3C).WithAlpha(0.3f), new Vector3(90f, 0, 0)));
             // He sits on the hill, and the hill knows it.
             for (int side = -1; side <= 1; side += 2) k.Shadow(s, d + new Vector3(side * 2.1f, 0.03f, 0.05f), 3.0f, 0.55f);
             var mist = _kit.LiveHaze(_root, MeshFactory.Quad, d + new Vector3(0, 0.45f, -0.7f), new Vector3(3.2f, 1.0f, 1f), glow.WithAlpha(0.16f));
             _motion.Breathe(mist, 0.08f, 0.7f, 0f);
             var lamp = k.Lamp(_root, d + new Vector3(0, 1.0f, -0.2f), glow, 4.5f, 1.4f);
-            _motion.Flicker(lamp, 0.06f, 21f);
+            Lit(HallLight.Mouth, _motion.Flicker(lamp, 0.06f, 21f));
         }
+
+        /// <summary>
+        /// The gate key on an iron hook in the wall right of his face, bow up,
+        /// with a little light of its own: big enough to be seen from the menu.
+        /// </summary>
+        private Transform HangKey()
+        {
+            var root = _kit.Pivot(_root, "GateKey", DenAt + KeyHook);
+            _kit.Instance(root, GateKey.Mesh(_kit), new Vector3(0, -GateKey.Bow * KeyScale, -0.08f), new Vector3(0, 0, 2f), Vector3.one * KeyScale);
+            var glow = _kit.LiveShine(root, MeshFactory.Quad, new Vector3(0, -0.95f, -0.2f), new Vector3(1.5f, 2.9f, 1f), GoldEyes.WithAlpha(0.2f));
+            _motion.Pulse(glow.GetComponent<Renderer>(), GoldEyes.WithAlpha(0.2f), 0.2f, 0.7f, 1.4f);
+            return root;
+        }
+
+        /// <summary>Where the hook is, from the foot of the mouth.</summary>
+        private static readonly Vector3 KeyHook = new Vector3(1.94f, 2.86f, 0.0f);
+        private const float KeyScale = 0.84f;
 
         /// <summary>A mountain wedge: a tall four-sided pyramid leaning a little outward.</summary>
         private void Wedge(Transform s, Vector3 at, float height, float width, float lean, Color color)
@@ -539,13 +686,13 @@ namespace GaliosDen.Game.World
                 float bottom = 0f;
                 for (int i = 0; i < half.Length; i++)
                 {
-                    k.Box(s, at + new Vector3(side * (half[i] - t * 0.5f), (bottom + tops[i]) * 0.5f, z), new Vector3(t, tops[i] - bottom, depth + 0.01f), amber, default, reveal);
-                    if (i + 1 < half.Length) k.Box(s, at + new Vector3(side * (half[i] + half[i + 1]) * 0.5f, tops[i] - t * 0.5f, z), new Vector3(half[i] - half[i + 1], t, depth + 0.01f), amber, default, reveal);
+                    Lit(HallLight.Mouth, k.Box(s, at + new Vector3(side * (half[i] - t * 0.5f), (bottom + tops[i]) * 0.5f, z), new Vector3(t, tops[i] - bottom, depth + 0.01f), amber, default, reveal));
+                    if (i + 1 < half.Length) Lit(HallLight.Mouth, k.Box(s, at + new Vector3(side * (half[i] + half[i + 1]) * 0.5f, tops[i] - t * 0.5f, z), new Vector3(half[i] - half[i + 1], t, depth + 0.01f), amber, default, reveal));
                     bottom = tops[i];
                 }
             }
 
-            k.Box(s, at + new Vector3(0, top - t * 0.5f, z), new Vector3(last * 2f, t, depth + 0.01f), amber, default, reveal);
+            Lit(HallLight.Mouth, k.Box(s, at + new Vector3(0, top - t * 0.5f, z), new Vector3(last * 2f, t, depth + 0.01f), amber, default, reveal));
         }
 
         /// <summary>A flattened pad of taupe lichen on a ledge.</summary>
@@ -573,7 +720,7 @@ namespace GaliosDen.Game.World
 
             for (int i = 0; i < 5; i++)
             {
-                k.Ball(s, f + new Vector3(Mathf.Cos(i * 1.3f) * 0.22f, 0.05f, Mathf.Sin(i * 1.3f) * 0.22f), Vector3.one * 0.13f, Palette.Flame, default, 2f);
+                Lit(HallLight.Camp, k.Ball(s, f + new Vector3(Mathf.Cos(i * 1.3f) * 0.22f, 0.05f, Mathf.Sin(i * 1.3f) * 0.22f), Vector3.one * 0.13f, Palette.Flame, default, 2f));
             }
 
             // A spit across the fire on two forked sticks.
@@ -589,12 +736,12 @@ namespace GaliosDen.Game.World
             Flame(f + new Vector3(0, 0.08f, 0), 1.0f, light);
             Flame(f + new Vector3(0.16f, 0.06f, 0.1f), 0.7f, null);
             Flame(f + new Vector3(-0.15f, 0.06f, -0.06f), 0.75f, null);
-            _fx.Fire(_root, f + new Vector3(0, 0.15f, 0), Palette.Flame, Palette.Ember, 0.4f, 14f);
-            _fx.Sparks(_root, f + new Vector3(0, 0.4f, 0), Palette.Ember, 7f, 0.35f);
-            _fx.Smoke(_root, f + new Vector3(0, 1.1f, 0), new Color(0.55f, 0.5f, 0.6f, 0.14f), 0.25f, 2.5f, 0.8f);
+            Lit(HallLight.Camp, _fx.Fire(_root, f + new Vector3(0, 0.15f, 0), Palette.Flame, Palette.Ember, 0.4f, 14f));
+            Lit(HallLight.Camp, _fx.Sparks(_root, f + new Vector3(0, 0.4f, 0), Palette.Ember, 7f, 0.35f));
+            Lit(HallLight.Camp, _fx.Smoke(_root, f + new Vector3(0, 1.1f, 0), new Color(0.55f, 0.5f, 0.6f, 0.14f), 0.25f, 2.5f, 0.8f));
             // It ends where the ground begins: a halo that stands in the floor draws a hard line across it.
-            k.Halo(s, f + new Vector3(0, 1.05f, -0.3f), 2.1f, Palette.Flame.WithAlpha(0.36f));
-            k.Pool(s, f + new Vector3(0, 0.02f, 0), 5.2f, Palette.Torch.WithAlpha(0.28f));
+            Lit(HallLight.Camp, k.Halo(s, f + new Vector3(0, 1.05f, -0.3f), 2.1f, Palette.Flame.WithAlpha(0.36f)));
+            Lit(HallLight.Camp, k.Pool(s, f + new Vector3(0, 0.02f, 0), 5.2f, Palette.Torch.WithAlpha(0.28f)));
 
             k.Shadow(s, f + new Vector3(-1.45f, 0.03f, 0.35f), 1.7f, 0.6f);
             k.Shadow(s, f + new Vector3(-1.2f, 0.035f, -0.32f), 0.95f, 0.6f);
@@ -637,10 +784,10 @@ namespace GaliosDen.Game.World
 
             // Both ends closed in the tent's own shape: the near one glows from the lamp inside, the far one is shade.
             k.Solid(root, WorldMeshes.Wedge, new Vector3(0, 0.02f, 1.02f), new Vector3(half * 1.86f, ridge * 0.95f, 0.05f), Palette.Hex(0x7A4A48));
-            k.Solid(root, WorldMeshes.Wedge, new Vector3(0, 0.02f, -0.7f), new Vector3(half * 1.8f, ridge * 0.92f, 0.05f), Palette.Hex(0xE8903C), default, 0.5f);
+            Lit(HallLight.Camp, k.Solid(root, WorldMeshes.Wedge, new Vector3(0, 0.02f, -0.7f), new Vector3(half * 1.8f, ridge * 0.92f, 0.05f), Palette.Hex(0xE8903C), default, 0.5f));
             for (int i = -1; i <= 1; i++) k.Shadow(root, new Vector3(0, 0.03f, i * 0.75f), 3.0f, 0.5f);
-            k.Halo(root, new Vector3(0, 0.6f, -1.0f), 1.6f, Palette.Torch.WithAlpha(0.4f));
-            k.Pool(root, new Vector3(0, 0.02f, -1.3f), 1.8f, Palette.Torch.WithAlpha(0.2f));
+            Lit(HallLight.Camp, k.Halo(root, new Vector3(0, 0.6f, -1.0f), 1.6f, Palette.Torch.WithAlpha(0.4f)));
+            Lit(HallLight.Camp, k.Pool(root, new Vector3(0, 0.02f, -1.3f), 1.8f, Palette.Torch.WithAlpha(0.2f)));
 
             // Live parts: the flap and the crest pennant move in the breeze.
             var live = _kit.Pivot(_root, "TentLive", root.localPosition, root.localEulerAngles);
@@ -655,7 +802,7 @@ namespace GaliosDen.Game.World
             _motion.Sway(pennant, Vector3.up, 16f, 1.3f, 1.1f);
 
             var lamp = _kit.Lamp(live, new Vector3(0, 0.9f, -1.5f), Palette.Torch, 3.2f, 1.0f);
-            _motion.Flicker(lamp, 0.15f, 4f);
+            Lit(HallLight.Camp, _motion.Flicker(lamp, 0.15f, 4f));
 
             // The family's diamond, stitched on the slope that faces the fire.
             var slope2 = _kit.Pivot(live, "Diamond", new Vector3(half * 0.5f + 0.04f, ridge * 0.46f, 0.1f), new Vector3(0, 0, tilt));
@@ -865,7 +1012,7 @@ namespace GaliosDen.Game.World
             // The hot core stands a little towards the camera, or the outer flame would hide it.
             _kit.Flame(pivot, new Vector3(0, 0.02f * size, -0.2f * size), new Vector3(0.28f, 0.62f, 0.2f) * size, Palette.Ember);
             _kit.Flame(pivot, new Vector3(0, 0.03f * size, -0.31f * size), new Vector3(0.15f, 0.34f, 0.12f) * size, Palette.Hex(0xFFF3CC));
-            _motion.Fire(pivot, light, 0.32f, at.x * 2.3f + at.z * 1.1f);
+            Lit(HallLight.Camp, _motion.Fire(pivot, light, 0.32f, at.x * 2.3f + at.z * 1.1f));
         }
     }
 }
