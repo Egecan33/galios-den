@@ -20,6 +20,9 @@ namespace GaliosDen.Core.Locale
         {
             switch (language)
             {
+                // Portuguese counts anything from 1 up to 2 as singular ("1,5 ponto"), and 0 as plural.
+                case Languages.Portuguese:
+                    return n >= 1 && n < 2 ? "one" : "other";
                 case Languages.Turkish:
                 case Languages.German:
                 case Languages.Spanish:
@@ -227,6 +230,7 @@ namespace GaliosDen.Core.Locale
                 case Languages.Turkish: return sign + "%" + number;
                 case Languages.German:
                 case Languages.Spanish: return sign + number + "\u00A0%";
+                case Languages.Portuguese: return sign + number + "%";
                 default: return text;
             }
         }
