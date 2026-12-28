@@ -36,6 +36,7 @@ namespace GaliosDen.Game.UI
         private ScrollRect _scroll;
         private TextMeshProUGUI _title, _total, _pays, _bounties, _rank;
         private PactVisual _sigil;
+        private Image _heat;
         private RollingNumber _number;
         private CarvedButton _clear, _done;
         private Progression _family;
@@ -47,7 +48,7 @@ namespace GaliosDen.Game.UI
 
         public event Action Closed;
 
-        public bool Open => _root != null && _root.gameObject.activeSelf;
+        public bool Open => SheetMotion.Up(_root);
 
         public IReadOnlyList<Row> Rows => _rows;
 
@@ -56,6 +57,9 @@ namespace GaliosDen.Game.UI
         public CarvedButton DoneButton => _done;
 
         public string TotalText => _total.text;
+
+        /// <summary>How hot the great seal burns: 0 at no Blight, 1 at 20 and up.</summary>
+        public float Burn => _sigil.Burn;
 
         public string BountyText => _bounties.text;
 
@@ -77,12 +81,14 @@ namespace GaliosDen.Game.UI
             _group = _root.gameObject.AddComponent<CanvasGroup>();
             _ui.Chrome.Scrim(_root, "Scrim", 0.975f);
             _panel = UiKit.Stretch(_root, "Panel");
+            // The heat of what is sworn, coming up behind the list: nothing at Blight 0.
+            _heat = _ui.Chrome.Sprite(_panel, "Heat", UiArt.Glow, new Vector2(0.5f, 1f), new Vector2(0, -180f), new Vector2(1900, 1100), Color.clear);
 
             var top = new Vector2(0.5f, 1f);
             _title = _ui.Type.Text(_panel, "Title", "PACT OF DAMNATION", TextStyle.Subheading, top, new Vector2(0, -78), new Vector2(980, 64));
             _ui.Type.Gold(_title, glow: false);
             _title.characterSpacing = 6f;
-            _sigil = PactVisual.Create(_ui, _panel, top, new Vector2(-330, -196), PactVisual.Extra.Sigil, 150f);
+            _sigil = PactVisual.Create(_ui, _panel, top, new Vector2(-336, -200), PactVisual.Extra.Sigil, 168f);
             _total = _ui.Type.Text(_panel, "Total", "BLIGHT 0", TextStyle.Heading, top, new Vector2(150, -166), new Vector2(740, 70), TextAlignmentOptions.Left);
             _total.textWrappingMode = TextWrappingModes.NoWrap;
             _number = RollingNumber.On(_total, "BLIGHT {0}");
@@ -116,8 +122,7 @@ namespace GaliosDen.Game.UI
             BuildRows();
             Refresh(false);
             _content.anchoredPosition = Vector2.zero;
-            Motion.Fade(_group, 0f, 1f, 0.22f);
-            Motion.Move(_panel, new Vector2(0, -80), Vector2.zero, 0.36f, Ease.OutBackSoft);
+            SheetMotion.Arrive(_root, _group, _panel);
             MagicText.On(_title).SpellIn(0.03f, !Motion.Reduced);
             int n = Mathf.Min(_rows.Count, 8);
             for (int i = 0; i < n; i++) Motion.PopIn(_rows[i].Rect, _rows[i].Group, 0.05f + i * 0.03f);
@@ -127,7 +132,7 @@ namespace GaliosDen.Game.UI
         {
             if (!Open) return;
             _ui.Play(UiCue.Tab);
-            _root.gameObject.SetActive(false);
+            SheetMotion.Leave(_root, _group, _panel);
             Closed?.Invoke();
         }
 
@@ -214,6 +219,9 @@ namespace GaliosDen.Game.UI
             int blight = PactRules.InMode(pact, rules).Blight;
             _number.Set(blight, animate);
             _total.color = PactArt.BlightColor(blight);
+            float burn = Mathf.Clamp01(blight / 20f);
+            _sigil.Press(_ui, blight > 0 ? PactArt.BlightColor(blight) : PactArt.Blight, blight > 0 ? 0.25f + 0.75f * burn : 0f);
+            _heat.color = Color.Lerp(PactArt.BlightColor(blight), new Color(1f, 0.4f, 0.15f), 0.5f).WithAlpha(blight > 0 ? 0.08f + 0.2f * burn : 0f);
             int gold = Mathf.RoundToInt((float)PactRules.GoldBonus(blight) * 100f);
             int loot = Mathf.RoundToInt((float)PactRules.LootShift(blight) * 100f);
             string score = System.FormattableString.Invariant($"score ×{PactRules.ScoreMultiplier(blight):0.0}");
@@ -299,6 +307,9 @@ namespace GaliosDen.Game.UI
 
             public string RuleText => _rule.text;
 
+            /// <summary>How hot the condition's seal burns, 0 (cold) to 1 (sworn to the full).</summary>
+            public float Burn => _visual.Burn;
+
             public static Row Create(UiContext ui, PactSheet sheet, RectTransform parent, float y, PactCondition condition)
             {
                 var rt = ui.Chrome.Panel(parent, condition.Name, new Vector2(0.5f, 1f), new Vector2(0, -y - RowHeight * 0.5f), new Vector2(1000, RowHeight), PanelStyle.Row);
@@ -308,7 +319,7 @@ namespace GaliosDen.Game.UI
                 row.Rect = rt;
                 row.Group = rt.gameObject.AddComponent<CanvasGroup>();
                 var left = new Vector2(0, 0.5f);
-                row._visual = PactVisual.Create(ui, rt, left, new Vector2(92, 0), condition.Id, 128f);
+                row._visual = PactVisual.Create(ui, rt, left, new Vector2(94, 0), condition.Id, 132f);
                 row._lock = ui.Chrome.Icon(rt, "Lock", IconId.Lock, left, new Vector2(92, 0), 72, TypeKit.Faint);
                 var top = new Vector2(0, 1);
                 row._name = ui.Type.Text(rt, "Name", condition.Name, TextStyle.BodyStrong, top, new Vector2(TextMid, -42), new Vector2(TextWidth, 48), TextAlignmentOptions.Left);
@@ -348,6 +359,7 @@ namespace GaliosDen.Game.UI
                 _visual.gameObject.SetActive(open);
                 _lock.enabled = !open;
                 Group.alpha = open && acts ? 1f : 0.7f;
+                _visual.Press(_sheet._ui, ink, rank > 0 ? 0.3f + 0.7f * rank / _condition.MaxRank : 0f);
                 _name.text = open ? _condition.Name : "Sealed condition";
                 _name.color = open ? (rank > 0 ? ink : TypeKit.Ivory) : TypeKit.Faint;
                 string pts = _condition.MaxRank == 1 ? $"{_condition.PointsAt(1)} BLIGHT" : $"{_condition.MaxPoints} BLIGHT IN {_condition.MaxRank} RANKS";
