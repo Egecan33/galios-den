@@ -1117,6 +1117,18 @@ Icons sit in round medallions with a rim light. The HUD floats over a gentle vig
 
 All screens are built in code with `UiKit`, portrait, one-thumb.
 
+**Any window.** The world fills the window at every shape; the interface keeps the portrait column it was made for.
+
+- **One column** (`SafeArea.Column`): as wide as the screen up to 9:16, else 9/16 of the height, in the middle. Every root with a `SafeAreaFitter` is that column, so it is always 1080 units wide. Layers that run under a cutout on purpose (popups, tip chip, credits) use `SafeAreaFitter.FitColumn`.
+- **The column shows the phone's picture.** The camera's vertical angle does not change with the width, and a pose framed for a shape counts the column's, not the window's (`CameraRig.Shape`). World to screen, touches, the challenge stage, the 180 degree gene and a lesson's light therefore agree at every shape. `WideWindowTests` compares them with 1080x1920.
+- **What belongs to the edges crosses the window**: scrims, fades, flashes, vignette, embers (`WindowCover`), top and bottom shades, the Hall's tab bar plate. No shade between column and sides: the vignette and the plates behind texts were enough in every place looked at.
+- **Wide extras** stand only in a wide window (over 0.68, `HallSides`): forest, mountains, stars, two lanterns and fireflies left and right of the Hall. Nothing of them stands in the strip a phone sees, and a phone never builds them. Corridors, gates and event rooms go on past the column by themselves.
+- **Past 21:9** (2.4) the sides go dark (`SideShade`) instead of showing more world.
+- **Night-Blind** measures its dark rim from the column, so a wide window is no lamp. Grey, blur and sway work on the whole window.
+- **A phone on its side** (touch first, page under 500 CSS px high) gets a card, "Turn your phone upright" (`SidewaysCard`), over everything. It pauses a fight through the same door as a hidden tab, so the pause sheet waits behind it. Tablets, computers and the store apps never see it.
+- **The macOS app** opens at 1280x800, can be resized and can fill the screen.
+- **In a first fight** the verb plate, with its rule line, stays under the instruction line (`HudView.HintFoot`).
+
 - **Hall** (home): the den's mouth at dusk, the current heir standing by a fire. Title and the family name at the top, wallet and generation under it. Bottom tab bar, seven tabs of 152 px at 1080 wide (hit areas 176 px tall): **Descend**, **Family**, **Armory**, **Manor**, **Codex**, **Feats**, **Curses**, plus a cog for settings. `HallTab.Armory` was added last so the saved numbers of the older tabs hold; on screen it stands third.
   - **Descend**: a big Bloodline card (heir portrait, "Generation 7, Selin the Bard"), and smaller mode cards with lock hints. Curses toggle when unlocked.
   - **Family**: the tree. **Manor**: building cards with level pips, cost, and a lock reason. **Codex**: a picture book of collapsible sections (see **Codex** below).
