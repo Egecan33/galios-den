@@ -47,6 +47,9 @@ namespace GaliosDen.Game.Flow
         public PauseView Pause;
         public Fader Fader;
 
+        /// <summary>The focus ring: every menu without a pointer.</summary>
+        public MenuFocus Focus;
+
         /// <summary>The "DEV" mark of developer mode; null in the plain game.</summary>
         public TMPro.TextMeshProUGUI DevMark;
     }
@@ -250,6 +253,7 @@ namespace GaliosDen.Game.Flow
             UiKit.SubCanvas(overlay, true);
             context.Settings = SettingsSheet.Create(context.Ui);
             context.HouseName = HouseNameSheet.Create(context.Ui);
+            context.Focus = MenuFocus.Create(root);
             context.Fader = Fader.Create(root);
             if (context.Options.Dev) context.DevMark = DevMark.Create(ui, root, context.Options.DevPreset);
         }

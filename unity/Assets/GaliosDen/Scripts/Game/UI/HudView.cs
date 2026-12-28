@@ -712,9 +712,10 @@ namespace GaliosDen.Game.UI
             _sand.color = ranOut ? UiColors.Danger : seconds <= 15 ? UiColors.Gold : TypeKit.Ivory;
         }
 
-        /// <summary>Opens or closes the list of sworn conditions beside the sigil.</summary>
+        /// <summary>Opens or closes the list of sworn conditions beside the sigil (nothing without a pact).</summary>
         public void TogglePactList()
         {
+            if (!_blight.gameObject.activeSelf) return;
             bool open = !_pactList.gameObject.activeSelf;
             _ui.Play(UiCue.Click);
             _pactList.gameObject.SetActive(open);

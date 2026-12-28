@@ -53,6 +53,8 @@ namespace GaliosDen.Game.Challenges.Views
 
         public override InputKind Input => InputKind.Wiggle;
 
+        public override KeyboardStyle Keyboard => KeyboardStyle.Sides;
+
         private float BarY => Mathf.Clamp(S.EnemyStage.y - 275f, -80f, 300f);
 
         /// <summary>The bar centres on the enemy (it fits on screen up to here), off the middle of the hero.</summary>

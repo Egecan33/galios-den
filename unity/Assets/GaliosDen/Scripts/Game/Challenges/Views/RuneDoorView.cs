@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using GaliosDen.Core.Combat;
+using GaliosDen.Core.Combat.Patterns;
 using GaliosDen.Core.Minigames;
 using GaliosDen.Game.Audio;
 using GaliosDen.Game.Gestures;
@@ -49,6 +51,12 @@ namespace GaliosDen.Game.Challenges.Views
         public override bool TouchTrail => false;
 
         public override bool SingleFinger => true;
+
+        public override KeyboardStyle Keyboard => KeyboardStyle.Trace;
+
+        public override IReadOnlyList<ActionPoint> KeyPath => _door != null && _door.CurrentRune < _door.Runes.Count ? _door.Runes[_door.CurrentRune].Dots : null;
+
+        public override int KeyPathReached => _door != null ? _door.DotsReached : 0;
 
         public override Vector2 JudgeAnchor => new Vector2(0f, 470f);
 

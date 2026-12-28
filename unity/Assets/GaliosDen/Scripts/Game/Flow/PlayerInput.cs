@@ -1,11 +1,14 @@
+using GaliosDen.Game.Gestures;
+using GaliosDen.Game.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
 namespace GaliosDen.Game.Flow
 {
     /// <summary>
-    /// One-tap input: a touch, a click anywhere that is not a button, SPACE or J.
-    /// Potions and pause have keys too. Read once per frame by the director.
+    /// The director's keys, pad buttons and one tap: a touch, a click anywhere
+    /// that is not a button, SPACE or J. Potions and pause have keys too (see
+    /// <see cref="Controls"/> for the whole list). Read once per frame.
     /// </summary>
     public sealed class PlayerInput
     {
@@ -19,7 +22,7 @@ namespace GaliosDen.Game.Flow
 
         public bool Confirm { get; private set; }
 
-        /// <summary>ESC alone, which is what Android's back button (and its back gesture) sends.</summary>
+        /// <summary>ESC or the pad's right face button. ESC is what Android's back button (and its back gesture) sends.</summary>
         public bool Back { get; private set; }
 
         /// <summary>Q: the class ability.</summary>
@@ -28,16 +31,25 @@ namespace GaliosDen.Game.Flow
         /// <summary>G: the Gatekey or the boss's bargain.</summary>
         public bool Trick { get; private set; }
 
+        /// <summary>I, or the pad's View button: the satchel.</summary>
+        public bool Satchel { get; private set; }
+
+        /// <summary>T, or a press of the left stick: the list of what the pact asks.</summary>
+        public bool Pact { get; private set; }
+
         public void Poll()
         {
-            Strike = Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.J) || PointerTap();
-            Health = Input.GetKeyDown(KeyCode.H);
-            Rage = Input.GetKeyDown(KeyCode.R);
-            Ability = Input.GetKeyDown(KeyCode.Q);
-            Trick = Input.GetKeyDown(KeyCode.G);
-            Back = Input.GetKeyDown(KeyCode.Escape);
-            Pause = Back || Input.GetKeyDown(KeyCode.P);
-            Confirm = Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
+            Controls.Poll();
+            Strike = Controls.Down(Act.Strike) || PointerTap();
+            Health = Controls.Down(Act.Health);
+            Rage = Controls.Down(Act.Rage);
+            Ability = Controls.Down(Act.Ability);
+            Trick = Controls.Down(Act.Trick);
+            Satchel = Controls.Down(Act.Satchel);
+            Pact = Controls.Down(Act.Pact);
+            Back = Controls.Down(Act.Back);
+            Pause = Controls.Down(Act.Pause) || (Back && Controls.Last != ControlDevice.Pad);
+            Confirm = Controls.Down(Act.Confirm) && !MenuFocus.TookPress;
         }
 
         private static bool PointerTap()

@@ -7,14 +7,58 @@ using UnityEngine.EventSystems;
 
 namespace GaliosDen.Game.Gestures
 {
-    /// <summary>How the keyboard stands in for a finger during the current challenge.</summary>
+    /// <summary>How keys and a pad stand in for a finger during the current challenge.</summary>
     public enum KeyboardStyle
     {
-        /// <summary>Arrows are swipes, Space is a press held while the key is down, A and D tap the left and right halves.</summary>
+        /// <summary>Arrows are swipes, the tap key is a press held while the key is down.</summary>
         Default,
 
         /// <summary>Lane challenges: Left and Right move a held finger one lane over.</summary>
         Lanes,
+
+        /// <summary>Two halves to tap: Left taps the left one, Right the right one.</summary>
+        Sides,
+
+        /// <summary>A shape to draw: each arrow draws to the next dot, a wrong one lifts the pen.</summary>
+        Trace,
+
+        /// <summary>Something to hit anywhere: the arrows move a crosshair, the tap key taps there.</summary>
+        Cursor,
+
+        /// <summary>A few things to pick from: the arrows move a ring from one to the next, the tap key taps it, a number taps that one.</summary>
+        Spots,
+    }
+
+    /// <summary>
+    /// What keys and pads need to know of the challenge on screen. A finger
+    /// sees where things are and goes there; a key has to be told. All places
+    /// are in stage units, as drawn.
+    /// </summary>
+    public interface IKeyTargets
+    {
+        KeyboardStyle Keyboard { get; }
+
+        /// <summary>The dots to draw through, in order, in action space; null when there is nothing to draw.</summary>
+        IReadOnlyList<ActionPoint> KeyPath { get; }
+
+        /// <summary>How many of them the pen has reached.</summary>
+        int KeyPathReached { get; }
+
+        /// <summary>Where the crosshair waits when the challenge starts.</summary>
+        Vector2 KeyCursorStart { get; }
+
+        /// <summary>The crosshair is over what it hunts: it slows down there, as a finger does.</summary>
+        bool KeyCursorOver(Vector2 at);
+
+        /// <summary>How many things can be picked now; 0 while none can.</summary>
+        int KeySpots { get; }
+
+        /// <summary>The one the ring starts on.</summary>
+        int KeySpotStart { get; }
+
+        Vector2 KeySpot(int index);
+
+        float KeySpotRadius { get; }
     }
 
     /// <summary>
@@ -31,9 +75,26 @@ namespace GaliosDen.Game.Gestures
         private const int MouseId = -1;
         private const int SpaceId = -100;
         private const int LaneId = -101;
-        private const int SideTapId = -102;
+        private const int KeyId = -110;
         private const int InjectedId = -200;
         private const int ForgottenId = -300;
+
+        /// <summary>How fast the crosshair crosses the stage, and how much of that is left over its target.</summary>
+        private const float CursorSpeed = 760f;
+
+        private const float CursorOver = 0.5f;
+
+        /// <summary>The crosshair stays this far inside the stage.</summary>
+        private const float CursorEdge = 40f;
+
+        /// <summary>An arrow within 60 degrees of the way to the next dot draws there...</summary>
+        private const float TraceAccepts = 0.5f;
+
+        /// <summary>...one more than 80 degrees off is a slip and lifts the pen; between the two it does nothing.</summary>
+        private const float TraceSlips = 0.17f;
+
+        /// <summary>A slanted stroke pressed as two arrows is one stroke: the second one may come this much later.</summary>
+        private const float TraceTogether = 0.12f;
 
         /// <summary>After a touch, the simulated mouse events of the same finger are ignored this long.</summary>
         private const float TouchShadowSeconds = 0.6f;
@@ -47,6 +108,12 @@ namespace GaliosDen.Game.Gestures
         private bool _mouseDown;
         private bool _laneDown;
         private int _lane;
+        private Vector2 _cursor;
+        private int _spot;
+        private int _spots;
+        private bool _penDown;
+        private Vector2 _penWay;
+        private float _penAt = -10f;
         private Vector2 _injectedAt;
         private bool _injectedDown;
 
@@ -63,7 +130,30 @@ namespace GaliosDen.Game.Gestures
         /// </summary>
         public bool Listening { get; set; } = true;
 
-        public KeyboardStyle Keyboard { get; set; }
+        /// <summary>What the arrows and the tap key act on now; null between challenges.</summary>
+        public IKeyTargets Targets { get; private set; }
+
+        private KeyboardStyle Style => Targets != null ? Targets.Keyboard : KeyboardStyle.Default;
+
+        /// <summary>A new challenge: the crosshair and the ring go to their starting places.</summary>
+        public void Aim(IKeyTargets targets)
+        {
+            Targets = targets;
+            _cursor = targets != null ? targets.KeyCursorStart : Vector2.zero;
+            _spots = 0;
+            _spot = 0;
+            _penDown = false;
+        }
+
+        /// <summary>Where the crosshair is; false when this challenge has none.</summary>
+        public bool KeyCursor(out Vector2 stage)
+        {
+            stage = _cursor;
+            return Style == KeyboardStyle.Cursor;
+        }
+
+        /// <summary>Which of the things to pick the ring is on, or -1 while nothing can be picked.</summary>
+        public int KeySpot => Style == KeyboardStyle.Spots && Targets.KeySpots > 0 && _spots == Targets.KeySpots ? _spot : -1;
 
         /// <summary>Where keyboard presses land, in action space; the thumb point when null. A bomb view aims it at the bomb.</summary>
         public Func<Vector2> KeyboardAim { get; set; }
@@ -125,6 +215,7 @@ namespace GaliosDen.Game.Gestures
             _mouseDown = false;
             _laneDown = false;
             _injectedDown = false;
+            _penDown = false;
             _pending.Clear();
         }
 
@@ -149,9 +240,12 @@ namespace GaliosDen.Game.Gestures
 
         private void Update()
         {
+            Controls.Poll();
             if (_stage == null || !Listening) return;
 
-            float now = Time.unscaledTime;
+            float now = Controls.Now;
+            _step = Mathf.Clamp(now - _read, 0f, 0.05f);
+            _read = now;
             ReadTouches(now);
             ReadMouse(now);
             ReadKeyboard(now);
@@ -177,7 +271,7 @@ namespace GaliosDen.Game.Gestures
             switch (id)
             {
                 case MouseId: return UnityEngine.Input.GetMouseButton(0);
-                case SpaceId: return UnityEngine.Input.GetKey(KeyCode.Space) || UnityEngine.Input.GetKey(KeyCode.J);
+                case SpaceId: return Controls.Held(Act.Strike);
                 case LaneId: return true; // the arrow keys' own finger: it stays in its lane until the challenge ends
                 case ForgottenId: return false;
             }
@@ -194,7 +288,7 @@ namespace GaliosDen.Game.Gestures
         /// <summary>Test hook: a finger goes down that the device will not remember when asked, as after a call.</summary>
         public void SimulateForgottenFinger(Vector2 stage)
         {
-            _recognizer.Down(ForgottenId, stage, Time.unscaledTime);
+            _recognizer.Down(ForgottenId, stage, Controls.Now);
             Flush();
         }
 
@@ -253,30 +347,204 @@ namespace GaliosDen.Game.Gestures
 
         private void ReadKeyboard(float now)
         {
-            var aim = KeyboardAim != null ? ActionSpace.ToStage(KeyboardAim().x, KeyboardAim().y) : ActionSpace.Thumb;
-            if (UnityEngine.Input.GetKeyDown(KeyCode.Space) || UnityEngine.Input.GetKeyDown(KeyCode.J)) _recognizer.Down(SpaceId, aim, now);
-            if (UnityEngine.Input.GetKeyUp(KeyCode.Space) || UnityEngine.Input.GetKeyUp(KeyCode.J)) _recognizer.Up(SpaceId, aim, now);
-            if (UnityEngine.Input.GetKeyDown(KeyCode.A)) SideTap(-0.5f, now);
-            if (UnityEngine.Input.GetKeyDown(KeyCode.D)) SideTap(0.5f, now);
-
-            if (Keyboard == KeyboardStyle.Lanes)
+            switch (Style)
             {
-                if (UnityEngine.Input.GetKeyDown(KeyCode.LeftArrow)) StepLane(-1, now);
-                if (UnityEngine.Input.GetKeyDown(KeyCode.RightArrow)) StepLane(1, now);
-                return;
+                case KeyboardStyle.Lanes:
+                    if (Controls.Down(Act.Left)) StepLane(-1, now);
+                    if (Controls.Down(Act.Right)) StepLane(1, now);
+                    return;
+                case KeyboardStyle.Trace:
+                    for (int i = 0; i < Arrows.Length; i++)
+                        if (Controls.Down(Arrows[i])) DrawOn(Heading(Swipes[i]), now);
+                    return;
+                case KeyboardStyle.Cursor:
+                    MoveCursor();
+                    if (Controls.Down(Act.Strike)) KeyTap(_cursor);
+                    return;
+                case KeyboardStyle.Spots:
+                    PickSpot();
+                    return;
+                case KeyboardStyle.Sides:
+                    if (Controls.Down(Act.Left)) KeyTap(new Vector2(-0.5f * ActionSpace.HalfWidth, ActionSpace.Thumb.y));
+                    if (Controls.Down(Act.Right)) KeyTap(new Vector2(0.5f * ActionSpace.HalfWidth, ActionSpace.Thumb.y));
+                    return;
             }
 
-            if (UnityEngine.Input.GetKeyDown(KeyCode.LeftArrow)) KeySwipe(SwipeDirection.Left, aim);
-            if (UnityEngine.Input.GetKeyDown(KeyCode.RightArrow)) KeySwipe(SwipeDirection.Right, aim);
-            if (UnityEngine.Input.GetKeyDown(KeyCode.UpArrow)) KeySwipe(SwipeDirection.Up, aim);
-            if (UnityEngine.Input.GetKeyDown(KeyCode.DownArrow)) KeySwipe(SwipeDirection.Down, aim);
+            var aim = KeyboardAim != null ? ActionSpace.ToStage(KeyboardAim().x, KeyboardAim().y) : ActionSpace.Thumb;
+            if (Controls.Down(Act.Strike)) _recognizer.Down(SpaceId, aim, now);
+            if (Controls.Up(Act.Strike)) _recognizer.Up(SpaceId, aim, now);
+            for (int i = 0; i < Arrows.Length; i++)
+                if (Controls.Down(Arrows[i])) KeySwipe(Swipes[i], aim);
         }
 
-        private void SideTap(float x, float now)
+        private static readonly Act[] Arrows = { Act.Left, Act.Right, Act.Up, Act.Down };
+        private static readonly SwipeDirection[] Swipes = { SwipeDirection.Left, SwipeDirection.Right, SwipeDirection.Up, SwipeDirection.Down };
+
+        /// <summary>
+        /// One arrow of a trace. The pen goes down on the first dot with the
+        /// first right arrow and draws from dot to dot; the way to the next dot
+        /// is judged as drawn, and a slanted one takes either of its two
+        /// arrows. A wrong arrow is a finger lifted: the shape starts over.
+        /// </summary>
+        private void DrawOn(Vector2 way, float now)
         {
-            var at = new Vector2(x * ActionSpace.HalfWidth, ActionSpace.Thumb.y);
-            _recognizer.Down(SideTapId, at, now);
-            _recognizer.Up(SideTapId, at, now);
+            var dots = Targets.KeyPath;
+            if (dots == null || dots.Count < 2) return;
+            int reached = Mathf.Min(Targets.KeyPathReached, dots.Count);
+            int from = _penDown && reached > 0 ? reached - 1 : 0;
+            if (from + 1 >= dots.Count) return;
+            float along = Vector2.Dot(way, WayTo(dots, from + 1));
+            if (along >= TraceAccepts)
+            {
+                if (!_penDown || reached == 0)
+                {
+                    LiftPen(dots);
+                    Key(PlayerAction.Press(dots[0].X, dots[0].Y), dots[0]);
+                    _penDown = true;
+                }
+
+                Key(PlayerAction.Move(dots[from + 1].X, dots[from + 1].Y), dots[from + 1]);
+                _penWay = way;
+                _penAt = now;
+            }
+            else if (along < TraceSlips)
+            {
+                bool other = now - _penAt < TraceTogether && way != _penWay && reached > 1 && Vector2.Dot(way, WayTo(dots, reached - 1)) > TraceSlips;
+                if (!other) LiftPen(dots); // else: the second arrow of the slanted stroke just drawn
+            }
+        }
+
+        /// <summary>The way from the dot before <paramref name="dot"/> to it, as drawn, 1 long.</summary>
+        private static Vector2 WayTo(IReadOnlyList<ActionPoint> dots, int dot) =>
+            (ActionSpace.ToStage(dots[dot]) - ActionSpace.ToStage(dots[dot - 1])).normalized;
+
+        private void LiftPen(IReadOnlyList<ActionPoint> dots)
+        {
+            if (!_penDown) return;
+            _penDown = false;
+            var at = dots[Mathf.Clamp(Targets.KeyPathReached - 1, 0, dots.Count - 1)];
+            Key(PlayerAction.Release(at.X, at.Y), at);
+        }
+
+        private void Key(PlayerAction action, ActionPoint at)
+        {
+            var stage = ActionSpace.ToStage(at);
+            _pending.Add(new GestureEvent(action, stage, stage, KeyId, false));
+            // Said at once: whether the pen reached a dot decides what the next arrow means.
+            Flush();
+        }
+
+        /// <summary>When the devices were last read, and how long ago that was (a pause counts as one short frame).</summary>
+        private float _read, _step;
+
+        private void MoveCursor()
+        {
+            var aim = Controls.Aim;
+            if (aim == Vector2.zero) return;
+            float speed = CursorSpeed * (Targets.KeyCursorOver(_cursor) ? CursorOver : 1f);
+            _cursor += aim * (speed * _step);
+            _cursor.x = Mathf.Clamp(_cursor.x, CursorEdge - ActionSpace.HalfWidth, ActionSpace.HalfWidth - CursorEdge);
+            _cursor.y = Mathf.Clamp(_cursor.y, CursorEdge - ActionSpace.HalfHeight, ActionSpace.HalfHeight - CursorEdge);
+        }
+
+        private void PickSpot()
+        {
+            int count = Targets.KeySpots;
+            if (count != _spots)
+            {
+                _spots = count;
+                _spot = count > 0 ? Mathf.Clamp(Targets.KeySpotStart, 0, count - 1) : 0;
+            }
+
+            if (count == 0) return;
+            var push = Controls.StickPush;
+            bool rows = Mathf.Abs(Targets.KeySpot(0).y - Targets.KeySpot(count - 1).y) > Targets.KeySpotRadius;
+            if (rows && Controls.Stick.sqrMagnitude > 0.2f)
+            {
+                // Holes in two rows: the stick points straight at one, corners included.
+                _spot = SpotBy(Controls.Stick, count);
+                push = null;
+            }
+
+            for (int i = 0; i < Arrows.Length; i++)
+            {
+                if (!Controls.Down(Arrows[i])) continue;
+                if (rows && push == null && Controls.Stick != Vector2.zero) continue; // that was the stick, already read
+                _spot = NextSpot(_spot, Heading(Swipes[i]), count);
+            }
+
+            int digit = Controls.Digit;
+            if (digit > 0 && digit <= count) _spot = digit - 1;
+            else digit = 0;
+            if (digit > 0 || Controls.Down(Act.Strike)) KeyTap(Targets.KeySpot(_spot));
+        }
+
+        /// <summary>The spot the stick points at from the middle of them all; with no push up or down the row stays.</summary>
+        private int SpotBy(Vector2 stick, int count)
+        {
+            var middle = Vector2.zero;
+            float wide = 0f, tall = 0f;
+            for (int i = 0; i < count; i++) middle += Targets.KeySpot(i) / count;
+            for (int i = 0; i < count; i++)
+            {
+                var off = Targets.KeySpot(i) - middle;
+                wide = Mathf.Max(wide, Mathf.Abs(off.x));
+                tall = Mathf.Max(tall, Mathf.Abs(off.y));
+            }
+
+            float row = Mathf.Abs(stick.y) > 0.38f ? Mathf.Sign(stick.y) : Mathf.Sign(Targets.KeySpot(_spot).y - middle.y);
+            float column = Mathf.Abs(stick.x) > 0.38f ? Mathf.Sign(stick.x) : 0f;
+            int best = _spot;
+            float nearest = float.MaxValue;
+            for (int i = 0; i < count; i++)
+            {
+                var off = Targets.KeySpot(i) - middle;
+                float d = (new Vector2(off.x / Mathf.Max(1f, wide), off.y / Mathf.Max(1f, tall)) - new Vector2(column, row)).sqrMagnitude;
+                if (d >= nearest) continue;
+                nearest = d;
+                best = i;
+            }
+
+            return best;
+        }
+
+        /// <summary>The nearest spot that way; past the end of a row it comes round to the other end.</summary>
+        private int NextSpot(int from, Vector2 way, int count)
+        {
+            var at = Targets.KeySpot(from);
+            int best = -1, round = from;
+            float nearest = float.MaxValue, farthest = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                if (i == from) continue;
+                var off = Targets.KeySpot(i) - at;
+                float along = Vector2.Dot(off, way);
+                float across = Mathf.Abs(off.x * way.y - off.y * way.x);
+                if (along > Targets.KeySpotRadius * 0.5f && across <= along * 1.2f)
+                {
+                    float d = along + across * 2f;
+                    if (d < nearest)
+                    {
+                        nearest = d;
+                        best = i;
+                    }
+                }
+                else if (way.x != 0f && -along > farthest && across < Targets.KeySpotRadius)
+                {
+                    farthest = -along;
+                    round = i;
+                }
+            }
+
+            return best >= 0 ? best : round;
+        }
+
+        /// <summary>A whole tap in one key press.</summary>
+        private void KeyTap(Vector2 at)
+        {
+            var a = ActionSpace.FromStage(at);
+            _pending.Add(new GestureEvent(PlayerAction.Press(a.x, a.y), at, at, KeyId, false));
+            _pending.Add(new GestureEvent(PlayerAction.Release(a.x, a.y), at, at, KeyId, false));
         }
 
         /// <summary>A whole swipe in one key press: down, the stroke, up.</summary>
@@ -284,9 +552,9 @@ namespace GaliosDen.Game.Gestures
         {
             var a = ActionSpace.FromStage(aim);
             var end = aim + Heading(direction) * 160f;
-            _pending.Add(new GestureEvent(PlayerAction.Press(a.x, a.y), aim, aim, SpaceId - 10, false));
-            _pending.Add(new GestureEvent(PlayerAction.Swipe(direction, a.x, a.y), end, aim, SpaceId - 10, false));
-            _pending.Add(new GestureEvent(PlayerAction.Release(a.x, a.y), end, end, SpaceId - 10, false));
+            _pending.Add(new GestureEvent(PlayerAction.Press(a.x, a.y), aim, aim, KeyId, false));
+            _pending.Add(new GestureEvent(PlayerAction.Swipe(direction, a.x, a.y), end, aim, KeyId, false));
+            _pending.Add(new GestureEvent(PlayerAction.Release(a.x, a.y), end, end, KeyId, false));
         }
 
         private void StepLane(int step, float now)

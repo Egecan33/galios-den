@@ -401,6 +401,7 @@ namespace GaliosDen.Game.UI
                 _tabs[index] = TabButton.Create(_ui, row, TabNames[index], TabIcons[index], new Vector2(TabX(tab), 0), new Vector2(TabWidth, TabBarHeight - 20), () => Select(tab));
             }
 
+            row.gameObject.AddComponent<FocusTabs>().Step = StepTab;
             _underline = _ui.Chrome.Sprite(row, "Underline", UiArt.Pill, new Vector2(0.5f, 1f), new Vector2(0, -8), new Vector2(116, 8), UiColors.Gold, true).rectTransform;
             _underline.GetComponent<Image>().pixelsPerUnitMultiplier = 8f;
             _underlineX = new Spring(TabX(HallTab.Descend));
@@ -649,6 +650,25 @@ namespace GaliosDen.Game.UI
             _pages[(int)tab].Refresh();
             _pages[(int)tab].Shown();
         }
+
+        /// <summary>The next tab along the bar (or the one before), round the ends; Curses is stepped over while it is locked.</summary>
+        private void StepTab(int step)
+        {
+            if (_growth) return;
+            int at = Array.IndexOf(TabOrder, _tab);
+            for (int i = 0; i < TabOrder.Length; i++)
+            {
+                at = (at + step + TabOrder.Length) % TabOrder.Length;
+                if (TabOrder[at] == HallTab.Curses && _family != null && !_family.Curses.Unlocked) continue;
+                Select(TabOrder[at]);
+                return;
+            }
+        }
+
+        private static readonly string[] TabKeys = Array.ConvertAll((HallTab[])Enum.GetValues(typeof(HallTab)), t => "Hall " + t);
+
+        /// <summary>The page in front, by name, for the focus ring's memory.</summary>
+        public string PageKey => _growth ? "Hall growth" : TabKeys[(int)_tab];
 
         private CanvasGroup Holder(HallTab tab)
         {

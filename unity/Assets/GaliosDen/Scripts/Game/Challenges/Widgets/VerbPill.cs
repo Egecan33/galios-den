@@ -1,5 +1,6 @@
 using GaliosDen.Core.Combat;
 using GaliosDen.Core.Combat.Patterns;
+using GaliosDen.Game.Gestures;
 using GaliosDen.Game.UI;
 using TMPro;
 using UnityEngine;
@@ -23,6 +24,8 @@ namespace GaliosDen.Game.Challenges
         private const float RuleGap = 10f;
         private const float RuleSize = 34f;
         private const float RuleWidth = 960f;
+        private const float CapHeight = 68f;
+        private const float CapGap = 10f;
 
         private RectTransform _root;
         private Image _trim;
@@ -42,6 +45,16 @@ namespace GaliosDen.Game.Challenges
         private bool _reduced;
         private float _width;
         private Vector2 _ruleSize;
+        private readonly KeyCap[] _caps = new KeyCap[2];
+        private KeySign[] _keys;
+        private string _verb;
+        private InputKind _input;
+        private ChallengeTheme _theme;
+        private bool _mirrored;
+        private string _ruleText;
+
+        /// <summary>The keys drawn on the pill now: none while a finger or a mouse plays.</summary>
+        public int KeysShown => Controls.ByKeys && _keys != null ? _keys.Length : 0;
 
         public bool Visible => _age >= 0f;
 
@@ -98,9 +111,59 @@ namespace GaliosDen.Game.Challenges
 
         /// <param name="verb">The challenge's verb; a trailing arrow (←, →, ↑, ↓) is drawn as a sprite.</param>
         /// <param name="rule">A one-line rule under the pill (event rooms); null for none.</param>
-        public void Show(string verb, InputKind input, ChallengeTheme theme, bool mirrored, string rule, bool reducedMotion)
+        /// <param name="keys">What answers it on a keyboard or a pad; drawn instead of the icon while one is in use.</param>
+        public void Show(string verb, InputKind input, ChallengeTheme theme, bool mirrored, string rule, bool reducedMotion, KeySign[] keys = null)
         {
             _reduced = reducedMotion;
+            _verb = verb;
+            _input = input;
+            _theme = theme;
+            _mirrored = mirrored;
+            _ruleText = rule;
+            _keys = keys;
+            Lay();
+            _age = 0f;
+            _hideAge = -1f;
+            _root.gameObject.SetActive(true);
+            Apply(0f);
+        }
+
+        /// <summary>The player changed hands (a finger, the keys, a pad): the same pill, with that hand's keys.</summary>
+        public void DrawKeysAgain()
+        {
+            if (Visible && _hideAge < 0f) Lay();
+        }
+
+        /// <summary>The keys side by side from <paramref name="left"/>; returns the room they take.</summary>
+        private float LayKeys(float left, bool measure)
+        {
+            float x = 0f;
+            for (int i = 0; i < _caps.Length; i++)
+            {
+                bool on = i < KeysShown;
+                if (on && _caps[i] == null) _caps[i] = KeyCap.Create(_root, "Key" + i, CapHeight);
+                if (_caps[i] == null) continue;
+                if (!on)
+                {
+                    _caps[i].gameObject.SetActive(false);
+                    continue;
+                }
+
+                if (measure) _caps[i].Show(_keys[i]);
+                _caps[i].Rect.anchoredPosition = new Vector2(left + x + _caps[i].Width * 0.5f, 0f);
+                x += _caps[i].Width + CapGap;
+            }
+
+            return x;
+        }
+
+        private void Lay()
+        {
+            string verb = _verb;
+            var input = _input;
+            var theme = _theme;
+            bool mirrored = _mirrored;
+            string rule = _ruleText;
             var arrow = SwipeDirection.None;
             string text = verb ?? string.Empty;
             if (text.Length > 0)
@@ -113,7 +176,9 @@ namespace GaliosDen.Game.Challenges
             Draw.GoldFill(_label, theme);
             _label.ForceMeshUpdate();
             float textWidth = Mathf.Max(80f, _label.preferredWidth);
-            float iconSpace = 74f;
+            float keySpace = LayKeys(0f, true);
+            _icon.enabled = keySpace <= 0f;
+            float iconSpace = keySpace > 0f ? keySpace + 8f : 74f;
             float arrowSpace = arrow != SwipeDirection.None ? 70f : 0f;
             float mirrorSpace = mirrored && arrow != SwipeDirection.None ? 52f : 0f;
             float width = 48f + iconSpace + textWidth + arrowSpace + mirrorSpace;
@@ -128,6 +193,7 @@ namespace GaliosDen.Game.Challenges
             _icon.sprite = ChallengeSprites.Icon(input);
             _icon.color = theme.GoldPale;
             _icon.rectTransform.anchoredPosition = new Vector2(left + 30f, 0);
+            LayKeys(left, false);
             _label.rectTransform.anchoredPosition = new Vector2(left + iconSpace + textWidth * 0.5f, 2f);
             _arrow.gameObject.SetActive(arrow != SwipeDirection.None);
             _arrow.color = theme.GoldPale;
@@ -155,11 +221,6 @@ namespace GaliosDen.Game.Challenges
                 _rulePlate.rectTransform.anchoredPosition = _ruleAt;
                 _rule.rectTransform.anchoredPosition = _ruleAt;
             }
-
-            _age = 0f;
-            _hideAge = -1f;
-            _root.gameObject.SetActive(true);
-            Apply(0f);
         }
 
         /// <summary>The width that breaks a long rule into even lines, so no last word stands alone under it.</summary>
@@ -241,6 +302,7 @@ namespace GaliosDen.Game.Challenges
             SetAlpha(_icon, alpha);
             SetAlpha(_arrow, alpha);
             SetAlpha(_mirror, alpha);
+            for (int i = 0; i < _caps.Length; i++) if (_caps[i] != null) _caps[i].Alpha = alpha;
         }
 
         private static void SetAlpha(Graphic graphic, float alpha)

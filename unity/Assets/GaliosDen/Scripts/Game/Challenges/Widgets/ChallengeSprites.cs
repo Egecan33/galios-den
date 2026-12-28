@@ -230,6 +230,40 @@ namespace GaliosDen.Game.Challenges
             return sprite;
         }
 
+        // ---------- What is printed on keys and pad buttons ----------
+
+        /// <summary>The four arrow keys in one drawing.</summary>
+        public static Sprite FourArrows => Get("cs-k-arrows", 96, p =>
+        {
+            // One arrowhead, met four times by folding the plane onto its upper quarter.
+            var q = Mathf.Abs(p.x) > Mathf.Abs(p.y) ? new Vector2(p.y, Mathf.Abs(p.x)) : new Vector2(p.x, Mathf.Abs(p.y));
+            return Triangle(q, new Vector2(0f, 0.96f), new Vector2(-0.38f, 0.42f), new Vector2(0.38f, 0.42f)) - 0.02f;
+        });
+
+        public static Sprite UpDown => Get("cs-k-updown", 96, p => Triangle(new Vector2(p.x, Mathf.Abs(p.y)), new Vector2(0f, 0.9f), new Vector2(-0.45f, 0.2f), new Vector2(0.45f, 0.2f)) - 0.02f);
+
+        public static Sprite Dpad => Get("cs-k-dpad", 96, p => Mathf.Min(Box(p, new Vector2(0.28f, 0.84f)), Box(p, new Vector2(0.84f, 0.28f))) - 0.06f);
+
+        /// <summary>The Menu button: three lines.</summary>
+        public static Sprite PadMenu => Get("cs-k-menu", 96, p => Box(new Vector2(p.x, Mathf.Abs(p.y) < 0.24f ? p.y : Mathf.Abs(p.y) - 0.48f), new Vector2(0.62f, 0.06f)) - 0.05f);
+
+        /// <summary>The View button: one window behind another.</summary>
+        public static Sprite PadView => Get("cs-k-view", 96, p =>
+        {
+            float front = Box(p - new Vector2(0.18f, -0.18f), new Vector2(0.42f, 0.36f));
+            float back = Mathf.Abs(Box(p - new Vector2(-0.18f, 0.18f), new Vector2(0.42f, 0.36f))) - 0.07f;
+            return Mathf.Min(Mathf.Abs(front) - 0.07f, Mathf.Max(back, -(front - 0.14f)));
+        });
+
+        public static Sprite PadCross => Get("cs-k-cross", 96, p => Mathf.Min(
+            Segment(p, new Vector2(-0.52f, -0.52f), new Vector2(0.52f, 0.52f)), Segment(p, new Vector2(-0.52f, 0.52f), new Vector2(0.52f, -0.52f))) - 0.1f);
+
+        public static Sprite PadCircle => Get("cs-k-circle", 96, p => Mathf.Abs(Circle(p, 0.6f)) - 0.1f);
+
+        public static Sprite PadSquare => Get("cs-k-square", 96, p => Mathf.Abs(Box(p, new Vector2(0.52f, 0.52f))) - 0.1f);
+
+        public static Sprite PadTriangle => Get("cs-k-triangle", 96, p => Mathf.Abs(Triangle(p, new Vector2(0f, 0.68f), new Vector2(-0.66f, -0.46f), new Vector2(0.66f, -0.46f))) - 0.1f);
+
         // ---------- Verb icons, one per way of answering ----------
 
         public static Sprite Icon(InputKind input)

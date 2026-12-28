@@ -50,6 +50,14 @@ namespace GaliosDen.Game.Challenges.Views
 
         protected override MinigameId Id => MinigameId.Brew;
 
+        public override KeyboardStyle Keyboard => KeyboardStyle.Spots;
+
+        public override int KeySpots => _brew != null && !_brew.IsShowing && !_brew.IsDone ? Flasks : 0;
+
+        public override Vector2 KeySpot(int index) => _at[index];
+
+        public override float KeySpotRadius => ButtonSize * 0.56f;
+
         public override Vector2 JudgeAnchor => new Vector2(0f, 430f);
 
         /// <summary>Each flask sings its own note as it flares.</summary>
