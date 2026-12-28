@@ -57,6 +57,12 @@ namespace GaliosDen.Game.Characters
         /// <summary>The camera halos turn to; Camera.main when left empty.</summary>
         public Camera Viewer { get; set; }
 
+        /// <summary>1 while its flames burn, 0 when they are out: scales every flickering flame and its halo. The Keeper's lantern in his last scene.</summary>
+        public float Burning { get; set; } = 1f;
+
+        /// <summary>How fast its small motions run: 1 as built, 0 stopped (a statue going still).</summary>
+        public float Pace { get; set; } = 1f;
+
         /// <summary>Motions running on this enemy.</summary>
         public int Count => _entries.Length;
 
@@ -132,7 +138,7 @@ namespace GaliosDen.Game.Characters
         public void Tick(float dt)
         {
             if (dt <= 0f) return;
-            _time += dt;
+            _time += dt * Pace;
             Quaternion facing = Quaternion.identity;
             bool haveFacing = false;
             for (int i = 0; i < _entries.Length; i++)
@@ -214,7 +220,7 @@ namespace GaliosDen.Game.Characters
 
             e.Level = Mathf.Lerp(e.Level, e.Goal, 1f - Mathf.Exp(-dt * 18f));
             float sway = Mathf.Sin(_time * 7.3f + e.Phase) * e.Amount * 0.25f;
-            e.Target.localScale = new Vector3(e.BaseScale.x * (2f - e.Level) * 0.5f + e.BaseScale.x * 0.5f, e.BaseScale.y * e.Level, e.BaseScale.z);
+            e.Target.localScale = new Vector3(e.BaseScale.x * (2f - e.Level) * 0.5f + e.BaseScale.x * 0.5f, e.BaseScale.y * e.Level, e.BaseScale.z) * Mathf.Max(Burning, 0.001f);
             e.Target.localRotation = e.BaseRotation * Quaternion.Euler(0, 0, sway * 40f);
             if (e.Renderer == null) return;
             var halo = e.Renderer.transform;
@@ -226,7 +232,7 @@ namespace GaliosDen.Game.Characters
 
             halo.rotation = facing;
             e.Renderer.GetPropertyBlock(_block);
-            _block.SetColor(ColorId, e.Color * e.Level);
+            _block.SetColor(ColorId, e.Color * (e.Level * Burning));
             e.Renderer.SetPropertyBlock(_block);
         }
 

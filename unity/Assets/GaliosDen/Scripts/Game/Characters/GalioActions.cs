@@ -80,6 +80,9 @@ namespace GaliosDen.Game.Characters
             Hit,
             Stagger,
             Death,
+
+            /// <summary>Down on one knee and staying there, of his own will: the last scene (unity/DESIGN.md, "Scenes").</summary>
+            Kneel,
         }
 
         private const float Follow = 14f;
@@ -186,6 +189,36 @@ namespace GaliosDen.Game.Characters
             return Start(Clip.Stagger, 1.35f);
         }
 
+        /// <summary>He goes down on his right knee and stays, head bowed, until <see cref="Stand"/> or another clip.</summary>
+        public float Kneel()
+        {
+            Impact = 0.62f * 3f;
+            return Start(Clip.Kneel, 3f);
+        }
+
+        /// <summary>Already down on his knee, with no way there: for a scene that cuts to it.</summary>
+        public void KneelAtOnce()
+        {
+            Kneel();
+            _time = _duration;
+            _prevU = 1f;
+            _target = default;
+            _extraTarget = default;
+            _extraTarget.Glow = 1f;
+            Evaluate(1f);
+            _out = _target;
+            _extra = _extraTarget;
+        }
+
+        /// <summary>Ends a kneel: he rises into his idle.</summary>
+        public void Stand()
+        {
+            if (_clip == Clip.Kneel) _clip = Clip.None;
+        }
+
+        /// <summary>While he kneels: 0 with his arms at his sides, 1 with his left hand held out and his head raised to whoever stands there.</summary>
+        public float Offer { get; set; }
+
         public float Death()
         {
             Impact = 0.36f * 4.2f;
@@ -216,8 +249,8 @@ namespace GaliosDen.Game.Characters
                 Evaluate(u);
                 Fire(_prevU, u);
                 _prevU = u;
-                // A death holds its last frame: the rubble does not stand back up.
-                if (_time >= _duration && _clip != Clip.Death) _clip = Clip.None;
+                // A death holds its last frame: the rubble does not stand back up. A kneel holds his until he is told to stand.
+                if (_time >= _duration && _clip != Clip.Death && _clip != Clip.Kneel) _clip = Clip.None;
             }
 
             // Blows snap; everything else moves with the weight of stone.
@@ -282,6 +315,7 @@ namespace GaliosDen.Game.Characters
                 case Clip.Hit: EvaluateHit(u); break;
                 case Clip.Stagger: EvaluateStagger(u); break;
                 case Clip.Death: EvaluateDeath(u); break;
+                case Clip.Kneel: EvaluateKneel(u); break;
             }
         }
 
@@ -324,6 +358,9 @@ namespace GaliosDen.Game.Characters
                 case Clip.Death:
                     At(from, to, 0.04f, GalioEvent.Chipped);
                     At(from, to, 0.36f, GalioEvent.Collapse);
+                    break;
+                case Clip.Kneel:
+                    At(from, to, 0.62f, GalioEvent.Collapse);
                     break;
             }
         }
@@ -582,6 +619,33 @@ namespace GaliosDen.Game.Characters
             _extraTarget.Glow = (1f + 1.2f * rear) * Mathf.Lerp(1f, flicker, Bump(u, 0.2f, 0.3f, 0.5f));
             _extraTarget.Eyes = 1.2f * rear - 1.5f * S(u, 0.4f, 0.8f);
             _extraTarget.Tremor = 3f * rear + 3f * Bump(u, 0.24f, 0.34f, 0.45f);
+        }
+
+        private void EvaluateKneel(float u)
+        {
+            // He has a moment of standing still, then lets his weight down: one knee to the floor, wings folding, head low.
+            float kneel = S(u, 0.14f, 0.62f);
+            float settle = Bump(u, 0.58f, 0.66f, 0.86f);
+            float offer = kneel * Mathf.Clamp01(Offer);
+            _target.Crouch = kneel * 1.05f + 0.1f * settle;
+            _target.Root = new Vector3(0, -0.11f * kneel - 0.02f * settle, 0);
+            _target.RightLeg = new Vector3(-40f * kneel, 0, 0);
+            _target.LeftLeg = new Vector3(26f * kneel, 0, 0);
+            _target.BodyEuler = new Vector3(Mathf.Lerp(-17f, -12f, offer) * kneel, 0, 3f * kneel);
+            _target.HeadEuler = new Vector3(Mathf.Lerp(-22f, 3f, offer) * kneel, 0, 5f * kneel * (1f - offer));
+            // The right fist rests on the raised knee's side; the left hand hangs until it is held out.
+            _target.Weapon = new Vector3(20f, 0, -10f);
+            _target.WeaponWeight = kneel;
+            _target.Off = Vector3.Lerp(new Vector3(14f, 0, 8f), new Vector3(62f, 0, -6f), offer);
+            _target.OffWeight = kneel;
+            _extraTarget.ElbowRight = 26f * kneel;
+            _extraTarget.ElbowLeft = Mathf.Lerp(4f, 18f, offer) * kneel;
+            _extraTarget.Spread = Mathf.Lerp(0.55f, 0.04f, kneel);
+            _extraTarget.SpreadWeight = 1f;
+            _extraTarget.Flap = -12f * kneel;
+            _extraTarget.Glow = Mathf.Lerp(1f, 0.62f, kneel);
+            _extraTarget.Eyes = 0.3f * offer;
+            _extraTarget.Tremor = 1.4f * settle;
         }
 
         // ---------- Curves ----------
