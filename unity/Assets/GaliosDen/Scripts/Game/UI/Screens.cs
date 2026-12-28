@@ -1,7 +1,9 @@
 using System;
 using System.Collections;
 using GaliosDen.Core.Locale;
+using GaliosDen.Core.World;
 using GaliosDen.Game.Art;
+using GaliosDen.Game.Flow;
 using GaliosDen.Game.Platform;
 using TMPro;
 using UnityEngine;
@@ -50,6 +52,16 @@ namespace GaliosDen.Game.UI
         private CarvedButton _descend;
         private CarvedButton _escape;
         private RectTransform _panel;
+        private SceneStage _picture;
+        private string _pictureOf;
+        private int _floor;
+        private Color? _eyes;
+
+        /// <summary>The words' own height; the picture stands on top of it.</summary>
+        private const float WordsHeight = 780f, PictureHeight = 400f, PictureTop = 20f;
+
+        /// <summary>The panel's foot over the screen's.</summary>
+        private const float Foot = 160f;
 
         public event Action Descend;
         public event Action Escape;
@@ -72,17 +84,21 @@ namespace GaliosDen.Game.UI
         private void Build()
         {
             Ui.Chrome.Scrim(Root, "Scrim", 0.35f);
-            _panel = Ui.Chrome.Panel(Root, "Panel", new Vector2(0.5f, 0), new Vector2(0, 560), new Vector2(960, 800));
-            _title = Ui.Type.Text(_panel, "Title", "", TextStyle.Heading, new Vector2(0.5f, 1), new Vector2(0, -92), new Vector2(880, 90));
+            const float height = WordsHeight + PictureHeight;
+            _panel = Ui.Chrome.Panel(Root, "Panel", new Vector2(0.5f, 0), new Vector2(0, Foot + height * 0.5f), new Vector2(960, height));
+            _picture = SceneStage.Create(_panel, "Picture", new Vector2(0.5f, 1f), new Vector2(0f, -(PictureTop + PictureHeight * 0.5f)), new Vector2(920f, PictureHeight));
+            Chrome.SetIn(_picture.Rect, UiColors.ObsidianTop);
+            const float top = PictureHeight - 20f;
+            _title = Ui.Type.Text(_panel, "Title", "", TextStyle.Heading, new Vector2(0.5f, 1), new Vector2(0, -92 - top), new Vector2(880, 90));
             _title.textWrappingMode = TextWrappingModes.NoWrap;
             _title.enableAutoSizing = true;
             _title.fontSizeMin = 40;
             _title.fontSizeMax = 66;
             Ui.Type.Gold(_title);
-            Ui.Chrome.Divider(_panel, new Vector2(0.5f, 1), new Vector2(0, -160), 640f, 0.6f);
-            _carry = Ui.Type.Text(_panel, "Carry", "", TextStyle.Body, new Vector2(0.5f, 1), new Vector2(0, -214), new Vector2(860, 60));
+            Ui.Chrome.Divider(_panel, new Vector2(0.5f, 1), new Vector2(0, -160 - top), 640f, 0.6f);
+            _carry = Ui.Type.Text(_panel, "Carry", "", TextStyle.Body, new Vector2(0.5f, 1), new Vector2(0, -214 - top), new Vector2(860, 60));
             _carry.color = TypeKit.Ivory;
-            _warning = Ui.Type.Text(_panel, "Warning", "", TextStyle.LoreItalic, new Vector2(0.5f, 1), new Vector2(0, -296), new Vector2(900, 118));
+            _warning = Ui.Type.Text(_panel, "Warning", "", TextStyle.LoreItalic, new Vector2(0.5f, 1), new Vector2(0, -296 - top), new Vector2(900, 118));
             _warning.enableAutoSizing = true;
             _warning.fontSizeMin = UiSpace.MinText;
             _warning.fontSizeMax = _warning.fontSize;
@@ -101,6 +117,7 @@ namespace GaliosDen.Game.UI
             if (sealedGate)
             {
                 _escape.SetLabel("THE PACT SEALS THE GATE");
+                Paint(true);
                 _escape.SetLocked("Sealed Gate: clear one more floor before you can escape.");
                 _warning.text += "\n<color=#" + UiColors.HexOf(UiColors.Danger) + ">The pact seals the gate after a boss.</color>";
                 return;
@@ -144,8 +161,45 @@ namespace GaliosDen.Game.UI
             _escape.SetLabel(gateShut ? "THE GATE IS SHUT" : $"ESCAPE WITH {gold}");
             _escape.SetIcon(gateShut ? IconId.Lock : IconId.Escape);
             _escape.SetLocked(gateShut ? "The gate is shut on this floor" : null);
-            Motion.Move(_panel, new Vector2(0, 460), new Vector2(0, 560), 0.4f, Ease.OutBackSoft);
+            _floor = floor;
+            _eyes = nextBoss == null ? (Color?)null : EyesOf(nextBoss);
+            Paint(gateShut);
+            var rest = new Vector2(0, Foot + _panel.sizeDelta.y * 0.5f);
+            Motion.Move(_panel, rest - new Vector2(0, 100), rest, 0.4f, Ease.OutBackSoft);
             MagicText.On(_title).SpellIn(0.035f, true);
+        }
+
+        /// <summary>The picture over the words: the stair down in the light of what is below, and the way up, open or shut.</summary>
+        public SceneStage Picture => _picture;
+
+        private void Paint(bool shut)
+        {
+            var below = BiomeCatalog.BiomeFor(_floor + 1);
+            string of = below + (shut ? " shut " : " open ") + (_eyes.HasValue ? UiColors.HexOf(_eyes.Value) : string.Empty);
+            if (of == _pictureOf) return;
+            _pictureOf = of;
+            DenScenes.Gate(_picture, below, _eyes, shut);
+            DenScenes.Frame(_picture, 3.2f, 1.45f);
+        }
+
+        /// <summary>The colour of the eyes on the stair: the boss's own, red for the one nobody names.</summary>
+        private static Color EyesOf(string name)
+        {
+            if (name == GameDirector.SecretBossName) return Palette.Hex(0xFF2A30);
+            foreach (BossId boss in Enum.GetValues(typeof(BossId)))
+            {
+                // "The Bone Colossus" and "Bone Colossus" are the same boss.
+                if (!name.EndsWith(BossCatalog.Get(boss).Name.Replace("The ", string.Empty), StringComparison.Ordinal)) continue;
+                switch (boss)
+                {
+                    case BossId.Galio: return Palette.GalioSigil;
+                    case BossId.Hexmother: return Palette.Hex(0xD08BFF);
+                    case BossId.Colossus: return Palette.Hex(0xFF8A3C);
+                    case BossId.ShadeKnight: return Palette.Hex(0x8FA8FF);
+                }
+            }
+
+            return Palette.Hex(0xFFC860);
         }
     }
 

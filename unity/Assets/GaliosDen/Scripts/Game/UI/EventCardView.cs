@@ -10,7 +10,8 @@ using UnityEngine.UI;
 namespace GaliosDen.Game.UI
 {
     /// <summary>
-    /// A den event: the card that comes up between two fights. Its art, its
+    /// A den event: the card that comes up between two fights. A small 3D
+    /// picture of the thing itself (<see cref="DenScenes"/>), its
     /// title, a few lines of story and two or three choices, each with what
     /// it costs and what it pays written under it. A choice that cannot be
     /// taken is greyed and says why. After the choice the same card shows
@@ -26,7 +27,9 @@ namespace GaliosDen.Game.UI
         private const int MaxChoices = 3;
         private const int MaxChanges = 6;
         private static readonly Vector2 Top = new Vector2(0.5f, 1f);
-        private static readonly Vector2 ArtSize = new Vector2(380f, 190f);
+
+        /// <summary>The picture: the card's width, and as tall as the words leave it.</summary>
+        private const float ArtWidth = CardWidth - 44f, LeastArt = 190f, MostArt = 440f, ArtTop = 22f;
 
         private sealed class ChoiceRow
         {
@@ -43,7 +46,8 @@ namespace GaliosDen.Game.UI
         }
 
         private RectTransform _panel;
-        private DenPicture _art;
+        private SceneStage _art;
+        private DenEventId? _artOf;
         private TextMeshProUGUI _kicker;
         private TextMeshProUGUI _title;
         private Image _divider;
@@ -108,6 +112,9 @@ namespace GaliosDen.Game.UI
             var type = Ui.Type;
             chrome.Scrim(Root, "Scrim", 0.55f);
             _panel = chrome.Panel(Root, "Panel", new Vector2(0.5f, 0.5f), new Vector2(0, 20), new Vector2(CardWidth, 1200));
+
+            _art = SceneStage.Create(_panel, "Picture", Top, new Vector2(0f, -(ArtTop + LeastArt * 0.5f)), new Vector2(ArtWidth, LeastArt));
+            Chrome.SetIn(_art.Rect, UiColors.ObsidianTop);
 
             _kicker = type.Text(_panel, "Kicker", "", TextStyle.Label, Top, Vector2.zero, new Vector2(TextWidth, 40));
             _kicker.color = UiColors.Gold.WithAlpha(0.85f);
@@ -264,7 +271,6 @@ namespace GaliosDen.Game.UI
                 row.Edge.color = locked ? TypeKit.Faint.WithAlpha(0.35f) : UiColors.Gold.WithAlpha(0.8f);
                 row.Group.alpha = alpha;
                 Motion.Fade(row.Group, 0f, alpha, 0.24f, Ease.OutCubic, 0.12f + i * 0.08f);
-                Motion.Move(row.Rect, at + new Vector2(0, -40f), at, 0.3f, Ease.OutCubic, 0.12f + i * 0.08f);
                 y += height + 16f;
             }
 
@@ -274,6 +280,12 @@ namespace GaliosDen.Game.UI
             _continue.gameObject.SetActive(false);
 
             Resize(y + 28f);
+            for (int i = 0; i < ChoiceCount; i++)
+            {
+                var at = _rows[i].Rect.anchoredPosition;
+                Motion.Move(_rows[i].Rect, at + new Vector2(0, -40f), at, 0.3f, Ease.OutCubic, 0.12f + i * 0.08f);
+            }
+
             Show();
             Motion.Move(_panel, new Vector2(0, -70), new Vector2(0, 20), 0.4f, Ease.OutBackSoft);
             MagicText.On(_title).SpellIn(0.035f, true);
@@ -408,13 +420,13 @@ namespace GaliosDen.Game.UI
         /// <summary>Art, kicker, title and divider; returns where the next thing goes, measured down from the card's top.</summary>
         private float Header(DenEvent card)
         {
-            if (_art == null || _art.Subject != DenEventCatalog.Key(card.Id))
+            if (_artOf != card.Id)
             {
-                if (_art != null) Destroy(_art.gameObject);
-                _art = DenPicture.Event(Ui, _panel, card.Id, Top, new Vector2(0, -(44f + ArtSize.y * 0.5f)), ArtSize);
+                _artOf = card.Id;
+                DenScenes.Event(_art, card.Id);
             }
 
-            float y = 44f + ArtSize.y + 20f;
+            float y = ArtTop + LeastArt + 20f;
             _kicker.text = "DEN EVENT  ·  FLOOR " + card.Floor;
             _kicker.rectTransform.anchoredPosition = new Vector2(0, -(y + 20f));
             y += 44f;
@@ -445,7 +457,29 @@ namespace GaliosDen.Game.UI
             return y + height + gap;
         }
 
-        private void Resize(float height) => _panel.sizeDelta = new Vector2(CardWidth, height);
+        /// <summary>
+        /// Everything was laid out under the lowest picture. Whatever height the screen still has goes
+        /// to the picture, and the words move down under it.
+        /// </summary>
+        private void Resize(float height)
+        {
+            float room = Root.rect.height - 150f - height;
+            float more = Mathf.Clamp(room, 0f, MostArt - LeastArt);
+            _art.Rect.sizeDelta = new Vector2(ArtWidth, LeastArt + more);
+            _art.Rect.anchoredPosition = new Vector2(0f, -(ArtTop + (LeastArt + more) * 0.5f));
+            _panel.sizeDelta = new Vector2(CardWidth, height + more);
+            var down = new Vector2(0f, -more);
+            _kicker.rectTransform.anchoredPosition += down;
+            _title.rectTransform.anchoredPosition += down;
+            _divider.rectTransform.anchoredPosition += down;
+            _story.rectTransform.anchoredPosition += down;
+            _orders.anchoredPosition += down;
+            foreach (var row in _rows) row.Rect.anchoredPosition += down;
+            _outcome.rectTransform.anchoredPosition += down;
+            _result.rectTransform.anchoredPosition += down;
+            foreach (var change in _changes) change.anchoredPosition += down;
+            _continue.Rect.anchoredPosition += down;
+        }
 
         private static IconId ChangeIcon(string change)
         {

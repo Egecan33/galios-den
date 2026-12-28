@@ -180,6 +180,11 @@ namespace GaliosDen.Game.UI
                 float t = y / 127f;
                 return new Color(1, 1, 1, 1f - t * t * (3f - 2f * t));
             }, Vector4.zero);
+            // Stretched across a screen, the edge pixels would blend with the empty atlas beside them and leave the ends bright.
+            var band = Fade.rect;
+            Fade = Sprite.Create(_chrome, new Rect(band.x + 2f, band.y + 1f, band.width - 4f, band.height - 2f), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+            Fade.name = "fade";
+            Fade.hideFlags = HideFlags.DontUnloadUnusedAsset;
 
             BuildPortrait();
             CardFace = CardSprite();
