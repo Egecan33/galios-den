@@ -8,6 +8,7 @@ using GaliosDen.Core.Locale;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Modes;
 using GaliosDen.Game.Art;
+using GaliosDen.Game.Characters;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -36,9 +37,12 @@ namespace GaliosDen.Game.UI
     }
 
     /// <summary>
-    /// The end of a run: ESCAPED or FALLEN written in, the heir's story line,
-    /// the numbers rolling up (floor, gold carried, banked, kills), then what
-    /// the run earned the family: feats, heirlooms, records, unlocks.
+    /// The end of a run. A 3D picture first (<see cref="EndScenes"/>): the grave
+    /// with the floor and the killer cut into its stone, or the heir walking out
+    /// into the morning with the gold. ESCAPED or FALLEN is written across its
+    /// foot, then the heir's story line, the four numbers landing one after the
+    /// other, then what the run earned the family: feats, heirlooms, records,
+    /// unlocks. The picture takes whatever height the lines leave it.
     /// </summary>
     public sealed class RunSummaryView : MonoBehaviour, IPointerClickHandler
     {
@@ -62,8 +66,13 @@ namespace GaliosDen.Game.UI
         /// <summary>The height a line takes, and what a line that wraps takes on top.</summary>
         private const float RowStep = 76f, WrapStep = 22f;
 
-        /// <summary>Where the parts hang under the top edge at 1920 tall; a taller phone lets the whole block down a little.</summary>
-        private const float BannerY = -190f, HeirY = -306f, StoryY = -392f, NumbersY = -636f, ExtrasY = -830f;
+        /// <summary>The picture's height: what is left over, between these two.</summary>
+        private const float LeastPicture = 360f, MostPicture = 1180f;
+
+        /// <summary>Where the parts stand from the picture's foot down; the banner lies across the foot itself.</summary>
+        private const float BannerY = 34f, HeirY = -68f, StoryY = -150f, NumbersY = -314f, ExtrasY = -428f;
+
+        private const float NumbersHeight = 196f;
 
         private const float LiveY = 236f + 118f, LiveHeight = 220f;
 
@@ -71,8 +80,15 @@ namespace GaliosDen.Game.UI
         private CanvasGroup _plateGroup;
         private readonly List<CanvasGroup> _extraGroups = new List<CanvasGroup>();
         private readonly List<Vector2> _extraSpots = new List<Vector2>();
-        private float _drop;
+        private float _foot;
         private float _spare;
+
+        private SceneStage _picture;
+        private Image _pictureFoot;
+        private readonly TextMeshProUGUI[] _carved = new TextMeshProUGUI[4];
+        private readonly CanvasGroup[] _cellGroups = new CanvasGroup[4];
+        private Coroutine _landing;
+        private bool _escaped;
         private float _shownAt;
         private bool _skipped;
 
@@ -133,7 +149,8 @@ namespace GaliosDen.Game.UI
             var chrome = _ui.Chrome;
             var type = _ui.Type;
             _group = _root.gameObject.AddComponent<CanvasGroup>();
-            chrome.Scrim(_root, "Scrim", 0.7f);
+            chrome.Scrim(_root, "Scrim", 0.86f);
+            BuildPicture();
             _glow = chrome.Sprite(_root, "Glow", UiArt.Glow, new Vector2(0.5f, 1f), new Vector2(0, -300), new Vector2(1500, 700), new Color(1f, 0.75f, 0.3f, 0.25f));
 
             var top = new Vector2(0.5f, 1f);
@@ -151,31 +168,33 @@ namespace GaliosDen.Game.UI
             _story = type.Text(_root, "Story", "", TextStyle.LoreItalic, top, new Vector2(0, StoryY), new Vector2(940, 100));
             _story.color = TypeKit.Parchment;
 
-            _panel = chrome.Panel(_root, "Numbers", top, new Vector2(0, NumbersY), new Vector2(1000, 340));
-            Rule(_panel, Vector2.zero, 880f, 0f);
-            Rule(_panel, Vector2.zero, 270f, 90f);
+            _panel = chrome.Panel(_root, "Numbers", top, new Vector2(0, NumbersY), new Vector2(1000, NumbersHeight));
             string[] names = { "FLOOR", "GOLD CARRIED", "GOLD BANKED", "KILLS" };
             for (int i = 0; i < 4; i++)
             {
-                float x = (i % 2 == 0 ? -1 : 1) * 245f;
-                float y = i < 2 ? 80f : -76f;
-                var cell = UiKit.Rect(_panel, "Cell", new Vector2(0.5f, 0.5f), new Vector2(x, y), new Vector2(470, 140));
+                float x = (i - 1.5f) * 240f;
+                if (i > 0) Rule(_panel, new Vector2(x - 120f, 0f), 150f, 90f);
+                var cell = UiKit.Rect(_panel, "Cell", new Vector2(0.5f, 0.5f), new Vector2(x, 0f), new Vector2(236, NumbersHeight - 20f));
                 _cells[i] = cell;
-                var number = type.Text(cell, "Value", "0", TextStyle.Number, new Vector2(0.5f, 0.5f), new Vector2(0, 20), new Vector2(460, 90));
-                number.fontSize = 80;
+                _cellGroups[i] = cell.gameObject.AddComponent<CanvasGroup>();
+                var number = type.Text(cell, "Value", "0", TextStyle.Number, new Vector2(0.5f, 0.5f), new Vector2(0, 38), new Vector2(232, 88));
+                number.enableAutoSizing = true;
+                number.fontSizeMax = 78;
+                number.fontSizeMin = 44;
                 number.textWrappingMode = TextWrappingModes.NoWrap;
                 _ui.Type.Gold(number, glow: false);
                 _numbers[i] = RollingNumber.On(number);
-                _labels[i] = type.Text(cell, "Label", names[i], TextStyle.Label, new Vector2(0.5f, 0.5f), new Vector2(0, -44), new Vector2(460, 40));
+                // Two words stand on two lines, so four numbers fit side by side in every language.
+                _labels[i] = type.Text(cell, "Label", names[i], TextStyle.Label, new Vector2(0.5f, 0.5f), new Vector2(0, -44), new Vector2(228, 72), TextAlignmentOptions.Top);
                 _labels[i].color = TypeKit.Parchment;
                 _labels[i].fontSize = UiSpace.MinText;
-                _labels[i].characterSpacing = 5f;
+                _labels[i].characterSpacing = 2f;
+                _labels[i].lineSpacing = -14f;
             }
 
             // One plate carries every line, so none of them is read off the bare room behind the summary.
             _extrasPlate = chrome.Panel(_root, "ExtrasPlate", top, new Vector2(0, ExtrasY), new Vector2(1000, 200), PanelStyle.Row);
             _extrasPlate.pivot = new Vector2(0.5f, 1f);
-            _extrasPlate.anchoredPosition = new Vector2(0, ExtrasY);
             _plateGroup = _extrasPlate.gameObject.AddComponent<CanvasGroup>();
             _plateGroup.blocksRaycasts = false;
             _extras = UiKit.Rect(_root, "Extras", top, new Vector2(0, ExtrasY), new Vector2(1000, 600), new Vector2(0.5f, 1f));
@@ -196,7 +215,7 @@ namespace GaliosDen.Game.UI
             _banner.text = end.Escaped ? "ESCAPED" : "FALLEN";
             if (end.Escaped) _ui.Type.Gold(_banner);
             else _ui.Type.Tinted(_banner, UiColors.Danger);
-            _glow.color = end.Escaped ? new Color(1f, 0.75f, 0.3f, 0.28f) : new Color(0.9f, 0.15f, 0.2f, 0.22f);
+            _glow.color = end.Escaped ? new Color(1f, 0.75f, 0.3f, 0.2f) : new Color(0.9f, 0.15f, 0.2f, 0.2f);
             MagicText.On(_banner).SpellIn(0.07f, true, 10f, 0.4f);
 
             var info = ModeCatalog.Get(end.Mode);
@@ -208,26 +227,24 @@ namespace GaliosDen.Game.UI
             MagicText.On(_story).SpellIn(0.012f, false, 0f, 0.2f);
 
             int banked = summary != null ? summary.GoldBanked : end.Escaped ? end.GoldCarried : 0;
-            _numbers[0].Roll(0, end.Floor, 0.5f);
-            _numbers[1].Roll(0, end.GoldCarried, 0.65f);
-            _numbers[2].Roll(0, banked, 0.8f);
-            _numbers[3].Roll(0, end.Kills, 0.95f);
             _labels[2].text = summary != null && summary.VaultKept > 0 ? "SENT HOME" : "GOLD BANKED";
-            for (int i = 0; i < 4; i++) Motion.Scale(_cells[i], 0.6f, 1f, 0.4f, Ease.OutBack, 0.45f + i * 0.12f);
 
-            // A tall phone has room to spare: the top block comes down a little instead of leaving it all in the middle.
+            // The lines come first, the picture takes the height they leave.
             float height = _root.rect.height;
-            _drop = Mathf.Clamp(height - 1920f, 0f, 480f) * 0.4f;
-            _banner.rectTransform.anchoredPosition = new Vector2(0, BannerY - _drop);
-            _heir.rectTransform.anchoredPosition = new Vector2(0, HeirY - _drop);
-            _story.rectTransform.anchoredPosition = new Vector2(0, StoryY - _drop);
-            _glow.rectTransform.anchoredPosition = new Vector2(0, -300 - _drop);
-            _extras.anchoredPosition = new Vector2(0, ExtrasY - _drop - 12f);
-            _extrasPlate.anchoredPosition = new Vector2(0, ExtrasY - _drop);
-            float floor = HasLive(summary) ? LiveY + LiveHeight * 0.5f : _continue.Rect.anchoredPosition.y + 70f;
-            _spare = height + ExtrasY - _drop - floor - UiSpace.M - 24f - MaxExtras * RowStep;
+            float floor = (HasLive(summary) ? LiveY + LiveHeight * 0.5f : _continue.Rect.anchoredPosition.y + 70f) + UiSpace.M;
+            _spare = height - LeastPicture + ExtrasY - floor - 24f - MaxExtras * RowStep;
 
             BuildExtras(end, summary, heir);
+            float lines = _extraRows.Count > 0 ? _extrasPlate.sizeDelta.y : 0f;
+            _foot = -Mathf.Clamp(height + ExtrasY - floor - lines, LeastPicture, MostPicture);
+            _banner.rectTransform.anchoredPosition = new Vector2(0, _foot + BannerY);
+            _heir.rectTransform.anchoredPosition = new Vector2(0, _foot + HeirY);
+            _story.rectTransform.anchoredPosition = new Vector2(0, _foot + StoryY);
+            _glow.rectTransform.anchoredPosition = new Vector2(0, _foot + BannerY);
+            _extras.anchoredPosition = new Vector2(0, _foot + ExtrasY - 12f);
+            _extrasPlate.anchoredPosition = new Vector2(0, _foot + ExtrasY);
+            _panel.anchoredPosition = new Vector2(0, _foot + NumbersY);
+            ShowPicture(end, summary, heir);
             _extrasPlate.gameObject.SetActive(_extraRows.Count > 0);
             ShowLive(summary);
             _shownAt = Time.unscaledTime;
@@ -237,8 +254,9 @@ namespace GaliosDen.Game.UI
             _continue.SetIcon(summary != null && summary.ChildrenAwait ? IconId.Family : IconId.Manor);
             Motion.Fade(_group, 0f, 1f, 0.3f);
             Motion.Scale(_continue.Rect, 0.5f, 1f, 0.4f, Ease.OutBack, 1.3f);
-            Motion.Move(_panel, new Vector2(0, NumbersY - _drop - 60f), new Vector2(0, NumbersY - _drop), 0.45f, Ease.OutBackSoft, 0.35f);
-            Motion.Fade(_plateGroup, 0f, 1f, 0.3f, Ease.OutCubic, 0.85f);
+            Motion.Fade(_plateGroup, 0f, 1f, 0.3f, Ease.OutCubic, FirstLine - 0.1f);
+            if (_landing != null) StopCoroutine(_landing);
+            _landing = StartCoroutine(Land(new[] { end.Floor, end.GoldCarried, banked, end.Kills }));
         }
 
         /// <summary>A tap anywhere but the button: the lines stop arriving one by one and all stand there.</summary>
@@ -252,9 +270,16 @@ namespace GaliosDen.Game.UI
             _skipped = true;
             MagicText.On(_banner).Finish();
             MagicText.On(_story).Finish();
-            foreach (var number in _numbers) number.Set(number.Value, false);
-            foreach (var cell in _cells) Settle(cell, cell.anchoredPosition);
-            Settle(_panel, new Vector2(0, NumbersY - _drop));
+            if (_landing != null) StopCoroutine(_landing);
+            _landing = null;
+            for (int i = 0; i < _numbers.Length; i++)
+            {
+                _numbers[i].Set(_values[i], false);
+                Settle(_cells[i], _cells[i].anchoredPosition);
+                Settle(_cellGroups[i]);
+            }
+
+            Settle(_panel, new Vector2(0, _foot + NumbersY));
             Settle(_continue.Rect, _continue.Rect.anchoredPosition);
             Settle(_plateGroup);
             for (int i = 0; i < _extraGroups.Count; i++)
@@ -266,6 +291,51 @@ namespace GaliosDen.Game.UI
             if (!_live.gameObject.activeSelf) return;
             Settle(_liveGroup);
             Settle(_live, new Vector2(0, LiveY));
+        }
+
+        /// <summary>When the first line under the numbers comes in: after the fourth number has landed.</summary>
+        private const float FirstLine = 1.5f;
+
+        private const float LandFrom = 0.45f, LandStep = 0.24f;
+
+        private readonly int[] _values = new int[4];
+
+        /// <summary>
+        /// The numbers in order: each drops onto the plate from above it, counts up, and the plate
+        /// gives a little under its weight.
+        /// </summary>
+        private IEnumerator Land(int[] values)
+        {
+            for (int i = 0; i < _numbers.Length; i++)
+            {
+                _values[i] = values[i];
+                Motion.Kill(_cells[i]);
+                Motion.Kill(_cellGroups[i]);
+                _cells[i].localScale = Vector3.one;
+                _cellGroups[i].alpha = 0f;
+                _numbers[i].Set(0, false);
+            }
+
+            yield return new WaitForSecondsRealtime(LandFrom);
+            var rest = new Vector2(0, _foot + NumbersY);
+            for (int i = 0; i < _numbers.Length; i++)
+            {
+                const float fall = 0.13f;
+                Motion.Fade(_cellGroups[i], 0f, 1f, 0.08f);
+                if (!Motion.Reduced) Motion.Scale(_cells[i], 1.55f, 1f, fall, Ease.InCubic);
+                _numbers[i].Roll(0, values[i], 0.05f);
+                yield return new WaitForSecondsRealtime(fall);
+                _ui.Play(i == 1 || i == 2 ? UiCue.Coin : UiCue.Tab);
+                if (!Motion.Reduced)
+                {
+                    Motion.Move(_panel, rest - new Vector2(0f, 11f), rest, 0.2f, Ease.OutCubic);
+                    Motion.Punch(_cells[i], 0.05f, 0.18f);
+                }
+
+                yield return new WaitForSecondsRealtime(LandStep - fall);
+            }
+
+            _landing = null;
         }
 
         private static void Settle(RectTransform rt, Vector2 spot)
@@ -286,6 +356,124 @@ namespace GaliosDen.Game.UI
         {
             var line = _ui.Chrome.Sprite(parent, "Rule", UiArt.Highlight, new Vector2(0.5f, 0.5f), at, new Vector2(length, 3f), UiColors.GoldFaint);
             line.rectTransform.localRotation = Quaternion.Euler(0, 0, degrees);
+        }
+
+        // ---------- The picture ----------
+
+        /// <summary>The picture over the banner (tests read it).</summary>
+        public SceneStage Picture => _picture;
+
+        /// <summary>What is cut into the headstone: the floor and the killer's name; empty after an escape.</summary>
+        public string Carving => _escaped || !_carved[1].gameObject.activeSelf ? string.Empty : _carved[1].text + (_carved[3].gameObject.activeSelf ? "\n" + _carved[3].text : string.Empty);
+
+        private void BuildPicture()
+        {
+            var ink = new Color(0.02f, 0.01f, 0.04f);
+            _picture = SceneStage.Create(_root, "Picture", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(1080, LeastPicture));
+            _picture.Rect.anchorMin = new Vector2(0f, 1f);
+            _picture.Rect.anchorMax = new Vector2(1f, 1f);
+
+            // Cut words: a pale lower edge first, the dark letter over it.
+            for (int i = 0; i < _carved.Length; i++)
+            {
+                bool dark = i % 2 == 1;
+                var word = _ui.Type.Text(_picture.Rect, dark ? "Carved" : "CarvedEdge", "", TextStyle.Subheading, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(400, 60));
+                word.textWrappingMode = TextWrappingModes.NoWrap;
+                word.color = dark ? Palette.Hex(0x2B2340) : new Color(0.86f, 0.83f, 0.96f, 0.6f);
+                word.characterSpacing = 1f;
+                _carved[i] = word;
+            }
+
+            _pictureFoot = _ui.Chrome.Sprite(_picture.Rect, "Foot", UiArt.Fade, new Vector2(0.5f, 0f), Vector2.zero, Vector2.zero, ink);
+            var foot = _pictureFoot.rectTransform;
+            foot.anchorMin = Vector2.zero;
+            foot.anchorMax = new Vector2(1f, 0f);
+            foot.pivot = new Vector2(0.5f, 0f);
+            foot.offsetMin = new Vector2(-4f, -4f);
+            foot.offsetMax = new Vector2(4f, 250f);
+        }
+
+        private void ShowPicture(RunEnd end, RunSummary summary, Heir heir)
+        {
+            _escaped = end.Escaped;
+            float tall = -_foot;
+            var rect = _picture.Rect;
+            rect.sizeDelta = new Vector2(0f, tall);
+            rect.anchoredPosition = new Vector2(0f, -tall * 0.5f);
+            float aspect = Mathf.Max(100f, rect.rect.width) / tall;
+            var crest = _ui.Chrome.Crest;
+            foreach (var word in _carved) word.gameObject.SetActive(!end.Escaped);
+            if (end.Escaped)
+            {
+                var spec = heir != null ? new HeroSpec(heir.Class, heir.Genes, heir.Look) : HeroSpec.Default;
+                EndScenes.Morning(_picture, spec, heir != null && _family != null ? _family.Gear.Loadout : null, end.GoldCarried, crest);
+                EndScenes.FrameMorning(_picture, aspect);
+                return;
+            }
+
+            GearLook? helmet = null, weapon = null;
+            if (summary != null)
+            {
+                // What the heir wore when they fell lies here; a class's plain kit stands in for an empty slot.
+                foreach (var item in summary.GearLeftEquipped) Lay(item, ref helmet, ref weapon);
+                foreach (var item in summary.GearBroke) Lay(item, ref helmet, ref weapon);
+            }
+
+            if (_family != null && heir != null)
+            {
+                foreach (var item in _family.Gear.Loadout) Lay(item, ref helmet, ref weapon);
+            }
+
+            EndScenes.Grave(_picture, heir != null ? heir.Class : HeroClassId.Knight, helmet, weapon, crest);
+            EndScenes.FrameGrave(_picture, aspect);
+            Carve(end);
+        }
+
+        private static void Lay(GearItem item, ref GearLook? helmet, ref GearLook? weapon)
+        {
+            if (item == null) return;
+            if (item.Slot == GearSlot.Helm) helmet ??= GearLook.Of(item);
+            else if (item.Slot == GearSlot.Weapon) weapon ??= GearLook.Of(item);
+        }
+
+        /// <summary>Cuts the floor and the killer into the stone, as large as the face allows; a name that would be too small to read is left to the line below.</summary>
+        private void Carve(RunEnd end)
+        {
+            float room = _picture.Place(EndScenes.StoneFace + new Vector3(EndScenes.StoneWidth * 0.5f, 0, 0)).x - _picture.Place(EndScenes.StoneFace - new Vector3(EndScenes.StoneWidth * 0.5f, 0, 0)).x;
+            string[] words = { "FLOOR " + end.Floor, end.Killer ?? string.Empty };
+            for (int w = 0; w < 2; w++)
+            {
+                float most = room * (w == 0 ? 0.2f : 0.15f);
+                var label = _carved[w * 2 + 1];
+                label.fontSize = 100f;
+                float wide = Mathf.Max(1f, TextPipe.Preferred(label, words[w], 4000f, 200f).x);
+                float size = Mathf.Min(most, 100f * room * 0.94f / wide);
+                bool fits = words[w].Length > 0 && size >= UiSpace.MinText;
+                for (int layer = 0; layer < 2; layer++)
+                {
+                    var word = _carved[w * 2 + layer];
+                    word.gameObject.SetActive(fits);
+                    word.text = words[w];
+                    word.fontSize = size;
+                    word.rectTransform.sizeDelta = new Vector2(room * 1.02f, size * 1.4f);
+                }
+            }
+
+            _picture.Shot += FollowStone;
+            FollowStone();
+        }
+
+        /// <summary>The words stay on the stone while the camera drifts.</summary>
+        private void FollowStone()
+        {
+            bool named = _carved[3].gameObject.activeSelf;
+            for (int i = 0; i < _carved.Length; i++)
+            {
+                if (!_carved[i].gameObject.activeSelf) continue;
+                float up = i < 2 ? (named ? 0.2f : 0.02f) : -0.22f;
+                float lip = _carved[i].fontSize * 0.045f;
+                _carved[i].rectTransform.anchoredPosition = _picture.Place(EndScenes.StoneFace + new Vector3(0f, up, 0f)) - (i % 2 == 0 ? new Vector2(-lip * 0.6f, lip) : Vector2.zero);
+            }
         }
 
         private void BuildLive()
@@ -423,6 +611,7 @@ namespace GaliosDen.Game.UI
         public void Hide()
         {
             if (!_root.gameObject.activeSelf) return;
+            _picture.Clear();
             _root.gameObject.SetActive(false);
         }
 
@@ -617,8 +806,8 @@ namespace GaliosDen.Game.UI
             row.sizeDelta = new Vector2(940, height);
             var spot = new Vector2(0, -y - RowStep * 0.5f - (height - 68f) * 0.5f);
             row.anchoredPosition = spot;
-            Motion.Fade(group, 0f, 1f, 0.25f, Ease.OutCubic, 0.95f + n * 0.1f);
-            Motion.Move(row, spot + new Vector2(-40, 0), spot, 0.3f, Ease.OutCubic, 0.95f + n * 0.1f);
+            Motion.Fade(group, 0f, 1f, 0.25f, Ease.OutCubic, FirstLine + n * 0.09f);
+            Motion.Move(row, spot + new Vector2(-40, 0), spot, 0.3f, Ease.OutCubic, FirstLine + n * 0.09f);
             _extraRows.Add(row.gameObject);
             _extraGroups.Add(group);
             _extraSpots.Add(spot);
