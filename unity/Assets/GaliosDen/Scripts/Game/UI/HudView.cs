@@ -351,6 +351,7 @@ namespace GaliosDen.Game.UI
             _hintGroup = _hintBox.gameObject.AddComponent<CanvasGroup>();
             _hintGroup.blocksRaycasts = false;
             _hint = type.Text(_hintBox, "Text", "", TextStyle.BodyStrong, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(820, 100));
+            TextPipe.On(_hint).Tied = true;
             _hint.fontSize = 36;
             type.Shaded(_hint);
             BackWithPlate(_hint, new Vector2(28, HintPlate));
