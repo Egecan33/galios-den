@@ -98,9 +98,14 @@ namespace GaliosDen.Game.UI
         {
             _chip = _ui.Chrome.Panel(_root, "Chip", new Vector2(1f, Height), new Vector2(-Size.x * 0.5f - 24f, 0f), Size, PanelStyle.Row);
             _group = _chip.gameObject.AddComponent<CanvasGroup>();
-            var kicker = _ui.Type.Text(_chip, "Kicker", "NEW TIP  ·  TAP TO READ", TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(Size.x - 48f, 34f));
+            var kicker = _ui.Type.Text(_chip, "Kicker", "NEW TIP  ·  TAP TO READ", TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(Size.x - 24f, 36f));
             kicker.color = UiColors.Gold;
             kicker.fontSize = UiSpace.MinText;
+            // One line in every language: the longest (Italian) gives up a little size instead of a second line.
+            kicker.textWrappingMode = TextWrappingModes.NoWrap;
+            kicker.enableAutoSizing = true;
+            kicker.fontSizeMin = 26f;
+            kicker.fontSizeMax = UiSpace.MinText;
             _title = _ui.Type.Text(_chip, "Title", "", TextStyle.Label, new Vector2(0.5f, 0f), new Vector2(0f, 38f), new Vector2(Size.x - 48f, 50f));
             _title.textWrappingMode = TextWrappingModes.NoWrap;
             _title.enableAutoSizing = true;

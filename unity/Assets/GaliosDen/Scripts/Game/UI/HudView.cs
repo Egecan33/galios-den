@@ -277,6 +277,7 @@ namespace GaliosDen.Game.UI
                 _focus[i] = chrome.Sprite(_focusRow, "Pip", UiArt.Pill, new Vector2(0, 0.5f), Vector2.zero, new Vector2(80, FocusPipHeight), UiColors.Magic, true);
                 _focus[i].pixelsPerUnitMultiplier = 64f / FocusPipHeight;
                 _focus[i].rectTransform.pivot = new Vector2(0, 0.5f);
+                _focus[i].gameObject.AddComponent<VerticalGradient>().Set(Color.white, new Color(0.62f, 0.62f, 0.68f, 1f));
             }
 
             _focusRow.gameObject.SetActive(false);
