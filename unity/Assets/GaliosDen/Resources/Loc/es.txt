@@ -14810,3 +14810,194 @@ msgstr "AHORA una vez por descenso"
 
 msgid "NO EFFECT IN THIS MODE"
 msgstr "SIN EFECTO EN ESTE MODO"
+
+# 1.0 keep
+
+#. Settings: the slider for every sound but the music
+msgid "Effects"
+msgstr "Efectos"
+
+#. Settings, under Music: opens the list of tracks
+msgid "Track list"
+msgstr "Lista de pistas"
+
+#. Settings, under Effects: what it turns down
+msgid "Fights, rooms"
+msgstr "Combates, salas"
+
+#. Settings: a sound slider at zero
+msgid "Off"
+msgstr "Apagado"
+
+#. Pause: silences everything; the other state is SOUND ON
+msgid "MUTE"
+msgstr "SIN SONIDO"
+
+#. The track list while Music is at zero
+msgid "The music is turned off. Its slider in Settings turns it up."
+msgstr "La música está apagada. Súbela con su control en Ajustes."
+
+#. Settings: opens the page that takes the house to another device
+msgid "Save backup"
+msgstr "Copia de la casa"
+
+#. Settings, under Save backup
+msgid "Take your house to another device"
+msgstr "Lleva tu casa a otro dispositivo"
+
+#. Settings, under Save backup, on Safari only
+msgid "This browser clears it after a week away"
+msgstr "Este navegador la borra tras una semana sin entrar"
+
+#. The backup page's title
+msgid "SAVE BACKUP"
+msgstr "COPIA DE LA CASA"
+
+#. The backup page
+msgid "A code holds the whole house: heirs, gold, gear and Codex. It opens on the web, on Android and on a Mac."
+msgstr "Un código guarda toda la casa: herederos, oro, equipo y Códice. Se abre en la web, en Android y en un Mac."
+
+#. Backup page, heading over COPY CODE and SAVE FILE
+msgid "TAKE THIS HOUSE WITH YOU"
+msgstr "LLÉVATE ESTA CASA"
+
+msgid "COPY CODE"
+msgstr "COPIAR CÓDIGO"
+
+msgid "SAVE FILE"
+msgstr "GUARDAR ARCHIVO"
+
+#. Backup page, heading over PASTE CODE and OPEN FILE
+msgid "BRING A HOUSE HERE"
+msgstr "TRAE UNA CASA"
+
+msgid "PASTE CODE"
+msgstr "PEGAR CÓDIGO"
+
+msgid "OPEN FILE"
+msgstr "ABRIR ARCHIVO"
+
+#. Backup page: the house the last replacing sent away
+msgid "The house here before"
+msgstr "La casa que estaba antes"
+
+msgid "BRING BACK"
+msgstr "RECUPERAR"
+
+#. Backup page, on Safari only
+msgid "This browser clears a game's data after a week without a visit. A code brings your house back."
+msgstr "Este navegador borra los datos de un juego tras una semana sin visitas. Un código recupera tu casa."
+
+#. Over the box with the code
+msgid "This is your house's code. Copy all of it."
+msgstr "Este es el código de tu casa. Cópialo entero."
+
+msgid "The code is copied. Paste it into a note or a message to yourself."
+msgstr "Código copiado. Pégalo en una nota o en un mensaje para ti."
+
+msgid "The code could not be copied."
+msgstr "No se pudo copiar el código."
+
+#. {file}: its name or place
+msgid "The file is saved: {file}"
+msgstr "Archivo guardado: {file}"
+
+msgid "The file could not be saved."
+msgstr "No se pudo guardar el archivo."
+
+#. Over the empty box
+msgid "Paste the code of the house here."
+msgstr "Pega aquí el código de la casa."
+
+msgid "PASTE"
+msgstr "PEGAR"
+
+#. Over the device's own file window
+msgid "Choose the file your house was saved in."
+msgstr "Elige el archivo en el que guardaste tu casa."
+
+msgid "The file could not be opened."
+msgstr "No se pudo abrir el archivo."
+
+#. The question before a code replaces the house
+msgid "REPLACE YOUR HOUSE?"
+msgstr "¿REEMPLAZAR TU CASA?"
+
+#. Over the house in the code
+msgid "COMES IN"
+msgstr "LLEGA"
+
+#. Over the house that is here now
+msgid "LEAVES"
+msgstr "SE VA"
+
+msgid "REPLACE IT"
+msgstr "REEMPLAZAR"
+
+msgid "Your house is kept as a backup copy and can come back from this page."
+msgstr "Tu casa queda guardada como copia y puede volver desde esta página."
+
+#. The same, while a descent waits to be continued
+msgid "Your house is kept as a backup copy and can come back from this page. Its waiting descent ends here."
+msgstr "Tu casa queda guardada como copia y puede volver desde esta página. Su descenso en espera termina aquí."
+
+#. The device has no space left
+msgid "There is no room here to keep both houses. Nothing was changed."
+msgstr "Aquí no hay sitio para guardar las dos casas. No se cambió nada."
+
+#. A house's line; the generation is a Roman number
+msgid "Year {year}  ·  Generation {generation}  ·  {gold} gold"
+msgstr "Año {year}  ·  Generación {generation}  ·  {gold} de oro"
+
+msgid "There is no house code in this text."
+msgstr "En este texto no hay ningún código de casa."
+
+msgid "The end of this code is missing. Copy all of it and try again."
+msgstr "Falta el final del código. Cópialo entero e inténtalo otra vez."
+
+msgid "Some letters of this code were changed on the way. Copy it again."
+msgstr "Algunas letras del código cambiaron por el camino. Cópialo otra vez."
+
+msgid "This code is from a newer version of the game. Update this one first."
+msgstr "Este código es de una versión más nueva del juego. Actualiza primero este."
+
+#. Only in the developer's mode
+msgid "Developer houses and players' houses do not mix."
+msgstr "Las casas de desarrollo y las de los jugadores no se mezclan."
+
+msgid "The house in this code cannot be read."
+msgstr "No se puede leer la casa de este código."
+
+#. The run's summary, and the page with its picture
+msgid "SHARE"
+msgstr "COMPARTIR"
+
+#. Where no share sheet can be opened
+msgid "SAVE PICTURE"
+msgstr "GUARDAR IMAGEN"
+
+msgid "The picture is ready."
+msgstr "La imagen está lista."
+
+msgid "The picture could not be saved."
+msgstr "No se pudo guardar la imagen."
+
+#. {file}: its name or place
+msgid "The picture is saved: {file}"
+msgstr "Imagen guardada: {file}"
+
+#. Android, beside the share sheet
+msgid "A copy is in the phone's Pictures folder."
+msgstr "Hay una copia en la carpeta Imágenes del teléfono."
+
+#. On the shared picture, after the house
+msgid "Year {year}"
+msgstr "Año {year}"
+
+#. On the shared picture, under the number
+msgid "GOLD"
+msgstr "ORO"
+
+#. On the shared picture; the generation is a Roman number (same in German)
+msgid "{class}  ·  Generation {generation}"
+msgstr "{class}  ·  Generación {generation}"

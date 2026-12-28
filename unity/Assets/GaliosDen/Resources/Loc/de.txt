@@ -14798,3 +14798,194 @@ msgstr "JETZT einmal pro Abstieg"
 
 msgid "NO EFFECT IN THIS MODE"
 msgstr "IN DIESEM MODUS OHNE WIRKUNG"
+
+# 1.0 keep
+
+#. Settings: the slider for every sound but the music
+msgid "Effects"
+msgstr "Effekte"
+
+#. Settings, under Music: opens the list of tracks
+msgid "Track list"
+msgstr "Titelliste"
+
+#. Settings, under Effects: what it turns down
+msgid "Fights, rooms"
+msgstr "Kämpfe, Räume"
+
+#. Settings: a sound slider at zero
+msgid "Off"
+msgstr "Aus"
+
+#. Pause: silences everything; the other state is SOUND ON
+msgid "MUTE"
+msgstr "TON AUS"
+
+#. The track list while Music is at zero
+msgid "The music is turned off. Its slider in Settings turns it up."
+msgstr "Die Musik ist aus. Der Regler in den Einstellungen dreht sie auf."
+
+#. Settings: opens the page that takes the house to another device
+msgid "Save backup"
+msgstr "Haus sichern"
+
+#. Settings, under Save backup
+msgid "Take your house to another device"
+msgstr "Nimm dein Haus auf ein anderes Gerät mit"
+
+#. Settings, under Save backup, on Safari only
+msgid "This browser clears it after a week away"
+msgstr "Dieser Browser löscht es nach einer Woche Pause"
+
+#. The backup page's title
+msgid "SAVE BACKUP"
+msgstr "HAUS SICHERN"
+
+#. The backup page
+msgid "A code holds the whole house: heirs, gold, gear and Codex. It opens on the web, on Android and on a Mac."
+msgstr "Ein Code enthält das ganze Haus: Erben, Gold, Ausrüstung und Kodex. Er läuft im Web, auf Android und auf dem Mac."
+
+#. Backup page, heading over COPY CODE and SAVE FILE
+msgid "TAKE THIS HOUSE WITH YOU"
+msgstr "DIESES HAUS MITNEHMEN"
+
+msgid "COPY CODE"
+msgstr "CODE KOPIEREN"
+
+msgid "SAVE FILE"
+msgstr "DATEI SICHERN"
+
+#. Backup page, heading over PASTE CODE and OPEN FILE
+msgid "BRING A HOUSE HERE"
+msgstr "EIN HAUS HERHOLEN"
+
+msgid "PASTE CODE"
+msgstr "CODE EINFÜGEN"
+
+msgid "OPEN FILE"
+msgstr "DATEI ÖFFNEN"
+
+#. Backup page: the house the last replacing sent away
+msgid "The house here before"
+msgstr "Das Haus von vorher"
+
+msgid "BRING BACK"
+msgstr "ZURÜCKHOLEN"
+
+#. Backup page, on Safari only
+msgid "This browser clears a game's data after a week without a visit. A code brings your house back."
+msgstr "Dieser Browser löscht Spieldaten nach einer Woche ohne Besuch. Ein Code holt dein Haus zurück."
+
+#. Over the box with the code
+msgid "This is your house's code. Copy all of it."
+msgstr "Das ist der Code deines Hauses. Kopiere ihn ganz."
+
+msgid "The code is copied. Paste it into a note or a message to yourself."
+msgstr "Der Code ist kopiert. Füge ihn in eine Notiz oder eine Nachricht an dich selbst ein."
+
+msgid "The code could not be copied."
+msgstr "Der Code ließ sich nicht kopieren."
+
+#. {file}: its name or place
+msgid "The file is saved: {file}"
+msgstr "Datei gesichert: {file}"
+
+msgid "The file could not be saved."
+msgstr "Die Datei ließ sich nicht sichern."
+
+#. Over the empty box
+msgid "Paste the code of the house here."
+msgstr "Füge hier den Code des Hauses ein."
+
+msgid "PASTE"
+msgstr "EINFÜGEN"
+
+#. Over the device's own file window
+msgid "Choose the file your house was saved in."
+msgstr "Wähle die Datei, in der dein Haus gesichert ist."
+
+msgid "The file could not be opened."
+msgstr "Die Datei ließ sich nicht öffnen."
+
+#. The question before a code replaces the house
+msgid "REPLACE YOUR HOUSE?"
+msgstr "DEIN HAUS ERSETZEN?"
+
+#. Over the house in the code
+msgid "COMES IN"
+msgstr "ES KOMMT"
+
+#. Over the house that is here now
+msgid "LEAVES"
+msgstr "ES GEHT"
+
+msgid "REPLACE IT"
+msgstr "ERSETZEN"
+
+msgid "Your house is kept as a backup copy and can come back from this page."
+msgstr "Dein Haus bleibt als Sicherung erhalten und kann von dieser Seite zurückkommen."
+
+#. The same, while a descent waits to be continued
+msgid "Your house is kept as a backup copy and can come back from this page. Its waiting descent ends here."
+msgstr "Dein Haus bleibt als Sicherung erhalten und kann von dieser Seite zurückkommen. Sein wartender Abstieg endet hier."
+
+#. The device has no space left
+msgid "There is no room here to keep both houses. Nothing was changed."
+msgstr "Hier ist kein Platz für beide Häuser. Nichts wurde geändert."
+
+#. A house's line; the generation is a Roman number
+msgid "Year {year}  ·  Generation {generation}  ·  {gold} gold"
+msgstr "Jahr {year}  ·  Generation {generation}  ·  {gold} Gold"
+
+msgid "There is no house code in this text."
+msgstr "In diesem Text steht kein Haus-Code."
+
+msgid "The end of this code is missing. Copy all of it and try again."
+msgstr "Das Ende des Codes fehlt. Kopiere ihn ganz und versuch es noch einmal."
+
+msgid "Some letters of this code were changed on the way. Copy it again."
+msgstr "Einige Zeichen des Codes wurden unterwegs verändert. Kopiere ihn noch einmal."
+
+msgid "This code is from a newer version of the game. Update this one first."
+msgstr "Dieser Code stammt aus einer neueren Version des Spiels. Aktualisiere dieses Spiel zuerst."
+
+#. Only in the developer's mode
+msgid "Developer houses and players' houses do not mix."
+msgstr "Entwicklerhäuser und Spielerhäuser werden nicht gemischt."
+
+msgid "The house in this code cannot be read."
+msgstr "Das Haus in diesem Code lässt sich nicht lesen."
+
+#. The run's summary, and the page with its picture
+msgid "SHARE"
+msgstr "TEILEN"
+
+#. Where no share sheet can be opened
+msgid "SAVE PICTURE"
+msgstr "BILD SICHERN"
+
+msgid "The picture is ready."
+msgstr "Das Bild ist fertig."
+
+msgid "The picture could not be saved."
+msgstr "Das Bild ließ sich nicht sichern."
+
+#. {file}: its name or place
+msgid "The picture is saved: {file}"
+msgstr "Bild gesichert: {file}"
+
+#. Android, beside the share sheet
+msgid "A copy is in the phone's Pictures folder."
+msgstr "Eine Kopie liegt im Bilder-Ordner des Telefons."
+
+#. On the shared picture, after the house
+msgid "Year {year}"
+msgstr "Jahr {year}"
+
+#. On the shared picture, under the number
+msgid "GOLD"
+msgstr "GOLD"
+
+#. On the shared picture; the generation is a Roman number (same in German)
+msgid "{class}  ·  Generation {generation}"
+msgstr "{class}  ·  Generation {generation}"

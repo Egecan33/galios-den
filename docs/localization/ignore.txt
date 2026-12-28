@@ -235,3 +235,35 @@ listRows={…}
 listRow={…}pt
 listHeight={…}pt
 listView={…}pt
+# Moving a house and sharing a run (1.0 keep): names of objects, calls to the device, a file's name.
+com.gabaliosden.files.HouseFiles
+$Answer
+saveText
+openText
+sendPicture
+on run argv
+POSIX path of (choose file name with prompt (item 1 of argv) default name (item 2 of argv))
+POSIX path of (choose file with prompt (item 1 of argv))
+end run
+Present
+Out
+Copy
+SaveFile
+In
+Paste
+OpenFile
+Status
+Forgets
+Replace house
+ComesIn
+Comes
+LeavesHere
+MusicRow
+EffectsRow
+Slider
+RunPicture
+Who
+House
+Share run
+HOME
+gabalios-den-{0}-floor-{1}-year-{2}
