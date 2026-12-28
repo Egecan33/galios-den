@@ -20,7 +20,7 @@ In this order. Steps 1 to 3 cost nothing and can be done today; steps 4 and 5 co
 
 ### 1. Finish the rename first
 
-The game's title is **Gabalio's Den**: the Hall, the web page and, since 1.0.0, the name under the app's icon (`ProjectSetup.ProductName`) all say it. No save depends on that name. The store listings in `docs/store/` and the editor menu names still say "Galio's Den" and need changing before a store build. Read [the name risk](#1-the-name) too. The bundle identifier `com.egecanaktan.galiosden` and the store name cannot be changed quietly after the first release, so it is cheap to settle now and expensive later. The identifier is already neutral.
+The game's title is **Gabalio's Den**: the Hall, the web page and, since 1.0.0, the name under the app's icon (`ProjectSetup.ProductName`) all say it. No save depends on that name. Only the editor's own menu keeps the old spelling. Read [the name risk](#1-the-name) too. The bundle identifier `com.egecanaktan.galiosden` and the store name cannot be changed quietly after the first release, so it is cheap to settle now and expensive later. The identifier is already neutral.
 
 ### 2. Install a Unity editor that the stores accept, with both modules
 
