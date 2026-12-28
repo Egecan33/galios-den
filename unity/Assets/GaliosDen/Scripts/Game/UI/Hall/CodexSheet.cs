@@ -21,6 +21,12 @@ namespace GaliosDen.Game.UI
     {
         private const float PictureSize = 500f;
         private const float PictureTop = 34f;
+
+        /// <summary>The biggest a picture grows where the facts leave the card room: a creature's photo, and any other picture.</summary>
+        private const float PhotoMost = 900f, PictureMost = 700f;
+
+        /// <summary>Under the facts: the arrows and the count, at the same place on every page so a thumb can stay on one.</summary>
+        private const float FootBar = 156f;
         private const float BodyFont = 34f;
         private const float ChipHeight = 74f;
 
@@ -56,6 +62,9 @@ namespace GaliosDen.Game.UI
         private TextMeshProUGUI _related;
         private IReadOnlyList<CodexEntry> _list;
         private Color _tint;
+        private float _size = PictureSize;
+        private Vector2 _pictureAt;
+        private Vector2 _laidFor;
         private Func<string, CodexEntry> _find;
 
         private sealed class Chip
@@ -154,17 +163,15 @@ namespace GaliosDen.Game.UI
             _live.raycastTarget = false;
             _live.material = CodexPhotos.LiveMaterial;
 
-            _previous = _ui.Chrome.Button(_panel, "Previous", null, new Vector2(0f, 1f), new Vector2(84f, -PictureTop - PictureSize * 0.5f), new Vector2(104f, 104f), ButtonKind.Secondary, () => Step(-1), IconId.ChevronLeft);
-            _next = _ui.Chrome.Button(_panel, "Next", null, new Vector2(1f, 1f), new Vector2(-84f, -PictureTop - PictureSize * 0.5f), new Vector2(104f, 104f), ButtonKind.Secondary, () => Step(1), IconId.ChevronRight);
+            _previous = _ui.Chrome.Button(_panel, "Previous", null, new Vector2(0f, 0f), new Vector2(210f, 84f), new Vector2(104f, 104f), ButtonKind.Secondary, () => Step(-1), IconId.ChevronLeft);
+            _next = _ui.Chrome.Button(_panel, "Next", null, new Vector2(1f, 0f), new Vector2(-210f, 84f), new Vector2(104f, 104f), ButtonKind.Secondary, () => Step(1), IconId.ChevronRight);
             _ui.Chrome.Button(_panel, "Close", null, new Vector2(1f, 1f), new Vector2(-70f, -70f), new Vector2(96f, 96f), ButtonKind.Quiet, Close, IconId.Close);
 
-            float y = PictureTop + PictureSize + 18f;
-            _position = _ui.Type.Text(_panel, "Position", string.Empty, TextStyle.Label, top, new Vector2(0f, -y - 16f), new Vector2(300f, 42f));
+            _position = _ui.Type.Text(_panel, "Position", string.Empty, TextStyle.Label, new Vector2(0.5f, 0f), new Vector2(0f, 84f), new Vector2(300f, 42f));
             _position.fontSize = UiSpace.MinText;
             _position.color = TypeKit.Parchment;
             _position.textWrappingMode = TextWrappingModes.NoWrap;
-            y += 40f;
-            _kicker = _ui.Type.Text(_panel, "Kicker", string.Empty, TextStyle.Label, top, new Vector2(0f, -y - 18f), new Vector2(860f, 40f));
+            _kicker = _ui.Type.Text(_panel, "Kicker", string.Empty, TextStyle.Label, top, Vector2.zero, new Vector2(860f, 40f));
             _kicker.color = UiColors.Gold;
             _kicker.fontSize = 30f;
             _kicker.textWrappingMode = TextWrappingModes.NoWrap;
@@ -172,15 +179,13 @@ namespace GaliosDen.Game.UI
             _kicker.fontSizeMin = 22f;
             _kicker.fontSizeMax = 30f;
             _kicker.overflowMode = TextOverflowModes.Ellipsis;
-            y += 40f;
-            _title = _ui.Type.Text(_panel, "Title", string.Empty, TextStyle.Heading, top, new Vector2(0f, -y - 38f), new Vector2(880f, 76f));
+            _title = _ui.Type.Text(_panel, "Title", string.Empty, TextStyle.Heading, top, Vector2.zero, new Vector2(880f, 76f));
             _title.textWrappingMode = TextWrappingModes.NoWrap;
             _title.enableAutoSizing = true;
             _title.fontSizeMin = 36f;
             _title.fontSizeMax = 60f;
             _title.overflowMode = TextOverflowModes.Ellipsis;
-            y += 84f;
-            _verbPlate = _ui.Chrome.Sprite(_panel, "VerbPlate", UiArt.Pill, top, new Vector2(0f, -y - 28f), new Vector2(300f, 56f), new Color(0.16f, 0.12f, 0.2f, 0.95f), true).rectTransform;
+            _verbPlate = _ui.Chrome.Sprite(_panel, "VerbPlate", UiArt.Pill, top, Vector2.zero, new Vector2(300f, 56f), new Color(0.16f, 0.12f, 0.2f, 0.95f), true).rectTransform;
             _verb = _ui.Type.Text(_verbPlate, "Verb", string.Empty, TextStyle.Label, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(280f, 50f));
             _verb.color = UiColors.Gold;
             _verbKeys = KeyRow.Create(_panel, "VerbKeys", 54f, LayVerb);
@@ -193,7 +198,7 @@ namespace GaliosDen.Game.UI
             _verb.overflowMode = TextOverflowModes.Ellipsis;
 
             _body = UiKit.Stretch(_panel, "BodyHolder");
-            _scroll = UiKit.Scroll(_body, "Body", new Vector4(44f, 34f, 44f, 0f), out _content);
+            _scroll = UiKit.Scroll(_body, "Body", new Vector4(44f, 0f, 44f, 0f), out _content);
             _ui.Chrome.Divider(_body, new Vector2(0.5f, 1f), new Vector2(0f, 6f), 640f, 0.6f);
         }
 
@@ -222,7 +227,7 @@ namespace GaliosDen.Game.UI
             int index = (Index + direction + _list.Count) % _list.Count;
             Present(index);
             if (Paper != null) Motion.Move(_paper.Rect, _paper.Rect.anchoredPosition + new Vector2(direction * 90f, 0f), _paper.Rect.anchoredPosition, 0.22f, Ease.OutCubic);
-            Motion.Move(_picture, new Vector2(direction * 90f, -PictureTop - PictureSize * 0.5f), new Vector2(0f, -PictureTop - PictureSize * 0.5f), 0.22f, Ease.OutCubic);
+            Motion.Move(_picture, _pictureAt + new Vector2(direction * 90f, 0f), _pictureAt, 0.22f, Ease.OutCubic);
         }
 
         public void Close() => Close(false);
@@ -253,9 +258,8 @@ namespace GaliosDen.Game.UI
             bool several = _list.Count > 1;
             _previous.gameObject.SetActive(several);
             _next.gameObject.SetActive(several);
+            _position.gameObject.SetActive(several);
             _position.text = (index + 1) + " / " + _list.Count;
-
-            ShowPicture(entry.Picture, known);
 
             _kicker.text = entry.Kicker ?? string.Empty;
             _title.text = entry.Name;
@@ -269,13 +273,44 @@ namespace GaliosDen.Game.UI
                 _verb.rectTransform.sizeDelta = new Vector2(_verbPlate.sizeDelta.x - 30f, 50f);
             }
 
+            float facts = FillBody(entry);
+            Arrange(facts, entry.Picture.IsPhoto, verb, several);
             _verbKeys.Show(verb ? entry.Keys : null);
-
-            float bodyTop = PictureTop + PictureSize + 18f + 40f + 40f + 84f + (verb ? 72f : 8f);
-            _body.offsetMax = new Vector2(0f, -bodyTop);
-            FillBody(entry);
+            ShowPicture(entry.Picture, known);
             HoldUp(entry.Page, known);
+            _laidFor = _panel.rect.size;
             Showing?.Invoke(entry);
+        }
+
+        /// <summary>
+        /// Shares the card out: the facts take what they need, the picture grows
+        /// into what they leave (a new creature's page has little to say yet),
+        /// and what is left over after that goes above and below.
+        /// </summary>
+        private void Arrange(float facts, bool photo, bool verb, bool several)
+        {
+            float foot = several ? FootBar : 30f, under = 18f + 40f + 84f + (verb ? 72f : 8f);
+            float room = _panel.rect.height - PictureTop - under - foot - facts;
+            _size = Mathf.Clamp(room, PictureSize, photo ? PhotoMost : PictureMost);
+            float top = PictureTop + Mathf.Min(150f, Mathf.Max(0f, room - _size) * 0.35f);
+            _pictureAt = new Vector2(0f, -top - _size * 0.5f);
+            Motion.Kill(_picture);
+            _picture.anchoredPosition = _pictureAt;
+            _picture.localScale = Vector3.one * (_size / PictureSize);
+            float y = top + _size + 18f;
+            _kicker.rectTransform.anchoredPosition = new Vector2(0f, -y - 18f);
+            y += 40f;
+            _title.rectTransform.anchoredPosition = new Vector2(0f, -y - 38f);
+            y += 84f;
+            _verbPlate.anchoredPosition = new Vector2(0f, -y - 28f);
+            _body.offsetMin = new Vector2(0f, foot);
+            _body.offsetMax = new Vector2(0f, -(top + _size + under));
+        }
+
+        /// <summary>A window that changes shape while a page is open shares its card out again.</summary>
+        private void LateUpdate()
+        {
+            if (Open && _list != null && _laidFor != _panel.rect.size) Present(Index);
         }
 
         private LedgerPaper _paper;
@@ -295,25 +330,16 @@ namespace GaliosDen.Game.UI
             _title.gameObject.SetActive(!up);
             _body.gameObject.SetActive(!up);
             if (_paper != null) _paper.gameObject.SetActive(up);
-            float side = 84f, y = -PictureTop - PictureSize * 0.5f, count = -PictureTop - PictureSize - 34f;
-            if (up)
-            {
-                if (_paper == null) _paper = LedgerPaper.Create(_ui, _panel, new Vector2(0.5f, 1f));
-                const float over = 128f, under = 170f;
-                var room = _panel.rect;
-                float scale = Mathf.Min(1f, Mathf.Min((room.height - over - under) / LedgerPaper.Height, (room.width - 56f) / LedgerPaper.Width));
-                float high = LedgerPaper.Height * scale;
-                float drop = Mathf.Max(0f, (room.height - over - under - high) * 0.5f);
-                _paper.Rect.localScale = Vector3.one * scale;
-                _paper.Rect.anchoredPosition = new Vector2(0f, -over - drop - high * 0.5f);
-                _paper.Write(page, found);
-                side = room.width * 0.5f - 210f;
-                y = count = -over - drop - high - 84f;
-            }
-
-            _previous.Rect.anchoredPosition = new Vector2(side, y);
-            _next.Rect.anchoredPosition = new Vector2(-side, y);
-            _position.rectTransform.anchoredPosition = new Vector2(0f, count);
+            if (!up) return;
+            if (_paper == null) _paper = LedgerPaper.Create(_ui, _panel, new Vector2(0.5f, 1f));
+            const float over = 128f, under = 170f;
+            var room = _panel.rect;
+            float scale = Mathf.Min(1f, Mathf.Min((room.height - over - under) / LedgerPaper.Height, (room.width - 56f) / LedgerPaper.Width));
+            float high = LedgerPaper.Height * scale;
+            float drop = Mathf.Max(0f, (room.height - over - under - high) * 0.5f);
+            _paper.Rect.localScale = Vector3.one * scale;
+            _paper.Rect.anchoredPosition = new Vector2(0f, -over - drop - high * 0.5f);
+            _paper.Write(page, found);
         }
 
         /// <summary>The verb's plate and, while keys are in use, its keys beside it, centred together.</summary>
@@ -381,7 +407,7 @@ namespace GaliosDen.Game.UI
                 case CodexPictureKind.Enemy:
                 case CodexPictureKind.Heir:
                 case CodexPictureKind.Gear:
-                    var texture = _photos != null ? _photos.Live(PhotoSubject.Of(picture), PhotoView.PixelsOf(_live.rectTransform)) : null;
+                    var texture = _photos != null ? _photos.Live(PhotoSubject.Of(picture), Mathf.CeilToInt(PhotoView.PixelsOf(_live.rectTransform) * _size / PictureSize), CodexPhotos.SheetSize) : null;
                     if (texture == null)
                     {
                         ShowMedallion(picture.Icon, UiColors.ObsidianRow, known ? picture.Ink : TypeKit.Faint);
@@ -418,7 +444,8 @@ namespace GaliosDen.Game.UI
             _badge.transform.SetAsLastSibling();
         }
 
-        private void FillBody(CodexEntry entry)
+        /// <summary>Writes the facts, the scene's button and the related pages; returns the height they take.</summary>
+        private float FillBody(CodexEntry entry)
         {
             float width = _content.rect.width;
             if (width <= 1f) width = Mathf.Max(400f, _panel.rect.width - 88f);
@@ -508,6 +535,7 @@ namespace GaliosDen.Game.UI
             _content.sizeDelta = new Vector2(0f, y + 20f);
             _content.anchoredPosition = Vector2.zero;
             _scroll.velocity = Vector2.zero;
+            return y + 20f;
         }
 
         private TextMeshProUGUI FactLabel(int index)

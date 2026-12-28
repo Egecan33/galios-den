@@ -43,6 +43,9 @@ namespace GaliosDen.Game.UI
         public const int Rows = 4;
         public const int LiveSize = 512;
 
+        /// <summary>The most a Codex page asks for, where the creature has most of a tall card to itself (6 MB while the page is open).</summary>
+        public const int SheetSize = 896;
+
         /// <summary>192 cells: a whole Codex, or a big house's faces and its stash side by side. 15.2 MB.</summary>
         public const int MaxPages = 6;
 
@@ -822,7 +825,7 @@ namespace GaliosDen.Game.UI
         public RenderTexture Live(CodexPicture picture) => picture.IsPhoto ? Live(PhotoSubject.Of(picture)) : Live(default(PhotoSubject));
 
         /// <summary>The same for any subject, <paramref name="pixels"/> wide on the screen: a phone needs no 512.</summary>
-        public RenderTexture Live(PhotoSubject subject, int pixels = LiveSize)
+        public RenderTexture Live(PhotoSubject subject, int pixels = LiveSize, int most = LiveSize)
         {
             StopLive();
             if (subject.IsNone) return null;
@@ -835,7 +838,7 @@ namespace GaliosDen.Game.UI
             _liveBounds = Measure(model);
             _liveRadius = ReachOf(_liveBounds, model.position);
             _liveYaw = 0f;
-            int size = Mathf.Clamp((pixels + 63) / 64 * 64, 192, LiveSize);
+            int size = Mathf.Clamp((pixels + 63) / 64 * 64, 192, most);
             _liveTexture = new RenderTexture(size, size, 16, RenderTextureFormat.ARGB32)
             {
                 name = "CodexLivePhoto",
