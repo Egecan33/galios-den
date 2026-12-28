@@ -34,6 +34,8 @@ namespace GaliosDen.Game.Tests.Challenges
         [SetUp]
         public void SetUp()
         {
+            // A director left by an earlier test would answer SOUND ON for this class's own sound bank.
+            if (GaliosDen.Game.Flow.GameDirector.Current != null) Object.DestroyImmediate(GaliosDen.Game.Flow.GameDirector.Current.gameObject);
             var art = Resources.Load<GameArt>("GameArt");
             Assert.That(art, Is.Not.Null, "GameArt asset missing.");
             _cameraGo = new GameObject("TestCamera");
