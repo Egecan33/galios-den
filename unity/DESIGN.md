@@ -1107,7 +1107,7 @@ A lesson darkens the screen and leaves one round, soft-edged hole over what it i
 **The kit in 1.0** (`Scripts/Game/UI/Kit`). Same places, same names, more depth:
 - **Panels** (`Chrome.Panel`) are lit from above: a pale edge along the top that fades down the sides, an inner light that dies by a third of the way down, and grain in three sizes. Rows are flatter than cards, so a list still reads as one thing.
 - **Buttons.** Pressed, the face sinks onto its lip, its light goes out and its label follows it.
-- **One warm light a screen.** `Chrome.Warm` puts a single soft glow of the screen's own colour behind its head: fire in the Hall, forge orange in the Manor, brass over the feats. Nothing else on the screen is warm except what can be pressed.
+- **One warm light a screen.** `Chrome.Warm` puts a single soft glow of the screen's own colour behind its head: fire in the Hall, forge orange in the Manor, brass over the feats.
 - **Sheets have weight** (`SheetMotion`): 0.21 s in with a small overshoot, 0.15 s out the way they came. A sheet on its way out is closed already: it takes no taps, and `Open` says no. Reduced motion: a fade in place.
 - **Tabs move the way you went**: a tab further right comes in from the right.
 - **Small print starts at 30 units** (`UiSpace.MinText`); `UiShot` fails on anything smaller.
