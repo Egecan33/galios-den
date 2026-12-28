@@ -19,8 +19,9 @@ namespace GaliosDen.Game.Characters
             var shirt = Palette.Hex(0xF1E6CF);
             var hose = Palette.Hex(0x3E3550);
 
-            k.Pill(b, new Vector3(0, 0.22f, 0), new Vector3(w * 0.9f, 0.2f, d * 0.9f), shirt);
-            k.Ball(b, new Vector3(0, 0.45f, 0), new Vector3(w * 1.06f, 0.54f, d * 1.04f), vest);
+            k.Pill(b, new Vector3(0, 0.22f, 0), new Vector3(w * 0.84f, 0.2f, d * 0.84f), shirt);
+            k.Custom(b, BodiceMesh, new Vector3(0, 0.47f, 0), new Vector3(w * 1.05f, 0.52f, d * 1.02f), vest);
+            Yoke(f, vest);
             if (f.Belly > 0f) k.Ball(b, new Vector3(0, 0.27f, 0.06f), new Vector3(w * 0.95f, 0.4f, d + f.Belly * 1.6f), vest);
             // The vest's hem over the shirt, and an open shirt collar that stands behind the neck.
             k.Ring(b, new Vector3(0, 0.27f, 0), new Vector3(w * 0.86f + f.Belly * 0.6f, 0.24f, d * 0.86f + f.Belly * 1.2f), Color.Lerp(vest, Palette.Night, 0.35f));
@@ -50,8 +51,7 @@ namespace GaliosDen.Game.Characters
             Sway(f, sash, 4f, 0.6f, 0.8f);
 
             // Strap across the chest for the oud.
-            k.Box(b, new Vector3(0, 0.42f, front + 0.04f), new Vector3(0.06f, 0.82f, 0.025f), Leather, new Vector3(0, 0, -36));
-            k.Box(b, new Vector3(0, 0.42f, -d * 0.5f - 0.03f), new Vector3(0.06f, 0.82f, 0.025f), Leather, new Vector3(0, 0, 36));
+            Strap(f, 1, 0.062f, front + 0.035f, Leather);
 
             Oud(f);
             if (!f.HatOff) BardHat(f);
@@ -159,7 +159,7 @@ namespace GaliosDen.Game.Characters
         {
             var k = f.Kit;
             var felt = Palette.Hex(0x6A4530);
-            var hat = k.Pivot(f.Head, "Hat", new Vector3(0, 0.37f, -0.04f), new Vector3(-8, 0, -6 - f.T.HatTilt));
+            var hat = k.Pivot(f.Head, "Hat", HatAt(f), HatTurn(f));
             k.Layer = HideLayer.Topper;
             k.Custom(hat, HeroShapes.HatBrim, Vector3.zero, new Vector3(1f, 1.15f, 0.94f), felt);
             k.Ring(hat, new Vector3(0, 0.018f, 0), new Vector3(0.95f, 0.1f, 0.89f), Color.Lerp(felt, Palette.Night, 0.38f));

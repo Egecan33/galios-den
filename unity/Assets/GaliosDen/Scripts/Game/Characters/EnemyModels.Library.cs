@@ -136,11 +136,17 @@ namespace GaliosDen.Game.Characters
 
         // ---------- Librarian Lich: robed skeleton, spectacles, floating tome ----------
 
-        private static Mesh RobeMesh => ShapeMeshes.Lathe("GD_Robe", new[]
+        private static Mesh RobeMesh => SculptMeshes.Skirt("GD_Robe", new[]
         {
-            new Vector2(0.48f, 0f), new Vector2(0.44f, 0.2f), new Vector2(0.36f, 0.55f), new Vector2(0.3f, 0.9f),
-            new Vector2(0.28f, 1.1f), new Vector2(0.32f, 1.22f), new Vector2(0.2f, 1.32f), new Vector2(0.08f, 1.36f), new Vector2(0f, 1.36f),
-        }, 16, false);
+            new Vector2(0.49f, 0f), new Vector2(0.44f, 0.2f), new Vector2(0.36f, 0.55f), new Vector2(0.3f, 0.86f),
+            new Vector2(0.28f, 1.08f), new Vector2(0.32f, 1.22f), new Vector2(0.2f, 1.32f), new Vector2(0.01f, 1.36f),
+        }, 11, 0.15f);
+
+        /// <summary>A gold line sewn along the robe's folds, one unit wide.</summary>
+        private static Mesh RobeTrim => SculptMeshes.Skirt("GD_RobeTrim", new[] { new Vector2(0.5f, -0.5f), new Vector2(0.515f, 0f), new Vector2(0.49f, 0.5f) }, 11, 0.14f, 0f, 4, true);
+
+        /// <summary>A scholar's hanging sleeve, from the shoulder down.</summary>
+        private static Mesh ScholarSleeve => SculptMeshes.Skirt("GD_ScholarSleeve", new[] { new Vector2(0.135f, -0.46f), new Vector2(0.11f, -0.3f), new Vector2(0.085f, -0.12f), new Vector2(0.09f, 0f), new Vector2(0.01f, 0.06f) }, 6, 0.16f);
 
         private static Mesh CollarMesh
         {
@@ -163,15 +169,8 @@ namespace GaliosDen.Game.Characters
             rig.body = body;
             k.Custom(body, RobeMesh, Vector3.zero, new Vector3(1f, 1f, 0.9f), LibraryTeal);
             k.Ring(body, new Vector3(0, 0.07f, 0), new Vector3(0.95f, 0.3f, 0.86f), LibraryGold);
-            // Deep folds in the skirt, dark in the valleys, a second gold line above the hem.
-            for (int i = 0; i < 12; i++)
-            {
-                float deg = 15f + 30f * i;
-                Strip(k, body, Around(deg, 0.47f, 0.12f, 0.9f), Around(deg, 0.352f, 0.6f, 0.9f), Around(deg, 1f, 0f), i % 2 == 0 ? 0.08f : 0.05f, 0.05f, i % 2 == 0 ? LibraryTealDark : Palette.Hex(0x35888A));
-                Strip(k, body, Around(deg, 0.352f, 0.6f, 0.9f), Around(deg, 0.305f, 0.86f, 0.9f), Around(deg, 1f, 0f), i % 2 == 0 ? 0.05f : 0.035f, 0.04f, i % 2 == 0 ? LibraryTealDark : Palette.Hex(0x35888A));
-            }
-
-            k.Ring(body, new Vector3(0, 0.2f, 0), new Vector3(0.87f, 0.12f, 0.785f), Palette.Hex(0x9C6A22));
+            // A second gold line above the hem, following the folds.
+            k.Custom(body, RobeTrim, new Vector3(0, 0.2f, 0), new Vector3(0.905f, 0.035f, 0.815f), Palette.Hex(0xB87F2C));
             for (int i = 0; i < 12; i++)
             {
                 float a = i * Mathf.PI * 2f / 12f;
@@ -206,7 +205,15 @@ namespace GaliosDen.Game.Characters
             rig.head = head;
             k.Ball(head, new Vector3(0, 0.05f, 0.15f), new Vector3(0.5f, 0.52f, 0.48f), LibraryTeal);
             k.Arc(head, new Vector3(0, 0.04f, -0.03f), new Vector2(0.225f, 0.24f), -30f, 210f, 13, new Vector2(0.045f, 0.09f), Palette.Hex(0x35888A));
-            k.Cone(head, new Vector3(0, 0.3f, 0.22f), new Vector3(0.3f, 0.3f, 0.3f), LibraryTeal, new Vector3(-35, 0, 0));
+            k.Stroke(head, new[] { new Vector4(0, 0.2f, 0.16f, 0.36f), new Vector4(0, 0.31f, 0.24f, 0.25f), new Vector4(0, 0.38f, 0.34f, 0.13f), new Vector4(0, 0.38f, 0.44f, 0.02f) }, 1f, Vector3.right, LibraryTeal, steps: 3, sides: 12);
+            // Folds where the hood falls to the shoulders.
+            for (int i = -2; i <= 2; i++)
+            {
+                float a = i * 0.5f;
+                var out1 = new Vector3(Mathf.Sin(a), 0, Mathf.Cos(a));
+                k.Stroke(head, new[] { Key(new Vector3(0, 0.12f, 0.15f) + out1 * 0.235f, 0.02f), Key(new Vector3(0, -0.04f, 0.15f) + out1 * 0.25f, 0.075f), Key(new Vector3(0, -0.2f, 0.13f) + out1 * 0.215f, 0.09f), Key(new Vector3(0, -0.3f, 0.11f) + out1 * 0.2f, 0.03f) }, 0.6f, out1, i % 2 == 0 ? Palette.Hex(0x35888A) : LibraryTeal, LibraryTealDark, steps: 2);
+            }
+
             k.Ball(head, new Vector3(0, 0.03f, 0), new Vector3(0.36f, 0.38f, 0.38f), Bone);
             for (int s = -1; s <= 1; s += 2)
             {
@@ -228,7 +235,7 @@ namespace GaliosDen.Game.Characters
             var staffArm = Pivot(f, body, "StaffArm", new Vector3(-0.3f, 1.16f, 0));
             f.Groups.Add(staffArm);
             rig.weaponArm = staffArm;
-            k.Cone(staffArm, new Vector3(0, -0.22f, 0), new Vector3(0.24f, 0.46f, 0.24f), LibraryTeal);
+            k.Custom(staffArm, ScholarSleeve, Vector3.zero, Vector3.one, LibraryTeal);
             k.Can(staffArm, new Vector3(0, -0.452f, 0), new Vector3(0.21f, 0.008f, 0.21f), LibraryTealDark);
             k.Ring(staffArm, new Vector3(0, -0.44f, 0), new Vector3(0.26f, 0.3f, 0.26f), LibraryGold);
             k.Ball(staffArm, new Vector3(0, -0.52f, 0), Vector3.one * 0.1f, Bone);
@@ -243,7 +250,7 @@ namespace GaliosDen.Game.Characters
             var castArm = Pivot(f, body, "CastArm", new Vector3(0.3f, 1.16f, 0), new Vector3(55, 0, 12));
             f.Groups.Add(castArm);
             rig.offArm = castArm;
-            k.Cone(castArm, new Vector3(0, -0.22f, 0), new Vector3(0.24f, 0.46f, 0.24f), LibraryTeal);
+            k.Custom(castArm, ScholarSleeve, Vector3.zero, Vector3.one, LibraryTeal);
             k.Can(castArm, new Vector3(0, -0.452f, 0), new Vector3(0.21f, 0.008f, 0.21f), LibraryTealDark);
             k.Ring(castArm, new Vector3(0, -0.44f, 0), new Vector3(0.26f, 0.3f, 0.26f), LibraryGold);
             k.Ball(castArm, new Vector3(0, -0.52f, 0), Vector3.one * 0.1f, Bone);

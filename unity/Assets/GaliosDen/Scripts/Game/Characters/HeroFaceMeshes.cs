@@ -28,7 +28,22 @@ namespace GaliosDen.Game.Characters
         public static Mesh Head(bool square) => Shell(square ? "GD_HeadSquare" : "GD_Head", square, 32, 20, _ => 0f);
 
         /// <summary>The hair on the skull: a clear hairline over the brow, sideburns, clear of the ears, down to the nape.</summary>
-        public static Mesh Hair => Shell("GD_HairCap", false, 40, 16, p => Rise(p.y - HairLine(p), 0.75f, 0.046f + 0.01f * Mathf.Clamp01(-p.z * 4f)));
+        public static Mesh Hair
+        {
+            get
+            {
+                var mesh = Shell("GD_HairCap", false, 48, 16, p => Rise(p.y - HairLine(p), 0.75f, 0.046f + 0.01f * Mathf.Clamp01(-p.z * 4f) + 0.012f * (Combed(p) - 0.5f)));
+                if (mesh.colors.Length == mesh.vertexCount) return mesh;
+                var points = mesh.vertices;
+                var tints = new Color[points.Length];
+                for (int i = 0; i < tints.Length; i++) tints[i] = Art.SculptMeshes.Fold(Combed(points[i]), 0.62f);
+                mesh.colors = tints;
+                return mesh;
+            }
+        }
+
+        /// <summary>Hair is combed back from the crown in broad locks: 1 on a lock's back, 0 between two.</summary>
+        private static float Combed(Vector3 p) => 0.5f + 0.5f * Mathf.Cos(Mathf.Atan2(p.x, -p.z) * 12f);
 
         /// <summary>The shaded layer under the hair: it shows as a dark edge below the hairline at the back and the sides.</summary>
         public static Mesh HairUnder => Shell("GD_HairUnder", false, 40, 16, p => Rise(p.y - HairLine(p) + 0.05f * Mathf.Clamp01(0.4f - p.z * 4f), 0.5f, 0.016f));
@@ -55,14 +70,52 @@ namespace GaliosDen.Game.Characters
             return Core + d * (Reach(d, false) + 0.046f + lift);
         }
 
-        /// <summary>A small disc of a ball lit as one flat tone: irises, blush, highlights.</summary>
-        public static Mesh Dab
+        /// <summary>A shallow dome lit as one flat tone, one unit wide, facing +Z: lids, blush, the rings of an eye.</summary>
+        public static Mesh Dab => Disc("GD_FaceDab", 22, null);
+
+        /// <summary>The same for the smallest lights.</summary>
+        public static Mesh Dot => Disc("GD_FaceDot", 12, null);
+
+        /// <summary>The white of an eye, in the shade of the lid along its top.</summary>
+        public static Mesh EyeWhite => Disc("GD_FaceEyeWhite", 24, y => Color.Lerp(Color.white, new Color(0.6f, 0.55f, 0.74f), Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.02f, 0.46f, y))));
+
+        /// <summary>An iris: dark under the lid, light at the bottom, where the lamp shines through it.</summary>
+        public static Mesh Iris => Disc("GD_FaceIris", 24, y => Color.Lerp(new Color(1.35f, 1.3f, 1.2f), new Color(0.5f, 0.46f, 0.62f), Mathf.InverseLerp(-0.45f, 0.4f, y)));
+
+        private static Mesh Disc(string name, int sides, Func<float, Color> tint)
         {
-            get
+            if (Built.TryGetValue(name, out var mesh) && mesh != null) return mesh;
+            var rings = new[] { new Vector2(0.27f, 0.42f), new Vector2(0.44f, 0.24f), new Vector2(0.5f, 0f), new Vector2(0.42f, -0.28f) };
+            var vertices = new List<Vector3> { new Vector3(0, 0, 0.5f) };
+            var triangles = new List<int>();
+            foreach (var ring in rings)
             {
-                if (Built.TryGetValue("GD_FaceDab", out var mesh) && mesh != null) return mesh;
-                return Built["GD_FaceDab"] = Grid("GD_FaceDab", 14, 6, d => d * 0.5f, (d, n) => Gaze, null);
+                int start = vertices.Count;
+                for (int s = 0; s < sides; s++)
+                {
+                    float a = 2f * Mathf.PI * s / sides;
+                    vertices.Add(new Vector3(Mathf.Sin(a) * ring.x, Mathf.Cos(a) * ring.x, ring.y));
+                    int next = (s + 1) % sides;
+                    if (start == 1) triangles.AddRange(new[] { 0, start + next, start + s });
+                    else triangles.AddRange(new[] { start + s, start - sides + s, start - sides + next, start + s, start - sides + next, start + next });
+                }
             }
+
+            var normals = new Vector3[vertices.Count];
+            var colors = new Color[vertices.Count];
+            for (int i = 0; i < normals.Length; i++)
+            {
+                normals[i] = Gaze;
+                colors[i] = tint != null ? tint(vertices[i].y) : Color.white;
+            }
+
+            mesh = new Mesh { name = name };
+            mesh.SetVertices(vertices);
+            mesh.normals = normals;
+            if (tint != null) mesh.colors = colors;
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateBounds();
+            return Built[name] = mesh;
         }
 
         // ---------- Lines on the head ----------

@@ -63,6 +63,68 @@ namespace GaliosDen.Game.Tests
         }
 
         [Test]
+        public void No_enemy_outgrows_its_vertices()
+        {
+            foreach (var id in EnemyModels.Ids)
+            {
+                var rig = _cast.Models.Build(_holder, id);
+                int vertices = 0;
+                foreach (var filter in rig.GetComponentsInChildren<MeshFilter>(true)) vertices += filter.sharedMesh.vertexCount;
+                Assert.That(vertices, Is.LessThanOrEqualTo(id == EnemyModels.MirrorShadeId ? 20000 : 14000), id);
+            }
+        }
+
+        [Test]
+        public void Every_point_and_colour_of_the_cast_is_a_number()
+        {
+            var points = new System.Collections.Generic.List<Vector3>();
+            var paint = new System.Collections.Generic.List<Color>();
+            foreach (var definition in EnemyCatalog.All())
+            {
+                int figures = 0;
+                foreach (var filter in _cast.Enemy(_holder, definition).GetComponentsInChildren<MeshFilter>(true))
+                {
+                    string where = definition.Id + ": " + filter.transform.parent.name + "/" + filter.name;
+                    // Paint is what the toon shader reads; a glow or an unswung weapon's trail may well be black and clear.
+                    var drawn = filter.GetComponent<MeshRenderer>();
+                    bool painted = drawn != null && drawn.sharedMaterial != null && drawn.sharedMaterial.shader.name.Contains("Toon");
+                    filter.sharedMesh.GetVertices(points);
+                    foreach (var p in points) Assert.That(float.IsNaN(p.x + p.y + p.z), Is.False, where + " has a broken point");
+                    filter.sharedMesh.GetNormals(points);
+                    foreach (var n in points) Assert.That(float.IsNaN(n.x + n.y + n.z), Is.False, where + " has a broken normal");
+                    filter.sharedMesh.GetColors(paint);
+                    // Packed into bytes, a colour that was not a number comes out as pure black, which no paint is.
+                    foreach (var c in paint) Assert.That(float.IsNaN(c.r + c.g + c.b + c.a) || (painted && c.r + c.g + c.b <= 0f), Is.False, where + " has a broken colour");
+                    if (painted) figures++;
+                }
+
+                Assert.That(figures, Is.GreaterThan(0), definition.Id + " has paint to look at");
+            }
+        }
+
+        [Test]
+        public void Iron_on_an_enemy_carries_gloss_and_cloth_and_flesh_do_not()
+        {
+            Glossy("rust-sentinel", out int metal, out int all);
+            Assert.That(metal, Is.GreaterThan(all / 10), "The sentinel's plates catch the light.");
+            Assert.That(metal, Is.LessThan(all), "His cloak and the rot in him do not.");
+            Glossy("den-leech", out metal, out _);
+            Assert.That(metal, Is.Zero, "Nothing on a leech is metal.");
+        }
+
+        private void Glossy(string id, out int metal, out int all)
+        {
+            metal = all = 0;
+            var gloss = new System.Collections.Generic.List<Vector2>();
+            foreach (var filter in _cast.Models.Build(_holder, id).GetComponentsInChildren<MeshFilter>(true))
+            {
+                filter.sharedMesh.GetUVs(3, gloss); // TEXCOORD3, where the toon shader reads metal
+                all += filter.sharedMesh.vertexCount;
+                foreach (var g in gloss) metal += g.x > 0f ? 1 : 0;
+            }
+        }
+
+        [Test]
         public void Unknown_ids_are_left_to_the_archetype_builders()
         {
             Assert.That(EnemyModels.Has("skeletons"), Is.False);

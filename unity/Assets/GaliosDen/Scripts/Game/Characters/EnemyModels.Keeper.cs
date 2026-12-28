@@ -20,27 +20,33 @@ namespace GaliosDen.Game.Characters
         private static readonly Color KeeperGoldDark = Palette.Hex(0xA06820);
         private static readonly Color Rune = Palette.Hex(0x2EC8DC);
 
-        private static Mesh KeeperRobeMesh => ShapeMeshes.Lathe("GD_KeeperRobe", new[]
+        private static Mesh KeeperRobeMesh => SculptMeshes.Skirt("GD_KeeperRobe", new[]
         {
-            new Vector2(0.64f, 0f), new Vector2(0.6f, 0.12f), new Vector2(0.5f, 0.5f), new Vector2(0.43f, 0.95f), new Vector2(0.38f, 1.36f),
-            new Vector2(0.41f, 1.6f), new Vector2(0.37f, 1.76f), new Vector2(0.22f, 1.85f), new Vector2(0.08f, 1.88f), new Vector2(0f, 1.88f),
-        }, 18, false);
+            new Vector2(0.64f, 0f), new Vector2(0.61f, 0.12f), new Vector2(0.55f, 0.33f), new Vector2(0.5f, 0.55f), new Vector2(0.46f, 0.76f), new Vector2(0.435f, 0.97f), new Vector2(0.4f, 1.18f), new Vector2(0.39f, 1.4f),
+            new Vector2(0.41f, 1.6f), new Vector2(0.37f, 1.76f), new Vector2(0.22f, 1.85f), new Vector2(0.01f, 1.88f),
+        }, 14, 0.1f);
+
+        /// <summary>The collar of the hood, a thick rolled cowl over the shoulders.</summary>
+        private static Mesh KeeperCowl => ShapeMeshes.Lathe("GD_KeeperCowl", new[]
+        {
+            new Vector2(0.5f, -0.5f), new Vector2(0.55f, -0.3f), new Vector2(0.54f, -0.02f), new Vector2(0.46f, 0.25f), new Vector2(0.38f, 0.45f), new Vector2(0.3f, 0.5f),
+        }, 24, false);
 
         private static Mesh KeeperHoodMesh => ShapeMeshes.Lathe("GD_KeeperHood", new[]
         {
             new Vector2(0.27f, 0f), new Vector2(0.3f, 0.14f), new Vector2(0.28f, 0.3f), new Vector2(0.2f, 0.44f),
             new Vector2(0.08f, 0.52f), new Vector2(0f, 0.54f),
-        }, 14, false);
+        }, 24, false);
 
         private static Mesh KeeperLanternMesh => ShapeMeshes.Lathe("GD_KeeperLantern", new[]
         {
             new Vector2(0.13f, 0f), new Vector2(0.15f, 0.15f), new Vector2(0.13f, 0.3f),
         }, 6, true);
 
-        private static Mesh SleeveMesh => ShapeMeshes.Lathe("GD_Sleeve", new[]
+        private static Mesh SleeveMesh => SculptMeshes.Skirt("GD_Sleeve", new[]
         {
-            new Vector2(0.2f, -0.62f), new Vector2(0.17f, -0.4f), new Vector2(0.12f, -0.12f), new Vector2(0.1f, 0f), new Vector2(0f, 0.02f),
-        }, 12, false);
+            new Vector2(0.215f, -0.62f), new Vector2(0.18f, -0.42f), new Vector2(0.145f, -0.22f), new Vector2(0.115f, -0.06f), new Vector2(0.01f, 0.03f),
+        }, 8, 0.1f);
 
         private CharacterRig FirstKeeper(Transform parent)
         {
@@ -52,21 +58,11 @@ namespace GaliosDen.Game.Characters
             var body = Part(f, f.Root, "Body", Vector3.zero);
             rig.body = body;
             k.Custom(body, KeeperRobeMesh, Vector3.zero, new Vector3(1f, 1f, 0.86f), Limestone);
-            // Gold bands at the hem and the waist, the hem cut in stone pleats.
+            // The robe is carved in fourteen deep pleats; gold bands hold it at the hem and the waist.
             k.Can(body, new Vector3(0, 0.07f, 0), new Vector3(1.32f, 0.07f, 1.14f), KeeperGold);
             k.Can(body, new Vector3(0, 0.16f, 0), new Vector3(1.26f, 0.02f, 1.09f), KeeperGoldDark);
             k.Can(body, new Vector3(0, 1.0f, 0), new Vector3(0.9f, 0.06f, 0.78f), KeeperGold);
             k.Can(body, new Vector3(0, 1.0f, 0), new Vector3(0.92f, 0.02f, 0.8f), KeeperGoldDark);
-            for (int i = 0; i < 14; i++)
-            {
-                float a = i * Mathf.PI * 2f / 14f;
-                float deg = a * Mathf.Rad2Deg;
-                bool dark = i % 2 == 0;
-                if (i != 0) Strip(k, body, Around(deg, 0.605f, 0.2f, 0.86f), Around(deg, 0.45f, 0.94f, 0.86f), Around(deg, 1f, 0f), dark ? 0.11f : 0.075f, dark ? 0.045f : 0.07f, dark ? LimestoneDark : LimestoneLight);
-                // Shorter folds above the belt, so chest and skirt read as one heavy cloth.
-                if (i % 2 == 1) Strip(k, body, Around(deg, 0.43f, 1.05f, 0.86f), Around(deg, 0.395f, 1.42f, 0.86f), Around(deg, 1f, 0f), 0.06f, 0.04f, LimestoneDark);
-            }
-
             // A column of runes down the front panel and a ring of them round the hem.
             k.Box(body, new Vector3(0, 0.55f, -0.462f), new Vector3(0.25f, 0.82f, 0.04f), LimestoneLight, new Vector3(-10, 0, 0));
             for (int s = -1; s <= 1; s += 2) k.Box(body, new Vector3(0.138f * s, 0.55f, -0.462f), new Vector3(0.032f, 0.84f, 0.055f), KeeperGold, new Vector3(-10, 0, 0));
@@ -87,13 +83,11 @@ namespace GaliosDen.Game.Characters
             // Broad stone shoulders with gold trim, and a cowl.
             for (int s = -1; s <= 1; s += 2)
             {
-                k.Custom(body, DomeMesh, new Vector3(0.41f * s, 1.66f, 0), new Vector3(0.6f, 0.46f, 0.62f), LimestoneDark, new Vector3(0, 0, -26 * s));
-                k.Custom(body, DomeMesh, new Vector3(0.44f * s, 1.61f, 0), new Vector3(0.66f, 0.24f, 0.68f), KeeperGold, new Vector3(0, 0, -30 * s));
-                k.Custom(body, DomeMesh, new Vector3(0.45f * s, 1.5f, 0), new Vector3(0.6f, 0.1f, 0.62f), KeeperGoldDark, new Vector3(0, 0, -30 * s));
-                k.Custom(body, ShapeMeshes.Gem, new Vector3(0.45f * s, 1.78f, -0.2f), Vector3.one * 0.1f, Rune, new Vector3(-90, 0, 0), 1.8f);
+                Pauldron(k, body, new Vector3(0.43f * s, 1.6f, 0), new Vector3(0.62f, 0.44f, 0.64f), s, Limestone, LimestoneDark, KeeperGold, 28f);
+                k.Custom(body, ShapeMeshes.Gem, new Vector3(0.45f * s, 1.77f, -0.235f), Vector3.one * 0.1f, Rune, new Vector3(-90, 0, 0), 1.8f);
             }
 
-            k.Ring(body, new Vector3(0, 1.8f, 0), new Vector3(0.72f, 0.9f, 0.62f), LimestoneLight);
+            k.Custom(body, KeeperCowl, new Vector3(0, 1.82f, 0), new Vector3(0.76f, 0.24f, 0.66f), LimestoneLight);
 
             // No cape: from behind, the halo and the gold bands carry the shape.
             k.Box(body, new Vector3(0, 1.3f, 0.355f), new Vector3(0.12f, 0.56f, 0.03f), KeeperGold, new Vector3(4, 0, 0));
@@ -111,8 +105,17 @@ namespace GaliosDen.Game.Characters
             k.Ball(head, new Vector3(0, 0.05f, -0.145f), new Vector3(0.28f, 0.34f, 0.2f), Palette.Hex(0x3A2C40));
             k.Box(head, new Vector3(0, 0.12f, -0.245f), new Vector3(0.1f, 0.05f, 0.04f), Palette.Hex(0x55425C));
             k.Cone(head, new Vector3(0, 0.04f, -0.26f), new Vector3(0.06f, 0.12f, 0.06f), Palette.Hex(0x55425C), new Vector3(-100, 0, 0));
-            k.Cone(head, new Vector3(0, -0.18f, -0.2f), new Vector3(0.26f, 0.42f, 0.14f), LimestoneLight, new Vector3(188, 0, 0));
-            for (int i = -1; i <= 1; i++) k.Box(head, new Vector3(i * 0.05f, -0.16f, -0.27f), new Vector3(0.012f, 0.22f, 0.012f), LimestoneDark, new Vector3(8, 0, -i * 8));
+            // The beard, carved in seven locks that run together to a point on the chest.
+            for (int i = -3; i <= 3; i++)
+            {
+                float x = i * 0.042f;
+                float len = 0.46f - 0.035f * i * i;
+                k.Stroke(head, new[]
+                {
+                    new Vector4(x * 0.9f, -0.03f, -0.225f + 0.006f * i * i, 0.05f), new Vector4(x * 1.15f, -0.12f, -0.265f + 0.008f * i * i, 0.075f), new Vector4(x * 0.85f, -0.05f - len * 0.6f, -0.28f + 0.006f * i * i, 0.065f), new Vector4(x * 0.35f, -0.05f - len, -0.27f, 0.01f),
+                }, 0.7f, Vector3.back, i % 2 == 0 ? LimestoneLight : Limestone, LimestoneDark, steps: 2, sides: 7);
+            }
+
             for (int s = -1; s <= 1; s += 2)
             {
                 k.Ball(head, new Vector3(0.068f * s, 0.07f, -0.248f), new Vector3(0.095f, 0.042f, 0.024f), Palette.Hex(0xE8FBFF), new Vector3(0, 0, 14f * s), 1.2f);
@@ -136,9 +139,9 @@ namespace GaliosDen.Game.Characters
             // A thick gold halo behind the head, centred on the crown with clear air all round it.
             var halo = Part(f, head, "HaloRing", new Vector3(0, 0.24f, 0.34f));
             // Cut from flat stones: a broad face, a bright outer lip, a dark inner side.
-            k.Arc(halo, Vector3.zero, new Vector2(0.605f, 0.605f), 0f, 360f, 28, new Vector2(0.17f, 0.15f), KeeperGold);
-            k.Arc(halo, Vector3.zero, new Vector2(0.705f, 0.705f), 0f, 360f, 28, new Vector2(0.05f, 0.105f), Palette.Hex(0xFFC45E));
-            k.Arc(halo, Vector3.zero, new Vector2(0.507f, 0.507f), 0f, 360f, 28, new Vector2(0.045f, 0.175f), KeeperGoldDark);
+            k.Arc(halo, Vector3.zero, new Vector2(0.605f, 0.605f), 0f, 360f, 44, new Vector2(0.17f, 0.15f), KeeperGold);
+            k.Arc(halo, Vector3.zero, new Vector2(0.705f, 0.705f), 0f, 360f, 44, new Vector2(0.05f, 0.105f), Palette.Hex(0xFFC45E));
+            k.Arc(halo, Vector3.zero, new Vector2(0.507f, 0.507f), 0f, 360f, 44, new Vector2(0.045f, 0.175f), KeeperGoldDark);
             for (int i = 0; i < 12; i++)
             {
                 // Hour marks cut into its face.
@@ -160,7 +163,7 @@ namespace GaliosDen.Game.Characters
             f.Groups.Add(keyArm);
             k.Custom(keyArm, SleeveMesh, Vector3.zero, new Vector3(1f, 1f, 1f), Limestone);
             k.Can(keyArm, new Vector3(0, -0.56f, 0), new Vector3(0.4f, 0.04f, 0.4f), KeeperGold);
-            k.Ball(keyArm, new Vector3(0, -0.68f, 0), new Vector3(0.17f, 0.17f, 0.17f), LimestoneLight);
+            Fist(k, keyArm, new Vector3(0, -0.69f, 0), 0.165f, LimestoneLight, -1, new Vector3(0, 90, 0));
             rig.weaponArm = keyArm;
             rig.weaponRest = new Vector3(14, 0, -8);
             rig.weaponRaised = new Vector3(-160, 0, 15);
@@ -189,7 +192,7 @@ namespace GaliosDen.Game.Characters
             f.Groups.Add(lampArm);
             k.Custom(lampArm, SleeveMesh, Vector3.zero, new Vector3(1f, 1f, 1f), Limestone);
             k.Can(lampArm, new Vector3(0, -0.56f, 0), new Vector3(0.4f, 0.04f, 0.4f), KeeperGold);
-            k.Ball(lampArm, new Vector3(0, -0.68f, 0), new Vector3(0.17f, 0.17f, 0.17f), LimestoneLight);
+            Fist(k, lampArm, new Vector3(0, -0.69f, 0), 0.165f, LimestoneLight, 1);
             rig.offArm = lampArm;
             var lantern = Hang(f, lampArm, "Lantern", new Vector3(0, -0.74f, 0), 8f, 1f, 0.6f, new Vector3(-52, 0, 14));
             k.Ring(lantern, new Vector3(0, -0.04f, 0), new Vector3(0.14f, 0.4f, 0.14f), KeeperGold, new Vector3(90, 0, 0));

@@ -4,6 +4,7 @@
     "references": [
         "GaliosDen.Core",
         "GaliosDen.Game",
+        "GaliosDen.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

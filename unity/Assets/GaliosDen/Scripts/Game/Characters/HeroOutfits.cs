@@ -18,26 +18,42 @@ namespace GaliosDen.Game.Characters
         /// <summary>A helmet's bowl: straight sides that round over to the crown.</summary>
         private static Mesh DomeMesh => ShapeMeshes.Lathe("GD_HeroDome", new[]
         {
-            new Vector2(0.5f, -0.06f), new Vector2(0.5f, 0.08f), new Vector2(0.475f, 0.22f), new Vector2(0.4f, 0.36f),
-            new Vector2(0.28f, 0.46f), new Vector2(0.14f, 0.515f), new Vector2(0f, 0.53f),
-        }, 22, false);
+            new Vector2(0.49f, -0.1f), new Vector2(0.5f, 0.06f), new Vector2(0.485f, 0.19f), new Vector2(0.44f, 0.31f), new Vector2(0.36f, 0.415f),
+            new Vector2(0.25f, 0.49f), new Vector2(0.13f, 0.53f), new Vector2(0f, 0.545f),
+        }, 30, false);
 
-        /// <summary>A kettle brim: thin, sloping down and out, with a rolled edge.</summary>
+        /// <summary>The helmet's brim: a thick rolled band that slopes out a little, no wider than the shoulders' inner edge.</summary>
         private static Mesh BrimMesh => ShapeMeshes.Lathe("GD_HeroBrim", new[]
         {
-            new Vector2(0.48f, -0.04f), new Vector2(0.6f, -0.1f), new Vector2(0.645f, -0.1f), new Vector2(0.66f, -0.075f),
-            new Vector2(0.645f, -0.05f), new Vector2(0.57f, -0.005f), new Vector2(0.5f, 0.045f),
-        }, 26, false);
+            new Vector2(0.46f, -0.1f), new Vector2(0.56f, -0.125f), new Vector2(0.605f, -0.105f), new Vector2(0.622f, -0.06f),
+            new Vector2(0.605f, -0.015f), new Vector2(0.56f, 0.015f), new Vector2(0.5f, 0.05f),
+        }, 30, false);
 
-        private static Mesh NeckGuard => HeroShapes.Shell("GD_HeroNeckGuard", new[]
+        private static Mesh PlumeCup => ShapeMeshes.Lathe("GD_HeroPlumeCup", new[]
         {
-            new Vector2(0.3f, -0.095f), new Vector2(0.278f, -0.045f), new Vector2(0.268f, 0.05f), new Vector2(0.272f, 0.23f),
-        }, 112f, 0.03f);
+            new Vector2(0.5f, -0.5f), new Vector2(0.44f, -0.3f), new Vector2(0.3f, 0f), new Vector2(0.38f, 0.35f), new Vector2(0.44f, 0.5f), new Vector2(0.2f, 0.45f),
+        }, 14, false);
 
-        private static Mesh NeckGuardLip => HeroShapes.Shell("GD_HeroNeckLip", new[]
+        /// <summary>One of the three lames that guard the neck, each lapping over the next one down.</summary>
+        private static Mesh NeckLame(int i) => i == 0
+            ? SculptMeshes.Plate("GD_HeroNeckLame0", new[] { new Vector2(0.292f, 0.075f), new Vector2(0.284f, 0.13f), new Vector2(0.272f, 0.24f) }, new[] { new Vector2(104, 104), new Vector2(110, 110) }, 0.026f, 16)
+            : i == 1
+                ? SculptMeshes.Plate("GD_HeroNeckLame1", new[] { new Vector2(0.283f, -0.005f), new Vector2(0.272f, 0.04f), new Vector2(0.262f, 0.12f) }, new[] { new Vector2(94, 94), new Vector2(102, 102) }, 0.026f, 16)
+                : SculptMeshes.Plate("GD_HeroNeckLame2", new[] { new Vector2(0.318f, -0.095f), new Vector2(0.283f, -0.05f), new Vector2(0.256f, 0.03f) }, new[] { new Vector2(78, 78), new Vector2(92, 92) }, 0.026f, 16);
+
+        /// <summary>A cheek plate bent round the side of the face, narrowing to a rounded end by the jaw.</summary>
+        private static Mesh CheekPlate => SculptMeshes.Plate("GD_HeroCheekPlate", new[]
         {
-            new Vector2(0.318f, -0.105f), new Vector2(0.304f, -0.07f), new Vector2(0.29f, -0.045f),
-        }, 110f, 0.03f);
+            new Vector2(0.243f, -0.105f), new Vector2(0.256f, -0.085f), new Vector2(0.268f, -0.02f), new Vector2(0.276f, 0.08f), new Vector2(0.282f, 0.21f),
+        }, new[] { new Vector2(4, 4), new Vector2(13, 13), new Vector2(18, 18), new Vector2(17, 17), new Vector2(21, 21) }, 0.022f, 8);
+
+        /// <summary>The cuirass: a broad chest over a narrow waist, flaring over the hips.</summary>
+        private static Mesh CuirassMesh => SculptMeshes.Trunk("GD_HeroCuirass",
+            new[] { 0.44f, 0.41f, 0.45f, 0.5f, 0.52f, 0.49f, 0.4f, 0.24f }, new[] { 0.45f, 0.42f, 0.46f, 0.52f, 0.54f, 0.48f, 0.36f, 0.22f }, 2.4f, 26);
+
+        /// <summary>A coat, a robe's bodice or a vest: square shoulders over a waist.</summary>
+        private static Mesh BodiceMesh => SculptMeshes.Trunk("GD_HeroBodice",
+            new[] { 0.42f, 0.39f, 0.42f, 0.48f, 0.51f, 0.5f, 0.42f, 0.22f }, new[] { 0.44f, 0.41f, 0.44f, 0.5f, 0.52f, 0.46f, 0.36f, 0.22f }, 2.5f, 24);
 
         /// <summary>A shoulder cop: a dome with a rolled lip at its open edge.</summary>
         private static Mesh PauldronMesh => ShapeMeshes.Lathe("GD_HeroPauldron", new[]
@@ -53,7 +69,7 @@ namespace GaliosDen.Game.Characters
             new Vector2(0.41f, 0.17f), new Vector2(0.4f, 0.5f),
         }, 20, false);
 
-        // ---------- Knight: plate, open helmet with an upright plume, sword and round shield ----------
+        // ---------- Knight: plate, open helmet with a swept plume, sword and round shield ----------
 
         private static void Knight(Frame f)
         {
@@ -72,9 +88,15 @@ namespace GaliosDen.Game.Characters
             k.Layer = 0;
             k.Pill(b, new Vector3(0, 0.2f, 0), new Vector3(w * 0.9f, 0.2f, d * 0.9f), under);
             // Cuirass with the tabard down its middle and a raised gold ridge, so it reads as plate and not a ball.
-            k.Ball(b, new Vector3(0, 0.44f, 0), new Vector3(w * 1.08f, 0.58f, d * 1.1f), Steel);
-            k.Ball(b, new Vector3(0, 0.46f, 0.02f), new Vector3(w * 0.5f, 0.56f, d * 1.16f), f.Crest);
-            k.Ball(b, new Vector3(0, 0.47f, 0.055f), new Vector3(0.11f, 0.13f, d * 1.12f), Gold, emission: 0.25f);
+            k.Custom(b, CuirassMesh, new Vector3(0, 0.44f, 0), new Vector3(w * 1.06f, 0.58f, d * 1.06f), Steel);
+            // The tabard falls from the gorget over the chest to the belt, with a gold pin on it.
+            float chest = d * 0.53f * 1.06f;
+            k.Stroke(b, new[]
+            {
+                new Vector4(0, 0.7f, chest * 0.62f, w * 0.3f), new Vector4(0, 0.62f, chest * 0.9f, w * 0.31f), new Vector4(0, 0.5f, chest * 1.05f, w * 0.32f),
+                new Vector4(0, 0.36f, chest * 1.0f, w * 0.33f), new Vector4(0, 0.2f, chest * 0.88f, w * 0.34f),
+            }, 0.2f, Vector3.forward, f.Crest, 0f, 2, 8, 5f);
+            k.Ball(b, new Vector3(0, 0.5f, chest * 1.05f + w * 0.03f), new Vector3(0.075f, 0.075f, 0.04f), Gold, emission: 0.25f);
             // The backplate's shoulder edge shows at both sides of the cape.
             k.Ring(b, new Vector3(0, 0.62f, 0), new Vector3(w * 0.82f, 0.2f, d * 0.86f), SteelDark);
             if (f.Belly > 0f) k.Ball(b, new Vector3(0, 0.27f, 0.05f), new Vector3(w * 0.96f, 0.4f, d + f.Belly * 1.7f), Steel);
@@ -188,17 +210,7 @@ namespace GaliosDen.Game.Characters
             // One flaring cloth, parted from the middle down, with a dark lining and a gold hem. Its folds open towards the hem.
             var whole = new Vector3(cw * 1.16f, len, 1f);
             var hang = new Vector3(0, 0.02f, -0.005f);
-            k.Custom(cape, HeroShapes.Cape(true), hang, whole, f.Crest);
-            k.Custom(cape, HeroShapes.CapeLining(true), hang, whole, f.CrestDark);
-            bool ragged = f.T.Cape == CapeStyle.Tattered || f.T.Cape == CapeStyle.Torn;
-            if (!ragged) k.Custom(cape, HeroShapes.CapeHem(true), hang, whole, Gold, default, 0.1f);
-            for (int s = -1; s <= 1; s += 2)
-            {
-                var turn = new Vector3(4, 5f * s, -2.5f * s);
-                float px = (cw * 0.29f + 0.012f) * s;
-                var hem = new Vector3(px, -len + 0.05f, -0.03f - HeroShapes.CapeDepth(1f) * -0.4f);
-                Hem(f, cape, hem, cw * 0.5f, turn, f.Crest);
-            }
+            FoldedCape(f, cape, hang, whole, default, true, f.Crest, f.CrestDark);
 
             // Two gold clasps hold it to the shoulders.
             for (int s = -1; s <= 1; s += 2) k.Ball(cape, new Vector3(cw * 0.44f * s, -0.01f, 0.0f), new Vector3(0.09f, 0.09f, 0.06f), Gold, emission: 0.15f);
@@ -243,30 +255,36 @@ namespace GaliosDen.Game.Characters
             var h = f.Head;
             // A worn helm replaces the helmet; a worn crown sits on it and replaces only the plume.
             k.Layer = HideLayer.HelmShell;
-            // Dome, a studded band, a wide turned-down brim and below it a neck guard that wraps the back of the head.
+            // Dome with a raised comb, a studded band over a thick rolled brim, and three lames that guard the neck.
             k.Custom(h, DomeMesh, new Vector3(0, 0.25f, -0.04f), new Vector3(0.57f, 0.52f, 0.6f), Steel);
-            k.Can(h, new Vector3(0, 0.285f, -0.038f), new Vector3(0.592f, 0.026f, 0.622f), SteelDark, new Vector3(-6, 0, 0));
-            k.Custom(h, BrimMesh, new Vector3(0, 0.25f, -0.035f), new Vector3(0.585f, 0.75f, 0.61f), SteelLight, new Vector3(-6, 0, 0));
-            k.Custom(h, NeckGuard, new Vector3(0, 0, -0.03f), Vector3.one, Steel);
-            k.Custom(h, NeckGuardLip, new Vector3(0, 0, -0.03f), Vector3.one, SteelDark);
+            k.Stroke(h, new[]
+            {
+                new Vector4(0, 0.33f, 0.246f, 0.05f), new Vector4(0, 0.42f, 0.205f, 0.09f), new Vector4(0, 0.502f, 0.1f, 0.11f), new Vector4(0, 0.532f, -0.04f, 0.12f),
+                new Vector4(0, 0.502f, -0.185f, 0.12f), new Vector4(0, 0.42f, -0.292f, 0.11f), new Vector4(0, 0.325f, -0.336f, 0.06f),
+            }, 0.42f, Vector3.right, SteelLight, 0f, 2, 6);
+            k.Custom(h, BrimMesh, new Vector3(0, 0.262f, -0.035f), new Vector3(0.585f, 0.62f, 0.61f), SteelLight, new Vector3(-8, 0, 0));
+            k.Can(h, new Vector3(0, 0.3f, -0.038f), new Vector3(0.592f, 0.016f, 0.622f), SteelDark, new Vector3(-8, 0, 0));
+            for (int i = 2; i >= 0; i--) k.Custom(h, NeckLame(i), new Vector3(0, 0, -0.03f), Vector3.one, i == 1 ? SteelDark : Steel);
             for (int i = -2; i <= 2; i++)
             {
                 float a = i * 38f * Mathf.Deg2Rad;
-                k.Ball(h, new Vector3(Mathf.Sin(a) * 0.298f, 0.285f - Mathf.Cos(a) * 0.03f, -0.038f - Mathf.Cos(a) * 0.313f), Vector3.one * 0.036f, Gold, emission: 0.15f);
+                k.Ball(h, new Vector3(Mathf.Sin(a) * 0.3f, 0.3f - Mathf.Cos(a) * 0.042f, -0.038f - Mathf.Cos(a) * 0.315f), new Vector3(0.04f, 0.04f, 0.034f), Gold, emission: 0.15f);
             }
 
             for (int s = -1; s <= 1; s += 2)
             {
-                k.Box(h, new Vector3(0.24f * s, 0.07f, 0.06f), new Vector3(0.05f, 0.24f, 0.15f), Steel, new Vector3(0, 0, 8f * s));
-                k.Ball(h, new Vector3(0.275f * s, 0.16f, 0.02f), new Vector3(0.06f, 0.09f, 0.09f), Gold, emission: 0.2f);
+                k.Custom(h, CheekPlate, new Vector3(0, 0, 0.012f), Vector3.one, Steel, new Vector3(0, -113f * s, 0));
+                // The roundel over the ear holds the cheek plate; its edge shows from behind.
+                k.Can(h, new Vector3(0.288f * s, 0.135f, -0.012f), new Vector3(0.125f, 0.02f, 0.125f), Gold, new Vector3(0, 0, 90), 0.12f);
+                k.Ball(h, new Vector3(0.31f * s, 0.135f, -0.012f), new Vector3(0.04f, 0.07f, 0.07f), SteelLight);
             }
 
             // A gold diamond over the brow.
-            k.Box(h, new Vector3(0, 0.3f, 0.262f), new Vector3(0.07f, 0.07f, 0.03f), Gold, new Vector3(-6, 0, 45), 0.2f);
+            k.Box(h, new Vector3(0, 0.336f, 0.266f), new Vector3(0.075f, 0.075f, 0.03f), Gold, new Vector3(-8, 0, 45), 0.2f);
 
             // A gold cup for the plume on the crown.
             k.Layer = HideLayer.Topper;
-            k.Can(h, new Vector3(0, 0.5f, -0.05f), new Vector3(0.1f, 0.03f, 0.1f), Gold, emission: 0.15f);
+            k.Custom(h, PlumeCup, new Vector3(0, 0.535f, -0.045f), new Vector3(0.13f, 0.07f, 0.13f), Gold, default, 0.15f);
             if (!f.PlumeOff)
             {
                 PlumeColors(f, out var a0, out var b, out float glow);
@@ -278,21 +296,22 @@ namespace GaliosDen.Game.Characters
                     b = f.CrestShade;
                 }
 
-                // Upright and curling back at the top; Sleepy's flops over to the shield side.
-                var plume = k.Pivot(h, "Plume", new Vector3(0, 0.51f, -0.05f), Droop(f, new Vector3(-40, 0, 80)));
-                // A crest of horsehair that rises from the cup and curls over backwards, narrower and darker towards the tip.
-                for (int i = 0; i < 6; i++)
+                // Up out of the cup and swept back over the crown; Sleepy's flops over to the shield side.
+                var plume = k.Pivot(h, "Plume", new Vector3(0, 0.555f, -0.045f), Droop(f, new Vector3(-10, 0, 62)));
+                // Horsehair in five thick locks that part from the cup: seen from behind it is one crimson fall down the pale
+                // dome, narrow enough to leave the enemy's face in the open. Each lock darkens towards its tip.
+                var tipShade = Color.Lerp(b, Palette.Night, glow > 0f ? 0f : 0.3f);
+                Vector4 P(float x, float y, float z, float wide) => new Vector4(x * big, y * big, z * big, wide * big);
+                for (int s = -1; s <= 1; s += 2)
                 {
-                    float t = i / 5f;
-                    float a = Mathf.Lerp(80f, 232f, t) * Mathf.Deg2Rad;
-                    var at = new Vector3(0, 0.105f + Mathf.Sin(a) * 0.1f, -0.085f + Mathf.Cos(a) * 0.12f + 0.02f);
-                    if (i == 0) at = new Vector3(0, 0.05f, 0f);
-                    float wide = Mathf.Lerp(0.15f, 0.08f, t);
-                    k.Ball(plume, at * big, new Vector3(wide * 1.05f, wide * 1.15f, wide * 1.3f) * big, i % 2 == 0 ? a0 : b, new Vector3(-150f * t, 0, 0), glow);
+                    k.Fade(plume, new[] { P(0.012f * s, -0.01f, -0.005f, 0.06f), P(0.036f * s, 0.085f, -0.02f, 0.105f), P(0.068f * s, 0.12f, -0.12f, 0.13f), P(0.088f * s, 0.06f, -0.23f, 0.12f), P(0.092f * s, -0.055f, -0.3f, 0.085f), P(0.074f * s, -0.15f, -0.315f, 0.015f) },
+                        0.8f, new Vector3(1, 0.4f * s, 0), b, tipShade, glow, 3, 7);
+                    k.Fade(plume, new[] { P(0.01f * s, 0f, 0.01f, 0.055f), P(0.026f * s, 0.085f, 0.035f, 0.095f), P(0.042f * s, 0.13f, 0.075f, 0.085f), P(0.05f * s, 0.1f, 0.12f, 0.016f) },
+                        0.85f, Vector3.right, a0, b, glow, 3, 7);
                 }
 
-                for (int s = -1; s <= 1; s += 2)
-                    k.Ball(plume, new Vector3(0.06f * s, 0.09f, -0.03f) * big, new Vector3(0.08f, 0.17f, 0.12f) * big, b, new Vector3(-24, 0, -18f * s), glow);
+                k.Fade(plume, new[] { P(0, -0.02f, 0, 0.07f), P(0, 0.11f, 0.004f, 0.14f), P(0, 0.175f, -0.095f, 0.17f), P(0, 0.125f, -0.225f, 0.165f), P(0, 0.0f, -0.325f, 0.135f), P(0.01f, -0.13f, -0.365f, 0.08f), P(0.02f, -0.21f, -0.355f, 0.015f) },
+                    0.8f, Vector3.right, a0, tipShade, glow, 3, 8);
                 Sway(f, plume, 3.5f, 0.55f, 0.6f);
             }
 
@@ -329,7 +348,7 @@ namespace GaliosDen.Game.Characters
         private static void FamilyMark(Frame f, Transform pivot, Vector3 at, float size)
         {
             var k = f.Kit;
-            k.Ring(pivot, at, new Vector3(0.22f, 0.45f, 0.22f) * size, Gold, new Vector3(90, 0, 0), 0.2f);
+            k.Arc(pivot, at, Vector2.one * (0.108f * size), 0f, 360f, 22, new Vector2(0.027f, 0.03f) * size, Gold, default, 0.2f);
             CrestDevice(f, pivot, at, size);
         }
 
@@ -363,6 +382,37 @@ namespace GaliosDen.Game.Characters
                 default:
                     k.Box(pivot, at, new Vector3(0.038f, 0.13f, 0.014f) * size, Gold, emission: 0.2f);
                     break;
+            }
+        }
+
+        /// <summary>The cloth over the shoulders: it runs from arm to arm over the root of the neck, so the sleeves hang from the coat.</summary>
+        private static void Yoke(Frame f, Color cloth)
+        {
+            float x = f.ShoulderX;
+            float y = f.ShoulderY;
+            f.Kit.Stroke(f.Body, new[]
+            {
+                new Vector4(-x * 1.06f, y - 0.02f, 0, f.ArmT * 1.2f), new Vector4(-x * 0.62f, y + 0.055f, -0.005f, f.TorsoD * 0.66f), new Vector4(0, y + 0.1f, -0.01f, f.TorsoD * 0.76f),
+                new Vector4(x * 0.62f, y + 0.055f, -0.005f, f.TorsoD * 0.66f), new Vector4(x * 1.06f, y - 0.02f, 0, f.ArmT * 1.2f),
+            }, 0.62f, Vector3.up, cloth, 0f, 2, 10);
+        }
+
+        /// <summary>
+        /// A strap over one shoulder and under the other arm, lying on the chest and on the back.
+        /// <paramref name="side"/> is the shoulder it crosses, <paramref name="front"/> how far out it lies on the breastbone.
+        /// </summary>
+        private static void Strap(Frame f, int side, float wide, float front, Color color)
+        {
+            float x = f.TorsoW / 0.56f * side;
+            float d = f.TorsoD;
+            for (int s = -1; s <= 1; s += 2)
+            {
+                float z = s > 0 ? front : d * 0.5f + 0.025f;
+                f.Kit.Stroke(f.Body, new[]
+                {
+                    new Vector4(-0.27f * x, 0.07f, d * 0.2f * s, wide), new Vector4(-0.2f * x, 0.15f, d * 0.43f * s, wide), new Vector4(-0.06f * x, 0.33f, z * s, wide), new Vector4(0.07f * x, 0.49f, z * s, wide),
+                    new Vector4(0.165f * x, 0.62f, d * 0.41f * s, wide), new Vector4(0.2f * x, 0.7f, d * 0.12f * s, wide), new Vector4(0.2f * x, 0.71f, -0.01f * s, wide),
+                }, 0.34f, Vector3.forward * s, color, 0f, 2, 8, 4f);
             }
         }
 

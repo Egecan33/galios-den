@@ -16,10 +16,20 @@ namespace GaliosDen.Game.Characters
         private static readonly Color LampWood = Palette.Hex(0xCB8C3E);
 
         /// <summary>The robe's skirt: twelve pressed pleats that fall from the waist and swing out to the hem, one unit wide and tall.</summary>
-        private static Mesh SkirtMesh => ShapeMeshes.Lathe("GD_AlchemistSkirt", new[]
+        private static Mesh SkirtMesh => SculptMeshes.Skirt("GD_AlchemistSkirt", new[]
         {
             new Vector2(0.5f, -0.5f), new Vector2(0.405f, -0.16f), new Vector2(0.33f, 0.16f), new Vector2(0.27f, 0.5f),
-        }, 12, true);
+        }, 12, 0.07f);
+
+        /// <summary>The apron in the skirt's own measure (radius against height), so it lies on the pleats: bib, waist, long front.</summary>
+        private static Mesh ApronMesh => SculptMeshes.Plate("GD_AlchemistApron", new[]
+        {
+            new Vector2(0.52f, -0.4f), new Vector2(0.475f, -0.28f), new Vector2(0.42f, -0.14f), new Vector2(0.365f, 0.02f), new Vector2(0.325f, 0.14f), new Vector2(0.325f, 0.28f), new Vector2(0.332f, 0.42f), new Vector2(0.318f, 0.56f),
+        }, new[] { new Vector2(38, 38), new Vector2(38, 38), new Vector2(38, 38), new Vector2(38, 38), new Vector2(36, 36), new Vector2(30, 30), new Vector2(28, 28), new Vector2(25, 25) }, 0.03f, 10);
+
+        private static Mesh ApronHem => SculptMeshes.Plate("GD_AlchemistApronHem", new[] { new Vector2(0.534f, -0.415f), new Vector2(0.522f, -0.36f) }, new[] { new Vector2(38.6f, 38.6f), new Vector2(38.6f, 38.6f) }, 0.03f, 10);
+
+        private static Mesh ApronPocket => SculptMeshes.Plate("GD_AlchemistApronPocket", new[] { new Vector2(0.425f, -0.11f), new Vector2(0.4f, -0.04f), new Vector2(0.382f, 0.01f) }, new[] { new Vector2(19, 19), new Vector2(20, 20), new Vector2(20, 20) }, 0.03f, 6);
 
         private static void Alchemist(Frame f)
         {
@@ -34,22 +44,24 @@ namespace GaliosDen.Game.Characters
             var brass = Gold;
 
             // Robe: a soft torso and a long flared skirt with a gold ring at the hem.
-            k.Pill(b, new Vector3(0, 0.24f, 0), new Vector3(w * 0.9f, 0.22f, d * 0.9f), robe);
-            k.Ball(b, new Vector3(0, 0.46f, 0), new Vector3(w * 1.04f, 0.52f, d * 1.02f), robe);
+            k.Custom(b, BodiceMesh, new Vector3(0, 0.38f, 0), new Vector3(w * 1.04f, 0.76f, d * 1.0f), robe);
             if (f.Belly > 0f) k.Ball(b, new Vector3(0, 0.26f, 0.06f), new Vector3(w * 0.95f, 0.42f, d + f.Belly * 1.6f), robe);
             k.Custom(b, SkirtMesh, new Vector3(0, -0.11f, 0), new Vector3(w * 1.52f, 0.68f, d * 1.66f), robe);
             k.Ring(b, new Vector3(0, -0.44f, 0), new Vector3(w * 1.47f, 0.3f, d * 1.6f), Gold, emission: 0.15f);
             Hem(f, b, new Vector3(0, -0.42f, -d * 0.8f), w * 0.9f, new Vector3(0, 180, 0), robe);
 
-            // The apron in the family colour over the front, tied at the back.
+            // The apron in the family colour, bent round the front from the chest to the shins, tied at the back.
+            Yoke(f, robe);
             float front = d * 0.5f + f.Belly;
-            k.Box(b, new Vector3(0, 0.46f, front + 0.005f), new Vector3(0.3f, 0.24f, 0.03f), apron);
-            k.Box(b, new Vector3(0, -0.02f, front + 0.065f), new Vector3(0.4f, 0.78f, 0.03f), apron, new Vector3(-10, 0, 0));
-            k.Box(b, new Vector3(0, 0.02f, front + 0.09f), new Vector3(0.2f, 0.11f, 0.02f), apronDark, new Vector3(-10, 0, 0));
-            k.Box(b, new Vector3(0, -0.4f, front + 0.13f), new Vector3(0.43f, 0.03f, 0.035f), apronDark, new Vector3(-10, 0, 0));
+            var round = new Vector3(w * 1.52f + f.Belly * 1.2f, 1f, d * 1.66f + f.Belly * 2.4f);
+            var turned = new Vector3(0, 180, 0);
+            k.Custom(b, ApronMesh, Vector3.zero, round, apron, turned);
+            k.Custom(b, ApronHem, Vector3.zero, round, apronDark, turned);
+            k.Custom(b, ApronPocket, Vector3.zero, round, apronDark, turned);
             for (int s = -1; s <= 1; s += 2)
             {
-                k.Box(b, new Vector3(0.11f * s, 0.64f, 0.12f), new Vector3(0.03f, 0.2f, 0.03f), apronDark, new Vector3(-30, 0, 18f * s));
+                k.Stroke(b, new[] { new Vector4(0.1f * s, 0.55f, d * 0.5f, 0.035f), new Vector4(0.13f * s, 0.66f, d * 0.4f, 0.035f), new Vector4(0.14f * s, 0.725f, d * 0.1f, 0.035f), new Vector4(0.13f * s, 0.7f, -d * 0.2f, 0.035f) },
+                    0.5f, Vector3.forward, apronDark, 0f, 2, 6);
             }
 
             Belt(f, apronDark, brass, 0.05f);
@@ -59,8 +71,7 @@ namespace GaliosDen.Game.Characters
             const float strapTilt = 38f;
             var dir = new Vector3(-Mathf.Sin(strapTilt * Mathf.Deg2Rad), Mathf.Cos(strapTilt * Mathf.Deg2Rad), 0);
             float strapZ = d * 0.5f + 0.04f + f.Belly * 0.6f;
-            k.Box(b, new Vector3(0, 0.4f, strapZ), new Vector3(0.08f, 0.86f, 0.03f), LeatherDark, new Vector3(0, 0, strapTilt));
-            k.Box(b, new Vector3(0, 0.4f, -d * 0.5f - 0.03f), new Vector3(0.08f, 0.86f, 0.03f), LeatherDark, new Vector3(0, 0, -strapTilt));
+            Strap(f, -1, 0.08f, strapZ, LeatherDark);
             // All four vials hang from one bone, so the bandolier is one mesh that jiggles as one.
             var bandolier = k.Pivot(b, "Bandolier", new Vector3(0, 0.4f, strapZ + 0.03f));
             for (int i = 0; i < 4; i++)
@@ -108,7 +119,7 @@ namespace GaliosDen.Game.Characters
                 k.Ring(arm, new Vector3(0, -f.ArmLen * 1.8f - 0.08f, 0), new Vector3(f.ArmT * 1.85f, 0.25f, f.ArmT * 1.85f), Gold, emission: 0.15f);
             }
 
-            Hand(f, f.WeaponHand, f.Skin);
+            Hand(f, f.WeaponHand, f.Skin, 90f);
             Hand(f, f.OffHand, f.Skin);
 
             // A short staff: a brass head like a lantern's cap with a teal light at its end.

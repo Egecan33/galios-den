@@ -413,21 +413,31 @@ namespace GaliosDen.Game.Characters
             float w = f.LegT;
             // Worn boots take the place of these.
             k.Layer = HideLayer.Boots;
-            if (f.T.Gait == Gait.Tiptoe || f.T.Gait == Gait.Float)
-            {
-                // On tiptoe (or adrift): heels up, toes pointed down.
-                k.Ball(leg, new Vector3(0, floor + 0.1f, 0.06f), new Vector3(w * 1.2f, 0.15f, w * 1.85f), boot, new Vector3(f.T.Gait == Gait.Float ? 50 : 30, 0, 0));
-                k.Box(leg, new Vector3(0, floor + 0.045f, 0.09f), new Vector3(w * 1.15f, 0.04f, w * 1.1f), LeatherDark, new Vector3(f.T.Gait == Gait.Float ? 50 : 30, 0, 0));
-            }
-            else
-            {
-                k.Ball(leg, new Vector3(0, floor + 0.075f, 0.05f), new Vector3(w * 1.3f, 0.16f, w * 1.85f), boot);
-                k.Box(leg, new Vector3(0, floor + 0.02f, 0.04f), new Vector3(w * 1.25f, 0.04f, w * 1.8f), LeatherDark);
-            }
-            if (shaft > 0f) k.Can(leg, new Vector3(0, floor + 0.08f + shaft * 0.5f, 0), new Vector3(w * 1.22f, shaft * 0.5f, w * 1.22f), boot);
-            if (cuff.HasValue) k.Can(leg, new Vector3(0, floor + 0.1f + shaft, 0), new Vector3(w * 1.42f, 0.04f, w * 1.42f), cuff.Value);
+            // The ankle sits over the leg and the toe reaches forward; on tiptoe (or adrift) heels up, toes pointed down.
+            float tip = f.T.Gait == Gait.Tiptoe ? 30f : f.T.Gait == Gait.Float ? 50f : 0f;
+            var at = new Vector3(0, floor + Mathf.Sin(tip * Mathf.Deg2Rad) * w * 0.95f, w * 0.34f * Mathf.Cos(tip * Mathf.Deg2Rad));
+            var turn = new Vector3(tip, 0, 0);
+            k.Custom(leg, SculptMeshes.Sole, at, new Vector3(w * 1.42f, 0.042f, w * 2.0f), LeatherDark, turn);
+            k.Custom(leg, SculptMeshes.Shoe, at + Quaternion.Euler(turn) * new Vector3(0, 0.03f, 0), new Vector3(w * 1.36f, 0.2f, w * 1.92f), boot, turn);
+            // The leg of a high boot rises out of the ankle, so the two never run through each other.
+            if (shaft > 0.14f) k.Custom(leg, BootShaft, new Vector3(0, floor + 0.155f + shaft * 0.5f, 0), new Vector3(w * 1.24f, shaft - 0.06f, w * 1.24f), boot);
+            // A strap where the ankle bends covers the seam between foot and leg.
+            if (shaft > 0.14f) k.Can(leg, new Vector3(0, floor + 0.208f, -0.01f), new Vector3(w * 1.24f, 0.016f, w * 1.24f), Color.Lerp(boot, LeatherDark, 0.6f));
+            if (cuff.HasValue) k.Custom(leg, BootCuff, new Vector3(0, floor + 0.1f + shaft, 0), new Vector3(w * 1.46f, 0.09f, w * 1.46f), cuff.Value);
             k.Layer = 0;
         }
+
+        /// <summary>A boot's leg, one unit wide and high: a little waist over the ankle, wider at the top.</summary>
+        private static Mesh BootShaft => ShapeMeshes.Lathe("GD_HeroBootShaft", new[]
+        {
+            new Vector2(0.38f, -0.5f), new Vector2(0.44f, -0.42f), new Vector2(0.455f, -0.2f), new Vector2(0.485f, 0.15f), new Vector2(0.52f, 0.5f),
+        }, 14, false);
+
+        /// <summary>A turned-down cuff, one unit wide and high, thicker at its lower edge.</summary>
+        private static Mesh BootCuff => ShapeMeshes.Lathe("GD_HeroBootCuff", new[]
+        {
+            new Vector2(0.43f, -0.5f), new Vector2(0.49f, -0.48f), new Vector2(0.5f, -0.3f), new Vector2(0.47f, 0.25f), new Vector2(0.45f, 0.47f), new Vector2(0.38f, 0.5f),
+        }, 16, false);
 
         /// <summary>The upper arm and elbow in one colour; sleeves and pads are the outfit's.</summary>
         private static void UpperArm(Frame f, Transform arm, Color color, float thickness)
@@ -435,8 +445,11 @@ namespace GaliosDen.Game.Characters
             f.Kit.Pill(arm, new Vector3(0, -f.ArmLen, 0), new Vector3(thickness, f.ArmLen, thickness), color);
         }
 
-        /// <summary>A hand: a mitten with a thumb, gloved or bare, or bandaged for Butterfingers.</summary>
-        private static void Hand(Frame f, Transform hand, Color glove)
+        /// <summary>
+        /// A hand: a fist, gloved or bare, or bandaged for Butterfingers. <paramref name="grip"/> turns it to what it
+        /// holds: 0 for a blade that points forward, 90 for a haft that goes on from the arm.
+        /// </summary>
+        private static void Hand(Frame f, Transform hand, Color glove, float grip = 0f)
         {
             var k = f.Kit;
             float s = f.HandSize * f.T.Hands;
@@ -453,11 +466,29 @@ namespace GaliosDen.Game.Characters
             }
 
             if (f.Gloved) glove = Palette.Hex(0x7A5034);
-            k.Ball(hand, Vector3.zero, new Vector3(s, s * 1.05f, s), glove);
-            k.Ball(hand, new Vector3(0.05f, 0.015f, 0.04f), Vector3.one * s * 0.45f, glove);
+            // A fist closed round whatever it holds: the back of the hand to the outside, four fingers rolled under, a thumb over them.
+            int side = hand == f.WeaponHand ? 1 : -1;
+            var fist = k.Pivot(hand, "Fist", Vector3.zero, new Vector3(grip, 0, 0));
+            var knuckle = Color.Lerp(glove, Palette.Hex(0x4A2030), 0.14f);
+            k.Ball(fist, new Vector3(0.05f * side * s, 0.1f * s, 0), new Vector3(0.94f, 1f, 1.08f) * s, glove);
+            for (int i = 0; i < 4; i++)
+            {
+                float z = (i - 1.5f) * 0.255f * s;
+                float full = (i == 0 || i == 3 ? 0.27f : 0.3f) * s;
+                k.Stroke(fist, new[]
+                {
+                    new Vector4(0.42f * side * s, 0.06f * s, z, full), new Vector4(0.42f * side * s, -0.3f * s, z, full),
+                    new Vector4(0.06f * side * s, -0.5f * s, z, full), new Vector4(-0.34f * side * s, -0.26f * s, z, full * 0.92f),
+                }, 1f, Vector3.forward, i % 2 == 0 ? glove : knuckle, 0f, 2, 6);
+            }
+
+            k.Stroke(fist, new[]
+            {
+                new Vector4(-0.1f * side * s, 0.36f * s, 0.42f * s, 0.34f * s), new Vector4(-0.42f * side * s, 0.12f * s, 0.46f * s, 0.32f * s),
+                new Vector4(-0.46f * side * s, -0.16f * s, 0.2f * s, 0.24f * s),
+            }, 1f, Vector3.up, glove, 0f, 2, 6);
         }
 
-        /// <summary>Registers a hanging part: it gets its own spring and its own baked mesh.</summary>
         /// <summary>
         /// Registers a hanging part: it gets its own spring and its own baked
         /// mesh while the heir's mesh budget lasts. Past it the part is baked

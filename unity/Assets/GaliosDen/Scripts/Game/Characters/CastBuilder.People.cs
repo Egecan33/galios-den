@@ -760,8 +760,8 @@ namespace GaliosDen.Game.Characters
 
             var line = new[] { new Vector2(0.62f, -1.18f), new Vector2(0.55f, -0.84f), new Vector2(0.47f, -0.46f), new Vector2(0.4f, -0.12f), new Vector2(0.28f, 0.03f) };
             var cloak = f.Hang(body, "Cape", new Vector3(0, 0.63f, 0.04f), 5f, 0.8f, 0.6f);
-            k.Custom(cloak, Cloth("GD_BetterCape", line, 24, 6, 0.1f, 0f, 74f, 286f), Vector3.zero, new Vector3(1.02f, 1f, 0.78f), cape);
-            k.Custom(cloak, Cloth("GD_BetterLining", line, 24, 6, 0.1f, 0f, 74f, 286f, true), Vector3.zero, new Vector3(1.02f, 1f, 0.78f), capeDark);
+            k.Custom(cloak, Cloth("GD_BetterCape", line, 36, 10, 0.11f, 0f, 74f, 286f), Vector3.zero, new Vector3(1.02f, 1f, 0.78f), cape);
+            k.Custom(cloak, Cloth("GD_BetterLining", line, 36, 10, 0.11f, 0f, 74f, 286f, true), Vector3.zero, new Vector3(1.02f, 1f, 0.78f), capeDark);
             for (int s = -1; s <= 1; s += 2) Lump(k, body, new Vector3(0.22f * s, 0.62f, -0.17f), new Vector3(0.11f, 0.11f, 0.07f), gold, default, 0.1f);
 
             var head = f.Part(body, "Head", new Vector3(0, 0.87f, -0.02f), new Vector3(-3, 0, -4));

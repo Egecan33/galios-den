@@ -123,18 +123,18 @@ namespace GaliosDen.Game.Characters
                 new Vector2(0.5f, -0.5f), new Vector2(0.5f, 0.5f),
             }, 8, 3, 1f);
 
-            /// <summary>A robe's skirt: gathered at the waist, falling in nine folds to a wide hem.</summary>
+            /// <summary>A robe's skirt: gathered at the waist, falling in twelve folds to a wide hem, over the pleats of the alchemist's own.</summary>
             public static Mesh RobeSkirt => _robeSkirt != null ? _robeSkirt : _robeSkirt = Folds("GD_ArmorRobe", new[]
             {
                 new Vector3(0.485f, -0.5f, 0.075f), new Vector3(0.44f, -0.3f, 0.07f), new Vector3(0.385f, 0f, 0.055f),
                 new Vector3(0.325f, 0.3f, 0.03f), new Vector3(0.29f, 0.5f, 0.01f),
-            }, 10);
+            }, 12, true);
 
             /// <summary>The border along that hem, following its folds.</summary>
             public static Mesh RobeHem => _robeHem != null ? _robeHem : _robeHem = Folds("GD_ArmorRobeHem", new[]
             {
                 new Vector3(0.485f, -0.5f, 0.075f), new Vector3(0.5f, -0.3f, 0.075f), new Vector3(0.496f, 0.3f, 0.075f), new Vector3(0.476f, 0.5f, 0.075f),
-            }, 10);
+            }, 12, true);
 
             /// <summary>A short cape over both shoulders, in soft folds.</summary>
             public static Mesh Capelet => _capelet != null ? _capelet : _capelet = Folds("GD_ArmorCapelet", new[]
@@ -262,20 +262,22 @@ namespace GaliosDen.Game.Characters
             /// Cloth in folds: a profile of (radius, height, depth of the folds),
             /// bottom to top, turned round Y with round ridges and sharp valleys.
             /// </summary>
-            private static Mesh Folds(string name, Vector3[] profile, int folds)
+            private static Mesh Folds(string name, Vector3[] profile, int folds, bool pleats = false)
             {
                 const int perFold = 4;
                 int sides = folds * perFold;
                 var vertices = new List<Vector3>();
+                var colors = new List<Color>();
                 var triangles = new List<int>();
                 for (int r = 0; r < profile.Length; r++)
                 {
                     for (int s = 0; s < sides; s++)
                     {
                         float a = s * Mathf.PI * 2f / sides;
-                        float wave = Mathf.Abs(Mathf.Cos(folds * a * 0.5f)) * 2f - 1f;
+                        float wave = Mathf.Abs(pleats ? Mathf.Sin(folds * a * 0.5f) : Mathf.Cos(folds * a * 0.5f)) * 2f - 1f;
                         float radius = profile[r].x * (1f + profile[r].z * wave);
                         vertices.Add(new Vector3(Mathf.Sin(a) * radius, profile[r].y, Mathf.Cos(a) * radius));
+                        colors.Add(SculptMeshes.Fold(wave * 0.5f + 0.5f, Mathf.Min(1f, profile[r].z * 14f)));
                     }
                 }
 
@@ -297,7 +299,9 @@ namespace GaliosDen.Game.Characters
                     }
                 }
 
-                return Finish(name, vertices, null, triangles);
+                var mesh = Finish(name, vertices, null, triangles);
+                mesh.SetColors(colors);
+                return mesh;
             }
 
             private static Mesh MakePoint()
