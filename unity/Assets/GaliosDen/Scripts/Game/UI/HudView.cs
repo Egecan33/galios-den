@@ -179,7 +179,7 @@ namespace GaliosDen.Game.UI
             var top = new Vector2(0.5f, 1f);
 
             // Top band.
-            var topShade = chrome.Sprite(_root, "TopShade", UiArt.Fade, top, new Vector2(0, -230), new Vector2(4000, 460), new Color(0.02f, 0.01f, 0.04f, 0.8f));
+            var topShade = chrome.Sprite(_root, "TopShade", UiArt.Fade, top, new Vector2(0, -230), new Vector2(SafeArea.Across, 460), new Color(0.02f, 0.01f, 0.04f, 0.8f));
             topShade.rectTransform.localScale = new Vector3(1, -1, 1);
             SafeArea.EdgeCap(_root, "TopCap", true, topShade.color);
             var pause = chrome.Button(_root, "Pause", null, new Vector2(0, 1), new Vector2(86, -90), new Vector2(112, 112), ButtonKind.Secondary, () => PausePressed?.Invoke(), IconId.Pause);
@@ -252,7 +252,7 @@ namespace GaliosDen.Game.UI
 
             // Bottom band.
             var bottom = new Vector2(0.5f, 0f);
-            var bottomShade = chrome.Sprite(_root, "BottomShade", UiArt.Fade, bottom, new Vector2(0, 235), new Vector2(4000, 470), new Color(0.02f, 0.01f, 0.04f, 0.84f));
+            var bottomShade = chrome.Sprite(_root, "BottomShade", UiArt.Fade, bottom, new Vector2(0, 235), new Vector2(SafeArea.Across, 470), new Color(0.02f, 0.01f, 0.04f, 0.84f));
             SafeArea.EdgeCap(_root, "BottomCap", false, bottomShade.color);
 
             _crest = chrome.Medallion(_root, "Crest", bottom, new Vector2(-230, 220), 52, IconId.Bloodline, Palette.Cape, UiColors.Ivory);
@@ -351,8 +351,11 @@ namespace GaliosDen.Game.UI
             _hint = type.Text(_hintBox, "Text", "", TextStyle.BodyStrong, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(820, 100));
             _hint.fontSize = 36;
             type.Shaded(_hint);
-            BackWithPlate(_hint, new Vector2(28, 8));
+            BackWithPlate(_hint, new Vector2(28, HintPlate));
         }
+
+        /// <summary>How far the hint's dark plate reaches over and under its letters.</summary>
+        private const float HintPlate = 8f;
 
         /// <summary>The name under a round fight button: up to two lines (the Gatekey's name is long in some languages) on a dark strip.</summary>
         private void ButtonLabel(TextMeshProUGUI label)
@@ -618,6 +621,9 @@ namespace GaliosDen.Game.UI
         private static readonly Vector2 HintSpot = new Vector2(0, -432);
         private static readonly Vector2 HintSpotRoom = new Vector2(0, 294);
 
+        /// <summary>How far under the top edge the fight hint's plate reaches now, in canvas units; 0 while there is none up there.</summary>
+        public float HintFoot { get; private set; }
+
         public void Hint(string text) => Hint(text, false);
 
         /// <summary><paramref name="high"/>: the event room's spot.</summary>
@@ -629,6 +635,7 @@ namespace GaliosDen.Game.UI
             bool had = _hint.text.Length > 0;
             _hint.text = text ?? string.Empty;
             if (!had && _hint.text.Length > 0) Motion.Fade(_hintGroup, 0f, 1f, 0.25f);
+            HintFoot = high || _hint.text.Length == 0 ? 0f : -HintSpot.y + TextPipe.Preferred(_hint, _hint.text, _hint.rectTransform.sizeDelta.x).y * 0.5f + HintPlate;
         }
 
         public void Bump(RectTransform target) => Motion.Punch(target, 0.2f, 0.25f);

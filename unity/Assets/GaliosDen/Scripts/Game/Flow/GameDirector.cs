@@ -155,6 +155,7 @@ namespace GaliosDen.Game.Flow
             _presenter = new CombatPresenter(context, this);
             _challenges = ChallengePresenter.Create(context.Art, context.Camera.Camera);
             _challenges.Judged += OnJudged;
+            _challenges.HudFoot = () => _c.Hud.HintFoot;
             SenseWatch.Attach(this, context); // the heir's senses hold for the whole run, in the Hall and in the picker
             _autopilot = Autopilot.Create(context.Options.Autopilot, context.Options.Seed ?? Autopilot.SeedFromClock());
             _nursery = new SeededRandom((context.Options.Seed ?? Autopilot.SeedFromClock()) ^ 0x5EEDF00Dul);
@@ -199,6 +200,7 @@ namespace GaliosDen.Game.Flow
             context.Hall.DescendPage.AbandonRun += AbandonWaiting;
             // The page hidden or closed: the family and the descent go to disk (IndexedDB on the web) at once.
             WebBridge.PageHidden += OnPageHidden;
+            _c.Sideways.Turned += OnSideways;
             WebBridge.WatchPage();
             context.Hall.ChooseHeir += () => Begin(ToPicker());
             context.Hall.GrowthContinue += () => Begin(ToPicker());
@@ -2028,6 +2030,13 @@ namespace GaliosDen.Game.Flow
         private void SaveNow()
         {
             if (!_c.Options.Fresh) _c.Saves.Save(Family);
+        }
+
+        /// <summary>The phone was laid on its side: the fight stops under the card that asks for it upright, and stays on its pause sheet after.</summary>
+        private void OnSideways()
+        {
+            Background();
+            _c.Sideways.SetPaused(_paused);
         }
 
         /// <summary>The browser tab went to the background: pause the fight and write the save.</summary>
