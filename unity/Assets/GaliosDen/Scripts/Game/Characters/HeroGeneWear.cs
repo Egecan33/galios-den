@@ -166,6 +166,9 @@ namespace GaliosDen.Game.Characters
                     break;
                 case CapeStyle.Charred:
                     Band(0.88f, 1.012f, Soot, 0f);
+                    // The dye that chars the cloth leaves the embers alone.
+                    var dye = k.Filter;
+                    k.Filter = null;
                     for (int side = -1; side <= 1; side += 2)
                     {
                         for (int i = 0; i < 4; i++)
@@ -175,6 +178,7 @@ namespace GaliosDen.Game.Characters
                         }
                     }
 
+                    k.Filter = dye;
                     break;
                 case CapeStyle.Trimmed:
                     // Silver Tongue: a silver band, a thin line above it and tassels along the hem.
@@ -220,7 +224,8 @@ namespace GaliosDen.Game.Characters
                     for (int i = 0; i < 5; i++)
                     {
                         float along = i < 3 ? 0.27f + i * 0.28f : i == 3 ? 0.4f : 0.7f;
-                        k.Ball(pivot, On(1, along, i < 3 ? 0.84f : 0.64f, 0.0f), new Vector3(0.075f, 0.075f, 0.022f), pale, euler);
+                        HeroShapes.CapePoint(1, along, i < 3 ? 0.84f : 0.64f, split, out var facing);
+                        k.Ball(pivot, On(1, along, i < 3 ? 0.84f : 0.64f, 0.002f), new Vector3(0.068f, 0.068f, 0.03f), pale, (turn * Quaternion.LookRotation(facing)).eulerAngles);
                     }
 
                     break;

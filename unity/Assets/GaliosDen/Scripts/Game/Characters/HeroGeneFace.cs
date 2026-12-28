@@ -96,8 +96,9 @@ namespace GaliosDen.Game.Characters
                     break;
                 case 2:
                     Bridge(0.05f, 0.262f, 0f);
-                    k.Ball(h, new Vector3(0, 0.065f, 0.25f), new Vector3(0.075f, 0.066f, 0.075f) * size, nose, emission: SkinGlow);
-                    for (int s = -1; s <= 1; s += 2) k.Ball(h, new Vector3(0.034f * s * size, 0.058f, 0.24f), new Vector3(0.05f, 0.046f, 0.05f) * size, nose, emission: SkinGlow);
+                    // Broad: the wings are half sunk into the tip, so it stays one nose.
+                    k.Ball(h, new Vector3(0, 0.066f, 0.25f), new Vector3(0.09f, 0.066f, 0.074f) * size, nose, emission: SkinGlow);
+                    for (int s = -1; s <= 1; s += 2) k.Ball(h, new Vector3(0.033f * s * size, 0.058f, 0.24f), new Vector3(0.052f, 0.044f, 0.054f) * size, nose, emission: SkinGlow);
                     break;
                 case 3:
                     k.Ball(h, new Vector3(0, 0.07f, 0.252f), new Vector3(0.058f, 0.052f, 0.056f) * size, nose, emission: SkinGlow);
@@ -411,14 +412,23 @@ namespace GaliosDen.Game.Characters
             // Three values of one colour: the locks that catch the light, the hair, the shade under it.
             var light = Color.Lerp(hair, Palette.Hex(0xFFD9A0), 0.19f);
             var dark = Color.Lerp(hair, Palette.Hex(0x1C1020), 0.34f);
+            // Hair stays under a hat: whatever would stand through the brim comes down to just below it.
+            var brim = Quaternion.Euler(HatTurn(f)) * Vector3.up;
+            Vector3 UnderBrim(Vector3 p, float clear)
+            {
+                if (!hat) return p;
+                var from = p - HatAt(f);
+                p.y = Mathf.Min(p.y, HatAt(f).y - (brim.x * from.x + brim.z * from.z) / brim.y - clear);
+                return p;
+            }
+
             // A lock lying on the hair: points by the degrees over the crown (the brow is low, the nape high) and to the side.
             // Neighbours lie at different heights, so one passes over the next instead of running through it.
-            int laid = 0;
-            void OverBrow(Color color, float wide, params Vector2[] over)
+            void OverBrow(int layer, Color color, float wide, params Vector2[] over)
             {
-                float lift = 0.004f + 0.012f * (laid++ % 2);
+                float lift = 0.004f + 0.012f * layer;
                 var points = new Vector3[over.Length];
-                for (int i = 0; i < over.Length; i++) points[i] = HeroFaceMeshes.OnHair(over[i].x, over[i].y, i == over.Length - 1 ? -0.012f : i == 0 ? -0.01f : lift);
+                for (int i = 0; i < over.Length; i++) points[i] = UnderBrim(HeroFaceMeshes.OnHair(over[i].x, over[i].y, i == over.Length - 1 ? -0.012f : i == 0 ? -0.01f : lift), 0.034f);
                 Strand(k, h, wide, 0.4f, points[1] - new Vector3(0, 0.1f, 0), color, dark, points);
             }
 
@@ -445,7 +455,7 @@ namespace GaliosDen.Game.Characters
                         var dir = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
                         // Skip the face: curls only round the sides, the back and the crown.
                         if (dir.z > 0.55f) continue;
-                        k.Ball(h, new Vector3(0, ringY, -0.06f) + dir * 0.23f + Vector3.up * ((capped ? 0.02f : 0.06f) * Mathf.Sin(a * 3f)),
+                        k.Ball(h, UnderBrim(new Vector3(0, ringY, -0.06f) + dir * 0.23f + Vector3.up * ((capped ? 0.02f : 0.06f) * Mathf.Sin(a * 3f)), 0.095f),
                             Vector3.one * (0.17f + 0.03f * Mathf.Sin(a * 5f)), i % 2 == 0 ? hair : light);
                     }
 
@@ -458,7 +468,7 @@ namespace GaliosDen.Game.Characters
                     for (int i = -2; i <= 2; i++)
                     {
                         float a = i * 27f * Mathf.Deg2Rad;
-                        k.Ball(h, new Vector3(Mathf.Sin(a) * 0.225f, (capped ? 0.285f : 0.318f) - 0.012f * Mathf.Abs(i), Mathf.Cos(a) * 0.215f - 0.02f), new Vector3(0.115f, 0.1f, 0.1f), i % 2 == 0 ? hair : light);
+                        k.Ball(h, UnderBrim(new Vector3(Mathf.Sin(a) * 0.225f, (capped ? 0.285f : 0.318f) - 0.012f * Mathf.Abs(i), Mathf.Cos(a) * 0.215f - 0.02f), 0.06f), new Vector3(0.115f, 0.1f, 0.1f), i % 2 == 0 ? hair : light);
                     }
 
                     for (int i = -2; i <= 2; i++)
@@ -477,7 +487,7 @@ namespace GaliosDen.Game.Characters
                         for (int i = 0; i < 4; i++)
                         {
                             float o = i * 9f;
-                            OverBrow(i % 2 == 0 ? hair : light, 0.17f, new Vector2(88 - o, -0.62f + i * 0.1f), new Vector2(66 - o, -0.18f + i * 0.08f), new Vector2(46 - o * 0.7f, 0.34f + i * 0.06f), new Vector2(26 - o * 0.4f, 0.86f));
+                            OverBrow(i, i % 2 == 0 ? hair : light, 0.17f, new Vector2(88 - o, -0.62f + i * 0.1f), new Vector2(66 - o, -0.18f + i * 0.08f), new Vector2(46 - o * 0.7f, 0.34f + i * 0.06f), new Vector2(26 - o * 0.4f, 0.86f));
                         }
                     }
                     else if (style == HairStyle.Long)
@@ -485,8 +495,8 @@ namespace GaliosDen.Game.Characters
                         // Parted: long sweeps to the weapon side, shorter ones to the other.
                         for (int i = 0; i < 3; i++)
                         {
-                            OverBrow(i == 1 ? light : hair, 0.15f, new Vector2(84, -0.2f), new Vector2(64 - i * 7, 0.12f + i * 0.02f), new Vector2(45 - i * 8, 0.52f), new Vector2(24 - i * 8, 0.98f));
-                            if (i < 2) OverBrow(i == 0 ? light : hair, 0.14f, new Vector2(84, -0.22f), new Vector2(62 - i * 8, -0.46f), new Vector2(42 - i * 9, -0.76f), new Vector2(20 - i * 8, -1.05f));
+                            OverBrow(i, i == 1 ? light : hair, 0.15f, new Vector2(84, -0.2f), new Vector2(64 - i * 7, 0.12f + i * 0.02f), new Vector2(45 - i * 8, 0.52f), new Vector2(24 - i * 8, 0.98f));
+                            if (i < 2) OverBrow(i, i == 0 ? light : hair, 0.14f, new Vector2(84, -0.22f), new Vector2(62 - i * 8, -0.46f), new Vector2(42 - i * 9, -0.76f), new Vector2(20 - i * 8, -1.05f));
                         }
                     }
                     else
@@ -495,7 +505,7 @@ namespace GaliosDen.Game.Characters
                         for (int i = 0; i < 5; i++)
                         {
                             float a = -0.78f + i * 0.34f;
-                            OverBrow(i % 2 == 0 ? hair : light, 0.16f, new Vector2(82, a * 0.7f - 0.12f), new Vector2(58, a - 0.02f), new Vector2(40, a + 0.1f), new Vector2(i == 0 || i == 4 ? 19 : 25, a + 0.24f));
+                            OverBrow(i % 2, i % 2 == 0 ? hair : light, 0.16f, new Vector2(82, a * 0.7f - 0.12f), new Vector2(58, a - 0.02f), new Vector2(40, a + 0.1f), new Vector2(i == 0 || i == 4 ? 19 : 25, a + 0.24f));
                         }
                     }
 
@@ -505,7 +515,7 @@ namespace GaliosDen.Game.Characters
                         for (int i = -2; i <= 2; i++)
                         {
                             float a = i * 0.4f;
-                            OverBrow(i % 2 == 0 ? Color.Lerp(hair, light, 0.5f) : hair, 0.17f, new Vector2(118, a * 0.7f), new Vector2(146, a), new Vector2(170, a * 1.02f), new Vector2(194 - Mathf.Abs(i) * 5, a * 0.9f));
+                            OverBrow(i & 1, i % 2 == 0 ? Color.Lerp(hair, light, 0.5f) : hair, 0.17f, new Vector2(118, a * 0.7f), new Vector2(146, a), new Vector2(170, a * 1.02f), new Vector2(194 - Mathf.Abs(i) * 5, a * 0.9f));
                         }
                     }
                 }

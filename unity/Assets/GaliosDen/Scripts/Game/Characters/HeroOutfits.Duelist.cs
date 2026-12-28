@@ -147,13 +147,19 @@ namespace GaliosDen.Game.Characters
             new Vector2(0.3f, 0.0f), new Vector2(0.325f, 0.05f), new Vector2(0.335f, 0.13f), new Vector2(0.33f, 0.18f),
         }, 46f, 0.024f, 10);
 
+        /// <summary>Where the brim of the Duelist's or the Bard's hat sits on the head.</summary>
+        private static Vector3 HatAt(Frame f) => f.Spec.HeroClass == HeroClassId.Duelist ? new Vector3(0, 0.34f, -0.02f) : new Vector3(0, 0.37f, -0.04f);
+
+        /// <summary>How that hat is tipped: low over the brows, or pushed back.</summary>
+        private static Vector3 HatTurn(Frame f) => f.Spec.HeroClass == HeroClassId.Duelist ? new Vector3(8, 0, 7 + f.T.HatTilt) : new Vector3(-8, 0, -6 - f.T.HatTilt);
+
         /// <summary>A felt hat worn low, brim just over the brows, turned up on the off side, gold band and a crest feather.</summary>
         private static void DuelistHat(Frame f)
         {
             var k = f.Kit;
             var h = f.Head;
             var felt = Palette.Hex(0x23273A);
-            var hat = k.Pivot(h, "Hat", new Vector3(0, 0.34f, -0.02f), new Vector3(8, 0, 7 + f.T.HatTilt));
+            var hat = k.Pivot(h, "Hat", HatAt(f), HatTurn(f));
             k.Layer = HideLayer.Topper;
             var feltLight = Color.Lerp(felt, Color.white, 0.12f);
             k.Custom(hat, HeroShapes.HatBrim, Vector3.zero, new Vector3(0.82f, 1.15f, 0.76f), felt);

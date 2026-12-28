@@ -43,12 +43,15 @@ namespace GaliosDen.Game.Characters
             k.Pill(b, new Vector3(0, 0.03f, 0), new Vector3(w * 0.84f, 0.16f, d * 0.86f), pants);
             k.Can(b, new Vector3(0, 0.09f, 0), new Vector3(w * 0.88f, 0.05f, d * 0.9f), bracer);
             Belt(f, LeatherDark, Palette.Hex(0xE8DCC0), 0.1f);
-            // The apron in front and the loin panel behind, both in the family's colour with a dark hem.
+            // The apron in front and the loin cloth behind, both in the family's colour, gathered at the belt, with a gold hem.
             for (int s = -1; s <= 1; s += 2)
             {
-                float z = (d * 0.44f + f.Belly * 0.5f) * s;
-                k.Box(b, new Vector3(0, -0.15f, z), new Vector3(0.3f, 0.38f, 0.03f), f.Crest, new Vector3(6f * s, 0, 0));
-                k.Box(b, new Vector3(0, -0.33f, z + 0.018f * s), new Vector3(0.312f, 0.045f, 0.034f), Gold, new Vector3(6f * s, 0, 0), 0.1f);
+                var at = new Vector3(0, 0.05f, (d * 0.43f + f.Belly * 0.5f) * s);
+                var cloth = new Vector3(0.36f, 0.4f, 0.55f);
+                var turn = new Vector3(0, s < 0 ? 0f : 180f, 0);
+                k.Custom(b, HeroShapes.Cape(false), at, cloth, f.Crest, turn);
+                k.Custom(b, HeroShapes.CapeLining(false), at, cloth, f.CrestDark, turn);
+                k.Custom(b, HeroShapes.CapeBand(false, 0.88f, 1.02f), at, cloth, Gold, turn, 0.1f);
             }
 
             // Fur over the shoulders only, in two rows of locks combed out from the neck: the chest shows in front, the hide plate behind.
@@ -93,7 +96,9 @@ namespace GaliosDen.Game.Characters
             {
                 new Vector4(-0.185f, 0.185f, 0.15f, 0.03f), new Vector4(-0.1f, 0.213f, 0.215f, 0.058f), new Vector4(0, 0.196f, 0.238f, 0.05f), new Vector4(0.1f, 0.213f, 0.215f, 0.058f), new Vector4(0.185f, 0.185f, 0.15f, 0.03f),
             }, 0.8f, Vector3.forward, SkinDeep(f), SkinGlow, 3, 8);
-            for (int s = -1; s <= 1; s += 2)
+            // A full beard covers the cheeks, and the paint with them.
+            bool bearded = f.BeardStyle == BeardStyle.Full || f.BeardStyle == BeardStyle.Long;
+            for (int s = -1; s <= 1 && !bearded; s += 2)
             {
                 for (int i = 0; i < 2; i++)
                 {

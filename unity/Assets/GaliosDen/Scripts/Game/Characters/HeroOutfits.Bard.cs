@@ -159,7 +159,7 @@ namespace GaliosDen.Game.Characters
         {
             var k = f.Kit;
             var felt = Palette.Hex(0x6A4530);
-            var hat = k.Pivot(f.Head, "Hat", new Vector3(0, 0.37f, -0.04f), new Vector3(-8, 0, -6 - f.T.HatTilt));
+            var hat = k.Pivot(f.Head, "Hat", HatAt(f), HatTurn(f));
             k.Layer = HideLayer.Topper;
             k.Custom(hat, HeroShapes.HatBrim, Vector3.zero, new Vector3(1f, 1.15f, 0.94f), felt);
             k.Ring(hat, new Vector3(0, 0.018f, 0), new Vector3(0.95f, 0.1f, 0.89f), Color.Lerp(felt, Palette.Night, 0.38f));
