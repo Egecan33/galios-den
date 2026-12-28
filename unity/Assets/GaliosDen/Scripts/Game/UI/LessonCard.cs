@@ -40,7 +40,6 @@ namespace GaliosDen.Game.UI
         private RectTransform _eventPicture;
         private bool _tapped;
         private Vector2? _tapAt;
-        private Rect? _spot;
 
         /// <summary>
         /// A card whose light falls on a control the player is meant to press next (a Hall tab): a closing tap
@@ -170,6 +169,7 @@ namespace GaliosDen.Game.UI
         /// </summary>
         private void Update()
         {
+            if (Showing && _root.rect.size != _laidOut) Layout(); // the window changed shape under the card
             // Frames, not seconds: a long frame (a hitch, a screenshot, the app coming back) must not count as the caller gone.
             if (!Showing || Time.frameCount - _tick <= 3) return;
             Down();
@@ -414,13 +414,15 @@ namespace GaliosDen.Game.UI
             ((RectTransform)_nextGroup.transform).sizeDelta = new Vector2(Mathf.Max(420f, TextPipe.Preferred(_next, _next.text).x + 96f), 76f);
             _card.sizeDelta = new Vector2(960f, cardHeight);
 
-            Layout(spot, cardHeight);
+            // Kept in the column's own units: they hold when the window changes shape under an open card.
+            _hole = spot.HasValue && ToLocal(spot.Value, out var hole) ? hole : (Rect?)null;
+            _cardHeight = cardHeight;
+            Layout();
 
             _tick = Time.frameCount;
             StopGame();
             _tapped = false;
             _tapAt = null;
-            _spot = spot;
             _nextGroup.alpha = 0f;
             var group = _group;
             for (float t = 0f; t < 0.2f; t += Time.unscaledDeltaTime)
@@ -470,7 +472,8 @@ namespace GaliosDen.Game.UI
         /// <summary>With <see cref="TapThrough"/>, a closing tap inside the light presses what lies under it.</summary>
         private void PressThrough()
         {
-            if (!TapThrough || !_tapAt.HasValue || !_spot.HasValue || !_spot.Value.Contains(_tapAt.Value)) return;
+            if (!TapThrough || !_tapAt.HasValue || !_hole.HasValue) return;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_root, _tapAt.Value, null, out var at) || !_hole.Value.Contains(at)) return;
             var events = EventSystem.current;
             if (events == null) return;
             var data = new PointerEventData(events) { position = _tapAt.Value, button = PointerEventData.InputButton.Left };
@@ -537,13 +540,22 @@ namespace GaliosDen.Game.UI
             }
         }
 
+        private Rect? _hole;
+        private float _cardHeight;
+        private Vector2 _laidOut;
+
+        /// <summary>The middle of the spotlight's hole from the middle of the screen, in canvas units; null when the card stands alone.</summary>
+        public Vector2? HoleCenter => _hole?.center;
+
         /// <summary>Dims around the spot (a round hole with a gold ring) and puts the card in the other half of the screen.</summary>
-        private void Layout(Rect? spot, float cardHeight)
+        private void Layout()
         {
-            var size = _root.rect.size;
-            float h = size.y;
-            if (spot.HasValue && ToLocal(spot.Value, out var hole))
+            _laidOut = _root.rect.size;
+            float h = _laidOut.y;
+            float cardHeight = _cardHeight;
+            if (_hole.HasValue)
             {
+                var hole = _hole.Value;
                 float d = Mathf.Max(hole.width, hole.height) * 1.08f;
                 _frame.gameObject.SetActive(true);
                 _frame.rectTransform.anchoredPosition = hole.center;

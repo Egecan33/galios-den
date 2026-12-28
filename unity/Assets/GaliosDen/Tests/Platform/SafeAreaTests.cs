@@ -160,6 +160,70 @@ namespace GaliosDen.Platform.Tests
             Assert.That(SafeAreaFitter.Fit(root), Is.SameAs(fitter));
         }
 
+        // ---------- Any window: the interface's column ----------
+
+        [TestCase(390, 844, 0f, 390f)]
+        [TestCase(1080, 1920, 0f, 1080f)]
+        [TestCase(390, 664, 8.25f, 373.5f)]
+        [TestCase(1024, 768, 296f, 432f)]
+        [TestCase(1440, 900, 466.875f, 506.25f)]
+        [TestCase(2560, 1080, 976.25f, 607.5f)]
+        public void The_interface_keeps_a_column_no_wider_than_a_phone(int width, int height, float left, float column)
+        {
+            var screen = new Vector2(width, height);
+            var rect = SafeArea.Column(new Rect(0, 0, width, height), screen);
+            Assert.That(rect.width, Is.EqualTo(column).Within(0.01f));
+            Assert.That(rect.x, Is.EqualTo(left).Within(0.01f), "the column stands in the middle");
+            Assert.That(rect.height, Is.EqualTo(height), "the column uses the whole height");
+
+            // Its width is the 1080 units every screen is laid out for, whatever the window.
+            SafeArea.Fit(new Rect(0, 0, width, height), screen, out float match, out var reference);
+            float scale = match < 0.5f ? width / reference.x : height / reference.y;
+            Assert.That(rect.width / scale, Is.EqualTo(1080f).Within(0.5f));
+        }
+
+        [Test]
+        public void A_cutout_at_the_side_pushes_the_column_only_when_it_is_in_the_way()
+        {
+            var screen = new Vector2(2400f, 1080f);
+            var wide = SafeArea.Column(SafeArea.FromInsets(screen, 1f, 0f, 0f, 120f), screen);
+            Assert.That(wide.center.x, Is.EqualTo(1200f).Within(0.01f), "a cutout far from the column leaves it in the middle");
+            var narrow = new Vector2(700f, 1080f);
+            var pushed = SafeArea.Column(SafeArea.FromInsets(narrow, 1f, 0f, 0f, 90f), narrow);
+            Assert.That(pushed.xMin, Is.GreaterThanOrEqualTo(90f), "the column runs under the cutout");
+            Assert.That(pushed.xMax, Is.LessThanOrEqualTo(700f));
+        }
+
+        [Test]
+        public void A_fitted_root_is_the_column_and_its_dark_sheets_cover_the_window()
+        {
+            var window = new Vector2(1440f, 900f);
+            var screen = Screen(window);
+            SafeArea.Simulate(window, new Rect(0, 0, 1440, 900));
+            var root = UiKit.Stretch(screen, "HUD");
+            SafeAreaFitter.Fit(root);
+            var scrim = SafeArea.BleedOut(UiKit.Stretch(root, "Scrim"));
+            var whole = In(screen, screen);
+            var column = In(screen, root);
+            Assert.That(column.width, Is.EqualTo(506.25f).Within(0.01f));
+            Assert.That(column.center.x, Is.EqualTo(whole.center.x).Within(0.01f));
+            var covered = In(screen, scrim);
+            Assert.That(covered.xMin <= whole.xMin && covered.xMax >= whole.xMax && covered.yMin <= whole.yMin && covered.yMax >= whole.yMax, Is.True, "a sheet's dark leaves the sides lit");
+        }
+
+        [Test]
+        public void Only_a_phone_on_its_side_is_asked_to_stand_up()
+        {
+            // The page's height in its own pixels, on touch screens and on computers.
+            Assert.That(SidewaysCard.IsSideways(true, new Vector2(2532f, 1170f), 390f), Is.True, "an iPhone on its side");
+            Assert.That(SidewaysCard.IsSideways(true, new Vector2(1866f, 824f), 338f), Is.True, "a phone with the browser's bars on");
+            Assert.That(SidewaysCard.IsSideways(true, new Vector2(1170f, 2532f), 844f), Is.False, "a phone held upright");
+            Assert.That(SidewaysCard.IsSideways(true, new Vector2(2048f, 1536f), 768f), Is.False, "a tablet on its side");
+            Assert.That(SidewaysCard.IsSideways(true, new Vector2(1024f, 552f), 552f), Is.False, "a small tablet with the browser's bars on");
+            Assert.That(SidewaysCard.IsSideways(false, new Vector2(900f, 400f), 400f), Is.False, "a low window on a computer");
+            Assert.That(SidewaysCard.IsSideways(true, new Vector2(900f, 400f), 0f), Is.False, "a page that gives no height");
+        }
+
         [Test]
         public void Without_cutouts_the_scaler_follows_the_plain_portrait_rule()
         {

@@ -45,6 +45,7 @@ namespace GaliosDen.Game.Platform
         [DllImport("__Internal")] private static extern int GaliosDen_PrefersReducedMotion();
         [DllImport("__Internal")] private static extern void GaliosDen_Publish(string json);
         [DllImport("__Internal")] private static extern int GaliosDen_TouchFirst();
+        [DllImport("__Internal")] private static extern int GaliosDen_PageHeight();
         [DllImport("__Internal")] private static extern string GaliosDen_Prompt(string title, string current);
         [DllImport("__Internal")] private static extern void GaliosDen_WatchPage(Action hidden, Action shown);
         [DllImport("__Internal")] private static extern void GaliosDen_RememberLanguage(string code);
@@ -126,6 +127,19 @@ namespace GaliosDen.Game.Platform
                 return GaliosDen_TouchFirst() == 1;
 #else
                 return false;
+#endif
+            }
+        }
+
+        /// <summary>The game's height in the page's own pixels (not the screen's finer ones); 0 off the web.</summary>
+        public static int PageHeight
+        {
+            get
+            {
+#if UNITY_WEBGL && !UNITY_EDITOR
+                return GaliosDen_PageHeight();
+#else
+                return 0;
 #endif
             }
         }

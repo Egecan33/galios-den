@@ -138,6 +138,7 @@ namespace GaliosDen.Game.UI
         public static CreditsView Create(UiContext ui, Transform parent)
         {
             var root = UiKit.Stretch(parent, "Credits");
+            SafeAreaFitter.FitColumn(root);
             var view = root.gameObject.AddComponent<CreditsView>();
             view._ui = ui;
             view._root = root;
@@ -155,7 +156,7 @@ namespace GaliosDen.Game.UI
             var dim = _ui.Chrome.Scrim(_root, "Dim", 0f);
             dim.color = Dim;
 
-            _embers = UiKit.Stretch(_root, "Embers");
+            _embers = WindowCover.Over(UiKit.Stretch(_root, "Embers"));
             UiKit.SubCanvas(_embers, false);
             for (int i = 0; i < Embers; i++)
             {
@@ -173,10 +174,10 @@ namespace GaliosDen.Game.UI
             UiKit.SubCanvas(_content, false);
             _pages = UiKit.Stretch(_viewport, "Pages");
 
-            var top = _ui.Chrome.Sprite(_root, "TopShade", UiArt.Fade, new Vector2(0.5f, 1f), new Vector2(0, -EdgeShade * 0.5f), new Vector2(4000, EdgeShade), new Color(0.02f, 0.01f, 0.04f, 0.92f));
+            var top = _ui.Chrome.Sprite(_root, "TopShade", UiArt.Fade, new Vector2(0.5f, 1f), new Vector2(0, -EdgeShade * 0.5f), new Vector2(SafeArea.Across, EdgeShade), new Color(0.02f, 0.01f, 0.04f, 0.92f));
             top.rectTransform.localScale = new Vector3(1, -1, 1);
-            _ui.Chrome.Sprite(_root, "BottomShade", UiArt.Fade, new Vector2(0.5f, 0f), new Vector2(0, EdgeShade * 0.5f + 40f), new Vector2(4000, EdgeShade + 80f), new Color(0.02f, 0.01f, 0.04f, 0.92f));
-            var vignette = UiKit.Image(UiKit.Stretch(_root, "Vignette"), SpriteFactory.Vignette, new Color(0, 0, 0, 0.5f));
+            _ui.Chrome.Sprite(_root, "BottomShade", UiArt.Fade, new Vector2(0.5f, 0f), new Vector2(0, EdgeShade * 0.5f + 40f), new Vector2(SafeArea.Across, EdgeShade + 80f), new Color(0.02f, 0.01f, 0.04f, 0.92f));
+            var vignette = UiKit.Image(WindowCover.Over(UiKit.Stretch(_root, "Vignette")), SpriteFactory.Vignette, new Color(0, 0, 0, 0.5f));
             vignette.preserveAspect = false;
 
             _notices = _ui.Type.Text(_root, "Notices", string.Empty, TextStyle.Caption, new Vector2(0.5f, 0f), new Vector2(0, 175), new Vector2(940, 120));
@@ -636,6 +637,7 @@ namespace GaliosDen.Game.UI
             if (Paged) return;
             float view = ViewHeight();
             float clock = Time.unscaledTime;
+            float spread = Mathf.Max(1f, _embers.rect.width / Width);
             for (int i = 0; i < Embers; i++)
             {
                 float y = _emberY[i] + _emberSpeed[i] * dt * (0.6f + 0.4f * _boost);
@@ -646,7 +648,7 @@ namespace GaliosDen.Game.UI
                 }
 
                 _emberY[i] = y;
-                float x = _emberX[i] + Mathf.Sin(clock * 0.8f + _emberPhase[i]) * 26f;
+                float x = _emberX[i] * spread + Mathf.Sin(clock * 0.8f + _emberPhase[i]) * 26f;
                 _emberRects[i].anchoredPosition = new Vector2(x, y);
                 float rise = Mathf.Clamp01(y / view);
                 float flicker = 0.6f + 0.4f * Mathf.Sin(clock * 3.1f + _emberPhase[i] * 2f);

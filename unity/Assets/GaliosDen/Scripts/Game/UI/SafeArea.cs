@@ -8,7 +8,10 @@ namespace GaliosDen.Game.UI
     /// indicator and Android's cutouts. Screens read it through here, so a
     /// test (or the editor) can pretend to be any phone with
     /// <see cref="Simulate"/>. In the web build and on desktop it is the
-    /// whole screen and nothing moves.
+    /// whole screen.
+    /// On a window wider than a phone the interface keeps to the
+    /// <see cref="Column"/>: the 9:16 strip in the middle it was drawn for,
+    /// while the world and every backdrop fill the whole window.
     /// </summary>
     public static class SafeArea
     {
@@ -19,6 +22,19 @@ namespace GaliosDen.Game.UI
         /// the glass under the cutouts.
         /// </summary>
         public const float Bleed = 400f;
+
+        /// <summary>
+        /// The same to the left and right: from the interface's column to the
+        /// edges of any window (a 32:9 screen is 6830 units wide, 2880 of them
+        /// on each side of the column).
+        /// </summary>
+        public const float SideBleed = 3200f;
+
+        /// <summary>The width of a centred band that crosses the whole of any window, for the shades along the top and bottom edges.</summary>
+        public const float Across = 1080f + 2f * SideBleed;
+
+        /// <summary>The widest the interface gets, as width over height. Wider windows show the world beside it.</summary>
+        public const float ColumnAspect = ReferenceWidth / ReferenceHeight;
 
         private const float ReferenceWidth = 1080f;
         private const float ReferenceHeight = 1920f;
@@ -51,6 +67,36 @@ namespace GaliosDen.Game.UI
 
             screen = new Vector2(Screen.width, Screen.height);
             return Screen.safeArea;
+        }
+
+        /// <summary>
+        /// The same for one canvas: a canvas that draws into a texture (the
+        /// galleries and layout tests) has the texture for its whole screen,
+        /// with no cutouts.
+        /// </summary>
+        public static Rect Read(Canvas canvas, out Vector2 screen)
+        {
+            var camera = canvas != null && canvas.renderMode == RenderMode.ScreenSpaceCamera ? canvas.worldCamera : null;
+            var texture = camera != null ? camera.targetTexture : null;
+            if (texture == null) return Read(out screen);
+            screen = new Vector2(texture.width, texture.height);
+            return new Rect(0f, 0f, screen.x, screen.y);
+        }
+
+        /// <summary>
+        /// The part of the safe rectangle the interface lives in: all of it on
+        /// a screen up to 9:16, else a 9:16 column in the middle of the
+        /// screen (moved over only when a cutout at one side is in the way).
+        /// </summary>
+        public static Rect Column(Rect safe, Vector2 screen)
+        {
+            if (screen.x <= 0f || screen.y <= 0f) return safe;
+            if (safe.width <= 0f || safe.height <= 0f) safe = new Rect(0f, 0f, screen.x, screen.y);
+            float width = safe.height * ColumnAspect;
+            // Half a pixel is rounding, not room beside the interface.
+            if (safe.width <= width + 0.5f) return safe;
+            float x = Mathf.Clamp((screen.x - width) * 0.5f, safe.xMin, safe.xMax - width);
+            return new Rect(x, safe.y, width, safe.height);
         }
 
         /// <summary>
@@ -110,8 +156,8 @@ namespace GaliosDen.Game.UI
         {
             background.anchorMin = Vector2.zero;
             background.anchorMax = Vector2.one;
-            background.offsetMin = new Vector2(-Bleed, -Bleed);
-            background.offsetMax = new Vector2(Bleed, Bleed);
+            background.offsetMin = new Vector2(-SideBleed, -Bleed);
+            background.offsetMax = new Vector2(SideBleed, Bleed);
             return background;
         }
 
@@ -123,7 +169,7 @@ namespace GaliosDen.Game.UI
         /// </summary>
         public static UnityEngine.UI.Image EdgeCap(RectTransform root, string name, bool top, Color color)
         {
-            var rt = UiKit.Rect(root, name, new Vector2(0.5f, top ? 1f : 0f), new Vector2(0f, top ? Bleed * 0.5f : -Bleed * 0.5f), new Vector2(4000f, Bleed));
+            var rt = UiKit.Rect(root, name, new Vector2(0.5f, top ? 1f : 0f), new Vector2(0f, top ? Bleed * 0.5f : -Bleed * 0.5f), new Vector2(Across, Bleed));
             return UiKit.Image(rt, null, color);
         }
     }
@@ -131,14 +177,18 @@ namespace GaliosDen.Game.UI
     /// <summary>
     /// Keeps a full-screen root inside the safe area by moving its anchors,
     /// so everything laid out against its edges clears the notch and the
-    /// home indicator. Backgrounds reach back out with
+    /// home indicator, and inside the interface's column on a wide window
+    /// (<see cref="SafeArea.Column"/>). Backgrounds reach back out with
     /// <see cref="SafeArea.BleedOut"/>. It looks again every frame (a
-    /// compare, no allocation) because a phone can change its mind: a
-    /// folding screen, split-screen on Android.
+    /// compare, no allocation) because a screen can change its mind: a
+    /// folding phone, split-screen on Android, a turned tablet, a window
+    /// dragged by its corner.
     /// </summary>
     public sealed class SafeAreaFitter : MonoBehaviour
     {
         private RectTransform _rect;
+        private Canvas _canvas;
+        private bool _underCutouts;
         private Rect _safe;
         private Vector2 _screen;
         private bool _applied;
@@ -151,19 +201,36 @@ namespace GaliosDen.Game.UI
             return fitter;
         }
 
+        /// <summary>For a layer that runs under the cutouts (floating numbers, the credits): only the wide window's column holds it.</summary>
+        public static SafeAreaFitter FitColumn(RectTransform root)
+        {
+            var fitter = root.gameObject.AddComponent<SafeAreaFitter>();
+            fitter._underCutouts = true;
+            fitter._applied = false;
+            fitter.Apply();
+            return fitter;
+        }
+
         private void OnEnable() => Apply();
 
         private void Update() => Apply();
 
         public void Apply()
         {
-            var safe = SafeArea.Read(out var screen);
+            if (_canvas == null)
+            {
+                var canvas = GetComponentInParent<Canvas>(true);
+                if (canvas != null) _canvas = canvas.rootCanvas;
+            }
+
+            var safe = SafeArea.Read(_canvas, out var screen);
             if (_applied && safe == _safe && screen == _screen) return;
             if (_rect == null) _rect = (RectTransform)transform;
             _applied = true;
             _safe = safe;
             _screen = screen;
-            SafeArea.Anchors(safe, screen, out var min, out var max);
+            if (_underCutouts) safe = new Rect(0f, 0f, screen.x, screen.y);
+            SafeArea.Anchors(SafeArea.Column(safe, screen), screen, out var min, out var max);
             _rect.anchorMin = min;
             _rect.anchorMax = max;
             _rect.offsetMin = Vector2.zero;

@@ -27,6 +27,12 @@ mergeInto(LibraryManager.library, {
     }
   },
 
+  // The canvas's height in CSS pixels: a phone on its side is under 500.
+  GaliosDen_PageHeight: function () {
+    var canvas = Module.canvas;
+    return (canvas && canvas.clientHeight) || window.innerHeight || 0;
+  },
+
   // The page's own text prompt, for typing on touch devices. Returns a null
   // string when the player cancels (the game then keeps what it had).
   GaliosDen_Prompt: function (title, current) {

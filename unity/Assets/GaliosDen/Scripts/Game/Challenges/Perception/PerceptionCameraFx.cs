@@ -17,6 +17,7 @@ namespace GaliosDen.Game.Challenges
         private static readonly int DesaturateId = Shader.PropertyToID("_Desaturate");
         private static readonly int BlurId = Shader.PropertyToID("_Blur");
         private static readonly int VignetteId = Shader.PropertyToID("_Vignette");
+        private static readonly int SidesId = Shader.PropertyToID("_Sides");
         private Material _material;
         private float _desaturate;
         private float _blur;
@@ -83,6 +84,7 @@ namespace GaliosDen.Game.Challenges
             material.SetFloat(DesaturateId, _desaturate * _weight);
             material.SetFloat(BlurId, _blur * _weight * Mathf.Max(1f, source.height / 1080f));
             material.SetFloat(VignetteId, _vignette * _weight);
+            material.SetFloat(SidesId, SenseScreenPass.Sides(source.width, source.height));
             Graphics.Blit(source, destination, material);
         }
 

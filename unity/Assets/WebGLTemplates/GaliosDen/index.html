@@ -12,8 +12,8 @@
     :root { color-scheme: dark; --u: min(1vw, 0.5625vh); }
     html, body { margin: 0; height: 100%; background: radial-gradient(circle at 50% 30%, #2c2040 0%, #120d1b 70%); overflow: hidden; }
     body { display: flex; align-items: center; justify-content: center; font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; color: #fff; touch-action: none; -webkit-user-select: none; user-select: none; }
-    #frame { position: relative; height: 100%; aspect-ratio: 9 / 16; max-width: 100%; box-shadow: 0 0 80px rgba(0, 0, 0, 0.6); }
-    @media (max-aspect-ratio: 9/16) { #frame { width: 100%; height: 100%; aspect-ratio: auto; } }
+    /* The game fills the window at every shape; it keeps its own portrait column for the interface. */
+    #frame { position: relative; width: 100%; height: 100%; }
     #unity-canvas { display: block; width: 100%; height: 100%; background: #241a33; outline: none; }
 
     /* The loading screen: the den's gate. The portcullis is the progress bar. */
@@ -51,6 +51,13 @@
     #loader.failed .problem { display: flex; }
     #loader.failed .status, #loader.failed .percent, #loader.failed .ember { display: none; }
 
+    /* A window wider than a phone: the gate's wall and floor go on to both sides, and the light keeps its round shape. */
+    .wide { display: none; }
+    @media (min-aspect-ratio: 7/10) {
+      .wide { display: inline; }
+      #loader { background: radial-gradient(calc(var(--u) * 150) calc(var(--u) * 118) at 50% 66%, #2d1f40 0%, #1b1426 50%, #0f0a17 100%); }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       #loader, .stage { transition: none; }
       #loader.open .stage { transform: none; }
@@ -78,7 +85,24 @@
               <radialGradient id="torchlight">
                 <stop offset="0" stop-color="#ffb347" stop-opacity="0.5"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/>
               </radialGradient>
+              <pattern id="courses" width="104" height="58" patternUnits="userSpaceOnUse" y="176">
+                <rect width="104" height="58" fill="#150f20"/>
+                <rect x="1" y="1" width="58" height="27" fill="#2c233f"/><rect x="61" y="1" width="42" height="27" fill="#332949"/>
+                <rect x="-27" y="30" width="56" height="27" fill="#30264a"/><rect x="31" y="30" width="44" height="27" fill="#2a213c"/><rect x="77" y="30" width="56" height="27" fill="#30264a"/>
+              </pattern>
+              <radialGradient id="near" gradientUnits="userSpaceOnUse" cx="120" cy="215" r="520">
+                <stop offset="0" stop-color="#fff" stop-opacity="0.85"/><stop offset="0.45" stop-color="#fff" stop-opacity="0.42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+              </radialGradient>
+              <mask id="dim" maskUnits="userSpaceOnUse" x="-900" y="150" width="2040" height="170"><rect x="-900" y="150" width="2040" height="170" fill="url(#near)"/></mask>
             </defs>
+            <g class="wide">
+              <g mask="url(#dim)">
+                <rect x="-900" y="176" width="930" height="116" fill="url(#courses)"/>
+                <rect x="210" y="176" width="930" height="116" fill="url(#courses)"/>
+                <path d="M-900 170H28V177H-900ZM212 170H1140V177H212Z" fill="#453962"/>
+              </g>
+              <rect x="-2400" y="292" width="5040" height="12" fill="#140e1e"/>
+            </g>
             <g clip-path="url(#mouth)">
               <rect x="60" y="88" width="120" height="206" fill="#120a14"/>
               <g id="glow" opacity="0.3">
@@ -304,7 +328,14 @@
     var gfxOldCanvas = gfx.indexOf("dpr2") >= 0 || gfx.indexOf("oldgfx") >= 0;
     var screenRatio = window.devicePixelRatio || 1;
     var startRatio = gfxDpr1 ? 1 : gfxOldCanvas ? Math.min(screenRatio, 2) : screenRatio > 3 ? screenRatio / 2 : screenRatio;
-    window.galiosDenCanvas = { mode: gfxDpr1 ? "dpr1" : gfxOldCanvas ? "dpr2" : "full", ratio: startRatio, stepped: false, fps: 0 };
+    // The game fills the window, and a large one has many more pixels than a phone: no more than nine million
+    // are drawn (1920x1080 at ratio 2 is 8.3), so only a very large window at a fine ratio starts lower.
+    var mostPixels = 9e6;
+    function fitRatio(ratio) {
+      var most = Math.sqrt(mostPixels / Math.max(1, window.innerWidth * window.innerHeight));
+      return ratio <= most ? ratio : Math.max(1, Math.floor(most * 4) / 4);
+    }
+    window.galiosDenCanvas = { mode: gfxDpr1 ? "dpr1" : gfxOldCanvas ? "dpr2" : "full", ratio: fitRatio(startRatio), stepped: false, fps: 0 };
     if (gfxSafe || gfx.indexOf("noaa") >= 0) {
       // No MSAA on the screen: the WebGL context is made without antialias.
       var getContext = canvas.getContext.bind(canvas);
@@ -331,7 +362,7 @@
       companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
       productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
       productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
-      devicePixelRatio: startRatio,
+      devicePixelRatio: window.galiosDenCanvas.ratio,
       showBanner: function (message, type) {
         if (type === "error") {
           fail(String(message));
@@ -344,21 +375,39 @@
     // The canvas is backed at the screen's own pixel ratio, so the browser never stretches the picture.
     // Capping the ratio at 2 on a 2.625 or 3 phone made the browser stretch every frame by 1.31 or 1.5, and a
     // fractional stretch makes fine edges shimmer as the camera moves. Above 3, half the ratio (an exact
-    // two-by-two stretch). If the frame rate really suffers, the ratio steps down once to 2 for the session.
+    // two-by-two stretch). If the frame rate really suffers, the ratio steps down once to 2 for the session;
+    // a window with more pixels than any phone (four million) may go on down by halves, to 1 at the least.
     // ?gfx=dpr2 (or oldgfx) gives back the old cap at 2, dpr1 one pixel per CSS pixel.
     function watchFrames(instance) {
-      var frames = 0, since = performance.now(), opened = since;
+      var frames = 0, since = performance.now(), last = since, opened = since, most = startRatio;
+      function use(ratio) {
+        window.galiosDenCanvas.ratio = ratio;
+        instance.Module.devicePixelRatio = ratio;
+      }
+      // A window pulled larger or smaller keeps inside the pixels allowed.
+      window.addEventListener("resize", function () {
+        var ratio = fitRatio(most);
+        if (instance && instance.Module && ratio !== window.galiosDenCanvas.ratio) use(ratio);
+      });
       function tick(now) {
+        // Back from another tab: the time away was not slow frames.
+        if (now - last > 1000) { frames = 0; since = now; }
+        last = now;
         frames++;
         if (now - since >= 4000) {
           var fps = frames * 1000 / (now - since);
           window.galiosDenCanvas.fps = Math.round(fps);
-          // Not in the first seconds (loading, shader warm-up), only on the default sizing, only once, only from above 2.
-          var mod = instance && instance.Module;
-          if (window.galiosDenCanvas.mode === "full" && !window.galiosDenCanvas.stepped && now - opened > 12000 && fps < 40 && window.galiosDenCanvas.ratio > 2 && mod) {
-            window.galiosDenCanvas.stepped = true;
-            window.galiosDenCanvas.ratio = 2;
-            mod.devicePixelRatio = 2;
+          // Not in the first seconds (loading, shader warm-up), only on the default sizing;
+          // to 2 only once and only from above 2, and below 2 only in a large window.
+          var ratio = window.galiosDenCanvas.ratio;
+          var large = window.innerWidth * window.innerHeight * ratio * ratio > 4e6;
+          if (window.galiosDenCanvas.mode === "full" && now - opened > 12000 && fps < 40 && instance && instance.Module) {
+            var lower = ratio > 2 && !window.galiosDenCanvas.stepped ? 2 : large && ratio > 1 ? Math.max(1, ratio - 0.5) : ratio;
+            if (lower !== ratio) {
+              window.galiosDenCanvas.stepped = true;
+              most = lower;
+              use(lower);
+            }
           }
           frames = 0;
           since = now;

@@ -53,7 +53,7 @@ namespace GaliosDen.Editor
 
         /// <summary>
         /// Builds a macOS app for a download (<c>build/macos/Gabalio's Den.app</c> at the repository root):
-        /// a portrait window, 540 by 960 to start, that can be resized. Unsigned. Batch mode:
+        /// a window, 1280 by 800 to start, that can be resized or fill the screen. Unsigned. Batch mode:
         /// <c>-buildTarget OSXUniversal -executeMethod GaliosDen.Editor.BuildScript.BuildMacOS</c>.
         /// </summary>
         [MenuItem("Galio's Den/Build macOS")]
@@ -65,8 +65,9 @@ namespace GaliosDen.Editor
             Directory.CreateDirectory(folder);
 
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
-            PlayerSettings.defaultScreenWidth = 540;
-            PlayerSettings.defaultScreenHeight = 960;
+            PlayerSettings.defaultIsNativeResolution = false;
+            PlayerSettings.defaultScreenWidth = 1280;
+            PlayerSettings.defaultScreenHeight = 800;
             PlayerSettings.resizableWindow = true;
             PlayerSettings.allowFullscreenSwitch = true;
             PlayerSettings.visibleInBackground = false;

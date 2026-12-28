@@ -46,6 +46,7 @@ namespace GaliosDen.Game.Flow
         public EventCardView Events;
         public PauseView Pause;
         public Fader Fader;
+        public SidewaysCard Sideways;
 
         /// <summary>The "DEV" mark of developer mode; null in the plain game.</summary>
         public TMPro.TextMeshProUGUI DevMark;
@@ -251,6 +252,8 @@ namespace GaliosDen.Game.Flow
             context.Settings = SettingsSheet.Create(context.Ui);
             context.HouseName = HouseNameSheet.Create(context.Ui);
             context.Fader = Fader.Create(root);
+            SideShade.Create(root); // under the vignette and every screen; asleep up to 21:9
+            context.Sideways = SidewaysCard.Create(context.Ui, root);
             if (context.Options.Dev) context.DevMark = DevMark.Create(ui, root, context.Options.DevPreset);
         }
     }
@@ -274,15 +277,7 @@ namespace GaliosDen.Game.Flow
         private void Update()
         {
             if (_canvas == null) _canvas = GetComponent<Canvas>();
-            var safe = SafeArea.Read(out var screen);
-            var camera = _canvas != null && _canvas.renderMode == RenderMode.ScreenSpaceCamera ? _canvas.worldCamera : null;
-            if (camera != null && camera.targetTexture != null)
-            {
-                // Drawn into a texture (the gallery): the texture is the whole screen and has no cutouts.
-                screen = new Vector2(camera.targetTexture.width, camera.targetTexture.height);
-                safe = new Rect(0f, 0f, screen.x, screen.y);
-            }
-
+            var safe = SafeArea.Read(_canvas, out var screen);
             if ((screen == _screen && safe == _safe) || _scaler == null) return;
             _screen = screen;
             _safe = safe;

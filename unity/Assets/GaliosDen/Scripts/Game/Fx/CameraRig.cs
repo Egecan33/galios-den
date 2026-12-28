@@ -192,6 +192,12 @@ namespace GaliosDen.Game.Fx
         /// <summary>0 on the walk's framing, 1 on the fight's.</summary>
         public float Fighting => _fight;
 
+        /// <summary>
+        /// The shape the shots are framed for: the screen's, but never wider than the interface's column. A wide
+        /// window shows the same picture in its middle and more of the den on both sides.
+        /// </summary>
+        private float Shape => Mathf.Min(_camera.aspect, UI.SafeArea.ColumnAspect);
+
         /// <summary>The field of view the follow framing wants before any punch.</summary>
         private float FollowFov => Mathf.LerpUnclamped(Mathf.Lerp(baseFov, fightFov, Mathf.SmoothStep(0f, 1f, _fight)), baseFov + 4f, Mathf.SmoothStep(0f, 1f, _wide));
 
@@ -231,7 +237,7 @@ namespace GaliosDen.Game.Fx
             _move = 1f;
             _laidOver = false;
             transform.SetPositionAndRotation(pose.Position, pose.Rotation);
-            if (_camera != null) _camera.fieldOfView = pose.FovFor(_camera.aspect);
+            if (_camera != null) _camera.fieldOfView = pose.FovFor(Shape);
         }
 
         private void BeginMove(Vector3 goalPosition, Quaternion goalRotation, float seconds)
@@ -332,12 +338,12 @@ namespace GaliosDen.Game.Fx
                 float e = SmootherStep(_move);
                 transform.position = Vector3.Lerp(_fromPosition, _pose.Position, e);
                 transform.rotation = Quaternion.Slerp(_fromRotation, _pose.Rotation, e);
-                _camera.fieldOfView = Mathf.Lerp(_fromFov, _pose.FovFor(_camera.aspect), e);
+                _camera.fieldOfView = Mathf.Lerp(_fromFov, _pose.FovFor(Shape), e);
             }
             else
             {
                 transform.SetPositionAndRotation(_pose.Position, _pose.Rotation);
-                _camera.fieldOfView = _pose.FovFor(_camera.aspect);
+                _camera.fieldOfView = _pose.FovFor(Shape);
             }
 
             // A pose breathes very slightly, so a held menu shot never looks frozen.

@@ -14852,3 +14852,12 @@ msgstr "ACTUEL : une fois par descente"
 
 msgid "NO EFFECT IN THIS MODE"
 msgstr "SANS EFFET DANS CE MODE"
+
+msgid "Turn your phone upright"
+msgstr "Redresse ton téléphone"
+
+msgid "Gabalio's Den is played upright."
+msgstr "Gabalio's Den se joue à la verticale."
+
+msgid "The game is paused."
+msgstr "Le jeu est en pause."

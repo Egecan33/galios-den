@@ -14011,7 +14011,6 @@ msgctxt "board"
 msgid "OPEN"
 msgstr "AÇIK"
 
-
 #. {season}: season name; {day} of {days}: day of the season; {hours}: hours to the next day
 #: Game/UI/Hall/TodaySheet.cs:159
 msgid "{season}, day {day} of {days}  ·  new day in {hours} h"
@@ -14853,3 +14852,16 @@ msgstr "Dev {heir}"
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Tiny"
 msgstr "Minik {heir}"
+
+#. a browser on a phone held sideways: the card over the game, its title and the one line under it
+#: Game/UI/SidewaysCard.cs
+msgid "Turn your phone upright"
+msgstr "Telefonunu dik tut"
+
+#: Game/UI/SidewaysCard.cs
+msgid "Gabalio's Den is played upright."
+msgstr "Gabalio's Den dik ekranda oynanır."
+
+#: Game/UI/SidewaysCard.cs
+msgid "The game is paused."
+msgstr "Oyun duraklatıldı."

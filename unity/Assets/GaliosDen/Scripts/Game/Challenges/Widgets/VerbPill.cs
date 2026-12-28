@@ -60,10 +60,12 @@ namespace GaliosDen.Game.Challenges
                 return false;
             }
 
-            float top = Height * 0.5f + 4f + 6f;
-            bounds = Rect.MinMaxRect(_position.x - HalfWidth, _position.y - BelowExtent, _position.x + HalfWidth, _position.y + top);
+            bounds = Rect.MinMaxRect(_position.x - HalfWidth, _position.y - BelowExtent, _position.x + HalfWidth, _position.y + AboveExtent);
             return true;
         }
+
+        /// <summary>How far the pill reaches above its centre (its trim and the bob included).</summary>
+        public const float AboveExtent = Height * 0.5f + Trim + 6f;
 
         /// <summary>Half the width of the pill or its rule line, whichever is wider.</summary>
         public float HalfWidth => Mathf.Max(_width + 8f, _ruleSize.x) * 0.5f;

@@ -414,6 +414,9 @@ namespace GaliosDen.Game.Challenges
         /// <summary>Room a judgement word needs under the pill: its letters over its centre, a short rise and a gap.</summary>
         private const float WordClearance = 100f;
 
+        /// <summary>How far under the top edge the HUD's instruction line reaches now (0 for none), so the verb pill never covers it.</summary>
+        public System.Func<float> HudFoot { get; set; }
+
         private Vector2 PillPosition()
         {
             var anchor = _view.PillAnchor;
@@ -433,6 +436,9 @@ namespace GaliosDen.Game.Challenges
             if (raised) at.y = Mathf.Min(at.y, ActionSpace.HalfHeight - 210f);
             // In a fight the pill stays under the enemy's name, bar and trait line.
             if (_view.Turn != ChallengeTurn.Minigame) at.y = Mathf.Min(at.y, _s.Stage.VisibleHalfHeight - 420f);
+            // In a first fight the instruction line hangs under those: the pill stays under it too, rule line and all.
+            float foot = HudFoot != null ? HudFoot() : 0f;
+            if (foot > 0f) at.y = Mathf.Min(at.y, _s.Stage.VisibleHalfHeight - foot - VerbPill.AboveExtent - 10f);
 
             // Keep the pill and its rule line on screen when the enemy stands off centre.
             float reach = ActionSpace.HalfWidth - _s.Pill.HalfWidth - 8f;
