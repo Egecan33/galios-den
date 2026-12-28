@@ -10,9 +10,10 @@ using UnityEngine.UI;
 namespace GaliosDen.Game.UI
 {
     /// <summary>
-    /// The Manor: eight buildings as carved rows. Each shows its level pips,
-    /// what it does in one line, what it gives the family right now, and one
-    /// button with the price. The Barracks row holds the five classes.
+    /// The Manor: the house on its hill, then its eight buildings as carved rows.
+    /// Each row shows its level pips, what it does in one line, what it gives the
+    /// family right now, and one button with the price. The Barracks row holds the
+    /// five classes. What the picture does is in ManorPagePicture.cs.
     /// </summary>
     public sealed partial class ManorPage : HallPage
     {
@@ -40,18 +41,25 @@ namespace GaliosDen.Game.UI
         {
             _scroll = UiKit.Scroll(Root, "Buildings", Vector4.zero, out _content);
             SoftEdges(_scroll);
-            float y = FadeEdge;
+            BuildPicture();
+            _list = UiKit.Rect(_content, "List", new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero);
+            _list.anchorMin = new Vector2(0f, 1f);
+            _list.anchorMax = new Vector2(1f, 1f);
+            _list.pivot = new Vector2(0.5f, 1f);
+            _list.sizeDelta = Vector2.zero;
+            float y = Gap;
             foreach (var info in ManorCatalog.All)
             {
                 float height = info.Id == BuildingId.Barracks ? BarracksHeight : RowHeight;
-                var row = BuildingRow.Create(this, _content, info, y, height);
+                var row = BuildingRow.Create(this, _list, info, y, height);
                 _rows.Add(row);
                 if (info.Id == BuildingId.Barracks) BuildClasses(row.Rect);
                 y += height + Gap;
             }
 
             y = BuildLegacy(y);
-            _content.sizeDelta = new Vector2(0, y + FadeEdge);
+            _listHeight = y + FadeEdge;
+            _content.sizeDelta = new Vector2(0, _stage.Rect.sizeDelta.y + _listHeight);
         }
 
         /// <summary>The band at a list's upper and lower edge where its rows fade out instead of being cut.</summary>
@@ -106,6 +114,7 @@ namespace GaliosDen.Game.UI
             foreach (var row in _rows) row.Refresh(Family);
             foreach (var slot in _classes) slot.Refresh(Family);
             RefreshLegacy();
+            RefreshPicture(isActiveAndEnabled);
         }
 
         /// <summary>Pips of a row: 30 apart up to five, closer and smaller past that, so they keep to the price's width.</summary>
@@ -116,29 +125,34 @@ namespace GaliosDen.Game.UI
         public override void Shown()
         {
             _content.anchoredPosition = Vector2.zero;
+            LeanBack();
+            ShowPicture();
+            PaintPlate();
             for (int i = 0; i < _rows.Count; i++) _rows[i].Enter(0.03f + i * 0.04f);
             for (int i = 0; i < _legacy.Count; i++) _legacy[i].Enter(0.03f + (_rows.Count + i) * 0.04f);
             if (Family != null && Family.HasLearned(LessonCatalog.For(DiscoveryLesson.Manor)) && Family.LegacyPoints > 0) TeachOnce(DiscoveryLesson.Legacy, _legacyHead);
             TeachOnce(DiscoveryLesson.Manor, _rows.Count > 0 ? _rows[0].transform as RectTransform : null);
         }
 
-        internal void Buy(BuildingId id, BuildingRow row)
+        /// <summary>Buys the next step; false when it cannot be had, with the reason said.</summary>
+        internal bool Buy(BuildingId id, BuildingRow row)
         {
             var check = Family.CheckBuild(id);
             if (check != BuildCheck.Ok)
             {
                 row.Shake();
                 Ui.Deny(Lexicon.BuildReason(check, Family.Manor.NextCost(id), Family.Manor, id));
-                return;
+                return false;
             }
 
             int level = Family.Manor.Level(id) + 1;
-            if (!Family.TryBuild(id)) return;
+            if (!Family.TryBuild(id)) return false;
             Ui.Play(UiCue.Buy);
             Ui.Toast($"{ManorCatalog.Get(id).Name} {Lexicon.Roman(level)}: {row.EffectNow(Family)}", UiColors.Gold);
             Hall.PunchWallet();
             Hall.Refresh();
             row.Celebrate();
+            return true;
         }
 
         internal void Unlock(HeroClassId id, ClassSlot slot)
@@ -184,6 +198,8 @@ namespace GaliosDen.Game.UI
             private float _y;
 
             public RectTransform Rect => _rt;
+
+            public BuildingId Id => _info.Id;
 
             public static BuildingRow Create(ManorPage page, RectTransform content, BuildingInfo info, float y, float height)
             {
@@ -241,20 +257,7 @@ namespace GaliosDen.Game.UI
                 PaintSteps(_pips, level);
                 _now.text = level > 0 ? "NOW " + EffectNow(family).ToUpperInvariant() : string.Empty;
 
-                var check = family.CheckBuild(_info.Id);
-                var cost = manor.NextCost(_info.Id);
-                if (check == BuildCheck.Maxed)
-                {
-                    _buy.SetLabel("BUILT");
-                    _buy.SetIcon(IconId.Check);
-                    _buy.SetLocked("Fully built");
-                }
-                else
-                {
-                    _buy.SetLabel(cost.HasValue ? cost.Value.ToString() : "-");
-                    _buy.SetIcon(check == BuildCheck.NeedsBoss ? IconId.Lock : IconId.Coin);
-                    _buy.SetLocked(check == BuildCheck.Ok ? null : Lexicon.BuildReason(check, cost, manor, _info.Id));
-                }
+                var check = _page.PaintPrice(_buy, _info.Id);
 
                 // A finished building wears a gold face; one the purse can raise now glows.
                 bool built = check == BuildCheck.Maxed;
@@ -263,26 +266,7 @@ namespace GaliosDen.Game.UI
             }
 
             /// <summary>What the building gives the family at its current level, in a few words.</summary>
-            public string EffectNow(Progression family)
-            {
-                var manor = family.Manor;
-                switch (_info.Id)
-                {
-                    case BuildingId.Forge: return $"+{manor.AttackBonus} attack";
-                    case BuildingId.Infirmary: return $"+{manor.BonusMaxHp} max HP";
-                    case BuildingId.Apothecary: return $"+{manor.BonusHealthPotions} potions";
-                    case BuildingId.TrainingYard: return $"+{Mathf.RoundToInt((float)(manor.WindowScale - 1) * 100)}% timing";
-                    case BuildingId.Nursery:
-                        return manor.RerollsPerGeneration > 0 ? $"{manor.ChildrenPerGeneration} children, 1 reroll" : $"{manor.ChildrenPerGeneration} children";
-                    case BuildingId.FamilyVault: return $"keeps {manor.VaultKeepPercent}% on a fall";
-                    case BuildingId.MapRoom:
-                    {
-                        var floors = manor.StartFloors;
-                        return floors.Count > 0 ? $"start at floor {floors[floors.Count - 1]}" : "start at floor 1";
-                    }
-                    default: return string.Empty;
-                }
-            }
+            public string EffectNow(Progression family) => EffectAt(_info.Id, family.Manor.Level(_info.Id));
 
             public void Enter(float delay)
             {

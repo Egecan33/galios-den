@@ -29,7 +29,7 @@ namespace GaliosDen.Game.UI
 
         private float BuildLegacy(float y)
         {
-            _legacyHead = UiKit.Rect(_content, "Legacy", new Vector2(0.5f, 1f), new Vector2(0, -y), new Vector2(0, LegacyHeadHeight));
+            _legacyHead = UiKit.Rect(_list, "Legacy", new Vector2(0.5f, 1f), new Vector2(0, -y), new Vector2(0, LegacyHeadHeight));
             _legacyHead.anchorMin = new Vector2(0, 1);
             _legacyHead.anchorMax = new Vector2(1, 1);
             _legacyHead.pivot = new Vector2(0.5f, 1f);
@@ -48,7 +48,7 @@ namespace GaliosDen.Game.UI
 
             foreach (var info in LegacyCatalog.All)
             {
-                _legacy.Add(LegacyRow.Create(this, _content, info, y));
+                _legacy.Add(LegacyRow.Create(this, _list, info, y));
                 y += RowHeight + Gap;
             }
 
