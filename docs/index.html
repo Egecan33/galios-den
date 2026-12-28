@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gabalio's Den</title>
+  <meta name="description" content="A timing duel you play in the browser. A family sends its heirs down a den, one at a time. Tap to parry, swipe to dodge, and leave while you can.">
+  <meta name="theme-color" content="#17112b">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Gabalio's Den">
+  <meta property="og:description" content="A family sends its heirs down a den, one at a time. Play it in the browser.">
+  <meta property="og:url" content="https://egecan33.github.io/galios-den/">
+  <meta property="og:image" content="https://egecan33.github.io/galios-den/media/hall-wide.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://egecan33.github.io/galios-den/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231B1426'/%3E%3Cpath d='M16 5 26 16 16 27 6 16Z' fill='%23FF9A3C'/%3E%3C/svg%3E">
+  <link rel="preload" href="site/cinzel.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    /* The page is a descent: the gate at night, then each region's warden in a film frame with the line they
+       speak in the game under it, as in the game's own scenes. The ground takes each region's colour and
+       ends in the dark. */
+    @font-face { font-family: "Cinzel"; src: url(site/cinzel.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
+    @font-face { font-family: "IM Fell English"; src: url(site/fell.woff2) format("woff2"); font-display: swap; }
+    @font-face { font-family: "IM Fell English"; src: url(site/fell-italic.woff2) format("woff2"); font-style: italic; font-display: swap; }
+    :root {
+      --night: #17112b; --crypt: #2a1a3f; --library: #0c1a38; --forge: #34110d; --court: #17132f; --deep: #050308;
+      --lamp: #ffc957; --bone: #efe6d8; --ash: #b9aecb;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--night); -webkit-text-size-adjust: 100%; }
+    body { margin: 0; font: 400 1.25rem/1.5 "IM Fell English", "Iowan Old Style", Palatino, Georgia, serif; color: var(--bone); }
+    h1, h2 { margin: 0; font-family: "Cinzel", "Trajan Pro", Georgia, serif; font-weight: 600; color: var(--lamp); text-wrap: balance; }
+    p { margin: 0; text-wrap: pretty; }
+    img { display: block; max-width: 100%; }
+    a { color: var(--lamp); text-underline-offset: 0.2em; }
+    a:focus-visible { outline: 3px solid var(--bone); outline-offset: 4px; }
+
+    .gate { position: relative; min-height: min(100svh, 62rem); display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; padding: clamp(1.5rem, 5svh, 3.5rem) 1.25rem clamp(1.75rem, 5svh, 3.25rem); overflow: hidden; isolation: isolate; }
+    .gate picture { position: absolute; inset: 0 0 17%; z-index: -2; }
+    .gate img { width: 100%; height: 100%; object-fit: cover; object-position: 52% 50%; }
+    .gate::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom, rgba(23, 17, 43, 0.35) 0%, rgba(23, 17, 43, 0) 30%, rgba(23, 17, 43, 0) 56%, rgba(23, 17, 43, 0.8) 75%, var(--night) 83%); }
+    .gate h1 { font-size: clamp(2.6rem, 8.4vw, 7rem); line-height: 1; letter-spacing: 0.02em; text-shadow: 0 0.06em 0.4em rgba(10, 6, 24, 0.75); }
+    .gate p { max-width: 52ch; text-wrap: balance; margin-inline: auto; font-size: clamp(1.3rem, 2.1vw, 1.65rem); line-height: 1.4; }
+    .ways { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.9rem 1.9rem; margin-top: 1.4rem; }
+    .play { display: inline-block; padding: 0.8rem 2.1rem 0.75rem; border-radius: 0.55rem; background: linear-gradient(#ffdb83, #e8971f); box-shadow: 0 0.28rem 0 #7c4a0b; font: 700 1.25rem/1.3 "Cinzel", Georgia, serif; color: #23140a; text-decoration: none; }
+    .play:hover { background: linear-gradient(#ffe6a6, #f4a834); }
+    .play:active { transform: translateY(0.2rem); box-shadow: 0 0.08rem 0 #7c4a0b; }
+
+    .floor { display: grid; justify-items: center; padding: clamp(3rem, 9vw, 7rem) 0 0; text-align: center; }
+    .floor img { width: min(100%, 90rem); aspect-ratio: 2.09; object-fit: cover; }
+    .floor .said { padding: 1.5rem 1.25rem 0; max-width: 62rem; text-wrap: balance; font-size: clamp(1.6rem, 3.6vw, 2.9rem); line-height: 1.22; }
+    .floor h2 { margin-top: 1rem; padding: 0 1.25rem; font-size: 1.2rem; line-height: 1.4; }
+    .floor .how { max-width: 52ch; text-wrap: balance; margin-top: 0.35rem; padding: 0 1.25rem; color: var(--ash); }
+    .crypt { background: linear-gradient(var(--night), var(--crypt) 45%, var(--library)); }
+    .library { background: linear-gradient(var(--library) 70%, var(--forge)); }
+    .forge { background: linear-gradient(var(--forge) 70%, var(--court)); }
+    .court { background: linear-gradient(var(--court) 60%, var(--deep)); }
+    .deep { background: var(--deep); padding: clamp(7rem, 22vw, 15rem) 0 clamp(7rem, 20vw, 14rem); }
+    .deep .said { color: #8d80a8; }
+
+    .home { background: linear-gradient(var(--deep), var(--night) 30%); padding: 2rem 1.25rem clamp(4rem, 9vw, 7rem); }
+    .home > * { max-width: 68rem; margin-inline: auto; }
+    .home h2 { font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.15; }
+    .home p { margin-top: 1rem; max-width: 58ch; }
+    .rooms { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1rem, 3vw, 2.5rem); margin-top: 2.5rem; }
+    .rooms figure { margin: 0; }
+    .rooms img { width: 100%; height: auto; border-radius: 0.9rem; }
+    .rooms figcaption { margin-top: 0.8rem; color: var(--ash); }
+
+    footer { padding: 0 1.25rem clamp(3rem, 7vw, 5rem); background: var(--night); text-align: center; }
+    footer p { margin-top: 2.2rem; color: var(--ash); }
+    footer ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem 2rem; margin: 2.2rem 0 0; padding: 0; list-style: none; }
+
+    @media (max-width: 44rem) {
+      .floor img { aspect-ratio: 1.15; }
+      .rooms { grid-template-columns: 1fr; gap: 2.2rem; }
+      .rooms figure { max-width: 21rem; margin-inline: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="gate">
+    <picture>
+      <source media="(max-aspect-ratio: 1/1)" srcset="site/gate-tall.webp">
+      <img src="site/gate.webp" width="2400" height="1143" alt="Night. A knight with a green cloak stands by a camp fire and looks at the den: a stone gate with a face, its eyes lit, its mouth the door." fetchpriority="high">
+    </picture>
+    <h1>Gabalio's Den</h1>
+    <div>
+      <p>Your family goes down for the gold, one heir at a time. When one of you falls, the next one goes.</p>
+      <div class="ways">
+        <a class="play" href="play/">Play in your browser</a>
+        <a href="trailer/">Watch the trailer</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="floor crypt">
+      <img src="site/crypt.webp" width="1440" height="683" alt="A knight in a red cloak stands before Gatekeeper Gabalio, a giant built of violet stone with a glowing door in the chest." loading="lazy">
+      <p class="said">Your house has sent me ten. I count. The nights are long.</p>
+      <h2>Gatekeeper Gabalio, in the Crypt on floor 3</h2>
+      <p class="how">A gold ring closes on you: tap as it shuts. A red one is too heavy to block, so swipe out of the way.</p>
+    </section>
+    <section class="floor library">
+      <img src="site/library.webp" width="1440" height="683" alt="The Hexmother, an old witch in a purple hat with violet eyes, in a dark library." loading="lazy">
+      <p class="said">Say your name slowly. I want to spell it right.</p>
+      <h2>The Hexmother, in the Hex Library on floor 6</h2>
+      <p class="how">The first ring she shows you is a lie. When she draws a sign, trace it without lifting your finger.</p>
+    </section>
+    <section class="floor forge">
+      <img src="site/forge.webp" width="1440" height="678" alt="The Bone Colossus, a huge skeleton with a red heart, in a forge of red brick arches." loading="lazy">
+      <p class="said">I am made of everyone who tried.</p>
+      <h2>The Bone Colossus, in the Ossuary Forge on floor 9</h2>
+      <p class="how">On your turn a spot on the bones starts to glow. Hit it before it closes.</p>
+    </section>
+    <section class="floor court">
+      <img src="site/court.webp" width="1440" height="682" alt="The Shade Knight, black armour with yellow eyes, both hands on the sword, in a moonlit hall." loading="lazy">
+      <p class="said">Who taught you that guard? I did. Badly, it seems.</p>
+      <h2>The Shade Knight, in the Shadow Court on floor 12</h2>
+      <p class="how">The ring vanishes halfway. Trust the drum, not your eyes.</p>
+    </section>
+    <section class="floor deep">
+      <p class="said">Someone is waiting on floor 15.</p>
+      <h2>The Deep</h2>
+      <p class="how">No picture of this one. After every floor you may leave with your gold, and most families should.</p>
+    </section>
+
+    <section class="home">
+      <div>
+        <h2>The family goes on without you</h2>
+        <p>Years pass between descents. People marry, have children, grow old and die. Children take after their parents, for better and worse: one is quick, one is colourblind and sees the whole den in grey.</p>
+      </div>
+      <div class="rooms">
+        <figure>
+          <img src="gallery/heir-picker-living-family.jpg" width="540" height="1169" alt="The screen Who goes down: five of the family stand by the fire, with a card for the chosen one." loading="lazy">
+          <figcaption>You choose who goes down next.</figcaption>
+        </figure>
+        <figure>
+          <img src="gallery/manor-tab.jpg" width="540" height="1169" alt="The Manor on its hill at dusk, with the forge, the infirmary and the barracks." loading="lazy">
+          <figcaption>The gold builds up the house on the hill.</figcaption>
+        </figure>
+        <figure>
+          <img src="gallery/run-summary.jpg" width="540" height="1169" alt="The page after an escape: the heir walks out of the den into the morning." loading="lazy">
+          <figcaption>Those who leave in time bring all of it home.</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="play" href="play/">Play in your browser</a>
+    <ul>
+      <li><a href="https://github.com/Egecan33/galios-den/releases/latest">Download for Mac and Android</a></li>
+      <li><a href="https://github.com/Egecan33/galios-den">Source on GitHub</a></li>
+      <li><a href="privacy.html">Privacy</a></li>
+    </ul>
+    <p>Free, no ads and no account. In seven languages.</p>
+    <p>Made in Unity by Egecan Aktan, who also wrote the music.</p>
+  </footer>
+</body>
+</html>
