@@ -59,6 +59,24 @@ namespace GaliosDen.Game.Art
         private int _nz;
         private float _cell;
 
+        private static readonly List<Color32> Packed = new List<Color32>();
+
+        /// <summary>
+        /// The paint as four bytes a vertex instead of sixteen: what a finished figure hands to its mesh. The list is
+        /// reused, so it is good until the next call.
+        /// </summary>
+        public static List<Color32> Pack(List<Color> colors)
+        {
+            Packed.Clear();
+            for (int i = 0; i < colors.Count; i++)
+            {
+                var c = colors[i];
+                Packed.Add(new Color32((byte)(Mathf.Clamp01(c.r) * 255f + 0.5f), (byte)(Mathf.Clamp01(c.g) * 255f + 0.5f), (byte)(Mathf.Clamp01(c.b) * 255f + 0.5f), (byte)(Mathf.Clamp01(c.a) * 255f + 0.5f)));
+            }
+
+            return Packed;
+        }
+
         /// <summary>One bucket of the figure; <paramref name="toRoot"/> takes its vertices to the figure's own space.</summary>
         public void Add(List<Vector3> vertices, List<Vector3> normals, List<Color> colors, List<int> triangles, List<int> shapes, Matrix4x4 toRoot) =>
             _layers.Add(new Layer { Vertices = vertices, Normals = normals, Colors = colors, Triangles = triangles, Shapes = shapes, ToRoot = toRoot });

@@ -563,7 +563,7 @@ namespace GaliosDen.Game.Characters
             if (bucket.Vertices.Count > 65000) mesh.indexFormat = IndexFormat.UInt32;
             mesh.SetVertices(bucket.Vertices);
             mesh.SetNormals(bucket.Normals);
-            mesh.SetColors(bucket.Colors);
+            mesh.SetColors(FigurePaint.Pack(bucket.Colors));
             if (bucket.Gloss.Count == bucket.Vertices.Count) mesh.SetUVs(GlossChannel, bucket.Gloss);
             if (uv != null) mesh.SetUVs(0, uv);
             mesh.SetTriangles(bucket.Triangles, 0);
@@ -719,7 +719,7 @@ namespace GaliosDen.Game.Characters
             if (Vertices.Count > 65000) worn.indexFormat = IndexFormat.UInt32;
             worn.SetVertices(Vertices);
             worn.SetNormals(Normals);
-            worn.SetColors(Colors);
+            worn.SetColors(FigurePaint.Pack(Colors));
             if (Gloss.Count == Vertices.Count) worn.SetUVs(HeroKit.GlossChannel, Gloss);
             worn.SetTriangles(Triangles, 0);
             worn.RecalculateBounds();

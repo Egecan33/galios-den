@@ -342,7 +342,7 @@ namespace GaliosDen.Game.Characters
             if (bucket.Vertices.Count > 65000) mesh.indexFormat = IndexFormat.UInt32;
             mesh.SetVertices(bucket.Vertices);
             mesh.SetNormals(bucket.Normals);
-            mesh.SetColors(bucket.Colors);
+            mesh.SetColors(FigurePaint.Pack(bucket.Colors));
             if (bucket.Metal) mesh.SetUVs(HeroKit.GlossChannel, bucket.Gloss);
             mesh.SetTriangles(bucket.Triangles, 0);
             mesh.RecalculateBounds();
