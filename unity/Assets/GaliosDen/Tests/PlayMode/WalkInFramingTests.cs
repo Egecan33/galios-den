@@ -158,7 +158,7 @@ namespace GaliosDen.Game.Tests
             float until = Time.realtimeSinceStartup + 30f;
             while (Time.realtimeSinceStartup < until && director.Presenter.Enemy == null) yield return null;
             director.Challenges.Paused = true;
-            director.Presenter.Spar(new StandardEnemy(DenRoster.Find("living_tome"), 1, 0, new SeededRandom(1)), heir, c.Progression.BuildProfile(heir, GameModeId.TrainingYard));
+            director.Presenter.Spar(new StandardEnemy(DenRoster.Find("living-tome"), 1, 0, new SeededRandom(1)), heir, c.Progression.BuildProfile(heir, GameModeId.TrainingYard));
             var view = director.Presenter.Enemy;
             yield return UiHarness.Wait(1.6f);
             var leaves = view.Rig.GetComponentsInChildren<Transform>().First(t => t.name == "Leaves");
