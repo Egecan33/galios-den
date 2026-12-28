@@ -127,6 +127,7 @@ namespace GaliosDen.Game.UI
         private Bounds _liveBounds;
         private float _liveRadius;
         private bool _warm;
+        private PhotoKind _last;
         private float _liveYaw;
 
         private static CodexPhotos _shared;
@@ -166,6 +167,11 @@ namespace GaliosDen.Game.UI
 
         /// <summary>The most time one frame has spent on photos since <see cref="ForgetTimes"/>, and the total, in milliseconds.</summary>
         public float WorstMs { get; private set; }
+
+        /// <summary>What that frame ended with: the picture, and whether its model was built (or drawn).</summary>
+        public PhotoKind WorstKind { get; private set; }
+
+        public bool WorstBuilt { get; private set; }
 
         public float TotalMs { get; private set; }
 
@@ -297,7 +303,12 @@ namespace GaliosDen.Game.UI
                 var item = PhotoSubject.Of(new GearLook(GearSlot.Weapon, "sword", GearRarity.Legendary, false, 0, true));
                 Request(item);
                 Request(PhotoSubject.Shrine());
-                Live(item, 256);
+                // Turned once and laid on a scrap of a screen, so what puts a live picture on the interface is ready too.
+                var previous = RenderTexture.active;
+                var scrap = RenderTexture.GetTemporary(8, 8);
+                Graphics.Blit(Live(item, 256), scrap, LiveMaterial);
+                RenderTexture.active = previous;
+                RenderTexture.ReleaseTemporary(scrap);
                 StopLive();
             }
 
@@ -377,7 +388,13 @@ namespace GaliosDen.Game.UI
             double start = Time.realtimeSinceStartupAsDouble;
             float spent = 0f;
             while (spent < FrameBudget && Step()) spent = (float)(Time.realtimeSinceStartupAsDouble - start);
-            WorstMs = Mathf.Max(WorstMs, spent * 1000f);
+            if (spent * 1000f > WorstMs)
+            {
+                WorstMs = spent * 1000f;
+                WorstKind = _last;
+                WorstBuilt = _posed != null;
+            }
+
             TotalMs += spent * 1000f;
             // A step this phone took long over is followed by frames that are all the screen's.
             _rest = Mathf.Clamp((int)(spent / 0.012f), 0, 3);
@@ -427,6 +444,7 @@ namespace GaliosDen.Game.UI
 
         private void Pose(Photo photo)
         {
+            _last = photo.Subject.Kind;
             Exclude();
             _model = BuildModel(photo.Subject, _stage);
             if (_model != null)
@@ -462,6 +480,7 @@ namespace GaliosDen.Game.UI
         {
             var photo = _posed;
             var subject = photo.Subject;
+            _last = subject.Kind;
             if (_live != null) _live.gameObject.SetActive(false);
             Settle(_model, 0.5f);
             if (subject.Kind == PhotoKind.Face)

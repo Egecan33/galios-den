@@ -168,7 +168,7 @@ namespace GaliosDen.Game.Platform
             var p = UI.CodexPhotos.Existing;
             if (p == null) return;
             string photos = "taken " + p.Taken + ", waiting " + p.Pending + ", cells " + p.CellsInUse + ", memory " + (p.Bytes / 1048576f).ToString("0.0") + " MB, worst frame "
-                + p.WorstMs.ToString("0.0") + " ms, all " + p.TotalMs.ToString("0") + " ms" + (UI.CodexPhotos.Busy != null && UI.CodexPhotos.Busy() ? ", resting" : string.Empty);
+                + p.WorstMs.ToString("0.0") + " ms (" + p.WorstKind + (p.WorstBuilt ? " built" : " drawn") + "), all " + p.TotalMs.ToString("0") + " ms" + (UI.CodexPhotos.Busy != null && UI.CodexPhotos.Busy() ? ", resting" : string.Empty);
             if (photos == _photos) return;
             _photos = photos;
             Debug.Log("[Photos] " + photos);
