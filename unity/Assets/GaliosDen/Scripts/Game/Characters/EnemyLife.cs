@@ -137,9 +137,13 @@ namespace GaliosDen.Game.Characters
 
         private void LateUpdate() => Tick(Time.deltaTime);
 
+        /// <summary>Degrees to either side at which something turning is measured: together they show three leaves round a middle at every 60 degrees.</summary>
+        private const float SpinEnd = 30f;
+
         /// <summary>
         /// Holds everything that waves or hovers at one end of its way (-1 or 1), or where it is now (null): the
-        /// room an enemy needs is measured on the whole of a wave, not on the moment it walked in.
+        /// room an enemy needs is measured on the whole of a wave, not on the moment it walked in. What turns round it
+        /// is held at the same two angles every time: the Living Tome's three leaves gave it 50 pixels more or less.
         /// </summary>
         public void Reach(float? end)
         {
@@ -150,6 +154,8 @@ namespace GaliosDen.Game.Characters
                 float wave = end ?? Mathf.Sin((_time * e.Rate + e.Phase) * Mathf.PI * 2f);
                 if (e.Kind == Motion.Swing) e.Target.localRotation = e.BaseRotation * Quaternion.Euler(e.Axis * wave);
                 else if (e.Kind == Motion.Hover) e.Target.localPosition = e.BasePosition + e.Axis * wave;
+                else if (e.Kind == Motion.Spin)
+                    e.Target.localRotation = e.BaseRotation * Quaternion.Euler(end.HasValue ? e.Axis.normalized * (SpinEnd * wave) : e.Axis * (_time + e.Phase * 10f));
             }
         }
 

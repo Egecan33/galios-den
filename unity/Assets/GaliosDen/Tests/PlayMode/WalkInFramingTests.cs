@@ -144,6 +144,43 @@ namespace GaliosDen.Game.Tests
             Assert.That(most - least, Is.LessThan(0.05f), "the measured reach must not follow the wave");
         }
 
+        /// <summary>Three leaves turn round the tome. Measured where they happened to be, its room on a narrow phone came out 50 pixels different from one fight to the next.</summary>
+        [UnityTest, Timeout(120000)]
+        public IEnumerator An_enemy_with_things_turning_round_it_always_gets_the_same_room()
+        {
+            yield return UiHarness.Load(family => family.TutorialDone = true);
+            yield return UiHarness.Resolution(780, 1688);
+            var c = UiHarness.Context;
+            var director = GameDirector.Current;
+            var heir = c.Progression.Bloodline.Current;
+            c.Hall.DescendPage.Choose(GameModeId.TrainingYard);
+            c.Hall.PressDescend();
+            float until = Time.realtimeSinceStartup + 30f;
+            while (Time.realtimeSinceStartup < until && director.Presenter.Enemy == null) yield return null;
+            director.Challenges.Paused = true;
+            director.Presenter.Spar(new StandardEnemy(DenRoster.Find("living_tome"), 1, 0, new SeededRandom(1)), heir, c.Progression.BuildProfile(heir, GameModeId.TrainingYard));
+            var view = director.Presenter.Enemy;
+            yield return UiHarness.Wait(1.6f);
+            var leaves = view.Rig.GetComponentsInChildren<Transform>().First(t => t.name == "Leaves");
+            float least = float.MaxValue, most = float.MinValue, turned = 0f;
+            var last = leaves.localRotation;
+            float start = Time.time;
+            while (Time.time - start < 3.2f)
+            {
+                yield return null;
+                turned += Quaternion.Angle(last, leaves.localRotation);
+                last = leaves.localRotation;
+                float reach = view.ReachRight(0f, out _);
+                Assert.That(Quaternion.Angle(last, leaves.localRotation), Is.LessThan(0.5f), "measuring must leave the leaves where they were");
+                least = Mathf.Min(least, reach);
+                most = Mathf.Max(most, reach);
+            }
+
+            Debug.Log($"The tome's leaves turned {turned:0} degrees, its measured reach {least:0.00} to {most:0.00} m");
+            Assert.That(turned, Is.GreaterThan(100f), "the leaves should be turning");
+            Assert.That(most - least, Is.LessThan(0.05f), "the measured reach must not follow the leaves");
+        }
+
         private static IEnumerable<Enemy> Everyone()
         {
             var ids = EnemyCatalog.All().Concat(DenRoster.NewEnemies).Where(d => d.Kind <= EnemyKind.Monk).Select(d => d.Id).Distinct();
