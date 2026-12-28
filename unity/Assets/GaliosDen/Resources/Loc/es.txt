@@ -2878,7 +2878,7 @@ msgstr "TEMPORADA"
 
 #: Game/UI/Hall/TodaySheet.cs:315
 msgid "Light it today to start a streak"
-msgstr "Enciéndelo hoy para empezar una racha"
+msgstr "Enciéndelo hoy: empieza la racha"
 
 #: Game/UI/Hall/TodaySheet.cs:347
 msgid "CLAIM"
