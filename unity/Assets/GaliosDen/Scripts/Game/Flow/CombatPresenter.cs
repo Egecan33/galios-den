@@ -1896,7 +1896,7 @@ namespace GaliosDen.Game.Flow
         {
             if (Enemy == null || !Enemy.Alive) return;
             var at = Enemy.Focus;
-            Enemy.Shatter(Vector3.forward, 3.5f, 1.1f);
+            Enemy.Shatter(Vector3.forward, 2.2f, 0.6f); // slow and short: no great stone flies into the camera behind the heir
             _c.Fx.Poof(at, Palette.InkSoft, 1.6f);
             _c.Sound.Play(Sfx.Shatter, 0.55f, 0.7f);
         }
