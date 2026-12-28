@@ -107,6 +107,7 @@ namespace GaliosDen.Game.Tests
                 yield return UiHarness.Wait(0.3f);
                 Assert.That(page.BuiltNodes, Is.EqualTo(page.NodeCount), where + ": fit all leaves people out");
                 foreach (var node in page.Layout.Nodes.Where(n => !n.IsStub)) problems.AddRange(Inside(page, node.Person.Id, node.Person.Name, slack: 0.5f));
+                if (page.Strip != null) problems.AddRange(FacesUnder(page, page.Strip, "the strip of old generations"));
                 Assert.That(problems, Is.Empty, where + " (fit all): " + string.Join("; ", problems));
                 if (name == "large" || width == 780 && height == 1688) yield return UiHarness.Capture($"tree-{name}-fit-{width}x{height}");
                 page.SetZoom(false);
@@ -129,6 +130,23 @@ namespace GaliosDen.Game.Tests
                 }
 
                 UiHarness.Teardown();
+            }
+        }
+
+        /// <summary>People whose face lies under <paramref name="cover"/>, which is drawn over the tree.</summary>
+        private static IEnumerable<string> FacesUnder(FamilyPage page, RectTransform cover, string what)
+        {
+            var corners = new Vector3[4];
+            cover.GetWorldCorners(corners);
+            var over = Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
+            foreach (var node in page.Layout.Nodes)
+            {
+                if (node.IsStub) continue;
+                var box = page.FaceBox(node);
+                var content = (RectTransform)cover.parent;
+                var low = content.TransformPoint(new Vector3(box.xMin, box.yMin, 0f));
+                var high = content.TransformPoint(new Vector3(box.xMax, box.yMax, 0f));
+                if (over.Overlaps(Rect.MinMaxRect(low.x, low.y, high.x, high.y))) yield return $"{node.Person.Name}'s face is under {what}";
             }
         }
 

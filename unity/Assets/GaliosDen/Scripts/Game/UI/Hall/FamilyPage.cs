@@ -167,7 +167,9 @@ namespace GaliosDen.Game.UI
         private TreeView _view = TreeView.Living;
         private readonly HashSet<int> _opened = new HashSet<int>();
         private bool _oldOpen;
+        private float _stripUnits;
         private float _stripHeight;
+        private float _tagRoom;
         private RectTransform _strip;
         private readonly List<StripLineView> _stripLines = new List<StripLineView>();
         private readonly Dictionary<int, int> _indexOfPerson = new Dictionary<int, int>();
@@ -526,7 +528,10 @@ namespace GaliosDen.Game.UI
             }
 
             int lines = Mathf.Min(_layout.FoldedRows.Count, StripRows + 1);
-            _stripHeight = lines == 0 ? 0f : Mathf.Max(lines * StripLine + 20f, StripMin) + 10f;
+            // The strip and the tags are drawn larger as the tree shrinks, so they stay readable: the rows make room for them.
+            _stripUnits = lines == 0 ? 0f : Mathf.Max(lines * StripLine + 20f, StripMin) + 10f;
+            _tagRoom = Mathf.Clamp(LabelHeight * TagScale - 50f, 0f, MostTagRoom);
+            _stripHeight = _stripUnits * StripScale + _tagRoom;
             float treeWidth = TreeWidth();
             float roomWidth = view.x / _scale;
             _originX = PadX + Mathf.Max(0f, (roomWidth - treeWidth) * 0.5f);
@@ -558,6 +563,18 @@ namespace GaliosDen.Game.UI
         }
 
         private float TreeWidth() => PadX * 2f + (float)Math.Max(0, _layout.Width - 1) * SlotWidth;
+
+        private const float MostStripScale = 1.6f;
+        private const float MostTagRoom = 62f;
+
+        /// <summary>How much the strip of old generations is enlarged against the zoom.</summary>
+        private float StripScale => Mathf.Min(1f / Mathf.Max(0.01f, _scale), MostStripScale);
+
+        /// <summary>How much the generations' tags are enlarged against the zoom.</summary>
+        private float TagScale => Mathf.Min(1f / Mathf.Max(0.01f, _scale), 2.4f);
+
+        /// <summary>Where a generation's tag rests: over its row, in the gap under the row above when it is enlarged.</summary>
+        private float TagTop(int row) => RowTop(row) - 2f + _tagRoom;
 
         private float TreeHeight() => PadTop + _stripHeight + _layout.Rows * RowHeight + PadBottom;
 
@@ -847,7 +864,7 @@ namespace GaliosDen.Game.UI
                 label.Trim.rectTransform.sizeDelta = new Vector2(w, LabelHeight);
                 label.Text.rectTransform.sizeDelta = new Vector2(w, 36);
                 _rowMarks[row].rectTransform.pivot = new Vector2(0, 0.5f);
-                _rowMarks[row].rectTransform.anchoredPosition = new Vector2(20f, RowTop(row) - 2f - LabelHeight * 0.5f);
+                _rowMarks[row].rectTransform.anchoredPosition = new Vector2(20f, TagTop(row) - LabelHeight * TagScale * 0.5f);
                 _rowMarks[row].rectTransform.sizeDelta = new Vector2(_content.sizeDelta.x - 40f, 2f);
             }
         }
@@ -867,12 +884,12 @@ namespace GaliosDen.Game.UI
             float scale = Mathf.Max(0.01f, _scale);
             float left = -_content.anchoredPosition.x / scale;
             float top = -_content.anchoredPosition.y / scale - LabelInset / scale;
-            float counter = Mathf.Min(1f / scale, 2.4f);
+            float counter = TagScale;
             for (int row = 0; row < _layout.Rows && row < _rowLabels.Count; row++)
             {
                 var rt = _rowLabels[row].Rect;
                 rt.localScale = new Vector3(counter, counter, 1f);
-                float y = Mathf.Max(Mathf.Min(RowTop(row) - 2f, top), RowTop(row) - RowHeight + (LabelHeight + 8f) * counter);
+                float y = Mathf.Max(Mathf.Min(TagTop(row), top), TagTop(row) - RowHeight + (LabelHeight + 8f) * counter);
                 rt.anchoredPosition = new Vector2(left + 20f / scale, y);
                 // Pushed up by the next row's tag it would only smear in the soft edge: it steps aside.
                 bool gone = y > top + LabelHeight * 0.3f * counter && row < _layout.Rows - 1;
@@ -882,7 +899,7 @@ namespace GaliosDen.Game.UI
 
             if (_strip != null && _strip.gameObject.activeSelf)
             {
-                float stripCounter = Mathf.Min(1f / scale, 1.6f);
+                float stripCounter = StripScale;
                 _strip.localScale = new Vector3(stripCounter, stripCounter, 1f);
                 // On screen the strip is width × counter × zoom: keep that to the window less its margins.
                 float view = ((RectTransform)_scroll.transform).rect.width;
@@ -1199,7 +1216,12 @@ namespace GaliosDen.Game.UI
             {
                 if (_layout == null) return 1f;
                 var size = ViewSize();
-                return Mathf.Clamp(Mathf.Min(size.x / TreeWidth(), size.y / TreeHeight()), MinZoom, 1f);
+                // Life size when it all fits; else room for the enlarged strip and tags (see Relayout).
+                float rows = PadTop + _layout.Rows * RowHeight + PadBottom;
+                if (size.x >= TreeWidth() && size.y >= rows + _stripUnits) return 1f;
+                float tall = (size.y - _stripUnits) / (rows + MostTagRoom);
+                if (tall < 1f / MostStripScale) tall = size.y / (rows + MostTagRoom + _stripUnits * MostStripScale);
+                return Mathf.Clamp(Mathf.Min(size.x / TreeWidth(), tall), MinZoom, 1f);
             }
         }
 
@@ -1233,10 +1255,10 @@ namespace GaliosDen.Game.UI
             var position = _content.anchoredPosition;
             float oldScale = Mathf.Max(0.01f, _scale);
             float treeX = (pivot.x - position.x) / oldScale - _originX;
-            float treeY = (pivot.y + position.y) / oldScale;
+            float treeY = (pivot.y + position.y) / oldScale - _stripHeight;
             _scale = scale;
             Relayout();
-            var next = new Vector2(pivot.x - (treeX + _originX) * _scale, treeY * _scale - pivot.y);
+            var next = new Vector2(pivot.x - (treeX + _originX) * _scale, (treeY + _stripHeight) * _scale - pivot.y);
             _scroll.velocity = Vector2.zero;
             _content.anchoredPosition = Clamp(next);
             Cull();
