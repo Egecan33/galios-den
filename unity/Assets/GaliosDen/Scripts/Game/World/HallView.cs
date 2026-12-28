@@ -182,6 +182,8 @@ namespace GaliosDen.Game.World
             rig.PickerPose = PickerPose;
         }
 
+        private static Vector4 WithFull(Vector3 place) => new Vector4(place.x, place.y, place.z, 1f);
+
         private Transform Spot(string name, Vector3 at, float yaw)
         {
             var t = new GameObject(name).transform;
@@ -194,7 +196,7 @@ namespace GaliosDen.Game.World
         /// <summary>Violet dusk after the key art: a rose key from the left, plum shade, a dark foreground round the fire.</summary>
         private static Atmosphere Dusk() => new Atmosphere
         {
-            Fog = Palette.Hex(0x6E3A72),
+            Fog = Palette.Hex(0x54307A),
             FogStart = 16f,
             FogEnd = 105f,
             AmbientTop = Palette.Hex(0x5E4686),
@@ -206,11 +208,13 @@ namespace GaliosDen.Game.World
             Depth = new Vector4(0.3f, 0f, 0.3f, 0.3f),
             Shade = Palette.Hex(0x5C3C86).WithAlpha(0.85f),
             // The last of the sun, low behind the den: the haze burns there and the feet of the mountains sink into it.
-            HazeGlow = Palette.Hex(0xFF8A66).WithAlpha(0.75f),
+            HazeGlow = Palette.Hex(0xFF8A66).WithAlpha(0.55f),
             HazeWidth = 13f,
             HazeAt = Offset + Quaternion.Euler(0, SunsetBearing, 0) * new Vector3(0, 0, 38f) + new Vector3(0, 2.5f, 0),
-            Mist = Palette.Hex(0x9A4F82).WithAlpha(0.75f),
-            MistShape = new Vector2(0.3f, 15f),
+            Mist = Palette.Hex(0x7A4A92).WithAlpha(0.7f),
+            // Behind the den, from the menu's far camera as from the picker's near one: the den stands clear of it.
+            MistShape = new Vector2(0.3f, 3f),
+            MistFrom = WithFull(Offset + DenAt),
             Grade = new Grade
             {
                 Darks = Palette.Hex(0x6A4696).WithAlpha(0.32f), Lights = Palette.Hex(0x9A8268).WithAlpha(0.14f),
@@ -437,16 +441,25 @@ namespace GaliosDen.Game.World
         private void Field(Transform s)
         {
             var b = new WorldMeshBuilder();
-            // Finer near the camera, where the facets are large on the screen.
-            float[] xs = Spread(-34f, 34f, 1.05f, 0.3f);
-            float[] zs = Spread(-8f, 34f, 1.05f, 2.5f);
+            // Finest round the fire; it runs on under the menu's camera, which stands far back.
+            float[] xs = Spread(-54f, 54f, 0.95f, 0.3f);
+            float[] zs = Spread(-22f, 34f, 0.95f, 2.5f);
             for (int z = 0; z + 1 < zs.Length; z++)
             {
                 for (int x = 0; x + 1 < xs.Length; x++)
                 {
-                    Vector3 p0 = Lie(xs[x], zs[z]), p1 = Lie(xs[x], zs[z + 1]), p2 = Lie(xs[x + 1], zs[z + 1]), p3 = Lie(xs[x + 1], zs[z]);
-                    b.Triangle(p0, p1, p2, Trodden((p0 + p1 + p2) / 3f));
-                    b.Triangle(p0, p2, p3, Trodden((p0 + p2 + p3) / 3f));
+                    Vector3 p0 = Lie(xs, zs, x, z), p1 = Lie(xs, zs, x, z + 1), p2 = Lie(xs, zs, x + 1, z + 1), p3 = Lie(xs, zs, x + 1, z);
+                    // Cut across the shorter way.
+                    if ((p2 - p0).sqrMagnitude < (p3 - p1).sqrMagnitude)
+                    {
+                        b.Triangle(p0, p1, p2, Trodden((p0 + p1 + p2) / 3f));
+                        b.Triangle(p0, p2, p3, Trodden((p0 + p2 + p3) / 3f));
+                    }
+                    else
+                    {
+                        b.Triangle(p0, p1, p3, Trodden((p0 + p1 + p3) / 3f));
+                        b.Triangle(p1, p2, p3, Trodden((p1 + p2 + p3) / 3f));
+                    }
                 }
             }
 
@@ -465,14 +478,18 @@ namespace GaliosDen.Game.World
             return lines.ToArray();
         }
 
-        private static Vector3 Lie(float x, float z)
+        private static Vector3 Lie(float[] xs, float[] zs, int x, int z)
         {
-            // Corners off the grid, so no line of facets shows.
-            float jx = x + (WorldNoise.Value(x * 1.7f, z * 1.7f, 61) - 0.5f) * 0.55f, jz = z + (WorldNoise.Value(x * 1.7f, z * 1.7f, 62) - 0.5f) * 0.55f;
+            // Every other column stands half a row further on and every corner off its place, so no row of facets shows.
+            float wide = Step(xs, x), deep = Step(zs, z);
+            float jx = xs[x] + (WorldNoise.Hash(x, z, 61) - 0.5f) * 0.5f * wide;
+            float jz = zs[z] + ((x & 1) * 0.5f + (WorldNoise.Hash(x, z, 62) - 0.5f) * 0.42f) * deep;
             float far = Mathf.InverseLerp(9f, 26f, new Vector2(jx - 0.3f, jz - 4f).magnitude);
             float y = far * ((WorldNoise.Layers(jx * 0.11f, jz * 0.11f, 63, 3) - 0.42f) * 3.2f);
             return new Vector3(jx, y, jz);
         }
+
+        private static float Step(float[] lines, int i) => i + 1 < lines.Length ? lines[i + 1] - lines[i] : lines[i] - lines[i - 1];
 
         private static Color Trodden(Vector3 at)
         {

@@ -158,6 +158,37 @@ namespace GaliosDen.Game.Tests
         private const int SegmentVertices = 45000;
 
         [Test]
+        public void Mist_counted_from_a_place_begins_behind_it_from_near_and_from_far()
+        {
+            foreach (var old in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) old.gameObject.SetActive(false);
+            var eye = new GameObject("Eye") { tag = "MainCamera" }.AddComponent<Camera>();
+            var air = WorldAtmosphere.Current;
+            try
+            {
+                var place = new Vector3(-501f, 0f, 9f);
+                var look = new Atmosphere { FogEnd = 100f, Mist = Color.white, MistShape = new Vector2(0.3f, 3f), MistFrom = new Vector4(place.x, place.y, place.z, 1f) };
+                foreach (float back in new[] { 14f, 26f })
+                {
+                    eye.transform.position = place + Vector3.back * back;
+                    air.SetOverride(look, true);
+                    Assert.That(Shader.GetGlobalVector("_GD_MistShape").y, Is.EqualTo(back + 3f).Within(0.01f), back + " m away");
+                }
+
+                // Back in the den it is counted from the camera again, all the way.
+                var den = new Atmosphere { FogEnd = 100f, MistShape = new Vector2(1f, 7f) };
+                var between = Atmosphere.Lerp(look, den, 0.5f);
+                Assert.That(between.MistFrom, Is.EqualTo(new Vector4(place.x, place.y, place.z, 0.5f)));
+                air.SetOverride(Atmosphere.Lerp(between, den, 1f), true);
+                Assert.That(Shader.GetGlobalVector("_GD_MistShape").y, Is.EqualTo(7f).Within(0.01f));
+            }
+            finally
+            {
+                air.ClearOverride(true);
+                Object.DestroyImmediate(eye.gameObject);
+            }
+        }
+
+        [Test]
         public void The_same_seed_makes_the_same_mountains()
         {
             var summits = new[] { new WorldTerrain.Summit(0f, 5f, 10f, 9f), new WorldTerrain.Summit(8f, 6f, 7f, 7f) };

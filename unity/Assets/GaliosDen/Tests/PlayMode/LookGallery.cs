@@ -8,6 +8,7 @@ using GaliosDen.Core.Model;
 using GaliosDen.Core.World;
 using GaliosDen.Game.Art;
 using GaliosDen.Game.Characters;
+using GaliosDen.Game.Flow;
 using GaliosDen.Game.Fx;
 using GaliosDen.Game.Platform;
 using GaliosDen.Game.World;
@@ -134,7 +135,10 @@ namespace GaliosDen.Game.Tests
                 if (Wanted("hall"))
                 {
                     yield return Shoot("hall", _dungeon.Hall.HallPose, 780, 1688);
+                    // What a player sees behind the menu: further back and looking down (GameDirector.MenuPose).
+                    yield return Shoot("hall-menu", MenuPose(), 780, 1688);
                     if (Wide("hall")) yield return Shoot("hall-wide", _dungeon.Hall.HallPose, 1440, 900);
+                    if (Wide("hall")) yield return Shoot("hall-menu-wide", MenuPose(), 1440, 900);
                 }
 
                 if (Wanted("picker")) yield return Shoot("picker", _dungeon.Hall.PickerPose, 780, 1688);
@@ -190,6 +194,12 @@ namespace GaliosDen.Game.Tests
             _dungeon.transform.SetParent(_world, false);
             _dungeon.Initialise(kit, new FxFactory(art, fxRoot));
             _made.Add(WorldAtmosphere.Current.gameObject);
+        }
+
+        private CameraPose MenuPose()
+        {
+            var hall = _dungeon.Hall.transform;
+            return new CameraPose(hall.TransformPoint(new Vector3(-1.0f, 5.45f, -15.75f)), hall.TransformPoint(new Vector3(-1.2f, -0.52f, 2.65f)), 45.9f, GameDirector.MenuAspect);
         }
 
         private void Corridor(BiomeId biome, int floor)

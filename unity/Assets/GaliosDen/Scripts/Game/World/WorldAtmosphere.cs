@@ -37,6 +37,12 @@ namespace GaliosDen.Game.World
         /// <summary>x how fast the mist thins with height, y how many metres ahead it begins.</summary>
         public Vector2 MistShape;
 
+        /// <summary>
+        /// A place the mist is counted from instead of the camera (w 1), for scenes seen from near and far: it then
+        /// begins that many metres behind the place wherever the camera stands.
+        /// </summary>
+        public Vector4 MistFrom;
+
         /// <summary>Moonlight that falls through the Court's row of windows; alpha 0 where there are none.</summary>
         public Color Moon;
 
@@ -82,9 +88,18 @@ namespace GaliosDen.Game.World
             HazeAt = Vector3.Lerp(a.HazeAt, b.HazeAt, t),
             Mist = Color.Lerp(a.Mist, b.Mist, t),
             MistShape = Vector2.Lerp(a.MistShape, b.MistShape, t),
+            MistFrom = Place(a.MistFrom, b.MistFrom, t),
             Moon = Color.Lerp(a.Moon, b.Moon, t),
             Grade = Grade.Lerp(a.Grade, b.Grade, t),
         };
+
+        // The place itself never slides through the world; only how much it counts is eased.
+        private static Vector4 Place(Vector4 a, Vector4 b, float t)
+        {
+            var place = b.w > 0f ? b : a;
+            place.w = Mathf.Lerp(a.w, b.w, t);
+            return place;
+        }
     }
 
     /// <summary>
@@ -240,7 +255,10 @@ namespace GaliosDen.Game.World
             var mist = a.Mist;
             mist.a *= 1f - dip;
             Shader.SetGlobalColor(MistId, mist);
-            Shader.SetGlobalVector(MistShapeId, a.MistShape);
+            var camera = Camera.main;
+            var lie = a.MistShape;
+            if (camera != null) lie.y += Vector3.Distance(camera.transform.position, a.MistFrom) * a.MistFrom.w;
+            Shader.SetGlobalVector(MistShapeId, lie);
             var surface = Surface;
             if (Calm) surface.z = 0f;
             surface.w = Mathf.Max(0f, BakedLight);
@@ -250,7 +268,6 @@ namespace GaliosDen.Game.World
             Shader.SetGlobalVector(PanesId, CourtDresser.Panes);
             Shader.SetGlobalVector(WaterId, new Vector4(WaterLevel, Calm ? 0f : 1f, 0f, 0f));
             WorldSurface.Bind();
-            var camera = Camera.main;
             if (camera != null) camera.backgroundColor = a.Fog;
 
             if (_key == null && !_searchedKey)
