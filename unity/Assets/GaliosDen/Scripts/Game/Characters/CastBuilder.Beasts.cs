@@ -281,9 +281,20 @@ namespace GaliosDen.Game.Characters
                         var leg = k.Pivot(legs, "Hip", new Vector3(0, 0, -0.17f + i * 0.14f), new Vector3(0, SpiderStance[i] * side, 0));
                         var knee = new Vector3(reach * 0.52f * side, 0.36f, 0);
                         var foot = new Vector3(reach * side, -0.6f, 0);
-                        Between(k, leg, LimbMesh, Vector3.zero, knee, 0.15f, shell);
-                        Lump(k, leg, knee, new Vector3(0.15f, 0.15f, 0.15f), pale);
-                        Between(k, leg, LimbMesh, knee, foot, 0.115f, shellDark);
+                        // A thigh with some meat on it, a pale knee, a shin that bows out and thins towards the boot, bristles on both.
+                        var thigh = Vector3.Lerp(Vector3.zero, knee, 0.45f) + new Vector3(0, 0.045f, 0);
+                        var shin = Vector3.Lerp(knee, foot, 0.35f) + new Vector3(0.05f * side, 0.02f, 0);
+                        k.Stroke(leg, new[] { new Vector4(0, 0, 0, 0.12f), new Vector4(thigh.x, thigh.y, 0, 0.185f), new Vector4(knee.x, knee.y, 0, 0.115f) }, 1f, Vector3.forward, shell, Palette.Hex(0x7A5CA4), steps: 3, sides: 8);
+                        k.Stroke(leg, new[] { new Vector4(knee.x, knee.y, 0, 0.12f), new Vector4(shin.x, shin.y, 0, 0.13f), new Vector4(foot.x, foot.y, 0, 0.07f) }, 1f, Vector3.forward, shell, shellDark, steps: 3, sides: 8);
+                        Lump(k, leg, knee + new Vector3(0, 0.01f, 0), new Vector3(0.145f, 0.135f, 0.15f), pale);
+                        for (int hair = 0; hair < 2; hair++)
+                        {
+                            var root = Vector3.Lerp(thigh, knee, 0.1f + hair * 0.5f) + new Vector3(0, 0.06f, 0);
+                            Between(k, leg, LockMesh, root, root + new Vector3(0.03f * side, 0.12f, 0), 0.05f, shellDark);
+                            root = Vector3.Lerp(shin, foot, hair * 0.4f) + new Vector3(0.045f * side, 0, 0);
+                            Between(k, leg, LockMesh, root, root + new Vector3(0.1f * side, 0.05f, 0), 0.045f, shellDark);
+                        }
+
                         var shoe = k.Pivot(leg, "Boot", new Vector3(reach * side, 0, 0), new Vector3(0, -90f * side, 0));
                         k.Custom(shoe, BandMesh, new Vector3(0, -0.545f, 0), new Vector3(0.175f, 0.07f, 0.175f), Linen);
                         k.Custom(shoe, CuffMesh, new Vector3(0, -0.63f, 0), new Vector3(0.155f, 0.15f, 0.155f), boot);

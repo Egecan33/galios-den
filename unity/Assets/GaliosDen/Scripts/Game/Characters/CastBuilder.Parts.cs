@@ -401,17 +401,40 @@ namespace GaliosDen.Game.Characters
             return path;
         }
 
+        /// <summary>A path that turns sharply gets two points between every two of its own, on a curve through all of them; a gentle one stays as it is.</summary>
+        private static Vector3[] Smooth(Vector3[] path)
+        {
+            float turn = 0f;
+            for (int i = 1; i < path.Length - 1; i++) turn = Mathf.Max(turn, Vector3.Angle(path[i] - path[i - 1], path[i + 1] - path[i]));
+            if (turn < 16f) return path;
+            const int Steps = 3;
+            var curve = new Vector3[(path.Length - 1) * Steps + 1];
+            for (int i = 0; i < curve.Length; i++)
+            {
+                int at = Mathf.Min(i / Steps, path.Length - 2);
+                float t = (i - at * Steps) / (float)Steps;
+                var b = path[at];
+                var c = path[at + 1];
+                var a = at > 0 ? path[at - 1] : b + b - c;
+                var d = at < path.Length - 2 ? path[at + 2] : c + c - b;
+                curve[i] = 0.5f * (2f * b + (c - a) * t + (2f * a - 5f * b + 4f * c - d) * (t * t) + (3f * b - a - 3f * c + d) * (t * t * t));
+            }
+
+            return curve;
+        }
+
         /// <summary>
         /// A round bar drawn along a path: horns, tails, necks, crooks. Its
         /// width runs from <paramref name="root"/> to <paramref name="tip"/>
-        /// (0 ends in a point) and both ends are closed.
+        /// (0 ends in a point) and both ends are closed. Sharp turns are rounded unless it is <paramref name="kinked"/>.
         /// </summary>
-        private static Mesh Sweep(string name, Vector3[] path, float root, float tip, int sides = 8)
+        private static Mesh Sweep(string name, Vector3[] path, float root, float tip, int sides = 8, bool kinked = false)
         {
             if (Sculpted.TryGetValue(name, out var cached) && cached != null) return cached;
             var vertices = new List<Vector3>();
             var normals = new List<Vector3>();
             var triangles = new List<int>();
+            if (!kinked) path = Smooth(path);
             int rows = path.Length;
             var side = Vector3.right;
             for (int r = 0; r < rows; r++)
@@ -471,6 +494,7 @@ namespace GaliosDen.Game.Characters
             float height = Mathf.Max(0.001f, profile[rows - 1].y - foot);
             var vertices = new List<Vector3>();
             var normals = new List<Vector3>();
+            var colors = new List<Color>();
             var triangles = new List<int>();
 
             Vector3 At(int r, float turn, int s)
@@ -495,6 +519,10 @@ namespace GaliosDen.Game.Characters
                     if (Vector3.Dot(n, new Vector3(Mathf.Sin(a), 0, -Mathf.Cos(a))) < 0f) n = -n;
                     vertices.Add(At(r, turn, s));
                     normals.Add(lining ? -n : n);
+                    // The bottom of a fold lies in shade, more of it towards the hem.
+                    float low = 1f - (profile[r].y - foot) / height;
+                    float crest = 0.5f + 0.5f * Mathf.Cos(a * folds);
+                    colors.Add(SculptMeshes.Fold(lining ? 1f - crest : crest, 0.15f + 0.7f * Mathf.Sqrt(low)));
                 }
             }
 
@@ -509,7 +537,7 @@ namespace GaliosDen.Game.Characters
                 }
             }
 
-            return Sculpt(name, vertices, normals, triangles);
+            return Sculpt(name, vertices, normals, triangles, colors);
         }
 
         /// <summary>Adds a triangle wound so Unity draws the side <paramref name="facing"/> points to.</summary>
@@ -523,11 +551,12 @@ namespace GaliosDen.Game.Characters
             triangles.Add(turn ? b : c);
         }
 
-        private static Mesh Sculpt(string name, List<Vector3> vertices, List<Vector3> normals, List<int> triangles)
+        private static Mesh Sculpt(string name, List<Vector3> vertices, List<Vector3> normals, List<int> triangles, List<Color> colors = null)
         {
             var mesh = new Mesh { name = name };
             mesh.SetVertices(vertices);
             mesh.SetNormals(normals);
+            if (colors != null) mesh.SetColors(colors);
             mesh.SetTriangles(triangles, 0);
             mesh.RecalculateBounds();
             Sculpted[name] = mesh;

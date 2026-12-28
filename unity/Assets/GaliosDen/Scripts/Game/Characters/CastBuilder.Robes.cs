@@ -249,7 +249,7 @@ namespace GaliosDen.Game.Characters
                     k.Custom(hat, Sweep("GD_ShockHat", new[]
                     {
                         Vector3.zero, new Vector3(0, 0.15f, 0), new Vector3(0.08f, 0.32f, 0.02f), new Vector3(-0.07f, 0.45f, 0.04f), new Vector3(0.09f, 0.62f, 0.07f), tip,
-                    }, 0.47f, 0.02f, 14), Vector3.zero, Vector3.one, robe);
+                    }, 0.47f, 0.02f, 14, kinked: true), Vector3.zero, Vector3.one, robe);
                     Bolt(k, k.Pivot(hat, "Tip", tip + new Vector3(0, 0.05f, 0)), orb, 0.2f);
                     Bolt(k, k.Pivot(hat, "Badge", new Vector3(0, 0.12f, -0.225f), new Vector3(8, 0, 0)), orb, 0.13f);
                     return tip;

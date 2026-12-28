@@ -427,7 +427,7 @@ namespace GaliosDen.Game.Characters
             var line = new[] { new Vector2(0.62f, -1.24f), new Vector2(0.56f, -0.9f), new Vector2(0.49f, -0.5f), new Vector2(0.42f, -0.14f), new Vector2(0.3f, 0.02f) };
             var cape = f.Hang(body, "Cape", new Vector3(0, 0.64f, 0.03f), 3.5f, 0.7f, 0.4f);
             var spread = new Vector3(1.02f, 1f, 0.74f);
-            k.Custom(cape, Cloth("GD_VampireCape", line, 24, 6, 0.09f, 0.13f, 62f, 298f), Vector3.zero, spread, black);
+            k.Custom(cape, Cloth("GD_VampireCape", line, 36, 9, 0.12f, 0.13f, 62f, 298f), Vector3.zero, spread, black);
             k.Custom(cape, Cloth("GD_VampireLining", line, 24, 6, 0.09f, 0.13f, 62f, 298f, true), Vector3.zero, spread, red);
             for (int s = -1; s <= 1; s += 2)
             {

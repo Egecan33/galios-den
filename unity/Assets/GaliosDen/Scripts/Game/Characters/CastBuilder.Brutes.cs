@@ -29,7 +29,10 @@ namespace GaliosDen.Game.Characters
             for (int side = -1; side <= 1; side += 2)
             {
                 var leg = f.Part(f.Root, "Leg", new Vector3(spread * side, 0.6f, 0));
-                Between(f.Kit, leg, LimbMesh, new Vector3(0, 0.04f, 0), new Vector3(0, -0.56f, 0), thick, skin);
+                f.Kit.Stroke(leg, new[]
+                {
+                    new Vector4(0, 0.1f, 0, thick * 1.2f), new Vector4(0, -0.1f, 0, thick * 1.12f), new Vector4(0, -0.26f, 0.015f, thick * 0.94f), new Vector4(0, -0.4f, 0.02f, thick * 0.98f), new Vector4(0, -0.56f, 0, thick * 0.84f),
+                }, 1f, Vector3.forward, skin, steps: 2, sides: 12);
                 f.Kit.Custom(leg, BandMesh, new Vector3(0, -0.4f, 0), new Vector3(thick * 0.9f, 0.05f, thick * 0.9f), shade);
                 BareFoot(f.Kit, leg, -0.6f, side, width, length, skin, nail, 3);
                 if (side < 0) f.Rig.leftLeg = leg;
@@ -41,10 +44,16 @@ namespace GaliosDen.Game.Characters
         private static Transform HeavyArm(Figure f, Transform body, int side, Vector3 shoulder, float length, float thick, Color skin, Color shade, Vector3 rest)
         {
             var arm = f.Part(body, "Arm", new Vector3(shoulder.x * side, shoulder.y, shoulder.z), side > 0 ? rest : Vector3.zero);
-            Lump(f.Kit, arm, Vector3.zero, new Vector3(thick * 1.3f, thick * 1.2f, thick * 1.25f), skin);
-            Between(f.Kit, arm, LimbMesh, Vector3.zero, new Vector3(0, -length * 0.52f, 0), thick, skin);
-            Between(f.Kit, arm, LimbMesh, new Vector3(0, -length * 0.4f, 0), new Vector3(0, -length, 0), thick * 1.2f, skin);
-            Lump(f.Kit, arm, new Vector3(0, -length * 0.44f, thick * 0.4f), Vector3.one * (thick * 0.62f), shade);
+            // One muscle from the shoulder to the wrist: round at the top, narrow at the elbow, fattest below it.
+            f.Kit.Stroke(arm, new[]
+            {
+                new Vector4(-0.05f * side, thick * 0.42f, 0, thick * 0.95f), new Vector4(0, 0, 0, thick * 1.42f), new Vector4(0.01f * side, -length * 0.3f, -0.01f, thick * 1.12f),
+                new Vector4(0, -length * 0.48f, 0.02f, thick * 0.98f), new Vector4(0, -length * 0.7f, 0, thick * 1.3f), new Vector4(0, -length * 1.02f, 0, thick * 0.92f),
+            }, 0.96f, Vector3.forward, skin, steps: 3, sides: 12);
+            f.Kit.Stroke(arm, new[]
+            {
+                new Vector4(-thick * 0.36f, -length * 0.45f, thick * 0.3f, 0.02f), new Vector4(0, -length * 0.5f, thick * 0.5f, thick * 0.2f), new Vector4(thick * 0.36f, -length * 0.45f, thick * 0.3f, 0.02f),
+            }, 0.6f, Vector3.forward, shade, steps: 2, sides: 5);
             if (side < 0) f.Rig.weaponArm = arm;
             else f.Rig.offArm = arm;
             return f.Kit.Pivot(arm, "Hand", new Vector3(0, -length, 0));
