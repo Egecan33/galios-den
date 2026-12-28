@@ -37,8 +37,10 @@ var GaliosDenKeepLibrary = {
         var ua = navigator.userAgent || "";
         var home = navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
         if (home) return false;
-        var pad = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-        var safari = /Safari\//.test(ua) && /Version\//.test(ua) && !/Chrome|Chromium|Android|Edg|OPR/.test(ua);
+        var chromium = /Chrome\/|Chromium|Android|Edg\/|OPR\//.test(ua); // on an iPhone these say CriOS, EdgiOS, OPT
+        // An iPad calls itself a Mac; no Mac has a touch screen.
+        var pad = /iPhone|iPad|iPod/.test(ua) || (!chromium && /Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+        var safari = !chromium && /Safari\//.test(ua) && /Version\//.test(ua);
         return pad || safari;
       } catch (e) {
         return false;
