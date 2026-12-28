@@ -90,17 +90,31 @@ namespace GaliosDen.Game.Characters
             switch (f.FamilyNose)
             {
                 case 1:
-                    k.Cone(h, new Vector3(0, 0.08f, 0.255f), new Vector3(0.06f, 0.1f, 0.06f) * size, nose, new Vector3(70, 0, 0), SkinGlow);
+                    // Long and turned down a little at the tip.
+                    Bridge(0.044f, 0.268f, 0.008f);
+                    k.Ball(h, new Vector3(0, 0.074f, 0.258f), new Vector3(0.056f, 0.056f, 0.1f) * size, nose, new Vector3(24, 0, 0), SkinGlow);
                     break;
                 case 2:
-                    k.Ball(h, new Vector3(0, 0.065f, 0.245f), new Vector3(0.1f, 0.07f, 0.075f) * size, nose, emission: SkinGlow);
+                    Bridge(0.05f, 0.262f, 0f);
+                    k.Ball(h, new Vector3(0, 0.065f, 0.25f), new Vector3(0.075f, 0.066f, 0.075f) * size, nose, emission: SkinGlow);
+                    for (int s = -1; s <= 1; s += 2) k.Ball(h, new Vector3(0.034f * s * size, 0.058f, 0.24f), new Vector3(0.05f, 0.046f, 0.05f) * size, nose, emission: SkinGlow);
                     break;
                 case 3:
-                    k.Ball(h, new Vector3(0, 0.07f, 0.252f), new Vector3(0.055f, 0.05f, 0.055f) * size, nose, emission: SkinGlow);
+                    k.Ball(h, new Vector3(0, 0.07f, 0.252f), new Vector3(0.058f, 0.052f, 0.056f) * size, nose, emission: SkinGlow);
                     break;
                 default:
-                    k.Ball(h, new Vector3(0, 0.07f, 0.248f), new Vector3(0.075f, 0.07f, 0.075f) * size, nose, emission: SkinGlow);
+                    Bridge(0.04f, 0.26f, 0f);
+                    k.Ball(h, new Vector3(0, 0.07f, 0.25f), new Vector3(0.075f, 0.068f, 0.075f) * size, nose, emission: SkinGlow);
                     break;
+            }
+
+            // The bridge between the eyes runs into the tip.
+            void Bridge(float wide, float reach, float up)
+            {
+                k.Fade(h, new[]
+                {
+                    new Vector4(0, 0.15f, 0.216f, wide * 0.4f), new Vector4(0, 0.12f + up, 0.232f, wide * 0.7f), new Vector4(0, 0.09f + up, reach - 0.024f, wide), new Vector4(0, 0.068f, reach - 0.024f, wide),
+                }, 0.8f, Vector3.forward, f.Skin, nose, SkinGlow, 2, 6);
             }
         }
 
@@ -135,19 +149,27 @@ namespace GaliosDen.Game.Characters
                 var turn = new Vector3(0, EyeTurn * s, 0);
                 // The irises sit a little towards the nose, so both look at the same thing.
                 float inX = -0.005f * s;
-                k.Custom(f.EyesPivot, dab, OnEye(s, 0, 0, 0), new Vector3(0.126f, 0.128f, 0.042f) * e, EyeWhite, turn, 0.3f);
+                k.Custom(f.EyesPivot, HeroFaceMeshes.EyeWhite, OnEye(s, 0, 0, 0), new Vector3(0.126f, 0.13f, 0.042f) * e, EyeWhite, turn, 0.24f);
                 k.Custom(f.EyesPivot, dab, OnEye(s, inX, 0.003f + look, 0.0165f * e), new Vector3(0.09f * iris, 0.114f * iris, 0.018f) * e, ring, turn, glow * 0.4f);
-                k.Custom(f.EyesPivot, dab, OnEye(s, inX, 0.0f + look, 0.0215f * e), new Vector3(0.077f * iris, 0.096f * iris, 0.013f) * e, f.Eyes, turn, 0.12f + glow);
+                k.Custom(f.EyesPivot, HeroFaceMeshes.Iris, OnEye(s, inX, 0.0f + look, 0.0215f * e), new Vector3(0.077f * iris, 0.096f * iris, 0.013f) * e, f.Eyes, turn, 0.12f + glow);
                 k.Custom(f.EyesPivot, dab, OnEye(s, inX, -0.026f * iris + look, 0.0245f * e), new Vector3(0.05f * iris, 0.03f * iris, 0.01f) * e, low, turn, 0.15f + glow);
                 k.Custom(f.EyesPivot, dab, OnEye(s, inX, 0.003f + look, 0.0265f * e), new Vector3(0.046f * pupil, 0.056f * pupil, 0.011f) * e, Pupil, turn);
-                k.Custom(f.EyesPivot, dab, OnEye(s, inX + 0.017f, 0.026f + look, 0.031f * e), new Vector3(0.028f, 0.03f, 0.01f) * shine, Color.white, turn, 1.6f);
+                k.Custom(f.EyesPivot, HeroFaceMeshes.Dot, OnEye(s, inX + 0.017f, 0.026f + look, 0.031f * e), new Vector3(0.028f, 0.03f, 0.01f) * shine, Color.white, turn, 1.6f);
                 // Eagle Eye's gilded irises catch a second, smaller light low in the iris; everyone has a trace of it.
                 float second = eagle ? 0.016f : 0.011f;
-                k.Custom(f.EyesPivot, dab, OnEye(s, inX - 0.019f, -0.022f + look, 0.03f * e), new Vector3(second, second, 0.008f), Color.white, turn, eagle ? 2.5f : 0.7f);
+                k.Custom(f.EyesPivot, HeroFaceMeshes.Dot, OnEye(s, inX - 0.019f, -0.022f + look, 0.03f * e), new Vector3(second, second, 0.008f), Color.white, turn, eagle ? 2.5f : 0.7f);
 
                 // The upper lash line, with a flick at the outer corner: it closes to a line when the eye blinks.
-                k.Arc(f.EyesPivot, OnEye(s, 0, -0.001f, 0.012f), new Vector2(0.06f, 0.067f) * e, 22, 158, 7, new Vector2(0.014f, 0.02f), lash, turn);
-                if (f.BeardStyle < BeardStyle.Full) k.Box(f.EyesPivot, OnEye(s, 0.065f * s * e, 0.028f * e, 0.008f), new Vector3(0.026f, 0.012f, 0.016f), lash, new Vector3(0, EyeTurn * s, 28f * s));
+                bool flick = f.BeardStyle < BeardStyle.Full;
+                Vector4 On(float deg, float width)
+                {
+                    var p = OnEye(s, Mathf.Cos(deg * Mathf.Deg2Rad) * 0.061f * s * e, Mathf.Sin(deg * Mathf.Deg2Rad) * 0.067f * e, 0.014f);
+                    return new Vector4(p.x, p.y, p.z, width);
+                }
+
+                var end = OnEye(s, (flick ? 0.08f : 0.062f) * s * e, (flick ? 0.037f : 0.004f) * e, 0.008f);
+                k.Stroke(f.EyesPivot, new[] { On(168, 0.006f), On(130, 0.016f), On(90, 0.02f), On(52, 0.021f), On(22, 0.019f), new Vector4(end.x, end.y, end.z, 0.005f) },
+                    0.8f, Quaternion.Euler(turn) * Vector3.forward, lash, 0f, 2, 6);
             }
         }
 
@@ -189,14 +211,18 @@ namespace GaliosDen.Game.Characters
             var turn = new Vector3(0, EyeTurn * s, slant);
             var lash = Color.Lerp(f.Brow, Pupil, 0.65f);
             f.Kit.Custom(f.Head, HeroFaceMeshes.Dab, OnEye(s, 0, 0.135f + middle * e, 0.014f), new Vector3(0.138f * e, (top - edge) * 1.12f * e, 0.066f), SkinDeep(f), turn, SkinGlow);
-            // Three pieces follow the lid's curve.
+            // One stroke along the lid's edge, thin at both corners.
             float reach = Mathf.Lerp(0.03f, 0.04f, cover) * e;
-            for (int i = -1; i <= 1; i++)
+            var edges = new Vector4[5];
+            for (int i = 0; i < 5; i++)
             {
-                var at = Quaternion.Euler(0, 0, slant) * new Vector3(reach * i, (edge - middle) * e + 0.006f * Mathf.Abs(i), 0);
-                f.Kit.Box(f.Head, OnEye(s, at.x, 0.135f + middle * e + at.y, 0.042f - 0.009f * Mathf.Abs(i)), new Vector3(reach * 1.12f, 0.013f, 0.016f), lash,
-                    new Vector3(0, EyeTurn * s, slant + 12f * i));
+                float j = (i - 2) * 0.78f;
+                var at = Quaternion.Euler(0, 0, slant) * new Vector3(reach * j, (edge - middle) * e + 0.007f * j * j, 0);
+                var p = OnEye(s, at.x, 0.135f + middle * e + at.y, 0.044f - 0.008f * j * j);
+                edges[i] = new Vector4(p.x, p.y, p.z, i == 0 || i == 4 ? 0.005f : 0.016f);
             }
+
+            f.Kit.Stroke(f.Head, edges, 0.9f, Quaternion.Euler(0, EyeTurn * s, 0) * Vector3.forward, lash, 0f, 2, 6);
         }
 
         private static void EyeBrows(Frame f)
@@ -232,12 +258,17 @@ namespace GaliosDen.Game.Characters
                     sideY = s > 0 ? 0.264f : 0.232f;
                 }
 
-                // Two rounded strokes: a thick one from the nose and a thinner one that bends down to the temple.
+                // One stroke of the brush: full towards the nose, bending down to a point at the temple.
                 var turn = Quaternion.Euler(0, 20f * s, side * s);
-                var middle = new Vector3(0.1f * s, sideY, 0.208f);
-                k.Pill(h, middle + turn * new Vector3(-wide * 0.17f * s, 0, 0), new Vector3(thick, wide * 0.34f, 0.034f), color, new Vector3(0, 20f * s, side * s + 90f));
-                k.Pill(h, middle + turn * new Vector3(wide * 0.27f * s, -wide * 0.045f, -0.002f), new Vector3(thick * 0.82f, wide * 0.27f, 0.032f), color,
-                    new Vector3(0, 24f * s, (side - 16f) * s + 90f));
+                var middle = new Vector3(0.1f * s, sideY, 0.21f);
+                Vector4 On(float across, float up, float back, float width)
+                {
+                    var p = middle + turn * new Vector3(wide * across * s, thick * up, back);
+                    return new Vector4(p.x, p.y, p.z, thick * width);
+                }
+
+                k.Stroke(h, new[] { On(-0.54f, -0.2f, 0f, 0.62f), On(-0.24f, 0.05f, 0.004f, 1.12f), On(0.14f, 0.12f, 0.001f, 1f), On(0.42f, -0.18f, -0.01f, 0.66f), On(0.62f, -0.62f, -0.024f, 0.14f) },
+                    Mathf.Clamp(0.034f / thick, 0.6f, 1.2f), turn * Vector3.forward, color, 0f, 2, 6);
             }
 
             if (f.T.Brows == Brows.Furrowed || f.T.Brows == Brows.Angry)
@@ -380,6 +411,17 @@ namespace GaliosDen.Game.Characters
             // Three values of one colour: the locks that catch the light, the hair, the shade under it.
             var light = Color.Lerp(hair, Palette.Hex(0xFFD9A0), 0.19f);
             var dark = Color.Lerp(hair, Palette.Hex(0x1C1020), 0.34f);
+            // A lock lying on the hair: points by the degrees over the crown (the brow is low, the nape high) and to the side.
+            // Neighbours lie at different heights, so one passes over the next instead of running through it.
+            int laid = 0;
+            void OverBrow(Color color, float wide, params Vector2[] over)
+            {
+                float lift = 0.004f + 0.012f * (laid++ % 2);
+                var points = new Vector3[over.Length];
+                for (int i = 0; i < over.Length; i++) points[i] = HeroFaceMeshes.OnHair(over[i].x, over[i].y, i == over.Length - 1 ? -0.012f : i == 0 ? -0.01f : lift);
+                Strand(k, h, wide, 0.4f, points[1] - new Vector3(0, 0.1f, 0), color, dark, points);
+            }
+
             // Hair on top of the skull goes under a worn helm; what the knight's helmet leaves showing fits under any helm.
             int top = helmet ? 0 : HideLayer.HairTop;
             k.Layer = top;
@@ -392,6 +434,9 @@ namespace GaliosDen.Game.Characters
                 }
                 else if (style == HairStyle.Curly)
                 {
+                    // The Alchemist's cap sits on the curls: they spring out below its brim, never through the felt.
+                    bool capped = f.Spec.HeroClass == HeroClassId.Alchemist && !f.HatOff;
+                    float ringY = capped ? 0.15f : 0.22f;
                     k.Custom(h, HeroFaceMeshes.HairUnder, Vector3.zero, Vector3.one, dark);
                     k.Custom(h, HeroFaceMeshes.Hair, Vector3.zero, Vector3.one, dark);
                     for (int i = 0; i < 11; i++)
@@ -400,11 +445,11 @@ namespace GaliosDen.Game.Characters
                         var dir = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
                         // Skip the face: curls only round the sides, the back and the crown.
                         if (dir.z > 0.55f) continue;
-                        k.Ball(h, new Vector3(0, 0.22f, -0.06f) + dir * 0.23f + Vector3.up * (0.06f * Mathf.Sin(a * 3f)),
+                        k.Ball(h, new Vector3(0, ringY, -0.06f) + dir * 0.23f + Vector3.up * ((capped ? 0.02f : 0.06f) * Mathf.Sin(a * 3f)),
                             Vector3.one * (0.17f + 0.03f * Mathf.Sin(a * 5f)), i % 2 == 0 ? hair : light);
                     }
 
-                    if (!hat)
+                    if (!hat && !capped)
                     {
                         for (int i = -1; i <= 1; i++) k.Ball(h, new Vector3(0.1f * i, 0.4f, -0.04f + 0.04f * Mathf.Abs(i)), Vector3.one * 0.18f, hair);
                     }
@@ -413,7 +458,7 @@ namespace GaliosDen.Game.Characters
                     for (int i = -2; i <= 2; i++)
                     {
                         float a = i * 27f * Mathf.Deg2Rad;
-                        k.Ball(h, new Vector3(Mathf.Sin(a) * 0.225f, 0.318f - 0.012f * Mathf.Abs(i), Mathf.Cos(a) * 0.215f - 0.02f), new Vector3(0.115f, 0.1f, 0.1f), i % 2 == 0 ? hair : light);
+                        k.Ball(h, new Vector3(Mathf.Sin(a) * 0.225f, (capped ? 0.285f : 0.318f) - 0.012f * Mathf.Abs(i), Mathf.Cos(a) * 0.215f - 0.02f), new Vector3(0.115f, 0.1f, 0.1f), i % 2 == 0 ? hair : light);
                     }
 
                     for (int i = -2; i <= 2; i++)
@@ -429,34 +474,39 @@ namespace GaliosDen.Game.Characters
                     if (f.T.Cut == HairCut.SideSwept)
                     {
                         // One big fringe swept across to the weapon side.
-                        k.Ball(h, new Vector3(0.05f, 0.315f, 0.17f), new Vector3(0.4f, 0.12f, 0.13f), hair, new Vector3(0, 0, -18));
-                        k.Ball(h, new Vector3(-0.02f, 0.345f, 0.175f), new Vector3(0.3f, 0.07f, 0.1f), light, new Vector3(0, 0, -16));
-                        k.Ball(h, new Vector3(0.2f, 0.22f, 0.14f), new Vector3(0.12f, 0.2f, 0.1f), hair, new Vector3(0, 0, 20));
+                        for (int i = 0; i < 4; i++)
+                        {
+                            float o = i * 9f;
+                            OverBrow(i % 2 == 0 ? hair : light, 0.17f, new Vector2(88 - o, -0.62f + i * 0.1f), new Vector2(66 - o, -0.18f + i * 0.08f), new Vector2(46 - o * 0.7f, 0.34f + i * 0.06f), new Vector2(26 - o * 0.4f, 0.86f));
+                        }
                     }
                     else if (style == HairStyle.Long)
                     {
-                        // Parted: a long sweep to the weapon side, a short one to the other.
-                        k.Ball(h, new Vector3(0.1f, 0.305f, 0.165f), new Vector3(0.26f, 0.1f, 0.12f), hair, new Vector3(0, 24, -20));
-                        k.Ball(h, new Vector3(0.07f, 0.34f, 0.17f), new Vector3(0.2f, 0.06f, 0.09f), light, new Vector3(0, 18, -18));
-                        k.Ball(h, new Vector3(-0.12f, 0.3f, 0.165f), new Vector3(0.17f, 0.1f, 0.11f), light, new Vector3(0, -26, 24));
+                        // Parted: long sweeps to the weapon side, shorter ones to the other.
+                        for (int i = 0; i < 3; i++)
+                        {
+                            OverBrow(i == 1 ? light : hair, 0.15f, new Vector2(84, -0.2f), new Vector2(64 - i * 7, 0.12f + i * 0.02f), new Vector2(45 - i * 8, 0.52f), new Vector2(24 - i * 8, 0.98f));
+                            if (i < 2) OverBrow(i == 0 ? light : hair, 0.14f, new Vector2(84, -0.22f), new Vector2(62 - i * 8, -0.46f), new Vector2(42 - i * 9, -0.76f), new Vector2(20 - i * 8, -1.05f));
+                        }
                     }
                     else
                     {
-                        // A fringe of four locks that lap over each other, combed to one side.
-                        for (int i = 0; i < 4; i++)
+                        // A fringe of five locks that lap over each other, combed to one side.
+                        for (int i = 0; i < 5; i++)
                         {
-                            float a = (-42f + i * 28f) * Mathf.Deg2Rad;
-                            float drop = i == 0 || i == 3 ? 0.018f : 0f;
-                            k.Ball(h, new Vector3(Mathf.Sin(a) * 0.225f, 0.303f - drop, Mathf.Cos(a) * 0.225f - 0.018f), new Vector3(0.135f, 0.088f, 0.095f), i % 2 == 0 ? hair : light,
-                                new Vector3(0, (-42f + i * 28f), 13f - i * 11f));
+                            float a = -0.78f + i * 0.34f;
+                            OverBrow(i % 2 == 0 ? hair : light, 0.16f, new Vector2(82, a * 0.7f - 0.12f), new Vector2(58, a - 0.02f), new Vector2(40, a + 0.1f), new Vector2(i == 0 || i == 4 ? 19 : 25, a + 0.24f));
                         }
                     }
 
                     if (style == HairStyle.Short)
                     {
-                        // Three clumps at the back over the nape, with the shade of the layer below between and under them.
-                        k.Ball(h, new Vector3(0, 0.085f, -0.262f), new Vector3(0.19f, 0.21f, 0.085f), Color.Lerp(hair, light, 0.35f), new Vector3(-8, 0, 0));
-                        for (int s = -1; s <= 1; s += 2) k.Ball(h, new Vector3(0.145f * s, 0.095f, -0.215f), new Vector3(0.15f, 0.19f, 0.09f), Color.Lerp(hair, dark, 0.2f), new Vector3(-8, -34f * -s, 10f * s));
+                        // Locks down the back that end in points over the nape, the shade of the layer below between them.
+                        for (int i = -2; i <= 2; i++)
+                        {
+                            float a = i * 0.4f;
+                            OverBrow(i % 2 == 0 ? Color.Lerp(hair, light, 0.5f) : hair, 0.17f, new Vector2(118, a * 0.7f), new Vector2(146, a), new Vector2(170, a * 1.02f), new Vector2(194 - Mathf.Abs(i) * 5, a * 0.9f));
+                        }
                     }
                 }
 
@@ -472,10 +522,10 @@ namespace GaliosDen.Game.Characters
                 // Under the helmet: a fringe of locks under the brim, unless shaved.
                 if (style != HairStyle.Shaved)
                 {
-                    for (int i = -1; i <= 1; i++)
+                    for (int i = 0; i < 4; i++)
                     {
-                        k.Ball(h, new Vector3(0.095f * i, 0.262f - 0.012f * Mathf.Abs(i), 0.205f), new Vector3(0.12f, 0.075f, 0.07f), i == 0 ? light : hair,
-                            new Vector3(0, 0, -16f * i));
+                        float x = -0.13f + i * 0.075f;
+                        Strand(k, h, 0.1f, 0.5f, Vector3.forward, i % 2 == 0 ? hair : light, hair, new Vector3(x, 0.32f, 0.19f), new Vector3(x + 0.012f, 0.275f, 0.224f), new Vector3(x + 0.045f, 0.236f - 0.008f * (i % 2), 0.222f));
                     }
                 }
 
@@ -505,7 +555,8 @@ namespace GaliosDen.Game.Characters
                     for (int i = -2; i <= 2; i++)
                     {
                         float reach = 0.2f - 0.028f * Mathf.Abs(i);
-                        k.Ball(back, new Vector3(0.068f * i, -0.02f - reach * 0.4f, -0.062f + 0.01f * Mathf.Abs(i)), new Vector3(0.105f, reach, 0.075f), i % 2 == 0 ? hair : light, new Vector3(4, 0, 7f * i));
+                        Strand(k, back, 0.125f, 0.6f, Vector3.back, i % 2 == 0 ? hair : light, dark, new Vector3(0.06f * i, 0.05f, -0.03f), new Vector3(0.068f * i, -0.05f, -0.07f + 0.01f * Mathf.Abs(i)),
+                            new Vector3(0.072f * i, -0.03f - reach * 0.6f, -0.066f), new Vector3(0.066f * i + 0.012f, -0.03f - reach, -0.045f));
                     }
 
                     Sway(f, back, 2.5f, 0.35f, 0.25f);
@@ -515,19 +566,21 @@ namespace GaliosDen.Game.Characters
                 case HairStyle.Long:
                 {
                     var back = k.Pivot(h, "HairBack", new Vector3(0, 0.26f, -0.16f));
-                    k.Pill(back, new Vector3(0, -0.17f, -0.025f), new Vector3(0.43f, 0.18f, 0.16f), dark);
-                    // Three locks at the ends, so it falls as hair rather than a block.
-                    for (int i = -1; i <= 1; i++)
+                    k.Stroke(back, new[] { new Vector4(0, 0.06f, 0.0f, 0.36f), new Vector4(0, -0.12f, -0.03f, 0.46f), new Vector4(0, -0.3f, -0.02f, 0.44f), new Vector4(0, -0.4f, 0f, 0.3f) }, 0.36f, Vector3.back, dark, 0f, 2, 10);
+                    // Seven locks over it, each ending in its own point, so it falls as hair rather than a block.
+                    for (int i = -3; i <= 3; i++)
                     {
-                        k.Pill(back, new Vector3(0.132f * i, -0.22f + 0.02f * Mathf.Abs(i), -0.055f + 0.022f * Mathf.Abs(i)), new Vector3(0.165f, 0.2f, 0.14f), i == 0 ? light : hair, new Vector3(4, 0, -7f * i));
-                        k.Cone(back, new Vector3(0.147f * i, -0.44f + 0.03f * Mathf.Abs(i), -0.05f + 0.015f * Mathf.Abs(i)), new Vector3(0.145f, 0.13f, 0.12f), i == 0 ? light : hair, new Vector3(180, 0, -7f * i));
+                        float out1 = 0.012f * i * i;
+                        float len = 0.5f - 0.02f * i * i + 0.03f * (i % 2 == 0 ? 1f : 0f);
+                        Strand(k, back, 0.14f, 0.55f, new Vector3(0.12f * i, 0, -1), i % 2 == 0 ? hair : light, dark, new Vector3(0.05f * i, 0.09f, -0.045f + out1 * 0.4f), new Vector3(0.068f * i, -0.1f, -0.095f + out1),
+                            new Vector3(0.07f * i, -len * 0.62f, -0.095f + out1), new Vector3(0.06f * i + 0.02f, -len, -0.05f + out1));
                     }
 
                     Sway(f, back, 2.5f, 0.35f, 0.25f);
                     k.Layer = top;
                     for (int s = -1; s <= 1; s += 2)
                     {
-                        k.Pill(h, new Vector3(0.215f * s, 0.0f, 0.075f), new Vector3(0.09f, 0.15f, 0.1f), s > 0 ? hair : light, new Vector3(0, 0, -6f * s));
+                        Strand(k, h, 0.12f, 0.7f, new Vector3(s, 0, 0.5f), s > 0 ? hair : light, dark, new Vector3(0.2f * s, 0.2f, 0.1f), new Vector3(0.24f * s, 0.06f, 0.09f), new Vector3(0.235f * s, -0.06f, 0.08f), new Vector3(0.205f * s, -0.17f, 0.095f));
                     }
 
                     k.Layer = 0;
@@ -543,10 +596,13 @@ namespace GaliosDen.Game.Characters
                 {
                     var tail = k.Pivot(h, "Ponytail", new Vector3(0, 0.27f, -0.27f));
                     k.Can(tail, Vector3.zero, new Vector3(0.09f, 0.03f, 0.09f), f.Crest, new Vector3(70, 0, 0));
-                    // Two strands lying side by side and a pointed end.
-                    k.Pill(tail, new Vector3(-0.03f, -0.14f, -0.07f), new Vector3(0.1f, 0.15f, 0.12f), hair, new Vector3(28, 0, -5));
-                    k.Pill(tail, new Vector3(0.032f, -0.13f, -0.07f), new Vector3(0.09f, 0.14f, 0.115f), light, new Vector3(28, 0, 6));
-                    k.Cone(tail, new Vector3(0, -0.33f, -0.105f), new Vector3(0.12f, 0.18f, 0.1f), hair, new Vector3(184, 0, 0));
+                    // A full tail that swings out from its band and falls to a point, two lighter locks lying on it.
+                    Strand(k, tail, 0.16f, 0.85f, Vector3.back, hair, dark, new Vector3(0, 0.01f, -0.01f), new Vector3(0, -0.02f, -0.075f), new Vector3(0, -0.16f, -0.125f), new Vector3(0, -0.31f, -0.105f), new Vector3(0.012f, -0.43f, -0.06f));
+                    for (int s = -1; s <= 1; s += 2)
+                    {
+                        Strand(k, tail, 0.085f, 0.7f, new Vector3(0.6f * s, 0, -1), s > 0 ? light : hair, hair, new Vector3(0.01f * s, 0.01f, -0.02f), new Vector3(0.035f * s, -0.035f, -0.11f), new Vector3(0.045f * s, -0.17f, -0.165f), new Vector3(0.026f * s, -0.33f - 0.02f * s, -0.12f));
+                    }
+
                     Sway(f, tail, 4f, 0.5f, 0.45f);
                     break;
                 }
@@ -564,7 +620,7 @@ namespace GaliosDen.Game.Characters
                         }
 
                         k.Can(braids, new Vector3(apart * s, -0.37f, -0.08f), new Vector3(0.05f, 0.02f, 0.05f), f.Crest);
-                        k.Ball(braids, new Vector3(apart * s, -0.42f, -0.08f), new Vector3(0.06f, 0.08f, 0.06f), hair);
+                        Strand(k, braids, 0.07f, 0.9f, Vector3.back, hair, dark, new Vector3(apart * s, -0.375f, -0.08f), new Vector3(apart * s, -0.42f, -0.085f), new Vector3(apart * s, -0.49f, -0.07f));
                     }
 
                     Sway(f, braids, 3f, 0.45f, 0.35f);
@@ -601,8 +657,8 @@ namespace GaliosDen.Game.Characters
             switch (cut)
             {
                 case HairCut.Cowlick:
-                    if (!covered) k.Cone(h, new Vector3(0.03f, 0.47f, -0.04f), new Vector3(0.09f, 0.2f, 0.06f), tuft, new Vector3(-30, 0, -18));
-                    else k.Cone(h, new Vector3(0.05f, under + 0.04f, -0.28f), new Vector3(0.08f, 0.16f, 0.06f), tuft, new Vector3(-120, 0, -20));
+                    if (!covered) Tuft(k, h, new Vector3(0.03f, 0.47f, -0.04f), new Vector3(0.09f, 0.2f, 0.06f), tuft, new Vector3(-30, 0, -18));
+                    else Tuft(k, h, new Vector3(0.05f, under + 0.04f, -0.28f), new Vector3(0.08f, 0.16f, 0.06f), tuft, new Vector3(-120, 0, -20));
                     break;
                 case HairCut.Bedhead when helmet:
                 case HairCut.Messy when helmet:
@@ -626,7 +682,7 @@ namespace GaliosDen.Game.Characters
 
                     if (!covered)
                     {
-                        for (int i = -1; i <= 1; i++) k.Cone(h, new Vector3(0.1f * i, 0.42f, -0.02f), new Vector3(0.09f, 0.16f, 0.07f), tuft, new Vector3(-22, 0, -30f * i));
+                        for (int i = -1; i <= 1; i++) Tuft(k, h, new Vector3(0.1f * i, 0.42f, -0.02f), new Vector3(0.09f, 0.16f, 0.07f), tuft, new Vector3(-22, 0, -30f * i));
                     }
 
                     break;
@@ -638,7 +694,7 @@ namespace GaliosDen.Game.Characters
                         {
                             float x = (i - 2) * 0.09f;
                             float tall = 0.3f - Mathf.Abs(i - 2) * 0.06f;
-                            k.Cone(h, new Vector3(x, 0.4f + tall * 0.4f, -0.03f - Mathf.Abs(i - 2) * 0.02f), new Vector3(0.12f, tall, 0.12f), tuft, new Vector3(-8, 0, -(i - 2) * 12f));
+                            Tuft(k, h, new Vector3(x, 0.4f + tall * 0.4f, -0.03f - Mathf.Abs(i - 2) * 0.02f), new Vector3(0.12f, tall, 0.12f), tuft, new Vector3(-8, 0, -(i - 2) * 12f));
                         }
                     }
                     else
@@ -647,7 +703,7 @@ namespace GaliosDen.Game.Characters
                         {
                             for (int i = 0; i < 2; i++)
                             {
-                                k.Cone(h, new Vector3((0.27f + i * 0.02f) * s, under + 0.02f + i * 0.08f, -0.08f - i * 0.06f), new Vector3(0.08f, 0.2f, 0.07f), tuft, new Vector3(-20, 0, -40f * s));
+                                Tuft(k, h, new Vector3((0.27f + i * 0.02f) * s, under + 0.02f + i * 0.08f, -0.08f - i * 0.06f), new Vector3(0.08f, 0.2f, 0.07f), tuft, new Vector3(-20, 0, -40f * s));
                             }
                         }
                     }
@@ -671,12 +727,38 @@ namespace GaliosDen.Game.Characters
 
                     if (!covered)
                     {
-                        for (int i = -1; i <= 1; i++) k.Cone(h, new Vector3(0.12f * i, 0.43f, -0.08f), new Vector3(0.14f, 0.22f, 0.11f), i == 0 ? tuft : hair, new Vector3(-42, 0, -30f * i));
+                        for (int i = -1; i <= 1; i++) Tuft(k, h, new Vector3(0.12f * i, 0.43f, -0.08f), new Vector3(0.14f, 0.22f, 0.11f), i == 0 ? tuft : hair, new Vector3(-42, 0, -30f * i));
                     }
 
                     break;
                 }
             }
+        }
+
+        /// <summary>
+        /// A lock of hair or fur swept through <paramref name="points"/> from its root to its tip: it swells after the
+        /// root and runs out to a point. <paramref name="flat"/> is its thickness against its width, across <paramref name="facing"/>.
+        /// </summary>
+        private static void Strand(HeroKit k, Transform pivot, float wide, float flat, Vector3 facing, Color color, Color tip, params Vector3[] points)
+        {
+            var keys = new Vector4[points.Length];
+            for (int i = 0; i < keys.Length; i++)
+            {
+                float t = i / (keys.Length - 1f);
+                float w = Mathf.Min(Mathf.Lerp(0.6f, 1f, t * 2.5f), Mathf.Max(0.05f, 1.35f * Mathf.Pow(1f - t, 0.55f)));
+                keys[i] = new Vector4(points[i].x, points[i].y, points[i].z, wide * w);
+            }
+
+            k.Fade(pivot, keys, flat, facing.normalized, color, Color.Lerp(color, tip, 0.6f), 0f, 2, 6);
+        }
+
+        /// <summary>A tuft that stands where a cone of this size would, bent a little at the tip.</summary>
+        private static void Tuft(HeroKit k, Transform pivot, Vector3 center, Vector3 size, Color color, Vector3 euler)
+        {
+            var turn = Quaternion.Euler(euler);
+            var up = turn * Vector3.up * size.y;
+            var bend = turn * Vector3.back * (size.y * 0.16f);
+            Strand(k, pivot, size.x * 1.1f, size.z / size.x, turn * Vector3.forward, color, Color.Lerp(color, Palette.Hex(0x1C1020), 0.3f), center - up * 0.55f, center - up * 0.1f - bend * 0.5f, center + up * 0.28f, center + up * 0.6f + bend);
         }
 
         /// <summary>
@@ -687,8 +769,11 @@ namespace GaliosDen.Game.Characters
         {
             var side = Quaternion.Euler(0, around, 0) * Vector3.forward;
             var along = side * Mathf.Cos(down * Mathf.Deg2Rad) + Vector3.down * Mathf.Sin(down * Mathf.Deg2Rad);
-            var turn = Quaternion.LookRotation(along, Vector3.up) * Quaternion.Euler(90, 0, 0);
-            f.Kit.Cone(f.Head, side * radius + new Vector3(0, y, -0.03f) + along * (length * 0.4f), new Vector3(wide, length, wide * 0.7f), color, turn.eulerAngles);
+            // It leaves the head along its own way and curls up a little at the end.
+            var root = side * radius + new Vector3(0, y, -0.03f) - along * (length * 0.12f);
+            var lift = Vector3.Cross(Vector3.Cross(side, Vector3.up), along).normalized;
+            if (lift.y < 0f) lift = -lift;
+            Strand(f.Kit, f.Head, wide * 1.15f, 0.62f, lift, color, Color.Lerp(color, Palette.Hex(0x1C1020), 0.34f), root, root + along * (length * 0.45f) - lift * (length * 0.06f), root + along * (length * 0.8f), root + along * (length * 1.1f) + lift * (length * 0.14f));
         }
 
         /// <summary>
@@ -776,21 +861,32 @@ namespace GaliosDen.Game.Characters
                 case BeardStyle.Full:
                 case BeardStyle.Long:
                     k.Custom(h, HeroFaceMeshes.Beard(square), Vector3.zero, Vector3.one, beardColor);
-                    // The chin: three clumps, the middle one catching the light.
-                    k.Ball(h, new Vector3(0, -0.105f, 0.165f), new Vector3(0.17f, 0.17f, 0.17f), light);
-                    for (int s = -1; s <= 1; s += 2) k.Ball(h, new Vector3(0.1f * s, -0.09f, 0.14f), new Vector3(0.15f, 0.16f, 0.17f), beardColor, new Vector3(0, 0, 14f * s));
-                    if (f.BeardStyle == BeardStyle.Long)
+                    // The chin in locks that hang from the jaw to their own points, the middle one catching the light.
+                    var shade = Color.Lerp(beardColor, Palette.Hex(0x1C1020), 0.34f);
+                    bool full = f.BeardStyle == BeardStyle.Long;
+                    float long1 = full ? 0.46f : 0.13f;
+                    k.Ball(h, new Vector3(0, full ? -0.13f : -0.075f, 0.14f), new Vector3(0.33f, full ? 0.3f : 0.2f, 0.2f), beardColor);
+                    for (int i = -2; i <= 2; i++)
                     {
-                        k.Cone(h, new Vector3(0, -0.34f, 0.15f), new Vector3(0.32f, 0.44f, 0.22f), beardColor, new Vector3(188, 0, 0));
-                        k.Ball(h, new Vector3(0, -0.2f, 0.15f), new Vector3(0.3f, 0.24f, 0.2f), beardColor);
-                        // The tip shows past the shoulders from behind.
-                        for (int s = -1; s <= 1; s += 2) k.Ball(h, new Vector3(0.2f * s, -0.12f, 0.02f), new Vector3(0.12f, 0.2f, 0.14f), beardColor);
+                        float side = i * 0.068f;
+                        float end = long1 * (1f - 0.11f * i * i);
+                        Strand(k, h, full ? 0.15f : 0.12f, 0.75f, new Vector3(side * 3f, 0, 1), i % 2 == 0 ? light : beardColor, shade, new Vector3(side, -0.03f, 0.2f - 0.012f * i * i), new Vector3(side * 1.12f, -0.07f - end * 0.35f, 0.222f - 0.014f * i * i),
+                            new Vector3(side * 0.9f, -0.07f - end * 0.72f, 0.2f - 0.01f * i * i), new Vector3(side * 0.5f + 0.012f, -0.07f - end, 0.17f));
                     }
 
-                    // Moustache.
+                    if (full)
+                    {
+                        // It shows past the jaw from behind.
+                        for (int s = -1; s <= 1; s += 2) Strand(k, h, 0.15f, 0.8f, new Vector3(s, 0, 0.4f), beardColor, shade, new Vector3(0.18f * s, 0.0f, 0.06f), new Vector3(0.215f * s, -0.1f, 0.05f), new Vector3(0.2f * s, -0.2f, 0.06f), new Vector3(0.15f * s, -0.3f, 0.1f));
+                    }
+
+                    // Moustache: two locks from under the nose that turn up at the ends.
                     for (int s = -1; s <= 1; s += 2)
                     {
-                        k.Pill(h, new Vector3(0.052f * s, 0.022f, 0.256f), new Vector3(0.05f, 0.06f, 0.045f), light, new Vector3(0, 14f * s, 68f * s));
+                        k.Stroke(h, new[]
+                        {
+                            new Vector4(0.002f * s, 0.042f, 0.256f, 0.03f), new Vector4(0.045f * s, 0.03f, 0.272f, 0.054f), new Vector4(0.092f * s, 0.008f, 0.252f, 0.036f), new Vector4(0.128f * s, 0.02f, 0.224f, 0.007f),
+                        }, 0.8f, Vector3.forward, light, 0f, 2, 6);
                     }
 
                     mouthZ = 0.268f;
@@ -917,8 +1013,8 @@ namespace GaliosDen.Game.Characters
                 var side = Quaternion.Euler(0, around, 0) * Vector3.forward;
                 bool odd = i % 2 == 1;
                 float drop = odd ? 0.17f : 0.21f;
-                k.Ball(h, side * out1 + new Vector3(0, top - drop * 0.42f, -0.03f), new Vector3(0.17f, drop * 1.25f, 0.11f), odd ? light : f.Hair, new Vector3(-6, around, odd ? 5 : -5));
-                k.Cone(h, side * (out1 + 0.01f) + new Vector3(0, top - drop * 1.05f, -0.03f), new Vector3(0.12f, 0.1f, 0.075f), odd ? f.Hair : dark, new Vector3(180, around, 0));
+                var at = new Vector3(0, top, -0.03f);
+                Strand(k, h, 0.18f, 0.6f, side, odd ? light : f.Hair, dark, side * (out1 - 0.03f) + at + Vector3.up * 0.04f, side * (out1 + 0.03f) + at + Vector3.down * (drop * 0.4f), side * (out1 + 0.035f) + at + Vector3.down * (drop * 0.9f), side * (out1 + 0.01f) + at + Vector3.down * (drop * 1.4f));
             }
         }
 

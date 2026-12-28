@@ -25,12 +25,16 @@ namespace GaliosDen.Game.Art
         /// <summary>Where each corner lies along a sweep, 0 at its start and 1 at its end; null for every other shape.</summary>
         public readonly float[] Along;
 
-        private FigureShape(Vector3[] vertices, Vector3[] normals, int[] triangles, float[] along = null)
+        /// <summary>What each corner multiplies the paint by (the shade in a fold, the light on a rim); null for a plain shape.</summary>
+        public readonly Color[] Tints;
+
+        private FigureShape(Vector3[] vertices, Vector3[] normals, int[] triangles, float[] along = null, Color[] tints = null)
         {
             Vertices = vertices;
             Normals = normals;
             Triangles = triangles;
             Along = along;
+            Tints = tints;
             for (int i = 0; i < vertices.Length; i++)
             {
                 if (i == 0 || vertices[i].y < Foot) Foot = vertices[i].y;
@@ -50,19 +54,24 @@ namespace GaliosDen.Game.Art
             var vertices = mesh.vertices;
             var normals = mesh.normals;
             var triangles = mesh.triangles;
-            var place = new Dictionary<(Vector3Int, Vector3Int), int>(vertices.Length);
+            var colors = mesh.colors;
+            bool tinted = colors.Length == vertices.Length;
+            var keptC = tinted ? new List<Color>(vertices.Length) : null;
+            var place = new Dictionary<(Vector3Int, Vector3Int, Vector3Int), int>(vertices.Length);
             var map = new int[vertices.Length];
             var keptV = new List<Vector3>(vertices.Length);
             var keptN = new List<Vector3>(vertices.Length);
             for (int i = 0; i < vertices.Length; i++)
             {
-                var key = (Vector3Int.RoundToInt(vertices[i] * 20000f), Vector3Int.RoundToInt(normals[i] * 200f));
+                var key = (Vector3Int.RoundToInt(vertices[i] * 20000f), Vector3Int.RoundToInt(normals[i] * 200f),
+                    tinted ? Vector3Int.RoundToInt(new Vector3(colors[i].r, colors[i].g, colors[i].b) * 250f) : Vector3Int.zero);
                 if (!place.TryGetValue(key, out int at))
                 {
                     at = keptV.Count;
                     place[key] = at;
                     keptV.Add(vertices[i]);
                     keptN.Add(normals[i]);
+                    keptC?.Add(colors[i]);
                 }
 
                 map[i] = at;
@@ -80,8 +89,12 @@ namespace GaliosDen.Game.Art
                 kept.Add(c);
             }
 
-            return Known[mesh] = new FigureShape(keptV.ToArray(), keptN.ToArray(), kept.ToArray());
+            return Known[mesh] = new FigureShape(keptV.ToArray(), keptN.ToArray(), kept.ToArray(), null, keptC?.ToArray());
         }
+
+        /// <summary><paramref name="paint"/> under a tint; its alpha is emission and stays.</summary>
+        public static Color Tinted(Color paint, Color tint) =>
+            new Color(Mathf.Min(1f, paint.r * tint.r), Mathf.Min(1f, paint.g * tint.g), Mathf.Min(1f, paint.b * tint.b), paint.a);
 
         /// <summary>A ball one unit wide (or a pill one wide and two tall), as fine as its size on screen asks for.</summary>
         public static FigureShape Round(float size, bool pill = false)

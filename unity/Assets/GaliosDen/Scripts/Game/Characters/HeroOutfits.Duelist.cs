@@ -23,8 +23,8 @@ namespace GaliosDen.Game.Characters
             var glove = Palette.Hex(0xE8D3A8);
 
             // Coat body: narrow waist, a little chest, shirt and cravat in the opening.
-            k.Pill(b, new Vector3(0, 0.22f, 0), new Vector3(w * 0.86f, 0.2f, d * 0.86f), coat);
-            k.Ball(b, new Vector3(0, 0.46f, 0), new Vector3(w * 1.06f, 0.54f, d * 1.06f), coat);
+            k.Custom(b, BodiceMesh, new Vector3(0, 0.37f, 0), new Vector3(w * 1.06f, 0.76f, d * 1.02f), coat);
+            Yoke(f, coat);
             if (f.Belly > 0f) k.Ball(b, new Vector3(0, 0.28f, 0.05f), new Vector3(w * 0.9f, 0.38f, d + f.Belly * 1.6f), coat);
             k.Box(b, new Vector3(0, 0.45f, d * 0.47f + f.Belly * 0.3f), new Vector3(0.13f, 0.34f, 0.04f), Ivory);
             k.Cone(b, new Vector3(0, 0.56f, d * 0.52f + 0.02f), new Vector3(0.12f, 0.14f, 0.06f), Ivory, new Vector3(180, 0, 0));
@@ -46,8 +46,7 @@ namespace GaliosDen.Game.Characters
             k.Layer = HideLayer.Shoulders;
             for (int s = -1; s <= 1; s += 2)
             {
-                k.Box(b, new Vector3(0.14f * s, -0.04f, d * 0.4f), new Vector3(0.16f, 0.34f, 0.035f), coat, new Vector3(-4, 14f * s, -6f * s));
-                k.Box(b, new Vector3(0.25f * s, -0.04f, 0f), new Vector3(0.035f, 0.34f, 0.3f), coat, new Vector3(0, 0, -6f * s));
+                k.Custom(b, CoatSkirt(s), new Vector3(0, -0.04f, 0f), new Vector3(w * 1.08f + f.Belly * 0.8f, 0.36f, d * 1.16f + f.Belly * 1.8f), coat);
             }
 
             var tails = k.Pivot(b, "CoatTails", new Vector3(0, 0.12f, -d * 0.42f));
@@ -97,13 +96,13 @@ namespace GaliosDen.Game.Characters
             {
                 var arm = a == 0 ? f.WeaponArm : f.OffArm;
                 UpperArm(f, arm, coat, f.ArmT);
-                k.Ball(arm, new Vector3(0, -0.03f, 0), Vector3.one * f.ArmT * 1.25f, coat);
+                k.Ball(arm, new Vector3(0, -0.02f, 0), new Vector3(f.ArmT * 1.42f, f.ArmT * 1.35f, f.ArmT * 1.42f), coat);
                 k.Can(arm, new Vector3(0, -f.ArmLen * 2f + 0.04f, 0), new Vector3(f.ArmT * 1.35f, 0.04f, f.ArmT * 1.35f), Gold, emission: 0.15f);
                 k.Cone(arm, new Vector3(0, -f.ArmLen * 2f + 0.0f, 0), new Vector3(f.ArmT * 1.5f, 0.08f, f.ArmT * 1.5f), glove, new Vector3(180, 0, 0));
             }
 
             f.HandSize = 0.14f;
-            Hand(f, f.WeaponHand, glove);
+            Hand(f, f.WeaponHand, glove, 60f);
             Hand(f, f.OffHand, glove);
 
             // Rapier: a gold cup and ring guard, a long and very narrow blade.
@@ -135,6 +134,13 @@ namespace GaliosDen.Game.Characters
             f.OffArm.localEulerAngles = new Vector3(8, 0, -14);
             f.Moves = HeroMoves.Rapier;
         }
+
+        /// <summary>One front of the coat below the belt: bent round the hip from beside the buttons to the tails, cut away at the front corner.</summary>
+        private static Mesh CoatSkirt(int side) => SculptMeshes.Plate(side > 0 ? "GD_HeroCoatSkirt" : "GD_HeroCoatSkirtOff", new[]
+        {
+            new Vector2(0.64f, -0.5f), new Vector2(0.6f, -0.3f), new Vector2(0.545f, 0.05f), new Vector2(0.485f, 0.5f),
+        }, side > 0 ? new[] { new Vector2(-28, 148), new Vector2(-28, 154), new Vector2(-28, 162), new Vector2(-28, 170) }
+            : new[] { new Vector2(148, -28), new Vector2(154, -28), new Vector2(162, -28), new Vector2(170, -28) }, 0.045f, 9);
 
         private static Mesh CoatCollar => HeroShapes.Shell("GD_HeroCoatCollar", new[]
         {

@@ -21,7 +21,6 @@ namespace GaliosDen.Game.Characters
             var furLight = Palette.Hex(0xA8957A);
             var bracer = Palette.Hex(0x553A2B);
             var cuff = Palette.Hex(0xE2D3BE);
-            var cuffShade = Palette.Hex(0xC9B7A0);
 
             // A V-shaped bare torso: big chest, narrower waist.
             k.Pill(b, new Vector3(0, 0.2f, 0), new Vector3(w * 0.8f, 0.22f, d * 0.85f), skin);
@@ -52,16 +51,21 @@ namespace GaliosDen.Game.Characters
                 k.Box(b, new Vector3(0, -0.33f, z + 0.018f * s), new Vector3(0.312f, 0.045f, 0.034f), Gold, new Vector3(6f * s, 0, 0), 0.1f);
             }
 
-            // Fur heaped on the shoulders only: the chest shows in front, the hide plate behind.
+            // Fur over the shoulders only, in two rows of locks combed out from the neck: the chest shows in front, the hide plate behind.
             k.Layer = HideLayer.Shoulders;
-            for (int i = 0; i < 10; i++)
+            var furDark = Color.Lerp(fur, Palette.Night, 0.35f);
+            for (int s = -1; s <= 1; s += 2)
             {
-                // Low and wide, like boulders of fur that round the shoulder off instead of standing on it.
-                int s = i < 5 ? -1 : 1;
-                int j = i % 5;
-                var at = new Vector3((f.ShoulderX * 0.56f + j * 0.075f) * s, f.ShoulderY + 0.13f - j * j * 0.011f + Mathf.Sin(i * 2.3f) * 0.012f, -0.13f + j * 0.055f + (j % 2) * 0.05f);
-                float size = 0.235f + 0.03f * Mathf.Sin(i * 1.7f);
-                k.Ball(b, at, new Vector3(size * 1.1f, size * 0.72f, size), j % 2 == 0 ? furLight : fur, new Vector3(0, 0, -12f * s));
+                for (int i = 0; i < 9; i++)
+                {
+                    bool low = i >= 5;
+                    float across = low ? (i - 6.5f) / 2.2f : (i - 2) / 2.2f;
+                    float z = -0.02f - across * (low ? 0.2f : 0.17f);
+                    float x = f.ShoulderX * s;
+                    float y = f.ShoulderY + (low ? 0.115f : 0.165f) - 0.05f * across * across;
+                    float reach = (low ? 1.17f : 0.98f) + 0.03f * Mathf.Sin(i * 2.7f);
+                    Strand(k, b, 0.215f, 0.55f, new Vector3(0.45f * s, 1, 0), low ? fur : furLight, furDark, new Vector3(x * 0.42f, y + 0.0f, z * 0.7f), new Vector3(x * 0.66f, y + 0.045f, z), new Vector3(x * reach * 0.88f, y - 0.005f, z * 1.12f), new Vector3(x * reach * 1.0f, y - 0.15f, z * 1.26f));
+                }
             }
 
             k.Layer = 0;
@@ -72,13 +76,23 @@ namespace GaliosDen.Game.Characters
             var h = f.Head;
             var knot = k.Pivot(h, "Topknot", new Vector3(0, 0.42f, -0.05f));
             k.Layer = HideLayer.HairTop;
-            k.Ball(knot, new Vector3(0, 0.04f, 0), new Vector3(0.17f, 0.17f, 0.17f), f.Hair);
-            k.Can(knot, new Vector3(0, -0.04f, 0), new Vector3(0.11f, 0.025f, 0.11f), f.Crest);
-            k.Pill(knot, new Vector3(0, 0.08f, -0.13f), new Vector3(0.08f, 0.1f, 0.08f), f.Hair, new Vector3(-70, 0, 0));
+            var hairDark = Color.Lerp(f.Hair, Palette.Hex(0x1C1020), 0.4f);
+            var hairLight = Color.Lerp(f.Hair, Palette.Hex(0xFFD9A0), 0.19f);
+            k.Ball(knot, new Vector3(0, 0.035f, 0), new Vector3(0.17f, 0.16f, 0.17f), f.Hair);
+            k.Can(knot, new Vector3(0, -0.04f, 0), new Vector3(0.12f, 0.028f, 0.12f), f.Crest);
+            // The ends spring out of the knot and fall back over the crown.
+            for (int i = -1; i <= 1; i++)
+            {
+                Strand(k, knot, i == 0 ? 0.1f : 0.08f, 0.75f, new Vector3(0, 1, -0.4f), i == 0 ? hairLight : f.Hair, hairDark, new Vector3(0.02f * i, 0.09f, 0f), new Vector3(0.05f * i, 0.135f, -0.06f), new Vector3(0.085f * i, 0.105f, -0.145f), new Vector3(0.1f * i, 0.0f - 0.02f * i * i, -0.2f + 0.03f * i * i));
+            }
+
             Sway(f, knot, 3f, 0.5f, 0.5f);
             k.Layer = 0;
             // Heavy brow ridge and face paint: two claw stripes down each cheek.
-            k.Box(h, new Vector3(0, 0.2f, 0.2f), new Vector3(0.34f, 0.05f, 0.08f), f.SkinShade);
+            k.Stroke(h, new[]
+            {
+                new Vector4(-0.185f, 0.185f, 0.15f, 0.03f), new Vector4(-0.1f, 0.213f, 0.215f, 0.058f), new Vector4(0, 0.196f, 0.238f, 0.05f), new Vector4(0.1f, 0.213f, 0.215f, 0.058f), new Vector4(0.185f, 0.185f, 0.15f, 0.03f),
+            }, 0.8f, Vector3.forward, SkinDeep(f), SkinGlow, 3, 8);
             for (int s = -1; s <= 1; s += 2)
             {
                 for (int i = 0; i < 2; i++)
@@ -110,7 +124,7 @@ namespace GaliosDen.Game.Characters
             }
 
             f.HandSize = 0.21f;
-            Hand(f, f.WeaponHand, skin);
+            Hand(f, f.WeaponHand, skin, 90f);
             Hand(f, f.OffHand, skin);
 
             // Two-handed axe: the haft continues the arm, so a raised arm lifts it high and a chop brings it down.
@@ -136,12 +150,8 @@ namespace GaliosDen.Game.Characters
             for (int s = -1; s <= 1; s += 2)
             {
                 var leg = Leg(f, s, pants);
-                // A white fur cuff in tufts round the boot.
-                for (int i = 0; i < 7; i++)
-                {
-                    float a = i * Mathf.PI * 2f / 7f;
-                    k.Ball(leg, new Vector3(Mathf.Cos(a) * f.LegT * 0.5f, -f.Hip + 0.2f + (i % 2) * 0.012f, Mathf.Sin(a) * f.LegT * 0.5f), new Vector3(0.15f, 0.11f, 0.15f), i % 2 == 0 ? cuff : cuffShade);
-                }
+                // A white fur cuff round the boot, its locks hanging over the ankle.
+                k.Custom(leg, FurCuff, new Vector3(0, -f.Hip + 0.215f, 0), new Vector3(f.LegT * 1.62f, 0.15f, f.LegT * 1.62f), cuff);
 
                 Boot(f, leg, bracer, 0.04f);
             }
@@ -156,6 +166,11 @@ namespace GaliosDen.Game.Characters
             f.OffArm.localEulerAngles = new Vector3(-12, 0, -10);
             f.Moves = HeroMoves.Axe;
         }
+
+        private static Mesh FurCuff => SculptMeshes.Fur("GD_HeroFurCuff", new[]
+        {
+            new Vector2(0.5f, -0.4f), new Vector2(0.535f, -0.1f), new Vector2(0.49f, 0.3f), new Vector2(0.36f, 0.5f),
+        }, 9, 0.42f);
 
         /// <summary>A shallow dome lying on the XZ plane, one unit wide.</summary>
         private static Mesh HideMesh => ShapeMeshes.Lathe("GD_HeroHide", new[]

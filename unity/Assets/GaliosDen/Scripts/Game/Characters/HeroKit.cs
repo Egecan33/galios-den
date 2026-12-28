@@ -158,9 +158,9 @@ namespace GaliosDen.Game.Characters
         /// tapers like a brush stroke. Angles are degrees from +X towards +Y.
         /// </summary>
         public void Arc(Transform pivot, Vector3 center, Vector2 radius, float fromDeg, float toDeg, int segments,
-            Vector2 thickness, Color color, Vector3 euler = default)
+            Vector2 thickness, Color color, Vector3 euler = default, float emission = 0f)
         {
-            Add(pivot, FigureShape.Band(radius, fromDeg, toDeg, segments, thickness), null, center, Vector3.one, euler, color, 0f);
+            Add(pivot, FigureShape.Band(radius, fromDeg, toDeg, segments, thickness), null, center, Vector3.one, euler, color, emission);
         }
 
         /// <summary>
@@ -395,7 +395,8 @@ namespace GaliosDen.Game.Characters
             {
                 bucket.Vertices.Add(matrix.MultiplyPoint3x4(vertices[i]));
                 bucket.Normals.Add(normalMatrix.MultiplyVector(normals[i]).normalized);
-                bucket.Colors.Add(fades ? Color.Lerp(part.Color, part.Tip, shape.Along[i]) : part.Color);
+                var paint = fades ? Color.Lerp(part.Color, part.Tip, shape.Along[i]) : part.Color;
+                bucket.Colors.Add(shape.Tints != null ? FigureShape.Tinted(paint, shape.Tints[i]) : paint);
             }
 
             var triangles = shape.Triangles;

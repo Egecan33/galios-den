@@ -13,11 +13,15 @@ namespace GaliosDen.Game.Characters
     internal static class HeroShapes
     {
         private const int Rows = 10;
-        private const int Columns = 7;
+        private const int Columns = 11;
 
         /// <summary>Where the split of a parted cape begins, as a share of its length, and its half width at the hem.</summary>
-        private const float SplitFrom = 0.5f;
-        private const float SplitHalf = 0.075f;
+        private const float SplitFrom = 0.42f;
+        private const float SplitHalf = 0.085f;
+
+        /// <summary>The ridges of cloth on either side of the middle, and how far they stand out at the hem (metres).</summary>
+        private const float Folds = 2.5f;
+        private const float FoldDeep = 0.05f;
 
         private static readonly Dictionary<string, Mesh> Cache = new Dictionary<string, Mesh>();
 
@@ -31,24 +35,30 @@ namespace GaliosDen.Game.Characters
         public static Mesh CapeHem(bool split) => Sheet(split ? "GD_CapeSplitHem" : "GD_CapeHem", split, 0.93f, 1.012f, 0.007f, 0.034f, true, true);
 
         /// <summary>How far out (towards -Z) a cape hangs in the middle, <paramref name="down"/> of its length from the top.</summary>
-        public static float CapeDepth(float down) => Hang(0f, down);
+        public static float CapeDepth(float down) => Hang(0f, down, 1f);
 
-        private static float Hang(float across, float down)
+        private static float Hang(float across, float down) => Hang(across, down, Ridge(across));
+
+        private static float Hang(float across, float down, float ridge)
         {
-            // Wrapped forward round the shoulders, blown out over the hips, folds that open towards the hem.
+            // Wrapped forward round the shoulders, resting on the back, swinging out below it; the folds open towards the hem.
             float wrap = 0.1f * across * across * across * (1f - 0.55f * down);
-            float belly = 0.045f * Mathf.Sin(Mathf.PI * Mathf.Min(1f, down * 0.95f)) + 0.05f * down;
-            float fold = 0.024f * down * Mathf.Cos(across * Mathf.PI * 3f);
-            return wrap - belly + fold;
+            float belly = 0.035f * Mathf.Sin(Mathf.PI * Mathf.Min(1f, down * 0.95f)) + 0.035f * down + 0.035f * down * down * down;
+            return wrap - belly - FoldDeep * Mathf.Lerp(0.12f, 1f, Mathf.Pow(Mathf.Clamp01(down), 1.2f)) * (ridge - 0.6f);
         }
+
+        /// <summary>0 in the valley between two folds, 1 on the crest: round crests, narrow valleys, as heavy cloth hangs.</summary>
+        private static float Ridge(float across) => Mathf.Pow(Mathf.Abs(Mathf.Sin(Mathf.PI * Folds * across)), 0.7f);
 
         private static Vector3 At(int side, float along, float down, bool split)
         {
-            float half = 0.5f * Mathf.Lerp(0.8f, 1f, Mathf.Pow(Mathf.Clamp01(down), 0.8f));
+            float half = HalfWidth(down);
             float gap = split ? Mathf.Max(0f, (down - SplitFrom) / (1f - SplitFrom)) * SplitHalf : 0f;
             float x = Mathf.Lerp(gap, half, along);
             return new Vector3(x * side, -down, Hang(x / half, down));
         }
+
+        private static float HalfWidth(float down) => 0.5f * Mathf.Lerp(0.78f, 1f, Mathf.Pow(Mathf.Clamp01(down), 0.8f));
 
         private static Mesh Sheet(string name, bool split, float from, float to, float push, float thick, bool outside, bool inside)
         {
@@ -56,12 +66,14 @@ namespace GaliosDen.Game.Characters
             var vertices = new List<Vector3>();
             var normals = new List<Vector3>();
             var triangles = new List<int>();
+            var colors = new List<Color>();
             int rows = to - from < 0.2f ? 1 : Rows;
             for (int side = -1; side <= 1; side += 2)
             {
                 var front = new Vector3[(rows + 1) * (Columns + 1)];
                 var back = new Vector3[front.Length];
                 var face = new Vector3[front.Length];
+                var paint = new Color[front.Length];
                 for (int r = 0; r <= rows; r++)
                 {
                     float v = Mathf.Lerp(from, to, r / (float)rows);
@@ -76,6 +88,7 @@ namespace GaliosDen.Game.Characters
                         int i = r * (Columns + 1) + c;
                         var p = At(side, u, v, split);
                         face[i] = n;
+                        paint[i] = SculptMeshes.Fold(Ridge(Mathf.Abs(p.x) / HalfWidth(v)), 0.35f + 0.65f * v);
                         front[i] = p + n * push;
                         back[i] = p + n * (push - thick);
                     }
@@ -84,6 +97,7 @@ namespace GaliosDen.Game.Characters
                 if (outside)
                 {
                     Grid(vertices, normals, triangles, front, face, rows, 1f);
+                    colors.AddRange(paint);
                     // The cut edges: along the split (or the middle), the outer side and the hem.
                     for (int r = 0; r < rows; r++)
                     {
@@ -101,10 +115,14 @@ namespace GaliosDen.Game.Characters
                     }
                 }
 
+                while (colors.Count < vertices.Count) colors.Add(Color.white);
                 if (inside) Grid(vertices, normals, triangles, back, face, rows, -1f);
+                while (colors.Count < vertices.Count) colors.Add(Color.white);
             }
 
-            return Store(name, vertices, normals, triangles);
+            var sheet = Store(name, vertices, normals, triangles);
+            sheet.SetColors(colors);
+            return sheet;
         }
 
         private static void Grid(List<Vector3> vertices, List<Vector3> normals, List<int> triangles, Vector3[] points, Vector3[] face, int rows, float sign)
@@ -244,42 +262,34 @@ namespace GaliosDen.Game.Characters
             {
                 const string name = "GD_HeroFeather";
                 if (Cache.TryGetValue(name, out var cached) && cached != null) return cached;
-                const int steps = 14;
-                var vertices = new List<Vector3>();
-                var normals = new List<Vector3>();
-                var triangles = new List<int>();
-                var at = Vector3.zero;
-                var left = new Vector3[steps + 1];
-                var right = new Vector3[steps + 1];
-                var over = new Vector3[steps + 1];
-                var under = new Vector3[steps + 1];
-                var outs = new Vector3[steps + 1];
+                const int steps = 20;
+                var spine = new Vector3[steps + 1];
+                var ups = new Vector3[steps + 1];
                 for (int i = 0; i <= steps; i++)
                 {
-                    float t = i / (float)steps;
-                    float lean = Mathf.Lerp(-8f, 158f, Mathf.Pow(t, 1.25f)) * Mathf.Deg2Rad;
-                    var along = new Vector3(0, Mathf.Cos(lean), -Mathf.Sin(lean));
-                    var up = new Vector3(0, Mathf.Sin(lean), Mathf.Cos(lean));
-                    float half = 0.105f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Pow(Mathf.Lerp(0.05f, 1f, t), 0.72f))), 0.75f) + 0.006f;
-                    if (i == 6 || i == 10) half *= 0.78f;
-                    left[i] = at + Vector3.left * half - up * (half * 0.32f);
-                    right[i] = at + Vector3.right * half - up * (half * 0.32f);
-                    over[i] = at + up * 0.02f * (1.1f - t);
-                    under[i] = at - up * 0.026f * (1.1f - t);
-                    outs[i] = up;
-                    at += along / steps;
+                    float lean = Mathf.Lerp(-8f, 158f, Mathf.Pow(i / (float)steps, 1.25f)) * Mathf.Deg2Rad;
+                    ups[i] = new Vector3(0, Mathf.Sin(lean), Mathf.Cos(lean));
+                    if (i < steps) spine[i + 1] = spine[i] + new Vector3(0, Mathf.Cos(lean), -Mathf.Sin(lean)) / steps;
                 }
 
-                for (int i = 0; i < steps; i++)
+                return Cache[name] = SculptMeshes.Grid(name, 8, steps, true, (u, v) =>
                 {
-                    var up = (outs[i] + outs[i + 1]).normalized;
-                    Quad(vertices, normals, triangles, left[i], left[i + 1], over[i + 1], over[i], (up + Vector3.left * 0.45f).normalized);
-                    Quad(vertices, normals, triangles, right[i], right[i + 1], over[i + 1], over[i], (up + Vector3.right * 0.45f).normalized);
-                    Quad(vertices, normals, triangles, left[i], left[i + 1], under[i + 1], under[i], (Vector3.left * 0.25f - up).normalized);
-                    Quad(vertices, normals, triangles, right[i], right[i + 1], under[i + 1], under[i], (Vector3.right * 0.25f - up).normalized);
-                }
-
-                return Store(name, vertices, normals, triangles);
+                    int i = Mathf.Min(steps - 1, (int)(v * steps));
+                    float t = v * steps - i;
+                    var up = Vector3.Lerp(ups[i], ups[i + 1], t);
+                    float a = u * Mathf.PI * 2f;
+                    float side = Mathf.Cos(a);
+                    float half = 0.115f * Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * Mathf.Pow(Mathf.Lerp(0.05f, 1f, v), 0.72f))), 0.75f) + 0.004f;
+                    // The barbs have parted here and there, on one side and then on the other.
+                    foreach (float gap in side > 0f ? new[] { 0.45f, 0.7f } : new[] { 0.35f, 0.6f, 0.85f }) half *= 1f - 0.34f * Mathf.Max(0f, 1f - Mathf.Abs(v - gap) * 18f);
+                    return Vector3.Lerp(spine[i], spine[i + 1], t) + Vector3.right * (side * half) + up * (Mathf.Sin(a) * 0.022f * (1.1f - v) - half * 0.34f * side * side);
+                }, null, (u, v) =>
+                {
+                    // A light rib, darker barbs, darkest at the tip.
+                    float side = Mathf.Abs(Mathf.Cos(u * Mathf.PI * 2f));
+                    float shade = Mathf.Lerp(1.12f, 0.84f, side) * Mathf.Lerp(1.04f, 0.74f, v * v);
+                    return new Color(shade, shade * 0.98f, Mathf.Lerp(shade, 1f, 0.2f));
+                });
             }
         }
 

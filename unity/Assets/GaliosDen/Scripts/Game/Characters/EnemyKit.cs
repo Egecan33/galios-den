@@ -206,7 +206,8 @@ namespace GaliosDen.Game.Characters
             {
                 bucket.Vertices.Add(matrix.MultiplyPoint3x4(vertices[i]));
                 bucket.Normals.Add(normalMatrix.MultiplyVector(normals[i]).normalized);
-                bucket.Colors.Add(fades ? Color.Lerp(color, tip, shape.Along != null ? shape.Along[i] : Mathf.InverseLerp(shape.Foot, shape.Top, vertices[i].y)) : color);
+                var paint = fades ? Color.Lerp(color, tip, shape.Along != null ? shape.Along[i] : Mathf.InverseLerp(shape.Foot, shape.Top, vertices[i].y)) : color;
+                bucket.Colors.Add(shape.Tints != null ? FigureShape.Tinted(paint, shape.Tints[i]) : paint);
             }
 
             var triangles = shape.Triangles;
