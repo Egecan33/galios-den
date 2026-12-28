@@ -276,7 +276,7 @@ namespace GaliosDen.Game.UI
         /// </summary>
         private void SetLine()
         {
-            float widest = Mathf.Min(_wide ? WideLineWidth : LineWidth, Mathf.Max(400f, _root.rect.width - 60f));
+            float widest = Mathf.Min(_wide ? WideLineWidth : LineWidth, Mathf.Max(400f, (_wide ? Window.x : _root.rect.width) - 60f));
             var rt = _line.rectTransform;
             float height = rt.sizeDelta.y;
             float size = LineLargest;
@@ -443,10 +443,23 @@ namespace GaliosDen.Game.UI
             _holdBack.color = new Color(1f, 1f, 1f, share > 0f ? 0.16f : 0f);
         }
 
+        /// <summary>
+        /// The whole window in canvas units. The view's own root is only the column a phone would show,
+        /// also in a wide window, so the scene's shape is never read from it.
+        /// </summary>
+        private Vector2 Window
+        {
+            get
+            {
+                var canvas = _line.canvas != null ? _line.canvas.rootCanvas : null;
+                return canvas != null ? ((RectTransform)canvas.transform).rect.size : _root.rect.size;
+            }
+        }
+
         private void Fit(bool force)
         {
-            var size = _root.rect;
-            bool wide = size.width > size.height;
+            var size = Window;
+            bool wide = size.x > size.y;
             if (!force && wide == _wide) return;
             _wide = wide;
             float lower = wide ? WideLowerBar : LowerBar;

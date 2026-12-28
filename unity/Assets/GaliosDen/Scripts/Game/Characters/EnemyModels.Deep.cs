@@ -274,14 +274,14 @@ namespace GaliosDen.Game.Characters
             var teeth = Palette.Hex(0xEDE4D4);
             var spot = Palette.Hex(0x7AF0FF);
 
-            // The tail coils on the floor behind.
+            // The tail coils on the floor behind, its end a little up, so it clears the floor when the leech reels.
             var body = Part(f, f.Root, "Body", new Vector3(0, 0, 0.3f));
             rig.body = body;
             for (int i = 0; i < 7; i++)
             {
                 float a = i * 0.55f;
                 float r = 0.3f - i * 0.03f;
-                var at = new Vector3(Mathf.Sin(a) * 0.32f, r * 0.8f, 0.1f + i * 0.1f + Mathf.Cos(a) * 0.08f);
+                var at = new Vector3(Mathf.Sin(a) * 0.32f, r * 0.8f + 0.02f * i, 0.1f + i * 0.1f + Mathf.Cos(a) * 0.08f);
                 k.Ball(body, at, new Vector3(r * 2f, r * 1.6f, r * 2f), i % 2 == 0 ? hide : Palette.Hex(0x573E72));
                 if (i % 2 == 0) k.Ball(body, at + new Vector3(r * 0.8f, r * 0.4f, 0), Vector3.one * 0.045f, spot, emission: 0.6f);
             }
@@ -290,7 +290,7 @@ namespace GaliosDen.Game.Characters
             k.Ball(body, new Vector3(0, 0.23f, -0.2f), new Vector3(0.46f, 0.38f, 0.38f), belly);
             k.Ring(body, new Vector3(0, 0.38f, -0.06f), new Vector3(0.575f, 0.22f, 0.545f), band);
             // Slime where it rests, and wet lights along the back.
-            k.Can(body, new Vector3(0, 0.012f, -0.05f), new Vector3(1.0f, 0.008f, 0.86f), Palette.Hex(0x5A3A78));
+            k.Can(f.Root, new Vector3(0, 0.012f, 0.25f), new Vector3(1.0f, 0.008f, 0.86f), Palette.Hex(0x5A3A78));
             k.Ball(body, new Vector3(-0.2f, 0.37f, -0.24f), new Vector3(0.12f, 0.05f, 0.05f), Palette.Hex(0xE6C8F0), new Vector3(0, 0, 32), 0.1f);
 
             // The rearing column: each segment sways a little behind the one below.
