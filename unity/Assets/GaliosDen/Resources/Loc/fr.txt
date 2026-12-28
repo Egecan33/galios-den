@@ -14876,7 +14876,7 @@ msgid "Fights, rooms"
 msgstr "Combats, salles"
 
 msgid "Off"
-msgstr "Coupé"
+msgstr "Muet"
 
 msgid "MUTE"
 msgstr "MUET"

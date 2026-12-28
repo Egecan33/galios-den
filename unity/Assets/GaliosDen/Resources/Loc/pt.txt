@@ -14889,7 +14889,7 @@ msgid "Fights, rooms"
 msgstr "Lutas, salas"
 
 msgid "Off"
-msgstr "Desligado"
+msgstr "Mudo"
 
 msgid "MUTE"
 msgstr "MUDO"

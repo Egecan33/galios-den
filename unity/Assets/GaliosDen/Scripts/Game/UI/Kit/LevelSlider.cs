@@ -67,7 +67,10 @@ namespace GaliosDen.Game.UI
             slider._knob = knob.rectTransform;
             back.raycastTarget = slider._fillImage.raycastTarget = knob.raycastTarget = false;
             slider._number = ui.Type.Text(rt, "Number", "100", TextStyle.BodyStrong, new Vector2(1, 0.5f), new Vector2(-numberWidth * 0.5f, 0), new Vector2(numberWidth, 46), TextAlignmentOptions.Right);
-            slider._number.fontSize = 32;
+            slider._number.textWrappingMode = TextWrappingModes.NoWrap; // "Spento" is one word
+            slider._number.enableAutoSizing = true;
+            slider._number.fontSizeMin = 20f;
+            slider._number.fontSizeMax = 32f;
             slider._number.raycastTarget = false;
             slider.Place();
             return slider;

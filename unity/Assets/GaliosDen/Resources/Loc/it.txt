@@ -14875,7 +14875,7 @@ msgid "Fights, rooms"
 msgstr "Scontri, stanze"
 
 msgid "Off"
-msgstr "Spento"
+msgstr "Muto"
 
 msgid "MUTE"
 msgstr "MUTO"
@@ -15016,7 +15016,7 @@ msgid "Year {year}"
 msgstr "Anno {year}"
 
 msgid "GOLD"
-msgstr "MONETE"
+msgstr "ORO"
 
 msgid "{class}  ·  Generation {generation}"
 msgstr "{class}  ·  Generazione {generation}"

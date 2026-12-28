@@ -373,7 +373,7 @@ namespace GaliosDen.Game.UI
                 _tracksChevron = _ui.Chrome.Icon(row, "Chevron", IconId.ChevronRight, new Vector2(0, 0.5f), new Vector2(362, -26), 28, UiColors.Gold).rectTransform;
             }
 
-            return LevelSlider.Create(_ui, row, "Slider", new Vector2(1, 0.5f), new Vector2(-264, 0), new Vector2(480, RowHeight), 92f);
+            return LevelSlider.Create(_ui, row, "Slider", new Vector2(1, 0.5f), new Vector2(-264, 0), new Vector2(480, RowHeight), 104f);
         }
 
         private TextMeshProUGUI _tracksHint;

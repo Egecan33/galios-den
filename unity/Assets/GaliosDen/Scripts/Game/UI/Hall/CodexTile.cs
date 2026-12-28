@@ -289,7 +289,7 @@ namespace GaliosDen.Game.UI
             if (mark == CodexMark.New && _newMark == null)
             {
                 _newMark = _ui.Chrome.Sprite(Rect, "New", UiArt.Pill, corner, new Vector2(-52f, -22f), new Vector2(104f, 42f), UiColors.Gold, true).rectTransform;
-                var text = _ui.Type.Text(_newMark, "Label", "NEW", TextStyle.Label, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(98f, 40f));
+                var text = _ui.Type.Text(_newMark, "Label", "NEW", TextStyle.Label, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(86f, 40f));
                 text.fontSize = UiSpace.MinText;
                 text.enableAutoSizing = true;
                 text.fontSizeMin = 22f;

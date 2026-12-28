@@ -14856,7 +14856,7 @@ msgstr "Combates, salas"
 
 #. Settings: a sound slider at zero
 msgid "Off"
-msgstr "Apagado"
+msgstr "Mudo"
 
 #. Pause: silences everything; the other state is SOUND ON
 msgid "MUTE"
