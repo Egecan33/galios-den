@@ -16174,3 +16174,6 @@ msgstr "cônjuge, {0}"
 
 msgid "spouse, †{0}"
 msgstr "cônjuge, †{0}"
+
+msgid "Streak 1 day"
+msgstr "Sequência de 1 dia"

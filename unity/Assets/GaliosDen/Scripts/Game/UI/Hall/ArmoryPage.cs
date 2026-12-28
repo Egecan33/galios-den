@@ -230,7 +230,7 @@ namespace GaliosDen.Game.UI
             _stashTitle = Ui.Type.Text(_gearContent, "StashTitle", "STASH", TextStyle.Label, top, new Vector2(-190, header), new Vector2(580, 34), TextAlignmentOptions.Left);
             _stashTitle.color = UiColors.Gold;
             _stashTitle.textWrappingMode = TextWrappingModes.NoWrap;
-            _sort = chrome.Button(_gearContent, "Sort", "BY RARITY", top, new Vector2(330, header), new Vector2(318, 96), ButtonKind.Secondary, ToggleSort, IconId.Reroll);
+            _sort = chrome.Button(_gearContent, "Sort", "BY RARITY", top, new Vector2(299, header), new Vector2(380, 96), ButtonKind.Secondary, ToggleSort, IconId.Reroll);
 
             float filters = header - 48f - 60f;
             for (int i = 0; i < _filters.Length; i++)

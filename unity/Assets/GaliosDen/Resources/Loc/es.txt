@@ -16576,3 +16576,6 @@ msgstr "cónyuge, {0}"
 
 msgid "spouse, †{0}"
 msgstr "cónyuge, †{0}"
+
+msgid "Streak 1 day"
+msgstr "Racha de 1 día"

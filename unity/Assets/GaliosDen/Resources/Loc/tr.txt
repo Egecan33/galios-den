@@ -16604,3 +16604,6 @@ msgstr "eş, {0}"
 
 msgid "spouse, †{0}"
 msgstr "eş, †{0}"
+
+msgid "Streak 1 day"
+msgstr "Seri: 1 gün"

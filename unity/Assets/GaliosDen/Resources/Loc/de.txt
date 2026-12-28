@@ -16564,3 +16564,6 @@ msgstr "Ehepartner, {0}"
 
 msgid "spouse, †{0}"
 msgstr "Ehepartner, †{0}"
+
+msgid "Streak 1 day"
+msgstr "Serie: 1 Tag"

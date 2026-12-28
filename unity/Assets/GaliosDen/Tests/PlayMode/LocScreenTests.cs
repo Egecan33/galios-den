@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Locale;
 using GaliosDen.Game.Challenges;
@@ -85,6 +86,39 @@ namespace GaliosDen.Game.Tests
             }
 
             Assert.That(problems, Is.Empty, string.Join("\n", problems));
+        }
+
+        [UnityTest]
+        public IEnumerator Every_item_name_fits_its_card_in_every_language()
+        {
+            if (Loc.Pinned != null) Assert.Ignore("the run is pinned to " + Loc.Pinned);
+            yield return Boot();
+            var c = UiHarness.Context;
+            var card = GearCard.Create(c.Ui, c.Hall.transform, "Probe", new Vector2(0.5f, 0.5f), Vector2.zero, null);
+            var name = card.transform.Find("Name").GetComponent<TMP_Text>();
+            var wrong = new List<string>();
+            foreach (string code in Translated.Concat(new[] { Languages.English }))
+            {
+                c.Progression.Language = code;
+                yield return null;
+                foreach (var info in GearCatalog.All)
+                {
+                    card.Show(new GearItem(info, GearRarity.Rare));
+                    name.ForceMeshUpdate(true, true);
+                    var shown = name.textInfo;
+                    string text = new string(shown.characterInfo.Take(shown.characterCount).Select(ch => ch.character).ToArray());
+                    if (name.isTextTruncated || name.isTextOverflowing) wrong.Add(code + ": \"" + text + "\" is cut");
+                    for (int i = 0; i + 1 < shown.lineCount; i++)
+                    {
+                        char last = text[shown.lineInfo[i].lastCharacterIndex];
+                        if (!char.IsWhiteSpace(last) && last != '-' && last != '\u00AD') wrong.Add(code + ": \"" + text + "\" breaks inside a word");
+                    }
+                }
+            }
+
+            c.Progression.Language = Languages.English;
+            Object.Destroy(card.gameObject);
+            Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
         }
 
         [UnityTest]

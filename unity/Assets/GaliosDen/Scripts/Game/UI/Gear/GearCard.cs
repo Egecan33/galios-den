@@ -102,7 +102,7 @@ namespace GaliosDen.Game.UI
             _pips = RarityPips.Create(chrome, Rect, corner, new Vector2(58, -91), 13f);
 
             // The name beside the picture; under both, one line for the rarity and one for power and slot.
-            _name = _ui.Type.Text(Rect, "Name", string.Empty, TextStyle.BodyStrong, corner, new Vector2(208, -50), new Vector2(198, 78), TextAlignmentOptions.Left);
+            _name = _ui.Type.Text(Rect, "Name", string.Empty, TextStyle.BodyStrong, corner, new Vector2(209, -50), new Vector2(200, 88), TextAlignmentOptions.Left); // three lines at the smallest size
             _name.enableAutoSizing = true;
             _name.fontSizeMax = UiSpace.MinText;
             _name.fontSizeMin = 24;

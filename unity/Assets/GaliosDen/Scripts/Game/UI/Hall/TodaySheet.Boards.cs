@@ -164,7 +164,8 @@ namespace GaliosDen.Game.UI
                 _boardBlock = UiKit.Rect(_content, "Board", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(Width, BoardRows * BoardRowHeight + 70f), new Vector2(0.5f, 1f));
                 for (int i = 0; i < BoardRows; i++) _boardRows.Add(BoardRow.Create(_ui, _boardBlock, i * BoardRowHeight, Width - 16f, BoardRowHeight));
                 _boardFooter = _ui.Type.Text(_boardBlock, "Footer", "", TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0, -BoardRows * BoardRowHeight - 30f), new Vector2(Width, 44));
-                _boardFooter.fontSize = 24;
+                _boardFooter.fontSize = 26;
+                TextPipe.On(_boardFooter).Tied = true;
                 _boardFooter.color = TypeKit.Parchment;
             }
 
@@ -339,7 +340,7 @@ namespace GaliosDen.Game.UI
             // The items of the kind, three to a row.
             int col = 0;
             float rowY = y;
-            const float cellW = 318f, cellH = 200f;
+            const float cellW = 318f, cellH = 232f;
             foreach (var item in CosmeticCatalog.OfKind(_lookKind))
             {
                 var cell = _ui.Chrome.Panel(_content, "Item " + item.Id, new Vector2(0.5f, 1f), new Vector2((col - 1) * (cellW + 10f), -rowY - cellH * 0.5f), new Vector2(cellW, cellH), PanelStyle.Row);
@@ -369,15 +370,20 @@ namespace GaliosDen.Game.UI
             var swatch = HouseStyle.Swatch(item, family);
             var ink = item.Kind == CosmeticKind.CrestShape || item.Kind == CosmeticKind.Title ? UiColors.Gold : swatch;
             _ui.Chrome.Medallion(cell, "Icon", new Vector2(0.5f, 1f), new Vector2(0, -62), 92, HouseStyle.IconOf(item), Color.Lerp(swatch, Color.black, item.Kind == CosmeticKind.CrestColor || item.Kind == CosmeticKind.Cloak ? 0.35f : 0.75f), ink);
-            var label = _ui.Type.Text(cell, "Name", item.Name, TextStyle.BodyStrong, new Vector2(0.5f, 0f), new Vector2(0, 62), new Vector2(300, 40));
-            label.fontSize = 25;
+            var label = _ui.Type.Text(cell, "Name", item.Name, TextStyle.BodyStrong, new Vector2(0.5f, 0f), new Vector2(0, 92), new Vector2(300, 40));
+            label.enableAutoSizing = true;
+            label.fontSizeMin = 24f;
+            label.fontSizeMax = UiSpace.MinText;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             label.overflowMode = TextOverflowModes.Ellipsis;
             label.color = owned ? TypeKit.Ivory : TypeKit.Parchment;
-            string status = worn ? "WORN" : owned ? "OWNED" : item.CanBuy ? item.Price + " SIGILS" : item.Line.ToUpperInvariant();
-            var line = _ui.Type.Text(cell, "Status", status, TextStyle.Label, new Vector2(0.5f, 0f), new Vector2(0, 26), new Vector2(300, 30));
-            line.fontSize = 19;
-            line.textWrappingMode = TextWrappingModes.NoWrap;
+            string status = worn ? "WORN" : owned ? "OWNED" : item.CanBuy ? item.Price + " SIGILS" : item.Line;
+            var line = _ui.Type.Text(cell, "Status", status, worn || owned || item.CanBuy ? TextStyle.Label : TextStyle.Caption, new Vector2(0.5f, 0f), new Vector2(0, 42), new Vector2(292, 62));
+            line.enableAutoSizing = true; // how a look is earned takes two lines
+            line.fontSizeMin = 22f;
+            line.fontSizeMax = 26f;
+            line.lineSpacing = -14f;
+            TextPipe.On(line).Tied = true;
             line.overflowMode = TextOverflowModes.Ellipsis;
             line.color = worn ? UiColors.Heal : owned ? UiColors.Gold : item.CanBuy ? UiColors.Gold.WithAlpha(0.8f) : TypeKit.Faint;
             if (!owned && !item.CanBuy) _ui.Chrome.Icon(cell, "Lock", IconId.Lock, new Vector2(1, 1), new Vector2(-28, -28), 30, TypeKit.Parchment);
