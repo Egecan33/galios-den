@@ -281,7 +281,7 @@ namespace GaliosDen.Game.Characters
             {
                 float a = i * 0.55f;
                 float r = 0.3f - i * 0.03f;
-                var at = new Vector3(Mathf.Sin(a) * 0.32f, r * 0.8f + (i == 0 ? 0f : 0.02f + 0.03f * i), 0.1f + i * 0.1f + Mathf.Cos(a) * 0.08f);
+                var at = new Vector3(Mathf.Sin(a) * 0.32f, r * 0.8f + 0.035f + 0.03f * i, 0.1f + i * 0.1f + Mathf.Cos(a) * 0.08f);
                 k.Ball(body, at, new Vector3(r * 2f, r * 1.6f, r * 2f), i % 2 == 0 ? hide : Palette.Hex(0x573E72));
                 if (i % 2 == 0) k.Ball(body, at + new Vector3(r * 0.8f, r * 0.4f, 0), Vector3.one * 0.045f, spot, emission: 0.6f);
             }
@@ -378,8 +378,6 @@ namespace GaliosDen.Game.Characters
             rig.bobAmplitude = 0.02f;
             rig.breathRate = 0.45f;
             rig.breathDepth = 0.04f;
-            // It lies on the floor: only a breath of sway, or it would sink into the stone.
-            rig.bobAmplitude = 0.012f;
             return Finish(f, 0.6f, new Vector3(0, 0.95f, 0));
         }
     }
