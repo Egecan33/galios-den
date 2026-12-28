@@ -15072,3 +15072,31 @@ msgstr "Gabalio anahtarı teslim ediyor. O günden beri kapının taş gözleri 
 #: Game/UI/SceneView.cs
 msgid "Tap for the next line  ·  hold to skip"
 msgstr "Sıradaki söz için dokun  ·  geçmek için basılı tut"
+
+#. the Codex shelf of the scenes
+#: Game/UI/Hall/CodexSceneShelf.cs
+msgid "Scenes"
+msgstr "Sahneler"
+
+#. small capitals over the title of a scene's page
+#: Game/UI/Hall/CodexSceneShelf.cs
+msgid "SCENE"
+msgstr "SAHNE"
+
+#. the page of a scene the family has not seen
+#: Game/UI/Hall/CodexSceneShelf.cs
+msgid "Not seen yet"
+msgstr "Henüz görülmedi"
+
+#: Game/UI/Hall/CodexSceneShelf.cs
+msgid "It plays before a new family's first descent."
+msgstr "Yeni bir ailenin ilk inişinden önce oynar."
+
+#: Game/UI/Hall/CodexSceneShelf.cs
+msgid "It plays where a boss of the den falls to the family for the first time."
+msgstr "İnin bir muhafızı aileye ilk kez yenildiğinde, düştüğü yerde oynar."
+
+#. button on a scene's page
+#: Game/UI/Hall/CodexSheet.cs
+msgid "WATCH THE SCENE"
+msgstr "SAHNEYİ İZLE"

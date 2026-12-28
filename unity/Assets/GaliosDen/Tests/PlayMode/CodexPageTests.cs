@@ -473,6 +473,7 @@ namespace GaliosDen.Game.Tests
             foreach (var gene in GeneCatalog.All) codex.See(gene.Id, heir);
             foreach (var combo in GeneComboCatalog.All) codex.See(combo.Id, heir);
             foreach (var heirloom in HeirloomCatalog.All) family.Heirlooms.Grant(heirloom.Id, heir);
+            foreach (var scene in Scenes.All) family.MarkSeen(scene);
             foreach (PatternId pattern in Enum.GetValues(typeof(PatternId))) codex.Perfect(pattern);
             foreach (MinigameId room in Enum.GetValues(typeof(MinigameId))) codex.Perfect(room);
             foreach (var info in GearCatalog.All)

@@ -87,6 +87,7 @@ namespace GaliosDen.Core.Meta
         RedLeaves,
         KeyOffered,
         KeyTaken,
+        KeyInTheStone,
         KeyTurns,
         NamesRise,
         GateOpen,
@@ -302,9 +303,13 @@ namespace GaliosDen.Core.Meta
             return boss.HasValue && family.Stats.HasBeaten(boss.Value);
         }
 
-        /// <summary>The Codex may show the scene: it has been seen, or what it tells has happened.</summary>
+        /// <summary>
+        /// The Codex may show the scene: it has been seen, or what it tells has
+        /// happened. The opening will never come by itself for a family that has
+        /// already gone down, so theirs is open too.
+        /// </summary>
         public static bool CanWatch(Progression family, SceneId id) =>
-            family != null && (family.HasSeen(id) || (id != SceneId.Opening && Happened(family, id)));
+            family != null && (family.HasSeen(id) || (id == SceneId.Opening ? family.Stats.Runs > 0 : Happened(family, id)));
 
         /// <summary>
         /// The credits that follow the scenes just played (or the finished run
@@ -374,7 +379,7 @@ namespace GaliosDen.Core.Meta
                         new SceneLine(SceneShot.SameStance, "knight.fall.1"),
                         new SceneLine(SceneShot.UnderTheHelmet, "knight.fall.2"),
                         new SceneLine(SceneShot.NeverHeard, "knight.fall.3"),
-                        new SceneLine(SceneShot.CourtEmpties, 2.6),
+                        new SceneLine(SceneShot.CourtEmpties, 3.0),
                     }, down ?? FirstToBeat(family, BossId.ShadeKnight));
                 case SceneId.KeeperFalls: return KeeperFalls(family, down);
                 case SceneId.UltimateFalls: return UltimateFalls(family, down);
@@ -436,6 +441,7 @@ namespace GaliosDen.Core.Meta
                 new SceneLine(SceneShot.KeyTaken, "end.taken", hero != null
                     ? Loc.Format("{heir} takes the key, for the House of {house}.", ("heir", hero.Title), ("house", bloodline.FamilyName))
                     : Loc.Format("The House of {house} takes the key.", ("house", bloodline.FamilyName))),
+                new SceneLine(SceneShot.KeyInTheStone, 2.6),
                 new SceneLine(SceneShot.KeyTurns, "narrator.end.1"),
                 new SceneLine(SceneShot.NamesRise, "end.names", home),
                 new SceneLine(SceneShot.GateOpen, "narrator.end.2"),

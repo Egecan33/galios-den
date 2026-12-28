@@ -15044,3 +15044,31 @@ msgstr "Gabalio entrega la llave. Desde ese día los ojos de piedra del portón 
 #: Game/UI/SceneView.cs
 msgid "Tap for the next line  ·  hold to skip"
 msgstr "Toca para la siguiente frase  ·  mantén para saltar"
+
+#. the Codex shelf of the scenes
+#: Game/UI/Hall/CodexSceneShelf.cs
+msgid "Scenes"
+msgstr "Escenas"
+
+#. small capitals over the title of a scene's page
+#: Game/UI/Hall/CodexSceneShelf.cs
+msgid "SCENE"
+msgstr "ESCENA"
+
+#. the page of a scene the family has not seen
+#: Game/UI/Hall/CodexSceneShelf.cs
+msgid "Not seen yet"
+msgstr "Aún sin ver"
+
+#: Game/UI/Hall/CodexSceneShelf.cs
+msgid "It plays before a new family's first descent."
+msgstr "Se ve antes del primer descenso de una familia nueva."
+
+#: Game/UI/Hall/CodexSceneShelf.cs
+msgid "It plays where a boss of the den falls to the family for the first time."
+msgstr "Se ve donde un jefe de la guarida cae por primera vez ante la familia."
+
+#. button on a scene's page
+#: Game/UI/Hall/CodexSheet.cs
+msgid "WATCH THE SCENE"
+msgstr "VER LA ESCENA"

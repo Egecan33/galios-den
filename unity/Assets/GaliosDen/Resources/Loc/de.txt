@@ -15032,3 +15032,31 @@ msgstr "Gabalio gibt den Schlüssel her. Seit jenem Tag sind die steinernen Auge
 #: Game/UI/SceneView.cs
 msgid "Tap for the next line  ·  hold to skip"
 msgstr "Tippen: nächster Satz  ·  Halten: überspringen"
+
+#. the Codex shelf of the scenes
+#: Game/UI/Hall/CodexSceneShelf.cs
+msgid "Scenes"
+msgstr "Szenen"
+
+#. small capitals over the title of a scene's page
+#: Game/UI/Hall/CodexSceneShelf.cs
+msgid "SCENE"
+msgstr "SZENE"
+
+#. the page of a scene the family has not seen
+#: Game/UI/Hall/CodexSceneShelf.cs
+msgid "Not seen yet"
+msgstr "Noch nicht gesehen"
+
+#: Game/UI/Hall/CodexSceneShelf.cs
+msgid "It plays before a new family's first descent."
+msgstr "Sie läuft vor dem ersten Abstieg einer neuen Familie."
+
+#: Game/UI/Hall/CodexSceneShelf.cs
+msgid "It plays where a boss of the den falls to the family for the first time."
+msgstr "Sie läuft dort, wo ein Boss des Baus der Familie zum ersten Mal unterliegt."
+
+#. button on a scene's page
+#: Game/UI/Hall/CodexSheet.cs
+msgid "WATCH THE SCENE"
+msgstr "SZENE ANSEHEN"

@@ -253,7 +253,8 @@ namespace GaliosDen.Core.Tests.Meta
             family.Record(Down(RunOutcome.Escaped, 6, BossId.Galio, BossId.Hexmother));
             Assert.That(Scenes.Due(family), Is.Empty);
             Assert.That(Scenes.CanWatch(family, SceneId.GalioFalls), Is.True);
-            Assert.That(Scenes.CanWatch(family, SceneId.Opening), Is.False, "the opening is on its page once it has played");
+            Assert.That(Scenes.CanWatch(family, SceneId.Opening), Is.True, "the opening will not come by itself any more");
+            Assert.That(Scenes.CanWatch(NewFamily(), SceneId.Opening), Is.False, "it is still to come");
         }
 
         [Test]

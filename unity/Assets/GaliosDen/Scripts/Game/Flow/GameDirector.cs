@@ -278,6 +278,7 @@ namespace GaliosDen.Game.Flow
             };
 
             context.Settings.CreditsRequested += () => Begin(ReplayCredits());
+            context.Hall.CodexPage.WatchScene += WatchAgain;
             context.Credits.Rolled += progress =>
             {
                 // The camera drifts through the Hall with the roll; with Reduced Motion it holds still.
@@ -456,6 +457,7 @@ namespace GaliosDen.Game.Flow
             yield return _scenes.Play(Scenes.Build(Family, id));
             EnterHall(instant: true);
             ShowHall(tab);
+            if (tab == HallTab.Codex) _c.Hall.CodexPage.OpenEntry(CodexSceneShelf.KeyOf(id));
             if (!_scenes.HandedOver) yield return _c.Fader.FadeIn(0.4f);
         }
 
