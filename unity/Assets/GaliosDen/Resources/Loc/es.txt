@@ -15860,3 +15860,15 @@ msgstr "Aún no ha vuelto"
 #. Text of that page
 msgid "When someone does not come home from the den, the house writes down one thing about that year."
 msgstr "Cuando alguien no vuelve de la guarida, la casa anota una sola cosa sobre ese año."
+
+#. The boss's name inside a sentence
+msgid "the Hexmother"
+msgstr "la Madre Bruja"
+
+#. The boss's name inside a sentence
+msgid "the Shade Knight"
+msgstr "el Caballero Sombrío"
+
+#. The boss's name inside a sentence
+msgid "the First Keeper"
+msgstr "el Primer Guardián"

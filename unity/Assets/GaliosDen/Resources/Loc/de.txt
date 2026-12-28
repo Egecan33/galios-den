@@ -15848,3 +15848,15 @@ msgstr "Noch nicht daheim"
 #. Text of that page
 msgid "When someone does not come home from the den, the house writes down one thing about that year."
 msgstr "Kommt jemand nicht aus dem Bau heim, schreibt das Haus eine einzige Sache über dieses Jahr auf."
+
+#. The boss's name inside a sentence
+msgid "the Hexmother"
+msgstr "die Hexenmutter"
+
+#. The boss's name inside a sentence
+msgid "the Shade Knight"
+msgstr "der Schattenritter"
+
+#. The boss's name inside a sentence
+msgid "the First Keeper"
+msgstr "der Erste Wächter"

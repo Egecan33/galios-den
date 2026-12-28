@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Locale;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Model;
 using GaliosDen.Core.Modes;
@@ -605,6 +606,27 @@ namespace GaliosDen.Core.Tests.Story
             var family = AfterAFall(out _);
             var heir = family.Bloodline.Candidates()[0];
             Assert.That(FamilyEcho.ForPicker(family, heir), Is.EqualTo(FamilyEcho.ForPicker(family, heir)));
+        }
+
+        /// <summary>English writes "the Hexmother" inside a sentence. Turkish has no article to make small, and a name keeps its capital.</summary>
+        [Test]
+        public void A_warden_keeps_the_capital_of_its_name_in_a_Turkish_sentence()
+        {
+            try
+            {
+                Loc.Reset();
+                Loc.Register(Locale.LocInventory.Table("tr"));
+                Loc.Use("tr");
+                foreach (var boss in BossCatalog.All)
+                {
+                    string line = Loc.Translate(Loc.Format("{kin} never got past {boss}. {heir} did.", ("kin", "Peri"), ("boss", Prose.MidSentence(boss.Name)), ("heir", "Doruk")));
+                    Assert.That(line, Does.Contain(Loc.Translate(boss.Name)));
+                }
+            }
+            finally
+            {
+                Loc.Reset();
+            }
         }
     }
 }

@@ -222,7 +222,9 @@ namespace GaliosDen.Game.Tests
             var label = ui.Type.Text(ui.Overlay, "Probe", "x", TextStyle.Body, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(852f, 60f));
             label.fontSize = UiSpace.MinText;
             var problems = new List<string>();
-            var names = ("Wilhelmina", "Bartholomew");
+            // The two longest names this language's houses give.
+            var longest = Names.For(language).Given.OrderByDescending(n => n.Length).ToList();
+            var names = (longest[0], longest[1]);
             var lines = new List<string>
             {
                 Loc.Format("{kin} stopped at the same door", ("kin", names.Item1)),

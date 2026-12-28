@@ -15888,3 +15888,15 @@ msgstr "Eve Dönmeyen"
 #. Text of that page
 msgid "When someone does not come home from the den, the house writes down one thing about that year."
 msgstr "Biri inden dönmediğinde hane o yıla dair tek bir şey yazar."
+
+#. The boss's name inside a sentence
+msgid "the Hexmother"
+msgstr "Cadı Ana"
+
+#. The boss's name inside a sentence
+msgid "the Shade Knight"
+msgstr "Gölge Şövalye"
+
+#. The boss's name inside a sentence
+msgid "the First Keeper"
+msgstr "İlk Bekçi"
