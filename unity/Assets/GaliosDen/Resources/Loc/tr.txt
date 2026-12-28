@@ -14883,7 +14883,7 @@ msgstr "Hep takıldığınız o taşı kaldırdım."
 
 #. Gabalio, as the fight begins; galio.meet.regard.2
 msgid "Nobody else comes back. Only your house."
-msgstr "Başka dönen yok. Bir tek sizin hane."
+msgstr "Geri gelen yok. Bir tek sizinkiler."
 
 #. Gabalio, as the fight begins; galio.meet.regard.3
 msgid "Good evening, {heir}. Yes. I asked."
@@ -15283,7 +15283,7 @@ msgstr "{kin} o aldatmacayı sonunda öğrendi. Geç ama temiz."
 
 #. The Shade Knight, as the fight begins; knight.meet.beaten
 msgid "Your house beat me once. Show me it was not luck."
-msgstr "Haneniz beni bir kez yendi. Şans değildi, göster."
+msgstr "Sizinkiler beni bir kez yendi. Şans olmadığını göster."
 
 #. The Shade Knight, as the fight begins; knight.meet.cloak
 msgid "My cloak. It hangs crooked. Stand still. No, do not stand still."
