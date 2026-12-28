@@ -136,7 +136,7 @@ namespace GaliosDen.Game.UI
             y -= 132f + 16f;
 
             // Last, so the card can end above it in every browser that does not need it.
-            _forgets = Line("Forgets", "This browser clears a game's data after a week without a visit. Keep a code, or play from the home screen.", ref y, 90f, TypeKit.Parchment);
+            _forgets = Line("Forgets", "This browser clears a game's data after a week without a visit. A code brings your house back.", ref y, 90f, TypeKit.Parchment);
             _forgets.gameObject.SetActive(device.Forgets);
             if (!device.Forgets) y += 90f;
             y -= 18f;

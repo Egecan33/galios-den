@@ -27,10 +27,13 @@ namespace GaliosDen.Editor
     {
         public const string Folder = "Assets/GaliosDen/Art/AppIcon";
         public const string MasterPath = Folder + "/icon-1024.png";
+        /// <summary>The icons of the installed web game (manifest.webmanifest); they go out with the page as they are.</summary>
+        public const string WebFolder = "Assets/WebGLTemplates/GaliosDen/icons";
         public const string AdaptiveBackgroundPath = Folder + "/android/adaptive-background-432.png";
 
         public static readonly int[] IosSizes = { 180, 167, 152, 120, 87, 80, 76, 60, 58, 40, 29, 20 };
         public static readonly int[] AndroidSizes = { 192, 144, 96, 72, 48, 36 };
+        public static readonly int[] WebSizes = { 512, 192, 180 };
         public static readonly int[] AdaptiveSizes = { 432, 324, 216, 162, 108, 81 };
 
         /// <summary>The sky behind the den at dusk; also the launch screen and the adaptive icon's back layer.</summary>
@@ -57,6 +60,13 @@ namespace GaliosDen.Editor
         /// </summary>
         private const float AdaptiveWiden = 108f / 66f;
 
+        /// <summary>A web page's maskable icon keeps its middle 80 percent on every launcher.</summary>
+        private const float MaskableWiden = 1f / 0.8f;
+
+        public static string WebPath(int size) => $"{WebFolder}/icon-{size}.png";
+
+        public static string WebMaskablePath => WebFolder + "/maskable-512.png";
+
         public static string IosPath(int size) => $"{Folder}/ios/icon-{size}.png";
 
         public static string LegacyPath(int size) => $"{Folder}/android/legacy-{size}.png";
@@ -65,15 +75,21 @@ namespace GaliosDen.Editor
 
         public static string AdaptiveForegroundPath(int size) => $"{Folder}/android/adaptive-foreground-{size}.png";
 
+        /// <summary>Draws only the web page's icons, from the same view.</summary>
+        [MenuItem("Galio's Den/Render Web Icons")]
+        public static void RenderWeb() => Render(true);
+
         [MenuItem("Galio's Den/Mobile/Render App Icons")]
-        public static void Render()
+        public static void Render() => Render(false);
+
+        private static void Render(bool webOnly)
         {
             // The Hall is lit the way the game lights it; the project's own quality levels are put back afterwards.
             int usualLights = QualitySettings.pixelLightCount;
             var usualShadows = QualitySettings.shadows;
             try
             {
-                Draw();
+                Draw(webOnly);
             }
             finally
             {
@@ -82,7 +98,7 @@ namespace GaliosDen.Editor
             }
         }
 
-        private static void Draw()
+        private static void Draw(bool webOnly)
         {
             var art = AssetDatabase.LoadAssetAtPath<GameArt>(ArtPath);
             if (art == null) throw new FileNotFoundException("GameArt asset missing; run Galio's Den/Set Up Project.", ArtPath);
@@ -126,6 +142,17 @@ namespace GaliosDen.Editor
                 var wide = Shoot(camera, dungeon.Hall.HallPose, 2048, 1000, 62f);
                 Write(Path.Combine(proof, "feature.png"), Scaled(wide, 1024, 500), false);
                 Debug.Log("App icons: proof written to " + proof);
+                return;
+            }
+
+            Directory.CreateDirectory(WebFolder);
+            foreach (int size in WebSizes) Write(WebPath(size), Scaled(master, size, size), false);
+            float maskFov = 2f * Mathf.Atan(Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad) * MaskableWiden) * Mathf.Rad2Deg;
+            Write(WebMaskablePath, Scaled(Shoot(camera, new CameraPose(position, focus, maskFov), Supersample, Supersample, 0f, CampCut), 512, 512), false);
+            if (webOnly)
+            {
+                AssetDatabase.Refresh();
+                Debug.Log("Web icons: written under " + WebFolder + ".");
                 return;
             }
 
