@@ -16088,3 +16088,63 @@ msgstr "TITOLI DI CODA"
 
 msgid "Never went down to the den."
 msgstr "Non ha mai visto la tana."
+
+msgid "Press just as the ring closes, or press an arrow to jump out of the way."
+msgstr "Premi proprio quando il cerchio si chiude, o premi una freccia per scansarti con un salto."
+
+msgid "The red ring is too heavy to block, so press an arrow to jump clear as it closes."
+msgstr "Il cerchio rosso è troppo pesante da parare: premi una freccia per scansarti mentre si chiude."
+
+msgid "The ring hides halfway: trust the drum, not your eyes, and press on the deep dum (with the sound off, its beats ripple)."
+msgstr "Il cerchio si nasconde a metà strada: fidati del tamburo, non degli occhi, e premi sul dum profondo (con l'audio spento, i battiti fanno onde)."
+
+msgid "Press and hold, and let go when the gold bar reaches the line."
+msgstr "Tieni premuto e lascia quando la barra dorata arriva alla linea."
+
+msgid "Press the arrow you are shown just as the blow lands."
+msgstr "Premi la freccia mostrata proprio quando arriva il colpo."
+
+msgid "Press as fast as you can to fill your guard before the jabs stop."
+msgstr "Premi più in fretta che puoi per riempire la guardia prima che i colpetti finiscano."
+
+msgid "Press left, then right, again and again to break free."
+msgstr "Premi a sinistra, poi a destra, ancora e ancora, per liberarti."
+
+msgid "Follow the dots in order with the arrows."
+msgstr "Segui i punti in ordine con le frecce."
+
+msgid "Listen to the drum (each beat flares too), then press the same rhythm back."
+msgstr "Ascolta il tamburo (ogni battito si illumina anche), poi ripeti lo stesso ritmo."
+
+msgid "Step out of the glowing lanes with the arrows before the bolts land."
+msgstr "Esci dalle corsie luminose con le frecce prima che cadano i dardi."
+
+msgid "Press up to throw the bomb back."
+msgstr "Premi in su per rilanciare la bomba."
+
+msgid "On your turn, move the crosshair to the glowing spot and strike before it closes."
+msgstr "Nel tuo turno, porta il mirino sul punto luminoso e colpisci prima che si chiuda."
+
+msgid "Press as the pick crosses the gold mark to set each of the three pins."
+msgstr "Premi quando il grimaldello passa sul segno dorato, per fissare ognuno dei tre perni."
+
+msgid "Step between the lanes with the arrows to grab the coins and miss the spikes."
+msgstr "Cambia corsia con le frecce per prendere le monete ed evitare le punte."
+
+msgid "Follow the three runes with the arrows, one after another, before each one fades."
+msgstr "Segui le tre rune con le frecce, una dopo l'altra, prima che ognuna svanisca."
+
+msgid "Watch the flasks light up, each with its own note, then pick them in the same order."
+msgstr "Guarda le ampolle accendersi, ognuna con la sua nota, poi scegliele nello stesso ordine."
+
+msgid "Catch the Gold Rat five times before it gets away."
+msgstr "Prendi il Ratto d'oro cinque volte prima che scappi."
+
+msgid "Count in with the drum and the rings, then press on each of the eight beats to hammer the blade."
+msgstr "Prendi il tempo con il tamburo e i cerchi, poi premi a ognuno degli otto battiti per martellare la lama."
+
+msgid "Watch the coin go under a skull cup, follow it through the shuffle, then pick that cup."
+msgstr "Guarda sotto quale teschio finisce la moneta, seguilo mentre si mescolano, poi sceglilo."
+
+msgid "Press the arrow toward each dart as it flies in to knock it away."
+msgstr "Premi la freccia verso ogni dardo mentre arriva per scacciarlo."

@@ -16532,3 +16532,63 @@ msgstr "EMEĞİ GEÇENLER"
 
 msgid "Never went down to the den."
 msgstr "İne hiç inmedi."
+
+msgid "Press just as the ring closes, or press an arrow to jump out of the way."
+msgstr "Halka kapanırken bas ya da bir ok tuşuyla sıyrıl."
+
+msgid "The red ring is too heavy to block, so press an arrow to jump clear as it closes."
+msgstr "Kırmızı halka savuşturulamayacak kadar ağır: kapanırken bir ok tuşuyla sıyrıl."
+
+msgid "The ring hides halfway: trust the drum, not your eyes, and press on the deep dum (with the sound off, its beats ripple)."
+msgstr "Halka yarı yolda gizlenir: gözüne değil davula güven, kalın “düm”de bas (ses kapalıyken vuruşlar dalgalanır)."
+
+msgid "Press and hold, and let go when the gold bar reaches the line."
+msgstr "Basılı tut, altın çubuk çizgiye varınca bırak."
+
+msgid "Press the arrow you are shown just as the blow lands."
+msgstr "Darbe inerken gösterilen oka bas."
+
+msgid "Press as fast as you can to fill your guard before the jabs stop."
+msgstr "Dürtmeler bitmeden savunmanı doldur: olabildiğince hızlı bas."
+
+msgid "Press left, then right, again and again to break free."
+msgstr "Kurtulmak için bir sola bir sağa bas, durmadan."
+
+msgid "Follow the dots in order with the arrows."
+msgstr "Noktaları oklarla sırayla birleştir."
+
+msgid "Listen to the drum (each beat flares too), then press the same rhythm back."
+msgstr "Davulu dinle (her vuruş bir de parlar), sonra aynı ritmi sen bas."
+
+msgid "Step out of the glowing lanes with the arrows before the bolts land."
+msgstr "Oklar düşmeden yön tuşlarıyla parlayan şeritlerden çık."
+
+msgid "Press up to throw the bomb back."
+msgstr "Yukarı basıp bombayı geri fırlat."
+
+msgid "On your turn, move the crosshair to the glowing spot and strike before it closes."
+msgstr "Sıra sendeyken nişangâhı parlayan noktaya götür, kapanmadan vur."
+
+msgid "Press as the pick crosses the gold mark to set each of the three pins."
+msgstr "Maymuncuk altın çizgiden geçerken bas; üç pimi de yerine oturt."
+
+msgid "Step between the lanes with the arrows to grab the coins and miss the spikes."
+msgstr "Oklarla şerit değiştir; altınları topla, dikenlerden kaç."
+
+msgid "Follow the three runes with the arrows, one after another, before each one fades."
+msgstr "Üç rünü oklarla sırayla, her biri sönmeden çiz."
+
+msgid "Watch the flasks light up, each with its own note, then pick them in the same order."
+msgstr "Şişeler her biri kendi notasıyla yanar; izle, sonra aynı sırayla seç."
+
+msgid "Catch the Gold Rat five times before it gets away."
+msgstr "Altın Sıçanı kaçmadan beş kez yakala."
+
+msgid "Count in with the drum and the rings, then press on each of the eight beats to hammer the blade."
+msgstr "Davulla ve halkalarla tempoyu tut, sonra sekiz vuruşun her birinde basarak kılıcı döv."
+
+msgid "Watch the coin go under a skull cup, follow it through the shuffle, then pick that cup."
+msgstr "Paranın hangi kafatası kupasına girdiğine bak, kupalar dönerken gözünü ayırma, sonra o kupayı seç."
+
+msgid "Press the arrow toward each dart as it flies in to knock it away."
+msgstr "Uçup gelen her darta doğru oka bas, çelip at."

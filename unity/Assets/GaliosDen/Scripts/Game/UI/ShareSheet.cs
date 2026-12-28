@@ -87,12 +87,11 @@ namespace GaliosDen.Game.UI
             _name = fileName;
             _image.texture = picture;
             _status.text = string.Empty;
-            _root.gameObject.SetActive(true);
             SheetOrder.Front(_root, SheetOrder.Layer.Sheet);
             float room = _root.rect.height - 60f;
             float scale = room > 0f ? Mathf.Min(1f, room / _card.sizeDelta.y) : 1f;
             _card.localScale = new Vector3(scale, scale, 1f);
-            Motion.Fade(_group, 0f, 1f, 0.2f);
+            SheetMotion.Arrive(_root, _group, _card);
         }
 
         /// <summary>Hands the picture on, or saves it.</summary>

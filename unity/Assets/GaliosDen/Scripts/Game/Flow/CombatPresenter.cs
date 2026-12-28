@@ -307,9 +307,11 @@ namespace GaliosDen.Game.Flow
         public ChallengeViewContext ContextFor(DuelStep step, PilotSkill? pilot, IRandom pilotRandom)
         {
             string rule = null;
+            string byKeys = null;
             if (step.Pattern.HasValue && !_c.Progression.IsTaught(step.Pattern.Value))
             {
                 rule = step.Info?.HowTo;
+                byKeys = step.Info?.HowToByKeys;
                 _c.Progression.MarkTaught(step.Pattern.Value);
             }
 
@@ -328,6 +330,7 @@ namespace GaliosDen.Game.Flow
                 Autopilot = pilot,
                 AutopilotRandom = pilotRandom,
                 RuleLine = rule,
+                RuleByKeys = byKeys,
                 PerfectsInARow = _run.PerfectsInARow,
                 TellLead = (float)_run.Profile.TellLeadSeconds,
                 FrameFight = true,
@@ -352,6 +355,7 @@ namespace GaliosDen.Game.Flow
                 Autopilot = pilot,
                 AutopilotRandom = pilotRandom,
                 RuleLine = room.Info.RuleLine,
+                RuleByKeys = room.Info.RuleByKeys,
                 PerfectsInARow = _run.PerfectsInARow,
                 TellLead = (float)_run.Profile.TellLeadSeconds,
                 FrameFight = false,
@@ -377,6 +381,7 @@ namespace GaliosDen.Game.Flow
                 AutopilotRandom = pilotRandom,
                 TellLead = (float)profile.TellLeadSeconds,
                 RuleLine = pattern.HasValue ? PatternCatalog.Info(pattern.Value).HowTo : "Your turn: slash along each arrow",
+                RuleByKeys = pattern.HasValue ? PatternCatalog.Info(pattern.Value).HowToByKeys : null,
                 FrameFight = true,
             };
         }

@@ -16089,3 +16089,63 @@ msgstr "GÉNÉRIQUE"
 
 msgid "Never went down to the den."
 msgstr "N'a jamais vu l'antre."
+
+msgid "Press just as the ring closes, or press an arrow to jump out of the way."
+msgstr "Appuie juste quand l'anneau se ferme, ou sur une flèche pour t'écarter d'un bond."
+
+msgid "The red ring is too heavy to block, so press an arrow to jump clear as it closes."
+msgstr "L'anneau rouge est trop lourd pour être paré : appuie sur une flèche pour t'écarter quand il se ferme."
+
+msgid "The ring hides halfway: trust the drum, not your eyes, and press on the deep dum (with the sound off, its beats ripple)."
+msgstr "L'anneau se cache à mi-course : fie-toi au tambour, pas à tes yeux, et appuie sur le doum grave (sans le son, les temps se voient en ondes)."
+
+msgid "Press and hold, and let go when the gold bar reaches the line."
+msgstr "Reste appuyé et lâche quand la barre dorée atteint la ligne."
+
+msgid "Press the arrow you are shown just as the blow lands."
+msgstr "Appuie sur la flèche affichée au moment où le coup arrive."
+
+msgid "Press as fast as you can to fill your guard before the jabs stop."
+msgstr "Appuie le plus vite possible pour remplir ta garde avant la fin des coups."
+
+msgid "Press left, then right, again and again to break free."
+msgstr "Appuie à gauche, puis à droite, encore et encore, pour te libérer."
+
+msgid "Follow the dots in order with the arrows."
+msgstr "Suis les points dans l'ordre avec les flèches."
+
+msgid "Listen to the drum (each beat flares too), then press the same rhythm back."
+msgstr "Écoute le tambour (chaque temps s'allume aussi), puis rejoue le même rythme."
+
+msgid "Step out of the glowing lanes with the arrows before the bolts land."
+msgstr "Quitte les couloirs allumés avec les flèches avant que les traits tombent."
+
+msgid "Press up to throw the bomb back."
+msgstr "Appuie vers le haut pour renvoyer la bombe."
+
+msgid "On your turn, move the crosshair to the glowing spot and strike before it closes."
+msgstr "À ton tour, amène le viseur sur le point brillant et frappe avant qu'il se referme."
+
+msgid "Press as the pick crosses the gold mark to set each of the three pins."
+msgstr "Appuie quand le crochet passe sur la marque dorée pour caler chacune des trois goupilles."
+
+msgid "Step between the lanes with the arrows to grab the coins and miss the spikes."
+msgstr "Change de couloir avec les flèches pour prendre les pièces et éviter les piques."
+
+msgid "Follow the three runes with the arrows, one after another, before each one fades."
+msgstr "Suis les trois runes avec les flèches, l'une après l'autre, avant que chacune s'efface."
+
+msgid "Watch the flasks light up, each with its own note, then pick them in the same order."
+msgstr "Regarde les fioles s'allumer, chacune avec sa note, puis choisis-les dans le même ordre."
+
+msgid "Catch the Gold Rat five times before it gets away."
+msgstr "Attrape cinq fois le rat d'or avant qu'il file."
+
+msgid "Count in with the drum and the rings, then press on each of the eight beats to hammer the blade."
+msgstr "Prends le rythme avec le tambour et les anneaux, puis appuie sur chacun des huit temps pour marteler la lame."
+
+msgid "Watch the coin go under a skull cup, follow it through the shuffle, then pick that cup."
+msgstr "Regarde la pièce passer sous un gobelet-crâne, suis-le dans le mélange, puis choisis-le."
+
+msgid "Press the arrow toward each dart as it flies in to knock it away."
+msgstr "Appuie sur la flèche vers chaque fléchette qui arrive pour l'écarter."

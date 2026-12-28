@@ -88,6 +88,9 @@ namespace GaliosDen.Game.Challenges
         /// <summary>A one-line rule under the pill, for event rooms and first meetings; null for none.</summary>
         public string RuleLine;
 
+        /// <summary>The same rule for a keyboard or a controller, shown while one is in use; null for <see cref="RuleLine"/> itself.</summary>
+        public string RuleByKeys;
+
         /// <summary>Step the hero and the enemy a little apart while a fight challenge plays, so a small enemy is not hidden behind the hero.</summary>
         public bool FrameFight = true;
 

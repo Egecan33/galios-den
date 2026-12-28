@@ -52,6 +52,7 @@ namespace GaliosDen.Game.Challenges
         private ChallengeTheme _theme;
         private bool _mirrored;
         private string _ruleText;
+        private string _ruleByKeys;
 
         /// <summary>The keys drawn on the pill now: none while a finger or a mouse plays.</summary>
         public int KeysShown => Controls.ByKeys && _keys != null ? _keys.Length : 0;
@@ -114,7 +115,8 @@ namespace GaliosDen.Game.Challenges
         /// <param name="verb">The challenge's verb; a trailing arrow (←, →, ↑, ↓) is drawn as a sprite.</param>
         /// <param name="rule">A one-line rule under the pill (event rooms); null for none.</param>
         /// <param name="keys">What answers it on a keyboard or a pad; drawn instead of the icon while one is in use.</param>
-        public void Show(string verb, InputKind input, ChallengeTheme theme, bool mirrored, string rule, bool reducedMotion, KeySign[] keys = null)
+        /// <param name="ruleByKeys">The rule while a keyboard or a pad is in use; null for the same one.</param>
+        public void Show(string verb, InputKind input, ChallengeTheme theme, bool mirrored, string rule, bool reducedMotion, KeySign[] keys = null, string ruleByKeys = null)
         {
             _reduced = reducedMotion;
             _verb = verb;
@@ -122,6 +124,7 @@ namespace GaliosDen.Game.Challenges
             _theme = theme;
             _mirrored = mirrored;
             _ruleText = rule;
+            _ruleByKeys = ruleByKeys ?? rule;
             _keys = keys;
             Lay();
             _age = 0f;
@@ -165,7 +168,7 @@ namespace GaliosDen.Game.Challenges
             var input = _input;
             var theme = _theme;
             bool mirrored = _mirrored;
-            string rule = _ruleText;
+            string rule = Controls.ByKeys ? _ruleByKeys : _ruleText;
             var arrow = SwipeDirection.None;
             string text = verb ?? string.Empty;
             if (text.Length > 0)

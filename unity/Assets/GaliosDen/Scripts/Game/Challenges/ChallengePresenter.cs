@@ -201,7 +201,7 @@ namespace GaliosDen.Game.Challenges
 
             if (_context.ShowVerb && !_sense.HideVerbs && !string.IsNullOrEmpty(_view.Verb))
             {
-                _s.Pill.Show(_view.Verb, _view.Input, _sense.Theme, _sense.MirrorHanded && Mirrors(challenge), _context.RuleLine, _sense.ReducedMotion, _view.KeySigns);
+                _s.Pill.Show(_view.Verb, _view.Input, _sense.Theme, _sense.MirrorHanded && Mirrors(challenge), _context.RuleLine, _sense.ReducedMotion, _view.KeySigns, _context.RuleByKeys);
                 _s.Pill.Follow(PillPosition());
                 _s.Popups.MakeRoom();
             }
