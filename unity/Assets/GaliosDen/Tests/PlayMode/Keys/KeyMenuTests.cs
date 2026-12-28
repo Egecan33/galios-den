@@ -131,14 +131,23 @@ namespace GaliosDen.Game.Tests.Keys
                 }
             }
 
-            var seen = new HashSet<Component> { start };
-            var open = new Queue<Component>();
-            open.Enqueue(start);
+            var asked = wanted.ToDictionary(w => w, Who);
+            var seen = new HashSet<object> { Who(start) };
+            var open = new Queue<(Component At, object Who, Vector2 Rolled)>();
+            open.Enqueue((start, Who(start), Rolled(tree)));
             while (open.Count > 0)
             {
-                var from = open.Dequeue();
+                var (from, who, rolled) = open.Dequeue();
                 foreach (var way in Ways)
                 {
+                    if (tree)
+                    {
+                        // Back to where this one was found: their card may have gone to somebody else since.
+                        UiHarness.Context.Hall.FamilyPage.Scroll.normalizedPosition = rolled;
+                        yield return null;
+                        from = CardOf(who) ?? from;
+                    }
+
                     // A push may only scroll the page: a person pushes again.
                     if (from == null) break;
                     Focus.Focus(from);
@@ -148,9 +157,9 @@ namespace GaliosDen.Game.Tests.Keys
                         bool moved = Focus.Move(way);
                         yield return Settle();
                         var to = Focus.Focused;
-                        if (to != null && to != from)
+                        if (to != null && !Equals(Who(to), who))
                         {
-                            if (seen.Add(to)) open.Enqueue(to);
+                            if (seen.Add(Who(to))) open.Enqueue((to, Who(to), Rolled(tree)));
                             break;
                         }
 
@@ -159,10 +168,38 @@ namespace GaliosDen.Game.Tests.Keys
                 }
             }
 
-            var missed = wanted.Where(w => w != null && w.gameObject.activeInHierarchy && !seen.Contains(w)).Select(w => PathOf(w.transform)).ToList();
+            var missed = asked.Where(w => !seen.Contains(w.Value) && (w.Value is string || (w.Key != null && w.Key.gameObject.activeInHierarchy)))
+                .Select(w => w.Value as string ?? PathOf(w.Key.transform)).ToList();
             Debug.Log($"KeyMenu {screen}: starts on {PathOf(start.transform)}, {seen.Count} reached of {wanted.Count}");
             Assert.That(missed, Is.Empty, $"{missed.Count} of {wanted.Count} never reached from {PathOf(start.transform)}");
         }
+
+        /// <summary>
+        /// Who a control is. The family tree gives the card of somebody who left the view to the next one who comes in,
+        /// so its people are known by themselves; counting cards, a run lost one of 27 when two people had shared a card.
+        /// </summary>
+        private static object Who(Component control)
+        {
+            var page = UiHarness.Context.Hall.FamilyPage;
+            foreach (var person in UiHarness.Context.Progression.Bloodline.All)
+            {
+                if (page.NodeOf(person.Id) == control.transform) return "person " + person.Id;
+                if (page.StubNode(person.Id) == control.transform) return "branch " + person.Id;
+            }
+
+            return control;
+        }
+
+        private static Component CardOf(object who)
+        {
+            if (!(who is string name)) return null;
+            var page = UiHarness.Context.Hall.FamilyPage;
+            int id = int.Parse(name.Substring(name.IndexOf(' ') + 1));
+            var card = name.StartsWith("person") ? page.NodeOf(id) : page.StubNode(id);
+            return card != null ? card.GetComponent<Button>() : null;
+        }
+
+        private static Vector2 Rolled(bool tree) => tree ? UiHarness.Context.Hall.FamilyPage.Scroll.normalizedPosition : Vector2.zero;
 
         private IEnumerator Tap(KeyCode key, float wait = 0.2f)
         {
