@@ -361,12 +361,7 @@ namespace GaliosDen.Game.Flow
             LoadWaiting();
             if (!Application.isEditor) CodexPhotos.Shared.WarmUp(family.Bloodline.Current, things: !founding);
             EnterHall(instant: true);
-            if (!Application.isEditor)
-            {
-                _c.Hall.Warm(HallTab.Family);
-                _c.Hall.Warm(HallTab.Manor);
-            }
-
+            if (!founding) WarmPages();
             if (OpeningDue) Begin(OpenWithScene(fromBlack: true));
             else if (ScenesDue.Count > 0) Begin(OweScenes());
             else
@@ -374,6 +369,20 @@ namespace GaliosDen.Game.Flow
                 Settle(founding);
                 StartCoroutine(context.Fader.FadeIn(0.8f));
             }
+        }
+
+        private bool _pagesWarm;
+
+        /// <summary>
+        /// Once, behind a black screen: a known house as the game starts, a new one after its first run, so that
+        /// its first loading is no longer than it has to be (as with the photographs).
+        /// </summary>
+        private void WarmPages()
+        {
+            if (_pagesWarm || Application.isEditor) return;
+            _pagesWarm = true;
+            _c.Hall.Warm(HallTab.Family);
+            _c.Hall.Warm(HallTab.Manor);
         }
 
         /// <summary>
@@ -1886,6 +1895,7 @@ namespace GaliosDen.Game.Flow
             _duel = null;
             if (!Application.isEditor) CodexPhotos.Shared.WarmUp(null, things: true);
             EnterHall(instant: true);
+            WarmPages();
             yield return PlayDueScenes(summary);
             if (Family.NeedsHeir)
             {
