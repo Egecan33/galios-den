@@ -1,8 +1,12 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Locale;
 using GaliosDen.Core.Meta;
+using GaliosDen.Core.Runs;
+using GaliosDen.Core.Simulation;
+using GaliosDen.Core.World;
 using GaliosDen.Game.Flow;
 using GaliosDen.Game.UI;
 using NUnit.Framework;
@@ -108,6 +112,65 @@ namespace GaliosDen.Game.Tests
             Assert.That(chip.Card.Showing, Is.True);
             Assert.That(chip.Card.LastTitle, Is.EqualTo(lesson.Title));
             Assert.That(family.HasLearned(lesson), Is.True);
+        }
+
+        /// <summary>
+        /// In the den the chip hangs under the satchel and over the gate's sheet; an event card, which fills a short
+        /// phone, sends it away until the choice is made.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator The_tip_chip_keeps_clear_of_the_dens_cards(
+            [Values(Languages.English, Languages.Turkish, Languages.German, Languages.Spanish)] string language, [Values(664, 844)] int height)
+        {
+            var lesson = LessonCatalog.For(DiscoveryLesson.Feats);
+            UiHarness.Lessons = true;
+            UiHarness.Language = language;
+            yield return UiHarness.Load(family =>
+            {
+                family.TutorialDone = true;
+                foreach (var other in LessonCatalog.All)
+                {
+                    if (other != lesson) family.MarkLearned(other);
+                }
+            });
+            yield return UiHarness.Resolution(390, height);
+            yield return UiHarness.Wait(0.5f);
+            var c = UiHarness.Context;
+            var chip = Object.FindFirstObjectByType<GameDirector>().Tips;
+            Assert.That(chip.InDen, Is.Not.Null, "nobody tells the chip when the den is on screen");
+            chip.InDen = () => true;
+            chip.Lane = null;
+            c.Hall.Hide();
+            c.Hud.gameObject.SetActive(true);
+            c.Hud.ShowSatchel();
+            var space = (RectTransform)chip.Rect.parent;
+            var problems = new List<string>();
+
+            void Check(string what, RectTransform card)
+            {
+                var tip = UiHarness.LocalRect(space, chip.Rect);
+                if (!(space.rect.Contains(tip.min) && space.rect.Contains(tip.max))) problems.Add(what + ": the chip leaves the screen");
+                if (tip.Overlaps(UiHarness.LocalRect(space, card))) problems.Add(what + ": the chip covers the card, " + tip + " on " + UiHarness.LocalRect(space, card));
+                var bag = UiHarness.LocalRect(space, (RectTransform)c.Hud.transform.Find("Satchel"));
+                if (tip.Overlaps(bag)) problems.Add(what + ": the chip covers the satchel, " + tip + " on " + bag);
+            }
+
+            chip.Offer(lesson, null);
+            Assert.That(chip.Visible, Is.True);
+            var run = new Run(new RunSetup(SimFamilies.Profile(HeroClassId.Knight), 11) { StartFloor = 14 });
+            c.Events.Show(run.Preview(DenEventCatalog.All[0].Id));
+            yield return UiHarness.Wait(0.7f);
+            Assert.That(chip.Visible, Is.False, "the tip stays over an event card");
+            Assert.That(LessonCard.MomentNow, Is.EqualTo(LessonMoment.Fight), "a tip may come up over an event card");
+            c.Events.Close();
+            yield return UiHarness.Wait(0.5f);
+            Assert.That(LessonCard.MomentNow, Is.Not.EqualTo(LessonMoment.Fight), "tips never come back after an event card");
+
+            c.Gate.Show(4, 1260, 64, 120, "The Bone Colossus", 2, 3);
+            if (!chip.Visible) chip.Offer(lesson, null);
+            yield return UiHarness.Wait(0.5f);
+            Check("The gate", (RectTransform)c.Gate.transform.Find("Panel"));
+            Assert.That(problems, Is.Empty, language + " 390x" + height + "\n" + string.Join("\n", problems));
         }
 
         /// <summary>What the chip covers on the open tab: the header, the tab bar, a page's body (its cards) and any control shown.</summary>

@@ -20,6 +20,12 @@ namespace GaliosDen.Game.UI
         /// <summary>Height of the chip's centre as a share of the screen from the bottom: over the scene, clear of the header, the Hall's tabs and a fight's prompts.</summary>
         public const float Height = 0.6f;
 
+        /// <summary>In the den the chip hangs this far below the top edge (to its middle): under the satchel and over the gate's sheet.</summary>
+        public const float DenDrop = 322f;
+
+        /// <summary>True while the den's own header is on screen: the chip then hangs under it, where no card reaches.</summary>
+        public System.Func<bool> InDen;
+
         private UiContext _ui;
         private RectTransform _root;
         private RectTransform _chip;
@@ -123,7 +129,9 @@ namespace GaliosDen.Game.UI
 
             if (lane == null)
             {
-                _chip.anchoredPosition = _home;
+                bool den = InDen != null && InDen();
+                _chip.anchorMin = _chip.anchorMax = new Vector2(1f, den ? 1f : Height);
+                _chip.anchoredPosition = den ? new Vector2(_home.x, -DenDrop) : _home;
                 return;
             }
 
@@ -193,7 +201,7 @@ namespace GaliosDen.Game.UI
             _group.alpha = 1f;
             while (Time.unscaledTime < _until && _lesson != null)
             {
-                // A fight starting under the chip takes it away: tips never share the screen with timing.
+                // A fight starting under the chip takes it away, and so does the summary: tips never share the screen with timing or with the count.
                 if (LessonCard.MomentNow == LessonMoment.Fight) break;
                 yield return null;
             }

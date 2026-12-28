@@ -3460,7 +3460,7 @@ msgstr "DURAKLATILDI"
 
 #: Game/UI/Screens.cs:164
 msgid "Tap, swipe and hold as each cue asks\nPotions and the ability are on the buttons\nThe run waits here until you resume"
-msgstr "Her işaret ne isterse onu yap: dokun, kaydır, basılı tut\nİksirler ve yetenek düğmelerde\nSen dönene kadar iniş burada bekler"
+msgstr "İşarete uy: dokun, kaydır, basılı tut\nİksirler ve yetenek düğmelerde\nSen dönene kadar iniş burada bekler"
 
 #: Game/UI/Screens.cs:165
 msgid "Strike: tap, click, SPACE or J\nHealth potion: H  ·  Rage potion: R\nPause: P or ESC"

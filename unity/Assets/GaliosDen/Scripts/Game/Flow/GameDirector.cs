@@ -213,6 +213,7 @@ namespace GaliosDen.Game.Flow
             _tipChip = TipChip.Create(context.Ui, family);
             // Over a Hall page the chip takes the page's heading strip: the pages are cards and buttons to their edges.
             _tipChip.Lane = () => context.Hall != null ? context.Hall.TipLane : null;
+            _tipChip.InDen = () => _screen == Screen.Playing || _screen == Screen.Gate;
             // Reset all progress: from the Hall only, never while a descent is on screen.
             context.Settings.ResetAllowed = () => _screen == Screen.Hall && _flow == null && _run == null;
             context.Settings.FounderName = () => family.Bloodline.Founder.Name;
@@ -606,11 +607,17 @@ namespace GaliosDen.Game.Flow
 
         private TipChip _tipChip;
 
-        /// <summary>Where the player is, for the lesson pacer: a fight on screen, the Hall, or a calm moment between.</summary>
+        /// <summary>
+        /// Where the player is, for the lesson pacer: a fight on screen, the Hall, or a calm moment between. The run's
+        /// end and an open event card count as a fight: a fall or a choice is not the time for a tip, and both screens
+        /// are full to their edges on a short phone.
+        /// </summary>
         private LessonMoment LessonMomentNow()
         {
+            if (_c.Events != null && _c.Events.Visible) return LessonMoment.Fight;
             if (_screen == Screen.Hall) return LessonMoment.Hall;
-            if (_screen == Screen.Playing && _run != null && !_run.IsOver && _run.Phase == RunPhase.Fighting) return LessonMoment.Fight;
+            if (_screen == Screen.Result) return LessonMoment.Fight;
+            if (_screen == Screen.Playing && _run != null && (_run.IsOver || _run.Phase == RunPhase.Fighting)) return LessonMoment.Fight;
             return LessonMoment.Calm;
         }
 
