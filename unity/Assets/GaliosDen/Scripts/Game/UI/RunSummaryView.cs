@@ -192,9 +192,13 @@ namespace GaliosDen.Game.UI
             _heir.fontSizeMin = UiSpace.MinText;
             _heir.fontSizeMax = 46;
             _heir.color = TypeKit.Ivory;
-            _story = type.Text(_root, "Story", "", TextStyle.LoreItalic, top, new Vector2(0, StoryY), new Vector2(940, 100));
+            _story = type.Text(_root, "Story", "", TextStyle.LoreItalic, top, new Vector2(0, StoryY), new Vector2(940, 112));
             TextPipe.On(_story).Tied = true;
             _story.color = TypeKit.Parchment;
+            // A long life (two bosses, loot, a killer's name) shrinks to its place between the name and the numbers.
+            _story.enableAutoSizing = true;
+            _story.fontSizeMax = _story.fontSize;
+            _story.fontSizeMin = 26f;
 
             _panel = chrome.Panel(_root, "Numbers", top, new Vector2(0, NumbersY), new Vector2(1000, NumbersHeight));
             string[] names = { "FLOOR", "GOLD CARRIED", "GOLD BANKED", "KILLS" };
