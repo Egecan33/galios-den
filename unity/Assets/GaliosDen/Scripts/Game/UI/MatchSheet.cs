@@ -47,7 +47,7 @@ namespace GaliosDen.Game.UI
         /// <summary>The sheet was closed.</summary>
         public event Action Closed;
 
-        public bool Open => _root.gameObject.activeSelf;
+        public bool Open => SheetMotion.Up(_root);
 
         /// <summary>Who the sheet finds a match for.</summary>
         public Heir Person => _person;
@@ -118,8 +118,7 @@ namespace GaliosDen.Game.UI
             SheetOrder.Front(_root, SheetOrder.Layer.Sheet);
             _ui.Play(UiCue.Reveal);
             Fill();
-            Motion.Fade(_group, 0f, 1f, 0.22f);
-            Motion.Scale(_card, 0.92f, 1f, 0.34f, Ease.OutBack);
+            SheetMotion.Arrive(_root, _group, _card);
             MagicText.On(_title).SpellIn(0.03f, true, 4f, 0.24f);
         }
 
@@ -299,8 +298,7 @@ namespace GaliosDen.Game.UI
         {
             if (!Open) return;
             _ui.Play(UiCue.Click);
-            Motion.Fade(_group, 1f, 0f, 0.16f, Ease.InCubic, 0f, true);
-            Motion.ScaleTo(_card, 0.94f, 0.16f, Ease.InCubic);
+            SheetMotion.Leave(_root, _group, _card);
             Closed?.Invoke();
         }
 

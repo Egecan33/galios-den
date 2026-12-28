@@ -13,7 +13,8 @@ namespace GaliosDen.Game.UI
     {
         public static readonly Color ObsidianTop = Palette.Hex(0x2B2139);
         public static readonly Color ObsidianBottom = Palette.Hex(0x0F0B16);
-        public static readonly Color ObsidianRow = Palette.Hex(0x221A2E);
+        public static readonly Color ObsidianRow = Palette.Hex(0x3A2E4B);
+        public static readonly Color ObsidianRowLow = Palette.Hex(0x1D1628);
         public static readonly Color Gold = Palette.Hex(0xE8C467);
         public static readonly Color GoldDeep = Palette.Hex(0xA8781F);
         public static readonly Color GoldFaint = new Color(0.91f, 0.77f, 0.4f, 0.32f);
@@ -33,6 +34,9 @@ namespace GaliosDen.Game.UI
         public static readonly Color Unpicked = Palette.Hex(0x2C2337);
 
         public static readonly Color Shadow = new Color(0f, 0f, 0f, 0.6f);
+
+        /// <summary>The light in the top of a card that has no warm colour of its own.</summary>
+        public static readonly Color Sheen = new Color(0.62f, 0.47f, 0.86f, 0.2f);
 
         public static string HexOf(Color c) => ColorUtility.ToHtmlStringRGB(c);
     }
@@ -154,26 +158,37 @@ namespace GaliosDen.Game.UI
             srt.offsetMin += drop;
             srt.offsetMax += drop;
 
-            var fill = Layer(rt, "Fill", row ? UiArt.FillSmall : UiArt.Fill, Color.white, 0f, true);
+            bool card = style == PanelStyle.Card;
+            var fill = Layer(rt, "Fill", card ? UiArt.CardFace : row ? UiArt.RowFace : UiArt.Fill, Color.white, 0f, true);
             var gradient = fill.gameObject.AddComponent<VerticalGradient>();
-            var top = row ? UiColors.ObsidianRow : UiColors.ObsidianTop;
-            gradient.Set(top.WithAlpha(glass ? 0.8f : 0.97f), UiColors.ObsidianBottom.WithAlpha(glass ? 0.74f : 0.97f));
+            gradient.Set((row ? UiColors.ObsidianRow : UiColors.ObsidianTop).WithAlpha(glass ? 0.8f : 0.97f),
+                (row ? UiColors.ObsidianRowLow : UiColors.ObsidianBottom).WithAlpha(glass ? 0.74f : 0.97f));
 
-            // The grain is its own texture and breaks the batch: big cards only.
-            if (style == PanelStyle.Card)
+            if (card)
             {
+                // Light falls in from the top edge and dies out a third of the way down.
+                var sheen = Layer(rt, SheenName, UiArt.Sheen, UiColors.Sheen, 0f, false);
+                var lrt = sheen.rectTransform;
+                lrt.anchorMin = new Vector2(0, 1);
+                lrt.anchorMax = new Vector2(1, 1);
+                lrt.pivot = new Vector2(0.5f, 1f);
+                float reach = Mathf.Clamp(rt.rect.height * 0.55f, 120f, 560f);
+                lrt.offsetMin = new Vector2(12f, -reach);
+                lrt.offsetMax = new Vector2(-12f, -10f);
+
+                // The grain is its own texture and breaks the batch: big cards only.
                 var grain = new GameObject("Grain", typeof(RectTransform)).AddComponent<RawImage>();
                 var grt = grain.rectTransform;
                 grt.SetParent(rt, false);
                 Stretch(grt, 8f);
                 grain.texture = UiArt.Grain;
-                grain.color = new Color(1, 1, 1, 0.05f);
+                grain.color = new Color(1, 1, 1, 0.13f);
                 grain.raycastTarget = false;
                 var tiler = grain.gameObject.AddComponent<GrainTiler>();
                 tiler.Refresh();
             }
 
-            var highlight = Layer(rt, "Highlight", UiArt.Highlight, new Color(1f, 0.95f, 0.85f, glass ? 0.12f : 0.2f), 0f, false);
+            var highlight = Layer(rt, "Highlight", UiArt.Highlight, new Color(1f, 0.93f, 0.8f, glass ? 0.12f : card ? 0.42f : 0.2f), 0f, false);
             var hrt = highlight.rectTransform;
             hrt.anchorMin = new Vector2(0, 1);
             hrt.anchorMax = new Vector2(1, 1);
@@ -181,13 +196,33 @@ namespace GaliosDen.Game.UI
             hrt.offsetMin = new Vector2(30f, -5f);
             hrt.offsetMax = new Vector2(-30f, -1f);
 
-            bool card = style == PanelStyle.Card;
-            var trim = Layer(rt, "Trim", card ? UiArt.Trim : UiArt.TrimSmall, UiColors.Gold.WithAlpha(card ? 0.92f : row ? 0.42f : 0.36f), card ? 8f : 5f, true);
+            // A row stands out by its own edge, so its gold line is only a hint: gold is kept for what is chosen or can be done.
+            var trim = Layer(rt, "Trim", card ? UiArt.Trim : UiArt.TrimSmall, UiColors.Gold.WithAlpha(card ? 0.92f : row ? 0.26f : 0.36f), card ? 8f : 5f, true);
             LitFromAbove(trim);
         }
 
+        /// <summary>Sets a picture into its panel: rounded corners in the panel's colour, the shade of the edge falling on it, and the gold line round it.</summary>
+        public static void SetIn(RectTransform picture, Color panel)
+        {
+            Layer(picture, "Shade", UiArt.Well, Color.white.WithAlpha(0.85f), 0f, true);
+            Layer(picture, "Mat", UiArt.Mat, panel.WithAlpha(1f), -1f, true);
+            LitFromAbove(Layer(picture, "Line", UiArt.TrimSmall, UiColors.Gold.WithAlpha(0.6f), 0f, true));
+        }
+
+        private const string SheenName = "Sheen";
+
+        /// <summary>
+        /// The light a card stands in: every screen has one warm colour of its own (a forge, a
+        /// candle, a hearth), and this is where it shows. Cards without one get the dusk's violet.
+        /// </summary>
+        public static void Warm(RectTransform card, Color light)
+        {
+            var sheen = card != null ? card.Find(SheenName) : null;
+            if (sheen != null) sheen.GetComponent<Image>().color = light;
+        }
+
         /// <summary>Gold catches the light at the top and falls to amber at the bottom.</summary>
-        private static void LitFromAbove(Image trim) =>
+        internal static void LitFromAbove(Image trim) =>
             trim.gameObject.AddComponent<VerticalGradient>().Set(Color.white, new Color(0.82f, 0.68f, 0.52f, 0.85f));
 
         public void Corners(RectTransform rt, float size, Color color)
@@ -446,14 +481,18 @@ namespace GaliosDen.Game.UI
     }
 
     /// <summary>
-    /// A carved button. The face sinks 6 px onto its lip, darkens and the whole
-    /// button dips to 94% on press, then springs back. Locked buttons lie flat
+    /// A carved button. The face sinks 8 px onto its lip, falls into the shade of its
+    /// own rim while the gold line round it lights up, and the whole button dips to
+    /// 95% on press, then springs back; even the shortest tap is held long enough to see. Locked buttons lie flat
     /// and grey but still take the tap: they shake and say why. A chosen one
     /// (a tab, a filter, an option) wears a bright trim and a diamond.
     /// </summary>
     public sealed class CarvedButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler, IPointerEnterHandler, ICanvasRaycastFilter
     {
-        private const float Sink = 6f;
+        private const float Sink = 8f;
+
+        /// <summary>The least time a press shows for: a quick tap on a phone is over in two frames.</summary>
+        private const float ShortestPress = 0.07f;
 
         /// <summary>How far past its own edge a small button may catch a thumb.</summary>
         private const float MaxReach = 24f;
@@ -475,6 +514,8 @@ namespace GaliosDen.Game.UI
         private Image _shadow;
         private Image _icon;
         private Image _mark;
+        private Image _well;
+        private float _letGo = -1f;
         private VerticalGradient _gradient;
         private Chrome _chrome;
         private Spring _press = new Spring(0f);
@@ -830,10 +871,7 @@ namespace GaliosDen.Game.UI
             if (_shadow != null) _shadow.enabled = !locked;
             if (_trim != null)
             {
-                _trim.color = locked ? LockedInk.WithAlpha(0.28f)
-                    : primary ? new Color(1f, 0.97f, 0.8f, 0.8f)
-                    : _selected ? new Color(1f, 0.88f, 0.52f, 1f)
-                    : UiColors.Gold.WithAlpha(0.62f);
+                _trim.color = TrimNow();
             }
 
             // A gold button's dark ink would vanish on the grey face, so a locked one borrows
@@ -852,6 +890,11 @@ namespace GaliosDen.Game.UI
 
             _wasLocked = locked;
         }
+
+        private Color TrimNow() => _lockReason != null ? LockedInk.WithAlpha(0.28f)
+            : _kind == ButtonKind.Primary ? new Color(1f, 0.97f, 0.8f, 0.8f)
+            : _selected ? new Color(1f, 0.88f, 0.52f, 1f)
+            : UiColors.Gold.WithAlpha(0.62f);
 
         /// <summary>The face's colour for its state right now: locked, under a finger, under a pointer.</summary>
         private Color FaceNow()
@@ -881,18 +924,18 @@ namespace GaliosDen.Game.UI
         {
             _held = true;
             _press.Target = 1f;
+            _letGo = Time.unscaledTime + ShortestPress;
+            if (_well != null || _kind == ButtonKind.Quiet || _lockReason != null) return;
+            _well = _chrome.Sprite(_face, "Well", UiArt.Well, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, new Color(1, 1, 1, 0f), true);
+            Chrome.Stretch(_well.rectTransform, 0f);
+            _well.transform.SetAsFirstSibling(); // on the face, under its line, its icon and its words
         }
 
-        public void OnPointerUp(PointerEventData eventData)
-        {
-            _held = false;
-            _press.Target = 0f;
-        }
+        public void OnPointerUp(PointerEventData eventData) => _held = false;
 
         public void OnPointerExit(PointerEventData eventData)
         {
             _held = false;
-            _press.Target = 0f;
             _hover.Target = 0f;
         }
 
@@ -903,6 +946,7 @@ namespace GaliosDen.Game.UI
             _held = false;
             _press.Snap(0f);
             _hover.Snap(0f);
+            if (_well != null) _well.enabled = false;
             transform.localScale = Vector3.one;
             ApplyColors();
         }
@@ -910,14 +954,22 @@ namespace GaliosDen.Game.UI
         private void Update()
         {
             float dt = Time.unscaledDeltaTime;
+            if (!_held && _press.Target > 0f && Time.unscaledTime >= _letGo) _press.Target = 0f;
             if (!_press.Settled || _held)
             {
-                _press.Step(dt, 900f, 30f);
+                _press.Step(dt, _press.Target > 0f ? 2200f : 760f, _press.Target > 0f ? 72f : 26f);
                 float p = Mathf.Clamp(_press.Value, -0.4f, 1.2f);
                 bool locked = _lockReason != null;
                 if (!locked) _face.anchoredPosition = new Vector2(0, -Sink * Mathf.Clamp01(p));
-                float s = 1f - 0.06f * p;
+                float s = 1f - 0.05f * p;
                 transform.localScale = new Vector3(s, s, 1f);
+                if (_well != null)
+                {
+                    _well.enabled = !locked && p > 0.02f;
+                    _well.color = new Color(1, 1, 1, 0.62f * Mathf.Clamp01(p));
+                }
+
+                if (_trim != null && !locked) _trim.color = Color.Lerp(TrimNow(), new Color(1f, 0.93f, 0.66f, 1f), Mathf.Clamp01(p));
                 _lip.enabled = !locked && p < 0.85f;
                 _faceImage.color = FaceNow();
             }

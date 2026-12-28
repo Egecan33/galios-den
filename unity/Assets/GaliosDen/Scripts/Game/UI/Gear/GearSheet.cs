@@ -68,7 +68,7 @@ namespace GaliosDen.Game.UI
         /// <summary>The item on the sheet; null while it is closed.</summary>
         public GearItem Item { get; private set; }
 
-        public bool Visible => _root != null && _root.gameObject.activeSelf && Item != null;
+        public bool Visible => SheetMotion.Up(_root) && Item != null;
 
         /// <summary>True while the sheet asks before selling or salvaging.</summary>
         public bool Confirming => _confirm != null && _confirm.gameObject.activeSelf;
@@ -250,8 +250,7 @@ namespace GaliosDen.Game.UI
             _actions.gameObject.SetActive(true);
             _confirm.gameObject.SetActive(false);
             Refresh(true);
-            Motion.Fade(_group, 0f, 1f, 0.18f);
-            Motion.Scale(_card, 0.92f, 1f, 0.3f, Ease.OutBack);
+            SheetMotion.Arrive(_root, _group, _card);
             Motion.Scale(_iconRt, 0.6f, 1f, 0.42f, Ease.OutBack, 0.08f);
             for (int i = 0; i < LineCount; i++)
             {
@@ -263,9 +262,9 @@ namespace GaliosDen.Game.UI
 
         public void Close()
         {
-            if (!_root.gameObject.activeSelf) return;
+            if (!SheetMotion.Up(_root)) return;
             Item = null;
-            Motion.Fade(_group, _group.alpha, 0f, 0.14f, Ease.InCubic, 0f, true);
+            SheetMotion.Leave(_root, _group, _card);
         }
 
         /// <summary>Re-reads the item after the family changed; closes when the item is gone.</summary>

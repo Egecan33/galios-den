@@ -28,6 +28,21 @@ namespace GaliosDen.Game.UI
         /// <summary>Rounded rectangle (radius 14) for chips, bars and small cards, sliced.</summary>
         public static Sprite FillSmall { get; private set; }
 
+        /// <summary>The face of a big card: <see cref="Fill"/> with its edges turned down into shade, so the frame stands proud of it.</summary>
+        public static Sprite CardFace { get; private set; }
+
+        /// <summary>The face of a row: a raised slab with a lit upper edge and a dark lower lip, all in the one picture.</summary>
+        public static Sprite RowFace { get; private set; }
+
+        /// <summary>Light falling in from the top edge of a card.</summary>
+        public static Sprite Sheen { get; private set; }
+
+        /// <summary>What lies outside a rounded picture: solid in the four corners and along a hair's breadth of edge.</summary>
+        public static Sprite Mat { get; private set; }
+
+        /// <summary>The shade inside a button's face while it is held down.</summary>
+        public static Sprite Well { get; private set; }
+
         /// <summary>A fully rounded end cap (radius 30), sliced: pills and tab highlights.</summary>
         public static Sprite Pill { get; private set; }
 
@@ -167,6 +182,18 @@ namespace GaliosDen.Game.UI
             }, Vector4.zero);
 
             BuildPortrait();
+            CardFace = CardSprite();
+            RowFace = RowSprite();
+            Sheen = Draw("sheen", 128, 64, (x, y) =>
+            {
+                // Half an ellipse hanging from the top edge, soft all the way out.
+                float dx = (x + 0.5f) / 64f - 1f, dy = 1f - (y + 0.5f) / 64f;
+                float a = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy));
+                return new Color(1, 1, 1, a * a * (3f - 2f * a));
+            }, Vector4.zero);
+            Well = WellSprite();
+            Mat = Draw("mat", 60, 60, (x, y) =>
+                new Color(1, 1, 1, Mathf.Clamp01(0.5f + Sdf.RoundBox(new Vector2(x + 0.5f - 30f, y + 0.5f - 30f), Vector2.zero, new Vector2(27f, 27f), 18f))), new Vector4(24, 24, 24, 24));
 
             _chrome.SetPixels32(_pixels);
             _chrome.Apply(false, true);
@@ -301,6 +328,61 @@ namespace GaliosDen.Game.UI
                 float lum = 0.92f + edge * (up > 0f ? 0.08f * up : 0.36f * up);
                 lum -= 0.07f * Mathf.Clamp01(1f - Mathf.Abs(inside - 7f));
                 return new Color(lum, lum, lum, a);
+            }, new Vector4(26, 26, 26, 26));
+        }
+
+        private static Sprite CardSprite()
+        {
+            const int size = 96;
+            const float radius = 28f;
+            return Draw("card-face", size, size, (x, y) =>
+            {
+                float half = size * 0.5f;
+                var p = new Vector2(x + 0.5f - half, y + 0.5f - half);
+                float d = Sdf.RoundBox(p, Vector2.zero, new Vector2(half - 1f, half - 1f), radius);
+                float shade = Mathf.Clamp01(1f + d / 30f);
+                float up = Mathf.Clamp(p.y / half, -1f, 1f);
+                float lum = 1f - shade * shade * (up > 0f ? 0.2f : 0.34f);
+                return new Color(lum, lum, lum, Mathf.Clamp01(0.5f - d));
+            }, new Vector4(44, 44, 44, 44));
+        }
+
+        private static Sprite RowSprite()
+        {
+            const int size = 60;
+            const float radius = 14f;
+            return Draw("row-face", size, size, (x, y) =>
+            {
+                float half = size * 0.5f;
+                var p = new Vector2(x + 0.5f - half, y + 0.5f - half);
+                var box = new Vector2(half - 1f, half - 1f);
+                float d = Sdf.RoundBox(p, Vector2.zero, box, radius);
+                // The same outline moved down and up a little gives the two edges light and shade of their own.
+                float under = Sdf.RoundBox(p + new Vector2(0f, 2.4f), Vector2.zero, box, radius);
+                float over = Sdf.RoundBox(p - new Vector2(0f, 4.5f), Vector2.zero, box, radius);
+                float lit = Mathf.Clamp01(0.5f + under) * Mathf.Clamp01(0.5f - d);
+                float lip = Mathf.Clamp01(0.5f + over);
+                float round = Mathf.Clamp01(1f + d / 16f);
+                float lum = 0.74f - 0.1f * round * round;
+                lum = Mathf.Lerp(lum, 1f, lit * 0.85f);
+                lum = Mathf.Lerp(lum, 0.3f, lip * 0.8f);
+                return new Color(lum, lum, lum, Mathf.Clamp01(0.5f - d));
+            }, new Vector4(24, 24, 24, 24));
+        }
+
+        private static Sprite WellSprite()
+        {
+            const int size = 64;
+            const float radius = 22f;
+            return Draw("button-well", size, size, (x, y) =>
+            {
+                float half = size * 0.5f;
+                var p = new Vector2(x + 0.5f - half, y + 0.5f - half);
+                float d = Sdf.RoundBox(p, Vector2.zero, new Vector2(half - 1f, half - 1f), radius);
+                // Shade falls from the upper edge: the face has gone down behind its own rim.
+                float drop = Sdf.RoundBox(p + new Vector2(0f, 9f), Vector2.zero, new Vector2(half - 1f, half - 1f), radius);
+                float a = Mathf.Clamp01((drop + 12f) / 16f);
+                return new Color(0f, 0f, 0f, a * a * Mathf.Clamp01(0.5f - d));
             }, new Vector4(26, 26, 26, 26));
         }
 
@@ -476,19 +558,57 @@ namespace GaliosDen.Game.UI
                 filterMode = FilterMode.Bilinear,
                 hideFlags = HideFlags.DontUnloadUnusedAsset,
             };
+            // Three octaves: fine tooth, a softer fleck, and a slow stain that keeps a big card from looking printed.
+            var fine = Noise(size, size, 2166136261u);
+            var fleck = Noise(32, size, 40503u);
+            var stain = Noise(6, size, 9176u);
             var pixels = new Color32[size * size];
-            uint seed = 2166136261u;
             for (int i = 0; i < pixels.Length; i++)
             {
-                seed ^= (uint)i;
-                seed *= 16777619u;
-                seed ^= seed >> 13;
-                byte v = (byte)(seed & 0xFF);
-                pixels[i] = new Color32(v, v, v, (byte)(40 + (seed >> 8 & 0x3F)));
+                float v = fine[i] * 0.4f + fleck[i] * 0.3f + stain[i] * 0.3f;
+                v = Mathf.Clamp01((v - 0.5f) * 1.7f + 0.5f);
+                byte tone = v > 0.5f ? (byte)255 : (byte)0;
+                byte alpha = (byte)(Mathf.Abs(v - 0.5f) * 2f * (v > 0.5f ? 150f : 255f));
+                pixels[i] = new Color32(tone, tone, tone, alpha);
             }
 
             Grain.SetPixels32(pixels);
             Grain.Apply(false, true);
+        }
+
+        /// <summary>Smooth value noise of <paramref name="cells"/> cells across, tiling, one value a pixel.</summary>
+        private static float[] Noise(int cells, int size, uint seed)
+        {
+            var knots = new float[cells * cells];
+            for (int i = 0; i < knots.Length; i++)
+            {
+                seed ^= (uint)i;
+                seed *= 16777619u;
+                seed ^= seed >> 13;
+                knots[i] = (seed & 0xFFFF) / 65535f;
+            }
+
+            var values = new float[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                float fy = (float)y / size * cells;
+                int y0 = (int)fy;
+                float ty = fy - y0;
+                ty = ty * ty * (3f - 2f * ty);
+                for (int x = 0; x < size; x++)
+                {
+                    float fx = (float)x / size * cells;
+                    int x0 = (int)fx;
+                    float tx = fx - x0;
+                    tx = tx * tx * (3f - 2f * tx);
+                    int x1 = (x0 + 1) % cells, y1 = (y0 + 1) % cells;
+                    float low = Mathf.Lerp(knots[y0 * cells + x0], knots[y0 * cells + x1], tx);
+                    float high = Mathf.Lerp(knots[y1 * cells + x0], knots[y1 * cells + x1], tx);
+                    values[y * size + x] = Mathf.Lerp(low, high, ty);
+                }
+            }
+
+            return values;
         }
 
         // ---------- Atlas plumbing ----------

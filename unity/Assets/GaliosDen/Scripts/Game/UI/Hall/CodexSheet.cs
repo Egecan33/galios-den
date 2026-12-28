@@ -198,9 +198,7 @@ namespace GaliosDen.Game.UI
             Present(Mathf.Clamp(index, 0, list.Count - 1));
             if (!wasOpen)
             {
-                Motion.Kill(_group);
-                Motion.Fade(_group, 0f, 1f, 0.18f);
-                Motion.Scale(_panel, 0.94f, 1f, 0.24f, Ease.OutBackSoft);
+                SheetMotion.Arrive(_root, _group, _panel);
             }
         }
 
@@ -227,7 +225,7 @@ namespace GaliosDen.Game.UI
             else
             {
                 _ui.Play(UiCue.Click);
-                Motion.Fade(_group, _group.alpha, 0f, 0.14f, Ease.InCubic, 0f, true);
+                SheetMotion.Leave(_root, _group, _panel);
             }
 
             Closed?.Invoke();

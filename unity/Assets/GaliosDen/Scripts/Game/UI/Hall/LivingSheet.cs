@@ -50,7 +50,7 @@ namespace GaliosDen.Game.UI
             public Heir Person;
         }
 
-        public bool Open => _root.gameObject.activeSelf;
+        public bool Open => SheetMotion.Up(_root);
 
         /// <summary>The people listed, in order (tests).</summary>
         public IReadOnlyList<Heir> People => _people;
@@ -159,14 +159,13 @@ namespace GaliosDen.Game.UI
             _scroll.velocity = Vector2.zero;
             _root.gameObject.SetActive(true);
             _root.SetAsLastSibling();
-            Motion.Fade(_group, 0f, 1f, 0.2f);
-            Motion.Scale(_card, 0.94f, 1f, 0.28f, Ease.OutBack);
+            SheetMotion.Arrive(_root, _group, _card);
         }
 
         public void Close()
         {
             if (!Open) return;
-            _root.gameObject.SetActive(false);
+            SheetMotion.Leave(_root, _group, _card);
         }
 
         /// <summary>Picks a person as a tap on their row would (tests).</summary>

@@ -261,6 +261,7 @@ namespace GaliosDen.Game.UI
                 UiKit.SubCanvas(holder, true);
                 var sheet = UiKit.Stretch(holder, "Sheet");
                 _ui.Chrome.Dress(sheet, PanelStyle.Card);
+                Chrome.Warm(sheet, LightOf(tab));
                 // The heading's strip holds no card and no control: a tip chip shown over the page sits there (see TipLane).
                 var lane = UiKit.Rect(sheet, "TipLane", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0, TitleStrip), new Vector2(0.5f, 1f));
                 lane.anchorMin = new Vector2(0, 1);
@@ -284,6 +285,21 @@ namespace GaliosDen.Game.UI
             page.Init(_ui, this, body);
             _pages[(int)tab] = page;
             holder.gameObject.SetActive(false);
+        }
+
+        /// <summary>The one warm light each page stands in, so the pages can be told apart before a word is read.</summary>
+        private static Color LightOf(HallTab tab)
+        {
+            switch (tab)
+            {
+                case HallTab.Family: return Palette.Hex(0xE8876A).WithAlpha(0.24f); // the hearth the family sits round
+                case HallTab.Manor: return Palette.Hex(0xFF9A48).WithAlpha(0.24f); // lamplight in its windows
+                case HallTab.Armory: return Palette.Hex(0xFF7A3A).WithAlpha(0.22f); // the smith's coals
+                case HallTab.Codex: return Palette.Hex(0xF2D9A0).WithAlpha(0.2f); // a reading candle
+                case HallTab.Feats: return Palette.Hex(0xFFC94A).WithAlpha(0.24f); // struck gold
+                case HallTab.Curses: return Palette.Hex(0xE0443C).WithAlpha(0.26f); // embers
+                default: return UiColors.Sheen;
+            }
         }
 
         private void BuildHeader()
@@ -621,6 +637,7 @@ namespace GaliosDen.Game.UI
 
             if (!force) _ui.Play(UiCue.Tab);
             var previous = _tab;
+            int way = force ? 0 : Math.Sign(Array.IndexOf(TabOrder, tab) - Array.IndexOf(TabOrder, previous));
             _tab = tab;
             if (tab == HallTab.Family) SeeUnwed();
             for (int i = 0; i < _sheets.Length; i++)
@@ -634,21 +651,30 @@ namespace GaliosDen.Game.UI
             {
                 var old = Holder(previous);
                 Motion.Fade(old, old.alpha, 0f, 0.12f, Ease.InCubic, 0f, true);
+                Motion.MoveTo(_sheets[(int)previous], _rest[(int)previous] - new Vector2(way * PageLeave, 0f), 0.14f, Ease.InCubic);
             }
 
             var sheet = _sheets[(int)tab];
             sheet.gameObject.SetActive(true);
             sheet.SetAsLastSibling();
             var group = Holder(tab);
-            Motion.Fade(group, 0f, 1f, 0.2f, Ease.OutCubic, 0.04f);
+            Motion.Fade(group, 0f, 1f, 0.16f, Ease.OutCubic, 0.03f);
             var rest = _rest[(int)tab];
-            Motion.Move(sheet, rest + new Vector2(0, -26f), rest, 0.26f, Ease.OutBackSoft, 0.04f);
+            Motion.Move(sheet, rest + (way == 0 ? new Vector2(0, -26f) : new Vector2(way * PageArrive, 0f)), rest, 0.22f, Ease.OutBackSoft, 0.03f);
             float scrim = tab == HallTab.Descend ? 0f : 0.5f;
             Motion.Tint(_scrim, _scrim.color, new Color(0.02f, 0.01f, 0.04f, scrim), 0.25f);
             _underlineX.Target = TabX(tab);
             _pages[(int)tab].Refresh();
             _pages[(int)tab].Shown();
         }
+
+        /// <summary>
+        /// A page comes in from the side its tab is on and the old one goes out the other way,
+        /// so the bar and the pages read as one strip. Short moves: the new page is up in a quarter of a second.
+        /// </summary>
+        private const float PageArrive = 150f;
+
+        private const float PageLeave = 90f;
 
         private CanvasGroup Holder(HallTab tab)
         {

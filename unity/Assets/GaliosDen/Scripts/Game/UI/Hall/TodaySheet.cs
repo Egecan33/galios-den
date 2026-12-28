@@ -54,7 +54,7 @@ namespace GaliosDen.Game.UI
         private Coroutine _teaching;
         private int _signature = -1;
 
-        public bool Showing => _root != null && _root.gameObject.activeSelf;
+        public bool Showing => SheetMotion.Up(_root);
 
         public Page Current => _page;
 
@@ -122,8 +122,7 @@ namespace GaliosDen.Game.UI
             _root.gameObject.SetActive(true);
             SheetOrder.Front(_root, SheetOrder.Layer.Sheet);
             _family.Live.Refresh();
-            Motion.Fade(_group, 0f, 1f, 0.2f);
-            Motion.Move(_panel, new Vector2(0, -40), Vector2.zero, 0.3f, Ease.OutBackSoft);
+            SheetMotion.Arrive(_root, _group, _panel);
             Teach(LiveLesson.Today);
             Select(page, true);
         }
@@ -134,7 +133,7 @@ namespace GaliosDen.Game.UI
             _ui.Play(UiCue.Tab);
             HouseStyle.EndPreview();
             StopBoards();
-            _root.gameObject.SetActive(false);
+            SheetMotion.Leave(_root, _group, _panel);
         }
 
         public void Select(Page page, bool force = false)

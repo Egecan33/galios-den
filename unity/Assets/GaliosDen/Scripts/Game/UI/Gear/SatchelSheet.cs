@@ -36,7 +36,7 @@ namespace GaliosDen.Game.UI
         /// <summary>Raised when the sheet closes, so the fight can go on.</summary>
         public event Action Closed;
 
-        public bool Visible => _root.gameObject.activeSelf;
+        public bool Visible => SheetMotion.Up(_root);
 
         /// <summary>How many items the list shows.</summary>
         public int Shown { get; private set; }
@@ -122,16 +122,15 @@ namespace GaliosDen.Game.UI
 
             _root.gameObject.SetActive(true);
             SheetOrder.Front(_root, SheetOrder.Layer.Sheet);
-            Motion.Fade(_group, 0f, 1f, 0.18f);
-            Motion.Scale(_card, 0.94f, 1f, 0.28f, Ease.OutBack);
+            SheetMotion.Arrive(_root, _group, _card);
             for (int i = 0; i < count && i < 12; i++) _cards[i].Enter(0.08f + i * 0.04f);
             _ui.Play(UiCue.Click);
         }
 
         public void Close()
         {
-            if (!_root.gameObject.activeSelf) return;
-            _root.gameObject.SetActive(false);
+            if (!Visible) return;
+            SheetMotion.Leave(_root, _group, _card);
             _ui.Play(UiCue.Click);
             Closed?.Invoke();
         }

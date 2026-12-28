@@ -24,7 +24,7 @@ namespace GaliosDen.Game.UI
         public event Action Confirmed;
 
         /// <summary>True while the question waits for its answer.</summary>
-        public bool Asking => _root != null && _root.gameObject.activeSelf;
+        public bool Asking => SheetMotion.Up(_root);
 
         /// <summary>The danger answer (tests press it).</summary>
         public CarvedButton YesButton { get; private set; }
@@ -82,8 +82,7 @@ namespace GaliosDen.Game.UI
             _body.text = (string.IsNullOrEmpty(heir) ? "The heir comes home" : heir + " comes home") + " with nothing.\nThe gold and gear found below are lost.";
             _root.gameObject.SetActive(true);
             _root.SetAsLastSibling();
-            Motion.Fade(_group, 0f, 1f, 0.16f);
-            Motion.Scale(_card, 0.92f, 1f, 0.26f, Ease.OutBack);
+            SheetMotion.Arrive(_root, _group, _card);
         }
 
         /// <summary>Yes: the question closes and the owner drops the descent.</summary>
@@ -100,7 +99,7 @@ namespace GaliosDen.Game.UI
         {
             if (!Asking) return;
             _ui.Play(UiCue.Click);
-            Dismiss();
+            SheetMotion.Leave(_root, _group, _card);
         }
 
         /// <summary>Takes the question away without an answer (what it asked about is gone, or its screen opens anew).</summary>
