@@ -19,8 +19,6 @@ namespace GaliosDen.Game.World
 
         private static readonly Color Grass = Palette.Hex(0x453252);
         private static readonly Color Rock = Palette.Hex(0x575068);
-        private static readonly Color Mountain = Palette.Hex(0x4A3069);
-        private static readonly Color MountainLit = Palette.Hex(0x7A4A94);
         private static readonly Color Pine = Palette.Hex(0x2B2146);
         private static readonly Color PineTop = Palette.Hex(0x4A3A66);
         private static readonly Color Bark = Palette.Hex(0x2A1E1A);
