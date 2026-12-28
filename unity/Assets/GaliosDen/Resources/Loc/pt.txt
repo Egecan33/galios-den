@@ -408,11 +408,11 @@ msgstr "Passe por 15 andares com a classe da semana"
 
 #: Core/Live/HouseRank.cs:117
 msgid "+1 Focus at the start in open modes"
-msgstr "+1 de Foco no início, nos modos abertos"
+msgstr "+1 de Foco inicial nos modos abertos"
 
 #: Core/Live/HouseRank.cs:119
 msgid "Potions heal 10% more in open modes"
-msgstr "Poções curam 10% a mais nos modos abertos"
+msgstr "Poções curam 10% mais nos modos abertos"
 
 #: Core/Live/Leaderboards.cs:130
 msgid "This week"
@@ -640,7 +640,7 @@ msgstr "CORTE PERFEITO"
 
 #: Core/Runs/DenEventRun.cs:110
 msgid "KILL"
-msgstr "MATAR"
+msgstr "ABATE"
 
 #: Core/Runs/DenEventRun.cs:456
 msgid "something you never saw"
@@ -684,7 +684,7 @@ msgstr "uma poção de fúria"
 
 #: Core/Runs/DenEventRun.cs:571
 msgid "kills pay double on this floor"
-msgstr "cada morte paga em dobro neste andar"
+msgstr "cada abate paga em dobro neste andar"
 
 #: Core/Runs/DenEventRun.cs:574
 msgid "no ESCAPE at this floor's gate"
@@ -720,7 +720,7 @@ msgstr "Golpes BONS espetam você de volta"
 
 #: Core/World/Elites.cs:195
 msgid "Heals every turn"
-msgstr "Cura a cada vez"
+msgstr "Se cura a cada vez"
 
 #: Core/World/Elites.cs:197
 msgid "Eats your first slash each turn"
@@ -856,7 +856,7 @@ msgstr "OBSERVE"
 
 #: Game/Challenges/Views/ChainHaulView.cs:86
 msgid "CLEAN HAUL"
-msgstr "IÇADA LIMPA"
+msgstr "PUXADA LIMPA"
 
 #: Game/Challenges/Views/ChainHaulView.cs:86
 msgid "ONE SLIP"
@@ -868,7 +868,7 @@ msgstr "A CORRENTE ARREBENTOU"
 
 #: Game/Challenges/Views/ChainHaulView.cs:87
 msgid "HOLD TO HAUL"
-msgstr "SEGURE PARA IÇAR"
+msgstr "SEGURE PARA PUXAR"
 
 #: Game/Challenges/Views/ChantView.cs:271
 msgid "off by {0:0} ms"
@@ -1016,7 +1016,7 @@ msgstr "LADO ERRADO"
 
 #: Game/Challenges/Views/SpikeRunView.cs:61
 msgid "SPIKED"
-msgstr "ESPETADA"
+msgstr "ESPETOU"
 
 #: Game/Challenges/Views/SpikeRunView.cs:62
 msgid "UNTOUCHED"
@@ -1436,11 +1436,11 @@ msgstr "DESGASTA A CADA ANDAR"
 
 #: Game/UI/Gear/GearSheet.cs:401
 msgid "A shiny is rare. It is gone for good."
-msgstr "Um reluzente é raro. Some para sempre."
+msgstr "Um reluzente é raro. Não tem volta."
 
 #: Game/UI/Gear/GearSheet.cs:401
 msgid "It is gone for good."
-msgstr "Some para sempre."
+msgstr "Não tem volta."
 
 #: Game/UI/Gear/GearUi.cs:114
 msgid "1 item"
@@ -2574,7 +2574,7 @@ msgstr "Obra concluída"
 
 #: Game/UI/Hall/ManorPage.cs:241
 msgid "start at floor 1"
-msgstr "começar no andar 1"
+msgstr "começa no andar 1"
 
 #: Game/UI/Hall/ManorPage.cs:309
 msgid "STARTER"
@@ -3086,7 +3086,7 @@ msgstr "dano recebido"
 
 #: Game/UI/HeirPickerView.cs:598
 msgid "gold per kill"
-msgstr "ouro por morte"
+msgstr "ouro por abate"
 
 #: Game/UI/HeirPickerView.cs:599
 msgid "enemy speed"
@@ -3360,7 +3360,7 @@ msgstr "OURO GUARDADO"
 
 #: Game/UI/RunSummaryView.cs:136
 msgid "KILLS"
-msgstr "MORTES"
+msgstr "ABATES"
 
 #: Game/UI/RunSummaryView.cs:168
 msgid "FALLEN"
@@ -3396,7 +3396,7 @@ msgstr "Contando as casas rivais…"
 
 #: Game/UI/RunSummaryView.cs:312
 msgid ", a new place"
-msgstr ", posição nova"
+msgstr ", estreia no ranking"
 
 #: Game/UI/RunSummaryView.cs:348
 msgid "The First Keeper falls. The saga is ended."
@@ -3496,7 +3496,7 @@ msgstr "Fuga"
 
 #: Game/UI/StandingNotes.cs:132
 msgid "NEXT FIGHT: NO BLOWS"
-msgstr "PRÓXIMA LUTA: NENHUM GOLPE"
+msgstr "PRÓXIMA LUTA: SEM LEVAR GOLPE"
 
 #: Game/UI/StandingNotes.cs:67
 msgid "VOW"
@@ -4472,7 +4472,7 @@ msgstr "Golpe: Toque assim que o anel se fechar para aparar. Se deslizar, você 
 
 #: catalog: codex facts
 msgid "Gatekeeper Gabalio, a gatekeeper of the den."
-msgstr "Guardião Gabalio, dos guardiões do covil."
+msgstr "O Guardião Gabalio, dos guardiões do covil."
 
 #: catalog: codex facts
 msgid "GATEKEEPER: Red ring = heavy slam."
@@ -4504,7 +4504,7 @@ msgstr "Finta: Não toque no anel falso; responda ao anel rápido que vem logo d
 
 #: catalog: codex facts
 msgid "Bone Colossus, an undead of the den."
-msgstr "Colosso de Ossos, dos mortos-vivos do covil."
+msgstr "O Colosso de Ossos, dos mortos-vivos do covil."
 
 #: catalog: codex facts
 msgid "COLOSSAL: GOOD hits glance off. Go for PERFECT. Armored: GOOD hits glance off its armor and do little."
@@ -5172,7 +5172,7 @@ msgstr "Um Grau Mais Fundo"
 
 #: Core/World/DenEvents.cs:316; catalog: den events
 msgid "The air is wrong. These halls are a rank worse"
-msgstr "O ar está errado. Estes salões são um grau piores"
+msgstr "O ar está errado. Estes salões ficam um grau abaixo"
 
 #: Core/World/DenEvents.cs:316; catalog: den events
 msgid "than the stair promised, and the things here know it."
@@ -6152,7 +6152,7 @@ msgstr "Um soco. Faça o seu valer."
 
 #: Core/Meta/Renames.cs:15; catalog: enemies
 msgid "Gatekeeper Gabalio"
-msgstr "Guardião Gabalio"
+msgstr "O Guardião Gabalio"
 
 #: Core/Model/EnemyCatalog.cs:25; catalog: enemies
 msgid "GATEKEEPER"
@@ -6180,7 +6180,7 @@ msgstr "Hihihi. Aquilo foi um golpe? E ISTO?"
 
 #: Core/Model/EnemyCatalog.cs:34; catalog: enemies
 msgid "Bone Colossus"
-msgstr "Colosso de Ossos"
+msgstr "O Colosso de Ossos"
 
 #: Core/Model/EnemyCatalog.cs:35; catalog: enemies
 msgid "COLOSSAL"
@@ -6256,7 +6256,7 @@ msgstr "Portão Aberto"
 
 #: Core/Meta/Feats.cs:90; catalog: feats
 msgid "Defeat Gatekeeper Gabalio"
-msgstr "Derrote Guardião Gabalio"
+msgstr "Derrote o Guardião Gabalio"
 
 #: catalog: feats
 msgid "Hex Broken"
@@ -6416,7 +6416,7 @@ msgstr "À Prova de Provação"
 
 #: Core/Meta/Feats.cs:110; catalog: feats
 msgid "50 kills in one Gauntlet"
-msgstr "50 mortes em uma Provação"
+msgstr "50 abates em uma Provação"
 
 #: catalog: feats
 msgid "Boss Rusher"
@@ -6468,7 +6468,7 @@ msgstr "Paga do Coveiro"
 
 #: Core/Gear/GearCatalog.cs:208; catalog: gear
 msgid "Gold from kills +6%"
-msgstr "Ouro das mortes +6%"
+msgstr "Ouro dos abates +6%"
 
 #: Core/Gear/GearCatalog.cs:90; catalog: gear
 msgid "Tallow Dagger"
@@ -7096,7 +7096,7 @@ msgstr "Pé-Quente"
 
 #: Core/Lineage/GeneCatalog.cs:143; catalog: genes
 msgid "Potion drops x1.5, Gold Rats twice as common"
-msgstr "Poções caem x1,5, Ratos de Ouro duas vezes mais comuns"
+msgstr "Chance de cair poção x1,5, Ratos de Ouro duas vezes mais comuns"
 
 #: Core/Lineage/GeneCatalog.cs:143; catalog: genes
 msgid "Four-leaf charm"
@@ -7328,7 +7328,7 @@ msgstr "Mão Furada"
 
 #: Core/Lineage/GeneCatalog.cs:190; catalog: genes
 msgid "Potions slip 25% of the time; potion drops x1.6"
-msgstr "Poções escorregam da mão 25% das vezes; caem x1,6 mais"
+msgstr "Poções escorregam da mão 25% das vezes, mas aparecem x1,6 mais"
 
 #: Core/Lineage/GeneCatalog.cs:190; catalog: genes
 msgid "Bandaged hands"
@@ -7472,7 +7472,7 @@ msgstr "Pele Fina"
 
 #: Core/Lineage/GeneCatalog.cs:220; catalog: genes
 msgid "Chip damage, thorns and heavy slams hurt 1.5x as much"
-msgstr "Dano de raspão, espinhos e marretadas doem 1,5x mais"
+msgstr "Dano de raspão, espinhos e marretadas machucam x1,5"
 
 #: Core/Lineage/GeneCatalog.cs:220; catalog: genes
 msgid "Pink, sunburnt look"
@@ -7664,7 +7664,7 @@ msgstr "Bico Seco"
 
 #: Core/Lineage/GeneCatalog.cs:265; catalog: genes
 msgid "Never drinks rage; each rage potion found becomes 12 x floor gold"
-msgstr "Nunca bebe fúria; cada poção de fúria achada vira 12 x o andar em ouro"
+msgstr "Nunca bebe fúria; cada poção de fúria achada vira ouro (12 vezes o andar)"
 
 #: Core/Lineage/GeneCatalog.cs:265; catalog: genes
 msgid "Water flask"
@@ -7696,7 +7696,7 @@ msgstr "Gralha"
 
 #: Core/Lineage/GeneCatalog.cs:271; catalog: genes
 msgid "Kill gold +15%; event rooms never give potions"
-msgstr "Ouro das mortes +15%; salas de evento nunca dão poções"
+msgstr "Ouro dos abates +15%; salas de evento nunca dão poções"
 
 #: Core/Lineage/GeneCatalog.cs:271; catalog: genes
 msgid "Shiny trinkets"
@@ -7744,7 +7744,7 @@ msgstr "Junta-Tudo"
 
 #: Core/Lineage/GeneCatalog.cs:280; catalog: genes
 msgid "Event rooms twice as common; kill gold -10%"
-msgstr "Salas de evento duas vezes mais comuns; ouro das mortes -10%"
+msgstr "Salas de evento duas vezes mais comuns; ouro dos abates -10%"
 
 #: Core/Lineage/GeneCatalog.cs:280; catalog: genes
 msgid "Satchel of curios"
@@ -7920,7 +7920,7 @@ msgstr "Dente Afiado"
 
 #: Core/Lineage/GeneCatalog.cs:321; catalog: genes
 msgid "Every kill heals 8% of max HP; potions heal 30% less"
-msgstr "Cada morte cura 8% da vida máxima; poções curam 30% menos"
+msgstr "Cada abate cura 8% da vida máxima; poções curam 30% menos"
 
 #: Core/Lineage/GeneCatalog.cs:321; catalog: genes
 msgid "Pale, small fangs"
@@ -7932,7 +7932,7 @@ msgstr "Cara ou Coroa"
 
 #: Core/Lineage/GeneCatalog.cs:324; catalog: genes
 msgid "Every kill pays double or a quarter, even odds"
-msgstr "Cada morte paga o dobro ou um quarto, com chances iguais"
+msgstr "Cada abate paga o dobro ou um quarto, com chances iguais"
 
 #: Core/Lineage/GeneCatalog.cs:324; catalog: genes
 msgid "Dice on the belt"
@@ -8052,7 +8052,7 @@ msgstr "Aparecem três setas: deslize todas na ordem."
 
 #: Core/Meta/Lessons.cs:231; catalog: lessons
 msgid "That is the finisher, your biggest hit."
-msgstr "Esse é o golpe final, o seu maior golpe."
+msgstr "Esse é o golpe final, o mais forte que você tem."
 
 #: Core/Meta/Lessons.cs:232; catalog: lessons
 msgid "Focus and Ability"
@@ -8144,7 +8144,7 @@ msgstr "ELITE"
 
 #: Core/Meta/Lessons.cs:249; catalog: lessons
 msgid "A gold outline marks an elite: one extra trait and half again the health."
-msgstr "Um contorno dourado marca um elite: um traço a mais e uma vez e meia a vida."
+msgstr "Um contorno dourado marca um elite: um traço a mais e 50% mais vida."
 
 #: Core/Meta/Lessons.cs:250; catalog: lessons
 msgid "It adds one more attack to every combo."
@@ -8168,7 +8168,7 @@ msgstr "Feche o jogo no covil e o seu lugar fica guardado."
 
 #: Core/Meta/Lessons.cs:254; catalog: lessons
 msgid "Continue from the last room you cleared. A fight cut short starts again."
-msgstr "Continue da última sala que você passou. Uma luta interrompida recomeça."
+msgstr "Você continua da última sala vencida. Uma luta interrompida recomeça."
 
 #: Core/Meta/Lessons.cs:255; catalog: lessons
 msgid "Abandon ends the descent: nothing found below is kept."
@@ -8248,11 +8248,11 @@ msgstr "Um andar sem fim, com inimigos de todos os biomas e nenhuma saída."
 
 #: Core/Meta/Lessons.cs:272; catalog: lessons
 msgid "It gets harder every 5 kills, and a potion arrives every 10."
-msgstr "Fica mais difícil a cada 5 mortes, e uma poção chega a cada 10."
+msgstr "Fica mais difícil a cada 5 abates, e uma poção chega a cada 10."
 
 #: Core/Meta/Lessons.cs:273; catalog: lessons
 msgid "Your score is your kills. Fight until you fall."
-msgstr "Seus pontos são as suas mortes. Lute até cair."
+msgstr "Cada abate é um ponto. Lute até cair."
 
 #: catalog: lessons
 msgid "Classic"
@@ -8268,7 +8268,7 @@ msgstr "As regras originais: só ataques de Golpe e pesados, sem classes, genes 
 
 #: Core/Meta/Lessons.cs:276; catalog: lessons
 msgid "Gatekeeper Gabalio guards every third floor."
-msgstr "Guardião Gabalio guarda um a cada três andares."
+msgstr "O Guardião Gabalio guarda um a cada três andares."
 
 #: Core/Meta/Lessons.cs:277; catalog: lessons
 msgid "Your manor and heirlooms still help, and escaping banks your gold."
@@ -9567,7 +9567,7 @@ msgstr "Dentes Afiados"
 
 #: Core/Meta/DenLessons.cs:68; catalog: lessons
 msgid "Every kill heals you for 8% of your max HP."
-msgstr "Cada morte cura você em 8% da vida máxima."
+msgstr "Cada abate cura 8% da sua vida máxima."
 
 #: Core/Meta/DenLessons.cs:69; catalog: lessons
 msgid "Potions sit badly with you: they heal 30% less."
@@ -9579,7 +9579,7 @@ msgstr "Cara ou Coroa"
 
 #: Core/Meta/DenLessons.cs:71; catalog: lessons
 msgid "Every kill's gold is a toss: double or a quarter, at even odds."
-msgstr "O ouro de cada morte vai na moeda: o dobro ou um quarto, com chances iguais."
+msgstr "O ouro de cada abate vai na moeda: o dobro ou um quarto, com chances iguais."
 
 #: Core/Meta/DenLessons.cs:72; catalog: lessons
 msgid "Over a run it pays a little more. On one floor it may not."
@@ -9747,7 +9747,7 @@ msgstr "Vença um chefe"
 
 #: Core/Modes/GameModes.cs:191; catalog: modes
 msgid "One endless floor, enemies from every biome, harder every 5 kills, a potion every 10. Score: kills."
-msgstr "Um andar sem fim, inimigos de todos os biomas, mais difícil a cada 5 mortes, uma poção a cada 10. Pontos: mortes."
+msgstr "Um andar sem fim, inimigos de todos os biomas, mais difícil a cada 5 abates, uma poção a cada 10. Pontos: abates."
 
 #: Core/Modes/GameModes.cs:192; catalog: modes
 msgid "Reach floor 4"
@@ -9755,7 +9755,7 @@ msgstr "Chegue ao andar 4"
 
 #: Core/Modes/GameModes.cs:200; catalog: modes
 msgid "The original rules: Strike and Heavy only, Gatekeeper Gabalio every third floor, no classes or events."
-msgstr "As regras originais: só Golpe e pesados, Guardião Gabalio a cada três andares, sem classes nem eventos."
+msgstr "As regras originais: só Golpe e pesados, o Guardião Gabalio a cada três andares, sem classes nem eventos."
 
 #: Core/Modes/GameModes.cs:209; catalog: modes
 msgid "Practise any pattern or minigame you have met on a dummy. No damage, feedback after each try."
@@ -10363,7 +10363,7 @@ msgstr "Vencer o Cavaleiro Sombrio vale o dobro de Renome."
 
 #: Core/Live/Rotations.cs:214; catalog: weekly themes
 msgid "Delvers' Week"
-msgstr "Semana dos Escavadores"
+msgstr "Semana dos Exploradores"
 
 #: Core/Live/Rotations.cs:214; catalog: weekly themes
 msgid "Every floor cleared past the fifth is worth double Renown."
@@ -11255,7 +11255,7 @@ msgstr "começar a próxima luta com {0} de Foco"
 #. {0}: percent; den event stakes phrase
 #: Core/Runs/DenEventRun.cs:571
 msgid "kills pay {0}% more on this floor"
-msgstr "as mortes pagam {0}% mais neste andar"
+msgstr "os abates pagam {0}% mais neste andar"
 
 #. {0}: HP percent; {1}: damage percent (half of {0}); den event stakes phrase
 #: Core/Runs/DenEventRun.cs:572
@@ -11275,7 +11275,7 @@ msgstr "os inimigos batem {0}% mais forte até o fim da descida"
 #. {0}: percent; den event stakes phrase
 #: Core/Runs/DenEventRun.cs:576
 msgid "kills pay {0}% more until the run ends"
-msgstr "as mortes pagam {0}% mais até o fim da descida"
+msgstr "os abates pagam {0}% mais até o fim da descida"
 
 #. {0}: number of fights (3); {1}: percent of enemy HP; den event stakes phrase (the shade)
 #: Core/Runs/DenEventRun.cs:578
@@ -11325,7 +11325,7 @@ msgstr "inimigos +{0}% de dano"
 #. {0}: percent; den event result chip, keep short
 #: Core/Runs/DenEventRun.cs:676
 msgid "kill gold +{0}%"
-msgstr "ouro das mortes +{0}%"
+msgstr "ouro dos abates +{0}%"
 
 #. {0}: number of fights (3); den event result chip, keep short
 #: Core/Runs/DenEventRun.cs:681
@@ -11535,7 +11535,7 @@ msgstr "{boss} precisa cair para liberar."
 #. {boss}: boss name in capitals; Codex page kicker, capitals
 #: Game/UI/Hall/CodexBook.cs:1044
 msgid "SWORN AFTER {boss}"
-msgstr "SE JURA APÓS {boss}"
+msgstr "LIBERADA APÓS {boss}"
 
 #. {0}: most Blight points the pact condition adds; Codex page kicker, capitals
 #: Game/UI/Hall/CodexBook.cs:1044; Game/UI/Pact/PactSheet.cs:318; Game/UI/Pact/PactSheet.cs:319
@@ -11610,7 +11610,7 @@ msgstr "Conhecida por completo: {0} encontro."
 #. {0}: meetings so far; {1}: meetings needed; Codex creature fact
 #: Game/UI/Hall/CodexBook.cs:454
 msgid "Met {0} of the {1} times it takes to know it fully."
-msgstr "{0} dos {1} encontros que faltam para conhecê-la por completo."
+msgstr "{0} de {1} encontros para conhecê-la por completo."
 
 #. {0}: times met; same fact when the creature was also met as an elite
 #: Game/UI/Hall/CodexBook.cs:454; Game/UI/Hall/CodexBook.cs:455
@@ -11625,7 +11625,7 @@ msgstr "Conhecida por completo: {0} encontro. Já apareceu também como elite."
 #. {0}: meetings so far; {1}: meetings needed; same fact when also met as an elite
 #: Game/UI/Hall/CodexBook.cs:454; Game/UI/Hall/CodexBook.cs:455
 msgid "Met {0} of the {1} times it takes to know it fully. Met as an elite too."
-msgstr "{0} dos {1} encontros que faltam para conhecê-la por completo. Já apareceu também como elite."
+msgstr "{0} de {1} encontros para conhecê-la por completo. Já apareceu também como elite."
 
 #. {0}: meetings still needed to learn this fact; sealed Codex fact
 #: Game/UI/Hall/CodexBook.cs:469
@@ -11690,7 +11690,7 @@ msgstr "A patente máxima: {0} de Renome."
 #. {0}: renown earned into this rank; {1}: renown needed; Codex fact
 #: Game/UI/Hall/CodexBook.cs:904
 msgid "{0} of the {1} renown the next rank needs."
-msgstr "{0} do {1} de Renome que a próxima patente pede."
+msgstr "{0} dos {1} de Renome que a próxima patente pede."
 
 #. {0}: house rank number; label of a Codex fact and of a rank-track row
 #: Game/UI/Hall/CodexBook.cs:908; Game/UI/Hall/TodaySheet.cs:494
@@ -12030,7 +12030,7 @@ msgstr "{0} maldições +{1}% de ouro"
 #. {unlock}: the mode's unlock condition (a sentence from the mode catalog); denial toast
 #: Game/UI/Hall/DescendPage.cs:636
 msgid "Locked: {unlock}"
-msgstr "Bloqueado: {unlock}"
+msgstr "Trancado: {unlock}"
 
 #. {0}: generations in the family tree (2 or more; "1 generation" is its own text); Family summary line
 #: Game/UI/Hall/FamilyPage.cs:273
@@ -13435,7 +13435,7 @@ msgstr "Jurado com Praga {0}: pontos ×{1}"
 #. {bosses}: boss name(s), comma separated; {0}: gold; {1}: shards; run summary line
 #: Game/UI/RunSummaryView.cs:394
 msgid "Bounty paid for {bosses}: +{0} gold, +{1} shards"
-msgstr "Recompensa paga por {bosses}: +{0} de ouro, +{1} lascas"
+msgstr "Recompensa paga por {bosses|mid}: +{0} de ouro, +{1} lascas"
 
 #. {0}: gold the pact added; {1}: pact gold bonus in percent; run summary line
 #: Game/UI/RunSummaryView.cs:402
@@ -13640,7 +13640,7 @@ msgstr "Passou {0} ano. É o Ano {1} da Casa."
 #. {bosses}: one boss name or a list of them ("Galio and the Hexmother"), list joined in your language; heir story
 #: Core/Lineage/Heir.cs:356
 msgid "Beat {bosses}."
-msgstr "Venceu {bosses}."
+msgstr "Venceu {bosses|mid}."
 
 #. {heirlooms}: one heirloom ("the Gatekey") or a list of them, list joined in your language; heir story
 #: Core/Lineage/Heir.cs:363
@@ -14035,7 +14035,7 @@ msgstr "{sign}{n}% de ouro"
 #. {sign}: + or -; {n}: a number
 #: runtime (picker chips, Codex, music list)
 msgid "{sign}{n}% gold per kill"
-msgstr "{sign}{n}% de ouro por morte"
+msgstr "{sign}{n}% de ouro por abate"
 
 #. {sign}: + or -; {n}: a number
 #: runtime (picker chips, Codex, music list)
@@ -14408,7 +14408,7 @@ msgstr "Lições pela metade"
 #. {foe}: an enemy or boss name; a mark's effect
 #: Core/Lineage/FamilyChoices.cs
 msgid "+{0}% damage against {foe}"
-msgstr "+{0}% de dano contra {foe}"
+msgstr "+{0}% de dano contra {foe|mid}"
 
 #: Core/Lineage/FamilyChoices.cs
 msgid "+{0} might: the whole house brought them up"

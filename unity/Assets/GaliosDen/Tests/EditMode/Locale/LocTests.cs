@@ -266,9 +266,18 @@ msgstr """"
         [TestCase("<color=#FF3300>O Cavaleiro Sombrio</color>", "<color=#FF3300>do Cavaleiro Sombrio</color>")]
         public void Portuguese_de_joins_the_article_behind_it(string name, string expected)
         {
-            Assert.That(PortugueseContraction.WithDe(name), Is.EqualTo(expected));
             var slots = new Dictionary<string, string> { { "home", name } };
             Assert.That(Translator.Render("{home|de}", slots, "pt"), Is.EqualTo(expected));
+        }
+
+        [TestCase("O Guardião Gabalio", "o Guardião Gabalio")]
+        [TestCase("O Guardião Gabalio, a Bruxa-Mãe e O Colosso de Ossos", "o Guardião Gabalio, a Bruxa-Mãe e o Colosso de Ossos")]
+        [TestCase("Gabalio", "Gabalio")]
+        [TestCase("AS PROFUNDEZAS", "AS PROFUNDEZAS")]
+        public void Portuguese_articles_are_small_in_mid_sentence(string name, string expected)
+        {
+            var slots = new Dictionary<string, string> { { "boss", name } };
+            Assert.That(Translator.Render("{boss|mid}", slots, "pt"), Is.EqualTo(expected));
         }
 
         [Test]
