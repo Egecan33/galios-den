@@ -695,7 +695,9 @@ namespace GaliosDen.Game.Flow
                 case DuelEventKind.ComboStarted:
                             if (e.Amount > 1 && Enemy != null && Enemy.Alive)
                     {
-                        _c.Popups.Float($"COMBO x{e.Amount}", Enemy.Focus + Vector3.up * 1.5f + Vector3.left * 0.6f, Palette.Heavy, 48, 90f, 1.0f);
+                        // High under the enemy's trait line: the last verdict may still be fading where the words land.
+                        float under = _c.Popups.BottomOf(_c.Hud.EnemyNoteLabel);
+                        _c.Popups.Float($"COMBO x{e.Amount}", Enemy.Focus + Vector3.up * (under > 0f ? 8f : 1.5f), Palette.Heavy, 48, 40f, 1.0f, default, false, under);
                     }
 
                     break;

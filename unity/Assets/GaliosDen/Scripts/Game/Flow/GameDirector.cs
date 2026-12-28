@@ -72,7 +72,7 @@ namespace GaliosDen.Game.Flow
         private Coroutine _flow;
         private int _segment = int.MinValue;
         private float _publishIn;
-        private float _screenSince;
+        private float _screenFor;
         private int _runIndex;
         private string _lastOutcome = string.Empty;
         private GameModeId _mode = GameModeId.Bloodline;
@@ -508,6 +508,7 @@ namespace GaliosDen.Game.Flow
 
         private void Update()
         {
+            _screenFor += Mathf.Min(Time.unscaledDeltaTime, 0.1f); // the time it has been seen: a launch's long first frame is not a wait
             _c.Fx.Tick();
             _input.Poll();
             if (_input.Strike || _input.Confirm) _presenter.Speech.MoveOn();
@@ -653,7 +654,7 @@ namespace GaliosDen.Game.Flow
             _c.Hud.SetTrick(label, bargain);
         }
 
-        private bool AutopilotWaited(float seconds) => _autopilot != null && Time.unscaledTime - _screenSince > seconds;
+        private bool AutopilotWaited(float seconds) => _autopilot != null && _screenFor > seconds;
 
         /// <summary>
         /// Between runs the autopilot looks after its gear as a careful player
@@ -686,7 +687,7 @@ namespace GaliosDen.Game.Flow
         private void SetScreen(Screen screen)
         {
             _screen = screen;
-            _screenSince = Time.unscaledTime;
+            _screenFor = 0f;
             KeepAwake();
         }
 
@@ -1596,7 +1597,7 @@ namespace GaliosDen.Game.Flow
             _presenter.Speech.Expect(_run, _run.Floor + 1);
             while (_gateChoice == null)
             {
-                if (_autopilot != null && !_paused && Time.unscaledTime - _screenSince > 1.2f) _gateChoice = !_autopilot.ShouldEscape(_run) || !_run.CanEscape;
+                if (_autopilot != null && !_paused && _screenFor > 1.2f) _gateChoice = !_autopilot.ShouldEscape(_run) || !_run.CanEscape;
                 // A shut or sealed gate offers no way up, whatever was pressed.
                 if (_gateChoice == false && !_run.CanEscape) _gateChoice = null;
                 yield return null;

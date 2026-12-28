@@ -964,7 +964,7 @@ msgstr "LETZTER DIETRICH"
 
 #: Game/Challenges/Views/LockpickView.cs:55
 msgid "UNLOCKED"
-msgstr "GEÖFFNET"
+msgstr "OFFEN"
 
 #: Game/Challenges/Views/LockpickView.cs:56
 msgid "THE CHEST BITES"
