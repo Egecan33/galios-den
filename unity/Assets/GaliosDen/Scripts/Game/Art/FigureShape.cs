@@ -35,17 +35,26 @@ namespace GaliosDen.Game.Art
             Triangles = triangles;
             Along = along;
             Tints = tints;
-            for (int i = 0; i < vertices.Length; i++)
+            var low = vertices.Length > 0 ? vertices[0] : Vector3.zero;
+            var high = low;
+            foreach (var vertex in vertices)
             {
-                if (i == 0 || vertices[i].y < Foot) Foot = vertices[i].y;
-                if (i == 0 || vertices[i].y > Top) Top = vertices[i].y;
+                low = Vector3.Min(low, vertex);
+                high = Vector3.Max(high, vertex);
             }
+
+            Foot = low.y;
+            Top = high.y;
+            Middle = (low + high) * 0.5f;
         }
 
         /// <summary>The lowest and the highest point of the shape along its own Y.</summary>
         public float Foot { get; }
 
         public float Top { get; }
+
+        /// <summary>The middle of the box round the shape.</summary>
+        public Vector3 Middle { get; }
 
         /// <summary>The arrays of a shared mesh, with equal corners joined. Kept for good: only pass meshes that are built once.</summary>
         public static FigureShape Of(Mesh mesh)

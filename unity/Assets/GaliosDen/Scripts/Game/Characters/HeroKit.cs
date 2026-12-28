@@ -318,7 +318,7 @@ namespace GaliosDen.Game.Characters
         private bool Cut(Transform root, Part part)
         {
             if (float.IsNegativeInfinity(CutBelow)) return false;
-            var middle = part.Local.MultiplyPoint3x4(part.Mesh.bounds.center);
+            var middle = part.Local.MultiplyPoint3x4(part.Shape.Middle);
             return root.InverseTransformPoint(part.Pivot.TransformPoint(middle)).y < CutBelow;
         }
 

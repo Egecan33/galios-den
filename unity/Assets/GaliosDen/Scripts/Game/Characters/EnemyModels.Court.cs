@@ -312,7 +312,7 @@ namespace GaliosDen.Game.Characters
             var shadeSoft = Palette.Hex(0x4A3460);
 
             // High enough that the smoke of neither twin reaches into the floor.
-            var pair = Part(f, f.Root, "Pair", new Vector3(0, 1.06f, 0));
+            var pair = Part(f, f.Root, "Pair", new Vector3(0, 1.11f, 0));
             rig.body = pair;
             Transform armA = null;
             for (int t = 0; t < 2; t++)

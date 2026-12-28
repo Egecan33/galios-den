@@ -134,6 +134,38 @@ namespace GaliosDen.Game.Art
         }
 
         /// <summary>
+        /// Appends what is here already once more, upside down under still water at <paramref name="level"/> and as
+        /// strong as <paramref name="share"/>. What lies on the water or in it has no image.
+        /// </summary>
+        public void AppendImage(float level, float share)
+        {
+            int corners = _triangles.Count;
+            var image = new Dictionary<int, int>();
+            for (int i = 0; i < corners; i += 3)
+            {
+                int a = _triangles[i], b = _triangles[i + 1], c = _triangles[i + 2];
+                if (Mathf.Min(_vertices[a].y, Mathf.Min(_vertices[b].y, _vertices[c].y)) < level + 0.05f) continue;
+                a = Image(a);
+                b = Image(b);
+                c = Image(c);
+                _triangles.Add(a);
+                _triangles.Add(c);
+                _triangles.Add(b);
+            }
+
+            int Image(int corner)
+            {
+                if (image.TryGetValue(corner, out int at)) return at;
+                var p = _vertices[corner];
+                var n = _normals[corner];
+                var color = _colors[corner];
+                image[corner] = at = _vertices.Count;
+                Add(new Vector3(p.x, level * 2f - p.y, p.z), new Vector3(n.x, -n.y, n.z), new Color(color.r, color.g, color.b, color.a * share), _uvs[corner]);
+                return at;
+            }
+        }
+
+        /// <summary>
         /// Appends a solid as masonry: with its material, its distance to the
         /// edges of each face and, where <paramref name="shade"/> is given, its
         /// shade and lamplight. Long edges are halved until none passes

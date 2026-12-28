@@ -116,6 +116,10 @@ namespace GaliosDen.Game.World
         private Transform _stairs;
         private Transform _vista;
         private WorldBaker.Baked _vistaBaked;
+
+        /// <summary>The Deep's water: one sheet as long as the corridor, ending where its last segment ends.</summary>
+        private Transform _water;
+        private Mesh _waterMesh;
         private float _followZ;
         private bool _hasExit;
         private float _exitTarget;
@@ -307,6 +311,7 @@ namespace GaliosDen.Game.World
                 _segments.Remove(key);
             }
 
+            if (_water != null) _water.localPosition = new Vector3(0, 0, (last + 1) * SegmentLength);
             _ambience.localPosition = new Vector3(0, 0, z);
             if (_vista != null) _vista.localPosition = new Vector3(0, 0, VistaZ(z + VistaAhead));
             CarryFarLight();
@@ -404,6 +409,7 @@ namespace GaliosDen.Game.World
             _segments.Clear();
             foreach (var baked in _cache.Values) baked.Release();
             _cache.Clear();
+            DrainWater();
             if (_dresser != null) _dresser.Release();
 
             _biome = theme;
@@ -523,8 +529,9 @@ namespace GaliosDen.Game.World
                 _kit.Muted = false;
             }
 
-            if (cached) WorldBaker.Attach(staticRoot, baked, _kit.Art);
-            else _cache[variant] = baked = WorldBaker.Bake(staticRoot, _kit.Art);
+            if (cached) WorldBaker.Attach(staticRoot, baked, _kit.Art, false);
+            else _cache[variant] = baked = WorldBaker.Bake(staticRoot, _kit.Art, sheet: false);
+            if (_water == null && baked.Mirror.HasValue) FillWater(baked);
             foreach (var mesh in segment.Scratch) WorldKit.Discard(mesh);
 
             // The segment's baked glow breathes as one, out of step with its neighbours.
@@ -537,10 +544,26 @@ namespace GaliosDen.Game.World
             return root.gameObject;
         }
 
+        /// <summary>Lays the water under the whole corridor: it is the same in every segment, so one sheet serves them all.</summary>
+        private void FillWater(WorldBaker.Baked baked)
+        {
+            _waterMesh = WorldBaker.Sheet(baked, Behind + Ahead + 3, SegmentLength);
+            _water = WorldBaker.Renderer(transform, "Water", _waterMesh, _kit.Art.Water).transform;
+        }
+
+        private void DrainWater()
+        {
+            if (_water != null) WorldKit.Discard(_water.gameObject);
+            WorldKit.Discard(_waterMesh);
+            _water = null;
+            _waterMesh = null;
+        }
+
         private void OnDestroy()
         {
             foreach (var baked in _cache.Values) baked.Release();
             _cache.Clear();
+            WorldKit.Discard(_waterMesh);
             _vistaBaked?.Release();
             _vistaBaked = null;
             if (_dressers == null) return;

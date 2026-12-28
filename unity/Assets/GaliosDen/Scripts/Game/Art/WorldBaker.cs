@@ -55,16 +55,20 @@ namespace GaliosDen.Game.Art
         /// <summary>Water wider than this (metres) mirrors the place; a puddle only catches the lamps.</summary>
         private const float MirrorWidth = 4f;
 
+        /// <summary>How much of a glow is left in its image: what the water's skin lets through at the angle a corridor is seen from.</summary>
+        private const float ImageGlow = 0.6f;
+
         /// <summary>Editor audits only: sees each root with its parts still separate, just before they are baked.</summary>
         public static System.Action<Transform> BeforeBake { get; set; }
 
         /// <summary>Bakes every toon, additive and haze part under the root, removes them, and attaches the result.</summary>
         /// <param name="focus">For open country (the Hall): the box, in the root's frame, that gets baked shade. Places of room size need none.</param>
         /// <param name="groups">Parts whose vertices should be found again after the bake (<see cref="Baked.Spans"/>), each with its group's number. The meshes come out the same with or without.</param>
-        public static Baked Bake(Transform root, GameArt art, Bounds? focus = null, IReadOnlyDictionary<Transform, int> groups = null)
+        /// <param name="sheet">False when one sheet of water runs through many roots (<see cref="Sheet"/>): then none of them gets its own.</param>
+        public static Baked Bake(Transform root, GameArt art, Bounds? focus = null, IReadOnlyDictionary<Transform, int> groups = null, bool sheet = true)
         {
             var baked = Collect(root, art, WorldShade.Enabled ? new WorldShade() : null, focus, groups);
-            Attach(root, baked, art);
+            Attach(root, baked, art, sheet);
             return baked;
         }
 
@@ -130,12 +134,18 @@ namespace GaliosDen.Game.Art
             var baked = new Baked
             {
                 Solid = solid.VertexCount > 0 ? solid.ToMesh(root.name + " (solid)") : null,
-                Glow = glow.VertexCount > 0 ? glow.ToMesh(root.name + " (glow)") : null,
                 Haze = haze.VertexCount > 0 ? haze.ToMesh(root.name + " (haze)") : null,
                 Water = water.VertexCount > 0 ? water.ToMesh(root.name + " (water)") : null,
             };
             baked.Spans.AddRange(spans);
-            if (baked.Water != null && baked.Water.bounds.size.x > MirrorWidth) baked.Mirror = baked.Water.bounds.center.y;
+            if (baked.Water != null && baked.Water.bounds.size.x > MirrorWidth)
+            {
+                baked.Mirror = baked.Water.bounds.center.y;
+                // The lamps' own light in the water goes into the glow mesh, upside down: drawn with it, it costs nothing more.
+                glow.AppendImage(baked.Mirror.Value, ImageGlow);
+            }
+
+            baked.Glow = glow.VertexCount > 0 ? glow.ToMesh(root.name + " (glow)") : null;
             return baked;
         }
 
@@ -188,20 +198,32 @@ namespace GaliosDen.Game.Art
         }
 
         /// <summary>Adds renderers for already baked meshes under a root: how a cached segment is reused.</summary>
-        public static void Attach(Transform root, Baked baked, GameArt art)
+        public static void Attach(Transform root, Baked baked, GameArt art, bool sheet = true)
         {
             if (baked.Solid != null) Renderer(root, "Baked", baked.Solid, art.Masonry);
             if (baked.Glow != null) Renderer(root, "BakedGlow", baked.Glow, art.glowAdditive);
             if (baked.Haze != null) Renderer(root, "BakedHaze", baked.Haze, art.glowAlpha);
-            if (baked.Water != null) Renderer(root, "BakedWater", baked.Water, art.Water);
-            if (baked.Mirror.HasValue) AttachImage(root, baked, art, baked.Mirror.Value);
+            if (baked.Water != null && (sheet || !baked.Mirror.HasValue)) Renderer(root, "BakedWater", baked.Water, art.Water);
+            if (baked.Mirror.HasValue) AttachImage(root, baked, art, baked.Mirror.Value, false);
+        }
+
+        /// <summary>
+        /// One sheet of water as long as <paramref name="count"/> segments of <paramref name="length"/> metres, for a
+        /// corridor whose segments all hold the same water: one draw instead of one for each. Ends at the root's z = 0.
+        /// </summary>
+        public static Mesh Sheet(Baked baked, int count, float length)
+        {
+            var sheet = new WorldMeshBuilder();
+            for (int i = 1; i <= count; i++) sheet.Append(baked.Water, Matrix4x4.Translate(new Vector3(0, 0, -i * length)), Color.white, true);
+            return sheet.ToMesh("Water");
         }
 
         /// <summary>Hangs the image of a baked place under the water at <paramref name="level"/> (in the root's frame).</summary>
-        public static void AttachImage(Transform root, Baked baked, GameArt art, float level)
+        /// <param name="glow">False when the glow mesh holds its own image already.</param>
+        public static void AttachImage(Transform root, Baked baked, GameArt art, float level, bool glow = true)
         {
             if (baked.Solid != null) Turn(Renderer(root, "Image", baked.Solid, art.Mirror));
-            if (baked.Glow != null) Turn(Renderer(root, "ImageGlow", baked.Glow, art.MirrorGlow));
+            if (glow && baked.Glow != null) Turn(Renderer(root, "ImageGlow", baked.Glow, art.MirrorGlow));
 
             void Turn(Renderer image)
             {

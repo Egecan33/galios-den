@@ -274,14 +274,14 @@ namespace GaliosDen.Game.Characters
             var teeth = Palette.Hex(0xEDE4D4);
             var spot = Palette.Hex(0x7AF0FF);
 
-            // The tail coils on the floor behind, its end a little up, so it clears the floor when the leech reels.
+            // The tail coils behind and curls up towards its end, so it clears the floor when the leech leans back.
             var body = Part(f, f.Root, "Body", new Vector3(0, 0, 0.3f));
             rig.body = body;
             for (int i = 0; i < 7; i++)
             {
                 float a = i * 0.55f;
                 float r = 0.3f - i * 0.03f;
-                var at = new Vector3(Mathf.Sin(a) * 0.32f, r * 0.8f + 0.02f * i, 0.1f + i * 0.1f + Mathf.Cos(a) * 0.08f);
+                var at = new Vector3(Mathf.Sin(a) * 0.32f, r * 0.8f + (i == 0 ? 0f : 0.02f + 0.03f * i), 0.1f + i * 0.1f + Mathf.Cos(a) * 0.08f);
                 k.Ball(body, at, new Vector3(r * 2f, r * 1.6f, r * 2f), i % 2 == 0 ? hide : Palette.Hex(0x573E72));
                 if (i % 2 == 0) k.Ball(body, at + new Vector3(r * 0.8f, r * 0.4f, 0), Vector3.one * 0.045f, spot, emission: 0.6f);
             }

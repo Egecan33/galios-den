@@ -54,6 +54,8 @@ namespace GaliosDen.Game.Tests
             yield return UiHarness.Load(family => family.TutorialDone = true);
             yield return UiHarness.Resolution(780, 1688);
             var c = UiHarness.Context;
+            // The same partner every time: its meshes are worn all along, so it is neither the grump nor the vampire the cache test waits for.
+            GameDirector.Current.NextSparringEnemy = new StandardEnemy(EnemyCatalog.Find("skeletons"), 1, 0, new SeededRandom(1));
             c.Hall.DescendPage.Choose(GameModeId.TrainingYard);
             c.Hall.PressDescend();
             float until = Time.realtimeSinceStartup + 30f;
