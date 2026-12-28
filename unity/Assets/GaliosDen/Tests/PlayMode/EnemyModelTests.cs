@@ -81,17 +81,24 @@ namespace GaliosDen.Game.Tests
             var paint = new System.Collections.Generic.List<Color>();
             foreach (var definition in EnemyCatalog.All())
             {
+                int figures = 0;
                 foreach (var filter in _cast.Enemy(_holder, definition).GetComponentsInChildren<MeshFilter>(true))
                 {
-                    string where = definition.Id + ": " + filter.transform.parent.name;
+                    string where = definition.Id + ": " + filter.transform.parent.name + "/" + filter.name;
+                    // Paint is what the toon shader reads; a glow or an unswung weapon's trail may well be black and clear.
+                    var drawn = filter.GetComponent<MeshRenderer>();
+                    bool painted = drawn != null && drawn.sharedMaterial != null && drawn.sharedMaterial.shader.name.Contains("Toon");
                     filter.sharedMesh.GetVertices(points);
                     foreach (var p in points) Assert.That(float.IsNaN(p.x + p.y + p.z), Is.False, where + " has a broken point");
                     filter.sharedMesh.GetNormals(points);
                     foreach (var n in points) Assert.That(float.IsNaN(n.x + n.y + n.z), Is.False, where + " has a broken normal");
                     filter.sharedMesh.GetColors(paint);
                     // Packed into bytes, a colour that was not a number comes out as pure black, which no paint is.
-                    foreach (var c in paint) Assert.That(c.r + c.g + c.b, Is.GreaterThan(0f), where + " has a broken colour");
+                    foreach (var c in paint) Assert.That(float.IsNaN(c.r + c.g + c.b + c.a) || (painted && c.r + c.g + c.b <= 0f), Is.False, where + " has a broken colour");
+                    if (painted) figures++;
                 }
+
+                Assert.That(figures, Is.GreaterThan(0), definition.Id + " has paint to look at");
             }
         }
 
