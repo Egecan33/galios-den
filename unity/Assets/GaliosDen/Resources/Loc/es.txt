@@ -14847,7 +14847,7 @@ msgstr "Lleva tu casa a otro dispositivo"
 
 #. Settings, under Save backup, on Safari only
 msgid "This browser clears it after a week away"
-msgstr "Este navegador la borra tras una semana sin entrar"
+msgstr "Este navegador la borra en 7 días"
 
 #. The backup page's title
 msgid "SAVE BACKUP"

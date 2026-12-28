@@ -14831,11 +14831,11 @@ msgstr "Haus sichern"
 
 #. Settings, under Save backup
 msgid "Take your house to another device"
-msgstr "Nimm dein Haus auf ein anderes Gerät mit"
+msgstr "Haus auf ein anderes Gerät mitnehmen"
 
 #. Settings, under Save backup, on Safari only
 msgid "This browser clears it after a week away"
-msgstr "Dieser Browser löscht es nach einer Woche Pause"
+msgstr "Dieser Browser löscht es nach 7 Tagen"
 
 #. The backup page's title
 msgid "SAVE BACKUP"

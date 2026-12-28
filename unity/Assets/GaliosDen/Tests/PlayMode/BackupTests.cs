@@ -317,6 +317,12 @@ namespace GaliosDen.Game.Tests
             foreach (var (width, height) in Sizes)
             {
                 yield return UiHarness.Resolution(width, height);
+                c.Pause.Show();
+                yield return UiHarness.Wait(0.4f);
+                yield return UiHarness.Capture($"keep-pause-{language}-{width}x{height}");
+                problems.AddRange(UiHarness.TextProblems(c.Pause.transform, 29.4f * 1080f / ((RectTransform)c.Ui.Overlay.root).rect.width).Select(p => $"pause {width}x{height}: {p}"));
+                c.Pause.Hide();
+                yield return UiHarness.Wait(0.4f);
                 c.Settings.Show(true, false);
                 yield return UiHarness.Wait(0.4f);
                 yield return UiHarness.Capture($"keep-settings-{language}-{width}x{height}");
@@ -342,6 +348,7 @@ namespace GaliosDen.Game.Tests
                     Canvas.ForceUpdateCanvases();
                     var parts = names.Select(n => (n, (RectTransform)card.Find(n))).ToList();
                     var found = ResetProgressTests.Overlaps(card, parts);
+                    found.AddRange(card.GetComponentsInChildren<TMPro.TMP_Text>().Where(t => t.isTextTruncated || t.isTextOverflowing).Select(t => $"cut off: {t.name} \"{t.text}\""));
                     found.AddRange(ResetProgressTests.Overflows(card));
                     found.AddRange(UiHarness.TextProblems(card, 29.4f * 1080f / ((RectTransform)c.Ui.Overlay.root).rect.width));
                     problems.AddRange(found.Select(p => $"{what} {width}x{height}: {p}"));

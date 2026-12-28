@@ -211,7 +211,7 @@ namespace GaliosDen.Game.UI
         }
 
         /// <summary>The two buttons share the numbers' width.</summary>
-        private const float ShareWidth = 200f, ContinueWidth = 1000f - ShareWidth - 24f;
+        private const float ShareWidth = 224f, ContinueWidth = 1000f - ShareWidth - 24f;
 
         public void Show(RunEnd end, RunSummary summary, Heir heir)
         {

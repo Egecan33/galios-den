@@ -209,7 +209,8 @@ namespace GaliosDen.Core.Locale
                 }
 
                 var local = new Dictionary<string, string>(Slots.Count, StringComparer.Ordinal);
-                foreach (var pair in Slots) local[pair.Key] = translator.Slot(pair.Value, 0);
+                // A number stays as it is: Fill writes it the language's way, and twice made 15 of 1.5.
+                foreach (var pair in Slots) local[pair.Key] = Translator.IsNumber(pair.Value) ? pair.Value : translator.Slot(pair.Value, 0);
                 return translator.Fill(target, local);
             }
         }
