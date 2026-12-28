@@ -165,11 +165,8 @@ namespace GaliosDen.Game.Characters
                 // Grey locks either side of the face, tucked under the hat.
                 k.Pill(head, new Vector3(0.175f * s, -0.03f, -0.04f), new Vector3(0.09f, 0.17f, 0.12f), Hex(0xCFC4D8), new Vector3(6, 0, 7f * s));
                 k.Pill(head, new Vector3(0.165f * s, -0.08f, 0.05f), new Vector3(0.1f, 0.19f, 0.13f), Hex(0xA89AB8), new Vector3(-4, 0, 9f * s));
-                // The back of the head: hair to the collar, so nothing bald shows under the hat from behind.
-                k.Pill(head, new Vector3(0.09f * s, -0.07f, 0.12f), new Vector3(0.13f, 0.2f, 0.13f), Hex(0xA89AB8), new Vector3(-8, 0, 5f * s));
             }
 
-            k.Pill(head, new Vector3(0, -0.09f, 0.145f), new Vector3(0.12f, 0.22f, 0.11f), Hex(0xBFB2CC), new Vector3(-9, 0, 0));
             CartoonEyes(f, head, new Vector3(0, 0.045f, -0.152f), 0.078f, 0.105f, Hex(0x7A3FC0), 0.4f);
             k.Box(head, new Vector3(0, -0.125f, -0.155f), new Vector3(0.1f, 0.02f, 0.02f), Hex(0x5A2438));
 
