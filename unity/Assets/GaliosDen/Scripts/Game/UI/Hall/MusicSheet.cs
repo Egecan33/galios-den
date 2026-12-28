@@ -78,7 +78,7 @@ namespace GaliosDen.Game.UI
             var title = _ui.Type.Text(_card, "Title", "MUSIC", TextStyle.Subheading, top, new Vector2(0, -66), new Vector2(800, 64));
             _ui.Type.Gold(title, glow: false);
             title.characterSpacing = 6f;
-            var by = _ui.Type.Text(_card, "By", "Music by Egecan Aktan", TextStyle.Caption, top, new Vector2(0, -116), new Vector2(800, 42));
+            var by = _ui.Type.Text(_card, "By", "Music by Egecan Aktan", TextStyle.Caption, top, new Vector2(0, -121), new Vector2(800, 42));
             by.color = TypeKit.Parchment;
             by.fontSize = UiSpace.MinText;
             _ui.Chrome.Divider(_card, top, new Vector2(0, -146), 600f, 0.6f);
