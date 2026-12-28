@@ -2388,7 +2388,7 @@ msgstr "Pode descer"
 
 #: Game/UI/Hall/FamilyPage.cs:784
 msgid "Too young"
-msgstr "Ainda não tem idade"
+msgstr "Jovem demais"
 
 #: Game/UI/Hall/FamilyPage.cs:786
 msgid "Fell"
@@ -5088,7 +5088,7 @@ msgstr "As gemas se soltam. O andar não perdoa."
 
 #: Core/World/DenEvents.cs:287; catalog: den events
 msgid "Bow and pass"
-msgstr "Fazer uma reverência e passar"
+msgstr "Curvar-se e passar"
 
 #: Core/World/DenEvents.cs:287; catalog: den events
 msgid "You bow. Nothing moves."
@@ -7100,7 +7100,7 @@ msgstr "Chance de cair poção x1,5, Ratos de Ouro duas vezes mais comuns"
 
 #: Core/Lineage/GeneCatalog.cs:143; catalog: genes
 msgid "Four-leaf charm"
-msgstr "Amuleto de trevo de quatro folhas"
+msgstr "Trevo de quatro folhas"
 
 #: catalog: genes
 msgid "Stonehide"
@@ -7168,11 +7168,11 @@ msgstr "Botas macias, passo leve"
 
 #: catalog: genes
 msgid "Bookworm"
-msgstr "Rato de Biblioteca"
+msgstr "Devora-Livros"
 
 #: Core/Lineage/GeneCatalog.cs:158; catalog: genes
 msgid "the Bookworm"
-msgstr "Rato de Biblioteca"
+msgstr "Devora-Livros"
 
 #: Core/Lineage/GeneCatalog.cs:159; catalog: genes
 msgid "Sigil, Chant and Rune Door get 25% more time"
@@ -7408,7 +7408,7 @@ msgstr "Falta de Jeito"
 
 #: Core/Lineage/GeneCatalog.cs:207; catalog: genes
 msgid "the Clumsy"
-msgstr "Desastre Ambulante"
+msgstr "Trapalhada"
 
 #: Core/Lineage/GeneCatalog.cs:208; catalog: genes
 msgid "10% of slashes slip, whatever the timing"
@@ -7496,11 +7496,11 @@ msgstr "Mãos que tremem"
 
 #: catalog: genes
 msgid "Restless"
-msgstr "Bicho-Carpinteiro"
+msgstr "Sem Sossego"
 
 #: Core/Lineage/GeneCatalog.cs:225; catalog: genes
 msgid "the Restless"
-msgstr "Bicho-Carpinteiro"
+msgstr "Sem Sossego"
 
 #: Core/Lineage/GeneCatalog.cs:226; catalog: genes
 msgid "Everything is 5% faster"
@@ -7676,7 +7676,7 @@ msgstr "Hipocondria"
 
 #: Core/Lineage/GeneCatalog.cs:267; catalog: genes
 msgid "the Worrier"
-msgstr "Farmácia Ambulante"
+msgstr "Mil Remédios"
 
 #: Core/Lineage/GeneCatalog.cs:268; catalog: genes
 msgid "A health potion drinks itself when HP falls under 30%; potion drops +20%"
@@ -7684,7 +7684,7 @@ msgstr "Uma poção de vida se bebe sozinha quando a vida cai abaixo de 30%; po�
 
 #: Core/Lineage/GeneCatalog.cs:268; catalog: genes
 msgid "Scarf, pill pouch"
-msgstr "Cachecol, bolsinha de remédios"
+msgstr "Cachecol e bolsinha de remédios"
 
 #: catalog: genes
 msgid "Magpie"
@@ -7708,7 +7708,7 @@ msgstr "Paranoia"
 
 #: Core/Lineage/GeneCatalog.cs:273; catalog: genes
 msgid "the Paranoid"
-msgstr "Pulga Atrás da Orelha"
+msgstr "Pé Atrás"
 
 #: Core/Lineage/GeneCatalog.cs:274; catalog: genes
 msgid "Every tell shows 0.15 s earlier, but decoy rings appear now and then (tapping one is a Whiff)"
@@ -10965,27 +10965,27 @@ msgstr "Caiu no andar {0}"
 #. {house}: house name; leaderboard row with the worn title
 #: Core/Live/HouseLive.cs:422; Core/Live/Leaderboards.cs:254
 msgid "House {house} the Wanderer"
-msgstr "Casa {house} a Errante"
+msgstr "Casa {house}, a Errante"
 
 #. {house}: house name; leaderboard row with the worn title
 #: Core/Live/HouseLive.cs:422; Core/Live/Leaderboards.cs:254
 msgid "House {house} the Steadfast"
-msgstr "Casa {house} a Firme"
+msgstr "Casa {house}, a Firme"
 
 #. {house}: house name; leaderboard row with the worn title
 #: Core/Live/HouseLive.cs:422; Core/Live/Leaderboards.cs:254
 msgid "House {house} the Dauntless"
-msgstr "Casa {house} a Destemida"
+msgstr "Casa {house}, a Destemida"
 
 #. {house}: house name; leaderboard row with the worn title
 #: Core/Live/HouseLive.cs:422; Core/Live/Leaderboards.cs:254
 msgid "House {house} the Bold"
-msgstr "Casa {house} a Audaz"
+msgstr "Casa {house}, a Audaz"
 
 #. {house}: house name; leaderboard row with the worn title
 #: Core/Live/HouseLive.cs:422; Core/Live/Leaderboards.cs:254
 msgid "House {house} the Deep Delver"
-msgstr "Casa {house} a Abissal"
+msgstr "Casa {house}, a Abissal"
 
 #. {house}: house name; leaderboard row with the worn title
 #: Core/Live/HouseLive.cs:422; Core/Live/Leaderboards.cs:254
@@ -10995,7 +10995,7 @@ msgstr "Casa {house} da Temporada"
 #. {house}: house name; leaderboard row with the worn title
 #: Core/Live/HouseLive.cs:422; Core/Live/Leaderboards.cs:254
 msgid "House {house} the Undying"
-msgstr "Casa {house} a Imortal"
+msgstr "Casa {house}, a Imortal"
 
 #. {0}: gold amount; reward label, keep short
 #: Core/Live/Rewards.cs:93
@@ -13705,7 +13705,7 @@ msgstr "{heir} Pé Leve"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Bookworm"
-msgstr "{heir} Rato de Biblioteca"
+msgstr "{heir} Devora-Livros"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13785,7 +13785,7 @@ msgstr "{heir} Estômago Fraco"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Clumsy"
-msgstr "{heir} Desastre Ambulante"
+msgstr "{heir} Trapalhada"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13815,7 +13815,7 @@ msgstr "{heir} Mãos Trêmulas"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Restless"
-msgstr "{heir} Bicho-Carpinteiro"
+msgstr "{heir} Sem Sossego"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13860,7 +13860,7 @@ msgstr "{heir} Bico Seco"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Worrier"
-msgstr "{heir} Farmácia Ambulante"
+msgstr "{heir} Mil Remédios"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
@@ -13870,7 +13870,7 @@ msgstr "{heir} Gralha"
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs
 msgid "{heir} the Paranoid"
-msgstr "{heir} Pulga Atrás da Orelha"
+msgstr "{heir} Pé Atrás"
 
 #. {heir}: a person's name; heir title from the first gene's epithet; shown on cards, credits, shade name, inside other texts
 #: Core/Lineage/Heir.cs:237; Core/Lineage/GeneCatalog.cs

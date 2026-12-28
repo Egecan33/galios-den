@@ -140,4 +140,4 @@ Criaturas, chefes, lugares, itens, genes, construções, títulos de música: si
 | lessons / teacher / pupil | lições / quem ensina / quem aprende |
 | It says: | Costuma dizer: |
 | {heir} the Knight … the Bard | {heir} do Escudo, do Florete, da Marreta, dos Frascos, do Alaúde |
-| {heir} the (gene epithet) | apelido sem artigo e sem gênero: “{heir} Olho de Águia”, “{heir} Pé-Quente”, “{heir} Rato de Biblioteca” |
+| {heir} the (gene epithet) | apelido sem artigo e sem gênero: “{heir} Olho de Águia”, “{heir} Pé-Quente”, “{heir} Devora-Livros” |
