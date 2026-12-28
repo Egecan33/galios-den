@@ -246,6 +246,23 @@ msgstr """"
             Assert.That(LangRules.Percent(english, language), Is.EqualTo(expected));
         }
 
+        [TestCase("Today: 4th, up from 8th, passed 3 houses", "Bugün: 8. sıradan 4. sıraya, 3 hane geride")]
+        [TestCase("Today: 21st, a new place", "Bugün: 21. sıra, ilk kez listede")]
+        [TestCase("Today: 2nd, up from 3rd", "Bugün: 3. sıradan 2. sıraya")]
+        public void A_place_on_a_board_keeps_its_dot_in_Turkish(string english, string expected)
+        {
+            Loc.Reset();
+            Loc.Register(LocInventory.Table("tr"));
+            try
+            {
+                Assert.That(Loc.TranslatorFor("tr").Translate(english), Is.EqualTo(expected));
+            }
+            finally
+            {
+                Loc.Reset();
+            }
+        }
+
         [TestCase("3", TurkishSuffix.Case.Locative, "3'te")]
         [TestCase("3", TurkishSuffix.Case.Dative, "3'e")]
         [TestCase("6", TurkishSuffix.Case.Dative, "6'ya")]

@@ -596,6 +596,9 @@ namespace GaliosDen.Game.UI
             _boardLine.fontSize = UiSpace.MinText;
             _boardLine.color = TypeKit.Parchment;
             _boardLine.textWrappingMode = TextWrappingModes.NoWrap;
+            _boardLine.enableAutoSizing = true; // a long board name and a long house name shrink a little before anything is cut
+            _boardLine.fontSizeMin = 24f;
+            _boardLine.fontSizeMax = UiSpace.MinText;
             _boardLine.overflowMode = TextOverflowModes.Ellipsis;
             _live.gameObject.SetActive(false);
         }

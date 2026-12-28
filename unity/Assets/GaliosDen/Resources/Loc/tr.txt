@@ -13320,42 +13320,42 @@ msgstr "{0} görev ilerledi"
 #. {board}: leaderboard title; {place}, {before}: new and old place as ordinals (3rd, 12th); run summary
 #: Game/UI/RunSummaryView.cs:312
 msgid "{board}: {place}, up from {before}"
-msgstr "{board}: {place} sıra, {before} sıradan yükseldin"
+msgstr "{board}: {before}. sıradan {place}. sıraya"
 
 #. {board}: leaderboard title; {place}: place as an ordinal (3rd); first entry on that board; run summary
 #: Game/UI/RunSummaryView.cs:312
 msgid "{board}: {place}, a new place"
-msgstr "{board}: {place} sıra, ilk kez listede"
+msgstr "{board}: {place}. sıra, ilk kez listede"
 
 #. {board}: leaderboard title; {place}: place as an ordinal; {house}: a rival house's name; run summary
 #: Game/UI/RunSummaryView.cs:312; Game/UI/RunSummaryView.cs:313
 msgid "{board}: {place}, passed {house}"
-msgstr "{board}: {place} sıra, {house} geride kaldı"
+msgstr "{board}: {place}. sıra, {house} geride"
 
 #. {board}: leaderboard title; {place}: place as an ordinal; {0}: rival houses overtaken (2 or more); run summary
 #: Game/UI/RunSummaryView.cs:312; Game/UI/RunSummaryView.cs:313
 msgid "{board}: {place}, passed {0} houses"
-msgstr "{board}: {place} sıra, {0} hane geride kaldı"
+msgstr "{board}: {place}. sıra, {0} hane geride"
 
 #. {board}: leaderboard title; {place}, {before}: new and old place (ordinals); {house}: a rival house's name; run summary
 #: Game/UI/RunSummaryView.cs:312; Game/UI/RunSummaryView.cs:313
 msgid "{board}: {place}, up from {before}, passed {house}"
-msgstr "{board}: {place} sıra, {before} sıradan yükseldin, {house} geride kaldı"
+msgstr "{board}: {before}. sıradan {place}. sıraya, {house} geride"
 
 #. {board}: leaderboard title; {place}, {before}: new and old place (ordinals); {0}: houses overtaken; run summary
 #: Game/UI/RunSummaryView.cs:312; Game/UI/RunSummaryView.cs:313
 msgid "{board}: {place}, up from {before}, passed {0} houses"
-msgstr "{board}: {place} sıra, {before} sıradan yükseldin, {0} hane geride kaldı"
+msgstr "{board}: {before}. sıradan {place}. sıraya, {0} hane geride"
 
 #. {board}: leaderboard title; {place}: place (ordinal); {house}: a rival house's name; run summary
 #: Game/UI/RunSummaryView.cs:312; Game/UI/RunSummaryView.cs:313
 msgid "{board}: {place}, a new place, passed {house}"
-msgstr "{board}: {place} sıra, ilk kez listede, {house} geride kaldı"
+msgstr "{board}: {place}. sıra, ilk kez listede, {house} geride"
 
 #. {board}: leaderboard title; {place}: place (ordinal); {0}: houses overtaken; run summary
 #: Game/UI/RunSummaryView.cs:312; Game/UI/RunSummaryView.cs:313
 msgid "{board}: {place}, a new place, passed {0} houses"
-msgstr "{board}: {place} sıra, ilk kez listede, {0} hane geride kaldı"
+msgstr "{board}: {place}. sıra, ilk kez listede, {0} hane geride"
 
 #. {0}: a place ending in 1 (1st, 21st); ordinal written by Game/UI/Hall/LiveBoards.cs:50
 #: Game/UI/RunSummaryView.cs:312
