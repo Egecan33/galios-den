@@ -30,7 +30,7 @@ namespace GaliosDen.Game.UI
         /// <summary>A language was chosen (its code).</summary>
         public event Action<string> Chosen;
 
-        public bool Open => _root.gameObject.activeSelf;
+        public bool Open => SheetMotion.Up(_root);
 
         public RectTransform Card => _card;
 
@@ -88,8 +88,7 @@ namespace GaliosDen.Game.UI
             _root.gameObject.SetActive(true);
             _root.SetAsLastSibling();
             FitCard();
-            Motion.Fade(_group, 0f, 1f, 0.2f);
-            Motion.Scale(_card, 0.92f, 1f, 0.28f, Ease.OutBack);
+            SheetMotion.Arrive(_root, _group, _card);
         }
 
         /// <summary>Picks a language (a tap on its row, or a test).</summary>
@@ -106,7 +105,7 @@ namespace GaliosDen.Game.UI
         {
             if (!Open) return;
             _ui.Play(UiCue.Click);
-            _root.gameObject.SetActive(false);
+            SheetMotion.Leave(_root, _group, _card);
         }
 
         private void Mark()

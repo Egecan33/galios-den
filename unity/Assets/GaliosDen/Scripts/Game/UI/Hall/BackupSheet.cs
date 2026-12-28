@@ -60,7 +60,7 @@ namespace GaliosDen.Game.UI
         /// <summary>The player said yes. False when there was no room, and nothing changed.</summary>
         public Func<SaveService.BackupHouse, bool> Replace { get; set; }
 
-        public bool Open => _root.gameObject.activeSelf;
+        public bool Open => SheetMotion.Up(_root);
 
         /// <summary>True while the two houses are shown and the sheet asks.</summary>
         public bool Asking => _ask.gameObject.activeSelf;
@@ -197,8 +197,7 @@ namespace GaliosDen.Game.UI
             _root.gameObject.SetActive(true);
             _root.SetAsLastSibling();
             Fit(_card);
-            Motion.Fade(_group, 0f, 1f, 0.2f);
-            Motion.Scale(_card, _card.localScale.x * 0.92f, _card.localScale.x, 0.28f, Ease.OutBack);
+            SheetMotion.Arrive(_root, _group, _card);
         }
 
         private void Refresh()
@@ -215,7 +214,7 @@ namespace GaliosDen.Game.UI
             if (!Open) return;
             _ui.Play(UiCue.Click);
             if (Asking) Keep();
-            else _root.gameObject.SetActive(false);
+            else SheetMotion.Leave(_root, _group, _card);
         }
 
         private void Fit(RectTransform card)

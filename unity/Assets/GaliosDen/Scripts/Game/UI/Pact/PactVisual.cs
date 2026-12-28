@@ -85,6 +85,60 @@ namespace GaliosDen.Game.UI
             Draw(Time.unscaledTime + _phase);
         }
 
+        // ---------- Wax ----------
+
+        private Image _cracks, _stamp;
+        private float _burn;
+        private Color _hot;
+
+        /// <summary>How hot the seal is, 0 (cold wax) to 1 (tests read it).</summary>
+        public float Burn => _burn;
+
+        /// <summary>
+        /// Turns the plate into a seal pressed in wax: grey and cold while the condition is not
+        /// sworn, in the condition's colour once it is, with cracks that glow the more the hotter
+        /// it burns. The picture keeps moving on it.
+        /// </summary>
+        public void Press(UiContext ui, Color wax, float burn)
+        {
+            var rt = (RectTransform)transform;
+            if (_cracks == null)
+            {
+                _plate.sprite = WaxArt.Lump;
+                Size(_plate, 1.22f, 1.22f);
+                _plate.rectTransform.localRotation = Quaternion.Euler(0f, 0f, (_kind * 47 % 21) - 10f);
+                _cracks = Piece(ui, rt, WaxArt.Cracks, 1.22f, Color.clear);
+                _cracks.rectTransform.localRotation = Quaternion.Euler(0f, 0f, _kind * 77f);
+                _cracks.transform.SetSiblingIndex(_plate.transform.GetSiblingIndex() + 1);
+                // The stamp's own depth: the picture's shadow, down and to the right of it.
+                _stamp = Piece(ui, rt, _icon.sprite, 0.5f, Color.black);
+                _stamp.transform.SetSiblingIndex(_icon.transform.GetSiblingIndex());
+            }
+
+            _burn = Mathf.Clamp01(burn);
+            bool lit = _burn > 0f;
+            _plate.color = lit ? Color.Lerp(Color.Lerp(wax, Color.black, 0.42f), new Color(0.72f, 0.12f, 0.1f), 0.2f) : Color.Lerp(Palette.Hex(0x50465E), wax, 0.2f);
+            _ink = lit ? Color.Lerp(wax, Color.white, 0.55f) : Color.Lerp(Palette.Hex(0x9A8FAA), wax, 0.35f);
+            _hot = Color.Lerp(Palette.Hex(0xFFB24A), wax, 0.3f);
+            Draw(Motion.Reduced ? 0.6f : Time.unscaledTime + _phase);
+        }
+
+        /// <summary>The heat runs through the cracks, never quite still.</summary>
+        private void DrawWax(float time)
+        {
+            float flicker = 0.8f + 0.2f * Mathf.Sin(time * 2.3f) * Mathf.Sin(time * 3.7f + 1f);
+            _cracks.color = _hot.WithAlpha(_burn <= 0f ? 0f : (0.35f + 0.65f * _burn) * flicker);
+            _glow.color = _hot.WithAlpha(_burn * 0.55f * flicker);
+            Size(_glow, 1.5f + _burn * 0.9f, 1.5f + _burn * 0.9f);
+            var icon = _icon.rectTransform;
+            var stamp = _stamp.rectTransform;
+            stamp.anchoredPosition = icon.anchoredPosition + new Vector2(_size * 0.018f, -_size * 0.024f);
+            stamp.sizeDelta = icon.sizeDelta;
+            stamp.localScale = icon.localScale;
+            stamp.localRotation = icon.localRotation;
+            _stamp.color = new Color(0.05f, 0.02f, 0.05f, 0.6f * _icon.color.a);
+        }
+
         private Vector2 At(float x, float y) => new Vector2(x * _size, y * _size);
 
         private void Size(Image image, float w, float h) => image.rectTransform.sizeDelta = new Vector2(w * _size, h * _size);
@@ -117,6 +171,12 @@ namespace GaliosDen.Game.UI
         }
 
         private void Draw(float time)
+        {
+            DrawPicture(time);
+            if (_cracks != null) DrawWax(time);
+        }
+
+        private void DrawPicture(float time)
         {
             Reset();
             float t = time % 2f / 2f;

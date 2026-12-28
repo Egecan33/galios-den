@@ -43,7 +43,7 @@ namespace GaliosDen.Game.UI
         private CanvasGroup _group;
         private readonly KeyRow[] _pads = new KeyRow[Rows.Length];
 
-        public bool Open => _root.gameObject.activeSelf;
+        public bool Open => SheetMotion.Up(_root);
 
         public RectTransform Card => _card;
 
@@ -132,15 +132,14 @@ namespace GaliosDen.Game.UI
             float room = ((RectTransform)_root.parent).rect.height - 60f;
             float scale = room > 0f ? Mathf.Min(1f, room / (CardHeight + 60f)) : 1f;
             _card.localScale = new Vector3(scale, scale, 1f);
-            Motion.Fade(_group, 0f, 1f, 0.2f);
-            Motion.Scale(_card, 0.92f * scale, scale, 0.28f, Ease.OutBack);
+            SheetMotion.Arrive(_root, _group, _card);
         }
 
         public void Close()
         {
             if (!Open) return;
             _ui.Play(UiCue.Click);
-            _root.gameObject.SetActive(false);
+            SheetMotion.Leave(_root, _group, _card);
         }
     }
 }

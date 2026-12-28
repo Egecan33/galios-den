@@ -291,8 +291,7 @@ namespace GaliosDen.Game.UI
             Say(null);
             MarkLanguage();
 
-            Motion.Fade(_group, 0f, 1f, 0.2f);
-            Motion.Scale(_card, 0.9f, 1f, 0.3f, Ease.OutBack);
+            SheetMotion.Arrive(_root, _group, _card);
         }
 
         /// <summary>Leaves a renaming without changing the name. The first naming cannot be left this way.</summary>
@@ -307,7 +306,7 @@ namespace GaliosDen.Game.UI
         {
             Open = false;
             if (_field.isFocused) _field.DeactivateInputField();
-            Motion.Fade(_group, 1f, 0f, 0.16f, Ease.InCubic, 0f, true);
+            SheetMotion.Leave(_root, _group, _card);
         }
 
         private void TapOutside()

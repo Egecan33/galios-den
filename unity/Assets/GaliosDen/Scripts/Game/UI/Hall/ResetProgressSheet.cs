@@ -139,7 +139,7 @@ namespace GaliosDen.Game.UI
             _root.gameObject.SetActive(true);
             _root.SetAsLastSibling();
             ShowStep(1);
-            Motion.Fade(_group, 0f, 1f, 0.16f);
+            SheetMotion.Arrive(_root, _group, _panel);
         }
 
         /// <summary>No, at any step: nothing changes.</summary>
@@ -149,7 +149,7 @@ namespace GaliosDen.Game.UI
             _ui.Play(UiCue.Click);
             Step = 0;
             _hold.Release();
-            _root.gameObject.SetActive(false);
+            SheetMotion.Leave(_root, _group, _panel);
         }
 
         /// <summary>The step's confirming control was used: the next question, or after the third, the reset.</summary>
@@ -160,6 +160,7 @@ namespace GaliosDen.Game.UI
             {
                 _ui.Play(UiCue.Click);
                 ShowStep(Step + 1);
+                SheetMotion.Settle(_root);
                 Motion.Shake(_panel, 10f, 0.3f);
                 return;
             }

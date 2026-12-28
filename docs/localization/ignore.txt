@@ -318,3 +318,13 @@ Keys
 KeyboardHead
 ControllerHead
 Hall growth
+# 1.0 screens: names of objects, meshes and textures
+Medal
+Sheen
+WaxLump
+WaxCracks
+Carved
+CarvedEdge
+GD_StageBowl
+GD_StageHeadstone
+GD_StageSky

@@ -32,7 +32,7 @@ namespace GaliosDen.Game.UI
         private RectTransform _content;
         private ScrollRect _scroll;
 
-        public bool Open => _root.gameObject.activeSelf;
+        public bool Open => SheetMotion.Up(_root);
 
         public static HeirCard Create(UiContext ui)
         {
@@ -178,8 +178,7 @@ namespace GaliosDen.Game.UI
             _content.anchoredPosition = Vector2.zero;
             _scroll.velocity = Vector2.zero;
 
-            Motion.Fade(_group, 0f, 1f, 0.2f);
-            Motion.Scale(_card, 0.9f, 1f, 0.32f, Ease.OutBack);
+            SheetMotion.Arrive(_root, _group, _card);
             Motion.Scale((RectTransform)_portrait.transform, 0.6f, 1f, 0.4f, Ease.OutBack, 0.08f);
             MagicText.On(_name).SpellIn(0.03f, false, 4f, 0.24f);
         }
@@ -226,8 +225,7 @@ namespace GaliosDen.Game.UI
         {
             if (!Open) return;
             _ui.Play(UiCue.Click);
-            Motion.Fade(_group, 1f, 0f, 0.16f, Ease.InCubic, 0f, true);
-            Motion.ScaleTo(_card, 0.94f, 0.16f, Ease.InCubic);
+            SheetMotion.Leave(_root, _group, _card);
         }
 
         // ---------- Shared builders (the picker uses them too) ----------

@@ -42,7 +42,7 @@ namespace GaliosDen.Game.UI
         /// <summary>The Hall's music was chosen: empty for its own track, <see cref="MusicKeys.Shuffle"/>, or a track key.</summary>
         public event Action<string> ChoiceChanged;
 
-        public bool Open => _root.gameObject.activeSelf;
+        public bool Open => SheetMotion.Up(_root);
 
         /// <summary>The Hall's music as the sheet shows it.</summary>
         public string Choice => _choice;
@@ -116,8 +116,7 @@ namespace GaliosDen.Game.UI
             _root.SetAsLastSibling();
             FitCard();
             _scroll.verticalNormalizedPosition = 1f;
-            Motion.Fade(_group, 0f, 1f, 0.2f);
-            Motion.Scale(_card, 0.92f, 1f, 0.28f, Ease.OutBack);
+            SheetMotion.Arrive(_root, _group, _card);
         }
 
         /// <summary>Closes the list; a track being tried stops and the music goes back to what should be playing.</summary>
@@ -126,7 +125,7 @@ namespace GaliosDen.Game.UI
             if (!Open) return;
             _music?.EndPreview();
             _ui.Play(UiCue.Click);
-            _root.gameObject.SetActive(false);
+            SheetMotion.Leave(_root, _group, _card);
         }
 
         /// <summary>Tries a track, or stops trying it (tests and a tap on the row).</summary>

@@ -59,7 +59,7 @@ namespace GaliosDen.Game.UI
         /// <summary>The person tapped.</summary>
         public event Action<Heir> Picked;
 
-        public bool Open => _root.gameObject.activeSelf;
+        public bool Open => SheetMotion.Up(_root);
 
         /// <summary>The people listed, in the order shown (tests).</summary>
         public IReadOnlyList<Heir> People => _people;
@@ -144,13 +144,13 @@ namespace GaliosDen.Game.UI
             _root.gameObject.SetActive(true);
             _root.SetAsLastSibling();
             Fill();
-            Motion.Fade(_group, 0f, 1f, 0.2f);
+            SheetMotion.Arrive(_root, _group, _panel);
         }
 
         public void Close()
         {
             if (!Open) return;
-            _root.gameObject.SetActive(false);
+            SheetMotion.Leave(_root, _group, _panel);
         }
 
         public void Sort(CandidateSort sort)

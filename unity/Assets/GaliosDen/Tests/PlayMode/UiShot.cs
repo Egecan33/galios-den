@@ -38,9 +38,9 @@ namespace GaliosDen.Game.Tests
         [UnityTest, Timeout(120000)]
         public IEnumerator Shot(
             [Values("descend", "family", "armory", "shrine", "manor", "codex", "feats", "curses", "gearsheet", "reveal", "codexentry",
-                "heircard", "today", "pact", "settings", "language", "music", "housename", "summary", "escaped", "chronicle", "picker", "match",
+                "heircard", "today", "pact", "sworn", "settings", "language", "music", "housename", "summary", "escaped", "chronicle", "picker", "match",
                 "pause", "gate", "event", "hud", "lesson", "blind")] string screen,
-            [Values("en-844", "en-664", "tr-664", "de-664", "es-664")] string at)
+            [Values("en-844", "en-664", "tr-664", "de-664", "es-664", "tr-844", "de-844", "en-1920", "tr-1920", "de-1920")] string at)
         {
             if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GALIOS_GALLERY"))) Assert.Ignore("Set GALIOS_GALLERY=1 to render the screens.");
             UiHarness.Language = at.Substring(0, 2);
@@ -55,7 +55,9 @@ namespace GaliosDen.Game.Tests
                 family.Receive(GearItem.Create("bone-handled-axe", GearRarity.Legendary, 0, true));
                 family.EquipBest();
             });
-            yield return UiHarness.Resolution(780, int.Parse(at.Substring(3)) * 2);
+            // A phone's height in CSS pixels at 390 wide, or 1920: the plain 1080x1920 screen.
+            int tall = int.Parse(at.Substring(3));
+            yield return tall == 1920 ? UiHarness.Resolution(1080, 1920) : UiHarness.Resolution(780, tall * 2);
             yield return UiHarness.Wait(1.0f);
             yield return Open(screen);
 
@@ -137,10 +139,19 @@ namespace GaliosDen.Game.Tests
                     yield return UiHarness.Wait(0.9f);
                     break;
                 case "pact":
+                case "sworn":
                     yield return Tab(HallTab.Descend);
                     family.Pact.Opened = true;
                     hall.DescendPage.Refresh();
                     hall.DescendPage.OpenPact();
+                    if (screen == "sworn")
+                    {
+                        foreach (var id in new[] { PactConditionId.WhettedFangs, PactConditionId.WhettedFangs, PactConditionId.WhettedFangs, PactConditionId.BloatedFlesh, PactConditionId.WitheredHeir, PactConditionId.GateToll, PactConditionId.GateToll })
+                        {
+                            hall.DescendPage.PactSheet.Nudge(id, +1);
+                        }
+                    }
+
                     yield return UiHarness.Wait(0.9f);
                     break;
                 case "settings":

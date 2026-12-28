@@ -47,6 +47,13 @@ namespace GaliosDen.Game.UI
         private readonly CarvedButton[] _tabs = new CarvedButton[5];
         private ScrollRect _scroll;
         private RectTransform _content;
+        private RectTransform _hearthFrame;
+        private SceneStage _hearth;
+        private string _hearthOf;
+
+        /// <summary>The hearth over the first page (tests read it).</summary>
+        public SceneStage Hearth => _hearth;
+
         private readonly List<GameObject> _rows = new List<GameObject>();
         private Page _page = Page.Today;
         private LessonCard _lessonCard;
@@ -54,7 +61,7 @@ namespace GaliosDen.Game.UI
         private Coroutine _teaching;
         private int _signature = -1;
 
-        public bool Showing => _root != null && _root.gameObject.activeSelf;
+        public bool Showing => SheetMotion.Up(_root);
 
         public Page Current => _page;
 
@@ -112,6 +119,16 @@ namespace GaliosDen.Game.UI
             CarvedButton.SameSize(_tabs);
 
             _scroll = UiKit.Scroll(_panel, "Body", new Vector4(26, 26, 26, 322), out _content);
+            Chrome.Warm(_panel, Palette.Flame.WithAlpha(0.2f));
+
+            // The hearth stands at the head of the day; it scrolls away with the page and is not drawn while it is out of sight.
+            var art = _hearth = SceneStage.Create(_content, "HearthPicture", new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 320f));
+            _hearthFrame = art.Rect;
+            _hearthFrame.anchorMin = new Vector2(0f, 1f);
+            _hearthFrame.anchorMax = new Vector2(1f, 1f);
+            _hearthFrame.pivot = new Vector2(0.5f, 1f);
+            Chrome.SetIn(_hearthFrame, UiColors.ObsidianTop);
+            _hearthFrame.gameObject.SetActive(false);
         }
 
         // ---------- Showing ----------
@@ -122,8 +139,7 @@ namespace GaliosDen.Game.UI
             _root.gameObject.SetActive(true);
             SheetOrder.Front(_root, SheetOrder.Layer.Sheet);
             _family.Live.Refresh();
-            Motion.Fade(_group, 0f, 1f, 0.2f);
-            Motion.Move(_panel, new Vector2(0, -40), Vector2.zero, 0.3f, Ease.OutBackSoft);
+            SheetMotion.Arrive(_root, _group, _panel);
             Teach(LiveLesson.Today);
             Select(page, true);
         }
@@ -134,7 +150,7 @@ namespace GaliosDen.Game.UI
             _ui.Play(UiCue.Tab);
             HouseStyle.EndPreview();
             StopBoards();
-            _root.gameObject.SetActive(false);
+            SheetMotion.Leave(_root, _group, _panel);
         }
 
         public void Select(Page page, bool force = false)
@@ -165,6 +181,7 @@ namespace GaliosDen.Game.UI
             if (signature == _signature) return;
             _signature = signature;
             Clear();
+            _hearthFrame.gameObject.SetActive(_page == Page.Today);
             float y = 6f;
             switch (_page)
             {
@@ -308,6 +325,7 @@ namespace GaliosDen.Game.UI
             var hearth = live.Hearth;
             int day = live.Day;
             bool canClaim = live.CanClaimHearth;
+            PaintHearth(ref y, canClaim);
 
             var card = Card(ref y, 384f, "Hearth");
             var left = new Vector2(0, 1);
@@ -316,7 +334,10 @@ namespace GaliosDen.Game.UI
             if (canClaim && !Motion.Reduced) Motion.Punch((RectTransform)medallion.transform, 0.08f, 0.4f);
             Line(card, "The Hearth", left, new Vector2(190 + 230, -52), 460, 38, TypeKit.Ivory, TextStyle.BodyStrong);
             int streak = hearth.ShownStreak(day);
-            Line(card, streak > 0 ? $"Streak {streak} days  ·  best {hearth.BestStreak}" : "Light it today to start a streak", left, new Vector2(190 + 230, -100), 460, 30, TypeKit.Parchment);
+            var streakLine = Line(card, streak > 0 ? $"Streak {streak} days  ·  best {hearth.BestStreak}" : "Light it today to start a streak", left, new Vector2(190 + 243, -100), 486, 30, TypeKit.Parchment);
+            streakLine.enableAutoSizing = true; // the German line is a hair longer than its room
+            streakLine.fontSizeMin = 28f;
+            streakLine.fontSizeMax = 30f;
 
             // This week's seven days: lit where a gift was taken, ringed for today.
             int first = LiveCalendar.FirstDayOfWeek(live.Week);
@@ -351,7 +372,7 @@ namespace GaliosDen.Game.UI
                     taken ? Palette.Flame.WithAlpha(0.9f) : next ? UiColors.Gold : UiColors.Ivory.WithAlpha(0.16f), true);
             }
 
-            var claim = Action(card, "ClaimGift", canClaim ? "CLAIM" : "TAKEN", new Vector2(1, 1), new Vector2(-150, -96), new Vector2(240, 110),
+            var claim = Action(card, "ClaimGift", canClaim ? "CLAIM" : "TAKEN", new Vector2(1, 1), new Vector2(-164, -96), new Vector2(276, 110),
                 canClaim ? ButtonKind.Primary : ButtonKind.Secondary, ClaimGift, canClaim ? IconId.Flame : IconId.Check);
             if (!canClaim) claim.SetLocked($"Come back in {LiveCalendar.HoursToNextDay(_family.Clock.UtcNow)} h for the next gift");
 
@@ -374,6 +395,31 @@ namespace GaliosDen.Game.UI
             return y;
         }
 
+        /// <summary>The hearth itself: the fire by the streak, the week on the mantel, the gift on the bench.</summary>
+        private void PaintHearth(ref float y, bool gift)
+        {
+            var live = _family.Live;
+            float height = _scroll.viewport.rect.height > 1500f ? 330f : 250f; // a short phone keeps CLAIM in sight
+            _hearthFrame.sizeDelta = new Vector2(-8f, height);
+            _hearthFrame.anchoredPosition = new Vector2(0f, -y);
+            y += height + Gap;
+
+            var week = new bool[7];
+            int first = LiveCalendar.FirstDayOfWeek(live.Week);
+            for (int i = 0; i < 7; i++) week[i] = Claimed(live.Hearth, first + i);
+            int streak = live.Hearth.ShownStreak(live.Day), today = live.Day - first;
+            string of = streak + "|" + string.Join(",", week) + "|" + today + "|" + gift + "|" + UiColors.HexOf(_ui.Chrome.Crest);
+            if (of == _hearthOf && _hearth.Built) return;
+            _hearthOf = of;
+            HearthScene.Build(_hearth, streak, week, today, gift, _ui.Chrome.Crest);
+        }
+
+        /// <summary>The sheet is off the screen: its picture goes with it.</summary>
+        private void OnDisable()
+        {
+            if (_hearth != null) _hearth.Clear();
+        }
+
         private static bool Claimed(Hearth hearth, int day)
         {
             foreach (int d in hearth.ClaimedDays) if (d == day) return true;
@@ -394,6 +440,7 @@ namespace GaliosDen.Game.UI
             string what = claim.Forgiven ? "Gift claimed, a missed day forgiven" : claim.Cooled ? "Gift claimed, the streak starts warm again" : "Gift claimed";
             Paid(results, rank, UiCue.Gift, what);
             Refresh();
+            Motion.Punch(_hearthFrame, 0.035f, 0.3f);
         }
 
         // ---------- Deeds ----------
