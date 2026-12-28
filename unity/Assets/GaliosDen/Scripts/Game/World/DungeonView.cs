@@ -212,8 +212,8 @@ namespace GaliosDen.Game.World
             _atmosphere.SetBase(Atmosphere.From(theme), false);
         }
 
-        /// <summary>The flow's existing entry point: shows the theme's biome on its floor.</summary>
-        public void ApplyTheme(FloorTheme theme) => SetBiome(theme.Biome, theme.Floor);
+        /// <summary>The floor's look. <paramref name="instant"/> when nobody sees it change (behind the black of the stairs).</summary>
+        public void ApplyTheme(FloorTheme theme, bool instant = false) => SetBiome(theme.Biome, theme.Floor, instant);
 
         /// <summary>True while the far end stands at the floor's end instead of riding ahead.</summary>
         public bool HasExit => _hasExit && _vista != null;

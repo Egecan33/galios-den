@@ -347,6 +347,9 @@ namespace GaliosDen.Game.UI
 
         public void SetBlack(float alpha) => _black.color = new Color(0, 0, 0, alpha);
 
+        /// <summary>Nothing of the world shows now: what changes, changes unseen.</summary>
+        public bool Dark => _black.color.a > 0.99f;
+
         private void Update()
         {
             _hurt = Mathf.MoveTowards(_hurt, 0, Time.unscaledDeltaTime * 1.8f);

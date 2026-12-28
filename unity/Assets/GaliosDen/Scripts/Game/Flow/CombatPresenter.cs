@@ -1873,6 +1873,7 @@ namespace GaliosDen.Game.Flow
             if (_run.Blight > 0) below += $"  ·  Blight {_run.Blight}";
             Banner($"FLOOR {_run.Floor} CLEARED", below, Palette.Gold, 1.0f);
             FloorMusic();
+            ClearTheWay();
             if (dungeon.Vista == null)
             {
                 // A place with no far end to walk to: a stairway is raised ahead instead.
@@ -1888,6 +1889,16 @@ namespace GaliosDen.Game.Flow
             dungeon.OpenExit();
             float walk = gate - GateStand - _c.Hero.Z;
             yield return _c.Hero.Walk(gate - GateStand, Mathf.Clamp(walk / 3.4f, 0.9f, 2.2f));
+        }
+
+        /// <summary>A boss that fell in one piece (Gabalio's heap) crumbles as the heir sets off: the way to the stairs leads through it.</summary>
+        private void ClearTheWay()
+        {
+            if (Enemy == null || !Enemy.Alive) return;
+            var at = Enemy.Focus;
+            Enemy.Shatter(Vector3.forward, 3.5f, 1.1f);
+            _c.Fx.Poof(at, Palette.InkSoft, 1.6f);
+            _c.Sound.Play(Sfx.Shatter, 0.55f, 0.7f);
         }
 
         /// <summary>
@@ -1929,7 +1940,8 @@ namespace GaliosDen.Game.Flow
         {
             _c.Dungeon.HideStairs();
             _c.Dungeon.CloseExit();
-            _c.Dungeon.ApplyTheme(FloorTheme.For(floor));
+            // Down the stairs the screen is black: the new region stands there when it lifts, not the old one fogging out.
+            _c.Dungeon.ApplyTheme(FloorTheme.For(floor), instant: _c.Fader.Dark);
             PlanExit(0, _c.Hero.Z, instant: true);
             FloorMusic();
             _c.Dungeon.Follow(_c.Hero.Z);
