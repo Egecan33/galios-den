@@ -98,7 +98,7 @@ Shader "GaliosDen/Water"
                 streak *= _Glint * smoothstep(-0.22, 0.2, b + a * 0.5);
                 float shine = saturate(max(streak.r, max(streak.g, streak.b)));
                 fixed4 result = fixed4(lerp(col, streak / max(shine, 0.001), shine), saturate(cover + shine * 0.8 * saturate(i.color.a * 5.0)));
-                UNITY_APPLY_FOG_COLOR(i.fogCoord, result, fixed4(GdHaze(i.worldPos), 1));
+                UNITY_APPLY_FOG_COLOR(i.fogCoord, result, fixed4(GdHaze(GdHazeShare(i.worldPos)), 1));
                 return result;
             }
             ENDCG

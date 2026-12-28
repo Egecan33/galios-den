@@ -48,22 +48,27 @@ float3 GdSoftClip(float3 c)
     return c * (held / max(peak, 0.001));
 }
 
-// The composition of a room, for masonry only: soft contact at the floor, dim vault, dark foreground and corners.
-float GdPlace(float3 worldPos, float up, float2 screen, float actor)
+// The composition of a room, for masonry only: soft contact at the floor, dim vault, dark foreground. Worked out at the
+// vertices, as are the mist and the share of haze: they change slowly, and a phone has far fewer vertices than pixels.
+float GdRoom(float3 worldPos, float up, float depth)
 {
     float wall = 1.0 - saturate((up - 0.5) * 4.0);
     float nearFloor = saturate(1.0 - abs(worldPos.y) * 1.15);
     float contact = 1.0 - _GD_Depth.x * wall * nearFloor * nearFloor;
     float vault = 1.0 - _GD_Depth.y * smoothstep(3.6, 7.2, worldPos.y) * step(worldPos.y, 40.0);
-    float depth = distance(worldPos, _WorldSpaceCameraPos);
     float front = 1.0 - _GD_Depth.z * (1.0 - smoothstep(1.6, 6.5, depth));
-    float2 q = screen * 2.0 - 1.0;
-    float corner = 1.0 - _GD_Depth.w * smoothstep(0.55, 1.75, dot(q, q));
-    return lerp(contact * vault * front * corner, 1.0, actor);
+    return contact * vault * front;
 }
 
-// What the air looks like towards a point: the fog, warmer where the line of sight passes the far light.
-float3 GdHaze(float3 worldPos)
+// And its dark corners, which belong to the screen.
+float GdCorner(float2 screen)
+{
+    float2 q = screen * 2.0 - 1.0;
+    return 1.0 - _GD_Depth.w * smoothstep(0.55, 1.75, dot(q, q));
+}
+
+// How much of the far light the air towards a point has taken on, 0 to 1: more where the line of sight passes it.
+float GdHazeShare(float3 worldPos)
 {
     float3 ray = worldPos - _WorldSpaceCameraPos;
     float reach = max(length(ray), 0.001);
@@ -72,8 +77,11 @@ float3 GdHaze(float3 worldPos)
     float along = max(dot(to, ray), 0.0);
     float3 miss = to - ray * along;
     float near = 1.0 / (1.0 + dot(miss, miss) / max(_GD_Beacon.w * _GD_Beacon.w, 0.01));
-    return lerp(unity_FogColor.rgb, _GD_BeaconColor.rgb, saturate(near * near * _GD_BeaconColor.a));
+    return saturate(near * near * _GD_BeaconColor.a);
 }
+
+// What the air looks like towards a point: the fog, warmer by that share.
+float3 GdHaze(float share) { return lerp(unity_FogColor.rgb, _GD_BeaconColor.rgb, share); }
 
 // Mist that lies on the floor and thickens with distance: x of the result is how much of it covers the point.
 float GdMist(float3 worldPos, float depth)

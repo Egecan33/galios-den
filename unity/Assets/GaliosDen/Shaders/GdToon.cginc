@@ -79,6 +79,7 @@ struct v2f
     float4 grain : TEXCOORD5;     // xy where on the noise tile, z material, w seed
     float3 live : TEXCOORD6;      // the live lamps' light
     float3 liveWay : TEXCOORD7;   // and where it comes from
+    float3 air : TEXCOORD8;       // x the room's own dark, y mist, z how much of the far light the haze took on
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
@@ -99,6 +100,8 @@ v2f vert (appdata v)
     o.worldPos.y = _GD_Water.x * 2.0 - o.worldPos.y;
     o.worldNormal.y = -o.worldNormal.y;
     #endif
+    float away = distance(o.worldPos.xyz, _WorldSpaceCameraPos);
+    o.air = float3(GdRoom(o.worldPos.xyz, o.worldNormal.y, away), GdMist(o.worldPos.xyz, away), GdHazeShare(o.worldPos.xyz));
     o.color = v.color;
     o.edges = v.edges;
     float kind = v.material.z * 10.2;
@@ -134,7 +137,7 @@ fixed4 frag (v2f i) : SV_Target
     float actor = GdActor(rimStrength);
 
     float3 n = normalize(i.worldNormal);
-    float3 l = normalize(_WorldSpaceLightPos0.xyz);
+    float3 l = _WorldSpaceLightPos0.xyz; // a direction, already one long
     float3 eye = _WorldSpaceCameraPos - i.worldPos.xyz;
     float depth = length(eye);
     float3 v = eye / max(depth, 0.001);
@@ -209,7 +212,7 @@ fixed4 frag (v2f i) : SV_Target
     float rim = turn * turn * turn * rimStrength;
     rim *= lerp(0.12, 0.8 + 0.7 * saturate(n.y + 0.35), actor);
     col += rim * _GD_RimColor.rgb;
-    float place = GdPlace(i.worldPos.xyz, n.y, i.pos.xy / _ScreenParams.xy, actor);
+    float place = lerp(i.air.x * GdCorner(i.pos.xy / _ScreenParams.xy), 1.0, actor);
     col = GdSoftClip(col) * place;
 
     // ---------- Lamps: the live ones near the camera and the light the bake left on the stone. ----------
@@ -255,7 +258,7 @@ fixed4 frag (v2f i) : SV_Target
     col = lerp(col, baseColor.rgb, _GD_Unlit);
 
     #if defined(FOG_LINEAR) || defined(FOG_EXP) || defined(FOG_EXP2)
-    float mist = GdMist(i.worldPos.xyz, depth) * (1.0 - actor * 0.6) * (1.0 - saturate(emission));
+    float mist = i.air.y * (1.0 - actor * 0.6) * (1.0 - saturate(emission));
     col = lerp(col, _GD_Mist.rgb, saturate(mist) * (1.0 - _GD_Unlit));
     #endif
     fixed4 result = fixed4(col, 1);
@@ -263,7 +266,7 @@ fixed4 frag (v2f i) : SV_Target
     // Fire burns through the haze that hides the wall beside it.
     i.fogCoord.x = lerp(i.fogCoord.x, 1.0, saturate(emission * 0.8) * 0.65);
     #endif
-    UNITY_APPLY_FOG_COLOR(i.fogCoord, result, fixed4(GdHaze(i.worldPos.xyz), 1));
+    UNITY_APPLY_FOG_COLOR(i.fogCoord, result, fixed4(GdHaze(i.air.z), 1));
     return result;
 }
 

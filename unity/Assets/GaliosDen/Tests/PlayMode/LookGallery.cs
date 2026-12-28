@@ -151,6 +151,8 @@ namespace GaliosDen.Game.Tests
             foreach (var other in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) other.gameObject.SetActive(false);
             foreach (var other in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) other.gameObject.SetActive(false);
             foreach (var other in Object.FindObjectsByType<DungeonView>(FindObjectsSortMode.None)) other.gameObject.SetActive(false);
+            // Their atmosphere still holds their moonlight, and would leave this one unlit by it.
+            foreach (var other in Object.FindObjectsByType<WorldAtmosphere>(FindObjectsSortMode.None)) Object.DestroyImmediate(other.gameObject);
             RenderSettings.sun = null;
             var art = Resources.Load<GameArt>("GameArt");
             QualitySettings.shadows = ShadowQuality.Disable;
