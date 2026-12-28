@@ -225,6 +225,9 @@ fixed4 frag (v2f i) : SV_Target
     // Screen, not add: lamplight fills the darks and can never burn a lit face to white.
     lamps = saturate(lamps * lerp(place, 1.0, 0.35) * (1.0 - _GD_Unlit));
     col = 1.0 - (1.0 - saturate(col)) * (1.0 - lamps);
+    // Each channel fills up on its own, which turns lit gold to lemon. Strong paint is given its hue back.
+    float lamplit = saturate(max(lamps.r, max(lamps.g, lamps.b)) * 1.5);
+    col = lerp(col, baseColor.rgb * (max(col.r, max(col.g, col.b)) / max(most, 0.001)), paint * lamplit * 0.65);
 
     // The rooms are painted a little fuller than the light alone would leave them.
     col = max(lerp(GdLuma(col).xxx, col, 1.0 + 0.15 * (1.0 - actor) * (1.0 - _GD_Unlit)), 0.0);

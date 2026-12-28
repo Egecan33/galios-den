@@ -167,7 +167,10 @@ Shader "GaliosDen/Grade"
 
                 // Laid over like light, so nothing burns out.
                 float3 bloom = saturate(tex2D(_BloomTex, i.small).rgb * _Shape.z);
-                col = 1.0 - (1.0 - saturate(col)) * (1.0 - bloom);
+                // It lights what stands around a bright thing, not the thing: a red flask that glows stays red.
+                col = saturate(col);
+                float full = max(col.r, max(col.g, col.b));
+                col = 1.0 - (1.0 - col) * (1.0 - bloom * (1.0 - 0.8 * full * full));
 
                 float luma = dot(col, float3(0.3, 0.55, 0.15));
                 col *= lerp(1.0, _Darks.rgb * 2.0, (1.0 - luma) * (1.0 - luma) * _Darks.a);
