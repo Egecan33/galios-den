@@ -107,8 +107,8 @@ namespace GaliosDen.Game.Characters
             k.Ball(arm, new Vector3(0, -0.5f, 0), Vector3.one * 0.16f, skin);
             // Held low on the shaft: the blade's tip rests on the floor and does not go through it (EnemyMotionTests).
             var shovel = Pivot(f, arm, "Shovel", new Vector3(0, -0.21f, -0.243f), new Vector3(-40, 0, 0));
-            k.Can(shovel, new Vector3(0, -0.1f, 0), new Vector3(0.06f, 0.42f, 0.06f), Hex(0x7A5538));
-            k.Ring(shovel, new Vector3(0, 0.38f, 0), new Vector3(0.17f, 0.35f, 0.22f), Hex(0x7A5538), new Vector3(90, 0, 0));
+            k.Can(shovel, new Vector3(0, -0.19f, 0), new Vector3(0.06f, 0.33f, 0.06f), Hex(0x7A5538));
+            k.Ring(shovel, new Vector3(0, 0.2f, 0), new Vector3(0.17f, 0.35f, 0.22f), Hex(0x7A5538), new Vector3(90, 0, 0));
             k.Can(shovel, new Vector3(0, -0.53f, 0), new Vector3(0.085f, 0.06f, 0.085f), Palette.SteelDark);
             k.Custom(shovel, SpadeMesh, new Vector3(0, -0.72f, 0), new Vector3(1.06f, 1.05f, 0.03f), Hex(0xB9BECC));
             k.Custom(shovel, SpadeMesh, new Vector3(0, -0.705f, 0), new Vector3(0.82f, 0.84f, 0.05f), Hex(0x737A8E));
