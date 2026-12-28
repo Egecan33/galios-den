@@ -159,6 +159,10 @@ namespace GaliosDen.Editor
                 yield return ($"Hall decor {decor}", Scan(dungeon.Hall.transform));
             }
 
+            dungeon.Hall.Sides.Show(true);
+            yield return ("Hall in a wide window", Scan(dungeon.Hall.transform));
+            dungeon.Hall.Sides.Show(false);
+
             dungeon.Hall.Hide();
             var stage = new GameObject("Cast").transform;
             var hero = new GameObject("Hero").transform;

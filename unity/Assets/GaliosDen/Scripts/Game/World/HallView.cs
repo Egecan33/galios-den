@@ -81,6 +81,9 @@ namespace GaliosDen.Game.World
 
         public bool Showing => _root != null && _root.gameObject.activeSelf;
 
+        /// <summary>The forest left and right of the clearing, standing only in a window wider than a phone.</summary>
+        public HallSides Sides { get; private set; }
+
         public void Initialise(WorldKit kit, WorldFx fx)
         {
             _kit = kit;
@@ -215,6 +218,7 @@ namespace GaliosDen.Game.World
             Banner(statics);
             Glow();
             _baked = WorldBaker.Bake(statics, _kit.Art);
+            Sides = HallSides.Create(_root, _kit, _fx);
             SetCrestColor(_crest);
         }
 
