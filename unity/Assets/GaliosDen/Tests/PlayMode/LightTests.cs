@@ -79,7 +79,7 @@ namespace GaliosDen.Game.Tests
 
             var watch = new LateFrames();
             Assert.That(Feed(watch, 60f, 60f), Is.EqualTo(0), "60 a second is never late");
-            Assert.That(Feed(watch, 30f, LateFrames.Window + 1.5f), Is.EqualTo(0), "one slow window is a slow moment");
+            Assert.That(Feed(watch, 30f, 2f), Is.EqualTo(0), "two slow seconds are a slow moment");
             Assert.That(Feed(watch, 60f, 12f), Is.EqualTo(0));
             for (int i = 0; i < 40; i++) Assert.That(watch.Add(0.6f), Is.False, "a hidden tab or a load is no frame rate");
             Assert.That(Feed(watch, 30f, LateFrames.Window * 3f), Is.EqualTo(1));

@@ -30,10 +30,13 @@ namespace GaliosDen.Game.World
         /// Where the moon stands, for the toon shader's GdWindows: going one metre back towards the windows, the
         /// light comes from this much further along z and this much higher. Then the windows' plane and one bay.
         /// </summary>
-        internal static readonly Vector4 MoonWay = new Vector4(0.34f, 2.3f, WindowPlane, DungeonView.SegmentLength);
+        internal static readonly Vector4 MoonWay = new Vector4(0.34f, 1.9f, WindowPlane, DungeonView.SegmentLength);
+
+        /// <summary>Where the light on the floor thinks the sill is: lower than the real one, so the panes lie long across the tiles and not only on the runner.</summary>
+        private const float MoonSill = 1f;
 
         /// <summary>The windows themselves: the middle of the first bay, half a width, the sill, and where the arch springs.</summary>
-        internal static readonly Vector4 Panes = new Vector4(2f, WindowHalf, WindowBottom, WindowSpring);
+        internal static readonly Vector4 Panes = new Vector4(2f, WindowHalf, MoonSill, WindowSpring);
 
         private static readonly Color StatueStone = Palette.Hex(0x665B80);
         private static readonly Color StatueShade = Palette.Hex(0x4A4062);

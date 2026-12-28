@@ -147,6 +147,11 @@ namespace GaliosDen.Game.Tests
 
         private void Build()
         {
+            // A run with other classes leaves their camera and moonlight behind: two suns, and the haze on the wrong camera.
+            foreach (var other in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) other.gameObject.SetActive(false);
+            foreach (var other in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) other.gameObject.SetActive(false);
+            foreach (var other in Object.FindObjectsByType<DungeonView>(FindObjectsSortMode.None)) other.gameObject.SetActive(false);
+            RenderSettings.sun = null;
             var art = Resources.Load<GameArt>("GameArt");
             QualitySettings.shadows = ShadowQuality.Disable;
             QualitySettings.pixelLightCount = GaliosDen.Game.Platform.GfxDiagnostics.PixelLights;

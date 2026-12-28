@@ -252,7 +252,7 @@ namespace GaliosDen.Game.World
             Shade = Palette.Hex(0x5C5490).WithAlpha(0.8f),
             HazeGlow = Palette.Hex(0x7A62B8).WithAlpha(0.55f),
             HazeWidth = 5f,
-            Moon = new Color(0.78f, 0.76f, 1f, 1f),
+            Moon = new Color(1f, 0.97f, 1.3f, 1f),
             Grade = new Grade
             {
                 Darks = Palette.Hex(0x4A4E9C).WithAlpha(0.36f), Lights = Palette.Hex(0x9A94A8).WithAlpha(0.14f),

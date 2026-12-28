@@ -100,8 +100,8 @@ namespace GaliosDen.Game.UI
         }
 
         // Rows top to bottom, in canvas units from the card's top edge; one step apart.
-        private const float RowStep = 122f;
-        private const float RowHeight = 114f;
+        private const float RowStep = 128f;
+        private const float RowHeight = 122f;
         private const float FirstRowY = -190f;
 
         /// <summary>The space between two groups: language and sound, play, the house, and the one dangerous row.</summary>
@@ -116,7 +116,7 @@ namespace GaliosDen.Game.UI
         private static float RowY(int index, int group) => FirstRowY - index * RowStep - group * GroupGap;
 
         /// <summary>The card's height: the ordinary rows, a gap, the dangerous row, then DONE.</summary>
-        public const float CardHeight = 1750f;
+        public const float CardHeight = 1776f;
 
         private void Build()
         {

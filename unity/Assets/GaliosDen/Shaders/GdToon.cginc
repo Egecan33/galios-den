@@ -206,17 +206,28 @@ fixed4 frag (v2f i) : SV_Target
     float strong = max(lamps.r, max(lamps.g, lamps.b));
     float3 hue = lamps / max(strong, 0.001);
     lamps *= 1.5 / (1.0 + 0.55 * strong);
+    // A flask that glows and a gold coin are known by their colour: what shines by itself takes little
+    // lamplight, and strong paint is never mixed towards grey or towards the flame.
+    float own = saturate(emission);
+    lamps *= 1.0 - own * 0.7;
+    float most = max(baseColor.r, max(baseColor.g, baseColor.b));
+    float paint = smoothstep(0.45, 0.75, (most - min(baseColor.r, min(baseColor.g, baseColor.b))) / max(most, 0.001));
+    float plain = (1.0 - own) * (1.0 - paint);
     // Where a flame is the main light the stone takes its colour: violet under a lantern is amber, not pink.
-    col *= lerp(1.0, 0.45 + 0.55 * hue, saturate(strong * 1.1) * (1.0 - actor * 0.75));
+    float warm = smoothstep(0.35, 1.2, strong) * 0.5 * (1.0 - actor * 0.75) * plain;
+    col *= lerp(1.0, 0.4 + 0.6 * hue, warm);
     // Warm light on violet stone goes pink; letting part of it see only the stone's
     // brightness keeps a flame's light the colour of the flame.
-    float3 warmed = lerp(baseColor.rgb, luma.xxx, lerp(0.55, 0.3, actor)) * (1.0 + worn * 0.6);
+    float3 warmed = lerp(baseColor.rgb, luma.xxx, 0.3 * plain + warm * 0.5) * (1.0 + worn * 0.6);
     lamps = warmed * lamps + (baseColor.rgb * 0.5 + 0.12) * glint * gloss;
     // Moonlight through the windows falls on whatever stands in it, stone or cast.
     lamps += lerp(baseColor.rgb * 0.8 + 0.18, baseColor.rgb * 0.65, actor) * GdWindows(i.worldPos.xyz, n) * (1.0 - shadeIn * 0.6);
     // Screen, not add: lamplight fills the darks and can never burn a lit face to white.
     lamps = saturate(lamps * lerp(place, 1.0, 0.35) * (1.0 - _GD_Unlit));
     col = 1.0 - (1.0 - saturate(col)) * (1.0 - lamps);
+
+    // The rooms are painted a little fuller than the light alone would leave them.
+    col = max(lerp(GdLuma(col).xxx, col, 1.0 + 0.15 * (1.0 - actor) * (1.0 - _GD_Unlit)), 0.0);
 
     col += baseColor.rgb * emission;
     col = lerp(col, flashColor.rgb, flash);

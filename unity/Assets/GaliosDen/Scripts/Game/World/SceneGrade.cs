@@ -158,7 +158,9 @@ namespace GaliosDen.Game.World
         private void OnRenderImage(RenderTexture source, RenderTexture destination)
         {
             var material = Material;
-            if (material == null)
+            // A camera that clears to nothing draws a cut-out: shade and vignette would fill the empty part.
+            bool cutOut = _camera.clearFlags == CameraClearFlags.SolidColor && _camera.backgroundColor.a <= 0f;
+            if (material == null || cutOut)
             {
                 Graphics.Blit(source, destination);
                 return;
