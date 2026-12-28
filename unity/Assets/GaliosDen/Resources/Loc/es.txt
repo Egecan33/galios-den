@@ -16564,3 +16564,6 @@ msgstr "Mira cómo la moneda entra bajo un cubilete de calavera, síguela mientr
 
 msgid "Press the arrow toward each dart as it flies in to knock it away."
 msgstr "Pulsa la flecha hacia cada dardo cuando llegue para apartarlo."
+
+msgid "Beat the four bosses back to back."
+msgstr "Venció a los cuatro jefes seguidos."

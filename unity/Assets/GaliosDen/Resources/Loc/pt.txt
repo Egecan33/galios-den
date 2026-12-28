@@ -16162,3 +16162,6 @@ msgstr "Veja a moeda entrar debaixo de um copo de caveira, siga o copo na dança
 
 msgid "Press the arrow toward each dart as it flies in to knock it away."
 msgstr "Aperte a seta na direção de cada dardo que vem voando para rebater."
+
+msgid "Beat the four bosses back to back."
+msgstr "Venceu os quatro chefes, um atrás do outro."

@@ -264,7 +264,9 @@ namespace GaliosDen.Game.UI
 
             var info = ModeCatalog.Get(end.Mode);
             _heir.text = heir != null ? heir.Title : info.Name;
-            string story = summary != null && !string.IsNullOrEmpty(summary.Story) ? summary.Story
+            // The heir's own story is told where the descent is part of it; a side mode tells what happened there.
+            string story = info.Rules.EndsHeir && summary != null && !string.IsNullOrEmpty(summary.Story) ? summary.Story
+                : end.Escaped && info.Rules.BossRushSequence.Count > 0 ? "Beat the four bosses back to back."
                 : end.Escaped ? $"Climbed out of floor {end.Floor} with {end.GoldCarried} gold."
                 : $"Fell to {(string.IsNullOrEmpty(end.Killer) ? "the den" : end.Killer)} on floor {end.Floor}.";
             _story.text = story;

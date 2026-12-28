@@ -16592,3 +16592,6 @@ msgstr "Paranın hangi kafatası kupasına girdiğine bak, kupalar dönerken gö
 
 msgid "Press the arrow toward each dart as it flies in to knock it away."
 msgstr "Uçup gelen her darta doğru oka bas, çelip at."
+
+msgid "Beat the four bosses back to back."
+msgstr "Dört muhafızı art arda devirdi."

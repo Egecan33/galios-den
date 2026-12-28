@@ -16552,3 +16552,6 @@ msgstr "Sieh, unter welchen Schädelbecher die Münze wandert, folg ihr durchs M
 
 msgid "Press the arrow toward each dart as it flies in to knock it away."
 msgstr "Drück den Pfeil jedem heranfliegenden Wurfpfeil entgegen, um ihn wegzuschlagen."
+
+msgid "Beat the four bosses back to back."
+msgstr "Hat die vier Bosse nacheinander besiegt."

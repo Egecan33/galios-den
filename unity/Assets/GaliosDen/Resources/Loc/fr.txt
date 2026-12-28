@@ -16149,3 +16149,6 @@ msgstr "Regarde la pièce passer sous un gobelet-crâne, suis-le dans le mélang
 
 msgid "Press the arrow toward each dart as it flies in to knock it away."
 msgstr "Appuie sur la flèche vers chaque fléchette qui arrive pour l'écarter."
+
+msgid "Beat the four bosses back to back."
+msgstr "A vaincu les quatre boss à la suite."

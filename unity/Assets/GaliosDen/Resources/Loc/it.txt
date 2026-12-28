@@ -16148,3 +16148,6 @@ msgstr "Guarda sotto quale teschio finisce la moneta, seguilo mentre si mescolan
 
 msgid "Press the arrow toward each dart as it flies in to knock it away."
 msgstr "Premi la freccia verso ogni dardo mentre arriva per scacciarlo."
+
+msgid "Beat the four bosses back to back."
+msgstr "Ha battuto i quattro boss uno dopo l'altro."
