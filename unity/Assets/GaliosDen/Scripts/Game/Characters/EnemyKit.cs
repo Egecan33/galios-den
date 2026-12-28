@@ -39,6 +39,10 @@ namespace GaliosDen.Game.Characters
             public readonly List<Color> Colors = new List<Color>();
             public readonly List<int> Triangles = new List<int>();
 
+            /// <summary>Metal gloss for the toon shader, one per vertex; written to the mesh only when some of it is metal.</summary>
+            public readonly List<Vector2> Gloss = new List<Vector2>();
+            public bool Metal;
+
             /// <summary>The first vertex of every shape: each is painted from its foot to its top on its own.</summary>
             public readonly List<int> Shapes = new List<int>();
         }
@@ -46,6 +50,42 @@ namespace GaliosDen.Game.Characters
         /// <summary>The edge of an ordinary box, in metres, and the thinnest box that gets one.</summary>
         private const float MaxBevel = 0.016f;
         private const float ThinBox = 0.035f;
+
+        /// <summary>
+        /// The paints of the cast that are metal: polished steel and gold, then worn, black or rusted iron. A shape in one of
+        /// them carries that much gloss in the same mesh channel as the heroes' armour, so steel, bone and cloth answer the
+        /// lamps differently. A new metal colour for an enemy belongs in this list.
+        /// </summary>
+        private static readonly (float Gloss, uint[] Paints)[] Metals =
+        {
+            (1f, new uint[] { 0xD9DEE8, 0x8A93A6, 0xA9AFC4, 0x8C98AE, 0x9EA4B8, 0xA9B5C9, 0xB9C2D2, 0xF2F6FF, 0xB9C6DA, 0xDDE4F0, 0x8E88AC, 0xC4BECA, 0xB9BECC }),
+            (0.8f, new uint[]
+            {
+                0xFFD23F, 0xC9941A, 0xE2A03A, 0xF0B93A, 0xD9A93A, 0xF6B546, 0xA06820, 0xDFA63A, 0x9C6A22, 0xD9A23A, 0xE8AA43, 0xE8B23C, 0xFFC94A, 0xFFE27A, 0xB9781A,
+                0xBC8132, 0xDBA23F, 0xE0A53C, 0xC98A3E, 0xD9A441, 0x5A647A, 0x5F6078, 0x68748C, 0x3A3150, 0x282238, 0x2B2540, 0x544C78, 0x8279AE, 0x737A8E,
+            }),
+            (0.55f, new uint[] { 0x493D50, 0x6E5E74, 0x8E8A94, 0x4A4456, 0x3A3A42, 0x222026, 0x5C5A62, 0x7C7480, 0x575060, 0x2C2434, 0x2E2A34, 0x3A3440, 0x4A4258, 0x4C4654, 0xBE7A44, 0xE0A060, 0x7A4A30, 0x5A3324, 0xC24A58 }),
+            (0.3f, new uint[] { 0x8A5038, 0x9A5430, 0xC98250, 0x4E2A20, 0x5E8C7C }),
+        };
+
+        private static readonly Dictionary<int, float> Shines = Shine();
+
+        private static Dictionary<int, float> Shine()
+        {
+            var shines = new Dictionary<int, float>();
+            foreach (var metal in Metals)
+            {
+                foreach (uint paint in metal.Paints) shines[(int)paint] = metal.Gloss;
+            }
+
+            return shines;
+        }
+
+        private static float GlossOf(Color c)
+        {
+            Color32 b = c;
+            return Shines.TryGetValue(b.r << 16 | b.g << 8 | b.b, out float gloss) ? gloss : 0f;
+        }
 
         private readonly List<Part> _parts = new List<Part>();
 
@@ -162,6 +202,9 @@ namespace GaliosDen.Game.Characters
                 bucket.Shapes.Add(bucket.Vertices.Count);
                 if (part.Bevel > 0f) AppendBevelled(bucket, matrix, part.Color, part.Bevel);
                 else Append(bucket, part.Shape, matrix, part.Color, part.Fades ? part.Tip : part.Color);
+                float gloss = GlossOf(part.Color);
+                bucket.Metal |= gloss > 0f;
+                while (bucket.Gloss.Count < bucket.Vertices.Count) bucket.Gloss.Add(new Vector2(gloss, 0f));
             }
 
             _parts.Clear();
@@ -300,6 +343,7 @@ namespace GaliosDen.Game.Characters
             mesh.SetVertices(bucket.Vertices);
             mesh.SetNormals(bucket.Normals);
             mesh.SetColors(bucket.Colors);
+            if (bucket.Metal) mesh.SetUVs(HeroKit.GlossChannel, bucket.Gloss);
             mesh.SetTriangles(bucket.Triangles, 0);
             mesh.RecalculateBounds();
             mesh.UploadMeshData(false);

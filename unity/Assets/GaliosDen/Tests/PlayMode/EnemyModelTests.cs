@@ -63,6 +63,40 @@ namespace GaliosDen.Game.Tests
         }
 
         [Test]
+        public void No_enemy_outgrows_its_vertices()
+        {
+            foreach (var id in EnemyModels.Ids)
+            {
+                var rig = _cast.Models.Build(_holder, id);
+                int vertices = 0;
+                foreach (var filter in rig.GetComponentsInChildren<MeshFilter>(true)) vertices += filter.sharedMesh.vertexCount;
+                Assert.That(vertices, Is.LessThanOrEqualTo(id == EnemyModels.MirrorShadeId ? 20000 : 14000), id);
+            }
+        }
+
+        [Test]
+        public void Iron_on_an_enemy_carries_gloss_and_cloth_and_flesh_do_not()
+        {
+            Glossy("rust-sentinel", out int metal, out int all);
+            Assert.That(metal, Is.GreaterThan(all / 10), "The sentinel's plates catch the light.");
+            Assert.That(metal, Is.LessThan(all), "His cloak and the rot in him do not.");
+            Glossy("den-leech", out metal, out _);
+            Assert.That(metal, Is.Zero, "Nothing on a leech is metal.");
+        }
+
+        private void Glossy(string id, out int metal, out int all)
+        {
+            metal = all = 0;
+            var gloss = new System.Collections.Generic.List<Vector2>();
+            foreach (var filter in _cast.Models.Build(_holder, id).GetComponentsInChildren<MeshFilter>(true))
+            {
+                filter.sharedMesh.GetUVs(3, gloss); // TEXCOORD3, where the toon shader reads metal
+                all += filter.sharedMesh.vertexCount;
+                foreach (var g in gloss) metal += g.x > 0f ? 1 : 0;
+            }
+        }
+
+        [Test]
         public void Unknown_ids_are_left_to_the_archetype_builders()
         {
             Assert.That(EnemyModels.Has("skeletons"), Is.False);
