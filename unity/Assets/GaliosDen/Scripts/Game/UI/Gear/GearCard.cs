@@ -111,8 +111,8 @@ namespace GaliosDen.Game.UI
 
             _kicker = Line(Rect, "Kicker", TextStyle.Label, new Vector2(159, -114), 290f, 21f, TextAlignmentOptions.Left);
             _kicker.characterSpacing = -1f;
-            _power = Line(Rect, "Power", TextStyle.Caption, new Vector2(159, -144), 286f, 26f, TextAlignmentOptions.Left);
-            _slot = Line(Rect, "Slot", TextStyle.Label, new Vector2(218, -144), 168f, 24f, TextAlignmentOptions.Right);
+            _power = Line(Rect, "Power", TextStyle.Caption, new Vector2(159, -144), 286f, 21f, TextAlignmentOptions.Left);
+            _slot = Line(Rect, "Slot", TextStyle.Label, new Vector2(218, -144), 168f, 21f, TextAlignmentOptions.Right);
             _slot.characterSpacing = -1f;
             _slot.color = TypeKit.Faint;
 
@@ -147,10 +147,29 @@ namespace GaliosDen.Game.UI
         {
             _slot.gameObject.SetActive(shown);
             _slot.alignment = alone ? TextAlignmentOptions.Left : TextAlignmentOptions.Right;
-            // A power of one or two digits leaves room for the long words (TALISMAN, ARMADURA).
-            float room = alone ? 286f : Item != null && GearUi.Power(Item) < 100 ? 170f : 144f;
-            _slot.rectTransform.anchoredPosition = new Vector2(302f - room * 0.5f, -144f);
-            _slot.rectTransform.sizeDelta = new Vector2(room, 36f);
+            const float line = 288f, gap = 12f;
+            float room = line;
+            if (shown && !alone)
+            {
+                // Both words get what they need, and share what there is when that is too little ("Potenza 28", "ARMATURA").
+                float power = _power.preferredWidth + 1f, slot = _slot.preferredWidth + 1f;
+                float share = Mathf.Min(1f, (line - gap) / (power + slot));
+                room = slot * share;
+                Lay(_power, 16f, line - gap - room);
+            }
+            else
+            {
+                Lay(_power, 16f, line);
+            }
+
+            Lay(_slot, 16f + line - room, room);
+        }
+
+        /// <summary>Lays a label of the bottom line between two edges.</summary>
+        private static void Lay(TMP_Text label, float left, float width)
+        {
+            label.rectTransform.anchoredPosition = new Vector2(left + width * 0.5f, -144f);
+            label.rectTransform.sizeDelta = new Vector2(width, 36f);
         }
 
         /// <summary>Shows an item. <paramref name="instant"/> snaps the bar (a pooled card taking a new item).</summary>

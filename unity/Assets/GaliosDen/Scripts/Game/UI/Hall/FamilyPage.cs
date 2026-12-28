@@ -1402,8 +1402,8 @@ namespace GaliosDen.Game.UI
             switch (MarkOf(person, marriedIn, bloodline))
             {
                 case TreeMark.Fell: return $"fell at {age}";
-                case TreeMark.Died: return marriedIn ? $"married in, †{age}" : $"died at {age}";
-                case TreeMark.MarriedIn: return $"married in, {age}";
+                case TreeMark.Died: return marriedIn ? $"spouse, †{age}" : $"died at {age}";
+                case TreeMark.MarriedIn: return $"spouse, {age}";
                 case TreeMark.Heir: return $"heir, {age}";
                 case TreeMark.TooYoung: return age == 0 ? "newborn" : $"{age}, too young";
                 case TreeMark.EndedSaga: return person.IsAlive ? $"{age}, ended the saga" : "ended the saga";

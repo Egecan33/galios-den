@@ -317,10 +317,10 @@ namespace GaliosDen.Game.UI
                 slot._name.fontSizeMin = 28f;
                 slot._name.fontSizeMax = 32f;
                 slot._name.textWrappingMode = TextWrappingModes.NoWrap;
-                slot._cost = ui.Type.Text(rt, "Cost", "", TextStyle.Label, new Vector2(0.5f, 0f), new Vector2(0, 34), new Vector2(214, 38));
+                slot._cost = ui.Type.Text(rt, "Cost", "", TextStyle.Label, new Vector2(0.5f, 0f), new Vector2(0, 34), new Vector2(182, 38)); // the classes stand 188 apart
                 slot._cost.characterSpacing = 0f;
                 slot._cost.enableAutoSizing = true;
-                slot._cost.fontSizeMin = 28f;
+                slot._cost.fontSizeMin = 25f;
                 slot._cost.fontSizeMax = UiSpace.MinText;
                 slot._cost.textWrappingMode = TextWrappingModes.NoWrap;
                 return slot;

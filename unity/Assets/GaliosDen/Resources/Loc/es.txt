@@ -16570,3 +16570,9 @@ msgstr "Venció a los cuatro jefes seguidos."
 
 msgid "spouse"
 msgstr "cónyuge"
+
+msgid "spouse, {0}"
+msgstr "cónyuge, {0}"
+
+msgid "spouse, †{0}"
+msgstr "cónyuge, †{0}"

@@ -16598,3 +16598,9 @@ msgstr "Dört muhafızı art arda devirdi."
 
 msgid "spouse"
 msgstr "eş"
+
+msgid "spouse, {0}"
+msgstr "eş, {0}"
+
+msgid "spouse, †{0}"
+msgstr "eş, †{0}"

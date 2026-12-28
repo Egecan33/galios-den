@@ -16155,3 +16155,9 @@ msgstr "A vaincu les quatre boss à la suite."
 
 msgid "spouse"
 msgstr "conjoint"
+
+msgid "spouse, {0}"
+msgstr "conjoint, {0} ans"
+
+msgid "spouse, †{0}"
+msgstr "conjoint, †{0}"

@@ -16168,3 +16168,9 @@ msgstr "Venceu os quatro chefes, um atrás do outro."
 
 msgid "spouse"
 msgstr "cônjuge"
+
+msgid "spouse, {0}"
+msgstr "cônjuge, {0}"
+
+msgid "spouse, †{0}"
+msgstr "cônjuge, †{0}"

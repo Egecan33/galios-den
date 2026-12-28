@@ -16558,3 +16558,9 @@ msgstr "Hat die vier Bosse nacheinander besiegt."
 
 msgid "spouse"
 msgstr "Ehepartner"
+
+msgid "spouse, {0}"
+msgstr "Ehepartner, {0}"
+
+msgid "spouse, †{0}"
+msgstr "Ehepartner, †{0}"
