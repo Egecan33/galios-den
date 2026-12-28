@@ -456,8 +456,8 @@ namespace GaliosDen.Game.UI
             _speaker.rectTransform.anchoredPosition = new Vector2(0, lower - 54f);
             if (Line.Length > 0) SetLine();
             // A wide window is measured by its height, so its small print is set larger: 16 px or more in a 1440x900 window.
-            _speaker.fontSize = wide ? 40f : 34f;
-            _hint.fontSize = wide ? 35f : 30f;
+            _speaker.fontSize = wide ? 44f : 34f;
+            _hint.fontSize = wide ? 42f : 30f;
             _hint.rectTransform.anchoredPosition = new Vector2(0, -upper * 0.5f);
             _hold.rectTransform.anchoredPosition = _holdBack.rectTransform.anchoredPosition = new Vector2(0, -upper * 0.5f - 34f);
             _title.rectTransform.anchoredPosition = new Vector2(0, wide ? -330f : -470f);
