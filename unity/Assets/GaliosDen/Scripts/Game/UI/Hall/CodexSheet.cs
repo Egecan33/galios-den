@@ -44,6 +44,7 @@ namespace GaliosDen.Game.UI
         private TextMeshProUGUI _title;
         private RectTransform _verbPlate;
         private TextMeshProUGUI _verb;
+        private KeyRow _verbKeys;
         private ScrollRect _scroll;
         private RectTransform _body;
         private RectTransform _content;
@@ -181,6 +182,8 @@ namespace GaliosDen.Game.UI
             _verbPlate = _ui.Chrome.Sprite(_panel, "VerbPlate", UiArt.Pill, top, new Vector2(0f, -y - 28f), new Vector2(300f, 56f), new Color(0.16f, 0.12f, 0.2f, 0.95f), true).rectTransform;
             _verb = _ui.Type.Text(_verbPlate, "Verb", string.Empty, TextStyle.Label, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(280f, 50f));
             _verb.color = UiColors.Gold;
+            _verbKeys = KeyRow.Create(_panel, "VerbKeys", 54f, LayVerb);
+            _verbKeys.Rect.anchorMin = _verbKeys.Rect.anchorMax = top;
             _verb.fontSize = 30f;
             _verb.textWrappingMode = TextWrappingModes.NoWrap;
             _verb.enableAutoSizing = true;
@@ -267,6 +270,8 @@ namespace GaliosDen.Game.UI
                 _verb.rectTransform.sizeDelta = new Vector2(_verbPlate.sizeDelta.x - 30f, 50f);
             }
 
+            _verbKeys.Show(verb ? entry.Keys : null);
+
             float bodyTop = PictureTop + PictureSize + 18f + 40f + 40f + 84f + (verb ? 72f : 8f);
             _body.offsetMax = new Vector2(0f, -bodyTop);
             FillBody(entry);
@@ -310,6 +315,16 @@ namespace GaliosDen.Game.UI
             _previous.Rect.anchoredPosition = new Vector2(side, y);
             _next.Rect.anchoredPosition = new Vector2(-side, y);
             _position.rectTransform.anchoredPosition = new Vector2(0f, count);
+        }
+
+        /// <summary>The verb's plate and, while keys are in use, its keys beside it, centred together.</summary>
+        private void LayVerb()
+        {
+            if (_verbKeys == null) return;
+            float room = _verbKeys.Width > 0f ? _verbKeys.Width + 14f : 0f;
+            float y = _verbPlate.anchoredPosition.y;
+            _verbPlate.anchoredPosition = new Vector2(-room * 0.5f, y);
+            _verbKeys.Rect.anchoredPosition = new Vector2(-room * 0.5f + _verbPlate.sizeDelta.x * 0.5f + 14f, y);
         }
 
         private void ShowPicture(CodexPicture picture, bool known)

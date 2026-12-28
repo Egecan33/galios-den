@@ -64,6 +64,7 @@ namespace GaliosDen.Game.UI
         private TextMeshProUGUI _hint;
         private CanvasGroup _noticeGroup;
         private CanvasGroup _hintGroup;
+        private CanvasGroup _keyHint;
 
         // The roll
         private readonly List<Heading> _headings = new List<Heading>();
@@ -190,6 +191,8 @@ namespace GaliosDen.Game.UI
             _hint.fontSize = 24;
             _hint.color = TypeKit.Faint;
             _hintGroup = _hint.gameObject.AddComponent<CanvasGroup>();
+            _keyHint = KeyLine.Create(_ui, _root, "KeyHint", new Vector2(0.5f, 0f), new Vector2(0, 70), 50f, _hint.gameObject,
+                (GaliosDen.Game.Challenges.KeySign.Tap, "Hurry"), (GaliosDen.Game.Challenges.KeySign.Back, "Leave")).gameObject.AddComponent<CanvasGroup>();
 
             _ui.Chrome.Button(_root, "Back", string.Empty, new Vector2(1f, 1f), new Vector2(-96, -110), new Vector2(124, 124), ButtonKind.Quiet, Close, IconId.Close);
         }
@@ -481,8 +484,8 @@ namespace GaliosDen.Game.UI
         {
             float dt = Time.unscaledDeltaTime;
             // A held touch or mouse button hurries the roll after a moment (a quick tap is half a double tap);
-            // Space hurries it at once.
-            bool held = (_down && Time.unscaledTime - _downAt > HoldAfter) || Input.GetKey(KeyCode.Space);
+            // Space (or the pad's lower button) hurries it at once.
+            bool held = (_down && Time.unscaledTime - _downAt > HoldAfter) || GaliosDen.Game.Gestures.Controls.Held(GaliosDen.Game.Gestures.Act.Strike);
             _boost = Mathf.MoveTowards(_boost, held ? HoldSpeed : 1f, dt * 9f);
 
             if (_closing)
@@ -506,6 +509,7 @@ namespace GaliosDen.Game.UI
             Apply();
             StepEmbers(dt);
             if (_hintGroup.alpha > 0f && Time.unscaledTime - _shown > 7f) _hintGroup.alpha = Mathf.MoveTowards(_hintGroup.alpha, 0f, dt * 0.6f);
+            _keyHint.alpha = _hintGroup.alpha;
         }
 
         private void StepRoll(float dt)

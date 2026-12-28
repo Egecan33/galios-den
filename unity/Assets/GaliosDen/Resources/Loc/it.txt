@@ -14192,6 +14192,10 @@ msgstr "VIVI"
 
 #. Family tree view chip: only the heir's own line of descent (not a drawn line); a button, keep short
 #: Game/UI/Hall/FamilyPage.cs:320
+msgid "LINEAGE"
+msgstr "STIRPE"
+
+#: Core/Combat/Patterns/Glyphs.cs:57
 msgid "LINE"
 msgstr "LINEA"
 
@@ -15988,3 +15992,81 @@ msgstr "TROPPO PRESTO"
 
 msgid "TOTAL"
 msgstr "TOTALE"
+
+msgid "Controller disconnected. The fight waits for you."
+msgstr "Controller scollegato. Lo scontro ti aspetta."
+
+msgid "Controls"
+msgstr "Comandi"
+
+msgid "Every key and controller button"
+msgstr "Tutti i tasti e il controller"
+
+msgid "CONTROLS"
+msgstr "COMANDI"
+
+msgid "KEYBOARD"
+msgstr "TASTIERA"
+
+msgid "CONTROLLER"
+msgstr "CONTROLLER"
+
+msgid "Strike, parry and hold"
+msgstr "Colpire, parare, tenere"
+
+msgid "Dodge, slash and aim"
+msgstr "Schivare, tagliare, mirare"
+
+msgid "Move the gold ring in menus"
+msgstr "Muovere l'anello d'oro nei menu"
+
+msgid "Press what the ring is on"
+msgstr "Premere ciò che è nell'anello"
+
+msgid "Go back or close"
+msgstr "Tornare indietro o chiudere"
+
+msgid "Change the tab"
+msgstr "Cambiare scheda"
+
+msgid "Scroll the page"
+msgstr "Scorrere la pagina"
+
+msgid "Health potion"
+msgstr "Pozione curativa"
+
+msgid "Rage potion"
+msgstr "Pozione di furia"
+
+msgid "Class ability"
+msgstr "Abilità di classe"
+
+msgid "Gatekey or bargain"
+msgstr "Chiave del Cancello o affare"
+
+msgid "Open the satchel"
+msgstr "Aprire la bisaccia"
+
+msgid "Read the pact you swore"
+msgstr "Leggere il patto giurato"
+
+msgid "Pause"
+msgstr "Pausa"
+
+msgid "NEW TIP"
+msgstr "CONSIGLIO"
+
+msgid "Dodge, slash"
+msgstr "Schivare, tagliare"
+
+msgid "Satchel"
+msgstr "Bisaccia"
+
+msgid "Hurry"
+msgstr "Fretta"
+
+msgid "Leave"
+msgstr "Esci"
+
+msgid "SPACE"
+msgstr "SPAZIO"

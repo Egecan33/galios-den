@@ -115,6 +115,8 @@ namespace GaliosDen.Game.Challenges
             s.Popups.KeepClearOf = s.Pill;
             s.Feedback = new ChallengeFeedback(s);
             s.SoundNotice = SoundNotice.Create(ui, stage.Popups);
+            presenter._keyCursor = KeyCursor.Create(ui, stage.Touch, presenter.Gestures);
+            Controls.DeviceChanged += presenter.OnDevice;
             presenter._s = s;
             presenter.AttachCamera(worldCamera);
             return presenter;
@@ -180,7 +182,7 @@ namespace GaliosDen.Game.Challenges
             _view.Bind(challenge, _context, _sense);
 
             Gestures.ResetPointers();
-            Gestures.Keyboard = _view.Keyboard;
+            Gestures.Aim(_view);
             Gestures.SingleFinger = _view.SingleFinger;
             Gestures.KeyboardAim = _view.KeyboardAim.HasValue ? (Func<Vector2>)KeyboardAim : null;
             _s.Touch.TrailEnabled = _view.TouchTrail;
@@ -199,7 +201,7 @@ namespace GaliosDen.Game.Challenges
 
             if (_context.ShowVerb && !_sense.HideVerbs && !string.IsNullOrEmpty(_view.Verb))
             {
-                _s.Pill.Show(_view.Verb, _view.Input, _sense.Theme, _sense.MirrorHanded && Mirrors(challenge), _context.RuleLine, _sense.ReducedMotion);
+                _s.Pill.Show(_view.Verb, _view.Input, _sense.Theme, _sense.MirrorHanded && Mirrors(challenge), _context.RuleLine, _sense.ReducedMotion, _view.KeySigns);
                 _s.Pill.Follow(PillPosition());
                 _s.Popups.MakeRoom();
             }
@@ -307,6 +309,10 @@ namespace GaliosDen.Game.Challenges
             _s.Stage.Stage.localEulerAngles = Vector3.zero;
         }
 
+        private KeyCursor _keyCursor;
+
+        private void OnDevice() => _s.Pill.DrawKeysAgain();
+
         private void OnGesture(GestureEvent e)
         {
             if (!IsPlaying)
@@ -398,6 +404,7 @@ namespace GaliosDen.Game.Challenges
             _view.Tick(dt);
             _s.Feedback.Listen(_view.Listening);
             _s.Pill.Follow(PillPosition());
+            _keyCursor.Tick(_sense.Theme, _sense.ReducedMotion, dt);
         }
 
         private void UpdateAnchors()
@@ -517,6 +524,7 @@ namespace GaliosDen.Game.Challenges
             _s.Feedback.Listen(false);
             _s.SoundNotice.HideNow();
             _s.Pill.Hide();
+            _keyCursor.Hide();
             _framing.Release(FightFraming.HoldSeconds);
             if (_view != null)
             {
@@ -554,6 +562,7 @@ namespace GaliosDen.Game.Challenges
 
         private void OnDestroy()
         {
+            Controls.DeviceChanged -= OnDevice;
             if (Gestures != null) Gestures.Emitted -= OnGesture;
             if (Current != null) Current.Judged -= OnJudged;
             _s?.Feedback.Listen(false);

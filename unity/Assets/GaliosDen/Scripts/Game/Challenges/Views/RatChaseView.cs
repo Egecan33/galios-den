@@ -54,6 +54,19 @@ namespace GaliosDen.Game.Challenges.Views
 
         protected override MinigameId Id => MinigameId.RatChase;
 
+        public override KeyboardStyle Keyboard => KeyboardStyle.Spots;
+
+        public override int KeySpots => _chase != null && !_chase.IsDone ? Holes : 0;
+
+        public override KeySign[] KeySigns => KeyCap.Answering(Keyboard, Input, rows: true);
+
+        /// <summary>The middle of the upper row.</summary>
+        public override int KeySpotStart => 1;
+
+        public override Vector2 KeySpot(int index) => _at[index];
+
+        public override float KeySpotRadius => _worldHoles != null ? _worldReach * 0.8f : ActionSpace.Radius(0.18);
+
         public override Vector2 JudgeAnchor => new Vector2(0f, 450f);
 
         protected override string Subtitle(ChallengeVerdict verdict)

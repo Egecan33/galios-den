@@ -14207,8 +14207,12 @@ msgstr "VIVANTS"
 
 #. Family tree view chip: only the heir's own line of descent (not a drawn line); a button, keep short
 #: Game/UI/Hall/FamilyPage.cs:320
-msgid "LINE"
+msgid "LINEAGE"
 msgstr "LIGNÉE"
+
+#: Core/Combat/Patterns/Glyphs.cs:57
+msgid "LINE"
+msgstr "LIGNE"
 
 #. Family tree view chip (the whole house) and the picker tile that lists everyone; keep short
 #: Game/UI/Hall/FamilyPage.cs:321; Game/UI/HeirPickerView.cs:406
@@ -15989,3 +15993,81 @@ msgstr "TROP TÔT"
 
 msgid "TOTAL"
 msgstr "TOTAL"
+
+msgid "Controller disconnected. The fight waits for you."
+msgstr "Manette déconnectée. Le combat t'attend."
+
+msgid "Controls"
+msgstr "Commandes"
+
+msgid "Every key and controller button"
+msgstr "Toutes les touches et la manette"
+
+msgid "CONTROLS"
+msgstr "COMMANDES"
+
+msgid "KEYBOARD"
+msgstr "CLAVIER"
+
+msgid "CONTROLLER"
+msgstr "MANETTE"
+
+msgid "Strike, parry and hold"
+msgstr "Frapper, parer, maintenir"
+
+msgid "Dodge, slash and aim"
+msgstr "Esquiver, trancher, viser"
+
+msgid "Move the gold ring in menus"
+msgstr "Bouger l'anneau d'or des menus"
+
+msgid "Press what the ring is on"
+msgstr "Valider sous l'anneau"
+
+msgid "Go back or close"
+msgstr "Revenir ou fermer"
+
+msgid "Change the tab"
+msgstr "Changer d'onglet"
+
+msgid "Scroll the page"
+msgstr "Faire défiler la page"
+
+msgid "Health potion"
+msgstr "Potion de soin"
+
+msgid "Rage potion"
+msgstr "Potion de rage"
+
+msgid "Class ability"
+msgstr "Capacité de classe"
+
+msgid "Gatekey or bargain"
+msgstr "Clé de la porte ou marché"
+
+msgid "Open the satchel"
+msgstr "Ouvrir la besace"
+
+msgid "Read the pact you swore"
+msgstr "Lire le pacte juré"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "NEW TIP"
+msgstr "ASTUCE"
+
+msgid "Dodge, slash"
+msgstr "Esquiver, trancher"
+
+msgid "Satchel"
+msgstr "Besace"
+
+msgid "Hurry"
+msgstr "Vite"
+
+msgid "Leave"
+msgstr "Partir"
+
+msgid "SPACE"
+msgstr "ESPACE"

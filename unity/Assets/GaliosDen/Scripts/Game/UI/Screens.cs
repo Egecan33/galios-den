@@ -2,6 +2,8 @@ using System;
 using System.Collections;
 using GaliosDen.Core.Locale;
 using GaliosDen.Game.Art;
+using GaliosDen.Game.Challenges;
+using GaliosDen.Game.Gestures;
 using GaliosDen.Game.Platform;
 using TMPro;
 using UnityEngine;
@@ -180,6 +182,53 @@ namespace GaliosDen.Game.UI
         /// <summary>The question ABANDON RUN asks first, the Hall's own.</summary>
         public AbandonQuestion Question => _question;
 
+        private TMPro.TextMeshProUGUI _help;
+        private RectTransform _keys;
+
+        private static readonly (string does, KeySign[] signs)[] FightKeys =
+        {
+            ("Strike", new[] { KeySign.Tap }), ("Dodge, slash", new[] { KeySign.Arrows }),
+            ("Health potion", new[] { KeySign.Health }), ("Rage potion", new[] { KeySign.Rage }),
+            ("Class ability", new[] { KeySign.Ability }), ("Satchel", new[] { KeySign.Satchel }),
+        };
+
+        /// <summary>While keys or a pad are in use the three lines of help are the keys themselves, in two columns.</summary>
+        private void BuildKeys(UiContext ui, RectTransform panel, TMPro.TextMeshProUGUI help)
+        {
+            _help = help;
+            _keys = UiKit.Rect(panel, "KeyHelp", new Vector2(0.5f, 1), new Vector2(0, -300), new Vector2(800, 186));
+            for (int i = 0; i < FightKeys.Length; i++)
+            {
+                var at = new Vector2(i % 2 == 0 ? -400f : 30f, 62f - i / 2 * 62f);
+                var words = ui.Type.Text(_keys, "Does" + i, FightKeys[i].does, TextStyle.Caption, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(230, 56), TMPro.TextAlignmentOptions.Left);
+                words.fontSize = 30;
+                words.color = TypeKit.Parchment;
+                words.enableAutoSizing = true;
+                words.fontSizeMin = UiSpace.MinText;
+                words.fontSizeMax = 30;
+                words.rectTransform.pivot = new Vector2(0f, 0.5f);
+                words.rectTransform.anchoredPosition = at + new Vector2(140f, 0f);
+                KeyRow row = null;
+                row = KeyRow.Create(_keys, "Key" + i, 50f, () =>
+                {
+                    // The caps end where the words begin, so the words of a column stand in one line.
+                    if (row != null) row.Rect.anchoredPosition = at + new Vector2(124f - row.Width, 0f);
+                });
+                row.Show(FightKeys[i].signs);
+            }
+
+            Controls.DeviceChanged += PickHelp;
+            PickHelp();
+        }
+
+        private void OnDestroy() => Controls.DeviceChanged -= PickHelp;
+
+        private void PickHelp()
+        {
+            _help.gameObject.SetActive(!Controls.ByKeys);
+            _keys.gameObject.SetActive(Controls.ByKeys);
+        }
+
         /// <summary>A pause opens on the sheet itself, never on a question left from the last one.</summary>
         public override void Show()
         {
@@ -205,6 +254,7 @@ namespace GaliosDen.Game.UI
                 new Vector2(0.5f, 1), new Vector2(0, -300), new Vector2(800, 170));
             keys.fontSize = 32;
             keys.color = TypeKit.Parchment;
+            view.BuildKeys(ui, panel, keys);
             ui.Chrome.Button(panel, "Resume", "RESUME", new Vector2(0.5f, 0), new Vector2(0, 410), new Vector2(700, 140), ButtonKind.Primary, () => view.Resume?.Invoke(), IconId.Descend);
             view._sound = ui.Chrome.Button(panel, "Sound", "MUTE", new Vector2(0.5f, 0), new Vector2(0, 260), new Vector2(700, 124), ButtonKind.Secondary, () => view.SoundWanted?.Invoke(!view._soundOn), IconId.SoundOff);
             ui.Chrome.Button(panel, "Abandon", "ABANDON RUN", new Vector2(0.5f, 0), new Vector2(0, 114), new Vector2(700, 124), ButtonKind.Danger, () => view._question.Ask(view.HeirName?.Invoke()), IconId.Close);

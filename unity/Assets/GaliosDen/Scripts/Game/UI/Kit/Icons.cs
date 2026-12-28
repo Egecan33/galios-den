@@ -147,6 +147,9 @@ namespace GaliosDen.Game.UI
 
         /// <summary>An arrow rising out of an open tray: a picture handed on (the run summary).</summary>
         Share,
+
+        /// <summary>A game controller: the keys and buttons (Settings).</summary>
+        Controls,
     }
 
     /// <summary>The icon shapes. Each is a signed distance function in [-1, 1].</summary>
@@ -252,6 +255,7 @@ namespace GaliosDen.Game.UI
                 case IconId.Legacy: return LegacyShape(p);
                 case IconId.SecondWind: return SecondWindShape(p);
                 case IconId.Spoils: return SpoilsShape(p);
+                case IconId.Controls: return ControllerShape(p);
                 default: return Circle(p, 0.5f);
             }
         }
@@ -936,6 +940,17 @@ namespace GaliosDen.Game.UI
             float star = Star(p, new Vector2(0.5f, -0.4f), 0.24f, 4, 0.38f);
             float small = Star(p, new Vector2(0.62f, 0.5f), 0.14f, 4, 0.38f);
             return Union(moon, star, small);
+        }
+
+        private static float ControllerShape(Vector2 p)
+        {
+            var side = new Vector2(Mathf.Abs(p.x), p.y);
+            float body = RoundBox(p, new Vector2(0f, 0.12f), new Vector2(0.66f, 0.3f), 0.26f);
+            float grip = Segment(side, new Vector2(0.56f, 0f), new Vector2(0.68f, -0.4f), 0.2f);
+            var cross = p - new Vector2(-0.36f, 0.14f);
+            float dpad = Union(Box(cross, Vector2.zero, new Vector2(0.17f, 0.055f)), Box(cross, Vector2.zero, new Vector2(0.055f, 0.17f)));
+            float buttons = Union(Circle(p, new Vector2(0.28f, 0.06f), 0.075f), Circle(p, new Vector2(0.46f, 0.22f), 0.075f));
+            return Subtract(Union(body, grip), Union(dpad, buttons));
         }
 
         private static float MusicShape(Vector2 p)

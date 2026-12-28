@@ -14,6 +14,7 @@ using GaliosDen.Core.Simulation;
 using GaliosDen.Core.Runs;
 using GaliosDen.Core.Story;
 using GaliosDen.Core.World;
+using GaliosDen.Game.Gestures;
 using GaliosDen.Game.Art;
 using GaliosDen.Game.Audio;
 using GaliosDen.Game.Challenges;
@@ -150,6 +151,8 @@ namespace GaliosDen.Game.Flow
         public int EventsPlayed { get; private set; }
 
         public string ScreenName => _screen.ToString();
+
+        private static readonly string[] ScreenKeys = Enum.GetNames(typeof(Screen));
 
         /// <summary>True in the den. Read every frame, so without <see cref="ScreenName"/>'s text.</summary>
         public bool IsPlaying => _screen == Screen.Playing;
@@ -329,6 +332,11 @@ namespace GaliosDen.Game.Flow
                 DropRun();
                 Begin(ToHall());
             };
+            context.Focus.Hud = context.Hud.transform;
+            // A fight's keys are the challenge's own, and the credits' keys hurry them and leave.
+            context.Focus.Asleep = () => (_challenges.IsPlaying && !_paused && !BackStack.AnyOpen) || context.Credits.Open;
+            context.Focus.Screen = () => _paused ? "Paused" : _screen == Screen.Hall || _screen == Screen.Growth ? _c.Hall.PageKey : ScreenKeys[(int)_screen];
+            Controls.PadLost += OnPadLost;
             context.Hud.PausePressed += PauseGame;
             context.Hud.HealthPressed += DrinkHealth;
             context.Hud.RagePressed += DrinkRage;
@@ -506,7 +514,7 @@ namespace GaliosDen.Game.Flow
             if (_input.Back && BackStack.CloseTop())
             {
             }
-            else if (_input.Pause && (_screen == Screen.Playing || _screen == Screen.Gate))
+            else if ((_input.Pause || (_input.Back && _paused)) && (_screen == Screen.Playing || _screen == Screen.Gate))
             {
                 if (_paused) Resume();
                 else if (!LessonCard.AnyShowing) PauseGame();
@@ -589,6 +597,13 @@ namespace GaliosDen.Game.Flow
                 if (_input.Rage) DrinkRage();
                 if (_input.Ability) RequestAbility();
                 if (_input.Trick) RequestTrick();
+            }
+
+            if (_autopilot == null)
+            {
+                // Keys for two buttons of the HUD: like the buttons, there only when there is something to read.
+                if (_input.Satchel && _c.Hud.SatchelShown) OpenSatchel();
+                if (_input.Pact) _c.Hud.TogglePactList();
             }
 
             RefreshTrick();
@@ -2112,6 +2127,15 @@ namespace GaliosDen.Game.Flow
             KeepAwake();
         }
 
+        /// <summary>The pad in the player's hands went away (a flat battery, a pulled cable): the fight waits.</summary>
+        private void OnPadLost()
+        {
+            if (_autopilot != null || LessonCard.AnyShowing) return;
+            bool stops = !_paused && (_screen == Screen.Playing || _screen == Screen.Gate);
+            PauseGame();
+            if (stops) _c.Ui.Toast("Controller disconnected. The fight waits for you.");
+        }
+
         private SatchelSheet _satchel;
         private bool _satchelOpen;
 
@@ -2279,6 +2303,7 @@ namespace GaliosDen.Game.Flow
         {
             GaliosDen.Game.Audio.SoundBank.UnmuteRequested -= UnmuteFromFight;
             HouseStyle.Changed -= OnHouseStyle;
+            Controls.PadLost -= OnPadLost;
             if (_c != null && _c.Hall != null && _c.Hall.CodexPage != null) _c.Hall.CodexPage.SaveWanted -= SaveNow;
             WebBridge.PageHidden -= OnPageHidden;
             if (Current == this) Current = null;

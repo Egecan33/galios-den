@@ -60,6 +60,17 @@ namespace GaliosDen.Game.Challenges.Views
 
         protected override MinigameId Id => MinigameId.SkullCups;
 
+        public override KeyboardStyle Keyboard => KeyboardStyle.Spots;
+
+        /// <summary>Nothing to pick while the cups move; then the ring starts in the middle, wherever the coin went.</summary>
+        public override int KeySpots => _game != null && !_game.IsDone && _game.IsPicking ? Cups : 0;
+
+        public override int KeySpotStart => 1;
+
+        public override Vector2 KeySpot(int index) => Slot(index);
+
+        public override float KeySpotRadius => ActionSpace.Radius(0.22);
+
         /// <summary>The verdict lands on the felt under the lifted cups and the coin, so they and the dealer's nod stay in view.</summary>
         public override Vector2 JudgeAnchor => new Vector2(0f, _baseY - 230f);
 

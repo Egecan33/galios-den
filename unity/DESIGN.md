@@ -1199,7 +1199,7 @@ All screens are built in code with `UiKit`, portrait, one-thumb.
   - **Timing and control.** About 68 seconds at normal speed (`CreditsView.BaseSeconds`; it was 3.5 minutes, the track's length, until the owner found that too slow in December 2026), with every line on screen for at least 4.5 seconds (`MinOnScreen`): a family page long enough to break that lengthens the roll instead. The song is not tied to the roll. Holding a touch, the mouse button or Space hurries it about four times (`HoldSpeed`) and letting go returns to normal; two quick taps, the Back button or Escape leave. With Reduced Motion it is calm pages that fade in and out, no roll, no embers, a still camera.
   - **The track plays to its end** (`MusicPlayer.PlayOnce`): it does not loop, and leaving the credits does not cut it. While it sounds the Hall and its menus can ask for their music but wait; when it ends the player moves on to the last request. The one rule that cuts it short is a descent: starting a run or the Training Yard asks through `MusicPlayer.PlayDescent`, and the den's track cross-fades in over it. Mute silences it without ending it. The end is found on a real-time clock against the clip's length (not `AudioSource.time`), that runs while the voice sounds and, after a short grace, even when it does not, so a device with no sound cannot hold the Hall's music back for ever; a cut-off voice resumes where the clock says. A browser does not know a downloaded track's length at first (Chrome until it is decoded, Safari and iOS until the audio element has read the header, which may wait for playback), so the length is asked for until it is known, the length written in `tracks.txt` (the editor counts the mp3's frames, `Mp3Length`) stands in meanwhile, a track whose length never becomes known ends when it has sounded and stopped by itself, and one that never sounds is let go after `LongestOnce` (10 minutes). A track never ends because its length is unknown.
   - **Training Yard** has its own track (`yard`), falling back to the Hall's; leaving the yard goes back to the Hall track.
-- **Settings** (the cog): Language; the sliders Music (its left half opens the track list) and Effects; switches for Visual sound cues, Reduced motion, Haptics on a phone (the keyboard line elsewhere) and Tips; Reset tips; Save backup; Credits; then, apart and in red, Reset all progress. Four groups with a gap between them, no headings. A round button beside the title mutes everything. A short screen scales the card down to fit. Escape, Back or a tap outside closes it, or answers no to a question it is asking. Decisions:
+- **Settings** (the cog): Language; the sliders Music (its left half opens the track list) and Effects; switches for Visual sound cues, Reduced motion, Haptics on a phone (a Controls row elsewhere, see "Keys and controllers") and Tips; Reset tips; Save backup; Credits; then, apart and in red, Reset all progress. Four groups with a gap between them, no headings. A round button beside the title mutes everything. A short screen scales the card down to fit. Escape, Back or a tap outside closes it, or answers no to a question it is asking. Decisions:
   - **Sound.** Two sliders, 0 to 100 in fives, kept with the device's preferences (`SettingsRecord.musicCut` and `effectsCut` hold what is taken away, so an old save reads as 100 and 100). The Sound switch of older versions lives on as the mute: a save with the sound off opens muted, and the mute (Settings, and MUTE on the pause sheet) leaves the sliders where they are. Moving a slider ends the mute; SOUND ON with both at zero puts both back to 100. The gain is the square of the level, so the middle sounds like half. Rooms and fires belong to Effects. With Effects at zero the games played by ear show their beats as they do when muted (`SoundBank.Inaudible`). A slider sounds a tick at its new level when let go.
   - **Save backup** opens the page described in "Moving a house".
   - **Tips.** On by default. Off, no first-time card interrupts play or the Hall: `Progression.HasLearned`, the question every card asks before it shows, answers yes for an unread lesson and notes it (`SkippedLessons`), and `LessonCard.Show` returns at once, so nothing dims, spotlights or pauses. The Codex keeps such lessons unread and, while the tips are off, opens every lesson page so one can still be looked up. Turned back on, unread lessons show at their next natural moment; nothing replays at once. Reset tips keeps its meaning; with the tips off its question says so and offers to turn them on.
@@ -1292,6 +1292,48 @@ Seven short scenes tell the story of the den (what everyone says at the gate, on
 | BackDown | and there is more | the heir on the steps, going down | the mouth's light |
 
 **How a scene is looked at.** `SCENE_FILM="KeeperFalls@390x844-en" python3 tools/u10.py play <checkout> SceneFilm` writes a picture every twelfth of a second of the scene's own time, and `python3 tools/scene_film.py KeeperFalls` makes the strip and the video. `SceneGallery` takes two pictures a line at the sizes the game must work at and holds the text to the text rule.
+
+## Keys and controllers
+
+The whole game can be played with a keyboard alone, or with a standard controller (browser and Mac). A finger and a mouse work as before: nothing about them changed, and nothing on screen talks about keys until one is used. Decisions:
+
+- **One reader.** `Controls` (`Scripts/Game/Gestures`) reads the keyboard and the pad once a frame and turns both into acts (`Act`: Strike, Left, Health, Confirm and so on). Fights, menus and tests all ask it. `Controls.Last` says what was used last; the mouse has to travel 12 px after a key before it takes over again, so a nudged desk does not hide the ring.
+- **The keys.**
+
+| Does | Keyboard | Controller |
+| --- | --- | --- |
+| Strike, parry, hold; press what the ring is on | SPACE (or J); ENTER in menus | lower face button (A, cross) |
+| Dodge, slash, aim, move the ring | arrows or WASD | D-pad or left stick |
+| Health potion, Rage potion | H, R | left, upper face button (X, Y) |
+| Class ability; Gatekey or bargain | Q; G | right; left shoulder |
+| Satchel; the pact's list | I; T | View; left stick pressed |
+| Pause; back | P; ESC | Menu; right face button (B, circle) |
+| Change the tab; scroll | Q and E; Page Up and Page Down | shoulders; right stick or triggers |
+
+- **What answers what.** The judgement windows are the same for every hand. A challenge that asks for a tap, a hold or a swipe takes SPACE and the arrows. The rest name a `KeyboardStyle`:
+
+| Challenge | With keys or a pad |
+| --- | --- |
+| Volley, Spike Run | left and right step one lane |
+| Grapple | left and right in turn |
+| Sigil, Rune Door | the arrow nearest to the way to the next dot draws to it. A slanted stroke takes either of its two arrows, and the second of the two pressed together is ignored. An arrow more than 80 degrees off lifts the pen and the glyph starts over |
+| Weak Spot | the arrows move a crosshair (760 units a second, half that over the spot), SPACE strikes where it stands. It starts in the middle of where spots open |
+| Brew, Skull Cups, Rat Hole | a ring picks a flask, a cup or a hole, SPACE taps it. The number keys tap one at once. The stick points straight at a hole |
+| Bomb | up throws it back |
+
+  Before 1.0 Sigil, Rune Door, Brew, Skull Cups and Rat Hole had no key at all, and SPACE hit the Weak Spot's core by itself; now it has to be aimed.
+- **Topsy-Turvy** turns the arrows and the stick with the picture, so up is always up on the screen.
+- **The focus ring.** `MenuFocus` is one object over the whole interface. No screen registers with it: every `Button` in the scene is a candidate, and it counts only when a tap on it would really reach it (the same raycast a finger uses), so a sheet, a lesson card or a fade shuts out what lies under it. What takes a tap without being a button carries a `FocusMark`; a row of tabs carries `FocusTabs`.
+  - An arrow goes to the nearest control that way: the gap in that direction plus twice what it lies to the side. Left and right stay in their row. Inside a list the list's own next item comes first and is scrolled into view; past the last one the page scrolls.
+  - A screen first puts the ring on its big gold button, never on a red one. After that each screen remembers its last six places, so a closed sheet gives the ring back to the row that opened it.
+  - While a page is still sliding in (0.35 s) the place is chosen again every 0.1 s, so the ring ends on the page's first control and not on the first one to arrive. A page's header (`FocusLast`) comes after the page itself.
+  - The first key only shows the ring. ENTER alone keeps doing what it always did (DESCEND, CONTINUE). A screen takes no press in its first 0.35 s, so the last blow of a fight cannot choose at the gate.
+  - The ring sleeps in a fight and during the credits: their keys are their own. The HUD's buttons each have a key and are left out. The satchel's and the pact's keys work only while their buttons are on screen.
+  - The event system's own navigation is off. It used to press the last clicked button again on SPACE.
+- **Key caps.** The verb pill, the lesson cards, the Codex sheets, the pause sheet and the credits draw the key or the pad's button (`KeyCap`, `KeyRow`) while keys or a pad are in use, in the letters of the pad in hand: A B X Y, the four shapes, or A and B the other way round. The lower button always presses, whatever it says.
+- **Pads.** A browser gives them through the Gamepad API (`GaliosDenPad.jslib`), a Mac through Apple's GameController framework (`MacPad`, no plugin), the rest through the old Input Manager's axes `Pad 1` to `Pad 7`. The stick has a dead zone of 0.22; it counts as pushed from 0.55 and as let go under 0.35. A pad that goes away in a fight pauses it.
+- **Settings > Controls** lists all of it (`ControlsSheet`). On a phone the Haptics switch keeps that place.
+- **Proof.** `KeyFightTests`: hands that see after 0.3 s and are 30 ms off press only keys, a D-pad or a stick, and answer every pattern, chain, stagger and room at floors 1 and 10. `KeyMenuTests` walks the ring over 28 screens and fails for any control it cannot reach. `KeyRunTests` plays from the Hall through a floor and out of the gate. `MacPadTests` reads a controller object made in memory. No real controller has been tried.
 
 ## Architecture
 

@@ -35,6 +35,7 @@ namespace GaliosDen.Game.UI
         private TextMeshProUGUI _kicker, _title, _verb, _body, _next;
         private CanvasGroup _nextGroup;
         private RectTransform _verbPlate;
+        private KeyRow _verbKeys, _nextKeys;
         private RectTransform _livePicture;
         private PactVisual _visual;
         private RectTransform _eventPicture;
@@ -267,6 +268,8 @@ namespace GaliosDen.Game.UI
             _verb.color = UiColors.Gold;
             _verb.fontSize = 34;
             _verb.textWrappingMode = TextWrappingModes.NoWrap;
+            _verbKeys = KeyRow.Create(_card, "VerbKeys", 60f, LayVerb);
+            _verbKeys.Rect.anchorMin = _verbKeys.Rect.anchorMax = top;
             _livePicture = UiKit.Rect(_card, "Picture", top, new Vector2(0, -330), new Vector2(150, 150));
             _body = _ui.Type.Text(_card, "Body", "", TextStyle.BodyStrong, top, new Vector2(0, -372), new Vector2(880, 280));
             _body.fontSize = 36;
@@ -281,6 +284,30 @@ namespace GaliosDen.Game.UI
             _next.color = UiColors.InkDark;
             _next.fontSize = 34;
             _next.textWrappingMode = TextWrappingModes.NoWrap;
+            _nextKeys = KeyRow.Create(plate.rectTransform, "NextKeys", 52f, LayNext);
+            _nextKeys.Show(new[] { GaliosDen.Game.Challenges.KeySign.Confirm });
+        }
+
+        /// <summary>The verb and, while keys are in use, the keys that answer it beside it, centred together.</summary>
+        private void LayVerb()
+        {
+            if (_verbKeys == null) return;
+            float room = _verbKeys.Width > 0f ? _verbKeys.Width + 16f : 0f;
+            float y = _verbPlate.anchoredPosition.y;
+            _verbPlate.anchoredPosition = new Vector2(-room * 0.5f, y);
+            _verbKeys.Rect.anchoredPosition = new Vector2(-room * 0.5f + _verbPlate.sizeDelta.x * 0.5f + 16f, y);
+        }
+
+        /// <summary>TAP TO CONTINUE, or the key and CONTINUE.</summary>
+        private void LayNext()
+        {
+            if (_nextKeys == null) return;
+            float room = _nextKeys.Width > 0f ? _nextKeys.Width + 16f : 0f;
+            _next.text = room > 0f ? "CONTINUE" : "TAP TO CONTINUE";
+            float words = TextPipe.Preferred(_next, _next.text).x;
+            ((RectTransform)_nextGroup.transform).sizeDelta = new Vector2(Mathf.Max(420f, words + room + 96f), 76f);
+            _next.rectTransform.anchoredPosition = new Vector2(room * 0.5f, 0f);
+            _nextKeys.Rect.anchoredPosition = new Vector2(-(words + room) * 0.5f, 0f);
         }
 
         /// <summary>
@@ -341,6 +368,7 @@ namespace GaliosDen.Game.UI
             _title.text = lesson.Title.ToUpperInvariant();
             _verb.text = lesson.Verb;
             _verbPlate.sizeDelta = new Vector2(Mathf.Max(220f, TextPipe.Preferred(_verb, lesson.Verb).x + 80f), 62f);
+            _verbKeys.Show(KeyGuide.For(lesson));
             var body = new System.Text.StringBuilder();
             foreach (var line in lesson.Lines)
             {
@@ -411,7 +439,7 @@ namespace GaliosDen.Game.UI
             _body.rectTransform.sizeDelta = new Vector2(880f, bodyHeight);
             _body.rectTransform.anchoredPosition = new Vector2(0, -bodyTop - bodyHeight * 0.5f);
             float cardHeight = bodyTop + bodyHeight + 142f;
-            ((RectTransform)_nextGroup.transform).sizeDelta = new Vector2(Mathf.Max(420f, TextPipe.Preferred(_next, _next.text).x + 96f), 76f);
+            LayNext();
             _card.sizeDelta = new Vector2(960f, cardHeight);
 
             // Kept in the column's own units: they hold when the window changes shape under an open card.

@@ -258,6 +258,9 @@ namespace GaliosDen.Game.UI
         /// <summary>The ledger page this is: the sheet holds up the leaf itself, or the gap it left. Null on every other entry.</summary>
         public Core.Story.LedgerPage Page { get; set; }
 
+        /// <summary>The keys that make the gesture, drawn beside it while keys or a pad are in use.</summary>
+        public GaliosDen.Game.Challenges.KeySign[] Keys { get; set; }
+
         public List<CodexFact> Facts { get; } = new List<CodexFact>();
 
         /// <summary>Keys of related entries; the sheet shows them as chips that open their pages.</summary>
@@ -554,7 +557,7 @@ namespace GaliosDen.Game.UI
                 return sealedEntry;
             }
 
-            var entry = new CodexEntry(LessonKey(lesson), lesson.Title, true, picture) { Kicker = kind, Verb = lesson.Verb };
+            var entry = new CodexEntry(LessonKey(lesson), lesson.Title, true, picture) { Kicker = kind, Verb = lesson.Verb, Keys = KeyGuide.For(lesson) };
             if (lesson == LessonCatalog.For(PactLesson.Opened)) entry.TileName = "The Pact";
             for (int i = 0; i < lesson.Lines.Count; i++) entry.Fact(null, lesson.Lines[i]);
 

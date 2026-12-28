@@ -270,3 +270,51 @@ HOME
 gabalios-den-{0}-floor-{1}-year-{2}
 LedgerLeaf
 LedgerDrawings
+
+# 1.0 pad: letters printed on keys and pad buttons (the same in every language), names of objects, axes and the Mac's controller framework
+ESC
+ENTER
+LB
+RB
+LS
+Digit
+/usr/lib/libobjc.A.dylib
+/System/Library/Frameworks/GameController.framework/GameController
+GCController
+NSAutoreleasePool
+objectAtIndex:
+extendedGamepad
+isPressed
+xAxis
+yAxis
+vendorName
+UTF8String
+respondsToSelector:
+buttonA
+buttonB
+buttonX
+buttonY
+leftShoulder
+rightShoulder
+leftTrigger
+rightTrigger
+buttonOptions
+buttonMenu
+leftThumbstickButton
+rightThumbstickButton
+leftThumbstick
+rightThumbstick
+wireless controller
+pro controller
+Pad 1
+Pad 2
+Pad 4
+Pad 5
+Pad 6
+Pad 7
+Pad
+KeyHint
+Keys
+KeyboardHead
+ControllerHead
+Hall growth

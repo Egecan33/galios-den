@@ -499,6 +499,12 @@ namespace GaliosDen.Game.UI
 
         public bool Locked => _lockReason != null;
 
+        /// <summary>What kind of button it is: where the focus ring starts depends on it.</summary>
+        public ButtonKind Kind => _kind;
+
+        /// <summary>A bare X: it closes what it stands on.</summary>
+        public bool Closes { get; private set; }
+
         /// <summary>True while this is the chosen one of its group (<see cref="SetSelected"/>).</summary>
         public bool Selected => _selected;
 
@@ -510,6 +516,7 @@ namespace GaliosDen.Game.UI
             _chrome = chrome;
             _kind = kind;
             _onClick = onClick;
+            Closes = icon == IconId.Close && string.IsNullOrEmpty(label);
             var size = Rect.sizeDelta;
 
             var hit = gameObject.AddComponent<Image>();
@@ -1093,6 +1100,7 @@ namespace GaliosDen.Game.UI
             var rt = UiKit.Rect(parent, name, anchor, position, new Vector2(140, 76));
             var view = rt.gameObject.AddComponent<SwitchView>();
             view._changed = changed;
+            FocusMark.On(rt.gameObject);
             view._track = rt.gameObject.AddComponent<Image>();
             view._track.sprite = UiArt.Pill;
             view._track.type = Image.Type.Sliced;

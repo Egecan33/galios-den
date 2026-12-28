@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GaliosDen.Core.Combat;
 using GaliosDen.Core.Combat.Patterns;
 using GaliosDen.Game.Gestures;
@@ -45,7 +46,7 @@ namespace GaliosDen.Game.Challenges
     /// anchors with <see cref="ChallengeStage.WorldToStage"/>.
     /// </para>
     /// </summary>
-    public abstract class ChallengeView
+    public abstract class ChallengeView : IKeyTargets
     {
         private CanvasGroup _backGroup;
         private CanvasGroup _cueGroup;
@@ -93,7 +94,28 @@ namespace GaliosDen.Game.Challenges
         /// <summary>Where judgement words pop.</summary>
         public virtual Vector2 JudgeAnchor => S.EnemyStage + new Vector2(0f, 230f);
 
+        // What keys and a pad act on (IKeyTargets); a finger needs none of it.
+
         public virtual KeyboardStyle Keyboard => KeyboardStyle.Default;
+
+        public virtual IReadOnlyList<ActionPoint> KeyPath => null;
+
+        public virtual int KeyPathReached => 0;
+
+        public virtual Vector2 KeyCursorStart => Vector2.zero;
+
+        public virtual bool KeyCursorOver(Vector2 at) => false;
+
+        public virtual int KeySpots => 0;
+
+        public virtual int KeySpotStart => 0;
+
+        public virtual Vector2 KeySpot(int index) => Vector2.zero;
+
+        public virtual float KeySpotRadius => 90f;
+
+        /// <summary>The keys that answer this challenge, for the verb pill.</summary>
+        public virtual KeySign[] KeySigns => KeyCap.Answering(Keyboard, Input);
 
         public virtual bool SingleFinger => false;
 

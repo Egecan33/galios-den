@@ -14193,6 +14193,10 @@ msgstr "VIVOS"
 
 #. Family tree view chip: only the heir's own line of descent (not a drawn line); a button, keep short
 #: Game/UI/Hall/FamilyPage.cs:320
+msgid "LINEAGE"
+msgstr "LINHAGEM"
+
+#: Core/Combat/Patterns/Glyphs.cs:57
 msgid "LINE"
 msgstr "LINHA"
 
@@ -16002,3 +16006,81 @@ msgstr "CEDO DEMAIS"
 
 msgid "TOTAL"
 msgstr "TOTAL"
+
+msgid "Controller disconnected. The fight waits for you."
+msgstr "Controle desconectado. A luta espera por você."
+
+msgid "Controls"
+msgstr "Controles"
+
+msgid "Every key and controller button"
+msgstr "Todas as teclas e botões"
+
+msgid "CONTROLS"
+msgstr "CONTROLES"
+
+msgid "KEYBOARD"
+msgstr "TECLADO"
+
+msgid "CONTROLLER"
+msgstr "CONTROLE"
+
+msgid "Strike, parry and hold"
+msgstr "Golpear, aparar e segurar"
+
+msgid "Dodge, slash and aim"
+msgstr "Esquivar, cortar e mirar"
+
+msgid "Move the gold ring in menus"
+msgstr "Mover o anel dourado nos menus"
+
+msgid "Press what the ring is on"
+msgstr "Apertar o que está no anel"
+
+msgid "Go back or close"
+msgstr "Voltar ou fechar"
+
+msgid "Change the tab"
+msgstr "Trocar de aba"
+
+msgid "Scroll the page"
+msgstr "Rolar a página"
+
+msgid "Health potion"
+msgstr "Poção de vida"
+
+msgid "Rage potion"
+msgstr "Poção de fúria"
+
+msgid "Class ability"
+msgstr "Habilidade da classe"
+
+msgid "Gatekey or bargain"
+msgstr "Chave do Portão ou negócio"
+
+msgid "Open the satchel"
+msgstr "Abrir o alforje"
+
+msgid "Read the pact you swore"
+msgstr "Ler o pacto que você jurou"
+
+msgid "Pause"
+msgstr "Pausa"
+
+msgid "NEW TIP"
+msgstr "DICA NOVA"
+
+msgid "Dodge, slash"
+msgstr "Esquivar, cortar"
+
+msgid "Satchel"
+msgstr "Alforje"
+
+msgid "Hurry"
+msgstr "Pressa"
+
+msgid "Leave"
+msgstr "Sair"
+
+msgid "SPACE"
+msgstr "ESPAÇO"

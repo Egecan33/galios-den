@@ -127,6 +127,7 @@ namespace GaliosDen.Game.UI
             _sealLabel.color = UiColors.Danger;
             _sealLabel.characterSpacing = 3f;
             _hold = hit.gameObject.AddComponent<HoldSensor>();
+            FocusMark.On(hit.gameObject, holds: true);
             _hold.Seconds = HoldSeconds;
             _hold.Progressed += p => _ring.fillAmount = p;
             _hold.Completed += Advance;

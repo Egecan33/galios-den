@@ -43,6 +43,9 @@ namespace GaliosDen.Game.UI
         /// <summary>The name of the sheet on top, or null (tests and the playtest bridge).</summary>
         public static string TopName => Top()?.Root.name;
 
+        /// <summary>The sheet on top, or null: the keys' tabs and lists stay inside it.</summary>
+        public static Transform TopRoot => Top()?.Root;
+
         /// <summary>Closes the sheet on top. False when no sheet was open, so the press is the caller's.</summary>
         public static bool CloseTop()
         {
@@ -55,7 +58,6 @@ namespace GaliosDen.Game.UI
         private static Entry Top()
         {
             Entry best = null;
-            List<int> bestKey = null;
             for (int i = Entries.Count - 1; i >= 0; i--)
             {
                 var entry = Entries[i];
@@ -77,12 +79,7 @@ namespace GaliosDen.Game.UI
                 }
 
                 if (!open) continue;
-                var key = DrawKey(entry.Root);
-                if (best == null || Compare(key, bestKey) > 0)
-                {
-                    best = entry;
-                    bestKey = key;
-                }
+                if (best == null || DrawnLater(entry.Root, best.Root)) best = entry;
             }
 
             return best;
@@ -90,26 +87,39 @@ namespace GaliosDen.Game.UI
 
         /// <summary>
         /// Draw order: the root canvas's sorting order first, then the sibling
-        /// index of every parent from the canvas down. Later in that order is drawn later, so on top.
+        /// index of every parent from the canvas down. Later in that order is
+        /// drawn later, so on top. Asked every frame while keys walk a menu, so
+        /// it makes nothing new.
         /// </summary>
-        private static List<int> DrawKey(Transform t)
+        private static bool DrawnLater(Transform a, Transform b)
         {
-            var path = new List<int>();
-            for (var at = t; at != null; at = at.parent) path.Add(at.GetSiblingIndex());
-            path.Reverse();
-            var canvas = t.GetComponentInParent<Canvas>();
-            path.Insert(0, canvas != null ? canvas.rootCanvas.sortingOrder : 0);
-            return path;
-        }
-
-        private static int Compare(List<int> a, List<int> b)
-        {
-            for (int i = 0; i < Mathf.Min(a.Count, b.Count); i++)
+            int orderA = Order(a), orderB = Order(b);
+            if (orderA != orderB) return orderA > orderB;
+            int depthA = Depth(a), depthB = Depth(b);
+            bool deeper = depthA > depthB;
+            for (; depthA > depthB; depthA--) a = a.parent;
+            for (; depthB > depthA; depthB--) b = b.parent;
+            if (a == b) return deeper; // one lies inside the other
+            while (a.parent != b.parent)
             {
-                if (a[i] != b[i]) return a[i].CompareTo(b[i]);
+                a = a.parent;
+                b = b.parent;
             }
 
-            return a.Count.CompareTo(b.Count);
+            return a.GetSiblingIndex() > b.GetSiblingIndex();
+        }
+
+        private static int Order(Transform t)
+        {
+            var canvas = t.GetComponentInParent<Canvas>();
+            return canvas != null ? canvas.rootCanvas.sortingOrder : 0;
+        }
+
+        private static int Depth(Transform t)
+        {
+            int depth = 0;
+            for (var at = t.parent; at != null; at = at.parent) depth++;
+            return depth;
         }
     }
 }

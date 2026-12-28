@@ -39,15 +39,12 @@ namespace GaliosDen.Game.Challenges.Views
 
         public override InputKind Input => InputKind.Target;
 
-        public override Vector2? KeyboardAim
-        {
-            get
-            {
-                if (_spot == null) return null;
-                var p = _spot.CurrentPosition;
-                return new Vector2((float)p.X, (float)p.Y);
-            }
-        }
+        /// <summary>Finding the spot is the test: keys move a crosshair to it, from the middle of where it can open.</summary>
+        public override KeyboardStyle Keyboard => KeyboardStyle.Cursor;
+
+        public override Vector2 KeyCursorStart => new Vector2(0f, 240f);
+
+        public override bool KeyCursorOver(Vector2 at) => _spot != null && !_closed && (at - ActionSpace.ToStage(_spot.CurrentPosition)).sqrMagnitude < _outer * _outer;
 
         /// <summary>The spot lives in the upper middle (y 0.05 to 0.45); the pill waits well below it, never on it nor on the hero's head.</summary>
         public override Vector2? PillAnchor => new Vector2(0f, -460f);

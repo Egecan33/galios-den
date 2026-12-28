@@ -417,7 +417,7 @@ namespace GaliosDen.Game.UI
             switch (view)
             {
                 case TreeView.Living: return "LIVING";
-                case TreeView.Line: return "LINE";
+                case TreeView.Line: return "LINEAGE"; // not "LINE": that is the straight sigil, another word in most languages
                 default: return "ALL";
             }
         }

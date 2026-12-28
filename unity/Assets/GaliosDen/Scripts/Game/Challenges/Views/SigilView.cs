@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GaliosDen.Core.Combat;
 using GaliosDen.Core.Combat.Patterns;
 using GaliosDen.Game.Audio;
@@ -48,6 +49,12 @@ namespace GaliosDen.Game.Challenges.Views
         public override InputKind Input => InputKind.Trace;
 
         public override bool SingleFinger => true;
+
+        public override KeyboardStyle Keyboard => KeyboardStyle.Trace;
+
+        public override IReadOnlyList<ActionPoint> KeyPath => _sigil?.Glyph.Dots;
+
+        public override int KeyPathReached => _sigil != null ? _sigil.DotsReached : 0;
 
         public override bool TouchTrail => false;
 

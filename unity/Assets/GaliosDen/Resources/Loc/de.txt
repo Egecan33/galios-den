@@ -14152,6 +14152,10 @@ msgstr "LEBENDE"
 
 #. Family tree view chip: only the heir's own line of descent (not a drawn line); a button, keep short
 #: Game/UI/Hall/FamilyPage.cs:320
+msgid "LINEAGE"
+msgstr "STAMM"
+
+#: Core/Combat/Patterns/Glyphs.cs:57
 msgid "LINE"
 msgstr "LINIE"
 
@@ -16340,3 +16344,133 @@ msgstr "NOCH NICHT"
 
 msgid "TOTAL"
 msgstr "GESAMT"
+
+#. Director's line when the pad goes away in a fight; short, at the bottom of the pause sheet
+#: Game/Flow/GameDirector.cs
+msgid "Controller disconnected. The fight waits for you."
+msgstr "Controller getrennt. Der Kampf wartet auf dich."
+
+#. Settings row
+#: Game/UI/Hall/SettingsSheet.cs
+msgid "Controls"
+msgstr "Steuerung"
+
+#. Hint under the Controls row in Settings; 600 units wide
+#: Game/UI/Hall/SettingsSheet.cs
+msgid "Every key and controller button"
+msgstr "Alle Tasten und Controller-Knöpfe"
+
+#. Title of the Controls sheet
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "CONTROLS"
+msgstr "STEUERUNG"
+
+#. Column head on the Controls sheet, 230 units wide
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "KEYBOARD"
+msgstr "TASTATUR"
+
+#. Column head on the Controls sheet, 230 units wide
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "CONTROLLER"
+msgstr "CONTROLLER"
+
+#. Controls sheet: what SPACE does
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Strike, parry and hold"
+msgstr "Schlagen, parieren, halten"
+
+#. Controls sheet: what the arrows do in a fight
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Dodge, slash and aim"
+msgstr "Ausweichen, zuschlagen, zielen"
+
+#. Controls sheet: the gold ring marks the button in focus
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Move the gold ring in menus"
+msgstr "Goldenen Ring im Menü bewegen"
+
+#. Controls sheet: ENTER
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Press what the ring is on"
+msgstr "Drücken, worauf der Ring steht"
+
+#. Controls sheet: ESC
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Go back or close"
+msgstr "Zurück oder schließen"
+
+#. Controls sheet: Q and E
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Change the tab"
+msgstr "Reiter wechseln"
+
+#. Controls sheet: Page Up and Page Down
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Scroll the page"
+msgstr "Seite scrollen"
+
+#. Controls sheet and pause sheet
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Health potion"
+msgstr "Heiltrank"
+
+#. Controls sheet and pause sheet
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Rage potion"
+msgstr "Wuttrank"
+
+#. Controls sheet and pause sheet
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Class ability"
+msgstr "Klassenfähigkeit"
+
+#. Controls sheet: the G key uses the Gatekey, or takes the boss's bargain (the HUD's GATEKEY and BARGAIN buttons)
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Gatekey or bargain"
+msgstr "Torschlüssel oder Handel"
+
+#. Controls sheet
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Open the satchel"
+msgstr "Ranzen öffnen"
+
+#. Controls sheet: the T key opens the list of sworn conditions in a fight
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Read the pact you swore"
+msgstr "Geschworenen Pakt lesen"
+
+#. Controls sheet
+#: Game/UI/Hall/ControlsSheet.cs
+msgid "Pause"
+msgstr "Pause"
+
+#. The tip chip while keys or a pad are in use
+#: Game/UI/TipChip.cs
+msgid "NEW TIP"
+msgstr "NEUER TIPP"
+
+#. Pause sheet, beside the arrow keys; 230 units wide
+#: Game/UI/Screens.cs
+msgid "Dodge, slash"
+msgstr "Ausweichen, Hieb"
+
+#. Pause sheet, beside the satchel's key
+#: Game/UI/Screens.cs
+msgid "Satchel"
+msgstr "Ranzen"
+
+#. Credits, beside the SPACE key: hold it to hurry the roll
+#: Game/UI/CreditsView.cs
+msgid "Hurry"
+msgstr "Vorspulen"
+
+#. Credits, beside the ESC key
+#: Game/UI/CreditsView.cs
+msgid "Leave"
+msgstr "Beenden"
+
+#. Printed on a drawn key cap: the space bar, short
+#: Game/Challenges/Widgets/KeyCap.cs
+msgid "SPACE"
+msgstr "LEER"

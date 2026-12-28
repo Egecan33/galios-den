@@ -51,6 +51,9 @@ namespace GaliosDen.Game.Flow
         public Fader Fader;
         public SidewaysCard Sideways;
 
+        /// <summary>The focus ring: every menu without a pointer.</summary>
+        public MenuFocus Focus;
+
         /// <summary>The "DEV" mark of developer mode; null in the plain game.</summary>
         public TMPro.TextMeshProUGUI DevMark;
     }
@@ -258,6 +261,7 @@ namespace GaliosDen.Game.Flow
             context.Settings = SettingsSheet.Create(context.Ui);
             context.Share = ShareSheet.Create(context.Ui);
             context.HouseName = HouseNameSheet.Create(context.Ui);
+            context.Focus = MenuFocus.Create(root);
             context.Fader = Fader.Create(root);
             SideShade.Create(root); // under the vignette and every screen; asleep up to 21:9
             context.Sideways = SidewaysCard.Create(context.Ui, root);
