@@ -43,6 +43,9 @@ namespace GaliosDen.Game.UI
         /// <summary>Never scrambled by Word-Blind (the sense's own picture).</summary>
         public bool Unscrambled { get; set; }
 
+        /// <summary>For running text on a wide label: the last words of a paragraph stay together, so none stands alone on its last line.</summary>
+        public bool Tied { get; set; }
+
         /// <summary>A sense that reads the words last (Word-Blind's reader), or null.</summary>
         public ITextPreprocessor Scramble { get; set; }
 
@@ -91,7 +94,10 @@ namespace GaliosDen.Game.UI
                 if ((_label.fontStyle & FontStyles.UpperCase) != 0) shown = LangRules.Upper(shown, language);
                 else if (language == Languages.Turkish && Display != null && _label.font == Display) shown = DottedCapitalI(shown);
                 if (language != Languages.Turkish) shown = PercentTogether(shown);
+                if (language == Languages.Turkish || language == Languages.German) shown = OrdinalTogether(shown);
             }
+
+            if (Tied) shown = TieLastWords(shown);
 
             if (Lining) shown = LiningDigits.Wrap(shown);
             if (senses && Scramble != null && !Unscrambled) shown = Scramble.PreprocessText(shown);
@@ -107,6 +113,55 @@ namespace GaliosDen.Game.UI
             Builder.Append(text);
             for (; at >= 1; at = text.IndexOf(" %", at + 2, StringComparison.Ordinal))
                 if (char.IsDigit(text[at - 1]) || text[at - 1] == '>') Builder[at] = '\u00A0';
+            return Builder.ToString();
+        }
+
+        /// <summary>Turkish and German write "4. kat", "4. Stock": the number never ends a line without its word.</summary>
+        public static string OrdinalTogether(string text)
+        {
+            int at = text.IndexOf(". ", StringComparison.Ordinal);
+            if (at < 1) return text;
+            Builder.Length = 0;
+            Builder.Append(text);
+            for (; at >= 1; at = text.IndexOf(". ", at + 2, StringComparison.Ordinal))
+                if (char.IsDigit(text[at - 1])) Builder[at + 1] = '\u00A0';
+            return Builder.ToString();
+        }
+
+        /// <summary>Paragraphs shorter than this are left as they are: they stand on one line.</summary>
+        private const int TieFrom = 30;
+
+        /// <summary>The most letters tied together at a paragraph's end.</summary>
+        private const int TieMost = 24;
+
+        /// <summary>Ties the last two words of every paragraph (three where the last two are very short) with unbreakable spaces.</summary>
+        public static string TieLastWords(string text)
+        {
+            if (string.IsNullOrEmpty(text) || text.Length < TieFrom) return text;
+            Builder.Length = 0;
+            Builder.Append(text);
+            for (int from = 0; from < text.Length;)
+            {
+                int end = text.IndexOf('\n', from);
+                if (end < 0) end = text.Length;
+                if (end - from >= TieFrom)
+                {
+                    int at = end - 1;
+                    for (int ties = 0; ties < 2; ties++)
+                    {
+                        // Past a mark that stands apart ("·", "=") and past the word, to the space before it.
+                        int space = text.LastIndexOf(' ', at, at - from + 1);
+                        if (space <= from) break;
+                        int before = text.LastIndexOf(' ', space - 1, space - from);
+                        if (end - before - 1 > TieMost || (ties == 1 && end - space - 1 > 9)) break;
+                        Builder[space] = '\u00A0';
+                        at = space - 1;
+                    }
+                }
+
+                from = end + 1;
+            }
+
             return Builder.ToString();
         }
 

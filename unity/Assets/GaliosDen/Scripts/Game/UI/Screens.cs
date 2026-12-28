@@ -99,8 +99,10 @@ namespace GaliosDen.Game.UI
             Ui.Type.Gold(_title);
             Ui.Chrome.Divider(_panel, new Vector2(0.5f, 1), new Vector2(0, -160 - top), 640f, 0.6f);
             _carry = Ui.Type.Text(_panel, "Carry", "", TextStyle.Body, new Vector2(0.5f, 1), new Vector2(0, -214 - top), new Vector2(860, 60));
+            TextPipe.On(_carry).Tied = true;
             _carry.color = TypeKit.Ivory;
             _warning = Ui.Type.Text(_panel, "Warning", "", TextStyle.LoreItalic, new Vector2(0.5f, 1), new Vector2(0, -296 - top), new Vector2(900, 118));
+            TextPipe.On(_warning).Tied = true;
             _warning.enableAutoSizing = true;
             _warning.fontSizeMin = UiSpace.MinText;
             _warning.fontSizeMax = _warning.fontSize;

@@ -193,6 +193,7 @@ namespace GaliosDen.Game.UI
             _line.color = TypeKit.Ivory;
             // A number inside a sentence is set in the sentence's own face.
             TextPipe.On(_line).Lining = false;
+            TextPipe.On(_line).Tied = true;
             _speaker = _ui.Type.Text(_root, "Speaker", string.Empty, TextStyle.Caption, new Vector2(0.5f, 0f), new Vector2(0, LowerBar - 60f), new Vector2(960f, 46f));
             _speaker.fontSize = 34f;
             _speaker.characterSpacing = 6f;

@@ -69,6 +69,7 @@ namespace GaliosDen.Game.UI
             title.fontSizeMin = 32;
             _ui.Chrome.Divider(_card, top, new Vector2(0, -136), 520f, 0.6f);
             _body = _ui.Type.Text(_card, "Body", "", TextStyle.Body, top, new Vector2(0, -238), new Vector2(760, 160));
+            TextPipe.On(_body).Tied = true;
             _body.fontSize = 32;
             _body.color = TypeKit.Parchment;
             YesButton = _ui.Chrome.Button(_card, "Yes", "ABANDON", bottom, new Vector2(0, 258), new Vector2(600, 124), ButtonKind.Danger, Yes, IconId.Close);

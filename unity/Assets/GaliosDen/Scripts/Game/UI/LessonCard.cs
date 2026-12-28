@@ -272,6 +272,7 @@ namespace GaliosDen.Game.UI
             _verbKeys.Rect.anchorMin = _verbKeys.Rect.anchorMax = top;
             _livePicture = UiKit.Rect(_card, "Picture", top, new Vector2(0, -330), new Vector2(150, 150));
             _body = _ui.Type.Text(_card, "Body", "", TextStyle.BodyStrong, top, new Vector2(0, -372), new Vector2(880, 280));
+            TextPipe.On(_body).Tied = true;
             _body.fontSize = 36;
             _body.color = UiColors.Ivory;
             _body.lineSpacing = 6f;

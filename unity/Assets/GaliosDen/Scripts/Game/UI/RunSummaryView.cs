@@ -193,6 +193,7 @@ namespace GaliosDen.Game.UI
             _heir.fontSizeMax = 46;
             _heir.color = TypeKit.Ivory;
             _story = type.Text(_root, "Story", "", TextStyle.LoreItalic, top, new Vector2(0, StoryY), new Vector2(940, 100));
+            TextPipe.On(_story).Tied = true;
             _story.color = TypeKit.Parchment;
 
             _panel = chrome.Panel(_root, "Numbers", top, new Vector2(0, NumbersY), new Vector2(1000, NumbersHeight));

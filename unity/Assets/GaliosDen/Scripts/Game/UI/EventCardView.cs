@@ -126,6 +126,7 @@ namespace GaliosDen.Game.UI
             type.Gold(_title);
             _divider = chrome.Divider(_panel, Top, Vector2.zero, 620f, 0.6f);
             _story = type.Text(_panel, "Story", "", TextStyle.Lore, Top, Vector2.zero, new Vector2(TextWidth, 100));
+            TextPipe.On(_story).Tied = true;
             _story.color = TypeKit.Ivory;
             _story.lineSpacing = 6f;
 
@@ -151,6 +152,7 @@ namespace GaliosDen.Game.UI
 
             _outcome = type.Text(_panel, "Outcome", "", TextStyle.Label, Top, Vector2.zero, new Vector2(TextWidth, 44));
             _result = type.Text(_panel, "Result", "", TextStyle.Lore, Top, Vector2.zero, new Vector2(TextWidth, 100));
+            TextPipe.On(_result).Tied = true;
             _result.color = TypeKit.Ivory;
             _result.lineSpacing = 6f;
             for (int i = 0; i < MaxChanges; i++)

@@ -38,6 +38,22 @@ namespace GaliosDen.Game.Tests
         public void A_percent_sign_stays_on_the_line_of_its_number(string text, string shown) =>
             Assert.That(TextPipe.PercentTogether(text), Is.EqualTo(shown));
 
+        [TestCase("Yenildi. 4. kattan 356 altın", "Yenildi. 4.\u00A0kattan 356 altın")]
+        [TestCase("Im 12. Stock, danach", "Im 12.\u00A0Stock, danach")]
+        [TestCase("Bitti. Sonra", "Bitti. Sonra")]
+        [TestCase(". 4", ". 4")]
+        public void An_ordinal_stays_on_the_line_of_its_word(string text, string shown) =>
+            Assert.That(TextPipe.OrdinalTogether(text), Is.EqualTo(shown));
+
+        [TestCase("Kötü bir vuruş bütün aralığını epeyce daraltır.", "Kötü bir vuruş bütün aralığını epeyce\u00A0daraltır.")]
+        [TestCase("Halkayı izle ve tam dolduğunda dokun: o an iner.", "Halkayı izle ve tam dolduğunda dokun: o\u00A0an\u00A0iner.")]
+        [TestCase("Kısa bir satır\nKötü bir vuruş bütün aralığını epeyce daraltır.", "Kısa bir satır\nKötü bir vuruş bütün aralığını epeyce\u00A0daraltır.")]
+        [TestCase("Unvorhersehbarkeitstheorie Schwierigkeitsgradanpassung", "Unvorhersehbarkeitstheorie Schwierigkeitsgradanpassung")]
+        [TestCase("Kurz und gut", "Kurz und gut")]
+        [TestCase("", "")]
+        public void The_last_words_of_a_paragraph_stay_together(string text, string shown) =>
+            Assert.That(TextPipe.TieLastWords(text), Is.EqualTo(shown));
+
         [UnityTest]
         public IEnumerator The_game_fonts_draw_every_letter_of_every_table()
         {
