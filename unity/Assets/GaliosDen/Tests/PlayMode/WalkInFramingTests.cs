@@ -103,6 +103,47 @@ namespace GaliosDen.Game.Tests
             Assert.That(problems.Length, Is.EqualTo(0), problems + "\n" + report);
         }
 
+        /// <summary>
+        /// The mutant says hello with a third arm. Measured at the wrong moment of the wave the arm was in, the room
+        /// came out too large, and its hand later waved at the very edge of a narrow phone.
+        /// </summary>
+        [UnityTest, Timeout(120000)]
+        public IEnumerator A_waving_enemy_gets_room_for_the_whole_wave()
+        {
+            yield return UiHarness.Load(family => family.TutorialDone = true);
+            yield return UiHarness.Resolution(780, 1688);
+            var c = UiHarness.Context;
+            var director = GameDirector.Current;
+            var heir = c.Progression.Bloodline.Current;
+            c.Hall.DescendPage.Choose(GameModeId.TrainingYard);
+            c.Hall.PressDescend();
+            float until = Time.realtimeSinceStartup + 30f;
+            while (Time.realtimeSinceStartup < until && director.Presenter.Enemy == null) yield return null;
+            director.Challenges.Paused = true;
+            director.Presenter.Spar(new StandardEnemy(DenRoster.Find("mutant"), 1, 0, new SeededRandom(1)), heir, c.Progression.BuildProfile(heir, GameModeId.TrainingYard));
+            var view = director.Presenter.Enemy;
+            yield return UiHarness.Wait(1.6f);
+            var arm = view.Rig.GetComponentsInChildren<Transform>().First(t => t.name == "Wave");
+            float seenLeast = float.MaxValue, seenMost = float.MinValue, least = float.MaxValue, most = float.MinValue;
+            float start = Time.time;
+            while (Time.time - start < 2f)
+            {
+                yield return null;
+                var before = arm.localRotation;
+                float now = arm.GetComponentsInChildren<Renderer>().Max(r => r.bounds.max.x) - view.Mover.position.x;
+                float reach = view.ReachRight(0f, out _);
+                Assert.That(Quaternion.Angle(before, arm.localRotation), Is.LessThan(0.5f), "measuring must leave the wave where it was");
+                seenLeast = Mathf.Min(seenLeast, now);
+                seenMost = Mathf.Max(seenMost, now);
+                least = Mathf.Min(least, reach);
+                most = Mathf.Max(most, reach);
+            }
+
+            Debug.Log($"The mutant's hand goes {seenLeast:0.00} to {seenMost:0.00} m to the right, its measured reach {least:0.00} to {most:0.00} m");
+            Assert.That(seenMost - seenLeast, Is.GreaterThan(0.08f), "the hand should be waving");
+            Assert.That(most - least, Is.LessThan(0.05f), "the measured reach must not follow the wave");
+        }
+
         private static IEnumerable<Enemy> Everyone()
         {
             var ids = EnemyCatalog.All().Concat(DenRoster.NewEnemies).Where(d => d.Kind <= EnemyKind.Monk).Select(d => d.Id).Distinct();

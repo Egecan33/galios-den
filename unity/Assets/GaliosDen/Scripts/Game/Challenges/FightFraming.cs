@@ -75,10 +75,17 @@ namespace GaliosDen.Game.Challenges
         /// </summary>
         public static float Room(Characters.EnemyView enemy, Fx.CameraRig camera, float wide)
         {
+            float reach = Reach(enemy, out float ahead);
+            return camera.FightEdge(ahead, wide) - HeroStep - reach - EdgeRoom;
+        }
+
+        private static float Reach(Characters.EnemyView enemy, out float ahead)
+        {
             // It turns to the hero as it steps, and what was at its side then comes nearer to the camera.
             float turn = Mathf.Atan2(HeroStep + EnemyStep, enemy.Gap) * Mathf.Rad2Deg;
             float reach = enemy.ReachRight(turn, out float behind);
-            return camera.FightEdge(enemy.Gap + behind, wide) - HeroStep - reach - EdgeRoom;
+            ahead = enemy.Gap + behind;
+            return reach;
         }
 
         /// <summary>
@@ -87,7 +94,8 @@ namespace GaliosDen.Game.Challenges
         /// </summary>
         public static float WideFor(Characters.EnemyView enemy, Fx.CameraRig camera, float wide)
         {
-            while (wide < 1f && Room(enemy, camera, wide) < GoodEnemyStep) wide = Mathf.Min(1f, wide + 0.1f);
+            float taken = HeroStep + Reach(enemy, out float ahead) + EdgeRoom;
+            while (wide < 1f && camera.FightEdge(ahead, wide) - taken < GoodEnemyStep) wide = Mathf.Min(1f, wide + 0.1f);
             return wide;
         }
 

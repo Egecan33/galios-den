@@ -128,6 +128,22 @@ namespace GaliosDen.Game.Characters
 
         private void LateUpdate() => Tick(Time.deltaTime);
 
+        /// <summary>
+        /// Holds everything that waves or hovers at one end of its way (-1 or 1), or where it is now (null): the
+        /// room an enemy needs is measured on the whole of a wave, not on the moment it walked in.
+        /// </summary>
+        public void Reach(float? end)
+        {
+            for (int i = 0; i < _entries.Length; i++)
+            {
+                ref var e = ref _entries[i];
+                if (e.Target == null) continue;
+                float wave = end ?? Mathf.Sin((_time * e.Rate + e.Phase) * Mathf.PI * 2f);
+                if (e.Kind == Motion.Swing) e.Target.localRotation = e.BaseRotation * Quaternion.Euler(e.Axis * wave);
+                else if (e.Kind == Motion.Hover) e.Target.localPosition = e.BasePosition + e.Axis * wave;
+            }
+        }
+
         /// <summary>Advances every motion by <paramref name="dt"/> seconds. Allocates nothing; the gallery steps it by hand.</summary>
         public void Tick(float dt)
         {

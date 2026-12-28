@@ -346,16 +346,35 @@ namespace GaliosDen.Game.Characters
         /// How far the figure reaches to the right of the line it stands on once it has turned
         /// <paramref name="turn"/> degrees towards the hero on its left, in metres: a skeleton's comrades, a spider's
         /// legs. <paramref name="behind"/> is how far behind its own middle that widest point lies, negative when it
-        /// comes towards the hero. Measured on the figure as it stands, so ask when it walks in.
+        /// comes towards the hero. Measured on the figure as it stands, so ask when it walks in; what it waves counts
+        /// at both ends of the wave (<see cref="EnemyLife.Reach"/>).
         /// </summary>
         public float ReachRight(float turn, out float behind)
         {
             float reach = 0f;
             behind = 0f;
             if (Rig == null) return reach;
+            var parts = Rig.GetComponentsInChildren<Renderer>();
+            var life = Rig.GetComponent<EnemyLife>();
+            if (life == null)
+            {
+                Widest(parts, turn, ref reach, ref behind);
+                return reach;
+            }
+
+            life.Reach(-1f);
+            Widest(parts, turn, ref reach, ref behind);
+            life.Reach(1f);
+            Widest(parts, turn, ref reach, ref behind);
+            life.Reach(null);
+            return reach;
+        }
+
+        private void Widest(Renderer[] parts, float turn, ref float reach, ref float behind)
+        {
             float cos = Mathf.Cos(turn * Mathf.Deg2Rad);
             float sin = Mathf.Sin(turn * Mathf.Deg2Rad);
-            foreach (var r in Rig.GetComponentsInChildren<Renderer>())
+            foreach (var r in parts)
             {
                 if (!r.enabled || r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer || r.bounds.size.y < 0.03f) continue;
                 var middle = r.bounds.center - Mover.position;
@@ -367,8 +386,6 @@ namespace GaliosDen.Game.Characters
                 reach = right;
                 behind = middle.z * cos - middle.x * sin + (half.z * half.z - half.x * half.x) * sin * cos / wide;
             }
-
-            return reach;
         }
 
         public float RingScale => Rig != null ? Rig.ringScale : 1f;
