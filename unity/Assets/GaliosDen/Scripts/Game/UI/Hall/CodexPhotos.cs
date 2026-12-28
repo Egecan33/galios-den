@@ -869,6 +869,9 @@ namespace GaliosDen.Game.UI
             if (mine != null && mine == _liveTexture) StopLive();
         }
 
+        /// <summary>No model stands live now: a page may take the place.</summary>
+        public bool LiveIdle => _live == null;
+
         public void StopLive()
         {
             EndCeremony();
@@ -898,7 +901,9 @@ namespace GaliosDen.Game.UI
         private void DrawLive()
         {
             if (!Motion.Reduced) _liveYaw = Mathf.Repeat(_liveYaw + TurnDegreesPerSecond * Time.unscaledDeltaTime, 360f);
-            _live.localRotation = Quaternion.Euler(0f, _liveYaw, 0f);
+            // The shrine has a front: it leans a little to each side instead of turning its back.
+            float yaw = _liveSubject.Kind == PhotoKind.Shrine ? 20f * Mathf.Sin(_liveYaw * 2f * Mathf.Deg2Rad) : _liveYaw;
+            _live.localRotation = Quaternion.Euler(0f, yaw, 0f);
             // Framed once on the bounds measured unturned, as the upright cylinder the model sweeps as it turns
             // about its own root, so it never breathes in and out of frame nor leaves it.
             var b = _liveBounds;

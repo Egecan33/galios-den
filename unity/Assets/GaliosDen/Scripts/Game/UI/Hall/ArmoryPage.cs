@@ -63,6 +63,14 @@ namespace GaliosDen.Game.UI
         // Shrine shelf
         private RectTransform _shrineIcon;
         private Image _shrineGlow;
+        private RectTransform _shrineStand;
+        private LiveStand _shrineLive;
+        private RectTransform _shrineRoot;
+        private readonly List<(RectTransform Rect, float Y)> _underShrine = new List<(RectTransform, float)>();
+        private float _shrineLaid = -1f;
+
+        /// <summary>The shrine shelf as built: how far down its buttons reach, and how wide the shrine itself is.</summary>
+        private const float ShrineShelfHeight = 1014f, ShrineWidth = 256f;
         private readonly TextMeshProUGUI[] _rates = new TextMeshProUGUI[GearRarities.Count];
         private TextMeshProUGUI _epicText;
         private TextMeshProUGUI _legendText;
@@ -242,9 +250,12 @@ namespace GaliosDen.Game.UI
             var type = Ui.Type;
             var top = new Vector2(0.5f, 1f);
 
-            _shrineGlow = chrome.Sprite(root, "Glow", UiArt.Glow, top, new Vector2(0, -130), new Vector2(520, 420), UiColors.Gold.WithAlpha(0.22f));
-            _shrineIcon = UiKit.Rect(root, "Shrine", top, new Vector2(0, -114), new Vector2(256, 256));
+            _shrineRoot = root;
+            _shrineStand = UiKit.Rect(root, "Stand", top, new Vector2(0, -114), new Vector2(ShrineWidth, ShrineWidth));
+            _shrineGlow = chrome.Sprite(_shrineStand, "Glow", UiArt.Glow, new Vector2(0.5f, 0.5f), new Vector2(0, -16), new Vector2(520, 420), UiColors.Gold.WithAlpha(0.22f));
+            _shrineIcon = UiKit.Rect(_shrineStand, "Shrine", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(ShrineWidth, ShrineWidth));
             Pictured(chrome, _shrineIcon, IconId.Shrine, 196, UiColors.Gold, PhotoSubject.Shrine());
+            _shrineLive = LiveStand.Create(_shrineIcon, PhotoSubject.Shrine(), new Vector2(ShrineWidth, ShrineWidth) * 1.08f);
             var say = type.Text(root, "GoldOnly", ShrineNote, TextStyle.LoreItalic, top, new Vector2(0, -258), new Vector2(920, 48));
             say.color = UiColors.Parchment;
             say.fontSize = 32;
@@ -290,6 +301,27 @@ namespace GaliosDen.Game.UI
             _pullTen = chrome.Button(root, "PullTen", "PULL TEN", top, new Vector2(244, -950), new Vector2(468, 128), ButtonKind.Primary, () => Pull(ShrineTuning.TenPulls), IconId.Coin);
             _pullOne.LockedTap += reason => Ui.Deny(reason);
             _pullTen.LockedTap += reason => Ui.Deny(reason);
+
+            foreach (RectTransform child in root)
+                if (child != _shrineStand) _underShrine.Add((child, child.anchoredPosition.y));
+        }
+
+        /// <summary>On a tall phone the shrine takes the room the shelf has left over, and the rest stands under it.</summary>
+        private void LayShrine()
+        {
+            float height = _shrineRoot.rect.height;
+            if (Mathf.Approximately(height, _shrineLaid)) return;
+            _shrineLaid = height;
+            float grow = Mathf.Clamp(height - ShrineShelfHeight - 40f, 0f, 420f);
+            _shrineStand.anchoredPosition = new Vector2(0f, -114f - grow * 0.5f);
+            _shrineStand.localScale = Vector3.one * ((ShrineWidth + grow) / ShrineWidth);
+            _shrineLive.Scale = _shrineStand.localScale.x;
+            foreach (var (rect, y) in _underShrine) rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, y - grow);
+        }
+
+        private void LateUpdate()
+        {
+            if (_shelf == Shelf.Shrine && _shrineRoot != null) LayShrine();
         }
 
         /// <summary>Fills <paramref name="rt"/> with a photograph; the drawn icon stands there until it is taken.</summary>
@@ -385,6 +417,7 @@ namespace GaliosDen.Game.UI
                     if (shiny != null) Teach(GearLesson.Shiny, shiny.Rect);
                     break;
                 case Shelf.Shrine:
+                    LayShrine();
                     Motion.Scale(_shrineIcon, 0.7f, 1f, 0.45f, Ease.OutBack);
                     Motion.Tint(_shrineGlow, UiColors.Gold.WithAlpha(0f), UiColors.Gold.WithAlpha(0.22f), 0.5f);
                     Motion.Scale(_pullOne.Rect, 0.8f, 1f, 0.3f, Ease.OutBack, 0.12f);
