@@ -45,6 +45,7 @@ namespace GaliosDen.Game.Flow
         public GateView Gate;
         public EventCardView Events;
         public PauseView Pause;
+        public ShareSheet Share;
         public Fader Fader;
 
         /// <summary>The "DEV" mark of developer mode; null in the plain game.</summary>
@@ -249,6 +250,7 @@ namespace GaliosDen.Game.Flow
             overlay.SetAsLastSibling();
             UiKit.SubCanvas(overlay, true);
             context.Settings = SettingsSheet.Create(context.Ui);
+            context.Share = ShareSheet.Create(context.Ui);
             context.HouseName = HouseNameSheet.Create(context.Ui);
             context.Fader = Fader.Create(root);
             if (context.Options.Dev) context.DevMark = DevMark.Create(ui, root, context.Options.DevPreset);

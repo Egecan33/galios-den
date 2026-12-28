@@ -144,6 +144,9 @@ namespace GaliosDen.Game.UI
 
         /// <summary>A crown over a raised blade: what a felled boss leaves the heir.</summary>
         Spoils,
+
+        /// <summary>An arrow rising out of an open tray: a picture handed on (the run summary).</summary>
+        Share,
     }
 
     /// <summary>The icon shapes. Each is a signed distance function in [-1, 1].</summary>
@@ -196,6 +199,7 @@ namespace GaliosDen.Game.UI
                 case IconId.Focus: return Diamond(p, Vector2.zero, 0.86f);
                 case IconId.Heirloom: return GemShape(p);
                 case IconId.Escape: return EscapeShape(p);
+                case IconId.Share: return ShareShape(p);
                 case IconId.Skull: return SkullShape(p);
                 case IconId.Candle: return CandleShape(p);
                 case IconId.Star: return Star(p, new Vector2(0, -0.04f), 0.92f, 5, 0.45f);
@@ -780,6 +784,15 @@ namespace GaliosDen.Game.UI
             float arrow = Union(Segment(p, new Vector2(-0.22f, 0.1f), new Vector2(0.78f, 0.1f), 0.08f),
                 Union(Segment(p, new Vector2(0.52f, 0.36f), new Vector2(0.8f, 0.1f), 0.08f), Segment(p, new Vector2(0.52f, -0.16f), new Vector2(0.8f, 0.1f), 0.08f)));
             return Union(frame, arrow);
+        }
+
+        private static float ShareShape(Vector2 p)
+        {
+            float tray = Union(Segment(p, new Vector2(-0.6f, -0.04f), new Vector2(-0.6f, -0.74f), 0.085f),
+                Union(Segment(p, new Vector2(-0.6f, -0.74f), new Vector2(0.6f, -0.74f), 0.085f), Segment(p, new Vector2(0.6f, -0.74f), new Vector2(0.6f, -0.04f), 0.085f)));
+            float arrow = Union(Segment(p, new Vector2(0f, -0.3f), new Vector2(0f, 0.78f), 0.09f),
+                Union(Segment(p, new Vector2(-0.34f, 0.44f), new Vector2(0f, 0.8f), 0.09f), Segment(p, new Vector2(0.34f, 0.44f), new Vector2(0f, 0.8f), 0.09f)));
+            return Union(tray, arrow);
         }
 
         private static float SkullShape(Vector2 p)

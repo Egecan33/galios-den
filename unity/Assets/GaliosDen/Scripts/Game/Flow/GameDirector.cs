@@ -290,6 +290,7 @@ namespace GaliosDen.Game.Flow
             context.Picker.Chosen += index => Begin(Choose(index));
             context.Picker.Reroll += Reroll;
             context.Summary.Continue += () => ContinueAfter(LastSummary);
+            context.Summary.ShareRequested += ShareRun;
 
             context.Gate.Descend += () => _gateChoice = true;
             context.Gate.Escape += () =>
@@ -903,6 +904,30 @@ namespace GaliosDen.Game.Flow
             EnterHall(instant: true);
             ShowHall(HallTab.Descend);
             _c.Hall.Refresh();
+        }
+
+        /// <summary>SHARE on the run summary: the picture is drawn now, and shown before anything leaves the game.</summary>
+        private void ShareRun()
+        {
+            var end = _c.Summary.End;
+            var heir = _c.Summary.Heir;
+            var facts = new RunPictureFacts
+            {
+                Escaped = end.Escaped,
+                Floor = end.Floor,
+                Gold = end.GoldCarried,
+                Kills = end.Kills,
+                Killer = end.Killer,
+                Heir = heir != null ? heir.Title : ModeCatalog.Get(end.Mode).Name,
+                Class = HeroClassCatalog.Get(_c.Hero.Spec.HeroClass).Name,
+                Generation = heir != null && end.Mode != GameModeId.DailyDen ? heir.Generation : 0, // the Daily Den's guest is of no house
+                House = Family.Bloodline.FamilyName,
+                Year = Family.Year,
+                Crest = HeroLooks.HouseCrest ?? Palette.Cape,
+                Look = _c.Hero.Spec,
+                Loadout = _c.Hero.Loadout,
+            };
+            _c.Share.Show(RunPicture.Draw(_c.Ui, facts), ShareSheet.FileNameOf(facts));
         }
 
         private void ResetProgress()

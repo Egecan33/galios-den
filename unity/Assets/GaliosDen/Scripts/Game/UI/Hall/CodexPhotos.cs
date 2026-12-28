@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Game.Art;
 using GaliosDen.Game.Characters;
@@ -281,6 +282,39 @@ namespace GaliosDen.Game.UI
             photo.Ready = true;
             Taken++;
             Shot?.Invoke(photo);
+        }
+
+        // ---------- One heir, large ----------
+
+        /// <summary>
+        /// One heir as they stood, in their gear, on nothing: the picture a run
+        /// is shared with. Drawn at twice <paramref name="size"/> and halved.
+        /// The caller releases the texture (<see cref="RenderTexture.ReleaseTemporary"/>); null when the model cannot be built.
+        /// </summary>
+        public RenderTexture Portrait(HeroSpec spec, IReadOnlyList<GearItem> loadout, int size)
+        {
+            var cast = Cast;
+            if (cast == null) return null;
+            Exclude();
+            var holder = new GameObject("Portrait").transform;
+            holder.SetParent(_stage, false);
+            var hero = cast.Heroes.Build(holder, spec);
+            if (loadout != null) hero.Wear(loadout);
+            foreach (var t in holder.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = Layer;
+            foreach (var model in holder.GetComponentsInChildren<HeroModel>(true)) model.Viewer = _camera;
+            Settle(holder, 0.5f);
+            Frame(Measure(holder), HeirView);
+            var big = RenderTexture.GetTemporary(size * 2, size * 2, 16, RenderTextureFormat.ARGB32);
+            big.filterMode = FilterMode.Bilinear;
+            var small = RenderTexture.GetTemporary(size, size, 0, RenderTextureFormat.ARGB32);
+            Render(big, new Rect(0f, 0f, 1f, 1f));
+            var previous = RenderTexture.active;
+            Graphics.Blit(big, small);
+            RenderTexture.active = previous;
+            RenderTexture.ReleaseTemporary(big);
+            holder.gameObject.SetActive(false);
+            Destroy(holder.gameObject);
+            return small;
         }
 
         // ---------- The live photo ----------
