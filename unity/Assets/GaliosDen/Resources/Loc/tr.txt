@@ -13095,7 +13095,7 @@ msgstr "{0}. kattaki ceset ({heir})"
 #. {heir}: a fallen heir's name in capitals; title of the gear recovery card; case-sensitive key, keep capitals
 #: Game/UI/Gear/RecoveryCard.cs:109
 msgid "FROM {heir}'S BODY"
-msgstr "{heir} — CESETTEN KALANLAR"
+msgstr "{heir}: CESETTEN KALANLAR"
 
 #. Loc.Format template (k3.callsites.md #4); {items}: list of coloured gear names ("Helm, Ring and 2 more"); recovery card line
 #: Game/UI/Gear/RecoveryCard.cs:110
@@ -13500,7 +13500,7 @@ msgstr "Üstündekiler de gitti:"
 #. Loc.Format template (k3.callsites.md #6); {items}: coloured gear name(s); {place}: "{heir}'s body on floor {0}"; run summary line
 #: Game/UI/RunSummaryView.cs:448
 msgid "{items} left on {place}"
-msgstr "Geride kalan: {items} — {place}"
+msgstr "Geride kalan: {items} ({place})"
 
 #. Loc.Format template (k3.callsites.md #7); {items}: one coloured gear name; run summary line
 #: Game/UI/RunSummaryView.cs:455

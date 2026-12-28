@@ -147,8 +147,10 @@ namespace GaliosDen.Game.UI
         {
             _slot.gameObject.SetActive(shown);
             _slot.alignment = alone ? TextAlignmentOptions.Left : TextAlignmentOptions.Right;
-            _slot.rectTransform.anchoredPosition = new Vector2(alone ? 159f : 230f, -144f);
-            _slot.rectTransform.sizeDelta = new Vector2(alone ? 286f : 144f, 36f);
+            // A power of one or two digits leaves room for the long words (TALISMAN, ARMADURA).
+            float room = alone ? 286f : Item != null && GearUi.Power(Item) < 100 ? 170f : 144f;
+            _slot.rectTransform.anchoredPosition = new Vector2(302f - room * 0.5f, -144f);
+            _slot.rectTransform.sizeDelta = new Vector2(room, 36f);
         }
 
         /// <summary>Shows an item. <paramref name="instant"/> snaps the bar (a pooled card taking a new item).</summary>
