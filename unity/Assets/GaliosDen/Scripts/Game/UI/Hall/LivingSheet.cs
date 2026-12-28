@@ -198,7 +198,7 @@ namespace GaliosDen.Game.UI
             var left = new Vector2(0f, 0.5f);
             var inner = UiKit.Rect(rt, "Inner", left, Vector2.zero, new Vector2(10, RowHeight - 8f), new Vector2(0, 0.5f));
             row.Face = _ui.Chrome.Portrait(inner, "Portrait", left, new Vector2(76, 0), 100);
-            row.Name = _ui.Type.Text(inner, "Name", "", TextStyle.Subheading, left, new Vector2(164, 22), new Vector2(600, 48), TextAlignmentOptions.Left);
+            row.Name = _ui.Type.Text(inner, "Name", "", TextStyle.Subheading, left, new Vector2(164, 22), new Vector2(600, 60), TextAlignmentOptions.Left);
             row.Name.rectTransform.pivot = new Vector2(0, 0.5f);
             row.Name.fontSize = 38;
             row.Name.textWrappingMode = TextWrappingModes.NoWrap;

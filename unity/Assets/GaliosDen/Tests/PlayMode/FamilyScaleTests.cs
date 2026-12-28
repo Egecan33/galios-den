@@ -136,6 +136,9 @@ namespace GaliosDen.Game.Tests
                     var row = page.Living.RowOf(person);
                     Assert.That(row, Is.Not.Null, $"{where}: FIND lists {person.Name}");
                     problems.AddRange(Tap(row, pt, "FIND row " + person.Name));
+                    var name = row.GetComponentsInChildren<TextMeshProUGUI>().First(t => t.name == "Name");
+                    name.ForceMeshUpdate();
+                    Assert.That(name.textInfo.characterInfo.Take(name.textInfo.characterCount).Count(ch => ch.isVisible), Is.GreaterThan(0), $"{where}: FIND shows no name for {person.Name}");
                     page.Living.Pick(person);
                     yield return null;
                     Assert.That(page.Living.Open, Is.False);
