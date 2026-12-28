@@ -47,7 +47,24 @@ namespace GaliosDen.Game.UI
         public bool Tied { get; set; }
 
         /// <summary>A sense that reads the words last (Word-Blind's reader), or null.</summary>
-        public ITextPreprocessor Scramble { get; set; }
+        public ITextPreprocessor Scramble
+        {
+            get => _scramble;
+            set
+            {
+                // Scrambled words run wider than the ones a label was measured for: a label that fits its size may go smaller while they show.
+                if (_label != null && _label.enableAutoSizing && (value != null) != (_scramble != null))
+                {
+                    if (value != null) _leastSize = _label.fontSizeMin;
+                    _label.fontSizeMin = value != null ? _leastSize * 0.62f : _leastSize;
+                }
+
+                _scramble = value;
+            }
+        }
+
+        private ITextPreprocessor _scramble;
+        private float _leastSize;
 
         /// <summary>The table context for this label, where one English word needs two translations.</summary>
         public string Context { get; set; }

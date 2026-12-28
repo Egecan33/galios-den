@@ -869,8 +869,8 @@ namespace GaliosDen.Game.UI
             if (mine != null && mine == _liveTexture) StopLive();
         }
 
-        /// <summary>No model stands live now: a page may take the place.</summary>
-        public bool LiveIdle => _live == null;
+        /// <summary>No model stands live and no ceremony plays: a page may take the place.</summary>
+        public bool LiveIdle => _live == null && _ceremony == null;
 
         public void StopLive()
         {
