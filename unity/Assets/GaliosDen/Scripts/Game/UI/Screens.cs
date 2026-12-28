@@ -155,6 +155,22 @@ namespace GaliosDen.Game.UI
 
         public event Action Resume;
 
+        /// <summary>The sound button pressed: true asks for the sound to be on.</summary>
+        public event Action<bool> SoundWanted;
+
+        private CarvedButton _sound;
+        private bool _soundOn = true;
+
+        /// <summary>The sound button: MUTE while the game sounds, SOUND ON while it does not.</summary>
+        public CarvedButton SoundButton => _sound;
+
+        public void SetSound(bool on)
+        {
+            _soundOn = on;
+            _sound.SetLabel(on ? "MUTE" : "SOUND ON");
+            _sound.SetIcon(on ? IconId.SoundOff : IconId.SoundOn);
+        }
+
         /// <summary>ABANDON RUN pressed and confirmed: the director drops the descent.</summary>
         public event Action Abandon;
 
@@ -177,7 +193,7 @@ namespace GaliosDen.Game.UI
             var view = root.gameObject.AddComponent<PauseView>();
             view.Init(ui, root);
             ui.Chrome.Scrim(root, "Shade", 0.72f);
-            var panel = ui.Chrome.Panel(root, "Panel", new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(900, 820));
+            var panel = ui.Chrome.Panel(root, "Panel", new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(900, 960));
             var title = ui.Type.Text(panel, "Title", "PAUSED", TextStyle.Banner, new Vector2(0.5f, 1), new Vector2(0, -110), new Vector2(820, 120));
             title.fontSize = 84;
             ui.Chrome.Divider(panel, new Vector2(0.5f, 1), new Vector2(0, -190), 560f, 0.6f);
@@ -189,8 +205,9 @@ namespace GaliosDen.Game.UI
                 new Vector2(0.5f, 1), new Vector2(0, -300), new Vector2(800, 170));
             keys.fontSize = 32;
             keys.color = TypeKit.Parchment;
-            ui.Chrome.Button(panel, "Resume", "RESUME", new Vector2(0.5f, 0), new Vector2(0, 290), new Vector2(700, 140), ButtonKind.Primary, () => view.Resume?.Invoke(), IconId.Descend);
-            ui.Chrome.Button(panel, "Abandon", "ABANDON RUN", new Vector2(0.5f, 0), new Vector2(0, 120), new Vector2(700, 124), ButtonKind.Danger, () => view._question.Ask(view.HeirName?.Invoke()), IconId.Close);
+            ui.Chrome.Button(panel, "Resume", "RESUME", new Vector2(0.5f, 0), new Vector2(0, 410), new Vector2(700, 140), ButtonKind.Primary, () => view.Resume?.Invoke(), IconId.Descend);
+            view._sound = ui.Chrome.Button(panel, "Sound", "MUTE", new Vector2(0.5f, 0), new Vector2(0, 260), new Vector2(700, 124), ButtonKind.Secondary, () => view.SoundWanted?.Invoke(!view._soundOn), IconId.SoundOff);
+            ui.Chrome.Button(panel, "Abandon", "ABANDON RUN", new Vector2(0.5f, 0), new Vector2(0, 114), new Vector2(700, 124), ButtonKind.Danger, () => view._question.Ask(view.HeirName?.Invoke()), IconId.Close);
             view._question = AbandonQuestion.Create(ui, root);
             view._question.Confirmed += () => view.Abandon?.Invoke();
             return view;

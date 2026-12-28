@@ -95,6 +95,12 @@ namespace GaliosDen.Game.Audio
         /// <summary>1, or lower while a game listens for the player's ear: the bank's duck (<see cref="SoundBank.Listen"/>), already smoothed.</summary>
         public float Duck { get; set; } = 1f;
 
+        /// <summary>What the Music slider does to loudness, 0 to 1 (<see cref="SoundBank.GainOf"/>).</summary>
+        public float Level { get; set; } = 1f;
+
+        /// <summary>True when the player has turned the music off: muted, or its slider at zero.</summary>
+        public bool TurnedOff => _muted || Level <= 0f;
+
         /// <summary>1, or lower for an heir who hears the den dulled: the bank's <see cref="SoundBank.MufflePitch"/>. A track played slower lasts longer.</summary>
         public float Pitch { get; set; } = 1f;
 
@@ -446,7 +452,7 @@ namespace GaliosDen.Game.Audio
             float step = Time.unscaledDeltaTime / FadeSeconds;
             _frontGain = Mathf.MoveTowards(_frontGain, _front.clip != null ? 1f : 0f, step);
             _backGain = Mathf.MoveTowards(_backGain, 0f, step);
-            float master = _muted ? 0f : Volume * Mathf.Clamp01(Duck);
+            float master = _muted ? 0f : Volume * Mathf.Clamp01(Level) * Mathf.Clamp01(Duck);
             _front.volume = _frontGain * master;
             _back.volume = _backGain * master;
             if (_front.pitch != Pitch) _front.pitch = Pitch;

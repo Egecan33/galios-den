@@ -39,6 +39,7 @@ namespace GaliosDen.Game.Platform
         private readonly string _goodKey;
         private readonly string _newerKey;
         private readonly string _runKey;
+        private readonly string _slot;
 
         /// <summary>
         /// The family's save. A <paramref name="slot"/> names a second,
@@ -80,6 +81,7 @@ namespace GaliosDen.Game.Platform
             _goodKey = GoodKey + suffix;
             _newerKey = NewerKey + suffix;
             _runKey = RunKey + suffix;
+            _slot = slot;
         }
 
         /// <summary>Test hook: the store every save made without one uses instead of the device's (tests watch which keys are touched).</summary>
@@ -267,6 +269,125 @@ namespace GaliosDen.Game.Platform
             _store.Delete(_goodKey);
             _store.Delete(_newerKey);
             _store.Delete(_runKey);
+        }
+
+        // ---------- A house that travels (unity/DESIGN.md, "Moving a house") ----------
+
+        /// <summary>A house read from a backup code: what it is called, and the save to take on, or what is wrong with the code.</summary>
+        public sealed class BackupHouse
+        {
+            internal BackupHouse(BackupProblem problem)
+            {
+                Problem = problem;
+            }
+
+            internal BackupHouse(SaveData save, HouseCard card)
+            {
+                Save = save;
+                Card = card;
+            }
+
+            public BackupProblem Problem { get; }
+
+            public SaveData Save { get; }
+
+            public HouseCard Card { get; }
+        }
+
+        /// <summary>The whole house as a code: the same save this service writes, compressed and checksummed.</summary>
+        public string WriteCode(Progression family)
+        {
+            if (family == null) throw new ArgumentNullException(nameof(family));
+            return BackupCode.Write(JsonUtility.ToJson(family.ToSaveData()), _slot);
+        }
+
+        /// <summary>Reads a code, to the last heir, and changes nothing. A developer slot's code opens only in that slot, a player's only in a player's game.</summary>
+        public BackupHouse ReadCode(string text)
+        {
+            var read = BackupCode.Read(text);
+            if (read.Problem != BackupProblem.None) return new BackupHouse(read.Problem);
+            if (read.Slot != BackupCode.SlotName(_slot)) return new BackupHouse(BackupProblem.OtherSlot);
+            return ReadHouse(read.Text);
+        }
+
+        private static BackupHouse ReadHouse(string json)
+        {
+            try
+            {
+                int version = VersionOf(json);
+                if (version > SaveData.CurrentVersion) return new BackupHouse(BackupProblem.Newer);
+                if (version != SaveData.CurrentVersion) return new BackupHouse(BackupProblem.Unreadable);
+                var save = JsonUtility.FromJson<SaveData>(json);
+                return new BackupHouse(save, HouseCard.Of(new Progression(save)));
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning("Galio's Den: the house in a backup could not be read. " + exception.Message);
+                return new BackupHouse(BackupProblem.Unreadable);
+            }
+        }
+
+        /// <summary>
+        /// Another house takes the place of <paramref name="family"/>, here and
+        /// on disk. The old one is written as the backup copy first (as a code,
+        /// which takes a fifth of the room), then the new one; without room for
+        /// both nothing changes and the answer is false. The waiting descent was
+        /// the old house's and goes with it.
+        /// </summary>
+        public bool Replace(Progression family, SaveData save)
+        {
+            // What will stand on disk: the other house with this device's own preferences.
+            var next = new Progression(family.ToSaveData());
+            next.Restore(save);
+            string json = JsonUtility.ToJson(next.ToSaveData());
+            string before = _store.Read(_backupKey);
+            if (!KeepBeside(_backupKey, WriteCode(family))) return false;
+            if (!KeepBeside(_key, json))
+            {
+                if (string.IsNullOrEmpty(before)) Remove(_backupKey);
+                else KeepBeside(_backupKey, before);
+                return false;
+            }
+
+            ClearRun();
+            if (!Keep(_goodKey, json)) _store.Delete(_goodKey);
+            family.Restore(save);
+            Save(family);
+            return true;
+        }
+
+        /// <summary>Writes a key without giving up the backup copy; only the good copy, which every launch writes again, makes way.</summary>
+        private bool KeepBeside(string key, string text)
+        {
+            if (SaveTabs.IsOutdated(_key)) return false;
+            for (int attempt = 0; ; attempt++)
+            {
+                try
+                {
+                    _store.Write(key, text);
+                    SaveTabs.Claim(_key);
+                    return true;
+                }
+                catch (IOException exception)
+                {
+                    if (attempt > 0)
+                    {
+                        Debug.LogWarning("Galio's Den: there was no room to keep both houses. " + exception.Message);
+                        return false;
+                    }
+
+                    _store.Delete(_goodKey);
+                }
+            }
+        }
+
+        /// <summary>The house in the backup copy (the one a code replaced last), or null when there is none that can be read.</summary>
+        public BackupHouse KeptHouse()
+        {
+            string text = _store.Read(_backupKey);
+            if (string.IsNullOrEmpty(text) || !text.StartsWith(BackupCode.Mark, StringComparison.Ordinal)) return null;
+            var house = ReadCode(text);
+            return house.Problem == BackupProblem.None ? house : null;
         }
 
         // ---------- The descent under way ----------

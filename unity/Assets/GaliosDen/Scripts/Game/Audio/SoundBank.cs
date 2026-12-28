@@ -41,8 +41,36 @@ namespace GaliosDen.Game.Audio
         /// <summary>The player's "Visual sound cues" setting: games played by ear show their beats on screen with the sound on too.</summary>
         public bool VisualCues { get; set; }
 
-        /// <summary>True when the player cannot hear the game: muted, or the listener's volume at zero.</summary>
-        public bool Inaudible => Muted || AudioListener.volume <= 0.001f;
+        /// <summary>The Effects slider, 0 to 100: every voice, the ambience and the drums a game is played by.</summary>
+        public int EffectsLevel { get; private set; } = 100;
+
+        /// <summary>The Music slider, 0 to 100.</summary>
+        public int MusicLevel { get; private set; } = 100;
+
+        /// <summary>True when the player has turned the effects off: muted, or the Effects slider at zero. The beats of a game are effects.</summary>
+        public bool EffectsOff => Muted || EffectsLevel <= 0;
+
+        /// <summary>True when the player cannot hear the game's beats: turned off, or the listener's volume at zero.</summary>
+        public bool Inaudible => EffectsOff || AudioListener.volume <= 0.001f;
+
+        /// <summary>What a slider at <paramref name="level"/> does to loudness. Squared, because an ear hears half the amplitude as nearly as loud.</summary>
+        public static float GainOf(int level)
+        {
+            float part = Mathf.Clamp(level, 0, 100) / 100f;
+            return part * part;
+        }
+
+        /// <summary>Sets both sliders (0 to 100). Mute is apart: it silences everything and leaves them where they are.</summary>
+        public void SetLevels(int music, int effects)
+        {
+            MusicLevel = Mathf.Clamp(music, 0, 100);
+            EffectsLevel = Mathf.Clamp(effects, 0, 100);
+            _effectsGain = GainOf(EffectsLevel);
+            if (Music != null) Music.Level = GainOf(MusicLevel);
+            if (_ambience != null) _ambience.volume = _ambienceLevel * _duck * _effectsGain;
+        }
+
+        private float _effectsGain = 1f;
 
         /// <summary>The music: tracks dropped into Resources/Music, cross-faded by place.</summary>
         public MusicPlayer Music { get; private set; }
@@ -122,6 +150,7 @@ namespace GaliosDen.Game.Audio
             Music = gameObject.AddComponent<MusicPlayer>();
             Music.Initialise(muted);
             Music.Pitch = MufflePitch;
+            SetLevels(MusicLevel, EffectsLevel);
             SetMuted(muted);
         }
 
@@ -184,7 +213,7 @@ namespace GaliosDen.Game.Audio
             _next = (_next + 1) % _voices.Count;
             voice.Stop();
             voice.clip = clip;
-            voice.volume = volume * Room(volume);
+            voice.volume = volume * Room(volume) * _effectsGain;
             voice.pitch = pitch * MufflePitch;
             voice.Play();
         }
@@ -224,7 +253,11 @@ namespace GaliosDen.Game.Audio
         public void RequestUnmute()
         {
             if (UnmuteRequested != null) UnmuteRequested();
-            else SetMuted(false);
+            else
+            {
+                if (EffectsLevel <= 0) SetLevels(MusicLevel, 100);
+                SetMuted(false);
+            }
         }
 
         /// <summary>
@@ -240,7 +273,7 @@ namespace GaliosDen.Game.Audio
             if (_ambience == null || Music == null) return;
             float target = Music.Playing ? AmbienceUnderMusic : AmbienceAlone;
             _ambienceLevel = Mathf.MoveTowards(_ambienceLevel, target, Time.unscaledDeltaTime * 0.4f);
-            _ambience.volume = _ambienceLevel * _duck;
+            _ambience.volume = _ambienceLevel * _duck * _effectsGain;
         }
     }
 }
