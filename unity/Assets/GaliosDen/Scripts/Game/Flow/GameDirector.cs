@@ -1494,8 +1494,8 @@ namespace GaliosDen.Game.Flow
             var result = _run.ResolveRoom(verdict);
             yield return _presenter.ShowRoomResult(result);
             if (_run.IsOver) yield break;
-            _presenter.LeaveRoom();
-            yield return new WaitForSeconds(0.3f);
+            yield return _presenter.LeaveRoom();
+            yield return new WaitForSeconds(0.1f);
         }
 
         /// <summary>

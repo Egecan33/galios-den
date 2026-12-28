@@ -1773,6 +1773,9 @@ namespace GaliosDen.Game.Flow
             if (rooms != null && rooms.Showing) rooms.Resolve(result.Cleared);
             var hero = _c.Hero;
             var at = hero.Focus + Vector3.forward * 1.6f + Vector3.up * 0.4f;
+            // In front of a room's own camera, far enough off that a coin is a coin and not a wall.
+            var eye = _c.Camera.transform;
+            if (hero.Hidden) at = eye.position + eye.forward * 3.4f - eye.up * 0.2f;
             float rise = 0f;
             if (result.Gold > 0)
             {
@@ -1816,7 +1819,9 @@ namespace GaliosDen.Game.Flow
                 _c.Sound.Play(Sfx.Hurt, 0.9f);
                 if (_run.IsOver)
                 {
-                    hero.SetHidden(false);
+                    // The fall is seen from behind like any other, not from inside the helmet.
+                    _c.Camera.FollowTarget(Reduced ? 0.01f : 0.4f);
+                    yield return HeroBackInSight();
                     Fall();
                 }
             }
@@ -1830,15 +1835,26 @@ namespace GaliosDen.Game.Flow
         }
 
         /// <summary>Back to the corridor: the room folds away and the camera follows the hero again.</summary>
-        public void LeaveRoom()
+        public IEnumerator LeaveRoom()
         {
             var rooms = _c.Dungeon.Rooms;
             if (rooms != null && rooms.Showing) rooms.Hide();
             _c.Hud.Hint(null);
             RefreshFocus();
-            _c.Hero.SetHidden(false);
             _c.Camera.FollowTarget(Reduced ? 0.01f : 0.6f);
             _c.Dungeon.Follow(_c.Hero.Z);
+            yield return HeroBackInSight();
+        }
+
+        /// <summary>
+        /// A room's camera stands where the hero does, and draws back through them when the room is left:
+        /// they come into sight once it is behind them, or a helmet would fill the screen on the way.
+        /// </summary>
+        private IEnumerator HeroBackInSight()
+        {
+            float until = Time.time + 0.8f;
+            while (Time.time < until && _c.Camera.transform.position.z > _c.Hero.Z - 1.6f) yield return null;
+            _c.Hero.SetHidden(false);
         }
 
         // ---------- Floors ----------

@@ -101,6 +101,22 @@ namespace GaliosDen.Game.Tests
                 yield return null;
             }
 
+            // Leaving: the camera draws back through the heir's place, and the heir is seen only once it is behind them.
+            bool seen = false;
+            float seenAt = 0f;
+            float nearest = float.MaxValue;
+            float leave = Time.realtimeSinceStartup + 12f;
+            while (resulted && Time.realtimeSinceStartup < leave && (!seen || Time.realtimeSinceStartup < seenAt + 0.8f))
+            {
+                yield return null;
+                if (c.Hero == null || c.Hero.Hidden) continue;
+                if (!seen) seenAt = Time.realtimeSinceStartup;
+                seen = true;
+                nearest = Mathf.Min(nearest, Vector3.Distance(c.Camera.Camera.transform.position, c.Hero.Focus));
+            }
+
+            if (resulted && !seen) problems.Add($"{id}: the heir never came back into sight");
+            if (seen && nearest < 1.4f) problems.Add($"{id}: the camera passes {nearest:0.00} m from the heir while they are drawn");
             Assert.That(played && resulted, Is.True, $"{id}: the room was not reached (played {played}, result {resulted})");
             Assert.That(problems, Is.Empty, string.Join("\n", problems));
         }
