@@ -21,7 +21,6 @@ Un emplacement accepte des modificateurs, appliqués de gauche à droite (`Core/
 | Modificateur | Effet | Exemple |
 |---|---|---|
 | `\|de` | de / d' ; du, des devant un article | `{heir\|de}` : « de Kaan », « d'Ayşe » |
-| `\|a` | à ; au, aux devant un article | `{boss\|le\|a}` : « au Colosse d'os » |
 | `\|le` | article défini selon le nom ; rien devant un nom propre | `{boss\|le}` : « le Colosse d'os », « Gabalio le Gardien » |
 | `\|un` | article indéfini et minuscule pour une créature ; défini pour un boss | `{killer\|un\|de}` : « d'une goule », « de squelettes », « du Colosse d'os » |
 

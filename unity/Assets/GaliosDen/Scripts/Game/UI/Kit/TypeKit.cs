@@ -58,7 +58,8 @@ namespace GaliosDen.Game.UI
         public const string Charset =
             " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~" +
             "·•–—‘’“”…×°←↑→↓" +
-            // The letters and marks of the languages the text is offered in (Turkish, German, Spanish).
+            // The letters and marks of the languages the text is offered in (Turkish, German, Spanish, French).
+            "ÀÂÆÈÊËÎÏÔŒÙÛŸàâæèêëîïôœùûÿ" +
             "ÇĞİÖŞÜçğıöşüÄäßÁÉÍÑÓÚáéíñóú¿¡„‚«»";
 
         public static readonly Color GoldTop = Palette.Hex(0xFFF3C4);

@@ -29,7 +29,7 @@ namespace GaliosDen.Core.Locale
         private static Translator _active;
 
         /// <summary>The languages the game's text is offered in: each has a complete table (a test checks it).</summary>
-        public static readonly string[] Offered = { Languages.English, Languages.Turkish, Languages.German, Languages.Spanish };
+        public static readonly string[] Offered = { Languages.English, Languages.Turkish, Languages.German, Languages.Spanish, Languages.French };
 
         /// <summary>Raised after <see cref="Language"/> changes: everything on screen should draw again.</summary>
         public static event Action<string> Changed;
@@ -253,7 +253,7 @@ namespace GaliosDen.Core.Locale
         {
             if (items.Count == 0) return string.Empty;
             if (items.Count == 1) return items[0];
-            string and = language == Languages.Turkish ? " ve " : language == Languages.German ? " und " : language == Languages.Spanish ? " y " : " and ";
+            string and = language == Languages.Turkish ? " ve " : language == Languages.German ? " und " : language == Languages.Spanish ? " y " : language == Languages.French ? " et " : " and ";
 
             // Spanish writes "e" for "y" before a word that starts with the sound i ("Fuego e Hielo").
             string last = items[items.Count - 1];
