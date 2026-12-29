@@ -195,6 +195,26 @@ namespace GaliosDen.Game.Tests
             Assert.That(new SaveService(Slot).RunText, Is.Empty, "the pause menu's abandon left the snapshot");
         }
 
+        /// <summary>In a fight the two stand a step apart, and step back when it ends. Leaving in the middle of one must not pull the heir away from the fire.</summary>
+        [UnityTest]
+        [Timeout(300000)]
+        public IEnumerator An_heir_who_leaves_in_the_middle_of_a_fight_stands_by_the_fire()
+        {
+            yield return Open(Saved("human", 3));
+            var c = UiHarness.Context;
+            var hero = c.Hero.Mover;
+            yield return Until(() => Director.CurrentRun != null && !Director.CurrentRun.IsOver && Mathf.Abs(hero.position.x) > 0.3f && Mathf.Abs(hero.position.x) < 3f, 120f, "a fight with the two a step apart");
+            UiHarness.Find("Pause/Panel/Abandon").GetComponent<CarvedButton>().Press();
+            UiHarness.Find("Pause/Abandon descent/Card/Yes").GetComponent<CarvedButton>().Press();
+            yield return Until(() => Director.ScreenName == "Hall" && Director.CurrentRun == null, 20f, "the Hall after ABANDON RUN");
+            Director.Autopilot = null;
+            yield return UiHarness.Wait(1.5f);
+            Assert.That(Director.ScreenName, Is.EqualTo("Hall"));
+            Assert.That(hero.gameObject.activeInHierarchy, Is.True);
+            Assert.That(Vector3.Distance(hero.position, c.Dungeon.Hall.HeirSpot.position), Is.LessThan(0.01f), "the heir stands at " + hero.position + ", the fire is at " + c.Dungeon.Hall.HeirSpot.position);
+            Assert.That(Quaternion.Angle(hero.rotation, c.Dungeon.Hall.HeirSpot.rotation), Is.LessThan(1f), "the heir looks another way");
+        }
+
         [UnityTest]
         public IEnumerator A_broken_older_or_stale_snapshot_is_dropped_and_the_family_still_loads()
         {

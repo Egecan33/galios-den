@@ -237,6 +237,16 @@ namespace GaliosDen.Game.Challenges
         }
 
         /// <summary>
+        /// The corridor is left: the challenge stops and the two are back on the line at once, not eased there.
+        /// Whoever places the heir next (the Hall stands far off to the side) has them to themselves.
+        /// </summary>
+        public void Leave()
+        {
+            Stop();
+            _framing.Reset();
+        }
+
+        /// <summary>
         /// The enemy walks in: the two step apart on the way, so it shows beside the hero from its first step, and
         /// the lesson that points at it points at the enemy, not at a helmet. A figure too wide for this screen
         /// steps out less, so none of it is cut off at the edge.

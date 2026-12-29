@@ -1926,7 +1926,7 @@ namespace GaliosDen.Game.Flow
             Click();
             yield return _c.Fader.FadeOut(0.3f);
             _c.Summary.Hide();
-            _challenges.Stop();
+            _challenges.Leave();
             _step = null;
             _run = null;
             _duel = null;
@@ -2040,7 +2040,7 @@ namespace GaliosDen.Game.Flow
             _c.Events.Close();
             _c.Picker.Hide();
             yield return _c.Fader.FadeOut(0.25f);
-            _challenges.Stop();
+            _challenges.Leave();
             _step = null;
             _abilityQueued = false;
             _presenter.Clear();
