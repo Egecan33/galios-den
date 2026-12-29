@@ -4962,6 +4962,10 @@ msgstr "Oynadığın için teşekkürler."
 msgid "Cinzel, IM Fell English and Inter, set under the SIL Open Font License"
 msgstr "Yazı tipleri: Cinzel, IM Fell English ve Inter (SIL Open Font License)"
 
+#: Core/Meta/Credits.cs; catalog: credits
+msgid "Voices and recorded effects made with ElevenLabs"
+msgstr "Sesler ve kayıtlı efektler ElevenLabs ile yapıldı"
+
 #: Core/Meta/Credits.cs:97; catalog: credits
 msgid "Made with Unity"
 msgstr "Unity ile yapıldı"

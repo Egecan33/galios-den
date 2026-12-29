@@ -4922,6 +4922,10 @@ msgstr "Danke fürs Spielen."
 msgid "Cinzel, IM Fell English and Inter, set under the SIL Open Font License"
 msgstr "Cinzel, IM Fell English und Inter, unter der SIL Open Font License"
 
+#: Core/Meta/Credits.cs; catalog: credits
+msgid "Voices and recorded effects made with ElevenLabs"
+msgstr "Stimmen und aufgenommene Effekte mit ElevenLabs erstellt"
+
 #: Core/Meta/Credits.cs:97; catalog: credits
 msgid "Made with Unity"
 msgstr "Erstellt mit Unity"

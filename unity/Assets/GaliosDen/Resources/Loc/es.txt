@@ -4918,6 +4918,10 @@ msgstr "Gracias por jugar."
 msgid "Cinzel, IM Fell English and Inter, set under the SIL Open Font License"
 msgstr "Cinzel, IM Fell English e Inter, bajo la SIL Open Font License"
 
+#: Core/Meta/Credits.cs; catalog: credits
+msgid "Voices and recorded effects made with ElevenLabs"
+msgstr "Voces y efectos grabados hechos con ElevenLabs"
+
 #: Core/Meta/Credits.cs:97; catalog: credits
 msgid "Made with Unity"
 msgstr "Hecho con Unity"
