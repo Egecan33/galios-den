@@ -51,7 +51,7 @@ namespace GaliosDen.Core.Tests
 
             // Past the personal page, the only other words are thanks, the title and the two required notices.
             var tail = Of(sections, CreditsSectionKind.Thanks).Lines.Concat(Of(sections, CreditsSectionKind.Notices).Lines).Select(l => l.Text).ToArray();
-            Assert.That(tail, Is.EqualTo(new[] { "Thank you for playing.", "Gabalio's Den", Credits.FontNotice, "Made with Unity" }));
+            Assert.That(tail, Is.EqualTo(new[] { "Thank you for playing.", "Gabalio's Den", Credits.FontNotice, "Voices and recorded effects made with ElevenLabs", "Made with Unity" }));
             Assert.That(Credits.FontNotice, Does.Contain("Cinzel").And.Contain("IM Fell English").And.Contain("Inter").And.Contain("SIL Open Font License"));
         }
 

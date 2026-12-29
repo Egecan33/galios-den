@@ -157,7 +157,7 @@ namespace GaliosDen.Game.Challenges.Views
                 {
                     _launched[i] = true;
                     _slotFlash[SideIndex(dart.Side)] = 0f;
-                    S.Feedback.Play(Sfx.Swing, CueLevels.DartLaunch, CueLevels.DartLaunchPitch);
+                    S.Feedback.Cue(Sfx.Swing, CueLevels.DartLaunch, CueLevels.DartLaunchPitch);
                     Pulse(SideIndex(dart.Side));
                 }
 

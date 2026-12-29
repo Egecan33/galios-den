@@ -163,6 +163,9 @@ namespace GaliosDen.Game.Challenges
 
         public void Play(Sfx sfx, float volume = 0.7f, float pitch = 1f) => Sound?.Play(sfx, volume, pitch);
 
+        /// <summary>A sound the player acts on (<see cref="CueLevels"/>).</summary>
+        public void Cue(Sfx sfx, float volume, float pitch = 1f) => Sound?.Cue(sfx, volume, pitch);
+
         /// <summary>An oud note: flasks, pins and coins climb the scale.</summary>
         public void Note(int degree, float volume = 0.6f, int octave = 0) => Sound?.Note(degree, volume, octave);
 
