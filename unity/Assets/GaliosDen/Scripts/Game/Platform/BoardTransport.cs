@@ -8,42 +8,60 @@ using UnityEngine.Networking;
 namespace GaliosDen.Game.Platform
 {
     /// <summary>
-    /// Where the online boards live: the Supabase project's URL and its
-    /// publishable key. Both are public by design (the key only lets a
-    /// caller run the two board functions). Empty means no online boards:
-    /// every board is this device's own.
+    /// Where the game's one small server lives (backend/cloudflare: the
+    /// online boards and the cloud save). Without one, every board is this
+    /// device's own and no house leaves it.
     /// </summary>
     public static class OnlineConfig
     {
-        /// <summary>The project URL ("https://&lt;ref&gt;.supabase.co"); empty until the project exists.</summary>
-        public const string Url = "";
+        /// <summary>The players' server. Only a released game calls it: see <see cref="Choose"/>.</summary>
+        public const string Url = "https://gabalios-den.aktanegecan.workers.dev";
 
-        /// <summary>The project's publishable (anon) key; empty until the project exists.</summary>
-        public const string PublishableKey = "";
+        /// <summary><c>?boards=live</c>: a page served from this machine may use the players' server after all.</summary>
+        public const string Live = "live";
 
         /// <summary>Seconds a request may take before it counts as failed.</summary>
         public const int TimeoutSeconds = 6;
 
-        /// <summary>
-        /// The service to use this session: the launch options' local test
-        /// service (<c>?boards=http://127.0.0.1:54371&amp;boardsKey=...</c>, a
-        /// machine's own address only), else the built-in one, else none.
-        /// </summary>
-        public static bool TryGet(LaunchOptions options, out string url, out string key)
-        {
-            if (options != null && IsLocal(options.BoardsUrl))
-            {
-                url = options.BoardsUrl.TrimEnd('/');
-                key = string.IsNullOrEmpty(options.BoardsKey) ? "local" : options.BoardsKey;
-                return true;
-            }
+        /// <summary>Seconds for a whole house on its way up or down, on a slow phone line.</summary>
+        public const int SaveTimeoutSeconds = 20;
 
-            url = Url;
-            key = PublishableKey;
-            return !string.IsNullOrEmpty(url) && !string.IsNullOrEmpty(key);
+        /// <summary>The server to use this session; false for none.</summary>
+        public static bool TryGet(LaunchOptions options, out string url)
+        {
+            url = Choose(options, Application.absoluteURL, Application.isEditor || Application.isBatchMode);
+            return url != null;
         }
 
-        /// <summary>An address on this machine (a test service), never anywhere else.</summary>
+        /// <summary>
+        /// The launch options' local copy (<c>?boards=http://127.0.0.1:8787</c>,
+        /// a machine's own address only); else, for a player's own game, the
+        /// players' server. Never that one in the editor or a batch run
+        /// (<paramref name="workshop"/>), and on a page served from this
+        /// machine only when told to (<see cref="Live"/>). Null for none.
+        /// </summary>
+        public static string Choose(LaunchOptions options, string page, bool workshop)
+        {
+            if (options == null) return null;
+            if (IsLocal(options.BoardsUrl)) return options.BoardsUrl.TrimEnd('/');
+            if (workshop || !IsPlayers(options)) return null;
+            return IsLocalPage(page) && options.BoardsUrl != Live ? null : Url;
+        }
+
+        /// <summary>A page this machine or its home network serves: a build being tried out. The phone and Mac games have no page.</summary>
+        private static bool IsLocalPage(string page)
+        {
+            if (string.IsNullOrEmpty(page) || !Uri.TryCreate(page, UriKind.Absolute, out var at)) return false;
+            string host = at.Host;
+            return at.IsFile || at.IsLoopback || host.EndsWith(".localhost", StringComparison.Ordinal) || host.EndsWith(".local", StringComparison.Ordinal)
+                || host.StartsWith("192.168.", StringComparison.Ordinal) || host.StartsWith("10.", StringComparison.Ordinal);
+        }
+
+        /// <summary>A player's own game: not a throwaway house, a developer's, the autopilot's or one in a test's slot. Only this meets the other players.</summary>
+        public static bool IsPlayers(LaunchOptions options) =>
+            options != null && !options.Fresh && !options.Dev && !options.Lab && options.Autopilot == null && string.IsNullOrEmpty(options.SaveSlot);
+
+        /// <summary>An address on this machine (a test server), never anywhere else.</summary>
         public static bool IsLocal(string url)
         {
             if (string.IsNullOrEmpty(url)) return false;
@@ -52,27 +70,27 @@ namespace GaliosDen.Game.Platform
     }
 
     /// <summary>
-    /// The online boards' transport: one JSON POST with UnityWebRequest, run
-    /// as a coroutine (no threads, nothing blocks, so it works in WebGL),
-    /// with a timeout. It answers once, on a later frame.
+    /// The transport to the server: one POST with UnityWebRequest, run as a
+    /// coroutine (no threads, nothing blocks, so it works in WebGL), with a
+    /// timeout. The JSON travels as plain text and without a header of its
+    /// own, so a browser sends it at once instead of asking the server for
+    /// permission first. It answers once, on a later frame.
     /// </summary>
     public sealed class BoardTransport : MonoBehaviour, IBoardTransport
     {
+        private const string PlainText = "text/plain";
+
         private string _root;
-        private string _key;
-        private int _timeout;
 
         /// <summary>Requests sent this session (tests and the frame stats).</summary>
         public int Sent { get; private set; }
 
-        public static BoardTransport Create(string url, string key, int timeoutSeconds = OnlineConfig.TimeoutSeconds)
+        public static BoardTransport Create(string url)
         {
             var go = new GameObject("Online boards");
             DontDestroyOnLoad(go);
             var transport = go.AddComponent<BoardTransport>();
-            transport._root = url.TrimEnd('/') + "/rest/v1/";
-            transport._key = key;
-            transport._timeout = Mathf.Max(1, timeoutSeconds);
+            transport._root = url.TrimEnd('/') + "/";
             return transport;
         }
 
@@ -86,14 +104,9 @@ namespace GaliosDen.Game.Platform
         {
             using (var request = new UnityWebRequest(_root + path, UnityWebRequest.kHttpVerbPOST))
             {
-                request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(json));
+                request.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(json)) { contentType = PlainText };
                 request.downloadHandler = new DownloadHandlerBuffer();
-                request.timeout = _timeout;
-                request.SetRequestHeader("Content-Type", "application/json");
-                request.SetRequestHeader("Accept", "application/json");
-                request.SetRequestHeader("apikey", _key);
-                // A legacy anon key is a JWT and also goes as the bearer; a publishable key goes as apikey only.
-                if (_key.StartsWith("eyJ", StringComparison.Ordinal)) request.SetRequestHeader("Authorization", "Bearer " + _key);
+                request.timeout = path.StartsWith(CloudCalls.Prefix, StringComparison.Ordinal) ? OnlineConfig.SaveTimeoutSeconds : OnlineConfig.TimeoutSeconds;
                 yield return request.SendWebRequest();
 
                 bool answered = request.result == UnityWebRequest.Result.Success || request.result == UnityWebRequest.Result.ProtocolError;

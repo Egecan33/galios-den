@@ -248,7 +248,7 @@ namespace GaliosDen.Core.Meta
         }
 
         /// <summary>
-        /// The online boards: on unless the player turns them off in Settings.
+        /// Online (the boards and the cloud save): on unless the player turns it off in Settings.
         /// Off, nothing is sent or fetched and every board is this device's own.
         /// </summary>
         public bool OnlineBoards
@@ -942,7 +942,7 @@ namespace GaliosDen.Core.Meta
         /// and board records all go, and a new family is founded from
         /// <paramref name="random"/> as on a first launch (its house awaits a
         /// name). The device's preferences stay: sound, reduced motion,
-        /// haptics, language, the Tips switch and the Hall's music. In place,
+        /// haptics, language, the Tips and Online switches and the Hall's music. In place,
         /// so everything bound to this object sees the new family.
         /// </summary>
         public void StartOver(IRandom random)
@@ -975,6 +975,7 @@ namespace GaliosDen.Core.Meta
             fresh.EffectsVolume = old.EffectsVolume;
             fresh.HapticsOff = old.HapticsOff;
             fresh.TipsOff = old.TipsOff;
+            fresh.OnlineOff = old.OnlineOff;
             fresh.VisualCues = old.VisualCues;
             fresh.Graphics = old.Graphics;
             fresh.HallMusic = old.HallMusic;

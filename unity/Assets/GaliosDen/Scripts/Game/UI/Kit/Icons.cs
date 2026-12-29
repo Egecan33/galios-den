@@ -150,6 +150,9 @@ namespace GaliosDen.Game.UI
 
         /// <summary>A game controller: the keys and buttons (Settings).</summary>
         Controls,
+
+        /// <summary>A globe: other players and other devices (Settings, the house key).</summary>
+        Globe,
     }
 
     /// <summary>The icon shapes. Each is a signed distance function in [-1, 1].</summary>
@@ -256,11 +259,19 @@ namespace GaliosDen.Game.UI
                 case IconId.SecondWind: return SecondWindShape(p);
                 case IconId.Spoils: return SpoilsShape(p);
                 case IconId.Controls: return ControllerShape(p);
+                case IconId.Globe: return GlobeShape(p);
                 default: return Circle(p, 0.5f);
             }
         }
 
         // ---------- Shapes ----------
+
+        /// <summary>A ring, the lens of one meridian inside it, and the equator.</summary>
+        private static float GlobeShape(Vector2 p)
+        {
+            float lens = Intersect(Circle(p, new Vector2(0.665f, 0), 1.025f), Circle(p, new Vector2(-0.665f, 0), 1.025f));
+            return Union(Ring(p, Vector2.zero, 0.78f, 0.09f), Stroke(lens, 0.07f), Segment(p, new Vector2(-0.74f, 0), new Vector2(0.74f, 0), 0.07f));
+        }
 
         /// <summary>A feather leaning right with its shaft running down to a cut nib at lower left.</summary>
         private static float QuillShape(Vector2 p)

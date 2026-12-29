@@ -179,7 +179,7 @@ namespace GaliosDen.Game.UI
                 TextPipe.On(_boardFooter).Tied = true;
                 _boardFooter.color = TypeKit.Parchment;
                 _boardStatus = _ui.Type.Text(_boardBlock, "Status", "", TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0, -BoardRows * BoardRowHeight - 96f), new Vector2(Width - 40f, 76));
-                _boardStatus.fontSize = 23;
+                _boardStatus.fontSize = 25;
                 _boardStatus.color = TypeKit.Parchment;
             }
 
@@ -204,9 +204,13 @@ namespace GaliosDen.Game.UI
             foreach (var row in _boardRows) row.Hide();
             var boards = LiveBoards.For(_family);
             if (boards.HasRemote && !_family.OnlineNoticeSeen) _noticeShowing = true;
-            _boardStatus.text = StatusLine(boards, false);
+            _boardStatus.text = StatusLine(boards, null);
             var cached = boards.HasRemote ? boards.Cache.Get(board) : null;
-            if (cached != null) Fill(board, cached);
+            if (cached != null)
+            {
+                _boardStatus.text = StatusLine(boards, cached);
+                Fill(board, cached);
+            }
             else _boardFooter.text = "The rival houses are still in the den...";
             _warming = StartCoroutine(Warm(board, cached != null));
         }
@@ -234,19 +238,26 @@ namespace GaliosDen.Game.UI
             BoardPage online = null;
             boards.Top(board, BoardRows - 1, page => online = page);
             while (online == null) yield return null;
-            _boardStatus.text = StatusLine(boards, online.Offline);
+            _boardStatus.text = StatusLine(boards, online);
             Fill(board, online);
             _warming = null;
         }
 
-        /// <summary>The line under the board: the notice the first time it goes online, then only "unavailable" or "off".</summary>
-        private string StatusLine(FallbackLeaderboards boards, bool failed)
+        /// <summary>The lines under the board: the notice the first time it goes online, then only "unavailable", "off" or whose the marked houses are.</summary>
+        private string StatusLine(FallbackLeaderboards boards, BoardPage answer)
         {
             if (!LiveBoards.Available) return string.Empty;
             if (!boards.HasRemote) return OnlineRules.SwitchedOff;
             string notice = _noticeShowing ? OnlineRules.Notice : string.Empty;
-            if (!failed) return notice;
-            return notice.Length > 0 ? notice + "\n" + OnlineRules.Unavailable : OnlineRules.Unavailable;
+            string line = answer == null ? string.Empty : answer.Offline ? OnlineRules.Unavailable : HasRivals(answer) ? OnlineRules.DenHouses : string.Empty;
+            return notice.Length > 0 && line.Length > 0 ? notice + "\n" + line : notice + line;
+        }
+
+        private static bool HasRivals(BoardPage page)
+        {
+            foreach (var entry in page.Entries)
+                if (entry.IsRival) return true;
+            return false;
         }
 
         private void Fill(BoardId board, BoardPage top)
@@ -267,11 +278,14 @@ namespace GaliosDen.Game.UI
                 LiveBoards.Local(_family).Around(board, me, 0, page => around = page);
                 if (around != null && around.Entries.Count > 0)
                 {
-                    _boardRows[n].Show(around.Entries[0], around.FirstRank, true);
+                    _boardRows[n].Show(around.Entries[0], around.FirstRank, _family.Bloodline.Current);
                     n++;
                 }
             }
 
+            // The footer and the line under it stand right below the last row, also on a short board.
+            _boardFooter.rectTransform.anchoredPosition = new Vector2(0, -n * BoardRowHeight - 30f);
+            _boardStatus.rectTransform.anchoredPosition = new Vector2(0, -n * BoardRowHeight - 96f);
             for (; n < BoardRows; n++) _boardRows[n].Hide();
             string where = !LiveBoards.Available ? "  ·  offline: rival houses of Gabalio's Den" : top.Offline ? string.Empty : "  ·  online";
             _boardFooter.text = top.PlayerRank > 0
@@ -338,9 +352,11 @@ namespace GaliosDen.Game.UI
                 _place.text = place.ToString();
                 _place.color = place <= 3 ? UiColors.Gold : TypeKit.Parchment;
                 _house.text = mine ? entry.Display + "  (you)" : entry.Display;
-                _house.color = mine ? UiColors.Gold : TypeKit.Ivory;
+                // Where players' houses can stand, the den's own say so and step back a little.
+                bool den = entry.IsRival && LiveBoards.Available;
+                _house.color = mine ? UiColors.Gold : den ? TypeKit.Parchment : TypeKit.Ivory;
                 string cls = entry.Class.HasValue ? HeroClassCatalog.Get(entry.Class.Value).Name + "  ·  " : string.Empty;
-                string style = !mine && !string.IsNullOrEmpty(entry.Style) ? entry.Style + "  ·  " : string.Empty;
+                string style = den ? OnlineRules.DenMark + "  ·  " : !mine && !string.IsNullOrEmpty(entry.Style) ? entry.Style + "  ·  " : string.Empty;
                 _detail.text = style + cls + entry.Detail;
                 _score.text = entry.Score.ToString();
                 _score.color = mine ? UiColors.Gold : TypeKit.Ivory;

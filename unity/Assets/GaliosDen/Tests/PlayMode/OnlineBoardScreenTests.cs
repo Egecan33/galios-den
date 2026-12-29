@@ -62,7 +62,7 @@ namespace GaliosDen.Game.Tests
             }
 
             private TransportResult Answer(string path) =>
-                path == SupabaseLeaderboards.SubmitPath
+                path == OnlineLeaderboards.SubmitPath
                     ? new TransportResult(true, 200, "{\"accepted\":true,\"new_best\":true,\"rank\":1,\"total\":3}")
                     : new TransportResult(true, 200, Rows);
         }
@@ -81,7 +81,7 @@ namespace GaliosDen.Game.Tests
             _transport.Rows = "[" + string.Join(",", many) + "]";
             LiveBoards.Reset();
             LiveBoards.Remote = null;
-            LiveBoards.RemoteFor = family => new SupabaseLeaderboards(_transport, family.Live);
+            LiveBoards.RemoteFor = family => new OnlineLeaderboards(_transport, family.Live);
         }
 
         [TearDown]
@@ -137,7 +137,7 @@ namespace GaliosDen.Game.Tests
             Assert.That(sheet.ShownPage.PlayerRank, Is.EqualTo(12));
             Assert.That(sheet.BoardFooter, Does.Contain("12th of 12").And.Contain("online"));
             Assert.That(sheet.BoardStatus, Is.EqualTo(OnlineRules.Notice), "the notice, the first time");
-            Assert.That(_transport.Paths, Does.Contain(SupabaseLeaderboards.TopPath));
+            Assert.That(_transport.Paths, Does.Contain(OnlineLeaderboards.TopPath));
             yield return UiHarness.Resolution(390, 844);
             yield return UiHarness.Capture("online-board-390x844");
 
@@ -149,6 +149,30 @@ namespace GaliosDen.Game.Tests
             Assert.That(sheet.ShownPage.Offline, Is.False);
             yield return Until(() => !sheet.BoardWaiting);
             Assert.That(sheet.BoardStatus, Is.Empty, "the notice is said once");
+            sheet.Hide();
+        }
+
+        [UnityTest]
+        public IEnumerator On_a_thin_board_the_dens_own_houses_say_so_and_a_players_does_not()
+        {
+            _transport.Rows = "[" + Row(1, "House Online A", 90000, false, 2) + "," + Row(2, "House Mine", 50, true, 2) + "]";
+            yield return Hall(f => f.OnlineNoticeSeen = true);
+            var sheet = OpenBoards();
+            yield return Until(() => sheet.ShownPage != null && !sheet.ShownPage.Offline);
+            yield return Until(() => !sheet.BoardWaiting);
+            Assert.That(sheet.ShownPage.Entries.Count(e => e.IsRival), Is.EqualTo(FallbackLeaderboards.MinField - 2));
+            Assert.That(sheet.BoardStatus, Is.EqualTo(OnlineRules.DenHouses));
+            var rows = sheet.GetComponentsInChildren<RectTransform>(true).First(t => t.name == "Board").Cast<Transform>().Where(t => t.name == "Row" && t.gameObject.activeSelf).ToList();
+            for (int i = 0; i < sheet.ShownPage.Entries.Count; i++)
+            {
+                var entry = sheet.ShownPage.Entries[i];
+                Assert.That(rows[i].Find("House").GetComponent<TMP_Text>().text, Does.StartWith(entry.House));
+                Assert.That(rows[i].Find("Detail").GetComponent<TMP_Text>().text.StartsWith(OnlineRules.DenMark, StringComparison.Ordinal), Is.EqualTo(entry.IsRival), entry.House);
+            }
+
+            yield return UiHarness.Resolution(780, 1328);
+            yield return UiHarness.Wait(0.4f);
+            yield return UiHarness.Capture("online-board-thin-664");
             sheet.Hide();
         }
 
@@ -204,7 +228,7 @@ namespace GaliosDen.Game.Tests
             yield return Hall(f => f.OnlineNoticeSeen = true);
             var c = UiHarness.Context;
             var family = c.Progression;
-            c.Settings.Show(!family.Muted, family.ReducedMotion, family.Haptics, family.OnlineBoards);
+            c.Settings.Show(!family.Muted, family.ReducedMotion, online: family.OnlineBoards);
             yield return null;
             Assert.That(c.Settings.OnlineSwitch.On, Is.True);
             c.Settings.OnlineSwitch.Toggle();
@@ -263,18 +287,18 @@ namespace GaliosDen.Game.Tests
             sheet.Hide();
             yield return null;
             var family = c.Progression;
-            c.Settings.Show(!family.Muted, family.ReducedMotion, family.Haptics, family.OnlineBoards);
+            c.Settings.Show(!family.Muted, family.ReducedMotion, online: family.OnlineBoards);
             foreach (var size in new[] { new Vector2Int(390, 844), new Vector2Int(1080, 1920) })
             {
                 yield return UiHarness.Resolution(size.x, size.y);
                 yield return new WaitForSecondsRealtime(0.5f);
-                var parts = new List<string> { "Card/Sound", "Card/Reduced motion", "Card/Online boards", "Card/Reset tips", "Card/CreditsRow", "Card/Close" };
+                var parts = new List<string> { "Card/LanguageRow", "Card/MusicRow", "Card/EffectsRow", "Card/Visual sound cues", "Card/Reduced motion", "Card/GraphicsRow", "Card/Tips", "Card/Online", "Card/Reset tips", "Card/BackupRow", "Card/Reset all progress", "Card/CreditsRow", "Card/Close" };
                 var problems = UiHarness.Problems("Settings", parts);
                 Assert.That(problems, Is.Empty, size + ": " + string.Join("; ", problems));
                 var screen = UiHarness.Find("Settings").GetComponent<RectTransform>();
                 var card = UiHarness.LocalRect(screen, UiHarness.Find("Settings/Card").GetComponent<RectTransform>());
                 Assert.That(card.yMin >= screen.rect.yMin - 1 && card.yMax <= screen.rect.yMax + 1, Is.True, size + ": the card leaves the screen");
-                var hint = UiHarness.Find("Settings/Card/Online boards/Hint").GetComponent<TextMeshProUGUI>();
+                var hint = UiHarness.Find("Settings/Card/Online/Hint").GetComponent<TextMeshProUGUI>();
                 hint.ForceMeshUpdate();
                 Assert.That(hint.isTextTruncated, Is.False, size + ": the hint is cut");
                 yield return UiHarness.Capture("online-settings-" + size.x + "x" + size.y);

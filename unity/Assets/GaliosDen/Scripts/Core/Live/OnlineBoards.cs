@@ -7,7 +7,7 @@ using GaliosDen.Core.Lineage;
 namespace GaliosDen.Core.Live
 {
     /// <summary>
-    /// The online boards' rules, the same as the server's (backend/supabase/migrations):
+    /// The online boards' rules, the same as the server's (backend/cloudflare/src/rules.js):
     /// which boards and periods exist, what a house name may be and the most a
     /// run can score on a floor. The client checks a submit with them first, so
     /// it never sends (or queues) what the server would refuse.
@@ -34,8 +34,14 @@ namespace GaliosDen.Core.Live
         /// <summary>The one line a board shows when the online board did not answer.</summary>
         public const string Unavailable = "Online board unavailable; showing this device only.";
 
-        /// <summary>The line a board shows when the player turned the online boards off.</summary>
-        public const string SwitchedOff = "Online boards are off in Settings; showing this device only.";
+        /// <summary>The line a board shows when the player turned Online off.</summary>
+        public const string SwitchedOff = "Online is off in Settings; showing this device only.";
+
+        /// <summary>The mark in the row of a simulated house, on a board where players' houses can stand beside it.</summary>
+        public const string DenMark = "Of the den";
+
+        /// <summary>The line under an online board that simulated houses help to fill.</summary>
+        public const string DenHouses = "Houses \"of the den\" are the game's own, until more players come.";
 
         private static Func<string> _newDeviceId = () => Guid.NewGuid().ToString("D");
 
@@ -212,7 +218,7 @@ namespace GaliosDen.Core.Live
             OnlineJson.Field(j, "p_score", Score).Append(',');
             OnlineJson.Field(j, "p_floor", Floor).Append(',');
             OnlineJson.Field(j, "p_blight", Blight).Append(',');
-            j.Append("\"p_escaped\":").Append(Escaped ? "true" : "false");
+            OnlineJson.Field(j, "p_escaped", Escaped);
             j.Append('}');
             return j.ToString();
         }
@@ -258,12 +264,15 @@ namespace GaliosDen.Core.Live
     }
 
     /// <summary>
-    /// A small JSON reader and writer for the boards' few shapes (objects,
+    /// A small JSON reader and writer for the server's few shapes (objects,
     /// arrays, strings, numbers, true, false, null), engine-free so the Core
     /// tests can run it.
     /// </summary>
     public static class OnlineJson
     {
+        public static StringBuilder Field(StringBuilder j, string name, bool value) =>
+            j.Append('"').Append(name).Append("\":").Append(value ? "true" : "false");
+
         public static StringBuilder Field(StringBuilder j, string name, string value)
         {
             j.Append('"').Append(name).Append("\":");
@@ -350,11 +359,18 @@ namespace GaliosDen.Core.Live
             };
         }
 
-        private static string Str(Dictionary<string, object> o, string key) => o.TryGetValue(key, out var v) ? v as string : null;
+        /// <summary>The answer of a cloud save call; null when the text is not one.</summary>
+        public static CloudAnswer Save(string text)
+        {
+            if (!(Parse(text) is Dictionary<string, object> o) || !o.ContainsKey("ok")) return null;
+            return new CloudAnswer { Ok = Bool(o, "ok"), Reason = Str(o, "reason") ?? string.Empty, Rev = Num(o, "rev"), Code = Str(o, "code") ?? string.Empty };
+        }
 
-        private static bool Bool(Dictionary<string, object> o, string key) => o.TryGetValue(key, out var v) && v is bool b && b;
+        internal static string Str(Dictionary<string, object> o, string key) => o.TryGetValue(key, out var v) ? v as string : null;
 
-        private static long Num(Dictionary<string, object> o, string key)
+        internal static bool Bool(Dictionary<string, object> o, string key) => o.TryGetValue(key, out var v) && v is bool b && b;
+
+        internal static long Num(Dictionary<string, object> o, string key)
         {
             if (!o.TryGetValue(key, out var v)) return 0;
             if (v is long l) return l;
@@ -488,10 +504,12 @@ namespace GaliosDen.Core.Live
             throw new FormatException();
         }
 
+        private static bool IsOfNumber(char c) => (c >= '0' && c <= '9') || c == '-' || c == '+' || c == '.' || c == 'e' || c == 'E';
+
         private static object Number(string s, ref int i)
         {
             int start = i;
-            while (i < s.Length && "+-0123456789.eE".IndexOf(s[i]) >= 0) i++;
+            while (i < s.Length && IsOfNumber(s[i])) i++;
             string n = s.Substring(start, i - start);
             if (n.Length == 0) throw new FormatException();
             if (long.TryParse(n, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out long l)) return l;
@@ -519,15 +537,15 @@ namespace GaliosDen.Core.Live
 
         public bool Ok => Answered && Status >= 200 && Status < 300;
 
-        /// <summary>Worth trying again later: no answer, a server error, or a refusal of the gateway's own (429).</summary>
+        /// <summary>Worth trying again later: no answer, a server error, or too many calls (429).</summary>
         public bool Transient => !Answered || Status >= 500 || Status == 429 || Status == 408;
 
         public static TransportResult Failed() => new TransportResult(false, 0, null);
     }
 
     /// <summary>
-    /// How the online boards reach the network: one JSON POST to a path under
-    /// the service's REST root ("rpc/board_top"), answered once, later. The
+    /// How the boards and the cloud save reach the network: one JSON POST to a
+    /// path under the server's address ("rpc/board_top"), answered once, later. The
     /// game's transport uses UnityWebRequest; the tests use a fake.
     /// </summary>
     public interface IBoardTransport
@@ -635,13 +653,13 @@ namespace GaliosDen.Core.Live
     }
 
     /// <summary>
-    /// The online boards on Supabase: two RPCs over a transport. Every answer
+    /// The boards on the game's own server (backend/cloudflare): two calls over a transport. Every answer
     /// comes back once through its callback. A network failure or a server
     /// error answers "offline" (the fallback then serves the local board and
     /// keeps the submit in the outbox); a refusal answers with its reason and
     /// is never sent again.
     /// </summary>
-    public sealed class SupabaseLeaderboards : ILeaderboards
+    public sealed class OnlineLeaderboards : ILeaderboards
     {
         public const string SubmitPath = "rpc/submit_score";
         public const string TopPath = "rpc/board_top";
@@ -649,7 +667,7 @@ namespace GaliosDen.Core.Live
         private readonly IBoardTransport _transport;
         private readonly HouseLive _live;
 
-        public SupabaseLeaderboards(IBoardTransport transport, HouseLive live)
+        public OnlineLeaderboards(IBoardTransport transport, HouseLive live)
         {
             _transport = transport ?? throw new ArgumentNullException(nameof(transport));
             _live = live ?? throw new ArgumentNullException(nameof(live));
@@ -675,7 +693,7 @@ namespace GaliosDen.Core.Live
             {
                 if (!r.Ok)
                 {
-                    done?.Invoke(r.Transient ? new SubmitResult(false, false, 0, 0, null, true, "network") : new SubmitResult(false, false, 0, 0, null, false, "http " + r.Status));
+                    done?.Invoke(r.Transient ? new SubmitResult(false, false, 0, 0, null, true, "network") : new SubmitResult(false, false, 0, 0, null, false, "http-" + r.Status));
                     return;
                 }
 
