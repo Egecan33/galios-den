@@ -3,7 +3,7 @@
 A portrait roguelite duel built in Unity 6 (6000.3.30f1) for WebGL and phones, on the shared rules in [`docs/GAME_RULES.md`](../docs/GAME_RULES.md). The **Bloodline** expansion turns each fight into a dance of turns. On the enemy's turn you parry (tap in time) or dodge (swipe) each attack of its combo. Read a whole combo and the enemy staggers for a slash and a finisher. On your turn you swipe a slash chain on the beat. You play one heir at a time. Heirs fall or escape, the family grows, and the next heir is picked from children whose 62 genes change both their rules and their look.
 
 - **Content:** 5 classes, 62 genes and 16 gene combos, 14 attack patterns, 9 event-room minigames and 10 den events. The den has 5 biomes and 56 fixed characters (48 commons, the Servant, the Monk, four bosses, the First Keeper and one secret boss), plus elites and the Fallen Kin (shades of dead heirs). The Armory holds 54 gear bases.
-- **Progression:** the Manor, heirlooms, 8 Den Curses, 24 feats and 6 modes.
+- **Progression:** the Manor, heirlooms, 8 Den Curses, 27 feats and 6 modes.
 - **Design and balance:** the design is in [`DESIGN.md`](DESIGN.md), and the balance from simulated runs in [`docs/BALANCE.md`](../docs/BALANCE.md).
 - **Art:** renders and concept art are in [`docs/GALLERY.md`](../docs/GALLERY.md). Every model, room and icon is made in code.
 

@@ -66,7 +66,7 @@ ALTI OYUN MODU
 Bloodline (oyunun tamamı), Daily Den (her gün herkes için aynı in), Boss Rush, Gauntlet, Classic ve karşılaştığın her kalıbı çalışabileceğin Training Yard.
 
 ELLE, KODLA YAPILDI
-Oyundaki her model, oda, simge ve ses tek bir geliştirici tarafından kodla üretildi.
+Oyundaki her model, oda ve simge tek bir geliştirici tarafından kodla üretildi.
 
 ADİL VE SESSİZ
 - Reklam yok
