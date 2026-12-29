@@ -93,11 +93,11 @@ The best `p_limit` rows (1 to 50), ranked. If the caller's own row (found by has
 | `ScorePayload` | Core | The submit's JSON, and `board_top`'s. |
 | `OnlineJson` | Core | A small JSON reader and writer for the two answers. |
 | `IBoardTransport`, `TransportResult` | Core | One JSON POST answered once, later. |
-| `SupabaseLeaderboards : ILeaderboards` | Core | The two RPCs over a transport. A network failure, a timeout, a 5xx, a 429 or a rate refusal answers "offline" (the entry is queued); any other refusal answers with its reason (not queued). |
+| `OnlineLeaderboards : ILeaderboards` | Core | The two board calls over a transport. A network failure, a timeout, a 5xx, a 429 or a rate refusal answers "offline" (the entry is queued); any other refusal answers with its reason (not queued). |
 | `OnlineMerge` | Core | Builds a page from the online rows and the family's own best: **the player's own line is always shown**, from the server or, when the server does not have it yet (offline when it ran, still queued), from the device, placed where it would rank. |
 | `FallbackLeaderboards` | Core | Each call goes to the online boards and falls back to the device's own after 4 seconds or on failure. Submits are kept locally first; ones that fail wait in the family's **outbox** (`HouseLive.Outbox`, at most 20, saved with the family) and are sent again by `Flush()` (after a run, and when a board opens). Online pages are **cached** for the session (`Cache`). A thin online board (fewer than 8 houses) is filled with rival houses, marked as rivals and never sent. |
-| `BoardTransport` | Game | `UnityWebRequest` POST in a coroutine (no threads, nothing blocks; works in WebGL), 6-second timeout, `apikey` header (and the bearer for a legacy JWT key). |
-| `OnlineConfig` | Game | The project URL and publishable key (public by design). A playtest may point a session at a local service with `?boards=http://127.0.0.1:54371&boardsKey=...`; only an address on the machine itself is taken. |
+| `BoardTransport` | Game | `UnityWebRequest` POST in a coroutine (no threads, nothing blocks; works in WebGL), 6-second timeout. The JSON travels as plain text, so a browser asks for no extra permission first. |
+| `OnlineConfig` | Game | The server's address, and who may use it: only a player's own game. The editor, test runs, developer houses, the autopilot and throwaway houses never do, and a page served from this machine only with `?boards=live`. `?boards=http://127.0.0.1:8787` points a session at a local copy. |
 | `LiveBoards` | Game | One `FallbackLeaderboards` per family, with the online boards behind it only while `Progression.OnlineBoards` is on. |
 
 ### On the board screen (Today > Boards)
@@ -109,7 +109,7 @@ The best `p_limit` rows (1 to 50), ranked. If the caller's own row (found by has
 
 ### The player's control
 
-- **Settings > Online boards**, on by default (`SettingsRecord.onlineOff`, saved as "off" so older saves read as on). Off, nothing is sent or fetched, nothing is queued, and the board says "Online boards are off in Settings; showing this device only."
+- **Settings > Online**, on by default (`SettingsRecord.onlineOff`, saved as "off" so older saves read as on). Off, nothing is sent or fetched, nothing is queued, and the board says "Online boards are off in Settings; showing this device only."
 - The Boards lesson ("Fair and Open Boards") and its Codex page (House > Fair and Open Boards, with its moving picture) say what is shared and where to turn it off.
 - `docs/privacy.html` says what is sent, where, for how long, and how to turn it off.
 
@@ -128,14 +128,8 @@ The best `p_limit` rows (1 to 50), ranked. If the caller's own row (found by has
 
 - **Core** (`Tests/EditMode/Live/OnlineBoardTests.cs`, run by the Docker dotnet project): device ids, the switch and the id in the save, the exact payload, periods, house names (including every name `HouseName.Clean` makes), score bounds, refusals, JSON reading and junk, the retry queue (failed, 5xx, 4xx, rate), the timeout, the merge of the player's line, the cache and rival padding.
 - **PlayMode** (`Tests/PlayMode/OnlineBoardScreenTests.cs`): the board screen with a fake transport (online rows with the notice once; no network; a slow network that answers, then one that times out; switched off in Settings), and the board and the Settings switch at 390×844 and 1080×1920.
-- **End to end** (`backend/supabase/e2e.mjs`): with `SUPABASE_URL` and `SUPABASE_ANON_KEY` set, it calls the real RPCs: good submits, a lower and a higher score, two devices, the read with "mine", every refusal, a blocked word, a late submit, direct table access (refused) and the rate limit. It prints the SQL that removes its test rows (houses named `House Zzqa...`), to run as the database owner.
+- **End to end** (`backend/cloudflare/e2e.mjs`): the real server, local or live: two players who see each other, a lower and a higher score, the caller's own row, every refusal, a blocked word, the rate limit, and a house that goes up, comes down on another device and meets a newer one. Against the live address it runs only the checks that leave no trace.
 
-## Going live
+## Publishing a change of the server
 
-1. Settle the Supabase organization's invoices (or use another organization on the free plan), then create **one** project named `gabalios-den` in an EU region (Frankfurt, `eu-central-1`, which `docs/privacy.html` promises), on the free plan.
-2. Apply `backend/supabase/migrations/20261209000000_online_boards.sql` (Supabase MCP `apply_migration`, the SQL editor, or `supabase db push`).
-3. Run the security advisor. One finding is expected and intended: the two `SECURITY DEFINER` functions are executable by `anon` (that is the whole API).
-4. Run `node backend/supabase/e2e.mjs` with the URL and the publishable key, then run the SQL it prints.
-5. Put the URL and the publishable key into `OnlineConfig` (`Scripts/Game/Platform/BoardTransport.cs`), build, and check a run's row arrives.
-
-The free plan pauses a project after a week without requests; a paused project answers nothing, and the game then shows the device's own boards with the "unavailable" line until it is restored.
+See [`backend/cloudflare/README.md`](../backend/cloudflare/README.md). The free plan allows 100,000 requests a day; past that the server answers nothing until midnight UTC, and the game shows the device's own boards with the "unavailable" line.
