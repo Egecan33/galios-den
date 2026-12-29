@@ -1,0 +1,39 @@
+# Gabalio's Den: the game's one small server (boards and cloud save; the player count is backend/players).
+# Free plan only. See README.md for the two commands that put it online.
+name = "gabalios-den"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+# Pages that may call it. The phone and Mac games send no Origin.
+ORIGINS = "https://egecan33.github.io,http://localhost:*,http://127.0.0.1:*"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gabalios-den"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Counted in memory by Cloudflare per address and minute; the address is never stored.
+[[ratelimits]]
+name = "CALLS"
+namespace_id = "3311"
+simple = { limit = 120, period = 60 }
+
+[[ratelimits]]
+name = "SAVES"
+namespace_id = "3312"
+simple = { limit = 20, period = 60 }
+
+[[ratelimits]]
+name = "SUBMITS"
+namespace_id = "3313"
+simple = { limit = 20, period = 60 }
+
+[triggers]
+crons = ["17 4 * * *"]
+
+[observability]
+enabled = false

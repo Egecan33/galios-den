@@ -1,0 +1,7 @@
+{
+  "name": "gabalios-den-count",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [{ "binding": "PLAYERS", "database_name": "gabalios-den-players", "database_id": "fb00bc34-23e8-436e-8cb9-751e9d393721" }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "3301", "simple": { "limit": 30, "period": 60 } }]
+}
