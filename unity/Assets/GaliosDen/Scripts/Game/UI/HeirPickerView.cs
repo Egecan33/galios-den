@@ -592,10 +592,10 @@ namespace GaliosDen.Game.UI
             chrome.Sprite(lockDisc.rectTransform, "Icon", UiArt.Icon(IconId.Lock), middle, Vector2.zero, new Vector2(30, 30), TypeKit.Ivory);
 
             // Their Power, across from the class or the lock.
-            var powerDisc = chrome.Sprite(head, "Power", UiArt.Disc, middle, new Vector2(-44, 42), new Vector2(58, 58), UiColors.ObsidianBottom);
-            chrome.Sprite(powerDisc.rectTransform, "Ring", UiArt.Ring, middle, Vector2.zero, new Vector2(58, 58), UiColors.Gold);
-            var worn = type.Text(powerDisc.rectTransform, "Number", "", TextStyle.BodyStrong, middle, Vector2.zero, new Vector2(56, 44));
-            worn.fontSize = 32;
+            var powerDisc = chrome.Sprite(head, "Power", UiArt.Disc, middle, new Vector2(-46, 44), new Vector2(64, 64), UiColors.ObsidianBottom);
+            chrome.Sprite(powerDisc.rectTransform, "Ring", UiArt.Ring, middle, Vector2.zero, new Vector2(64, 64), UiColors.Gold);
+            var worn = type.Text(powerDisc.rectTransform, "Number", "", TextStyle.BodyStrong, middle, Vector2.zero, new Vector2(62, 48));
+            worn.fontSize = 36;
             worn.color = UiColors.Gold;
             worn.textWrappingMode = TextWrappingModes.NoWrap;
 

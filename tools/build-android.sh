@@ -10,7 +10,7 @@
 #
 # Optional environment:
 #   GALIOSDEN_APK=1           build an APK to install on a phone instead of the AAB
-#   GALIOSDEN_VERSION         the version shown in the store (default 1.0.1)
+#   GALIOSDEN_VERSION         the version shown in the store (default 1.0.2)
 #   GALIOSDEN_BUILD_NUMBER    the version code; must go up with every upload (default 1)
 #   UNITY_EDITOR_HOME         the editor's folder, if it is not where Unity Hub puts it
 #

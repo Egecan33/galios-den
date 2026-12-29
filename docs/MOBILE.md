@@ -109,7 +109,7 @@ GALIOSDEN_BUILD_NUMBER=2 tools/build-ios.sh
 GALIOSDEN_BUILD_NUMBER=2 tools/build-android.sh
 ```
 
-For a new store version also set `GALIOSDEN_VERSION=1.0.1`.
+For a new store version also set `GALIOSDEN_VERSION=1.0.2`.
 
 ## What is already done
 
@@ -137,7 +137,7 @@ The web build behaves as before: every phone-only behaviour above is switched on
 | Product name | `Gabalio's Den` (`ProjectSetup.ProductName`), the name under the icon since 1.0.0 |
 | Bundle identifier (iOS) | `com.egecanaktan.galiosden` |
 | Application id (Android) | `com.egecanaktan.gabaliosden` (`MobileBuild.AndroidId`) |
-| Version / build | 1.0.1 / 1001 (iOS build number and Android version code) |
+| Version / build | 1.0.2 / 1002 (iOS build number and Android version code) |
 | Orientation | Portrait only; status bar hidden |
 | iOS | IL2CPP, ARM64, iOS 15.0 or later, iPhone and iPad, requires full screen, other apps' audio keeps playing, launch screen in one plain colour, the first swipe from the bottom edge only wakes the home bar |
 | Android | IL2CPP, ARM64 and ARMv7, Android 7.1 (API 25) or later, target API "highest installed", OpenGL ES 3, App Bundle (AAB), internet permission declared (the online leaderboards and the cloud save), no storage permission |
@@ -222,7 +222,7 @@ adb install -r build/android/galios-den.apk
 | `GALIOSDEN_KEY_ALIAS` | Key alias inside the keystore | none |
 | `GALIOSDEN_KEY_PASS` | Key password | none |
 | `GALIOSDEN_APK` | `1` builds an APK instead of the AAB | AAB |
-| `GALIOSDEN_VERSION` | Store version | 1.0.1 |
+| `GALIOSDEN_VERSION` | Store version | 1.0.2 |
 | `GALIOSDEN_BUILD_NUMBER` | iOS build number and Android version code | 1 |
 | `GALIOSDEN_APPLE_TEAM_ID` | Apple team for automatic signing | chosen in Xcode |
 | `UNITY_EDITOR_HOME` | Folder of the editor version, if not Unity Hub's default | `/Applications/Unity/Hub/Editor/<version>` |
