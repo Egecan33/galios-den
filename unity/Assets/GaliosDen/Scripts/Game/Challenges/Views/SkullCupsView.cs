@@ -281,7 +281,7 @@ namespace GaliosDen.Game.Challenges.Views
                 else if (from == swap.SlotB) _cups[c].SetAsFirstSibling(); // going left: behind
             }
 
-            S.Feedback.Play(Sfx.Swing, CueLevels.CupSwap, 1.05f + 0.1f * _round + 0.04f * (_swap & 1));
+            S.Feedback.Cue(Sfx.Swing, CueLevels.CupSwap, 1.05f + 0.1f * _round + 0.04f * (_swap & 1));
             Pulse();
         }
 

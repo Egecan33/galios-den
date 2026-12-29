@@ -96,6 +96,9 @@ namespace GaliosDen.Core.Meta
 
         public const string EngineNotice = "Made with Unity";
 
+        /// <summary>Where the spoken lines and the recorded effects come from; the music is the author's own.</summary>
+        public const string VoiceNotice = "Voices and recorded effects made with ElevenLabs";
+
         /// <summary>
         /// The credits a finished run calls for: the full ending the first time
         /// the saga ends, a reprise when <paramref name="firstTimeForBoss"/>
@@ -141,6 +144,7 @@ namespace GaliosDen.Core.Meta
 
             var notices = new CreditsSection(CreditsSectionKind.Notices, string.Empty);
             notices.Add(string.Empty, FontNotice);
+            notices.Add(string.Empty, VoiceNotice);
             notices.Add(string.Empty, EngineNotice);
             sections.Add(notices);
             return sections;

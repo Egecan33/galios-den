@@ -5,9 +5,10 @@ using UnityEngine;
 namespace GaliosDen.Game.Audio
 {
     /// <summary>
-    /// Plays the palette <see cref="SoundSynth"/> renders at start-up: one-shot
-    /// effects, oud notes on the Hicaz scale, character voices and the cellar
-    /// ambience. No audio files ship with the game.
+    /// Plays the game's sounds: the recorded blows, coins and pages of
+    /// <see cref="SoundPack"/>, and the palette <see cref="SoundSynth"/> renders at
+    /// start-up for everything musical: oud notes on the Hicaz scale, the drums a
+    /// game is played by, the stings and the characters' syllables.
     /// </summary>
     public sealed class SoundBank : MonoBehaviour
     {
@@ -137,13 +138,28 @@ namespace GaliosDen.Game.Audio
                 _takes[pair.Key] = takes;
             }
 
+            // A recording takes the place of a made sound, at its loudness; the made one stays for the cues (Cue).
+            var recorded = SoundPack.Load();
+            foreach (var pair in recorded.Effects)
+            {
+                var made = new float[_clips[pair.Key].samples];
+                _clips[pair.Key].GetData(made, 0);
+                float like = SoundPack.Loudness(made, SoundSynth.Rate);
+                var takes = new AudioClip[pair.Value.Count];
+                for (int i = 0; i < takes.Length; i++) takes[i] = Clip(pair.Key.ToString() + " recorded " + (i + 1), SoundPack.Levelled(pair.Value[i], like), pair.Value[i].Rate);
+                _takes[pair.Key] = takes;
+            }
+
             _oud = Clip("Oud", synth.Oud);
             var syllables = synth.Syllables();
             _syllables = new AudioClip[syllables.Length];
             for (int i = 0; i < syllables.Length; i++) _syllables[i] = Clip("Syllable" + i, syllables[i]);
 
             _ambience = gameObject.AddComponent<AudioSource>();
-            _ambience.clip = Clip("Cellar", synth.Ambience());
+            var cellar = synth.Ambience();
+            _ambience.clip = recorded.Ambience is SoundPack.Take air
+                ? Clip("Den", SoundPack.Levelled(air, SoundPack.Loudness(cellar, SoundSynth.Rate)), air.Rate)
+                : Clip("Cellar", cellar);
             _ambience.loop = true;
             _ambience.volume = AmbienceAlone;
             _ambienceLevel = AmbienceAlone;
@@ -174,6 +190,16 @@ namespace GaliosDen.Game.Audio
             }
 
             Voice(clip, volume, pitch * (1f + Random.Range(-pitchJitter, pitchJitter)));
+        }
+
+        /// <summary>
+        /// A sound that tells the player what to do (<see cref="CueLevels"/>): always
+        /// the same made one, never a recording, because its length, its pitch and
+        /// its place in a phone speaker's band are part of the game.
+        /// </summary>
+        public void Cue(Sfx sfx, float volume, float pitch = 1f)
+        {
+            if (_clips.TryGetValue(sfx, out var clip)) Voice(clip, volume, pitch);
         }
 
         /// <summary>The share of its volume a new voice gets: all of it, unless much has sounded in the last moment.</summary>
@@ -253,9 +279,9 @@ namespace GaliosDen.Game.Audio
         /// <summary>A recorded line is being spoken.</summary>
         public bool Speaking => _speaking != null;
 
-        private static AudioClip Clip(string name, float[] data)
+        private static AudioClip Clip(string name, float[] data, int rate = SoundSynth.Rate)
         {
-            var clip = AudioClip.Create(name, data.Length, 1, SoundSynth.Rate, false);
+            var clip = AudioClip.Create(name, data.Length, 1, rate, false);
             clip.SetData(data, 0);
             return clip;
         }
