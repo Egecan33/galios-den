@@ -66,7 +66,7 @@ SIX WAYS TO PLAY
 Bloodline (the full game), Daily Den (one den a day, the same for everyone), Boss Rush, Gauntlet, Classic, and a Training Yard to practise any pattern you have met.
 
 MADE BY HAND, IN CODE
-Every model, room, icon and sound in the game is built in code by one developer.
+Every model, room and icon in the game is built in code by one developer.
 
 FAIR AND QUIET
 - No ads

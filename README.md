@@ -49,7 +49,7 @@ The full rules and every number are in [`unity/DESIGN.md`](unity/DESIGN.md).
 
 **The story**
 - **Scenes.** An opening, a short scene where each warden falls for the first time, and two longer ones after the First Keeper and at the true end. They are played by the game's own models in the game's own places, can be skipped, and can be watched again from the Codex.
-- **The wardens talk.** Each boss has lines of its own for the walk-in, for a change of phase, for winning and for losing. They remember the house: who fell to them last, whose child has come, how often you have met. The dead of the family speak too.
+- **The wardens talk.** Each boss has lines of its own for the walk-in, for a change of phase, for winning and for losing, and says them aloud in English and Turkish. They remember the house: who fell to them last, whose child has come, how often you have met. The dead of the family speak too.
 - **The ledger.** 24 pages in the Hexmother's hand turn up one at a time, at milestones, and are kept in order on a Codex shelf. The late ones change what the early ones meant.
 
 **In the den**
@@ -65,7 +65,8 @@ The full rules and every number are in [`unity/DESIGN.md`](unity/DESIGN.md).
 - **Pact of Damnation.** Once a Bloodline heir has felled the Bone Colossus (the third boss, floor 9), the family can swear 20 optional conditions that make the den crueler, each worth Blight points, for better gold, loot and score.
 - **Today.** A daily gift, three deeds drawn from the date, a rule of the day, a 50-rank House Rank, 28-day seasons and a wardrobe of looks. All of it follows the UTC date. Nothing is sold and nothing is lost by skipping days.
 - **Modes.** Bloodline, Daily Den (the same heir and den for everyone, no manor), Boss Rush, Gauntlet, Classic (the original rules) and a Training Yard.
-- **Online leaderboards.** Five boards where your house stands next to other players' (house name and score only), with simulated rival houses filling thin boards. They work offline on the device too, and Settings turns the online part off. Built on a Supabase project; see [`docs/LEADERBOARDS.md`](docs/LEADERBOARDS.md) for what is sent and the server's checks (the hosted project is not created yet, so released builds still show the device's own boards).
+- **Boards with other players.** Five boards where your house stands next to everyone else's (house name and score only). While few houses have played, simulated rivals fill the board and are marked as such. Without a network the device's own boards show.
+- **Cloud save.** The family is kept online under a house key, with no account: enter the key on another phone or computer and go on from there. If two devices have both played on, the game shows both houses and asks which one to keep. Settings > Online turns the boards and the cloud save off. What is sent, and every check the server makes: [`docs/LEADERBOARDS.md`](docs/LEADERBOARDS.md).
 
 **Teaching and polish**
 - **Lessons.** A rule is taught once, the first time it appears, on a short card with a small moving picture.
@@ -127,12 +128,23 @@ The balance report also lists what misses its target. Some gift genes were tuned
 
 - **Characters and world.** Heroes, enemies, props and rooms are built at runtime from shaped primitives (`CastBuilder`, `HeroModelFactory`, `WorldMeshBuilder`) and animated by spring rigs. Genes, gear and looks are extra shapes on the same model. UI panels, buttons, icons and ornaments are drawn by `UiKit` and `SpriteFactory`.
 - **Codex photos.** A hidden camera photographs each 3D model at runtime into an atlas, so the Codex needs no stored images.
-- **Sound.** Effects are synthesised at startup by `SoundSynth`, built on the Hicaz makam: a plucked-string oud, a darbuka that counts every windup, zils, a ney, and voices made from formant syllables.
-- **What is imported.** Three open-licence fonts (Cinzel, Inter, IM Fell English) and seven music tracks, composed by Egecan Aktan and fetched the first time their place is entered. The app icons are rendered from the game itself.
+- **Sound.** Everything musical is synthesised at startup by `SoundSynth`, built on the Hicaz makam: a plucked-string oud, a darbuka that counts every windup, zils, a ney. The sounds a game is played by are always these, so a cue never changes. Blows, coins, paper and the den's own air are recordings (`SoundPack`: 37 takes of 17 effects and one loop), each set to the loudness of the sound it took over from.
+- **What is imported.** Three open-licence fonts (Cinzel, Inter, IM Fell English); seven music tracks, composed by Egecan Aktan; 426 spoken lines and the recorded effects, made with ElevenLabs. Music and voices are fetched when they are first needed. There is no imported picture or model: the app icons are rendered from the game itself.
 
 ### The web build
 
-`GaliosDen.Editor.BuildScript.BuildWebGL` builds the player into `docs/play` with gzip compression and a custom page template that holds the loading screen. GitHub Pages serves the `docs` folder of `main` directly, with no workflow, so the build committed on `main` is the one that is live. Music is not part of the first download.
+`GaliosDen.Editor.BuildScript.BuildWebGL` builds the player into `docs/play` with gzip compression and a custom page template that holds the loading screen. GitHub Pages serves the `docs` folder of `main` directly, with no workflow, so the build committed on `main` is the one that is live. Music and voices are not part of the first download.
+
+### The servers
+
+Two small Cloudflare Workers, each with its own D1 database, both on the free plan. The game plays the same without them.
+
+| Folder | What it does | What it keeps |
+| --- | --- | --- |
+| [`backend/cloudflare`](backend/cloudflare) | The boards and the cloud save ([`docs/LEADERBOARDS.md`](docs/LEADERBOARDS.md)) | House names, scores, saved houses. The player's id and house key are kept only as hashes. |
+| [`backend/players`](backend/players/README.md) | Counts page opens, players and minutes of the browser version | Daily totals, no ids. `?count=off` leaves a browser out. |
+
+What the game sends is written out in the [privacy page](https://egecan33.github.io/galios-den/privacy.html).
 
 ### Languages
 
@@ -163,17 +175,22 @@ unity/                          Unity 6000.3.30f1 project
   Assets/GaliosDen/Tests           EditMode, PlayMode and Platform tests
   CoreTests/                    .NET project that runs the core and its EditMode tests
 java/                           the original console game, rebuilt (Gradle, JUnit 5, JaCoCo)
+backend/cloudflare/             the server of the online boards and the cloud save
+backend/players/                the server that counts players of the browser version
+docs/index.html, docs/site/     the game's own page and its pictures
 docs/play/                      the WebGL build that GitHub Pages serves
 docs/trailer/                   the trailer page (videos in docs/media/)
 docs/GAME_RULES.md              the shared base rules
 docs/BALANCE.md                 balance report from simulated runs
 docs/MOBILE.md                  iOS and Android: what is ready, what is not, store forms
-docs/LEADERBOARDS.md            the online boards: schema, checks, client
+docs/LEADERBOARDS.md            the online boards and the cloud save: what is sent, checks, client
+docs/LOCALIZATION.md            how to add a string or a language; glossaries in docs/localization/
+docs/design/                    the art rules and design notes the project started from
 docs/GALLERY.md                 screenshots, renders and concept art
 docs/media, docs/gallery        images used by the README and the gallery
 docs/privacy.html               privacy policy (English and Turkish)
 docs/store/                     store listing drafts, icons and the feature graphic
-tools/                          build-ios.sh and build-android.sh
+tools/                          mobile builds, the test of the offline copy, a film strip of a scene
 .github/workflows/              CI for the Java edition and the core tests
 ```
 

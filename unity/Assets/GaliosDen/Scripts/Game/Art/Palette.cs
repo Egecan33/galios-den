@@ -4,7 +4,7 @@ namespace GaliosDen.Game.Art
 {
     /// <summary>
     /// Every colour in the game. Judgement colours never carry meaning alone:
-    /// each also has its own word and ring shape (see studio.json, art.rules).
+    /// each also has its own word and ring shape (see docs/design/studio.json, art.rules).
     /// </summary>
     public static class Palette
     {

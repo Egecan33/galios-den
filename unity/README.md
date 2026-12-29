@@ -5,7 +5,7 @@ A portrait roguelite duel built in Unity 6 (6000.3.30f1) for WebGL and phones, o
 - **Content:** 5 classes, 62 genes and 16 gene combos, 14 attack patterns, 9 event-room minigames and 10 den events. The den has 5 biomes and 56 fixed characters (48 commons, the Servant, the Monk, four bosses, the First Keeper and one secret boss), plus elites and the Fallen Kin (shades of dead heirs). The Armory holds 54 gear bases.
 - **Progression:** the Manor, heirlooms, 8 Den Curses, 24 feats and 6 modes.
 - **Design and balance:** the design is in [`DESIGN.md`](DESIGN.md), and the balance from simulated runs in [`docs/BALANCE.md`](../docs/BALANCE.md).
-- **Art:** renders and concept art are in [`docs/GALLERY.md`](../docs/GALLERY.md). Every model, room, icon and sound is made in code.
+- **Art:** renders and concept art are in [`docs/GALLERY.md`](../docs/GALLERY.md). Every model, room and icon is made in code.
 
 ## Play
 
@@ -80,7 +80,7 @@ Some decisions:
 
 - **Traits, not subclasses.** A new enemy is one line in `EnemyCatalog`: a name, an archetype for its model and a fluent trait chain such as `.WithFeints(35)` or `.WithArmor(50).WithHeavySlams(20)`. `Enemy.PlanSwing` turns the traits into a `SwingPlan` (windup, heavy, feint, hidden), and `Run` applies armor, dodge, thorns, regen and life drain when a strike resolves.
 - **The core does not know about time.** `Duel` advances only when `Tick(dt)` is called and reports through events, so the same code runs in the game, in tests at any speed, and in the simulator with thousands of runs a second.
-- **No imported art or audio.** Characters are built from shaped primitives by `CastBuilder` and animated by spring rigs. Every sound is synthesised at startup by `SoundSynth`. The only third-party asset is the TextMesh Pro font.
+- **No imported art.** Characters are built from shaped primitives by `CastBuilder` and animated by spring rigs. Everything musical is synthesised at startup by `SoundSynth`; blows, coins and paper are recordings read from one file by `SoundPack` (`Resources/GaliosDenSounds.bytes`). Music and spoken lines are mp3 files in `Assets/StreamingAssets`, fetched when they are first needed. The fonts are open-licence.
 - **One seeded random source** feeds all rules, so a seed and a tap sequence replay exactly. Presentation-only randomness (particles, voices) uses its own stream.
 
 ## Sound

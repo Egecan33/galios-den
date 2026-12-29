@@ -1,9 +1,9 @@
 // Gabalio's Den: counts players as daily totals. No cookie, no id, no third party (see privacy.html).
-// "?from=linkedin" on the play link names where a visit came from.
+// "?from=linkedin" on the play link names where a visit came from; from.js hands it on from the site's other pages.
 // "?count=off" stops counting in this browser for good, "?count=on" starts it again.
 (function () {
   "use strict";
-  var SERVER = "https://gabalios-den-count.WORKERS_SUBDOMAIN.workers.dev/count";
+  var SERVER = "https://gabalios-den-count.aktanegecan.workers.dev/count";
   var KEY = "gabaliosden.count.";
   var IDLE = 120;            // seconds without input before play time stops
   var PLAYER_AFTER = 60;     // seconds of play that make a visitor a player
@@ -21,13 +21,13 @@
   if (test) { SERVER = test.server; PLAYER_AFTER = test.playerAfter; }
 
   function source() {
-    var from = (query.get("from") || "").toLowerCase();
-    if (from) return from.slice(0, 20);
-    var host = "";
-    try { host = new URL(document.referrer).hostname; } catch (e) {}
+    var from = (query.get("from") || "").toLowerCase(), host = from;
+    if (from && from.indexOf(".") < 0) return from.slice(0, 20);
+    if (!host) try { host = new URL(document.referrer).hostname; } catch (e) {}
+    if (/LinkedInApp/i.test(navigator.userAgent)) return "linkedin"; // its own browser often names no page
     if (!host) return "direct";
     if (host === window.location.hostname || /(^|\.)github\.com$/.test(host)) return "github";
-    var known = [[/(^|\.)(linkedin\.com|lnkd\.in)$/, "linkedin"], [/(^|\.)google\./, "google"], [/(^|\.)(x\.com|twitter\.com|t\.co)$/, "x"],
+    var known = [[/(^|\.)(linkedin\.com|lnkd\.in)$|^com\.linkedin\.android$/, "linkedin"], [/(^|\.)google\./, "google"], [/(^|\.)(x\.com|twitter\.com|t\.co)$/, "x"],
       [/(^|\.)reddit\.com$/, "reddit"], [/(^|\.)youtube\.com$/, "youtube"], [/(^|\.)whatsapp\.com$/, "whatsapp"], [/(^|\.)instagram\.com$/, "instagram"], [/(^|\.)itch\.io$/, "itch"]];
     for (var i = 0; i < known.length; i++) if (known[i][0].test(host)) return known[i][1];
     return "other";

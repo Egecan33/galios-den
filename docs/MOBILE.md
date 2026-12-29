@@ -140,7 +140,7 @@ The web build behaves as before: every phone-only behaviour above is switched on
 | Version / build | 1.0.0 / 1 (iOS build number and Android version code) |
 | Orientation | Portrait only; status bar hidden |
 | iOS | IL2CPP, ARM64, iOS 15.0 or later, iPhone and iPad, requires full screen, other apps' audio keeps playing, launch screen in one plain colour, the first swipe from the bottom edge only wakes the home bar |
-| Android | IL2CPP, ARM64 and ARMv7, Android 7.1 (API 25) or later, target API "highest installed", OpenGL ES 3, App Bundle (AAB), internet permission declared (the online leaderboards), no storage permission |
+| Android | IL2CPP, ARM64 and ARMv7, Android 7.1 (API 25) or later, target API "highest installed", OpenGL ES 3, App Bundle (AAB), internet permission declared (the online leaderboards and the cloud save), no storage permission |
 | Splash and launch colour | `#1B1426`, the dusk colour the game opens on |
 | Quality level | Medium on phones (Unity's default); the lights, shadows and anti-aliasing that matter are set in code |
 | Packages | `com.unity.modules.androidjni` added (needed to talk to the Android vibrator) |
@@ -241,7 +241,7 @@ Close the Unity editor first: two Unity processes cannot share one project. The 
 
 The facts every answer rests on:
 
-- The game sends one thing: the online leaderboards (`docs/LEADERBOARDS.md`). When a run sets a best, it sends the house name, the run's score, floor, Blight and whether it escaped, the board and its period, and a random game id made on the device; when a board opens, it asks for that board's top. They go to the game's own Supabase project in the EU, which stores the id only as a hash and stores no IP address. Settings > Online boards turns this off (then nothing is sent or fetched). The project contains no ads, analytics or crash-reporting package, and every Unity service is off. The other use of Unity's request API is the music player, which reads the game's own music files.
+- The game sends two things, both described in `docs/LEADERBOARDS.md`: board entries and the cloud save. When a run sets a best, it sends the house name, the run's score, floor, Blight and whether it escaped, the board and its period, and a random game id made on the device; when a board opens, it asks for that board's top. The cloud save sends the family's backup code under a random house key made on the device. Both go to the game's own server (Cloudflare), which stores the id and the key only as hashes and stores no IP address. Settings > Online turns both off (then nothing is sent or fetched). The Android and iOS builds do not count players; only the browser version does. The project contains no ads, analytics or crash-reporting package, and every Unity service is off. The other use of Unity's request API is the music player, which reads the game's own music files.
 - It has no accounts, no chat, no user content and no links out of the app.
 - Nothing can be bought with real money. Gold is earned by playing.
 - The Shrine and the item packs (gear, now on `main`) are paid for with that in-game gold only. Sigils, the other currency, come only from play and buy cosmetic looks. Their drop rates are shown in the game: on the shrine and on each pack's card.
@@ -297,7 +297,7 @@ Store questionnaires change wording often. The answers below follow from the fac
 | App access | All functionality is available without special access |
 | Ads | No, the app does not contain ads |
 | Target audience and content | **13 and over** only. The game is not made for children, and choosing a younger group brings the Families policy with it |
-| Data safety | Collects: **App activity > Other user-generated content** (the house name, shown on the leaderboards), **App activity > Other actions** (scores on the leaderboards) and **Device or other IDs** (the random game id, kept as a hash). Purpose: **App functionality**. Not shared with third parties (Supabase is a service provider). Collection is **optional** (Settings > Online boards). Encrypted in transit (HTTPS). Deletion: on request through the issue page named in the privacy policy, and day boards delete themselves after about a week |
+| Data safety | Collects: **App activity > Other user-generated content** (the house name, shown on the leaderboards), **App activity > Other actions** (scores on the leaderboards), the saved game itself (**App activity > Other user-generated content**, under a random house key kept as a hash) and **Device or other IDs** (the random game id, kept as a hash). Purpose: **App functionality**. Not shared with third parties (Cloudflare is a service provider). Collection is **optional** (Settings > Online). Encrypted in transit (HTTPS). Deletion: on request through the issue page named in the privacy policy, and day boards delete themselves after about a week |
 | Advertising ID | The app does not use an advertising ID |
 | News app; health app; financial features; government app | No to each |
 | In-app products | None |
