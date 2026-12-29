@@ -19,5 +19,6 @@ Daily totals for the browser version: page opens, players, minutes. No ids. The 
 - `player`: a browser with at least 60 seconds of play that day, counted once a day. Rows with `age = 0` are first days of play, so their sum is the number of players so far. One person on a phone and a computer is two; clearing the browser's data starts over.
 - `minutes`: play time. It stops when the tab is hidden or nothing is pressed for two minutes. Whole minutes only, so it runs slightly low.
 - `new`: browsers that opened the page for the first time. `open`: every page load. `ready`: the game finished loading. `fail`: the loading screen showed an error.
+- `runs` (a table of its own): how descents end. One row per day, mode, class, floor and ending (`fell`, `escaped`, `left`), without source, device or country.
 - `src`: for `open`, where that visit came from; for the rest, the first source that brought the browser. Links can name it: `play/?from=linkedin`.
 - Browsers opened once with `?count=off` and automated browsers are left out. Android and Mac builds are not counted.

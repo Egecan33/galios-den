@@ -361,6 +361,7 @@ namespace GaliosDen.Game.Flow
             {
                 Resume();
                 // Abandoned: nothing is recorded and nothing waits to be continued.
+                TellPage(DescentNote.Left);
                 DropRun();
                 Begin(ToHall());
             };
@@ -1717,6 +1718,7 @@ namespace GaliosDen.Game.Flow
             // finds the death already written and nothing to continue (the stamp drops a stale snapshot too).
             Family.InTheDen = false;
             var summary = Record(report);
+            TellPage(fell ? DescentNote.Fell : DescentNote.Escaped);
             DropRun();
             yield return new WaitForSeconds(fell ? CombatPresenter.FallSeconds : 1.0f);
             yield return WaitHold();
@@ -1828,6 +1830,13 @@ namespace GaliosDen.Game.Flow
             return LastSummary;
         }
         // ===== end of the integration point =====
+
+        /// <summary>The browser page adds the descent to the day's totals. A machine's run and the developer house are left out.</summary>
+        private void TellPage(string ending)
+        {
+            if (_run == null || _runHeir == null || _autopilot != null || _c.Options.Dev || _c.Options.Fresh) return;
+            WebBridge.RunEnded(DescentNote.Of(_mode, _runHeir.Class, _run.Floor, ending));
+        }
 
         /// <summary>
         /// Sends the run's new bests to the online boards when there are any

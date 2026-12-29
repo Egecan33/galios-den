@@ -94,6 +94,13 @@
     if (played >= PLAYER_AFTER) player();
     if (unsent >= REPORT_EVERY * 60) report();
   }, 1000);
+  // The game says how a descent ended (class, floor, ending, mode); it joins the day's total for that floor.
+  window.addEventListener("galiosden-run", function (e) {
+    var run = e && e.detail;
+    if (!run) return;
+    fetch(SERVER, { method: "POST", body: JSON.stringify({ e: "run", c: run.c, f: run.f, o: run.o, m: run.m }), keepalive: true, credentials: "omit", referrerPolicy: "no-referrer" })
+      .catch(function () {});
+  });
   document.addEventListener("visibilitychange", function () { if (document.hidden) report(); });
   window.addEventListener("pagehide", report);
 })();

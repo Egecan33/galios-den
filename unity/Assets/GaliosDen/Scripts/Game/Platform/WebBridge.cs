@@ -44,6 +44,7 @@ namespace GaliosDen.Game.Platform
         [DllImport("__Internal")] private static extern string GaliosDen_Query();
         [DllImport("__Internal")] private static extern int GaliosDen_PrefersReducedMotion();
         [DllImport("__Internal")] private static extern void GaliosDen_Publish(string json);
+        [DllImport("__Internal")] private static extern void GaliosDen_RunEnded(string json);
         [DllImport("__Internal")] private static extern int GaliosDen_TouchFirst();
         [DllImport("__Internal")] private static extern int GaliosDen_PageHeight();
         [DllImport("__Internal")] private static extern string GaliosDen_Prompt(string title, string current);
@@ -186,6 +187,15 @@ namespace GaliosDen.Game.Platform
             LastState = json;
 #if UNITY_WEBGL && !UNITY_EDITOR
             GaliosDen_Publish(json);
+#endif
+        }
+
+        /// <summary>Tells the page that a descent ended (a <see cref="Core.Live.DescentNote"/>), for the day's totals. Nothing off the web.</summary>
+        public static void RunEnded(string json)
+        {
+            if (string.IsNullOrEmpty(json)) return;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            GaliosDen_RunEnded(json);
 #endif
         }
 

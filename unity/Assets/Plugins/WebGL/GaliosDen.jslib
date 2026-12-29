@@ -203,6 +203,12 @@ mergeInto(LibraryManager.library, {
     window.addEventListener("touchend", wake, true);
   },
 
+  GaliosDen_RunEnded: function (json) {
+    try {
+      window.dispatchEvent(new CustomEvent("galiosden-run", { detail: JSON.parse(UTF8ToString(json)) }));
+    } catch (e) {}
+  },
+
   GaliosDen_Publish: function (json) {
     try {
       window.galiosDen = JSON.parse(UTF8ToString(json));

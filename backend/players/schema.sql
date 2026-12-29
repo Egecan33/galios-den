@@ -11,3 +11,14 @@ CREATE TABLE IF NOT EXISTS counts (
   n       INTEGER NOT NULL,
   PRIMARY KEY (day, event, src, device, country, age)
 ) WITHOUT ROWID;
+
+-- How descents end, as daily totals: which class, how deep, and how it ended. Nothing about who played.
+CREATE TABLE IF NOT EXISTS runs (
+  day    TEXT    NOT NULL,
+  mode   TEXT    NOT NULL,  -- Bloodline | DailyDen | BossRush | Gauntlet | Classic
+  class  TEXT    NOT NULL,  -- Knight | Duelist | Brute | Alchemist | Bard
+  floor  INTEGER NOT NULL,
+  ending TEXT    NOT NULL,  -- fell | escaped | left (abandoned)
+  n      INTEGER NOT NULL,
+  PRIMARY KEY (day, mode, class, floor, ending)
+) WITHOUT ROWID;
