@@ -99,6 +99,11 @@ The best `p_limit` rows (1 to 50), ranked. If the caller's own row (found by has
 | `BoardTransport` | Game | `UnityWebRequest` POST in a coroutine (no threads, nothing blocks; works in WebGL), 6-second timeout. The JSON travels as plain text, so a browser asks for no extra permission first. |
 | `OnlineConfig` | Game | The server's address, and who may use it: only a player's own game. The editor, test runs, developer houses, the autopilot and throwaway houses never do, and a page served from this machine only with `?boards=live`. `?boards=http://127.0.0.1:8787` points a session at a local copy. |
 | `LiveBoards` | Game | One `FallbackLeaderboards` per family, with the online boards behind it only while `Progression.OnlineBoards` is on. |
+| `HouseKey` | Core | Makes and reads the house key: sixteen letters from the system's cryptographic source, without the letters that read as others. |
+| `CloudSave`, `ICloudHouse` | Core | When a house goes up, comes down or waits: one call at a time, a minute between uploads, longer waits after failures, and no overwriting of a house played elsewhere. |
+| `HouseMatch` | Core | Whether two saves are the same house, apart from settings, the day and pages read. Only when they differ is the player asked. |
+| `CloudHouse`, `CloudWatch` | Game | The family in play and its notes for the rules above, which take their steps only in a quiet Hall: never in a descent, a scene or a lesson. |
+| `HouseQuestion` | Game | "Which house stays?": two houses side by side. Nothing happens before an answer, and the house that leaves is kept as the one before. |
 
 ### On the board screen (Today > Boards)
 
@@ -128,6 +133,7 @@ The best `p_limit` rows (1 to 50), ranked. If the caller's own row (found by has
 
 - **Core** (`Tests/EditMode/Live/OnlineBoardTests.cs`, run by the Docker dotnet project): device ids, the switch and the id in the save, the exact payload, periods, house names (including every name `HouseName.Clean` makes), score bounds, refusals, JSON reading and junk, the retry queue (failed, 5xx, 4xx, rate), the timeout, the merge of the player's line, the cache and rival padding.
 - **PlayMode** (`Tests/PlayMode/OnlineBoardScreenTests.cs`): the board screen with a fake transport (online rows with the notice once; no network; a slow network that answers, then one that times out; switched off in Settings), and the board and the Settings switch at 390×844 and 1080×1920.
+- **Cloud save** (`CloudSaveTests.cs` in Core, `CloudSaveScreenTests.cs` in PlayMode): the key, uploads and their pauses, a server that is away, a house played on two devices, both answers of the question, Online switched off, and the Save backup sheet in every language. `LocalServerTests.cs` plays the same against a server on this machine and is skipped when none runs.
 - **End to end** (`backend/cloudflare/e2e.mjs`): the real server, local or live: two players who see each other, a lower and a higher score, the caller's own row, every refusal, a blocked word, the rate limit, and a house that goes up, comes down on another device and meets a newer one. Against the live address it runs only the checks that leave no trace.
 
 ## Publishing a change of the server

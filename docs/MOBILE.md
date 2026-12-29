@@ -170,7 +170,7 @@ Unity only has per-size icon slots for a platform whose module is installed. The
 `unity/Assets/Plugins/iOS/PrivacyInfo.xcprivacy` says three things:
 
 - **No tracking** (`NSPrivacyTracking` false, no tracking domains).
-- **Two collected data types, for the online leaderboards** (`NSPrivacyCollectedDataTypes`): *Gameplay Content* (the run's score, floor, Blight, board) and *User ID* (the house name shown on the board, and the random game id the board keeps a hash of). Both are linked to that random id (not to a person), not used for tracking, and collected for *App Functionality* only. See `docs/LEADERBOARDS.md`.
+- **Two collected data types, for the online leaderboards and the cloud save** (`NSPrivacyCollectedDataTypes`): *Gameplay Content* (the run's score, floor, Blight, board) and *User ID* (the house name shown on the board, and the random game id the board keeps a hash of). Both are linked to that random id (not to a person), not used for tracking, and collected for *App Functionality* only. See `docs/LEADERBOARDS.md`.
 - **Four "required reason" APIs**, which Apple wants explained even when nothing leaves the device:
 
 | API category | Reason | Why the app touches it |
