@@ -1,8 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using GaliosDen.Core.Live;
 using GaliosDen.Core.Locale;
 using GaliosDen.Core.Meta;
 using GaliosDen.Game.Art;
+using GaliosDen.Game.Flow;
 using GaliosDen.Game.Platform;
 using TMPro;
 using UnityEngine;
@@ -12,10 +15,12 @@ namespace GaliosDen.Game.UI
 {
     /// <summary>
     /// Settings' "Save backup": the house goes out as a code or a file and
-    /// comes in the same way (unity/DESIGN.md, "Moving a house"). A code read
-    /// in is checked to its last heir first; then the sheet shows both houses
-    /// side by side and asks. The gold button keeps the present one. The house
-    /// that was replaced stays as the backup copy and can come back from here.
+    /// comes in the same way (unity/DESIGN.md, "Moving a house"), and its key
+    /// opens the copy saved online ("The cloud save"). A code read in, or the
+    /// house a key brought, is checked to its last heir first; then the sheet
+    /// shows both houses side by side and asks. The gold button keeps the
+    /// present one. The house that was replaced stays as the backup copy and
+    /// can come back from here.
     /// </summary>
     public sealed class BackupSheet : MonoBehaviour
     {
@@ -33,14 +38,21 @@ namespace GaliosDen.Game.UI
         private TextMeshProUGUI _keptName;
         private float _height;
 
-        private RectTransform _ask;
-        private CanvasGroup _askGroup;
-        private RectTransform _askCard;
-        private HousePlate _comes;
-        private HousePlate _leaves;
-        private TextMeshProUGUI _askBody;
+        private RectTransform _keyRow;
+        private TextMeshProUGUI _keyText;
+        private TextMeshProUGUI _keyLine;
+        private GameObject _copyKey;
+        private readonly List<RectTransform> _underKey = new List<RectTransform>();
+        private bool _keyed = true;
+        private float _nextLook;
+
+        private HouseQuestion _question;
         private SaveService.BackupHouse _offered;
         private SaveService.BackupHouse _kept;
+
+        // The house a key brought, while it is the one asked about; and which paste is still waiting for its answer.
+        private CloudFetch _fetched;
+        private int _asked;
 
         /// <summary>The house played now.</summary>
         public Func<HouseCard> Present { get; set; }
@@ -60,17 +72,31 @@ namespace GaliosDen.Game.UI
         /// <summary>The player said yes. False when there was no room, and nothing changed.</summary>
         public Func<SaveService.BackupHouse, bool> Replace { get; set; }
 
+        /// <summary>The house saved online; null in a session without a server: then the page has no key.</summary>
+        public CloudWatch Cloud { get; set; }
+
         public bool Open => SheetMotion.Up(_root);
 
         /// <summary>True while the two houses are shown and the sheet asks.</summary>
-        public bool Asking => _ask.gameObject.activeSelf;
+        public bool Asking => _question.Asking;
 
         /// <summary>The line under the buttons: what happened, or what was wrong with a code.</summary>
         public string Status => _status.text;
 
         public RectTransform Card => _card;
 
-        public RectTransform AskCard => _askCard;
+        public RectTransform AskCard => _question.Card;
+
+        /// <summary>The page has a line for the house key.</summary>
+        public bool ShowsKey => _keyRow.gameObject.activeSelf;
+
+        public RectTransform KeyRow => _keyRow;
+
+        /// <summary>The key as shown, or why there is none.</summary>
+        public string KeyText => _keyText.text;
+
+        /// <summary>The line under the key: saved online and when, or why not.</summary>
+        public string KeyStatus => _keyLine.text;
 
         /// <summary>The line about browsers that forget; only there when this one does.</summary>
         public bool WarnsOfForgetting => _forgets.gameObject.activeSelf;
@@ -85,7 +111,7 @@ namespace GaliosDen.Game.UI
             sheet._ui = ui;
             sheet._root = root;
             sheet.Build();
-            sheet.BuildAsk();
+            sheet._question = HouseQuestion.Create(ui, root, "Replace house", replaces: true);
             root.gameObject.SetActive(false);
             BackStack.Register(root, () => sheet.Open, sheet.Close);
             return sheet;
@@ -114,7 +140,9 @@ namespace GaliosDen.Game.UI
             float y = -138f;
             _present = HousePlate.Create(_ui, _card, "Present", top, new Vector2(0, y - 74f), Inner);
             y -= 148f + 18f;
-            var body = Line("Body", "A code holds the whole house: heirs, gold, gear and Codex. It opens on the web, on Android and on a Mac.", ref y, 90f, TypeKit.Parchment);
+            BuildKey(ref y);
+            int keyed = _card.childCount;
+            var body = Line("Body", "A code holds the whole house: heirs, gold, gear and Codex. It opens on the web, on Android and on a Mac.", ref y, 112f, TypeKit.Parchment);
             body.alignment = TextAlignmentOptions.Center;
             y -= 18f;
             Heading("Out", "TAKE THIS HOUSE WITH YOU", ref y);
@@ -142,7 +170,61 @@ namespace GaliosDen.Game.UI
             y -= 18f;
             _height = -y + 112f + 34f;
             _card.sizeDelta = new Vector2(CardWidth, _height);
+            for (int i = keyed; i < _card.childCount; i++) _underKey.Add((RectTransform)_card.GetChild(i));
             _ui.Chrome.Button(_card, "Close", "DONE", new Vector2(0.5f, 0f), new Vector2(0, 90), new Vector2(520, 112), ButtonKind.Secondary, Close, IconId.Check);
+        }
+
+        /// <summary>Height of the key's line and what it says, with the gap under them.</summary>
+        private const float KeyRoom = 132f + 6f + 84f + 14f;
+
+        private void BuildKey(ref float y)
+        {
+            _keyRow = _ui.Chrome.Panel(_card, "HouseKey", new Vector2(0.5f, 1f), new Vector2(0, y - 66f), new Vector2(Inner, 132), PanelStyle.Row);
+            var label = _ui.Type.Text(_keyRow, "Label", "House key", TextStyle.Caption, new Vector2(0, 0.5f), new Vector2(296, 30), new Vector2(532, 42), TextAlignmentOptions.Left);
+            label.fontSize = UiSpace.MinText;
+            label.color = UiColors.Gold;
+            _keyText = _ui.Type.Text(_keyRow, "Key", "", TextStyle.BodyStrong, new Vector2(0, 0.5f), new Vector2(296, -20), new Vector2(532, 52), TextAlignmentOptions.Left);
+            OneLine(_keyText, 42);
+            TextPipe.Keep(_keyText);
+            _copyKey = _ui.Chrome.Button(_keyRow, "CopyKey", "COPY KEY", new Vector2(1, 0.5f), new Vector2(-172, 0), new Vector2(308, 118), ButtonKind.Secondary, CopyKey).gameObject;
+            y -= 132f + 6f;
+            _keyLine = Line("key-status", "", ref y, 84f, TypeKit.Parchment);
+            y -= 14f;
+        }
+
+        /// <summary>Shows the key and how the house stands online; without a server the page closes up over the line.</summary>
+        private void RefreshKey()
+        {
+            bool keyed = Cloud != null;
+            if (keyed != _keyed)
+            {
+                _keyed = keyed;
+                _keyRow.gameObject.SetActive(keyed);
+                _keyLine.gameObject.SetActive(keyed);
+                float up = keyed ? -KeyRoom : KeyRoom;
+                foreach (var part in _underKey) part.anchoredPosition += new Vector2(0, up);
+                _height -= up;
+                _card.sizeDelta = new Vector2(CardWidth, _height);
+            }
+
+            if (!keyed) return;
+            var save = Cloud.Save;
+            bool has = save.Key.Length > 0 && save.Status != CloudStatus.Off;
+            _copyKey.SetActive(has);
+            Set(_keyText, has ? HouseKey.Show(save.Key) : Loc.T(save.Status == CloudStatus.Off ? "Online is off" : "After the first descent"));
+            Set(_keyLine, Cloud.Line());
+        }
+
+        private static void Set(TextMeshProUGUI label, string text)
+        {
+            if (label.text != text) label.text = text;
+        }
+
+        private void Update()
+        {
+            if (Cloud == null || Time.unscaledTime < _nextLook || !Open) return;
+            _nextLook = Time.unscaledTime + 0.5f;
+            RefreshKey();
         }
 
         private TextMeshProUGUI Line(string name, string text, ref float y, float height, Color color)
@@ -188,20 +270,31 @@ namespace GaliosDen.Game.UI
             text.overflowMode = TextOverflowModes.Ellipsis;
         }
 
-        /// <summary>Opens the sheet over Settings.</summary>
+        /// <summary>Opens the sheet over Settings. A house played elsewhere that was put off is asked about again here.</summary>
         public void Show()
         {
+            _asked++;
             Say(string.Empty);
             Refresh();
-            _ask.gameObject.SetActive(false);
+            _question.Dismiss();
             _root.gameObject.SetActive(true);
             _root.SetAsLastSibling();
-            Fit(_card);
+            Fit(_root, _card);
             SheetMotion.Arrive(_root, _group, _card);
+            Cloud?.Ask();
+        }
+
+        /// <summary>Gone at once: another house lives here now.</summary>
+        public void CloseNow()
+        {
+            _asked++;
+            _question.Dismiss();
+            _root.gameObject.SetActive(false);
         }
 
         private void Refresh()
         {
+            RefreshKey();
             _present.Show(Present());
             _kept = KeptHouse();
             _keptRow.gameObject.SetActive(_kept != null);
@@ -217,9 +310,10 @@ namespace GaliosDen.Game.UI
             else SheetMotion.Leave(_root, _group, _card);
         }
 
-        private void Fit(RectTransform card)
+        /// <summary>Scales a card down on a short screen so all of it stays on.</summary>
+        internal static void Fit(RectTransform root, RectTransform card)
         {
-            float room = ((RectTransform)_root.parent).rect.height - 60f;
+            float room = ((RectTransform)root.parent).rect.height - 60f;
             float scale = room > 0f ? Mathf.Min(1f, room / (card.sizeDelta.y + 60f)) : 1f;
             card.localScale = new Vector3(scale, scale, 1f);
         }
@@ -256,10 +350,21 @@ namespace GaliosDen.Game.UI
             });
         }
 
+        public void CopyKey()
+        {
+            if (Cloud == null || Cloud.Save.Key.Length == 0) return;
+            DeviceFiles.Current.Copy(HouseKey.Show(Cloud.Save.Key), new PageWords(
+                Loc.T("SAVE BACKUP"), Loc.T("This is your house's key. Copy all of it."), Loc.T("COPY KEY"), Loc.T("CLOSE")), answer =>
+            {
+                if (answer.Result == DeviceResult.Done) Say("The key is copied. Keep it somewhere safe.");
+                else if (answer.Result == DeviceResult.Failed) Say("The key could not be copied.", true);
+            });
+        }
+
         // ---------- In ----------
 
         public void PasteCode() => DeviceFiles.Current.Paste(new PageWords(
-                Loc.T("PASTE CODE"), Loc.T("Paste the code of the house here."), Loc.T("PASTE"), Loc.T("CLOSE")), answer =>
+                Loc.T("PASTE CODE"), Loc.T("Paste the code or the key of the house here."), Loc.T("PASTE"), Loc.T("CLOSE")), answer =>
         {
             if (answer.Result == DeviceResult.Done) Offer(answer.Text);
         });
@@ -271,106 +376,103 @@ namespace GaliosDen.Game.UI
             else if (answer.Result == DeviceResult.Failed) Say("The file could not be opened.", true);
         });
 
-        /// <summary>A code came in: a good one is shown beside the present house, a bad one gets one sentence.</summary>
+        /// <summary>A code or a key came in: a good one is shown beside the present house, a bad one gets one sentence.</summary>
         public void Offer(string text)
         {
             if (!Open) return;
+            _asked++;
             var house = ReadCode(text);
+            if (house.Problem == BackupProblem.NotACode && Cloud != null && HouseKey.TryRead(text, out string key)) Fetch(key);
+            else Offer(house, null);
+        }
+
+        private void Offer(SaveService.BackupHouse house, CloudFetch fetched)
+        {
             if (house.Problem != BackupProblem.None)
             {
-                _ui.Play(UiCue.Deny);
-                Say(BackupCode.Sentence(house.Problem), true);
+                Refuse(BackupCode.Sentence(house.Problem));
                 return;
             }
 
             Say(string.Empty);
-            Ask(house);
+            Ask(house, fetched);
+        }
+
+        private void Refuse(string why)
+        {
+            _ui.Play(UiCue.Deny);
+            Say(why, true);
+        }
+
+        /// <summary>A key: the house under it is fetched first. Nothing changes until a yes.</summary>
+        private void Fetch(string key)
+        {
+            int asked = _asked;
+            Say("Looking for the house...");
+            Cloud.Save.Fetch(key, answer =>
+            {
+                // The player has gone on to something else meanwhile.
+                if (asked != _asked || !Open || Asking) return;
+                switch (answer.Found)
+                {
+                    case CloudFound.House: Offer(ReadCode(answer.Code), answer); break;
+                    case CloudFound.Own: Refuse("This is the key of the house you are in."); break;
+                    case CloudFound.Nothing: Refuse("No house is saved under this key."); break;
+                    case CloudFound.Off: Refuse("Online is off in Settings. Switch it on to use a key."); break;
+                    default: Refuse("The server could not be reached. Try again later."); break;
+                }
+            });
         }
 
         // ---------- The question ----------
 
-        private void BuildAsk()
-        {
-            _ask = UiKit.Stretch(_root, "Replace house");
-            _askGroup = _ask.gameObject.AddComponent<CanvasGroup>();
-            var scrim = _ui.Chrome.Scrim(_ask, "Scrim", 0.8f);
-            var no = scrim.gameObject.AddComponent<Button>();
-            no.transition = Selectable.Transition.None;
-            no.onClick.AddListener(Keep);
-
-            var top = new Vector2(0.5f, 1f);
-            var bottom = new Vector2(0.5f, 0f);
-            _askCard = _ui.Chrome.Panel(_ask, "Card", new Vector2(0.5f, 0.5f), new Vector2(0, 20), new Vector2(960, 1150));
-            var block = _askCard.gameObject.AddComponent<Image>();
-            block.color = new Color(0, 0, 0, 0);
-            var title = _ui.Type.Text(_askCard, "Title", "REPLACE YOUR HOUSE?", TextStyle.Subheading, top, new Vector2(0, -78), new Vector2(860, 70));
-            _ui.Type.Gold(title, glow: false);
-            title.textWrappingMode = TextWrappingModes.NoWrap;
-            title.enableAutoSizing = true;
-            title.fontSizeMin = UiSpace.MinText;
-            title.fontSizeMax = 46;
-            _ui.Chrome.Divider(_askCard, top, new Vector2(0, -128), 520f, 0.6f);
-            AskHeading("ComesIn", "COMES IN", -174f, UiColors.Heal);
-            _comes = HousePlate.Create(_ui, _askCard, "Comes", top, new Vector2(0, -276), 860f);
-            AskHeading("LeavesHere", "LEAVES", -392f, UiColors.Danger);
-            _leaves = HousePlate.Create(_ui, _askCard, "Leaves", top, new Vector2(0, -494), 860f);
-            _askBody = _ui.Type.Text(_askCard, "Body", "", TextStyle.Body, top, new Vector2(0, -664), new Vector2(840, 168));
-            _askBody.fontSize = 32;
-            _askBody.color = TypeKit.Parchment;
-            _askBody.enableAutoSizing = true;
-            _askBody.fontSizeMin = UiSpace.MinText;
-            _askBody.fontSizeMax = 32;
-            _askBody.textWrappingMode = TextWrappingModes.Normal;
-            _ui.Chrome.Button(_askCard, "Replace", "REPLACE IT", bottom, new Vector2(0, 288), new Vector2(560, 122), ButtonKind.Danger, Confirm);
-            _ui.Chrome.Button(_askCard, "Keep", "KEEP MY HOUSE", bottom, new Vector2(0, 124), new Vector2(640, 128), ButtonKind.Primary, Keep, IconId.Shield);
-            _ask.gameObject.SetActive(false);
-        }
-
-        private void AskHeading(string name, string text, float y, Color color)
-        {
-            var heading = _ui.Type.Text(_askCard, name, text, TextStyle.Caption, new Vector2(0.5f, 1f), new Vector2(0, y), new Vector2(840, 42));
-            heading.fontSize = UiSpace.MinText;
-            heading.color = color;
-            heading.characterSpacing = 4f;
-        }
-
-        private void Ask(SaveService.BackupHouse house)
+        private void Ask(SaveService.BackupHouse house, CloudFetch fetched = null)
         {
             if (house == null) return;
-            _ui.Play(UiCue.Click);
             _offered = house;
-            _comes.Show(house.Card);
-            _leaves.Show(Present());
-            _askBody.text = DescentWaits()
-                ? "Your house is kept as a backup copy and can come back from this page. Its waiting descent ends here."
-                : "Your house is kept as a backup copy and can come back from this page.";
-            _ask.gameObject.SetActive(true);
-            _ask.SetAsLastSibling();
-            Fit(_askCard);
-            Motion.Fade(_askGroup, 0f, 1f, 0.16f);
+            _fetched = fetched;
+            _question.Ask(new HouseQuestion.Words
+            {
+                Title = "REPLACE YOUR HOUSE?",
+                Comes = "COMES IN",
+                Here = "LEAVES",
+                Body = DescentWaits()
+                    ? "Your house is kept as a backup copy and can come back from this page. Its waiting descent ends here."
+                    : "Your house is kept as a backup copy and can come back from this page.",
+                Take = "REPLACE IT",
+                Keep = "KEEP MY HOUSE",
+            }, house.Card, Present(), false, Take, Forget, Forget);
         }
 
         /// <summary>No: nothing changes.</summary>
-        public void Keep()
+        public void Keep() => _question.Away();
+
+        /// <summary>Yes: the other house takes this one's place, or a line says why it could not.</summary>
+        public void Confirm() => _question.Take();
+
+        private void Forget()
         {
             _offered = null;
-            _ask.gameObject.SetActive(false);
+            _fetched = null;
         }
 
-        /// <summary>Yes: the house in the code takes this one's place, or a line says why it could not.</summary>
-        public void Confirm()
+        private void Take()
         {
             var house = _offered;
-            Keep();
+            var fetched = _fetched;
+            bool back = house == _kept;
+            Forget();
             if (house == null) return;
             if (Replace(house))
             {
-                _root.gameObject.SetActive(false);
+                if (fetched != null) Cloud?.Save.Moved(fetched);
+                else if (back) Cloud?.Save.BroughtBack();
+                else Cloud?.Save.CameByCode();
+                CloseNow();
                 return;
             }
 
-            _ui.Play(UiCue.Deny);
-            Say("There is no room here to keep both houses. Nothing was changed.", true);
+            Refuse("There is no room here to keep both houses. Nothing was changed.");
             Refresh();
         }
 

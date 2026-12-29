@@ -105,6 +105,9 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>Sigils and the wardrobe.</summary>
         Wardrobe,
+
+        /// <summary>The house saved online and the key that brings it back.</summary>
+        HouseKey,
     }
 
     /// <summary>The Pact of Damnation, explained as the family meets each part of it.</summary>
@@ -388,6 +391,10 @@ namespace GaliosDen.Core.Meta
                 "Sigils are earned in play, never bought. Spend them on crests, cloaks and trails.",
                 "Tap an item to see it on your heir before you buy it.",
                 "Looks only: nothing here makes a run easier."));
+            Add(Live(LiveLesson.HouseKey, "The House Key", "KEY",
+                "While Online is on, your house is also saved online, under a key of its own.",
+                "Settings > Save backup shows the key. Write it down: it brings this house back on any device.",
+                "Whoever has the key has the house, so keep it to yourself."));
 
             // The Pact of Damnation.
             Add(Pact(PactLesson.Opened, "The Pact of Damnation", "SWEAR",

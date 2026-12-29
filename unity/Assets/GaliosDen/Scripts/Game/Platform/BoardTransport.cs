@@ -26,6 +26,9 @@ namespace GaliosDen.Game.Platform
         /// <summary>Seconds for a whole house on its way up or down, on a slow phone line.</summary>
         public const int SaveTimeoutSeconds = 20;
 
+        /// <summary>Test hook: stands in for the server, for the boards and for the cloud save of any saved house.</summary>
+        public static IBoardTransport TestLine { get; set; }
+
         /// <summary>The server to use this session; false for none.</summary>
         public static bool TryGet(LaunchOptions options, out string url)
         {

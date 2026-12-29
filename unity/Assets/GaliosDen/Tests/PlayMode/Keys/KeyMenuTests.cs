@@ -301,7 +301,7 @@ namespace GaliosDen.Game.Tests.Keys
 
             var before = Focus.Focused.transform.position.y;
             _keys.Hold(KeyCode.DownArrow);
-            yield return UiHarness.Wait(1.1f);
+            yield return UiHarness.Wait(1.35f); // nine rows down, the Online row among them
             _keys.LetGo(KeyCode.DownArrow);
             yield return null;
             Assert.That(before - Focus.Focused.transform.position.y, Is.GreaterThan(0f));
