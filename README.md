@@ -7,7 +7,7 @@
 
 <a href="https://egecan33.github.io/galios-den/trailer/"><img src="docs/media/trailer-loop.webp" alt="A short loop from the Gabalio's Den trailer; opens the trailer page" width="270"></a>
 
-[Watch the trailer (79 s)](https://egecan33.github.io/galios-den/trailer/) · [portrait cut](https://egecan33.github.io/galios-den/media/gabalios-den-trailer-portrait.mp4)
+[Watch the trailer (82 s)](https://egecan33.github.io/galios-den/trailer/) · [portrait cut](https://egecan33.github.io/galios-den/media/gabalios-den-trailer-portrait.mp4)
 
 **Play it in the browser: <https://egecan33.github.io/galios-den/play/>** (built for a phone held upright; on a computer it fills the window and plays with the mouse, the keyboard or a controller).
 
@@ -98,9 +98,9 @@ Some consequences:
 
 | Suite | Count | Where |
 | --- | --- | --- |
-| EditMode (NUnit) | 2131 passed | `unity/Assets/GaliosDen/Tests/EditMode`, `Tests/EditModeGame` and `Tests/Platform` |
-| PlayMode | 691 passed | `unity/Assets/GaliosDen/Tests/PlayMode` |
-| Core rules on plain .NET 8 | 1963 passed | the EditMode suite without the platform tests, compiled against the core by [`unity/CoreTests`](unity/CoreTests) |
+| EditMode (NUnit) | 2193 passed | `unity/Assets/GaliosDen/Tests/EditMode`, `Tests/EditModeGame` and `Tests/Platform` |
+| PlayMode | 697 passed | `unity/Assets/GaliosDen/Tests/PlayMode` |
+| Core rules on plain .NET 8 | 1979 passed | the EditMode suite without the platform tests, compiled against the core by [`unity/CoreTests`](unity/CoreTests) |
 
 These are the counts from the latest full run. The EditMode suite covers rules, formulas, every attack pattern and mini-game, the family and its save migration, gear, the pact, the daily side and balance. The PlayMode suite loads the real scene: the Codex layout (every label checked for overflow at two screen sizes), the Hall and its tabs, the fight views, and an autopilot run. The platform tests cover the phone save file, the safe area on simulated notched screens and the back button.
 
