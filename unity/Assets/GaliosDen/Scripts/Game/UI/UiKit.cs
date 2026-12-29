@@ -76,6 +76,21 @@ namespace GaliosDen.Game.UI
         }
 
         /// <summary>
+        /// Leaves a clear speck in a canvas whose own pictures come and go. A
+        /// nested canvas that has drawn something and is then left empty no
+        /// longer draws the canvases inside it: a sheet opened there takes
+        /// every tap and is not seen. Seen in the browser after the founding
+        /// banner had gone.
+        /// </summary>
+        public static void KeepDrawn(RectTransform canvas)
+        {
+            var speck = Rect(canvas, "Speck", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(4f, 4f)).gameObject.AddComponent<Image>();
+            speck.color = Color.clear;
+            speck.raycastTarget = false;
+            speck.transform.SetAsFirstSibling();
+        }
+
+        /// <summary>
         /// A vertical scroll view: a clipped viewport (its own canvas) and a
         /// content rect anchored to the top whose height the caller sets.
         /// </summary>

@@ -114,6 +114,25 @@ namespace GaliosDen.Game.Tests
         }
 
         [UnityTest]
+        public IEnumerator The_layer_of_sheets_still_draws_when_the_founding_banner_has_gone()
+        {
+            yield return Boot(Naming());
+            var c = UiHarness.Context;
+            c.HouseName.ConfirmButton.Press();
+            var overlay = c.Ui.Overlay;
+            var banner = overlay.Find("Founding");
+            Assert.That(banner, Is.Not.Null);
+            float until = Time.realtimeSinceStartup + 15f;
+            while (banner != null && banner.gameObject.activeSelf && Time.realtimeSinceStartup < until) yield return null;
+            Assert.That(banner == null || !banner.gameObject.activeSelf, Is.True, "the banner stayed");
+
+            // Left empty, the canvas would not draw the next sheet: open, taking every tap, and not to be seen.
+            var own = overlay.GetComponentsInChildren<Graphic>().Where(g => g.canvas == overlay.GetComponent<Canvas>()).ToList();
+            Assert.That(own, Is.Not.Empty, "nothing left in the canvas the sheets open in");
+            Assert.That(own.All(g => !g.raycastTarget || g.color.a > 0f), Is.True, "something unseen takes the taps");
+        }
+
+        [UnityTest]
         public IEnumerator Another_always_shows_a_different_name()
         {
             yield return Boot(Naming());

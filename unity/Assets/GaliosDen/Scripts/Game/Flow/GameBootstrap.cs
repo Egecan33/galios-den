@@ -262,6 +262,7 @@ namespace GaliosDen.Game.Flow
             context.Scene = SceneView.Create(context.Ui, root);
             overlay.SetAsLastSibling();
             UiKit.SubCanvas(overlay, true);
+            UiKit.KeepDrawn(overlay);
             context.Settings = SettingsSheet.Create(context.Ui);
             context.Share = ShareSheet.Create(context.Ui);
             context.HouseName = HouseNameSheet.Create(context.Ui);
