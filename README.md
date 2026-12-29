@@ -17,9 +17,9 @@ Downloads (web build, a Mac app and an Android APK) are on the [latest release p
 
 <img src="docs/media/hall.jpg" alt="The Hall: the den's mouth, the heir by the fire, the Today banner, the DESCEND card and the tab bar" width="180"> <img src="docs/media/fight-swing.jpg" alt="A stagger in the Crypt: the finisher arrows beside a Bone Hound" width="180"> <img src="docs/media/boss.jpg" alt="Gatekeeper Gabalio on floor 3 as his second phase starts" width="180"> <img src="docs/media/den-event.jpg" alt="A den event: the Tithe Bowl and its three choices" width="180"> <img src="docs/media/sense-colorblind.jpg" alt="The Colorblind gene: the whole den drawn in grey" width="180"> <img src="docs/media/sense-upside-down.jpg" alt="The Topsy-Turvy gene: the whole game drawn upside down" width="180">
 
-<img src="docs/media/family-tree.jpg" alt="The family tree of a house in its 97th year, with the heir marked" width="180"> <img src="docs/media/armory-shiny.jpg" alt="The Armory of a finished house: shiny legendary gear, worn and in the stash" width="180"> <img src="docs/media/settings.jpg" alt="Settings: language, music, effects, graphics, controls and the save backup" width="180"> <img src="docs/gallery/heir-picker-living-family.jpg" alt="Who goes down? Five of the family stand by the fire" width="180"> <img src="docs/gallery/manor-tab.jpg" alt="The Manor on its hill at dusk" width="180"> <img src="docs/gallery/run-summary.jpg" alt="The page after an escape: the heir walks out into the morning" width="180">
+<img src="docs/media/family-tree.jpg" alt="The family tree of a house in its 97th year, with the heir marked" width="180"> <img src="docs/media/armory-shiny.jpg" alt="The Armory of a finished house: shiny legendary gear, worn and in the stash" width="180"> <img src="docs/gallery/boards.jpg" alt="The board of the week: houses of other players and the game's own" width="180"> <img src="docs/gallery/heir-picker-living-family.jpg" alt="Who goes down? Five of the family stand by the fire" width="180"> <img src="docs/gallery/manor-tab.jpg" alt="The Manor on its hill at dusk" width="180"> <img src="docs/gallery/run-summary.jpg" alt="The page after an escape: the heir walks out into the morning" width="180">
 
-The Hall on a computer and on a phone, a stagger, a boss, a den event, two genes that change how the screen looks (Colorblind, Topsy-Turvy), the family tree, the Armory, Settings, the choice of the next heir, the Manor and an escape. More frames are in the [gallery](docs/GALLERY.md).
+The Hall on a computer and on a phone, a stagger, a boss, a den event, two genes that change how the screen looks (Colorblind, Topsy-Turvy), the family tree, the Armory, the board of the week, the choice of the next heir, the Manor and an escape. More frames are in the [gallery](docs/GALLERY.md).
 
 ## What it is
 
@@ -85,8 +85,8 @@ The rules and the presentation are separate assemblies.
 
 | Assembly | Folder | What it holds | Size |
 | --- | --- | --- | --- |
-| `GaliosDen.Core` | `unity/Assets/GaliosDen/Scripts/Core` | Every rule: combat, the 14 attack patterns, the mini-games, heirs and genes, the family, gear, the Manor, the pact, the daily side, the run, the simulator. Plain C# with `noEngineReferences` set, so it cannot touch `UnityEngine`. | 176 files, about 42,000 lines |
-| `GaliosDen.Game` | `unity/Assets/GaliosDen/Scripts/Game` | Presentation: the scene, characters, world, UI, sound, input, platform services. It reads the core's events and draws them. | 332 files, about 116,000 lines |
+| `GaliosDen.Core` | `unity/Assets/GaliosDen/Scripts/Core` | Every rule: combat, the 14 attack patterns, the mini-games, heirs and genes, the family, gear, the Manor, the pact, the daily side, the run, the simulator. Plain C# with `noEngineReferences` set, so it cannot touch `UnityEngine`. | 180 files, about 44,000 lines |
+| `GaliosDen.Game` | `unity/Assets/GaliosDen/Scripts/Game` | Presentation: the scene, characters, world, UI, sound, input, platform services. It reads the core's events and draws them. | 338 files, about 117,000 lines |
 
 Some consequences:
 - A `Challenge` (one attack, one mini-game) runs on its own clock. It takes `PlayerAction`s and returns verdicts, and knows nothing about screens. `Duel` advances only when `Tick(dt)` is called. The same code runs in the game, in tests at any speed, and in the simulator.
@@ -100,7 +100,7 @@ Some consequences:
 | --- | --- | --- |
 | EditMode (NUnit) | 2006 passed | `unity/Assets/GaliosDen/Tests/EditMode`, `Tests/EditModeGame` and `Tests/Platform` |
 | PlayMode | 664 passed | `unity/Assets/GaliosDen/Tests/PlayMode` |
-| Core rules on plain .NET 8 | 1870 passed | the EditMode suite without the platform tests, compiled against the core by [`unity/CoreTests`](unity/CoreTests) |
+| Core rules on plain .NET 8 | 1963 passed | the EditMode suite without the platform tests, compiled against the core by [`unity/CoreTests`](unity/CoreTests) |
 
 These are the counts from the latest full run. The EditMode suite covers rules, formulas, every attack pattern and mini-game, the family and its save migration, gear, the pact, the daily side and balance. The PlayMode suite loads the real scene: the Codex layout (every label checked for overflow at two screen sizes), the Hall and its tabs, the fight views, and an autopilot run. The platform tests cover the phone save file, the safe area on simulated notched screens and the back button.
 

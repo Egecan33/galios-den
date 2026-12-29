@@ -6,7 +6,7 @@ Screenshots, renders and concept art from the Unity edition. The design is in [`
 
 ## The current build
 
-Taken from the web build of 1.0.0, at 390 by 844 points and once at 1440 by 900. Most show a house in its 97th year. The grey dot in some of them is the autopilot's finger.
+Taken from the web builds of 1.0.0 and 1.0.1, at 390 by 844 points and once at 1440 by 900. Most show a house in its 97th year. The grey dot in some of them is the autopilot's finger.
 
 <img src="media/hall-wide.jpg" alt="The Hall in a wide window" width="820">
 
@@ -21,7 +21,9 @@ Taken from the web build of 1.0.0, at 390 by 844 points and once at 1440 by 900.
 | <img src="gallery/manor-tab.jpg" alt="The Manor" width="240"> | <img src="gallery/feats-or-curses.jpg" alt="Feats" width="240"> | <img src="gallery/today-sheet.jpg" alt="The Today sheet" width="240"> |
 | The Manor: every building is drawn from its level; under it the classes and the prices. | Feats: 27 medals. Bronze, silver and gold say what a feat pays. | The Today sheet: the Hearth's daily gift, the rule of the day, the weekly theme and the season. |
 | <img src="gallery/run-summary.jpg" alt="The run summary after an escape" width="240"> | <img src="media/armory-shiny.jpg" alt="Shiny gear" width="240"> | <img src="media/settings.jpg" alt="Settings" width="240"> |
-| The summary after an escape: floor, gold banked, kills, den events, gear banked, feats and House Rank. | The Armory of the developer house: shiny legendary gear, worn and in the stash. | Settings, with the language, the two volumes, graphics, controls and the save backup. |
+| The summary after an escape: floor, gold banked, kills, den events, gear banked, feats and House Rank. | The Armory of the developer house: shiny legendary gear, worn and in the stash. | Settings, with the language, the two volumes, graphics, controls, the online switch and the save backup. |
+| <img src="gallery/scene-opening.jpg" alt="The opening scene" width="240"> | <img src="gallery/boards.jpg" alt="The board of the week" width="240"> | <img src="gallery/save-backup.jpg" alt="Save backup" width="240"> |
+| The opening scene, spoken in English or Turkish. | The board of the week: houses of other players, and the game's own marked "of the den". | Save backup: the house key opens the same house on another device. |
 
 ### Genes that change the screen
 
