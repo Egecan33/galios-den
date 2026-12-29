@@ -6,7 +6,7 @@ Screenshots, renders and concept art from the Unity edition. The design is in [`
 
 ## The current build
 
-Taken from the web builds of 1.0.0 and 1.0.1, at 390 by 844 points and once at 1440 by 900. Most show a house in its 97th year. The grey dot in some of them is the autopilot's finger.
+Taken from the web builds of 1.0.0 and 1.0.1, at 390 by 844 points and once at 1440 by 900; "Who goes down?" is 1.0.2, taken in the Unity editor. Most show a house in its 97th year. The grey dot in some of them is the autopilot's finger.
 
 <img src="media/hall-wide.jpg" alt="The Hall in a wide window" width="820">
 
@@ -15,7 +15,7 @@ Taken from the web builds of 1.0.0 and 1.0.1, at 390 by 844 points and once at 1
 | <img src="media/hall.jpg" alt="The Hall" width="240"> | <img src="media/fight-swing.jpg" alt="A stagger in the Crypt" width="240"> | <img src="media/boss.jpg" alt="Gatekeeper Galio" width="240"> |
 | The Hall: the den's mouth, the heir by the fire, the Today banner, the ways to play, the Descend card and the seven-tab bar. | A stagger in the Crypt: the combo was parried, the Bone Hound reels and a finisher of swipe arrows waits. | Gatekeeper Gabalio on floor 3, with the banner for his second phase. |
 | <img src="media/den-event.jpg" alt="The Tithe Bowl den event" width="240"> | <img src="gallery/minigame-room.jpg" alt="Skull Cups" width="240"> | <img src="gallery/heir-picker-living-family.jpg" alt="Who goes down?" width="240"> |
-| The Tithe Bowl, a den event: three choices with their costs. | Skull Cups at the Gambler's Table: watch the coin go under a cup, follow the shuffle, then tap the cup. | "Who goes down?" in Year 109: the strongest, another class, the veteran, and everyone else of age by the fire. |
+| The Tithe Bowl, a den event: three choices with their costs. | Skull Cups at the Gambler's Table: watch the coin go under a cup, follow the shuffle, then tap the cup. | "Who goes down?" in Year 121: Power beside each face, Power and Potential on the card, and five of those who may go by the fire. |
 | <img src="media/family-tree.jpg" alt="The family tree" width="240"> | <img src="media/armory.jpg" alt="The Armory" width="240"> | <img src="media/codex.jpg" alt="The Codex" width="240"> |
 | The family tree: one generation to a row, older ones folded, each person with one mark and one short line. | The Armory: six worn slots, the stash, and the Shrine and Packs tabs. | The Codex: sections with progress counts. Creatures is open; NEW marks a page nobody has opened yet. |
 | <img src="gallery/manor-tab.jpg" alt="The Manor" width="240"> | <img src="gallery/feats-or-curses.jpg" alt="Feats" width="240"> | <img src="gallery/today-sheet.jpg" alt="The Today sheet" width="240"> |
