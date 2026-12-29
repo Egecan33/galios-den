@@ -151,7 +151,7 @@ namespace GaliosDen.Core.Tests
         [Test]
         public void Score_bounds_follow_the_rules_and_match_the_server_formula()
         {
-            // The same numbers as private.max_gold and private.max_score in the migration.
+            // The same numbers as maxGold and maxScore in backend/cloudflare/src/rules.js.
             Assert.That(OnlineRules.MaxGold(1), Is.EqualTo(3500 * 1.3).Within(1e-6));
             Assert.That(OnlineRules.MaxGold(9), Is.EqualTo(3500 * 1.69 * 45).Within(1e-6));
             Assert.That(OnlineRules.MaxBosses(2), Is.EqualTo(0));
@@ -222,10 +222,10 @@ namespace GaliosDen.Core.Tests
         {
             var family = Family();
             var transport = new FakeTransport { Answer = (p, j) => new TransportResult(true, 200, "{\"accepted\":true,\"reason\":null,\"new_best\":true,\"rank\":2,\"total\":5,\"server_day\":338}") };
-            var online = new SupabaseLeaderboards(transport, family.Live);
+            var online = new OnlineLeaderboards(transport, family.Live);
             SubmitResult result = null;
             online.Submit(Entry(family, BoardId.Daily(Day), 400), r => result = r);
-            Assert.That(transport.Posts.Single().Path, Is.EqualTo(SupabaseLeaderboards.SubmitPath));
+            Assert.That(transport.Posts.Single().Path, Is.EqualTo(OnlineLeaderboards.SubmitPath));
             Assert.That(result.Accepted && result.NewBest && !result.Offline, Is.True);
             Assert.That(result.RankAfter, Is.EqualTo(2));
             Assert.That(online.ServerDay, Is.EqualTo(Day));
@@ -236,7 +236,7 @@ namespace GaliosDen.Core.Tests
         {
             var family = Family();
             var transport = new FakeTransport();
-            var boards = new FallbackLeaderboards(new SupabaseLeaderboards(transport, family.Live), new LocalLeaderboards(family), family);
+            var boards = new FallbackLeaderboards(new OnlineLeaderboards(transport, family.Live), new LocalLeaderboards(family), family);
             SubmitResult result = null;
             boards.Submit(Entry(family, BoardId.Daily(Day), 99999, 1), r => result = r);
             Assert.That(transport.Posts, Is.Empty);
@@ -251,7 +251,7 @@ namespace GaliosDen.Core.Tests
         {
             var family = Family();
             var transport = new FakeTransport { Answer = (p, j) => TransportResult.Failed() };
-            var boards = new FallbackLeaderboards(new SupabaseLeaderboards(transport, family.Live), new LocalLeaderboards(family), family);
+            var boards = new FallbackLeaderboards(new OnlineLeaderboards(transport, family.Live), new LocalLeaderboards(family), family);
             var daily = BoardId.Daily(Day);
             var week = BoardId.Week(LiveCalendar.WeekOf(Day));
             boards.Submit(Entry(family, daily, 400), null);
@@ -282,7 +282,7 @@ namespace GaliosDen.Core.Tests
         {
             var family = Family();
             var transport = new FakeTransport();
-            var boards = new FallbackLeaderboards(new SupabaseLeaderboards(transport, family.Live), new LocalLeaderboards(family), family, 3);
+            var boards = new FallbackLeaderboards(new OnlineLeaderboards(transport, family.Live), new LocalLeaderboards(family), family, 3);
             var board = BoardId.Daily(Day);
             BoardPage page = null;
             int calls = 0;
@@ -346,8 +346,8 @@ namespace GaliosDen.Core.Tests
         {
             var family = Family();
             var board = BoardId.Daily(Day);
-            var transport = new FakeTransport { Answer = (p, j) => new TransportResult(true, 200, "[" + Row(1, "House Online", 900, false, 2) + "," + Row(2, "House Vey", 300, true, 2) + "]") };
-            var boards = new FallbackLeaderboards(new SupabaseLeaderboards(transport, family.Live), new LocalLeaderboards(family), family);
+            var transport = new FakeTransport { Answer = (p, j) => new TransportResult(true, 200, "[" + Row(1, "House Online", 90000, false, 2) + "," + Row(2, "House Vey", 300, true, 2) + "]") };
+            var boards = new FallbackLeaderboards(new OnlineLeaderboards(transport, family.Live), new LocalLeaderboards(family), family);
             Assert.That(boards.Cache.Get(board), Is.Null);
             BoardPage page = null;
             boards.Top(board, 10, p => page = p);

@@ -34,11 +34,15 @@ namespace GaliosDen.Game.Platform
         /// <summary>The descent under way, saved at its safe points beside the family (unity/DESIGN.md, "Continuing a descent").</summary>
         public const string RunKey = "galiosden.run";
 
+        /// <summary>What this device remembers of the cloud save: the house key and how far it is in step (Core.Live.CloudSave). Not part of the house, so not of its save or its codes.</summary>
+        public const string CloudKey = "galiosden.cloud";
+
         private readonly string _key;
         private readonly string _backupKey;
         private readonly string _goodKey;
         private readonly string _newerKey;
         private readonly string _runKey;
+        private readonly string _cloudKey;
         private readonly string _slot;
 
         /// <summary>
@@ -81,6 +85,7 @@ namespace GaliosDen.Game.Platform
             _goodKey = GoodKey + suffix;
             _newerKey = NewerKey + suffix;
             _runKey = RunKey + suffix;
+            _cloudKey = CloudKey + suffix;
             _slot = slot;
         }
 
@@ -247,15 +252,39 @@ namespace GaliosDen.Game.Platform
         }
 
         /// <summary>
-        /// Reset all progress: the family's save, its backups and the waiting
-        /// descent are deleted (the only keys the game writes). The caller
-        /// saves the new family after this.
+        /// Reset all progress: the family's save, its backups, the waiting
+        /// descent and the cloud save's notes are deleted (the only keys the
+        /// game writes). The caller saves the new family after this, and the
+        /// cloud save notes down which copy is still to be deleted.
         /// </summary>
         public void EraseAll()
         {
             Clear();
             _store.Delete(_backupKey);
+            _store.Delete(_cloudKey);
         }
+
+        /// <summary>The cloud save's notes, as it wrote them; empty when there are none.</summary>
+        public string CloudText => _store.Read(_cloudKey);
+
+        /// <summary>Keeps the cloud save's notes. False without room, or when another tab has saved this family since: that one speaks for the house now.</summary>
+        public bool KeepCloud(string text)
+        {
+            if (Outdated) return false;
+            try
+            {
+                if (_store.Read(_cloudKey) != text) _store.Write(_cloudKey, text);
+                return true;
+            }
+            catch (IOException exception)
+            {
+                Debug.LogWarning("Galio's Den: there was no room for the cloud save's notes. " + exception.Message);
+                return false;
+            }
+        }
+
+        /// <summary>Another tab has saved the same family since: what this one holds is out of date.</summary>
+        public bool Outdated => SaveTabs.IsOutdated(_key);
 
         /// <summary>True when anything is stored under this save's keys (tests).</summary>
         public bool HasBackup => !string.IsNullOrEmpty(_store.Read(_backupKey));

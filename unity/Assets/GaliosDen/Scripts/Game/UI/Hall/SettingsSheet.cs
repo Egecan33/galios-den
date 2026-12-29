@@ -79,7 +79,7 @@ namespace GaliosDen.Game.UI
         /// <summary>The founder's name, for the second question.</summary>
         public Func<string> FounderName { get; set; }
 
-        /// <summary>The player turned the online boards on or off.</summary>
+        /// <summary>The player turned the online part (boards and cloud save) on or off.</summary>
         public event Action<bool> OnlineChanged;
 
         /// <summary>The player confirmed that every first-time card should show again.</summary>
@@ -190,7 +190,7 @@ namespace GaliosDen.Game.UI
             {
                 if (!_syncing) TipsChanged?.Invoke(on);
             });
-            _online = Row(RowY(8, 1), IconId.House, "Online", "Boards with other players, cloud save", on =>
+            _online = Row(RowY(8, 1), IconId.Globe, "Online", "Boards with other players, cloud save", on =>
             {
                 if (!_syncing) OnlineChanged?.Invoke(on);
             });

@@ -25,6 +25,34 @@ namespace GaliosDen.Platform.Tests
         }
 
         [Test]
+        public void Only_a_players_own_game_meets_the_server_and_a_local_copy_is_a_machines_own_address()
+        {
+            LaunchOptions From(string query) => LaunchOptions.From(WebBridge.ParseQuery(query));
+            Assert.That(OnlineConfig.IsPlayers(From("?lang=tr&muted=1")), Is.True);
+            foreach (string other in new[] { "?fresh=1", "?dev=1", "?dev=2", "?autopilot=good" }) Assert.That(OnlineConfig.IsPlayers(From(other)), Is.False, other);
+            Assert.That(OnlineConfig.IsPlayers(LaunchOptions.Create(null, fresh: false, saveSlot: "a-test")), Is.False, "a test's slot");
+            Assert.That(OnlineConfig.IsPlayers(null), Is.False);
+
+            const string released = "https://egecan33.github.io/galios-den/play/";
+            Assert.That(OnlineConfig.TryGet(From(string.Empty), out _), Is.False, "the editor and its tests never reach the players' server");
+            Assert.That(OnlineConfig.TryGet(From("?boards=live"), out _), Is.False, "not even when told to");
+            Assert.That(OnlineConfig.Choose(From(string.Empty), released, true), Is.Null);
+            Assert.That(OnlineConfig.Choose(From(string.Empty), released, false), Is.EqualTo(OnlineConfig.Url), "the released page");
+            Assert.That(OnlineConfig.Choose(From(string.Empty), string.Empty, false), Is.EqualTo(OnlineConfig.Url), "a phone or a Mac");
+            foreach (string page in new[] { "http://localhost:8000/", "http://127.0.0.1:8000/play/index.html", "http://[::1]:8000/", "http://192.168.1.20:8000/", "file:///tmp/play/index.html" })
+            {
+                Assert.That(OnlineConfig.Choose(From(string.Empty), page, false), Is.Null, page);
+                Assert.That(OnlineConfig.Choose(From("?boards=live"), page, false), Is.EqualTo(OnlineConfig.Url), page + " when told to");
+            }
+
+            foreach (string other in new[] { "?fresh=1", "?dev=1", "?autopilot=good", "?fresh=1&boards=live" }) Assert.That(OnlineConfig.Choose(From(other), released, false), Is.Null, other);
+            Assert.That(OnlineConfig.TryGet(From("?fresh=1&boards=http://127.0.0.1:8787/"), out string url), Is.True, "a local copy serves any session");
+            Assert.That(url, Is.EqualTo("http://127.0.0.1:8787"));
+            Assert.That(OnlineConfig.TryGet(From("?boards=http://example.com:8787"), out _), Is.False);
+            Assert.That(OnlineConfig.TryGet(From("?boards=http://127.0.0.1.example.com"), out _), Is.False);
+        }
+
+        [Test]
         public void Dev_uses_its_own_slot_and_fresh_rebuilds_it_instead_of_never_saving()
         {
             var dev = LaunchOptions.From(WebBridge.ParseQuery("?dev=1&naming=0&lang=tr&gfx=info"));

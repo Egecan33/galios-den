@@ -182,10 +182,10 @@ namespace GaliosDen.Game.Flow
 
             var family = context.Progression;
             // The online boards, when this build has a service (or the session names a local test one).
-            if (OnlineConfig.TryGet(context.Options, out string boardsUrl, out string boardsKey))
+            if (OnlineConfig.TryGet(context.Options, out string server))
             {
-                var transport = BoardTransport.Create(boardsUrl, boardsKey);
-                LiveBoards.RemoteFor = f => new SupabaseLeaderboards(transport, f.Live);
+                var transport = BoardTransport.Create(server);
+                LiveBoards.RemoteFor = f => new OnlineLeaderboards(transport, f.Live);
             }
 
             HouseStyle.Use(family.Live.Wardrobe);
