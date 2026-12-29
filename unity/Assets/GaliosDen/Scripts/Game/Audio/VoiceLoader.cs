@@ -16,6 +16,12 @@ namespace GaliosDen.Game.Audio
         public const string Folder = "Voice";
         public const string IndexFile = "lines.txt";
 
+        /// <summary>The longest a recording may take to decode; after that it is given out as it is.</summary>
+        private const float DecodeSeconds = 5f;
+
+        /// <summary>Tells how far a recording is decoded; tests stand in one that takes its time, as a browser does.</summary>
+        internal static Func<AudioClip, AudioDataLoadState> StateOf { get; set; } = clip => clip.loadState;
+
         private readonly HashSet<string> _listed = new HashSet<string>(StringComparer.Ordinal);
         private readonly HashSet<string> _failed = new HashSet<string>(StringComparer.Ordinal);
         private readonly List<string> _queue = new List<string>();
@@ -72,6 +78,9 @@ namespace GaliosDen.Game.Audio
                         var clip = request.result == UnityWebRequest.Result.Success ? DownloadHandlerAudioClip.GetContent(request) : null;
                         if (clip != null)
                         {
+                            // A browser decodes a file only after it has arrived. Until then the clip has no length and plays as silence.
+                            float until = Time.realtimeSinceStartup + DecodeSeconds;
+                            while (StateOf(clip) == AudioDataLoadState.Loading && Time.realtimeSinceStartup < until) yield return null;
                             clip.name = key;
                             VoiceBank.Keep(key, clip);
                             if (_waiting.TryGetValue(key, out var ready)) ready(clip);

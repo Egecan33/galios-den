@@ -63,5 +63,42 @@ namespace GaliosDen.Game.Tests
                 Object.Destroy(host);
             }
         }
+
+        [UnityTest]
+        public IEnumerator A_recording_that_is_still_being_decoded_is_not_given_out()
+        {
+            string known = Listed().First(k => k.StartsWith("en/")).Substring(3);
+            var host = new GameObject("Voices");
+            host.AddComponent<VoiceLoader>();
+            var state = VoiceLoader.StateOf;
+            int asked = 0;
+            bool decoded = false;
+            try
+            {
+                VoiceBank.Source = null;
+                VoiceLoader.StateOf = _ =>
+                {
+                    asked++;
+                    return decoded ? AudioDataLoadState.Loaded : AudioDataLoadState.Loading;
+                };
+                AudioClip heard = null;
+                VoiceBank.When(known, clip => heard = clip);
+                float until = Time.realtimeSinceStartup + 10f;
+                while (asked < 5 && heard == null && Time.realtimeSinceStartup < until) yield return null;
+                Assert.That(asked, Is.GreaterThanOrEqualTo(5), "it arrived and was looked at");
+                Assert.That(heard, Is.Null, "a browser would play it as silence");
+                Assert.That(VoiceBank.Clip(known), Is.Null);
+
+                decoded = true;
+                while (heard == null && Time.realtimeSinceStartup < until) yield return null;
+                Assert.That(heard, Is.Not.Null);
+                Assert.That(VoiceBank.Clip(known), Is.SameAs(heard));
+            }
+            finally
+            {
+                VoiceLoader.StateOf = state;
+                Object.Destroy(host);
+            }
+        }
     }
 }
