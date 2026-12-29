@@ -16352,3 +16352,12 @@ msgstr "Potencial: lições em casa e depois mais 1 temporada no covil."
 
 msgid "Potential: lessons at home, then {0} more seasons in the den."
 msgstr "Potencial: lições em casa e depois mais {0} temporadas no covil."
+
+msgid "{part} +{0}%"
+msgstr "{part} +{0}%"
+
+msgid "{part} -{0}%"
+msgstr "{part} -{0}%"
+
+msgid "{part} {0}%"
+msgstr "{part} {0}%"

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using GaliosDen.Core.Combat;
 using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Locale;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Modes;
 using GaliosDen.Core.Randomness;
@@ -113,6 +114,24 @@ namespace GaliosDen.Core.Tests
             Assert.That(FamilyWords.PotentialWords(house, person), Is.EqualTo("Potential: 1 more season in the den to their best."));
             Seasoned(person, 4);
             Assert.That(FamilyWords.PotentialWords(house, person), Is.EqualTo("Potential: at their best now."));
+        }
+
+        [TestCase("tr", "Sıradan bir varise göre derinlik: Düellocu %0  ·  Taş Deri +%10  ·  Obur -%8  ·  Kudret %0")]
+        [TestCase("it", "Profondità rispetto a un erede comune: Duellante 0%  ·  Pelle di pietra +10%  ·  Ghiottone -8%  ·  Vigore 0%")]
+        public void Percents_are_written_the_way_each_language_writes_them(string language, string said)
+        {
+            var house = Alone(out var person, 20, GeneId.Stonehide, GeneId.Glutton);
+            Loc.Reset();
+            Loc.Register(Locale.LocInventory.Table(language));
+            Loc.Use(language);
+            try
+            {
+                Assert.That(Loc.Translate(FamilyWords.PowerParts(house, person)), Is.EqualTo(said));
+            }
+            finally
+            {
+                Loc.Reset();
+            }
         }
 
         [Test]

@@ -16782,3 +16782,12 @@ msgstr "Potansiyel: evde dersler, sonra inde 1 mevsim daha."
 
 msgid "Potential: lessons at home, then {0} more seasons in the den."
 msgstr "Potansiyel: evde dersler, sonra inde {0} mevsim daha."
+
+msgid "{part} +{0}%"
+msgstr "{part} +%{0}"
+
+msgid "{part} -{0}%"
+msgstr "{part} -%{0}"
+
+msgid "{part} {0}%"
+msgstr "{part} %{0}"

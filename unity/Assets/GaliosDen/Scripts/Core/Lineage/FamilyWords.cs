@@ -90,8 +90,14 @@ namespace GaliosDen.Core.Lineage
         public static string PowerParts(Bloodline bloodline, Heir person)
         {
             var said = new List<string>();
-            foreach (var part in PersonScore.Parts(bloodline, person)) said.Add(Loc.T(part.Name) + " " + Signed(part.Points) + "%");
+            foreach (var part in PersonScore.Parts(bloodline, person)) said.Add(PartWords(part));
             return Loc.Format("Depth against a plain heir: {0}", ("0", Loc.Join("  ·  ", said)));
+        }
+
+        private static string PartWords(ScorePart part)
+        {
+            string line = part.Points > 0 ? "{part} +{0}%" : part.Points < 0 ? "{part} -{0}%" : "{part} {0}%";
+            return Loc.Format(line, ("part", part.Name), ("0", Math.Abs(part.Points)));
         }
 
         /// <summary>What is left to the Potential: lessons, seasons, both, or nothing.</summary>
