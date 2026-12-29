@@ -12,6 +12,17 @@ namespace GaliosDen.Game.EditTests
         {
             Sfx.Swing, Sfx.Hit, Sfx.Crit, Sfx.Hurt, Sfx.Whiff, Sfx.Coin, Sfx.Tink, Sfx.Potion, Sfx.Shatter, Sfx.Roar, Sfx.Click, Sfx.Slam,
             Sfx.Page, Sfx.Equip, Sfx.Repair, Sfx.PackTear, Sfx.Shards,
+            Sfx.Tab, Sfx.Toggle, Sfx.Reveal, Sfx.DeedDone, Sfx.GiftClaimed, Sfx.RankUp, Sfx.Overtaken, Sfx.Swear, Sfx.Bounty,
+            Sfx.Wedding, Sfx.Birth, Sfx.Toll, Sfx.GearDrop, Sfx.LevelUp, Sfx.ShrineBuild, Sfx.ShrineReveal, Sfx.Shiny,
+            Sfx.FloorClear, Sfx.Escape, Sfx.Fall, Sfx.Heal, Sfx.Rage,
+        };
+
+        /// <summary>The menu's and the rewards' sounds: heard a hundred times a day, so none may be a thin ding.</summary>
+        private static readonly Sfx[] Menu =
+        {
+            Sfx.Tab, Sfx.Toggle, Sfx.Reveal, Sfx.DeedDone, Sfx.GiftClaimed, Sfx.RankUp, Sfx.Overtaken, Sfx.Swear, Sfx.Bounty,
+            Sfx.Wedding, Sfx.Birth, Sfx.Toll, Sfx.GearDrop, Sfx.LevelUp, Sfx.ShrineBuild, Sfx.ShrineReveal, Sfx.Shiny,
+            Sfx.FloorClear, Sfx.Escape, Sfx.Fall, Sfx.Heal, Sfx.Rage,
         };
 
         /// <summary>Blows and taps: the ear must have them with the picture.</summary>
@@ -50,6 +61,24 @@ namespace GaliosDen.Game.EditTests
                 int first = Array.FindIndex(take.Samples, s => Math.Abs(s) > peak * 0.35f);
                 Assert.That(first / (float)take.Rate, Is.LessThan(0.02f), sfx + ": seconds before it is heard");
             }
+        }
+
+        [TestCaseSource(nameof(Menu))]
+        public void A_menu_sound_is_round_and_still_heard_on_a_phone(Sfx sfx)
+        {
+            foreach (var take in Pack.Effects[sfx])
+            {
+                var clip = SoundSynth.Repitch(take.Samples, take.Rate / (float)SoundSynth.Rate);
+                Assert.That(SoundCueTests.BandShare(clip, 300, 8000), Is.GreaterThanOrEqualTo(0.3), sfx + ": share of energy a phone speaker plays");
+                Assert.That(SoundCueTests.BandShare(clip, 2500, 16000), Is.LessThanOrEqualTo(0.45), sfx + ": share of energy that rings thin");
+            }
+        }
+
+        [TestCase(Sfx.Tab)]
+        [TestCase(Sfx.Toggle)]
+        public void A_tap_in_the_menu_is_short(Sfx sfx)
+        {
+            foreach (var take in Pack.Effects[sfx]) Assert.That(take.Samples.Length / (float)take.Rate, Is.LessThan(0.2f), sfx.ToString());
         }
 
         [TestCaseSource(nameof(Expected))]

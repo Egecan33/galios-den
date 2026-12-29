@@ -2298,13 +2298,13 @@ namespace GaliosDen.Game.Flow
             switch (cue)
             {
                 case UiCue.Click: _c.Sound.Play(Sfx.Click, 0.5f); break;
-                case UiCue.Tab: _c.Sound.Play(Sfx.Tek, 0.35f, 1.25f); break;
+                case UiCue.Tab: _c.Sound.Play(Sfx.Tab, 0.45f); break;
                 case UiCue.Buy: _c.Sound.Play(Sfx.Coin, 0.9f); break;
                 case UiCue.Deny: _c.Sound.Play(Sfx.Click, 0.6f, 0.7f); break;
-                case UiCue.Reveal: _c.Sound.Play(Sfx.Dum, 0.45f, 1.15f); break;
+                case UiCue.Reveal: _c.Sound.Play(Sfx.Reveal, 0.45f); break;
                 case UiCue.Coin: _c.Sound.Play(Sfx.Coin, 0.7f, 1.1f); break;
                 case UiCue.Unlock: _c.Sound.Play(Sfx.FloorClear, 0.6f); break;
-                case UiCue.Toggle: _c.Sound.Play(Sfx.Tek, 0.45f); break;
+                case UiCue.Toggle: _c.Sound.Play(Sfx.Toggle, 0.45f); break;
                 case UiCue.Deed: _c.Sound.Play(Sfx.DeedDone, 0.7f, 1f, 0f); break;
                 case UiCue.Gift: _c.Sound.Play(Sfx.GiftClaimed, 0.7f, 1f, 0f); break;
                 case UiCue.RankUp: _c.Sound.Play(Sfx.RankUp, 0.8f, 1f, 0f); break;

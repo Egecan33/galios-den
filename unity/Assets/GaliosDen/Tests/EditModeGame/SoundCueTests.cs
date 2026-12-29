@@ -165,7 +165,7 @@ namespace GaliosDen.Game.EditTests
             return y;
         }
 
-        private static double BandShare(float[] x, double lo, double hi)
+        internal static double BandShare(float[] x, double lo, double hi)
         {
             var power = Power(x, out double binHz);
             double inside = 0, total = 0;

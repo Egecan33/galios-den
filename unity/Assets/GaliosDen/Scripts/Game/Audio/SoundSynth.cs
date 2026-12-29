@@ -78,6 +78,15 @@ namespace GaliosDen.Game.Audio
 
         /// <summary>A winch's pawl: three quick bright ticks (Chain Haul's tension, higher as the chain tightens).</summary>
         Ratchet,
+
+        /// <summary>A page of the menu turned: a small tile of wood set in its place.</summary>
+        Tab,
+
+        /// <summary>A switch thrown: a little lever.</summary>
+        Toggle,
+
+        /// <summary>A card or a panel opens: a soft drum under a page.</summary>
+        Reveal,
     }
 
     /// <summary>
@@ -113,7 +122,7 @@ namespace GaliosDen.Game.Audio
             [Sfx.Wedding] = 0.55f, [Sfx.Birth] = 0.35f, [Sfx.Toll] = 0.5f, [Sfx.Page] = 0.3f,
             [Sfx.GearDrop] = 0.5f, [Sfx.Equip] = 0.5f, [Sfx.Repair] = 0.5f, [Sfx.LevelUp] = 0.55f,
             [Sfx.ShrineBuild] = 0.45f, [Sfx.ShrineReveal] = 0.6f, [Sfx.PackTear] = 0.5f, [Sfx.Shards] = 0.4f,
-            [Sfx.Shiny] = 0.55f,
+            [Sfx.Shiny] = 0.55f, [Sfx.Tab] = 0.55f, [Sfx.Toggle] = 0.55f, [Sfx.Reveal] = 0.7f,
         };
 
         private readonly System.Random _noise;
@@ -144,6 +153,9 @@ namespace GaliosDen.Game.Audio
                 [Sfx.Dum] = DarbukaDum(),
                 [Sfx.Tek] = Tek(),
                 [Sfx.Ratchet] = Ratchet(),
+                [Sfx.Tab] = Tek(),
+                [Sfx.Toggle] = Tek(),
+                [Sfx.Reveal] = DarbukaDum(),
                 [Sfx.Slam] = Mix(Mix(Render(1.0f, t => Dum(t, 52f) * 0.8f + Knock(t, 520f, 10f) * 0.65f), Slap(0.2f, 1300f, 1.6f)), Scale(Jingles(0.8f), 0.25f)),
                 [Sfx.Swing] = Swish(0.2f, 500f, 2000f),
                 [Sfx.Hit] = Hit(880f, 520f),

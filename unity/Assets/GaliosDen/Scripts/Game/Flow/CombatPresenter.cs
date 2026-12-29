@@ -1666,7 +1666,7 @@ namespace GaliosDen.Game.Flow
         /// <summary>The ability was pressed out of turn: it waits for the hero's turn.</summary>
         public void AbilityQueued()
         {
-            _c.Sound.Play(Sfx.Tek, 0.5f, 1.2f);
+            _c.Sound.Play(Sfx.Toggle, 0.5f);
             _c.Popups.Float("ON YOUR TURN", _c.Hero.Focus + Vector3.up * 0.9f, UiColors.Magic, 44, 100f, 0.8f);
         }
 
