@@ -119,7 +119,13 @@ namespace GaliosDen.Game.UI
             _title.fontSizeMin = UiSpace.MinText;
             _title.fontSizeMax = _title.fontSize;
             var hit = _chip.GetComponent<Image>();
-            if (hit == null) hit = _chip.gameObject.AddComponent<Image>();
+            if (hit == null)
+            {
+                // Only there to be tapped: the row's own layers draw the chip, and a white one showed at its round corners.
+                hit = _chip.gameObject.AddComponent<Image>();
+                hit.color = Color.clear;
+            }
+
             hit.raycastTarget = true;
             var button = _chip.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;

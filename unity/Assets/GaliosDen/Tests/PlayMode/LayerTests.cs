@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using GaliosDen.Core.Lineage;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Runs;
@@ -28,6 +29,20 @@ namespace GaliosDen.Game.Tests
             Assert.That(overlay.GetSiblingIndex(), Is.GreaterThan(root.GetSiblingIndex()), when + ": lessons and toasts are drawn under " + screen);
             Assert.That(fader.GetSiblingIndex(), Is.GreaterThan(overlay.GetSiblingIndex()), when + ": the fade to black is drawn under the sheets");
             Assert.That(fader.GetSiblingIndex(), Is.GreaterThan(UiHarness.Find("TipChip").transform.GetSiblingIndex()), when + ": the fade to black is drawn under the tip");
+        }
+
+        [UnityTest]
+        public IEnumerator A_tap_area_without_a_picture_of_its_own_is_never_seen()
+        {
+            yield return UiHarness.Load(family => UiHarness.SeedHistory(family, 3, false));
+            yield return UiHarness.Resolution(1080, 1920);
+            var chip = UiHarness.Find("TipChip").GetComponent<GaliosDen.Game.UI.TipChip>().Rect.GetComponent<UnityEngine.UI.Image>();
+            Assert.That(chip.raycastTarget, Is.True, "the tip can be tapped");
+            var white = Object.FindObjectsByType<UnityEngine.UI.Button>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Select(b => b.GetComponent<UnityEngine.UI.Image>())
+                .Where(i => i != null && i.sprite == null && i.material == i.defaultMaterial && i.color == Color.white)
+                .Select(i => i.transform.parent.name + "/" + i.name);
+            Assert.That(white, Is.Empty, "a white sheet behind the drawing, seen at its round corners");
         }
 
         [UnityTest]
