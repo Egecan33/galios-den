@@ -16759,9 +16759,6 @@ msgstr "POTANSİYEL"
 msgid "potential"
 msgstr "potansiyel"
 
-msgid "Everyone starts at {0}"
-msgstr "Herkes {0} ile başlar"
-
 msgid "Potential: 1 more season in the den to their best."
 msgstr "Potansiyel: en iyi haline inde 1 mevsim var."
 
@@ -16776,3 +16773,12 @@ msgstr "Potansiyel: şu an en iyi halinde."
 
 msgid "POWER says how deep someone is likely to go today, POTENTIAL how far they can still grow. Who stays home lives on."
 msgstr "GÜÇ, birinin bugün ne kadar derine inebileceğini; POTANSİYEL, daha ne kadar gelişebileceğini söyler. Konakta kalan sağ kalır."
+
+msgid "Depth against a plain heir: {0}"
+msgstr "Sıradan bir varise göre derinlik: {0}"
+
+msgid "Potential: lessons at home, then 1 more season in the den."
+msgstr "Potansiyel: evde dersler, sonra inde 1 mevsim daha."
+
+msgid "Potential: lessons at home, then {0} more seasons in the den."
+msgstr "Potansiyel: evde dersler, sonra inde {0} mevsim daha."

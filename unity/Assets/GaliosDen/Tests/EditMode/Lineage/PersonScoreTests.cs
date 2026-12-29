@@ -44,27 +44,71 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
-        public void Power_is_the_plain_fifty_and_what_the_page_lists()
+        public void Power_is_what_the_page_lists_put_on_the_scale()
         {
             foreach (var person in Blood)
             {
                 var parts = PersonScore.Parts(House.Bloodline, person);
                 int sum = PersonScore.Plain + parts.Sum(p => p.Points);
                 Assert.That(PersonScore.RawPower(House.Bloodline, person), Is.EqualTo(sum), person.Name);
-                Assert.That(PersonScore.Power(House.Bloodline, person), Is.EqualTo(Math.Max(1, Math.Min(99, sum))), person.Name);
+                Assert.That(PersonScore.Power(House.Bloodline, person), Is.EqualTo(PersonScore.OnScale(sum)), person.Name);
                 Assert.That(parts.Count, Is.EqualTo(2 + person.Genes.Count + person.Combos.Count), person.Name);
             }
 
             var house = Alone(out var plain, 20);
-            Assert.That(PersonScore.Power(house, plain), Is.EqualTo(50), "a plain person of an average class");
+            Assert.That(PersonScore.RawPower(house, plain), Is.EqualTo(PersonScore.Plain), "a plain person of an average class");
+        }
+
+        [Test]
+        public void The_scale_keeps_the_order_and_its_ends_are_far()
+        {
+            Assert.That(PersonScore.OnScale(PersonScore.Middle), Is.EqualTo(50));
+            int worst = GeneCatalog.All.Select(g => PersonScore.Of(g.Id)).OrderBy(p => p).Take(4).Sum() + PersonScore.Plain + PersonScore.OfMight(FamilyTuning.MightFloor);
+            int perfect = PersonScore.Of(HeroClassId.Knight, new[] { GeneId.ThickSkull, GeneId.Stonehide, GeneId.EchoBlade }, FamilyTuning.MightCap);
+            for (int raw = worst; raw <= perfect; raw++) Assert.That(PersonScore.OnScale(raw), Is.GreaterThanOrEqualTo(PersonScore.OnScale(raw - 1)), raw.ToString());
+            Assert.That(PersonScore.OnScale(perfect), Is.EqualTo(PersonScore.Most), "the three best genes, the best class and a full veteran");
+            Assert.That(PersonScore.OnScale(PersonScore.Of(HeroClassId.Knight, new[] { GeneId.ThickSkull }, 0)), Is.InRange(85, 95), "the best gene alone is not the end of the scale");
+            for (int raw = 40; raw < 62; raw++) Assert.That(PersonScore.OnScale(raw), Is.GreaterThan(PersonScore.OnScale(raw - 1)), raw + ": where real people stand, every percent shows");
+            Assert.That(PersonScore.OnScale(-500), Is.EqualTo(PersonScore.Least));
+            Assert.That(PersonScore.OnScale(500), Is.EqualTo(PersonScore.Most));
+        }
+
+        [Test]
+        public void In_real_houses_the_numbers_tell_people_apart()
+        {
+            // Forty houses play eight descents each, and everyone of the blood who is alive then is read.
+            var powers = new List<int>();
+            var ahead = new List<int>();
+            for (ulong seed = 501; seed <= 540; seed++)
+            {
+                var house = FamilySimulator.Play(seed, PilotSkill.Human, BotPolicy.Greedy(), 8).Progression.Bloodline;
+                foreach (var person in house.Living.Where(p => p.IsBlood && house.CheckSend(p) == SendCheck.Ok))
+                {
+                    powers.Add(PersonScore.Power(house, person));
+                    ahead.Add(PersonScore.Potential(house, person) - PersonScore.Power(house, person));
+                }
+            }
+
+            powers.Sort();
+            int low = powers[powers.Count / 10], middle = powers[powers.Count / 2], high = powers[powers.Count * 9 / 10];
+            TestContext.WriteLine($"{powers.Count} people: Power {low} to {high}, middle {middle}, best {powers.Last()}; Potential {ahead.Average():0.0} above it");
+            Assert.That(high - low, Is.GreaterThanOrEqualTo(20), "the people of a real house differ");
+            Assert.That(middle, Is.InRange(30, 50), "someone who has never been down has most of the way ahead");
+            Assert.That(powers.Count(p => p >= 90), Is.LessThan(powers.Count / 20), "90 is rare");
+            Assert.That(ahead.Average(), Is.GreaterThanOrEqualTo(10), "training and experience show");
         }
 
         [Test]
         public void The_page_says_what_makes_the_number_in_words()
         {
             var house = Alone(out var person, 20, GeneId.Stonehide, GeneId.Glutton);
-            Assert.That(FamilyWords.PowerParts(house, person), Is.EqualTo("Everyone starts at 50  ·  Duelist 0  ·  Stonehide +10  ·  Glutton -8  ·  Might 0"));
-            Assert.That(FamilyWords.PotentialWords(house, person), Is.EqualTo("Potential: 4 more seasons in the den to their best."));
+            Assert.That(FamilyWords.PowerParts(house, person), Is.EqualTo("Depth against a plain heir: Duelist 0%  ·  Stonehide +10%  ·  Glutton -8%  ·  Might 0%"));
+            Assert.That(FamilyWords.PotentialWords(house, person), Is.EqualTo("Potential: lessons at home, then 4 more seasons in the den."));
+            person.BirthYear = house.Year - 47;
+            Assert.That(FamilyWords.PotentialWords(house, person), Is.EqualTo("Potential: 3 more seasons in the den to their best."), "no years left for both");
+            person.BirthYear = house.Year - 20;
+            Seasoned(person, 2);
+            Assert.That(FamilyWords.PotentialWords(house, person), Is.EqualTo("Potential: 2 more seasons in the den to their best."), "who has been down takes no lessons");
             Seasoned(person, 3);
             Assert.That(FamilyWords.PotentialWords(house, person), Is.EqualTo("Potential: 1 more season in the den to their best."));
             Seasoned(person, 4);
@@ -122,11 +166,16 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
-        public void Potential_is_power_with_the_seasons_still_ahead()
+        public void Potential_is_power_with_the_lessons_and_the_seasons_still_ahead()
         {
             var house = Alone(out var person, 20);
-            Assert.That(PersonScore.Potential(house, person), Is.EqualTo(PersonScore.Plain + PersonScore.OfMight(FamilyTuning.VeteranCap)));
+            Assert.That(PersonScore.RawPotential(house, person), Is.EqualTo(PersonScore.Plain + PersonScore.OfMight(FamilyTuning.VeteranCap + FamilyTuning.TaughtMightCap)));
+            Assert.That(PersonScore.LessonsToBest(house, person), Is.True, "who was never down can still be taught");
+            Assert.That(PersonScore.Potential(house, person) - PersonScore.Power(house, person), Is.GreaterThanOrEqualTo(12), "and it is a real step up");
             Assert.That(PersonScore.SeasonsToBest(house, person), Is.EqualTo(FamilyTuning.VeteranCap));
+            Seasoned(person, 1);
+            Assert.That(PersonScore.RawPotential(house, person), Is.EqualTo(PersonScore.Plain + PersonScore.OfMight(FamilyTuning.VeteranCap)), "the first descent ends the time for lessons");
+            Assert.That(PersonScore.LessonsToBest(house, person), Is.False);
             Seasoned(person, FamilyTuning.VeteranCap);
             Assert.That(PersonScore.Potential(house, person), Is.EqualTo(PersonScore.Power(house, person)), "a full veteran is at their best");
             Assert.That(PersonScore.SeasonsToBest(house, person), Is.Zero);
@@ -156,10 +205,17 @@ namespace GaliosDen.Core.Tests
             teacher.BirthYear = house.Year - 40;
             pupil.BirthYear = house.Year - 12;
             int before = PersonScore.RawPotential(house, pupil);
+            pupil.Training = TrainingState.CutShort;
+            int never = PersonScore.RawPotential(house, pupil);
             pupil.TeacherId = teacher.Id;
             pupil.Training = TrainingState.Training;
             Assert.That(PersonScore.RawPotential(house, pupil), Is.EqualTo(PersonScore.Plain + PersonScore.OfMight(FamilyTuning.VeteranCap + Bloodline.HeadStartFrom(teacher))));
-            Assert.That(PersonScore.RawPotential(house, pupil), Is.GreaterThan(before));
+            Assert.That(PersonScore.RawPotential(house, pupil), Is.EqualTo(before), "a good teacher keeps the promise");
+            Assert.That(FamilyWords.PotentialWords(house, pupil), Is.EqualTo("Potential: lessons at home, then 4 more seasons in the den."));
+            Assert.That(PersonScore.RawPotential(house, pupil), Is.GreaterThan(never), "lessons cut short are not had again");
+            Seasoned(teacher, 1);
+            teacher.BirthYear = house.Year - 40;
+            Assert.That(PersonScore.RawPotential(house, pupil), Is.InRange(never + 1, before - 1), "a green teacher teaches less");
         }
 
         [Test]

@@ -16329,9 +16329,6 @@ msgstr "POTENCIAL"
 msgid "potential"
 msgstr "potencial"
 
-msgid "Everyone starts at {0}"
-msgstr "Todos começam com {0}"
-
 msgid "Potential: 1 more season in the den to their best."
 msgstr "Potencial: mais 1 temporada no covil para chegar ao auge."
 
@@ -16346,3 +16343,12 @@ msgstr "Potencial: já no auge."
 
 msgid "POWER says how deep someone is likely to go today, POTENTIAL how far they can still grow. Who stays home lives on."
 msgstr "PODER diz até onde alguém pode descer hoje; POTENCIAL, quanto ainda pode crescer. Quem fica em casa segue vivendo."
+
+msgid "Depth against a plain heir: {0}"
+msgstr "Profundidade em relação a um herdeiro comum: {0}"
+
+msgid "Potential: lessons at home, then 1 more season in the den."
+msgstr "Potencial: lições em casa e depois mais 1 temporada no covil."
+
+msgid "Potential: lessons at home, then {0} more seasons in the den."
+msgstr "Potencial: lições em casa e depois mais {0} temporadas no covil."

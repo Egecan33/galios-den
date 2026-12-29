@@ -86,23 +86,28 @@ namespace GaliosDen.Core.Lineage
             return $"Blood {blood}  ·  Veteran {Signed(veteran)}  ·  {effect}";
         }
 
-        /// <summary>"Everyone starts at 50 · Knight +5 · Thick Skull +45 · Might +5": what makes the Power (<see cref="PersonScore"/>).</summary>
+        /// <summary>"Depth against a plain heir: Knight +5% · Thick Skull +45% · Might +5%": what makes the Power (<see cref="PersonScore"/>).</summary>
         public static string PowerParts(Bloodline bloodline, Heir person)
         {
-            var said = new List<string> { Loc.Format("Everyone starts at {0}", ("0", PersonScore.Plain)) };
-            foreach (var part in PersonScore.Parts(bloodline, person)) said.Add(Loc.T(part.Name) + " " + Signed(part.Points));
-            return Loc.Join("  ·  ", said);
+            var said = new List<string>();
+            foreach (var part in PersonScore.Parts(bloodline, person)) said.Add(Loc.T(part.Name) + " " + Signed(part.Points) + "%");
+            return Loc.Format("Depth against a plain heir: {0}", ("0", Loc.Join("  ·  ", said)));
         }
 
-        /// <summary>How far off the Potential is: in seasons, in lessons, or reached.</summary>
+        /// <summary>What is left to the Potential: lessons, seasons, both, or nothing.</summary>
         public static string PotentialWords(Bloodline bloodline, Heir person)
         {
             int seasons = PersonScore.SeasonsToBest(bloodline, person);
+            if (PersonScore.LessonsToBest(bloodline, person))
+            {
+                if (seasons == 0) return "Potential: at their best once the lessons end.";
+                if (seasons == 1) return "Potential: lessons at home, then 1 more season in the den.";
+                return Loc.Format("Potential: lessons at home, then {0} more seasons in the den.", ("0", seasons));
+            }
+
             if (seasons == 1) return "Potential: 1 more season in the den to their best.";
             if (seasons > 1) return Loc.Format("Potential: {0} more seasons in the den to their best.", ("0", seasons));
-            return PersonScore.RawPotential(bloodline, person) > PersonScore.RawPower(bloodline, person)
-                ? "Potential: at their best once the lessons end."
-                : "Potential: at their best now.";
+            return "Potential: at their best now.";
         }
 
         private static string Signed(int value) => value > 0 ? "+" + value : value.ToString();
