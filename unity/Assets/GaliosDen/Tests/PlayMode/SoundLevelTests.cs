@@ -30,12 +30,12 @@ namespace GaliosDen.Game.Tests
         public IEnumerator The_effects_slider_turns_down_every_voice_and_the_ambience_and_nothing_of_the_music()
         {
             // A game left open by an earlier test would answer "turn the sound on" itself.
-            if (GameDirector.Current != null) Object.DestroyImmediate(GameDirector.Current.gameObject);
+            UiHarness.CloseGame();
             var go = new GameObject("Bank");
             var bank = go.AddComponent<SoundBank>();
             bank.Initialise(false);
             yield return null;
-            var ambience = go.GetComponents<AudioSource>().Single(s => s.clip != null && s.clip.name == "Cellar");
+            var ambience = go.GetComponents<AudioSource>().Single(s => s.clip != null && s.clip.name == "Den");
             float full = ambience.volume;
             Assert.That(Loudest(bank), Is.EqualTo(0.8f).Within(0.01f));
 

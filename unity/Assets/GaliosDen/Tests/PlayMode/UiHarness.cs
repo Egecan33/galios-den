@@ -52,6 +52,18 @@ namespace GaliosDen.Game.Tests
             yield return null;
         }
 
+        /// <summary>
+        /// Takes away a game an earlier test left open: its director and the fight it was in. The scene stays, and in it
+        /// the challenge would otherwise play on under the autopilot and hand its verdicts to a director that is gone.
+        /// </summary>
+        public static void CloseGame()
+        {
+            foreach (var presenter in Object.FindObjectsByType<GaliosDen.Game.Challenges.ChallengePresenter>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                Object.DestroyImmediate(presenter.gameObject);
+            var director = GaliosDen.Game.Flow.GameDirector.Current;
+            if (director != null) Object.DestroyImmediate(director.gameObject);
+        }
+
         public static void Teardown()
         {
             LaunchOptions.Override = null;
