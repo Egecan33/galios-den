@@ -7,7 +7,7 @@
 
 <a href="https://egecan33.github.io/galios-den/trailer/"><img src="docs/media/trailer-loop.webp" alt="A short loop from the Gabalio's Den trailer; opens the trailer page" width="270"></a>
 
-[Watch the trailer (72 s)](https://egecan33.github.io/galios-den/trailer/) · [portrait cut](https://egecan33.github.io/galios-den/media/gabalios-den-trailer-portrait.mp4)
+[Watch the trailer (79 s)](https://egecan33.github.io/galios-den/trailer/) · [portrait cut](https://egecan33.github.io/galios-den/media/gabalios-den-trailer-portrait.mp4)
 
 **Play it in the browser: <https://egecan33.github.io/galios-den/play/>** (built for a phone held upright; on a computer it fills the window and plays with the mouse, the keyboard or a controller).
 
