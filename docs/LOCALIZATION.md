@@ -1,6 +1,6 @@
 # Languages
 
-Gabalio's Den reads in English, Turkish (Türkçe), German (Deutsch), Spanish (Español), French (Français), Italian (Italiano) and Brazilian Portuguese (Português). The player picks one on the naming sheet the first time, or later under Settings > Language. The choice is saved with the family, and the switch is live: the Hall, an open sheet and a fight redraw at once. `&lang=tr` (or `de`, `es`, `fr`, `it`, `pt`, `en`) in the page address picks the language for the web build and its loading screen. On a first launch with nothing saved, the game takes the browser's or the phone's language when it is one of the offered ones, else English.
+Gabalio's Den reads in English, Turkish (Türkçe), German (Deutsch), Spanish (Español), French (Français), Italian (Italiano) and Brazilian Portuguese (Português). The player picks one on the naming sheet the first time, or later under Settings > Language. The choice is saved with the family, and the switch is live: the Hall, an open sheet and a fight redraw at once. `&lang=tr` (or `de`, `es`, `fr`, `it`, `pt`, `en`) in the page address picks the language for the web build and its loading screen. On a first launch with nothing saved, the game starts in English on every device.
 
 Turkish was written and edited to read as a Turkish writer would write it. The German, Spanish, French, Italian and Portuguese tables were written and edited with the same care, but **no native speaker has reviewed them yet**.
 

@@ -227,7 +227,7 @@
       [0.64, "Waking the Gatekeeper"],
       [0.9, "Raising the gate"]
     ];
-    // The loading screen in the game's language: ?lang=, else the language the game last ran in, else the browser's.
+    // The loading screen in the game's language: ?lang=, else the language the game last ran in, else English.
     var words = {
       tr: { chores: ["Meşaleler yakılıyor", "Kapı zincirleri yağlanıyor", "Aile portrelerinin tozu alınıyor", "Kapı Bekçisi uyandırılıyor", "Kapı kaldırılıyor"],
             fail: "Kapı açılmadı.", check: "Bağlantını kontrol et, sonra yeniden dene.", retry: "Yeniden dene", label: "Oyun yükleniyor" },
@@ -248,13 +248,6 @@
       var query = /[?&]lang=([a-zA-Z]{2})/.exec(window.location.search || "");
       if (query) lang = query[1].toLowerCase();
       if (!lang) { try { lang = window.localStorage.getItem("galiosden.lang") || ""; } catch (e) {} }
-      if (!lang) {
-        var tags = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
-        for (var t = 0; t < tags.length && !lang; t++) {
-          var code = String(tags[t]).slice(0, 2).toLowerCase();
-          if (words[code] || code === "en") lang = code;
-        }
-      }
       var w = words[lang];
       if (!w) return;
       document.documentElement.lang = lang;

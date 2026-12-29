@@ -291,11 +291,12 @@ namespace GaliosDen.Game.Platform
         public string Language { get; private set; }
 
         /// <summary>
-        /// Whether a family with no language yet takes the device's. On for
-        /// players; off for options made by <see cref="Create"/>, so tests
-        /// name their heirs the same on every machine (the classic pack).
+        /// The language a family with none yet starts in: English on every
+        /// device, and the naming sheet offers the others. Null for options
+        /// made by <see cref="Create"/>, so tests name their heirs from the
+        /// classic pack.
         /// </summary>
-        public bool UseDeviceLanguage { get; private set; } = true;
+        public string FirstLanguage { get; private set; } = Languages.English;
 
         /// <summary>
         /// The switch for the "Name your house" sheet: when on, a family
@@ -437,7 +438,7 @@ namespace GaliosDen.Game.Platform
             new LaunchOptions
             {
                 Lab = true, LabPick = pick, LabDepth = Mathf.Max(1, depth), LabGenes = genes, Autopilot = autopilot, Speed = speed, Seed = seed, Fresh = true,
-                UseDeviceLanguage = false, NameHouse = false, Scenes = false,
+                FirstLanguage = null, NameHouse = false, Scenes = false,
             };
 
         /// <summary>
@@ -453,7 +454,7 @@ namespace GaliosDen.Game.Platform
             string saveSlot = null, bool scenes = false) =>
             new LaunchOptions
             {
-                Autopilot = autopilot, Speed = speed, Seed = seed, Fresh = fresh, NameHouse = nameHouse, UseDeviceLanguage = false, SaveSlot = saveSlot, Scenes = scenes,
+                Autopilot = autopilot, Speed = speed, Seed = seed, Fresh = fresh, NameHouse = nameHouse, FirstLanguage = null, SaveSlot = saveSlot, Scenes = scenes,
                 Language = Languages.IsSupported(language) ? Languages.Normalize(language) : null,
             };
 

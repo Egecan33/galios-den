@@ -401,6 +401,15 @@ namespace GaliosDen.Game.Tests
             Assert.That(new SaveService(Slot).Load().SavedLanguage, Is.Empty);
         }
 
+        /// <summary>A new player meets the game in English, whatever the phone or browser speaks; the naming sheet offers the other languages.</summary>
+        [Test]
+        public void A_new_family_starts_in_English_on_every_device()
+        {
+            Assert.That(LaunchOptions.Read().FirstLanguage, Is.EqualTo("en"));
+            string page = System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath, "WebGLTemplates/GaliosDen/index.html"));
+            Assert.That(page, Does.Not.Contain("navigator.language"), "the loading screen starts in English too");
+        }
+
         [Test]
         public void The_device_language_becomes_one_of_the_seven()
         {
