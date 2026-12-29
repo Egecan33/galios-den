@@ -36,6 +36,11 @@ unity/*.slnx
 unity/.vsconfig
 unity/Assets/Plugins/Editor/JetBrains*
 
+unity/.utmp/
+
+# Local copy of a server (wrangler dev)
+.wrangler/
+
 # .NET test runner for the Unity core
 unity/CoreTests/bin/
 unity/CoreTests/obj/
