@@ -5,6 +5,7 @@ using GaliosDen.Core.Combat;
 using GaliosDen.Core.Combat.Patterns;
 using GaliosDen.Core.Gear;
 using GaliosDen.Core.Lineage;
+using GaliosDen.Core.Live;
 using GaliosDen.Core.Meta;
 using GaliosDen.Core.Model;
 using GaliosDen.Core.Modes;
@@ -180,6 +181,13 @@ namespace GaliosDen.Game.Flow
             context.Fx.HeavyBlow += SceneGrade.Blow;
 
             var family = context.Progression;
+            // The online boards, when this build has a service (or the session names a local test one).
+            if (OnlineConfig.TryGet(context.Options, out string boardsUrl, out string boardsKey))
+            {
+                var transport = BoardTransport.Create(boardsUrl, boardsKey);
+                LiveBoards.RemoteFor = f => new SupabaseLeaderboards(transport, f.Live);
+            }
+
             HouseStyle.Use(family.Live.Wardrobe);
             _presenter.WalkingIn = _challenges.StandApart;
             HeroLooks.Year = () => Family.Bloodline.Year;
@@ -229,7 +237,7 @@ namespace GaliosDen.Game.Flow
             WebBridge.WatchPage();
             context.Hall.ChooseHeir += () => Begin(ToPicker());
             context.Hall.GrowthContinue += () => Begin(ToPicker());
-            context.Hall.OpenSettings += () => context.Settings.Show(!Muted, family.ReducedMotion, family.Haptics, family.Tips, family.VisualCues, family.MusicVolume, family.EffectsVolume);
+            context.Hall.OpenSettings += () => context.Settings.Show(!Muted, family.ReducedMotion, family.Haptics, family.Tips, family.VisualCues, family.MusicVolume, family.EffectsVolume, family.OnlineBoards);
             context.Settings.TipsChanged += on => family.Tips = on;
             LessonCard.TipsOn = () => family.Tips;
             // Pacing the lessons (DESIGN, "Pacing the lessons"): one budget at the one gate every card passes.
@@ -306,6 +314,8 @@ namespace GaliosDen.Game.Flow
                 family.Graphics = (int)choice;
                 GraphicsQuality.Choose(choice);
             };
+            // Off, the boards are this device's own: nothing is sent or fetched from then on.
+            context.Settings.OnlineChanged += on => family.OnlineBoards = on;
             context.Settings.HapticsChanged += on =>
             {
                 family.Haptics = on;
@@ -1800,8 +1810,9 @@ namespace GaliosDen.Game.Flow
         /// </summary>
         private void SubmitBoards(RunSummary summary)
         {
-            if (summary == null || LiveBoards.Remote == null) return;
+            if (summary == null) return;
             var boards = LiveBoards.For(Family);
+            if (!boards.HasRemote) return;
             boards.Flush();
             foreach (var move in summary.Live.Boards)
             {

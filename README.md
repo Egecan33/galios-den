@@ -65,7 +65,7 @@ The full rules and every number are in [`unity/DESIGN.md`](unity/DESIGN.md).
 - **Pact of Damnation.** Once a Bloodline heir has felled the Bone Colossus (the third boss, floor 9), the family can swear 20 optional conditions that make the den crueler, each worth Blight points, for better gold, loot and score.
 - **Today.** A daily gift, three deeds drawn from the date, a rule of the day, a 50-rank House Rank, 28-day seasons and a wardrobe of looks. All of it follows the UTC date. Nothing is sold and nothing is lost by skipping days.
 - **Modes.** Bloodline, Daily Den (the same heir and den for everyone, no manor), Boss Rush, Gauntlet, Classic (the original rules) and a Training Yard.
-- **Local leaderboards.** Five boards, ranked against simulated rival houses. Online boards are planned and written up in [`docs/LEADERBOARDS.md`](docs/LEADERBOARDS.md), but the game contacts no server.
+- **Online leaderboards.** Five boards where your house stands next to other players' (house name and score only), with simulated rival houses filling thin boards. They work offline on the device too, and Settings turns the online part off. Built on a Supabase project; see [`docs/LEADERBOARDS.md`](docs/LEADERBOARDS.md) for what is sent and the server's checks (the hosted project is not created yet, so released builds still show the device's own boards).
 
 **Teaching and polish**
 - **Lessons.** A rule is taught once, the first time it appears, on a short card with a small moving picture.
@@ -168,7 +168,7 @@ docs/trailer/                   the trailer page (videos in docs/media/)
 docs/GAME_RULES.md              the shared base rules
 docs/BALANCE.md                 balance report from simulated runs
 docs/MOBILE.md                  iOS and Android: what is ready, what is not, store forms
-docs/LEADERBOARDS.md            the plan for online boards
+docs/LEADERBOARDS.md            the online boards: schema, checks, client
 docs/GALLERY.md                 screenshots, renders and concept art
 docs/media, docs/gallery        images used by the README and the gallery
 docs/privacy.html               privacy policy (English and Turkish)

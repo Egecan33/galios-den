@@ -140,7 +140,7 @@ namespace GaliosDen.Editor
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel25;
             PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
             PlayerSettings.Android.bundleVersionCode = buildNumber;
-            PlayerSettings.Android.forceInternetPermission = false; // the game never goes online
+            PlayerSettings.Android.forceInternetPermission = true; // the online boards (docs/LEADERBOARDS.md); declared, not left to Unity to guess
             PlayerSettings.Android.forceSDCardPermission = false;
             PlayerSettings.Android.startInFullscreen = true;
             PlayerSettings.Android.renderOutsideSafeArea = true; // the world draws under a cutout; SafeAreaFitter keeps the interface out of it

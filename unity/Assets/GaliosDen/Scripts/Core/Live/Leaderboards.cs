@@ -259,8 +259,9 @@ namespace GaliosDen.Core.Live
     /// <summary>A ranked slice of a board.</summary>
     public sealed class BoardPage
     {
-        public BoardPage(BoardId board, IReadOnlyList<LeaderboardEntry> entries, int firstRank, int playerRank, int total, bool offline)
+        public BoardPage(BoardId board, IReadOnlyList<LeaderboardEntry> entries, int firstRank, int playerRank, int total, bool offline, LeaderboardEntry player = null)
         {
+            Player = player;
             Board = board;
             Entries = entries ?? Array.Empty<LeaderboardEntry>();
             FirstRank = Math.Max(1, firstRank);
@@ -284,6 +285,9 @@ namespace GaliosDen.Core.Live
 
         /// <summary>Served by the local boards because the online ones did not answer.</summary>
         public bool Offline { get; }
+
+        /// <summary>The player's own line when it is below <see cref="Entries"/> (online pages); null otherwise.</summary>
+        public LeaderboardEntry Player { get; }
     }
 
     /// <summary>What a submission did.</summary>
@@ -509,6 +513,12 @@ namespace GaliosDen.Core.Live
         /// <summary>True once a remote call has timed out or failed, until one succeeds.</summary>
         public bool Offline { get; private set; }
 
+        /// <summary>Whether an online service stands behind these boards (off when the player switched it off).</summary>
+        public bool HasRemote => _remote != null;
+
+        /// <summary>The last online page of each board this session, so a board opens at once with it.</summary>
+        public OnlineBoardCache Cache { get; } = new OnlineBoardCache();
+
         /// <summary>Calls waiting for the network.</summary>
         public int Waiting => _pending.Count;
 
@@ -604,7 +614,9 @@ namespace GaliosDen.Core.Live
                 }
 
                 Offline = false;
-                done?.Invoke(page.Total < MinField ? Padded(board, page, count) : page);
+                var shown = page.Total < MinField ? Padded(board, page, count) : page;
+                Cache.Put(shown);
+                done?.Invoke(shown);
             });
         }
 
@@ -612,6 +624,7 @@ namespace GaliosDen.Core.Live
         private BoardPage Padded(BoardId board, BoardPage page, int count)
         {
             var all = new List<LeaderboardEntry>(page.Entries);
+            if (page.Player != null) all.Add(page.Player);
             foreach (var rival in _local.Field(board))
             {
                 if (all.Count >= MinField) break;

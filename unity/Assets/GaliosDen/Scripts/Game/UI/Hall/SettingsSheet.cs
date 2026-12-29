@@ -28,6 +28,7 @@ namespace GaliosDen.Game.UI
         private SwitchView _visualCues;
         private ResetProgressSheet _resetAll;
         private CarvedButton _resetAllButton;
+        private SwitchView _online;
         private RectTransform _confirmPanel;
         private TextMeshProUGUI _confirmBody;
         private CarvedButton _confirmYes;
@@ -78,6 +79,9 @@ namespace GaliosDen.Game.UI
         /// <summary>The founder's name, for the second question.</summary>
         public Func<string> FounderName { get; set; }
 
+        /// <summary>The player turned the online boards on or off.</summary>
+        public event Action<bool> OnlineChanged;
+
         /// <summary>The player confirmed that every first-time card should show again.</summary>
         public event Action TipsReset;
 
@@ -127,7 +131,7 @@ namespace GaliosDen.Game.UI
         private static float RowY(int index, int group) => FirstRowY - index * RowStep - group * GroupGap;
 
         /// <summary>The card's height: the ordinary rows, a gap, the dangerous row, then CREDITS and DONE. A 390 by 664 page shows it at full size.</summary>
-        public const float CardHeight = 1764f;
+        public const float CardHeight = 1892f;
 
         private void Build()
         {
@@ -186,12 +190,16 @@ namespace GaliosDen.Game.UI
             {
                 if (!_syncing) TipsChanged?.Invoke(on);
             });
-            ResetRow(RowY(8, 1));
-            LinkRow(_card, "BackupRow", RowY(9, 2), IconId.Manor, "Save backup",
+            _online = Row(RowY(8, 1), IconId.House, "Online", "Boards with other players, cloud save", on =>
+            {
+                if (!_syncing) OnlineChanged?.Invoke(on);
+            });
+            ResetRow(RowY(9, 1));
+            LinkRow(_card, "BackupRow", RowY(10, 2), IconId.Manor, "Save backup",
                 DeviceFiles.Current.Forgets ? "This browser clears it after a week away" : "Take your house to another device", () => Backup.Show());
             // Apart from the ordinary rows, in red: the one that cannot be undone.
-            _ui.Chrome.Divider(_card, new Vector2(0.5f, 1f), new Vector2(0, RowY(9, 2) - 80f), 700f, 0.35f);
-            ResetAllRow(RowY(10, 2) - 34f);
+            _ui.Chrome.Divider(_card, new Vector2(0.5f, 1f), new Vector2(0, RowY(10, 2) - 80f), 700f, 0.35f);
+            ResetAllRow(RowY(11, 2) - 34f);
             _ui.Chrome.Button(_card, "CreditsRow", "CREDITS", new Vector2(0.5f, 0f), new Vector2(-230, 88), new Vector2(440, 112), ButtonKind.Secondary, () =>
             {
                 Close();
@@ -492,9 +500,13 @@ namespace GaliosDen.Game.UI
             PlaceChevron();
         }
 
-        public void Show(bool soundOn, bool reducedMotion, bool haptics = true, bool tips = true, bool visualCues = false, int music = 100, int effects = 100)
+        /// <summary>The online switch (tests).</summary>
+        public SwitchView OnlineSwitch => _online;
+
+        public void Show(bool soundOn, bool reducedMotion, bool haptics = true, bool tips = true, bool visualCues = false, int music = 100, int effects = 100, bool online = true)
         {
             _syncing = true;
+            _online.Set(online, true);
             ShowLevels(soundOn, music, effects);
             _motion.Set(reducedMotion, true);
             if (_haptics != null) _haptics.Set(haptics, true);

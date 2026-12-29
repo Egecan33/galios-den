@@ -140,7 +140,7 @@ The web build behaves as before: every phone-only behaviour above is switched on
 | Version / build | 1.0.0 / 1 (iOS build number and Android version code) |
 | Orientation | Portrait only; status bar hidden |
 | iOS | IL2CPP, ARM64, iOS 15.0 or later, iPhone and iPad, requires full screen, other apps' audio keeps playing, launch screen in one plain colour, the first swipe from the bottom edge only wakes the home bar |
-| Android | IL2CPP, ARM64 and ARMv7, Android 7.1 (API 25) or later, target API "highest installed", OpenGL ES 3, App Bundle (AAB), no forced internet or storage permission |
+| Android | IL2CPP, ARM64 and ARMv7, Android 7.1 (API 25) or later, target API "highest installed", OpenGL ES 3, App Bundle (AAB), internet permission declared (the online leaderboards), no storage permission |
 | Splash and launch colour | `#1B1426`, the dusk colour the game opens on |
 | Quality level | Medium on phones (Unity's default); the lights, shadows and anti-aliasing that matter are set in code |
 | Packages | `com.unity.modules.androidjni` added (needed to talk to the Android vibrator) |
@@ -170,7 +170,7 @@ Unity only has per-size icon slots for a platform whose module is installed. The
 `unity/Assets/Plugins/iOS/PrivacyInfo.xcprivacy` says three things:
 
 - **No tracking** (`NSPrivacyTracking` false, no tracking domains).
-- **No collected data** (`NSPrivacyCollectedDataTypes` empty).
+- **Two collected data types, for the online leaderboards** (`NSPrivacyCollectedDataTypes`): *Gameplay Content* (the run's score, floor, Blight, board) and *User ID* (the house name shown on the board, and the random game id the board keeps a hash of). Both are linked to that random id (not to a person), not used for tracking, and collected for *App Functionality* only. See `docs/LEADERBOARDS.md`.
 - **Four "required reason" APIs**, which Apple wants explained even when nothing leaves the device:
 
 | API category | Reason | Why the app touches it |
@@ -241,13 +241,13 @@ Close the Unity editor first: two Unity processes cannot share one project. The 
 
 The facts every answer rests on:
 
-- The game sends nothing anywhere. The project contains no ads, analytics, crash-reporting or networking package, and every Unity service is off. The one use of Unity's request API is the music player, which reads the game's own music files (from the address that served the game on the web, from the app's own files on a phone).
+- The game sends one thing: the online leaderboards (`docs/LEADERBOARDS.md`). When a run sets a best, it sends the house name, the run's score, floor, Blight and whether it escaped, the board and its period, and a random game id made on the device; when a board opens, it asks for that board's top. They go to the game's own Supabase project in the EU, which stores the id only as a hash and stores no IP address. Settings > Online boards turns this off (then nothing is sent or fetched). The project contains no ads, analytics or crash-reporting package, and every Unity service is off. The other use of Unity's request API is the music player, which reads the game's own music files.
 - It has no accounts, no chat, no user content and no links out of the app.
 - Nothing can be bought with real money. Gold is earned by playing.
 - The Shrine and the item packs (gear, now on `main`) are paid for with that in-game gold only. Sigils, the other currency, come only from play and buy cosmetic looks. Their drop rates are shown in the game: on the shrine and on each pack's card.
 - The save is a file on the device.
 
-One check turns the first fact from "the code says so" into something you have seen: after the first Android build, open the bundle in Play Console (App bundle explorer > Permissions) and look for `android.permission.INTERNET`. The build does not force it (`forceInternetPermission` is off), but Unity can add it by itself when the code uses its request API, and the music player does. If it is listed, the answers below still hold, because nothing is sent, but the "no network" statement needs rewording. `VIBRATE` is the other permission expected.
+After the first Android build, open the bundle in Play Console (App bundle explorer > Permissions): `android.permission.INTERNET` is there on purpose (`MobileBuild` sets `forceInternetPermission`, because the online leaderboards need the network), and `VIBRATE` is the other permission expected.
 
 Store questionnaires change wording often. The answers below follow from the facts above; read each question as it is worded on the day.
 
@@ -259,7 +259,7 @@ Store questionnaires change wording often. The answers below follow from the fac
 | Primary / secondary category | Games: Action / Games: Role Playing |
 | Price | Free, all countries you choose |
 | Content rights | Does not contain, show or access third-party content |
-| App Privacy ("nutrition label") | **Data Not Collected**. Privacy policy URL: `https://egecan33.github.io/galios-den/privacy.html` |
+| App Privacy ("nutrition label") | **Data collected**: *User Content > Gameplay Content* (scores) and *Identifiers > User ID* (the house name and the random game id). For each: used for **App Functionality** only; **linked to the user** (to the random game id, the conservative answer); **not used for tracking**. Same as the privacy manifest. Privacy policy URL: `https://egecan33.github.io/galios-den/privacy.html` |
 | Tracking / IDFA | No. The app does not use the advertising identifier |
 | Export compliance | No encryption beyond the operating system's own; the build already declares `ITSAppUsesNonExemptEncryption = NO` |
 | Sign-in information for review | Not needed: no account |
@@ -297,7 +297,7 @@ Store questionnaires change wording often. The answers below follow from the fac
 | App access | All functionality is available without special access |
 | Ads | No, the app does not contain ads |
 | Target audience and content | **13 and over** only. The game is not made for children, and choosing a younger group brings the Families policy with it |
-| Data safety | Does the app collect or share any of the required user data types? **No**. (Then there is nothing to say about encryption or deletion) |
+| Data safety | Collects: **App activity > Other user-generated content** (the house name, shown on the leaderboards), **App activity > Other actions** (scores on the leaderboards) and **Device or other IDs** (the random game id, kept as a hash). Purpose: **App functionality**. Not shared with third parties (Supabase is a service provider). Collection is **optional** (Settings > Online boards). Encrypted in transit (HTTPS). Deletion: on request through the issue page named in the privacy policy, and day boards delete themselves after about a week |
 | Advertising ID | The app does not use an advertising ID |
 | News app; health app; financial features; government app | No to each |
 | In-app products | None |
@@ -313,7 +313,7 @@ Store questionnaires change wording often. The answers below follow from the fac
 | Controlled substances (drugs, alcohol, tobacco) | No |
 | Gambling, including simulated gambling with real or virtual stakes | No |
 | Can players buy digital goods with real money, including random items? | No |
-| Can users interact or exchange content with each other? | No |
+| Can users interact or exchange content with each other? | Only through the leaderboards: other players see a house name (letters only, a filter for offensive words) and a score. No chat, no messages. Answer as the questionnaire words "shares user-chosen names" on the day |
 | Does the app share the user's location? | No |
 | Does the app allow unrestricted internet access? | No |
 
@@ -402,6 +402,6 @@ Not verified, because no iOS or Android module, Xcode or device was available:
 | Backgrounding | Take a call or pull down the notification shade in the middle of a parry: the game should be on the pause screen when you return, with the save intact |
 | Android back | Back in a run pauses; back again resumes; back in the Hall with nothing open leaves the app without losing anything |
 | The merged privacy manifest | In the exported Xcode project, open the final `PrivacyInfo.xcprivacy` and check it holds the four reasons once each |
-| Permissions in the AAB | Only `VIBRATE`; no `INTERNET` |
+| Permissions in the AAB | `INTERNET` (the online leaderboards) and `VIBRATE`; nothing else |
 | Build size | Play warns above 200 MB for the base module; the web build is far below that, but check |
 | The store questionnaires | Their wording on the day, against the answers above |

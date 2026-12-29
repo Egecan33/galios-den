@@ -105,7 +105,7 @@ namespace GaliosDen.Platform.Tests
             Assert.That(PlayerSettings.Android.targetArchitectures & AndroidArchitecture.ARM64, Is.EqualTo(AndroidArchitecture.ARM64));
             Assert.That(PlayerSettings.Android.minSdkVersion, Is.EqualTo(AndroidSdkVersions.AndroidApiLevel25));
             Assert.That(PlayerSettings.Android.targetSdkVersion, Is.EqualTo(AndroidSdkVersions.AndroidApiLevelAuto));
-            Assert.That(PlayerSettings.Android.forceInternetPermission, Is.False);
+            Assert.That(PlayerSettings.Android.forceInternetPermission, Is.True, "the online boards need the network");
         }
 
         [Test]
@@ -142,7 +142,7 @@ namespace GaliosDen.Platform.Tests
         }
 
         [Test]
-        public void The_privacy_manifest_declares_no_tracking_and_no_collected_data()
+        public void The_privacy_manifest_declares_no_tracking_and_only_the_leaderboard_data()
         {
             string path = Path.Combine(Application.dataPath, "Plugins", "iOS", "PrivacyInfo.xcprivacy");
             Assert.That(File.Exists(path), Is.True);
@@ -157,7 +157,20 @@ namespace GaliosDen.Platform.Tests
 
             Assert.That(values["NSPrivacyTracking"].Name, Is.EqualTo("false"));
             Assert.That(values["NSPrivacyTrackingDomains"].ChildNodes.Count, Is.EqualTo(0));
-            Assert.That(values["NSPrivacyCollectedDataTypes"].ChildNodes.Count, Is.EqualTo(0));
+            // The online leaderboards: scores (gameplay content) and the house name with the random game id (user id),
+            // for the app's own functionality, never for tracking (docs/LEADERBOARDS.md).
+            var collected = values["NSPrivacyCollectedDataTypes"].SelectNodes("dict");
+            var types = new List<string>();
+            foreach (XmlNode type in collected)
+            {
+                var fields = new Dictionary<string, XmlNode>();
+                foreach (XmlNode key in type.SelectNodes("key")) fields[key.InnerText] = key.NextSibling;
+                types.Add(fields["NSPrivacyCollectedDataType"].InnerText);
+                Assert.That(fields["NSPrivacyCollectedDataTypeTracking"].Name, Is.EqualTo("false"));
+                Assert.That(fields["NSPrivacyCollectedDataTypePurposes"].InnerText, Is.EqualTo("NSPrivacyCollectedDataTypePurposeAppFunctionality"));
+            }
+
+            Assert.That(types, Is.EquivalentTo(new[] { "NSPrivacyCollectedDataTypeGameplayContent", "NSPrivacyCollectedDataTypeUserID" }));
 
             // Every required-reason API it names comes with a reason.
             var apis = values["NSPrivacyAccessedAPITypes"].SelectNodes("dict");

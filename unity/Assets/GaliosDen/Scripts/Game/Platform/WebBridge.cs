@@ -412,6 +412,15 @@ namespace GaliosDen.Game.Platform
         /// </summary>
         public bool Lessons { get; set; }
 
+        /// <summary>
+        /// A local online-boards service for this session (<c>?boards=http://127.0.0.1:54371</c>);
+        /// only an address on this machine is taken (<see cref="OnlineConfig.IsLocal"/>).
+        /// </summary>
+        public string BoardsUrl { get; set; }
+
+        /// <summary>The key for <see cref="BoardsUrl"/> (<c>?boardsKey=...</c>).</summary>
+        public string BoardsKey { get; set; }
+
         /// <summary>Set by tests before the scene loads; wins over the URL.</summary>
         public static LaunchOptions Override { get; set; }
 
@@ -473,6 +482,8 @@ namespace GaliosDen.Game.Platform
             if (p.TryGetValue("house", out var house) && int.TryParse(house, out var h)) options.House = Mathf.Clamp(h, 2, 24);
             if (p.TryGetValue("muted", out var muted) && muted != "0" && muted != "false") options.Muted = true;
             if (p.TryGetValue("lessons", out var lessons) && lessons != "0" && lessons != "false") options.Lessons = true;
+            if (p.TryGetValue("boards", out var boards) && OnlineConfig.IsLocal(boards)) options.BoardsUrl = boards;
+            if (p.TryGetValue("boardsKey", out var boardsKey)) options.BoardsKey = boardsKey;
             if (p.TryGetValue("lab", out var lab) && lab != "0" && lab != "false")
             {
                 options.Lab = true;

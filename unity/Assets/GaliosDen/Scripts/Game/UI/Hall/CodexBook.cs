@@ -957,6 +957,9 @@ namespace GaliosDen.Game.UI
             entry = HousePage(family, "boards", "Fair and Open Boards", LiveLesson.Boards, "BOARDS");
             entry.Fact("Fair", "The Daily Den. The same heir, den and rule for everyone; no manor, gear or perks.");
             entry.Fact("Open", "Class, week and season boards, from real Bloodline runs with everything the family has built.");
+            entry.Fact("Online", "Your best on each board is shared with other players: your house name and the run's score, floor and Blight. Nothing else.");
+            entry.Fact("Rivals", "Rival houses of Gabalio's Den fill a board until enough players arrive. Without a connection, the board shows this device only.");
+            entry.Fact("Off", family.OnlineBoards ? "Settings > Online boards turns sharing off; then nothing is sent or fetched." : "Online boards are off in Settings: nothing is sent or fetched.");
             yield return entry;
 
             entry = HousePage(family, "hearth", "The Hearth", LiveLesson.Hearth, "STREAK " + live.Hearth.ShownStreak(live.Day));

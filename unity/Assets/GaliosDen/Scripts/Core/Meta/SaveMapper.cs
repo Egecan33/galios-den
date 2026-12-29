@@ -31,6 +31,8 @@ namespace GaliosDen.Core.Meta
         public int Graphics;
         public string HallMusic = string.Empty;
         public readonly HashSet<string> SkippedLessons = new HashSet<string>();
+        public bool OnlineOff;
+        public bool OnlineNoticeSeen;
 
         /// <summary>The saved language code; empty until one is chosen or read from the device.</summary>
         public string Language = string.Empty;
@@ -118,6 +120,8 @@ namespace GaliosDen.Core.Meta
             {
                 if (!string.IsNullOrEmpty(id)) state.SkippedLessons.Add(id);
             }
+            state.OnlineOff = settings.onlineOff;
+            state.OnlineNoticeSeen = settings.onlineNoticeSeen;
 
             foreach (var record in Items(data.heirlooms))
             {
@@ -186,6 +190,8 @@ namespace GaliosDen.Core.Meta
                     graphics = state.Graphics,
                     hallMusic = state.HallMusic ?? string.Empty,
                     skippedLessons = state.SkippedLessons.OrderBy(id => id, StringComparer.Ordinal).ToList(),
+                    onlineOff = state.OnlineOff,
+                    onlineNoticeSeen = state.OnlineNoticeSeen,
                 },
                 stats = SaveStats(state.Stats),
                 manor = SaveManor(state.Manor),

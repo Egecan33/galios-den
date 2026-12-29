@@ -383,7 +383,7 @@ namespace GaliosDen.Core.Meta
             Add(Live(LiveLesson.Boards, "Fair and Open Boards", "BOARDS",
                 "FAIR boards use the same heir and the same den for everyone: only skill counts.",
                 "OPEN boards take your real Bloodline runs, with your manor and gear.",
-                "Rival houses fill the boards until real players arrive."));
+                "Online, your house name and score join other players'. Rival houses fill in. Settings can turn it off."));
             Add(Live(LiveLesson.Wardrobe, "Sigils and the Wardrobe", "WEAR",
                 "Sigils are earned in play, never bought. Spend them on crests, cloaks and trails.",
                 "Tap an item to see it on your heir before you buy it.",

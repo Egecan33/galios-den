@@ -15,6 +15,9 @@ namespace GaliosDen.Core.Live
     public sealed class LiveRecord
     {
         public string playerId;
+
+        /// <summary>The random id the online boards know this save by (only its hash is stored there).</summary>
+        public string deviceId;
         public int latestDay = int.MinValue;
         public int sigils;
         public int renown;
@@ -114,6 +117,7 @@ namespace GaliosDen.Core.Live
             var r = new LiveRecord
             {
                 playerId = live.PlayerId,
+                deviceId = live.DeviceId,
                 latestDay = live.Guard.LatestDay,
                 sigils = live.Sigils,
                 renown = live.Renown,
@@ -166,6 +170,7 @@ namespace GaliosDen.Core.Live
         {
             r = r ?? new LiveRecord();
             live.PlayerId = string.IsNullOrEmpty(r.playerId) ? NewPlayerId(idRandom()) : r.playerId;
+            live.DeviceId = OnlineRules.IsDeviceId(r.deviceId) ? r.deviceId : null;
             if (r.latestDay != int.MinValue) live.Guard.Restore(r.latestDay);
             live.Sigils = Math.Max(0, r.sigils);
             live.Renown = Math.Max(0, r.renown);

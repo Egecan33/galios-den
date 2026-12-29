@@ -112,6 +112,12 @@ namespace GaliosDen.Core.Meta
 
         /// <summary>Lessons that would have been shown while the tips were off (still unread in the Codex).</summary>
         public List<string> skippedLessons = new List<string>();
+
+        /// <summary>Stored as "off" so a save from before the online boards reads as on (the default).</summary>
+        public bool onlineOff;
+
+        /// <summary>The board has said once that the house name and score are shared online.</summary>
+        public bool onlineNoticeSeen;
     }
 
     [Serializable]
