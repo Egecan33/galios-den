@@ -32,9 +32,6 @@ namespace GaliosDen.Game.Challenges.Views
         private const int Cuts = 3;
         private const float CutSeconds = 0.26f;
 
-        /// <summary>Steps of the Hicaz scale that sit well over the tonic each landed slash plays.</summary>
-        private static readonly int[] Climb = { 0, 2, 4, 7, 7, 7 };
-
         private readonly Image[] _plates = new Image[MaxBeats];
         private readonly Image[] _arrows = new Image[MaxBeats];
         private readonly Image[] _pips = new Image[MaxBeats];
@@ -313,8 +310,6 @@ namespace GaliosDen.Game.Challenges.Views
             Cut(at, _leave[i], 150f + grow, perfect ? Theme.GoldPale : Theme.Ivory, perfect ? 26f : 18f);
             _strikeGlow = 1f;
 
-            // A Perfect already climbs the scale by itself; a row of good hits climbs here.
-            if (!perfect && _run > 0) S.Feedback.Note(Climb[Mathf.Min(_run, Climb.Length - 1)], 0.3f);
             _run++;
         }
 

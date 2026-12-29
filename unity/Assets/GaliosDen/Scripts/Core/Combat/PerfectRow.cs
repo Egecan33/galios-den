@@ -22,6 +22,12 @@ namespace GaliosDen.Core.Combat
         /// <summary>The row after one more judged answer.</summary>
         public static int After(int row, StrikeJudgement judgement) => judgement == StrikeJudgement.Perfect ? row + 1 : 0;
 
+        /// <summary>One Perfect in this many has a note: a note on each rings like a bell.</summary>
+        public const int SingsEvery = 3;
+
+        /// <summary>Whether the Perfect that made the row this long has a note.</summary>
+        public static bool Sings(int row) => row > 0 && row % SingsEvery == 0;
+
         /// <summary>0 while the row is too short to show, then 1, 2 and 3.</summary>
         public static int StepOf(int row) => row >= Third ? 3 : row >= Second ? 2 : row >= ShownFrom ? 1 : 0;
     }

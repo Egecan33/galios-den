@@ -45,6 +45,12 @@ namespace GaliosDen.Game.Challenges
             Hero,
         }
 
+        /// <summary>The note of a row of Perfects: an accent under the steel.</summary>
+        private const float RowNote = 0.35f;
+
+        /// <summary>The thin tick of two blades that touch.</summary>
+        private const float ParryTick = 0.4f;
+
         private SoundBank Sound => _context.Sound;
 
         private bool Juice => _context.Juice;
@@ -98,12 +104,12 @@ namespace GaliosDen.Game.Challenges
                 _s.Popups.Show(style, main, sub, view.JudgeAnchor, view.Turn == ChallengeTurn.Offense && verdict.Judgement != StrikeJudgement.Perfect ? 0.85f : 1f, shown, broke);
             }
 
-            // The end of a row is heard too: a low tek, and the oud below starts from its tonic again.
+            // The end of a row is heard too: a low tek.
             if (broke && Juice) Sound?.Play(Sfx.Tek, 0.4f, 0.7f);
 
             bool perfect = verdict.Judgement == StrikeJudgement.Perfect && verdict.Landed;
-            if (perfect) Perfect(BladeFollows(view, verdict), counted ? _row - 1 : _row);
-            else if (verdict.Landed) Good(view.Turn);
+            if (perfect) Perfect(BladeFollows(view, verdict), counted ? _row : 0);
+            else if (verdict.Landed) Good(view.Turn, BladeFollows(view, verdict));
             else Fail(view.Turn, verdict, view.HeavyHit(verdict));
 
             if (view.Turn == ChallengeTurn.Defense) Defend(view, verdict);
@@ -117,8 +123,8 @@ namespace GaliosDen.Game.Challenges
             return view.Turn == ChallengeTurn.Offense || (view.Turn == ChallengeTurn.Defense && view.HeroAnswer(verdict) == DefenseKind.Parry);
         }
 
-        /// <param name="degree">How far up the scale its note is: the Perfects in a row before this one.</param>
-        public void Perfect(bool bladeFollows = false, int degree = 0)
+        /// <param name="row">The Perfects in a row, this one included; 0 when it counts in no row.</param>
+        public void Perfect(bool bladeFollows = false, int row = 0)
         {
             if (!Juice) return;
             _context.Time?.Hitstop(bladeFollows ? JudgedHitstop : PerfectHitstop);
@@ -129,17 +135,18 @@ namespace GaliosDen.Game.Challenges
             }
 
             _s.Overlay.Flash(_sense.Theme.Amber, 0.28f, 0.26f);
-            // Each Perfect in a row climbs the Hicaz scale, an octave up.
-            Sound?.Note(Mathf.Min(degree, 7), 0.75f, 1);
+            // Every third Perfect of a row has a quiet note, higher up the Hicaz scale each time.
+            if (PerfectRow.Sings(row)) Sound?.Note(Mathf.Min(row - 1, 7), RowNote, 1);
             if (!bladeFollows) Sound?.Play(Sfx.Crit, 0.55f);
             Haptics.Light();
         }
 
-        private void Good(ChallengeTurn turn)
+        private void Good(ChallengeTurn turn, bool bladeFollows)
         {
             if (!Juice) return;
-            Sound?.Play(turn == ChallengeTurn.Offense ? Sfx.Hit : Sfx.Tink, 0.6f);
-            if (turn != ChallengeTurn.Minigame) Sound?.Note(Mathf.Min(_row, 7), 0.5f);
+            if (turn == ChallengeTurn.Offense) Sound?.Play(Sfx.Hit, 0.6f);
+            // A parry ticks once, as the blades touch (Fire).
+            else if (!bladeFollows) Sound?.Play(Sfx.Tink, ParryTick);
         }
 
         private void Fail(ChallengeTurn turn, ChallengeVerdict verdict, bool heavy)
@@ -319,7 +326,7 @@ namespace GaliosDen.Game.Challenges
                         Sound?.Play(Sfx.Crit, 0.55f);
                     }
 
-                    Sound?.Play(Sfx.Tink, 0.6f, 1.1f);
+                    Sound?.Play(Sfx.Tink, ParryTick, 1.1f);
                     break;
                 case Spark.Enemy:
                 case Spark.EnemyHeavy:

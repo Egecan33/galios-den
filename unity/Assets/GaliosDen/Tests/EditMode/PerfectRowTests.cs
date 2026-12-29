@@ -27,5 +27,13 @@ namespace GaliosDen.Core.Tests
         {
             Assert.That(PerfectRow.StepOf(row), Is.EqualTo(step));
         }
+
+        [Test]
+        public void Only_every_third_Perfect_of_a_row_sings()
+        {
+            var sung = new System.Collections.Generic.List<int>();
+            for (int row = 0; row <= 10; row++) if (PerfectRow.Sings(row)) sung.Add(row);
+            Assert.That(sung, Is.EqualTo(new[] { 3, 6, 9 }));
+        }
     }
 }
