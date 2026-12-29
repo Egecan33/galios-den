@@ -40,6 +40,7 @@ namespace GaliosDen.Game.UI
                 case LiveLesson.Mutator: return IconId.Twist;
                 case LiveLesson.Boards: return IconId.Podium;
                 case LiveLesson.Wardrobe: return IconId.Shield;
+                case LiveLesson.HouseKey: return IconId.Globe;
                 default: return IconId.Daily;
             }
         }
@@ -172,6 +173,19 @@ namespace GaliosDen.Game.UI
                     int a = Mathf.FloorToInt(t) % Swatches.Length;
                     int b = (a + 1) % Swatches.Length;
                     _icon.color = Color.Lerp(Swatches[a], Swatches[b], Mathf.SmoothStep(0f, 1f, t - Mathf.Floor(t)));
+                    break;
+                }
+
+                case LiveLesson.HouseKey:
+                {
+                    // The key's four groups light up one after the other under the globe.
+                    int written = still ? 4 : Mathf.FloorToInt(time * 1.6f % 6f);
+                    for (int i = 0; i < _dots.Length; i++)
+                    {
+                        if (i < 4) _dots[i].rectTransform.anchoredPosition = new Vector2((i - 1.5f) * 15f * k, -38 * k);
+                        _dots[i].color = i >= 4 ? new Color(1f, 1f, 1f, 0f) : i < written ? UiColors.Gold : UiColors.Ivory.WithAlpha(0.18f);
+                    }
+
                     break;
                 }
 

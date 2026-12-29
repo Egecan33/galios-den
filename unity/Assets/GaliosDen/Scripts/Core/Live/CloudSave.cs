@@ -68,6 +68,9 @@ namespace GaliosDen.Core.Live
     {
         House,
 
+        /// <summary>The house that is here already, under its own key and as last saved.</summary>
+        Own,
+
         /// <summary>No house is saved under this key.</summary>
         Nothing,
 
@@ -207,7 +210,7 @@ namespace GaliosDen.Core.Live
         /// <summary>Seconds between two uploads, and until the first try after a failure.</summary>
         public const double Gap = 60;
 
-        /// <summary>Seconds since the last upload after which leaving the page may send another.</summary>
+        /// <summary>Seconds since the last upload after which leaving the page, or switching Online on again, may send another.</summary>
         public const double LeavingGap = 10;
 
         /// <summary>The longest wait after failures in a row (each doubles the last).</summary>
@@ -489,6 +492,7 @@ namespace GaliosDen.Core.Live
             _changed = true;
             Reached();
             _nextDrop = double.NegativeInfinity;
+            _nextPut = Math.Min(_nextPut, _lastPut + LeavingGap); // the copy may be gone: no need to wait out the minute
             if (_house.On) _state.Drops.RemoveAll(key => key == _state.Key || key == _state.OldKey);
             else DropAll();
             Keep();
@@ -549,6 +553,7 @@ namespace GaliosDen.Core.Live
                 var answer = r.Ok ? OnlineJson.Save(r.Body) : null;
                 if (answer == null) done(new CloudFetch(CloudFound.Unreached));
                 else if (!answer.Ok) done(new CloudFetch(CloudFound.Nothing));
+                else if (key == _state.Key && answer.Rev == _state.Rev) done(new CloudFetch(CloudFound.Own));
                 else done(new CloudFetch(CloudFound.House, key, answer.Code, answer.Rev));
             });
         }
@@ -596,10 +601,13 @@ namespace GaliosDen.Core.Live
 
         // ---------- The reminder ----------
 
+        /// <summary>The key is worth a word now, and none was said yet.</summary>
+        public bool ReminderDue => !_state.Told && _house.On && _state.Rev > 0 && _house.Descents >= RemindAfter;
+
         /// <summary>True once in the life of a house on this device: it has a copy online and enough descents behind it to be worth a key written down.</summary>
         public bool Remind()
         {
-            if (_state.Told || !_house.On || _state.Rev <= 0 || _house.Descents < RemindAfter) return false;
+            if (!ReminderDue) return false;
             _state.Told = true;
             Keep();
             return true;

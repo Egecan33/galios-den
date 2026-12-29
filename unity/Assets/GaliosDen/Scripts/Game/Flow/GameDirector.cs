@@ -181,11 +181,16 @@ namespace GaliosDen.Game.Flow
             context.Fx.HeavyBlow += SceneGrade.Blow;
 
             var family = context.Progression;
-            // The online boards, when this build has a service (or the session names a local test one).
-            if (OnlineConfig.TryGet(context.Options, out string server))
+            // The online boards and the cloud save, when this session has a server.
+            var line = OnlineConfig.TestLine;
+            if (line == null && OnlineConfig.TryGet(context.Options, out string server)) line = BoardTransport.Create(server);
+            if (line != null)
             {
-                var transport = BoardTransport.Create(server);
-                LiveBoards.RemoteFor = f => new OnlineLeaderboards(transport, f.Live);
+                _boardsAreOurs = true;
+                LiveBoards.RemoteFor = f => new OnlineLeaderboards(line, f.Live);
+                // Only a house that is kept here is kept there too: never a throwaway one, a developer's or the autopilot's.
+                if (OnlineConfig.TestLine != null ? !context.Options.Fresh : OnlineConfig.IsPlayers(context.Options))
+                    Cloud = new CloudWatch(context, line, InTheHall, QuietHall, ReplaceHouse, lesson => _tipChip.Offer(lesson, null));
             }
 
             HouseStyle.Use(family.Live.Wardrobe);
@@ -198,6 +203,7 @@ namespace GaliosDen.Game.Flow
             family.Changed += () =>
             {
                 if (!context.Options.Fresh) context.Saves.Save(family);
+                Cloud?.Save.Changed();
                 HouseStyle.Apply();
                 if (context.Hall.Visible)
                 {
@@ -263,6 +269,7 @@ namespace GaliosDen.Game.Flow
             context.Settings.Backup.KeptHouse = context.Saves.KeptHouse;
             context.Settings.Backup.DescentWaits = () => _waiting != null;
             context.Settings.Backup.Replace = ReplaceHouse;
+            context.Settings.Backup.Cloud = Cloud;
             context.Settings.MusicRequested += () => context.Settings.Music.Show(context.Sound.Music, family.HallMusic);
             context.Settings.Music.ChoiceChanged += ChooseHallMusic;
             if (context.Sound.Music != null)
@@ -314,8 +321,12 @@ namespace GaliosDen.Game.Flow
                 family.Graphics = (int)choice;
                 GraphicsQuality.Choose(choice);
             };
-            // Off, the boards are this device's own: nothing is sent or fetched from then on.
-            context.Settings.OnlineChanged += on => family.OnlineBoards = on;
+            // Off, the boards are this device's own and the copy online is deleted: nothing else is sent or fetched from then on.
+            context.Settings.OnlineChanged += on =>
+            {
+                family.OnlineBoards = on;
+                Cloud?.Save.Switched();
+            };
             context.Settings.HapticsChanged += on =>
             {
                 family.Haptics = on;
@@ -613,6 +624,7 @@ namespace GaliosDen.Game.Flow
             }
 
             LiveBoards.Tick(Time.unscaledTimeAsDouble);
+            Cloud?.Tick(Time.unscaledTimeAsDouble);
             _publishIn -= Time.unscaledDeltaTime;
             if (_publishIn <= 0)
             {
@@ -1099,6 +1111,19 @@ namespace GaliosDen.Game.Flow
             if (_screen == Screen.Hall && _flow == null) _c.Sound.Music?.Play(HallTrackKeys(reshuffle: true));
         }
 
+        /// <summary>The house saved online; null in a session without a server or without a house to keep.</summary>
+        public CloudWatch Cloud { get; private set; }
+
+        private bool _boardsAreOurs;
+
+        /// <summary>In the Hall with no descent, scene or picker under way.</summary>
+        private bool InTheHall() => _screen == Screen.Hall && _flow == null && _run == null;
+
+        /// <summary>Nothing in the Hall asks for the player's eyes: a question may come.</summary>
+        private bool QuietHall() =>
+            InTheHall() && !_paused && _autopilot == null && _c.Hall.Tab == HallTab.Descend && !_c.Hall.Teaching && !_c.HouseName.Open
+            && !_tipChip.Visible && !LessonCard.AnyShowing && !BackStack.AnyOpen;
+
         /// <summary>
         /// A house from a backup code takes this one's place. The disk first:
         /// without room for both nothing changes here either, and the answer is
@@ -1172,6 +1197,7 @@ namespace GaliosDen.Game.Flow
             if (_screen != Screen.Hall || _flow != null || _run != null) return;
             ForgetDescent();
             if (!_c.Options.Fresh) _c.Saves.EraseAll();
+            Cloud?.Save.Erased(); // after the disk: it writes down which copy is still to be deleted
             Family.StartOver(new SeededRandom(Autopilot.SeedFromClock() ^ 0x0E5E7A11ul));
             MeetHouse();
             if (OpeningDue)
@@ -2387,6 +2413,7 @@ namespace GaliosDen.Game.Flow
             {
                 Current = null;
                 CodexPhotos.Busy = null;
+                if (_boardsAreOurs) LiveBoards.RemoteFor = null;
             }
             Haptics.Enabled = false;
             Phone.KeepAwake(false);
@@ -2417,7 +2444,9 @@ namespace GaliosDen.Game.Flow
             if (_c == null) return;
             // A lesson card already holds the fight still; a pause sheet would open underneath it.
             if (_autopilot == null && !LessonCard.AnyShowing) PauseGame();
-            if (Phone.IsHandheld) SaveNow();
+            if (!Phone.IsHandheld) return;
+            SaveNow();
+            Cloud?.Leave(Time.unscaledTimeAsDouble);
         }
 
         private void SaveNow()
@@ -2437,6 +2466,7 @@ namespace GaliosDen.Game.Flow
         {
             Background();
             FlushSaves();
+            Cloud?.Leave(Time.unscaledTimeAsDouble);
         }
 
         /// <summary>

@@ -14940,9 +14940,6 @@ msgstr "Il file è salvato: {file}"
 msgid "The file could not be saved."
 msgstr "Non è stato possibile salvare il file."
 
-msgid "Paste the code of the house here."
-msgstr "Incolla qui il codice della casata."
-
 msgid "PASTE"
 msgstr "INCOLLA"
 
@@ -16166,3 +16163,144 @@ msgstr "Serie di 1 giorno"
 
 msgid "{0} GOLD"
 msgstr "{0} ORO"
+
+msgid "Online, your house name and score join other players'. Rival houses fill in. Settings can turn it off."
+msgstr "Online, il nome e i punti della tua casata stanno con quelli degli altri. Le rivali completano. Si spegne in Impostazioni."
+
+msgid "The House Key"
+msgstr "La chiave della casata"
+
+msgid "KEY"
+msgstr "CHIAVE"
+
+msgid "While Online is on, your house is also saved online, under a key of its own."
+msgstr "Finché Online è acceso, la tua casata è salvata anche in rete, con una chiave tutta sua."
+
+msgid "Settings > Save backup shows the key. Write it down: it brings this house back on any device."
+msgstr "Impostazioni > Copia di sicurezza mostra la chiave. Scrivila: riporta questa casata su ogni dispositivo."
+
+msgid "Whoever has the key has the house, so keep it to yourself."
+msgstr "Chi ha la chiave ha la casata: tienila per te."
+
+msgid "Your house name and score are shared on the online board."
+msgstr "Il nome e i punti della tua casata compaiono nella classifica online."
+
+msgid "Online board unavailable; showing this device only."
+msgstr "Classifica online non raggiungibile; si vede solo questo dispositivo."
+
+msgid "Online is off in Settings; showing this device only."
+msgstr "Online è spento nelle Impostazioni; si vede solo questo dispositivo."
+
+msgid "Of the den"
+msgstr "Della tana"
+
+msgid "Houses \"of the den\" are the game's own, until more players come."
+msgstr "Le casate “della tana” sono del gioco, finché non arrivano più giocatori."
+
+msgid "WHICH HOUSE STAYS?"
+msgstr "QUALE CASATA RESTA?"
+
+msgid "PLAYED ON ANOTHER DEVICE"
+msgstr "GIOCATA SU UN ALTRO DISPOSITIVO"
+
+msgid "ON THIS DEVICE"
+msgstr "SU QUESTO DISPOSITIVO"
+
+msgid "Your house was played on another device too. If you take that one, this one is kept as a backup copy. Its waiting descent ends here."
+msgstr "La tua casata è stata giocata anche su un altro dispositivo. Se prendi quella, questa resta come copia. La discesa in sospeso finisce qui."
+
+msgid "Your house was played on another device too. If you take that one, this one is kept as a backup copy."
+msgstr "La tua casata è stata giocata anche su un altro dispositivo. Se prendi quella, questa resta come copia."
+
+msgid "TAKE THE OTHER"
+msgstr "PRENDI L'ALTRA"
+
+msgid "KEEP THIS ONE"
+msgstr "TIENI QUESTA"
+
+msgid "Switch Online on in Settings to keep a copy of the house online."
+msgstr "Accendi Online nelle Impostazioni per tenere una copia della casata in rete."
+
+msgid "The server could not be reached. Your save is safe on this device."
+msgstr "Il server non risponde. La tua partita è al sicuro su questo dispositivo."
+
+msgid "This house was played on another device too."
+msgstr "Questa casata è stata giocata anche su un altro dispositivo."
+
+msgid "On another device, PASTE CODE takes this key."
+msgstr "Su un altro dispositivo: INCOLLA CODICE."
+
+msgid "The house is saved online after its first descent, under a key of its own."
+msgstr "Dopo la prima discesa la casata viene salvata in rete, con una chiave tutta sua."
+
+msgid "Saved online just now."
+msgstr "Salvata online proprio ora."
+
+msgid "Saved online {n, plural, one {# minute} other {# minutes}} ago."
+msgstr "Salvata online {n, plural, one {# minuto} other {# minuti}} fa."
+
+msgid "Saved online {n, plural, one {# hour} other {# hours}} ago."
+msgstr "Salvata online {n, plural, one {# ora} other {# ore}} fa."
+
+msgid "Saved online {n, plural, one {# day} other {# days}} ago."
+msgstr "Salvata online {n, plural, one {# giorno} other {# giorni}} fa."
+
+msgid "House key"
+msgstr "Chiave della casata"
+
+msgid "COPY KEY"
+msgstr "COPIA CHIAVE"
+
+msgid "Online is off"
+msgstr "Online è spento"
+
+msgid "This is your house's key. Copy all of it."
+msgstr "Questa è la chiave della tua casata. Copiala tutta."
+
+msgid "The key is copied. Keep it somewhere safe."
+msgstr "La chiave è copiata. Tienila al sicuro."
+
+msgid "The key could not be copied."
+msgstr "Non è stato possibile copiare la chiave."
+
+msgid "Paste the code or the key of the house here."
+msgstr "Incolla qui il codice o la chiave della casata."
+
+msgid "Looking for the house..."
+msgstr "Cerco la casata…"
+
+msgid "This is the key of the house you are in."
+msgstr "È la chiave della casata in cui sei già."
+
+msgid "No house is saved under this key."
+msgstr "Con questa chiave non è salvata nessuna casata."
+
+msgid "Online is off in Settings. Switch it on to use a key."
+msgstr "Online è spento nelle Impostazioni. Accendilo per usare una chiave."
+
+msgid "The server could not be reached. Try again later."
+msgstr "Il server non risponde. Riprova più tardi."
+
+msgid "Online"
+msgstr "Online"
+
+msgid "online"
+msgstr "online"
+
+msgid "Your best on each board is shared with other players: your house name and the run's score, floor and Blight. Nothing else."
+msgstr "La tua discesa migliore di ogni classifica è condivisa con gli altri: nome della casata, punti, piano e Flagello. Nient'altro."
+
+msgid "Rivals"
+msgstr "Rivali"
+
+msgid "Houses \"of the den\" are the game's own. They fill a board until enough players arrive. Without a connection, the board shows this device only."
+msgstr "Le casate “della tana” sono del gioco. Riempiono una classifica finché non ci sono abbastanza giocatori. Senza connessione si vede solo questo dispositivo."
+
+msgid "Settings > Online turns it off; then nothing is sent or fetched."
+msgstr "Si spegne in Impostazioni > Online; allora non si invia né si riceve nulla."
+
+msgid "Online is off in Settings: nothing is sent or fetched."
+msgstr "Online è spento nelle Impostazioni: non si invia né si riceve nulla."
+
+msgid "Boards with other players, cloud save"
+msgstr "Classifiche con altri, copia nel cloud"

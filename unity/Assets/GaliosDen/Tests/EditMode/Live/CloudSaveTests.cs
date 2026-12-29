@@ -565,6 +565,32 @@ namespace GaliosDen.Core.Tests
         }
 
         [Test]
+        public void Switched_on_again_the_house_does_not_stay_without_a_copy_for_a_whole_minute()
+        {
+            Play("one");
+            Hall();
+            _phone.On = false;
+            _cloud.Switched();
+            Hall();
+            Assert.That(_server.Saves, Is.Empty);
+            _phone.On = true;
+            _cloud.Switched();
+            for (int i = 0; i < 12; i++) Hall();
+            Assert.That(InTheCloud, Is.EqualTo("GABALIO1-one"));
+
+            // Somebody playing with the switch does not hammer the server either.
+            _line.Calls.Clear();
+            for (int i = 0; i < 60; i++)
+            {
+                _phone.On = !_phone.On;
+                _cloud.Switched();
+                Hall();
+            }
+
+            Assert.That(_line.Count("put"), Is.LessThanOrEqualTo(6));
+        }
+
+        [Test]
         public void A_house_on_its_way_up_when_it_is_switched_off_is_dropped_after_it_landed()
         {
             _line.Slow = true;
@@ -687,6 +713,28 @@ namespace GaliosDen.Core.Tests
         }
 
         // The reminder
+
+        [Test]
+        public void This_devices_own_key_brings_nothing_new_unless_the_house_was_played_elsewhere()
+        {
+            Play("one");
+            Hall();
+            CloudFetch got = null;
+            _cloud.Fetch(_cloud.Key, f => got = f);
+            Assert.That(got.Found, Is.EqualTo(CloudFound.Own));
+            var row = _server.Saves[_cloud.Key];
+            row.Code = "GABALIO1-elsewhere";
+            row.Rev++;
+            _cloud.Fetch(_cloud.Key, f => got = f);
+            Assert.That(got.Found, Is.EqualTo(CloudFound.House));
+            Assert.That(got.Code, Is.EqualTo("GABALIO1-elsewhere"));
+            string key = _cloud.Key;
+            _phone.House = "elsewhere";
+            _cloud.Moved(got);
+            Assert.That(_cloud.Key, Is.EqualTo(key));
+            _cloud.BroughtBack();
+            Assert.That(_cloud.Key, Is.EqualTo(key), "there is no other key to go back to");
+        }
 
         [Test]
         public void After_the_third_descent_it_reminds_once_that_there_is_a_key()

@@ -14923,9 +14923,6 @@ msgid "The file could not be saved."
 msgstr "Die Datei ließ sich nicht sichern."
 
 #. Over the empty box
-msgid "Paste the code of the house here."
-msgstr "Füge hier den Code des Hauses ein."
-
 msgid "PASTE"
 msgstr "EINFÜGEN"
 
@@ -16567,3 +16564,144 @@ msgstr "Ehepartner, †{0}"
 
 msgid "Streak 1 day"
 msgstr "Serie: 1 Tag"
+
+msgid "Online, your house name and score join other players'. Rival houses fill in. Settings can turn it off."
+msgstr "Online stehen dein Hausname und deine Punkte neben denen anderer. Rivalen füllen auf. In den Einstellungen abschaltbar."
+
+msgid "The House Key"
+msgstr "Der Hausschlüssel"
+
+msgid "KEY"
+msgstr "SCHLÜSSEL"
+
+msgid "While Online is on, your house is also saved online, under a key of its own."
+msgstr "Solange Online an ist, wird dein Haus auch im Netz gesichert, unter einem eigenen Schlüssel."
+
+msgid "Settings > Save backup shows the key. Write it down: it brings this house back on any device."
+msgstr "Einstellungen > Haus sichern zeigt den Schlüssel. Schreib ihn auf: Er holt dieses Haus auf jedes Gerät zurück."
+
+msgid "Whoever has the key has the house, so keep it to yourself."
+msgstr "Wer den Schlüssel hat, hat das Haus. Behalte ihn für dich."
+
+msgid "Your house name and score are shared on the online board."
+msgstr "Dein Hausname und deine Punkte erscheinen in der Online-Rangliste."
+
+msgid "Online board unavailable; showing this device only."
+msgstr "Online-Rangliste nicht erreichbar; nur dieses Gerät wird gezeigt."
+
+msgid "Online is off in Settings; showing this device only."
+msgstr "Online ist in den Einstellungen aus; nur dieses Gerät wird gezeigt."
+
+msgid "Of the den"
+msgstr "Vom Bau"
+
+msgid "Houses \"of the den\" are the game's own, until more players come."
+msgstr "Häuser „vom Bau“ gehören zum Spiel, bis mehr Spieler kommen."
+
+msgid "WHICH HOUSE STAYS?"
+msgstr "WELCHES HAUS BLEIBT?"
+
+msgid "PLAYED ON ANOTHER DEVICE"
+msgstr "AUF EINEM ANDEREN GERÄT GESPIELT"
+
+msgid "ON THIS DEVICE"
+msgstr "AUF DIESEM GERÄT"
+
+msgid "Your house was played on another device too. If you take that one, this one is kept as a backup copy. Its waiting descent ends here."
+msgstr "Dein Haus wurde auch auf einem anderen Gerät gespielt. Nimmst du jenes, bleibt dieses als Sicherung. Sein wartender Abstieg endet hier."
+
+msgid "Your house was played on another device too. If you take that one, this one is kept as a backup copy."
+msgstr "Dein Haus wurde auch auf einem anderen Gerät gespielt. Nimmst du jenes, bleibt dieses als Sicherung."
+
+msgid "TAKE THE OTHER"
+msgstr "DAS ANDERE NEHMEN"
+
+msgid "KEEP THIS ONE"
+msgstr "DIESES BEHALTEN"
+
+msgid "Switch Online on in Settings to keep a copy of the house online."
+msgstr "Schalte Online in den Einstellungen ein, um eine Kopie des Hauses im Netz zu behalten."
+
+msgid "The server could not be reached. Your save is safe on this device."
+msgstr "Der Server war nicht erreichbar. Dein Spielstand ist auf diesem Gerät sicher."
+
+msgid "This house was played on another device too."
+msgstr "Dieses Haus wurde auch auf einem anderen Gerät gespielt."
+
+msgid "On another device, PASTE CODE takes this key."
+msgstr "Auf einem anderen Gerät: CODE EINFÜGEN."
+
+msgid "The house is saved online after its first descent, under a key of its own."
+msgstr "Nach dem ersten Abstieg wird das Haus im Netz gesichert, unter einem eigenen Schlüssel."
+
+msgid "Saved online just now."
+msgstr "Gerade eben online gesichert."
+
+msgid "Saved online {n, plural, one {# minute} other {# minutes}} ago."
+msgstr "Vor {n, plural, one {# Minute} other {# Minuten}} online gesichert."
+
+msgid "Saved online {n, plural, one {# hour} other {# hours}} ago."
+msgstr "Vor {n, plural, one {# Stunde} other {# Stunden}} online gesichert."
+
+msgid "Saved online {n, plural, one {# day} other {# days}} ago."
+msgstr "Vor {n, plural, one {# Tag} other {# Tagen}} online gesichert."
+
+msgid "House key"
+msgstr "Hausschlüssel"
+
+msgid "COPY KEY"
+msgstr "SCHLÜSSEL KOPIEREN"
+
+msgid "Online is off"
+msgstr "Online ist aus"
+
+msgid "This is your house's key. Copy all of it."
+msgstr "Das ist der Schlüssel deines Hauses. Kopiere ihn ganz."
+
+msgid "The key is copied. Keep it somewhere safe."
+msgstr "Der Schlüssel ist kopiert. Bewahre ihn gut auf."
+
+msgid "The key could not be copied."
+msgstr "Der Schlüssel ließ sich nicht kopieren."
+
+msgid "Paste the code or the key of the house here."
+msgstr "Füge hier den Code oder den Schlüssel des Hauses ein."
+
+msgid "Looking for the house..."
+msgstr "Das Haus wird gesucht …"
+
+msgid "This is the key of the house you are in."
+msgstr "Das ist der Schlüssel des Hauses, in dem du bist."
+
+msgid "No house is saved under this key."
+msgstr "Unter diesem Schlüssel ist kein Haus gesichert."
+
+msgid "Online is off in Settings. Switch it on to use a key."
+msgstr "Online ist in den Einstellungen aus. Schalte es ein, um einen Schlüssel zu nutzen."
+
+msgid "The server could not be reached. Try again later."
+msgstr "Der Server war nicht erreichbar. Versuch es später noch einmal."
+
+msgid "Online"
+msgstr "Online"
+
+msgid "online"
+msgstr "online"
+
+msgid "Your best on each board is shared with other players: your house name and the run's score, floor and Blight. Nothing else."
+msgstr "Dein bester Abstieg jeder Rangliste wird mit anderen geteilt: Hausname, Punkte, Ebene und Fäulnis. Sonst nichts."
+
+msgid "Rivals"
+msgstr "Rivalen"
+
+msgid "Houses \"of the den\" are the game's own. They fill a board until enough players arrive. Without a connection, the board shows this device only."
+msgstr "Häuser „vom Bau“ gehören zum Spiel. Sie füllen eine Rangliste, bis genug Spieler da sind. Ohne Verbindung zeigt sie nur dieses Gerät."
+
+msgid "Settings > Online turns it off; then nothing is sent or fetched."
+msgstr "Einstellungen > Online schaltet es ab; dann wird nichts gesendet oder geladen."
+
+msgid "Online is off in Settings: nothing is sent or fetched."
+msgstr "Online ist in den Einstellungen aus: Nichts wird gesendet oder geladen."
+
+msgid "Boards with other players, cloud save"
+msgstr "Ranglisten mit anderen, Cloud-Kopie"

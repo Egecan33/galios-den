@@ -582,6 +582,7 @@ namespace GaliosDen.Game.UI
         /// <summary>Closes at once, without the fade (the house is about to change and the Hall behind it to be built again).</summary>
         public void CloseNow()
         {
+            Backup.CloseNow(); // on its way out or not: switched off with this page it would still count as open
             _confirm.gameObject.SetActive(false);
             _root.gameObject.SetActive(false);
         }

@@ -14963,9 +14963,6 @@ msgid "The file could not be saved."
 msgstr "Dosya kaydedilemedi."
 
 #. Over the empty box
-msgid "Paste the code of the house here."
-msgstr "Hanenin kodunu buraya yapıştır."
-
 msgid "PASTE"
 msgstr "YAPIŞTIR"
 
@@ -16607,3 +16604,144 @@ msgstr "eş, †{0}"
 
 msgid "Streak 1 day"
 msgstr "Seri: 1 gün"
+
+msgid "Online, your house name and score join other players'. Rival houses fill in. Settings can turn it off."
+msgstr "Çevrimiçiyken hanenin adı ve puanı öteki oyuncularla yan yana durur. Boş yerleri rakip haneler doldurur. Ayarlar'dan kapanır."
+
+msgid "The House Key"
+msgstr "Hane Anahtarı"
+
+msgid "KEY"
+msgstr "ANAHTAR"
+
+msgid "While Online is on, your house is also saved online, under a key of its own."
+msgstr "Çevrimiçi açıkken hanen internette de saklanır; kendine ait bir anahtarı olur."
+
+msgid "Settings > Save backup shows the key. Write it down: it brings this house back on any device."
+msgstr "Anahtar Ayarlar > Haneyi yedekle sayfasında. Bir yere yaz: bu haneyi her cihazda geri getirir."
+
+msgid "Whoever has the key has the house, so keep it to yourself."
+msgstr "Anahtar kimdeyse hane onundur; kimseyle paylaşma."
+
+msgid "Your house name and score are shared on the online board."
+msgstr "Hanenin adı ve puanı çevrimiçi sıralamada görünür."
+
+msgid "Online board unavailable; showing this device only."
+msgstr "Çevrimiçi sıralamaya ulaşılamadı; yalnızca bu cihaz görünüyor."
+
+msgid "Online is off in Settings; showing this device only."
+msgstr "Çevrimiçi, Ayarlar'da kapalı; yalnızca bu cihaz görünüyor."
+
+msgid "Of the den"
+msgstr "İnin hanesi"
+
+msgid "Houses \"of the den\" are the game's own, until more players come."
+msgstr "“İnin hanesi” yazanlar oyunun kendi haneleri; oyuncular çoğalana dek yer tutuyorlar."
+
+msgid "WHICH HOUSE STAYS?"
+msgstr "HANGİ HANE KALSIN?"
+
+msgid "PLAYED ON ANOTHER DEVICE"
+msgstr "BAŞKA CİHAZDA OYNANAN"
+
+msgid "ON THIS DEVICE"
+msgstr "BU CİHAZDAKİ"
+
+msgid "Your house was played on another device too. If you take that one, this one is kept as a backup copy. Its waiting descent ends here."
+msgstr "Hanen başka bir cihazda da oynandı. Onu alırsan buradaki yedek olarak saklanır; yarım kalan inişi ise burada biter."
+
+msgid "Your house was played on another device too. If you take that one, this one is kept as a backup copy."
+msgstr "Hanen başka bir cihazda da oynandı. Onu alırsan buradaki yedek olarak saklanır."
+
+msgid "TAKE THE OTHER"
+msgstr "ÖTEKİNİ AL"
+
+msgid "KEEP THIS ONE"
+msgstr "BU KALSIN"
+
+msgid "Switch Online on in Settings to keep a copy of the house online."
+msgstr "Hanenin bir kopyası internette de dursun istersen Ayarlar'dan Çevrimiçi'yi aç."
+
+msgid "The server could not be reached. Your save is safe on this device."
+msgstr "Sunucuya ulaşılamadı. Kaydın bu cihazda güvende."
+
+msgid "This house was played on another device too."
+msgstr "Bu hane başka bir cihazda da oynandı."
+
+msgid "On another device, PASTE CODE takes this key."
+msgstr "Başka bir cihazda bu anahtarı KOD YAPIŞTIR ile gir."
+
+msgid "The house is saved online after its first descent, under a key of its own."
+msgstr "Hane ilk inişinden sonra internette de saklanır ve kendi anahtarını alır."
+
+msgid "Saved online just now."
+msgstr "Az önce internete kaydedildi."
+
+msgid "Saved online {n, plural, one {# minute} other {# minutes}} ago."
+msgstr "{n, plural, one {# dakika} other {# dakika}} önce internete kaydedildi."
+
+msgid "Saved online {n, plural, one {# hour} other {# hours}} ago."
+msgstr "{n, plural, one {# saat} other {# saat}} önce internete kaydedildi."
+
+msgid "Saved online {n, plural, one {# day} other {# days}} ago."
+msgstr "{n, plural, one {# gün} other {# gün}} önce internete kaydedildi."
+
+msgid "House key"
+msgstr "Hane anahtarı"
+
+msgid "COPY KEY"
+msgstr "ANAHTARI KOPYALA"
+
+msgid "Online is off"
+msgstr "Çevrimiçi kapalı"
+
+msgid "This is your house's key. Copy all of it."
+msgstr "Hanenin anahtarı bu. Tamamını kopyala."
+
+msgid "The key is copied. Keep it somewhere safe."
+msgstr "Anahtar kopyalandı. Güvenli bir yerde sakla."
+
+msgid "The key could not be copied."
+msgstr "Anahtar kopyalanamadı."
+
+msgid "Paste the code or the key of the house here."
+msgstr "Hanenin kodunu ya da anahtarını buraya yapıştır."
+
+msgid "Looking for the house..."
+msgstr "Hane aranıyor…"
+
+msgid "This is the key of the house you are in."
+msgstr "Bu, zaten içinde olduğun hanenin anahtarı."
+
+msgid "No house is saved under this key."
+msgstr "Bu anahtarla kayıtlı bir hane yok."
+
+msgid "Online is off in Settings. Switch it on to use a key."
+msgstr "Çevrimiçi, Ayarlar'da kapalı. Anahtar kullanmak için aç."
+
+msgid "The server could not be reached. Try again later."
+msgstr "Sunucuya ulaşılamadı. Daha sonra yine dene."
+
+msgid "Online"
+msgstr "Çevrimiçi"
+
+msgid "online"
+msgstr "çevrimiçi"
+
+msgid "Your best on each board is shared with other players: your house name and the run's score, floor and Blight. Nothing else."
+msgstr "Her sıralamadaki en iyi inişin öteki oyunculara görünür: hanenin adı, inişin puanı, katı ve Musibeti. Başka hiçbir şey."
+
+msgid "Rivals"
+msgstr "Rakipler"
+
+msgid "Houses \"of the den\" are the game's own. They fill a board until enough players arrive. Without a connection, the board shows this device only."
+msgstr "“İnin hanesi” yazanlar oyunun kendi haneleridir; yeterince oyuncu gelene dek sıralamayı doldururlar. Bağlantı yoksa yalnızca bu cihaz görünür."
+
+msgid "Settings > Online turns it off; then nothing is sent or fetched."
+msgstr "Ayarlar > Çevrimiçi'den kapatılır; o zaman hiçbir şey gönderilmez, hiçbir şey alınmaz."
+
+msgid "Online is off in Settings: nothing is sent or fetched."
+msgstr "Çevrimiçi, Ayarlar'da kapalı: hiçbir şey gönderilmiyor, hiçbir şey alınmıyor."
+
+msgid "Boards with other players, cloud save"
+msgstr "Oyuncularla sıralama, bulut kaydı"
