@@ -6,7 +6,7 @@
   <meta name="description" content="Gabalio's Den: a timing-duel roguelite in a low-poly den. A family sends its heirs down one at a time. Made in Unity by Egecan Aktan.">
   <meta name="theme-color" content="#1b1426">
   <title>Gabalio's Den</title>
-  <meta name="den-build" content="a3cfc08 2026-12-29 09:42Z">
+  <meta name="den-build" content="04c49f9 2026-12-29 10:35Z">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -227,7 +227,7 @@
       [0.64, "Waking the Gatekeeper"],
       [0.9, "Raising the gate"]
     ];
-    // The loading screen in the game's language: ?lang=, else the language the game last ran in, else the browser's.
+    // The loading screen in the game's language: ?lang=, else the language the game last ran in, else English.
     var words = {
       tr: { chores: ["Meşaleler yakılıyor", "Kapı zincirleri yağlanıyor", "Aile portrelerinin tozu alınıyor", "Kapı Bekçisi uyandırılıyor", "Kapı kaldırılıyor"],
             fail: "Kapı açılmadı.", check: "Bağlantını kontrol et, sonra yeniden dene.", retry: "Yeniden dene", label: "Oyun yükleniyor" },
@@ -248,13 +248,6 @@
       var query = /[?&]lang=([a-zA-Z]{2})/.exec(window.location.search || "");
       if (query) lang = query[1].toLowerCase();
       if (!lang) { try { lang = window.localStorage.getItem("galiosden.lang") || ""; } catch (e) {} }
-      if (!lang) {
-        var tags = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
-        for (var t = 0; t < tags.length && !lang; t++) {
-          var code = String(tags[t]).slice(0, 2).toLowerCase();
-          if (words[code] || code === "en") lang = code;
-        }
-      }
       var w = words[lang];
       if (!w) return;
       document.documentElement.lang = lang;
@@ -359,7 +352,7 @@
       streamingAssetsUrl: "StreamingAssets",
       companyName: "Egecan Aktan",
       productName: "Gabalio's Den",
-      productVersion: "1.0.3",
+      productVersion: "1.0.4",
       devicePixelRatio: window.galiosDenCanvas.ratio,
       showBanner: function (message, type) {
         if (type === "error") {

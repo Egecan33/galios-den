@@ -2,18 +2,18 @@
 // the build's stamp and its files (with their hashes) into the line below, every build
 // has a cache of its own, and a page only ever gets files of one build.
 // Tests: node --test tools/offline/worker.test.mjs
-const BUILD = { stamp: "a3cfc08 2026-12-29 09:42Z", files: [
-  { path: "Build/play.data.unityweb", sha256: "b7173365ecc03f2025c720f21a7db1b803e902722eb82fbde2645a0ab60bbd09" },
-  { path: "Build/play.framework.js.unityweb", sha256: "cbaf868d5eceaaea83224f2a7bb5ee29015ae4132a04963fb2e75a3451863833" },
-  { path: "Build/play.loader.js", sha256: "f55117f32f04359ae5f6d86dcee38bcc378a0dd2cd0db57359cc681f5acd4d72" },
-  { path: "Build/play.wasm.unityweb", sha256: "593c68ff9a46943ee810015264cda2e97556762a22c24f6dbbd73c25d9605aa3" },
+const BUILD = { stamp: "04c49f9 2026-12-29 10:35Z", files: [
+  { path: "Build/play.data.unityweb", sha256: "af23b34c08d3b7113dca9371ec492b1cee497a26bb0ac9b47c8c0632d373b115" },
+  { path: "Build/play.framework.js.unityweb", sha256: "19b51ef1c682857e7d992f659257d35b9837a334ac5bca3765e58e2c70303510" },
+  { path: "Build/play.loader.js", sha256: "d4f2face9e8371fc0c9d4b387148a7a1c2587240af1338d311e0b173d937f40b" },
+  { path: "Build/play.wasm.unityweb", sha256: "e83bba98403a3b88d04c63691c50d27ebd0a6361fc6523cf47696044863d7229" },
   { path: "StreamingAssets/Music/tracks.txt", sha256: "79428542683193016cc687c7b5974f4d0f6c5cbd92f1cfa21082cd7c0d2dc194" },
   { path: "StreamingAssets/Voice/lines.txt", sha256: "0988e98573f151452ee9922a529a5a43a147063b57f528d53d73b1292a56416e" },
   { path: "icons/icon-180.png", sha256: "98d599921993adaeb99d9ccab19064fada6a09c3c96303c6f557953cae83c422" },
   { path: "icons/icon-192.png", sha256: "be39783812726149d06d16e92b9dd401b4710d19af46af914186f5d67526d3bd" },
   { path: "icons/icon-512.png", sha256: "cbfed8147e0ab851f3232513d682b39a06033121da990e53db583ed6da0ff728" },
   { path: "icons/maskable-512.png", sha256: "9b118386e290cfbd0588e54c39033a7a32df531474ec0c3dc2065258e6ead72b" },
-  { path: "index.html", sha256: "fd4ed7e16218f075e010846efbc6d01e3a3467fd17ae2f9a43eb9c52570e1243" },
+  { path: "index.html", sha256: "c400276576864a629eb514094982d1beee8cf0b40dc03f2023816c4a3b47ba32" },
   { path: "manifest.webmanifest", sha256: "38cdbbb51f518874f893e040e50f3d5559df5ead7b7a90a41e88f25ed17f91f5" },
   { path: "offline.js", sha256: "d59efbabc7975b7ca69b7fc00fb05ba9898b3afc3f3af635b5979ccad9ff3da9" },
 ] };
