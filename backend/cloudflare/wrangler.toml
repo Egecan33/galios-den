@@ -13,7 +13,7 @@ ORIGINS = "https://egecan33.github.io,http://localhost:*,http://127.0.0.1:*"
 [[d1_databases]]
 binding = "DB"
 database_name = "gabalios-den"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "d854b331-c88e-45f4-b42f-301e78445fe6"
 migrations_dir = "migrations"
 
 # Counted in memory by Cloudflare per address and minute; the address is never stored.

@@ -1,10 +1,8 @@
-# Leaderboards
+# Online boards and cloud save
 
-Gabalio's Den has five kinds of board. Each one is online: a player's best runs stand next to other players' houses, with rival houses (simulated from the date) filling a board until enough players arrive. Every board also works on its own on the device, so the game never waits on the network and plays the same offline.
+Gabalio's Den has five kinds of board. Each one is online: a player's best runs stand next to other players' houses, with rival houses (simulated from the date) filling a board until enough players arrive. Every board also works on its own on the device, so the game never waits on the network and plays the same offline. The cloud save keeps the family itself, so that it can be played on from another device.
 
-The online side is a Supabase project (Postgres with its REST gateway) reached through two functions. Its schema is `backend/supabase/migrations/`; the end-to-end check is `backend/supabase/e2e.mjs`.
-
-> **Status (9 December 2026).** The code, the schema and the tests are done, and the schema has been checked end to end against Supabase's own Postgres 17.6 and PostgREST 14 images run locally. The hosted project is **not created yet**: the Supabase organization has overdue invoices, so creating a project is refused. Until it exists, `OnlineConfig.Url` and `OnlineConfig.PublishableKey` are empty and every board is local, as before. See "Going live" at the end.
+Both are one small server: a Cloudflare Worker with a D1 database, on the free plan ([`backend/cloudflare`](../backend/cloudflare/README.md)). It answers five calls: `submit_score`, `board_top`, `save_put`, `save_get` and `save_drop`, each a `POST /rpc/NAME` with JSON in and out.
 
 ## The boards
 
@@ -27,31 +25,30 @@ A submit sends exactly: a random device id, the board, the class (class boards o
 
 - **Device id.** A random version 4 GUID (`Guid.NewGuid()`, lower case), made the first time the game submits (`HouseLive.EnsureDeviceId`) and saved with the family (`LiveRecord.deviceId`). A family that never goes online never gets one. The server keeps only its SHA-256 hash (`device_hash`), never the id, and never shows the hash.
 - **House name.** "House " and the family's name, which the player may have typed (2 to 16 drawn letters with single spaces, hyphens or apostrophes; `HouseName.Clean`). It is shown to other players.
-- **Stored per row** (`private.entries`): device hash, board, class, period, house, score, floor, Blight, escaped, time of the best. No IP address, no account, nothing personal. The rate limit keeps the hash and a time for a day (`private.submit_log`).
-- **Kept for**: day boards about a week after their day, week and season boards two periods after theirs (pruned now and then by a submit); all-time class boards for good.
+- **Stored per row** (`entries`): device hash, board, class, period, house, score, floor, Blight, escaped, time of the best. No IP address, no account, nothing personal. The rate limits count in Cloudflare's memory for a minute and are not stored.
+- **Kept for**: day boards about a week after their day, week and season boards two periods after theirs (a nightly job deletes them); all-time class boards for good.
 
 ## Security model
 
-- Every table is in the schema `private`, which the REST API does not expose. Row level security is on for each table, with no policies, and `anon` and `authenticated` have no rights on the schema, its tables or its functions.
-- The public (publishable) key can do two things only: run `public.submit_score` and `public.board_top`. Both are `SECURITY DEFINER` with `search_path = ''`, so every name in them is schema-qualified, and `EXECUTE` is revoked from `public` and granted to `anon` and `authenticated` alone.
-- No direct table reads or writes: `GET /rest/v1/entries`, `POST /rest/v1/entries` and the like answer 404 (checked by the end-to-end script).
-- Only the project URL and the publishable key go into the game. The service role key and the database password are never in the repo, the build or a commit.
+- The database has no public door. The Worker is the only thing that reads or writes it, and it only answers the five calls.
+- Web pages other than the game's own are refused by their `Origin`. The phone and Mac games send none and are let in; the checks below are the same for everyone.
+- Nothing secret is in the game or the repository: the address of the server is public, and there is no key.
+- Rate limits: 120 calls a minute from one address, 20 cloud saves a minute from one address, 20 submits a minute from one device.
 
 ## `submit_score`
 
 ```
-submit_score(p_device text, p_board text, p_class text, p_period int, p_house text,
-             p_score bigint, p_floor int, p_blight int, p_escaped boolean) returns jsonb
+{p_device, p_board, p_class, p_period, p_house, p_score, p_floor, p_blight, p_escaped}
 → {accepted, reason, new_best, rank, total, server_day}
 ```
 
 Checks, in this order. A refusal answers `accepted: false` with its reason (HTTP 200), and the client never queues it again, except `rate`.
 
 1. **Device** (`device`): a lower-case v4 GUID.
-2. **Rate** (`rate`): at most 30 attempts in 10 minutes and 200 in a day per device. Every attempt that gets this far is logged. One run submits at most four rows (class today, class all time, week, season) or one (Daily Den), and the retry queue holds at most 20, so a player never meets the limit.
+2. **Rate** (`rate`): at most 20 submits a minute per device. One run submits at most four rows (class today, class all time, week, season) or one (Daily Den), so a player never meets the limit.
 3. **Board** (`board`): one of the five names; a class (one of the five) exactly on the class boards.
 4. **Period** (`period`): the server's UTC day decides, never the device's clock. Accepted: the period of today, or of yesterday (a run that ended after midnight, or a submit that waited in the retry queue). `class_all` takes 0 only.
-5. **House** (`house`): `House ` and 2 to 16 letters from A to Z or the accented letters every game font draws (`NameLetters.Drawn`), with single spaces, hyphens or apostrophes between letters. A name with a word from `private.blocked_words` (English, Turkish, Spanish, German, French, Italian and Polish slurs and obscenities; as a whole word, or for words of four letters or more anywhere in the name with the gaps removed) is **accepted but shown as "House Nameless"** (`reason: "renamed"`), so a player is never silently left off a board.
+5. **House** (`house`): `House ` and 2 to 16 letters from A to Z or the accented letters every game font draws (`NameLetters.Drawn`), with single spaces, hyphens or apostrophes between letters. A name with a blocked word (English, Turkish, Spanish, German, French, Italian and Polish slurs and obscenities; as a whole word, or for words of four letters or more anywhere in the name with the gaps removed) is **accepted but shown as "House Nameless"** (`reason: "renamed"`), so a player is never silently left off a board.
 6. **Bounds** (`bounds`): floor 1 to 99, Blight 0 to 50, score at least 0 and at most what the rules can give on that floor (below). The Daily Den has no Blight and scores 0 after a death.
 7. **Keep the best**: one row per (device hash, board, class, period). A better run (score, then escaped, then floor) replaces the row; the house name always follows the latest submit, so a renamed house shows its new name.
 
@@ -66,7 +63,7 @@ The den is endless (floors 13 and on are all the Deep, `BiomeCatalog.DeepFirstFl
 - **Blight.** 20 pact conditions with 39 ranks: 28 worth 1 point and 11 worth 2, so `PactCatalog.MaxBlight = 50`, a ×6 multiplier at most.
 - **Gold.** Runs start with none. Five fights a floor (`Balance`), the richest kill an elite rat (30·F gold, ×3 elite) or a boss (150·F), so about 900·F gold a floor before bonuses. Bonuses: kill-gold scales from genes (+15%), gear perks (+6% each), up to ×2 from a den event's floor scale, ×2 from a won Gambler's toss; run gold +10% from the Lantern, up to +25% from gear and +35% from the pact; the Daily Den's mutator up to ×2. Generously together: **3500 · F a floor**. On top, the Whispering Idol event multiplies kill gold by 1.3 for the rest of the run and can be met again after the event deck reshuffles, at most about once every nine floors: allow `floor(F / 9) + 1` idols.
 - So **max gold** after floor F is `3500 · 1.3^(floor(F/9)+1) · F(F+1)/2`.
-- **Daily Den**: score ≤ max gold (`private.max_score('daily', F, 0)`).
+- **Daily Den**: score ≤ max gold (`maxScore('daily', F, 0)` in `rules.js`).
 - **Open boards**: score ≤ `(100 · F + 300 · bosses(F) + max gold / 2) × (1 + 0.1 · Blight)`, ×1.15 on the week board, plus 1 for rounding.
 
 `OnlineRules.MaxGold` and `OnlineRules.MaxScore` in Core are the same formulas, and a Core test checks both against hand-worked numbers and checks that every real open score fits.
@@ -74,11 +71,19 @@ The den is endless (floors 13 and on are all the Deep, `BiomeCatalog.DeepFirstFl
 ## `board_top`
 
 ```
-board_top(p_board text, p_class text, p_period int, p_limit int, p_device text default null)
-→ rows (rank, house, score, floor, blight, escaped, is_mine, total, server_day)
+{p_board, p_class, p_period, p_limit, p_device}
+→ [{rank, house, score, floor, blight, escaped, is_mine, total, server_day}, ...]
 ```
 
 The best `p_limit` rows (1 to 50), ranked. If the caller's own row (found by hashing `p_device`) is below them, it is added at the end with its real rank. Nothing else about other players is returned: no device id or hash, no class on the boards of every class, no time.
+
+## The cloud save
+
+- **House key.** Sixteen letters and digits (80 random bits), made on the device. Whoever has the key has the house, so the game shows it to the player only when asked. The server keeps only its SHA-256 hash.
+- **What is kept** (`saves`): the family's backup code (the same text as Settings > Save backup), a revision number and the time. At most 400,000 characters. A house nobody has saved for two years is deleted.
+- **`save_put`** `{key, code, rev, force}` writes the house only if the server still holds the revision this device last saw. If another device has saved since, nothing is written and the newer house comes back (`reason: "newer"`), so the player can choose. `force` writes the chosen one.
+- **`save_get`** `{key, rev}` answers the newest house, or only its revision when the device already has it.
+- **`save_drop`** `{key}` deletes it.
 
 ## In the client
 

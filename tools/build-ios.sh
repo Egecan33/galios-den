@@ -5,7 +5,7 @@
 #
 # Optional environment:
 #   GALIOSDEN_APPLE_TEAM_ID   your ten-character Apple Developer team, for automatic signing
-#   GALIOSDEN_VERSION         the version shown in the store (default 1.0.0)
+#   GALIOSDEN_VERSION         the version shown in the store (default 1.0.1)
 #   GALIOSDEN_BUILD_NUMBER    the build number; must go up with every upload (default 1)
 #   UNITY_EDITOR_HOME         the editor's folder, if it is not where Unity Hub puts it
 #
