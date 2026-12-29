@@ -262,10 +262,18 @@ namespace GaliosDen.Game.Platform
             Clear();
             _store.Delete(_backupKey);
             _store.Delete(_cloudKey);
+            PageNotes.Write(_cloudKey, string.Empty);
         }
 
-        /// <summary>The cloud save's notes, as it wrote them; empty when there are none.</summary>
-        public string CloudText => _store.Read(_cloudKey);
+        /// <summary>The cloud save's notes, as it wrote them; empty when there are none. The page's own copy is never the older one (<see cref="PageNotes"/>).</summary>
+        public string CloudText
+        {
+            get
+            {
+                string page = PageNotes.Read(_cloudKey);
+                return page.Length > 0 ? page : _store.Read(_cloudKey);
+            }
+        }
 
         /// <summary>Keeps the cloud save's notes. False without room, or when another tab has saved this family since: that one speaks for the house now.</summary>
         public bool KeepCloud(string text)
@@ -274,6 +282,7 @@ namespace GaliosDen.Game.Platform
             try
             {
                 if (_store.Read(_cloudKey) != text) _store.Write(_cloudKey, text);
+                PageNotes.Write(_cloudKey, text);
                 return true;
             }
             catch (IOException exception)

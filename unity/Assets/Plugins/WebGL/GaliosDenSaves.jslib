@@ -46,5 +46,26 @@ mergeInto(LibraryManager.library, {
       window.localStorage.setItem(name, stamp);
       if (window.galiosDenTabs) window.galiosDenTabs[name] = stamp;
     } catch (e) {}
+  },
+
+  // Notes that must be kept even while the page closes (see PageNotes.cs):
+  // IndexedDB, where the save lives, writes too late for that.
+  GaliosDen_ReadNote: function (key) {
+    var text = "";
+    try {
+      text = window.localStorage.getItem(UTF8ToString(key)) || "";
+    } catch (e) {}
+    var size = lengthBytesUTF8(text) + 1;
+    var buffer = _malloc(size);
+    stringToUTF8(text, buffer, size);
+    return buffer;
+  },
+
+  GaliosDen_WriteNote: function (key, text) {
+    try {
+      var name = UTF8ToString(key), value = UTF8ToString(text);
+      if (value) window.localStorage.setItem(name, value);
+      else window.localStorage.removeItem(name);
+    } catch (e) {}
   }
 });
