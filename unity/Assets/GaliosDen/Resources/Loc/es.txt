@@ -16721,3 +16721,30 @@ msgstr "En línea está apagado en Ajustes: no se envía ni se recibe nada."
 
 msgid "Boards with other players, cloud save"
 msgstr "Tablas con jugadores, copia en la nube"
+
+msgid "POWER"
+msgstr "FUERZA"
+
+msgid "POTENTIAL"
+msgstr "POTENCIAL"
+
+msgid "potential"
+msgstr "potencial"
+
+msgid "Everyone starts at {0}"
+msgstr "Todos empiezan con {0}"
+
+msgid "Potential: 1 more season in the den to their best."
+msgstr "Potencial: 1 temporada más en la guarida para dar lo mejor."
+
+msgid "Potential: {0} more seasons in the den to their best."
+msgstr "Potencial: {0} temporadas más en la guarida para dar lo mejor."
+
+msgid "Potential: at their best once the lessons end."
+msgstr "Potencial: dará lo mejor cuando acaben las lecciones."
+
+msgid "Potential: at their best now."
+msgstr "Potencial: ya da lo mejor."
+
+msgid "POWER says how deep someone is likely to go today, POTENTIAL how far they can still grow. Who stays home lives on."
+msgstr "FUERZA dice hasta dónde puede bajar alguien hoy; POTENCIAL, cuánto puede crecer aún. Quien se queda en casa sigue con vida."

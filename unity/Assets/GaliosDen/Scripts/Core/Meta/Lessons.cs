@@ -491,7 +491,7 @@ namespace GaliosDen.Core.Meta
             Add(Family(FamilyLesson.WhoGoesDown, "The Living Family", "CHOOSE", FamilyTreePicture,
                 "Years pass with every descent: the family ages, weds, has children and dies of old age.",
                 "Anyone of the blood who is 16 or older may go down, the heir who came home too.",
-                "Who stays home lives on. Send whoever is strongest: the family tree marks who can go down."));
+                "POWER says how deep someone is likely to go today, POTENTIAL how far they can still grow. Who stays home lives on."));
             Add(Family(FamilyLesson.MarriedIn, "Married In", "STAYS HOME", MarriedInPicture,
                 "Spouses come from other houses and bring their genes to the children.",
                 "They are never of the blood, so they can never go down into Gabalio's Den."));

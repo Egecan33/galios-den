@@ -17,7 +17,8 @@ namespace GaliosDen.Game.UI
     /// Who goes down? The living family stands in a row of faces that
     /// scrolls sideways: everyone of the blood who has come of age first,
     /// then those who married in and the children. The first few stand in
-    /// the Hall in 3D. The card below says who they are: age, kin, might,
+    /// the Hall in 3D. Each face wears its Power; the card below shows Power
+    /// and Potential (<see cref="PersonScore"/>), then who they are: age, kin, might,
     /// parents and spouse, class, every gene with where it came from, and in
     /// plain words what changes for the run. People who cannot go down are
     /// shown dimmed with a lock; their button says why and refuses.
@@ -41,6 +42,9 @@ namespace GaliosDen.Game.UI
         private const float CardWidth = 1032f;
         private const float ListWidth = CardWidth - UiSpace.Edge * 2f;
 
+        /// <summary>The two scores over what changes: the height of their plates.</summary>
+        private const float ScoreHeight = 88f;
+
         private UiContext _ui;
         private RectTransform _root;
         private CanvasGroup _group;
@@ -60,8 +64,27 @@ namespace GaliosDen.Game.UI
         private readonly List<Image> _facePlates = new List<Image>();
         private readonly List<Image> _faceEdges = new List<Image>();
         private readonly List<RectTransform> _faceSlots = new List<RectTransform>();
+        private readonly List<RectTransform> _facePowers = new List<RectTransform>();
+        private readonly List<TextMeshProUGUI> _facePowerNumbers = new List<TextMeshProUGUI>();
         private TextMeshProUGUI _who;
         private TextMeshProUGUI _reason;
+        private RectTransform _scores;
+        private Score _power;
+        private Score _potential;
+
+        /// <summary>One of the two scores of the card: a word, a number and a bar of 100.</summary>
+        private sealed class Score
+        {
+            public TextMeshProUGUI Number;
+            public RectTransform Bar;
+            public Image Fill;
+
+            public void Set(int score)
+            {
+                Number.text = score.ToString();
+                Fill.rectTransform.sizeDelta = new Vector2(Bar.sizeDelta.x * score / 100f, Fill.rectTransform.sizeDelta.y);
+            }
+        }
 
         private RectTransform _card;
         private CanvasGroup _cardBody;
@@ -183,7 +206,7 @@ namespace GaliosDen.Game.UI
             });
         }
 
-        /// <summary>ALL: everyone in a list over the card, sorted by might (or age, or class); a tap selects.</summary>
+        /// <summary>ALL: everyone in a list over the card, sorted by Power (or Potential, age or class); a tap selects.</summary>
         public void OpenList()
         {
             if (_offer == null || _family == null) return;
@@ -290,6 +313,12 @@ namespace GaliosDen.Game.UI
             _who.overflowMode = TextOverflowModes.Ellipsis;
             _who.gameObject.SetActive(false);
 
+            _scores = UiKit.Rect(body, "Scores", top, new Vector2(0, -192), new Vector2(ListWidth, ScoreHeight));
+            _scores.pivot = new Vector2(0.5f, 1f);
+            _power = MakeScore("Power", "POWER", -1, UiColors.Gold);
+            _potential = MakeScore("Potential", "POTENTIAL", 1, UiColors.Magic);
+            _scores.gameObject.SetActive(false);
+
             _divider = chrome.Divider(body, top, new Vector2(0, -318), 800f, 0.5f).rectTransform;
             var listArea = UiKit.Stretch(body, "List");
             _listArea = listArea;
@@ -313,6 +342,28 @@ namespace GaliosDen.Game.UI
             _match.LockedTap += _ui.Deny;
             _match.gameObject.SetActive(false);
             _ = left;
+        }
+
+        private Score MakeScore(string name, string word, int side, Color color)
+        {
+            const float width = (ListWidth - UiSpace.S) * 0.5f, inner = width - UiSpace.M * 2f;
+            var plate = _ui.Chrome.Sprite(_scores, name, UiArt.FillSmall, new Vector2(0.5f, 0.5f), new Vector2(side * (width + UiSpace.S) * 0.5f, 0), new Vector2(width, ScoreHeight), UiColors.ObsidianRowLow.WithAlpha(0.9f), true).rectTransform;
+            var left = new Vector2(0, 1);
+            var label = _ui.Type.Text(plate, "Word", word, TextStyle.Label, left, new Vector2(UiSpace.M, -34), new Vector2(inner - 96f, 42), TextAlignmentOptions.Left);
+            label.rectTransform.pivot = new Vector2(0, 0.5f);
+            label.fontSize = UiSpace.MinText;
+            label.color = TypeKit.Parchment;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            var number = _ui.Type.Text(plate, "Number", "", TextStyle.BodyStrong, new Vector2(1, 1), new Vector2(-UiSpace.M, -34), new Vector2(96, 56), TextAlignmentOptions.Right);
+            number.rectTransform.pivot = new Vector2(1, 0.5f);
+            number.fontSize = 46;
+            number.color = color;
+            number.textWrappingMode = TextWrappingModes.NoWrap;
+            var bar = _ui.Chrome.Sprite(plate, "Bar", UiArt.Pill, left, new Vector2(UiSpace.M, -70), new Vector2(inner, 10), UiColors.ObsidianBottom, true).rectTransform;
+            bar.pivot = new Vector2(0, 0.5f);
+            var fill = _ui.Chrome.Sprite(bar, "Fill", UiArt.Pill, new Vector2(0, 0.5f), Vector2.zero, new Vector2(0, 10), color, true);
+            fill.rectTransform.pivot = new Vector2(0, 0.5f);
+            return new Score { Number = number, Bar = bar, Fill = fill };
         }
 
         // ---------- Public ----------
@@ -343,7 +394,7 @@ namespace GaliosDen.Game.UI
 
         /// <summary>
         /// Who goes down? <paramref name="people"/> is the living family in
-        /// the order of <see cref="FamilyWords.Roster"/>; <paramref name="pick"/>
+        /// the order of <see cref="HeirChoice.LineUp"/>; <paramref name="pick"/>
         /// is selected first (the strongest who may go down).
         /// </summary>
         public void ShowLiving(Progression family, IReadOnlyList<Heir> people, Heir pick)
@@ -400,7 +451,19 @@ namespace GaliosDen.Game.UI
             }
             else
             {
-                for (int i = 0; i < people.Count; i++) _entries.Add(i);
+                // Strongest first, whatever order the people came in; the legacy choice keeps its own.
+                if (_living)
+                {
+                    foreach (var person in HeirChoice.Sorted(family, people, CandidateSort.Power, false))
+                    {
+                        for (int i = 0; i < people.Count; i++)
+                            if (people[i] == person) _entries.Add(i);
+                    }
+                }
+                else
+                {
+                    for (int i = 0; i < people.Count; i++) _entries.Add(i);
+                }
             }
 
             LayoutTiles(true);
@@ -431,6 +494,9 @@ namespace GaliosDen.Game.UI
                 _faces[i].gameObject.SetActive(!all);
                 _faceDiscs[i].gameObject.SetActive(all);
                 _faceNames[i].rectTransform.anchoredPosition = new Vector2(0, all ? 42 : 61);
+                bool scored = !all && _living && people[entry].IsBlood;
+                _facePowers[i].gameObject.SetActive(scored);
+                if (scored) _facePowerNumbers[i].text = PersonScore.Power(family.Bloodline, people[entry]).ToString();
                 if (all)
                 {
                     _faceNames[i].text = "ALL";
@@ -525,6 +591,14 @@ namespace GaliosDen.Game.UI
             chrome.Sprite(lockDisc.rectTransform, "Ring", UiArt.Ring, middle, Vector2.zero, new Vector2(50, 50), TypeKit.Parchment);
             chrome.Sprite(lockDisc.rectTransform, "Icon", UiArt.Icon(IconId.Lock), middle, Vector2.zero, new Vector2(30, 30), TypeKit.Ivory);
 
+            // Their Power, across from the class or the lock.
+            var powerDisc = chrome.Sprite(head, "Power", UiArt.Disc, middle, new Vector2(-44, 42), new Vector2(58, 58), UiColors.ObsidianBottom);
+            chrome.Sprite(powerDisc.rectTransform, "Ring", UiArt.Ring, middle, Vector2.zero, new Vector2(58, 58), UiColors.Gold);
+            var worn = type.Text(powerDisc.rectTransform, "Number", "", TextStyle.BodyStrong, middle, Vector2.zero, new Vector2(56, 44));
+            worn.fontSize = 32;
+            worn.color = UiColors.Gold;
+            worn.textWrappingMode = TextWrappingModes.NoWrap;
+
             var name = type.Text(slot, "Name", "", TextStyle.BodyStrong, bottom, new Vector2(0, 61), new Vector2(166, 40));
             // On a phone the canvas is wider than 1080 (about 0.92 at 390x844): 29 still reads as 26 px.
             name.fontSize = UiSpace.MinText;
@@ -551,6 +625,8 @@ namespace GaliosDen.Game.UI
             _faceNames.Add(name);
             _faceAges.Add(age);
             _faceLocks.Add(lockDisc.rectTransform);
+            _facePowers.Add(powerDisc.rectTransform);
+            _facePowerNumbers.Add(worn);
             _faceDiscs.Add(disc);
             _faceCounts.Add(count);
         }
@@ -664,7 +740,7 @@ namespace GaliosDen.Game.UI
                 _matchSheet.Wed += (wed, spouse) =>
                 {
                     // The spouse joins the roster; the same person stays selected.
-                    ShowLiving(_family, FamilyWords.Roster(_family.Bloodline), wed);
+                    ShowLiving(_family, HeirChoice.LineUp(_family), wed);
                 };
             }
 
@@ -771,8 +847,16 @@ namespace GaliosDen.Game.UI
                 LabelChoose("CHOOSE " + Names.Upper(child.Name, _family.Language));
             }
 
+            bool scored = _living && child.IsBlood;
+            _scores.gameObject.SetActive(scored);
+            if (scored)
+            {
+                _power.Set(PersonScore.Power(bloodline, child));
+                _potential.Set(PersonScore.Potential(bloodline, child));
+            }
+
             int lines = LayoutDeltas(child);
-            float under = _living ? 192f : 152f;
+            float under = _living ? scored ? 192f + ScoreHeight + UiSpace.S : 192f : 152f;
             _deltaRow.anchoredPosition = new Vector2(0, -under);
             float top = under + lines * DeltaStep + UiSpace.L;
             _divider.anchoredPosition = new Vector2(0, -(top - 20f));
@@ -790,6 +874,13 @@ namespace GaliosDen.Game.UI
             y = rows.Place(y, ListWidth);
             if (_living)
             {
+                if (child.IsBlood)
+                {
+                    y = HeirCard.Section(_ui, _content, "POWER", y + UiSpace.Xs);
+                    y += HeirCard.Line(_ui, _content, FamilyWords.PowerParts(bloodline, child), TextStyle.Body, TypeKit.Ivory, y, ListWidth) + UiSpace.Xs;
+                    y += HeirCard.Line(_ui, _content, FamilyWords.PotentialWords(bloodline, child), TextStyle.Body, UiColors.Magic, y, ListWidth) + UiSpace.S;
+                }
+
                 string family = FamilyWords.Relations(bloodline, child);
                 if (family != null || child.IsBlood) y = HeirCard.Section(_ui, _content, "FAMILY", y + UiSpace.Xs);
                 if (family != null) y += HeirCard.Line(_ui, _content, family, TextStyle.Body, TypeKit.Ivory, y, ListWidth) + UiSpace.Xs;

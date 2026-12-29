@@ -86,6 +86,25 @@ namespace GaliosDen.Core.Lineage
             return $"Blood {blood}  ·  Veteran {Signed(veteran)}  ·  {effect}";
         }
 
+        /// <summary>"Everyone starts at 50 · Knight +5 · Thick Skull +45 · Might +5": what makes the Power (<see cref="PersonScore"/>).</summary>
+        public static string PowerParts(Bloodline bloodline, Heir person)
+        {
+            var said = new List<string> { Loc.Format("Everyone starts at {0}", ("0", PersonScore.Plain)) };
+            foreach (var part in PersonScore.Parts(bloodline, person)) said.Add(Loc.T(part.Name) + " " + Signed(part.Points));
+            return Loc.Join("  ·  ", said);
+        }
+
+        /// <summary>How far off the Potential is: in seasons, in lessons, or reached.</summary>
+        public static string PotentialWords(Bloodline bloodline, Heir person)
+        {
+            int seasons = PersonScore.SeasonsToBest(bloodline, person);
+            if (seasons == 1) return "Potential: 1 more season in the den to their best.";
+            if (seasons > 1) return Loc.Format("Potential: {0} more seasons in the den to their best.", ("0", seasons));
+            return PersonScore.RawPotential(bloodline, person) > PersonScore.RawPower(bloodline, person)
+                ? "Potential: at their best once the lessons end."
+                : "Potential: at their best now.";
+        }
+
         private static string Signed(int value) => value > 0 ? "+" + value : value.ToString();
 
         /// <summary>"FROM ELIF", the name in its language's capitals ("FROM ELİF" to a Turkish player).</summary>

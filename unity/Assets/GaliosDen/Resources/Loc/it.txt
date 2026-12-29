@@ -16308,3 +16308,30 @@ msgstr "Online è spento nelle Impostazioni: non si invia né si riceve nulla."
 
 msgid "Boards with other players, cloud save"
 msgstr "Classifiche con altri, copia nel cloud"
+
+msgid "POWER"
+msgstr "FORZA"
+
+msgid "POTENTIAL"
+msgstr "POTENZIALE"
+
+msgid "potential"
+msgstr "potenziale"
+
+msgid "Everyone starts at {0}"
+msgstr "Tutti partono da {0}"
+
+msgid "Potential: 1 more season in the den to their best."
+msgstr "Potenziale: ancora 1 stagione nella tana per dare il meglio."
+
+msgid "Potential: {0} more seasons in the den to their best."
+msgstr "Potenziale: ancora {0} stagioni nella tana per dare il meglio."
+
+msgid "Potential: at their best once the lessons end."
+msgstr "Potenziale: al meglio appena finiscono le lezioni."
+
+msgid "Potential: at their best now."
+msgstr "Potenziale: già al meglio."
+
+msgid "POWER says how deep someone is likely to go today, POTENTIAL how far they can still grow. Who stays home lives on."
+msgstr "FORZA dice quanto a fondo può arrivare qualcuno oggi, POTENZIALE quanto può ancora crescere. Chi resta a casa continua a vivere."

@@ -2078,7 +2078,7 @@ namespace GaliosDen.Game.Flow
             else
             {
                 // Who goes down? The living family; those who may go stand in the Hall.
-                var people = FamilyWords.Roster(Family.Bloodline);
+                var people = HeirChoice.LineUp(Family);
                 int ready = Family.Candidates.Count;
                 var standing = new List<Heir>(ready);
                 for (int i = 0; i < ready && i < people.Count; i++) standing.Add(people[i]);

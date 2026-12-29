@@ -12,8 +12,8 @@ namespace GaliosDen.Game.UI
     /// <summary>
     /// ALL in the "Who goes down?" picker of a crowded house: the whole
     /// living family in compact rows over the card, those who may go down
-    /// first, sorted by MIGHT (the default), AGE or CLASS. Each row: face,
-    /// name, class, age and might, a lock for those who cannot go. A tap
+    /// first, sorted by POWER (the default), POTENTIAL, AGE or CLASS. Each row:
+    /// face, name, class, age, Power and Potential, a lock for those who cannot go. A tap
     /// selects the person and closes the list; the card below shows them.
     /// Who may go is the picker's rule, untouched.
     /// </summary>
@@ -33,12 +33,12 @@ namespace GaliosDen.Game.UI
         private TextMeshProUGUI _title;
         private RectTransform _content;
         private ScrollRect _scroll;
-        private readonly CarvedButton[] _sorts = new CarvedButton[3];
+        private readonly CarvedButton[] _sorts = new CarvedButton[4];
         private readonly List<Row> _rows = new List<Row>();
         private List<Heir> _people = new List<Heir>();
         private IReadOnlyList<Heir> _all;
         private Progression _family;
-        private CandidateSort _sort = CandidateSort.Might;
+        private CandidateSort _sort = CandidateSort.Power;
         private Heir _selected;
 
 
@@ -49,10 +49,12 @@ namespace GaliosDen.Game.UI
             public Image Back;
             public Image Edge;
             public Image Lock;
+            public Image Arrow;
             public readonly Image[] Genes = new Image[MaxGenes];
             public TextMeshProUGUI Name;
             public TextMeshProUGUI Line;
-            public TextMeshProUGUI Might;
+            public TextMeshProUGUI Power;
+            public TextMeshProUGUI Potential;
             public Heir Person;
         }
 
@@ -110,7 +112,7 @@ namespace GaliosDen.Game.UI
             for (int i = 0; i < _sorts.Length; i++)
             {
                 var sort = (CandidateSort)i;
-                _sorts[i] = _ui.Chrome.Button(_panel, "Sort" + sort, HeirChoice.SortWord(sort), top, new Vector2((i - 1) * 322, -198), new Vector2(306, 124), ButtonKind.Secondary, () =>
+                _sorts[i] = _ui.Chrome.Button(_panel, "Sort" + sort, HeirChoice.SortWord(sort), top, new Vector2((i - 1.5f) * 243, -198), new Vector2(233, 124), ButtonKind.Secondary, () =>
                 {
                     _ui.Play(UiCue.Tab);
                     Sort(sort);
@@ -209,11 +211,20 @@ namespace GaliosDen.Game.UI
                 _ui.Type.Solid(row.Name, free ? TypeKit.Ivory : TypeKit.Parchment);
                 row.Line.text = Words(bloodline, person);
                 row.Line.color = free ? TypeKit.Parchment : TypeKit.Faint;
-                string might = person.IsBlood ? FamilyWords.Might(_family.Might(person)) : null;
-                row.Might.text = might ?? string.Empty;
-                // Alone on its side of the row the might stands in the middle, over the gene marks it moves up.
+                // Power and Potential, in the colours of the card; the one the list is sorted by stands out.
+                bool scored = person.IsBlood;
+                bool ahead = _sort == CandidateSort.Potential;
+                row.Power.text = scored ? PersonScore.Power(bloodline, person).ToString() : string.Empty;
+                row.Potential.text = scored ? PersonScore.Potential(bloodline, person).ToString() : string.Empty;
+                row.Arrow.enabled = scored;
+                row.Power.color = UiColors.Gold.WithAlpha((ahead ? 0.65f : 1f) * (free ? 1f : 0.7f));
+                row.Potential.color = UiColors.Magic.WithAlpha((ahead ? 1f : 0.75f) * (free ? 1f : 0.7f));
+                // Alone on their side of the row the numbers stand in the middle, over the gene marks they move up.
                 int genes = Mathf.Min(MaxGenes, person.Genes.Count);
-                row.Might.rectTransform.anchoredPosition = new Vector2(-30, genes > 0 ? 22 : 0);
+                float up = genes > 0 ? 22 : 0;
+                row.Power.rectTransform.anchoredPosition = new Vector2(-122, up);
+                row.Arrow.rectTransform.anchoredPosition = new Vector2(-98, up);
+                row.Potential.rectTransform.anchoredPosition = new Vector2(-30, up);
                 for (int g = 0; g < MaxGenes; g++)
                 {
                     row.Genes[g].enabled = g < genes;
@@ -221,7 +232,7 @@ namespace GaliosDen.Game.UI
                     var kind = GeneCatalog.Get(person.Genes[genes - 1 - g]).Kind;
                     row.Genes[g].sprite = UiArt.Icon(Lexicon.KindIcon(kind));
                     row.Genes[g].color = Lexicon.KindColor(kind).WithAlpha(free ? 1f : 0.55f);
-                    row.Genes[g].rectTransform.anchoredPosition = new Vector2(-48 - g * 44, might != null ? -24 : 0);
+                    row.Genes[g].rectTransform.anchoredPosition = new Vector2(-48 - g * 44, scored ? -24 : 0);
                 }
             }
 
@@ -284,13 +295,21 @@ namespace GaliosDen.Game.UI
             row.Line.textWrappingMode = TextWrappingModes.NoWrap;
             row.Line.overflowMode = TextOverflowModes.Ellipsis;
             row.Line.raycastTarget = false;
-            row.Might = _ui.Type.Text(rt, "Might", "", TextStyle.Caption, new Vector2(1f, 0.5f), new Vector2(-30, 0), new Vector2(230, 40), TextAlignmentOptions.Right);
-            row.Might.rectTransform.pivot = new Vector2(1, 0.5f);
-            row.Might.fontSize = UiSpace.MinText;
-            row.Might.color = UiColors.Gold;
-            row.Might.textWrappingMode = TextWrappingModes.NoWrap;
-            row.Might.raycastTarget = false;
+            row.Power = Number(rt, "Power");
+            row.Potential = Number(rt, "Potential");
+            row.Arrow = _ui.Chrome.Sprite(rt, "Arrow", UiArt.Icon(IconId.ChevronRight), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(26, 26), TypeKit.Parchment);
+            row.Arrow.raycastTarget = false;
             return row;
+        }
+
+        private TextMeshProUGUI Number(RectTransform row, string name)
+        {
+            var number = _ui.Type.Text(row, name, "", TextStyle.BodyStrong, new Vector2(1f, 0.5f), Vector2.zero, new Vector2(70, 48), TextAlignmentOptions.Right);
+            number.rectTransform.pivot = new Vector2(1, 0.5f);
+            number.fontSize = 38;
+            number.textWrappingMode = TextWrappingModes.NoWrap;
+            number.raycastTarget = false;
+            return number;
         }
     }
 }

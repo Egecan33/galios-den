@@ -16709,3 +16709,30 @@ msgstr "Online ist in den Einstellungen aus: Nichts wird gesendet oder geladen."
 
 msgid "Boards with other players, cloud save"
 msgstr "Ranglisten mit anderen, Cloud-Kopie"
+
+msgid "POWER"
+msgstr "STÄRKE"
+
+msgid "POTENTIAL"
+msgstr "POTENZIAL"
+
+msgid "potential"
+msgstr "Potenzial"
+
+msgid "Everyone starts at {0}"
+msgstr "Alle beginnen bei {0}"
+
+msgid "Potential: 1 more season in the den to their best."
+msgstr "Potenzial: noch 1 Saison im Bau bis zur Bestform."
+
+msgid "Potential: {0} more seasons in the den to their best."
+msgstr "Potenzial: noch {0} Saisons im Bau bis zur Bestform."
+
+msgid "Potential: at their best once the lessons end."
+msgstr "Potenzial: in Bestform, sobald die Lehre endet."
+
+msgid "Potential: at their best now."
+msgstr "Potenzial: jetzt in Bestform."
+
+msgid "POWER says how deep someone is likely to go today, POTENTIAL how far they can still grow. Who stays home lives on."
+msgstr "STÄRKE sagt, wie tief jemand heute wohl kommt, POTENZIAL, wie weit es noch nach oben geht. Wer zu Hause bleibt, lebt weiter."

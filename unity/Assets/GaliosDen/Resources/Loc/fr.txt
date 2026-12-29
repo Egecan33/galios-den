@@ -16306,3 +16306,30 @@ msgstr "En ligne est coupé dans les Réglages : rien n'est envoyé ni reçu."
 
 msgid "Boards with other players, cloud save"
 msgstr "Classements partagés, copie en ligne"
+
+msgid "POWER"
+msgstr "FORCE"
+
+msgid "POTENTIAL"
+msgstr "POTENTIEL"
+
+msgid "potential"
+msgstr "potentiel"
+
+msgid "Everyone starts at {0}"
+msgstr "Tout le monde part de {0}"
+
+msgid "Potential: 1 more season in the den to their best."
+msgstr "Potentiel : encore 1 saison dans l'antre pour être au mieux."
+
+msgid "Potential: {0} more seasons in the den to their best."
+msgstr "Potentiel : encore {0} saisons dans l'antre pour être au mieux."
+
+msgid "Potential: at their best once the lessons end."
+msgstr "Potentiel : au mieux dès la fin des leçons."
+
+msgid "Potential: at their best now."
+msgstr "Potentiel : déjà au mieux."
+
+msgid "POWER says how deep someone is likely to go today, POTENTIAL how far they can still grow. Who stays home lives on."
+msgstr "FORCE dit jusqu'où quelqu'un peut descendre aujourd'hui, POTENTIEL combien il lui reste à gagner. Qui reste au manoir continue de vivre."

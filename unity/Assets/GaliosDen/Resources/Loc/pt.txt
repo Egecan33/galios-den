@@ -16319,3 +16319,30 @@ msgstr "Online está desligado nos Ajustes: nada é enviado nem recebido."
 
 msgid "Boards with other players, cloud save"
 msgstr "Rankings com outros, cópia na nuvem"
+
+msgid "POWER"
+msgstr "PODER"
+
+msgid "POTENTIAL"
+msgstr "POTENCIAL"
+
+msgid "potential"
+msgstr "potencial"
+
+msgid "Everyone starts at {0}"
+msgstr "Todos começam com {0}"
+
+msgid "Potential: 1 more season in the den to their best."
+msgstr "Potencial: mais 1 temporada no covil para chegar ao auge."
+
+msgid "Potential: {0} more seasons in the den to their best."
+msgstr "Potencial: mais {0} temporadas no covil para chegar ao auge."
+
+msgid "Potential: at their best once the lessons end."
+msgstr "Potencial: no auge assim que as lições acabarem."
+
+msgid "Potential: at their best now."
+msgstr "Potencial: já no auge."
+
+msgid "POWER says how deep someone is likely to go today, POTENTIAL how far they can still grow. Who stays home lives on."
+msgstr "PODER diz até onde alguém pode descer hoje; POTENCIAL, quanto ainda pode crescer. Quem fica em casa segue vivendo."

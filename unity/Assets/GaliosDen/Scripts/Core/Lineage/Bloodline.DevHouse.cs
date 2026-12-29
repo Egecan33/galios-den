@@ -36,6 +36,32 @@ namespace GaliosDen.Core.Lineage
             return cadet;
         }
 
+        /// <summary>
+        /// A child of the house, twenty years old, with exactly these genes: the heir the developer
+        /// house opens on. A cousin when nobody of the blood was of an age to have one.
+        /// </summary>
+        internal Heir SummonGiftedChild(HeroClassId heroClass, IRandom random, NamePack names, params GeneId[] genes)
+        {
+            if (random == null) throw new ArgumentNullException(nameof(random));
+            const int age = FamilyTuning.CadetAge;
+            Heir parent = null;
+            foreach (var person in _heirs)
+            {
+                int then = Year - age - person.BirthYear;
+                if (person.IsBlood && then >= FamilyTuning.MarriageAge && then <= FamilyTuning.LastMarriageAge
+                    && (!person.DeathYear.HasValue || person.DeathYear.Value >= Year - age) && (person.IsAlive || person.DeathYear.HasValue)) parent = person;
+            }
+
+            var drawn = FamilyBreeding.Cadet(NextId, Generations, Year, Founder.Look.crestColor, new List<HeroClassId> { heroClass }, random, names, TakenNames());
+            var child = parent == null
+                ? new Heir(drawn.Id, Heir.NoParent, drawn.Generation, drawn.Name, heroClass, genes, null, drawn.Look, Kin.Cadet)
+                : new Heir(drawn.Id, parent.Id, parent.Generation + 1, drawn.Name, heroClass, genes, null, drawn.Look);
+            child.BirthYear = Year - age;
+            child.Lifespan = FamilyTuning.LifespanMax;
+            Add(child);
+            return child;
+        }
+
         /// <summary>Every living adult of the blood at the top of their might: full blood and a veteran's seasons.</summary>
         internal void HoneEveryAdult()
         {

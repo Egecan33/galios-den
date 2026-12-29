@@ -22,13 +22,16 @@ namespace GaliosDen.Core.Tests
             Assert.That(suggestions.All(s => family.CheckSend(s.Person) == SendCheck.Ok), Is.True, "only people who may go are suggested");
             Assert.That(suggestions[0].Person, Is.EqualTo(HeirChoice.Strongest(family)));
             var first = suggestions[0].Person;
-            Assert.That(family.Candidates.All(c => family.Might(c) <= family.Might(first)), Is.True, "nobody stronger");
-            Assert.That(family.Candidates.Where(c => family.Might(c) == family.Might(first)).All(c => HeirChoice.Flaws(c) >= HeirChoice.Flaws(first)), Is.True, "nobody as strong with fewer burdens or quirks");
+            int Power(Heir p) => PersonScore.RawPower(family.Bloodline, p);
+            int Potential(Heir p) => PersonScore.RawPotential(family.Bloodline, p);
+            Assert.That(family.Candidates.All(c => Power(c) <= Power(first)), Is.True, "nobody stronger");
+            Assert.That(family.Candidates.Where(c => Power(c) == Power(first)).All(c => Potential(c) <= Potential(first)), Is.True, "nobody as strong with more ahead: fewer burdens or quirks");
             Assert.That(suggestions[0].Reason, Is.EqualTo(SuggestReason.Strongest));
             // Each suggestion's word is true of them; a third is shown only when one is (the youngest, or a veteran).
             if (family.Candidates.Count >= 3) Assert.That(suggestions.Count, Is.GreaterThanOrEqualTo(2));
             foreach (var s in suggestions)
             {
+                if (s.Reason == SuggestReason.MostPotential) Assert.That(family.Candidates.All(c => Potential(c) <= Potential(s.Person)), Is.True);
                 if (s.Reason == SuggestReason.Youngest) Assert.That(family.Candidates.All(c => c.BirthYear <= s.Person.BirthYear), Is.True);
                 if (s.Reason == SuggestReason.Eldest) Assert.That(family.Candidates.All(c => c.BirthYear >= s.Person.BirthYear), Is.True);
                 if (s.Reason == SuggestReason.Veteran) Assert.That(s.Person.Seasons, Is.GreaterThan(0));
@@ -54,10 +57,32 @@ namespace GaliosDen.Core.Tests
                 Assert.That(HeirChoice.Sorted(family, people, sort, true), Is.EquivalentTo(family.Candidates), sort + ": the filter is the rule");
             }
 
-            var byMight = HeirChoice.Sorted(family, people, CandidateSort.Might, true);
-            for (int i = 1; i < byMight.Count; i++) Assert.That(family.Might(byMight[i - 1]), Is.GreaterThanOrEqualTo(family.Might(byMight[i])));
+            var tree = family.Bloodline;
+            var byPower = HeirChoice.Sorted(family, people, CandidateSort.Power, true);
+            for (int i = 1; i < byPower.Count; i++) Assert.That(PersonScore.RawPower(tree, byPower[i - 1]), Is.GreaterThanOrEqualTo(PersonScore.RawPower(tree, byPower[i])));
+            Assert.That(byPower[0], Is.EqualTo(HeirChoice.Strongest(family)), "the first of the list is the one picked for you");
+            var byPotential = HeirChoice.Sorted(family, people, CandidateSort.Potential, true);
+            for (int i = 1; i < byPotential.Count; i++) Assert.That(PersonScore.RawPotential(tree, byPotential[i - 1]), Is.GreaterThanOrEqualTo(PersonScore.RawPotential(tree, byPotential[i])));
             var byAge = HeirChoice.Sorted(family, people, CandidateSort.Age, true);
             for (int i = 1; i < byAge.Count; i++) Assert.That(family.Bloodline.AgeOf(byAge[i - 1]), Is.GreaterThanOrEqualTo(family.Bloodline.AgeOf(byAge[i])));
+        }
+
+        [Test]
+        public void The_one_with_the_most_ahead_is_suggested_too()
+        {
+            // Unless the strongest already is that one.
+            int shown = 0;
+            foreach (int generations in new[] { 4, 8, 12, 16 })
+            {
+                var family = FamilyScaleLayoutTests.House(generations);
+                var suggestions = HeirChoice.Suggest(family);
+                int best = family.Candidates.Max(c => PersonScore.RawPotential(family.Bloodline, c));
+                bool first = PersonScore.RawPotential(family.Bloodline, suggestions[0].Person) == best;
+                Assert.That(suggestions.Any(s => s.Reason == SuggestReason.MostPotential), Is.EqualTo(!first), generations + " generations");
+                if (!first) shown++;
+            }
+
+            TestContext.WriteLine(shown + " of 4 houses");
         }
 
         [Test]

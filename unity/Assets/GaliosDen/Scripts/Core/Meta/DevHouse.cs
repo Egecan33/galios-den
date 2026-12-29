@@ -142,6 +142,7 @@ namespace GaliosDen.Core.Meta
             }
 
             family.Bloodline.HoneEveryAdult();
+            RankTheSoundFirst(family, random);
             if (family.NeedsHeir) family.SendDown(HeirChoice.Strongest(family));
             family.BottomlessPurse = false;
             family.SetWalletForDevHouse(HalfPurse);
@@ -625,7 +626,7 @@ namespace GaliosDen.Core.Meta
 
             // The house opens on a sound heir, and the next pick after a fall is sound too: at least two adults
             // at full might without burdens or quirks (gene-free cousins when the history left fewer). The
-            // flawed stay in the family for variety, but the picker ranks them after.
+            // flawed stay in the family for variety, but the picker ranks them after (RankTheSoundFirst).
             family.Bloodline.HoneEveryAdult();
             int clean = family.Candidates.Count(p => Full(p) && HeirChoice.Flaws(p) == 0);
             for (int i = 0; clean < SoundHeirs; i++, clean++)
@@ -634,7 +635,23 @@ namespace GaliosDen.Core.Meta
             }
 
             family.Bloodline.HoneEveryAdult();
+            RankTheSoundFirst(family, random);
             family.SendDown(HeirChoice.Strongest(family));
+        }
+
+        /// <summary>
+        /// The picker's first is the highest Power, and a quirk can carry someone past the plain cousins:
+        /// then children with two strong gifts are raised, until the strongest are sound.
+        /// </summary>
+        private static void RankTheSoundFirst(Progression family, IRandom random)
+        {
+            for (int i = 0; i < SoundHeirs; i++)
+            {
+                var strongest = HeirChoice.Sorted(family, family.Candidates.ToList(), CandidateSort.Power, true).Take(SoundHeirs);
+                if (strongest.All(p => HeirChoice.Flaws(p) == 0 && family.Might(p) == FamilyTuning.MightCap)) return;
+                family.Bloodline.SummonGiftedChild(i % 2 == 0 ? HeroClassId.Knight : HeroClassId.Duelist, random, family.Names, GeneId.ThickSkull, GeneId.Stonehide);
+                family.Bloodline.HoneEveryAdult();
+            }
         }
 
         /// <summary>How many adults without burdens or quirks the developer house keeps ready at full might.</summary>

@@ -16749,3 +16749,30 @@ msgstr "Çevrimiçi, Ayarlar'da kapalı: hiçbir şey gönderilmiyor, hiçbir ş
 
 msgid "Boards with other players, cloud save"
 msgstr "Oyuncularla sıralama, bulut kaydı"
+
+msgid "POWER"
+msgstr "GÜÇ"
+
+msgid "POTENTIAL"
+msgstr "POTANSİYEL"
+
+msgid "potential"
+msgstr "potansiyel"
+
+msgid "Everyone starts at {0}"
+msgstr "Herkes {0} ile başlar"
+
+msgid "Potential: 1 more season in the den to their best."
+msgstr "Potansiyel: en iyi haline inde 1 mevsim var."
+
+msgid "Potential: {0} more seasons in the den to their best."
+msgstr "Potansiyel: en iyi haline inde {0} mevsim var."
+
+msgid "Potential: at their best once the lessons end."
+msgstr "Potansiyel: dersler bitince en iyi halinde olacak."
+
+msgid "Potential: at their best now."
+msgstr "Potansiyel: şu an en iyi halinde."
+
+msgid "POWER says how deep someone is likely to go today, POTENTIAL how far they can still grow. Who stays home lives on."
+msgstr "GÜÇ, birinin bugün ne kadar derine inebileceğini; POTANSİYEL, daha ne kadar gelişebileceğini söyler. Konakta kalan sağ kalır."

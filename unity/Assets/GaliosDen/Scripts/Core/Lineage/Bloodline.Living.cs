@@ -223,8 +223,12 @@ namespace GaliosDen.Core.Lineage
         public int VeteranMightOf(Heir person)
         {
             if (person == null) throw new ArgumentNullException(nameof(person));
-            int seasons = Math.Min(FamilyTuning.VeteranCap, person.Seasons * FamilyTuning.MightPerSeason);
-            int age = AgeOf(person);
+            return VeteranMight(person.Seasons, AgeOf(person));
+        }
+
+        private static int VeteranMight(int seasonsDone, int age)
+        {
+            int seasons = Math.Min(FamilyTuning.VeteranCap, seasonsDone * FamilyTuning.MightPerSeason);
             int decline = age > FamilyTuning.AgeDeclineFrom ? (age - FamilyTuning.AgeDeclineFrom) / FamilyTuning.AgeDeclineYears : 0;
             return Math.Max(FamilyTuning.VeteranFloor, seasons - decline);
         }
@@ -238,8 +242,20 @@ namespace GaliosDen.Core.Lineage
         public int MightOf(Heir person)
         {
             if (person == null) throw new ArgumentNullException(nameof(person));
+            return Might(person, VeteranMightOf(person) + ChoiceMightOf(person));
+        }
+
+        /// <summary>
+        /// The might <paramref name="person"/> would have after <paramref name="seasons"/> more seasons and
+        /// <paramref name="years"/> more years, with <paramref name="taught"/> more from lessons (<see cref="PersonScore"/>).
+        /// </summary>
+        internal int MightAhead(Heir person, int seasons, int years, int taught) =>
+            Might(person, VeteranMight(person.Seasons + seasons, AgeOf(person) + years) + ChoiceMightOf(person) + taught);
+
+        private static int Might(Heir person, int earned)
+        {
             int blood = Math.Min(FamilyTuning.BloodCap, Math.Max(0, person.BloodMight));
-            return Math.Max(FamilyTuning.MightFloor, Math.Min(FamilyTuning.MightCap, blood + VeteranMightOf(person) + ChoiceMightOf(person)));
+            return Math.Max(FamilyTuning.MightFloor, Math.Min(FamilyTuning.MightCap, blood + earned));
         }
 
         // Time
